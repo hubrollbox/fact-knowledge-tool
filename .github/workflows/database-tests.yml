@@ -103,7 +103,7 @@ jobs:
 
           set +e
           psql "$DB_URL" --set ON_ERROR_STOP=1 <<'SQL' >/tmp/inspect-concurrency-second.log 2>&1
-          \\set VERBOSITY verbose
+          \set VERBOSITY verbose
           SELECT set_config('request.jwt.claim.sub','a6300000-0000-4000-8000-000000000001',false);
           INSERT INTO public.inspect_client_establishments (inspect_organisation_id,client_id,establishment_id)
           VALUES ('c6300000-0000-4000-8000-000000000001','e6300000-0000-4000-8000-000000000001','f6300000-0000-4000-8000-000000000001');
