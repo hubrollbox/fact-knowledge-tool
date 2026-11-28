@@ -21,19 +21,19 @@ GRANT SELECT ON TABLE
 TO authenticated;
 
 -- Organisation creation is reserved to the owner of an Inspect workspace.
-GRANT INSERT (id, workspace_id, organisation_type, display_name)
+GRANT INSERT (workspace_id, organisation_type, display_name)
   ON public.inspect_organisations TO authenticated;
 GRANT UPDATE (display_name)
   ON public.inspect_organisations TO authenticated;
 
 -- Grant only fields currently used by the portfolio interface.
 -- Parties remain read-only until their dedicated management flow is built.
-GRANT INSERT (id, inspect_organisation_id, display_name, external_reference)
+GRANT INSERT (inspect_organisation_id, display_name, external_reference)
   ON public.inspect_clients TO authenticated;
 GRANT UPDATE (display_name)
   ON public.inspect_clients TO authenticated;
 
-GRANT INSERT (id, inspect_organisation_id, display_name, activity_description, address_line, locality)
+GRANT INSERT (inspect_organisation_id, display_name, activity_description, address_line, locality)
   ON public.inspect_establishments TO authenticated;
 GRANT UPDATE (display_name)
   ON public.inspect_establishments TO authenticated;
