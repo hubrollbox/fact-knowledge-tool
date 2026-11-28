@@ -23,7 +23,7 @@ type SupportMessage = { id: string; ticket_id: string; author_id: string; body: 
 type TicketEvent = { id: string; ticket_id: string; actor_id: string | null; event_type: 'created' | 'status_changed'; old_status: TicketStatus | null; new_status: TicketStatus; created_at: string };
 
 const db = supabase as any;
-const modules: { value: ModuleKey; label: string; description: string }[] = [
+const modules: { value: ModuleKey; label: string; description: string; status: string }[] = [
   { value: 'core', label: 'Geral / Plataforma', description: 'Conta, workspace, equipa, permissões e utilização da plataforma.', status: 'Base comum' },
   { value: 'works', label: 'FKT Works', description: 'Visitas de obra, ocorrências, fotografias, decisões e ações de fiscalização.', status: 'Piloto fechado' },
   { value: 'lex', label: 'FKT Lex', description: 'Processos, factos, documentos, análise jurídica e prazos.', status: 'Em preparação' },
