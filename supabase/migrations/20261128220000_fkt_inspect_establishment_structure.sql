@@ -106,6 +106,10 @@ CREATE TABLE public.inspect_areas (
     UNIQUE (id, inspect_organisation_id, establishment_id)
 );
 
+CREATE TRIGGER inspect_areas_actor_fields
+  BEFORE INSERT OR UPDATE ON public.inspect_areas
+  FOR EACH ROW EXECUTE FUNCTION private.inspect_set_actor_fields();
+
 CREATE UNIQUE INDEX inspect_areas_establishment_code_unique
   ON public.inspect_areas (establishment_id, lower(btrim(code)));
 
@@ -139,6 +143,10 @@ CREATE TABLE public.inspect_equipment (
   CONSTRAINT inspect_equipment_lifecycle_check
     CHECK (retired_at IS NULL OR installed_at IS NULL OR retired_at >= installed_at)
 );
+
+CREATE TRIGGER inspect_equipment_actor_fields
+  BEFORE INSERT OR UPDATE ON public.inspect_equipment
+  FOR EACH ROW EXECUTE FUNCTION private.inspect_set_actor_fields();
 
 CREATE UNIQUE INDEX inspect_equipment_establishment_code_active_unique
   ON public.inspect_equipment (establishment_id, lower(btrim(code)))
