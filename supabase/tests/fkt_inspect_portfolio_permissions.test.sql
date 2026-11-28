@@ -117,7 +117,7 @@ SELECT lives_ok(
 -- Editor can update permitted business fields.
 SELECT set_config('request.jwt.claim.sub','a6300000-0000-4000-8000-000000000004',true);
 UPDATE public.inspect_clients SET display_name='Cliente A editado'
-WHERE display_name='Cliente A';
+WHERE external_reference='A-001';
 SELECT is(
  (SELECT display_name FROM public.inspect_clients WHERE external_reference='A-001'),
  'Cliente A editado',
@@ -138,8 +138,8 @@ WITH changed AS (
 )
 SELECT is((SELECT count(*)::integer FROM changed),0,'Viewer não consegue alterar clientes');
 SELECT throws_ok(
- $$test$INSERT INTO public.inspect_clients (inspect_organisation_id,display_name)
-   VALUES ((SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),'Cliente proibido')$test$$,
+ $test$INSERT INTO public.inspect_clients (inspect_organisation_id,display_name)
+   VALUES ((SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),'Cliente proibido')$test$,
  '42501', NULL,
  'Viewer não consegue criar clientes'
 );
@@ -152,8 +152,8 @@ SELECT is(
  'Owner B não lê dados do tenant A'
 );
 SELECT throws_ok(
- $$test$INSERT INTO public.inspect_clients (inspect_organisation_id,display_name)
-   VALUES ((SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),'Intrusão')$test$$,
+ $test$INSERT INTO public.inspect_clients (inspect_organisation_id,display_name)
+   VALUES ((SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),'Intrusão')$test$,
  '42501', NULL,
  'Owner B não escreve no tenant A'
 );
@@ -161,7 +161,8 @@ SELECT throws_ok(
 -- A user with memberships in A and B resolves each workspace independently.
 SELECT set_config('request.jwt.claim.sub','a6300000-0000-4000-8000-000000000006',true);
 SELECT is(
- (SELECT count(*)::integer FROM public.inspect_clients WHERE display_name IN ('Cliente A','Cliente B')),
+ (SELECT count(*)::integer FROM public.inspect_clients
+  WHERE external_reference='A-001' OR display_name='Cliente B'),
  2,
  'Utilizador com memberships em dois workspaces lê apenas os dois tenants autorizados'
 );
@@ -176,13 +177,14 @@ SELECT is((SELECT count(*)::integer FROM changed),0,'O papel viewer no workspace
 
 -- Admin is not allowed to manage Core memberships.
 SELECT throws_ok(
- $$test$INSERT INTO public.workspace_members (workspace_id,user_id,role)
-   VALUES ('b6300000-0000-4000-8000-000000000001','a6300000-0000-4000-8000-000000000006','viewer')$test$$,
+ $test$INSERT INTO public.workspace_members (workspace_id,user_id,role)
+   VALUES ('b6300000-0000-4000-8000-000000000001','a6300000-0000-4000-8000-000000000006','viewer')$test$,
  '42501', NULL,
  'Admin Inspect não gere memberships Core'
 );
 
 -- The relation history can only be ended through valid_until.
+SELECT set_config('request.jwt.claim.sub','a6300000-0000-4000-8000-000000000004',true);
 SELECT lives_ok(
  $test$INSERT INTO public.inspect_establishments (inspect_organisation_id,display_name)
    VALUES ((SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),'Estabelecimento A')$test$,
