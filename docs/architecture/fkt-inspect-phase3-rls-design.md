@@ -79,7 +79,7 @@ As listas acima foram confrontadas com as colunas existentes no schema remoto em
 O teste `supabase/tests/fkt_inspect_portfolio_permissions.test.sql` cria fixtures para dois tenants e utilizadores owner, admin, editor, viewer e utilizador com memberships em dois workspaces. Testa:
 
 1. Owner cria organização apenas no seu workspace com módulo Inspect.
-2. Admin/editor criam e actualizam parties, clientes e estabelecimentos.
+2. Admin/editor criam e actualizam clientes e estabelecimentos; parties mantêm-se read-only.
 3. Viewer lê mas não cria nem actualiza.
 4. Admin não consegue gerir `workspace_members`.
 5. Utilizador de workspace B não lê nem altera dados de A.
