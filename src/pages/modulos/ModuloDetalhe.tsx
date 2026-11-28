@@ -56,6 +56,11 @@ export default function ModuloDetalhe() {
           {modulo.tagline && (
             <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">{modulo.tagline}</p>
           )}
+          {modulo.emPreparacao && (
+            <p className="mx-auto max-w-2xl rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm leading-6 text-muted-foreground">
+              Este módulo está em preparação e ainda não está disponível para utilização. A informação seguinte apresenta o âmbito em desenvolvimento, não funcionalidades já disponíveis.
+            </p>
+          )}
           <div className="flex justify-center pt-2">
             <ModuloCTA modulo={modulo} />
           </div>
@@ -90,7 +95,7 @@ export default function ModuloDetalhe() {
         {modulo.funcionalidades && (
           <section className="bg-secondary/30 border-t border-border">
             <div className="max-w-5xl mx-auto px-6 py-16">
-              <h2 className="text-2xl font-bold mb-8 text-center">{modulo.slug === 'inspect' ? 'Funcionalidades previstas' : 'Funcionalidades'}</h2>
+              <h2 className="text-2xl font-bold mb-8 text-center">{modulo.emPreparacao ? 'Âmbito funcional previsto' : 'Funcionalidades do módulo'}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {modulo.funcionalidades.map((f) => (
                   <Card key={f.titulo}>
@@ -109,7 +114,7 @@ export default function ModuloDetalhe() {
         {/* FLUXO */}
         {modulo.fluxo && (
           <section className="max-w-3xl mx-auto px-6 py-16 border-t border-border">
-            <h2 className="text-2xl font-bold mb-8 text-center">{modulo.slug === 'inspect' ? 'Fluxo previsto' : 'Fluxo típico'}</h2>
+            <h2 className="text-2xl font-bold mb-8 text-center">{modulo.emPreparacao ? 'Fluxo de utilização previsto' : 'Como funciona'}</h2>
             <ol className="space-y-4">
               {modulo.fluxo.map((p, i) => (
                 <li key={p.titulo} className="flex gap-4">
