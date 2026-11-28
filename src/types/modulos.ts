@@ -25,6 +25,8 @@ export interface Modulo {
   icone: string;
   tagline?: string;
   descricaoLonga?: string[];
+  /** Situações concretas que o módulo procura resolver; não são alegações de resultados garantidos. */
+  problemas?: string[];
   funcionalidades?: ModuloFeature[];
   fluxo?: ModuloFluxoPasso[];
   faq?: ModuloFAQ[];
