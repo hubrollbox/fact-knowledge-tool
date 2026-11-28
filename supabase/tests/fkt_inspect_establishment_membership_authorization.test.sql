@@ -169,22 +169,29 @@ RESET ROLE;
 -- Manager may revoke staff, but cannot revoke their own manager membership.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000003', true);
-SELECT lives_ok(
-  $$ UPDATE public.inspect_establishment_memberships
-     SET valid_until = now()
-     WHERE user_id = 'a1000000-0000-4000-8000-000000000004'
-       AND role = 'staff' AND valid_until IS NULL $$,
+UPDATE public.inspect_establishment_memberships
+SET valid_until = now()
+WHERE user_id = 'a1000000-0000-4000-8000-000000000004'
+  AND role = 'staff' AND valid_until IS NULL;
+SELECT is(
+  (SELECT valid_until IS NOT NULL
+   FROM public.inspect_establishment_memberships
+   WHERE user_id = 'a1000000-0000-4000-8000-000000000004'
+     AND role = 'staff'),
+  true,
   'Manager can terminate staff membership'
 );
+
+UPDATE public.inspect_establishment_memberships
+SET valid_until = now()
+WHERE user_id = 'a1000000-0000-4000-8000-000000000003'
+  AND role = 'manager' AND valid_until IS NULL;
 SELECT is(
-  (WITH revoked AS (
-     UPDATE public.inspect_establishment_memberships
-     SET valid_until = now()
-     WHERE user_id = 'a1000000-0000-4000-8000-000000000003'
-       AND role = 'manager' AND valid_until IS NULL
-     RETURNING id
-   ) SELECT count(*)::integer FROM revoked),
-  0,
+  (SELECT valid_until IS NULL
+   FROM public.inspect_establishment_memberships
+   WHERE user_id = 'a1000000-0000-4000-8000-000000000003'
+     AND role = 'manager'),
+  true,
   'Manager cannot revoke their own membership'
 );
 RESET ROLE;
