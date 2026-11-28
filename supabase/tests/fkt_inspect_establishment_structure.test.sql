@@ -5,7 +5,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(20);
+SELECT plan(21);
 
 SELECT ok(to_regclass('public.inspect_establishment_memberships') IS NOT NULL, 'Tabela de funções por estabelecimento existe');
 SELECT ok(to_regclass('public.inspect_areas') IS NOT NULL, 'Tabela de áreas existe');
@@ -76,6 +76,17 @@ SELECT ok(
      AND tablename IN ('inspect_establishment_memberships','inspect_areas','inspect_equipment')
      AND cmd='UPDATE'),
   'Cada tabela tem policy UPDATE'
+);
+
+SELECT ok(
+  (SELECT with_check LIKE '%workspace_role_for_current_user%'
+          AND with_check LIKE '%owner%'
+          AND with_check LIKE '%admin%'
+   FROM pg_policies
+   WHERE schemaname='public'
+     AND tablename='inspect_establishment_memberships'
+     AND cmd='INSERT'),
+  'Só owner/admin pode atribuir funções internas do estabelecimento'
 );
 
 SELECT ok(
