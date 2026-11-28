@@ -7,6 +7,14 @@ import { PublicHeader } from '@/components/layout/PublicHeader';
 import { ModuloIcon } from '@/components/modulos/ModuloIcon';
 import { useEffect } from 'react';
 
+const moduleThemeClasses: Record<string, string> = {
+  obras: 'fkt-works-theme',
+  juridico: 'fkt-lex-theme',
+  canil: 'fkt-vet-theme',
+  dev: 'fkt-dev-theme',
+  inspect: 'fkt-inspect-theme',
+};
+
 export default function ModulosHub() {
   useEffect(() => {
     document.title = 'Módulos — FKT';
@@ -29,7 +37,7 @@ export default function ModulosHub() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {modulos.map((mod) => (
             <Link key={mod.slug} to={`/modulos/${mod.slug}`} className="group">
-              <Card className={`h-full transition-all group-hover:shadow-md group-hover:border-primary/40 ${{ obras: 'fkt-works-theme', juridico: 'fkt-lex-theme', canil: 'fkt-vet-theme', dev: 'fkt-dev-theme', inspect: 'fkt-inspect-theme' }[mod.slug] ?? ''}`}>
+              <Card className={`h-full transition-all group-hover:shadow-md group-hover:border-primary/40 ${moduleThemeClasses[mod.slug] ?? ''}`}>
                 <CardHeader className="space-y-3">
                   <div className="flex items-center justify-between">
                     <ModuloIcon name={mod.icone} className="h-8 w-8 text-primary" />
