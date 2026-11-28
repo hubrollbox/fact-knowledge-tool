@@ -10,7 +10,7 @@ export default function Termos() {
         <p className="text-sm text-muted-foreground">Última atualização: 28 de novembro de 2026</p>
 
         <div className="prose prose-sm text-foreground space-y-4">
-          <p>Os presentes Termos e Condições regulam o acesso e a utilização da plataforma FKT — Factual Knowledge Tool. Ao criar uma conta ou utilizar uma área da plataforma sujeita a registo, o utilizador declara que leu e aceita estes termos. Se não concordar, não deverá utilizar essas áreas.</p>
+          <p>Os presentes Termos e Condições regulam o acesso e a utilização da plataforma FKT — Fatual Knowledge Tool. Ao criar uma conta ou utilizar uma área da plataforma sujeita a registo, o utilizador declara que leu e aceita estes termos. Se não concordar, não deverá utilizar essas áreas.</p>
 
           <h2 className="text-lg font-semibold">1. Identificação do responsável</h2>
           <p>A plataforma FKT é desenvolvida e explorada em nome individual por <strong>Bruno Miguel Pinto</strong>, com morada em Rua Brito Capelo, Edifício Diplomata, 4450-075 Matosinhos, Portugal.</p>
@@ -53,8 +53,8 @@ export default function Termos() {
           <p>Enquanto cumprir estes termos e as condições do plano aplicável, o utilizador dispõe de uma autorização de utilização limitada, não exclusiva, não transmissível e não sublicenciável, durante o período em que o acesso lhe for concedido. Não é permitido copiar, modificar, distribuir, comercializar, descompilar ou tentar obter o código-fonte da plataforma, excepto nos casos em que a lei não permita essa restrição ou exista autorização escrita do titular.</p>
 
           <h2 className="text-lg font-semibold">8. Funcionamento, alterações e disponibilidade</h2>
-          <p>O FKT pode ser actualizado, corrigido ou alterado para melhorar a segurança, corrigir erros, adaptar funcionalidades ou desenvolver os módulos. A organização e as funcionalidades podem variar consoante o módulo, o plano e a fase de desenvolvimento.</p>
-          <p>Serão feitos esforços razoáveis para manter a plataforma operacional, mas não é garantida disponibilidade contínua ou isenta de erros. Podem ocorrer interrupções por manutenção, actualizações, falhas técnicas, indisponibilidade de fornecedores externos ou acontecimentos fora do controlo razoável do responsável.</p>
+          <p>O FKT pode ser atualizado, corrigido ou alterado para melhorar a segurança, corrigir erros, adaptar funcionalidades ou desenvolver os módulos. A organização e as funcionalidades podem variar consoante o módulo, o plano e a fase de desenvolvimento.</p>
+          <p>Serão feitos esforços razoáveis para manter a plataforma operacional, mas não é garantida disponibilidade contínua ou isenta de erros. Podem ocorrer interrupções por manutenção, atualizações, falhas técnicas, indisponibilidade de fornecedores externos ou acontecimentos fora do controlo razoável do responsável.</p>
           <p>Quando uma alteração afete de forma relevante um serviço contratado, serão respeitados os deveres de informação e os direitos que resultem da legislação aplicável e das condições específicas desse serviço.</p>
 
           <h2 className="text-lg font-semibold">9. Suspensão ou cessação do acesso</h2>
@@ -63,15 +63,15 @@ export default function Termos() {
           <p>As condições de cancelamento de uma subscrição paga, incluindo eventuais efeitos sobre o acesso e a facturação, serão as apresentadas no momento da contratação, sem prejuízo dos direitos legais do utilizador.</p>
 
           <h2 className="text-lg font-semibold">10. Responsabilidade</h2>
-          <p>O FKT é uma ferramenta de apoio. O responsável pela plataforma não garante que a informação introduzida pelo utilizador esteja correcta, completa ou actualizada, nem que a utilização da plataforma produza um resultado profissional específico. A validação dos registos, a interpretação da informação e as decisões tomadas com base nela cabem ao utilizador ou aos profissionais competentes.</p>
-          <p>Na medida permitida pela lei, o responsável não responde por danos resultantes de utilização contrária a estes termos, de informação incorrecta ou incompleta fornecida pelo utilizador, de falhas em equipamentos ou serviços externos fora do seu controlo, ou da ausência de cópias de segurança que competisse ao utilizador manter.</p>
-          <p>Nada nestes termos exclui ou limita responsabilidade quando tal exclusão ou limitação seja proibida por lei, designadamente em caso de dolo ou culpa grave, nem prejudica direitos imperativos dos consumidores ou os meios legais de reacção por falta de conformidade de serviços digitais.</p>
+          <p>O FKT é uma ferramenta de apoio. O responsável pela plataforma não garante que a informação introduzida pelo utilizador esteja correta, completa ou atualizada, nem que a utilização da plataforma produza um resultado profissional específico. A validação dos registos, a interpretação da informação e as decisões tomadas com base nela cabem ao utilizador ou aos profissionais competentes.</p>
+          <p>Na medida permitida pela lei, o responsável não responde por danos resultantes de utilização contrária a estes termos, de informação incorreta ou incompleta fornecida pelo utilizador, de falhas em equipamentos ou serviços externos fora do seu controlo, ou da ausência de cópias de segurança que competisse ao utilizador manter.</p>
+          <p>Nada nestes termos exclui ou limita responsabilidade quando tal exclusão ou limitação seja proibida por lei, designadamente em caso de dolo ou culpa grave, nem prejudica direitos imperativos dos consumidores ou os meios legais de reação por falta de conformidade de serviços digitais.</p>
 
           <h2 className="text-lg font-semibold">11. Protecção de dados pessoais</h2>
           <p>O tratamento de dados pessoais no âmbito da utilização do FKT é descrito na <a href="/privacidade">Política de Privacidade</a>, que deve ser lida em conjunto com estes termos. A Política de Privacidade identifica as finalidades, os fundamentos, os prazos de conservação e os direitos dos titulares dos dados.</p>
 
           <h2 className="text-lg font-semibold">12. Alterações aos Termos e Condições</h2>
-          <p>Estes termos podem ser actualizados para reflectir alterações legais, técnicas, comerciais ou funcionais. A versão em vigor será disponibilizada nesta página, com indicação da data da última atualização. Quando a lei o exija ou a alteração afecte materialmente um contrato em curso, o utilizador será informado pelos meios adequados e serão respeitados os direitos aplicáveis.</p>
+          <p>Estes termos podem ser atualizados para reflectir alterações legais, técnicas, comerciais ou funcionais. A versão em vigor será disponibilizada nesta página, com indicação da data da última atualização. Quando a lei o exija ou a alteração afete materialmente um contrato em curso, o utilizador será informado pelos meios adequados e serão respeitados os direitos aplicáveis.</p>
 
           <h2 className="text-lg font-semibold">13. Lei aplicável e resolução de litígios</h2>
           <p>Estes termos regem-se pela lei portuguesa, sem prejuízo das normas imperativas que sejam aplicáveis ao utilizador. Quando o utilizador tenha a qualidade de consumidor, mantém o acesso aos meios de reclamação, resolução alternativa de litígios e tutela judicial que lhe sejam legalmente reconhecidos.</p>
