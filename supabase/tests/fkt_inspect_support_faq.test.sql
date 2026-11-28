@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(4);
+SELECT plan(5);
 
 SELECT ok(
   EXISTS (
@@ -26,9 +26,9 @@ SELECT ok(
 
 SELECT is(
   (SELECT count(*)::integer FROM public.fkt_support_faq
-   WHERE module='inspect' AND is_published),
-  7,
-  'seven verified Inspect FAQs are published'
+   WHERE module='inspect' AND is_published) >= 12,
+  true,
+  'at least twelve Inspect FAQs cover the approved digital HACCP scope'
 );
 
 SELECT ok(
@@ -36,11 +36,26 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module='inspect'
       AND question='O FKT Inspect já está disponível?'
-      AND answer ILIKE '%ainda não está disponível%'
-      AND answer ILIKE '%fundação de dados%'
+      AND answer ILIKE '%ainda não pode ser activado%'
+      AND answer ILIKE '%em desenvolvimento%'
       AND is_published
   ),
   'published Inspect availability FAQ clearly states that the module is not yet available'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fkt_support_faq
+    WHERE module='inspect'
+      AND question='Que trabalho pretende apoiar?'
+      AND answer ILIKE '%temperaturas%'
+      AND answer ILIKE '%higienização%'
+      AND answer ILIKE '%recepção de mercadorias%'
+      AND answer ILIKE '%rastreabilidade%'
+      AND answer ILIKE '%validades%'
+      AND is_published
+  ),
+  'published Inspect FAQ describes the full daily HACCP scope'
 );
 
 SELECT * FROM finish();
