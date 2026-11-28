@@ -29,7 +29,7 @@ export default function ModulosHub() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {modulos.map((mod) => (
             <Link key={mod.slug} to={`/modulos/${mod.slug}`} className="group">
-              <Card className="h-full transition-all group-hover:shadow-md group-hover:border-primary/40">
+              <Card className={`h-full transition-all group-hover:shadow-md group-hover:border-primary/40 ${{ obras: 'fkt-works-theme', juridico: 'fkt-lex-theme', canil: 'fkt-vet-theme', dev: 'fkt-dev-theme', inspect: 'fkt-inspect-theme' }[mod.slug] ?? ''}`}>
                 <CardHeader className="space-y-3">
                   <div className="flex items-center justify-between">
                     <ModuloIcon name={mod.icone} className="h-8 w-8 text-primary" />
