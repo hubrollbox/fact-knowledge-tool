@@ -172,3 +172,95 @@ All colors MUST be HSL.
   --sidebar-accent-foreground: 90 18% 88%;
   --sidebar-ring: 96 20% 48%;
 }
+
+/* Identidade cromática dos módulos FKT — aplicada apenas no contexto do módulo activo. */
+.fkt-works-theme {
+  --primary: 218 55% 27%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 218 30% 94%;
+  --secondary-foreground: 218 55% 24%;
+  --accent: 218 30% 94%;
+  --accent-foreground: 218 55% 24%;
+  --ring: 218 55% 27%;
+  --sidebar-primary: 218 55% 27%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 218 30% 90%;
+  --sidebar-accent-foreground: 218 55% 24%;
+  --sidebar-ring: 218 55% 27%;
+}
+
+.dark .fkt-works-theme {
+  --primary: 218 45% 58%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 218 28% 19%;
+  --secondary-foreground: 218 30% 90%;
+  --accent: 218 28% 19%;
+  --accent-foreground: 218 30% 90%;
+  --ring: 218 45% 58%;
+  --sidebar-primary: 218 45% 58%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 218 28% 19%;
+  --sidebar-accent-foreground: 218 30% 90%;
+  --sidebar-ring: 218 45% 58%;
+}
+
+.fkt-vet-theme {
+  --primary: 43 58% 31%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 43 35% 93%;
+  --secondary-foreground: 43 58% 25%;
+  --accent: 43 35% 93%;
+  --accent-foreground: 43 58% 25%;
+  --ring: 43 58% 31%;
+  --sidebar-primary: 43 58% 31%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 43 35% 89%;
+  --sidebar-accent-foreground: 43 58% 25%;
+  --sidebar-ring: 43 58% 31%;
+}
+
+.dark .fkt-vet-theme {
+  --primary: 43 52% 55%;
+  --primary-foreground: 0 0% 8%;
+  --secondary: 43 25% 19%;
+  --secondary-foreground: 43 35% 90%;
+  --accent: 43 25% 19%;
+  --accent-foreground: 43 35% 90%;
+  --ring: 43 52% 55%;
+  --sidebar-primary: 43 52% 55%;
+  --sidebar-primary-foreground: 0 0% 8%;
+  --sidebar-accent: 43 25% 19%;
+  --sidebar-accent-foreground: 43 35% 90%;
+  --sidebar-ring: 43 52% 55%;
+}
+
+.fkt-dev-theme {
+  --primary: 215 8% 29%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 215 8% 93%;
+  --secondary-foreground: 215 10% 22%;
+  --accent: 215 8% 93%;
+  --accent-foreground: 215 10% 22%;
+  --ring: 215 8% 29%;
+  --sidebar-primary: 215 8% 29%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 215 8% 88%;
+  --sidebar-accent-foreground: 215 10% 22%;
+  --sidebar-ring: 215 8% 29%;
+}
+
+.dark .fkt-dev-theme {
+  --primary: 215 7% 62%;
+  --primary-foreground: 0 0% 8%;
+  --secondary: 215 8% 19%;
+  --secondary-foreground: 215 8% 90%;
+  --accent: 215 8% 19%;
+  --accent-foreground: 215 8% 90%;
+  --ring: 215 7% 62%;
+  --sidebar-primary: 215 7% 62%;
+  --sidebar-primary-foreground: 0 0% 8%;
+  --sidebar-accent: 215 8% 19%;
+  --sidebar-accent-foreground: 215 8% 90%;
+  --sidebar-ring: 215 7% 62%;
+}
+
