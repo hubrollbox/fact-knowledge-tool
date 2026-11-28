@@ -24,12 +24,12 @@ type TicketEvent = { id: string; ticket_id: string; actor_id: string | null; eve
 
 const db = supabase as any;
 const modules: { value: ModuleKey; label: string; description: string }[] = [
-  { value: 'core', label: 'Geral / Plataforma', description: 'Conta, workspace, equipa, permissões e utilização da plataforma.' },
-  { value: 'works', label: 'FKT Works', description: 'Visitas de obra, ocorrências, fotografias, decisões e acções de fiscalização.' },
-  { value: 'lex', label: 'FKT Lex', description: 'Processos, factos, documentos, análise jurídica e prazos.' },
-  { value: 'vet', label: 'FKT Vet', description: 'Fichas de animais, historial sanitário, ninhadas e alojamento.' },
-  { value: 'dev', label: 'FKT Dev', description: 'Projectos, issues, documentação e decisões de arquitectura.' },
-  { value: 'inspect', label: 'FKT Inspect', description: 'HACCP diário em restauração: temperaturas, higienização, recepção, rastreabilidade, validades e acções correctivas.' },
+  { value: 'core', label: 'Geral / Plataforma', description: 'Conta, workspace, equipa, permissões e utilização da plataforma.', status: 'Base comum' },
+  { value: 'works', label: 'FKT Works', description: 'Visitas de obra, ocorrências, fotografias, decisões e ações de fiscalização.', status: 'Piloto fechado' },
+  { value: 'lex', label: 'FKT Lex', description: 'Processos, factos, documentos, análise jurídica e prazos.', status: 'Em preparação' },
+  { value: 'vet', label: 'FKT Vet', description: 'Fichas de animais, histórico sanitário, ninhadas e alojamento.', status: 'Em preparação' },
+  { value: 'dev', label: 'FKT Dev', description: 'Projetos, tarefas técnicas, documentação e decisões de arquitetura.', status: 'Em preparação' },
+  { value: 'inspect', label: 'FKT Inspect', description: 'Âmbito previsto de HACCP diário em restauração: temperaturas, higienização, receção, rastreabilidade, validades e ações corretivas.', status: 'Próximo MVP · ainda indisponível' },
 ];
 const statusLabels: Record<TicketStatus, string> = {
   open: 'Aberto', in_progress: 'Em análise', waiting_user: 'A aguardar resposta', resolved: 'Resolvido',
@@ -284,7 +284,7 @@ export default function AjudaSuporte() {
             <div className="space-y-2">
               <p className="text-sm font-medium text-primary">Uma plataforma. Uma forma organizada de trabalhar.</p>
               <h2 className="text-2xl font-semibold tracking-tight">Conheça o FKT</h2>
-              <p className="text-sm leading-6 text-muted-foreground">O FKT é uma plataforma única para organizar informação, registos, referências, decisões e acompanhamento de trabalho. O núcleo comum mantém o contexto e o histórico; as ferramentas especializadas adaptam-se às necessidades de cada organização.</p>
+              <p className="text-sm leading-6 text-muted-foreground">O FKT é uma plataforma modular para organizar informação, registos, referências, decisões e ações. O Core fornece a estrutura comum; cada módulo responde a uma área de trabalho. A disponibilidade não é igual em todos os módulos: consulte o respetivo estado antes de contar com uma funcionalidade.</p>
             </div>
             <div className="relative"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input className={inputClass + ' pl-9 py-3'} placeholder="Pesquise uma dúvida, tarefa ou funcionalidade…" value={query} onChange={event => { setQuery(event.target.value); setCategoryFilter('all'); }} /></div>
           </div>
@@ -311,6 +311,7 @@ export default function AjudaSuporte() {
                     <button key={item.value} onClick={() => { setModuleFilter(item.value); setCategoryFilter('all'); }} className={`flex min-h-32 flex-col items-start justify-between gap-4 rounded-lg border border-border border-l-4 p-4 text-left transition-shadow hover:shadow-sm ${moduleToneClass(item.value)}`}>
                       <span>
                         <span className="block font-semibold">{item.label}</span>
+                        <span className="mt-1 block text-[10px] font-semibold uppercase tracking-wide opacity-75">{item.status}</span>
                         <span className="mt-2 block text-sm opacity-80">{item.description}</span>
                       </span>
                       <span className="text-xs font-medium underline underline-offset-4">Consultar ajuda</span>
@@ -352,7 +353,7 @@ export default function AjudaSuporte() {
                   </details>
                 ))}
               </div>
-              {filteredFaqs.filter(faq => faq.is_published).length === 0 && <div className="rounded-lg border border-dashed border-border p-10 text-center"><BookOpen className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><p className="font-medium">Não encontrámos resultados.</p><p className="mt-1 text-sm text-muted-foreground">Experimente outros termos ou altere os filtros.</p></div>}
+              {filteredFaqs.filter(faq => faq.is_published).length === 0 && <div className="rounded-lg border border-dashed border-border p-10 text-center"><BookOpen className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><p className="font-medium">{moduleFilter !== 'all' && query.trim() === '' ? 'Ainda não existem respostas publicadas para esta área.' : 'Não encontrámos resultados.'}</p><p className="mt-1 text-sm text-muted-foreground">{moduleFilter !== 'all' && query.trim() === '' ? 'Pode consultar outra área ou enviar um pedido de suporte.' : 'Experimente outros termos ou altere os filtros.'}</p>{user && <button className={secondaryButton + ' mt-4'} onClick={() => { setTab('tickets'); setNewTicketOpen(true); }}>Criar pedido de suporte</button>}</div>}
             </div>
           )}
         </section>
