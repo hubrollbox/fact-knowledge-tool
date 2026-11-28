@@ -57,40 +57,40 @@ Cada policy resolve o workspace através da linha de `inspect_organisations` cuj
 
 A leitura da organização na subquery fica sujeita à policy própria da organização; não deve existir policy recursiva. Os testes devem confirmar esta composição com roles reais.
 
-## 4. GRANT mínimos
+## 4. GRANT mínimos efectivamente implementados
 
-Primeiro revogar privilégios existentes de `PUBLIC`, `anon` e `authenticated`. Depois:
+A migração `20261128184957_fkt_inspect_portfolio_permissions.sql` revoga primeiro todos os privilégios de `PUBLIC`, `anon` e `authenticated` nas cinco tabelas. Depois concede:
 
-- SELECT nas cinco tabelas para `authenticated`.
-- Sem privilégios de escrita em colunas de identidade, workspace, autoria ou timestamps gerados pelo servidor.
-- `inspect_organisations`: INSERT em `workspace_id, organisation_type, display_name, status`; UPDATE apenas `display_name, status`. A alteração de `organisation_type` fica reservada a uma operação de administração futura, não a um UPDATE de linha.
-- `inspect_parties`: INSERT/UPDATE em `inspect_organisation_id, party_type, display_name, legal_name, tax_country_code, tax_identifier, status`.
-- `inspect_clients`: INSERT/UPDATE em `inspect_organisation_id, display_name, external_reference, notes, status, party_id`.
-- `inspect_establishments`: INSERT/UPDATE em `inspect_organisation_id, display_name, activity_description, address_line, postal_code, locality, country_code, status, operator_party_id, operator_identification_status`. Não conceder edição directa de `operator_verified_at` e `operator_verified_by`; não existe ainda fluxo de verificação.
-- `inspect_client_establishments`: INSERT em `inspect_organisation_id, client_id, establishment_id`; UPDATE apenas de `valid_until`. O trigger define `valid_from`, instante de terminação e autoria.
-- Em todas as tabelas, nunca conceder INSERT/UPDATE de `id, created_at, created_by, updated_at, updated_by`; nem UPDATE de `workspace_id`.
-- Sem DELETE, TRUNCATE, REFERENCES ou TRIGGER para o cliente.
-- Sem GRANT para `anon` ou `PUBLIC`.
- 
-As listas acima foram confrontadas com as colunas existentes no schema remoto em 28/11/2026. A implementação ainda deve confirmar defaults e triggers após reconstrução local.
+- SELECT nas cinco tabelas a `authenticated`, sempre sujeito a RLS.
+- `inspect_organisations`: INSERT em `workspace_id, organisation_type, display_name`; UPDATE apenas `display_name`.
+- `inspect_parties`: sem INSERT ou UPDATE.
+- `inspect_clients`: INSERT em `inspect_organisation_id, display_name, external_reference`; UPDATE apenas `display_name`.
+- `inspect_establishments`: INSERT em `inspect_organisation_id, display_name, activity_description, address_line, locality`; UPDATE apenas `display_name`.
+- `inspect_client_establishments`: INSERT em `inspect_organisation_id, client_id, establishment_id`; UPDATE apenas `valid_until`.
+- Sem DELETE, TRUNCATE, REFERENCES ou TRIGGER para `authenticated`.
+- Sem privilégios para `anon` ou `PUBLIC`.
+
+Os IDs e os restantes campos não incluídos nestes GRANTs não podem ser escritos directamente pela API. A política RLS e os privilégios de coluna são controlos complementares: ambos têm de permitir a operação.
+
+Esta matriz é intencionalmente mais restrita do que a proposta conceptual anterior. Não anunciar escrita em parties, notas, estado, dados fiscais, dados completos do operador ou verificação: não está concedida nesta fase.
 
 ## 5. Testes pgTAP obrigatórios
 
-O teste `supabase/tests/fkt_inspect_portfolio_permissions.test.sql` cria fixtures para dois tenants e utilizadores owner, admin, editor, viewer e utilizador com memberships em dois workspaces. Testa:
+O teste `supabase/tests/fkt_inspect_portfolio_permissions.test.sql` cria fixtures para dois tenants e utilizadores owner, admin, editor, viewer e utilizador com memberships em dois workspaces. Na versão actual, cobre:
 
-1. Owner cria organização apenas no seu workspace com módulo Inspect.
-2. Admin/editor criam e actualizam clientes e estabelecimentos; parties mantêm-se read-only.
-3. Viewer lê mas não cria nem actualiza.
-4. Admin não consegue gerir `workspace_members`.
-5. Utilizador de workspace B não lê nem altera dados de A.
-6. Utilizador com memberships em A e B acede apenas às linhas de cada workspace em que é membro; a resolução não depende de `.maybeSingle()`.
-7. Payload com `inspect_organisation_id` de outro tenant é rejeitado.
-8. UPDATE exige SELECT policy e `WITH CHECK`.
-9. Não é possível alterar `workspace_id`, identidade ou autoria.
-10. A relação temporal só pode ser terminada, não reaberta nem reescrita.
-11. `anon` não tem privilégios nem acesso.
-12. Nenhuma das cinco tabelas tem policy ou privilégio DELETE.
-13. Regressão dos módulos Works, Lex, Vet e Dev.
+1. RLS activa nas cinco tabelas e ausência de policy DELETE.
+2. Ausência de privilégios de tabela para `anon`.
+3. Ausência de DELETE para `authenticated`.
+4. Protecção de colunas de tenant, verificação e início temporal.
+5. Criação da organização pelo owner e isolamento de duas organizações.
+6. Leitura pelo admin e criação de cliente.
+7. Actualização pelo editor e negação de escrita pelo viewer.
+8. Isolamento de leitura/escrita entre tenants.
+9. Utilizador com memberships múltiplas, com papéis distintos em cada workspace.
+10. Negação de gestão de `workspace_members` pelo admin.
+11. Criação de estabelecimento e relação cliente-estabelecimento.
+
+A cobertura de edição de todas as colunas, alteração de `valid_until`, negação explícita de escrita em parties, tentativa de alterar todas as colunas protegidas e regressão funcional completa dos restantes módulos ainda não está demonstrada por este teste. Não confundir o desenho pretendido com cobertura executada.
 
 ## 6. Limites e estado
 
