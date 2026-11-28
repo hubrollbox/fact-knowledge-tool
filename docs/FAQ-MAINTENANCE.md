@@ -8,7 +8,6 @@ As páginas públicas e a área Ajuda e Suporte devem usar a mesma descrição d
 
 - **FKT Works:** apresentar como piloto fechado; não sugerir inscrição ou acesso automático.
 - **FKT Lex, FKT Vet e FKT Dev:** apresentar como módulos em preparação enquanto não houver validação e disponibilização confirmadas.
-- **FKT Inspect:** identificar como próximo MVP prioritário, em desenvolvimento e ainda indisponível para utilização em produção.
 - **FKT Inspect:** apresentar como próximo MVP e indisponível para utilização em produção até conclusão dos fluxos, permissões, migrações e ativação.
 - **FKT Core:** explicar a estrutura comum sem lhe atribuir funcionalidades específicas que só existam num módulo.
 
@@ -25,7 +24,7 @@ Sempre que uma alteração afete um ecrã, percurso, botão, campo, permissão, 
 3. Actualizar, criar ou retirar de publicação as FAQ afetadas.
 4. Validar o percurso na aplicação; não basta confirmar que o componente existe no código.
 5. Registar na issue de desenvolvimento quais as FAQ revistas e quais foram alteradas.
-6. Só concluir a issue quando a documentação afectada estiver tratada ou explicitamente marcada como não aplicável.
+6. Só concluir a issue quando a documentação afetada estiver tratada ou explicitamente marcada como não aplicável.
 
 Se a alteração não afectar a experiência do utilizador, registar «Sem impacto nas FAQ» na issue.
 
