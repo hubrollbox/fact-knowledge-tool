@@ -50,7 +50,7 @@ Os nomes abaixo são candidatos alinhados com o modelo lógico. A migração dev
 | `inspect_establishments` | `id`, organização, `operator_party_id uuid nullable`, nome, morada estruturada, actividade, estado, timestamps | FK composta para party; índices por organização/estado |
 | `inspect_client_establishments` | `id`, organização, `client_id`, `establishment_id`, `valid_from timestamptz`, `valid_until timestamptz nullable`, estado, referência contratual opcional | FKs compostas; CHECK `valid_until > valid_from`; impedir sobreposição temporal para o mesmo par |
 
-**Regra temporal:** usar intervalos semiabertos `[valid_from, valid_until)`. Preferência por exclusion constraint GiST com `btree_gist`, mas a extensão não está instalada na BD remota observada. Validar a instalação na stack local e CI; se não for possível, implementar trigger transaccional com advisory lock e teste concorrente. Não avançar para produção com esta regra apenas na aplicação.
+**Regra temporal:** usar intervalos semiabertos `[valid_from, valid_until)`. A migração da Fase 2 instala `btree_gist` no schema `extensions` e usa uma exclusion constraint GiST para impedir sobreposições, incluindo concorrência. A extensão e a constraint constam do estado físico confirmado em 28/11/2026. Não substituir esta garantia por validação apenas na aplicação.
 
 ### 2.2. Modelos e critérios versionados
 
@@ -231,30 +231,15 @@ Esta extensão é **inventário candidato para revisão em #175**, não DDL apro
 A revisão #175 deve transformar este inventário numa especificação física completa e resolver cardinalidades, constraints, índices, RLS e testes antes de qualquer migração.
 
 
-## 11. Resultados da revisão da fundação — 28/11/2026
+## 11. Histórico da revisão inicial da fundação — 28/11/2026
 
-A migração de fundação cria quatro tabelas: `inspect_organisations`, `inspect_clients`, `inspect_establishments` e `inspect_client_establishments`. Não cria `inspect_parties` nem regista a entidade operadora do estabelecimento. O contrato físico deve, por isso, ser actualizado antes da migração de produção.
+**Nota histórica, já superada:** a primeira revisão deste contrato descrevia uma fundação com quatro tabelas e propunha criar `inspect_parties` e as ligações ao operador. Essa descrição deixou de corresponder ao estado implementado.
 
-A migração usa os valores `consultant`, `operator` e `hybrid` em `inspect_organisations.organisation_type`. Estes são os valores válidos do SQL actual. Uniformizar a documentação e não alterar os valores sem migração/testes e revisão do código consumidor.
+O estado físico posterior, confirmado na secção 14, inclui `inspect_parties`, `party_id` em clientes e `operator_party_id` em estabelecimentos. Não usar as propostas desta secção como tarefas pendentes nem gerar novas migrações para as repetir.
 
-### Alterações físicas candidatas a especificar
-1. Criar `inspect_parties`, com `id`, `inspect_organisation_id`, tipo, designação, estado e campos identificadores estritamente necessários; UNIQUE `(id, inspect_organisation_id)`.
-2. Adicionar `party_id` a `inspect_clients`, FK composta para party, com estratégia de migração compatível e sem inferir identidades legais a partir de nomes livres.
-3. Adicionar `operator_party_id` nullable a `inspect_establishments`, FK composta para party da mesma organização.
-4. Definir migração/reconciliação de registos existentes como pendente até confirmação; não inventar entidade operadora.
-5. Manter `inspect_client_establishments` como relação comercial/gestão de carteira, sem a tratar como prova de operador legal.
+Mantêm-se válidos os valores `consultant`, `operator` e `hybrid` em `inspect_organisations.organisation_type`. Não os alterar sem migração, testes e revisão do código consumidor.
 
-A fundação ainda não inclui o domínio HACCP operacional. As tabelas candidatas das secções anteriores devem ser convertidas em DDL apenas depois de resolvidas as decisões da secção 20 do modelo relacional e da matriz RLS.
-
-### Regras de dados a fechar
-- plano HACCP versionado com filhos ligados à versão publicada;
-- separação de configuração, tarefa prevista, execução e evento;
-- recepção com várias linhas/lotes;
-- rastreabilidade por eventos e relações de transformação tipadas;
-- validade como registo de abertura/preparação ligado a produto/lote e procedimento;
-- não conformidade central com origem tipada;
-- funções Inspect separadas dos papéis Core;
-- instante da recolha separado do instante de registo no servidor, quando forem admitidos registos retroactivos.
+A fundação da carteira não inclui o domínio HACCP operacional. Esse domínio continua a exigir DDL faseado, RLS/GRANT próprios e testes, conforme as secções seguintes e os documentos de arquitectura.
 
 
 ## 12. Decisões fechadas do modelo físico MVP
@@ -293,6 +278,8 @@ A validação dos perigos, limites, frequências, métodos, prazos e campos de r
 
 ## 14. Estado físico confirmado após a Fase 3 — 28/11/2026
 
-As tabelas de carteira `inspect_organisations`, `inspect_parties`, `inspect_clients`, `inspect_establishments` e `inspect_client_establishments` existem na BD remota única. As permissões da carteira foram aplicadas pela migração `20261128193443_fkt_inspect_portfolio_permissions`, após CI e revisão. `authenticated` tem apenas os grants por tabela/coluna descritos em `fkt-inspect-phase3-rls-design.md`, sujeitos a RLS; `anon`/`PUBLIC` não têm acesso; não há DELETE directo.
+As tabelas de carteira `inspect_organisations`, `inspect_parties`, `inspect_clients`, `inspect_establishments` e `inspect_client_establishments` existem na BD remota única. A migração remota está registada no histórico Supabase como `20261128193443_fkt_inspect_portfolio_permissions`; no repositório, o SQL correspondente está versionado como `20261128184957_fkt_inspect_portfolio_permissions.sql`. **Esta divergência de versões ainda precisa de reconciliação documental e técnica**: antes de qualquer `db push` ou nova sincronização, comparar o SQL aplicado com o ficheiro versionado e alinhar o histórico sem reaplicar a migração. Não assumir equivalência apenas pelo nome.
 
-O domínio operacional descrito nas secções anteriores continua por criar. Não inferir que o dicionário já corresponde ao schema remoto. A próxima implementação física depende do fecho da issue #175, da validação operacional #176 quando se definirem parâmetros concretos, e de migrações/testes locais/CI por fase. Não aplicar novas migrações remotas sem revisão e autorização explícita.
+A carteira tem RLS activa nas cinco tabelas; `authenticated` tem grants limitados por tabela/coluna, sujeitos a RLS; `anon`/`PUBLIC` não têm acesso; não há DELETE directo.
+
+O domínio operacional descrito nas secções anteriores continua por criar. Não inferir que o dicionário já corresponde ao schema remoto. A implementação física depende do trabalho técnico da issue #175, da validação operacional #176 para parâmetros concretos e de migrações/testes locais/CI por fase. Não aplicar novas migrações remotas sem revisão e autorização explícita.
