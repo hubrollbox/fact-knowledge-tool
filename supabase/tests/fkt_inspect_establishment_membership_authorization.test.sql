@@ -35,7 +35,7 @@ SELECT id, 'Estabelecimento de teste'
 FROM public.inspect_organisations
 WHERE workspace_id = 'b1000000-0000-4000-8000-000000000001';
 
-SELECT plan(12);
+SELECT plan(13);
 
 -- Only Core owner/admin can bootstrap the first manager.
 SET LOCAL ROLE authenticated;
@@ -48,6 +48,20 @@ SELECT lives_ok(
      JOIN public.inspect_establishments e ON e.inspect_organisation_id = io.id
      WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $$,
   'Core admin can appoint the first manager'
+);
+RESET ROLE;
+
+-- Once a manager exists, Core admin cannot appoint a second one.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000002', true);
+SELECT throws_ok(
+  $ INSERT INTO public.inspect_establishment_memberships
+       (inspect_organisation_id, establishment_id, user_id, role)
+     SELECT io.id, e.id, 'a1000000-0000-4000-8000-000000000005', 'manager'
+     FROM public.inspect_organisations io
+     JOIN public.inspect_establishments e ON e.inspect_organisation_id = io.id
+     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $,
+  '42501', NULL, 'Core admin cannot appoint a second active manager'
 );
 RESET ROLE;
 
@@ -149,12 +163,16 @@ SELECT lives_ok(
        AND role = 'staff' AND valid_until IS NULL $$,
   'Manager can terminate staff membership'
 );
-SELECT throws_ok(
-  $$ UPDATE public.inspect_establishment_memberships
+SELECT is(
+  (WITH revoked AS (
+     UPDATE public.inspect_establishment_memberships
      SET valid_until = now()
      WHERE user_id = 'a1000000-0000-4000-8000-000000000003'
-       AND role = 'manager' AND valid_until IS NULL $$,
-  '42501', NULL, 'Manager cannot revoke their own membership'
+       AND role = 'manager' AND valid_until IS NULL
+     RETURNING id
+   ) SELECT count(*)::integer FROM revoked),
+  0,
+  'Manager cannot revoke their own membership'
 );
 RESET ROLE;
 
