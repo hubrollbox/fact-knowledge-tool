@@ -35,7 +35,7 @@ SELECT id, 'Estabelecimento de teste'
 FROM public.inspect_organisations
 WHERE workspace_id = 'b1000000-0000-4000-8000-000000000001';
 
-SELECT plan(13);
+SELECT plan(14);
 
 -- Only Core owner/admin can bootstrap the first manager.
 SET LOCAL ROLE authenticated;
@@ -150,6 +150,19 @@ SELECT throws_ok(
      JOIN public.inspect_establishments e ON e.inspect_organisation_id = io.id
      WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $$,
   '42501', NULL, 'Staff cannot create areas'
+);
+RESET ROLE;
+
+DELETE FROM public.workspace_members
+WHERE workspace_id = 'b1000000-0000-4000-8000-000000000001'
+  AND user_id = 'a1000000-0000-4000-8000-000000000004';
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000004', true);
+SELECT is(
+  (SELECT count(*)::integer FROM public.inspect_areas),
+  0,
+  'Removing Core workspace membership revokes Inspect operational access'
 );
 RESET ROLE;
 
