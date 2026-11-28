@@ -44,6 +44,7 @@ export default function ModulosHub() {
                   <CardDescription>{mod.tagline ?? mod.descricao}</CardDescription>
                 </CardHeader>
                 <CardContent className="text-sm text-muted-foreground">
+                  {mod.problemas?.[0] && <p className="mb-3 leading-relaxed">{mod.problemas[0]}</p>}
                   {mod.funcionalidades?.slice(0, 3).map((f) => (
                     <div key={f.titulo} className="flex items-center gap-2 py-1">
                       <span className="h-1 w-1 rounded-full bg-muted-foreground/60" />

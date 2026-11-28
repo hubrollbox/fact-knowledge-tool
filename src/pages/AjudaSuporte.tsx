@@ -23,13 +23,13 @@ type SupportMessage = { id: string; ticket_id: string; author_id: string; body: 
 type TicketEvent = { id: string; ticket_id: string; actor_id: string | null; event_type: 'created' | 'status_changed'; old_status: TicketStatus | null; new_status: TicketStatus; created_at: string };
 
 const db = supabase as any;
-const modules: { value: ModuleKey; label: string }[] = [
-  { value: 'core', label: 'Geral / Plataforma' },
-  { value: 'works', label: 'FKT Works' },
-  { value: 'lex', label: 'FKT Lex' },
-  { value: 'vet', label: 'FKT Vet' },
-  { value: 'dev', label: 'FKT Dev' },
-  { value: 'inspect', label: 'FKT Inspect' },
+const modules: { value: ModuleKey; label: string; description: string }[] = [
+  { value: 'core', label: 'Geral / Plataforma', description: 'Conta, workspace, equipa, permissões e utilização da plataforma.' },
+  { value: 'works', label: 'FKT Works', description: 'Visitas de obra, ocorrências, fotografias, decisões e acções de fiscalização.' },
+  { value: 'lex', label: 'FKT Lex', description: 'Processos, factos, documentos, análise jurídica e prazos.' },
+  { value: 'vet', label: 'FKT Vet', description: 'Fichas de animais, historial sanitário, ninhadas e alojamento.' },
+  { value: 'dev', label: 'FKT Dev', description: 'Projectos, issues, documentação e decisões de arquitectura.' },
+  { value: 'inspect', label: 'FKT Inspect', description: 'HACCP diário em restauração: temperaturas, higienização, recepção, rastreabilidade, validades e acções correctivas.' },
 ];
 const statusLabels: Record<TicketStatus, string> = {
   open: 'Aberto', in_progress: 'Em análise', waiting_user: 'A aguardar resposta', resolved: 'Resolvido',
@@ -296,7 +296,7 @@ export default function AjudaSuporte() {
                 <div className="divide-y divide-border border-y border-border">
                   {modules.filter(item => item.value !== 'core').map(item => (
                     <button key={item.value} onClick={() => { setModuleFilter(item.value); setCategoryFilter('all'); }} className="flex w-full items-center justify-between gap-4 py-4 text-left hover:text-primary">
-                      <span><span className="block font-medium">{item.label}</span><span className="mt-1 block text-sm text-muted-foreground">{item.value === 'works' ? 'Acompanhamento de obras, diário, ocorrências e documentos.' : item.value === 'lex' ? 'Organização de processos, análise, fontes e prazos.' : item.value === 'vet' ? 'Fichas de animais, historial clínico e ninhadas.' : 'Projectos, issues e decisões de arquitectura.'}</span></span>
+                      <span><span className="block font-medium">{item.label}</span><span className="mt-1 block text-sm text-muted-foreground">{item.description}</span></span>
                       <span className="shrink-0 text-muted-foreground" aria-hidden="true">→</span>
                     </button>
                   ))}

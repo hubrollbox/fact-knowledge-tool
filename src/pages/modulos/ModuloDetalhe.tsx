@@ -71,6 +71,21 @@ export default function ModuloDetalhe() {
           </section>
         )}
 
+        {/* PROBLEMAS QUE O MÓDULO PROCURA RESOLVER */}
+        {modulo.problemas && modulo.problemas.length > 0 && (
+          <section className="max-w-3xl mx-auto px-6 py-12 border-t border-border">
+            <h2 className="text-2xl font-bold mb-6">Problemas que procura resolver</h2>
+            <ul className="space-y-3 text-muted-foreground leading-relaxed">
+              {modulo.problemas.map((problema) => (
+                <li key={problema} className="flex gap-3">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                  <span>{problema}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {/* FUNCIONALIDADES */}
         {modulo.funcionalidades && (
           <section className="bg-secondary/30 border-t border-border">
