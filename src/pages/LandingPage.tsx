@@ -90,7 +90,7 @@ export default function LandingPage() {
               Decisões com contexto.
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              O FKT é uma plataforma de trabalho estruturado que reúne módulos especializados numa base comum de organização, acesso e rastreabilidade.
+              O FKT é uma plataforma modular que ajuda profissionais e equipas a organizar informação, relacionar registos com as respetivas evidências e acompanhar decisões e ações. O Core fornece a base comum; cada módulo responde às necessidades de uma área de trabalho.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
               <Button asChild size="lg" className="w-full sm:w-auto">
@@ -109,7 +109,7 @@ export default function LandingPage() {
               <p className="text-xs uppercase tracking-wider text-muted-foreground">A plataforma</p>
               <h2 className="text-2xl md:text-3xl font-bold tracking-tight">O FKT Core</h2>
               <p className="text-muted-foreground leading-relaxed">
-                O Core é a base comum da plataforma. Dá estrutura ao workspace, à equipa, às permissões e à forma como cada módulo é utilizado, sem misturar os dados e os processos próprios de cada área.
+                O FKT Core é a estrutura comum da plataforma: organiza a conta e o workspace principal, gere os acessos e dá suporte aos módulos. Cada módulo mantém os seus próprios processos e dados, sem os misturar com os das restantes áreas.
               </p>
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -130,7 +130,7 @@ export default function LandingPage() {
           <div className="max-w-4xl mx-auto text-center space-y-5">
             <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Uma experiência comum, com módulos independentes</h2>
             <p className="text-muted-foreground leading-relaxed">
-              A conta utiliza um workspace principal e seleciona um módulo de cada vez. A navegação e a gestão do espaço são comuns; as funcionalidades e os dados de cada módulo mantêm-se separados.
+              Cada conta utiliza um workspace principal e tem um módulo ativo de cada vez. É possível mudar o módulo ativo, mas os dados e os processos específicos de cada área mantêm-se separados. A disponibilidade depende do estado de cada módulo e das permissões atribuídas.
             </p>
           </div>
         </section>
@@ -141,7 +141,7 @@ export default function LandingPage() {
               <p className="text-xs uppercase tracking-wider text-muted-foreground">Áreas de aplicação</p>
               <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Módulos FKT</h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
-                Cada módulo tem uma página própria, onde são explicadas as suas funcionalidades, o seu âmbito e o seu estado de desenvolvimento.
+                Consulte a página de cada módulo para conhecer o problema a que responde, o âmbito funcional e o respetivo estado de desenvolvimento. Quando um módulo ainda está em preparação, o conteúdo descreve objetivos e funcionalidades previstos, não capacidades disponíveis.
               </p>
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
