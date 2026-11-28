@@ -1,6 +1,9 @@
 -- FKT Inspect — operational foundation: establishment team, areas and equipment.
 -- Repository/CI migration only. Do not apply to the remote project without explicit approval.
 
+-- btree_gist is installed in extensions by the Inspect portfolio migration.
+SET search_path TO public, extensions;
+
 CREATE TABLE public.inspect_establishment_memberships (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   inspect_organisation_id uuid NOT NULL,
@@ -299,3 +302,5 @@ COMMENT ON TABLE public.inspect_areas IS
   'Áreas físicas de um estabelecimento Inspect; códigos únicos por estabelecimento.';
 COMMENT ON TABLE public.inspect_equipment IS
   'Equipamentos de um estabelecimento Inspect, opcionalmente associados a uma área do mesmo estabelecimento.';
+
+RESET search_path;
