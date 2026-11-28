@@ -3504,6 +3504,289 @@ export type Database = {
         Relationships: []
       }
     }
+      inspect_client_establishments: {
+        Row: {
+          client_id: string
+          created_at: string
+          created_by: string
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          updated_at: string
+          updated_by: string | null
+          valid_from: string
+          valid_until: string | null
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          created_by?: string
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          updated_at?: string
+          updated_by?: string | null
+          valid_from?: string
+          valid_until?: string | null
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          created_by?: string
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          valid_from?: string
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_client_establishments_client_org_fk"
+            columns: ["client_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_clients"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+          {
+            foreignKeyName: "inspect_client_establishments_establishment_org_fk"
+            columns: ["establishment_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_establishments"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_clients: {
+        Row: {
+          created_at: string
+          created_by: string
+          display_name: string
+          external_reference: string | null
+          id: string
+          inspect_organisation_id: string
+          notes: string | null
+          party_id: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          display_name: string
+          external_reference?: string | null
+          id?: string
+          inspect_organisation_id: string
+          notes?: string | null
+          party_id?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          display_name?: string
+          external_reference?: string | null
+          id?: string
+          inspect_organisation_id?: string
+          notes?: string | null
+          party_id?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_clients_inspect_organisation_id_fkey"
+            columns: ["inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_organisations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inspect_clients_party_org_fk"
+            columns: ["party_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_parties"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_establishments: {
+        Row: {
+          activity_description: string | null
+          address_line: string | null
+          country_code: string
+          created_at: string
+          created_by: string
+          display_name: string
+          id: string
+          inspect_organisation_id: string
+          locality: string | null
+          operator_identification_status: string
+          operator_party_id: string | null
+          operator_verified_at: string | null
+          operator_verified_by: string | null
+          postal_code: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          activity_description?: string | null
+          address_line?: string | null
+          country_code?: string
+          created_at?: string
+          created_by?: string
+          display_name: string
+          id?: string
+          inspect_organisation_id: string
+          locality?: string | null
+          operator_identification_status?: string
+          operator_party_id?: string | null
+          operator_verified_at?: string | null
+          operator_verified_by?: string | null
+          postal_code?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          activity_description?: string | null
+          address_line?: string | null
+          country_code?: string
+          created_at?: string
+          created_by?: string
+          display_name?: string
+          id?: string
+          inspect_organisation_id?: string
+          locality?: string | null
+          operator_identification_status?: string
+          operator_party_id?: string | null
+          operator_verified_at?: string | null
+          operator_verified_by?: string | null
+          postal_code?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_establishments_inspect_organisation_id_fkey"
+            columns: ["inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_organisations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inspect_establishments_operator_party_org_fk"
+            columns: ["operator_party_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_parties"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_organisations: {
+        Row: {
+          created_at: string
+          created_by: string
+          display_name: string
+          id: string
+          organisation_type: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          display_name: string
+          id?: string
+          organisation_type: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          display_name?: string
+          id?: string
+          organisation_type?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_organisations_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inspect_parties: {
+        Row: {
+          created_at: string
+          created_by: string
+          display_name: string
+          id: string
+          inspect_organisation_id: string
+          legal_name: string | null
+          party_type: string
+          status: string
+          tax_country_code: string | null
+          tax_identifier: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          display_name: string
+          id?: string
+          inspect_organisation_id: string
+          legal_name?: string | null
+          party_type: string
+          status?: string
+          tax_country_code?: string | null
+          tax_identifier?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          display_name?: string
+          id?: string
+          inspect_organisation_id?: string
+          legal_name?: string | null
+          party_type?: string
+          status?: string
+          tax_country_code?: string | null
+          tax_identifier?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_parties_inspect_organisation_id_fkey"
+            columns: ["inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_organisations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     Views: {
       user_oauth_credentials_safe: {
         Row: {
