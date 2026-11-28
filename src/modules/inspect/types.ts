@@ -21,6 +21,7 @@ type InspectEstablishment = {
 type InspectClientEstablishment = {
   id: string; inspect_organisation_id: string; client_id: string; establishment_id: string;
   valid_from: string; valid_until: string | null; created_at: string; created_by: string;
+  updated_at: string; updated_by: string | null;
 };
 type Table<Row, Insert, Update> = { Row: Row; Insert: Insert; Update: Update; Relationships: [] };
 type InspectDatabase = {
