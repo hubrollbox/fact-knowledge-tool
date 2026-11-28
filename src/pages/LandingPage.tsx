@@ -34,6 +34,7 @@ const modules = [
     problem: 'Evita perder o contexto entre o registo no terreno e o seguimento no escritório.',
     status: 'Piloto fechado',
     icon: HardHat,
+    themeClass: 'fkt-works-theme',
     href: '/modulos/obras',
   },
   {
@@ -42,6 +43,7 @@ const modules = [
     problem: 'Ajuda a perceber em que factos e fontes assenta cada análise e decisão.',
     status: 'Em preparação',
     icon: FileText,
+    themeClass: 'fkt-lex-theme',
     href: '/modulos/juridico',
   },
   {
@@ -50,22 +52,25 @@ const modules = [
     problem: 'Reduz a fragmentação do historial de cada animal entre registos e documentos.',
     status: 'Em preparação',
     icon: Dog,
+    themeClass: 'fkt-vet-theme',
     href: '/modulos/canil',
   },
   {
     name: 'FKT Dev',
-    description: 'Mantém issues, documentação e decisões técnicas ligadas ao contexto do projecto.',
+    description: 'Mantém issues, documentação e decisões técnicas ligadas ao contexto do projeto.',
     problem: 'Evita que decisões técnicas fiquem isoladas de tarefas, mensagens e documentação.',
     status: 'Em preparação',
     icon: Code,
+    themeClass: 'fkt-dev-theme',
     href: '/modulos/dev',
   },
   {
     name: 'FKT Inspect',
-    description: 'Organização digital dos controlos HACCP diários: temperaturas, higienização, recepção, validades e acções correctivas.',
+    description: 'Âmbito previsto de gestão digital diária do HACCP: temperaturas, higienização, receção, validades e ações corretivas.',
     problem: 'Reduz a dispersão dos registos HACCP e facilita o acompanhamento dos desvios e responsáveis.',
-    status: 'Próximo MVP',
+    status: 'Próximo MVP · em desenvolvimento',
     icon: ClipboardCheck,
+    themeClass: 'fkt-inspect-theme',
     href: '/modulos/inspect',
   },
 ];
@@ -145,8 +150,8 @@ export default function LandingPage() {
               </p>
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {modules.map(({ name, description, problem, status, icon: Icon, href }) => (
-                <article key={name} className="flex flex-col rounded-lg border border-border bg-card p-6">
+              {modules.map(({ name, description, problem, status, icon: Icon, href, themeClass }) => (
+                <article key={name} className={`flex flex-col rounded-lg border border-border bg-card p-6 ${themeClass}`}>
                   <div className="inline-flex items-center justify-center h-10 w-10 rounded-md bg-primary text-primary-foreground mb-4">
                     <Icon className="h-5 w-5" />
                   </div>
