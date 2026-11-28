@@ -69,13 +69,13 @@ export const modulos: Modulo[] = [
     fluxo: [
       { titulo: 'Cria o dossier', descricao: 'Define título, assunto e cliente (opcional).' },
       { titulo: 'Adiciona factos e documentos', descricao: 'Carrega ficheiros e regista factos relevantes.' },
-      { titulo: 'Estrutura o FIRAC', descricao: 'Define tarefas técnicas, regras e aplicações ligadas a factos.' },
+      { titulo: 'Estrutura o FIRAC', descricao: 'Define a questão jurídica, as regras aplicáveis e a aplicação aos factos.' },
       { titulo: 'Acompanha prazos', descricao: 'Usa o Planner para próximas ações e prazos.' },
       { titulo: 'Conclui e arquiva', descricao: 'Fecha conclusões, exporta relatório, arquiva.' },
     ],
     faq: [
       { q: 'Posso usar sem clientes?', a: 'Sim. O cliente é opcional em cada dossier.' },
-      { q: 'É um produto de aconselhamento jurídico?', a: 'Não. É uma ferramenta de organização fatual. Não substitui advogados.' },
+      { q: 'É um produto de aconselhamento jurídico?', a: 'Não. É uma ferramenta de organização factual. Não substitui o trabalho de um advogado.' },
     ],
   },
   {
@@ -118,14 +118,14 @@ export const modulos: Modulo[] = [
   {
     slug: 'dev',
     nome: 'FKT Dev',
-    descricao: 'Projectos, tarefas técnicas e decisões técnicas',
+    descricao: 'Projetos, tarefas técnicas e decisões técnicas',
     icone: 'Code',
     destaque: 'Em preparação',
     emPreparacao: true,
     tagline: 'Decisões técnicas documentadas, projetos sob controlo.',
     problemas: [
       'Decisões técnicas perdem contexto entre tarefas técnicas, mensagens e documentos.',
-      'Projectos e tarefas acompanhados em ferramentas separadas.',
+      'Projetos e tarefas acompanhados em ferramentas separadas.',
       'Dificuldade em perceber por que razão uma opção foi tomada e que impacto teve.',
     ],
     rotaPrincipal: '/dev',
@@ -134,7 +134,7 @@ export const modulos: Modulo[] = [
       'Tudo num formato leve, sem a complexidade de ferramentas pesadas de gestão de projetos.',
     ],
     funcionalidades: [
-      { icone: 'FolderGit2', titulo: 'Projectos', descricao: 'Organiza trabalho por projeto com contexto e estado.' },
+      { icone: 'FolderGit2', titulo: 'Projetos', descricao: 'Organiza trabalho por projeto com contexto e estado.' },
       { icone: 'GitPullRequest', titulo: 'Tarefas técnicas', descricao: 'Regista bugs, tarefas e melhorias.' },
       { icone: 'BookOpen', titulo: 'ADRs', descricao: 'Architectural Decision Records com contexto e consequências.' },
       { icone: 'ListChecks', titulo: 'Planner', descricao: 'Próximas ações por projeto, sem fricção.' },
@@ -148,7 +148,7 @@ export const modulos: Modulo[] = [
       { titulo: 'Mantém Planner ativo', descricao: 'Próxima ação sempre visível.' },
     ],
     faq: [
-      { q: 'Substitui o GitHub Tarefas técnicas?', a: 'Não. Complementa com decisões e contexto interno.' },
+      { q: 'Substitui o GitHub Issues?', a: 'Não. Complementa com decisões e contexto interno.' },
       { q: 'Suporta Markdown?', a: 'Sim, na maioria dos campos longos.' },
     ],
   },
@@ -176,7 +176,7 @@ export const modulos: Modulo[] = [
       { icone: 'ClipboardList', titulo: 'Plano HACCP e procedimentos', descricao: 'Organização dos perigos, medidas de controlo, procedimentos e documentos aplicáveis a cada estabelecimento.' },
       { icone: 'Thermometer', titulo: 'Temperaturas e equipamentos', descricao: 'Registos associados a equipamentos, horários, responsáveis e limites definidos no plano do estabelecimento.' },
       { icone: 'SprayCan', titulo: 'Higienização', descricao: 'Plano de limpeza por zona, tarefa, frequência, produto e confirmação de execução.' },
-      { icone: 'PackageCheck', titulo: 'Recepção e rastreabilidade', descricao: 'Registo de fornecedores, produtos, lotes, validades e controlos efectuados na receção.' },
+      { icone: 'PackageCheck', titulo: 'Receção e rastreabilidade', descricao: 'Registo de fornecedores, produtos, lotes, validades e controlos efectuados na receção.' },
       { icone: 'CalendarClock', titulo: 'Validades e conservação', descricao: 'Acompanhamento de produtos abertos ou preparados, datas e identificação.' },
       { icone: 'ListChecks', titulo: 'Desvios e ações corretivas', descricao: 'Registo de ocorrências, responsáveis, prazos, medidas tomadas e verificação.' },
       { icone: 'ClipboardCheck', titulo: 'Auditorias e histórico', descricao: 'Consulta estruturada de registos, evidências, auditorias e relatórios.' },
@@ -185,7 +185,7 @@ export const modulos: Modulo[] = [
       { titulo: 'Configura o estabelecimento', descricao: 'Regista equipamentos, zonas, procedimentos e parâmetros definidos no plano HACCP.' },
       { titulo: 'Executa os controlos do dia', descricao: 'A equipa consulta e regista temperaturas, higienização, recepções e outros controlos aplicáveis.' },
       { titulo: 'Regista desvios', descricao: 'Quando existe um desvio, fica associado ao registo, ao responsável e à ação necessária.' },
-      { titulo: 'Acompanha a correcção', descricao: 'O responsável acompanha prazos, medidas tomadas e verificação posterior.' },
+      { titulo: 'Acompanha a correção', descricao: 'O responsável acompanha prazos, medidas tomadas e verificação posterior.' },
       { titulo: 'Consulta o histórico', descricao: 'A gerência e o profissional responsável consultam registos, documentos e evidências.' },
     ],
     faq: [
