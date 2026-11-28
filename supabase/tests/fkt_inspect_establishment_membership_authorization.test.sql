@@ -55,12 +55,12 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000002', true);
 SELECT throws_ok(
-  $ INSERT INTO public.inspect_establishment_memberships
+  $$ INSERT INTO public.inspect_establishment_memberships
        (inspect_organisation_id, establishment_id, user_id, role)
      SELECT io.id, e.id, 'a1000000-0000-4000-8000-000000000005', 'manager'
      FROM public.inspect_organisations io
      JOIN public.inspect_establishments e ON e.inspect_organisation_id = io.id
-     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $,
+     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $$,
   '42501', NULL, 'Core admin cannot appoint a second active manager'
 );
 RESET ROLE;
