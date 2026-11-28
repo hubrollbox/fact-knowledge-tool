@@ -1,6 +1,6 @@
 # FKT Inspect — desenho de permissões da carteira (Fase 3)
 
-**Estado:** desenho revisto contra o Core remoto; migração SQL e testes pgTAP ainda não criados.
+**Estado:** primeira implementação SQL e teste pgTAP criados na branch `feat/inspect-phase3-rls-implementation`; aguardam CI, revisão e merge. Não aplicados remotamente.
 **Projecto:** `gllrqrqonwuacjxbtgnp`.
 **Dependência:** Fases 1 e 2 aplicadas e sincronizadas em 28/11/2026.
 
@@ -19,17 +19,23 @@
   - `private.workspace_can_manage_members(_ws uuid)`: apenas owner.
 - `workspace_members` permite memberships em vários workspaces por utilizador; a chave única é `(workspace_id,user_id)`. A autorização tem de ser resolvida por workspace da própria organização, nunca por uma consulta global `.maybeSingle()`.
 
-## 2. Matriz de autorização
+## 2. Matriz de autorização da primeira entrega
 
 | Tabela | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|
-| `inspect_organisations` | qualquer membro do workspace | owner do workspace Inspect | owner/admin, campos não estruturais | negado |
-| `inspect_parties` | qualquer membro | owner/admin/editor | owner/admin/editor, campos de negócio | negado |
-| `inspect_clients` | qualquer membro | owner/admin/editor | owner/admin/editor, campos de negócio | negado |
-| `inspect_establishments` | qualquer membro | owner/admin/editor | owner/admin/editor, campos de negócio não verificados | negado |
-| `inspect_client_establishments` | qualquer membro | owner/admin/editor | owner/admin/editor, apenas `valid_until` | negado |
+| `inspect_organisations` | membro do workspace | owner do workspace Inspect | owner/admin: `display_name` | negado |
+| `inspect_parties` | membro do workspace | reservado | reservado | negado |
+| `inspect_clients` | membro do workspace | owner/admin/editor: `display_name, external_reference` | owner/admin/editor: `display_name` | negado |
+| `inspect_establishments` | membro do workspace | owner/admin/editor: campos usados pela interface actual | owner/admin/editor: `display_name` | negado |
+| `inspect_client_establishments` | membro do workspace | owner/admin/editor: FKs da relação | owner/admin/editor: `valid_until` | negado |
 
-O papel admin não passa a gerir `workspace_members`: a regra Core mantém-se exclusiva do owner. Viewer só consulta. Os papéis operacionais HACCP (gerente, responsável HACCP, colaborador) não são definidos nesta fase.
+A primeira implementação é deliberadamente mais restrita do que a matriz conceptual original:
+- Não permite escrita em `inspect_parties`, pois a interface actual não tem fluxo de gestão de entidades fiscais.
+- Não permite edição de notas, referências, estado, dados fiscais, dados do operador ou verificação ainda sem fluxo de produto.
+- Não permite alterar organização, tenant, autoria, timestamps ou início da relação.
+- Não concede DELETE.
+- Admin não recebe gestão de `workspace_members`; essa capacidade continua exclusiva do owner Core.
+- Os papéis operacionais HACCP não são definidos nesta fase.
 
 ## 3. Desenho das policies
 
@@ -70,7 +76,7 @@ As listas acima foram confrontadas com as colunas existentes no schema remoto em
 
 ## 5. Testes pgTAP obrigatórios
 
-Criar fixtures para duas organizações e utilizadores owner, admin, editor, viewer e utilizador sem membership. Testar:
+O teste `supabase/tests/fkt_inspect_portfolio_permissions.test.sql` cria fixtures para dois tenants e utilizadores owner, admin, editor, viewer e utilizador com memberships em dois workspaces. Testa:
 
 1. Owner cria organização apenas no seu workspace com módulo Inspect.
 2. Admin/editor criam e actualizam parties, clientes e estabelecimentos.
@@ -90,9 +96,10 @@ Criar fixtures para duas organizações e utilizadores owner, admin, editor, vie
 
 - As Fases 1 e 2 foram aplicadas no Supabase remoto através de migrações registadas com versões `20261128182654`, `20261128182700` e `20261128182705`.
 - Os ficheiros em `supabase/migrations` foram alinhados com essas versões no repositório.
-- Não aplicar esta Fase 3 até a migração ser criada pela Supabase CLI, validada em reset local e coberta pelos testes pgTAP.
-- Nesta sessão não existe checkout local nem Supabase CLI disponível; não se deve inventar um timestamp nem simular a geração oficial da migração.
-- Não aplicar GRANT ou policies remotamente antes de CI verde e revisão.
+- A primeira implementação da Fase 3 existe na branch `feat/inspect-phase3-rls-implementation`; ainda não foi validada em CI nem aplicada remotamente.
+- Não aplicar esta Fase 3 até a migração ser reconstruída localmente, os testes pgTAP passarem e a PR ser revista/mergeada.
+- A migração foi versionada na branch com timestamp UTC obtido nesta sessão. O pipeline Supabase Database Tests deve confirmar a reconstrução local e os testes.
+- Não aplicar GRANT ou policies remotamente antes de CI verde, revisão e autorização explícita.
 
 
 ## 7. FAQ pública e sincronização
