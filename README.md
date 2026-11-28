@@ -25,7 +25,7 @@ A aplicação partilha capacidades transversais, cuja utilização depende do m�
 | **FKT Lex** | Em preparação | Processos, documentos, prazos e análise jurídica estruturada, incluindo FIRAC. |
 | **FKT Vet** | Em preparação | Animais, registos sanitários, ninhadas, agenda e reservas de alojamento. |
 | **FKT Dev** | Em preparação | Projetos, issues e decisões técnicas (ADRs). |
-| **FKT Inspect** | Fundação de dados, primeira interface de carteira e integração de FAQ implementadas no repositório; testes CI aprovados no commit de referência, ainda não activável em produção | Gestão de clientes, estabelecimentos e relações históricas como primeira etapa do MVP de auditorias de segurança alimentar. |
+| **FKT Inspect** | Fases físicas 1 e 2 aplicadas no Supabase remoto; carteira ainda fechada por RLS até à Fase 3 | HACCP digital completo para restauração: plano e procedimentos, registos operacionais, rastreabilidade, não conformidades, acções correctivas, auditorias e histórico. |
 
 A existência de código, rotas ou FAQ para um módulo não significa que esteja concluído, validado ou disponível para utilização geral. O FKT Works é o módulo escolhido para o primeiro piloto comercial.
 
@@ -131,6 +131,8 @@ Estes comandos actuam sobre a instância local. Não substituem a verificação 
 - [FKT Inspect — modelo de dados e segurança](docs/architecture/fkt-inspect-data-model-security.md) — modelo lógico, acesso externo, RLS, Storage e testes obrigatórios.
 - [FKT Inspect — matriz de permissões externas](docs/architecture/fkt-inspect-external-access-permissions-matrix.md) — permissões por auditoria, estados, convites e partilha de ficheiros.
 - [FKT Inspect — modelo relacional lógico](docs/architecture/fkt-inspect-relational-model.md) — entidades, relações, constraints, RLS, Storage e testes pgTAP propostos.
+- [FKT Inspect — plano de migrações físicas](docs/architecture/fkt-inspect-migration-phasing.md) — estado das migrações aplicadas e fases seguintes.
+- [FKT Inspect — desenho de permissões da carteira](docs/architecture/fkt-inspect-phase3-rls-design.md) — matriz owner/admin/editor/viewer e GRANT/RLS da Fase 3.
 - [FKT Inspect — contrato físico de dados](docs/architecture/fkt-inspect-physical-data-contract.md) — inventário de tabelas/colunas, tipos, constraints, índices, GRANT, RLS e sequência de migrações.
 - [FKT Inspect — interface de carteira](src/modules/inspect/pages/InspectDashboard.tsx) — primeira interface para organização, clientes, estabelecimentos e histórico de associações; acesso ainda não activado no selector geral.
 - [FKT Inspect — identidade visual](src/index.css) — tema verde tropa escuro aplicado apenas ao módulo Inspect.
