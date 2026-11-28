@@ -108,6 +108,10 @@ A Fase 1 está validada em CI PostgreSQL/pgTAP. As Fases 2 e 3 continuam por imp
 - pgTAP confirma as 42 asserções da fundação e a suite RLS separada.
 
 ### Fase 2
+- Reutilizar `private.inspect_set_actor_fields()` para autoria server-side na tabela de relações.
+- Trigger de imutabilidade: identidade da relação e `valid_from` não mudam; uma relação activa só transita uma vez para terminada; uma relação terminada é imutável.
+- O instante de terminação é gerado pelo servidor com `clock_timestamp()`, nunca pelo browser.
+- A query da interface deve distinguir erro de carregamento de lista vazia; tipos devem ser gerados/alinhados com `updated_at` e `updated_by`.
 - FKs compostas rejeitam mistura de tenants.
 - Períodos inválidos rejeitados.
 - Sobreposição rejeitada.
