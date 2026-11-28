@@ -1,6 +1,6 @@
 # Manutenção das FAQ FKT
 
-As FAQ são documentação funcional da plataforma. Não devem ser actualizadas apenas quando alguém detecta uma resposta errada: devem ser revistas sempre que o produto muda.
+As FAQ são documentação funcional da plataforma. Não devem ser atualizadas apenas quando alguém detecta uma resposta errada: devem ser revistas sempre que o produto muda.
 
 ## Revisão editorial das páginas públicas
 
@@ -13,18 +13,18 @@ As páginas públicas e a área Ajuda e Suporte devem usar a mesma descrição d
 
 Em cada revisão pública, confirmar a página inicial, o catálogo de módulos, as páginas individuais, o início de sessão, os preços, a Ajuda e Suporte, os Termos, a Política de Privacidade e a Licença.
 
-Não actualizar datas de revisão de FAQ nem datas de documentos legais sem revisão efectiva. Dados de identificação, contactos, fornecedores, regiões de alojamento, fundamentos jurídicos, prazos de conservação e condições comerciais exigem confirmação documental; não devem ser inferidos a partir do código da interface.
+Não atualizar datas de revisão de FAQ nem datas de documentos legais sem revisão efetiva. Dados de identificação, contactos, fornecedores, regiões de alojamento, fundamentos jurídicos, prazos de conservação e condições comerciais exigem confirmação documental; não devem ser inferidos a partir do código da interface.
 
 ## Regra obrigatória para alterações ao produto
 
-Sempre que uma alteração afecte um ecrã, percurso, botão, campo, permissão, estado, pesquisa, relatório, integração ou comportamento de um módulo:
+Sempre que uma alteração afete um ecrã, percurso, botão, campo, permissão, estado, pesquisa, relatório, integração ou comportamento de um módulo:
 
 1. Identificar as FAQ relacionadas com o fluxo alterado.
-2. Confirmar se a resposta continua correcta na versão que vai ser publicada.
-3. Actualizar, criar ou retirar de publicação as FAQ afectadas.
+2. Confirmar se a resposta continua correta na versão que vai ser publicada.
+3. Actualizar, criar ou retirar de publicação as FAQ afetadas.
 4. Validar o percurso na aplicação; não basta confirmar que o componente existe no código.
 5. Registar na issue de desenvolvimento quais as FAQ revistas e quais foram alteradas.
-6. Só concluir a issue quando a documentação afectada estiver tratada ou explicitamente marcada como não aplicável.
+6. Só concluir a issue quando a documentação afetada estiver tratada ou explicitamente marcada como não aplicável.
 
 Se a alteração não afectar a experiência do utilizador, registar «Sem impacto nas FAQ» na issue.
 
@@ -44,23 +44,23 @@ A revisão mensal é uma rede de segurança. Não substitui a revisão feita jun
 ## Publicação e responsabilidades
 
 - Apenas o Administrador Global pode criar, editar, ordenar, publicar ou retirar FAQ.
-- Os utilizadores podem sugerir correcções através de um pedido em Ajuda e Suporte.
+- Os utilizadores podem sugerir correções através de um pedido em Ajuda e Suporte.
 - O responsável pela alteração do produto prepara a proposta; o Administrador Global valida e publica.
-- As respostas devem usar os nomes exactos dos ecrãs e controlos, em português europeu.
+- As respostas devem usar os nomes exatos dos ecrãs e controlos, em português europeu.
 - Funcionalidades planeadas, escondidas ou sem percurso utilizável não podem ser descritas como disponíveis.
 
 ## Registo de revisão existente
 
-A tabela `public.fkt_support_faq` já possui `reviewed_at`. Ao guardar uma FAQ publicada pela área de Administração, a aplicação actualiza esta data. A data só deve ser renovada depois de uma verificação real.
+A tabela `public.fkt_support_faq` já possui `reviewed_at`. Ao guardar uma FAQ publicada pela área de Administração, a aplicação atualiza esta data. A data só deve ser renovada depois de uma verificação real.
 
-A FAQ não guarda o commit nem a versão exacta da aplicação contra a qual foi testada. Não se deve inferir essa informação a partir da data de revisão. As FAQ incluídas em migrações só ficam disponíveis na BD depois de a migração correspondente ser aplicada; a existência do ficheiro no GitHub não comprova a publicação.
+A FAQ não guarda o commit nem a versão exata da aplicação contra a qual foi testada. Não se deve inferir essa informação a partir da data de revisão. As FAQ incluídas em migrações só ficam disponíveis na BD depois de a migração correspondente ser aplicada; a existência do ficheiro no GitHub não comprova a publicação.
 
 ## Checklist para cada alteração
 
 - [ ] A alteração afecta algum percurso ou comportamento documentado?
 - [ ] As FAQ relacionadas foram identificadas?
 - [ ] Os nomes e passos foram confirmados na aplicação?
-- [ ] As respostas desactualizadas foram corrigidas ou retiradas?
+- [ ] As respostas desatualizadas foram corrigidas ou retiradas?
 - [ ] A issue regista as FAQ revistas/alteradas ou «Sem impacto nas FAQ»?
 - [ ] A publicação foi feita pelo Administrador Global?
 
@@ -76,9 +76,10 @@ A FAQ não guarda o commit nem a versão exacta da aplicação contra a qual foi
 
 ## Regra específica do FKT Inspect
 
+- As migrações `20261128182700_fkt_inspect_support_faq.sql`, `20261128182705_fkt_inspect_client_establishments.sql`, `20261128183315_fkt_inspect_faq_database_sync.sql`, `20261128192138_fkt_inspect_haccp_support_faq_refresh.sql`, `20261128192322_fkt_inspect_haccp_support_faq_refresh.sql`, `20261128192401_fkt_inspect_retire_legacy_faq.sql` e `20261128193443_fkt_inspect_portfolio_permissions.sql` constam do histórico da base de dados de produção consultado em 28-11-2026. Não afirmar que estas migrações estão pendentes.
 - A FAQ pública do módulo é mantida em `src/data/modulos.ts`; a FAQ da área Ajuda e Suporte é publicada por migrações na tabela `public.fkt_support_faq`. As duas superfícies devem manter as mesmas decisões de produto e o mesmo estado de disponibilidade.
 - O tipo de módulo `inspect` na área de suporte deve manter-se alinhado com as constraints de `fkt_support_faq.module` e `fkt_support_tickets.module`.
-- Descrever a carteira de clientes/estabelecimentos como primeira interface no repositório, não como funcionalidade disponível em produção enquanto a migração e a activação não estiverem concluídas.
-- O âmbito comercial aprovado é HACCP digital completo para restaurantes, incluindo registos diários, temperaturas, higienização, recepção, rastreabilidade, validades, não conformidades, acções correctivas, auditorias e relatórios. Até esses fluxos estarem implementados e testados, descrevê-los sempre como âmbito previsto, não como funcionalidades disponíveis.
+- Descrever a carteira de clientes/estabelecimentos como primeira interface no repositório, não como funcionalidade disponível em produção enquanto a migração e a ativação não estiverem concluídas.
+- O âmbito comercial aprovado é HACCP digital completo para restaurantes, incluindo registos diários, temperaturas, higienização, receção, rastreabilidade, validades, não conformidades, ações corretivas, auditorias e relatórios. Até esses fluxos estarem implementados e testados, descrevê-los sempre como âmbito previsto, não como funcionalidades disponíveis.
 - A identidade verde tropa escuro é exclusiva das rotas `/inspect`; não aplicar ao login, dashboard geral ou outros módulos.
-- As FAQ só ficam publicadas na área Ajuda e Suporte depois de as migrações `20261128182700_fkt_inspect_support_faq.sql` e `20261128193000_fkt_inspect_haccp_support_faq_refresh.sql` serem aplicadas à base de dados correspondente.
+- A existência de uma migração no histórico confirma a sua aplicação à base de dados consultada; não confirma, por si só, que os fluxos funcionais do módulo estejam concluídos ou disponíveis.

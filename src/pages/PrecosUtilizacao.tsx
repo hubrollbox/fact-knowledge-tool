@@ -42,7 +42,7 @@ export default function PrecosUtilizacao() {
                 {['Número de utilizadores incluídos e regras para membros adicionais', 'Módulos e funcionalidades disponíveis', 'Limites de obras, armazenamento e documentos, se aplicáveis', 'Exportações, suporte e condições de utilização', 'Periodicidade, renovação e cancelamento'].map(item => (
                   <div key={item} className="flex items-start gap-2"><CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-muted-foreground" /><span>{item}</span></div>
                 ))}
-                <p>Estes pontos serão publicados quando estiverem definidos e corresponderem a limites efectivamente aplicados na aplicação.</p>
+                <p>Estes pontos serão publicados quando estiverem definidos e corresponderem a limites efetivamente aplicados na aplicação.</p>
               </CardContent>
             </Card>
           </div>

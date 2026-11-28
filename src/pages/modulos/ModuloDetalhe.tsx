@@ -26,6 +26,8 @@ export default function ModuloDetalhe() {
 
   if (!modulo) return <Navigate to="/modulos" replace />;
 
+  const themeClass = ({ obras: 'fkt-works-theme', juridico: 'fkt-lex-theme', canil: 'fkt-vet-theme', dev: 'fkt-dev-theme', inspect: 'fkt-inspect-theme' } as const)[modulo.slug as 'obras' | 'juridico' | 'canil' | 'dev' | 'inspect'];
+
   const jsonLd = modulo.emPreparacao ? null : {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
@@ -35,7 +37,7 @@ export default function ModuloDetalhe() {
   };
 
   return (
-    <div className={`min-h-screen flex flex-col bg-background text-foreground ${modulo.slug === 'inspect' ? 'fkt-inspect-theme' : ''}`}>
+    <div className={`min-h-screen flex flex-col bg-background text-foreground ${themeClass ?? ''}`}>
       {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />}
       <PublicHeader />
 
@@ -154,7 +156,7 @@ export default function ModuloDetalhe() {
               <div className="text-center space-y-3">
                 <span className="inline-block text-[11px] uppercase tracking-wider border border-border rounded-full px-3 py-1 text-muted-foreground">FKT Works · Piloto fechado</span>
                 <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Pedir acesso ao piloto</h2>
-                <p className="text-muted-foreground">Estamos a reunir fiscais e equipas de fiscalização para testar o fluxo de registo de visitas, ocorrências e acompanhamento de acções.</p>
+                <p className="text-muted-foreground">Estamos a reunir fiscais e equipas de fiscalização para testar o fluxo de registo de visitas, ocorrências e acompanhamento de ações.</p>
               </div>
               <PilotAccessForm />
             </div>
@@ -166,13 +168,13 @@ export default function ModuloDetalhe() {
           {modulo.emPreparacao || modulo.slug === 'inspect' ? (
             <>
               <h2 className="text-3xl font-bold tracking-tight">{modulo.slug === 'inspect' ? 'Próximo MVP — ainda não disponível' : 'Em preparação'}</h2>
-              <p className="text-muted-foreground">{modulo.slug === 'inspect' ? 'O FKT Inspect é o próximo MVP do FKT e está em preparação. Ainda não é possível activar ou utilizar o módulo.' : 'Este módulo ainda não está disponível para novas activações. Se já o tem activo, pode continuar a aceder à sua área de trabalho.'}</p>
+              <p className="text-muted-foreground">{modulo.slug === 'inspect' ? 'O FKT Inspect é o próximo MVP do FKT e está em preparação. Ainda não é possível ativar ou utilizar o módulo.' : 'Este módulo ainda não está disponível para novas ativações. Se já o tem activo, pode continuar a aceder à respetiva área de trabalho.'}</p>
               <div className="flex justify-center"><ModuloCTA modulo={modulo} /></div>
             </>
           ) : (
             <>
               <h2 className="text-3xl font-bold tracking-tight">Pronto para começar?</h2>
-              <p className="text-muted-foreground">Activa o módulo {modulo.nome} no teu workspace em segundos.</p>
+              <p className="text-muted-foreground">Ative o módulo {modulo.nome} no seu workspace em segundos.</p>
               <div className="flex justify-center"><ModuloCTA modulo={modulo} /></div>
             </>
           )}

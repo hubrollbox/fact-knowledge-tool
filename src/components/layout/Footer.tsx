@@ -7,6 +7,7 @@ export function Footer() {
         <p className="italic tracking-wide">Scientia potentia est</p>
         <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2" aria-label="Navegação institucional">
           <Link to="/precos" className="hover:text-foreground transition-colors">Preços e utilização</Link>
+          <a href="mailto:brunomiguelpinto@icloud.com" className="hover:text-foreground transition-colors">Contacto</a>
           <Link to="/termos" className="hover:text-foreground transition-colors">
             Termos e Condições
           </Link>
