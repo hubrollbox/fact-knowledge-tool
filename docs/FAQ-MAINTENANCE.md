@@ -63,9 +63,9 @@ A FAQ não guarda o commit nem a versão exacta da aplicação contra a qual foi
 
 ## Regra específica do FKT Inspect
 
-- A FAQ pública do módulo é mantida em `src/data/modulos.ts`; a FAQ da área Ajuda e Suporte é publicada por migração na tabela `public.fkt_support_faq`.
+- A FAQ pública do módulo é mantida em `src/data/modulos.ts`; a FAQ da área Ajuda e Suporte é publicada por migrações na tabela `public.fkt_support_faq`. As duas superfícies devem manter as mesmas decisões de produto e o mesmo estado de disponibilidade.
 - O tipo de módulo `inspect` na área de suporte deve manter-se alinhado com as constraints de `fkt_support_faq.module` e `fkt_support_tickets.module`.
 - Descrever a carteira de clientes/estabelecimentos como primeira interface no repositório, não como funcionalidade disponível em produção enquanto a migração e a activação não estiverem concluídas.
-- Não afirmar que o Inspect executa auditorias, valida HACCP, determina conformidade legal ou emite relatórios operacionais: essas capacidades fazem parte do âmbito previsto, não do primeiro ecrã implementado.
+- O âmbito comercial aprovado é HACCP digital completo para restaurantes, incluindo registos diários, temperaturas, higienização, recepção, rastreabilidade, validades, não conformidades, acções correctivas, auditorias e relatórios. Até esses fluxos estarem implementados e testados, descrevê-los sempre como âmbito previsto, não como funcionalidades disponíveis.
 - A identidade verde tropa escuro é exclusiva das rotas `/inspect`; não aplicar ao login, dashboard geral ou outros módulos.
-- As FAQ só ficam publicadas na área Ajuda e Suporte depois da migração `20261128173000_fkt_inspect_support_faq.sql` ser aplicada à base de dados correspondente.
+- As FAQ só ficam publicadas na área Ajuda e Suporte depois de as migrações `20261128182700_fkt_inspect_support_faq.sql` e `20261128193000_fkt_inspect_haccp_support_faq_refresh.sql` serem aplicadas à base de dados correspondente.
