@@ -32,15 +32,15 @@ SELECT ok(NOT (has_table_privilege('anon','public.inspect_parties','SELECT') OR 
 SELECT ok(NOT (has_table_privilege('anon','public.inspect_clients','SELECT') OR has_table_privilege('anon','public.inspect_clients','INSERT') OR has_table_privilege('anon','public.inspect_clients','UPDATE') OR has_table_privilege('anon','public.inspect_clients','DELETE')), 'anon sem privilégios em inspect_clients');
 SELECT ok(NOT (has_table_privilege('anon','public.inspect_establishments','SELECT') OR has_table_privilege('anon','public.inspect_establishments','INSERT') OR has_table_privilege('anon','public.inspect_establishments','UPDATE') OR has_table_privilege('anon','public.inspect_establishments','DELETE')), 'anon sem privilégios em inspect_establishments');
 
-SELECT ok(NOT (has_table_privilege('authenticated','public.inspect_organisations','SELECT') OR has_table_privilege('authenticated','public.inspect_organisations','INSERT') OR has_table_privilege('authenticated','public.inspect_organisations','UPDATE') OR has_table_privilege('authenticated','public.inspect_organisations','DELETE')), 'authenticated sem privilégios em inspect_organisations');
-SELECT ok(NOT (has_table_privilege('authenticated','public.inspect_parties','SELECT') OR has_table_privilege('authenticated','public.inspect_parties','INSERT') OR has_table_privilege('authenticated','public.inspect_parties','UPDATE') OR has_table_privilege('authenticated','public.inspect_parties','DELETE')), 'authenticated sem privilégios em inspect_parties');
-SELECT ok(NOT (has_table_privilege('authenticated','public.inspect_clients','SELECT') OR has_table_privilege('authenticated','public.inspect_clients','INSERT') OR has_table_privilege('authenticated','public.inspect_clients','UPDATE') OR has_table_privilege('authenticated','public.inspect_clients','DELETE')), 'authenticated sem privilégios em inspect_clients');
-SELECT ok(NOT (has_table_privilege('authenticated','public.inspect_establishments','SELECT') OR has_table_privilege('authenticated','public.inspect_establishments','INSERT') OR has_table_privilege('authenticated','public.inspect_establishments','UPDATE') OR has_table_privilege('authenticated','public.inspect_establishments','DELETE')), 'authenticated sem privilégios em inspect_establishments');
+SELECT ok(has_table_privilege('authenticated','public.inspect_organisations','SELECT'), 'authenticated tem SELECT sujeito a RLS em inspect_organisations');
+SELECT ok(has_table_privilege('authenticated','public.inspect_parties','SELECT'), 'authenticated tem SELECT sujeito a RLS em inspect_parties');
+SELECT ok(has_table_privilege('authenticated','public.inspect_clients','SELECT'), 'authenticated tem SELECT sujeito a RLS em inspect_clients');
+SELECT ok(has_table_privilege('authenticated','public.inspect_establishments','SELECT'), 'authenticated tem SELECT sujeito a RLS em inspect_establishments');
 
-SELECT ok(NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='inspect_organisations'), 'Sem policies prematuras em inspect_organisations');
-SELECT ok(NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='inspect_parties'), 'Sem policies prematuras em inspect_parties');
-SELECT ok(NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='inspect_clients'), 'Sem policies prematuras em inspect_clients');
-SELECT ok(NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='inspect_establishments'), 'Sem policies prematuras em inspect_establishments');
+SELECT ok(EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='inspect_organisations'), 'Policy RLS instalada em inspect_organisations');
+SELECT ok(EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='inspect_parties'), 'Policy RLS instalada em inspect_parties');
+SELECT ok(EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='inspect_clients'), 'Policy RLS instalada em inspect_clients');
+SELECT ok(EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='inspect_establishments'), 'Policy RLS instalada em inspect_establishments');
 
 SELECT ok(to_regclass('public.inspect_client_establishments') IS NOT NULL, 'Relação temporal criada na fase 2');
 
