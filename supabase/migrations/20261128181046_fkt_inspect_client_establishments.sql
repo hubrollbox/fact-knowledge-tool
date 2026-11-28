@@ -5,7 +5,7 @@ CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA extensions;
 
 -- Make the extension's UUID GiST operator classes visible while defining
 -- the exclusion constraint. The extension remains installed in extensions.
-SET LOCAL search_path TO public, extensions;
+SET search_path TO public, extensions;
 
 CREATE TABLE public.inspect_client_establishments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -38,6 +38,8 @@ CREATE TABLE public.inspect_client_establishments (
       tstzrange(valid_from, valid_until, '[)') WITH &&
     )
 );
+
+RESET search_path;
 
 CREATE INDEX inspect_client_establishments_client_history_idx
   ON public.inspect_client_establishments
