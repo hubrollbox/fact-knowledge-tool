@@ -30,7 +30,7 @@ const principles = [
 const modules = [
   {
     name: 'FKT Works',
-    description: 'Liga visitas, fotografias e ocorrências às decisões, responsáveis e prazos da fiscalização.',
+    description: 'Liga o Diário da obra, fotografias e ocorrências às decisões, responsáveis e prazos da fiscalização.',
     problem: 'Evita perder o contexto entre o registo no terreno e o seguimento no escritório.',
     status: 'Piloto fechado',
     icon: HardHat,
