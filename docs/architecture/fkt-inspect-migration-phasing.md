@@ -54,14 +54,14 @@ Inclui:
 2. FKs compostas para garantir que cliente e estabelecimento pertencem à mesma organização.
 3. CHECK de período `valid_until IS NULL OR valid_until > valid_from`.
 4. Índices para pesquisa por cliente e estabelecimento/período.
-5. Trigger que impede sobreposição de intervalos para a mesma organização/cliente/estabelecimento, serializando concorrência com advisory transaction lock.
+5. Instalar `btree_gist` no schema `extensions` e criar exclusion constraint GiST para impedir sobreposição de intervalos na mesma organização/cliente/estabelecimento, usando intervalos `tstzrange(valid_from, valid_until, '[)')`. A constraint deve garantir a exclusão também sob concorrência. Confirmar no PostgreSQL local a resolução dos operator classes UUID instalados em `extensions`.
 6. Impedir reescrita dos campos históricos; terminar relação apenas preenchendo `valid_until`.
 7. RLS activa e privilégios revogados até à fase 3.
 
 Critérios:
 - Nenhuma relação cruza organizações.
 - Intervalos são semiabertos `[valid_from, valid_until)`.
-- Não há sobreposição, incluindo em inserções concorrentes.
+- Não há sobreposição, incluindo em inserções concorrentes, garantido pela exclusion constraint GiST.
 - Uma relação terminada não pode ser reaberta nem alterada.
 
 ### Fase 3 — permissões, RLS e GRANT explícitos
@@ -113,7 +113,7 @@ A Fase 1 está validada em CI PostgreSQL/pgTAP. As Fases 2 e 3 continuam por imp
 - Sobreposição rejeitada.
 - Vigência adjacente aceite.
 - Reescrita de histórico rejeitada.
-- Teste de duas transacções concorrentes para a mesma relação.
+- Teste de exclusão com intervalos adjacentes e sobrepostos; incluir teste com duas transacções concorrentes para confirmar o comportamento da constraint.
 
 ### Fase 3
 - Owner cria organização apenas em workspace Inspect próprio.
