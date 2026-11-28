@@ -101,6 +101,16 @@ SELECT lives_ok(
  'Owner B cria cliente no seu tenant'
 );
 
+-- Capture tenant A's opaque identifier as the privileged test harness so the
+-- cross-tenant INSERT reaches the RLS check instead of failing on a NULL FK.
+RESET ROLE;
+SELECT set_config(
+  'test.inspect_org_a',
+  (SELECT id::text FROM public.inspect_organisations WHERE display_name='Organização A'),
+  true
+);
+SET LOCAL ROLE authenticated;
+
 -- Admin A can read and create portfolio records.
 SELECT set_config('request.jwt.claim.sub','a6300000-0000-4000-8000-000000000003',true);
 SELECT is(
@@ -153,7 +163,7 @@ SELECT is(
 );
 SELECT throws_ok(
  $test$INSERT INTO public.inspect_clients (inspect_organisation_id,display_name)
-   VALUES ((SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),'Intrusão')$test$,
+   VALUES (current_setting('test.inspect_org_a')::uuid,'Intrusão')$test$,
  '42501', NULL,
  'Owner B não escreve no tenant A'
 );
