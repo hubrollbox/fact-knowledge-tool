@@ -23,10 +23,11 @@ SELECT ok(
   'anon sem privilégios na tabela temporal'
 );
 SELECT ok(
-  NOT (has_table_privilege('authenticated','public.inspect_client_establishments','SELECT') OR has_table_privilege('authenticated','public.inspect_client_establishments','INSERT') OR has_table_privilege('authenticated','public.inspect_client_establishments','UPDATE') OR has_table_privilege('authenticated','public.inspect_client_establishments','DELETE')),
-  'authenticated sem privilégios na tabela temporal'
+  has_table_privilege('authenticated','public.inspect_client_establishments','SELECT')
+  AND NOT has_table_privilege('authenticated','public.inspect_client_establishments','DELETE'),
+  'authenticated tem SELECT sujeito a RLS e não tem DELETE na tabela temporal'
 );
-SELECT ok(NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='inspect_client_establishments'), 'Sem policies prematuras');
+SELECT ok(EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='inspect_client_establishments'), 'Policy RLS instalada na tabela temporal');
 SELECT ok(EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid='public.inspect_client_establishments'::regclass AND tgname='inspect_client_establishments_00_temporal_guard' AND NOT tgisinternal), 'Trigger temporal instalado');
 SELECT ok(EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid='public.inspect_client_establishments'::regclass AND tgname='inspect_client_establishments_actor_fields' AND NOT tgisinternal), 'Trigger de autoria reutilizado');
 
