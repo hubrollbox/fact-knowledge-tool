@@ -75,7 +75,7 @@ export const modulos: Modulo[] = [
     ],
     faq: [
       { q: 'Posso usar sem clientes?', a: 'Sim. O cliente é opcional em cada dossier.' },
-      { q: 'É um produto de aconselhamento jurídico?', a: 'Não. É uma ferramenta de organização factual. Não substitui advogados.' },
+      { q: 'É um produto de aconselhamento jurídico?', a: 'Não. É uma ferramenta de organização fatual. Não substitui advogados.' },
     ],
   },
   {
@@ -145,7 +145,7 @@ export const modulos: Modulo[] = [
       { titulo: 'Cria o projeto', descricao: 'Define nome, contexto e objetivos.' },
       { titulo: 'Regista decisões (ADRs)', descricao: 'Captura contexto, opções e consequências.' },
       { titulo: 'Acompanha tarefas técnicas', descricao: 'Bugs, melhorias e tarefas técnicas.' },
-      { titulo: 'Mantém Planner activo', descricao: 'Próxima ação sempre visível.' },
+      { titulo: 'Mantém Planner ativo', descricao: 'Próxima ação sempre visível.' },
     ],
     faq: [
       { q: 'Substitui o GitHub Tarefas técnicas?', a: 'Não. Complementa com decisões e contexto interno.' },
@@ -159,17 +159,17 @@ export const modulos: Modulo[] = [
     icone: 'ClipboardCheck',
     destaque: 'Próximo MVP',
     emPreparacao: true,
-    tagline: 'Organiza os controlos HACCP do dia-a-dia, dos registos de temperatura às ações correctivas.',
+    tagline: 'Organiza os controlos HACCP do dia-a-dia, dos registos de temperatura às ações corretivas.',
     problemas: [
       'Registos HACCP diários distribuídos por papel, folhas de cálculo e aplicações diferentes.',
       'Dificuldade em acompanhar temperaturas, higienização, receção de mercadorias e validades num histórico coerente.',
-      'Desvios e ações correctivas sem ligação clara ao registo, ao responsável e à verificação posterior.',
+      'Desvios e ações corretivas sem ligação clara ao registo, ao responsável e à verificação posterior.',
       'Preparação de auditorias exige reunir evidências e registos que estão dispersos.',
     ],
     descricaoLonga: [
       'O FKT Inspect está a ser concebido como uma solução de gestão digital do HACCP para restaurantes e estabelecimentos de preparação de alimentos. O foco não é apenas a auditoria: é também o trabalho diário de registo, acompanhamento e consulta dos controlos definidos para cada estabelecimento.',
-      'O âmbito previsto inclui plano e procedimentos HACCP, equipamentos, temperaturas, higienização, receção de mercadorias, lotes e rastreabilidade, validades, óleos alimentares, não conformidades, ações correctivas, auditorias, documentação e relatórios. Os limites, frequências e controlos devem resultar da avaliação de perigos e do plano aplicável a cada estabelecimento; não serão apresentados como valores universais.',
-      'O módulo continua em desenvolvimento e ainda não está disponível para utilização. A fundação da carteira e parte das migrações já existem no repositório, mas faltam os fluxos operacionais HACCP, permissões específicas, validação técnica e activação controlada.',
+      'O âmbito previsto inclui plano e procedimentos HACCP, equipamentos, temperaturas, higienização, receção de mercadorias, lotes e rastreabilidade, validades, óleos alimentares, não conformidades, ações corretivas, auditorias, documentação e relatórios. Os limites, frequências e controlos devem resultar da avaliação de perigos e do plano aplicável a cada estabelecimento; não serão apresentados como valores universais.',
+      'O módulo continua em desenvolvimento e ainda não está disponível para utilização. A fundação da carteira e parte das migrações já existem no repositório, mas faltam os fluxos operacionais HACCP, permissões específicas, validação técnica e ativação controlada.',
       'O FKT Inspect será uma ferramenta de registo e acompanhamento. Não substitui o operador alimentar nem o profissional competente responsável por conceber, implementar ou rever o sistema HACCP, e não garante conformidade legal automática.',
     ],
     funcionalidades: [
@@ -178,7 +178,7 @@ export const modulos: Modulo[] = [
       { icone: 'SprayCan', titulo: 'Higienização', descricao: 'Plano de limpeza por zona, tarefa, frequência, produto e confirmação de execução.' },
       { icone: 'PackageCheck', titulo: 'Recepção e rastreabilidade', descricao: 'Registo de fornecedores, produtos, lotes, validades e controlos efectuados na receção.' },
       { icone: 'CalendarClock', titulo: 'Validades e conservação', descricao: 'Acompanhamento de produtos abertos ou preparados, datas e identificação.' },
-      { icone: 'ListChecks', titulo: 'Desvios e ações correctivas', descricao: 'Registo de ocorrências, responsáveis, prazos, medidas tomadas e verificação.' },
+      { icone: 'ListChecks', titulo: 'Desvios e ações corretivas', descricao: 'Registo de ocorrências, responsáveis, prazos, medidas tomadas e verificação.' },
       { icone: 'ClipboardCheck', titulo: 'Auditorias e histórico', descricao: 'Consulta estruturada de registos, evidências, auditorias e relatórios.' },
     ],
     fluxo: [
@@ -191,7 +191,7 @@ export const modulos: Modulo[] = [
     faq: [
       { q: 'O FKT Inspect já está disponível?', a: 'Não. Está em desenvolvimento e ainda não pode ser activado nem utilizado em produção. A página descreve o âmbito previsto, não funcionalidades já disponíveis.' },
       { q: 'O FKT Inspect é apenas uma ferramenta de auditoria?', a: 'Não. A decisão de produto é desenvolver uma solução de gestão digital diária do HACCP para restauração. As auditorias e os relatórios são uma parte do âmbito, não o produto inteiro.' },
-      { q: 'Que controlos diários pretende abranger?', a: 'O âmbito previsto inclui temperaturas, higienização, receção de mercadorias, rastreabilidade de lotes, validades e conservação, óleos alimentares e acompanhamento de desvios e ações correctivas.' },
+      { q: 'Que controlos diários pretende abranger?', a: 'O âmbito previsto inclui temperaturas, higienização, receção de mercadorias, rastreabilidade de lotes, validades e conservação, óleos alimentares e acompanhamento de desvios e ações corretivas.' },
       { q: 'Quem define os limites e a frequência dos controlos?', a: 'Os limites, frequências e controlos devem ser definidos para cada estabelecimento com base na avaliação de perigos, no plano HACCP e nas orientações técnicas aplicáveis. O sistema não deve impor um valor universal sem fundamento.' },
       { q: 'O FKT Inspect garante conformidade legal?', a: 'Não. Apoia o registo e o acompanhamento, mas não garante conformidade legal automática nem substitui a responsabilidade do operador alimentar ou o trabalho do profissional HACCP.' },
       { q: 'Destina-se apenas a restaurantes?', a: 'A primeira aplicação está orientada para restaurantes e estabelecimentos de preparação de alimentos. A expansão para outros sectores exige análise e validação próprias.' },
