@@ -83,21 +83,21 @@ VALUES
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a6300000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
- $INSERT INTO public.inspect_organisations (workspace_id,organisation_type,display_name)
-   VALUES ('b6300000-0000-4000-8000-000000000001','consultant','Organização A')$,
+ $test$INSERT INTO public.inspect_organisations (workspace_id,organisation_type,display_name)
+   VALUES ('b6300000-0000-4000-8000-000000000001','consultant','Organização A')$test$,
  'Owner cria a organização Inspect do seu workspace'
 );
 
 -- Owner B creates its organisation, then a client, proving separate tenant data.
 SELECT set_config('request.jwt.claim.sub','a6300000-0000-4000-8000-000000000002',true);
 SELECT lives_ok(
- $INSERT INTO public.inspect_organisations (workspace_id,organisation_type,display_name)
-   VALUES ('b6300000-0000-4000-8000-000000000002','operator','Organização B')$,
+ $test$INSERT INTO public.inspect_organisations (workspace_id,organisation_type,display_name)
+   VALUES ('b6300000-0000-4000-8000-000000000002','operator','Organização B')$test$,
  'Owner B cria a sua organização'
 );
 SELECT lives_ok(
- $INSERT INTO public.inspect_clients (inspect_organisation_id,display_name)
-   VALUES ((SELECT id FROM public.inspect_organisations WHERE display_name='Organização B'),'Cliente B')$,
+ $test$INSERT INTO public.inspect_clients (inspect_organisation_id,display_name)
+   VALUES ((SELECT id FROM public.inspect_organisations WHERE display_name='Organização B'),'Cliente B')$test$,
  'Owner B cria cliente no seu tenant'
 );
 
@@ -109,8 +109,8 @@ SELECT is(
  'Admin A lê a organização a que pertence'
 );
 SELECT lives_ok(
- $INSERT INTO public.inspect_clients (inspect_organisation_id,display_name,external_reference)
-   VALUES ((SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),'Cliente A','A-001')$,
+ $test$INSERT INTO public.inspect_clients (inspect_organisation_id,display_name,external_reference)
+   VALUES ((SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),'Cliente A','A-001')$test$,
  'Admin cria cliente na sua organização'
 );
 
@@ -138,8 +138,8 @@ WITH changed AS (
 )
 SELECT is((SELECT count(*)::integer FROM changed),0,'Viewer não consegue alterar clientes');
 SELECT throws_ok(
- $$INSERT INTO public.inspect_clients (inspect_organisation_id,display_name)
-   VALUES ((SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),'Cliente proibido')$$,
+ $$test$INSERT INTO public.inspect_clients (inspect_organisation_id,display_name)
+   VALUES ((SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),'Cliente proibido')$test$$,
  '42501', NULL,
  'Viewer não consegue criar clientes'
 );
@@ -152,8 +152,8 @@ SELECT is(
  'Owner B não lê dados do tenant A'
 );
 SELECT throws_ok(
- $$INSERT INTO public.inspect_clients (inspect_organisation_id,display_name)
-   VALUES ((SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),'Intrusão')$$,
+ $$test$INSERT INTO public.inspect_clients (inspect_organisation_id,display_name)
+   VALUES ((SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),'Intrusão')$test$$,
  '42501', NULL,
  'Owner B não escreve no tenant A'
 );
@@ -176,25 +176,25 @@ SELECT is((SELECT count(*)::integer FROM changed),0,'O papel viewer no workspace
 
 -- Admin is not allowed to manage Core memberships.
 SELECT throws_ok(
- $$INSERT INTO public.workspace_members (workspace_id,user_id,role)
-   VALUES ('b6300000-0000-4000-8000-000000000001','a6300000-0000-4000-8000-000000000006','viewer')$$,
+ $$test$INSERT INTO public.workspace_members (workspace_id,user_id,role)
+   VALUES ('b6300000-0000-4000-8000-000000000001','a6300000-0000-4000-8000-000000000006','viewer')$test$$,
  '42501', NULL,
  'Admin Inspect não gere memberships Core'
 );
 
 -- The relation history can only be ended through valid_until.
 SELECT lives_ok(
- $INSERT INTO public.inspect_establishments (inspect_organisation_id,display_name)
-   VALUES ((SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),'Estabelecimento A')$,
+ $test$INSERT INTO public.inspect_establishments (inspect_organisation_id,display_name)
+   VALUES ((SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),'Estabelecimento A')$test$,
  'Editor cria estabelecimento'
 );
 SELECT lives_ok(
- $INSERT INTO public.inspect_client_establishments (inspect_organisation_id,client_id,establishment_id)
+ $test$INSERT INTO public.inspect_client_establishments (inspect_organisation_id,client_id,establishment_id)
    VALUES (
      (SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),
      (SELECT id FROM public.inspect_clients WHERE external_reference='A-001'),
      (SELECT id FROM public.inspect_establishments WHERE display_name='Estabelecimento A')
-   )$,
+   )$test$,
  'Editor cria relação cliente-estabelecimento'
 );
 
