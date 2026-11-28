@@ -24,7 +24,7 @@
 ### 2.1 `inspect_organisations` — já existe na migração de fundação
 Campos confirmados: `id uuid PK`, `workspace_id uuid UNIQUE NOT NULL FK workspaces`, `organisation_type text CHECK consultant/operator/hybrid`, `display_name varchar/text NOT NULL`, `status text`, `created_at`, `created_by`, `updated_at`, `updated_by`. Tem UNIQUE `(id, workspace_id)`.
 
-### 2.2 `inspect_parties` — nova
+### 2.2 `inspect_parties` — já existe na Fase 1; expansão funcional pendente
 Representa pessoa singular/colectiva ou entidade identificável no contexto da organização Inspect.
 - `id uuid PK`
 - `inspect_organisation_id uuid NOT NULL FK inspect_organisations`
@@ -53,10 +53,10 @@ Manter os campos existentes; adicionar:
 - CHECK: estado `identified` exige `operator_party_id IS NOT NULL`; estado `pending` não declara identidade confirmada.
 - O operador é distinto do cliente contratual. Pode coincidir, mas a BD não o assume.
 
-### 2.5 `inspect_client_establishments` — planeada na Fase 2
+### 2.5 `inspect_client_establishments` — já existe na Fase 2
 Manter relação N:M temporal de carteira. A vigência usa intervalo `[valid_from, valid_until)`; impedir sobreposições para a mesma organização/cliente/estabelecimento. Não usar esta relação como prova de quem explora legalmente o restaurante.
 
-### 2.6 `inspect_establishment_memberships` — nova
+### 2.6 `inspect_establishment_memberships` — proposta, ainda não implementada
 Atribui utilizadores às funções do restaurante, sem criar membership Core nem dar acesso por defeito.
 - `id uuid PK`, `inspect_organisation_id uuid NOT NULL`, `establishment_id uuid NOT NULL`, `user_id uuid NOT NULL FK auth.users`
 - `role text NOT NULL CHECK ('manager','haccp_responsible','staff')`
@@ -198,21 +198,22 @@ CHECK exige source_lot_id ou justificação de origem não rastreável; prazo de
 
 ### 7.1 `inspect_nonconformities`
 Entidade de tratamento formal:
-- `id`, tenant/local, `reference_code`, `title`, `description`, `severity CHECK ('low','medium','high','critical')` — classificação interna configurável, não classificação legal universal.
+- `id`, tenant/local, `reference_code`, `title`, `description`, `severity_code text` — classificação interna configurável, não classificação legal universal.
 - `status CHECK ('open','contained','action_assigned','awaiting_verification','closed','reopened','cancelled')`
 - `detected_at`, `detected_by`, `owner_user_id NULL`, `due_at NULL`, `closed_at NULL`, `closure_reason NULL`.
 - UNIQUE `(establishment_id,reference_code)`.
 - Não duplicar finding da auditoria; criar ligação tipada à origem.
 
 ### 7.2 Ligações tipadas de origem
-Tabelas separadas, cada uma com `nonconformity_id` UNIQUE e FK composta:
-- `inspect_nc_monitoring_sources` -> `monitoring_record_id`
-- `inspect_nc_cleaning_sources` -> `cleaning_record_id`
-- `inspect_nc_receipt_sources` -> `receipt_item_id`
-- `inspect_nc_lot_sources` -> `lot_event_id`
-- `inspect_nc_audit_sources` -> `finding_id`
-- Adicionar origem de validade/equipamento quando o fluxo for especificado. Não usar `source_type + source_id` como relação principal.
-- Se uma NC puder ter várias origens, retirar UNIQUE de nonconformity_id e definir cardinalidade 1:N; a proposta inicial é permitir várias origens e uma origem poder gerar no máximo uma NC activa. Fechar esta regra antes do DDL.
+Tabelas de ligação separadas por tipo, com FK composta real para a origem e para a NC:
+- `inspect_nc_monitoring_sources` -> `monitoring_record_id`;
+- `inspect_nc_cleaning_sources` -> `cleaning_record_id`;
+- `inspect_nc_receipt_sources` -> `receipt_item_id`;
+- `inspect_nc_lot_sources` -> `lot_event_id`;
+- `inspect_nc_audit_sources` -> `finding_id`;
+- acrescentar origens tipadas para validades, óleos e verificações de equipamento antes do DDL operacional.
+
+**Cardinalidade fechada:** uma NC pode agregar várias origens; cada registo de origem pode estar ligado a, no máximo, uma NC durante o seu ciclo de vida. Assim, cada tabela de ligação tem UNIQUE no FK da origem, mas NÃO tem UNIQUE em `nonconformity_id`. Não usar `source_type + source_id` como relação principal.
 
 ### 7.3 `inspect_corrective_actions`
 `id`, tenant/local, `nonconformity_id`, `action_type CHECK ('containment','correction','corrective_action','verification')`, `description`, `assigned_to`, `due_at`, `status CHECK ('pending','in_progress','submitted','verified','rejected','cancelled')`, `completed_at`, `verified_by`, `verified_at`, `verification_result`, `created_at/created_by`.
@@ -329,6 +330,17 @@ Os filhos do plano usam FK composta para a versão e não podem ser alterados de
 
 ### 15.4. Dependência Core e estado de produção
 
-A migração `20261128170000_fkt_inspect_foundation.sql` inclui a extensão da constraint `workspaces_modulo_check` para aceitar `inspect`, as quatro tabelas da carteira e policies/grants. Porém, o cabeçalho da migração limita-a a validação local/CI e proíbe aplicação remota sem aprovação. A migração `20261128173000_fkt_inspect_support_faq.sql` é igualmente código versionado, não prova de publicação.
+Estado confirmado em 28/11/2026: a fundação Inspect e as relações da carteira estão aplicadas no projecto remoto único. A Fase 3 de permissões da carteira foi integrada pela PR #189 e aplicada pela migração `20261128193443_fkt_inspect_portfolio_permissions`. As cinco tabelas da carteira têm RLS activa; `anon` não tem privilégios; não há DELETE directo; a escrita autenticada é limitada por policies e GRANTs por coluna.
 
-O código `src/types/modulos.ts` mantém `inspect` fora de `ModuloSlug` e declara que o módulo é apenas público/planeado. Não activar no selector nem assumir disponibilidade de produção até migrações, testes e activação serem aprovados.
+A existência da fundação e das permissões da carteira NÃO significa que o módulo esteja disponível para uso operacional. O domínio HACCP descrito neste dicionário continua proposta técnica: ainda não existem tabelas/fluxos para planos, tarefas, medições, higienização, recepção, lotes, validades, óleos e NC. A activação pública/selector continua bloqueada até implementação e validação desses fluxos.
+
+
+## 16. Revisão de coerência do dicionário — 28/11/2026
+
+- `inspect_parties` e `inspect_client_establishments` já existem fisicamente; as expansões de identidade/operador e memberships operacionais continuam pendentes.
+- Uma NC agrega várias origens tipadas; a unicidade pertence à origem, não à FK `nonconformity_id`.
+- A severidade é uma classificação interna configurável/versionada, não uma enumeração universal fixa. A escala concreta fica para validação do processo e do piloto (#176).
+- Antes do DDL, completar origens de NC para validade, óleo e verificações de equipamento, e clarificar a cardinalidade de execução por tarefa (uma tarefa pode exigir mais de um parâmetro/leitura?).
+- O documento funcional também menciona `inspect_equipment_checks` e `inspect_cleaning_products`; faltam especificações físicas completas destas entidades e das respectivas relações. Não as omitir da reconciliação do modelo.
+- `inspect_control_parameters` precisa de relação composta que prove que o parâmetro pertence à mesma `control_measure_id`/versão de plano do `inspect_monitoring_control`; a descrição actual deve tornar essa integridade explícita.
+- A referência `validation_evidence_document_id` na versão do plano e a FK do documento à própria versão podem criar dependência circular; resolver a ordem de criação e a regra de validação antes de DDL (por exemplo, entidade/evento de validação separado ou FK diferida cuidadosamente testada).

@@ -1,6 +1,6 @@
 # FKT Inspect — plano de migrações físicas por fases
 
-**Estado:** Fases 1 e 2 aplicadas no Supabase remoto; Fase 3 em desenho e revisão.  
+**Estado:** Fases 1, 2 e 3 integradas em `main` e aplicadas no Supabase remoto. A Fase 3 abre apenas a carteira; o domínio operacional HACCP continua por modelar e implementar.  
 **Data:** 28/11/2026  
 **Projecto Supabase:** `gllrqrqonwuacjxbtgnp` (único projecto FKT).
 
@@ -13,7 +13,7 @@ A consulta ao projecto remoto confirmou:
 - `workspace_members` tem `UNIQUE(workspace_id,user_id)`, não unicidade global de `user_id`.
 - As funções `private.workspace_can_read(uuid)`, `private.workspace_can_write(uuid)`, `private.workspace_is_owner(uuid)` e `private.workspace_role_for_current_user(uuid)` existem e são executáveis por `authenticated`.
 - `workspace_can_write` aceita os papéis Core `owner`, `admin` e `editor`; `workspace_can_read` aceita qualquer membro autorizado.
-- Existem cinco tabelas Inspect, todas com RLS activa e sem policies ou privilégios de tabela para `anon`/`authenticated`.
+- Existem cinco tabelas da carteira Inspect, todas com RLS activa. A Fase 3 concede SELECT/INSERT/UPDATE mínimos a `authenticated`, sujeitos a RLS; `anon` e `PUBLIC` não têm acesso.
 - `btree_gist` está instalada no schema `extensions`.
 - As três migrações Inspect constam do histórico remoto nas versões `20261128182654`, `20261128182700` e `20261128182705`.
 
@@ -92,7 +92,7 @@ A migração `20261128182654_fkt_inspect_foundation.sql` implementa a Fase 1. A 
 
 A Fase 2 acrescenta `inspect_client_establishments`, FKs compostas, exclusão GiST de sobreposições, imutabilidade do histórico, autoria server-side e RLS deny-by-default. Os 18 testes pgTAP da Fase 2, o teste de integração com duas sessões PostgreSQL concorrentes, a suite completa de testes de base de dados e o CI da aplicação passaram. A PR #185 foi integrada. As três migrações foram aplicadas ao Supabase remoto e verificadas; a carteira permanece inacessível a clientes até à Fase 3.
 
-A Fase 3 — GRANT explícitos e policies RLS — está em desenho na issue #182 e em `fkt-inspect-phase3-rls-design.md`. O desenho distingue owner/admin/editor/viewer e limita grants por coluna. Não aplicar a Fase 3 à BD remota antes da migração gerada pela CLI, CI verde e revisão.
+A Fase 3 — GRANT explícitos e policies RLS — foi integrada pela PR #189 (merge `b8b04294f437fe9d9f48d81eb5be5975ee02ff1c`) e a issue #182 foi fechada. A migração remota `20261128193443_fkt_inspect_portfolio_permissions` foi aplicada ao projecto `gllrqrqonwuacjxbtgnp`. CI da aplicação e Supabase Database Tests passaram no commit `05ff3de75ed652d5a455f793279ce1f6e84134cb`. Verificação remota confirmou RLS nas cinco tabelas, anon sem privilégios, zero DELETE directo e 13 policies. A escrita fica limitada aos campos actualmente usados pela carteira; `inspect_parties` permanece read-only.
 
 ## 4. Testes obrigatórios por fase
 
@@ -118,14 +118,14 @@ A Fase 3 — GRANT explícitos e policies RLS — está em desenho na issue #182
 - Reescrita de histórico rejeitada.
 - Teste de exclusão com intervalos adjacentes e sobrepostos; incluir teste com duas transacções concorrentes para confirmar o comportamento da constraint.
 
-### Fase 3
-- Owner cria organização apenas em workspace Inspect próprio.
-- Viewer lê mas não escreve.
-- Editor/admin podem gerir carteira conforme Core.
-- Utilizador de outro workspace não lê nem escreve.
+### Fase 3 — resultados executados
+- Owner cria organização apenas em workspace Inspect próprio; admin/editor/viewer testados segundo a matriz implementada.
+- Viewer lê mas não escreve; controlos de escrita também ocultos na UI.
+- Utilizador de outro workspace não lê nem escreve; memberships múltiplas testadas por workspace.
 - `anon` sem SELECT/INSERT/UPDATE/DELETE.
-- Nenhuma tabela concede DELETE directo.
-- UPDATE sem SELECT policy não fica silenciosamente bloqueado: testar leitura e escrita efectivas.
+- Nenhuma tabela concede DELETE directo nem tem policy DELETE.
+- pgTAP e CI da aplicação aprovados; ver `supabase/tests/fkt_inspect_portfolio_permissions.test.sql`.
+- Advisors revistos; os avisos existentes referem funções SECURITY DEFINER de outros módulos/Core e protecção de palavras-passe, não novas policies Inspect.
 
 ## 5. Dependências e bloqueios
 
@@ -138,3 +138,16 @@ A Fase 3 — GRANT explícitos e policies RLS — está em desenho na issue #182
 ## 6. Próximo passo
 
 Criar a migração da Fase 3 com `supabase migration new` num checkout local com a CLI disponível; implementar GRANT e policies conforme o desenho; adicionar os testes pgTAP por papel/tenant; executar `supabase db reset`, `supabase test db` e advisors; rever o diff antes de qualquer aplicação remota.
+
+
+## 7. Actualização de estado — Fase 3 concluída (28/11/2026)
+
+- Migração remota: `20261128193443_fkt_inspect_portfolio_permissions`.
+- PR: #189, integrada em `main`.
+- Issue de execução: #182, fechada.
+- `inspect_organisations`: SELECT para membros; INSERT apenas owner; UPDATE owner/admin apenas `display_name`.
+- `inspect_clients`, `inspect_establishments` e `inspect_client_establishments`: SELECT para membros; INSERT/UPDATE conforme `workspace_can_write`, limitado por GRANT de coluna.
+- `inspect_parties`: SELECT apenas nesta primeira entrega.
+- Sem DELETE, sem acesso `anon`/`PUBLIC`.
+- A UI da carteira oculta operações de escrita para viewers; owner é o único que pode criar a organização.
+- Esta fase não concede acesso a planos, controlos, medições, higienização, recepções, lotes, NC, auditorias ou Storage operacional.

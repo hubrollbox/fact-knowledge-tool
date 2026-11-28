@@ -307,3 +307,10 @@ R = leitura; C = criação; U = actualização; D = eliminação. D não é perm
 6. Storage é privado; autorização de download consulta a autorização do registo pai. Não basta conhecer o caminho do objecto.
 7. Testes pgTAP obrigatórios: utilizador sem membership; membership expirada/revogada; utilizador de outro estabelecimento; consultor sem grant; grant fora do período; auditor de outra auditoria; owner Core sem função Inspect; colaborador a tentar editar parâmetro ou registo submetido.
 8. O desenho desta matriz ainda exige revisão de compatibilidade com as funções Core existentes antes de escrever policies SQL.
+
+
+## 16. Estado da implementação da carteira — 28/11/2026
+
+A matriz acima descreve o alvo de autorização do Inspect completo. A única parte já implementada é a carteira: `inspect_organisations`, `inspect_parties`, `inspect_clients`, `inspect_establishments` e `inspect_client_establishments`. A migração `20261128193443_fkt_inspect_portfolio_permissions` concede SELECT/INSERT/UPDATE mínimos a `authenticated` conforme policies e grants por coluna; `anon`/`PUBLIC` não têm acesso e não há DELETE. `inspect_parties` permanece read-only. A gestão de organização é owner para criação e owner/admin para renomear; a carteira permite escrita a owner/admin/editor nas restantes tabelas, limitada aos campos concedidos.
+
+Nenhuma das permissões operacionais das secções 2–15 está implementada por esta fase. Os futuros papéis gerente/responsável HACCP/colaborador, as atribuições de consultor/auditor e o acesso a registos/Storage têm de ser implementados por tabelas e policies próprias, com testes negativos por organização e estabelecimento. Não reutilizar `workspace_can_write` isoladamente para autorizar conteúdo operacional.
