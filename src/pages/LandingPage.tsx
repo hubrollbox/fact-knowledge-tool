@@ -31,6 +31,7 @@ const modules = [
   {
     name: 'FKT Works',
     description: 'Liga visitas, fotografias e ocorrências às decisões, responsáveis e prazos da fiscalização.',
+    problem: 'Evita perder o contexto entre o registo no terreno e o seguimento no escritório.',
     status: 'Piloto fechado',
     icon: HardHat,
     href: '/modulos/obras',
@@ -38,6 +39,7 @@ const modules = [
   {
     name: 'FKT Lex',
     description: 'Reduz a dispersão de factos, documentos, fontes e prazos ao longo de cada processo.',
+    problem: 'Ajuda a perceber em que factos e fontes assenta cada análise e decisão.',
     status: 'Em preparação',
     icon: FileText,
     href: '/modulos/juridico',
@@ -45,6 +47,7 @@ const modules = [
   {
     name: 'FKT Vet',
     description: 'Centraliza fichas de animais, histórico sanitário, ninhadas e alojamento.',
+    problem: 'Reduz a fragmentação do historial de cada animal entre registos e documentos.',
     status: 'Em preparação',
     icon: Dog,
     href: '/modulos/canil',
@@ -52,6 +55,7 @@ const modules = [
   {
     name: 'FKT Dev',
     description: 'Mantém issues, documentação e decisões técnicas ligadas ao contexto do projecto.',
+    problem: 'Evita que decisões técnicas fiquem isoladas de tarefas, mensagens e documentação.',
     status: 'Em preparação',
     icon: Code,
     href: '/modulos/dev',
@@ -59,6 +63,7 @@ const modules = [
   {
     name: 'FKT Inspect',
     description: 'Organização digital dos controlos HACCP diários: temperaturas, higienização, recepção, validades e acções correctivas.',
+    problem: 'Reduz a dispersão dos registos HACCP e facilita o acompanhamento dos desvios e responsáveis.',
     status: 'Próximo MVP',
     icon: ClipboardCheck,
     href: '/modulos/inspect',
@@ -140,14 +145,15 @@ export default function LandingPage() {
               </p>
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {modules.map(({ name, description, status, icon: Icon, href }) => (
+              {modules.map(({ name, description, problem, status, icon: Icon, href }) => (
                 <article key={name} className="flex flex-col rounded-lg border border-border bg-card p-6">
                   <div className="inline-flex items-center justify-center h-10 w-10 rounded-md bg-primary text-primary-foreground mb-4">
                     <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="font-semibold">{name}</h3>
                   {status && <span className="mt-1 w-fit rounded-full border border-border px-2 py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">{status}</span>}
-                  <p className="text-sm text-muted-foreground leading-relaxed mt-2 flex-1">{description}</p>
+                  <p className="text-sm text-muted-foreground leading-relaxed mt-2">{description}</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed mt-2 flex-1">{problem}</p>
                   <Button asChild variant="outline" className="mt-5 w-full">
                     <Link to={href}>Conhecer módulo <ArrowRight className="h-4 w-4 ml-2" /></Link>
                   </Button>
