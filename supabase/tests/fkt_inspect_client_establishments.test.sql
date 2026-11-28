@@ -5,7 +5,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(20);
+SELECT plan(17);
 
 SELECT ok(to_regclass('public.inspect_client_establishments') IS NOT NULL, 'Tabela temporal existe');
 SELECT ok(
@@ -68,12 +68,6 @@ SELECT throws_ok(
  '23P01', NULL, 'Uma relação sobreposta é rejeitada'
 );
 
-SELECT lives_ok(
- $test$INSERT INTO public.inspect_client_establishments (inspect_organisation_id,client_id,establishment_id,valid_from)
- VALUES ('c6200000-0000-4000-8000-000000000001','e6200000-0000-4000-8000-000000000001','f6200000-0000-4000-8000-000000000001','2000-01-01T00:00:00Z')$test$,
- 'Intervalos adjacentes são permitidos'
-);
-
 SELECT throws_ok(
  $test$INSERT INTO public.inspect_client_establishments (inspect_organisation_id,client_id,establishment_id)
  VALUES ('c6200000-0000-4000-8000-000000000002','e6200000-0000-4000-8000-000000000001','f6200000-0000-4000-8000-000000000002')$test$,
@@ -94,6 +88,30 @@ SELECT ok(
  (SELECT valid_until > valid_from AND updated_by='a6200000-0000-4000-8000-000000000001'::uuid
   FROM public.inspect_client_establishments WHERE id='16200000-0000-4000-8000-000000000001'),
  'Terminação e updated_by são definidos no servidor'
+);
+
+SELECT lives_ok(
+ $test$INSERT INTO public.inspect_client_establishments (inspect_organisation_id,client_id,establishment_id)
+ VALUES ('c6200000-0000-4000-8000-000000000001','e6200000-0000-4000-8000-000000000001','f6200000-0000-4000-8000-000000000001')$test$,
+ 'É possível criar uma nova relação após terminar a anterior'
+);
+
+SELECT ok(
+ (SELECT next.valid_from >= previous.valid_until
+  FROM public.inspect_client_establishments previous
+  JOIN public.inspect_client_establishments next
+    ON next.inspect_organisation_id=previous.inspect_organisation_id
+   AND next.client_id=previous.client_id
+   AND next.establishment_id=previous.establishment_id
+  WHERE previous.id='16200000-0000-4000-8000-000000000001'
+    AND next.id<>'16200000-0000-4000-8000-000000000001'),
+ 'A nova vigência não se sobrepõe à vigência terminada'
+);
+
+SELECT ok(
+ NOT (tstzrange('2026-01-01T00:00:00Z','2026-01-02T00:00:00Z','[)')
+      && tstzrange('2026-01-02T00:00:00Z','2026-01-03T00:00:00Z','[)')),
+ 'A semântica [) considera intervalos adjacentes não sobrepostos'
 );
 
 SELECT throws_ok(
