@@ -79,14 +79,12 @@ SELECT ok(
 );
 
 SELECT ok(
-  (SELECT with_check LIKE '%workspace_role_for_current_user%'
-          AND with_check LIKE '%owner%'
-          AND with_check LIKE '%admin%'
+  (SELECT with_check LIKE '%inspect_can_manage_establishment_membership%'
    FROM pg_policies
    WHERE schemaname='public'
      AND tablename='inspect_establishment_memberships'
      AND cmd='INSERT'),
-  'Só owner/admin pode atribuir funções internas do estabelecimento'
+  'A atribuição de funções passa pelo controlo de autoridade Inspect'
 );
 
 SELECT ok(
