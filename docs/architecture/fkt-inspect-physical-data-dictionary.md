@@ -56,8 +56,8 @@ Manter os campos existentes; adicionar:
 ### 2.5 `inspect_client_establishments` — já existe na Fase 2
 Manter relação N:M temporal de carteira. A vigência usa intervalo `[valid_from, valid_until)`; impedir sobreposições para a mesma organização/cliente/estabelecimento. Não usar esta relação como prova de quem explora legalmente o restaurante.
 
-### 2.6 `inspect_establishment_memberships` — proposta, ainda não implementada
-Atribui utilizadores às funções do restaurante, sem criar membership Core nem dar acesso por defeito.
+### 2.6 `inspect_establishment_memberships` — definida em migração local; não aplicada à produção
+Atribui utilizadores às funções do restaurante, sem criar membership Core nem conceder acesso operacional por defeito. A migração `20261128220000_fkt_inspect_establishment_structure.sql` cria a tabela e as políticas RLS; a autorização comportamental é coberta por `fkt_inspect_establishment_membership_authorization.test.sql`. A migração permanece em revisão e não deve ser aplicada remotamente antes de CI e aprovação explícita.
 - `id uuid PK`, `inspect_organisation_id uuid NOT NULL`, `establishment_id uuid NOT NULL`, `user_id uuid NOT NULL FK auth.users`
 - `role text NOT NULL CHECK ('manager','haccp_responsible','staff')`
 - `valid_from timestamptz NOT NULL`, `valid_until timestamptz NULL`, `status text CHECK ('active','revoked','expired')`
