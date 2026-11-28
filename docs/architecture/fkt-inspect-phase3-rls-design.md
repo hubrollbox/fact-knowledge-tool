@@ -56,13 +56,17 @@ A leitura da organização na subquery fica sujeita à policy própria da organi
 Primeiro revogar privilégios existentes de `PUBLIC`, `anon` e `authenticated`. Depois:
 
 - SELECT nas cinco tabelas para `authenticated`.
-- INSERT apenas nas colunas de negócio e chaves de relação necessárias.
-- UPDATE apenas nas colunas de negócio permitidas.
-- Em `inspect_client_establishments`, UPDATE apenas de `valid_until`; o trigger define o instante e autoria.
-- Em `inspect_organisations`, nunca conceder UPDATE de `id`, `workspace_id`, `created_at` ou campos de autoria.
-- Em `inspect_establishments`, não conceder edição directa de `operator_verified_at` e `operator_verified_by`; não existe ainda fluxo de verificação.
+- Sem privilégios de escrita em colunas de identidade, workspace, autoria ou timestamps gerados pelo servidor.
+- `inspect_organisations`: INSERT em `workspace_id, organisation_type, display_name, status`; UPDATE apenas `display_name, status`. A alteração de `organisation_type` fica reservada a uma operação de administração futura, não a um UPDATE de linha.
+- `inspect_parties`: INSERT/UPDATE em `inspect_organisation_id, party_type, display_name, legal_name, tax_country_code, tax_identifier, status`.
+- `inspect_clients`: INSERT/UPDATE em `inspect_organisation_id, display_name, external_reference, notes, status, party_id`.
+- `inspect_establishments`: INSERT/UPDATE em `inspect_organisation_id, display_name, activity_description, address_line, postal_code, locality, country_code, status, operator_party_id, operator_identification_status`. Não conceder edição directa de `operator_verified_at` e `operator_verified_by`; não existe ainda fluxo de verificação.
+- `inspect_client_establishments`: INSERT em `inspect_organisation_id, client_id, establishment_id`; UPDATE apenas de `valid_until`. O trigger define `valid_from`, instante de terminação e autoria.
+- Em todas as tabelas, nunca conceder INSERT/UPDATE de `id, created_at, created_by, updated_at, updated_by`; nem UPDATE de `workspace_id`.
 - Sem DELETE, TRUNCATE, REFERENCES ou TRIGGER para o cliente.
 - Sem GRANT para `anon` ou `PUBLIC`.
+ 
+As listas acima foram confrontadas com as colunas existentes no schema remoto em 28/11/2026. A implementação ainda deve confirmar defaults e triggers após reconstrução local.
 
 ## 5. Testes pgTAP obrigatórios
 
@@ -89,3 +93,21 @@ Criar fixtures para duas organizações e utilizadores owner, admin, editor, vie
 - Não aplicar esta Fase 3 até a migração ser criada pela Supabase CLI, validada em reset local e coberta pelos testes pgTAP.
 - Nesta sessão não existe checkout local nem Supabase CLI disponível; não se deve inventar um timestamp nem simular a geração oficial da migração.
 - Não aplicar GRANT ou policies remotamente antes de CI verde e revisão.
+
+
+## 7. FAQ pública e sincronização
+
+A resposta pública à pergunta "O FKT Inspect já está disponível?" foi corrigida no Supabase remoto por migração versionada `20261128183315_fkt_inspect_faq_database_sync`.
+
+A resposta agora distingue:
+- fundação de dados e relações de carteira aplicadas e verificadas;
+- módulo ainda não disponível aos utilizadores;
+- GRANT/RLS da carteira, fluxos operacionais HACCP e activação ainda por concluir.
+
+O ficheiro correspondente está em `supabase/migrations/20261128183315_fkt_inspect_faq_database_sync.sql`. A alteração foi verificada por consulta após aplicação.
+
+## 8. Advisors Supabase
+
+O advisor de segurança identifica cinco ocorrências `rls_enabled_no_policy` nas tabelas Inspect. É o estado deny-by-default esperado enquanto não existirem GRANT nem policies, mas deixa a carteira indisponível. Deve desaparecer quando a Fase 3 for aplicada.
+
+Foram também reportados avisos preexistentes sobre funções SECURITY DEFINER públicas de outros módulos (Lex/Works) e proteção de palavras-passe comprometidas desactivada. Não foram alterados: estão fora do âmbito Inspect e exigem revisão própria.

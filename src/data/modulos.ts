@@ -142,8 +142,8 @@ export const modulos: Modulo[] = [
     tagline: 'Auditorias estruturadas, evidências rastreáveis e acompanhamento de ações correctivas.',
     descricaoLonga: [
       'O FKT Inspect está a ser desenvolvido para apoiar consultores, auditores e organizações na preparação e execução de auditorias, começando pela segurança alimentar e higiene em estabelecimentos de restauração.',
-      'A proposta liga critérios de auditoria, observações, medições, evidências, não conformidades e ações correctivas, mantendo o histórico e a versão do modelo utilizado.',
-      'A fundação de dados e a primeira interface de gestão de clientes e estabelecimentos já existem no repositório e passaram os testes automatizados de CI. A migração ainda não foi aplicada à base de dados de produção e o fluxo de activação não está concluído; por isso, o módulo continua indisponível para utilização.',
+      'A proposta abrange a operação diária HACCP: plano e procedimentos, equipamentos, temperaturas, higienização, recepção de mercadorias, lotes e rastreabilidade, validades, não conformidades, acções correctivas, auditorias, documentação e relatórios. Os controlos e limites devem ser configurados de acordo com o plano HACCP de cada estabelecimento.',
+      'A fundação de dados e as relações de clientes e estabelecimentos já foram aplicadas e verificadas na base de dados. O módulo continua indisponível para utilização: faltam as permissões de acesso da carteira, os fluxos operacionais HACCP e a activação controlada.',
     ],
     funcionalidades: [
       { icone: 'ClipboardCheck', titulo: 'Auditorias estruturadas', descricao: 'Preparação e execução de auditorias com modelos versionados e critérios definidos.' },
@@ -160,7 +160,7 @@ export const modulos: Modulo[] = [
       { titulo: 'Verifica e emite relatório', descricao: 'O auditor verifica a eficácia e emite uma versão identificada do relatório.' },
     ],
     faq: [
-      { q: 'O FKT Inspect já está disponível?', a: 'Ainda não. A fundação técnica e a primeira interface de gestão de clientes e estabelecimentos estão no repositório e passaram os testes automatizados de CI. A migração ainda não foi aplicada à base de dados de produção e o fluxo de activação não está concluído.' },
+      { q: 'O FKT Inspect já está disponível?', a: 'A fundação de dados e as relações de clientes e estabelecimentos já foram aplicadas e verificadas na base de dados. O módulo ainda não está disponível aos utilizadores: faltam as permissões de acesso da carteira, os fluxos operacionais HACCP e a activação controlada.' },
       { q: 'Qual é a primeira área de aplicação?', a: 'O primeiro âmbito é segurança alimentar e higiene em estabelecimentos de restauração e preparação de refeições. A expansão para outros sectores, como segurança e saúde no trabalho, exige análise e validação próprias.' },
       { q: 'A quem se destina?', a: 'A concepção contempla consultores e auditores que acompanham vários clientes, bem como empresas e operadores que pretendem realizar controlos internos nos seus próprios estabelecimentos.' },
       { q: 'Que trabalho pretende apoiar?', a: 'O âmbito previsto inclui auditorias com critérios definidos, registo de observações e medições, recolha de evidências, identificação de não conformidades, acompanhamento de acções correctivas e relatórios com histórico.' },
