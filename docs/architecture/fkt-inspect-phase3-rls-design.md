@@ -89,3 +89,21 @@ Criar fixtures para duas organizações e utilizadores owner, admin, editor, vie
 - Não aplicar esta Fase 3 até a migração ser criada pela Supabase CLI, validada em reset local e coberta pelos testes pgTAP.
 - Nesta sessão não existe checkout local nem Supabase CLI disponível; não se deve inventar um timestamp nem simular a geração oficial da migração.
 - Não aplicar GRANT ou policies remotamente antes de CI verde e revisão.
+
+
+## 7. FAQ pública e sincronização
+
+A resposta pública à pergunta "O FKT Inspect já está disponível?" foi corrigida no Supabase remoto por migração versionada `20261128183315_fkt_inspect_faq_database_sync`.
+
+A resposta agora distingue:
+- fundação de dados e relações de carteira aplicadas e verificadas;
+- módulo ainda não disponível aos utilizadores;
+- GRANT/RLS da carteira, fluxos operacionais HACCP e activação ainda por concluir.
+
+O ficheiro correspondente está em `supabase/migrations/20261128183315_fkt_inspect_faq_database_sync.sql`. A alteração foi verificada por consulta após aplicação.
+
+## 8. Advisors Supabase
+
+O advisor de segurança identifica cinco ocorrências `rls_enabled_no_policy` nas tabelas Inspect. É o estado deny-by-default esperado enquanto não existirem GRANT nem policies, mas deixa a carteira indisponível. Deve desaparecer quando a Fase 3 for aplicada.
+
+Foram também reportados avisos preexistentes sobre funções SECURITY DEFINER públicas de outros módulos (Lex/Works) e proteção de palavras-passe comprometidas desactivada. Não foram alterados: estão fora do âmbito Inspect e exigem revisão própria.
