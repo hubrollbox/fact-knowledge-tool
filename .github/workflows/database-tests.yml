@@ -69,6 +69,68 @@ jobs:
           DELETE FROM auth.users WHERE id='a4900000-0000-4000-8000-000000000001';
           SQL
 
+      - name: Verify Inspect temporal exclusion under concurrent inserts
+        env:
+          DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: |
+          set -euo pipefail
+          psql "$DB_URL" --set ON_ERROR_STOP=1 <<'SQL'
+          INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
+          VALUES ('a6300000-0000-4000-8000-000000000001','authenticated','authenticated','inspect-concurrency@example.test','{}'::jsonb,now(),now());
+          SELECT set_config('request.jwt.claim.sub','a6300000-0000-4000-8000-000000000001',false);
+          INSERT INTO public.workspaces (id,user_id,modulo,name)
+          VALUES ('b6300000-0000-4000-8000-000000000001','a6300000-0000-4000-8000-000000000001','inspect','Inspect concurrency test');
+          INSERT INTO public.inspect_organisations (id,workspace_id,organisation_type,display_name)
+          VALUES ('c6300000-0000-4000-8000-000000000001','b6300000-0000-4000-8000-000000000001','consultant','Inspect concurrency test');
+          INSERT INTO public.inspect_clients (id,inspect_organisation_id,display_name)
+          VALUES ('e6300000-0000-4000-8000-000000000001','c6300000-0000-4000-8000-000000000001','Cliente concorrência');
+          INSERT INTO public.inspect_establishments (id,inspect_organisation_id,display_name)
+          VALUES ('f6300000-0000-4000-8000-000000000001','c6300000-0000-4000-8000-000000000001','Estabelecimento concorrência');
+          SQL
+
+          (
+            psql "$DB_URL" --set ON_ERROR_STOP=1 <<'SQL'
+          BEGIN;
+          SELECT set_config('request.jwt.claim.sub','a6300000-0000-4000-8000-000000000001',true);
+          INSERT INTO public.inspect_client_establishments (inspect_organisation_id,client_id,establishment_id)
+          VALUES ('c6300000-0000-4000-8000-000000000001','e6300000-0000-4000-8000-000000000001','f6300000-0000-4000-8000-000000000001');
+          SELECT pg_sleep(3);
+          COMMIT;
+          SQL
+          ) >/tmp/inspect-concurrency-first.log 2>&1 &
+          FIRST_PID=$!
+          sleep 0.5
+
+          set +e
+          psql "$DB_URL" --set ON_ERROR_STOP=1 <<'SQL' >/tmp/inspect-concurrency-second.log 2>&1
+          \\set VERBOSITY verbose
+          SELECT set_config('request.jwt.claim.sub','a6300000-0000-4000-8000-000000000001',false);
+          INSERT INTO public.inspect_client_establishments (inspect_organisation_id,client_id,establishment_id)
+          VALUES ('c6300000-0000-4000-8000-000000000001','e6300000-0000-4000-8000-000000000001','f6300000-0000-4000-8000-000000000001');
+          SQL
+          SECOND_STATUS=$?
+          set -e
+          wait "$FIRST_PID"
+
+          if [ "$SECOND_STATUS" -eq 0 ]; then
+            echo "Second concurrent insert unexpectedly succeeded."
+            exit 1
+          fi
+          if ! grep -q '23P01' /tmp/inspect-concurrency-second.log; then
+            cat /tmp/inspect-concurrency-second.log
+            echo "Second insert failed for a reason other than the exclusion constraint."
+            exit 1
+          fi
+
+          psql "$DB_URL" --set ON_ERROR_STOP=1 <<'SQL'
+          DELETE FROM public.inspect_client_establishments WHERE inspect_organisation_id='c6300000-0000-4000-8000-000000000001';
+          DELETE FROM public.inspect_clients WHERE id='e6300000-0000-4000-8000-000000000001';
+          DELETE FROM public.inspect_establishments WHERE id='f6300000-0000-4000-8000-000000000001';
+          DELETE FROM public.inspect_organisations WHERE id='c6300000-0000-4000-8000-000000000001';
+          DELETE FROM public.workspaces WHERE id='b6300000-0000-4000-8000-000000000001';
+          DELETE FROM auth.users WHERE id='a6300000-0000-4000-8000-000000000001';
+          SQL
+
       - name: Run pgTAP database tests
         run: supabase test db --local
 
