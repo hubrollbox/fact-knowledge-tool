@@ -56,13 +56,17 @@ A leitura da organização na subquery fica sujeita à policy própria da organi
 Primeiro revogar privilégios existentes de `PUBLIC`, `anon` e `authenticated`. Depois:
 
 - SELECT nas cinco tabelas para `authenticated`.
-- INSERT apenas nas colunas de negócio e chaves de relação necessárias.
-- UPDATE apenas nas colunas de negócio permitidas.
-- Em `inspect_client_establishments`, UPDATE apenas de `valid_until`; o trigger define o instante e autoria.
-- Em `inspect_organisations`, nunca conceder UPDATE de `id`, `workspace_id`, `created_at` ou campos de autoria.
-- Em `inspect_establishments`, não conceder edição directa de `operator_verified_at` e `operator_verified_by`; não existe ainda fluxo de verificação.
+- Sem privilégios de escrita em colunas de identidade, workspace, autoria ou timestamps gerados pelo servidor.
+- `inspect_organisations`: INSERT em `workspace_id, organisation_type, display_name, status`; UPDATE apenas `display_name, status`. A alteração de `organisation_type` fica reservada a uma operação de administração futura, não a um UPDATE de linha.
+- `inspect_parties`: INSERT/UPDATE em `inspect_organisation_id, party_type, display_name, legal_name, tax_country_code, tax_identifier, status`.
+- `inspect_clients`: INSERT/UPDATE em `inspect_organisation_id, display_name, external_reference, notes, status, party_id`.
+- `inspect_establishments`: INSERT/UPDATE em `inspect_organisation_id, display_name, activity_description, address_line, postal_code, locality, country_code, status, operator_party_id, operator_identification_status`. Não conceder edição directa de `operator_verified_at` e `operator_verified_by`; não existe ainda fluxo de verificação.
+- `inspect_client_establishments`: INSERT em `inspect_organisation_id, client_id, establishment_id`; UPDATE apenas de `valid_until`. O trigger define `valid_from`, instante de terminação e autoria.
+- Em todas as tabelas, nunca conceder INSERT/UPDATE de `id, created_at, created_by, updated_at, updated_by`; nem UPDATE de `workspace_id`.
 - Sem DELETE, TRUNCATE, REFERENCES ou TRIGGER para o cliente.
 - Sem GRANT para `anon` ou `PUBLIC`.
+ 
+As listas acima foram confrontadas com as colunas existentes no schema remoto em 28/11/2026. A implementação ainda deve confirmar defaults e triggers após reconstrução local.
 
 ## 5. Testes pgTAP obrigatórios
 
