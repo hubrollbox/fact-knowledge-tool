@@ -5,7 +5,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(17);
+SELECT plan(18);
 
 SELECT ok(to_regclass('public.inspect_client_establishments') IS NOT NULL, 'Tabela temporal existe');
 SELECT ok(
