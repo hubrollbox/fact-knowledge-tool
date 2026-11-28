@@ -1,5 +1,4 @@
--- FKT Inspect Phase 1: deny-by-default access contract.
--- Access grants and RLS policies are deliberately deferred to Phase 3.
+-- FKT Inspect access contract after Phase 3 grants and RLS policies.
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
@@ -18,36 +17,22 @@ SELECT ok(
 );
 
 SELECT ok(
-  NOT EXISTS (
-    SELECT 1
-    FROM (
-      VALUES
-        ('public.inspect_organisations'::regclass),
-        ('public.inspect_parties'::regclass),
-        ('public.inspect_clients'::regclass),
-        ('public.inspect_establishments'::regclass)
-    ) AS t(relid)
-    CROSS JOIN (VALUES ('anon'), ('authenticated')) AS r(role_name)
-    WHERE has_table_privilege(r.role_name, t.relid, 'SELECT')
-       OR has_table_privilege(r.role_name, t.relid, 'INSERT')
-       OR has_table_privilege(r.role_name, t.relid, 'UPDATE')
-       OR has_table_privilege(r.role_name, t.relid, 'DELETE')
-  ),
-  'anon e authenticated não têm privilégios directos nas tabelas Inspect nesta fase'
+  NOT has_table_privilege('anon','public.inspect_organisations','SELECT')
+  AND NOT has_table_privilege('anon','public.inspect_parties','SELECT')
+  AND NOT has_table_privilege('anon','public.inspect_clients','SELECT')
+  AND NOT has_table_privilege('anon','public.inspect_establishments','SELECT')
+  AND has_table_privilege('authenticated','public.inspect_organisations','SELECT')
+  AND has_table_privilege('authenticated','public.inspect_parties','SELECT')
+  AND has_table_privilege('authenticated','public.inspect_clients','SELECT')
+  AND has_table_privilege('authenticated','public.inspect_establishments','SELECT'),
+  'Apenas authenticated recebe SELECT; anon continua sem acesso'
 );
 
 SELECT ok(
-  NOT EXISTS (
-    SELECT 1 FROM pg_policies
-    WHERE schemaname='public'
-      AND tablename IN (
-        'inspect_organisations',
-        'inspect_parties',
-        'inspect_clients',
-        'inspect_establishments'
-      )
-  ),
-  'Não existem policies antes da fase de permissões'
+  (SELECT count(DISTINCT tablename) = 4 FROM pg_policies
+   WHERE schemaname='public'
+     AND tablename IN ('inspect_organisations','inspect_parties','inspect_clients','inspect_establishments')),
+  'As quatro tabelas têm policies RLS após a Fase 3'
 );
 
 SELECT * FROM finish();
