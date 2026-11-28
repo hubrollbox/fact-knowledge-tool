@@ -88,7 +88,7 @@ Nota de autorização: nesta fase de carteira, o Core owner/admin/editor é a fr
 
 A migração `20261128170000_fkt_inspect_foundation.sql` implementa a Fase 1, integrada em `main` pela PR #184. A Fase 2 está agora em implementação na branch `feat/inspect-phase2-temporal-relations`, ainda sem merge ou aplicação remota.
 
-A Fase 2 acrescenta `inspect_client_establishments`, FKs compostas, exclusão GiST de sobreposições, imutabilidade do histórico, autoria server-side e RLS deny-by-default. Foram adicionados 18 testes pgTAP; a validação CI ainda está pendente. Os testes cobrem sobreposição sequencial e reactivação após terminação, mas ainda não executam duas sessões PostgreSQL concorrentes. Esse teste continua pendente.
+A Fase 2 acrescenta `inspect_client_establishments`, FKs compostas, exclusão GiST de sobreposições, imutabilidade do histórico, autoria server-side e RLS deny-by-default. Foram adicionados 18 testes pgTAP; a validação CI ainda está pendente. Os testes pgTAP cobrem sobreposição sequencial e reactivação após terminação. O workflow `Supabase Database Tests` inclui também um teste de integração com duas sessões PostgreSQL concorrentes; a sua execução ainda está pendente.
 
 A Fase 3 — GRANT explícitos e policies RLS — continua por implementar. Não aplicar migrações à BD remota sem revisão e autorização explícita.
 
