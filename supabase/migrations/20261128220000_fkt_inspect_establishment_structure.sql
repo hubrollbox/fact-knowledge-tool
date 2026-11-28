@@ -194,7 +194,7 @@ CREATE POLICY inspect_establishment_memberships_insert
     EXISTS (
       SELECT 1 FROM public.inspect_organisations io
       WHERE io.id = inspect_organisation_id
-        AND private.workspace_can_write(io.workspace_id)
+        AND private.workspace_role_for_current_user(io.workspace_id) IN ('owner', 'admin')
     )
   );
 
@@ -205,14 +205,14 @@ CREATE POLICY inspect_establishment_memberships_update
     EXISTS (
       SELECT 1 FROM public.inspect_organisations io
       WHERE io.id = inspect_organisation_id
-        AND private.workspace_can_write(io.workspace_id)
+        AND private.workspace_role_for_current_user(io.workspace_id) IN ('owner', 'admin')
     )
   )
   WITH CHECK (
     EXISTS (
       SELECT 1 FROM public.inspect_organisations io
       WHERE io.id = inspect_organisation_id
-        AND private.workspace_can_write(io.workspace_id)
+        AND private.workspace_role_for_current_user(io.workspace_id) IN ('owner', 'admin')
     )
   );
 
