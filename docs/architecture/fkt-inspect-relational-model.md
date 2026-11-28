@@ -579,7 +579,7 @@ A mesma pessoa pode acumular funções; a autorização é a união controlada d
 
 ### 20.10. Estado após fecho das decisões
 
-As decisões de arquitectura anteriormente pendentes foram fechadas na secção 21 e no dicionário físico. O DDL continua bloqueado apenas por validação dos processos/parâmetros específicos com profissional HACCP e restaurante piloto, comparação final com o esquema Core/migrações locais, revisão de segurança por tabela e execução de testes locais/CI. Não aplicar migrações remotas sem autorização explícita.
+As decisões de arquitectura anteriormente pendentes foram fechadas na secção 21 e no dicionário físico. O DDL genérico pode avançar quando a integridade relacional, RLS/GRANT e testes locais/CI estiverem fechados. A validação profissional (#176) bloqueia a publicação de planos, limites, frequências e parâmetros concretos, não a criação de estruturas configuráveis sem defaults universais. Antes de DDL, concluir também comparação com o Core e resolução das lacunas identificadas no dicionário. Não aplicar migrações remotas sem autorização explícita.
 
 
 ## 21. Decisões fechadas para o modelo físico do MVP — 28/11/2026
@@ -615,3 +615,8 @@ Esta secção consolida as decisões fechadas no dicionário físico. Em caso de
 As decisões não autorizam a criação de parâmetros legais universais. Perigos, limites, frequências, métodos e prazos são configurados por estabelecimento/versão e carecem de validação profissional competente.
 
 O dicionário físico especifica campos e constraints. Este modelo relacional não substitui a comparação final com o Core nem a validação do DDL, RLS e testes locais.
+
+
+## 23. Estado após Fase 3 da carteira — 28/11/2026
+
+A fundação e as permissões da carteira estão aplicadas no Supabase remoto. A migração `20261128193443_fkt_inspect_portfolio_permissions` abre apenas as cinco tabelas da carteira. Os dados operacionais HACCP permanecem sem tabelas e sem grants. O modelo lógico das secções 19–22 continua proposta de implementação; a issue #175 é a próxima etapa para reconciliar lacunas e preparar DDL faseado. A validação de limites, frequências, perigos e procedimentos concretos continua dependente de #176.
