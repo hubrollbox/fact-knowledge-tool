@@ -10,7 +10,7 @@ export default function Licenca() {
         <p className="text-sm text-muted-foreground">Última atualização: 19 de novembro de 2026</p>
 
         <div className="prose prose-sm text-foreground space-y-4">
-          <p>A presente página estabelece as condições da licença de utilização do software FKT — Factual Knowledge Tool. Deve ser lida em conjunto com os <a href="/termos">Termos e Condições de Utilização</a>, que regulam o acesso à plataforma e a relação entre o utilizador e o responsável pela sua exploração.</p>
+          <p>A presente página estabelece as condições da licença de utilização do software FKT — Fatual Knowledge Tool. Deve ser lida em conjunto com os <a href="/termos">Termos e Condições de Utilização</a>, que regulam o acesso à plataforma e a relação entre o utilizador e o responsável pela sua exploração.</p>
 
           <h2 className="text-lg font-semibold">1. Titularidade e direitos</h2>
           <p>O software, o código, a arquitetura, a organização funcional, a identidade visual e os restantes elementos próprios do FKT encontram-se protegidos pela legislação aplicável à propriedade intelectual, incluindo o regime de proteção jurídica dos programas de computador.</p>
