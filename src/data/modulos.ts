@@ -4,10 +4,10 @@ export const modulos: Modulo[] = [
   {
     slug: 'obras',
     nome: 'FKT Works',
-    descricao: 'Visitas, ocorrências e ações de fiscalização',
+    descricao: 'Diário da obra, ocorrências e ações de fiscalização',
     icone: 'HardHat',
     destaque: 'Piloto fechado',
-    tagline: 'Registo de visitas, ocorrências e acompanhamento de ações de fiscalização.',
+    tagline: 'Registo do Diário da obra, ocorrências e acompanhamento de ações de fiscalização.',
     problemas: [
       'Registos de visitas, fotografias e notas espalhados por canais diferentes.',
       'Dificuldade em ligar uma ocorrência à análise, decisão, responsável e prazo.',
@@ -15,7 +15,7 @@ export const modulos: Modulo[] = [
     ],
     rotaPrincipal: '/obras',
     descricaoLonga: [
-      'O técnico regista os factos no momento, associa fotografias e notas à visita e completa a análise posteriormente. As decisões e ações ficam organizadas, com responsáveis e prazos.',
+      'O técnico regista os factos no momento, associa fotografias e notas ao Diário da obra ou à ocorrência e completa a análise posteriormente. As decisões e ações ficam organizadas, com responsáveis e prazos.',
       'Pensado para fiscais de obra independentes e pequenas empresas de fiscalização. Não é um ERP nem gere toda a obra: é uma camada simples de evidência, decisão e seguimento.',
     ],
     funcionalidades: [
@@ -27,7 +27,7 @@ export const modulos: Modulo[] = [
     ],
     fluxo: [
       { titulo: 'Cria a obra', descricao: 'Identifica a obra, o cliente e a morada.' },
-      { titulo: 'Regista a visita', descricao: 'Data e hora guardadas automaticamente.' },
+      { titulo: 'Regista no Diário', descricao: 'Documenta o que aconteceu na obra e acrescenta a informação relevante.' },
       { titulo: 'Adiciona ocorrências', descricao: 'Fotografia, descrição curta, prioridade e estado.' },
       { titulo: 'Completa a decisão', descricao: 'Referências, análise e ação corretiva com prazo.' },
       { titulo: 'Acompanha as ações', descricao: 'Consulta responsáveis, prazos e estado das ações registadas.' },
@@ -74,8 +74,9 @@ export const modulos: Modulo[] = [
       { titulo: 'Conclui e arquiva', descricao: 'Fecha conclusões, exporta relatório, arquiva.' },
     ],
     faq: [
-      { q: 'Posso usar sem clientes?', a: 'Sim. O cliente é opcional em cada dossier.' },
-      { q: 'É um produto de aconselhamento jurídico?', a: 'Não. É uma ferramenta de organização factual. Não substitui o trabalho de um advogado.' },
+      { q: 'O FKT Lex já está disponível?', a: 'Não. O FKT Lex está em preparação e ainda não está disponível para utilização. A informação desta página descreve o âmbito previsto.' },
+      { q: 'Que âmbito está previsto no FKT Lex?', a: 'A organização de processos jurídicos, factos, questões, fontes, documentos, partes, prazos e análise estruturada segundo o método FIRAC. Estas capacidades ainda não estão disponíveis para utilização.' },
+      { q: 'O FKT Lex presta aconselhamento jurídico?', a: 'Não. É concebido como ferramenta de organização factual e de apoio à estruturação de processos. Não substitui a análise nem o aconselhamento de um profissional habilitado.' },
     ],
   },
   {
@@ -111,8 +112,8 @@ export const modulos: Modulo[] = [
       { titulo: 'Consulta agenda', descricao: 'Vê o que está marcado para hoje.' },
     ],
     faq: [
-      { q: 'Funciona offline?', a: 'Não. Requer ligação à internet para sincronizar.' },
-      { q: 'Há limite de animais?', a: 'Não há limite imposto pelo módulo.' },
+      { q: 'O FKT Vet já está disponível?', a: 'Não. O FKT Vet está em preparação e ainda não está disponível para utilização. A informação desta página descreve o âmbito previsto.' },
+      { q: 'Que âmbito está previsto no FKT Vet?', a: 'A organização de fichas de animais, identificação, histórico sanitário, ninhadas, agenda, documentos e alojamento. Estas capacidades ainda não estão disponíveis para utilização.' },
     ],
   },
   {
@@ -148,8 +149,9 @@ export const modulos: Modulo[] = [
       { titulo: 'Mantém Planner ativo', descricao: 'Próxima ação sempre visível.' },
     ],
     faq: [
-      { q: 'Substitui o GitHub Issues?', a: 'Não. Complementa com decisões e contexto interno.' },
-      { q: 'Suporta Markdown?', a: 'Sim, na maioria dos campos longos.' },
+      { q: 'O FKT Dev já está disponível?', a: 'Não. O FKT Dev está em preparação e ainda não está disponível para utilização. A informação desta página descreve o âmbito previsto.' },
+      { q: 'Que âmbito está previsto no FKT Dev?', a: 'A organização de projetos, issues, documentação técnica e decisões de arquitetura através de registos ADR. Estas capacidades ainda não estão disponíveis para utilização.' },
+      { q: 'O FKT Dev substituirá o GitHub Issues?', a: 'Não. O âmbito previsto contempla o registo interno de issues e decisões técnicas. Não está prevista sincronização automática com o GitHub Issues.' },
     ],
   },
   {
@@ -176,14 +178,14 @@ export const modulos: Modulo[] = [
       { icone: 'ClipboardList', titulo: 'Plano HACCP e procedimentos', descricao: 'Organização dos perigos, medidas de controlo, procedimentos e documentos aplicáveis a cada estabelecimento.' },
       { icone: 'Thermometer', titulo: 'Temperaturas e equipamentos', descricao: 'Registos associados a equipamentos, horários, responsáveis e limites definidos no plano do estabelecimento.' },
       { icone: 'SprayCan', titulo: 'Higienização', descricao: 'Plano de limpeza por zona, tarefa, frequência, produto e confirmação de execução.' },
-      { icone: 'PackageCheck', titulo: 'Receção e rastreabilidade', descricao: 'Registo de fornecedores, produtos, lotes, validades e controlos efectuados na receção.' },
+      { icone: 'PackageCheck', titulo: 'Receção e rastreabilidade', descricao: 'Registo de fornecedores, produtos, lotes, validades e controlos efetuados na receção.' },
       { icone: 'CalendarClock', titulo: 'Validades e conservação', descricao: 'Acompanhamento de produtos abertos ou preparados, datas e identificação.' },
       { icone: 'ListChecks', titulo: 'Desvios e ações corretivas', descricao: 'Registo de ocorrências, responsáveis, prazos, medidas tomadas e verificação.' },
       { icone: 'ClipboardCheck', titulo: 'Auditorias e histórico', descricao: 'Consulta estruturada de registos, evidências, auditorias e relatórios.' },
     ],
     fluxo: [
       { titulo: 'Configura o estabelecimento', descricao: 'Regista equipamentos, zonas, procedimentos e parâmetros definidos no plano HACCP.' },
-      { titulo: 'Executa os controlos do dia', descricao: 'A equipa consulta e regista temperaturas, higienização, recepções e outros controlos aplicáveis.' },
+      { titulo: 'Executa os controlos do dia', descricao: 'A equipa consulta e regista temperaturas, higienização, receções e outros controlos aplicáveis.' },
       { titulo: 'Regista desvios', descricao: 'Quando existe um desvio, fica associado ao registo, ao responsável e à ação necessária.' },
       { titulo: 'Acompanha a correção', descricao: 'O responsável acompanha prazos, medidas tomadas e verificação posterior.' },
       { titulo: 'Consulta o histórico', descricao: 'A gerência e o profissional responsável consultam registos, documentos e evidências.' },
