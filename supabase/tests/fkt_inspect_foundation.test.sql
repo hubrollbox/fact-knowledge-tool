@@ -42,7 +42,7 @@ SELECT ok(NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND ta
 SELECT ok(NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='inspect_clients'), 'Sem policies prematuras em inspect_clients');
 SELECT ok(NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='inspect_establishments'), 'Sem policies prematuras em inspect_establishments');
 
-SELECT ok(to_regclass('public.inspect_client_establishments') IS NULL, 'Relação temporal reservada para a fase 2');
+SELECT ok(to_regclass('public.inspect_client_establishments') IS NOT NULL, 'Relação temporal criada na fase 2');
 
 SELECT ok(EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid='public.inspect_organisations'::regclass AND tgname='inspect_organisations_actor_fields' AND NOT tgisinternal), 'Trigger de autoria em inspect_organisations');
 SELECT ok(EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid='public.inspect_parties'::regclass AND tgname='inspect_parties_actor_fields' AND NOT tgisinternal), 'Trigger de autoria em inspect_parties');
