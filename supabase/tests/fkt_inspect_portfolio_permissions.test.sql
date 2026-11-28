@@ -188,7 +188,7 @@ SELECT is((SELECT count(*)::integer FROM changed),0,'O papel viewer no workspace
 -- Admin is not allowed to manage Core memberships.
 SELECT throws_ok(
  $test$INSERT INTO public.workspace_members (workspace_id,user_id,role)
-   VALUES ('b6300000-0000-4000-8000-000000000001','a6300000-0000-4000-8000-000000000006','viewer')$test$,
+   VALUES ('b6300000-0000-4000-8000-000000000001','a6300000-0000-4000-8000-000000000002','viewer')$test$,
  '42501', NULL,
  'Admin Inspect não gere memberships Core'
 );
