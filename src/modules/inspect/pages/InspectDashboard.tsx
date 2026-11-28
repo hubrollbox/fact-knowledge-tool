@@ -151,6 +151,10 @@ function InspectPortfolio() {
   if (moduloSlug !== 'inspect') return <div className="mx-auto max-w-3xl p-8"><h1 className="text-2xl font-semibold">FKT Inspect</h1><p className="mt-2 text-muted-foreground">A gestão de carteira só está disponível quando o workspace tiver o módulo Inspect activo. Não alterámos o módulo activo desta conta.</p></div>;
   if (organisationQuery.isError) return <p className="p-8 text-destructive">Não foi possível carregar a organização Inspect. Verifica as permissões e a migração da base de dados.</p>;
 
+  if (clientsQuery.isError || establishmentsQuery.isError || relationsQuery.isError) {
+    return <p className="p-8 text-destructive">Não foi possível carregar a carteira Inspect. Verifica as permissões e a migração da base de dados e tenta novamente.</p>;
+  }
+
   if (!organisation) return (
     <div className="mx-auto max-w-xl p-6">
       <Card><CardHeader><CardTitle>Configurar organização Inspect</CardTitle></CardHeader><CardContent>

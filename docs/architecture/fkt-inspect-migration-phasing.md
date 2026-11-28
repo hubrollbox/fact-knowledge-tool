@@ -86,14 +86,11 @@ Nota de autorização: nesta fase de carteira, o Core owner/admin/editor é a fr
 
 ## 3. Estado da implementação por fases
 
-A migração `20261128170000_fkt_inspect_foundation.sql` implementa apenas a Fase 1: entidades-base, integridade inicial, autoria server-side e acesso fechado por defeito. Não cria a relação temporal cliente/estabelecimento nem abre permissões autenticadas.
+A migração `20261128170000_fkt_inspect_foundation.sql` implementa a Fase 1, integrada em `main` pela PR #184. A Fase 2 está agora em implementação na branch `feat/inspect-phase2-temporal-relations`, ainda sem merge ou aplicação remota.
 
-A divisão funcional mantém-se:
-- Fase 1: organização, parties, clientes e estabelecimentos.
-- Fase 2: relação temporal cliente/estabelecimento, FKs compostas, exclusão de sobreposições e preservação do histórico.
-- Fase 3: GRANT explícitos e policies RLS para a carteira.
+A Fase 2 acrescenta `inspect_client_establishments`, FKs compostas, exclusão GiST de sobreposições, imutabilidade do histórico, autoria server-side e RLS deny-by-default. A migração foi aplicada numa reconstrução local integral no CI. Os 18 testes pgTAP da Fase 2, o teste de integração com duas sessões PostgreSQL concorrentes, a suite completa de testes de base de dados e o CI da aplicação passaram. A PR #185 continua aberta e aguarda revisão/integração; nenhuma migração foi aplicada à BD remota.
 
-A Fase 1 está validada em CI PostgreSQL/pgTAP. As Fases 2 e 3 continuam por implementar e testar. Não aplicar a migração à BD remota sem revisão do diff e autorização explícita.
+A Fase 3 — GRANT explícitos e policies RLS — está especificada na issue #182 e depende da integração da PR #185. Não aplicar migrações à BD remota sem revisão e autorização explícita.
 
 ## 4. Testes obrigatórios por fase
 
