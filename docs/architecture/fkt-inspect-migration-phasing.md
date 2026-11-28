@@ -1,6 +1,6 @@
 # FKT Inspect — plano de migrações físicas por fases
 
-**Estado:** especificação técnica preparatória; ainda não é uma migração executável aprovada.  
+**Estado:** Fases 1 e 2 aplicadas no Supabase remoto; Fase 3 em desenho e revisão.  
 **Data:** 28/11/2026  
 **Projecto Supabase:** `gllrqrqonwuacjxbtgnp` (único projecto FKT).
 
@@ -9,13 +9,15 @@
 A consulta ao projecto remoto confirmou:
 
 - O Core já tem `public.workspaces` e `public.workspace_members`.
-- `workspaces.modulo` continua limitado a `juridico`, `canil`, `dev`, `obras`; ainda não aceita `inspect`.
+- `workspaces.modulo` aceita `juridico`, `canil`, `dev`, `obras` e `inspect`.
 - `workspace_members` tem `UNIQUE(workspace_id,user_id)`, não unicidade global de `user_id`.
 - As funções `private.workspace_can_read(uuid)`, `private.workspace_can_write(uuid)`, `private.workspace_is_owner(uuid)` e `private.workspace_role_for_current_user(uuid)` existem e são executáveis por `authenticated`.
 - `workspace_can_write` aceita os papéis Core `owner`, `admin` e `editor`; `workspace_can_read` aceita qualquer membro autorizado.
-- Não existem tabelas Inspect na BD remota e as migrações Inspect actualmente presentes no repositório não constam do histórico remoto.
+- Existem cinco tabelas Inspect, todas com RLS activa e sem policies ou privilégios de tabela para `anon`/`authenticated`.
+- `btree_gist` está instalada no schema `extensions`.
+- As três migrações Inspect constam do histórico remoto nas versões `20261128182654`, `20261128182700` e `20261128182705`.
 
-Esta confirmação é apenas leitura. Não foi executado DDL nem aplicada qualquer migração remota.
+A verificação inicial foi read-only; posteriormente, as três migrações das Fases 1 e 2 foram aplicadas e verificadas no projecto remoto.
 
 ## 2. Sequência de migrações
 
@@ -86,11 +88,11 @@ Nota de autorização: nesta fase de carteira, o Core owner/admin/editor é a fr
 
 ## 3. Estado da implementação por fases
 
-A migração `20261128170000_fkt_inspect_foundation.sql` implementa a Fase 1, integrada em `main` pela PR #184. A Fase 2 está agora em implementação na branch `feat/inspect-phase2-temporal-relations`, ainda sem merge ou aplicação remota.
+A migração `20261128182654_fkt_inspect_foundation.sql` implementa a Fase 1. A migração `20261128182705_fkt_inspect_client_establishments.sql` implementa a Fase 2. Ambas foram integradas em `main` pela PR #185.
 
-A Fase 2 acrescenta `inspect_client_establishments`, FKs compostas, exclusão GiST de sobreposições, imutabilidade do histórico, autoria server-side e RLS deny-by-default. A migração foi aplicada numa reconstrução local integral no CI. Os 18 testes pgTAP da Fase 2, o teste de integração com duas sessões PostgreSQL concorrentes, a suite completa de testes de base de dados e o CI da aplicação passaram. A PR #185 continua aberta e aguarda revisão/integração; nenhuma migração foi aplicada à BD remota.
+A Fase 2 acrescenta `inspect_client_establishments`, FKs compostas, exclusão GiST de sobreposições, imutabilidade do histórico, autoria server-side e RLS deny-by-default. Os 18 testes pgTAP da Fase 2, o teste de integração com duas sessões PostgreSQL concorrentes, a suite completa de testes de base de dados e o CI da aplicação passaram. A PR #185 foi integrada. As três migrações foram aplicadas ao Supabase remoto e verificadas; a carteira permanece inacessível a clientes até à Fase 3.
 
-A Fase 3 — GRANT explícitos e policies RLS — está especificada na issue #182 e depende da integração da PR #185. Não aplicar migrações à BD remota sem revisão e autorização explícita.
+A Fase 3 — GRANT explícitos e policies RLS — está em desenho na issue #182 e em `fkt-inspect-phase3-rls-design.md`. O desenho distingue owner/admin/editor/viewer e limita grants por coluna. Não aplicar a Fase 3 à BD remota antes da migração gerada pela CLI, CI verde e revisão.
 
 ## 4. Testes obrigatórios por fase
 
@@ -135,4 +137,4 @@ A Fase 3 — GRANT explícitos e policies RLS — está especificada na issue #1
 
 ## 6. Próximo passo
 
-Obter checkout local do repositório com Supabase CLI disponível; criar as três migrações com o comando oficial; separar a migração monolítica ainda não aplicada; implementar os testes pgTAP por fase; rever o diff antes de qualquer aplicação remota.
+Criar a migração da Fase 3 com `supabase migration new` num checkout local com a CLI disponível; implementar GRANT e policies conforme o desenho; adicionar os testes pgTAP por papel/tenant; executar `supabase db reset`, `supabase test db` e advisors; rever o diff antes de qualquer aplicação remota.
