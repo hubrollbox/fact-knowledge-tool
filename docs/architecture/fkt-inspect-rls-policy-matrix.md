@@ -288,6 +288,7 @@ Regras de bootstrap e gestão de memberships:
 - Owner/admin Core pode terminar a função de gerente. Depois de terminada, pode nomear um novo primeiro gerente.
 - É proibida a autoatribuição e a autorrevogação de qualquer função.
 - Owner/admin/editor Core sem membership Inspect não obtém acesso operacional por inerência.
+- A função de autorização Inspect exige também que o utilizador continue a pertencer ao workspace Core associado; a remoção da membership Core retira o acesso operacional.
 - A leitura da lista de memberships fica limitada a owner/admin Core e gerente Inspect activo.
 
 ### 15.2 Matriz CRUD mínima
