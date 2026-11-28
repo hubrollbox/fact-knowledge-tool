@@ -24,11 +24,11 @@ O Core disponibiliza capacidades comuns, de acordo com o módulo e as permissõe
 
 | Módulo | Âmbito | Estado de referência |
 |---|---|---|
-| **FKT Works** | Fiscalização e acompanhamento de obras: visitas, ocorrências, evidências, ações e relatórios. | Módulo existente; evolução funcional acompanhada pelas issues do repositório. |
-| **FKT Lex** | Organização de processos, documentos, prazos e análise jurídica estruturada, incluindo FIRAC. | Em desenvolvimento. |
-| **FKT Vet** | Gestão de animais, registos sanitários, ninhadas, agenda e alojamento. | Em desenvolvimento. |
-| **FKT Dev** | Organização de projectos, issues e decisões técnicas. | Em desenvolvimento. |
-| **FKT Inspect** | Auditorias e gestão de segurança alimentar: carteira de clientes/estabelecimentos, planos HACCP, registos, evidências e acções correctivas. | MVP prioritário. A fundação e a carteira estão no repositório; a reconciliação do histórico de migrações está documentada na [issue #192](https://github.com/hubrollbox/fact-knowledge-tool/issues/192). O domínio operacional HACCP e a activação do módulo ainda não estão concluídos. |
+| **FKT Works** | Fiscalização e acompanhamento de obras: visitas, ocorrências, evidências, ações e relatórios. | Piloto fechado; acesso sujeito a convite/aceitação. |
+| **FKT Lex** | Organização de processos, documentos, prazos e análise jurídica estruturada, incluindo FIRAC. | Em preparação; não apresentar como disponível para utilização geral. |
+| **FKT Vet** | Gestão de animais, registos sanitários, ninhadas, agenda e alojamento. | Em preparação; não apresentar como disponível para utilização geral. |
+| **FKT Dev** | Organização de projetos, tarefas técnicas e decisões técnicas. | Em preparação; não apresentar como disponível para utilização geral. |
+| **FKT Inspect** | Gestão digital diária do HACCP em restauração, incluindo registos, evidências e acompanhamento de desvios. | Próximo MVP prioritário; ainda não disponível em produção. A fundação está no repositório, mas os fluxos operacionais e a ativação ainda não estão concluídos. A divergência histórica das migrações está documentada na [issue #192](https://github.com/hubrollbox/fact-knowledge-tool/issues/192). |
 
 A lista descreve o âmbito dos módulos no produto. Não constitui uma declaração de conformidade legal, certificação, validação funcional ou disponibilidade comercial.
 
