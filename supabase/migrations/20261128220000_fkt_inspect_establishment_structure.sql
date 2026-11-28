@@ -202,9 +202,22 @@ AS $function$
     AND EXISTS (
       SELECT 1
       FROM public.inspect_establishment_memberships m
+      JOIN public.inspect_organisations io
+        ON io.id = m.inspect_organisation_id
+      JOIN public.workspaces w
+        ON w.id = io.workspace_id
       WHERE m.inspect_organisation_id = _organisation_id
         AND m.establishment_id = _establishment_id
         AND m.user_id = (SELECT auth.uid())
+        AND (
+          w.user_id = m.user_id
+          OR EXISTS (
+            SELECT 1
+            FROM public.workspace_members wm
+            WHERE wm.workspace_id = w.id
+              AND wm.user_id = m.user_id
+          )
+        )
         AND m.role = ANY (_roles)
         AND m.valid_from <= clock_timestamp()
         AND (m.valid_until IS NULL OR m.valid_until > clock_timestamp())
