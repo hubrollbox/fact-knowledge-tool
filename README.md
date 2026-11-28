@@ -136,7 +136,7 @@ Estes comandos actuam sobre a instância local. Não substituem a verificação 
 - [FKT Inspect — contrato físico de dados](docs/architecture/fkt-inspect-physical-data-contract.md) — inventário de tabelas/colunas, tipos, constraints, índices, GRANT, RLS e sequência de migrações.
 - [FKT Inspect — interface de carteira](src/modules/inspect/pages/InspectDashboard.tsx) — primeira interface para organização, clientes, estabelecimentos e histórico de associações; acesso ainda não activado no selector geral.
 - [FKT Inspect — identidade visual](src/index.css) — tema verde tropa escuro aplicado apenas ao módulo Inspect.
-- [FKT Inspect — FAQ e suporte](supabase/migrations/20261128173000_fkt_inspect_support_faq.sql) — inclui Inspect nos filtros de FAQ/pedidos e publica sete respostas com o estado e os limites actualmente confirmados.
+- [FKT Inspect — FAQ e suporte](supabase/migrations/20261128173000_fkt_inspect_support_faq.sql) — inclui Inspect nos filtros de FAQ/pedidos e publica as respostas de suporte; a actualização do âmbito HACCP está na migração `20261128193000_fkt_inspect_haccp_support_faq_refresh.sql`.
 - [FKT Inspect — teste de FAQ](supabase/tests/fkt_inspect_support_faq.test.sql) — verifica as constraints de módulo e o conteúdo publicado.
 - [FKT Inspect — migração de fundação](supabase/migrations/20261128170000_fkt_inspect_foundation.sql) — organização Inspect por workspace, carteira de clientes, estabelecimentos e associação temporal; aguarda validação CI local.
 - [FKT Inspect — teste de fundação](supabase/tests/fkt_inspect_foundation.test.sql) — verifica RLS, GRANT, integridade multi-tenant e trigger temporal.
