@@ -194,7 +194,7 @@ CREATE OR REPLACE FUNCTION private.inspect_has_active_establishment_role(
 )
 RETURNS boolean
 LANGUAGE sql
-STABLE
+VOLATILE
 SECURITY DEFINER
 SET search_path = pg_catalog, public, auth
 AS $function$
@@ -232,7 +232,9 @@ BEGIN
   IF _actor_id IS NULL
     OR _target_user_id IS NULL
     OR _target_user_id = _actor_id
+    OR _operation IS NULL
     OR _operation NOT IN ('grant', 'revoke')
+    OR _target_role IS NULL
     OR _target_role NOT IN ('manager', 'haccp_responsible', 'staff') THEN
     RETURN false;
   END IF;
