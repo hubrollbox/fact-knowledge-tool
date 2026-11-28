@@ -27,14 +27,19 @@ Inclui:
 1. Criar/assegurar o schema `private` e revogar acesso público.
 2. Alterar `workspaces_modulo_check` para acrescentar `inspect`, preservando os quatro valores existentes.
 3. Criar `inspect_organisations` com relação 1:1 ao workspace.
-4. Criar `inspect_clients` e `inspect_establishments`, ambos scoped pela organização.
-5. Adicionar constraints, índices, autoria e timestamps.
-6. Criar trigger de autoria server-side.
-7. Aplicar imediatamente `REVOKE` de `PUBLIC`, `anon` e `authenticated` nas novas tabelas e activar RLS sem policies. Assim, nenhuma janela entre migrações expõe dados.
+4. Criar `inspect_parties`, com identidade legal/comercial limitada à organização Inspect.
+5. Criar `inspect_clients` e `inspect_establishments`, ambos scoped pela organização.
+6. Ligar opcionalmente clientes a parties e identificar separadamente o operador de cada estabelecimento, sempre com FK composta à mesma organização.
+7. Adicionar constraints, índices, autoria e timestamps.
+8. Criar trigger de autoria server-side nas quatro entidades.
+9. Aplicar imediatamente `REVOKE` de `PUBLIC`, `anon` e `authenticated` nas novas tabelas e activar RLS sem policies. Assim, nenhuma janela entre migrações expõe dados.
 
 Critérios:
 - Uma organização por workspace.
 - Organização com `organisation_type IN ('consultant','operator','hybrid')`.
+- Parties classificadas como pessoa, entidade legal, entidade pública ou outra; identificador fiscal único por organização quando preenchido.
+- Cliente pode ligar-se a uma party da mesma organização; estabelecimento pode identificar um operador da mesma organização.
+- Estado `identified` exige `operator_party_id`.
 - Nomes não vazios e estados validados por CHECK.
 - FKs com `ON DELETE RESTRICT` para preservar histórico.
 - Não permitir alterar `workspace_id` de uma organização após criação.
@@ -79,28 +84,28 @@ Políticas previstas:
 
 Nota de autorização: nesta fase de carteira, o Core owner/admin/editor é a fronteira de gestão do workspace. Os papéis operacionais Inspect do restaurante (gerente, responsável HACCP, colaborador) pertencem a uma fase posterior e não são substituídos por `workspace_members`.
 
-## 3. Correcções obrigatórias à migração monolítica existente
+## 3. Estado da implementação por fases
 
-A migração `20261128170000_fkt_inspect_foundation.sql` mistura entidades, relações e permissões numa única transacção. Deve ser substituída por três migrações sequenciais, mantendo o mesmo efeito final e assegurando negação por defeito entre fases.
+A migração `20261128170000_fkt_inspect_foundation.sql` implementa apenas a Fase 1: entidades-base, integridade inicial, autoria server-side e acesso fechado por defeito. Não cria a relação temporal cliente/estabelecimento nem abre permissões autenticadas.
 
-Antes da divisão, corrigir:
-- Proteger `inspect_organisations.workspace_id` contra alteração após criação.
-- Garantir que o trigger de autoria não permite falsificar `created_at/created_by` nem reescrever timestamps de associação.
-- Manter as FKs compostas da relação temporal.
-- Preservar os valores existentes da constraint Core; não substituir a constraint por um conjunto incompleto.
-- Confirmar o comportamento do advisory lock e da exclusão temporal em concorrência.
-- Não assumir que RLS substitui GRANT: os dois são necessários.
+A divisão funcional mantém-se:
+- Fase 1: organização, parties, clientes e estabelecimentos.
+- Fase 2: relação temporal cliente/estabelecimento, FKs compostas, exclusão de sobreposições e preservação do histórico.
+- Fase 3: GRANT explícitos e policies RLS para a carteira.
 
-A migração actual não deve ser aplicada remotamente tal como está antes desta revisão.
+A Fase 1 está validada em CI PostgreSQL/pgTAP. As Fases 2 e 3 continuam por implementar e testar. Não aplicar a migração à BD remota sem revisão do diff e autorização explícita.
 
 ## 4. Testes obrigatórios por fase
 
 ### Fase 1
-- Tabelas e constraints criadas.
+- Quatro tabelas e constraints criadas: organização, parties, clientes e estabelecimentos.
 - Workspace aceita `inspect` e mantém os módulos anteriores.
 - Organização 1:1.
-- FKs e estados inválidos rejeitados.
+- FKs compostas impedem associar cliente ou operador a party de outra organização.
+- Estado `identified` exige operador.
+- Triggers derivam autoria do actor autenticado e impedem mudar a organização/workspace de um registo.
 - `anon` e `authenticated` sem privilégios; RLS activa e sem policies permissivas.
+- pgTAP confirma as 42 asserções da fundação e a suite RLS separada.
 
 ### Fase 2
 - FKs compostas rejeitam mistura de tenants.
