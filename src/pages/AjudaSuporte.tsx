@@ -44,6 +44,19 @@ const inputClass = 'w-full rounded-md border border-input bg-background px-3 py-
 const buttonClass = 'inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50';
 const secondaryButton = 'inline-flex items-center justify-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50';
 
+
+function moduleToneClass(key: ModuleKey) {
+  const tones: Record<ModuleKey, string> = {
+    core: 'border-l-slate-300 bg-muted/40 text-foreground',
+    works: 'border-l-blue-900 bg-blue-50 text-blue-950 dark:border-l-blue-400 dark:bg-blue-950/40 dark:text-blue-100',
+    vet: 'border-l-amber-800 bg-amber-50 text-amber-950 dark:border-l-amber-400 dark:bg-amber-950/40 dark:text-amber-100',
+    dev: 'border-l-slate-700 bg-slate-100 text-slate-900 dark:border-l-slate-400 dark:bg-slate-800/60 dark:text-slate-100',
+    inspect: 'border-l-lime-900 bg-lime-50 text-lime-950 dark:border-l-lime-400 dark:bg-lime-950/40 dark:text-lime-100',
+    lex: 'border-l-rose-950 bg-rose-50 text-rose-950 dark:border-l-rose-400 dark:bg-rose-950/40 dark:text-rose-100',
+  };
+  return tones[key];
+}
+
 function formatDate(value: string) {
   return new Intl.DateTimeFormat('pt-PT', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 }
@@ -293,11 +306,14 @@ export default function AjudaSuporte() {
               <div className="space-y-3">
                 <h3 className="text-base font-semibold">Ajuda sobre as ferramentas do FKT</h3>
                 <p className="text-sm text-muted-foreground">Quando já souber o que pretende fazer, consulte as orientações da ferramenta correspondente.</p>
-                <div className="divide-y divide-border border-y border-border">
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {modules.filter(item => item.value !== 'core').map(item => (
-                    <button key={item.value} onClick={() => { setModuleFilter(item.value); setCategoryFilter('all'); }} className="flex w-full items-center justify-between gap-4 py-4 text-left hover:text-primary">
-                      <span><span className="block font-medium">{item.label}</span><span className="mt-1 block text-sm text-muted-foreground">{item.description}</span></span>
-                      <span className="shrink-0 text-muted-foreground" aria-hidden="true">→</span>
+                    <button key={item.value} onClick={() => { setModuleFilter(item.value); setCategoryFilter('all'); }} className={`flex min-h-32 flex-col items-start justify-between gap-4 rounded-lg border border-border border-l-4 p-4 text-left transition-shadow hover:shadow-sm ${moduleToneClass(item.value)}`}>
+                      <span>
+                        <span className="block font-semibold">{item.label}</span>
+                        <span className="mt-2 block text-sm opacity-80">{item.description}</span>
+                      </span>
+                      <span className="text-xs font-medium underline underline-offset-4">Consultar ajuda</span>
                     </button>
                   ))}
                 </div>
@@ -314,7 +330,7 @@ export default function AjudaSuporte() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   {(moduleFilter !== 'all' || query.trim() !== '') && <button className={secondaryButton} onClick={() => { setModuleFilter('all'); setCategoryFilter('all'); setQuery(''); }}>← Ajuda geral</button>}
-                  <h2 className="font-semibold">{moduleFilter === 'all' ? 'Resultados da pesquisa' : moduleName(moduleFilter)}</h2>
+                  <h2 className={moduleFilter === 'all' ? 'font-semibold' : `rounded-sm border-l-4 px-3 py-1 font-semibold ${moduleToneClass(moduleFilter)}`}>{moduleFilter === 'all' ? 'Resultados da pesquisa' : moduleName(moduleFilter)}</h2>
                 </div>
                 <span className="text-xs text-muted-foreground">{filteredFaqs.length} {filteredFaqs.length === 1 ? 'resposta' : 'respostas'}</span>
               </div>
@@ -328,7 +344,7 @@ export default function AjudaSuporte() {
                 {filteredFaqs.filter(faq => faq.is_published).map(faq => (
                   <details key={faq.id} className="group p-4 sm:p-5">
                     <summary className="flex cursor-pointer list-none items-start justify-between gap-4 font-medium marker:hidden">
-                      <span>{faq.question}<span className="mt-1 block text-xs font-normal text-muted-foreground">{moduleName(faq.module)} · {faq.category}</span></span>
+                      <span>{faq.question}<span className={`mt-2 inline-flex rounded-sm border-l-2 px-2 py-1 text-xs font-medium ${moduleToneClass(faq.module)}`}>{moduleName(faq.module)} · {faq.category}</span></span>
                       <span className="mt-0.5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
                     </summary>
                     <div className="mt-4 whitespace-pre-wrap border-t border-border pt-4 text-sm leading-7 text-muted-foreground">{faq.answer}</div>
