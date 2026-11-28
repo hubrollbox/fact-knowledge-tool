@@ -189,7 +189,7 @@ export const modulos: Modulo[] = [
       { titulo: 'Consulta o histórico', descricao: 'A gerência e o profissional responsável consultam registos, documentos e evidências.' },
     ],
     faq: [
-      { q: 'O FKT Inspect já está disponível?', a: 'Não. Está em desenvolvimento e ainda não pode ser activado nem utilizado em produção. A página descreve o âmbito previsto, não funcionalidades já disponíveis.' },
+      { q: 'O FKT Inspect já está disponível?', a: 'Não. Está em desenvolvimento e ainda não pode ser ativado nem utilizado em produção. A página descreve o âmbito previsto, não funcionalidades já disponíveis.' },
       { q: 'O FKT Inspect é apenas uma ferramenta de auditoria?', a: 'Não. A decisão de produto é desenvolver uma solução de gestão digital diária do HACCP para restauração. As auditorias e os relatórios são uma parte do âmbito, não o produto inteiro.' },
       { q: 'Que controlos diários pretende abranger?', a: 'O âmbito previsto inclui temperaturas, higienização, receção de mercadorias, rastreabilidade de lotes, validades e conservação, óleos alimentares e acompanhamento de desvios e ações corretivas.' },
       { q: 'Quem define os limites e a frequência dos controlos?', a: 'Os limites, frequências e controlos devem ser definidos para cada estabelecimento com base na avaliação de perigos, no plano HACCP e nas orientações técnicas aplicáveis. O sistema não deve impor um valor universal sem fundamento.' },
