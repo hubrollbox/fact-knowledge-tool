@@ -22,7 +22,7 @@ export default function ModulosHub() {
         <div className="text-center space-y-3 mb-12">
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight">Módulos</h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Adapte o FKT ao seu contexto. Escolha o módulo que melhor corresponde à sua actividade.
+            Conheça a finalidade de cada módulo e consulte o respetivo estado. Nem todos estão disponíveis para utilização.
           </p>
         </div>
 
@@ -45,6 +45,7 @@ export default function ModulosHub() {
                 </CardHeader>
                 <CardContent className="text-sm text-muted-foreground">
                   {mod.problemas?.[0] && <p className="mb-3 leading-relaxed">{mod.problemas[0]}</p>}
+                  {mod.funcionalidades?.length ? <p className="mb-2 text-xs font-medium uppercase tracking-wide">{mod.emPreparacao ? 'Âmbito previsto' : 'No módulo'}</p> : null}
                   {mod.funcionalidades?.slice(0, 3).map((f) => (
                     <div key={f.titulo} className="flex items-center gap-2 py-1">
                       <span className="h-1 w-1 rounded-full bg-muted-foreground/60" />

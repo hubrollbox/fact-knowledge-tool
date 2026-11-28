@@ -4,7 +4,7 @@ Plataforma modular para estruturar informação, relacionar evidências, fundame
 
 O FKT combina um **Core transversal** com módulos especializados. Cada módulo mantém o seu domínio funcional, modelo de dados, regras e fluxos de trabalho.
 
-> **Estado do produto:** o FKT Inspect é a prioridade actual de desenvolvimento do MVP. A presença de código, rotas, documentação ou FAQ não significa que uma funcionalidade esteja concluída, validada ou disponível em produção.
+> **Estado do produto:** o FKT Inspect é a prioridade atual de desenvolvimento do MVP. A presença de código, rotas, documentação ou FAQ não significa que uma funcionalidade esteja concluída, validada ou disponível em produção.
 
 ## Produto
 
@@ -24,25 +24,25 @@ O Core disponibiliza capacidades comuns, de acordo com o módulo e as permissõe
 
 | Módulo | Âmbito | Estado de referência |
 |---|---|---|
-| **FKT Works** | Fiscalização e acompanhamento de obras: visitas, ocorrências, evidências, ações e relatórios. | Módulo existente; evolução funcional acompanhada pelas issues do repositório. |
-| **FKT Lex** | Organização de processos, documentos, prazos e análise jurídica estruturada, incluindo FIRAC. | Em desenvolvimento. |
-| **FKT Vet** | Gestão de animais, registos sanitários, ninhadas, agenda e alojamento. | Em desenvolvimento. |
-| **FKT Dev** | Organização de projectos, issues e decisões técnicas. | Em desenvolvimento. |
-| **FKT Inspect** | Auditorias e gestão de segurança alimentar: carteira de clientes/estabelecimentos, planos HACCP, registos, evidências e acções correctivas. | MVP prioritário. A fundação e a carteira estão no repositório; a reconciliação do histórico de migrações está documentada na [issue #192](https://github.com/hubrollbox/fact-knowledge-tool/issues/192). O domínio operacional HACCP e a activação do módulo ainda não estão concluídos. |
+| **FKT Works** | Fiscalização e acompanhamento de obras: visitas, ocorrências, evidências, ações e relatórios. | Piloto fechado; acesso sujeito a convite/aceitação. |
+| **FKT Lex** | Organização de processos, documentos, prazos e análise jurídica estruturada, incluindo FIRAC. | Em preparação; não apresentar como disponível para utilização geral. |
+| **FKT Vet** | Gestão de animais, registos sanitários, ninhadas, agenda e alojamento. | Em preparação; não apresentar como disponível para utilização geral. |
+| **FKT Dev** | Organização de projetos, tarefas técnicas e decisões técnicas. | Em preparação; não apresentar como disponível para utilização geral. |
+| **FKT Inspect** | Gestão digital diária do HACCP em restauração, incluindo registos, evidências e acompanhamento de desvios. | Próximo MVP prioritário; ainda não disponível em produção. A fundação está no repositório, mas os fluxos operacionais e a ativação ainda não estão concluídos. A divergência histórica das migrações está documentada na [issue #192](https://github.com/hubrollbox/fact-knowledge-tool/issues/192). |
 
 A lista descreve o âmbito dos módulos no produto. Não constitui uma declaração de conformidade legal, certificação, validação funcional ou disponibilidade comercial.
 
 ### Modelo de utilização
 
 - Cada conta utiliza um workspace principal.
-- O workspace tem um módulo activo de cada vez.
+- O workspace tem um módulo ativo de cada vez.
 - A mudança de módulo altera o contexto funcional; não funde os dados dos diferentes domínios.
 - O acesso a dados depende das permissões e das políticas de segurança aplicáveis.
 
 ## Princípios de produto
 
 1. **Estrutura:** a informação deve ter contexto e relações explícitas.
-2. **Evidência:** os registos relevantes devem poder ser associados às respectivas fontes.
+2. **Evidência:** os registos relevantes devem poder ser associados às respetivas fontes.
 3. **Rastreabilidade:** deve ser possível reconstruir o histórico e compreender a origem das decisões.
 4. **Responsabilidade:** ações, responsáveis e prazos devem ser identificáveis.
 5. **Autonomia dos módulos:** não impor a todos os sectores os mesmos modelos ou metodologias.
@@ -58,7 +58,7 @@ Tecnologias identificadas no repositório:
 - Supabase: Auth, PostgreSQL e Storage;
 - TanStack Query;
 - Vitest e Testing Library;
-- Vercel como plataforma de alojamento utilizada pelo projecto.
+- Vercel como plataforma de alojamento utilizada pelo projeto.
 
 As versões exactas das dependências estão definidas em `package.json` e no lockfile.
 
@@ -108,7 +108,7 @@ Para executar e testar a base de dados localmente:
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_PUBLISHABLE_KEY`
 
-   O ficheiro `.env.example` contém o endereço do projecto e um valor de substituição para a chave publicável. Confirma a chave no painel do projecto autorizado antes de executar a aplicação.
+   O ficheiro `.env.example` contém o endereço do projeto e um valor de substituição para a chave publicável. Confirma a chave no painel do projeto autorizado antes de executar a aplicação.
 
    **Nunca coloques no frontend, em `.env.local` versionado ou em commits uma chave `service_role`, password ou outro segredo.** Não publiques ficheiros de ambiente com credenciais.
 
@@ -136,7 +136,7 @@ Os comandos correspondem aos scripts definidos em `package.json`.
 
 ## Testes locais da base de dados
 
-O workflow [Supabase Database Tests](.github/workflows/database-tests.yml) inicia uma instância Supabase local, reconstrói a base de dados a partir das migrações versionadas, verifica a repetibilidade de migrações seleccionadas e executa os testes pgTAP.
+O workflow [Supabase Database Tests](.github/workflows/database-tests.yml) inicia uma instância Supabase local, reconstrói a base de dados a partir das migrações versionadas, verifica a repetibilidade de migrações selecionadas e executa os testes pgTAP.
 
 Com Docker e Supabase CLI instalados:
 
@@ -149,7 +149,7 @@ supabase stop
 
 Estes comandos actuam sobre a instância local. `supabase db reset --local` reconstrói a base local e elimina os dados locais existentes. Não executar sem salvaguardar dados locais que sejam necessários.
 
-**Não uses `supabase db push`, `supabase migration repair`, `supabase link` ou comandos dirigidos à produção como parte da configuração inicial.** A aplicação de migrações remotas exige revisão específica, confirmação do projecto de destino e validação prévia. O projecto Supabase configurado no repositório é identificado em `supabase/config.toml`; não criar projectos ou bases de dados paralelos.
+**Não uses `supabase db push`, `supabase migration repair`, `supabase link` ou comandos dirigidos à produção como parte da configuração inicial.** A aplicação de migrações remotas exige revisão específica, confirmação do projeto de destino e validação prévia. O projeto Supabase configurado no repositório é identificado em `supabase/config.toml`; não criar projetos ou bases de dados paralelos.
 
 ## Migrações e segurança da base de dados
 
@@ -162,7 +162,7 @@ Estes comandos actuam sobre a instância local. `supabase db reset --local` reco
 
 ## Documentação
 
-### Visão e arquitectura geral
+### Visão e arquitetura geral
 
 - [Visão do produto](docs/Visao.md)
 - [Manutenção das FAQ](docs/FAQ-MAINTENANCE.md)
@@ -177,16 +177,16 @@ Estes comandos actuam sobre a instância local. `supabase db reset --local` reco
 
 ### FKT Inspect
 
-- [Arquitectura funcional](docs/architecture/fkt-inspect-functional-architecture.md)
+- [Arquitetura funcional](docs/architecture/fkt-inspect-functional-architecture.md)
 - [Modelo de dados e segurança](docs/architecture/fkt-inspect-data-model-security.md)
 - [Modelo relacional](docs/architecture/fkt-inspect-relational-model.md)
 - [Plano de migrações físicas](docs/architecture/fkt-inspect-migration-phasing.md)
 - [Desenho de permissões da carteira — Fase 3](docs/architecture/fkt-inspect-phase3-rls-design.md)
 - [Dicionário físico de dados](docs/architecture/fkt-inspect-physical-data-dictionary.md) — proposta técnica; não é, por si só, uma migração aprovada ou executável.
-- [Arquitectura operacional HACCP](docs/architecture/fkt-inspect-haccp-operational-architecture.md)
+- [Arquitetura operacional HACCP](docs/architecture/fkt-inspect-haccp-operational-architecture.md)
 - [Modelo inicial de auditoria e segurança alimentar](docs/architecture/fkt-food-safety-audit-model.md)
 - [Matriz de permissões RLS e Storage](docs/architecture/fkt-inspect-rls-policy-matrix.md)
-- [Decisão de arquitectura multi-cliente](docs/architecture/fkt-inspect-multi-client-architecture-decision.md)
+- [Decisão de arquitetura multi-cliente](docs/architecture/fkt-inspect-multi-client-architecture-decision.md)
 
 ### Base de dados
 
@@ -194,11 +194,11 @@ Estes comandos actuam sobre a instância local. `supabase db reset --local` reco
 - [Testes SQL](supabase/tests/)
 - [Configuração Supabase](supabase/config.toml)
 
-A documentação descreve decisões e propostas com estados diferentes. Deve ser lida em conjunto com o código, as migrações, os testes e as issues. Uma proposta arquitectural não prova que a funcionalidade esteja implementada.
+A documentação descreve decisões e propostas com estados diferentes. Deve ser lida em conjunto com o código, as migrações, os testes e as issues. Uma proposta arquitetural não prova que a funcionalidade esteja implementada.
 
 ## Integração contínua
 
-Os workflows em `.github/workflows/` executam verificações em alterações a `main` e em pull requests dirigidos a `main`. Actualmente incluem:
+Os workflows em `.github/workflows/` executam verificações em alterações a `main` e em pull requests dirigidos a `main`. Atualmente incluem:
 
 - instalação limpa das dependências;
 - build;
@@ -213,14 +213,14 @@ O resultado de CI valida apenas os passos efectivamente executados pelo workflow
 Antes de alterar código ou esquema:
 
 1. Consultar as issues abertas e a documentação do módulo afectado.
-2. Confirmar o estado actual de `main` e não trabalhar sobre uma cópia desactualizada.
+2. Confirmar o estado atual de `main` e não trabalhar sobre uma cópia desatualizada.
 3. Manter as alterações focadas e compatíveis com os módulos existentes.
-4. Incluir ou actualizar testes para o comportamento alterado.
+4. Incluir ou atualizar testes para o comportamento alterado.
 5. Rever FAQ e documentação sempre que os percursos ou funcionalidades mudem.
 6. Executar as verificações relevantes antes de integrar.
 7. Nunca incluir credenciais, dados pessoais reais ou segredos em commits, testes ou exemplos.
 
-Não criar branches, projectos Supabase ou bases de dados adicionais sem decisão explícita do responsável pelo projecto.
+Não criar branches, projetos Supabase ou bases de dados adicionais sem decisão explícita do responsável pelo projeto.
 
 ## Licença
 

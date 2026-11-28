@@ -69,8 +69,8 @@ export default function Login() {
               <CardTitle className="text-lg">{mode === 'login' ? 'Entrar' : 'Criar conta'}</CardTitle>
               <CardDescription>
                 {mode === 'login'
-                  ? 'Aceda à sua conta FKT'
-                  : 'Registe-se para começar a usar o FKT'}
+                  ? 'Entre para aceder ao seu workspace FKT.'
+                  : 'Crie uma conta para configurar o seu workspace e escolher um módulo disponível.'}
               </CardDescription>
             </CardHeader>
             <CardContent>

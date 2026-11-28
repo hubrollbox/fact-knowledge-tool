@@ -2,6 +2,19 @@
 
 As FAQ são documentação funcional da plataforma. Não devem ser actualizadas apenas quando alguém detecta uma resposta errada: devem ser revistas sempre que o produto muda.
 
+## Revisão editorial das páginas públicas
+
+As páginas públicas e a área Ajuda e Suporte devem usar a mesma descrição do produto e os mesmos estados de disponibilidade.
+
+- **FKT Works:** apresentar como piloto fechado; não sugerir inscrição ou acesso automático.
+- **FKT Lex, FKT Vet e FKT Dev:** apresentar como módulos em preparação enquanto não houver validação e disponibilização confirmadas.
+- **FKT Inspect:** apresentar como próximo MVP e indisponível para utilização em produção até conclusão dos fluxos, permissões, migrações e ativação.
+- **FKT Core:** explicar a estrutura comum sem lhe atribuir funcionalidades específicas que só existam num módulo.
+
+Em cada revisão pública, confirmar a página inicial, o catálogo de módulos, as páginas individuais, o início de sessão, os preços, a Ajuda e Suporte, os Termos, a Política de Privacidade e a Licença.
+
+Não actualizar datas de revisão de FAQ nem datas de documentos legais sem revisão efectiva. Dados de identificação, contactos, fornecedores, regiões de alojamento, fundamentos jurídicos, prazos de conservação e condições comerciais exigem confirmação documental; não devem ser inferidos a partir do código da interface.
+
 ## Regra obrigatória para alterações ao produto
 
 Sempre que uma alteração afecte um ecrã, percurso, botão, campo, permissão, estado, pesquisa, relatório, integração ou comportamento de um módulo:
