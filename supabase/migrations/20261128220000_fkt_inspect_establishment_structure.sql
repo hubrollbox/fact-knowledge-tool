@@ -176,6 +176,12 @@ GRANT INSERT (inspect_organisation_id, establishment_id, area_id, equipment_type
 GRANT UPDATE (area_id, equipment_type, code, name, manufacturer, model, serial_number, status, installed_at, retired_at)
   ON public.inspect_equipment TO authenticated;
 
+-- Policies only protect rows when RLS is enabled. Keep all operational
+-- establishment tables deny-by-default for API roles.
+ALTER TABLE public.inspect_establishment_memberships ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.inspect_areas ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.inspect_equipment ENABLE ROW LEVEL SECURITY;
+
 CREATE POLICY inspect_establishment_memberships_select
   ON public.inspect_establishment_memberships
   FOR SELECT TO authenticated
