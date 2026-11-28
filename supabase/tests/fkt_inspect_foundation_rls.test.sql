@@ -29,7 +29,7 @@ SELECT ok(
 );
 
 SELECT ok(
-  (SELECT count(*) = 4 FROM pg_policies
+  (SELECT count(DISTINCT tablename) = 4 FROM pg_policies
    WHERE schemaname='public'
      AND tablename IN ('inspect_organisations','inspect_parties','inspect_clients','inspect_establishments')),
   'As quatro tabelas têm policies RLS após a Fase 3'
