@@ -289,3 +289,10 @@ O dicionário `fkt-inspect-physical-data-dictionary.md` passa a ser a referênci
 
 ### Pendências que não bloqueiam o modelo relacional
 A validação dos perigos, limites, frequências, métodos, prazos e campos de registo específicos de cada estabelecimento é profissional e operacional. O FKT não define defaults universais. A comparação final com o Core, DDL, RLS e pgTAP continua por executar antes de qualquer migração remota.
+
+
+## 14. Estado físico confirmado após a Fase 3 — 28/11/2026
+
+As tabelas de carteira `inspect_organisations`, `inspect_parties`, `inspect_clients`, `inspect_establishments` e `inspect_client_establishments` existem na BD remota única. As permissões da carteira foram aplicadas pela migração `20261128193443_fkt_inspect_portfolio_permissions`, após CI e revisão. `authenticated` tem apenas os grants por tabela/coluna descritos em `fkt-inspect-phase3-rls-design.md`, sujeitos a RLS; `anon`/`PUBLIC` não têm acesso; não há DELETE directo.
+
+O domínio operacional descrito nas secções anteriores continua por criar. Não inferir que o dicionário já corresponde ao schema remoto. A próxima implementação física depende do fecho da issue #175, da validação operacional #176 quando se definirem parâmetros concretos, e de migrações/testes locais/CI por fase. Não aplicar novas migrações remotas sem revisão e autorização explícita.
