@@ -83,43 +83,43 @@ VALUES
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a6300000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
- $$INSERT INTO public.inspect_organisations (id,workspace_id,organisation_type,display_name)
-   VALUES ('c6300000-0000-4000-8000-000000000001','b6300000-0000-4000-8000-000000000001','consultant','Organização A')$$,
+ $INSERT INTO public.inspect_organisations (workspace_id,organisation_type,display_name)
+   VALUES ('b6300000-0000-4000-8000-000000000001','consultant','Organização A')$,
  'Owner cria a organização Inspect do seu workspace'
 );
 
 -- Owner B creates its organisation, then a client, proving separate tenant data.
 SELECT set_config('request.jwt.claim.sub','a6300000-0000-4000-8000-000000000002',true);
 SELECT lives_ok(
- $$INSERT INTO public.inspect_organisations (id,workspace_id,organisation_type,display_name)
-   VALUES ('c6300000-0000-4000-8000-000000000002','b6300000-0000-4000-8000-000000000002','operator','Organização B')$$,
+ $INSERT INTO public.inspect_organisations (workspace_id,organisation_type,display_name)
+   VALUES ('b6300000-0000-4000-8000-000000000002','operator','Organização B')$,
  'Owner B cria a sua organização'
 );
 SELECT lives_ok(
- $$INSERT INTO public.inspect_clients (id,inspect_organisation_id,display_name)
-   VALUES ('e6300000-0000-4000-8000-000000000002','c6300000-0000-4000-8000-000000000002','Cliente B')$$,
+ $INSERT INTO public.inspect_clients (inspect_organisation_id,display_name)
+   VALUES ((SELECT id FROM public.inspect_organisations WHERE display_name='Organização B'),'Cliente B')$,
  'Owner B cria cliente no seu tenant'
 );
 
 -- Admin A can read and create portfolio records.
 SELECT set_config('request.jwt.claim.sub','a6300000-0000-4000-8000-000000000003',true);
 SELECT is(
- (SELECT count(*)::integer FROM public.inspect_organisations WHERE id='c6300000-0000-4000-8000-000000000001'),
+ (SELECT count(*)::integer FROM public.inspect_organisations WHERE display_name='Organização A'),
  1,
  'Admin A lê a organização a que pertence'
 );
 SELECT lives_ok(
- $$INSERT INTO public.inspect_clients (id,inspect_organisation_id,display_name,external_reference)
-   VALUES ('e6300000-0000-4000-8000-000000000001','c6300000-0000-4000-8000-000000000001','Cliente A','A-001')$$,
+ $INSERT INTO public.inspect_clients (inspect_organisation_id,display_name,external_reference)
+   VALUES ((SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),'Cliente A','A-001')$,
  'Admin cria cliente na sua organização'
 );
 
 -- Editor can update permitted business fields.
 SELECT set_config('request.jwt.claim.sub','a6300000-0000-4000-8000-000000000004',true);
 UPDATE public.inspect_clients SET display_name='Cliente A editado'
-WHERE id='e6300000-0000-4000-8000-000000000001';
+WHERE display_name='Cliente A';
 SELECT is(
- (SELECT display_name FROM public.inspect_clients WHERE id='e6300000-0000-4000-8000-000000000001'),
+ (SELECT display_name FROM public.inspect_clients WHERE external_reference='A-001'),
  'Cliente A editado',
  'Editor actualiza campos de negócio permitidos'
 );
@@ -127,19 +127,19 @@ SELECT is(
 -- Viewer reads but cannot write.
 SELECT set_config('request.jwt.claim.sub','a6300000-0000-4000-8000-000000000005',true);
 SELECT is(
- (SELECT count(*)::integer FROM public.inspect_clients WHERE id='e6300000-0000-4000-8000-000000000001'),
+ (SELECT count(*)::integer FROM public.inspect_clients WHERE external_reference='A-001'),
  1,
  'Viewer consulta os clientes da organização'
 );
 WITH changed AS (
  UPDATE public.inspect_clients SET display_name='Alteração indevida'
- WHERE id='e6300000-0000-4000-8000-000000000001'
+ WHERE external_reference='A-001'
  RETURNING id
 )
 SELECT is((SELECT count(*)::integer FROM changed),0,'Viewer não consegue alterar clientes');
 SELECT throws_ok(
  $$INSERT INTO public.inspect_clients (inspect_organisation_id,display_name)
-   VALUES ('c6300000-0000-4000-8000-000000000001','Cliente proibido')$$,
+   VALUES ((SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),'Cliente proibido')$$,
  '42501', NULL,
  'Viewer não consegue criar clientes'
 );
@@ -147,13 +147,13 @@ SELECT throws_ok(
 -- Cross-tenant user cannot read or write tenant A.
 SELECT set_config('request.jwt.claim.sub','a6300000-0000-4000-8000-000000000002',true);
 SELECT is(
- (SELECT count(*)::integer FROM public.inspect_clients WHERE id='e6300000-0000-4000-8000-000000000001'),
+ (SELECT count(*)::integer FROM public.inspect_clients WHERE external_reference='A-001'),
  0,
  'Owner B não lê dados do tenant A'
 );
 SELECT throws_ok(
  $$INSERT INTO public.inspect_clients (inspect_organisation_id,display_name)
-   VALUES ('c6300000-0000-4000-8000-000000000001','Intrusão')$$,
+   VALUES ((SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),'Intrusão')$$,
  '42501', NULL,
  'Owner B não escreve no tenant A'
 );
@@ -161,15 +161,15 @@ SELECT throws_ok(
 -- A user with memberships in A and B resolves each workspace independently.
 SELECT set_config('request.jwt.claim.sub','a6300000-0000-4000-8000-000000000006',true);
 SELECT is(
- (SELECT count(*)::integer FROM public.inspect_clients WHERE id IN ('e6300000-0000-4000-8000-000000000001','e6300000-0000-4000-8000-000000000002')),
+ (SELECT count(*)::integer FROM public.inspect_clients WHERE display_name IN ('Cliente A','Cliente B')),
  2,
  'Utilizador com memberships em dois workspaces lê apenas os dois tenants autorizados'
 );
 UPDATE public.inspect_clients SET display_name='Cliente A multi edit'
-WHERE id='e6300000-0000-4000-8000-000000000001';
+WHERE external_reference='A-001';
 WITH changed AS (
  UPDATE public.inspect_clients SET display_name='Cliente B multi edit'
- WHERE id='e6300000-0000-4000-8000-000000000002'
+ WHERE display_name='Cliente B'
  RETURNING id
 )
 SELECT is((SELECT count(*)::integer FROM changed),0,'O papel viewer no workspace B não permite escrita nesse tenant');
@@ -184,13 +184,17 @@ SELECT throws_ok(
 
 -- The relation history can only be ended through valid_until.
 SELECT lives_ok(
- $$INSERT INTO public.inspect_establishments (id,inspect_organisation_id,display_name)
-   VALUES ('f6300000-0000-4000-8000-000000000001','c6300000-0000-4000-8000-000000000001','Estabelecimento A')$$,
+ $INSERT INTO public.inspect_establishments (inspect_organisation_id,display_name)
+   VALUES ((SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),'Estabelecimento A')$,
  'Editor cria estabelecimento'
 );
 SELECT lives_ok(
- $$INSERT INTO public.inspect_client_establishments (inspect_organisation_id,client_id,establishment_id)
-   VALUES ('c6300000-0000-4000-8000-000000000001','e6300000-0000-4000-8000-000000000001','f6300000-0000-4000-8000-000000000001')$$,
+ $INSERT INTO public.inspect_client_establishments (inspect_organisation_id,client_id,establishment_id)
+   VALUES (
+     (SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),
+     (SELECT id FROM public.inspect_clients WHERE external_reference='A-001'),
+     (SELECT id FROM public.inspect_establishments WHERE display_name='Estabelecimento A')
+   )$,
  'Editor cria relação cliente-estabelecimento'
 );
 
