@@ -116,8 +116,8 @@ GRANT INSERT(inspect_organisation_id,establishment_id,party_id,display_name,supp
 GRANT UPDATE(display_name,supplier_reference,status,notes) ON public.inspect_suppliers TO authenticated;
 GRANT INSERT(inspect_organisation_id,establishment_id,product_code,name,description,category,storage_condition_text,allergen_information) ON public.inspect_food_products TO authenticated;
 GRANT UPDATE(product_code,name,description,category,storage_condition_text,allergen_information,status) ON public.inspect_food_products TO authenticated;
-GRANT INSERT(inspect_organisation_id,establishment_id,supplier_id,received_at,received_by,delivery_reference,overall_status,notes) ON public.inspect_receipts TO authenticated;
-GRANT UPDATE(overall_status,notes) ON public.inspect_receipts TO authenticated;
+GRANT INSERT(inspect_organisation_id,establishment_id,supplier_id,received_at,delivery_reference,notes) ON public.inspect_receipts TO authenticated;
+GRANT UPDATE(notes) ON public.inspect_receipts TO authenticated;
 GRANT INSERT(inspect_organisation_id,establishment_id,receipt_id,food_product_id,quantity,unit_code,temperature_value,temperature_unit,condition_status,rejection_reason,evidence_reference,notes) ON public.inspect_receipt_items TO authenticated;
 GRANT UPDATE(quantity,unit_code,temperature_value,temperature_unit,condition_status,rejection_reason,evidence_reference,notes) ON public.inspect_receipt_items TO authenticated;
 
@@ -158,8 +158,14 @@ CREATE POLICY inspect_receipt_items_insert ON public.inspect_receipt_items FOR I
    AND r.inspect_organisation_id=inspect_receipt_items.inspect_organisation_id
    AND r.establishment_id=inspect_receipt_items.establishment_id AND r.overall_status='pending_review'));
 CREATE POLICY inspect_receipt_items_update ON public.inspect_receipt_items FOR UPDATE TO authenticated
- USING(private.inspect_has_active_establishment_role(inspect_organisation_id,establishment_id,ARRAY['manager','haccp_responsible']::text[]))
- WITH CHECK(private.inspect_has_active_establishment_role(inspect_organisation_id,establishment_id,ARRAY['manager','haccp_responsible']::text[]));
+ USING(private.inspect_has_active_establishment_role(inspect_organisation_id,establishment_id,ARRAY['manager','haccp_responsible']::text[])
+  AND EXISTS(SELECT 1 FROM public.inspect_receipts r WHERE r.id=receipt_id
+   AND r.inspect_organisation_id=inspect_receipt_items.inspect_organisation_id
+   AND r.establishment_id=inspect_receipt_items.establishment_id AND r.overall_status='pending_review'))
+ WITH CHECK(private.inspect_has_active_establishment_role(inspect_organisation_id,establishment_id,ARRAY['manager','haccp_responsible']::text[])
+  AND EXISTS(SELECT 1 FROM public.inspect_receipts r WHERE r.id=receipt_id
+   AND r.inspect_organisation_id=inspect_receipt_items.inspect_organisation_id
+   AND r.establishment_id=inspect_receipt_items.establishment_id AND r.overall_status='pending_review'));
 
 COMMENT ON TABLE public.inspect_suppliers IS 'Fornecedores associados a um estabelecimento Inspect; sem gestão comercial de compras.';
 COMMENT ON TABLE public.inspect_food_products IS 'Catálogo operacional de produtos alimentares; não substitui rotulagem ou documentação do fornecedor.';
