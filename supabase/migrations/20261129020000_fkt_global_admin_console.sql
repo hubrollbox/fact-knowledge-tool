@@ -81,7 +81,7 @@ begin
   end if;
 
   if _email is null or length(btrim(_email)) > 254
-     or btrim(_email) !~* '^[A-Z0-9.!#$%&''*+/=?^_`{|}~-]+@[A-Z0-9.-]+[.][A-Z]{2,}
+     or position('@' in btrim(_email)) < 2 or position(' ' in btrim(_email)) > 0 then
     raise exception 'Endereço de email inválido' using errcode = '22023';
   end if;
 
