@@ -105,6 +105,7 @@ export function useConfirmarCalculoPrazo(processoId: string) {
       const { data, error } = await supabase.from('juridico_prazos')
         .update({
           estado_validacao: 'confirmado',
+          data_limite: (await supabase.from('juridico_prazos').select('data_limite_proposta').eq('id', id).eq('processo_id', processoId).single()).data?.data_limite_proposta ?? undefined,
           validado_por: auth.user.id,
           validado_em: new Date().toISOString(),
         })
