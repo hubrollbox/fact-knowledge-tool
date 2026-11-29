@@ -262,9 +262,10 @@ SELECT is(
 SELECT ok(
  (SELECT approved_by = 'a2000000-0000-4000-8000-000000000004'::uuid
          AND approved_at IS NOT NULL AND submitted_at IS NOT NULL
-         AND snapshot <> '{}'::jsonb AND content_hash ~ '^[0-9a-f]{64}
-ROLLBACK;
-
+         AND snapshot <> '{}'::jsonb
+         AND content_hash IS NOT NULL
+         AND length(content_hash) = 64
+         AND content_hash !~ '[^0-9a-f]'
   FROM public.inspect_food_safety_plan_versions WHERE version_number=1),
  'A aprovação guarda actor, datas, snapshot e hash SHA-256'
 );
