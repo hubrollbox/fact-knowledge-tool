@@ -148,9 +148,8 @@ export default function ModuloDetalhe() {
           <section id="pedido-piloto" className="max-w-2xl mx-auto px-6 py-20 border-t border-border scroll-mt-24">
             <div className="space-y-6">
               <div className="text-center space-y-3">
-                <span className="inline-block text-[11px] uppercase tracking-wider border border-border rounded-full px-3 py-1 text-muted-foreground">FKT Works · Piloto fechado</span>
-                <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Pedir acesso ao piloto</h2>
-                <p className="text-muted-foreground">Estamos a reunir fiscais e equipas de fiscalização para testar o fluxo de registo de visitas, ocorrências e acompanhamento de ações.</p>
+                <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Fale connosco sobre o FKT Works</h2>
+                <p className="text-muted-foreground">Partilhe o contexto da sua actividade de fiscalização e as necessidades de acompanhamento de obra.</p>
               </div>
               <PilotAccessForm />
             </div>
