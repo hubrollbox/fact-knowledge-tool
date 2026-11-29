@@ -128,6 +128,11 @@ SELECT is(
   'A função pública de autorização rejeita o utilizador externo no workspace B'
 );
 SELECT is(
+  private.workspace_can_write('b1331000-0000-4000-8000-000000000002'::uuid),
+  false,
+  'A função canónica de autorização devolve false sem papel no workspace'
+);
+SELECT is(
   private.obras_can_write('b1331000-0000-4000-8000-000000000002'::uuid),
   false,
   'A função canónica Works rejeita escrita do utilizador externo no workspace B'
