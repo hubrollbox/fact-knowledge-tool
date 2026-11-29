@@ -118,8 +118,20 @@ JOIN public.inspect_food_safety_plan_versions v ON v.plan_id=p.id
 JOIN public.inspect_process_steps s ON s.plan_version_id=v.id
 WHERE p.plan_code='MON-01';
 
-INSERT INTO public.inspect_control_measures(inspect_organisation_id,establishment_id,plan_id,plan_version_id,hazard_id,measure_type,description)
-SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,h.id,'operational_prerequisite','Medida teste'
+-- A submissão exige avaliação documentada, não apenas a descrição do perigo.
+UPDATE public.inspect_hazards
+SET severity_basis='Consequência potencial para a segurança alimentar',
+    likelihood_basis='Probabilidade avaliada no contexto do processo',
+    risk_assessment='Avaliação qualitativa documentada para o cenário de teste',
+    significance_decision='significant'
+WHERE plan_version_id=(
+ SELECT v.id FROM public.inspect_food_safety_plan_versions v
+ JOIN public.inspect_food_safety_plans p ON p.id=v.plan_id
+ WHERE p.plan_code='MON-01'
+);
+
+INSERT INTO public.inspect_control_measures(inspect_organisation_id,establishment_id,plan_id,plan_version_id,hazard_id,measure_type,description,responsible_role,verification_method)
+SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,h.id,'operational_prerequisite','Medida teste','Responsável HACCP','Verificação documental e registo'
 FROM public.inspect_food_safety_plans p
 JOIN public.inspect_food_safety_plan_versions v ON v.plan_id=p.id
 JOIN public.inspect_hazards h ON h.plan_version_id=v.id
