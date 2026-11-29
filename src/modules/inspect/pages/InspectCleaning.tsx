@@ -77,6 +77,7 @@ function CleaningWorkspace() {
   });
   const roles = membershipQuery.data ?? [];
   const canManage = roles.some(r => r.role === 'manager' || r.role === 'haccp_responsible');
+  const isManager = roles.some(r => r.role === 'manager');
 
   const versionsQuery = useQuery({
     queryKey: ['inspect-cleaning-published-versions', establishmentId],
@@ -120,10 +121,10 @@ function CleaningWorkspace() {
   });
   const membersQuery = useQuery({
     queryKey: ['inspect-cleaning-team', establishmentId],
-    enabled: !!organisationId && canManage,
+    enabled: !!organisationId && isManager,
     queryFn: async () => {
       const { data, error } = await db.from('inspect_establishment_memberships').select('user_id,role')
-        .eq('establishment_id', establishmentId).is('valid_until', null).order('role');
+        .eq('establishment_id', establishmentId).eq('role','staff').is('valid_until', null).order('role');
       if (error) throw error;
       return data as Row[];
     },
@@ -303,7 +304,7 @@ function CleaningWorkspace() {
         {plans.filter(p => p.is_active).length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem planos activos.</p>}
       </CardContent></Card>
 
-      {canManage && <Card><CardHeader><CardTitle className="text-lg">Atribuir responsável</CardTitle></CardHeader><CardContent><form onSubmit={assignMember} className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
+      {isManager && <Card><CardHeader><CardTitle className="text-lg">Atribuir responsável</CardTitle></CardHeader><CardContent><form onSubmit={assignMember} className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
         <Select value={assignmentPlan} onValueChange={setAssignmentPlan}><SelectTrigger><SelectValue placeholder="Plano" /></SelectTrigger><SelectContent>{plans.filter(p => p.is_active).map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select>
         <Select value={assignmentUser} onValueChange={setAssignmentUser}><SelectTrigger><SelectValue placeholder="Colaborador" /></SelectTrigger><SelectContent>{members.map(m => <SelectItem key={m.user_id} value={m.user_id}>{m.role} · {m.user_id.slice(0,8)}…</SelectItem>)}</SelectContent></Select>
         <Button type="submit" disabled={busy || !assignmentPlan || !assignmentUser}>Atribuir</Button>
