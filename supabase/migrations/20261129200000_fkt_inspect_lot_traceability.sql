@@ -247,8 +247,10 @@ BEGIN
 END;
 $function$;
 REVOKE ALL ON FUNCTION private.inspect_log_lot_event() FROM PUBLIC,anon,authenticated;
-CREATE TRIGGER inspect_lots_event_log AFTER INSERT OR UPDATE OF status ON public.inspect_lots
- FOR EACH ROW WHEN (TG_OP='INSERT' OR OLD.status IS DISTINCT FROM NEW.status)
+CREATE TRIGGER inspect_lots_created_event AFTER INSERT ON public.inspect_lots
+ FOR EACH ROW EXECUTE FUNCTION private.inspect_log_lot_event();
+CREATE TRIGGER inspect_lots_status_event AFTER UPDATE OF status ON public.inspect_lots
+ FOR EACH ROW WHEN (OLD.status IS DISTINCT FROM NEW.status)
  EXECUTE FUNCTION private.inspect_log_lot_event();
 CREATE TRIGGER inspect_lot_receipt_link_event AFTER INSERT ON public.inspect_lot_receipt_items
  FOR EACH ROW EXECUTE FUNCTION private.inspect_log_lot_event();
