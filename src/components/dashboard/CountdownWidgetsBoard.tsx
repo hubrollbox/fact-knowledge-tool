@@ -32,7 +32,7 @@ function toDatetimeLocal(value: string) {
 }
 
 export function CountdownWidgetsBoard() {
-  const { workspace } = useModuloActivo();
+  const { workspace, isLoading: workspaceLoading } = useModuloActivo();
   const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
   const [events, setEvents] = useState<CountdownEvent[]>([]);
   const [loading, setLoading] = useState(true);
@@ -41,6 +41,7 @@ export function CountdownWidgetsBoard() {
   const [form, setForm] = useState(defaultForm);
 
   const loadEvents = useCallback(async () => {
+    if (workspaceLoading) return;
     if (!workspace?.id) { setEvents([]); setLoading(false); return; }
     setLoading(true);
     try {
@@ -60,7 +61,7 @@ export function CountdownWidgetsBoard() {
     } finally {
       setLoading(false);
     }
-  }, [workspace?.id]);
+  }, [workspace?.id, workspaceLoading]);
 
   useEffect(() => {
     void loadEvents();
@@ -160,7 +161,7 @@ export function CountdownWidgetsBoard() {
         <p className="text-xs text-muted-foreground">Apenas membros com permissões de edição podem gerir os contadores.</p>
       )}
 
-      {loading || roleLoading ? (
+      {loading || workspaceLoading || roleLoading ? (
         <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
           {[1, 2, 3].map((item) => (
             <div key={item} className="h-44 rounded-lg bg-muted animate-pulse" />
