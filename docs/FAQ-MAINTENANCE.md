@@ -83,3 +83,14 @@ A FAQ não guarda o commit nem a versão exata da aplicação contra a qual foi 
 - O âmbito comercial aprovado é HACCP digital completo para restaurantes, incluindo registos diários, temperaturas, higienização, receção, rastreabilidade, validades, não conformidades, ações corretivas, auditorias e relatórios. Até esses fluxos estarem implementados e testados, descrevê-los sempre como âmbito previsto, não como funcionalidades disponíveis.
 - A identidade verde tropa escuro é exclusiva das rotas `/inspect`; não aplicar ao login, dashboard geral ou outros módulos.
 - A existência de uma migração no histórico confirma a sua aplicação à base de dados consultada; não confirma, por si só, que os fluxos funcionais do módulo estejam concluídos ou disponíveis.
+
+
+## Base de Conhecimento e suporte
+
+- A rota pública `/ajuda-suporte` é o Centro de Conhecimento do produto. Deve reunir onboarding, informação transversal do FKT e artigos/FAQ por módulo e assunto.
+- A rota `/suporte` é dedicada à abertura e acompanhamento de pedidos. Não duplicar aqui a navegação de artigos.
+- Os artigos públicos são lidos de `public.fkt_support_faq`; a gestão editorial continua reservada ao Administrador Global.
+- A data de atualização apresentada ao utilizador é única e global: corresponde à data mais recente de revisão entre os artigos publicados. Não mostrar data/hora em cada artigo.
+- A data global só é fiável se as datas `reviewed_at` forem actualizadas após revisão efectiva. Não actualizar em lote sem verificação do conteúdo.
+- Organizar os artigos por módulo e categoria, manter pesquisa transversal e não publicar capacidades planeadas como disponíveis.
+- O formulário de suporte e o histórico dos pedidos conservam os respectivos carimbos temporais operacionais; a regra de não mostrar data/hora individual aplica-se aos artigos da Base de Conhecimento, não ao histórico de pedidos.
