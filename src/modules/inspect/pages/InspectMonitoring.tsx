@@ -1,0 +1,382 @@
+import { FormEvent, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { AppLayout } from '@/components/layout/AppLayout';
+import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { useAuth } from '@/contexts/AuthContext';
+import { inspectDb } from '../types';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
+import { toast } from '@/hooks/use-toast';
+import { ArrowLeft, ClipboardCheck, Loader2, Plus, History, ShieldAlert } from 'lucide-react';
+
+const db = inspectDb as any;
+type Row = Record<string, any>;
+
+function MonitoringWorkspace() {
+  const { establishmentId = '' } = useParams();
+  const { moduloSlug } = useModuloActivo();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const [selectedVersionId, setSelectedVersionId] = useState('');
+  const [selectedMeasureId, setSelectedMeasureId] = useState('');
+  const [selectedParameterId, setSelectedParameterId] = useState('');
+  const [areaId, setAreaId] = useState('');
+  const [equipmentId, setEquipmentId] = useState('');
+  const [controlCode, setControlCode] = useState('');
+  const [controlTitle, setControlTitle] = useState('');
+  const [controlMethod, setControlMethod] = useState('');
+  const [frequencyValue, setFrequencyValue] = useState('1');
+  const [frequencyUnit, setFrequencyUnit] = useState('day');
+  const [firstDueAt, setFirstDueAt] = useState('');
+  const [dueWindow, setDueWindow] = useState('');
+  const [assignmentControl, setAssignmentControl] = useState('');
+  const [assignmentUser, setAssignmentUser] = useState('');
+  const [recordTask, setRecordTask] = useState<Row | null>(null);
+  const [observedValue, setObservedValue] = useState('');
+  const [observedText, setObservedText] = useState('');
+  const [recordComment, setRecordComment] = useState('');
+  const [observedAt, setObservedAt] = useState('');
+  const [retroactive, setRetroactive] = useState(false);
+  const [retroactiveReason, setRetroactiveReason] = useState('');
+  const [correctionRecord, setCorrectionRecord] = useState<Row | null>(null);
+  const [correctionValue, setCorrectionValue] = useState('');
+  const [correctionText, setCorrectionText] = useState('');
+  const [correctionComment, setCorrectionComment] = useState('');
+  const [correctionReason, setCorrectionReason] = useState('');
+
+  const establishmentQuery = useQuery({
+    queryKey: ['inspect-monitoring-establishment', establishmentId],
+    enabled: !!establishmentId && moduloSlug === 'inspect',
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_establishments').select('*').eq('id', establishmentId).maybeSingle();
+      if (error) throw error;
+      return data as Row | null;
+    },
+  });
+  const establishment = establishmentQuery.data;
+  const organisationId = establishment?.inspect_organisation_id;
+
+  const membershipQuery = useQuery({
+    queryKey: ['inspect-monitoring-membership', establishmentId, user?.id],
+    enabled: !!organisationId && !!user?.id,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_establishment_memberships').select('role,valid_until')
+        .eq('establishment_id', establishmentId).eq('user_id', user!.id).is('valid_until', null);
+      if (error) throw error;
+      return data as Row[];
+    },
+  });
+  const roles = membershipQuery.data ?? [];
+  const canManage = roles.some(r => r.role === 'manager' || r.role === 'haccp_responsible');
+  const isManager = roles.some(r => r.role === 'manager');
+
+  const versionsQuery = useQuery({
+    queryKey: ['inspect-monitoring-published-versions', establishmentId],
+    enabled: !!organisationId,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_food_safety_plan_versions').select('id,plan_id,version_number,status,valid_from')
+        .eq('establishment_id', establishmentId).eq('status', 'published').order('version_number', { ascending: false });
+      if (error) throw error;
+      return data as Row[];
+    },
+  });
+  const plansQuery = useQuery({
+    queryKey: ['inspect-monitoring-plans', establishmentId],
+    enabled: !!organisationId,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_food_safety_plans').select('id,code,title').eq('establishment_id', establishmentId);
+      if (error) throw error;
+      return data as Row[];
+    },
+  });
+  const measuresQuery = useQuery({
+    queryKey: ['inspect-monitoring-measures', selectedVersionId],
+    enabled: !!selectedVersionId,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_control_measures').select('id,description,measure_type,plan_id,plan_version_id')
+        .eq('plan_version_id', selectedVersionId).order('created_at');
+      if (error) throw error;
+      return data as Row[];
+    },
+  });
+  const parametersQuery = useQuery({
+    queryKey: ['inspect-monitoring-parameters', selectedVersionId],
+    enabled: !!selectedVersionId,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_control_parameters').select('*')
+        .eq('plan_version_id', selectedVersionId).order('parameter_name');
+      if (error) throw error;
+      return data as Row[];
+    },
+  });
+  const areasQuery = useQuery({
+    queryKey: ['inspect-monitoring-areas', establishmentId],
+    enabled: !!organisationId,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_areas').select('id,name,status').eq('establishment_id', establishmentId).eq('status', 'active').order('name');
+      if (error) throw error;
+      return data as Row[];
+    },
+  });
+  const equipmentQuery = useQuery({
+    queryKey: ['inspect-monitoring-equipment', establishmentId],
+    enabled: !!organisationId,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_equipment').select('id,name,code,area_id,status')
+        .eq('establishment_id', establishmentId).eq('status', 'active').order('name');
+      if (error) throw error;
+      return data as Row[];
+    },
+  });
+  const membershipsQuery = useQuery({
+    queryKey: ['inspect-monitoring-team', establishmentId],
+    enabled: !!organisationId && canManage,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_establishment_memberships').select('user_id,role,valid_until')
+        .eq('establishment_id', establishmentId).is('valid_until', null).order('role');
+      if (error) throw error;
+      return data as Row[];
+    },
+  });
+  const controlsQuery = useQuery({
+    queryKey: ['inspect-monitoring-controls', establishmentId],
+    enabled: !!organisationId,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_monitoring_controls').select('*')
+        .eq('establishment_id', establishmentId).order('created_at', { ascending: false });
+      if (error) throw error;
+      return data as Row[];
+    },
+  });
+  const tasksQuery = useQuery({
+    queryKey: ['inspect-monitoring-tasks', establishmentId],
+    enabled: !!organisationId && roles.length > 0,
+    queryFn: async () => {
+      const from = new Date();
+      const through = new Date(from.getTime() + 7 * 86400000);
+      const { error: generateError } = await db.rpc('inspect_generate_monitoring_tasks', {
+        _establishment_id: establishmentId, _from: from.toISOString(), _through: through.toISOString(),
+      });
+      if (generateError) throw generateError;
+      const { data, error } = await db.from('inspect_monitoring_tasks').select('*')
+        .eq('establishment_id', establishmentId)
+        .gte('scheduled_for', new Date(Date.now() - 86400000).toISOString())
+        .lte('scheduled_for', through.toISOString())
+        .order('scheduled_for');
+      if (error) throw error;
+      return data as Row[];
+    },
+    refetchInterval: 60000,
+  });
+  const recordsQuery = useQuery({
+    queryKey: ['inspect-monitoring-records', establishmentId],
+    enabled: !!organisationId && roles.length > 0,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_monitoring_records').select('*')
+        .eq('establishment_id', establishmentId).order('observed_at', { ascending: false }).limit(30);
+      if (error) throw error;
+      return data as Row[];
+    },
+  });
+
+  const versions = versionsQuery.data ?? [];
+  const plans = plansQuery.data ?? [];
+  const measures = measuresQuery.data ?? [];
+  const parameters = parametersQuery.data ?? [];
+  const controls = controlsQuery.data ?? [];
+  const tasks = tasksQuery.data ?? [];
+  const records = recordsQuery.data ?? [];
+  const eventsQuery = useQuery({
+    queryKey: ['inspect-monitoring-events', establishmentId, records.map(r => r.id).join(',')],
+    enabled: records.length > 0,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_monitoring_record_events').select('*')
+        .eq('establishment_id', establishmentId).in('monitoring_record_id', records.map(r => r.id)).order('occurred_at', { ascending: false });
+      if (error) throw error;
+      return data as Row[];
+    },
+  });
+  const latestCorrection = (recordId: string) => (eventsQuery.data ?? []).find(e => e.monitoring_record_id === recordId && e.event_type === 'corrected');
+  const activeVersion = versions.find(v => v.id === selectedVersionId);
+  const selectedMeasure = measures.find(m => m.id === selectedMeasureId);
+  const availableParameters = parameters.filter(p => p.control_measure_id === selectedMeasureId);
+  const planTitle = (planId: string) => {
+    const plan = plans.find(p => p.id === planId);
+    return plan ? `${plan.code} · ${plan.title}` : 'Plano HACCP';
+  };
+  const taskControl = (task: Row) => controls.find(c => c.id === task.monitoring_control_id);
+  const controlLocation = (control: Row) => {
+    const area = areasQuery.data?.find(a => a.id === control.area_id);
+    const equipment = equipmentQuery.data?.find(e => e.id === control.equipment_id);
+    return equipment ? equipment.name : area?.name ?? 'Local não identificado';
+  };
+  const refresh = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['inspect-monitoring-controls', establishmentId] }),
+      queryClient.invalidateQueries({ queryKey: ['inspect-monitoring-tasks', establishmentId] }),
+      queryClient.invalidateQueries({ queryKey: ['inspect-monitoring-records', establishmentId] }),
+      queryClient.invalidateQueries({ queryKey: ['inspect-monitoring-events', establishmentId] }),
+      queryClient.invalidateQueries({ queryKey: ['inspect-monitoring-team', establishmentId] }),
+    ]);
+  };
+  const run = async (action: () => Promise<void>, success: string) => {
+    setBusy(true);
+    try { await action(); await refresh(); toast({ title: success }); }
+    catch (error) { toast({ title: 'Não foi possível concluir', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' }); }
+    finally { setBusy(false); }
+  };
+
+  const createControl = (event: FormEvent) => {
+    event.preventDefault();
+    if (!organisationId || !activeVersion || !selectedMeasure || !selectedParameterId) return;
+    if ((areaId === '') === (equipmentId === '')) return;
+    void run(async () => {
+      const { error } = await db.from('inspect_monitoring_controls').insert({
+        inspect_organisation_id: organisationId, establishment_id: establishmentId,
+        plan_id: activeVersion.plan_id, plan_version_id: activeVersion.id,
+        control_measure_id: selectedMeasureId, control_parameter_id: selectedParameterId,
+        area_id: areaId || null, equipment_id: equipmentId || null,
+        control_code: controlCode.trim(), title: controlTitle.trim(), method: controlMethod.trim(),
+        frequency_value: Number(frequencyValue), frequency_unit: frequencyUnit,
+        first_due_at: new Date(firstDueAt).toISOString(), due_window_minutes: dueWindow ? Number(dueWindow) : null,
+      });
+      if (error) throw error;
+      setControlCode(''); setControlTitle(''); setControlMethod(''); setFrequencyValue('1'); setFirstDueAt(''); setDueWindow('');
+    }, 'Controlo criado');
+  };
+
+  const createAssignment = (event: FormEvent) => {
+    event.preventDefault();
+    if (!organisationId || !assignmentControl || !assignmentUser) return;
+    void run(async () => {
+      const { error } = await db.from('inspect_monitoring_assignments').insert({
+        inspect_organisation_id: organisationId, establishment_id: establishmentId,
+        monitoring_control_id: assignmentControl, user_id: assignmentUser,
+      });
+      if (error) throw error;
+      setAssignmentControl(''); setAssignmentUser('');
+    }, 'Atribuição criada');
+  };
+
+  const openRecord = (task: Row) => {
+    setRecordTask(task); setObservedValue(''); setObservedText(''); setRecordComment('');
+    setObservedAt(new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,16));
+    setRetroactive(false); setRetroactiveReason('');
+  };
+  const submitRecord = (event: FormEvent) => {
+    event.preventDefault();
+    if (!recordTask) return;
+    const comparison = recordTask.instruction_snapshot?.comparison_operator;
+    void run(async () => {
+      const { error } = await db.rpc('inspect_submit_monitoring_record', {
+        _task_id: recordTask.id,
+        _observed_value: ['lt','lte','eq','gte','gt','between'].includes(comparison) && observedValue !== '' ? Number(observedValue) : null,
+        _observed_text: observedText.trim() || null,
+        _result_override: null,
+        _comment: recordComment.trim() || null,
+        _observed_at: new Date(observedAt).toISOString(),
+        _is_retroactive: retroactive,
+        _retroactive_reason: retroactive ? retroactiveReason.trim() : null,
+      });
+      if (error) throw error;
+      setRecordTask(null);
+    }, 'Registo submetido');
+  };
+
+  const correctRecord = (event: FormEvent) => {
+    event.preventDefault();
+    if (!correctionRecord) return;
+    const comparison = correctionRecord.parameter_snapshot?.comparison_operator;
+    void run(async () => {
+      const { error } = await db.rpc('inspect_correct_monitoring_record', {
+        _record_id: correctionRecord.id,
+        _observed_value: ['lt','lte','eq','gte','gt','between'].includes(comparison) && correctionValue !== '' ? Number(correctionValue) : null,
+        _observed_text: correctionText.trim() || null,
+        _comment: correctionComment.trim() || null,
+        _reason: correctionReason.trim(),
+      });
+      if (error) throw error;
+      setCorrectionRecord(null);
+    }, 'Correcção registada no histórico');
+  };
+
+  if (establishmentQuery.isLoading || membershipQuery.isLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
+  if (!establishment || moduloSlug !== 'inspect') return <div className="mx-auto max-w-2xl p-8"><Card><CardHeader><CardTitle>Monitorização indisponível</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Confirma o estabelecimento, o módulo activo e a atribuição de equipa.</p><Button asChild className="mt-4" variant="outline"><Link to="/inspect">Voltar à carteira</Link></Button></CardContent></Card></div>;
+  if (membershipQuery.isError || controlsQuery.isError || tasksQuery.isError || recordsQuery.isError || eventsQuery.isError) return <div className="mx-auto max-w-2xl p-6"><Card><CardHeader><CardTitle>Não foi possível carregar a monitorização</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Confirma se a migração de monitorização está aplicada e se tens uma atribuição activa neste estabelecimento.</p></CardContent></Card></div>;
+  if (roles.length === 0) return <div className="mx-auto max-w-2xl p-6"><Card><CardHeader><CardTitle>Acesso não atribuído</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">É necessária uma atribuição activa de gerente, responsável HACCP ou colaborador neste estabelecimento.</p></CardContent></Card></div>;
+
+  const numeric = (operator: string) => ['lt','lte','eq','gte','gt','between'].includes(operator);
+  return (
+    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div><Button variant="ghost" size="sm" asChild><Link to={`/inspect/estabelecimento/${establishmentId}`}><ArrowLeft className="mr-1 h-4 w-4" />Estabelecimento</Link></Button><h1 className="mt-2 text-2xl font-semibold">Controlos diários</h1><p className="text-sm text-muted-foreground">{establishment.display_name}</p></div>
+        <Badge variant="outline">{canManage ? 'Gestão HACCP' : 'Colaborador'}</Badge>
+      </div>
+
+      {canManage && <Card><CardHeader><CardTitle className="flex items-center gap-2"><Plus className="h-5 w-5" />Configurar controlo</CardTitle></CardHeader><CardContent>
+        <form onSubmit={createControl} className="grid gap-3 md:grid-cols-2">
+          <div className="space-y-1 md:col-span-2"><Label>Versão HACCP publicada</Label><Select value={selectedVersionId} onValueChange={v => { setSelectedVersionId(v); setSelectedMeasureId(''); setSelectedParameterId(''); }}><SelectTrigger><SelectValue placeholder="Seleccionar versão publicada" /></SelectTrigger><SelectContent>{versions.map(v => <SelectItem key={v.id} value={v.id}>{planTitle(v.plan_id)} · v{v.version_number}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-1"><Label>Medida de controlo</Label><Select value={selectedMeasureId} onValueChange={v => { setSelectedMeasureId(v); setSelectedParameterId(''); }} disabled={!selectedVersionId}><SelectTrigger><SelectValue placeholder="Seleccionar medida" /></SelectTrigger><SelectContent>{measures.map(m => <SelectItem key={m.id} value={m.id}>{m.description}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-1"><Label>Parâmetro e regra</Label><Select value={selectedParameterId} onValueChange={setSelectedParameterId} disabled={!selectedMeasureId}><SelectTrigger><SelectValue placeholder="Seleccionar parâmetro" /></SelectTrigger><SelectContent>{availableParameters.map(p => <SelectItem key={p.id} value={p.id}>{p.parameter_name} · {p.unit_code ?? 'sem unidade'}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-1"><Label>Código do controlo</Label><Input value={controlCode} onChange={e => setControlCode(e.target.value)} maxLength={40} required /></div>
+          <div className="space-y-1"><Label>Título</Label><Input value={controlTitle} onChange={e => setControlTitle(e.target.value)} maxLength={160} required /></div>
+          <div className="space-y-1 md:col-span-2"><Label>Método de verificação</Label><Textarea value={controlMethod} onChange={e => setControlMethod(e.target.value)} maxLength={1000} required /></div>
+          <div className="space-y-1"><Label>Área</Label><Select value={areaId} onValueChange={v => { setAreaId(v); setEquipmentId(''); }}><SelectTrigger><SelectValue placeholder="Seleccionar área" /></SelectTrigger><SelectContent>{(areasQuery.data ?? []).map(a => <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-1"><Label>Equipamento</Label><Select value={equipmentId} onValueChange={v => { setEquipmentId(v); setAreaId(''); }}><SelectTrigger><SelectValue placeholder="Seleccionar equipamento" /></SelectTrigger><SelectContent>{(equipmentQuery.data ?? []).map(e => <SelectItem key={e.id} value={e.id}>{e.name} · {e.code}</SelectItem>)}</SelectContent></Select></div>
+          <div className="grid grid-cols-2 gap-2"><div className="space-y-1"><Label>Frequência</Label><Input type="number" min="1" step="1" value={frequencyValue} onChange={e => setFrequencyValue(e.target.value)} required /></div><div className="space-y-1"><Label>Unidade</Label><Select value={frequencyUnit} onValueChange={setFrequencyUnit}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="minute">Minutos</SelectItem><SelectItem value="hour">Horas</SelectItem><SelectItem value="day">Dias</SelectItem><SelectItem value="week">Semanas</SelectItem></SelectContent></Select></div></div>
+          <div className="space-y-1"><Label>Primeira execução prevista</Label><Input type="datetime-local" value={firstDueAt} onChange={e => setFirstDueAt(e.target.value)} required /></div>
+          <div className="space-y-1"><Label>Janela de execução (minutos, opcional)</Label><Input type="number" min="1" value={dueWindow} onChange={e => setDueWindow(e.target.value)} /></div>
+          <div className="md:col-span-2"><Button type="submit" disabled={busy || !selectedVersionId || !selectedMeasureId || !selectedParameterId || !controlCode.trim() || !controlTitle.trim() || !controlMethod.trim() || !firstDueAt || (areaId === '') === (equipmentId === '')}><Plus className="mr-1 h-4 w-4" />Guardar controlo</Button></div>
+        </form>
+      </CardContent></Card>}
+
+      {isManager && <Card><CardHeader><CardTitle>Atribuir controlo a colaborador</CardTitle></CardHeader><CardContent><form onSubmit={createAssignment} className="grid gap-3 md:grid-cols-3">
+        <Select value={assignmentControl} onValueChange={setAssignmentControl}><SelectTrigger><SelectValue placeholder="Controlo" /></SelectTrigger><SelectContent>{controls.map(c => <SelectItem key={c.id} value={c.id}>{c.control_code} · {c.title}</SelectItem>)}</SelectContent></Select>
+        <Select value={assignmentUser} onValueChange={setAssignmentUser}><SelectTrigger><SelectValue placeholder="Membro da equipa" /></SelectTrigger><SelectContent>{(membershipsQuery.data ?? []).map(m => <SelectItem key={m.user_id} value={m.user_id}>{m.user_id.slice(0,8)}… · {m.role}</SelectItem>)}</SelectContent></Select>
+        <Button type="submit" disabled={busy || !assignmentControl || !assignmentUser}>Atribuir</Button>
+      </form></CardContent></Card>}
+
+      <Card><CardHeader><CardTitle className="flex items-center gap-2"><ClipboardCheck className="h-5 w-5" />Tarefas previstas</CardTitle></CardHeader><CardContent className="space-y-3">
+        {tasksQuery.isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : tasks.map(task => {
+          const control = taskControl(task);
+          const snapshot = task.instruction_snapshot ?? {};
+          const isOpen = recordTask?.id === task.id;
+          return <div key={task.id} className="rounded-lg border p-3 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="font-medium">{snapshot.title ?? control?.title ?? 'Controlo'}</p><p className="text-xs text-muted-foreground">{snapshot.control_code ?? control?.control_code} · {control ? controlLocation(control) : 'Local'} · {new Date(task.scheduled_for).toLocaleString('pt-PT')}</p></div><Badge variant={task.status === 'pending' ? 'secondary' : task.status === 'completed' ? 'default' : 'destructive'}>{task.status === 'pending' ? 'Pendente' : task.status === 'completed' ? 'Concluída' : task.status === 'missed' ? 'Atrasada' : task.status}</Badge></div>
+            <p className="text-sm text-muted-foreground">{snapshot.parameter_name} · {snapshot.comparison_operator} {snapshot.lower_value ?? snapshot.text_value ?? ''} {snapshot.upper_value ? `– ${snapshot.upper_value}` : ''} {snapshot.unit_code ?? ''}</p>
+            {task.status === 'pending' && <Button size="sm" onClick={() => openRecord(task)}>Registar execução</Button>}
+            {isOpen && <form onSubmit={submitRecord} className="grid gap-2 rounded-md bg-muted/40 p-3">
+              {numeric(snapshot.comparison_operator) ? <div className="space-y-1"><Label>Valor observado ({snapshot.unit_code ?? 'unidade não definida'})</Label><Input type="number" step="any" value={observedValue} onChange={e => setObservedValue(e.target.value)} required /></div> : <div className="space-y-1"><Label>Resultado observado</Label><Input value={observedText} onChange={e => setObservedText(e.target.value)} required /></div>}
+              <div className="space-y-1"><Label>Data/hora da observação</Label><Input type="datetime-local" value={observedAt} onChange={e => setObservedAt(e.target.value)} required /></div>
+              <div className="space-y-1"><Label>Observações</Label><Textarea value={recordComment} onChange={e => setRecordComment(e.target.value)} /></div>
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={retroactive} onChange={e => setRetroactive(e.target.checked)} />Registo retroactivo</label>
+              {retroactive && <div className="space-y-1"><Label>Motivo do registo retroactivo</Label><Input value={retroactiveReason} onChange={e => setRetroactiveReason(e.target.value)} minLength={3} required /></div>}
+              <div className="flex gap-2"><Button type="submit" disabled={busy || (numeric(snapshot.comparison_operator) ? !observedValue : !observedText.trim()) || (retroactive && retroactiveReason.trim().length<3)}>Submeter</Button><Button type="button" variant="outline" onClick={() => setRecordTask(null)}>Cancelar</Button></div>
+            </form>}
+          </div>;
+        })}
+        {tasks.length === 0 && <p className="text-sm text-muted-foreground">Não existem tarefas previstas nesta janela. Confirma se há controlos activos e uma versão HACCP publicada.</p>}
+      </CardContent></Card>
+
+      <Card><CardHeader><CardTitle className="flex items-center gap-2"><History className="h-5 w-5" />Registos recentes</CardTitle></CardHeader><CardContent className="space-y-3">
+        {records.map(record => <div key={record.id} className="flex flex-wrap items-center justify-between gap-3 border-b pb-3 last:border-0"><div><p className="font-medium">{record.observed_value ?? record.observed_text} {record.unit_code ?? ''}</p><p className="text-xs text-muted-foreground">{new Date(record.observed_at).toLocaleString('pt-PT')} · {record.result_status} · actor {record.recorded_by.slice(0,8)}…</p>{latestCorrection(record.id) && <p className="text-xs text-amber-700">Correcção posterior: {latestCorrection(record.id).new_value?.observed_value ?? latestCorrection(record.id).new_value?.observed_text} · {latestCorrection(record.id).new_value?.result_status}</p>}</div>{canManage && <Button size="sm" variant="outline" onClick={() => { setCorrectionRecord(record); setCorrectionValue(record.observed_value?.toString() ?? ''); setCorrectionText(record.observed_text ?? ''); setCorrectionComment(record.comment ?? ''); setCorrectionReason(''); }}>Corrigir com histórico</Button>}</div>)}
+        {records.length===0 && <p className="text-sm text-muted-foreground">Ainda não existem registos.</p>}
+        {correctionRecord && <form onSubmit={correctRecord} className="rounded-lg border p-3 space-y-2"><p className="font-medium">Nova correcção — o registo original não será alterado</p>{numeric(correctionRecord.parameter_snapshot?.comparison_operator) ? <Input aria-label="Novo valor" type="number" step="any" value={correctionValue} onChange={e=>setCorrectionValue(e.target.value)} required /> : <Input aria-label="Novo resultado" value={correctionText} onChange={e=>setCorrectionText(e.target.value)} required />}<Textarea aria-label="Observação da correcção" placeholder="Observação (opcional)" value={correctionComment} onChange={e=>setCorrectionComment(e.target.value)} /><Input aria-label="Motivo da correcção" placeholder="Motivo obrigatório" value={correctionReason} onChange={e=>setCorrectionReason(e.target.value)} minLength={3} required /><div className="flex gap-2"><Button type="submit" disabled={busy || correctionReason.trim().length<3}>Guardar evento de correcção</Button><Button type="button" variant="outline" onClick={()=>setCorrectionRecord(null)}>Cancelar</Button></div></form>}
+      </CardContent></Card>
+
+      <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-muted-foreground flex gap-2"><ShieldAlert className="h-5 w-5 shrink-0" />A avaliação de cada leitura usa apenas o parâmetro da versão HACCP publicada. Limites e frequências são definidos pelo estabelecimento e validados por profissional competente.</div>
+    </div>
+  );
+}
+
+export default function InspectMonitoring() {
+  return <ProtectedRoute><AppLayout><MonitoringWorkspace /></AppLayout></ProtectedRoute>;
+}
