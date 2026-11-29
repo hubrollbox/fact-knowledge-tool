@@ -37,7 +37,7 @@ Cada módulo tem um domínio funcional próprio. A ativação de um módulo não
 | **FKT Lex** | Organizar processos jurídicos, documentos, factos, prazos e análise estruturada, incluindo metodologia FIRAC. | Em preparação; não apresentar como serviço de utilização geral. |
 | **FKT Vet** | Organizar informação de animais, historial, reprodução, ninhadas, agenda e alojamento. | Em preparação; não apresentar como serviço de utilização geral. |
 | **FKT Dev** | Estruturar projetos, tarefas técnicas, decisões e respetiva documentação. | Em preparação; não apresentar como serviço de utilização geral. |
-| **FKT Inspect** | Apoiar a gestão diária de segurança alimentar e HACCP em estabelecimentos de restauração, com planos, registos, evidências, desvios e acompanhamento. | Prioridade de desenvolvimento do MVP; ainda não disponível para utilização em produção. |
+| **FKT Inspect** | Apoiar a gestão diária de segurança alimentar e HACCP em estabelecimentos de restauração, com planos, registos, evidências, desvios e acompanhamento. | Fundação técnica de planos HACCP, versionamento, revisão independente e publicação transaccional integrada e aplicada na BD de produção; o módulo continua indisponível até concluir os restantes fluxos operacionais, validação profissional e piloto. |
 
 O estado indicado é uma referência de produto, não uma declaração de conformidade legal, certificação, validação profissional ou disponibilidade comercial.
 
