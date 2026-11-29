@@ -1,16 +1,17 @@
 import { useMemo } from 'react';
-import { CalendarClock, FileText, Scale, Clock, Loader2 } from 'lucide-react';
+import { CalendarClock, FileText, Scale, Clock, Loader2, ScrollText } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useFactos, useConclusaoEventos } from '../hooks/useFIRAC';
 import { useDocumentos } from '../hooks/useDocumentos';
 import { usePrazos } from '../hooks/usePrazos';
+import { useActosProcessuais } from '../hooks/useActosProcessuais';
 
 type TimelineItem = {
   id: string;
   date: string;
   dateLabel: string;
-  kind: 'facto' | 'documento' | 'prazo' | 'revisao';
+  kind: 'facto' | 'documento' | 'prazo' | 'revisao' | 'acto';
   title: string;
   detail?: string | null;
   status?: string | null;
@@ -33,6 +34,7 @@ const kindLabels: Record<TimelineItem['kind'], string> = {
   documento: 'Documento',
   prazo: 'Prazo',
   revisao: 'Revisão jurídica',
+  acto: 'Acto processual',
 };
 
 const kindIcons = {
@@ -40,6 +42,7 @@ const kindIcons = {
   documento: FileText,
   prazo: Clock,
   revisao: CalendarClock,
+  acto: ScrollText,
 };
 
 export function CronologiaTab({ processoId }: { processoId: string }) {
@@ -47,8 +50,9 @@ export function CronologiaTab({ processoId }: { processoId: string }) {
   const documentosQuery = useDocumentos(processoId);
   const prazosQuery = usePrazos(processoId);
   const eventosQuery = useConclusaoEventos(processoId);
+  const actosQuery = useActosProcessuais(processoId);
 
-  const queries = [factosQuery, documentosQuery, prazosQuery, eventosQuery];
+  const queries = [factosQuery, documentosQuery, prazosQuery, eventosQuery, actosQuery];
   const items = useMemo(() => {
     const factos: TimelineItem[] = (factosQuery.data ?? []).map((item: any) => ({
       id: `facto-${item.id}`,
@@ -90,10 +94,19 @@ export function CronologiaTab({ processoId }: { processoId: string }) {
       status: item.estado_novo,
     }));
 
-    return [...factos, ...documentos, ...prazos, ...revisoes]
+    const actos: TimelineItem[] = (actosQuery.data ?? []).map(item => ({
+      id: `acto-${item.id}`,
+      date: item.data_acto ?? item.created_at,
+      dateLabel: item.data_acto ? 'Data do acto processual' : 'Data de registo — data do acto não indicada',
+      kind: 'acto',
+      title: `${item.tipo}: ${item.titulo}`,
+      detail: item.referencia ?? item.descricao,
+    }));
+
+    return [...factos, ...documentos, ...prazos, ...revisoes, ...actos]
       .map(item => ({ ...item, parsedDate: parseTimelineDate(item.date) }))
       .sort((a, b) => (b.parsedDate?.getTime() ?? 0) - (a.parsedDate?.getTime() ?? 0));
-  }, [factosQuery.data, documentosQuery.data, prazosQuery.data, eventosQuery.data]);
+  }, [factosQuery.data, documentosQuery.data, prazosQuery.data, eventosQuery.data, actosQuery.data]);
 
   if (queries.some(query => query.isLoading)) {
     return <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin" /></div>;
