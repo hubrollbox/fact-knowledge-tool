@@ -63,7 +63,7 @@ export function rotaParaAlerta(a: Alerta): string {
   switch (a.referencia_tipo) {
     case 'juridico_prazos':
     case 'juridico_processos':
-      return a.referencia_id ? `/juridico/processo/${a.referencia_id}` : '/juridico';
+      return a.referencia_id ? `/juridico/${a.referencia_id}` : '/juridico';
     case 'canil_registos_clinicos':
     case 'canil_animais':
       return a.referencia_id ? `/canil/animal/${a.referencia_id}` : '/canil';
