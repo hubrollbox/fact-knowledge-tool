@@ -95,6 +95,48 @@ export function useDeleteFacto(processoId: string) {
   });
 }
 
+export function useFactosPartes(processoId: string) {
+  return useQuery({
+    queryKey: ['juridico_factos_partes', processoId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('juridico_factos_partes')
+        .select('facto_id, parte_id, papel, notas').eq('processo_id', processoId);
+      if (error) throw error;
+      return data ?? [];
+    },
+    enabled: !!processoId,
+  });
+}
+
+export function useLinkFactoParte(processoId: string) {
+  const workspaceId = useWorkspaceId();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ factoId, parteId, papel, notas }: { factoId: string; parteId: string; papel?: string; notas?: string }) => {
+      if (!workspaceId) throw new Error('Sem workspace activo');
+      const { error } = await supabase.from('juridico_factos_partes').insert({
+        facto_id: factoId, parte_id: parteId, papel: papel ?? null, notas: notas ?? null,
+        processo_id: processoId, workspace_id: workspaceId,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['juridico_factos_partes', processoId] }),
+  });
+}
+
+export function useUnlinkFactoParte(processoId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ factoId, parteId }: { factoId: string; parteId: string }) => {
+      const { data, error } = await supabase.from('juridico_factos_partes').delete()
+        .eq('facto_id', factoId).eq('parte_id', parteId).eq('processo_id', processoId).select('facto_id').maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('Não tem permissões para desligar este interveniente do facto');
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['juridico_factos_partes', processoId] }),
+  });
+}
+
 export function useFactosDocumentos(processoId: string) {
   return useQuery({
     queryKey: ['juridico_factos_documentos', processoId],
