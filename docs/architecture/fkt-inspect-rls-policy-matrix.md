@@ -324,3 +324,57 @@ R = leitura; C = criação; U = actualização; D = eliminação. D não é perm
 A matriz acima descreve o alvo de autorização do Inspect completo. A única parte já implementada é a carteira: `inspect_organisations`, `inspect_parties`, `inspect_clients`, `inspect_establishments` e `inspect_client_establishments`. A migração `20261128193443_fkt_inspect_portfolio_permissions` concede SELECT/INSERT/UPDATE mínimos a `authenticated` conforme policies e grants por coluna; `anon`/`PUBLIC` não têm acesso e não há DELETE. `inspect_parties` permanece read-only. A gestão de organização é owner para criação e owner/admin para renomear; a carteira permite escrita a owner/admin/editor nas restantes tabelas, limitada aos campos concedidos.
 
 A migração local `20261128220000_fkt_inspect_establishment_structure.sql` define memberships, áreas e equipamentos, com RLS e funções de autorização Inspect. A política de bootstrap/gestão descrita na secção 15.1 está implementada na branch de revisão e é coberta por testes comportamentais pgTAP. A migração continua sem aplicação remota; a aprovação depende da CI completa e da revisão das restantes dependências de segurança. As permissões de consultor/auditor, registos HACCP e Storage continuam por implementar. Não reutilizar `workspace_can_write` isoladamente para autorizar conteúdo operacional.
+
+
+## 14. Política aprovada — estados da organização e do estabelecimento (29/11/2026)
+
+**Decisão de produto/segurança aprovada:** suspender ou arquivar uma organização, ou inactivar/arquivar um estabelecimento, bloqueia novas operações. O histórico é conservado e permanece consultável apenas pela gestão Inspect autorizada. A função Inspect terminada ou a membership Core removida revoga o acesso operacional do colaborador.
+
+### 14.1 Estados e capacidades
+
+| Estado | Gestão Inspect (manager / haccp_responsible com membership Core activa) | Staff com função activa | Escrita operacional |
+|---|---|---|---|
+| Organização `active` + estabelecimento `active` | Consulta histórico e opera conforme papel | Consulta/actua conforme atribuição e papel | Permitida conforme papel e workflow |
+| Organização `suspended` | Consulta histórico existente | Sem acesso operacional | Bloqueada |
+| Organização `archived` | Consulta histórico existente, em modo de leitura | Sem acesso operacional | Bloqueada |
+| Estabelecimento `inactive` | Consulta histórico desse estabelecimento | Sem acesso operacional | Bloqueada nesse estabelecimento |
+| Estabelecimento `archived` | Consulta histórico desse estabelecimento, em modo de leitura | Sem acesso operacional | Bloqueada nesse estabelecimento |
+
+A gestão histórica significa os papéis Inspect activos `manager` e `haccp_responsible`, desde que o actor continue a pertencer ao workspace Core ligado à organização. Não concede acesso automático ao owner/admin Core sem membership Inspect. A suspensão/arquivamento não apaga memberships, tarefas, registos, eventos ou evidências.
+
+### 14.2 Separação obrigatória de helpers
+
+Não acrescentar a condição de estado ao helper actual e assumir que isso resolve todas as operações: o helper actual é usado tanto por SELECT como por escrita e bloquearia também a consulta histórica.
+
+A implementação deve separar claramente:
+
+- **Autorização operacional activa:** actor autenticado, membership Core activa, membership Inspect temporal activa e organização + estabelecimento ambos `active`. Usada para INSERT/UPDATE, RPCs operacionais e acesso staff a dados operacionais.
+- **Consulta de histórico pela gestão:** actor autenticado, membership Core activa, membership Inspect temporal activa com papel `manager` ou `haccp_responsible`, sem exigir que a organização/estabelecimento estejam activos. Usada apenas em SELECT histórico.
+- **Acesso staff:** exige estado activo da organização e estabelecimento, função Inspect activa e atribuição activa quando o recurso a exige. Nunca herda a excepção de consulta histórica da gestão.
+- **Gestão administrativa de metadados:** operações de gestão de organização/carteira são distintas do acesso operacional e devem seguir as permissões Core já definidas; não usar esta excepção para reactivar uma organização/estabelecimento.
+
+### 14.3 Aplicação por domínio
+
+- HACCP: gestão consulta versões, processos, perigos, medidas e parâmetros históricos; escrita/edição/publicação bloqueada fora de estados activos.
+- Monitorização: gestão consulta controlos, atribuições, tarefas, registos e eventos; staff não consulta nem submete registos quando a organização/estabelecimento deixa de estar activo.
+- Higienização: gestão consulta planos, atribuições, tarefas, registos e eventos; staff não consulta nem executa tarefas quando a organização/estabelecimento deixa de estar activo.
+- Atribuições históricas não restauram acesso de um colaborador cuja função Inspect terminou. A consulta de atribuições pela própria pessoa também exige função activa; a gestão pode consultar o histórico.
+- RPCs de geração, submissão, correcção, aprovação e publicação devem validar estado activo no servidor, independentemente da RLS ou da visibilidade da interface.
+
+### 14.4 Testes pgTAP obrigatórios
+
+Para organização `suspended` e `archived`, e estabelecimento `inactive` e `archived`, testar separadamente:
+
+1. Manager e responsável HACCP com membership Core e Inspect activas conseguem SELECT do histórico.
+2. Staff com função/atribuição activa deixa de consultar dados operacionais.
+3. INSERT/UPDATE e RPCs operacionais são recusados para todos os papéis, incluindo gestão.
+4. RPCs de publicação/aprovação não podem alterar estado nem publicar versões.
+5. Actor sem membership Inspect, com função terminada ou com membership Core removida não obtém acesso histórico.
+6. Regressar o estado a `active` não reabre funções Inspect terminadas nem atribuições expiradas.
+7. Nenhum registo histórico é eliminado ou reescrito pela mudança de estado.
+
+Cobertura mínima em HACCP, monitorização e higienização. Testar chamadas directas às RPCs, não apenas UI/RLS.
+
+### 14.5 Estado da implementação
+
+Esta secção regista a decisão aprovada; não significa que o SQL já a implemente. A implementação deve ser feita em nova migração, com testes locais pgTAP e CI. Não alterar migrações históricas nem aplicar alterações à BD remota sem autorização explícita.
