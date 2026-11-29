@@ -209,7 +209,7 @@ SELECT throws_ok(
     FROM public.inspect_processes pr
     JOIN public.inspect_food_safety_plan_versions v ON v.id=pr.plan_version_id
     JOIN public.inspect_food_safety_plans p ON p.id=pr.plan_id
-    WHERE p.plan_code='HACCP-01' $$,
+    WHERE p.plan_code='HACCP-01' AND pr.code='RECEPCAO' $$,
  '23503', NULL,
  'A FK composta impede associar conteúdo a outro plano da mesma versão'
 );
