@@ -31,7 +31,7 @@ INSERT INTO public.inspect_establishments (inspect_organisation_id,display_name)
 SELECT id,'Restaurante HACCP teste' FROM public.inspect_organisations
 WHERE workspace_id='b2000000-0000-4000-8000-000000000001';
 
-SELECT plan(20);
+SELECT plan(28);
 
 SELECT ok(to_regclass('public.inspect_food_safety_plans') IS NOT NULL,'Tabela de planos existe');
 SELECT ok(to_regclass('public.inspect_food_safety_plan_versions') IS NOT NULL,'Tabela de versões existe');
@@ -158,11 +158,11 @@ SELECT lives_ok(
     WHERE p.plan_code='HACCP-01' $$,
  'Gerente define parâmetro com unidade e classificação de origem'
 );
-SELECT throws_ok(
- $$ UPDATE public.inspect_food_safety_plan_versions SET status='published' WHERE version_number=1 $$,
- '23514', NULL, 'A versão não pode ser publicada por UPDATE directo'
-);
 RESET ROLE;
+SELECT throws_ok(
+ $ UPDATE public.inspect_food_safety_plan_versions SET status='published' WHERE version_number=1 $,
+ '23514', NULL, 'O trigger impede a publicação directa sem fluxo transaccional'
+);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000004',true);
