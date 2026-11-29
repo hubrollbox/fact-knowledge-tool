@@ -19,7 +19,7 @@ export default function ModulosHub() {
   useEffect(() => {
     document.title = 'Módulos — FKT';
     const meta = document.querySelector('meta[name="description"]');
-    if (meta) meta.setAttribute('content', 'Conhece os módulos do FKT: Works, Lex, Vet, Dev e Inspect. O Inspect está em preparação e ainda não está disponível.');
+    if (meta) meta.setAttribute('content', 'Conhece os módulos FKT: Works, Lex, Vet, Dev e Inspect, as suas áreas de aplicação e principais funcionalidades.');
   }, []);
 
   return (
@@ -30,7 +30,7 @@ export default function ModulosHub() {
         <div className="text-center space-y-3 mb-12">
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight">Módulos</h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Conheça a finalidade de cada módulo e consulte o respetivo estado. Nem todos estão disponíveis para utilização.
+            Conheça as áreas de aplicação do FKT, os problemas que cada módulo procura resolver e a forma como organiza o trabalho.
           </p>
         </div>
 
@@ -41,9 +41,6 @@ export default function ModulosHub() {
                 <CardHeader className="space-y-3">
                   <div className="flex items-center justify-between">
                     <ModuloIcon name={mod.icone} className="h-8 w-8 text-primary" />
-                    {mod.destaque && (
-                      <span className="text-[10px] uppercase tracking-wider border border-border rounded-full px-2 py-0.5 text-muted-foreground">{mod.destaque}</span>
-                    )}
                   </div>
                   <CardTitle className="flex items-center justify-between">
                     {mod.nome}
@@ -53,7 +50,7 @@ export default function ModulosHub() {
                 </CardHeader>
                 <CardContent className="text-sm text-muted-foreground">
                   {mod.problemas?.[0] && <p className="mb-3 leading-relaxed">{mod.problemas[0]}</p>}
-                  {mod.funcionalidades?.length ? <p className="mb-2 text-xs font-medium uppercase tracking-wide">{mod.emPreparacao ? 'Âmbito previsto' : 'No módulo'}</p> : null}
+                  {mod.funcionalidades?.length ? <p className="mb-2 text-xs font-medium uppercase tracking-wide">Áreas funcionais</p> : null}
                   {mod.funcionalidades?.slice(0, 3).map((f) => (
                     <div key={f.titulo} className="flex items-center gap-2 py-1">
                       <span className="h-1 w-1 rounded-full bg-muted-foreground/60" />
