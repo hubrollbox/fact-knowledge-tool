@@ -1,8 +1,12 @@
-import { useMemo } from 'react';
-import { CalendarClock, FileText, Scale, Clock, Loader2, ScrollText } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { CalendarClock, FileText, Scale, Clock, Loader2, ScrollText, FilterX } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useFactos, useConclusaoEventos } from '../hooks/useFIRAC';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useFactos, useConclusaoEventos, usePartes, useQuestoes, useQuestaoFactos } from '../hooks/useFIRAC';
 import { useDocumentos } from '../hooks/useDocumentos';
 import { usePrazos } from '../hooks/usePrazos';
 import { useActosProcessuais } from '../hooks/useActosProcessuais';
@@ -15,12 +19,12 @@ type TimelineItem = {
   title: string;
   detail?: string | null;
   status?: string | null;
+  questionIds?: string[];
+  personId?: string | null;
 };
 
 function parseTimelineDate(value: string) {
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(value)
-    ? new Date(`${value}T12:00:00`)
-    : new Date(value);
+  const date = /^\\d{4}-\\d{2}-\\d{2}$/.test(value) ? new Date(`${value}T12:00:00`) : new Date(value);
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
@@ -30,20 +34,9 @@ function formatTimelineDate(value: string) {
 }
 
 const kindLabels: Record<TimelineItem['kind'], string> = {
-  facto: 'Facto',
-  documento: 'Documento',
-  prazo: 'Prazo',
-  revisao: 'Revisão jurídica',
-  acto: 'Acto processual',
+  facto: 'Facto', documento: 'Documento', prazo: 'Prazo', revisao: 'Revisão jurídica', acto: 'Acto processual',
 };
-
-const kindIcons = {
-  facto: Scale,
-  documento: FileText,
-  prazo: Clock,
-  revisao: CalendarClock,
-  acto: ScrollText,
-};
+const kindIcons = { facto: Scale, documento: FileText, prazo: Clock, revisao: CalendarClock, acto: ScrollText };
 
 export function CronologiaTab({ processoId }: { processoId: string }) {
   const factosQuery = useFactos(processoId);
@@ -51,67 +44,71 @@ export function CronologiaTab({ processoId }: { processoId: string }) {
   const prazosQuery = usePrazos(processoId);
   const eventosQuery = useConclusaoEventos(processoId);
   const actosQuery = useActosProcessuais(processoId);
+  const partesQuery = usePartes(processoId);
+  const questoesQuery = useQuestoes(processoId);
+  const questaoFactosQuery = useQuestaoFactos(processoId);
 
-  const queries = [factosQuery, documentosQuery, prazosQuery, eventosQuery, actosQuery];
+  const [filterQuestion, setFilterQuestion] = useState('all');
+  const [filterPerson, setFilterPerson] = useState('all');
+  const [filterStatus, setFilterStatus] = useState('all');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+
+  const queries = [factosQuery, documentosQuery, prazosQuery, eventosQuery, actosQuery, partesQuery, questoesQuery, questaoFactosQuery];
   const items = useMemo(() => {
-    const factos: TimelineItem[] = (factosQuery.data ?? []).map((item: any) => ({
-      id: `facto-${item.id}`,
-      date: item.data_facto ?? item.created_at,
-      dateLabel: item.data_facto ? 'Data do acontecimento' : 'Data de registo — acontecimento sem data indicada',
-      kind: 'facto',
-      title: item.descricao,
-      detail: item.origem,
-      status: item.estado,
-    }));
+    const linksByFact = new Map<string, string[]>();
+    (questaoFactosQuery.data ?? []).forEach(link => {
+      linksByFact.set(link.facto_id, [...(linksByFact.get(link.facto_id) ?? []), link.questao_id]);
+    });
 
+    const factos: TimelineItem[] = (factosQuery.data ?? []).map((item: any) => ({
+      id: `facto-${item.id}`, date: item.data_facto ?? item.created_at,
+      dateLabel: item.data_facto ? `Data do acontecimento · Registado em ${formatTimelineDate(item.created_at)}` : 'Data de registo — acontecimento sem data indicada',
+      kind: 'facto', title: item.descricao, detail: item.origem, status: item.estado,
+      questionIds: linksByFact.get(item.id) ?? [],
+    }));
     const documentos: TimelineItem[] = (documentosQuery.data ?? []).map((item: any) => ({
-      id: `documento-${item.id}`,
-      date: item.data_documento ?? item.created_at,
-      dateLabel: item.data_documento ? 'Data do documento' : 'Data de registo — data documental não indicada',
-      kind: 'documento',
-      title: item.nome,
-      detail: item.categoria,
+      id: `documento-${item.id}`, date: item.data_documento ?? item.created_at,
+      dateLabel: item.data_documento ? `Data do documento · Registado em ${formatTimelineDate(item.created_at)}` : 'Data de registo — data documental não indicada',
+      kind: 'documento', title: item.nome, detail: item.categoria,
       status: item.versao ? `Versão ${item.versao}` : null,
     }));
-
     const prazos: TimelineItem[] = (prazosQuery.data ?? []).map((item: any) => ({
-      id: `prazo-${item.id}`,
-      date: item.data_limite,
-      dateLabel: 'Data-limite',
-      kind: 'prazo',
-      title: item.descricao,
-      detail: item.notas,
-      status: item.estado,
+      id: `prazo-${item.id}`, date: item.data_limite, dateLabel: 'Data-limite',
+      kind: 'prazo', title: item.descricao, detail: item.notas, status: item.estado,
     }));
-
     const revisoes: TimelineItem[] = (eventosQuery.data ?? []).map((item: any) => ({
-      id: `revisao-${item.id}`,
-      date: item.created_at,
-      dateLabel: 'Data do registo de auditoria',
-      kind: 'revisao',
-      title: `Conclusão: ${item.evento.replaceAll('_', ' ')}`,
-      detail: item.notas,
-      status: item.estado_novo,
+      id: `revisao-${item.id}`, date: item.created_at, dateLabel: 'Data do registo de auditoria',
+      kind: 'revisao', title: `Conclusão: ${item.evento.replaceAll('_', ' ')}`, detail: item.notas, status: item.estado_novo,
     }));
-
     const actos: TimelineItem[] = (actosQuery.data ?? []).map(item => ({
-      id: `acto-${item.id}`,
-      date: item.data_acto ?? item.created_at,
-      dateLabel: item.data_acto ? 'Data do acto processual' : 'Data de registo — data do acto não indicada',
-      kind: 'acto',
-      title: `${item.tipo}: ${item.titulo}`,
-      detail: item.referencia ?? item.descricao,
+      id: `acto-${item.id}`, date: item.data_acto ?? item.created_at,
+      dateLabel: item.data_acto ? `Data do acto · Registado em ${formatTimelineDate(item.created_at)}` : 'Data de registo — data do acto não indicada',
+      kind: 'acto', title: `${item.tipo}: ${item.titulo}`, detail: item.referencia ?? item.descricao,
+      personId: item.parte_id,
     }));
-
     return [...factos, ...documentos, ...prazos, ...revisoes, ...actos]
       .map(item => ({ ...item, parsedDate: parseTimelineDate(item.date) }))
       .sort((a, b) => (b.parsedDate?.getTime() ?? 0) - (a.parsedDate?.getTime() ?? 0));
-  }, [factosQuery.data, documentosQuery.data, prazosQuery.data, eventosQuery.data, actosQuery.data]);
+  }, [factosQuery.data, documentosQuery.data, prazosQuery.data, eventosQuery.data, actosQuery.data, questaoFactosQuery.data]);
+
+  const filteredItems = items.filter(item => {
+    if (filterQuestion !== 'all' && !item.questionIds?.includes(filterQuestion)) return false;
+    if (filterPerson !== 'all' && item.personId !== filterPerson) return false;
+    if (filterStatus !== 'all' && item.status !== filterStatus) return false;
+    const day = item.parsedDate ? item.parsedDate.toISOString().slice(0, 10) : '';
+    if (dateFrom && (!day || day < dateFrom)) return false;
+    if (dateTo && (!day || day > dateTo)) return false;
+    return true;
+  });
+  const statuses = [...new Set(items.map(item => item.status).filter((value): value is string => !!value))].sort();
+  const resetFilters = () => {
+    setFilterQuestion('all'); setFilterPerson('all'); setFilterStatus('all'); setDateFrom(''); setDateTo('');
+  };
 
   if (queries.some(query => query.isLoading)) {
     return <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin" /></div>;
   }
-
   if (queries.some(query => query.isError)) {
     return <Card><CardContent className="py-6 text-sm text-destructive">Não foi possível carregar todos os elementos da cronologia. Actualize a página; a cronologia parcial não é apresentada.</CardContent></Card>;
   }
@@ -120,20 +117,35 @@ export function CronologiaTab({ processoId }: { processoId: string }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base"><CalendarClock className="h-4 w-4" />Cronologia do processo</CardTitle>
-        <p className="text-sm text-muted-foreground">Factos, documentos, actos processuais, prazos e eventos de revisão, ordenados pela data relevante. A data de registo não é apresentada como se fosse a data do acontecimento.</p>
+        <p className="text-sm text-muted-foreground">Factos, documentos, actos processuais, prazos e eventos de revisão. As datas do acontecimento/documento/acto são distintas da data de registo sempre que ambas existem.</p>
       </CardHeader>
-      <CardContent>
-        {items.length === 0 ? (
-          <p className="py-5 text-sm text-muted-foreground">Ainda não existem elementos datados para apresentar. Registe factos, documentos, actos processuais, prazos ou conclusões para iniciar a cronologia.</p>
+      <CardContent className="space-y-4">
+        <section aria-label="Filtros da cronologia" className="grid gap-3 rounded-md border p-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="space-y-1"><Label>Questão</Label>
+            <Select value={filterQuestion} onValueChange={setFilterQuestion}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todas as questões</SelectItem>{(questoesQuery.data ?? []).map(q => <SelectItem key={q.id} value={q.id}>{q.titulo}</SelectItem>)}</SelectContent></Select>
+          </div>
+          <div className="space-y-1"><Label>Interveniente</Label>
+            <Select value={filterPerson} onValueChange={setFilterPerson}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os intervenientes</SelectItem>{(partesQuery.data ?? []).map(p => <SelectItem key={p.id} value={p.id}>{p.nome}</SelectItem>)}</SelectContent></Select>
+          </div>
+          <div className="space-y-1"><Label>Estado</Label>
+            <Select value={filterStatus} onValueChange={setFilterStatus}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os estados</SelectItem>{statuses.map(status => <SelectItem key={status} value={status}>{status}</SelectItem>)}</SelectContent></Select>
+          </div>
+          <div className="space-y-1"><Label>Desde</Label><Input type="date" value={dateFrom} onChange={event => setDateFrom(event.target.value)} /></div>
+          <div className="space-y-1"><Label>Até</Label><Input type="date" value={dateTo} onChange={event => setDateTo(event.target.value)} /></div>
+          <div className="sm:col-span-2 lg:col-span-5 flex items-center justify-between gap-2">
+            <span className="text-xs text-muted-foreground">{filteredItems.length} de {items.length} elementos</span>
+            <Button type="button" size="sm" variant="ghost" onClick={resetFilters}><FilterX className="mr-1.5 h-4 w-4" />Limpar filtros</Button>
+          </div>
+        </section>
+        {filteredItems.length === 0 ? (
+          <p className="py-5 text-sm text-muted-foreground">Não existem elementos que correspondam aos filtros seleccionados.</p>
         ) : (
           <ol className="space-y-3">
-            {items.map(item => {
+            {filteredItems.map(item => {
               const Icon = kindIcons[item.kind];
               return (
                 <li key={item.id} className="relative flex gap-3 border-l pl-4 pb-3 last:pb-0">
-                  <span className="absolute -left-[13px] top-0 flex h-6 w-6 items-center justify-center rounded-full border bg-background">
-                    <Icon className="h-3.5 w-3.5 text-muted-foreground" />
-                  </span>
+                  <span className="absolute -left-[13px] top-0 flex h-6 w-6 items-center justify-center rounded-full border bg-background"><Icon className="h-3.5 w-3.5 text-muted-foreground" /></span>
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-xs font-medium text-muted-foreground">{formatTimelineDate(item.date)}</span>
@@ -148,7 +160,7 @@ export function CronologiaTab({ processoId }: { processoId: string }) {
             })}
           </ol>
         )}
-        <p className="mt-5 border-t pt-3 text-xs text-muted-foreground">Limitação actual: as intervenções das partes ainda não têm registo cronológico próprio. Não são inferidas a partir de outros dados.</p>
+        <p className="border-t pt-3 text-xs text-muted-foreground">Limitações conhecidas: a associação de factos a intervenientes ainda não existe no modelo de dados; o filtro por pessoa só filtra actos processuais associados a uma parte. As fontes e documentos ligados a factos ainda não são apresentados como ligações directas nesta cronologia. As lacunas de fundamentação são tratadas na análise FIRAC, não inferidas nesta vista.</p>
       </CardContent>
     </Card>
   );
