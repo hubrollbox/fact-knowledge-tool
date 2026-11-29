@@ -31,7 +31,7 @@ INSERT INTO public.inspect_establishments (inspect_organisation_id,display_name)
 SELECT id,'Restaurante HACCP teste' FROM public.inspect_organisations
 WHERE workspace_id='b2000000-0000-4000-8000-000000000001';
 
-SELECT plan(52);
+SELECT plan(64);
 
 SELECT ok(to_regclass('public.inspect_food_safety_plans') IS NOT NULL,'Tabela de planos existe');
 SELECT ok(to_regclass('public.inspect_food_safety_plan_versions') IS NOT NULL,'Tabela de versões existe');
@@ -347,6 +347,60 @@ SELECT is(
  3, 'A nova versão mantém o seu próprio histórico de revisão'
 );
 RESET ROLE;
+
+
+-- Lifecycle states preserve read-only historical access for management but
+-- block creation, review and publication of HACCP versions.
+UPDATE public.inspect_organisations SET status='suspended'
+WHERE workspace_id='b2000000-0000-4000-8000-000000000001';
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000003',true);
+SELECT ok((SELECT count(*) FROM public.inspect_food_safety_plans)>0,
+ 'Gerente consulta planos HACCP históricos com organização suspensa');
+SELECT ok((SELECT count(*) FROM public.inspect_food_safety_plan_versions)>0,
+ 'Gerente consulta versões HACCP históricas com organização suspensa');
+SELECT throws_ok(
+ $ SELECT public.inspect_create_haccp_version((SELECT id FROM public.inspect_food_safety_plans LIMIT 1),'não deve criar') $,
+ '42501',NULL,'Organização suspensa bloqueia criação de versão HACCP');
+SELECT throws_ok(
+ $ SELECT public.inspect_approve_publish_haccp_version((SELECT id FROM public.inspect_food_safety_plan_versions WHERE version_number=2 LIMIT 1)) $,
+ '42501',NULL,'Organização suspensa bloqueia aprovação/publicação HACCP');
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000004',true);
+SELECT ok((SELECT count(*) FROM public.inspect_food_safety_plans)>0,
+ 'Responsável HACCP consulta planos históricos com organização suspensa');
+SELECT ok((SELECT count(*) FROM public.inspect_food_safety_plan_versions)>0,
+ 'Responsável HACCP consulta versões históricas com organização suspensa');
+RESET ROLE;
+
+UPDATE public.inspect_organisations SET status='active'
+WHERE workspace_id='b2000000-0000-4000-8000-000000000001';
+UPDATE public.inspect_establishments SET status='inactive'
+WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b2000000-0000-4000-8000-000000000001');
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000003',true);
+SELECT ok((SELECT count(*) FROM public.inspect_food_safety_plans)>0,
+ 'Gerente consulta planos HACCP históricos com estabelecimento inactivo');
+SELECT ok((SELECT count(*) FROM public.inspect_food_safety_plan_versions)>0,
+ 'Gerente consulta versões HACCP históricas com estabelecimento inactivo');
+SELECT throws_ok(
+ $ SELECT public.inspect_create_haccp_version((SELECT id FROM public.inspect_food_safety_plans LIMIT 1),'não deve criar') $,
+ '42501',NULL,'Estabelecimento inactivo bloqueia criação de versão HACCP');
+SELECT throws_ok(
+ $ SELECT public.inspect_approve_publish_haccp_version((SELECT id FROM public.inspect_food_safety_plan_versions WHERE version_number=2 LIMIT 1)) $,
+ '42501',NULL,'Estabelecimento inactivo bloqueia aprovação/publicação HACCP');
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000004',true);
+SELECT ok((SELECT count(*) FROM public.inspect_food_safety_plans)>0,
+ 'Responsável HACCP consulta planos históricos com estabelecimento inactivo');
+SELECT ok((SELECT count(*) FROM public.inspect_food_safety_plan_versions)>0,
+ 'Responsável HACCP consulta versões históricas com estabelecimento inactivo');
+RESET ROLE;
+UPDATE public.inspect_establishments SET status='active'
+WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b2000000-0000-4000-8000-000000000001');
 
 SELECT * FROM finish();
 ROLLBACK;
