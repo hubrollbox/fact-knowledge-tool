@@ -171,7 +171,7 @@ function HACCPPlanEditor() {
   const measures = measuresQuery.data ?? [];
   const parameters = parametersQuery.data ?? [];
   const selectedPlan = plans.find(p => p.id === planId);
-  const selectedVersion = versions.find(v => v.id === versionId);
+  const selectedVersion = versions.find(v => v.id === versionId);\n  const hasOpenVersionCycle = versions.some(v => ['draft', 'in_review', 'approved'].includes(v.status));
   const contentLoading = [processesQuery, stepsQuery, hazardsQuery, measuresQuery, parametersQuery].some(q => q.isLoading);
   const refresh = async () => {
     await Promise.all([
@@ -387,7 +387,7 @@ function HACCPPlanEditor() {
           {!selectedPlan ? <Card><CardContent className="p-8 text-sm text-muted-foreground">Selecciona um plano ou cria o primeiro.</CardContent></Card> : <>
             <Card><CardHeader><div className="flex items-center justify-between gap-2"><CardTitle>{selectedPlan.title}</CardTitle>{renderEditAction('inspect_food_safety_plans', selectedPlan)}</div>{renderEditForm('inspect_food_safety_plans', selectedPlan)}</CardHeader><CardContent className="space-y-4">
               <div className="flex flex-wrap items-center gap-2"><Label htmlFor="haccp-version">Versão</Label><Select value={versionId} onValueChange={setVersionId}><SelectTrigger id="haccp-version" className="w-48"><SelectValue placeholder="Seleccionar versão" /></SelectTrigger><SelectContent>{versions.map(v => <SelectItem key={v.id} value={v.id}>v{v.version_number} · {v.status}</SelectItem>)}</SelectContent></Select><span className="text-xs text-muted-foreground">{versions.length} versão(ões)</span>{selectedVersion && renderEditAction('inspect_food_safety_plan_versions', selectedVersion)}</div>{selectedVersion && renderEditForm('inspect_food_safety_plan_versions', selectedVersion)}
-              {canEdit && <form onSubmit={createVersion} className="flex flex-wrap gap-2 border-t pt-3"><Input className="max-w-md" placeholder="Nota da nova versão (opcional)" value={versionNote} onChange={e => setVersionNote(e.target.value)} maxLength={500} /><Button type="submit" variant="outline" disabled={busy || versionsQuery.isLoading}><Plus className="mr-1 h-4 w-4" />Criar versão seguinte</Button></form>}
+              {canEdit && <form onSubmit={createVersion} className="flex flex-wrap gap-2 border-t pt-3"><Input className="max-w-md" placeholder="Nota da nova versão (opcional)" value={versionNote} onChange={e => setVersionNote(e.target.value)} maxLength={500} /><Button type="submit" variant="outline" disabled={busy || versionsQuery.isLoading || hasOpenVersionCycle}><Plus className="mr-1 h-4 w-4" />Criar versão seguinte</Button></form>}
               <div className="rounded-md bg-muted/40 p-3 text-sm"><History className="mr-2 inline h-4 w-4" />Histórico: as versões são mantidas separadamente. Conteúdo de versões não rascunho não pode ser alterado. Aprovação/publicação ainda não está disponível nesta interface.</div>
             </CardContent></Card>
             {!versionId ? <Card><CardContent className="p-6 text-sm text-muted-foreground">Selecciona uma versão para consultar o conteúdo.</CardContent></Card> : selectedVersion?.status !== 'draft' ? <Card><CardContent className="p-6 text-sm">Esta versão está em estado <strong>{selectedVersion?.status}</strong> e é apenas de consulta.</CardContent></Card> : contentLoading ? <div className="flex justify-center p-8"><Loader2 className="h-6 w-6 animate-spin" /></div> : <Tabs defaultValue="processos" className="space-y-4">
