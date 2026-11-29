@@ -2329,6 +2329,50 @@ export type Database = {
           },
         ]
       }
+      juridico_actos_processuais_eventos: {
+        Row: {
+          acto_id: string | null
+          actor_id: string | null
+          created_at: string
+          dados_anteriores: Json
+          dados_novos: Json | null
+          id: string
+          operacao: string
+          processo_id: string
+          workspace_id: string
+        }
+        Insert: {
+          acto_id?: string | null
+          actor_id?: string | null
+          created_at?: string
+          dados_anteriores: Json
+          dados_novos?: Json | null
+          id?: string
+          operacao: string
+          processo_id: string
+          workspace_id: string
+        }
+        Update: {
+          acto_id?: string | null
+          actor_id?: string | null
+          created_at?: string
+          dados_anteriores?: Json
+          dados_novos?: Json | null
+          id?: string
+          operacao?: string
+          processo_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "juridico_actos_eventos_process_workspace_fk"
+            columns: ["processo_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "juridico_processos"
+            referencedColumns: ["id", "workspace_id"]
+          },
+        ]
+      }
       juridico_aplicacoes: {
         Row: {
           argumentos_contrarios: string | null
