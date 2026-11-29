@@ -107,3 +107,17 @@ A FAQ não guarda o commit nem a versão exata da aplicação contra a qual foi 
 - Não publicar instruções operacionais de funcionalidades planeadas, ocultas ou sem percurso de navegação utilizável. Quando relevante, manter apenas uma resposta curta sobre disponibilidade ou âmbito previsto.
 - O conteúdo publicado deve ser redigido como instruções concretas: pré-condições/permissões, caminho de navegação, passos, campos relevantes, resultado esperado e limitações.
 - Não atualizar `reviewed_at` por simples alterações técnicas ou ortográficas. A data só muda após revisão funcional real do percurso descrito.
+
+## Manual operacional do FKT Works
+
+O manual do Works deve usar os nomes e percursos que existem na interface:
+- Dashboard: «Obras», «Ocorrências por resolver» e «Acompanhamento operacional» com «Modelos de formulários» e «Fila de acções».
+- Detalhe da obra: «Indicadores», «Diário», «Ocorrências», «Ações», «Planeamento», «Documentos» e «Recepção».
+- O Diário agrega registos do tipo Diário de obra, Visita, Reunião e Fiscalização; não inventar um separador separado chamado «Visitas».
+- O registo do Diário exige data e descrição do que aconteceu; hora e informação complementar são opcionais.
+- A ocorrência exige título; fotografia é opcional, imagem até 20 MB, pode ser captada pela câmara ou escolhida no dispositivo. A ocorrência pode ficar guardada mesmo que o envio da foto falhe.
+- A acção exige descrição; responsável, prazo, prioridade, visita e ocorrência associadas são opcionais.
+- Modelos de formulário: nome, pelo menos uma secção e campos com rótulos; tipos suportados Texto, Número, Data, Escolha, Confirmação, Anexo e Fotografia. Escolha exige opções. Guardar rascunho ou publicar versão.
+- Relatórios do Diário: filtrar o período e usar «Relatório do período»; a página usa impressão do dispositivo para guardar PDF.
+- Offline: não prometer funcionamento integral. A fila suporta operações de Diário/visitas, ocorrências e fotografias; dados consultados podem existir em cache. Documentos, acções, planeamento e formulários não devem ser descritos como offline sem validação específica.
+- Conflitos: comparar versão local e servidor; manter servidor descarta as alterações locais em conflito; manter local exige ligação para sincronizar.
