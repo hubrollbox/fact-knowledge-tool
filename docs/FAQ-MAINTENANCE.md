@@ -94,3 +94,16 @@ A FAQ não guarda o commit nem a versão exata da aplicação contra a qual foi 
 - A data global só é fiável se as datas `reviewed_at` forem actualizadas após revisão efectiva. Não actualizar em lote sem verificação do conteúdo.
 - Organizar os artigos por módulo e categoria, manter pesquisa transversal e não apresentar estados internos de desenvolvimento ou disponibilidade nas descrições públicas dos módulos.
 - O formulário de suporte e o histórico dos pedidos conservam os respectivos carimbos temporais operacionais; a regra de não mostrar data/hora individual aplica-se aos artigos da Base de Conhecimento, não ao histórico de pedidos.
+
+## Comportamento contextual da Base de Conhecimento
+
+- A página não deve apresentar todas as FAQ por defeito.
+- O estado inicial deve apresentar a pesquisa e a navegação por áreas, sem despejar a lista completa de artigos.
+- Os artigos só aparecem depois de o utilizador escrever uma pesquisa ou escolher explicitamente um módulo.
+- A pesquisa deve considerar todos os termos introduzidos, sem exigir que sejam uma frase literal contínua.
+- Os resultados devem incluir apenas artigos publicados e respeitar sempre o módulo e a categoria selecionados.
+- A pesquisa global pode devolver artigos de vários módulos, mas cada resultado deve identificar claramente o módulo e a categoria.
+- As páginas de gestão podem mostrar rascunhos e artigos retirados de publicação ao Administrador Global; a consulta pública nunca os deve apresentar.
+- Não publicar instruções operacionais de funcionalidades planeadas, ocultas ou sem percurso de navegação utilizável. Quando relevante, manter apenas uma resposta curta sobre disponibilidade ou âmbito previsto.
+- O conteúdo publicado deve ser redigido como instruções concretas: pré-condições/permissões, caminho de navegação, passos, campos relevantes, resultado esperado e limitações.
+- Não atualizar `reviewed_at` por simples alterações técnicas ou ortográficas. A data só muda após revisão funcional real do percurso descrito.
