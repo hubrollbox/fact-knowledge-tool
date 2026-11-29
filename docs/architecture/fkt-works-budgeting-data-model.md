@@ -177,14 +177,9 @@ Este perfil é contextual e não concede acesso por si só. A autorização exig
 
 O fluxo não deve exigir formulário longo nem navegação por várias páginas. A configuração do aprovador e a possibilidade de aprovação por utilizador externo ainda precisam de decisão funcional.
 
-## 7. Pontos que impedem fechar a migração
+## 7. Decisões funcionais anteriormente pendentes — encerradas em 29-11-2026
 
-1. **Colaboração externa:** a tabela `obras` pertence actualmente a um único `workspace_id`. O desenho acima cobre utilizadores membros desse workspace. Se o cliente/empreiteiro/fiscal de outra empresa tiver de entrar no FKT e aprovar directamente, é necessário decidir um modelo de partilha entre workspaces (não se resolve atribuindo apenas o perfil Fiscal).
-2. **Moeda:** confirmar se o MVP é exclusivamente EUR ou se deve aceitar outras moedas desde o início.
-3. **Aprovador:** definir quem pode aprovar (responsável designado na obra, owner/admin, ou membro com perfil Fiscal/Empreiteiro) e o fallback se não houver responsável.
-4. **Taxas:** confirmar a origem e o responsável pela manutenção da configuração de taxas, incluindo jurisdição e vigência.
-
-Não criar migração enquanto estes pontos não forem decididos e enquanto o desenho não tiver testes de RLS/isolamento e de cálculos.
+As decisões de colaboração entre workspaces, moeda, aprovador e governação das taxas de IVA estão encerradas e registadas na secção 8. O desenho SQL continua sujeito a validação de RLS, constraints e cálculos antes de ser integrado.
 
 
 ## 8. Decisões confirmadas em 29-11-2026
