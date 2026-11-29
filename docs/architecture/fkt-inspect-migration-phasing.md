@@ -1,6 +1,6 @@
 # FKT Inspect — plano de migrações físicas por fases
 
-**Estado:** Fases 1 a 4 integradas em `main` e aplicadas no Supabase remoto. A Fase 4 disponibiliza a fundação relacional HACCP; a interface e os fluxos operacionais continuam por implementar.  
+**Estado:** Fases 1 a 5 integradas em `main` e aplicadas no Supabase remoto. A Fase 5 acrescenta interface de planos/versões e revisão/publicação transaccional. Os registos operacionais diários, higienização, recepção/lotes, rastreabilidade e não conformidades continuam por implementar.  
 **Data:** 28/11/2026  
 **Projecto Supabase:** `gllrqrqonwuacjxbtgnp` (único projecto FKT).
 
@@ -163,3 +163,23 @@ A migração cria planos, versões, processos, etapas, perigos, medidas de contr
 
 ### Nota sobre instruções históricas
 As instruções das secções 5 e 6 foram escritas antes da existência de ferramentas de execução remota/local no fluxo de desenvolvimento. A regra permanente é: usar migrações versionadas e testar reconstrução local/CI; nunca aplicar ao Supabase remoto sem revisão e autorização explícita. A Fase 3 foi entretanto reconciliada e a issue #192 fechada.
+
+
+## 9. Fase 5 — interface e ciclo de revisão/publicação HACCP (29/11/2026)
+
+A interface do plano HACCP foi integrada na `main` pela PR #206. A correcção do teste pgTAP foi integrada pela PR #207. O fluxo técnico inclui:
+- criação atómica de plano e primeira versão em rascunho;
+- edição do plano e do conteúdo enquanto rascunho;
+- processos, etapas, perigos, avaliação, medidas e parâmetros com unidades/fontes;
+- consulta do histórico de versões e eventos;
+- submissão para revisão com validação no servidor;
+- aprovação/publicação transaccional por actor diferente do preparador e do submitter;
+- snapshot e hash SHA-256 gerados no servidor;
+- substituição da versão anterior na mesma transacção;
+- criação de nova versão a partir da versão publicada, copiando o conteúdo para rascunho.
+
+A migração `20261129113609_fkt_inspect_haccp_review_publication.sql` foi aplicada à única BD de produção `gllrqrqonwuacjxbtgnp`. A verificação remota confirmou a tabela de eventos, RPCs, RLS e privilégios mínimos. Os tipos TypeScript foram regenerados a partir da BD e sincronizados no repositório.
+
+Os testes do PR #207 passaram. Após a sincronização final do nome da migração, CI e Database Tests da `main` foram novamente iniciados; consultar o estado dos workflows antes de considerar a reconstrução integral concluída.
+
+**Limite:** esta fase não implementa monitorização diária, higienização, recepção/lotes/rastreabilidade, desvios/NC ou relatórios operacionais. A validação profissional dos parâmetros e o piloto continuam obrigatórios. O Inspect não deve ser apresentado como disponível comercialmente.
