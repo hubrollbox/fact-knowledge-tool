@@ -236,8 +236,10 @@ export function AppLayout({ children }: AppLayoutProps) {
         </header>
 
         <main className={cn('min-h-0 flex-1 overflow-y-auto pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0', moduloSlug === 'obras' && 'works-main')}>
-          {moduloSlug === 'obras' && <div className="px-4 pt-3"><OfflineSyncStatus /></div>}
-          {children}
+          <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-4 md:px-6 md:py-6">
+            {moduloSlug === 'obras' && <OfflineSyncStatus />}
+            {children}
+          </div>
           <Footer />
         </main>
       </div>
