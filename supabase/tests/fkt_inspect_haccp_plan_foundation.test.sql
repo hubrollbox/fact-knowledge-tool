@@ -160,7 +160,7 @@ SELECT lives_ok(
 );
 RESET ROLE;
 SELECT throws_ok(
- $ UPDATE public.inspect_food_safety_plan_versions SET status='published' WHERE version_number=1 $,
+ $$ UPDATE public.inspect_food_safety_plan_versions SET status='published' WHERE version_number=1 $$,
  '23514', NULL, 'O trigger impede a publicação directa sem fluxo transaccional'
 );
 
