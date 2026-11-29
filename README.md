@@ -18,7 +18,20 @@ O Core disponibiliza capacidades comuns, de acordo com o módulo e as permissõe
 - organização de registos e documentos;
 - evidências, fontes e referências;
 - histórico e rastreabilidade;
-- ações, responsáveis e prazos.
+- ações, responsáveis e prazos;
+- contagens decrescentes e marcos partilhados no workspace;
+- planeamento de tarefas comuns, independente dos dossiers e dos fluxos específicos dos módulos.
+
+O dashboard Core reúne estas capacidades transversais. Não substitui os dashboards operacionais dos módulos.
+
+### Administração e permissões
+
+O modelo de produto distingue dois níveis de administração:
+
+- **Administrador Global FKT:** requisito de controlo transversal da plataforma, abrangendo todos os módulos e workspaces, utilizadores, acessos, configurações, conteúdos públicos, suporte e auditoria.
+- **Administrador do workspace:** gere os membros, permissões e operações do seu próprio workspace, sem acesso administrativo automático aos restantes.
+
+Os restantes membros ficam limitados ao workspace e às permissões atribuídas. O controlo do Administrador Global deve ser imposto no backend e nas políticas de segurança da base de dados, e não apenas na interface. Este é um requisito de arquitetura e produto; a sua descrição não significa que todos os controlos globais já estejam implementados ou validados.
 
 ### Módulos
 
