@@ -31,7 +31,7 @@ INSERT INTO public.inspect_establishments (inspect_organisation_id,display_name)
 SELECT id,'Restaurante HACCP teste' FROM public.inspect_organisations
 WHERE workspace_id='b2000000-0000-4000-8000-000000000001';
 
-SELECT plan(42);
+SELECT plan(46);
 
 SELECT ok(to_regclass('public.inspect_food_safety_plans') IS NOT NULL,'Tabela de planos existe');
 SELECT ok(to_regclass('public.inspect_food_safety_plan_versions') IS NOT NULL,'Tabela de versões existe');
