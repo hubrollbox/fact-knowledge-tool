@@ -133,12 +133,15 @@ export default function AjudaSuporte() {
     return () => { active = false; };
   }, [user, loadFaqs, loadTickets]);
 
-  const filteredFaqs = useMemo(() => faqs.filter(faq => {
-    const matchesModule = moduleFilter === 'all' || faq.module === moduleFilter;
-    const matchesCategory = categoryFilter === 'all' || faq.category === categoryFilter;
-    const text = `${faq.question} ${faq.answer} ${faq.category}`.toLocaleLowerCase('pt-PT');
-    return matchesModule && matchesCategory && text.includes(query.toLocaleLowerCase('pt-PT'));
-  }), [faqs, moduleFilter, categoryFilter, query]);
+  const filteredFaqs = useMemo(() => {
+    const terms = query.trim().toLocaleLowerCase('pt-PT').split(/\s+/).filter(Boolean);
+    return faqs.filter(faq => {
+      const matchesModule = moduleFilter === 'all' || faq.module === moduleFilter;
+      const matchesCategory = categoryFilter === 'all' || faq.category === categoryFilter;
+      const text = `${faq.question} ${faq.answer} ${faq.category} ${moduleName(faq.module)}`.toLocaleLowerCase('pt-PT');
+      return faq.is_published && matchesModule && matchesCategory && terms.every(term => text.includes(term));
+    });
+  }, [faqs, moduleFilter, categoryFilter, query]);
 
   const moduleCounts = useMemo(() => modules.map(item => ({ ...item, count: faqs.filter(faq => faq.module === item.value && faq.is_published).length })), [faqs]);
   const categories = useMemo(() => Array.from(new Set(faqs.filter(faq => moduleFilter === 'all' || faq.module === moduleFilter).map(faq => faq.category))).sort((a,b) => a.localeCompare(b, 'pt-PT')), [faqs, moduleFilter]);
