@@ -47,7 +47,7 @@ export function useCreatePrazo(processoId: string) {
   const workspaceId = useWorkspaceId();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: Pick<PrazoInsert, 'descricao' | 'data_limite' | 'antecedencia_alerta' | 'notas' | 'origem_tipo' | 'data_inicio_contagem' | 'regra_contagem' | 'fundamento_legal' | 'data_limite_proposta' | 'estado_validacao' | 'notas_calculo' | 'responsavel_id'>) => {
+    mutationFn: async (input: Pick<PrazoInsert, 'descricao' | 'data_limite' | 'antecedencia_alerta' | 'notas' | 'origem_tipo' | 'data_inicio_contagem' | 'regra_contagem' | 'fundamento_legal' | 'data_limite_proposta' | 'estado_validacao' | 'validado_por' | 'validado_em' | 'notas_calculo' | 'responsavel_id'>) => {
       if (!workspaceId) throw new Error('Sem workspace activo');
       const { data, error } = await supabase.from('juridico_prazos')
         .insert({ ...input, processo_id: processoId, workspace_id: workspaceId })
