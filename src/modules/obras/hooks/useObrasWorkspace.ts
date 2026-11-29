@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { resolveWorkspaceId, useSelectedWorkspaceId } from '@/hooks/workspaceSelection';
 
-const workspaceCacheKey = (userId: string) => 'fkt:works:workspace:' + userId;
+const workspaceCacheKey = (userId: string) => 'fkt:works:workspace:v2:' + userId;
 
 function isNetworkFailure(error: unknown) {
   if (!navigator.onLine) return true;
