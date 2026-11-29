@@ -65,11 +65,12 @@ SELECT throws_ok(
  NULL,
  'Viewer não pode criar obras'
 );
+UPDATE public.obras SET nome='Alteração indevida do viewer'
+WHERE id='c7100000-0000-4000-8000-000000000001';
 SELECT is(
- (WITH changed AS (
-   UPDATE public.obras SET nome='Alteração indevida do viewer'
-   WHERE id='c7100000-0000-4000-8000-000000000001' RETURNING id
- ) SELECT count(*)::integer FROM changed),
+ (SELECT count(*)::integer FROM public.obras
+  WHERE id='c7100000-0000-4000-8000-000000000001'
+    AND nome='Alteração indevida do viewer'),
  0,
  'Viewer não pode alterar obras'
 );
