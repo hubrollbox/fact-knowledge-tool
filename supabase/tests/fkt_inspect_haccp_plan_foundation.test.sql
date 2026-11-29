@@ -134,7 +134,7 @@ SELECT lives_ok(
     FROM public.inspect_food_safety_plans p
     JOIN public.inspect_food_safety_plan_versions v ON v.plan_id=p.id
     JOIN public.inspect_processes pr ON pr.plan_version_id=v.id AND pr.code='RECEPCAO'
-    WHERE p.plan_code='HACCP-01' $,
+    WHERE p.plan_code='HACCP-01' $$,
  'Gerente cria etapa do processo'
 );
 SELECT lives_ok(
