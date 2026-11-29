@@ -1,6 +1,6 @@
 # FKT Inspect — plano de migrações físicas por fases
 
-**Estado:** Fases 1, 2 e 3 integradas em `main` e aplicadas no Supabase remoto. A Fase 3 abre apenas a carteira; o domínio operacional HACCP continua por modelar e implementar.  
+**Estado:** Fases 1 a 4 integradas em `main` e aplicadas no Supabase remoto. A Fase 4 disponibiliza a fundação relacional HACCP; a interface e os fluxos operacionais continuam por implementar.  
 **Data:** 28/11/2026  
 **Projecto Supabase:** `gllrqrqonwuacjxbtgnp` (único projecto FKT).
 
@@ -137,7 +137,7 @@ A Fase 3 — GRANT explícitos e policies RLS — foi integrada pela PR #189 (me
 
 ## 6. Próximo passo
 
-Criar a migração da Fase 3 com `supabase migration new` num checkout local com a CLI disponível; implementar GRANT e policies conforme o desenho; adicionar os testes pgTAP por papel/tenant; executar `supabase db reset`, `supabase test db` e advisors; rever o diff antes de qualquer aplicação remota.
+A prioridade após a Fase 4 é implementar e testar a interface HACCP sobre o modelo já aplicado: criação de plano e rascunho de versão, edição de processos/etapas/perigos/medidas/parâmetros, histórico de versões e validações por papel/estabelecimento. A publicação deve permanecer bloqueada até existir uma RPC transaccional com validação completa, aprovação rastreável e publicação atómica. Depois, avançar para os registos operacionais (monitorização, higienização, recepção, lotes, desvios e acções correctivas), sem introduzir limites ou frequências universais.
 
 
 ## 7. Actualização de estado — Fase 3 concluída (28/11/2026)
@@ -155,11 +155,11 @@ Criar a migração da Fase 3 com `supabase migration new` num checkout local com
 
 ## 8. Fase 4 — fundação do plano HACCP versionado (29/11/2026)
 
-Foi preparada na branch `feat/inspect-haccp-plan-foundation` a migração local `20261129010000_fkt_inspect_haccp_plan_foundation.sql`, acompanhada de `supabase/tests/fkt_inspect_haccp_plan_foundation.test.sql` e da especificação `fkt-inspect-haccp-plan-foundation.md`.
+A migração `20261129010000_fkt_inspect_haccp_plan_foundation.sql`, acompanhada de `supabase/tests/fkt_inspect_haccp_plan_foundation.test.sql` e da especificação `fkt-inspect-haccp-plan-foundation.md`, foi integrada na `main` pela PR #199 (merge `68878d6e779332b74f97907a1b03a8a907a0ed99`).
 
 A migração cria planos, versões, processos, etapas, perigos, medidas de controlo e parâmetros. Aplica RLS e GRANT mínimos, leitura para gerente/responsável HACCP/colaborador, escrita para gerente/responsável, sem DELETE, e protege a edição do conteúdo fora de rascunhos. O cliente não pode aprovar/publicar directamente: esse fluxo exige RPC transaccional posterior.
 
-**Estado:** branch em revisão e validação CI. Não aplicada à BD remota. Não inclui interface, publicação, tarefas, medições diárias, higienização, recepção, rastreabilidade ou não conformidades. Não define limites/frequências universais. A validação profissional/piloto continua obrigatória para parâmetros concretos.
+**Estado confirmado em 29/11/2026:** aplicada à Supabase de produção `gllrqrqonwuacjxbtgnp`, depois da migração prerequisite `20261128220000_fkt_inspect_establishment_structure.sql`. O histórico remoto regista as duas migrações. As verificações remotas confirmaram RLS nas 10 tabelas verificadas, sem SELECT para `anon`, sem DELETE para `authenticated` e 34 FKs validadas. A suite local anterior à integração passou com 25 ficheiros e 214 asserções. A Fase 4 não inclui interface HACCP, publicação/aprovação, monitorização diária, higienização, recepção, lotes, rastreabilidade ou não conformidades. Não define limites/frequências universais. A validação profissional/piloto continua obrigatória para parâmetros concretos.
 
 ### Nota sobre instruções históricas
 As instruções das secções 5 e 6 foram escritas antes da existência de ferramentas de execução remota/local no fluxo de desenvolvimento. A regra permanente é: usar migrações versionadas e testar reconstrução local/CI; nunca aplicar ao Supabase remoto sem revisão e autorização explícita. A Fase 3 foi entretanto reconciliada e a issue #192 fechada.
