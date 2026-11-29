@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions,public;
 BEGIN;
-SELECT plan(14);
+SELECT plan(18);
 SELECT has_function('public','inspect_register_supplier_lot',ARRAY['uuid','text','text','date','numeric','text','text'],'RPC de registo de lote recebido');
 SELECT has_function('public','inspect_record_lot_transformation',ARRAY['text','uuid','timestamp with time zone','text','jsonb','date','numeric','text','text','text'],'RPC de transformação');
 SELECT ok(has_function_privilege('authenticated','public.inspect_register_supplier_lot(uuid,text,text,date,numeric,text,text)','EXECUTE'),'Utilizador autenticado pode registar lote via RPC');
