@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions,public;
 BEGIN;
-SELECT plan(22);
+SELECT plan(23);
 SELECT has_table('public','inspect_suppliers','Fornecedores');
 SELECT has_table('public','inspect_food_products','Produtos alimentares');
 SELECT has_table('public','inspect_receipts','Recepções');
@@ -29,6 +29,9 @@ SELECT ok((SELECT count(*)=0 FROM pg_policies WHERE schemaname='public'
 SELECT ok(EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_suppliers'::regclass AND contype='f')
  AND EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_food_products'::regclass AND contype='f')
  AND EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_receipts'::regclass AND contype='f'),'FKs de organização/estabelecimento');
+SELECT ok(EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_receipt_items'::regclass AND contype='u'
+ AND pg_get_constraintdef(oid) LIKE '%id, inspect_organisation_id, establishment_id%'),
+ 'Linhas de recepção expõem chave composta para relações multi-tenant');
 SELECT ok(EXISTS(
  SELECT 1 FROM pg_constraint c
  WHERE c.conrelid='public.inspect_receipts'::regclass
