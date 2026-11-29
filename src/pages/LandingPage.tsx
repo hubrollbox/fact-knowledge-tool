@@ -48,7 +48,6 @@ const modules = [
     name: 'FKT Vet',
     description: 'Reúne identificação, microchip, documentos e histórico sanitário por animal, articulando ninhadas, agenda, tarefas e alojamento.',
     problem: 'Reduz a fragmentação do historial de cada animal entre registos e documentos.',
-    status: 'Em preparação',
     icon: Dog,
     themeClass: 'fkt-vet-theme',
     href: '/modulos/canil',
