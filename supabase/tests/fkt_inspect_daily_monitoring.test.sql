@@ -60,7 +60,8 @@ VALUES
  ('a7100000-0000-4000-8000-000000000002','authenticated','authenticated','inspect-monitor-admin@example.test','{}'::jsonb,now(),now()),
  ('a7100000-0000-4000-8000-000000000003','authenticated','authenticated','inspect-monitor-manager@example.test','{}'::jsonb,now(),now()),
  ('a7100000-0000-4000-8000-000000000004','authenticated','authenticated','inspect-monitor-responsible@example.test','{}'::jsonb,now(),now()),
- ('a7100000-0000-4000-8000-000000000005','authenticated','authenticated','inspect-monitor-staff@example.test','{}'::jsonb,now(),now());
+ ('a7100000-0000-4000-8000-000000000005','authenticated','authenticated','inspect-monitor-staff@example.test','{}'::jsonb,now(),now()),
+ ('a7100000-0000-4000-8000-000000000006','authenticated','authenticated','inspect-cleaning-staff@example.test','{}'::jsonb,now(),now());
 
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000001','inspect','Inspect monitoring behaviour');
@@ -70,7 +71,8 @@ VALUES
  ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000002','admin'),
  ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000003','viewer'),
  ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000004','viewer'),
- ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000005','viewer');
+ ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000005','viewer'),
+ ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000006','viewer');
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000001',true);
@@ -91,7 +93,8 @@ SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000003'
 INSERT INTO public.inspect_establishment_memberships(inspect_organisation_id,establishment_id,user_id,role)
 VALUES
  ('c7100000-0000-4000-8000-000000000001','d7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000004','haccp_responsible'),
- ('c7100000-0000-4000-8000-000000000001','d7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000005','staff');
+ ('c7100000-0000-4000-8000-000000000001','d7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000005','staff'),
+ ('c7100000-0000-4000-8000-000000000001','d7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000006','staff');
 
 SELECT public.inspect_create_haccp_plan(
  'c7100000-0000-4000-8000-000000000001',
