@@ -88,6 +88,7 @@ CREATE TABLE public.inspect_receipt_items (
  created_by uuid NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE RESTRICT,
  updated_at timestamptz NOT NULL DEFAULT now(),
  updated_by uuid NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
+ UNIQUE(id,inspect_organisation_id,establishment_id),
  FOREIGN KEY(receipt_id,inspect_organisation_id,establishment_id)
   REFERENCES public.inspect_receipts(id,inspect_organisation_id,establishment_id) ON DELETE RESTRICT,
  FOREIGN KEY(food_product_id,inspect_organisation_id,establishment_id)
