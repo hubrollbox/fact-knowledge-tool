@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(40);
+SELECT plan(29);
 
 SELECT ok(to_regclass('public.inspect_monitoring_controls') IS NOT NULL,'Tabela de controlos existe');
 SELECT ok(to_regclass('public.inspect_monitoring_assignments') IS NOT NULL,'Tabela de atribuições existe');
@@ -73,7 +73,7 @@ VALUES
  ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000005','viewer');
 
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000002',true);
 INSERT INTO public.inspect_organisations (id,workspace_id,organisation_type,display_name)
 VALUES ('c7100000-0000-4000-8000-000000000001','b7100000-0000-4000-8000-000000000001','operator','Organização monitorização');
 INSERT INTO public.inspect_establishments (id,inspect_organisation_id,display_name)
