@@ -182,6 +182,7 @@ function EstablishmentSetup() {
         <p className="text-sm font-medium text-muted-foreground">FKT Inspect · Configuração do estabelecimento</p>
         <h1 className="text-2xl font-semibold tracking-tight">{establishment.display_name}</h1>
         <p className="text-sm text-muted-foreground">{[establishment.activity_description, establishment.locality].filter(Boolean).join(' · ')}</p>
+        <Button className="mt-2" asChild><Link to={`/inspect/estabelecimento/${establishmentId}/haccp`}>Abrir plano HACCP</Link></Button>
       </div>
 
       <Card>
