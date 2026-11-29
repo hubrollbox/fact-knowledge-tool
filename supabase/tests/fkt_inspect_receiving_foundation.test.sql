@@ -33,31 +33,47 @@ SELECT ok(EXISTS(
  SELECT 1 FROM pg_constraint c
  WHERE c.conrelid='public.inspect_receipts'::regclass
    AND c.confrelid='public.inspect_suppliers'::regclass AND c.contype='f'
-   AND c.conkey @> ARRAY[
+   AND c.conkey = ARRAY[
      (SELECT attnum FROM pg_attribute WHERE attrelid=c.conrelid AND attname='supplier_id'),
      (SELECT attnum FROM pg_attribute WHERE attrelid=c.conrelid AND attname='inspect_organisation_id'),
      (SELECT attnum FROM pg_attribute WHERE attrelid=c.conrelid AND attname='establishment_id')
    ]::smallint[]
-   AND c.confkey @> ARRAY[
+   AND c.confkey = ARRAY[
      (SELECT attnum FROM pg_attribute WHERE attrelid=c.confrelid AND attname='id'),
      (SELECT attnum FROM pg_attribute WHERE attrelid=c.confrelid AND attname='inspect_organisation_id'),
      (SELECT attnum FROM pg_attribute WHERE attrelid=c.confrelid AND attname='establishment_id')
    ]::smallint[]
-),'FK fornecedor valida ID, organização e estabelecimento');
+),'FK fornecedor valida exactamente ID, organização e estabelecimento, pela ordem correcta');
+
 SELECT ok(
- (SELECT count(*)=2 FROM pg_constraint c
-  WHERE c.conrelid='public.inspect_receipt_items'::regclass AND c.contype='f'
-    AND c.confrelid IN ('public.inspect_receipts'::regclass,'public.inspect_food_products'::regclass)
-    AND c.conkey @> ARRAY[
-      (SELECT attnum FROM pg_attribute WHERE attrelid=c.conrelid AND attname='inspect_organisation_id'),
-      (SELECT attnum FROM pg_attribute WHERE attrelid=c.conrelid AND attname='establishment_id')
-    ]::smallint[]
-    AND c.confkey @> ARRAY[
-      (SELECT attnum FROM pg_attribute WHERE attrelid=c.confrelid AND attname='id'),
-      (SELECT attnum FROM pg_attribute WHERE attrelid=c.confrelid AND attname='inspect_organisation_id'),
-      (SELECT attnum FROM pg_attribute WHERE attrelid=c.confrelid AND attname='establishment_id')
-    ]::smallint[]
- ),'FKs das linhas incluem organização e estabelecimento');
+ EXISTS(SELECT 1 FROM pg_constraint c
+  WHERE c.conrelid='public.inspect_receipt_items'::regclass
+   AND c.confrelid='public.inspect_receipts'::regclass AND c.contype='f'
+   AND c.conkey=ARRAY[
+    (SELECT attnum FROM pg_attribute WHERE attrelid=c.conrelid AND attname='receipt_id'),
+    (SELECT attnum FROM pg_attribute WHERE attrelid=c.conrelid AND attname='inspect_organisation_id'),
+    (SELECT attnum FROM pg_attribute WHERE attrelid=c.conrelid AND attname='establishment_id')
+   ]::smallint[]
+   AND c.confkey=ARRAY[
+    (SELECT attnum FROM pg_attribute WHERE attrelid=c.confrelid AND attname='id'),
+    (SELECT attnum FROM pg_attribute WHERE attrelid=c.confrelid AND attname='inspect_organisation_id'),
+    (SELECT attnum FROM pg_attribute WHERE attrelid=c.confrelid AND attname='establishment_id')
+   ]::smallint[])
+ AND EXISTS(SELECT 1 FROM pg_constraint c
+  WHERE c.conrelid='public.inspect_receipt_items'::regclass
+   AND c.confrelid='public.inspect_food_products'::regclass AND c.contype='f'
+   AND c.conkey=ARRAY[
+    (SELECT attnum FROM pg_attribute WHERE attrelid=c.conrelid AND attname='food_product_id'),
+    (SELECT attnum FROM pg_attribute WHERE attrelid=c.conrelid AND attname='inspect_organisation_id'),
+    (SELECT attnum FROM pg_attribute WHERE attrelid=c.conrelid AND attname='establishment_id')
+   ]::smallint[]
+   AND c.confkey=ARRAY[
+    (SELECT attnum FROM pg_attribute WHERE attrelid=c.confrelid AND attname='id'),
+    (SELECT attnum FROM pg_attribute WHERE attrelid=c.confrelid AND attname='inspect_organisation_id'),
+    (SELECT attnum FROM pg_attribute WHERE attrelid=c.confrelid AND attname='establishment_id')
+   ]::smallint[]),
+ 'FKs das linhas apontam para as colunas exactas da recepção/produto e do mesmo estabelecimento');
+
 SELECT ok(EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_receipt_items'::regclass AND pg_get_constraintdef(oid) LIKE '%quantity%unit_code%'),'Quantidade e unidade são um par');
 SELECT ok(EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_receipt_items'::regclass AND pg_get_constraintdef(oid) LIKE '%temperature_value%temperature_unit%'),'Temperatura e unidade são um par');
 SELECT ok(EXISTS(SELECT 1 FROM pg_indexes WHERE schemaname='public' AND indexname='inspect_suppliers_reference_unique')
