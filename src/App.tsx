@@ -1,4 +1,5 @@
 import PedidosPiloto from "@/pages/gestao/PedidosPiloto";
+import GlobalAdminConsole from "@/pages/admin/GlobalAdminConsole";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -83,6 +84,7 @@ const App = () => (
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/precos" element={<PrecosUtilizacao />} />
+            <Route path="/admin" element={<GlobalAdminConsole />} />
             <Route path="/dashboard" element={<ProtectedRoute><CoreDashboard /></ProtectedRoute>} />
             <Route path="/configuracao-inicial" element={<ProtectedRoute allowNoWorkspace><ConfiguracaoInicial /></ProtectedRoute>} />
             <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
