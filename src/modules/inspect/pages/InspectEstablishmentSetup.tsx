@@ -83,7 +83,7 @@ function EstablishmentSetup() {
   });
   const coreMembersQuery = useQuery({
     queryKey: ['inspect-core-members', workspace?.id],
-    enabled: !!workspace?.id && isAdmin,
+    enabled: !!workspace?.id && (isAdmin || isManager),
     queryFn: async () => {
       const [{ data: members, error: membersError }, { data: owner, error: ownerError }] = await Promise.all([
         supabase.from('workspace_members').select('user_id, role').eq('workspace_id', workspace!.id),
@@ -104,6 +104,8 @@ function EstablishmentSetup() {
   const canGrantManager = isAdmin && !hasManager;
   const canManageTeam = isManager || isAdmin;
   const canGrantOtherRoles = isManager;
+  const availableRoles: Array<'manager' | 'haccp_responsible' | 'staff'> = canGrantManager ? ['manager'] : canGrantOtherRoles ? ['haccp_responsible', 'staff'] : [];
+  const roleForForm = availableRoles.includes(memberRole) ? memberRole : availableRoles[0];
   const canCreateStructure = isManager;
   const members = coreMembersQuery.data ?? [];
 
@@ -127,7 +129,7 @@ function EstablishmentSetup() {
     if (!organisationId || !memberUserId) return;
     void run(async () => {
       const { error } = await inspectDb.from('inspect_establishment_memberships').insert({
-        inspect_organisation_id: organisationId, establishment_id: establishmentId, user_id: memberUserId, role: memberRole,
+        inspect_organisation_id: organisationId, establishment_id: establishmentId, user_id: memberUserId, role: roleForForm,
       });
       if (error) throw error;
       setMemberUserId('');
@@ -188,7 +190,7 @@ function EstablishmentSetup() {
           {canManageTeam && (canGrantManager || canGrantOtherRoles) && (
             <form onSubmit={grantMembership} className="grid gap-3 md:grid-cols-[1.4fr_1fr_auto]">
               <div className="space-y-1"><Label>Utilizador do workspace</Label><Select value={memberUserId} onValueChange={setMemberUserId}><SelectTrigger><SelectValue placeholder="Seleccionar utilizador" /></SelectTrigger><SelectContent>{members.filter(item => item.user_id !== user?.id && !activeMemberships.some(active => active.user_id === item.user_id && active.role === memberRole)).map(item => <SelectItem key={item.user_id} value={item.user_id}>{item.role} · {item.user_id.slice(0, 8)}…</SelectItem>)}</SelectContent></Select></div>
-              <div className="space-y-1"><Label>Função Inspect</Label><Select value={memberRole} onValueChange={value => setMemberRole(value as typeof memberRole)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{canGrantManager && <SelectItem value="manager">Gerente</SelectItem>}{canGrantOtherRoles && <><SelectItem value="haccp_responsible">Responsável HACCP</SelectItem><SelectItem value="staff">Colaborador</SelectItem></>}</SelectContent></Select></div>
+              <div className="space-y-1"><Label>Função Inspect</Label><Select value={roleForForm} onValueChange={value => setMemberRole(value as typeof memberRole)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{availableRoles.includes('manager') && <SelectItem value="manager">Gerente</SelectItem>}{availableRoles.includes('haccp_responsible') && <SelectItem value="haccp_responsible">Responsável HACCP</SelectItem>}{availableRoles.includes('staff') && <SelectItem value="staff">Colaborador</SelectItem>}</SelectContent></Select></div>
               <div className="flex items-end"><Button type="submit" disabled={busy || !memberUserId}><Plus className="mr-1 h-4 w-4" />Atribuir</Button></div>
             </form>
           )}
