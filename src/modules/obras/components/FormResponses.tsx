@@ -116,7 +116,12 @@ export function FormResponses({ obraId, visitaId, occurrenceId, canWrite }: { ob
     onError: (error: Error) => toast({ title: 'Não foi possível guardar as respostas', description: error.message, variant: 'destructive' }),
   });
   const completeResponse = useMutation({
-    mutationFn: async (id: string) => {
+    mutationFn: async ({ id, respostas }: { id: string; respostas: Record<string, unknown> }) => {
+      // Persist the values currently visible in the form before server-side validation.
+      // Otherwise, clicking "Validar e concluir" could validate an older saved draft.
+      const { error: saveError } = await db.from('obras_formularios_respostas')
+        .update({ respostas }).eq('id', id);
+      if (saveError) throw saveError;
       const { error } = await db.rpc('concluir_obras_formulario_resposta', { p_resposta_id: id });
       if (error) throw error;
     },
@@ -180,7 +185,7 @@ export function FormResponses({ obraId, visitaId, occurrenceId, canWrite }: { ob
               ))}
               {canWrite && response.estado === 'rascunho' && <div className="flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={() => saveResponse.mutate({ id: response.id, respostas: values })} disabled={saveResponse.isPending}><Save className="mr-1 h-4 w-4" />Guardar respostas</Button>
-                <Button size="sm" onClick={() => completeResponse.mutate(response.id)} disabled={completeResponse.isPending}><CheckCircle2 className="mr-1 h-4 w-4" />Validar e concluir</Button>
+                <Button size="sm" onClick={() => completeResponse.mutate({ id: response.id, respostas: values })} disabled={completeResponse.isPending}><CheckCircle2 className="mr-1 h-4 w-4" />Validar e concluir</Button>
               </div>}
             </div>
           );
