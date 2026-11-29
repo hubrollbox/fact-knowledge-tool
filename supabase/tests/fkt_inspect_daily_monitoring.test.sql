@@ -74,6 +74,9 @@ VALUES
 
 -- Seed organisation and establishment as the database test owner.
 -- Authenticated users only receive SELECT on these core registry tables.
+-- The generic audit trigger derives created_by from auth.uid(), so establish
+-- the owner claim even while the test connection retains its database role.
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000001',true);
 INSERT INTO public.inspect_organisations (id,workspace_id,organisation_type,display_name)
 VALUES ('c7100000-0000-4000-8000-000000000001','b7100000-0000-4000-8000-000000000001','operator','Organização monitorização');
 INSERT INTO public.inspect_establishments (id,inspect_organisation_id,display_name)
