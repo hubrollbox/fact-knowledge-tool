@@ -43,12 +43,12 @@ SELECT plan(50);
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000002', true);
 SELECT lives_ok(
-  $q$$ INSERT INTO public.inspect_establishment_memberships
+  $q$ INSERT INTO public.inspect_establishment_memberships
        (inspect_organisation_id, establishment_id, user_id, role)
      SELECT io.id, e.id, 'a1000000-0000-4000-8000-000000000003', 'manager'
      FROM public.inspect_organisations io
      JOIN public.inspect_establishments e ON e.inspect_organisation_id = io.id
-     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$$,
+     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$,
   'Core admin can appoint the first manager'
 );
 RESET ROLE;
@@ -57,12 +57,12 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000002', true);
 SELECT throws_ok(
-  $q$$ INSERT INTO public.inspect_establishment_memberships
+  $q$ INSERT INTO public.inspect_establishment_memberships
        (inspect_organisation_id, establishment_id, user_id, role)
      SELECT io.id, e.id, 'a1000000-0000-4000-8000-000000000005', 'manager'
      FROM public.inspect_organisations io
      JOIN public.inspect_establishments e ON e.inspect_organisation_id = io.id
-     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$$,
+     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$,
   '42501', NULL, 'Core admin cannot appoint a second active manager'
 );
 RESET ROLE;
@@ -71,30 +71,30 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000003', true);
 SELECT lives_ok(
-  $q$$ INSERT INTO public.inspect_establishment_memberships
+  $q$ INSERT INTO public.inspect_establishment_memberships
        (inspect_organisation_id, establishment_id, user_id, role)
      SELECT io.id, e.id, 'a1000000-0000-4000-8000-000000000004', 'staff'
      FROM public.inspect_organisations io
      JOIN public.inspect_establishments e ON e.inspect_organisation_id = io.id
-     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$$,
+     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$,
   'Active manager can appoint staff'
 );
 SELECT throws_ok(
-  $q$$ INSERT INTO public.inspect_establishment_memberships
+  $q$ INSERT INTO public.inspect_establishment_memberships
        (inspect_organisation_id, establishment_id, user_id, role)
      SELECT io.id, e.id, 'a1000000-0000-4000-8000-000000000005', 'manager'
      FROM public.inspect_organisations io
      JOIN public.inspect_establishments e ON e.inspect_organisation_id = io.id
-     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$$,
+     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$,
   '42501', NULL, 'Manager cannot appoint another manager'
 );
 SELECT throws_ok(
-  $q$$ INSERT INTO public.inspect_establishment_memberships
+  $q$ INSERT INTO public.inspect_establishment_memberships
        (inspect_organisation_id, establishment_id, user_id, role)
      SELECT io.id, e.id, 'a1000000-0000-4000-8000-000000000003', 'staff'
      FROM public.inspect_organisations io
      JOIN public.inspect_establishments e ON e.inspect_organisation_id = io.id
-     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$$,
+     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$,
   '42501', NULL, 'Manager cannot grant a role to themself'
 );
 RESET ROLE;
@@ -103,12 +103,12 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000004', true);
 SELECT throws_ok(
-  $q$$ INSERT INTO public.inspect_establishment_memberships
+  $q$ INSERT INTO public.inspect_establishment_memberships
        (inspect_organisation_id, establishment_id, user_id, role)
      SELECT io.id, e.id, 'a1000000-0000-4000-8000-000000000005', 'haccp_responsible'
      FROM public.inspect_organisations io
      JOIN public.inspect_establishments e ON e.inspect_organisation_id = io.id
-     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$$,
+     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$,
   '42501', NULL, 'Staff cannot assign establishment roles'
 );
 SELECT is((SELECT count(*)::integer FROM public.inspect_areas), 0,
@@ -119,11 +119,11 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000001', true);
 SELECT throws_ok(
-  $q$$ INSERT INTO public.inspect_areas (inspect_organisation_id, establishment_id, code, name)
+  $q$ INSERT INTO public.inspect_areas (inspect_organisation_id, establishment_id, code, name)
      SELECT io.id, e.id, 'KITCHEN', 'Cozinha'
      FROM public.inspect_organisations io
      JOIN public.inspect_establishments e ON e.inspect_organisation_id = io.id
-     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$$,
+     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$,
   '42501', NULL, 'Core owner without Inspect role cannot create operational data'
 );
 RESET ROLE;
@@ -132,11 +132,11 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000003', true);
 SELECT lives_ok(
-  $q$$ INSERT INTO public.inspect_areas (inspect_organisation_id, establishment_id, code, name)
+  $q$ INSERT INTO public.inspect_areas (inspect_organisation_id, establishment_id, code, name)
      SELECT io.id, e.id, 'KITCHEN', 'Cozinha'
      FROM public.inspect_organisations io
      JOIN public.inspect_establishments e ON e.inspect_organisation_id = io.id
-     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$$,
+     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$,
   'Manager can create an establishment area'
 );
 RESET ROLE;
@@ -146,11 +146,11 @@ SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000004
 SELECT is((SELECT count(*)::integer FROM public.inspect_areas), 1,
           'Active staff can read areas in their establishment');
 SELECT throws_ok(
-  $q$$ INSERT INTO public.inspect_areas (inspect_organisation_id, establishment_id, code, name)
+  $q$ INSERT INTO public.inspect_areas (inspect_organisation_id, establishment_id, code, name)
      SELECT io.id, e.id, 'STORE', 'Armazém'
      FROM public.inspect_organisations io
      JOIN public.inspect_establishments e ON e.inspect_organisation_id = io.id
-     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$$,
+     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$,
   '42501', NULL, 'Staff cannot create areas'
 );
 RESET ROLE;
@@ -218,12 +218,12 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000002', true);
 SELECT lives_ok(
-  $q$$ INSERT INTO public.inspect_establishment_memberships
+  $q$ INSERT INTO public.inspect_establishment_memberships
        (inspect_organisation_id, establishment_id, user_id, role)
      SELECT io.id, e.id, 'a1000000-0000-4000-8000-000000000005', 'manager'
      FROM public.inspect_organisations io
      JOIN public.inspect_establishments e ON e.inspect_organisation_id = io.id
-     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$$,
+     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$,
   'Core admin can appoint a replacement after previous manager is terminated'
 );
 RESET ROLE;
@@ -234,7 +234,7 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000005', true);
 SELECT lives_ok(
-  $q$q$ INSERT INTO public.inspect_establishment_memberships
+  $q$ INSERT INTO public.inspect_establishment_memberships
        (inspect_organisation_id, establishment_id, user_id, role)
      SELECT io.id, e.id, 'a1000000-0000-4000-8000-000000000006', 'staff'
      FROM public.inspect_organisations io
@@ -258,7 +258,7 @@ SELECT ok(private.inspect_can_read_establishment_history(
 SELECT is((SELECT count(*)::integer FROM public.inspect_areas),1,
  'Gerente consulta histórico de áreas durante suspensão');
 SELECT throws_ok(
- $q$q$ INSERT INTO public.inspect_areas(inspect_organisation_id,establishment_id,code,name)
+ $q$ INSERT INTO public.inspect_areas(inspect_organisation_id,establishment_id,code,name)
     VALUES((SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001')),'BLOCKED-SUSP','Bloqueado') $q$,
  '42501',NULL,'Suspensão bloqueia novas operações de escrita');
 RESET ROLE;
@@ -290,7 +290,7 @@ SELECT ok(private.inspect_can_read_establishment_history(
 SELECT is((SELECT count(*)::integer FROM public.inspect_areas),1,
  'Gerente consulta histórico de áreas na organização arquivada');
 SELECT throws_ok(
- $q$q$ INSERT INTO public.inspect_areas(inspect_organisation_id,establishment_id,code,name)
+ $q$ INSERT INTO public.inspect_areas(inspect_organisation_id,establishment_id,code,name)
     VALUES((SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001')),'BLOCKED-ORG','Bloqueado') $q$,
  '42501',NULL,'Arquivo da organização bloqueia escrita');
 RESET ROLE;
@@ -322,7 +322,7 @@ SELECT ok(private.inspect_can_read_establishment_history(
 SELECT is((SELECT count(*)::integer FROM public.inspect_areas),1,
  'Gerente consulta histórico de áreas no estabelecimento inactivo');
 SELECT throws_ok(
- $q$q$ INSERT INTO public.inspect_areas(inspect_organisation_id,establishment_id,code,name)
+ $q$ INSERT INTO public.inspect_areas(inspect_organisation_id,establishment_id,code,name)
     VALUES((SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001')),'BLOCKED-INACT','Bloqueado') $q$,
  '42501',NULL,'Estabelecimento inactivo bloqueia escrita');
 RESET ROLE;
@@ -354,7 +354,7 @@ SELECT ok(private.inspect_can_read_establishment_history(
 SELECT is((SELECT count(*)::integer FROM public.inspect_areas),1,
  'Gerente consulta histórico de áreas no estabelecimento arquivado');
 SELECT throws_ok(
- $q$q$ INSERT INTO public.inspect_areas(inspect_organisation_id,establishment_id,code,name)
+ $q$ INSERT INTO public.inspect_areas(inspect_organisation_id,establishment_id,code,name)
     VALUES((SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001')),'BLOCKED-ARCH','Bloqueado') $q$,
  '42501',NULL,'Arquivo do estabelecimento bloqueia escrita');
 RESET ROLE;
@@ -380,14 +380,14 @@ WHERE workspace_id='b1000000-0000-4000-8000-000000000001';
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000005',true);
 SELECT throws_ok(
- $q$q$ INSERT INTO public.inspect_establishment_memberships
+ $q$ INSERT INTO public.inspect_establishment_memberships
       (inspect_organisation_id,establishment_id,user_id,role)
     SELECT io.id,e.id,'a1000000-0000-4000-8000-000000000006','haccp_responsible'
     FROM public.inspect_organisations io JOIN public.inspect_establishments e ON e.inspect_organisation_id=io.id
     WHERE io.workspace_id='b1000000-0000-4000-8000-000000000001' $q$,
  '42501',NULL,'Suspensão bloqueia novas atribuições operacionais');
 SELECT lives_ok(
- $q$q$ UPDATE public.inspect_establishment_memberships
+ $q$ UPDATE public.inspect_establishment_memberships
     SET valid_until=clock_timestamp()
     WHERE user_id='a1000000-0000-4000-8000-000000000006'
       AND role='staff' AND valid_until IS NULL $q$,
