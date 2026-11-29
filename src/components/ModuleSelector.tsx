@@ -42,12 +42,7 @@ export default function ModuleSelector({ onSelect, activeSlug }: ModuleSelectorP
               <CardHeader className="items-center text-center gap-2">
                 {Icon && <Icon className="h-8 w-8 text-primary" />}
                 <CardTitle className="text-lg">{mod.nome}</CardTitle>
-                {mod.destaque && (
-                  <span className="text-[10px] uppercase tracking-wider border border-border rounded-full px-2 py-0.5 text-muted-foreground">
-                    {mod.destaque ?? (mod.emPreparacao ? 'Em preparação' : null)}
-                  </span>
-                )}
-                <CardDescription>{mod.descricao}</CardDescription>
+                <CardDescription>{mod.tagline ?? mod.descricao}</CardDescription>
               </CardHeader>
               <CardContent className="text-center pb-4">
                 <Link
