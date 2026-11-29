@@ -419,7 +419,6 @@ export function useTransicaoConclusao(processoId: string) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['juridico_conclusoes', processoId] });
       qc.invalidateQueries({ queryKey: ['juridico_conclusoes_eventos', processoId] });
-      qc.invalidateQueries({ queryKey: ['juridico_conclusoes_snapshots', processoId] });
     },
   });
 }
@@ -444,6 +443,7 @@ export function useCreateConclusao(processoId: string) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['juridico_conclusoes', processoId] });
       qc.invalidateQueries({ queryKey: ['juridico_conclusoes_eventos', processoId] });
+      qc.invalidateQueries({ queryKey: ['juridico_conclusoes_snapshots', processoId] });
     },
   });
 }
