@@ -154,7 +154,7 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
           <ResumoTab processo={processo} onUpdate={update} />
         </TabsContent>
 
-        <TabsContent value="cronologia"><CronologiaTab processoId={processoId} /></TabsContent>
+        <TabsContent value="cronologia"><CronologiaTab processoId={processoId} onNavigate={navigateTo} /></TabsContent>
         <TabsContent value="actos"><ActosProcessuaisTab processoId={processoId} onNavigate={navigateTo} /></TabsContent>
 
         {/* Tab Análise */}
