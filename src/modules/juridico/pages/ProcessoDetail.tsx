@@ -1,5 +1,6 @@
 import { useProcesso, useUpdateProcesso } from '../hooks/useProcessos';
 import { PartesTab, DocumentosTab, FactosTab, QuestoesTab, FontesTab, AplicacoesTab, ConclusoesTab } from '../components/FIRACSections';
+import { CronologiaTab } from '../components/CronologiaTab';
 import { usePrazos } from '../hooks/usePrazos';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -135,6 +136,7 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="w-full justify-start overflow-x-auto">
           <TabsTrigger value="resumo"><Scale className="mr-1.5 h-3.5 w-3.5" />Resumo</TabsTrigger>
+          <TabsTrigger value="cronologia"><Calendar className="mr-1.5 h-3.5 w-3.5" />Cronologia</TabsTrigger>
           <TabsTrigger value="factos">Factos</TabsTrigger>
           <TabsTrigger value="questoes">Questões</TabsTrigger>
           <TabsTrigger value="fontes">Fontes</TabsTrigger>
@@ -149,6 +151,8 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
         <TabsContent value="resumo">
           <ResumoTab processo={processo} onUpdate={update} />
         </TabsContent>
+
+        <TabsContent value="cronologia"><CronologiaTab processoId={processoId} /></TabsContent>
 
         {/* Tab Análise */}
         <TabsContent value="factos"><FactosTab processoId={processoId} /></TabsContent>
