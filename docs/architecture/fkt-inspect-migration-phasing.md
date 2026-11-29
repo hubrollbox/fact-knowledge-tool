@@ -151,3 +151,15 @@ Criar a migração da Fase 3 com `supabase migration new` num checkout local com
 - Sem DELETE, sem acesso `anon`/`PUBLIC`.
 - A UI da carteira oculta operações de escrita para viewers; owner é o único que pode criar a organização.
 - Esta fase não concede acesso a planos, controlos, medições, higienização, recepções, lotes, NC, auditorias ou Storage operacional.
+
+
+## 8. Fase 4 — fundação do plano HACCP versionado (29/11/2026)
+
+Foi preparada na branch `feat/inspect-haccp-plan-foundation` a migração local `20261129010000_fkt_inspect_haccp_plan_foundation.sql`, acompanhada de `supabase/tests/fkt_inspect_haccp_plan_foundation.test.sql` e da especificação `fkt-inspect-haccp-plan-foundation.md`.
+
+A migração cria planos, versões, processos, etapas, perigos, medidas de controlo e parâmetros. Aplica RLS e GRANT mínimos, leitura para gerente/responsável HACCP/colaborador, escrita para gerente/responsável, sem DELETE, e protege a edição do conteúdo fora de rascunhos. O cliente não pode aprovar/publicar directamente: esse fluxo exige RPC transaccional posterior.
+
+**Estado:** branch em revisão e validação CI. Não aplicada à BD remota. Não inclui interface, publicação, tarefas, medições diárias, higienização, recepção, rastreabilidade ou não conformidades. Não define limites/frequências universais. A validação profissional/piloto continua obrigatória para parâmetros concretos.
+
+### Nota sobre instruções históricas
+As instruções das secções 5 e 6 foram escritas antes da existência de ferramentas de execução remota/local no fluxo de desenvolvimento. A regra permanente é: usar migrações versionadas e testar reconstrução local/CI; nunca aplicar ao Supabase remoto sem revisão e autorização explícita. A Fase 3 foi entretanto reconciliada e a issue #192 fechada.
