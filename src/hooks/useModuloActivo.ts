@@ -122,29 +122,24 @@ export function useModuloActivo() {
     mutationFn: async (slug: ModuloSlug) => {
       if (!user) throw new Error('Não autenticado');
       if (!workspace) throw new Error('Conclua primeiro a configuração do workspace.');
-      if (!activeModules.includes(slug)) {
-        throw new Error('Este módulo não está activado neste workspace.');
-      }
 
-      const { error } = await supabase
-        .from('user_workspace_preferences')
-        .upsert({
-          workspace_id: workspace.id,
-          user_id: user.id,
-          active_module_slug: slug,
-          updated_at: new Date().toISOString(),
-        }, { onConflict: 'workspace_id,user_id' });
+      const { error } = await supabase.rpc('select_workspace_module', {
+        _workspace_id: workspace.id,
+        _module_slug: slug,
+      });
 
       if (error) throw error;
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: ['workspace-module-preference', workspace?.id, user?.id],
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['workspace-module-preference', workspace?.id, user?.id] }),
+        queryClient.invalidateQueries({ queryKey: ['workspace-modules', workspace?.id] }),
+        queryClient.invalidateQueries({ queryKey: ['workspace-module-onboarding', workspace?.id] }),
+      ]);
     },
     onError: (error) => {
       toast({
-        title: 'Não foi possível alterar o módulo',
+        title: 'Não foi possível activar o módulo',
         description: error.message,
         variant: 'destructive',
       });
