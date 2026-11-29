@@ -83,7 +83,7 @@ function EstablishmentSetup() {
   });
   const coreMembersQuery = useQuery({
     queryKey: ['inspect-core-members', workspace?.id],
-    enabled: !!workspace?.id && (isAdmin || isManager),
+    enabled: !!workspace?.id && (isAdmin || (membershipsQuery.data ?? []).some(item => item.user_id === user?.id && item.role === 'manager' && !item.valid_until)),
     queryFn: async () => {
       const [{ data: members, error: membersError }, { data: owner, error: ownerError }] = await Promise.all([
         supabase.from('workspace_members').select('user_id, role').eq('workspace_id', workspace!.id),
