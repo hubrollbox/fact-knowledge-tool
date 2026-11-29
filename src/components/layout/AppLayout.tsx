@@ -234,7 +234,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           </Button>
         </header>
 
-        <main className={cn('min-h-0 flex-1 overflow-y-auto pb-20 md:pb-0', moduloSlug === 'obras' && 'works-main')}>
+        <main className={cn('min-h-0 flex-1 overflow-y-auto pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0', moduloSlug === 'obras' && 'works-main')}>
           {moduloSlug === 'obras' && <div className="px-4 pt-3"><OfflineSyncStatus /></div>}
           {children}
           <Footer />
