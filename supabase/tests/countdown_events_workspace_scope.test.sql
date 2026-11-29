@@ -38,7 +38,7 @@ BEGIN
     RAISE EXCEPTION 'Countdown workspace foreign key is missing';
   END IF;
 
-  FOREACH _policy IN
+  FOR _policy IN
     SELECT policyname, cmd, qual, with_check
     FROM pg_policies
     WHERE schemaname = 'public'
