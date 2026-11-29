@@ -31,7 +31,7 @@ INSERT INTO public.inspect_establishments (inspect_organisation_id,display_name)
 SELECT id,'Restaurante HACCP teste' FROM public.inspect_organisations
 WHERE workspace_id='b2000000-0000-4000-8000-000000000001';
 
-SELECT plan(29);
+SELECT plan(30);
 
 SELECT ok(to_regclass('public.inspect_food_safety_plans') IS NOT NULL,'Tabela de planos existe');
 SELECT ok(to_regclass('public.inspect_food_safety_plan_versions') IS NOT NULL,'Tabela de versões existe');
@@ -195,6 +195,18 @@ SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000006'
 SELECT is((SELECT count(*)::integer FROM public.inspect_food_safety_plans),0,
  'Utilizador externo ao estabelecimento não vê o plano');
 RESET ROLE;
+
+SELECT throws_ok(
+ $ INSERT INTO public.inspect_process_steps
+      (inspect_organisation_id,establishment_id,plan_id,plan_version_id,process_id,step_code,name)
+    SELECT p.inspect_organisation_id,p.establishment_id,gen_random_uuid(),v.id,pr.id,'CROSS-PLAN','Relação inválida'
+    FROM public.inspect_processes pr
+    JOIN public.inspect_food_safety_plan_versions v ON v.id=pr.plan_version_id
+    JOIN public.inspect_food_safety_plans p ON p.id=pr.plan_id
+    WHERE p.plan_code='HACCP-01' $,
+ '23503', NULL,
+ 'A FK composta impede associar conteúdo a outro plano da mesma versão'
+);
 
 SELECT * FROM finish();
 ROLLBACK;
