@@ -110,6 +110,7 @@ Já foram aplicadas na base Supabase existente as migrações aditivas para:
 - Impedir, por trigger, a selecção de módulos inactivos.
 - Criar workspace, activar o primeiro módulo e iniciar onboarding numa operação transaccional.
 - Activar/seleccionar um módulo e actualizar a preferência individual numa operação transaccional, com RPCs SECURITY INVOKER e controlo de permissões por RLS.
+- Concluir automaticamente o onboarding do Works quando é criada a primeira obra; o trigger foi testado numa transacção revertida, sem deixar registos de teste.
 
 O código da branch já lê módulos activos e preferências individuais, usa as novas operações RPC para criar workspace e seleccionar módulo, e preserva o destino pretendido durante login, registo e confirmação de email. Os tipos TypeScript foram regenerados a partir do projecto Supabase.
 
