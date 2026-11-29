@@ -308,7 +308,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           <GlobalSearch />
 
           {workspaceChoices.length > 1 && workspace && (
-            <Select value={workspace.id} onValueChange={(value) => { void setWorkspace(value); }}>
+            <Select value={workspace.id} onValueChange={(value) => { void setWorkspace(value).catch(() => undefined); }}>
               <SelectTrigger className="h-9 w-[150px] max-w-[42vw]" aria-label="Workspace activo">
                 <SelectValue placeholder="Workspace" />
               </SelectTrigger>
