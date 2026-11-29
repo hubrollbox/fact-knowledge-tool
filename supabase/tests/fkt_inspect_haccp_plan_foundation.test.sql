@@ -118,7 +118,7 @@ SELECT lives_ok(
 SELECT lives_ok(
  $$ INSERT INTO public.inspect_food_safety_plan_versions (inspect_organisation_id,establishment_id,plan_id,version_number)
     SELECT p.inspect_organisation_id,p.establishment_id,p.id,1
-    FROM public.inspect_food_safety_plans p WHERE p.plan_code='HACCP-01' $$$,
+    FROM public.inspect_food_safety_plans p WHERE p.plan_code='HACCP-01' $$,
  'Gerente cria primeira versão em rascunho'
 );
 SELECT lives_ok(
@@ -209,7 +209,7 @@ SELECT throws_ok(
     FROM public.inspect_processes pr
     JOIN public.inspect_food_safety_plan_versions v ON v.id=pr.plan_version_id
     JOIN public.inspect_food_safety_plans p ON p.id=pr.plan_id
-    WHERE p.plan_code='HACCP-01' $,
+    WHERE p.plan_code='HACCP-01' $$,
  '23503', NULL,
  'A FK composta impede associar conteúdo a outro plano da mesma versão'
 );
