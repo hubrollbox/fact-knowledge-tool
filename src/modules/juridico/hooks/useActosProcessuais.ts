@@ -70,3 +70,17 @@ export function useUpdateActoProcessual(processoId: string) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['juridico_actos_processuais', processoId] }),
   });
 }
+
+export function useActosProcessuaisEventos(processoId: string | undefined) {
+  return useQuery({
+    queryKey: ['juridico_actos_processuais_eventos', processoId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('juridico_actos_processuais_eventos')
+        .select('*').eq('processo_id', processoId!)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!processoId,
+  });
+}
