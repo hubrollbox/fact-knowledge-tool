@@ -29,19 +29,46 @@ SELECT ok((SELECT count(*)=0 FROM pg_policies WHERE schemaname='public'
 SELECT ok(EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_suppliers'::regclass AND contype='f')
  AND EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_food_products'::regclass AND contype='f')
  AND EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_receipts'::regclass AND contype='f'),'FKs de organização/estabelecimento');
-SELECT ok(EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_receipts'::regclass AND conname='inspect_receipts_supplier_id_inspect_organisation_id_establishment_id_fkey')
- OR EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_receipts'::regclass AND pg_get_constraintdef(oid) LIKE '%inspect_suppliers%'),'Recepção ligada a fornecedor do mesmo estabelecimento');
-SELECT ok(EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_receipt_items'::regclass AND pg_get_constraintdef(oid) LIKE '%inspect_receipts%')
- AND EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_receipt_items'::regclass AND pg_get_constraintdef(oid) LIKE '%inspect_food_products%'),'Linhas ligadas à recepção e produto no mesmo estabelecimento');
+SELECT ok(EXISTS(
+ SELECT 1 FROM pg_constraint c
+ WHERE c.conrelid='public.inspect_receipts'::regclass
+   AND c.confrelid='public.inspect_suppliers'::regclass AND c.contype='f'
+   AND c.conkey @> ARRAY[
+     (SELECT attnum FROM pg_attribute WHERE attrelid=c.conrelid AND attname='supplier_id'),
+     (SELECT attnum FROM pg_attribute WHERE attrelid=c.conrelid AND attname='inspect_organisation_id'),
+     (SELECT attnum FROM pg_attribute WHERE attrelid=c.conrelid AND attname='establishment_id')
+   ]::smallint[]
+   AND c.confkey @> ARRAY[
+     (SELECT attnum FROM pg_attribute WHERE attrelid=c.confrelid AND attname='id'),
+     (SELECT attnum FROM pg_attribute WHERE attrelid=c.confrelid AND attname='inspect_organisation_id'),
+     (SELECT attnum FROM pg_attribute WHERE attrelid=c.confrelid AND attname='establishment_id')
+   ]::smallint[]
+),'FK fornecedor valida ID, organização e estabelecimento');
+SELECT ok(
+ (SELECT count(*)=2 FROM pg_constraint c
+  WHERE c.conrelid='public.inspect_receipt_items'::regclass AND c.contype='f'
+    AND c.confrelid IN ('public.inspect_receipts'::regclass,'public.inspect_food_products'::regclass)
+    AND c.conkey @> ARRAY[
+      (SELECT attnum FROM pg_attribute WHERE attrelid=c.conrelid AND attname='inspect_organisation_id'),
+      (SELECT attnum FROM pg_attribute WHERE attrelid=c.conrelid AND attname='establishment_id')
+    ]::smallint[]
+    AND c.confkey @> ARRAY[
+      (SELECT attnum FROM pg_attribute WHERE attrelid=c.confrelid AND attname='id'),
+      (SELECT attnum FROM pg_attribute WHERE attrelid=c.confrelid AND attname='inspect_organisation_id'),
+      (SELECT attnum FROM pg_attribute WHERE attrelid=c.confrelid AND attname='establishment_id')
+    ]::smallint[]
+ ),'FKs das linhas incluem organização e estabelecimento');
 SELECT ok(EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_receipt_items'::regclass AND pg_get_constraintdef(oid) LIKE '%quantity%unit_code%'),'Quantidade e unidade são um par');
 SELECT ok(EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_receipt_items'::regclass AND pg_get_constraintdef(oid) LIKE '%temperature_value%temperature_unit%'),'Temperatura e unidade são um par');
 SELECT ok(EXISTS(SELECT 1 FROM pg_indexes WHERE schemaname='public' AND indexname='inspect_suppliers_reference_unique')
  AND EXISTS(SELECT 1 FROM pg_indexes WHERE schemaname='public' AND indexname='inspect_food_products_code_unique'),'Referências únicas por estabelecimento');
 SELECT ok((SELECT count(*)=4 FROM pg_trigger WHERE NOT tgisinternal AND tgname IN (
  'inspect_suppliers_actor_fields','inspect_food_products_actor_fields','inspect_receipts_actor_fields','inspect_receipt_items_actor_fields')),'Autoria derivada no servidor');
-SELECT ok((SELECT count(*)=4 FROM pg_policies WHERE schemaname='public'
- AND tablename IN ('inspect_suppliers','inspect_food_products','inspect_receipts','inspect_receipt_items')
- AND qual LIKE '%inspect_has_active_establishment_role%'),'SELECT exige função Inspect activa');
+SELECT ok((SELECT count(*)=4 FROM pg_policy
+ WHERE polrelid IN ('public.inspect_suppliers'::regclass,'public.inspect_food_products'::regclass,
+  'public.inspect_receipts'::regclass,'public.inspect_receipt_items'::regclass)
+ AND polcmd='r' AND pg_get_expr(polqual,polrelid) LIKE '%inspect_has_active_establishment_role%'),
+ 'SELECT exige função Inspect activa');
 SELECT ok((SELECT count(*)=2 FROM pg_policies WHERE schemaname='public'
  AND tablename IN ('inspect_suppliers','inspect_food_products') AND cmd='INSERT'
  AND with_check LIKE '%manager%'),'Só manager cria fornecedores e produtos');
