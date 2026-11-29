@@ -98,6 +98,13 @@ export function useModuloActivo() {
         queryClient.invalidateQueries({ queryKey: ['workspace-role'] }),
       ]);
     },
+    onError: (error) => {
+      toast({
+        title: 'Não foi possível mudar de workspace',
+        description: error.message,
+        variant: 'destructive',
+      });
+    },
   });
 
   const createWorkspace = useMutation({
