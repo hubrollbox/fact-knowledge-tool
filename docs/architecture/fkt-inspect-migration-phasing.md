@@ -1,6 +1,6 @@
 # FKT Inspect — plano de migrações físicas por fases
 
-**Estado:** Fases 1 a 5 integradas em `main` e aplicadas no Supabase remoto. A Fase 5 acrescenta interface de planos/versões e revisão/publicação transaccional. Os registos operacionais diários, higienização, recepção/lotes, rastreabilidade e não conformidades continuam por implementar.  
+**Estado:** Fases 1 a 5 integradas em `main` e aplicadas no Supabase remoto. A Fase 6 (primeira fatia de monitorização diária) está em revisão na PR #208; a migração ainda não foi integrada nem aplicada remotamente. Higienização, recepção/lotes, rastreabilidade e não conformidades continuam por implementar.  
 **Data:** 28/11/2026  
 **Projecto Supabase:** `gllrqrqonwuacjxbtgnp` (único projecto FKT).
 
@@ -183,3 +183,24 @@ A migração `20261129113609_fkt_inspect_haccp_review_publication.sql` foi aplic
 Os testes do PR #207 passaram. Após a sincronização final do nome da migração, CI e Database Tests da `main` foram novamente iniciados; consultar o estado dos workflows antes de considerar a reconstrução integral concluída.
 
 **Limite:** esta fase não implementa monitorização diária, higienização, recepção/lotes/rastreabilidade, desvios/NC ou relatórios operacionais. A validação profissional dos parâmetros e o piloto continuam obrigatórios. O Inspect não deve ser apresentado como disponível comercialmente.
+
+
+## 10. Fase 6 — primeira fatia de monitorização diária (PR #208)
+
+A PR #208 acrescenta a primeira fatia operacional de controlos recorrentes por estabelecimento. O código e a migração estão em revisão; **não aplicar à BD remota antes da integração e autorização explícita**.
+
+### Incluído
+- Controlos ligados a uma medida e a um parâmetro da mesma versão HACCP publicada, com FKs compostas para organização, estabelecimento, plano, versão e medida.
+- Um alvo por controlo: área ou equipamento. A frequência é configurada pelo estabelecimento; a primeira versão suporta minutos, horas, dias e semanas.
+- Atribuições temporais a membros activos do estabelecimento.
+- Geração idempotente por janela limitada, com cursor por controlo, unicidade de tarefa e snapshot da instrução/regra apresentada.
+- Submissão por RPC, com validação e avaliação do parâmetro no servidor.
+- Registos submetidos imutáveis; correcções por evento append-only com motivo, sem reescrever o original.
+- RLS e GRANT mínimos; sem escrita directa de tarefas, registos ou eventos.
+- Interface para configurar controlos, atribuir execução, registar leituras e consultar correcções.
+
+### Limites desta fatia
+- Apenas controlos recorrentes; controlos por evento ficam para fase posterior.
+- Não inclui higienização, alertas/notificações, desvios/NC ou relatórios.
+- Não define temperaturas, limites ou frequências universais. Os parâmetros provêm da versão publicada do estabelecimento.
+- A PR deve passar CI da aplicação e Database Tests. A migração remota exige revisão SQL/RLS e autorização separada.

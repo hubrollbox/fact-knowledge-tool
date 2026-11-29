@@ -3,12 +3,10 @@
 ## Estado e âmbito
 
 Esta documentação descreve o fluxo introduzido pela migração
-`20261129120000_fkt_inspect_haccp_review_publication.sql` e pela interface
+`20261129113609_fkt_inspect_haccp_review_publication.sql` e pela interface
 `InspectHaccpPlanEditor`.
 
-O código está sujeito à revisão e integração da PR #206. A migração desta fase
-não foi aplicada à base de dados de produção. A existência do código não deve
-ser confundida com disponibilidade operacional.
+A interface foi integrada pela PR #206 e a correcção da bateria pgTAP pela PR #207. A migração foi aplicada à BD de produção e a presença das RPCs, tabela de eventos, RLS e privilégios foi verificada. O Inspect continua sem disponibilidade comercial até concluir os restantes fluxos e o piloto.
 
 ## 1. Preparação do plano
 
@@ -132,6 +130,4 @@ A PR #206 acrescenta testes pgTAP para criação atómica, submissão, separaç�
 funções, snapshot/hash, imutabilidade, clonagem de versão e substituição da
 versão publicada anterior.
 
-A aplicação da migração à Supabase de produção é uma operação separada. Antes
-dessa aplicação, confirmar a revisão final do SQL, o resultado integral da
-bateria local, o estado das migrações prerequisite e os advisors da base remota.
+A migração foi aplicada à Supabase de produção em 29/11/2026, depois das migrações prerequisite. A versão remota ficou registada como `20261129113609`. A migração seguinte `20261129120000_fkt_inspect_daily_monitoring.sql` pertence à primeira fatia de monitorização e permanece em revisão na PR #208.
