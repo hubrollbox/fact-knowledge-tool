@@ -3,6 +3,9 @@ import { ArrowLeft, Loader2, Printer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useProcesso } from '../hooks/useProcessos';
 import { usePartes, useFactos, useQuestoes, useConclusoes, useConclusaoSnapshots, useConclusaoEventos } from '../hooks/useFIRAC';
+import { useDocumentos } from '../hooks/useDocumentos';
+import { usePrazos } from '../hooks/usePrazos';
+import { useActosProcessuais } from '../hooks/useActosProcessuais';
 import '@/modules/obras/pages/relatorio-visita.css';
 
 const dataPt = (v?: string | null) => (v ? new Date(v.length === 10 ? `${v}T00:00:00` : v).toLocaleDateString('pt-PT') : '—');
@@ -17,6 +20,9 @@ export function RelatorioFIRAC() {
   const conclusoesQuery = useConclusoes(id);
   const snapshotsQuery = useConclusaoSnapshots(id);
   const eventosQuery = useConclusaoEventos(id);
+  const documentosQuery = useDocumentos(id);
+  const prazosQuery = usePrazos(id);
+  const actosQuery = useActosProcessuais(id);
 
   const processo = processoQuery.data;
   const partes = partesQuery.data ?? [];
@@ -25,8 +31,11 @@ export function RelatorioFIRAC() {
   const conclusoes = conclusoesQuery.data ?? [];
   const snapshots = snapshotsQuery.data ?? [];
   const eventos = eventosQuery.data ?? [];
+  const documentos = documentosQuery.data ?? [];
+  const prazos = prazosQuery.data ?? [];
+  const actos = actosQuery.data ?? [];
 
-  const queries = [processoQuery, partesQuery, factosQuery, questoesQuery, conclusoesQuery, snapshotsQuery, eventosQuery];
+  const queries = [processoQuery, partesQuery, factosQuery, questoesQuery, conclusoesQuery, snapshotsQuery, eventosQuery, documentosQuery, prazosQuery, actosQuery];
   if (queries.some(query => query.isLoading)) {
     return <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin" /></div>;
   }
@@ -59,6 +68,35 @@ export function RelatorioFIRAC() {
       </header>
 
       {partes.length > 0 && <section><h2>Partes</h2><ul>{partes.map((p: any) => <li key={p.id}><strong>{p.nome}</strong> — {p.tipo}{p.mandatario ? ` (mandatário: ${p.mandatario})` : ''}</li>)}</ul></section>}
+
+      <section>
+        <h2>Cronologia processual</h2>
+        <p className="report-muted">Elementos ordenados pela data relevante. Quando a data do acto ou acontecimento não está indicada, é apresentada a data de registo como tal.</p>
+        {(() => {
+          const timeline = [
+            ...actos.map((item: any) => ({ id: `acto-${item.id}`, date: item.data_acto ?? item.created_at, label: item.data_acto ? 'Data do acto' : 'Data de registo; data do acto não indicada', title: `${item.tipo}: ${item.titulo}`, detail: item.referencia ?? item.descricao })),
+            ...factos.map((item: any) => ({ id: `facto-${item.id}`, date: item.data_facto ?? item.created_at, label: item.data_facto ? 'Data do acontecimento' : 'Data de registo; data do acontecimento não indicada', title: item.descricao, detail: item.origem })),
+            ...documentos.map((item: any) => ({ id: `doc-${item.id}`, date: item.data_documento ?? item.created_at, label: item.data_documento ? 'Data do documento' : 'Data de registo; data documental não indicada', title: item.nome, detail: item.categoria })),
+            ...prazos.map((item: any) => ({ id: `prazo-${item.id}`, date: item.data_limite, label: 'Data-limite', title: item.descricao, detail: `Estado: ${item.estado}` }))
+          ].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+          return timeline.length ? <ol>{timeline.map(item => <li key={item.id}><strong>{dataPt(item.date)} — {item.title}</strong><br/><small className="report-muted">{item.label}{item.detail ? ` · ${item.detail}` : ''}</small></li>)}</ol> : <p className="report-muted">Sem elementos cronológicos registados.</p>;
+        })()}
+      </section>
+
+      <section>
+        <h2>Actos processuais</h2>
+        {actos.length ? <ol>{actos.map((item: any) => <li key={item.id}><strong>{item.tipo}: {item.titulo}</strong> — {item.data_acto ? dataPt(item.data_acto) : 'Data do acto não indicada'}{item.data_notificacao ? ` · Notificação: ${dataPt(item.data_notificacao)}` : ''}{item.referencia ? ` · Ref.: ${item.referencia}` : ''}{item.descricao ? <p>{item.descricao}</p> : null}</li>)}</ol> : <p className="report-muted">Sem actos processuais registados.</p>}
+      </section>
+
+      <section>
+        <h2>Documentos e evidências</h2>
+        {documentos.length ? <ul>{documentos.map((item: any) => <li key={item.id}>{item.nome} — {item.categoria}{item.data_documento ? ` · ${dataPt(item.data_documento)}` : ''}{item.notas ? ` · ${item.notas}` : ''}</li>)}</ul> : <p className="report-muted">Sem documentos registados.</p>}
+      </section>
+
+      <section>
+        <h2>Prazos</h2>
+        {prazos.length ? <ul>{prazos.map((item: any) => <li key={item.id}>{item.descricao} — limite: {dataPt(item.data_limite)} · Estado: {item.estado}{item.notas ? ` · ${item.notas}` : ''}</li>)}</ul> : <p className="report-muted">Sem prazos registados.</p>}
+      </section>
 
       <section>
         <h2>F — Factos do processo</h2>
