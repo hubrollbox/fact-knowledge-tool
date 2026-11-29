@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LogOut, Menu, X, Layers, Scale, Sun, Moon, UserCircle,
@@ -68,6 +68,8 @@ export function AppLayout({ children }: AppLayoutProps) {
   const location = useLocation();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const morePanelRef = useRef<HTMLElement | null>(null);
+  const moreTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [dark, setDark] = useState(() => {
     if (typeof window === 'undefined') return false;
     const saved = localStorage.getItem('fkt-theme');
@@ -89,12 +91,52 @@ export function AppLayout({ children }: AppLayoutProps) {
   }, [location.pathname]);
 
   useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMoreOpen(false);
+    if (!moreOpen) return;
+
+    const panel = morePanelRef.current;
+    if (!panel) return;
+
+    const getFocusable = () => Array.from(
+      panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter(element => !element.hasAttribute('hidden'));
+
+    getFocusable()[0]?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMoreOpen(false);
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+
+      const focusable = getFocusable();
+      if (focusable.length === 0) {
+        event.preventDefault();
+        panel.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+
+      if (event.shiftKey && (active === first || !panel.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !panel.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
     };
-    window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
-  }, []);
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      moreTriggerRef.current?.focus();
+    };
+  }, [moreOpen]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
@@ -182,9 +224,13 @@ export function AppLayout({ children }: AppLayoutProps) {
       )}
 
       <aside
+        ref={morePanelRef}
         id="fkt-more-navigation"
+        role="dialog"
+        aria-modal="true"
         aria-label="Mais opções"
         aria-hidden={!moreOpen}
+        tabIndex={-1}
         hidden={!moreOpen}
         className={cn(
           'fixed inset-y-0 right-0 z-50 flex w-[min(20rem,88vw)] flex-col border-l border-border bg-background shadow-xl transition-transform duration-200 md:hidden',
@@ -254,7 +300,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             <span>{item.label}</span>
           </NavLink>
         ))}
-        <button type="button" onClick={() => setMoreOpen(true)} aria-expanded={moreOpen} aria-controls="fkt-more-navigation" className={cn('flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium', moreOpen || moreActive ? 'text-primary' : 'text-muted-foreground')}>
+        <button ref={moreTriggerRef} type="button" onClick={() => setMoreOpen(true)} aria-haspopup="dialog" aria-expanded={moreOpen} aria-controls="fkt-more-navigation" className={cn('flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium', moreOpen || moreActive ? 'text-primary' : 'text-muted-foreground')}>
           <MoreHorizontal className="h-5 w-5" />
           <span>Mais</span>
         </button>
