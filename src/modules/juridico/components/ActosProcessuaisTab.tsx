@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CalendarDays, FileText, Loader2, Plus, Trash2 } from 'lucide-react';
+import { CalendarDays, FileText, Loader2, Plus, Trash2, Pencil } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useActosProcessuais, useCreateActoProcessual, useDeleteActoProcessual } from '../hooks/useActosProcessuais';
+import { useActosProcessuais, useCreateActoProcessual, useUpdateActoProcessual, useDeleteActoProcessual } from '../hooks/useActosProcessuais';
 import { usePartes } from '../hooks/useFIRAC';
 import { useDocumentos } from '../hooks/useDocumentos';
 import { usePrazos } from '../hooks/usePrazos';
@@ -19,7 +19,9 @@ export function ActosProcessuaisTab({ processoId }: { processoId: string }) {
   const documentosQuery = useDocumentos(processoId);
   const prazosQuery = usePrazos(processoId);
   const create = useCreateActoProcessual(processoId);
+  const update = useUpdateActoProcessual(processoId);
   const remove = useDeleteActoProcessual(processoId);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [tipo, setTipo] = useState('Despacho');
   const [titulo, setTitulo] = useState('');
   const [descricao, setDescricao] = useState('');
@@ -41,26 +43,40 @@ export function ActosProcessuaisTab({ processoId }: { processoId: string }) {
   const reset = () => {
     setTipo('Despacho'); setTitulo(''); setDescricao(''); setDataActo('');
     setDataNotificacao(''); setReferencia(''); setParteId('none');
-    setDocumentoId('none'); setPrazoId('none');
+    setDocumentoId('none'); setPrazoId('none'); setEditingId(null);
   };
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!titulo.trim() || !tipo.trim()) return;
     try {
-      await create.mutateAsync({
+      const values = {
         tipo: tipo.trim(), titulo: titulo.trim(), descricao: descricao.trim() || null,
         data_acto: dataActo || null, data_notificacao: dataNotificacao || null,
         referencia: referencia.trim() || null,
         parte_id: parteId === 'none' ? null : parteId,
         documento_id: documentoId === 'none' ? null : documentoId,
         prazo_id: prazoId === 'none' ? null : prazoId,
-      });
-      toast.success('Acto processual registado');
+      };
+      if (editingId) {
+        await update.mutateAsync({ id: editingId, ...values });
+        toast.success('Acto processual actualizado');
+      } else {
+        await create.mutateAsync(values);
+        toast.success('Acto processual registado');
+      }
       reset();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Não foi possível registar o acto');
     }
+  };
+
+  const startEdit = (acto: NonNullable<typeof actosQuery.data>[number]) => {
+    setEditingId(acto.id); setTipo(acto.tipo); setTitulo(acto.titulo);
+    setDescricao(acto.descricao ?? ''); setDataActo(acto.data_acto ?? '');
+    setDataNotificacao(acto.data_notificacao ?? ''); setReferencia(acto.referencia ?? '');
+    setParteId(acto.parte_id ?? 'none'); setDocumentoId(acto.documento_id ?? 'none');
+    setPrazoId(acto.prazo_id ?? 'none');
   };
 
   const deleteAct = async (id: string) => {
@@ -79,7 +95,7 @@ export function ActosProcessuaisTab({ processoId }: { processoId: string }) {
   return (
     <div className="space-y-4">
       <Card>
-        <CardHeader><CardTitle className="text-base">Registar acto processual</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">{editingId ? 'Editar acto processual' : 'Registar acto processual'}</CardTitle></CardHeader>
         <CardContent>
           <form onSubmit={submit} className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
@@ -99,7 +115,7 @@ export function ActosProcessuaisTab({ processoId }: { processoId: string }) {
               </div>
             </div>
             <div className="space-y-1"><Label>Descrição / notas</Label><Textarea value={descricao} onChange={e => setDescricao(e.target.value)} rows={3} /></div>
-            <Button type="submit" disabled={create.isPending}><Plus className="mr-1.5 h-4 w-4" />Registar acto</Button>
+            <div className="flex gap-2"><Button type="submit" disabled={create.isPending || update.isPending}><Plus className="mr-1.5 h-4 w-4" />{editingId ? 'Guardar alterações' : 'Registar acto'}</Button>{editingId && <Button type="button" variant="outline" onClick={reset}>Cancelar</Button>}</div>
           </form>
         </CardContent>
       </Card>
@@ -116,7 +132,7 @@ export function ActosProcessuaisTab({ processoId }: { processoId: string }) {
                 {acto.referencia && <p className="text-xs text-muted-foreground">Referência: {acto.referencia}</p>}
                 {acto.data_notificacao && <p className="text-xs text-muted-foreground">Notificação: {acto.data_notificacao}</p>}
               </div>
-              <Button variant="ghost" size="icon" aria-label="Eliminar acto" onClick={() => deleteAct(acto.id)} disabled={remove.isPending}><Trash2 className="h-4 w-4" /></Button>
+              <Button variant="ghost" size="icon" aria-label="Editar acto" onClick={() => startEdit(acto)}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="icon" aria-label="Eliminar acto" onClick={() => deleteAct(acto.id)} disabled={remove.isPending}><Trash2 className="h-4 w-4" /></Button>
             </li>)}</ol>}
         </CardContent>
       </Card>
