@@ -105,7 +105,7 @@ CREATE TABLE public.inspect_lot_events (
  inspect_organisation_id uuid NOT NULL,
  establishment_id uuid NOT NULL,
  lot_id uuid NOT NULL,
- event_type text NOT NULL CHECK(event_type IN ('created','status_changed','receipt_linked','transformation_recorded')),
+ event_type text NOT NULL CHECK(event_type IN ('created','status_changed','receipt_linked','transformation_recorded','transformation_input_linked')),
  event_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  actor_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
  payload jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -228,10 +228,20 @@ BEGIN
   INSERT INTO public.inspect_lot_events(inspect_organisation_id,establishment_id,lot_id,event_type,actor_id,payload)
   VALUES(NEW.inspect_organisation_id,NEW.establishment_id,NEW.lot_id,'receipt_linked',v_actor,
    jsonb_build_object('receipt_item_id',NEW.receipt_item_id,'quantity',NEW.quantity,'unit_code',NEW.unit_code));
+ ELSIF TG_TABLE_NAME='inspect_lot_transformations' THEN
+  INSERT INTO public.inspect_lot_events(inspect_organisation_id,establishment_id,lot_id,event_type,actor_id,payload)
+  VALUES(NEW.inspect_organisation_id,NEW.establishment_id,NEW.output_lot_id,'transformation_recorded',v_actor,
+   jsonb_build_object('transformation_id',NEW.id,'performed_at',NEW.performed_at,'description',NEW.description,
+    'procedure_reference',NEW.procedure_reference,'procedure_version',NEW.procedure_version));
  ELSE
   INSERT INTO public.inspect_lot_events(inspect_organisation_id,establishment_id,lot_id,event_type,actor_id,payload)
-  SELECT NEW.inspect_organisation_id,NEW.establishment_id,NEW.output_lot_id,'transformation_recorded',v_actor,
-   jsonb_build_object('transformation_id',NEW.id,'performed_at',NEW.performed_at,'description',NEW.description);
+  SELECT NEW.inspect_organisation_id,NEW.establishment_id,t.output_lot_id,'transformation_input_linked',v_actor,
+   jsonb_build_object('transformation_id',NEW.transformation_id,'input_lot_id',NEW.input_lot_id,
+    'quantity',NEW.quantity,'unit_code',NEW.unit_code)
+  FROM public.inspect_lot_transformations t
+  WHERE t.id=NEW.transformation_id
+   AND t.inspect_organisation_id=NEW.inspect_organisation_id
+   AND t.establishment_id=NEW.establishment_id;
  END IF;
  RETURN NEW;
 END;
@@ -258,3 +268,6 @@ COMMENT ON TABLE public.inspect_lot_receipt_items IS 'Relação N:M entre lotes 
 COMMENT ON TABLE public.inspect_lot_transformations IS 'Registo de preparação/transformação que origina um lote interno.';
 COMMENT ON TABLE public.inspect_lot_transformation_inputs IS 'Relação N:M entre lotes de entrada e uma transformação.';
 COMMENT ON TABLE public.inspect_lot_events IS 'Histórico append-only de criação, ligação a recepção, transformação e alteração de estado do lote.';
+
+CREATE TRIGGER inspect_lot_transformation_input_event AFTER INSERT ON public.inspect_lot_transformation_inputs
+ FOR EACH ROW EXECUTE FUNCTION private.inspect_log_lot_event();
