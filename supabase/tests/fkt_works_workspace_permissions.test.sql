@@ -1,0 +1,94 @@
+-- FKT Works: workspace permission matrix and tenant isolation.
+-- Fixtures are rolled back; this test never touches production records.
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
+SET search_path TO extensions, public;
+BEGIN;
+
+INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
+VALUES
+ ('a7100000-0000-4000-8000-000000000001','authenticated','authenticated','works-owner@example.test','{}'::jsonb,now(),now()),
+ ('a7100000-0000-4000-8000-000000000002','authenticated','authenticated','works-admin@example.test','{}'::jsonb,now(),now()),
+ ('a7100000-0000-4000-8000-000000000003','authenticated','authenticated','works-editor@example.test','{}'::jsonb,now(),now()),
+ ('a7100000-0000-4000-8000-000000000004','authenticated','authenticated','works-viewer@example.test','{}'::jsonb,now(),now()),
+ ('a7100000-0000-4000-8000-000000000005','authenticated','authenticated','works-outsider@example.test','{}'::jsonb,now(),now());
+
+INSERT INTO public.workspaces (id,user_id,modulo,name)
+VALUES
+ ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000001','obras','Works permissions A'),
+ ('b7100000-0000-4000-8000-000000000002','a7100000-0000-4000-8000-000000000005','obras','Works permissions B');
+
+INSERT INTO public.workspace_members (workspace_id,user_id,role)
+VALUES
+ ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000002','admin'),
+ ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000003','editor'),
+ ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000004','viewer');
+
+INSERT INTO public.obras (id,workspace_id,nome)
+VALUES
+ ('c7100000-0000-4000-8000-000000000001','b7100000-0000-4000-8000-000000000001','Obra privada A'),
+ ('c7100000-0000-4000-8000-000000000002','b7100000-0000-4000-8000-000000000002','Obra privada B');
+
+SELECT plan(8);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000001',true);
+SELECT lives_ok(
+ $test$INSERT INTO public.obras (id,workspace_id,nome)
+ VALUES ('c7100000-0000-4000-8000-000000000011','b7100000-0000-4000-8000-000000000001','Obra criada pelo owner')$test$,
+ 'Owner pode criar obras no seu workspace'
+);
+
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000002',true);
+SELECT lives_ok(
+ $test$INSERT INTO public.obras (id,workspace_id,nome)
+ VALUES ('c7100000-0000-4000-8000-000000000012','b7100000-0000-4000-8000-000000000001','Obra criada pelo admin')$test$,
+ 'Admin pode criar obras no workspace onde é membro'
+);
+
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000003',true);
+SELECT lives_ok(
+ $test$INSERT INTO public.obras (id,workspace_id,nome)
+ VALUES ('c7100000-0000-4000-8000-000000000013','b7100000-0000-4000-8000-000000000001','Obra criada pelo editor')$test$,
+ 'Editor pode criar obras no workspace onde é membro'
+);
+
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000004',true);
+SELECT is(
+ (SELECT count(*)::integer FROM public.obras WHERE workspace_id='b7100000-0000-4000-8000-000000000001'),
+ 4,
+ 'Viewer pode consultar obras do seu workspace'
+);
+SELECT throws_ok(
+ $test$INSERT INTO public.obras (workspace_id,nome)
+ VALUES ('b7100000-0000-4000-8000-000000000001','Obra indevida do viewer')$test$,
+ '42501',
+ NULL,
+ 'Viewer não pode criar obras'
+);
+SELECT is(
+ (WITH changed AS (
+   UPDATE public.obras SET nome='Alteração indevida do viewer'
+   WHERE id='c7100000-0000-4000-8000-000000000001' RETURNING id
+ ) SELECT count(*)::integer FROM changed),
+ 0,
+ 'Viewer não pode alterar obras'
+);
+
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000005',true);
+SELECT is(
+ (SELECT count(*)::integer FROM public.obras WHERE workspace_id='b7100000-0000-4000-8000-000000000001'),
+ 0,
+ 'Utilizador de outro workspace não consegue consultar obras alheias'
+);
+
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000001',true);
+SELECT throws_ok(
+ $test$INSERT INTO public.obras (workspace_id,nome)
+ VALUES ('b7100000-0000-4000-8000-000000000002','Obra no workspace alheio')$test$,
+ '42501',
+ NULL,
+ 'Owner não pode criar registos noutro workspace'
+);
+
+SELECT * FROM finish();
+ROLLBACK;
