@@ -192,6 +192,7 @@ function CleaningWorkspace() {
   const taskPlan = (task: Row) => plans.find(p => p.id === task.cleaning_plan_id);
   const locationName = (plan: Row) => equipment.find(e => e.id === plan.equipment_id)?.name ?? areas.find(a => a.id === plan.area_id)?.name ?? 'Local não identificado';
   const latestCorrection = (recordId: string) => (eventsQuery.data ?? []).find((e: Row) => e.cleaning_record_id === recordId && e.event_type === 'corrected');
+  const effectiveRecord = (record: Row) => latestCorrection(record.id)?.new_value ?? record;
 
   const refresh = async () => {
     await Promise.all([
@@ -333,7 +334,19 @@ function CleaningWorkspace() {
       </CardContent></Card>
 
       <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><History className="h-5 w-5" />Execuções recentes</CardTitle></CardHeader><CardContent className="space-y-3">
-        {records.map(record => <div key={record.id} className="flex flex-wrap items-center justify-between gap-3 border-b pb-3 last:border-0"><div><p className="font-medium">{record.result_status === 'completed' ? 'Concluída' : record.result_status === 'incomplete' ? 'Incompleta' : 'Falhada'}</p><p className="text-xs text-muted-foreground">{new Date(record.performed_at).toLocaleString('pt-PT')} · {record.performed_by.slice(0,8)}…</p>{record.products_used && <p className="text-xs text-muted-foreground">Produto: {record.products_used}</p>}{latestCorrection(record.id) && <p className="text-xs text-amber-700">Correcção registada no histórico.</p>}</div>{canManage && <Button size="sm" variant="outline" onClick={() => { setCorrectionRecord(record); setCorrectionStatus(record.result_status); setCorrectionProducts(record.products_used ?? ''); setCorrectionMethod(record.dilution_or_method ?? ''); setCorrectionComment(record.comment ?? ''); setCorrectionReason(''); }}>Corrigir com histórico</Button>}</div>)}
+        {records.map(record => {
+          const effective = effectiveRecord(record) as Row;
+          const correction = latestCorrection(record.id);
+          const status = effective.result_status ?? record.result_status;
+          return <div key={record.id} className="flex flex-wrap items-center justify-between gap-3 border-b pb-3 last:border-0"><div>
+            <p className="font-medium">{status === 'completed' ? 'Concluída' : status === 'incomplete' ? 'Incompleta' : 'Falhada'}</p>
+            <p className="text-xs text-muted-foreground">{new Date(record.performed_at).toLocaleString('pt-PT')} · {record.performed_by.slice(0,8)}…</p>
+            {(effective.products_used ?? record.products_used) && <p className="text-xs text-muted-foreground">Produto: {effective.products_used ?? record.products_used}</p>}
+            {(effective.dilution_or_method ?? record.dilution_or_method) && <p className="text-xs text-muted-foreground">Método: {effective.dilution_or_method ?? record.dilution_or_method}</p>}
+            {(effective.comment ?? record.comment) && <p className="text-xs text-muted-foreground">{effective.comment ?? record.comment}</p>}
+            {correction && <p className="text-xs text-amber-700">Correcção registada em {new Date(correction.occurred_at).toLocaleString('pt-PT')}: {correction.reason}</p>}
+          </div>{canManage && <Button size="sm" variant="outline" onClick={() => { setCorrectionRecord(record); setCorrectionStatus(status); setCorrectionProducts(effective.products_used ?? record.products_used ?? ''); setCorrectionMethod(effective.dilution_or_method ?? record.dilution_or_method ?? ''); setCorrectionComment(effective.comment ?? record.comment ?? ''); setCorrectionReason(''); }}>Corrigir com histórico</Button>}</div>;
+        })}
         {records.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem execuções.</p>}
         {correctionRecord && <form onSubmit={correctRecord} className="rounded-lg border p-3 space-y-2"><p className="font-medium">Nova correcção — o original será preservado</p><Select value={correctionStatus} onValueChange={setCorrectionStatus}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="completed">Concluída</SelectItem><SelectItem value="incomplete">Incompleta</SelectItem><SelectItem value="failed">Falhada</SelectItem></SelectContent></Select><Input aria-label="Produto utilizado" placeholder="Produto utilizado" value={correctionProducts} onChange={e => setCorrectionProducts(e.target.value)} /><Textarea aria-label="Método usado" placeholder="Método/diluição" value={correctionMethod} onChange={e => setCorrectionMethod(e.target.value)} /><Textarea aria-label="Observação" placeholder="Observação" value={correctionComment} onChange={e => setCorrectionComment(e.target.value)} /><Input aria-label="Motivo da correcção" placeholder="Motivo obrigatório" value={correctionReason} onChange={e => setCorrectionReason(e.target.value)} minLength={3} required /><div className="flex gap-2"><Button type="submit" disabled={busy || correctionReason.trim().length < 3}>Guardar correcção</Button><Button type="button" variant="outline" onClick={() => setCorrectionRecord(null)}>Cancelar</Button></div></form>}
       </CardContent></Card>
