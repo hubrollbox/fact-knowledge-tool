@@ -2,7 +2,7 @@
 
 ## Estado
 
-Implementação em revisão na PR #210. A migração é apenas código versionado; não foi aplicada à base de dados remota. A interface de utilização ainda não está incluída.
+Implementação em revisão na PR #210. A migração é apenas código versionado; não foi aplicada à base de dados remota. A primeira interface está incluída: criação de planos, atribuição de colaboradores, consulta de tarefas e submissão/correcção de execuções. A revisão funcional em browser e mobile continua pendente.
 
 ## Modelo
 
@@ -29,7 +29,7 @@ Implementação em revisão na PR #210. A migração é apenas código versionad
 
 ## Limites desta entrega
 
-Não inclui interface, catálogo estruturado de produtos de limpeza, anexos, alertas, desvios/não conformidades ou relatórios. Produtos e métodos são texto registado na execução. Não são definidos parâmetros técnicos universais. A validação do procedimento concreto continua a exigir profissional competente e restaurante piloto.
+Não inclui catálogo estruturado de produtos de limpeza, anexos, alertas, desvios/não conformidades ou relatórios. Produtos e métodos são texto registado na execução. Não são definidos parâmetros técnicos universais. A validação do procedimento concreto continua a exigir profissional competente e restaurante piloto.
 
 ## Validação pendente
 
@@ -37,6 +37,6 @@ Não inclui interface, catálogo estruturado de produtos de limpeza, anexos, ale
 - Build e testes da aplicação.
 - Testes negativos com organizações, estabelecimentos e perfis distintos.
 - Revisão SQL/RLS independente.
-- Teste manual em telemóvel depois de existir interface.
+- Teste manual em telemóvel e revisão de acessibilidade.
 
 A aplicação à BD remota exige autorização explícita separada.
