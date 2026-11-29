@@ -131,6 +131,9 @@ export function ActosProcessuaisTab({ processoId }: { processoId: string }) {
                 {acto.descricao && <p className="whitespace-pre-wrap text-sm text-muted-foreground">{acto.descricao}</p>}
                 {acto.referencia && <p className="text-xs text-muted-foreground">Referência: {acto.referencia}</p>}
                 {acto.data_notificacao && <p className="text-xs text-muted-foreground">Notificação: {acto.data_notificacao}</p>}
+                {acto.parte_id && <p className="text-xs text-muted-foreground">Parte: {(partesQuery.data ?? []).find(item => item.id === acto.parte_id)?.nome ?? 'Parte associada'}</p>}
+                {acto.documento_id && <p className="text-xs text-muted-foreground">Documento: {(documentosQuery.data ?? []).find(item => item.id === acto.documento_id)?.nome ?? 'Documento associado'}</p>}
+                {acto.prazo_id && <p className="text-xs text-muted-foreground">Prazo: {(prazosQuery.data ?? []).find(item => item.id === acto.prazo_id)?.descricao ?? 'Prazo associado'}</p>}
               </div>
               <Button variant="ghost" size="icon" aria-label="Editar acto" onClick={() => startEdit(acto)}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="icon" aria-label="Eliminar acto" onClick={() => deleteAct(acto.id)} disabled={remove.isPending}><Trash2 className="h-4 w-4" /></Button>
             </li>)}</ol>}
