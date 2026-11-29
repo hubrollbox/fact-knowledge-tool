@@ -60,7 +60,7 @@ describe('AuthContext logout', () => {
     await waitFor(() => expect(authState.resetPasswordForEmail).toHaveBeenCalledOnce());
     expect(authState.resetPasswordForEmail).toHaveBeenCalledWith(
       'person@example.test',
-      { redirectTo: 'http://localhost/redefinir-palavra-passe' },
+      { redirectTo: 'http://localhost:3000/redefinir-palavra-passe' },
     );
   });
 
