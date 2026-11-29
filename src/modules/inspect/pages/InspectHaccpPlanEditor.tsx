@@ -172,7 +172,11 @@ function HACCPPlanEditor() {
   const run = async (action: () => Promise<void>, success: string) => {
     setBusy(true);
     try { await action(); await refresh(); toast({ title: success }); }
-    catch (error) { toast({ title: 'Não foi possível guardar', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' }); }
+    catch (error) {
+      await queryClient.invalidateQueries({ queryKey: ['inspect-haccp-plans', establishmentId] });
+      await queryClient.invalidateQueries({ queryKey: ['inspect-haccp-versions'] });
+      toast({ title: 'Não foi possível guardar', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
+    }
     finally { setBusy(false); }
   };
   const scope = () => ({ inspect_organisation_id: organisationId, establishment_id: establishmentId, plan_id: planId, plan_version_id: versionId });
@@ -186,6 +190,8 @@ function HACCPPlanEditor() {
         plan_code: planCode.trim(), title: planTitle.trim(), scope_description: planScope.trim() || null,
       }).select('*').single();
       if (error) throw error;
+      setPlanId(data.id);
+      setVersionId('');
       const { data: version, error: versionError } = await db.from('inspect_food_safety_plan_versions').insert({
         inspect_organisation_id: organisationId, establishment_id: establishmentId, plan_id: data.id,
         version_number: 1, version_note: 'Versão inicial em rascunho',
@@ -256,7 +262,7 @@ function HACCPPlanEditor() {
           {!selectedPlan ? <Card><CardContent className="p-8 text-sm text-muted-foreground">Selecciona um plano ou cria o primeiro.</CardContent></Card> : <>
             <Card><CardHeader><CardTitle>{selectedPlan.title}</CardTitle></CardHeader><CardContent className="space-y-4">
               <div className="flex flex-wrap items-center gap-2"><Label htmlFor="haccp-version">Versão</Label><Select value={versionId} onValueChange={setVersionId}><SelectTrigger id="haccp-version" className="w-48"><SelectValue placeholder="Seleccionar versão" /></SelectTrigger><SelectContent>{versions.map(v => <SelectItem key={v.id} value={v.id}>v{v.version_number} · {v.status}</SelectItem>)}</SelectContent></Select><span className="text-xs text-muted-foreground">{versions.length} versão(ões)</span></div>
-              {canEdit && <form onSubmit={createVersion} className="flex flex-wrap gap-2 border-t pt-3"><Input className="max-w-md" placeholder="Nota da nova versão (opcional)" value={versionNote} onChange={e => setVersionNote(e.target.value)} maxLength={500} /><Button type="submit" variant="outline" disabled={busy}><Plus className="mr-1 h-4 w-4" />Criar versão seguinte</Button></form>}
+              {canEdit && <form onSubmit={createVersion} className="flex flex-wrap gap-2 border-t pt-3"><Input className="max-w-md" placeholder="Nota da nova versão (opcional)" value={versionNote} onChange={e => setVersionNote(e.target.value)} maxLength={500} /><Button type="submit" variant="outline" disabled={busy || versionsQuery.isLoading}><Plus className="mr-1 h-4 w-4" />Criar versão seguinte</Button></form>}
               <div className="rounded-md bg-muted/40 p-3 text-sm"><History className="mr-2 inline h-4 w-4" />Histórico: as versões são mantidas separadamente. Conteúdo de versões não rascunho não pode ser alterado. Aprovação/publicação ainda não está disponível nesta interface.</div>
             </CardContent></Card>
             {!versionId ? <Card><CardContent className="p-6 text-sm text-muted-foreground">Selecciona uma versão para consultar o conteúdo.</CardContent></Card> : selectedVersion?.status !== 'draft' ? <Card><CardContent className="p-6 text-sm">Esta versão está em estado <strong>{selectedVersion?.status}</strong> e é apenas de consulta.</CardContent></Card> : contentLoading ? <div className="flex justify-center p-8"><Loader2 className="h-6 w-6 animate-spin" /></div> : <Tabs defaultValue="processos" className="space-y-4">
