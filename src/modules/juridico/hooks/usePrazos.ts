@@ -31,8 +31,6 @@ export function usePrazosUrgentes() {
   return useQuery({
     queryKey: ['juridico_prazos_urgentes', limiteStr],
     queryFn: async () => {
-      const { error: alertError } = await supabase.rpc('sincronizar_alertas_prazos_juridicos');
-      if (alertError) throw alertError;
       const { data, error } = await supabase
         .from('juridico_prazos')
         .select('*, juridico_processos(titulo)')
@@ -61,7 +59,6 @@ export function useCreatePrazo(processoId: string) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['juridico_prazos', processoId] });
       qc.invalidateQueries({ queryKey: ['juridico_prazos_urgentes'] });
-      qc.invalidateQueries({ queryKey: ['alertas'] });
       qc.invalidateQueries({ queryKey: ['alertas'] });
     },
   });
