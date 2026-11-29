@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LogOut, Menu, X, Layers, Scale, Sun, Moon, UserCircle,
   Dog, Code, Calendar, BarChart3, HardHat, LifeBuoy, ListChecks, ClipboardCheck,
-  MoreHorizontal, Home
+  MoreHorizontal, Home, FolderOpen, BookOpen, Settings
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -26,6 +26,9 @@ interface AppLayoutProps {
 }
 
 const secondaryItems: NavigationItem[] = [
+  { label: 'Dossiers', href: '/dossiers', icon: FolderOpen },
+  { label: 'Conhecimento', href: '/conhecimento', icon: BookOpen },
+  { label: 'Gestão', href: '/gestao', icon: Settings },
   { label: 'Módulos', href: '/modulos', icon: Layers },
   { label: 'Analytics', href: '/analytics', icon: BarChart3 },
   { label: 'Ajuda e suporte', href: '/ajuda-suporte', icon: LifeBuoy },
