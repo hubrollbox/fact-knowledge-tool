@@ -52,7 +52,7 @@ export function useDeleteActoProcessual(processoId: string) {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['juridico_actos_processuais', processoId] });
-      qc.invalidateQueries({ queryKey: ['juridico_cronologia', processoId] });
+      qc.invalidateQueries({ queryKey: ['juridico_actos_processuais_eventos', processoId] });
     },
   });
 }
