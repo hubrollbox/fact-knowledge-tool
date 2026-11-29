@@ -74,7 +74,6 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
     const peopleByFact = new Map<string, string[]>();
     const documentsByFact = new Map<string, string[]>();
     const factsByDocument = new Map<string, string[]>();
-    const questionTitles = new Map((questoesQuery.data ?? []).map(question => [question.id, question.titulo]));
     const documentsByFact = new Map<string, string[]>();
     const factsByDocument = new Map<string, string[]>();
     (factosDocumentosQuery.data ?? []).forEach(link => {
@@ -135,6 +134,7 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
   });
   const statuses = [...new Set(items.map(item => item.status).filter((value): value is string => !!value))].sort();
   const partesById = new Map((partesQuery.data ?? []).map(parte => [parte.id, parte.nome]));
+  const questionTitles = new Map((questoesQuery.data ?? []).map(question => [question.id, question.titulo]));
   const gaps = useMemo(() => {
     const questionFacts = questaoFactosQuery.data ?? [];
     const questionSources = questaoFontesQuery.data ?? [];
