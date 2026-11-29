@@ -21,12 +21,12 @@ type FAQ = {
 
 const db = supabase as any;
 const modules: { value: ModuleKey; label: string; description: string }[] = [
-  { value: 'core', label: 'FKT Core', description: 'A estrutura comum da plataforma: conta, espaço de trabalho, organização, pesquisa, informação e utilização.' },
-  { value: 'works', label: 'FKT Works', description: 'Diário da obra, visitas, ocorrências, fotografias, análise, decisões e acompanhamento de ações.' },
-  { value: 'lex', label: 'FKT Lex', description: 'Organização de processos jurídicos, partes, factos, documentos, fontes, análise FIRAC e prazos.' },
-  { value: 'vet', label: 'FKT Vet', description: 'Organização de fichas de animais, identificação, histórico sanitário, ninhadas, agenda e alojamento.' },
-  { value: 'dev', label: 'FKT Dev', description: 'Organização de projetos, tarefas técnicas, documentação e decisões de arquitetura.' },
-  { value: 'inspect', label: 'FKT Inspect', description: 'Gestão digital diária do HACCP em restauração: planos, controlos, higienização, receção, rastreabilidade e ações corretivas.' },
+  { value: 'core', label: 'FKT Core', description: 'Âmbito transversal: conta, espaço de trabalho, organização, pesquisa e informação.' },
+  { value: 'works', label: 'FKT Works', description: 'Âmbito: fiscalização de obra, diário, visitas, ocorrências, evidências e acompanhamento de ações.' },
+  { value: 'lex', label: 'FKT Lex', description: 'Âmbito: organização de processos jurídicos, partes, factos, documentos, fontes, análise FIRAC e prazos.' },
+  { value: 'vet', label: 'FKT Vet', description: 'Âmbito: fichas de animais, identificação, histórico sanitário, ninhadas, agenda e alojamento.' },
+  { value: 'dev', label: 'FKT Dev', description: 'Âmbito: projetos, tarefas técnicas, documentação e decisões de arquitetura.' },
+  { value: 'inspect', label: 'FKT Inspect', description: 'Âmbito: gestão diária do HACCP em restauração, incluindo planos, controlos, higienização, receção, rastreabilidade e ações corretivas.' },
 ];
 
 const moduleStyles: Record<ModuleKey, string> = {
@@ -42,6 +42,7 @@ export default function BaseConhecimento() {
   const { user } = useAuth();
   const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [query, setQuery] = useState('');
   const [selectedModule, setSelectedModule] = useState<ModuleKey | 'all'>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -55,9 +56,16 @@ export default function BaseConhecimento() {
       .order('created_at', { ascending: false })
       .then(({ data, error }: { data: FAQ[] | null; error: { message: string } | null }) => {
         if (!active) return;
-        if (error) console.error('Não foi possível carregar a Base de Conhecimento:', error.message);
+        if (error) throw error;
         setFaqs(data ?? []);
-        setLoading(false);
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        console.error('Não foi possível carregar a Base de Conhecimento:', error);
+        setLoadError(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
     return () => { active = false; };
   }, []);
@@ -133,7 +141,12 @@ export default function BaseConhecimento() {
           {categories.map(category => <button key={category} onClick={() => setSelectedCategory(category)} className={'rounded-full border px-3 py-1.5 text-sm ' + (selectedCategory === category ? 'border-primary bg-primary text-primary-foreground' : 'border-input hover:bg-accent')}>{category}</button>)}
         </div>
 
-        {loading ? <div className="rounded-lg border border-border p-8 text-center text-sm text-muted-foreground">A carregar a Base de Conhecimento…</div> : visibleFaqs.length ? (
+        {loading ? <div className="rounded-lg border border-border p-8 text-center text-sm text-muted-foreground">A carregar a Base de Conhecimento…</div> : loadError ? (
+          <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-8 text-center">
+            <p className="font-medium">Não foi possível carregar a Base de Conhecimento.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Tente novamente mais tarde ou contacte o suporte se o problema persistir.</p>
+          </div>
+        ) : visibleFaqs.length ? (
           <div className="divide-y divide-border rounded-lg border border-border bg-card">
             {visibleFaqs.map(faq => <details key={faq.id} className="group p-4 sm:p-5">
               <summary className="flex cursor-pointer list-none items-start justify-between gap-4 font-medium marker:hidden">
