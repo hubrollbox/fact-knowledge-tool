@@ -52,7 +52,10 @@ const moduleNavigation: Record<string, { primary: NavigationItem; shortcut?: Nav
 };
 
 function itemIsActive(pathname: string, item: NavigationItem) {
-  return item.exact ? pathname === item.href : pathname.startsWith(item.href);
+  if (item.href === '/dashboard') return pathname === '/dashboard';
+  if (item.href === '/obras') return pathname.startsWith('/obras') && !pathname.startsWith('/obras/acoes');
+  if (item.href === '/canil') return pathname.startsWith('/canil') && !pathname.startsWith('/canil/agenda');
+  return pathname.startsWith(item.href);
 }
 
 export function AppLayout({ children }: AppLayoutProps) {
