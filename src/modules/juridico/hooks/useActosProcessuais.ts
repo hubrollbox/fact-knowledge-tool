@@ -57,3 +57,17 @@ export function useDeleteActoProcessual(processoId: string) {
     },
   });
 }
+
+export function useUpdateActoProcessual(processoId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...updates }: Partial<Pick<ActoProcessual, 'tipo' | 'titulo' | 'descricao' | 'data_acto' | 'data_notificacao' | 'referencia' | 'parte_id' | 'documento_id' | 'prazo_id'>> & { id: string }) => {
+      const { data, error } = await supabase.from('juridico_actos_processuais')
+        .update(updates).eq('id', id).eq('processo_id', processoId).select().maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('Não tem permissões para actualizar este acto');
+      return data;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['juridico_actos_processuais', processoId] }),
+  });
+}
