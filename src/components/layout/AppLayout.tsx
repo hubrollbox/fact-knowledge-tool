@@ -232,7 +232,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
       <nav aria-label="Navegação rápida" className={cn(
         'fixed inset-x-0 bottom-0 z-30 grid border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] shadow-lg backdrop-blur md:hidden',
-        `grid-cols-${mobileItems.length + 1}`
+        mobileItems.length === 3 ? 'grid-cols-4' : 'grid-cols-3'
       )}>
         {mobileItems.map(item => (
           <NavLink key={item.href} to={item.href} end={item.exact} className={linkClass(item, true)}>
