@@ -209,3 +209,81 @@ A proposta de migração cria:
 A migração inclui RLS e privilégios separados. Os custos internos exigem pertença com capacidade de escrita e perfil Empreiteiro. As taxas de IVA são geridas apenas pelo Administrador Global. As operações de escrita do domínio orçamental permanecem bloqueadas até serem implementadas RPCs transaccionais.
 
 **Ainda não incluído:** CRUD, cálculo decimal no servidor, submissão/aprovação, versionamento imutável, importação Excel/PDF, medições, relatórios e interface. Os testes pgTAP estão escritos, mas necessitam de execução e validação. A migração não foi aplicada à BD.
+
+
+## 10. Contrato transaccional proposto para a primeira API
+
+Esta secção prepara a implementação das RPCs. Não significa que as funções já existam.
+
+### 10.1 Criação de orçamento e primeira versão
+
+`public.create_works_budget(p_obra_id, p_titulo, p_tipo, p_modo_preco, p_taxa_iva_id, p_linhas)`
+
+- Exige sessão autenticada e `private.obras_can_write(workspace_id)` para a obra.
+- Obtém `workspace_id` a partir de `public.obras`; nunca o aceita do cliente.
+- Define autor com `auth.uid()`.
+- Cria cabeçalho, versão 1, linhas, totais e evento inicial numa única transacção.
+- Recebe apenas dados de entrada comercial; ignora/rejeita quaisquer campos calculados, actor, estado ou totais fornecidos no JSON.
+- Rejeita lista vazia, descrições em branco, ordem repetida, campos incompatíveis com o tipo de linha e referências de IVA inexistentes/inactivas/fora da vigência.
+- Devolve identificadores e totais calculados pelo servidor.
+
+### 10.2 Edição de rascunho
+
+`public.save_works_budget_draft(p_orcamento_id, p_versao_id, p_cabecalho, p_linhas)`
+
+- Só altera versões em estado `rascunho`; bloqueia versões submetidas, pendentes, aprovadas, rejeitadas ou substituídas.
+- Confirma que orçamento, versão e obra pertencem ao mesmo workspace e que o actor tem permissão de escrita.
+- Substitui atomicamente as linhas do rascunho, recalcula todas as linhas e totais e regista diferenças no evento.
+- Custos internos são gravados por operação separada e apenas por membro autorizado com perfil Empreiteiro.
+- Não aceita totais calculados pelo cliente.
+
+### 10.3 Submissão
+
+`public.submit_works_budget_version(p_versao_id)`
+
+- Só aceita rascunho não vazio.
+- Confirma que existe aprovador designado para a obra.
+- Recalcula novamente as linhas e totais antes da transição.
+- Altera o estado para `pendente_aprovacao`, regista actor/data e cria pedido pendente.
+- Não permite submissão por utilizador sem permissão de escrita.
+
+### 10.4 Decisão
+
+`public.decide_works_budget_approval(p_aprovacao_id, p_decisao, p_observacao)`
+
+- Só aceita `aprovado` ou `rejeitado` e um pedido ainda pendente.
+- Exige que `auth.uid()` seja o aprovador designado naquele momento e tenha permissão de escrita no workspace.
+- Regista actor e timestamp a partir do servidor; não aceita estes valores do cliente.
+- Actualiza estado da versão e, em caso de aprovação, o `approved_version_id` do orçamento na mesma transacção.
+- A decisão anterior não é editada nem apagada; eventos e aprovações mantêm-se consultáveis.
+- A aprovação no FKT é um registo de decisão declarada, não assinatura electrónica.
+
+### 10.5 Cálculo por linha
+
+Para cada linha, o servidor resolve a taxa e o modo de preço da linha; quando não definidos, herda os valores da versão. A taxa seleccionada tem de existir e estar vigente na data de referência da versão.
+
+- Quantitativa: valor bruto de entrada = quantidade × preço unitário.
+- Verba global: valor bruto de entrada = valor global.
+- Desconto: percentagem ou valor fixo, nunca ambos; não pode exceder o valor bruto.
+- Preço sem IVA: base tributável = arredondamento a 2 casas de (valor de entrada − desconto); IVA = arredondamento a 2 casas de (base × taxa / 100); total = base + IVA.
+- Preço com IVA: total bruto após desconto é preservado a 2 casas; base = arredondamento a 2 casas de (total bruto / (1 + taxa / 100)); IVA = total bruto − base. Esta regra preserva o preço final introduzido ao cêntimo.
+- O arredondamento usa `numeric` e `round(..., 2)` em PostgreSQL, sem `float`/`double precision`.
+- Totais da versão são a soma dos valores já arredondados por linha.
+
+### 10.6 Concorrência e idempotência
+
+- As RPCs de escrita bloqueiam a linha do orçamento/versão com `FOR UPDATE` antes de alterar estado ou linhas.
+- A submissão e a decisão verificam o estado actual depois do bloqueio, impedindo duplo clique e decisões concorrentes.
+- A criação não é idempotente por omissão; se a interface precisar de retry seguro, deverá enviar uma chave de idempotência persistida e única.
+- A política para várias edições enquanto já existe aprovação pendente permanece por decidir; até essa decisão, a API deve rejeitar nova submissão/edição material enquanto existir pedido pendente, em vez de cancelar ou reescrever silenciosamente o pedido anterior.
+
+### 10.7 Segurança da implementação
+
+- Preferir `SECURITY INVOKER`; fixar `search_path` em funções e qualificar objectos.
+- Revogar `EXECUTE` de `PUBLIC` e `anon`; conceder apenas a `authenticated`.
+- Usar `auth.uid()` e as funções canónicas `private.obras_can_write` / `private.obras_can_read`.
+- Não criar RPC pública `SECURITY DEFINER` para contornar RLS.
+- As tabelas de orçamento continuam sem escrita directa; apenas as RPCs aprovadas recebem privilégios específicos.
+- Os testes devem cobrir isolamento entre workspaces, membro sem escrita, aprovador não designado, submissão sem aprovador, dupla decisão, versão imutável, taxa fora de vigência, desconto excessivo, cálculo com/sem IVA, verba global, arredondamento e atomicidade em falha intermédia.
+
+**Ponto de bloqueio:** a migração de fundação na PR #211 ainda usa a versão `20261129130000`, já ocupada por uma migração Inspect na `main`. É necessário gerar uma versão de migração única com a Supabase CLI e reconciliar a branch antes de acrescentar e testar as RPCs. Não aplicar nada à BD remota.
