@@ -78,11 +78,16 @@ export default function BaseConhecimento() {
 
   const moduleFaqs = useMemo(() => faqs.filter(faq => selectedModule === 'all' || faq.module === selectedModule), [faqs, selectedModule]);
   const categories = useMemo(() => Array.from(new Set(moduleFaqs.map(faq => faq.category))).sort((a, b) => a.localeCompare(b, 'pt-PT')), [moduleFaqs]);
-  const visibleFaqs = useMemo(() => moduleFaqs.filter(faq => {
-    const matchesCategory = selectedCategory === 'all' || faq.category === selectedCategory;
-    const haystack = (faq.question + ' ' + faq.answer + ' ' + faq.category + ' ' + moduleName(faq.module)).toLocaleLowerCase('pt-PT');
-    return matchesCategory && haystack.includes(query.trim().toLocaleLowerCase('pt-PT'));
-  }), [moduleFaqs, selectedCategory, query]);
+  const visibleFaqs = useMemo(() => {
+    const terms = query.trim().toLocaleLowerCase('pt-PT').split(/\\s+/).filter(Boolean);
+    return moduleFaqs.filter(faq => {
+      const matchesCategory = selectedCategory === 'all' || faq.category === selectedCategory;
+      const haystack = (faq.question + ' ' + faq.answer + ' ' + faq.category + ' ' + moduleName(faq.module)).toLocaleLowerCase('pt-PT');
+      return matchesCategory && terms.every(term => haystack.includes(term));
+    });
+  }, [moduleFaqs, selectedCategory, query]);
+
+  const hasContext = Boolean(query.trim()) || selectedModule !== 'all';
 
   const selectModule = (value: ModuleKey | 'all') => {
     setSelectedModule(value);
@@ -131,20 +136,26 @@ export default function BaseConhecimento() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <h2 className="text-lg font-semibold">{query.trim() ? 'Resultados da pesquisa' : selectedModule === 'all' ? 'Todos os assuntos' : moduleName(selectedModule)}</h2>
-            <p className="text-sm text-muted-foreground">{visibleFaqs.length} {visibleFaqs.length === 1 ? 'artigo encontrado' : 'artigos encontrados'}</p>
+            <p className="text-sm text-muted-foreground">{hasContext ? `${visibleFaqs.length} ${visibleFaqs.length === 1 ? 'artigo encontrado' : 'artigos encontrados'}` : 'Pesquise uma dúvida ou escolha uma área para consultar o respetivo manual.'}</p>
           </div>
           {(selectedModule !== 'all' || selectedCategory !== 'all' || query.trim()) && <button className="inline-flex min-h-9 items-center gap-2 self-start rounded-md border border-input px-3 py-2 text-sm hover:bg-accent" onClick={() => { selectModule('all'); setQuery(''); }}><ArrowLeft className="h-4 w-4" /> Ver toda a base</button>}
         </div>
 
         <div className="flex flex-wrap gap-2">
           <button onClick={() => setSelectedCategory('all')} className={'rounded-full border px-3 py-1.5 text-sm ' + (selectedCategory === 'all' ? 'border-primary bg-primary text-primary-foreground' : 'border-input hover:bg-accent')}>Todos os assuntos</button>
-          {categories.map(category => <button key={category} onClick={() => setSelectedCategory(category)} className={'rounded-full border px-3 py-1.5 text-sm ' + (selectedCategory === category ? 'border-primary bg-primary text-primary-foreground' : 'border-input hover:bg-accent')}>{category}</button>)}
+          {hasContext && categories.map(category => <button key={category} onClick={() => setSelectedCategory(category)} className={'rounded-full border px-3 py-1.5 text-sm ' + (selectedCategory === category ? 'border-primary bg-primary text-primary-foreground' : 'border-input hover:bg-accent')}>{category}</button>)}
         </div>
 
         {loading ? <div className="rounded-lg border border-border p-8 text-center text-sm text-muted-foreground">A carregar a Base de Conhecimento…</div> : loadError ? (
           <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-8 text-center">
             <p className="font-medium">Não foi possível carregar a Base de Conhecimento.</p>
             <p className="mt-1 text-sm text-muted-foreground">Tente novamente mais tarde ou contacte o suporte se o problema persistir.</p>
+          </div>
+        ) : !hasContext ? (
+          <div className="rounded-lg border border-dashed border-border p-8 text-center">
+            <Search className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
+            <p className="font-medium">O que pretende saber?</p>
+            <p className="mt-1 text-sm text-muted-foreground">Escreva uma pergunta ou escolha uma área acima. Mostraremos apenas os artigos relacionados com a sua pesquisa ou seleção.</p>
           </div>
         ) : visibleFaqs.length ? (
           <div className="divide-y divide-border rounded-lg border border-border bg-card">
