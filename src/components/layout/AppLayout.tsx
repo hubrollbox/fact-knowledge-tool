@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertasBadge } from '@/components/AlertasBadge';
 import { Footer } from '@/components/layout/Footer';
 import { GlobalSearch } from '@/components/search/GlobalSearch';
@@ -131,7 +132,7 @@ interface AppLayoutProps {
 
 export function AppLayout({ children }: AppLayoutProps) {
   const { user, signOut } = useAuth();
-  const { moduloSlug, moduloActivo } = useModuloActivo();
+  const { workspace, workspaceChoices, setWorkspace, moduloSlug, moduloActivo } = useModuloActivo();
   const dynamicNavItems: NavItem[] = [
     ...navItems,
     ...(moduloSlug === 'juridico'
@@ -306,6 +307,18 @@ export function AppLayout({ children }: AppLayoutProps) {
           <div className="flex-1" />
           <GlobalSearch />
 
+          {workspaceChoices.length > 1 && workspace && (
+            <Select value={workspace.id} onValueChange={(value) => { void setWorkspace(value); }}>
+              <SelectTrigger className="hidden h-9 w-[190px] md:flex" aria-label="Workspace activo">
+                <SelectValue placeholder="Workspace" />
+              </SelectTrigger>
+              <SelectContent align="end">
+                {workspaceChoices.map((choice) => (
+                  <SelectItem key={choice.id} value={choice.id}>{choice.name || 'Workspace sem nome'}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
           {moduloActivo && (
             <Button asChild variant="outline" size="sm" className="hidden max-w-[150px] md:flex">
               <Link to="/modulos" title="Alterar módulo activo">
