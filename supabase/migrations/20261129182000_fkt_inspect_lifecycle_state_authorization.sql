@@ -228,6 +228,28 @@ BEGIN
 END;
 $function$;
 
+-- Managers and HACCP-responsibles retain access to membership history when
+-- operational access is suspended; Core owner/admin retain their existing view.
+DROP POLICY IF EXISTS inspect_establishment_memberships_select
+  ON public.inspect_establishment_memberships;
+CREATE POLICY inspect_establishment_memberships_select
+  ON public.inspect_establishment_memberships
+  FOR SELECT TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1
+      FROM public.inspect_organisations io
+      WHERE io.id = inspect_establishment_memberships.inspect_organisation_id
+        AND (
+          private.workspace_role_for_current_user(io.workspace_id) IN ('owner', 'admin')
+          OR private.inspect_can_read_establishment_history(
+            inspect_establishment_memberships.inspect_organisation_id,
+            inspect_establishment_memberships.establishment_id
+          )
+        )
+    )
+  );
+
 -- Establishment configuration: management may inspect history; staff only while active.
 DROP POLICY IF EXISTS inspect_areas_select ON public.inspect_areas;
 CREATE POLICY inspect_areas_select ON public.inspect_areas
