@@ -1,6 +1,6 @@
 # FKT Inspect — dicionário físico de dados (proposta para aprovação)
 
-**Estado:** proposta técnica detalhada; a primeira implementação física de monitorização está na PR #208, ainda não integrada nem aplicada em produção. O restante dicionário continua candidato e não constitui DDL aprovado.  
+**Estado:** proposta técnica detalhada; a primeira implementação física de monitorização foi integrada na `main` pela PR #208, mas a respectiva migração ainda não foi aplicada à BD remota. A higienização está em revisão na PR #210. O restante dicionário continua candidato e não constitui DDL aprovado.  
 **Âmbito:** gestão HACCP operacional de um estabelecimento de restauração, com auditorias integradas.  
 **Regra de segurança:** não aplicar propostas à BD remota sem revisão do esquema Core, RLS/GRANT, migrações locais, pgTAP e autorização explícita.
 
