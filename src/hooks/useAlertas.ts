@@ -15,8 +15,6 @@ export function useAlertas() {
     queryKey: ['alertas', workspaceId],
     queryFn: async () => {
       if (!workspaceId || !user?.id) return [] as Alerta[];
-      const { error: syncError } = await supabase.rpc('sincronizar_alertas_prazos_juridicos');
-      if (syncError) throw syncError;
       const { data, error } = await supabase
         .from('alertas')
         .select('*')
