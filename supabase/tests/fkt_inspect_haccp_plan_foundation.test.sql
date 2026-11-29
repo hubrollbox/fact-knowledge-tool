@@ -89,10 +89,10 @@ SELECT ok(
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000002',true);
 SELECT lives_ok(
- $q$$ INSERT INTO public.inspect_establishment_memberships (inspect_organisation_id,establishment_id,user_id,role)
+ $q$ INSERT INTO public.inspect_establishment_memberships (inspect_organisation_id,establishment_id,user_id,role)
     SELECT io.id,e.id,'a2000000-0000-4000-8000-000000000003','manager'
     FROM public.inspect_organisations io JOIN public.inspect_establishments e ON e.inspect_organisation_id=io.id
-    WHERE io.workspace_id='b2000000-0000-4000-8000-000000000001' $q$$,
+    WHERE io.workspace_id='b2000000-0000-4000-8000-000000000001' $q$,
  'Admin atribui gerente'
 );
 RESET ROLE;
@@ -100,25 +100,25 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000003',true);
 SELECT lives_ok(
- $q$$ INSERT INTO public.inspect_establishment_memberships (inspect_organisation_id,establishment_id,user_id,role)
+ $q$ INSERT INTO public.inspect_establishment_memberships (inspect_organisation_id,establishment_id,user_id,role)
     SELECT io.id,e.id,'a2000000-0000-4000-8000-000000000004','haccp_responsible'
     FROM public.inspect_organisations io JOIN public.inspect_establishments e ON e.inspect_organisation_id=io.id
-    WHERE io.workspace_id='b2000000-0000-4000-8000-000000000001' $q$$,
+    WHERE io.workspace_id='b2000000-0000-4000-8000-000000000001' $q$,
  'Gerente atribui responsável HACCP'
 );
 SELECT lives_ok(
- $q$$ INSERT INTO public.inspect_establishment_memberships (inspect_organisation_id,establishment_id,user_id,role)
+ $q$ INSERT INTO public.inspect_establishment_memberships (inspect_organisation_id,establishment_id,user_id,role)
     SELECT io.id,e.id,'a2000000-0000-4000-8000-000000000005','staff'
     FROM public.inspect_organisations io JOIN public.inspect_establishments e ON e.inspect_organisation_id=io.id
-    WHERE io.workspace_id='b2000000-0000-4000-8000-000000000001' $q$$,
+    WHERE io.workspace_id='b2000000-0000-4000-8000-000000000001' $q$,
  'Gerente atribui colaborador'
 );
 
 SELECT lives_ok(
- $q$q$ SELECT public.inspect_create_haccp_plan(io.id,e.id,'HACCP-01','Plano HACCP',
+ $q$ SELECT public.inspect_create_haccp_plan(io.id,e.id,'HACCP-01','Plano HACCP',
        'Preparação e conservação de alimentos no estabelecimento')
     FROM public.inspect_organisations io JOIN public.inspect_establishments e ON e.inspect_organisation_id=io.id
-    WHERE io.workspace_id='b2000000-0000-4000-8000-000000000001' $q$q$,
+    WHERE io.workspace_id='b2000000-0000-4000-8000-000000000001' $q$,
  'Gerente cria plano e primeira versão na mesma transacção'
 );
 SELECT is(
@@ -127,55 +127,55 @@ SELECT is(
  1, 'A criação atómica produz exactamente uma versão inicial'
 );
 SELECT lives_ok(
- $q$$ INSERT INTO public.inspect_processes (inspect_organisation_id,establishment_id,plan_id,plan_version_id,code,name)
+ $q$ INSERT INTO public.inspect_processes (inspect_organisation_id,establishment_id,plan_id,plan_version_id,code,name)
     SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,'RECEPCAO','Recepção de matérias-primas'
     FROM public.inspect_food_safety_plans p JOIN public.inspect_food_safety_plan_versions v ON v.plan_id=p.id
-    WHERE p.plan_code='HACCP-01' $q$$,
+    WHERE p.plan_code='HACCP-01' $q$,
  'Gerente cria processo na versão em rascunho'
 );
 SELECT lives_ok(
- $q$$ INSERT INTO public.inspect_process_steps (inspect_organisation_id,establishment_id,plan_id,plan_version_id,process_id,step_code,name)
+ $q$ INSERT INTO public.inspect_process_steps (inspect_organisation_id,establishment_id,plan_id,plan_version_id,process_id,step_code,name)
     SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,pr.id,'RECEPCAO-01','Receber produto'
     FROM public.inspect_food_safety_plans p
     JOIN public.inspect_food_safety_plan_versions v ON v.plan_id=p.id
     JOIN public.inspect_processes pr ON pr.plan_version_id=v.id AND pr.code='RECEPCAO'
-    WHERE p.plan_code='HACCP-01' $q$$,
+    WHERE p.plan_code='HACCP-01' $q$,
  'Gerente cria etapa do processo'
 );
 SELECT lives_ok(
- $q$$ INSERT INTO public.inspect_hazards (inspect_organisation_id,establishment_id,plan_id,plan_version_id,process_step_id,hazard_category,description,severity_basis,likelihood_basis,risk_assessment,significance_decision,decision_justification)
+ $q$ INSERT INTO public.inspect_hazards (inspect_organisation_id,establishment_id,plan_id,plan_version_id,process_step_id,hazard_category,description,severity_basis,likelihood_basis,risk_assessment,significance_decision,decision_justification)
     SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,st.id,'biological','Perigo biológico identificado no processo','Impacto potencial avaliado','Probabilidade avaliada','Avaliação documentada','significant',NULL
     FROM public.inspect_food_safety_plans p
     JOIN public.inspect_food_safety_plan_versions v ON v.plan_id=p.id
     JOIN public.inspect_process_steps st ON st.plan_version_id=v.id
-    WHERE p.plan_code='HACCP-01' $q$$,
+    WHERE p.plan_code='HACCP-01' $q$,
  'Gerente regista perigo'
 );
 SELECT lives_ok(
- $q$$ INSERT INTO public.inspect_control_measures (inspect_organisation_id,establishment_id,plan_id,plan_version_id,hazard_id,measure_type,description,responsible_role,verification_method)
+ $q$ INSERT INTO public.inspect_control_measures (inspect_organisation_id,establishment_id,plan_id,plan_version_id,hazard_id,measure_type,description,responsible_role,verification_method)
     SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,h.id,'operational_prerequisite','Procedimento definido pelo estabelecimento','Responsável operacional','Verificação documentada'
     FROM public.inspect_food_safety_plans p
     JOIN public.inspect_food_safety_plan_versions v ON v.plan_id=p.id
     JOIN public.inspect_hazards h ON h.plan_version_id=v.id
-    WHERE p.plan_code='HACCP-01' $q$$,
+    WHERE p.plan_code='HACCP-01' $q$,
  'Gerente define medida de controlo'
 );
 SELECT lives_ok(
- $q$$ INSERT INTO public.inspect_control_parameters (inspect_organisation_id,establishment_id,plan_id,plan_version_id,control_measure_id,parameter_code,parameter_name,comparison_operator,lower_value,unit_code,limit_class,source_reference)
+ $q$ INSERT INTO public.inspect_control_parameters (inspect_organisation_id,establishment_id,plan_id,plan_version_id,control_measure_id,parameter_code,parameter_name,comparison_operator,lower_value,unit_code,limit_class,source_reference)
     SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,m.id,'PARAM-01','Parâmetro validado','gte',0,'C','validated_plan','Procedimento validado pelo estabelecimento'
     FROM public.inspect_food_safety_plans p
     JOIN public.inspect_food_safety_plan_versions v ON v.plan_id=p.id
     JOIN public.inspect_control_measures m ON m.plan_version_id=v.id
-    WHERE p.plan_code='HACCP-01' $q$$,
+    WHERE p.plan_code='HACCP-01' $q$,
  'Gerente define parâmetro com unidade e classificação de origem'
 );
 SELECT lives_ok(
- $q$q$ UPDATE public.inspect_food_safety_plan_versions SET valid_from = clock_timestamp() WHERE version_number = 1 $q$q$,
+ $q$ UPDATE public.inspect_food_safety_plan_versions SET valid_from = clock_timestamp() WHERE version_number = 1 $q$,
  'Gerente define início de vigência antes da revisão'
 );
 RESET ROLE;
 SELECT throws_ok(
- $q$$ UPDATE public.inspect_food_safety_plan_versions SET status='published' WHERE version_number=1 $q$$,
+ $q$ UPDATE public.inspect_food_safety_plan_versions SET status='published' WHERE version_number=1 $q$,
  '23514', NULL, 'O trigger impede a publicação directa sem fluxo transaccional'
 );
 
@@ -184,10 +184,10 @@ SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000004'
 SELECT is((SELECT count(*)::integer FROM public.inspect_food_safety_plans),1,
  'Responsável HACCP pode consultar o plano');
 SELECT lives_ok(
- $q$$ INSERT INTO public.inspect_processes (inspect_organisation_id,establishment_id,plan_id,plan_version_id,code,name)
+ $q$ INSERT INTO public.inspect_processes (inspect_organisation_id,establishment_id,plan_id,plan_version_id,code,name)
     SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,'ARMAZENAMENTO','Armazenamento'
     FROM public.inspect_food_safety_plans p JOIN public.inspect_food_safety_plan_versions v ON v.plan_id=p.id
-    WHERE p.plan_code='HACCP-01' $q$$,
+    WHERE p.plan_code='HACCP-01' $q$,
  'Responsável HACCP pode editar o conteúdo do plano'
 );
 RESET ROLE;
@@ -197,10 +197,10 @@ SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000005'
 SELECT is((SELECT count(*)::integer FROM public.inspect_food_safety_plans),1,
  'Colaborador pode consultar o plano');
 SELECT throws_ok(
- $q$$ INSERT INTO public.inspect_processes (inspect_organisation_id,establishment_id,plan_id,plan_version_id,code,name)
+ $q$ INSERT INTO public.inspect_processes (inspect_organisation_id,establishment_id,plan_id,plan_version_id,code,name)
     SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,'PROIBIDO','Não autorizado'
     FROM public.inspect_food_safety_plans p JOIN public.inspect_food_safety_plan_versions v ON v.plan_id=p.id
-    WHERE p.plan_code='HACCP-01' $q$$,
+    WHERE p.plan_code='HACCP-01' $q$,
  '42501', NULL, 'Colaborador não pode alterar o plano HACCP'
 );
 RESET ROLE;
@@ -212,13 +212,13 @@ SELECT is((SELECT count(*)::integer FROM public.inspect_food_safety_plans),0,
 RESET ROLE;
 
 SELECT throws_ok(
- $q$$ INSERT INTO public.inspect_process_steps
+ $q$ INSERT INTO public.inspect_process_steps
       (inspect_organisation_id,establishment_id,plan_id,plan_version_id,process_id,step_code,name)
     SELECT p.inspect_organisation_id,p.establishment_id,gen_random_uuid(),v.id,pr.id,'CROSS-PLAN-UNIQUE','Relação inválida'
     FROM public.inspect_processes pr
     JOIN public.inspect_food_safety_plan_versions v ON v.id=pr.plan_version_id
     JOIN public.inspect_food_safety_plans p ON p.id=pr.plan_id
-    WHERE p.plan_code='HACCP-01' AND pr.code='RECEPCAO' $q$$,
+    WHERE p.plan_code='HACCP-01' AND pr.code='RECEPCAO' $q$,
  '23503', NULL,
  'A FK composta impede associar conteúdo a outro plano da mesma versão'
 );
@@ -227,17 +227,17 @@ SELECT throws_ok(
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000003',true);
 SELECT lives_ok(
- $q$q$ SELECT public.inspect_submit_haccp_version(v.id)
+ $q$ SELECT public.inspect_submit_haccp_version(v.id)
     FROM public.inspect_food_safety_plan_versions v
     JOIN public.inspect_food_safety_plans p ON p.id=v.plan_id
-    WHERE p.plan_code='HACCP-01' $q$q$,
+    WHERE p.plan_code='HACCP-01' $q$,
  'Gerente submete a versão completa para revisão'
 );
 SELECT throws_ok(
- $q$q$ SELECT public.inspect_approve_publish_haccp_version(v.id)
+ $q$ SELECT public.inspect_approve_publish_haccp_version(v.id)
     FROM public.inspect_food_safety_plan_versions v
     JOIN public.inspect_food_safety_plans p ON p.id=v.plan_id
-    WHERE p.plan_code='HACCP-01' $q$q$,
+    WHERE p.plan_code='HACCP-01' $q$,
  '42501', NULL, 'O autor da versão não pode aprovar a sua própria submissão'
 );
 SELECT is(
@@ -249,10 +249,10 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000004',true);
 SELECT lives_ok(
- $q$q$ SELECT public.inspect_approve_publish_haccp_version(v.id)
+ $q$ SELECT public.inspect_approve_publish_haccp_version(v.id)
     FROM public.inspect_food_safety_plan_versions v
     JOIN public.inspect_food_safety_plans p ON p.id=v.plan_id
-    WHERE p.plan_code='HACCP-01' $q$q$,
+    WHERE p.plan_code='HACCP-01' $q$,
  'Responsável HACCP distinto do autor aprova e publica transaccionalmente'
 );
 SELECT is(
@@ -276,17 +276,17 @@ SELECT is(
 );
 RESET ROLE;
 SELECT throws_ok(
- $q$q$ UPDATE public.inspect_processes SET name='Alteração indevida' WHERE code='RECEPCAO' $q$q$,
+ $q$ UPDATE public.inspect_processes SET name='Alteração indevida' WHERE code='RECEPCAO' $q$,
  '23514', NULL, 'O conteúdo de uma versão publicada é imutável'
 );
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000003',true);
 SELECT lives_ok(
- $q$q$ SELECT public.inspect_create_haccp_version(
+ $q$ SELECT public.inspect_create_haccp_version(
       (SELECT id FROM public.inspect_food_safety_plans WHERE plan_code='HACCP-01'),
       'Revisão anual'
-    ) $q$q$,
+    ) $q$,
  'Gerente cria nova versão a partir da versão publicada'
 );
 SELECT is(
@@ -311,12 +311,12 @@ SELECT ok(
  'A nova versão clona processos, etapas, perigos, medidas e parâmetros'
 );
 SELECT lives_ok(
- $q$q$ UPDATE public.inspect_food_safety_plan_versions SET valid_from = clock_timestamp() WHERE version_number = 2 $q$q$,
+ $q$ UPDATE public.inspect_food_safety_plan_versions SET valid_from = clock_timestamp() WHERE version_number = 2 $q$,
  'Gerente define a vigência da segunda versão'
 );
 SELECT lives_ok(
- $q$q$ SELECT public.inspect_submit_haccp_version(id)
-    FROM public.inspect_food_safety_plan_versions WHERE version_number=2 $q$q$,
+ $q$ SELECT public.inspect_submit_haccp_version(id)
+    FROM public.inspect_food_safety_plan_versions WHERE version_number=2 $q$,
  'Gerente submete a segunda versão para revisão'
 );
 RESET ROLE;
@@ -324,8 +324,8 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000004',true);
 SELECT lives_ok(
- $q$q$ SELECT public.inspect_approve_publish_haccp_version(id)
-    FROM public.inspect_food_safety_plan_versions WHERE version_number=2 $q$q$,
+ $q$ SELECT public.inspect_approve_publish_haccp_version(id)
+    FROM public.inspect_food_safety_plan_versions WHERE version_number=2 $q$,
  'Responsável HACCP aprova e publica a segunda versão'
 );
 SELECT is(
@@ -360,10 +360,10 @@ SELECT ok((SELECT count(*) FROM public.inspect_food_safety_plans)>0,
 SELECT ok((SELECT count(*) FROM public.inspect_food_safety_plan_versions)>0,
  'Gerente consulta versões HACCP históricas com organização suspensa');
 SELECT throws_ok(
- $q$q$ SELECT public.inspect_create_haccp_version((SELECT id FROM public.inspect_food_safety_plans LIMIT 1),'não deve criar') $q$,
+ $q$ SELECT public.inspect_create_haccp_version((SELECT id FROM public.inspect_food_safety_plans LIMIT 1),'não deve criar') $q$,
  '42501',NULL,'Organização suspensa bloqueia criação de versão HACCP');
 SELECT throws_ok(
- $q$q$ SELECT public.inspect_approve_publish_haccp_version((SELECT id FROM public.inspect_food_safety_plan_versions WHERE version_number=2 LIMIT 1)) $q$,
+ $q$ SELECT public.inspect_approve_publish_haccp_version((SELECT id FROM public.inspect_food_safety_plan_versions WHERE version_number=2 LIMIT 1)) $q$,
  '42501',NULL,'Organização suspensa bloqueia aprovação/publicação HACCP');
 RESET ROLE;
 SET LOCAL ROLE authenticated;
@@ -386,10 +386,10 @@ SELECT ok((SELECT count(*) FROM public.inspect_food_safety_plans)>0,
 SELECT ok((SELECT count(*) FROM public.inspect_food_safety_plan_versions)>0,
  'Gerente consulta versões HACCP históricas com estabelecimento inactivo');
 SELECT throws_ok(
- $q$q$ SELECT public.inspect_create_haccp_version((SELECT id FROM public.inspect_food_safety_plans LIMIT 1),'não deve criar') $q$,
+ $q$ SELECT public.inspect_create_haccp_version((SELECT id FROM public.inspect_food_safety_plans LIMIT 1),'não deve criar') $q$,
  '42501',NULL,'Estabelecimento inactivo bloqueia criação de versão HACCP');
 SELECT throws_ok(
- $q$q$ SELECT public.inspect_approve_publish_haccp_version((SELECT id FROM public.inspect_food_safety_plan_versions WHERE version_number=2 LIMIT 1)) $q$,
+ $q$ SELECT public.inspect_approve_publish_haccp_version((SELECT id FROM public.inspect_food_safety_plan_versions WHERE version_number=2 LIMIT 1)) $q$,
  '42501',NULL,'Estabelecimento inactivo bloqueia aprovação/publicação HACCP');
 RESET ROLE;
 SET LOCAL ROLE authenticated;
