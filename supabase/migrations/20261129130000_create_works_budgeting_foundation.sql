@@ -269,8 +269,11 @@ GRANT SELECT ON TABLE
   public.obras_orcamento_versoes, public.obras_orcamento_linhas, public.obras_orcamento_custos,
   public.obras_orcamento_aprovacoes, public.obras_orcamento_eventos
 TO authenticated;
+GRANT INSERT, UPDATE, DELETE ON TABLE
+  public.obras_taxas_iva, public.obras_perfis_profissionais, public.obras_orcamento_aprovadores
+TO authenticated;
 GRANT ALL ON TABLE
-  public.obras_taxas_iva, public.obras_perfis_profissionais, public.obras_orcamentos,
+  public.obras_taxas_iva, public.obras_perfis_profissionais, public.obras_orcamento_aprovadores, public.obras_orcamentos,
   public.obras_orcamento_versoes, public.obras_orcamento_linhas, public.obras_orcamento_custos,
   public.obras_orcamento_aprovacoes, public.obras_orcamento_eventos
 TO service_role;
