@@ -291,18 +291,6 @@ export default function AjudaSuporte() {
           {query.trim() === '' && moduleFilter === 'all' ? (
             <div className="mx-auto max-w-3xl space-y-8">
               <div className="space-y-3">
-                <h3 className="text-base font-semibold">Primeiros passos</h3>
-                <div className="divide-y divide-border rounded-lg border border-border bg-card">
-                  {faqs.filter(faq => faq.is_published && faq.module === 'core' && ['Conhecer o FKT','Acesso','Conta','Pesquisa','Ajuda e Suporte'].includes(faq.category)).slice(0,6).map(faq => (
-                    <details key={faq.id} className="group p-4">
-                      <summary className="flex cursor-pointer list-none items-start justify-between gap-4 font-medium marker:hidden"><span>{faq.question}</span><span className="shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true">⌄</span></summary>
-                      <div className="mt-3 whitespace-pre-wrap border-t border-border pt-3 text-sm leading-7 text-muted-foreground">{faq.answer}</div>
-                    </details>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-3">
                 <h3 className="text-base font-semibold">Ajuda sobre as ferramentas do FKT</h3>
                 <p className="text-sm text-muted-foreground">Quando já souber o que pretende fazer, consulte as orientações da ferramenta correspondente.</p>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
