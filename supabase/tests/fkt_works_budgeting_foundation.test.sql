@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(28);
+SELECT plan(32);
 
 SELECT has_table('public','obras_taxas_iva','VAT configuration table exists');
 SELECT has_table('public','obras_perfis_profissionais','Per-work professional profiles exist');
@@ -51,14 +51,25 @@ SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamentos_ob
  'Budget is constrained to its work and workspace');
 SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamento_versoes_orcamento_fkey'),
  'Version is constrained to its parent budget and workspace');
+SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamento_versoes_previous_fkey'
+ AND pg_get_constraintdef(oid) LIKE '%orcamento_id%'),
+ 'Previous version must belong to the same budget');
+SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamentos_current_version_fkey'
+ AND pg_get_constraintdef(oid) LIKE '%orcamento_id%'),
+ 'Current version must belong to the same budget');
+SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamentos_approved_version_fkey'
+ AND pg_get_constraintdef(oid) LIKE '%orcamento_id%'),
+ 'Approved version must belong to the same budget');
 SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamento_linhas_versao_fkey'),
  'Line is constrained to its version and workspace');
 SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamento_custos_linha_fkey'),
  'Internal cost is constrained to its budget line');
-SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamento_aprovacoes_version_fkey'),
- 'Approval is constrained to its budget version');
-SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamento_eventos_version_fkey'),
- 'Audit event is constrained to its budget version');
+SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamento_aprovacoes_version_fkey'
+ AND pg_get_constraintdef(oid) LIKE '%orcamento_id%'),
+ 'Approval is constrained to a version of the same budget');
+SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamento_eventos_version_fkey'
+ AND pg_get_constraintdef(oid) LIKE '%orcamento_id%'),
+ 'Audit event is constrained to a version of the same budget');
 
 SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamento_linhas_shape_check'),
  'Quantity and global-lump-sum lines have distinct required fields');
