@@ -39,7 +39,7 @@ export function AlertasBadge() {
           )}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-80 p-0">
+      <DropdownMenuContent align="end" className="w-80 max-w-[calc(100vw-1.5rem)] p-0">
         <div className="px-3 py-2 border-b border-border flex items-center justify-between">
           <span className="text-sm font-semibold">Alertas</span>
           <span className="text-xs text-muted-foreground">{total} por ler</span>
