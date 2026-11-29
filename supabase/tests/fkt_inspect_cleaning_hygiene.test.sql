@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(25);
+SELECT plan(27);
 
 SELECT ok(to_regclass('public.inspect_cleaning_plans') IS NOT NULL,'Tabela de planos de higienização existe');
 SELECT ok(to_regclass('public.inspect_cleaning_assignments') IS NOT NULL,'Tabela de atribuições existe');
@@ -33,21 +33,38 @@ SELECT ok(EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid='public.inspect_cleaning
 
 SELECT ok(
  (SELECT pg_get_expr(polqual,polrelid) LIKE '%inspect_has_active_establishment_role%'
+   AND pg_get_expr(polqual,polrelid) LIKE '%inspect_can_read_establishment_history%'
    AND pg_get_expr(polqual,polrelid) LIKE '%staff%'
   FROM pg_policy WHERE polrelid='public.inspect_cleaning_tasks'::regclass AND polname='inspect_cleaning_tasks_select'),
  'Tarefas só são visíveis a gestores/responsáveis ou colaboradores com atribuição e função activa'
 );
 SELECT ok(
  (SELECT pg_get_expr(polqual,polrelid) LIKE '%inspect_has_active_establishment_role%'
+   AND pg_get_expr(polqual,polrelid) LIKE '%inspect_can_read_establishment_history%'
    AND pg_get_expr(polqual,polrelid) LIKE '%staff%'
   FROM pg_policy WHERE polrelid='public.inspect_cleaning_records'::regclass AND polname='inspect_cleaning_records_select'),
  'Execuções de colaboradores exigem função activa no estabelecimento'
 );
 SELECT ok(
  (SELECT pg_get_expr(polqual,polrelid) LIKE '%inspect_has_active_establishment_role%'
+   AND pg_get_expr(polqual,polrelid) LIKE '%inspect_can_read_establishment_history%'
    AND pg_get_expr(polqual,polrelid) LIKE '%staff%'
   FROM pg_policy WHERE polrelid='public.inspect_cleaning_record_events'::regclass AND polname='inspect_cleaning_record_events_select'),
  'Histórico de execuções deixa de ser visível após revogação da função'
+);
+
+
+SELECT ok(
+ (SELECT pg_get_expr(polqual,polrelid) LIKE '%inspect_can_read_establishment_history%'
+   AND pg_get_expr(polqual,polrelid) LIKE '%inspect_has_active_establishment_role%'
+  FROM pg_policy WHERE polrelid='public.inspect_cleaning_plans'::regclass AND polname='inspect_cleaning_plans_select'),
+ 'Planos permitem histórico à gestão e acesso operacional apenas com estado activo'
+);
+SELECT ok(
+ (SELECT pg_get_expr(polqual,polrelid) LIKE '%inspect_can_read_establishment_history%'
+   AND pg_get_expr(polqual,polrelid) LIKE '%inspect_has_active_establishment_role%'
+  FROM pg_policy WHERE polrelid='public.inspect_cleaning_assignments'::regclass AND polname='inspect_cleaning_assignments_select'),
+ 'Atribuições não ficam visíveis ao próprio após perder acesso operacional';
 );
 
 SELECT ok(to_regprocedure('public.inspect_generate_cleaning_tasks(uuid,timestamp with time zone,timestamp with time zone)') IS NOT NULL,'RPC de geração existe');
