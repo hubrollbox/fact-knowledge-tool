@@ -55,7 +55,7 @@ export default function GlobalAdminConsole() {
     queryFn: async () => {
       const { data, error } = await supabase.rpc('fkt_global_admin_overview');
       if (error) throw error;
-      return data as {
+      return data as unknown as {
         users: { user_id: string; email: string | null; created_at: string; last_sign_in_at: string | null; is_global_admin: boolean; workspace_count: number }[];
         workspaces: { workspace_id: string; name: string | null; module: string; owner_user_id: string; owner_email: string | null; created_at: string; member_count: number }[];
       };
@@ -66,6 +66,7 @@ export default function GlobalAdminConsole() {
     await Promise.all([
       qc.invalidateQueries({ queryKey: ['global-admin-list'] }),
       qc.invalidateQueries({ queryKey: ['global-admin-audit'] }),
+      qc.invalidateQueries({ queryKey: ['global-admin-overview'] }),
     ]);
   };
 
