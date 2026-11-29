@@ -1,0 +1,312 @@
+import { FormEvent, useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { AppLayout } from '@/components/layout/AppLayout';
+import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { useAuth } from '@/contexts/AuthContext';
+import { inspectDb } from '../types';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { toast } from '@/hooks/use-toast';
+import { ArrowLeft, ClipboardList, Loader2, Plus, ShieldAlert, History } from 'lucide-react';
+
+const db = inspectDb as any;
+type Row = Record<string, any>;
+
+function HACCPPlanEditor() {
+  const { establishmentId = '' } = useParams();
+  const { moduloSlug } = useModuloActivo();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const [planId, setPlanId] = useState('');
+  const [versionId, setVersionId] = useState('');
+  const [planCode, setPlanCode] = useState('');
+  const [planTitle, setPlanTitle] = useState('');
+  const [planScope, setPlanScope] = useState('');
+  const [versionNote, setVersionNote] = useState('');
+  const [processCode, setProcessCode] = useState('');
+  const [processName, setProcessName] = useState('');
+  const [processDescription, setProcessDescription] = useState('');
+  const [stepCode, setStepCode] = useState('');
+  const [stepName, setStepName] = useState('');
+  const [stepDescription, setStepDescription] = useState('');
+  const [stepProcessId, setStepProcessId] = useState('');
+  const [hazardStepId, setHazardStepId] = useState('');
+  const [hazardCategory, setHazardCategory] = useState('biological');
+  const [hazardDescription, setHazardDescription] = useState('');
+  const [hazardCause, setHazardCause] = useState('');
+  const [hazardDecision, setHazardDecision] = useState('pending');
+  const [measureHazardId, setMeasureHazardId] = useState('');
+  const [measureType, setMeasureType] = useState('prerequisite');
+  const [measureDescription, setMeasureDescription] = useState('');
+  const [measureRole, setMeasureRole] = useState('');
+  const [parameterMeasureId, setParameterMeasureId] = useState('');
+  const [parameterCode, setParameterCode] = useState('');
+  const [parameterName, setParameterName] = useState('');
+  const [operator, setOperator] = useState('lte');
+  const [lowerValue, setLowerValue] = useState('');
+  const [upperValue, setUpperValue] = useState('');
+  const [textValue, setTextValue] = useState('');
+  const [unitCode, setUnitCode] = useState('');
+  const [limitClass, setLimitClass] = useState('internal');
+  const [sourceReference, setSourceReference] = useState('');
+  const [sourceVersion, setSourceVersion] = useState('');
+  const [applicability, setApplicability] = useState('');
+
+  const establishmentQuery = useQuery({
+    queryKey: ['inspect-establishment', establishmentId],
+    enabled: !!establishmentId && moduloSlug === 'inspect',
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_establishments').select('*').eq('id', establishmentId).maybeSingle();
+      if (error) throw error;
+      return data as Row | null;
+    },
+  });
+  const establishment = establishmentQuery.data;
+  const organisationId = establishment?.inspect_organisation_id;
+
+  const membershipQuery = useQuery({
+    queryKey: ['inspect-haccp-membership', establishmentId, user?.id],
+    enabled: !!organisationId && !!user?.id,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_establishment_memberships').select('role,valid_until').eq('establishment_id', establishmentId).eq('user_id', user!.id).is('valid_until', null);
+      if (error) throw error;
+      return data as Row[];
+    },
+  });
+  const roles = membershipQuery.data ?? [];
+  const canEdit = roles.some(r => r.role === 'manager' || r.role === 'haccp_responsible');
+
+  const plansQuery = useQuery({
+    queryKey: ['inspect-haccp-plans', establishmentId],
+    enabled: !!organisationId,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_food_safety_plans').select('*').eq('establishment_id', establishmentId).order('created_at', { ascending: false });
+      if (error) throw error;
+      return data as Row[];
+    },
+  });
+  const versionsQuery = useQuery({
+    queryKey: ['inspect-haccp-versions', planId],
+    enabled: !!planId,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_food_safety_plan_versions').select('*').eq('plan_id', planId).order('version_number', { ascending: false });
+      if (error) throw error;
+      return data as Row[];
+    },
+  });
+  const processesQuery = useQuery({
+    queryKey: ['inspect-haccp-processes', versionId],
+    enabled: !!versionId,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_processes').select('*').eq('plan_version_id', versionId).order('sequence_no');
+      if (error) throw error;
+      return data as Row[];
+    },
+  });
+  const stepsQuery = useQuery({
+    queryKey: ['inspect-haccp-steps', versionId],
+    enabled: !!versionId,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_process_steps').select('*').eq('plan_version_id', versionId).order('sequence_no');
+      if (error) throw error;
+      return data as Row[];
+    },
+  });
+  const hazardsQuery = useQuery({
+    queryKey: ['inspect-haccp-hazards', versionId],
+    enabled: !!versionId,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_hazards').select('*').eq('plan_version_id', versionId).order('created_at');
+      if (error) throw error;
+      return data as Row[];
+    },
+  });
+  const measuresQuery = useQuery({
+    queryKey: ['inspect-haccp-measures', versionId],
+    enabled: !!versionId,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_control_measures').select('*').eq('plan_version_id', versionId).order('created_at');
+      if (error) throw error;
+      return data as Row[];
+    },
+  });
+  const parametersQuery = useQuery({
+    queryKey: ['inspect-haccp-parameters', versionId],
+    enabled: !!versionId,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_control_parameters').select('*').eq('plan_version_id', versionId).order('parameter_name');
+      if (error) throw error;
+      return data as Row[];
+    },
+  });
+
+  const plans = plansQuery.data ?? [];
+  const versions = versionsQuery.data ?? [];
+  const processes = processesQuery.data ?? [];
+  const steps = stepsQuery.data ?? [];
+  const hazards = hazardsQuery.data ?? [];
+  const measures = measuresQuery.data ?? [];
+  const parameters = parametersQuery.data ?? [];
+  const selectedPlan = plans.find(p => p.id === planId);
+  const selectedVersion = versions.find(v => v.id === versionId);
+  const contentLoading = [processesQuery, stepsQuery, hazardsQuery, measuresQuery, parametersQuery].some(q => q.isLoading);
+  const refresh = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['inspect-haccp-plans', establishmentId] }),
+      queryClient.invalidateQueries({ queryKey: ['inspect-haccp-versions', planId] }),
+      queryClient.invalidateQueries({ queryKey: ['inspect-haccp-processes', versionId] }),
+      queryClient.invalidateQueries({ queryKey: ['inspect-haccp-steps', versionId] }),
+      queryClient.invalidateQueries({ queryKey: ['inspect-haccp-hazards', versionId] }),
+      queryClient.invalidateQueries({ queryKey: ['inspect-haccp-measures', versionId] }),
+      queryClient.invalidateQueries({ queryKey: ['inspect-haccp-parameters', versionId] }),
+    ]);
+  };
+  const run = async (action: () => Promise<void>, success: string) => {
+    setBusy(true);
+    try { await action(); await refresh(); toast({ title: success }); }
+    catch (error) { toast({ title: 'Não foi possível guardar', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' }); }
+    finally { setBusy(false); }
+  };
+  const scope = () => ({ inspect_organisation_id: organisationId, establishment_id: establishmentId, plan_id: planId, plan_version_id: versionId });
+
+  const createPlan = (event: FormEvent) => {
+    event.preventDefault();
+    if (!organisationId || !canEdit) return;
+    void run(async () => {
+      const { data, error } = await db.from('inspect_food_safety_plans').insert({
+        inspect_organisation_id: organisationId, establishment_id: establishmentId,
+        plan_code: planCode.trim(), title: planTitle.trim(), scope_description: planScope.trim() || null,
+      }).select('*').single();
+      if (error) throw error;
+      const { data: version, error: versionError } = await db.from('inspect_food_safety_plan_versions').insert({
+        inspect_organisation_id: organisationId, establishment_id: establishmentId, plan_id: data.id,
+        version_number: 1, version_note: 'Versão inicial em rascunho',
+      }).select('*').single();
+      if (versionError) throw new Error('Plano criado, mas não foi possível criar a versão inicial: ' + versionError.message);
+      setPlanCode(''); setPlanTitle(''); setPlanScope('');
+      setPlanId(data.id); setVersionId(version.id);
+    }, 'Plano e versão inicial criados em rascunho');
+  };
+  const createVersion = (event: FormEvent) => {
+    event.preventDefault();
+    if (!selectedPlan || !canEdit) return;
+    void run(async () => {
+      const next = Math.max(0, ...versions.map(v => Number(v.version_number))) + 1;
+      const { data, error } = await db.from('inspect_food_safety_plan_versions').insert({
+        inspect_organisation_id: organisationId, establishment_id: establishmentId,
+        plan_id: selectedPlan.id, version_number: next, version_note: versionNote.trim() || null,
+      }).select('*').single();
+      if (error) throw error;
+      setVersionNote(''); setVersionId(data.id);
+    }, 'Nova versão criada em rascunho');
+  };
+  const submit = (table: string, values: Row, success: string, reset: () => void) => (event: FormEvent) => {
+    event.preventDefault();
+    if (!canEdit || !selectedVersion || selectedVersion.status !== 'draft') return;
+    void run(async () => {
+      const { error } = await db.from(table).insert({ ...scope(), ...values });
+      if (error) throw error;
+      reset();
+    }, success);
+  };
+  const addProcess = submit('inspect_processes', { code: processCode.trim(), name: processName.trim(), description: processDescription.trim() || null, sequence_no: processes.length + 1 }, 'Processo registado', () => { setProcessCode(''); setProcessName(''); setProcessDescription(''); });
+  const addStep = submit('inspect_process_steps', { process_id: stepProcessId, step_code: stepCode.trim(), name: stepName.trim(), description: stepDescription.trim() || null, sequence_no: steps.length + 1 }, 'Etapa registada', () => { setStepCode(''); setStepName(''); setStepDescription(''); });
+  const addHazard = submit('inspect_hazards', { process_step_id: hazardStepId, hazard_category: hazardCategory, description: hazardDescription.trim(), cause: hazardCause.trim() || null, significance_decision: hazardDecision }, 'Perigo registado', () => { setHazardDescription(''); setHazardCause(''); });
+  const addMeasure = submit('inspect_control_measures', { hazard_id: measureHazardId, measure_type: measureType, description: measureDescription.trim(), responsible_role: measureRole.trim() || null }, 'Medida de controlo registada', () => { setMeasureDescription(''); setMeasureRole(''); });
+  const addParameter = submit('inspect_control_parameters', {
+    control_measure_id: parameterMeasureId, parameter_code: parameterCode.trim(), parameter_name: parameterName.trim(),
+    comparison_operator: operator, lower_value: lowerValue === '' ? null : Number(lowerValue),
+    upper_value: upperValue === '' ? null : Number(upperValue), text_value: textValue.trim() || null,
+    unit_code: unitCode.trim() || null, limit_class: limitClass, source_reference: sourceReference.trim() || null,
+    source_version: sourceVersion.trim() || null, applicability: applicability.trim() || null,
+  }, 'Parâmetro registado', () => { setParameterCode(''); setParameterName(''); setLowerValue(''); setUpperValue(''); setTextValue(''); setUnitCode(''); setSourceReference(''); setSourceVersion(''); setApplicability(''); });
+
+  if (moduloSlug !== 'inspect') return <div className="p-8">O FKT Inspect tem de estar activo para aceder a esta área.</div>;
+  if (establishmentQuery.isLoading || membershipQuery.isLoading || plansQuery.isLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
+  if (establishmentQuery.isError || plansQuery.isError) return <p className="p-8 text-destructive">Não foi possível carregar o estabelecimento ou os planos HACCP.</p>;
+  if (!establishment) return <p className="p-8">Estabelecimento não encontrado ou sem acesso.</p>;
+
+  return (
+    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div><Button variant="ghost" size="sm" asChild><Link to={`/inspect/estabelecimento/${establishmentId}`}><ArrowLeft className="mr-2 h-4 w-4" />Voltar ao estabelecimento</Link></Button><p className="mt-3 text-sm text-muted-foreground">FKT Inspect · HACCP</p><h1 className="text-2xl font-semibold">Planos de segurança alimentar</h1><p className="text-sm text-muted-foreground">{establishment.display_name}</p></div>
+        <div className="rounded-md border px-3 py-2 text-sm"><span className="font-medium">Estado:</span> {selectedVersion?.status === 'draft' ? 'Rascunho editável' : selectedVersion?.status ?? 'Sem versão seleccionada'}</div>
+      </div>
+      {!canEdit && <div role="status" className="flex gap-2 rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground"><ShieldAlert className="h-4 w-4 shrink-0" />Acesso de consulta. Só gerente e responsável HACCP podem criar ou editar o plano.</div>}
+      {membershipQuery.isError && <p className="text-sm text-destructive">Não foi possível confirmar o teu papel neste estabelecimento. A edição fica bloqueada.</p>}
+      <div className="grid gap-5 lg:grid-cols-[320px_1fr]">
+        <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><ClipboardList className="h-5 w-5" /> Planos</CardTitle></CardHeader><CardContent className="space-y-4">
+          {canEdit && <form onSubmit={createPlan} className="space-y-2 border-b pb-4">
+            <Label>Código do plano</Label><Input value={planCode} onChange={e => setPlanCode(e.target.value)} maxLength={40} required />
+            <Label>Designação</Label><Input value={planTitle} onChange={e => setPlanTitle(e.target.value)} minLength={2} maxLength={180} required />
+            <Label>Âmbito e actividade</Label><Textarea value={planScope} onChange={e => setPlanScope(e.target.value)} maxLength={3000} />
+            <Button type="submit" disabled={busy || planCode.trim().length < 1 || planTitle.trim().length < 2}><Plus className="mr-1 h-4 w-4" />Criar plano e versão 1</Button>
+          </form>}
+          <div className="space-y-2">{plans.map(p => <button key={p.id} type="button" onClick={() => { setPlanId(p.id); setVersionId(''); }} className={`w-full rounded-md border p-3 text-left ${planId === p.id ? 'border-primary bg-muted/50' : 'hover:bg-muted/30'}`}><span className="block font-medium">{p.title}</span><span className="text-xs text-muted-foreground">{p.plan_code} · {p.status}</span></button>)}{plans.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem planos neste estabelecimento.</p>}</div>
+        </CardContent></Card>
+        <div className="space-y-5">
+          {!selectedPlan ? <Card><CardContent className="p-8 text-sm text-muted-foreground">Selecciona um plano ou cria o primeiro.</CardContent></Card> : <>
+            <Card><CardHeader><CardTitle>{selectedPlan.title}</CardTitle></CardHeader><CardContent className="space-y-4">
+              <div className="flex flex-wrap items-center gap-2"><Label htmlFor="haccp-version">Versão</Label><Select value={versionId} onValueChange={setVersionId}><SelectTrigger id="haccp-version" className="w-48"><SelectValue placeholder="Seleccionar versão" /></SelectTrigger><SelectContent>{versions.map(v => <SelectItem key={v.id} value={v.id}>v{v.version_number} · {v.status}</SelectItem>)}</SelectContent></Select><span className="text-xs text-muted-foreground">{versions.length} versão(ões)</span></div>
+              {canEdit && <form onSubmit={createVersion} className="flex flex-wrap gap-2 border-t pt-3"><Input className="max-w-md" placeholder="Nota da nova versão (opcional)" value={versionNote} onChange={e => setVersionNote(e.target.value)} maxLength={500} /><Button type="submit" variant="outline" disabled={busy}><Plus className="mr-1 h-4 w-4" />Criar versão seguinte</Button></form>}
+              <div className="rounded-md bg-muted/40 p-3 text-sm"><History className="mr-2 inline h-4 w-4" />Histórico: as versões são mantidas separadamente. Conteúdo de versões não rascunho não pode ser alterado. Aprovação/publicação ainda não está disponível nesta interface.</div>
+            </CardContent></Card>
+            {!versionId ? <Card><CardContent className="p-6 text-sm text-muted-foreground">Selecciona uma versão para consultar o conteúdo.</CardContent></Card> : selectedVersion?.status !== 'draft' ? <Card><CardContent className="p-6 text-sm">Esta versão está em estado <strong>{selectedVersion?.status}</strong> e é apenas de consulta.</CardContent></Card> : contentLoading ? <div className="flex justify-center p-8"><Loader2 className="h-6 w-6 animate-spin" /></div> : <Tabs defaultValue="processos" className="space-y-4">
+              <TabsList className="flex h-auto flex-wrap"><TabsTrigger value="processos">Processos e etapas</TabsTrigger><TabsTrigger value="perigos">Perigos</TabsTrigger><TabsTrigger value="medidas">Medidas</TabsTrigger><TabsTrigger value="parametros">Parâmetros</TabsTrigger></TabsList>
+              <TabsContent value="processos" className="space-y-4">
+                <Card><CardHeader><CardTitle>Processos</CardTitle></CardHeader><CardContent className="space-y-3">
+                  <form onSubmit={addProcess} className="grid gap-2 md:grid-cols-3"><Input placeholder="Código" value={processCode} onChange={e => setProcessCode(e.target.value)} maxLength={40} required /><Input placeholder="Nome do processo" value={processName} onChange={e => setProcessName(e.target.value)} minLength={2} maxLength={160} required /><Input placeholder="Descrição (opcional)" value={processDescription} onChange={e => setProcessDescription(e.target.value)} /><Button disabled={busy || !processCode.trim() || processName.trim().length < 2}>Adicionar processo</Button></form>
+                  <div className="divide-y">{processes.map(p => <div key={p.id} className="py-2"><p className="font-medium">{p.sequence_no}. {p.name} <span className="text-xs text-muted-foreground">({p.code})</span></p><p className="text-sm text-muted-foreground">{p.description || 'Sem descrição'}</p></div>)}{processes.length === 0 && <p className="text-sm text-muted-foreground">Sem processos registados.</p>}</div>
+                </CardContent></Card>
+                <Card><CardHeader><CardTitle>Etapas</CardTitle></CardHeader><CardContent className="space-y-3">
+                  <form onSubmit={addStep} className="grid gap-2 md:grid-cols-2"><Select value={stepProcessId} onValueChange={setStepProcessId}><SelectTrigger><SelectValue placeholder="Processo" /></SelectTrigger><SelectContent>{processes.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select><Input placeholder="Código da etapa" value={stepCode} onChange={e => setStepCode(e.target.value)} maxLength={40} required /><Input placeholder="Nome da etapa" value={stepName} onChange={e => setStepName(e.target.value)} minLength={2} maxLength={160} required /><Input placeholder="Descrição (opcional)" value={stepDescription} onChange={e => setStepDescription(e.target.value)} /><Button disabled={busy || !stepProcessId || !stepCode.trim() || stepName.trim().length < 2}>Adicionar etapa</Button></form>
+                  <div className="divide-y">{steps.map(s => <div key={s.id} className="py-2"><p className="font-medium">{s.name} <span className="text-xs text-muted-foreground">({s.step_code})</span></p><p className="text-xs text-muted-foreground">{processes.find(p => p.id === s.process_id)?.name}</p></div>)}{steps.length === 0 && <p className="text-sm text-muted-foreground">Sem etapas registadas.</p>}</div>
+                </CardContent></Card>
+              </TabsContent>
+              <TabsContent value="perigos"><Card><CardHeader><CardTitle>Identificação de perigos</CardTitle></CardHeader><CardContent className="space-y-3">
+                <form onSubmit={addHazard} className="grid gap-2 md:grid-cols-2"><Select value={hazardStepId} onValueChange={setHazardStepId}><SelectTrigger><SelectValue placeholder="Etapa do processo" /></SelectTrigger><SelectContent>{steps.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent></Select><Select value={hazardCategory} onValueChange={setHazardCategory}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="biological">Biológico</SelectItem><SelectItem value="chemical">Químico</SelectItem><SelectItem value="physical">Físico</SelectItem><SelectItem value="allergen">Alergénios</SelectItem><SelectItem value="other">Outro</SelectItem></SelectContent></Select><Textarea className="md:col-span-2" placeholder="Descrição do perigo identificado" value={hazardDescription} onChange={e => setHazardDescription(e.target.value)} minLength={3} maxLength={2000} required /><Input placeholder="Causa (opcional)" value={hazardCause} onChange={e => setHazardCause(e.target.value)} /><Select value={hazardDecision} onValueChange={setHazardDecision}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="pending">Avaliação pendente</SelectItem><SelectItem value="significant">Significativo</SelectItem><SelectItem value="not_significant">Não significativo</SelectItem></SelectContent></Select><Button disabled={busy || !hazardStepId || hazardDescription.trim().length < 3}>Registar perigo</Button></form>
+                <div className="divide-y">{hazards.map(h => <div key={h.id} className="py-2"><p className="font-medium">{h.description}</p><p className="text-xs text-muted-foreground">{h.hazard_category} · {steps.find(s => s.id === h.process_step_id)?.name} · {h.significance_decision}</p></div>)}{hazards.length === 0 && <p className="text-sm text-muted-foreground">Sem perigos identificados.</p>}</div>
+              </CardContent></Card></TabsContent>
+              <TabsContent value="medidas"><Card><CardHeader><CardTitle>Medidas de controlo</CardTitle></CardHeader><CardContent className="space-y-3">
+                <form onSubmit={addMeasure} className="grid gap-2 md:grid-cols-2"><Select value={measureHazardId} onValueChange={setMeasureHazardId}><SelectTrigger><SelectValue placeholder="Perigo associado" /></SelectTrigger><SelectContent>{hazards.map(h => <SelectItem key={h.id} value={h.id}>{h.description.slice(0,90)}</SelectItem>)}</SelectContent></Select><Select value={measureType} onValueChange={setMeasureType}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="prerequisite">Pré-requisito</SelectItem><SelectItem value="operational_prerequisite">Pré-requisito operacional</SelectItem><SelectItem value="ccp">PCC</SelectItem><SelectItem value="other">Outra</SelectItem></SelectContent></Select><Textarea className="md:col-span-2" placeholder="Descrição da medida de controlo" value={measureDescription} onChange={e => setMeasureDescription(e.target.value)} minLength={3} maxLength={2000} required /><Input placeholder="Função responsável (opcional)" value={measureRole} onChange={e => setMeasureRole(e.target.value)} /><Button disabled={busy || !measureHazardId || measureDescription.trim().length < 3}>Registar medida</Button></form>
+                <div className="divide-y">{measures.map(m => <div key={m.id} className="py-2"><p className="font-medium">{m.description}</p><p className="text-xs text-muted-foreground">{m.measure_type} · {hazards.find(h => h.id === m.hazard_id)?.description}</p></div>)}{measures.length === 0 && <p className="text-sm text-muted-foreground">Sem medidas de controlo.</p>}</div>
+              </CardContent></Card></TabsContent>
+              <TabsContent value="parametros"><Card><CardHeader><CardTitle>Parâmetros e referências</CardTitle></CardHeader><CardContent className="space-y-3">
+                <form onSubmit={addParameter} className="grid gap-2 md:grid-cols-2">
+                  <Select value={parameterMeasureId} onValueChange={setParameterMeasureId}><SelectTrigger><SelectValue placeholder="Medida de controlo" /></SelectTrigger><SelectContent>{measures.map(m => <SelectItem key={m.id} value={m.id}>{m.description.slice(0,90)}</SelectItem>)}</SelectContent></Select>
+                  <Input placeholder="Código do parâmetro" value={parameterCode} onChange={e => setParameterCode(e.target.value)} maxLength={40} required />
+                  <Input placeholder="Nome do parâmetro" value={parameterName} onChange={e => setParameterName(e.target.value)} minLength={2} maxLength={160} required />
+                  <Select value={operator} onValueChange={setOperator}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="lt">Inferior a</SelectItem><SelectItem value="lte">Inferior ou igual a</SelectItem><SelectItem value="eq">Igual a</SelectItem><SelectItem value="gte">Superior ou igual a</SelectItem><SelectItem value="gt">Superior a</SelectItem><SelectItem value="between">Entre</SelectItem><SelectItem value="text_equals">Texto igual a</SelectItem><SelectItem value="presence">Presença</SelectItem></SelectContent></Select>
+                  <Input type="number" step="0.0001" placeholder="Valor inferior / único" value={lowerValue} onChange={e => setLowerValue(e.target.value)} />
+                  <Input type="number" step="0.0001" placeholder="Valor superior (intervalo)" value={upperValue} onChange={e => setUpperValue(e.target.value)} />
+                  <Input placeholder="Valor textual (quando aplicável)" value={textValue} onChange={e => setTextValue(e.target.value)} />
+                  <Input placeholder="Unidade (ex.: °C, min, mg/kg)" value={unitCode} onChange={e => setUnitCode(e.target.value)} maxLength={32} />
+                  <Select value={limitClass} onValueChange={setLimitClass}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="legal">Legal</SelectItem><SelectItem value="guidance">Orientação</SelectItem><SelectItem value="validated_plan">Plano validado</SelectItem><SelectItem value="internal">Interno</SelectItem></SelectContent></Select>
+                  <Input placeholder="Referência / fonte" value={sourceReference} onChange={e => setSourceReference(e.target.value)} maxLength={500} />
+                  <Input placeholder="Versão / edição da fonte" value={sourceVersion} onChange={e => setSourceVersion(e.target.value)} maxLength={120} />
+                  <Textarea className="md:col-span-2" placeholder="Aplicabilidade: alimento, processo, equipamento ou condição" value={applicability} onChange={e => setApplicability(e.target.value)} maxLength={1000} />
+                  <Button className="md:col-span-2" disabled={busy || !parameterMeasureId || !parameterCode.trim() || parameterName.trim().length < 2}>Registar parâmetro</Button>
+                </form>
+                <p className="rounded-md border p-3 text-xs text-muted-foreground">Os valores, limites e frequências não são fornecidos automaticamente pelo FKT. A classificação e a fonte têm de ser verificadas por pessoa competente para o processo concreto.</p>
+                <div className="divide-y">{parameters.map(p => <div key={p.id} className="py-2"><p className="font-medium">{p.parameter_name}: {p.lower_value ?? p.text_value ?? '—'}{p.upper_value !== null ? ` – ${p.upper_value}` : ''} {p.unit_code ?? ''}</p><p className="text-xs text-muted-foreground">{p.limit_class} · {p.source_reference || 'Sem referência indicada'} {p.source_version ? `· ${p.source_version}` : ''}</p></div>)}{parameters.length === 0 && <p className="text-sm text-muted-foreground">Sem parâmetros registados.</p>}</div>
+              </CardContent></Card></TabsContent>
+            </Tabs>}
+            <Card><CardHeader><CardTitle>Revisão, aprovação e publicação</CardTitle></CardHeader><CardContent className="space-y-2 text-sm"><p>O estado de revisão e publicação não pode ser alterado nesta interface. A base de dados só permite criar versões em rascunho e bloqueia a promoção directa de estado.</p><p className="text-muted-foreground">A aprovação e publicação serão disponibilizadas apenas através de uma operação transaccional no servidor, depois de validar o conteúdo obrigatório, a identidade e competência do aprovador, o snapshot e o histórico de auditoria. Até lá, esta secção é informativa e não contém botões de aprovação/publicação.</p></CardContent></Card>
+          </>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function InspectHaccpPlanEditor() {
+  return <ProtectedRoute><AppLayout><HACCPPlanEditor /></AppLayout></ProtectedRoute>;
+}
