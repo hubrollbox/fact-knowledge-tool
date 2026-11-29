@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { clearPersistedAuthSession, supabase } from '@/integrations/supabase/client';
+import { getEmailConfirmationRedirect } from '@/contexts/authRedirect';
 
 interface AuthContextType {
   user: User | null;
@@ -67,11 +68,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error };
   };
 
-  const signUp = async (email: string, password: string) => {
+  const signUp = async (email: string, password: string, nextPath?: string | null) => {
     const { error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { emailRedirectTo: window.location.origin },
+      options: { emailRedirectTo: getEmailConfirmationRedirect(window.location.origin, nextPath) },
     });
     return { error };
   };
