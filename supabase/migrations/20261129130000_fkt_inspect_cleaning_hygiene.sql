@@ -272,7 +272,7 @@ BEGIN
     AND a.valid_from<=clock_timestamp() AND (a.valid_until IS NULL OR a.valid_until>clock_timestamp())
     AND private.inspect_has_active_establishment_role(t.inspect_organisation_id,t.establishment_id,ARRAY['staff','manager','haccp_responsible']::text[]))
  THEN RAISE EXCEPTION 'A tarefa não está atribuída a este utilizador' USING ERRCODE='42501'; END IF;
- IF _result_status NOT IN ('completed','incomplete','failed') OR _performed_at IS NULL
+ IF _result_status IS NULL OR _result_status NOT IN ('completed','incomplete','failed') OR _performed_at IS NULL
   OR (_is_retroactive AND length(btrim(coalesce(_retroactive_reason,'')))<3)
   OR (NOT _is_retroactive AND _performed_at<clock_timestamp()-interval '5 minutes')
   OR _performed_at>clock_timestamp()+interval '5 minutes'
@@ -308,7 +308,10 @@ BEGIN
  IF NOT private.inspect_has_active_establishment_role(r.inspect_organisation_id,r.establishment_id,ARRAY['manager','haccp_responsible']::text[]) THEN
   RAISE EXCEPTION 'Só o gerente ou responsável HACCP pode corrigir execuções' USING ERRCODE='42501';
  END IF;
- IF _result_status NOT IN ('completed','incomplete','failed') THEN RAISE EXCEPTION 'Resultado inválido' USING ERRCODE='22023'; END IF;
+ IF _result_status IS NULL OR _result_status NOT IN ('completed','incomplete','failed') THEN RAISE EXCEPTION 'Resultado inválido' USING ERRCODE='22023'; END IF;
+ IF _result_status<>'completed' AND length(btrim(coalesce(_comment,'')))<3 THEN
+  RAISE EXCEPTION 'Indique o motivo da correcção incompleta ou falhada' USING ERRCODE='22023';
+ END IF;
  SELECT COALESCE((SELECT new_value FROM public.inspect_cleaning_record_events
   WHERE cleaning_record_id=r.id AND event_type='corrected' ORDER BY occurred_at DESC LIMIT 1),
   jsonb_build_object('result_status',r.result_status,'products_used',r.products_used,
