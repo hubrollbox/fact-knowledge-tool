@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(73);
+SELECT plan(106);
 
 SELECT ok(to_regclass('public.inspect_monitoring_controls') IS NOT NULL,'Tabela de controlos existe');
 SELECT ok(to_regclass('public.inspect_monitoring_assignments') IS NOT NULL,'Tabela de atribuições existe');
@@ -398,6 +398,143 @@ SELECT ok((SELECT count(*) FROM public.inspect_monitoring_records WHERE establis
  'Responsável HACCP consulta registos históricos com estabelecimento inactivo');
 SELECT ok((SELECT count(*) FROM public.inspect_monitoring_record_events WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
  'Responsável HACCP consulta eventos históricos com estabelecimento inactivo');
+RESET ROLE;
+UPDATE public.inspect_establishments SET status='active'
+WHERE id='d7100000-0000-4000-8000-000000000001';
+
+
+-- Cleaning/hygiene behavioural lifecycle fixture using the published HACCP
+-- version and area created above.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000003',true);
+INSERT INTO public.inspect_cleaning_plans(
+ inspect_organisation_id,establishment_id,plan_id,plan_version_id,area_id,
+ code,name,method,products_description,frequency_value,frequency_unit,first_due_at,due_window_minutes
+)
+SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,
+ (SELECT id FROM inspect_monitoring_test_area),
+ 'CLN-01','Plano de higienização teste','Limpeza manual de teste','Produto de teste',
+ 1,'minute',clock_timestamp()-interval '1 minute',30
+FROM public.inspect_food_safety_plans p
+JOIN public.inspect_food_safety_plan_versions v ON v.plan_id=p.id AND v.status='published'
+WHERE p.plan_code='MON-01';
+SELECT is((SELECT count(*)::integer FROM public.inspect_cleaning_plans WHERE code='CLN-01'),1,
+ 'Gerente cria plano de higienização para versão HACCP publicada');
+INSERT INTO public.inspect_cleaning_assignments(
+ inspect_organisation_id,establishment_id,cleaning_plan_id,user_id
+)
+SELECT inspect_organisation_id,establishment_id,id,'a7100000-0000-4000-8000-000000000006'
+FROM public.inspect_cleaning_plans WHERE code='CLN-01';
+SELECT is((SELECT count(*)::integer FROM public.inspect_cleaning_assignments
+ WHERE user_id='a7100000-0000-4000-8000-000000000006'),1,
+ 'Gerente atribui o plano ao colaborador activo');
+SELECT public.inspect_generate_cleaning_tasks(
+ 'd7100000-0000-4000-8000-000000000001',
+ clock_timestamp()-interval '2 minutes',
+ clock_timestamp()+interval '1 minute'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000006',true);
+SELECT ok((SELECT count(*) FROM public.inspect_cleaning_tasks
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001' AND status='pending')>0,
+ 'Colaborador atribuído consulta tarefas de higienização activas');
+SELECT public.inspect_submit_cleaning_record(
+ (SELECT id FROM public.inspect_cleaning_tasks
+  WHERE establishment_id='d7100000-0000-4000-8000-000000000001' AND status='pending'
+  ORDER BY scheduled_for LIMIT 1),
+ 'completed','Produto de teste','Limpeza manual','Execução de teste',
+ clock_timestamp(),false,NULL
+);
+SELECT ok((SELECT count(*) FROM public.inspect_cleaning_records
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001'
+   AND performed_by='a7100000-0000-4000-8000-000000000006')>0,
+ 'Colaborador consulta execução de higienização que submeteu');
+SELECT ok((SELECT count(*) FROM public.inspect_cleaning_record_events
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Colaborador consulta eventos da sua execução');
+RESET ROLE;
+
+-- Suspended organisation: management retains history; staff loses access and
+-- all operational RPCs are denied.
+UPDATE public.inspect_organisations SET status='suspended'
+WHERE id='c7100000-0000-4000-8000-000000000001';
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000003',true);
+SELECT ok((SELECT count(*) FROM public.inspect_cleaning_plans WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Gerente consulta planos de higienização com organização suspensa');
+SELECT ok((SELECT count(*) FROM public.inspect_cleaning_assignments WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Gerente consulta atribuições de higienização com organização suspensa');
+SELECT ok((SELECT count(*) FROM public.inspect_cleaning_tasks WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Gerente consulta tarefas de higienização com organização suspensa');
+SELECT ok((SELECT count(*) FROM public.inspect_cleaning_records WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Gerente consulta execuções de higienização com organização suspensa');
+SELECT ok((SELECT count(*) FROM public.inspect_cleaning_record_events WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Gerente consulta eventos de higienização com organização suspensa');
+SELECT throws_ok(
+ $ SELECT public.inspect_generate_cleaning_tasks('d7100000-0000-4000-8000-000000000001',clock_timestamp(),clock_timestamp()+interval '1 day') $,
+ '42501',NULL,'Organização suspensa bloqueia geração de tarefas de higienização');
+SELECT throws_ok(
+ $ SELECT public.inspect_submit_cleaning_record((SELECT id FROM public.inspect_cleaning_tasks WHERE status='pending' LIMIT 1),'completed','Produto','Método','Teste',clock_timestamp(),false,NULL) $,
+ '42501',NULL,'Organização suspensa bloqueia submissão de execução');
+SELECT throws_ok(
+ $ SELECT public.inspect_correct_cleaning_record((SELECT id FROM public.inspect_cleaning_records LIMIT 1),'completed','Produto','Método','Correcção','Motivo') $,
+ '42501',NULL,'Organização suspensa bloqueia correcção de execução');
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000006',true);
+SELECT is((SELECT count(*)::integer FROM public.inspect_cleaning_plans),0,
+ 'Colaborador deixa de consultar planos com organização suspensa');
+SELECT is((SELECT count(*)::integer FROM public.inspect_cleaning_assignments),0,
+ 'Colaborador deixa de consultar atribuições com organização suspensa');
+SELECT is((SELECT count(*)::integer FROM public.inspect_cleaning_tasks),0,
+ 'Colaborador deixa de consultar tarefas com organização suspensa');
+SELECT is((SELECT count(*)::integer FROM public.inspect_cleaning_records),0,
+ 'Colaborador deixa de consultar execuções com organização suspensa');
+SELECT is((SELECT count(*)::integer FROM public.inspect_cleaning_record_events),0,
+ 'Colaborador deixa de consultar eventos com organização suspensa');
+RESET ROLE;
+
+UPDATE public.inspect_organisations SET status='active'
+WHERE id='c7100000-0000-4000-8000-000000000001';
+UPDATE public.inspect_establishments SET status='inactive'
+WHERE id='d7100000-0000-4000-8000-000000000001';
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000003',true);
+SELECT ok((SELECT count(*) FROM public.inspect_cleaning_plans WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Gerente consulta planos de higienização com estabelecimento inactivo');
+SELECT ok((SELECT count(*) FROM public.inspect_cleaning_assignments WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Gerente consulta atribuições de higienização com estabelecimento inactivo');
+SELECT ok((SELECT count(*) FROM public.inspect_cleaning_tasks WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Gerente consulta tarefas de higienização com estabelecimento inactivo');
+SELECT ok((SELECT count(*) FROM public.inspect_cleaning_records WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Gerente consulta execuções de higienização com estabelecimento inactivo');
+SELECT ok((SELECT count(*) FROM public.inspect_cleaning_record_events WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Gerente consulta eventos de higienização com estabelecimento inactivo');
+SELECT throws_ok(
+ $ SELECT public.inspect_generate_cleaning_tasks('d7100000-0000-4000-8000-000000000001',clock_timestamp(),clock_timestamp()+interval '1 day') $,
+ '42501',NULL,'Estabelecimento inactivo bloqueia geração de tarefas de higienização');
+SELECT throws_ok(
+ $ SELECT public.inspect_submit_cleaning_record((SELECT id FROM public.inspect_cleaning_tasks WHERE status='pending' LIMIT 1),'completed','Produto','Método','Teste',clock_timestamp(),false,NULL) $,
+ '42501',NULL,'Estabelecimento inactivo bloqueia submissão de execução');
+SELECT throws_ok(
+ $ SELECT public.inspect_correct_cleaning_record((SELECT id FROM public.inspect_cleaning_records LIMIT 1),'completed','Produto','Método','Correcção','Motivo') $,
+ '42501',NULL,'Estabelecimento inactivo bloqueia correcção de execução');
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000006',true);
+SELECT is((SELECT count(*)::integer FROM public.inspect_cleaning_plans),0,
+ 'Colaborador deixa de consultar planos com estabelecimento inactivo');
+SELECT is((SELECT count(*)::integer FROM public.inspect_cleaning_assignments),0,
+ 'Colaborador deixa de consultar atribuições com estabelecimento inactivo');
+SELECT is((SELECT count(*)::integer FROM public.inspect_cleaning_tasks),0,
+ 'Colaborador deixa de consultar tarefas com estabelecimento inactivo');
+SELECT is((SELECT count(*)::integer FROM public.inspect_cleaning_records),0,
+ 'Colaborador deixa de consultar execuções com estabelecimento inactivo');
+SELECT is((SELECT count(*)::integer FROM public.inspect_cleaning_record_events),0,
+ 'Colaborador deixa de consultar eventos com estabelecimento inactivo');
 RESET ROLE;
 UPDATE public.inspect_establishments SET status='active'
 WHERE id='d7100000-0000-4000-8000-000000000001';
