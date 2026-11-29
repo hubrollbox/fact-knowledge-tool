@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(55);
+SELECT plan(73);
 
 SELECT ok(to_regclass('public.inspect_monitoring_controls') IS NOT NULL,'Tabela de controlos existe');
 SELECT ok(to_regclass('public.inspect_monitoring_assignments') IS NOT NULL,'Tabela de atribuições existe');
@@ -331,6 +331,73 @@ SELECT ok((SELECT count(*) FROM public.inspect_monitoring_record_events
  WHERE establishment_id='d7100000-0000-4000-8000-000000000001') > 0,
  'Responsável HACCP mantém acesso de gestão aos eventos');
 RESET ROLE;
+
+
+-- Lifecycle-state behaviour: management keeps historical SELECT, but generation
+-- is rejected as soon as the organisation or establishment is not active.
+UPDATE public.inspect_organisations SET status='suspended'
+WHERE id='c7100000-0000-4000-8000-000000000001';
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000003',true);
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_controls WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Gerente consulta controlos históricos com organização suspensa');
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_tasks WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Gerente consulta tarefas históricas com organização suspensa');
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_records WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Gerente consulta registos históricos com organização suspensa');
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_record_events WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Gerente consulta eventos históricos com organização suspensa');
+SELECT throws_ok(
+ $ SELECT public.inspect_generate_monitoring_tasks('d7100000-0000-4000-8000-000000000001',clock_timestamp(),clock_timestamp()+interval '1 day') $,
+ '42501',NULL,'Organização suspensa bloqueia geração de tarefas');
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000004',true);
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_controls WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Responsável HACCP consulta controlos históricos com organização suspensa');
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_tasks WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Responsável HACCP consulta tarefas históricas com organização suspensa');
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_records WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Responsável HACCP consulta registos históricos com organização suspensa');
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_record_events WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Responsável HACCP consulta eventos históricos com organização suspensa');
+RESET ROLE;
+
+UPDATE public.inspect_organisations SET status='active'
+WHERE id='c7100000-0000-4000-8000-000000000001';
+UPDATE public.inspect_establishments SET status='inactive'
+WHERE id='d7100000-0000-4000-8000-000000000001';
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000003',true);
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_controls WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Gerente consulta controlos históricos com estabelecimento inactivo');
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_tasks WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Gerente consulta tarefas históricas com estabelecimento inactivo');
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_records WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Gerente consulta registos históricos com estabelecimento inactivo');
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_record_events WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Gerente consulta eventos históricos com estabelecimento inactivo');
+SELECT throws_ok(
+ $ SELECT public.inspect_generate_monitoring_tasks('d7100000-0000-4000-8000-000000000001',clock_timestamp(),clock_timestamp()+interval '1 day') $,
+ '42501',NULL,'Estabelecimento inactivo bloqueia geração de tarefas');
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000004',true);
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_controls WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Responsável HACCP consulta controlos históricos com estabelecimento inactivo');
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_tasks WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Responsável HACCP consulta tarefas históricas com estabelecimento inactivo');
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_records WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Responsável HACCP consulta registos históricos com estabelecimento inactivo');
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_record_events WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Responsável HACCP consulta eventos históricos com estabelecimento inactivo');
+RESET ROLE;
+UPDATE public.inspect_establishments SET status='active'
+WHERE id='d7100000-0000-4000-8000-000000000001';
 
 SELECT * FROM finish();
 ROLLBACK;
