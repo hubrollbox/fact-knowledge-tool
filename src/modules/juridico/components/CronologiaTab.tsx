@@ -20,7 +20,7 @@ type TimelineItem = {
   detail?: string | null;
   status?: string | null;
   questionIds?: string[];
-  personId?: string | null;
+  personIds?: string[];
 };
 
 function parseTimelineDate(value: string) {
@@ -96,7 +96,7 @@ export function CronologiaTab({ processoId }: { processoId: string }) {
     return [...factos, ...documentos, ...prazos, ...revisoes, ...actos]
       .map(item => ({ ...item, parsedDate: parseTimelineDate(item.date) }))
       .sort((a, b) => (b.parsedDate?.getTime() ?? 0) - (a.parsedDate?.getTime() ?? 0));
-  }, [factosQuery.data, documentosQuery.data, prazosQuery.data, eventosQuery.data, actosQuery.data, questaoFactosQuery.data]);
+  }, [factosQuery.data, documentosQuery.data, prazosQuery.data, eventosQuery.data, actosQuery.data, questaoFactosQuery.data, factosPartesQuery.data]);
 
   const filteredItems = items.filter(item => {
     if (filterQuestion !== 'all' && !item.questionIds?.includes(filterQuestion)) return false;
