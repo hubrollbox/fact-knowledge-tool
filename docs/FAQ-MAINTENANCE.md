@@ -121,3 +121,16 @@ O manual do Works deve usar os nomes e percursos que existem na interface:
 - Relatórios do Diário: filtrar o período e usar «Relatório do período»; a página usa impressão do dispositivo para guardar PDF.
 - Offline: não prometer funcionamento integral. A fila suporta operações de Diário/visitas, ocorrências e fotografias; dados consultados podem existir em cache. Documentos, acções, planeamento e formulários não devem ser descritos como offline sem validação específica.
 - Conflitos: comparar versão local e servidor; manter servidor descarta as alterações locais em conflito; manter local exige ligação para sincronizar.
+
+## Validação adicional do FKT Works
+
+- Os formulários dinâmicos são iniciados no detalhe de uma visita ou de uma ocorrência ligada a visita. Uma ocorrência sem visita não apresenta o bloco de formulários.
+- Só os modelos com estado activo aparecem para iniciar uma resposta.
+- A resposta começa em rascunho. Guardar respostas persiste o conteúdo; «Validar e concluir» executa validação no servidor e, depois de concluído, o formulário fica bloqueado.
+- A conclusão valida campos obrigatórios e tipos; anexos/fotografias têm de pertencer à visita ou ocorrência correspondente.
+- A conclusão do formulário deve persistir primeiro o estado actualmente visível no formulário antes de chamar a validação do servidor.
+- O relatório individual de visita permite emitir uma versão registada e imprimir/guardar PDF. O relatório do Diário é um relatório cronológico do período e não substitui o relatório individual.
+- A Fila de acções é transversal ao workspace e permite filtros por estado, responsável, obra e prazo; inclui indicadores de atraso/próximos três dias e ocorrências sem análise/conclusão.
+- A verificação da eficácia de uma acção só é permitida depois de a acção estar concluída e se estiver associada a uma ocorrência.
+- Os anexos de acções aceitam PDF, DOCX, XLSX, PPTX, TXT, JPG, JPEG e PNG até 25 MB.
+- A fila offline cobre entidades visita, ocorrência e fotografia; documentos, acções, planeamento e formulários não devem ser apresentados como operações offline.
