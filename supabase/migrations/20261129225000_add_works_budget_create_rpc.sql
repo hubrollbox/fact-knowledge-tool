@@ -99,9 +99,6 @@ $function$;
 REVOKE ALL ON FUNCTION private.works_calculate_budget_line(
   text, numeric, text, numeric, numeric, text, numeric, text, numeric
 ) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION private.works_calculate_budget_line(
-  text, numeric, text, numeric, numeric, text, numeric, text, numeric
-) TO authenticated;
 
 CREATE OR REPLACE FUNCTION private.works_create_budget(
   p_workspace_id uuid,
@@ -149,10 +146,10 @@ BEGIN
   IF p_titulo IS NULL OR length(btrim(p_titulo)) = 0 THEN
     RAISE EXCEPTION 'O título do orçamento é obrigatório' USING ERRCODE = '22023';
   END IF;
-  IF p_tipo NOT IN ('inicial','revisao','alternativo','trabalhos_adicionais','trabalhos_a_menos') THEN
+  IF p_tipo IS NULL OR p_tipo NOT IN ('inicial','revisao','alternativo','trabalhos_adicionais','trabalhos_a_menos') THEN
     RAISE EXCEPTION 'Tipo de orçamento inválido' USING ERRCODE = '22023';
   END IF;
-  IF p_modo_preco NOT IN ('com_iva','sem_iva') THEN
+  IF p_modo_preco IS NULL OR p_modo_preco NOT IN ('com_iva','sem_iva') THEN
     RAISE EXCEPTION 'Modo de preço inválido' USING ERRCODE = '22023';
   END IF;
   IF p_linhas IS NULL OR jsonb_typeof(p_linhas) <> 'array'
@@ -212,6 +209,10 @@ BEGIN
       v_discount_type, v_discount_value, v_line_mode, v_rate
     );
 
+    IF NULLIF(btrim(v_item->>'descricao'), '') IS NULL THEN
+      RAISE EXCEPTION 'A descrição da linha é obrigatória' USING ERRCODE = '22023';
+    END IF;
+
     INSERT INTO public.obras_orcamento_linhas (
       orcamento_versao_id, workspace_id, obra_id, ordem, referencia,
       descricao, rubrica, tipo_linha, quantidade, unidade, preco_unitario,
@@ -221,7 +222,7 @@ BEGIN
     ) VALUES (
       v_version_id, p_workspace_id, p_obra_id, v_line_order,
       NULLIF(v_item->>'referencia', ''),
-      COALESCE(NULLIF(btrim(v_item->>'descricao'), ''), ''),
+      btrim(v_item->>'descricao'),
       NULLIF(v_item->>'rubrica', ''),
       v_line_type, v_quantity, v_unit, v_unit_price, v_global,
       v_discount_type, v_discount_value, v_line_mode, v_rate_id,
@@ -229,10 +230,6 @@ BEGIN
       v_calc.base_tributavel, v_calc.taxa_iva, v_calc.valor_iva,
       v_calc.total_com_iva, v_actor
     );
-
-    IF NULLIF(btrim(v_item->>'descricao'), '') IS NULL THEN
-      RAISE EXCEPTION 'A descrição da linha é obrigatória' USING ERRCODE = '22023';
-    END IF;
 
     v_base_total := v_base_total + v_calc.base_tributavel;
     v_vat_total := v_vat_total + v_calc.valor_iva;
