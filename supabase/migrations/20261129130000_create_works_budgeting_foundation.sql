@@ -305,6 +305,7 @@ CREATE POLICY obras_orcamento_linhas_read ON public.obras_orcamento_linhas
 CREATE POLICY obras_orcamento_custos_read ON public.obras_orcamento_custos
   FOR SELECT TO authenticated USING (
     private.obras_can_read(workspace_id)
+    AND private.obras_can_write(workspace_id)
     AND EXISTS (
       SELECT 1 FROM public.obras_perfis_profissionais p
       WHERE p.workspace_id = obras_orcamento_custos.workspace_id
