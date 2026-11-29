@@ -3881,6 +3881,7 @@ export type Database = {
       }
     }
     Functions: {
+      fkt_global_admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       fkt_global_admin_add: { Args: { _email: string; _note?: string | null }; Returns: string }
       fkt_global_admin_audit_list: { Args: Record<PropertyKey, never>; Returns: { action: string; actor_email: string; created_at: string; id: string; note: string | null; target_email: string }[] }
       fkt_global_admin_list: { Args: Record<PropertyKey, never>; Returns: { created_at: string; created_by: string | null; email: string; note: string | null; user_id: string }[] }
