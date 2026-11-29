@@ -1,9 +1,10 @@
 # FKT Works — Modelo de dados da orçamentação
 
-**Estado:** desenho lógico proposto; não implementado.
-**Data:** 28-11-2026
+**Estado:** fundação SQL proposta na PR #211; ainda não integrada na `main`, sem migração aplicada à BD.
+**Última actualização:** 29-11-2026
+**Desenho original:** 28-11-2026
 **Base de referência:** esquema real da única BD `gllrqrqonwuacjxbtgnp`, migrações da `main` e auditoria em `fkt-works-budgeting-schema-audit.md`.
-**Importante:** este documento não é uma migração SQL e não autoriza alterações à BD.
+**Importante:** a migração da PR #211 é apenas uma proposta versionada. Não foi aplicada à BD de produção. As operações transaccionais e a interface continuam por implementar.
 
 ## 1. Princípios
 
@@ -184,3 +185,27 @@ O fluxo não deve exigir formulário longo nem navegação por várias páginas.
 4. **Taxas:** confirmar a origem e o responsável pela manutenção da configuração de taxas, incluindo jurisdição e vigência.
 
 Não criar migração enquanto estes pontos não forem decididos e enquanto o desenho não tiver testes de RLS/isolamento e de cálculos.
+
+
+## 8. Decisões confirmadas em 29-11-2026
+
+As quatro decisões anteriormente pendentes foram confirmadas pelo proprietário do produto:
+
+1. **Colaboração entre workspaces:** excluída do MVP. Só utilizadores autorizados no workspace da obra podem aceder ao orçamento.
+2. **Moeda:** exclusivamente EUR.
+3. **Aprovador:** uma pessoa designada por obra. A atribuição fica limitada a um membro do workspace; a RPC de decisão terá ainda de validar que o utilizador tem permissões de escrita adequadas e é o aprovador designado.
+4. **IVA:** configuração central, com país/região e período de vigência. As taxas não são fixadas no código; a selecção é explícita.
+
+## 9. Estado da fundação SQL na PR #211
+
+A proposta de migração cria:
+- configuração de taxas de IVA;
+- perfis profissionais por obra;
+- aprovador designado por obra;
+- cabeçalhos de orçamento, versões e linhas;
+- decomposição opcional de custos internos;
+- registos de aprovação e eventos de auditoria.
+
+A migração inclui RLS e privilégios separados. Os custos internos exigem pertença com capacidade de escrita e perfil Empreiteiro. As taxas de IVA são geridas apenas pelo Administrador Global. As operações de escrita do domínio orçamental permanecem bloqueadas até serem implementadas RPCs transaccionais.
+
+**Ainda não incluído:** CRUD, cálculo decimal no servidor, submissão/aprovação, versionamento imutável, importação Excel/PDF, medições, relatórios e interface. Os testes pgTAP estão escritos, mas necessitam de execução e validação. A migração não foi aplicada à BD.
