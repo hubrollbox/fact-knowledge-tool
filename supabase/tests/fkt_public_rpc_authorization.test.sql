@@ -1,0 +1,141 @@
+-- Issue #133: authenticated cross-workspace and read-only authorization tests.
+-- All fixtures are transaction-scoped and rolled back.
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
+SET search_path TO extensions, public;
+BEGIN;
+
+INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at) VALUES
+ ('a1331000-0000-4000-8000-000000000001','authenticated','authenticated','rpc-owner@example.test','{"full_name":"RPC Owner"}'::jsonb,now(),now()),
+ ('a1331000-0000-4000-8000-000000000002','authenticated','authenticated','rpc-editor@example.test','{"full_name":"RPC Editor"}'::jsonb,now(),now()),
+ ('a1331000-0000-4000-8000-000000000003','authenticated','authenticated','rpc-viewer@example.test','{"full_name":"RPC Viewer"}'::jsonb,now(),now()),
+ ('a1331000-0000-4000-8000-000000000004','authenticated','authenticated','rpc-outsider@example.test','{"full_name":"RPC Outsider"}'::jsonb,now(),now()),
+ ('a1331000-0000-4000-8000-000000000005','authenticated','authenticated','rpc-other-owner@example.test','{"full_name":"RPC Other"}'::jsonb,now(),now());
+
+INSERT INTO public.workspaces (id,user_id,modulo,name) VALUES
+ ('b1331000-0000-4000-8000-000000000001','a1331000-0000-4000-8000-000000000001','obras','RPC workspace A'),
+ ('b1331000-0000-4000-8000-000000000002','a1331000-0000-4000-8000-000000000005','obras','RPC workspace B'),
+ ('b1331000-0000-4000-8000-000000000003','a1331000-0000-4000-8000-000000000001','juridico','RPC Lex A');
+
+INSERT INTO public.workspace_members (workspace_id,user_id,role) VALUES
+ ('b1331000-0000-4000-8000-000000000001','a1331000-0000-4000-8000-000000000002','editor'),
+ ('b1331000-0000-4000-8000-000000000001','a1331000-0000-4000-8000-000000000003','viewer'),
+ ('b1331000-0000-4000-8000-000000000003','a1331000-0000-4000-8000-000000000002','editor'),
+ ('b1331000-0000-4000-8000-000000000003','a1331000-0000-4000-8000-000000000003','viewer');
+
+INSERT INTO public.obras (id,workspace_id,nome) VALUES
+ ('c1331000-0000-4000-8000-000000000001','b1331000-0000-4000-8000-000000000001','RPC obra A'),
+ ('c1331000-0000-4000-8000-000000000002','b1331000-0000-4000-8000-000000000002','RPC obra B');
+
+INSERT INTO public.obras_visitas (id,workspace_id,obra_id,data_visita) VALUES
+ ('d1331000-0000-4000-8000-000000000001','b1331000-0000-4000-8000-000000000001','c1331000-0000-4000-8000-000000000001',current_date),
+ ('d1331000-0000-4000-8000-000000000002','b1331000-0000-4000-8000-000000000002','c1331000-0000-4000-8000-000000000002',current_date);
+
+INSERT INTO public.juridico_processos (id,workspace_id,titulo)
+VALUES ('e1331000-0000-4000-8000-000000000001','b1331000-0000-4000-8000-000000000003','Processo RPC teste');
+
+INSERT INTO public.dossiers (id,user_id,titulo)
+VALUES
+ ('f1331000-0000-4000-8000-000000000001','a1331000-0000-4000-8000-000000000001','Dossier RPC A'),
+ ('f1331000-0000-4000-8000-000000000002','a1331000-0000-4000-8000-000000000005','Dossier RPC B');
+
+INSERT INTO public.issues (id,processo_id,descricao)
+VALUES ('01331000-0000-4000-8000-000000000001','f1331000-0000-4000-8000-000000000001','Issue RPC A');
+INSERT INTO public.rules (id,processo_id,referencia,texto)
+VALUES ('02331000-0000-4000-8000-000000000001','f1331000-0000-4000-8000-000000000001','Regra A','Texto da regra');
+INSERT INTO public.factos (id,processo_id,descricao)
+VALUES ('03331000-0000-4000-8000-000000000001','f1331000-0000-4000-8000-000000000001','Facto A');
+
+-- Create a conclusion using its supported RPC, as the workspace owner.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+SELECT public.create_juridico_conclusao_version(
+ 'e1331000-0000-4000-8000-000000000001',
+ 'b1331000-0000-4000-8000-000000000003',
+ NULL,NULL,'Conclusão de teste','rascunho'
+);
+
+SELECT plan(7);
+
+-- An outsider cannot use a valid dossier ID to create an application in another user's dossier.
+SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000004',true);
+SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000004","role":"authenticated"}',true);
+SELECT throws_ok(
+ $$ SELECT public.create_application_with_factos(
+   'f1331000-0000-4000-8000-000000000001',
+   '01331000-0000-4000-8000-000000000001',
+   '02331000-0000-4000-8000-000000000001',
+   'Tentativa externa','pro',ARRAY['03331000-0000-4000-8000-000000000001']::uuid[]
+ ) $$,
+ 'P0001', 'Acesso negado',
+ 'A RPC de aplicações rejeita um dossier pertencente a outro utilizador'
+);
+
+-- A read-only Lex member cannot create a conclusion version.
+SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000003',true);
+SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000003","role":"authenticated"}',true);
+SELECT throws_ok(
+ $$ SELECT public.create_juridico_conclusao_version(
+   'e1331000-0000-4000-8000-000000000001',
+   'b1331000-0000-4000-8000-000000000003',
+   NULL,NULL,'Conclusão não autorizada','rascunho'
+ ) $$,
+ '42501', 'Sem permissões para criar conclusões neste workspace',
+ 'A RPC Lex rejeita um membro viewer'
+);
+
+-- A read-only Lex member cannot transition an existing conclusion.
+SELECT throws_ok(
+ $$ SELECT public.transition_juridico_conclusao(
+   (SELECT id FROM public.juridico_conclusoes
+    WHERE processo_id='e1331000-0000-4000-8000-000000000001'),
+   'em_revisao','Tentativa viewer'
+ ) $$,
+ '42501', 'Sem permissões para rever esta conclusão',
+ 'A RPC de transição Lex rejeita um membro viewer'
+);
+
+-- A read-only Works member cannot issue a report for a visit in its workspace.
+SELECT throws_ok(
+ $$ SELECT public.emitir_relatorio_visita(
+   'd1331000-0000-4000-8000-000000000001',
+   '{"visita_id":"d1331000-0000-4000-8000-000000000001","obra_id":"c1331000-0000-4000-8000-000000000001"}'::jsonb
+ ) $$,
+ 'P0001', 'Sem permissões para emitir relatórios nesta obra',
+ 'A RPC de relatórios rejeita um membro viewer'
+);
+
+-- An outsider cannot issue a report for another workspace, even with both IDs known.
+SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000004',true);
+SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000004","role":"authenticated"}',true);
+SELECT throws_ok(
+ $$ SELECT public.emitir_relatorio_visita(
+   'd1331000-0000-4000-8000-000000000002',
+   '{"visita_id":"d1331000-0000-4000-8000-000000000002","obra_id":"c1331000-0000-4000-8000-000000000002"}'::jsonb
+ ) $$,
+ 'P0001', 'Sem permissões para emitir relatórios nesta obra',
+ 'A RPC de relatórios rejeita um utilizador sem acesso ao workspace'
+);
+
+-- An editor is authorized to create a conclusion version and issue a visit report.
+SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000002","role":"authenticated"}',true);
+SELECT lives_ok(
+ $$ SELECT public.create_juridico_conclusao_version(
+   'e1331000-0000-4000-8000-000000000001',
+   'b1331000-0000-4000-8000-000000000003',
+   NULL,NULL,'Conclusão criada pelo editor','rascunho'
+ ) $$,
+ 'A RPC Lex permite criar uma versão a um membro editor'
+);
+SELECT lives_ok(
+ $$ SELECT public.emitir_relatorio_visita(
+   'd1331000-0000-4000-8000-000000000001',
+   '{"visita_id":"d1331000-0000-4000-8000-000000000001","obra_id":"c1331000-0000-4000-8000-000000000001","schema_version":1}'::jsonb
+ ) $$,
+ 'A RPC de relatórios permite emitir a um membro editor'
+);
+
+RESET ROLE;
+SELECT * FROM finish();
+ROLLBACK;
