@@ -17,7 +17,8 @@ import {
 import { useDocumentos, useUploadDocumento } from '../hooks/useDocumentos';
 import {
   usePartes, useCreateParte, useDeleteParte,
-  useFactos, useCreateFacto, useFactosDocumentos, useLinkFactoDocumento, useUnlinkFactoDocumento,\n  useFactosPartes, useLinkFactoParte, useUnlinkFactoParte,
+  useFactos, useCreateFacto, useFactosDocumentos, useLinkFactoDocumento, useUnlinkFactoDocumento,
+  useFactosPartes, useLinkFactoParte, useUnlinkFactoParte,
   useQuestoes, useCreateQuestao, useQuestaoFactos, useQuestaoFontes,
   useLinkQuestaoFacto, useUnlinkQuestaoFacto, useLinkQuestaoFonte, useUnlinkQuestaoFonte,
   useFontes, useCreateFonte,
@@ -172,17 +173,24 @@ export function DocumentosTab({ processoId }: { processoId: string }) {
 export function FactosTab({ processoId }: { processoId: string }) {
   const { data: factos = [], isLoading } = useFactos(processoId);
   const { data: documentos = [] } = useDocumentos(processoId);
-  const { data: links = [] } = useFactosDocumentos(processoId);\n  const { data: factosPartes = [] } = useFactosPartes(processoId);\n  const { data: partes = [] } = usePartes(processoId);
+  const { data: links = [] } = useFactosDocumentos(processoId);
+  const { data: factosPartes = [] } = useFactosPartes(processoId);
+  const { data: partes = [] } = usePartes(processoId);
   const create = useCreateFacto(processoId);
   const link = useLinkFactoDocumento(processoId);
-  const unlink = useUnlinkFactoDocumento(processoId);\n  const linkParte = useLinkFactoParte(processoId);\n  const unlinkParte = useUnlinkFactoParte(processoId);
+  const unlink = useUnlinkFactoDocumento(processoId);
+  const linkParte = useLinkFactoParte(processoId);
+  const unlinkParte = useUnlinkFactoParte(processoId);
   const [open, setOpen] = useState(false);
   const [descricao, setDescricao] = useState('');
   const [estado, setEstado] = useState('por_confirmar');
   const [dataFacto, setDataFacto] = useState('');
   const [origem, setOrigem] = useState('');
   const [notas, setNotas] = useState('');
-  const [selected, setSelected] = useState<Record<string,string>>({});\n  const [selectedParte, setSelectedParte] = useState<Record<string,string>>({});\n  const [papelParte, setPapelParte] = useState<Record<string,string>>({});\n  const partesById = useMemo(() => new Map(partes.map(p => [p.id,p])), [partes]);
+  const [selected, setSelected] = useState<Record<string,string>>({});
+  const [selectedParte, setSelectedParte] = useState<Record<string,string>>({});
+  const [papelParte, setPapelParte] = useState<Record<string,string>>({});
+  const partesById = useMemo(() => new Map(partes.map(p => [p.id,p])), [partes]);
   const docsById = useMemo(() => new Map(documentos.map(d => [d.id,d])), [documentos]);
 
   async function save(e: React.FormEvent) {
