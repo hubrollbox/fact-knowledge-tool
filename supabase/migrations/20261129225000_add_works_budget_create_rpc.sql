@@ -35,10 +35,10 @@ DECLARE
   v_iva numeric;
   v_total numeric;
 BEGIN
-  IF p_tipo_linha NOT IN ('quantidade', 'verba_global') THEN
+  IF p_tipo_linha IS NULL OR p_tipo_linha NOT IN ('quantidade', 'verba_global') THEN
     RAISE EXCEPTION 'Tipo de linha inválido' USING ERRCODE = '22023';
   END IF;
-  IF p_modo_preco NOT IN ('com_iva', 'sem_iva') THEN
+  IF p_modo_preco IS NULL OR p_modo_preco NOT IN ('com_iva', 'sem_iva') THEN
     RAISE EXCEPTION 'Modo de preço inválido' USING ERRCODE = '22023';
   END IF;
   IF p_taxa_iva IS NULL OR p_taxa_iva < 0 OR p_taxa_iva > 100 THEN
@@ -152,8 +152,10 @@ BEGIN
   IF p_modo_preco IS NULL OR p_modo_preco NOT IN ('com_iva','sem_iva') THEN
     RAISE EXCEPTION 'Modo de preço inválido' USING ERRCODE = '22023';
   END IF;
-  IF p_linhas IS NULL OR jsonb_typeof(p_linhas) <> 'array'
-     OR jsonb_array_length(p_linhas) = 0 THEN
+  IF p_linhas IS NULL OR jsonb_typeof(p_linhas) <> 'array' THEN
+    RAISE EXCEPTION 'As linhas do orçamento têm de ser uma lista' USING ERRCODE = '22023';
+  END IF;
+  IF jsonb_array_length(p_linhas) = 0 THEN
     RAISE EXCEPTION 'O orçamento tem de conter pelo menos uma linha' USING ERRCODE = '22023';
   END IF;
   IF NOT EXISTS (
