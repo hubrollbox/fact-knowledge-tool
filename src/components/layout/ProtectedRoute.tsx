@@ -22,7 +22,10 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false }: {
     const next = `${location.pathname}${location.search}${location.hash}`;
     return <Navigate to={`/login?next=${encodeURIComponent(next)}`} replace />;
   }
-  if ((!workspace || !moduloSlug) && !allowNoWorkspace) return <Navigate to="/configuracao-inicial" replace />;
+  if ((!workspace || !moduloSlug) && !allowNoWorkspace) {
+    const next = `${location.pathname}${location.search}${location.hash}`;
+    return <Navigate to={`/configuracao-inicial?next=${encodeURIComponent(next)}`} replace />;
+  }
 
   if (module && moduloSlug !== module) {
     const activeModule = modulos.find((item) => item.slug === moduloSlug);
