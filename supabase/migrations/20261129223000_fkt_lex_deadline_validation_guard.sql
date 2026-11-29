@@ -9,7 +9,10 @@ BEGIN
     IF auth.uid() IS NULL THEN
       RAISE EXCEPTION 'A confirmação do prazo exige um utilizador autenticado';
     END IF;
-    IF TG_OP = 'INSERT' OR OLD.estado_validacao IS DISTINCT FROM 'confirmado' THEN
+    IF TG_OP = 'INSERT' THEN
+      NEW.validado_por := auth.uid();
+      NEW.validado_em := now();
+    ELSIF OLD.estado_validacao IS DISTINCT FROM 'confirmado' THEN
       NEW.validado_por := auth.uid();
       NEW.validado_em := now();
     ELSIF NEW.validado_por IS DISTINCT FROM OLD.validado_por
