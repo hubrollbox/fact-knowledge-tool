@@ -202,7 +202,7 @@ BEGIN
  SELECT * INTO input_lot FROM public.inspect_lots WHERE id=NEW.input_lot_id
   AND inspect_organisation_id=NEW.inspect_organisation_id AND establishment_id=NEW.establishment_id;
  IF t.output_lot_id=NEW.input_lot_id OR output_lot.origin_type NOT IN ('internal_preparation','transformation')
-  OR output_lot.food_product_id IS NULL THEN
+  OR output_lot.food_product_id IS NULL OR input_lot.status<>'active' THEN
   RAISE EXCEPTION 'Transformação exige lote interno de saída diferente dos lotes de entrada'
    USING ERRCODE='check_violation';
  END IF;
@@ -248,7 +248,8 @@ END;
 $function$;
 REVOKE ALL ON FUNCTION private.inspect_log_lot_event() FROM PUBLIC,anon,authenticated;
 CREATE TRIGGER inspect_lots_event_log AFTER INSERT OR UPDATE OF status ON public.inspect_lots
- FOR EACH ROW EXECUTE FUNCTION private.inspect_log_lot_event();
+ FOR EACH ROW WHEN (TG_OP='INSERT' OR OLD.status IS DISTINCT FROM NEW.status)
+ EXECUTE FUNCTION private.inspect_log_lot_event();
 CREATE TRIGGER inspect_lot_receipt_link_event AFTER INSERT ON public.inspect_lot_receipt_items
  FOR EACH ROW EXECUTE FUNCTION private.inspect_log_lot_event();
 CREATE TRIGGER inspect_lot_transformation_event AFTER INSERT ON public.inspect_lot_transformations
