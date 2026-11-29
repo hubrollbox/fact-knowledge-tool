@@ -275,11 +275,21 @@ Esta matriz acrescenta o domínio operacional. É uma proposta de autorização 
 
 ### 15.1 Papéis e âmbito
 
-- **Gerente:** administra utilizadores, áreas, equipamentos e configuração operacional do estabelecimento; consulta registos e acompanha NC.
+- **Gerente:** administra utilizadores, áreas, equipamentos e configuração operacional do estabelecimento; consulta registos e acompanha NC. O primeiro gerente é nomeado por owner/admin Core, apenas quando ainda não existe gerente activo. Depois do bootstrap, o gerente activo pode atribuir e terminar funções `haccp_responsible` e `staff`.
 - **Responsável HACCP:** prepara/revê plano e procedimentos, configura controlos, valida registos, gere NC e verifica acções correctivas.
 - **Colaborador:** consulta instruções necessárias, executa tarefas atribuídas, regista medições/higienização/recepção/óleos e reporta desvios.
 - **Consultor:** não é papel geral do restaurante; recebe concessão explícita por estabelecimento/domínio/operação/período.
 - **Auditor:** acede apenas ao âmbito e às amostras da auditoria atribuída, sem leitura geral do histórico operacional.
+
+Regras de bootstrap e gestão de memberships:
+- O utilizador alvo tem de pertencer ao mesmo workspace Core Inspect.
+- Owner/admin Core só pode nomear o primeiro gerente, se não existir nenhum gerente activo; não pode nomear outro gerente enquanto existir um activo.
+- Um gerente activo pode atribuir ou terminar funções `haccp_responsible` e `staff`; não pode criar, substituir ou terminar a sua própria função de gerente.
+- Owner/admin Core pode terminar a função de gerente. Depois de terminada, pode nomear um novo primeiro gerente.
+- É proibida a autoatribuição e a autorrevogação de qualquer função.
+- Owner/admin/editor Core sem membership Inspect não obtém acesso operacional por inerência.
+- A função de autorização Inspect exige também que o utilizador continue a pertencer ao workspace Core associado; a remoção da membership Core retira o acesso operacional.
+- A leitura da lista de memberships fica limitada a owner/admin Core e gerente Inspect activo.
 
 ### 15.2 Matriz CRUD mínima
 
@@ -313,4 +323,4 @@ R = leitura; C = criação; U = actualização; D = eliminação. D não é perm
 
 A matriz acima descreve o alvo de autorização do Inspect completo. A única parte já implementada é a carteira: `inspect_organisations`, `inspect_parties`, `inspect_clients`, `inspect_establishments` e `inspect_client_establishments`. A migração `20261128193443_fkt_inspect_portfolio_permissions` concede SELECT/INSERT/UPDATE mínimos a `authenticated` conforme policies e grants por coluna; `anon`/`PUBLIC` não têm acesso e não há DELETE. `inspect_parties` permanece read-only. A gestão de organização é owner para criação e owner/admin para renomear; a carteira permite escrita a owner/admin/editor nas restantes tabelas, limitada aos campos concedidos.
 
-Nenhuma das permissões operacionais das secções 2–15 está implementada por esta fase. Os futuros papéis gerente/responsável HACCP/colaborador, as atribuições de consultor/auditor e o acesso a registos/Storage têm de ser implementados por tabelas e policies próprias, com testes negativos por organização e estabelecimento. Não reutilizar `workspace_can_write` isoladamente para autorizar conteúdo operacional.
+A migração local `20261128220000_fkt_inspect_establishment_structure.sql` define memberships, áreas e equipamentos, com RLS e funções de autorização Inspect. A política de bootstrap/gestão descrita na secção 15.1 está implementada na branch de revisão e é coberta por testes comportamentais pgTAP. A migração continua sem aplicação remota; a aprovação depende da CI completa e da revisão das restantes dependências de segurança. As permissões de consultor/auditor, registos HACCP e Storage continuam por implementar. Não reutilizar `workspace_can_write` isoladamente para autorizar conteúdo operacional.

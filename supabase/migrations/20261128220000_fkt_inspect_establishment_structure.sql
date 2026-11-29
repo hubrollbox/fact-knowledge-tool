@@ -106,6 +106,10 @@ CREATE TABLE public.inspect_areas (
     UNIQUE (id, inspect_organisation_id, establishment_id)
 );
 
+CREATE TRIGGER inspect_areas_actor_fields
+  BEFORE INSERT OR UPDATE ON public.inspect_areas
+  FOR EACH ROW EXECUTE FUNCTION private.inspect_set_actor_fields();
+
 CREATE UNIQUE INDEX inspect_areas_establishment_code_unique
   ON public.inspect_areas (establishment_id, lower(btrim(code)));
 
@@ -139,6 +143,10 @@ CREATE TABLE public.inspect_equipment (
   CONSTRAINT inspect_equipment_lifecycle_check
     CHECK (retired_at IS NULL OR installed_at IS NULL OR retired_at >= installed_at)
 );
+
+CREATE TRIGGER inspect_equipment_actor_fields
+  BEFORE INSERT OR UPDATE ON public.inspect_equipment
+  FOR EACH ROW EXECUTE FUNCTION private.inspect_set_actor_fields();
 
 CREATE UNIQUE INDEX inspect_equipment_establishment_code_active_unique
   ON public.inspect_equipment (establishment_id, lower(btrim(code)))
@@ -176,6 +184,170 @@ GRANT INSERT (inspect_organisation_id, establishment_id, area_id, equipment_type
 GRANT UPDATE (area_id, equipment_type, code, name, manufacturer, model, serial_number, status, installed_at, retired_at)
   ON public.inspect_equipment TO authenticated;
 
+-- Inspect authorization is separate from Core workspace roles.
+-- Core owner/admin only bootstrap the first manager; the active manager then
+-- manages responsible/staff assignments. No actor may grant or revoke themself.
+CREATE OR REPLACE FUNCTION private.inspect_has_active_establishment_role(
+  _organisation_id uuid,
+  _establishment_id uuid,
+  _roles text[]
+)
+RETURNS boolean
+LANGUAGE sql
+VOLATILE
+SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $function$
+  SELECT (SELECT auth.uid()) IS NOT NULL
+    AND EXISTS (
+      SELECT 1
+      FROM public.inspect_establishment_memberships m
+      JOIN public.inspect_organisations io
+        ON io.id = m.inspect_organisation_id
+      JOIN public.workspaces w
+        ON w.id = io.workspace_id
+      WHERE m.inspect_organisation_id = _organisation_id
+        AND m.establishment_id = _establishment_id
+        AND m.user_id = (SELECT auth.uid())
+        AND (
+          w.user_id = m.user_id
+          OR EXISTS (
+            SELECT 1
+            FROM public.workspace_members wm
+            WHERE wm.workspace_id = w.id
+              AND wm.user_id = m.user_id
+          )
+        )
+        AND m.role = ANY (_roles)
+        AND m.valid_from <= clock_timestamp()
+        AND (m.valid_until IS NULL OR m.valid_until > clock_timestamp())
+    );
+$function$;
+
+CREATE OR REPLACE FUNCTION private.inspect_can_manage_establishment_membership(
+  _organisation_id uuid,
+  _establishment_id uuid,
+  _target_user_id uuid,
+  _target_role text,
+  _operation text
+)
+RETURNS boolean
+LANGUAGE plpgsql
+VOLATILE
+SECURITY DEFINER
+SET search_path = pg_catalog, public, auth, private
+AS $function$
+DECLARE
+  _workspace_id uuid;
+  _actor_id uuid := (SELECT auth.uid());
+  _core_role text;
+BEGIN
+  IF _actor_id IS NULL
+    OR _target_user_id IS NULL
+    OR _target_user_id = _actor_id
+    OR _operation IS NULL
+    OR _operation NOT IN ('grant', 'revoke')
+    OR _target_role IS NULL
+    OR _target_role NOT IN ('manager', 'haccp_responsible', 'staff') THEN
+    RETURN false;
+  END IF;
+
+  SELECT io.workspace_id
+    INTO _workspace_id
+  FROM public.inspect_organisations io
+  JOIN public.inspect_establishments e
+    ON e.inspect_organisation_id = io.id
+  WHERE io.id = _organisation_id
+    AND e.id = _establishment_id;
+
+  IF NOT FOUND THEN
+    RETURN false;
+  END IF;
+
+  -- Serialize bootstrap/revocation decisions per establishment.
+  PERFORM 1
+  FROM public.inspect_establishments e
+  WHERE e.id = _establishment_id
+    AND e.inspect_organisation_id = _organisation_id
+  FOR UPDATE;
+
+  _core_role := private.workspace_role_for_current_user(_workspace_id);
+
+  IF _operation = 'grant' THEN
+    -- All Inspect users must already belong to this single Core workspace.
+    IF NOT (
+      EXISTS (
+        SELECT 1 FROM public.workspaces w
+        WHERE w.id = _workspace_id AND w.user_id = _target_user_id
+      )
+      OR EXISTS (
+        SELECT 1 FROM public.workspace_members wm
+        WHERE wm.workspace_id = _workspace_id
+          AND wm.user_id = _target_user_id
+      )
+    ) THEN
+      RETURN false;
+    END IF;
+
+    IF _target_role = 'manager' THEN
+      RETURN _core_role IN ('owner', 'admin')
+        AND NOT EXISTS (
+          SELECT 1
+          FROM public.inspect_establishment_memberships m
+          WHERE m.inspect_organisation_id = _organisation_id
+            AND m.establishment_id = _establishment_id
+            AND m.role = 'manager'
+            AND m.valid_from <= clock_timestamp()
+            AND (m.valid_until IS NULL OR m.valid_until > clock_timestamp())
+            AND EXISTS (
+              SELECT 1
+              FROM public.workspaces w
+              WHERE w.id = _workspace_id
+                AND (
+                  w.user_id = m.user_id
+                  OR EXISTS (
+                    SELECT 1
+                    FROM public.workspace_members wm
+                    WHERE wm.workspace_id = w.id
+                      AND wm.user_id = m.user_id
+                  )
+                )
+            )
+        );
+    END IF;
+
+    RETURN private.inspect_has_active_establishment_role(
+      _organisation_id, _establishment_id, ARRAY['manager']::text[]
+    );
+  END IF;
+
+  -- Revocation mirrors the authority to grant each role:
+  -- Core owner/admin may revoke the manager; manager may revoke other roles.
+  IF _target_role = 'manager' THEN
+    RETURN _core_role IN ('owner', 'admin');
+  END IF;
+
+  RETURN private.inspect_has_active_establishment_role(
+    _organisation_id, _establishment_id, ARRAY['manager']::text[]
+  );
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.inspect_has_active_establishment_role(uuid, uuid, text[])
+  FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION private.inspect_can_manage_establishment_membership(uuid, uuid, uuid, text, text)
+  FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.inspect_has_active_establishment_role(uuid, uuid, text[])
+  TO authenticated;
+GRANT EXECUTE ON FUNCTION private.inspect_can_manage_establishment_membership(uuid, uuid, uuid, text, text)
+  TO authenticated;
+
+-- Policies only protect rows when RLS is enabled. Keep all operational
+-- establishment tables deny-by-default for API roles.
+ALTER TABLE public.inspect_establishment_memberships ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.inspect_areas ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.inspect_equipment ENABLE ROW LEVEL SECURITY;
+
 CREATE POLICY inspect_establishment_memberships_select
   ON public.inspect_establishment_memberships
   FOR SELECT TO authenticated
@@ -183,7 +355,12 @@ CREATE POLICY inspect_establishment_memberships_select
     EXISTS (
       SELECT 1 FROM public.inspect_organisations io
       WHERE io.id = inspect_organisation_id
-        AND private.workspace_can_read(io.workspace_id)
+        AND (
+          private.workspace_role_for_current_user(io.workspace_id) IN ('owner', 'admin')
+          OR private.inspect_has_active_establishment_role(
+            inspect_organisation_id, establishment_id, ARRAY['manager']::text[]
+          )
+        )
     )
   );
 
@@ -191,10 +368,8 @@ CREATE POLICY inspect_establishment_memberships_insert
   ON public.inspect_establishment_memberships
   FOR INSERT TO authenticated
   WITH CHECK (
-    EXISTS (
-      SELECT 1 FROM public.inspect_organisations io
-      WHERE io.id = inspect_organisation_id
-        AND private.workspace_role_for_current_user(io.workspace_id) IN ('owner', 'admin')
+    private.inspect_can_manage_establishment_membership(
+      inspect_organisation_id, establishment_id, user_id, role, 'grant'
     )
   );
 
@@ -202,17 +377,13 @@ CREATE POLICY inspect_establishment_memberships_update
   ON public.inspect_establishment_memberships
   FOR UPDATE TO authenticated
   USING (
-    EXISTS (
-      SELECT 1 FROM public.inspect_organisations io
-      WHERE io.id = inspect_organisation_id
-        AND private.workspace_role_for_current_user(io.workspace_id) IN ('owner', 'admin')
+    private.inspect_can_manage_establishment_membership(
+      inspect_organisation_id, establishment_id, user_id, role, 'revoke'
     )
   )
   WITH CHECK (
-    EXISTS (
-      SELECT 1 FROM public.inspect_organisations io
-      WHERE io.id = inspect_organisation_id
-        AND private.workspace_role_for_current_user(io.workspace_id) IN ('owner', 'admin')
+    private.inspect_can_manage_establishment_membership(
+      inspect_organisation_id, establishment_id, user_id, role, 'revoke'
     )
   );
 
@@ -220,10 +391,9 @@ CREATE POLICY inspect_areas_select
   ON public.inspect_areas
   FOR SELECT TO authenticated
   USING (
-    EXISTS (
-      SELECT 1 FROM public.inspect_organisations io
-      WHERE io.id = inspect_organisation_id
-        AND private.workspace_can_read(io.workspace_id)
+    private.inspect_has_active_establishment_role(
+      inspect_organisation_id, establishment_id,
+      ARRAY['manager', 'haccp_responsible', 'staff']::text[]
     )
   );
 
@@ -231,10 +401,8 @@ CREATE POLICY inspect_areas_insert
   ON public.inspect_areas
   FOR INSERT TO authenticated
   WITH CHECK (
-    EXISTS (
-      SELECT 1 FROM public.inspect_organisations io
-      WHERE io.id = inspect_organisation_id
-        AND private.workspace_can_write(io.workspace_id)
+    private.inspect_has_active_establishment_role(
+      inspect_organisation_id, establishment_id, ARRAY['manager']::text[]
     )
   );
 
@@ -242,17 +410,13 @@ CREATE POLICY inspect_areas_update
   ON public.inspect_areas
   FOR UPDATE TO authenticated
   USING (
-    EXISTS (
-      SELECT 1 FROM public.inspect_organisations io
-      WHERE io.id = inspect_organisation_id
-        AND private.workspace_can_write(io.workspace_id)
+    private.inspect_has_active_establishment_role(
+      inspect_organisation_id, establishment_id, ARRAY['manager']::text[]
     )
   )
   WITH CHECK (
-    EXISTS (
-      SELECT 1 FROM public.inspect_organisations io
-      WHERE io.id = inspect_organisation_id
-        AND private.workspace_can_write(io.workspace_id)
+    private.inspect_has_active_establishment_role(
+      inspect_organisation_id, establishment_id, ARRAY['manager']::text[]
     )
   );
 
@@ -260,10 +424,9 @@ CREATE POLICY inspect_equipment_select
   ON public.inspect_equipment
   FOR SELECT TO authenticated
   USING (
-    EXISTS (
-      SELECT 1 FROM public.inspect_organisations io
-      WHERE io.id = inspect_organisation_id
-        AND private.workspace_can_read(io.workspace_id)
+    private.inspect_has_active_establishment_role(
+      inspect_organisation_id, establishment_id,
+      ARRAY['manager', 'haccp_responsible', 'staff']::text[]
     )
   );
 
@@ -271,10 +434,8 @@ CREATE POLICY inspect_equipment_insert
   ON public.inspect_equipment
   FOR INSERT TO authenticated
   WITH CHECK (
-    EXISTS (
-      SELECT 1 FROM public.inspect_organisations io
-      WHERE io.id = inspect_organisation_id
-        AND private.workspace_can_write(io.workspace_id)
+    private.inspect_has_active_establishment_role(
+      inspect_organisation_id, establishment_id, ARRAY['manager']::text[]
     )
   );
 
@@ -282,17 +443,13 @@ CREATE POLICY inspect_equipment_update
   ON public.inspect_equipment
   FOR UPDATE TO authenticated
   USING (
-    EXISTS (
-      SELECT 1 FROM public.inspect_organisations io
-      WHERE io.id = inspect_organisation_id
-        AND private.workspace_can_write(io.workspace_id)
+    private.inspect_has_active_establishment_role(
+      inspect_organisation_id, establishment_id, ARRAY['manager']::text[]
     )
   )
   WITH CHECK (
-    EXISTS (
-      SELECT 1 FROM public.inspect_organisations io
-      WHERE io.id = inspect_organisation_id
-        AND private.workspace_can_write(io.workspace_id)
+    private.inspect_has_active_establishment_role(
+      inspect_organisation_id, establishment_id, ARRAY['manager']::text[]
     )
   );
 
