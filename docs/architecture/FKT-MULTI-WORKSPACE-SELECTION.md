@@ -22,7 +22,7 @@ Uma selecção guardada só é aceite depois de o workspace voltar a surgir na l
 - Com um workspace activo e várias opções, o cabeçalho apresenta o selector de workspace, também em ecrãs móveis.
 - A escolha é persistida localmente por utilizador e sincronizada entre componentes/abas.
 - A mudança invalida as queries dependentes de workspace (módulos, preferências, onboarding e papel).
-- A cache offline do Works respeita a mesma selecção; não escolhe a primeira membership por ordem de criação.
+- A cache offline do Works respeita a mesma selecção; não escolhe a primeira membership por ordem de criação nem reutiliza a cache legada criada por essa regra implícita.
 
 ## Segurança
 
