@@ -299,6 +299,20 @@ BEGIN
             AND m.role = 'manager'
             AND m.valid_from <= clock_timestamp()
             AND (m.valid_until IS NULL OR m.valid_until > clock_timestamp())
+            AND EXISTS (
+              SELECT 1
+              FROM public.workspaces w
+              WHERE w.id = _workspace_id
+                AND (
+                  w.user_id = m.user_id
+                  OR EXISTS (
+                    SELECT 1
+                    FROM public.workspace_members wm
+                    WHERE wm.workspace_id = w.id
+                      AND wm.user_id = m.user_id
+                  )
+                )
+            )
         );
     END IF;
 
