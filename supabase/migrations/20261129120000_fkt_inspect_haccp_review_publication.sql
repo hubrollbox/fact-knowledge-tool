@@ -487,3 +487,263 @@ REVOKE ALL ON FUNCTION public.inspect_submit_haccp_version(uuid) FROM PUBLIC, an
 REVOKE ALL ON FUNCTION public.inspect_approve_publish_haccp_version(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.inspect_submit_haccp_version(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.inspect_approve_publish_haccp_version(uuid) TO authenticated;
+
+
+-- Atomic plan + first-version creation. Prevents orphan plans when the
+-- initial version insert fails.
+CREATE OR REPLACE FUNCTION private.inspect_create_haccp_plan(
+  _organisation_id uuid,
+  _establishment_id uuid,
+  _plan_code text,
+  _title text,
+  _scope_description text DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  _actor uuid := (SELECT auth.uid());
+  _plan_id uuid;
+  _version_id uuid;
+BEGIN
+  IF _actor IS NULL OR NOT private.inspect_can_edit_food_safety_plan(
+    _organisation_id, _establishment_id
+  ) THEN
+    RAISE EXCEPTION 'Sem competência para criar um plano HACCP' USING ERRCODE = '42501';
+  END IF;
+
+  IF length(btrim(coalesce(_plan_code, ''))) NOT BETWEEN 1 AND 40
+    OR length(btrim(coalesce(_title, ''))) NOT BETWEEN 2 AND 180 THEN
+    RAISE EXCEPTION 'Código ou designação do plano inválidos' USING ERRCODE = '22023';
+  END IF;
+
+  INSERT INTO public.inspect_food_safety_plans (
+    inspect_organisation_id, establishment_id, plan_code, title, scope_description
+  ) VALUES (
+    _organisation_id, _establishment_id, btrim(_plan_code), btrim(_title),
+    nullif(btrim(coalesce(_scope_description, '')), '')
+  ) RETURNING id INTO _plan_id;
+
+  INSERT INTO public.inspect_food_safety_plan_versions (
+    inspect_organisation_id, establishment_id, plan_id, version_number, version_note
+  ) VALUES (
+    _organisation_id, _establishment_id, _plan_id, 1, 'Versão inicial em rascunho'
+  ) RETURNING id INTO _version_id;
+
+  RETURN pg_catalog.jsonb_build_object('plan_id', _plan_id, 'version_id', _version_id);
+END;
+$function$;
+
+-- New versions are created under a plan row lock. If a published version
+-- exists, its normalized content is copied to the new editable draft.
+-- Only one open draft/review cycle is allowed per plan.
+CREATE OR REPLACE FUNCTION private.inspect_create_haccp_version(
+  _plan_id uuid,
+  _version_note text DEFAULT NULL
+)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  _plan public.inspect_food_safety_plans%ROWTYPE;
+  _source_version_id uuid;
+  _new_version_id uuid;
+  _next_number integer;
+  _process record;
+  _step record;
+  _hazard record;
+  _measure record;
+  _new_id uuid;
+  _process_map jsonb := '{}'::jsonb;
+  _step_map jsonb := '{}'::jsonb;
+  _hazard_map jsonb := '{}'::jsonb;
+  _measure_map jsonb := '{}'::jsonb;
+BEGIN
+  IF (SELECT auth.uid()) IS NULL THEN
+    RAISE EXCEPTION 'É necessária autenticação' USING ERRCODE = '42501';
+  END IF;
+
+  SELECT * INTO _plan
+  FROM public.inspect_food_safety_plans
+  WHERE id = _plan_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Plano HACCP não encontrado' USING ERRCODE = 'P0002';
+  END IF;
+
+  IF NOT private.inspect_can_edit_food_safety_plan(
+    _plan.inspect_organisation_id, _plan.establishment_id
+  ) THEN
+    RAISE EXCEPTION 'Sem competência para criar uma versão' USING ERRCODE = '42501';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.inspect_food_safety_plan_versions
+    WHERE plan_id = _plan_id AND status IN ('draft','in_review','approved')
+  ) THEN
+    RAISE EXCEPTION 'Conclua ou retire o ciclo de revisão existente antes de criar outra versão'
+      USING ERRCODE = 'check_violation';
+  END IF;
+
+  SELECT id INTO _source_version_id
+  FROM public.inspect_food_safety_plan_versions
+  WHERE plan_id = _plan_id AND status = 'published'
+  ORDER BY version_number DESC
+  LIMIT 1;
+
+  IF _source_version_id IS NULL THEN
+    SELECT id INTO _source_version_id
+    FROM public.inspect_food_safety_plan_versions
+    WHERE plan_id = _plan_id
+    ORDER BY version_number DESC
+    LIMIT 1;
+  END IF;
+
+  SELECT coalesce(max(version_number), 0) + 1 INTO _next_number
+  FROM public.inspect_food_safety_plan_versions
+  WHERE plan_id = _plan_id;
+
+  INSERT INTO public.inspect_food_safety_plan_versions (
+    inspect_organisation_id, establishment_id, plan_id, version_number, version_note
+  ) VALUES (
+    _plan.inspect_organisation_id, _plan.establishment_id, _plan.id,
+    _next_number, nullif(btrim(coalesce(_version_note, '')), '')
+  ) RETURNING id INTO _new_version_id;
+
+  IF _source_version_id IS NOT NULL THEN
+    FOR _process IN
+      SELECT * FROM public.inspect_processes
+      WHERE plan_version_id = _source_version_id
+      ORDER BY sequence_no, code
+    LOOP
+      INSERT INTO public.inspect_processes (
+        inspect_organisation_id, establishment_id, plan_id, plan_version_id,
+        code, name, description, sequence_no, status
+      ) VALUES (
+        _process.inspect_organisation_id, _process.establishment_id, _process.plan_id,
+        _new_version_id, _process.code, _process.name, _process.description,
+        _process.sequence_no, _process.status
+      ) RETURNING id INTO _new_id;
+      _process_map := pg_catalog.jsonb_set(
+        _process_map, ARRAY[_process.id::text], pg_catalog.to_jsonb(_new_id::text), true
+      );
+    END LOOP;
+
+    FOR _step IN
+      SELECT * FROM public.inspect_process_steps
+      WHERE plan_version_id = _source_version_id
+      ORDER BY sequence_no, step_code
+    LOOP
+      INSERT INTO public.inspect_process_steps (
+        inspect_organisation_id, establishment_id, plan_id, plan_version_id,
+        process_id, step_code, name, description, sequence_no
+      ) VALUES (
+        _step.inspect_organisation_id, _step.establishment_id, _step.plan_id,
+        _new_version_id, (_process_map ->> _step.process_id::text)::uuid,
+        _step.step_code, _step.name, _step.description, _step.sequence_no
+      ) RETURNING id INTO _new_id;
+      _step_map := pg_catalog.jsonb_set(
+        _step_map, ARRAY[_step.id::text], pg_catalog.to_jsonb(_new_id::text), true
+      );
+    END LOOP;
+
+    FOR _hazard IN
+      SELECT * FROM public.inspect_hazards
+      WHERE plan_version_id = _source_version_id
+      ORDER BY created_at, id
+    LOOP
+      INSERT INTO public.inspect_hazards (
+        inspect_organisation_id, establishment_id, plan_id, plan_version_id,
+        process_step_id, hazard_category, description, cause, severity_basis,
+        likelihood_basis, risk_assessment, significance_decision, decision_justification
+      ) VALUES (
+        _hazard.inspect_organisation_id, _hazard.establishment_id, _hazard.plan_id,
+        _new_version_id, (_step_map ->> _hazard.process_step_id::text)::uuid,
+        _hazard.hazard_category, _hazard.description, _hazard.cause,
+        _hazard.severity_basis, _hazard.likelihood_basis, _hazard.risk_assessment,
+        _hazard.significance_decision, _hazard.decision_justification
+      ) RETURNING id INTO _new_id;
+      _hazard_map := pg_catalog.jsonb_set(
+        _hazard_map, ARRAY[_hazard.id::text], pg_catalog.to_jsonb(_new_id::text), true
+      );
+    END LOOP;
+
+    FOR _measure IN
+      SELECT * FROM public.inspect_control_measures
+      WHERE plan_version_id = _source_version_id
+      ORDER BY created_at, id
+    LOOP
+      INSERT INTO public.inspect_control_measures (
+        inspect_organisation_id, establishment_id, plan_id, plan_version_id,
+        hazard_id, measure_type, description, responsible_role,
+        verification_method, corrective_reference
+      ) VALUES (
+        _measure.inspect_organisation_id, _measure.establishment_id, _measure.plan_id,
+        _new_version_id, (_hazard_map ->> _measure.hazard_id::text)::uuid,
+        _measure.measure_type, _measure.description, _measure.responsible_role,
+        _measure.verification_method, _measure.corrective_reference
+      ) RETURNING id INTO _new_id;
+      _measure_map := pg_catalog.jsonb_set(
+        _measure_map, ARRAY[_measure.id::text], pg_catalog.to_jsonb(_new_id::text), true
+      );
+    END LOOP;
+
+    INSERT INTO public.inspect_control_parameters (
+      inspect_organisation_id, establishment_id, plan_id, plan_version_id,
+      control_measure_id, parameter_code, parameter_name, comparison_operator,
+      lower_value, upper_value, text_value, unit_code, limit_class,
+      source_reference, source_version, applicability, effective_from, effective_until
+    )
+    SELECT
+      p.inspect_organisation_id, p.establishment_id, p.plan_id, _new_version_id,
+      (_measure_map ->> p.control_measure_id::text)::uuid,
+      p.parameter_code, p.parameter_name, p.comparison_operator,
+      p.lower_value, p.upper_value, p.text_value, p.unit_code, p.limit_class,
+      p.source_reference, p.source_version, p.applicability, p.effective_from, p.effective_until
+    FROM public.inspect_control_parameters p
+    WHERE p.plan_version_id = _source_version_id;
+  END IF;
+
+  RETURN _new_version_id;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.inspect_create_haccp_plan(uuid, uuid, text, text, text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION private.inspect_create_haccp_version(uuid, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.inspect_create_haccp_plan(uuid, uuid, text, text, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION private.inspect_create_haccp_version(uuid, text) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.inspect_create_haccp_plan(
+  _organisation_id uuid, _establishment_id uuid, _plan_code text, _title text,
+  _scope_description text DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE sql
+SECURITY INVOKER
+SET search_path = ''
+AS $function$
+  SELECT private.inspect_create_haccp_plan(
+    _organisation_id, _establishment_id, _plan_code, _title, _scope_description
+  );
+$function$;
+
+CREATE OR REPLACE FUNCTION public.inspect_create_haccp_version(
+  _plan_id uuid, _version_note text DEFAULT NULL
+)
+RETURNS uuid
+LANGUAGE sql
+SECURITY INVOKER
+SET search_path = ''
+AS $function$
+  SELECT private.inspect_create_haccp_version(_plan_id, _version_note);
+$function$;
+
+REVOKE ALL ON FUNCTION public.inspect_create_haccp_plan(uuid, uuid, text, text, text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.inspect_create_haccp_version(uuid, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.inspect_create_haccp_plan(uuid, uuid, text, text, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.inspect_create_haccp_version(uuid, text) TO authenticated;
