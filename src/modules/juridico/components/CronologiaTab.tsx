@@ -74,12 +74,6 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
     const peopleByFact = new Map<string, string[]>();
     const documentsByFact = new Map<string, string[]>();
     const factsByDocument = new Map<string, string[]>();
-    const documentsByFact = new Map<string, string[]>();
-    const factsByDocument = new Map<string, string[]>();
-    (factosDocumentosQuery.data ?? []).forEach(link => {
-      documentsByFact.set(link.facto_id, [...(documentsByFact.get(link.facto_id) ?? []), link.documento_id]);
-      factsByDocument.set(link.documento_id, [...(factsByDocument.get(link.documento_id) ?? []), link.facto_id]);
-    });
     (factosPartesQuery.data ?? []).forEach(link => { peopleByFact.set(link.facto_id, [...(peopleByFact.get(link.facto_id) ?? []), link.parte_id]); });
     (factosDocumentosQuery.data ?? []).forEach(link => {
       documentsByFact.set(link.facto_id, [...(documentsByFact.get(link.facto_id) ?? []), link.documento_id]);
