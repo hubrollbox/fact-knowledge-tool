@@ -120,11 +120,11 @@ export function CronologiaTab({ processoId }: { processoId: string }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base"><CalendarClock className="h-4 w-4" />Cronologia do processo</CardTitle>
-        <p className="text-sm text-muted-foreground">Factos, documentos, prazos e eventos de revisão, ordenados pela data relevante. A data de registo não é apresentada como se fosse a data do acontecimento.</p>
+        <p className="text-sm text-muted-foreground">Factos, documentos, actos processuais, prazos e eventos de revisão, ordenados pela data relevante. A data de registo não é apresentada como se fosse a data do acontecimento.</p>
       </CardHeader>
       <CardContent>
         {items.length === 0 ? (
-          <p className="py-5 text-sm text-muted-foreground">Ainda não existem elementos datados para apresentar. Registe factos, documentos, prazos ou conclusões para iniciar a cronologia.</p>
+          <p className="py-5 text-sm text-muted-foreground">Ainda não existem elementos datados para apresentar. Registe factos, documentos, actos processuais, prazos ou conclusões para iniciar a cronologia.</p>
         ) : (
           <ol className="space-y-3">
             {items.map(item => {
@@ -148,7 +148,7 @@ export function CronologiaTab({ processoId }: { processoId: string }) {
             })}
           </ol>
         )}
-        <p className="mt-5 border-t pt-3 text-xs text-muted-foreground">Limitação actual: os actos processuais e as intervenções das partes ainda não têm registo cronológico próprio. Não são inferidos a partir de outros dados.</p>
+        <p className="mt-5 border-t pt-3 text-xs text-muted-foreground">Limitação actual: as intervenções das partes ainda não têm registo cronológico próprio. Não são inferidas a partir de outros dados.</p>
       </CardContent>
     </Card>
   );
