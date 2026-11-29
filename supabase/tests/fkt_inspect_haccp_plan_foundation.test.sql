@@ -115,10 +115,10 @@ SELECT lives_ok(
 );
 
 SELECT lives_ok(
- $ SELECT public.inspect_create_haccp_plan(io.id,e.id,'HACCP-01','Plano HACCP',
+ $q$ SELECT public.inspect_create_haccp_plan(io.id,e.id,'HACCP-01','Plano HACCP',
        'Preparação e conservação de alimentos no estabelecimento')
     FROM public.inspect_organisations io JOIN public.inspect_establishments e ON e.inspect_organisation_id=io.id
-    WHERE io.workspace_id='b2000000-0000-4000-8000-000000000001' $,
+    WHERE io.workspace_id='b2000000-0000-4000-8000-000000000001' $q$,
  'Gerente cria plano e primeira versão na mesma transacção'
 );
 SELECT is(
@@ -170,7 +170,7 @@ SELECT lives_ok(
  'Gerente define parâmetro com unidade e classificação de origem'
 );
 SELECT lives_ok(
- $ UPDATE public.inspect_food_safety_plan_versions SET valid_from = clock_timestamp() WHERE version_number = 1 $,
+ $q$ UPDATE public.inspect_food_safety_plan_versions SET valid_from = clock_timestamp() WHERE version_number = 1 $q$,
  'Gerente define início de vigência antes da revisão'
 );
 RESET ROLE;
@@ -227,17 +227,17 @@ SELECT throws_ok(
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000003',true);
 SELECT lives_ok(
- $ SELECT public.inspect_submit_haccp_version(v.id)
+ $q$ SELECT public.inspect_submit_haccp_version(v.id)
     FROM public.inspect_food_safety_plan_versions v
     JOIN public.inspect_food_safety_plans p ON p.id=v.plan_id
-    WHERE p.plan_code='HACCP-01' $,
+    WHERE p.plan_code='HACCP-01' $q$,
  'Gerente submete a versão completa para revisão'
 );
 SELECT throws_ok(
- $ SELECT public.inspect_approve_publish_haccp_version(v.id)
+ $q$ SELECT public.inspect_approve_publish_haccp_version(v.id)
     FROM public.inspect_food_safety_plan_versions v
     JOIN public.inspect_food_safety_plans p ON p.id=v.plan_id
-    WHERE p.plan_code='HACCP-01' $,
+    WHERE p.plan_code='HACCP-01' $q$,
  '42501', NULL, 'O autor da versão não pode aprovar a sua própria submissão'
 );
 SELECT is(
@@ -249,10 +249,10 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000004',true);
 SELECT lives_ok(
- $ SELECT public.inspect_approve_publish_haccp_version(v.id)
+ $q$ SELECT public.inspect_approve_publish_haccp_version(v.id)
     FROM public.inspect_food_safety_plan_versions v
     JOIN public.inspect_food_safety_plans p ON p.id=v.plan_id
-    WHERE p.plan_code='HACCP-01' $,
+    WHERE p.plan_code='HACCP-01' $q$,
  'Responsável HACCP distinto do autor aprova e publica transaccionalmente'
 );
 SELECT is(
@@ -275,17 +275,17 @@ SELECT is(
 );
 RESET ROLE;
 SELECT throws_ok(
- $ UPDATE public.inspect_processes SET name='Alteração indevida' WHERE code='RECEPCAO' $,
+ $q$ UPDATE public.inspect_processes SET name='Alteração indevida' WHERE code='RECEPCAO' $q$,
  '23514', NULL, 'O conteúdo de uma versão publicada é imutável'
 );
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000003',true);
 SELECT lives_ok(
- $ SELECT public.inspect_create_haccp_version(
+ $q$ SELECT public.inspect_create_haccp_version(
       (SELECT id FROM public.inspect_food_safety_plans WHERE plan_code='HACCP-01'),
       'Revisão anual'
-    ) $,
+    ) $q$,
  'Gerente cria nova versão a partir da versão publicada'
 );
 SELECT is(
@@ -310,12 +310,12 @@ SELECT ok(
  'A nova versão clona processos, etapas, perigos, medidas e parâmetros'
 );
 SELECT lives_ok(
- $ UPDATE public.inspect_food_safety_plan_versions SET valid_from = clock_timestamp() WHERE version_number = 2 $,
+ $q$ UPDATE public.inspect_food_safety_plan_versions SET valid_from = clock_timestamp() WHERE version_number = 2 $q$,
  'Gerente define a vigência da segunda versão'
 );
 SELECT lives_ok(
- $ SELECT public.inspect_submit_haccp_version(id)
-    FROM public.inspect_food_safety_plan_versions WHERE version_number=2 $,
+ $q$ SELECT public.inspect_submit_haccp_version(id)
+    FROM public.inspect_food_safety_plan_versions WHERE version_number=2 $q$,
  'Gerente submete a segunda versão para revisão'
 );
 RESET ROLE;
@@ -323,8 +323,8 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000004',true);
 SELECT lives_ok(
- $ SELECT public.inspect_approve_publish_haccp_version(id)
-    FROM public.inspect_food_safety_plan_versions WHERE version_number=2 $,
+ $q$ SELECT public.inspect_approve_publish_haccp_version(id)
+    FROM public.inspect_food_safety_plan_versions WHERE version_number=2 $q$,
  'Responsável HACCP aprova e publica a segunda versão'
 );
 SELECT is(
