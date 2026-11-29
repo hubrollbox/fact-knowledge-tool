@@ -14,7 +14,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/hooks/use-toast';
-import { ArrowLeft, ClipboardList, Loader2, Plus, ShieldAlert, History } from 'lucide-react';
+import { ArrowLeft, ClipboardList, Loader2, Plus, ShieldAlert, History, Send, BadgeCheck } from 'lucide-react';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 const db = inspectDb as any;
 type Row = Record<string, any>;
@@ -25,6 +29,9 @@ function HACCPPlanEditor() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
+  const [publishDialogOpen, setPublishDialogOpen] = useState(false);
+  const [publishConfirmation, setPublishConfirmation] = useState('');
+  const [editing, setEditing] = useState<{ table: string; id: string; values: Row } | null>(null);
   const [planId, setPlanId] = useState('');
   const [versionId, setVersionId] = useState('');
   const [planCode, setPlanCode] = useState('');
@@ -102,6 +109,16 @@ function HACCPPlanEditor() {
       return data as Row[];
     },
   });
+  const eventsQuery = useQuery({
+    queryKey: ['inspect-haccp-events', versionId],
+    enabled: !!versionId,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_haccp_version_events').select('*')
+        .eq('plan_version_id', versionId).order('created_at', { ascending: false });
+      if (error) throw error;
+      return data as Row[];
+    },
+  });
   const processesQuery = useQuery({
     queryKey: ['inspect-haccp-processes', versionId],
     enabled: !!versionId,
@@ -157,6 +174,7 @@ function HACCPPlanEditor() {
   const parameters = parametersQuery.data ?? [];
   const selectedPlan = plans.find(p => p.id === planId);
   const selectedVersion = versions.find(v => v.id === versionId);
+  const hasOpenVersionCycle = versions.some(v => ['draft', 'in_review', 'approved'].includes(v.status));
   const contentLoading = [processesQuery, stepsQuery, hazardsQuery, measuresQuery, parametersQuery].some(q => q.isLoading);
   const refresh = async () => {
     await Promise.all([
@@ -167,6 +185,7 @@ function HACCPPlanEditor() {
       queryClient.invalidateQueries({ queryKey: ['inspect-haccp-hazards', versionId] }),
       queryClient.invalidateQueries({ queryKey: ['inspect-haccp-measures', versionId] }),
       queryClient.invalidateQueries({ queryKey: ['inspect-haccp-parameters', versionId] }),
+      queryClient.invalidateQueries({ queryKey: ['inspect-haccp-events', versionId] }),
     ]);
   };
   const run = async (action: () => Promise<void>, success: string) => {
@@ -180,38 +199,148 @@ function HACCPPlanEditor() {
     finally { setBusy(false); }
   };
   const scope = () => ({ inspect_organisation_id: organisationId, establishment_id: establishmentId, plan_id: planId, plan_version_id: versionId });
+  const submitForReview = () => {
+    if (!selectedVersion || selectedVersion.status !== 'draft' || !canEdit) return;
+    void run(async () => {
+      const { error } = await db.rpc('inspect_submit_haccp_version', { _version_id: versionId });
+      if (error) throw error;
+    }, 'Versão submetida para revisão independente');
+  };
+  const approveAndPublish = () => {
+    if (!selectedVersion || selectedVersion.status !== 'in_review' || !canEdit || (selectedVersion.prepared_by === user?.id || selectedVersion.submitted_by === user?.id)) return;
+    void run(async () => {
+      const { error } = await db.rpc('inspect_approve_publish_haccp_version', { _version_id: versionId });
+      if (error) throw error;
+      setPublishDialogOpen(false);
+      setPublishConfirmation('');
+    }, 'Versão aprovada e publicada');
+  };
+  const eventLabels: Record<string, string> = {
+    submitted_for_review: 'Submetida para revisão',
+    approved: 'Aprovada',
+    published: 'Publicada',
+    superseded: 'Substituída por nova versão',
+  };
+
+  const editFields: Record<string, Array<{ key: string; label: string; kind?: 'long' | 'number' | 'select'; options?: Array<[string, string]> }>> = {
+    inspect_food_safety_plans: [
+      { key: 'title', label: 'Designação' },
+      { key: 'scope_description', label: 'Âmbito e actividade', kind: 'long' },
+    ],
+    inspect_food_safety_plan_versions: [
+      { key: 'version_note', label: 'Nota da versão', kind: 'long' },
+      { key: 'valid_from', label: 'Válida desde' }, { key: 'valid_until', label: 'Válida até' },
+      { key: 'external_validator_name', label: 'Validador externo' },
+      { key: 'external_validator_qualification', label: 'Qualificação do validador' },
+    ],
+    inspect_processes: [
+      { key: 'code', label: 'Código' }, { key: 'name', label: 'Nome' }, { key: 'description', label: 'Descrição', kind: 'long' },
+    ],
+    inspect_process_steps: [
+      { key: 'step_code', label: 'Código' }, { key: 'name', label: 'Nome' }, { key: 'description', label: 'Descrição', kind: 'long' },
+    ],
+    inspect_hazards: [
+      { key: 'hazard_category', label: 'Categoria', kind: 'select', options: [['biological','Biológico'],['chemical','Químico'],['physical','Físico'],['allergen','Alergénios'],['other','Outro']] },
+      { key: 'description', label: 'Perigo identificado', kind: 'long' }, { key: 'cause', label: 'Causa' },
+      { key: 'severity_basis', label: 'Fundamento da gravidade' }, { key: 'likelihood_basis', label: 'Fundamento da probabilidade' },
+      { key: 'risk_assessment', label: 'Avaliação do risco', kind: 'long' },
+      { key: 'significance_decision', label: 'Decisão', kind: 'select', options: [['pending','Pendente'],['significant','Significativo'],['not_significant','Não significativo']] },
+      { key: 'decision_justification', label: 'Justificação da decisão', kind: 'long' },
+    ],
+    inspect_control_measures: [
+      { key: 'measure_type', label: 'Tipo', kind: 'select', options: [['prerequisite','Pré-requisito'],['operational_prerequisite','Pré-requisito operacional'],['ccp','PCC'],['other','Outra']] },
+      { key: 'description', label: 'Medida de controlo', kind: 'long' }, { key: 'responsible_role', label: 'Função responsável' },
+      { key: 'verification_method', label: 'Método de verificação', kind: 'long' }, { key: 'corrective_reference', label: 'Referência para acção correctiva', kind: 'long' },
+    ],
+    inspect_control_parameters: [
+      { key: 'parameter_code', label: 'Código' }, { key: 'parameter_name', label: 'Parâmetro' },
+      { key: 'comparison_operator', label: 'Operador', kind: 'select', options: [['lt','Inferior a'],['lte','Inferior ou igual a'],['eq','Igual a'],['gte','Superior ou igual a'],['gt','Superior a'],['between','Entre'],['text_equals','Texto igual a'],['presence','Presença']] },
+      { key: 'lower_value', label: 'Valor inferior / único', kind: 'number' }, { key: 'upper_value', label: 'Valor superior', kind: 'number' },
+      { key: 'text_value', label: 'Valor textual' }, { key: 'unit_code', label: 'Unidade' },
+      { key: 'limit_class', label: 'Classificação', kind: 'select', options: [['legal','Legal'],['guidance','Orientação'],['validated_plan','Plano validado'],['internal','Interno']] },
+      { key: 'source_reference', label: 'Fonte / referência' }, { key: 'source_version', label: 'Versão da fonte' },
+      { key: 'applicability', label: 'Aplicabilidade', kind: 'long' },
+    ],
+  };
+  const beginEdit = (table: string, row: Row) => setEditing({
+    table, id: row.id,
+    values: Object.fromEntries((editFields[table] ?? []).map(field => [field.key, row[field.key] ?? ''])),
+  });
+  const saveEdit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!editing || !canEdit || selectedVersion?.status !== 'draft') return;
+    void run(async () => {
+      const fields = editFields[editing.table] ?? [];
+      const values: Row = {};
+      for (const field of fields) {
+        const raw = editing.values[field.key];
+        values[field.key] = field.kind === 'number' ? (raw === '' ? null : Number(raw)) : (raw === '' ? null : raw);
+      }
+      let query = db.from(editing.table).update(values).eq('id', editing.id);
+      if (editing.table !== 'inspect_food_safety_plans') {
+        query = query.eq(
+          editing.table === 'inspect_food_safety_plan_versions' ? 'plan_id' : 'plan_version_id',
+          editing.table === 'inspect_food_safety_plan_versions' ? planId : versionId,
+        );
+      }
+      const { error } = await query;
+      if (error) throw error;
+      setEditing(null);
+    }, 'Alterações guardadas no rascunho');
+  };
+  const renderEditForm = (table: string, row: Row) => editing?.table === table && editing.id === row.id ? (
+    <form onSubmit={saveEdit} className="mt-3 space-y-3 rounded-md border bg-muted/20 p-3">
+      <div className="grid gap-3 md:grid-cols-2">
+        {(editFields[table] ?? []).map(field => (
+          <div key={field.key} className={field.kind === 'long' ? 'md:col-span-2' : ''}>
+            <Label>{field.label}</Label>
+            {field.kind === 'select' ? (
+              <Select value={String(editing.values[field.key] ?? '')} onValueChange={value => setEditing(current => current ? { ...current, values: { ...current.values, [field.key]: value } } : current)}>
+                <SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{(field.options ?? []).map(([value,label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent>
+              </Select>
+            ) : field.kind === 'long' ? (
+              <Textarea value={String(editing.values[field.key] ?? '')} onChange={event => setEditing(current => current ? { ...current, values: { ...current.values, [field.key]: event.target.value } } : current)} maxLength={2000} />
+            ) : (
+              <Input type={field.kind === 'number' ? 'number' : 'text'} step={field.kind === 'number' ? '0.0001' : undefined} value={String(editing.values[field.key] ?? '')} onChange={event => setEditing(current => current ? { ...current, values: { ...current.values, [field.key]: event.target.value } } : current)} />
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="flex gap-2"><Button type="submit" size="sm" disabled={busy}>Guardar alterações</Button><Button type="button" size="sm" variant="outline" onClick={() => setEditing(null)} disabled={busy}>Cancelar</Button></div>
+    </form>
+  ) : null;
+  const renderEditAction = (table: string, row: Row) => canEdit && selectedVersion?.status === 'draft' ? (
+    <Button type="button" size="sm" variant="ghost" onClick={() => beginEdit(table, row)}>Editar</Button>
+  ) : null;
+
 
   const createPlan = (event: FormEvent) => {
     event.preventDefault();
     if (!organisationId || !canEdit) return;
     void run(async () => {
-      const { data, error } = await db.from('inspect_food_safety_plans').insert({
-        inspect_organisation_id: organisationId, establishment_id: establishmentId,
-        plan_code: planCode.trim(), title: planTitle.trim(), scope_description: planScope.trim() || null,
-      }).select('*').single();
+      const { data, error } = await db.rpc('inspect_create_haccp_plan', {
+        _organisation_id: organisationId,
+        _establishment_id: establishmentId,
+        _plan_code: planCode.trim(),
+        _title: planTitle.trim(),
+        _scope_description: planScope.trim() || null,
+      });
       if (error) throw error;
-      setPlanId(data.id);
-      setVersionId('');
-      const { data: version, error: versionError } = await db.from('inspect_food_safety_plan_versions').insert({
-        inspect_organisation_id: organisationId, establishment_id: establishmentId, plan_id: data.id,
-        version_number: 1, version_note: 'Versão inicial em rascunho',
-      }).select('*').single();
-      if (versionError) throw new Error('Plano criado, mas não foi possível criar a versão inicial: ' + versionError.message);
+      const created = data as Row;
       setPlanCode(''); setPlanTitle(''); setPlanScope('');
-      setPlanId(data.id); setVersionId(version.id);
+      setPlanId(created.plan_id); setVersionId(created.version_id);
     }, 'Plano e versão inicial criados em rascunho');
   };
   const createVersion = (event: FormEvent) => {
     event.preventDefault();
     if (!selectedPlan || !canEdit) return;
     void run(async () => {
-      const next = Math.max(0, ...versions.map(v => Number(v.version_number))) + 1;
-      const { data, error } = await db.from('inspect_food_safety_plan_versions').insert({
-        inspect_organisation_id: organisationId, establishment_id: establishmentId,
-        plan_id: selectedPlan.id, version_number: next, version_note: versionNote.trim() || null,
-      }).select('*').single();
+      const { data, error } = await db.rpc('inspect_create_haccp_version', {
+        _plan_id: selectedPlan.id,
+        _version_note: versionNote.trim() || null,
+      });
       if (error) throw error;
-      setVersionNote(''); setVersionId(data.id);
+      setVersionNote(''); setVersionId(data as string);
     }, 'Nova versão criada em rascunho');
   };
   const submit = (table: string, values: Row, success: string, reset: () => void) => (event: FormEvent) => {
@@ -260,9 +389,9 @@ function HACCPPlanEditor() {
         </CardContent></Card>
         <div className="space-y-5">
           {!selectedPlan ? <Card><CardContent className="p-8 text-sm text-muted-foreground">Selecciona um plano ou cria o primeiro.</CardContent></Card> : <>
-            <Card><CardHeader><CardTitle>{selectedPlan.title}</CardTitle></CardHeader><CardContent className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2"><Label htmlFor="haccp-version">Versão</Label><Select value={versionId} onValueChange={setVersionId}><SelectTrigger id="haccp-version" className="w-48"><SelectValue placeholder="Seleccionar versão" /></SelectTrigger><SelectContent>{versions.map(v => <SelectItem key={v.id} value={v.id}>v{v.version_number} · {v.status}</SelectItem>)}</SelectContent></Select><span className="text-xs text-muted-foreground">{versions.length} versão(ões)</span></div>
-              {canEdit && <form onSubmit={createVersion} className="flex flex-wrap gap-2 border-t pt-3"><Input className="max-w-md" placeholder="Nota da nova versão (opcional)" value={versionNote} onChange={e => setVersionNote(e.target.value)} maxLength={500} /><Button type="submit" variant="outline" disabled={busy || versionsQuery.isLoading}><Plus className="mr-1 h-4 w-4" />Criar versão seguinte</Button></form>}
+            <Card><CardHeader><div className="flex items-center justify-between gap-2"><CardTitle>{selectedPlan.title}</CardTitle>{renderEditAction('inspect_food_safety_plans', selectedPlan)}</div>{renderEditForm('inspect_food_safety_plans', selectedPlan)}</CardHeader><CardContent className="space-y-4">
+              <div className="flex flex-wrap items-center gap-2"><Label htmlFor="haccp-version">Versão</Label><Select value={versionId} onValueChange={setVersionId}><SelectTrigger id="haccp-version" className="w-48"><SelectValue placeholder="Seleccionar versão" /></SelectTrigger><SelectContent>{versions.map(v => <SelectItem key={v.id} value={v.id}>v{v.version_number} · {v.status}</SelectItem>)}</SelectContent></Select><span className="text-xs text-muted-foreground">{versions.length} versão(ões)</span>{selectedVersion && renderEditAction('inspect_food_safety_plan_versions', selectedVersion)}</div>{selectedVersion && renderEditForm('inspect_food_safety_plan_versions', selectedVersion)}
+              {canEdit && <form onSubmit={createVersion} className="flex flex-wrap gap-2 border-t pt-3"><Input className="max-w-md" placeholder="Nota da nova versão (opcional)" value={versionNote} onChange={e => setVersionNote(e.target.value)} maxLength={500} /><Button type="submit" variant="outline" disabled={busy || versionsQuery.isLoading || hasOpenVersionCycle}><Plus className="mr-1 h-4 w-4" />Criar versão seguinte</Button></form>}
               <div className="rounded-md bg-muted/40 p-3 text-sm"><History className="mr-2 inline h-4 w-4" />Histórico: as versões são mantidas separadamente. Conteúdo de versões não rascunho não pode ser alterado. Aprovação/publicação ainda não está disponível nesta interface.</div>
             </CardContent></Card>
             {!versionId ? <Card><CardContent className="p-6 text-sm text-muted-foreground">Selecciona uma versão para consultar o conteúdo.</CardContent></Card> : selectedVersion?.status !== 'draft' ? <Card><CardContent className="p-6 text-sm">Esta versão está em estado <strong>{selectedVersion?.status}</strong> e é apenas de consulta.</CardContent></Card> : contentLoading ? <div className="flex justify-center p-8"><Loader2 className="h-6 w-6 animate-spin" /></div> : <Tabs defaultValue="processos" className="space-y-4">
@@ -270,20 +399,20 @@ function HACCPPlanEditor() {
               <TabsContent value="processos" className="space-y-4">
                 <Card><CardHeader><CardTitle>Processos</CardTitle></CardHeader><CardContent className="space-y-3">
                   <form onSubmit={addProcess} className="grid gap-2 md:grid-cols-3"><Input placeholder="Código" value={processCode} onChange={e => setProcessCode(e.target.value)} maxLength={40} required /><Input placeholder="Nome do processo" value={processName} onChange={e => setProcessName(e.target.value)} minLength={2} maxLength={160} required /><Input placeholder="Descrição (opcional)" value={processDescription} onChange={e => setProcessDescription(e.target.value)} /><Button disabled={busy || !processCode.trim() || processName.trim().length < 2}>Adicionar processo</Button></form>
-                  <div className="divide-y">{processes.map(p => <div key={p.id} className="py-2"><p className="font-medium">{p.sequence_no}. {p.name} <span className="text-xs text-muted-foreground">({p.code})</span></p><p className="text-sm text-muted-foreground">{p.description || 'Sem descrição'}</p></div>)}{processes.length === 0 && <p className="text-sm text-muted-foreground">Sem processos registados.</p>}</div>
+                  <div className="divide-y">{processes.map(p => <div key={p.id} className="py-2"><p className="font-medium">{p.sequence_no}. {p.name} <span className="text-xs text-muted-foreground">({p.code})</span></p><p className="text-sm text-muted-foreground">{p.description || 'Sem descrição'}</p><div className="mt-1 flex justify-end">{renderEditAction('inspect_processes', p)}</div>{renderEditForm('inspect_processes', p)}</div>)}{processes.length === 0 && <p className="text-sm text-muted-foreground">Sem processos registados.</p>}</div>
                 </CardContent></Card>
                 <Card><CardHeader><CardTitle>Etapas</CardTitle></CardHeader><CardContent className="space-y-3">
                   <form onSubmit={addStep} className="grid gap-2 md:grid-cols-2"><Select value={stepProcessId} onValueChange={setStepProcessId}><SelectTrigger><SelectValue placeholder="Processo" /></SelectTrigger><SelectContent>{processes.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select><Input placeholder="Código da etapa" value={stepCode} onChange={e => setStepCode(e.target.value)} maxLength={40} required /><Input placeholder="Nome da etapa" value={stepName} onChange={e => setStepName(e.target.value)} minLength={2} maxLength={160} required /><Input placeholder="Descrição (opcional)" value={stepDescription} onChange={e => setStepDescription(e.target.value)} /><Button disabled={busy || !stepProcessId || !stepCode.trim() || stepName.trim().length < 2}>Adicionar etapa</Button></form>
-                  <div className="divide-y">{steps.map(s => <div key={s.id} className="py-2"><p className="font-medium">{s.name} <span className="text-xs text-muted-foreground">({s.step_code})</span></p><p className="text-xs text-muted-foreground">{processes.find(p => p.id === s.process_id)?.name}</p></div>)}{steps.length === 0 && <p className="text-sm text-muted-foreground">Sem etapas registadas.</p>}</div>
+                  <div className="divide-y">{steps.map(s => <div key={s.id} className="py-2"><p className="font-medium">{s.name} <span className="text-xs text-muted-foreground">({s.step_code})</span></p><p className="text-xs text-muted-foreground">{processes.find(p => p.id === s.process_id)?.name}</p><div className="mt-1 flex justify-end">{renderEditAction('inspect_process_steps', s)}</div>{renderEditForm('inspect_process_steps', s)}</div>)}{steps.length === 0 && <p className="text-sm text-muted-foreground">Sem etapas registadas.</p>}</div>
                 </CardContent></Card>
               </TabsContent>
               <TabsContent value="perigos"><Card><CardHeader><CardTitle>Identificação de perigos</CardTitle></CardHeader><CardContent className="space-y-3">
                 <form onSubmit={addHazard} className="grid gap-2 md:grid-cols-2"><Select value={hazardStepId} onValueChange={setHazardStepId}><SelectTrigger><SelectValue placeholder="Etapa do processo" /></SelectTrigger><SelectContent>{steps.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent></Select><Select value={hazardCategory} onValueChange={setHazardCategory}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="biological">Biológico</SelectItem><SelectItem value="chemical">Químico</SelectItem><SelectItem value="physical">Físico</SelectItem><SelectItem value="allergen">Alergénios</SelectItem><SelectItem value="other">Outro</SelectItem></SelectContent></Select><Textarea className="md:col-span-2" placeholder="Descrição do perigo identificado" value={hazardDescription} onChange={e => setHazardDescription(e.target.value)} minLength={3} maxLength={2000} required /><Input placeholder="Causa (opcional)" value={hazardCause} onChange={e => setHazardCause(e.target.value)} /><Select value={hazardDecision} onValueChange={setHazardDecision}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="pending">Avaliação pendente</SelectItem><SelectItem value="significant">Significativo</SelectItem><SelectItem value="not_significant">Não significativo</SelectItem></SelectContent></Select><Button disabled={busy || !hazardStepId || hazardDescription.trim().length < 3}>Registar perigo</Button></form>
-                <div className="divide-y">{hazards.map(h => <div key={h.id} className="py-2"><p className="font-medium">{h.description}</p><p className="text-xs text-muted-foreground">{h.hazard_category} · {steps.find(s => s.id === h.process_step_id)?.name} · {h.significance_decision}</p></div>)}{hazards.length === 0 && <p className="text-sm text-muted-foreground">Sem perigos identificados.</p>}</div>
+                <div className="divide-y">{hazards.map(h => <div key={h.id} className="py-2"><p className="font-medium">{h.description}</p><p className="text-xs text-muted-foreground">{h.hazard_category} · {steps.find(s => s.id === h.process_step_id)?.name} · {h.significance_decision}</p><div className="mt-1 flex justify-end">{renderEditAction('inspect_hazards', h)}</div>{renderEditForm('inspect_hazards', h)}</div>)}{hazards.length === 0 && <p className="text-sm text-muted-foreground">Sem perigos identificados.</p>}</div>
               </CardContent></Card></TabsContent>
               <TabsContent value="medidas"><Card><CardHeader><CardTitle>Medidas de controlo</CardTitle></CardHeader><CardContent className="space-y-3">
                 <form onSubmit={addMeasure} className="grid gap-2 md:grid-cols-2"><Select value={measureHazardId} onValueChange={setMeasureHazardId}><SelectTrigger><SelectValue placeholder="Perigo associado" /></SelectTrigger><SelectContent>{hazards.map(h => <SelectItem key={h.id} value={h.id}>{h.description.slice(0,90)}</SelectItem>)}</SelectContent></Select><Select value={measureType} onValueChange={setMeasureType}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="prerequisite">Pré-requisito</SelectItem><SelectItem value="operational_prerequisite">Pré-requisito operacional</SelectItem><SelectItem value="ccp">PCC</SelectItem><SelectItem value="other">Outra</SelectItem></SelectContent></Select><Textarea className="md:col-span-2" placeholder="Descrição da medida de controlo" value={measureDescription} onChange={e => setMeasureDescription(e.target.value)} minLength={3} maxLength={2000} required /><Input placeholder="Função responsável (opcional)" value={measureRole} onChange={e => setMeasureRole(e.target.value)} /><Button disabled={busy || !measureHazardId || measureDescription.trim().length < 3}>Registar medida</Button></form>
-                <div className="divide-y">{measures.map(m => <div key={m.id} className="py-2"><p className="font-medium">{m.description}</p><p className="text-xs text-muted-foreground">{m.measure_type} · {hazards.find(h => h.id === m.hazard_id)?.description}</p></div>)}{measures.length === 0 && <p className="text-sm text-muted-foreground">Sem medidas de controlo.</p>}</div>
+                <div className="divide-y">{measures.map(m => <div key={m.id} className="py-2"><p className="font-medium">{m.description}</p><p className="text-xs text-muted-foreground">{m.measure_type} · {hazards.find(h => h.id === m.hazard_id)?.description}</p><div className="mt-1 flex justify-end">{renderEditAction('inspect_control_measures', m)}</div>{renderEditForm('inspect_control_measures', m)}</div>)}{measures.length === 0 && <p className="text-sm text-muted-foreground">Sem medidas de controlo.</p>}</div>
               </CardContent></Card></TabsContent>
               <TabsContent value="parametros"><Card><CardHeader><CardTitle>Parâmetros e referências</CardTitle></CardHeader><CardContent className="space-y-3">
                 <form onSubmit={addParameter} className="grid gap-2 md:grid-cols-2">
@@ -302,10 +431,56 @@ function HACCPPlanEditor() {
                   <Button className="md:col-span-2" disabled={busy || !parameterMeasureId || !parameterCode.trim() || parameterName.trim().length < 2}>Registar parâmetro</Button>
                 </form>
                 <p className="rounded-md border p-3 text-xs text-muted-foreground">Os valores, limites e frequências não são fornecidos automaticamente pelo FKT. A classificação e a fonte têm de ser verificadas por pessoa competente para o processo concreto.</p>
-                <div className="divide-y">{parameters.map(p => <div key={p.id} className="py-2"><p className="font-medium">{p.parameter_name}: {p.lower_value ?? p.text_value ?? '—'}{p.upper_value !== null ? ` – ${p.upper_value}` : ''} {p.unit_code ?? ''}</p><p className="text-xs text-muted-foreground">{p.limit_class} · {p.source_reference || 'Sem referência indicada'} {p.source_version ? `· ${p.source_version}` : ''}</p></div>)}{parameters.length === 0 && <p className="text-sm text-muted-foreground">Sem parâmetros registados.</p>}</div>
+                <div className="divide-y">{parameters.map(p => <div key={p.id} className="py-2"><p className="font-medium">{p.parameter_name}: {p.lower_value ?? p.text_value ?? '—'}{p.upper_value !== null ? ` – ${p.upper_value}` : ''} {p.unit_code ?? ''}</p><p className="text-xs text-muted-foreground">{p.limit_class} · {p.source_reference || 'Sem referência indicada'} {p.source_version ? `· ${p.source_version}` : ''}</p><div className="mt-1 flex justify-end">{renderEditAction('inspect_control_parameters', p)}</div>{renderEditForm('inspect_control_parameters', p)}</div>)}{parameters.length === 0 && <p className="text-sm text-muted-foreground">Sem parâmetros registados.</p>}</div>
               </CardContent></Card></TabsContent>
             </Tabs>}
-            <Card><CardHeader><CardTitle>Revisão, aprovação e publicação</CardTitle></CardHeader><CardContent className="space-y-2 text-sm"><p>O estado de revisão e publicação não pode ser alterado nesta interface. A base de dados só permite criar versões em rascunho e bloqueia a promoção directa de estado.</p><p className="text-muted-foreground">A aprovação e publicação serão disponibilizadas apenas através de uma operação transaccional no servidor, depois de validar o conteúdo obrigatório, a identidade e competência do aprovador, o snapshot e o histórico de auditoria. Até lá, esta secção é informativa e não contém botões de aprovação/publicação.</p></CardContent></Card>
+            <Card>
+              <CardHeader><CardTitle>Revisão, aprovação e publicação</CardTitle></CardHeader>
+              <CardContent className="space-y-3 text-sm">
+                {selectedVersion?.status === 'draft' && canEdit && <div className="space-y-2">
+                  <p>O rascunho será validado no servidor antes de seguir para revisão. A submissão bloqueia a edição do conteúdo.</p>
+                  <Button onClick={submitForReview} disabled={busy}><Send className="mr-2 h-4 w-4" />Submeter para revisão</Button>
+                </div>}
+                {selectedVersion?.status === 'in_review' && <div className="space-y-2">
+                  <p>Esta versão aguarda aprovação por gerente ou responsável HACCP diferente de quem a preparou.</p>
+                  {selectedVersion.prepared_by === user?.id
+                    ? <p className="text-muted-foreground">Preparaste ou submeteste esta versão. Não podes aprová-la nem publicá-la.</p>
+                    : canEdit
+                      ? <Button onClick={() => setPublishDialogOpen(true)} disabled={busy}><BadgeCheck className="mr-2 h-4 w-4" />Aprovar e publicar</Button>
+                      : <p className="text-muted-foreground">Não tens competência para aprovar esta versão.</p>}
+                </div>}
+                {selectedVersion?.status === 'published' && <p className="font-medium">Versão publicada. O conteúdo está bloqueado e o snapshot é imutável.</p>}
+                {selectedVersion?.status === 'superseded' && <p className="text-muted-foreground">Esta versão foi substituída por uma versão posterior. Mantém-se no histórico.</p>}
+                {selectedVersion?.status === 'approved' && <p className="text-muted-foreground">Versão aprovada. A publicação é concluída na mesma transacção no fluxo normal.</p>}
+                {selectedVersion?.status === 'draft' && !canEdit && <p className="text-muted-foreground">Aguarda alterações do gerente ou responsável HACCP.</p>}
+                <div className="border-t pt-3">
+                  <p className="mb-2 font-medium">Histórico de revisão</p>
+                  {eventsQuery.isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> :
+                    eventsQuery.isError ? <p className="text-destructive">Não foi possível carregar o histórico.</p> :
+                    (eventsQuery.data ?? []).length === 0 ? <p className="text-muted-foreground">Ainda não existem eventos de revisão.</p> :
+                    <ol className="space-y-2">{(eventsQuery.data ?? []).map(event => <li key={event.id} className="flex flex-wrap justify-between gap-2 border-b pb-2">
+                      <span>{eventLabels[event.event_type] ?? event.event_type}{event.snapshot_hash ? <span className="block font-mono text-xs text-muted-foreground">SHA-256 {event.snapshot_hash.slice(0, 16)}…</span> : null}</span>
+                      <time className="text-xs text-muted-foreground">{new Date(event.created_at).toLocaleString('pt-PT')}</time>
+                    </li>)}</ol>}
+                </div>
+              </CardContent>
+            </Card>
+            <AlertDialog open={publishDialogOpen} onOpenChange={open => { setPublishDialogOpen(open); if (!open) setPublishConfirmation(''); }}>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Confirmar aprovação e publicação?</AlertDialogTitle>
+                  <AlertDialogDescription>Esta operação publica uma versão imutável, substitui a versão publicada anterior e regista o snapshot, hash e identidade do aprovador. Só pode continuar se tiveres revisto o conteúdo e fores diferente do autor.</AlertDialogDescription>
+                </AlertDialogHeader>
+                <div className="space-y-2">
+                  <Label>Escreve PUBLICAR para confirmar</Label>
+                  <Input value={publishConfirmation} onChange={event => setPublishConfirmation(event.target.value)} />
+                </div>
+                <AlertDialogFooter>
+                  <AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel>
+                  <AlertDialogAction onClick={event => { event.preventDefault(); approveAndPublish(); }} disabled={busy || publishConfirmation !== 'PUBLICAR'}>Aprovar e publicar</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </>}
         </div>
       </div>
