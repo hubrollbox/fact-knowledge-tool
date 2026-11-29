@@ -28,7 +28,7 @@ O Core disponibiliza capacidades comuns, de acordo com o módulo e as permissõe
 | **FKT Lex** | Organização de processos, documentos, prazos e análise jurídica estruturada, incluindo FIRAC. | Em preparação; não apresentar como disponível para utilização geral. |
 | **FKT Vet** | Gestão de animais, registos sanitários, ninhadas, agenda e alojamento. | Em preparação; não apresentar como disponível para utilização geral. |
 | **FKT Dev** | Organização de projetos, tarefas técnicas e decisões técnicas. | Em preparação; não apresentar como disponível para utilização geral. |
-| **FKT Inspect** | Gestão digital diária do HACCP em restauração, incluindo registos, evidências e acompanhamento de desvios. | Próximo MVP prioritário; ainda não disponível em produção. A fundação está no repositório, mas os fluxos operacionais e a ativação ainda não estão concluídos. A divergência histórica das migrações está documentada na [issue #192](https://github.com/hubrollbox/fact-knowledge-tool/issues/192). |
+| **FKT Inspect** | Gestão digital diária do HACCP em restauração, incluindo registos, evidências e acompanhamento de desvios. | Próximo MVP prioritário; ainda não disponível em produção. A fundação da carteira e a configuração inicial de estabelecimentos/equipamentos estão no repositório. A base do plano HACCP versionado está em validação local; os fluxos diários e a ativação em produção ainda não estão concluídos. |
 
 A lista descreve o âmbito dos módulos no produto. Não constitui uma declaração de conformidade legal, certificação, validação funcional ou disponibilidade comercial.
 
@@ -158,7 +158,7 @@ Estes comandos actuam sobre a instância local. `supabase db reset --local` reco
 - Aplicar RLS e GRANT mínimos; não confiar apenas na ocultação de elementos da interface.
 - Validar isolamento entre workspaces, organizações, estabelecimentos e perfis.
 - Não alterar manualmente o histórico remoto para fazer coincidir versões sem uma análise da sequência e do conteúdo das migrações.
-- A divergência de histórico identificada no FKT Inspect está acompanhada na [issue #192](https://github.com/hubrollbox/fact-knowledge-tool/issues/192). Até à sua resolução, não assumir que o histórico remoto e os nomes/ordem dos ficheiros locais estão reconciliados.
+- A divergência histórica #192 foi reconciliada e fechada em 29/11/2026, com comparação do SQL remoto e ficheiro versionado. A BD remota não foi alterada nessa reconciliação.
 
 ## Documentação
 
@@ -183,6 +183,7 @@ Estes comandos actuam sobre a instância local. `supabase db reset --local` reco
 - [Plano de migrações físicas](docs/architecture/fkt-inspect-migration-phasing.md)
 - [Desenho de permissões da carteira — Fase 3](docs/architecture/fkt-inspect-phase3-rls-design.md)
 - [Dicionário físico de dados](docs/architecture/fkt-inspect-physical-data-dictionary.md) — proposta técnica; não é, por si só, uma migração aprovada ou executável.
+- [Fundação do plano HACCP versionado](docs/architecture/fkt-inspect-haccp-plan-foundation.md) — migração local em validação; não aplicada à BD remota.
 - [Arquitetura operacional HACCP](docs/architecture/fkt-inspect-haccp-operational-architecture.md)
 - [Modelo inicial de auditoria e segurança alimentar](docs/architecture/fkt-food-safety-audit-model.md)
 - [Matriz de permissões RLS e Storage](docs/architecture/fkt-inspect-rls-policy-matrix.md)
