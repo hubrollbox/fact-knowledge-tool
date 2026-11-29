@@ -59,7 +59,7 @@ A leitura da organização na subquery fica sujeita à policy própria da organi
 
 ## 4. GRANT mínimos efectivamente implementados
 
-A migração `20261128184957_fkt_inspect_portfolio_permissions.sql` revoga primeiro todos os privilégios de `PUBLIC`, `anon` e `authenticated` nas cinco tabelas. Depois concede:
+A migração `20261128193443_fkt_inspect_portfolio_permissions.sql` revoga primeiro todos os privilégios de `PUBLIC`, `anon` e `authenticated` nas cinco tabelas. Depois concede:
 
 - SELECT nas cinco tabelas a `authenticated`, sempre sujeito a RLS.
 - `inspect_organisations`: INSERT em `workspace_id, organisation_type, display_name`; UPDATE apenas `display_name`.
@@ -118,3 +118,8 @@ O ficheiro correspondente está em `supabase/migrations/20261128183315_fkt_inspe
 O advisor de segurança identifica cinco ocorrências `rls_enabled_no_policy` nas tabelas Inspect. É o estado deny-by-default esperado enquanto não existirem GRANT nem policies, mas deixa a carteira indisponível. Deve desaparecer quando a Fase 3 for aplicada.
 
 Foram também reportados avisos preexistentes sobre funções SECURITY DEFINER públicas de outros módulos (Lex/Works) e proteção de palavras-passe comprometidas desactivada. Não foram alterados: estão fora do âmbito Inspect e exigem revisão própria.
+
+
+## 5. Reconciliação do histórico — 29/11/2026
+
+O histórico remoto de `supabase_migrations.schema_migrations` conserva o SQL completo da versão `20261128193443`. A comparação do statement remoto com o ficheiro versionado foi feita após normalização de comentários e espaços; o conteúdo SQL é integralmente equivalente. O ficheiro canónico no repositório é `20261128193443_fkt_inspect_portfolio_permissions.sql`, com o timestamp do histórico remoto. Não foi executada qualquer operação de repair nem alterada a BD remota.
