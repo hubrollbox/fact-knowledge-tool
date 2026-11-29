@@ -235,7 +235,14 @@ function HACCPPlanEditor() {
         const raw = editing.values[field.key];
         values[field.key] = field.kind === 'number' ? (raw === '' ? null : Number(raw)) : (raw === '' ? null : raw);
       }
-      let query = db.from(editing.table).update(values).eq('id', editing.id);\n      if (editing.table !== 'inspect_food_safety_plans') query = query.eq(editing.table === 'inspect_food_safety_plan_versions' ? 'plan_id' : 'plan_version_id', editing.table === 'inspect_food_safety_plan_versions' ? planId : versionId);\n      const { error } = await query;
+      let query = db.from(editing.table).update(values).eq('id', editing.id);
+      if (editing.table !== 'inspect_food_safety_plans') {
+        query = query.eq(
+          editing.table === 'inspect_food_safety_plan_versions' ? 'plan_id' : 'plan_version_id',
+          editing.table === 'inspect_food_safety_plan_versions' ? planId : versionId,
+        );
+      }
+      const { error } = await query;
       if (error) throw error;
       setEditing(null);
     }, 'Alterações guardadas no rascunho');
