@@ -84,7 +84,7 @@ export function PartesTab({ processoId }: { processoId: string }) {
         {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : partes.length === 0 ? <EmptyState>Não existem partes registadas neste processo.</EmptyState> : (
           <div className="space-y-2">
             {partes.map(parte => (
-              <div key={parte.id} className="flex items-start justify-between gap-3 rounded-md border p-3">
+              <div id={`parte-${parte.id}`} key={parte.id} className="flex items-start justify-between gap-3 rounded-md border p-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2"><span className="font-medium">{parte.nome}</span><Badge variant="secondary">{parte.tipo}</Badge></div>
                   <p className="text-xs text-muted-foreground">{[parte.nif && `NIF: ${parte.nif}`, parte.contacto, parte.mandatario && `Mandatário: ${parte.mandatario}`].filter(Boolean).join(' · ') || 'Sem contactos adicionais'}</p>
@@ -144,7 +144,7 @@ export function DocumentosTab({ processoId }: { processoId: string }) {
         {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : documentos.length === 0 ? <EmptyState>Não existem documentos associados a este processo.</EmptyState> : (
           <div className="space-y-2">
             {documentos.map(doc => (
-              <div key={doc.id} className="flex items-center justify-between gap-3 rounded-md border p-3">
+              <div id={`documento-${doc.id}`} key={doc.id} className="flex items-center justify-between gap-3 rounded-md border p-3">
                 <div className="min-w-0"><div className="flex items-center gap-2"><FileText className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="truncate font-medium">{doc.nome}</span><Badge variant="outline">{doc.signed_url ? 'Disponível' : 'Sem ficheiro'}</Badge></div><p className="text-xs text-muted-foreground">{[doc.categoria, doc.data_documento, `Versão ${doc.versao}`, doc.created_at ? new Date(doc.created_at).toLocaleDateString('pt-PT') : null].filter(Boolean).join(' · ')}</p><AuthorMeta id={doc.ficheiro_url?.split('/')[0] ?? null} />{doc.notas && <p className="text-xs text-muted-foreground">{doc.notas}</p>}</div>
                 {doc.signed_url ? <a href={doc.signed_url} target="_blank" rel="noreferrer" className="shrink-0 text-sm text-primary underline">Abrir</a> : <Badge variant="outline">Sem ficheiro</Badge>}
               </div>
