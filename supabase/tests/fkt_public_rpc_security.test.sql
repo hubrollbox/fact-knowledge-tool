@@ -16,7 +16,7 @@ BEGIN
   FOR _rpc IN
     SELECT * FROM (VALUES
       ('public.create_application_with_factos(uuid,uuid,uuid,text,text,uuid[])', true),
-      ('public.create_juridico_conclusao_version(uuid,uuid,uuid,uuid,text,text)', false),
+      ('public.create_juridico_conclusao_version(uuid,uuid,uuid,uuid,text,text)', true),
       ('public.emitir_relatorio_visita(uuid,jsonb)', true),
       ('public.sincronizar_alertas_obras_acoes()', true),
       ('public.transition_juridico_conclusao(uuid,text,text)', true)
