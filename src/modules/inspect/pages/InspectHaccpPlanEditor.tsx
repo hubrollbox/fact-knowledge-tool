@@ -28,7 +28,9 @@ function HACCPPlanEditor() {
   const { moduloSlug } = useModuloActivo();
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const [busy, setBusy] = useState(false);\n  const [publishDialogOpen, setPublishDialogOpen] = useState(false);\n  const [publishConfirmation, setPublishConfirmation] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [publishDialogOpen, setPublishDialogOpen] = useState(false);
+  const [publishConfirmation, setPublishConfirmation] = useState('');
   const [editing, setEditing] = useState<{ table: string; id: string; values: Row } | null>(null);
   const [planId, setPlanId] = useState('');
   const [versionId, setVersionId] = useState('');
@@ -171,7 +173,8 @@ function HACCPPlanEditor() {
   const measures = measuresQuery.data ?? [];
   const parameters = parametersQuery.data ?? [];
   const selectedPlan = plans.find(p => p.id === planId);
-  const selectedVersion = versions.find(v => v.id === versionId);\n  const hasOpenVersionCycle = versions.some(v => ['draft', 'in_review', 'approved'].includes(v.status));
+  const selectedVersion = versions.find(v => v.id === versionId);
+  const hasOpenVersionCycle = versions.some(v => ['draft', 'in_review', 'approved'].includes(v.status));
   const contentLoading = [processesQuery, stepsQuery, hazardsQuery, measuresQuery, parametersQuery].some(q => q.isLoading);
   const refresh = async () => {
     await Promise.all([
@@ -181,7 +184,8 @@ function HACCPPlanEditor() {
       queryClient.invalidateQueries({ queryKey: ['inspect-haccp-steps', versionId] }),
       queryClient.invalidateQueries({ queryKey: ['inspect-haccp-hazards', versionId] }),
       queryClient.invalidateQueries({ queryKey: ['inspect-haccp-measures', versionId] }),
-      queryClient.invalidateQueries({ queryKey: ['inspect-haccp-parameters', versionId] }),\n      queryClient.invalidateQueries({ queryKey: ['inspect-haccp-events', versionId] }),
+      queryClient.invalidateQueries({ queryKey: ['inspect-haccp-parameters', versionId] }),
+      queryClient.invalidateQueries({ queryKey: ['inspect-haccp-events', versionId] }),
     ]);
   };
   const run = async (action: () => Promise<void>, success: string) => {
