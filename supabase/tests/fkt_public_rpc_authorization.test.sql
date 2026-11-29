@@ -56,7 +56,7 @@ SELECT public.create_juridico_conclusao_version(
  NULL,NULL,'Conclusão de teste','rascunho'
 );
 
-SELECT plan(9);
+SELECT plan(12);
 
 -- An outsider cannot use a valid dossier ID to create an application in another user's dossier.
 SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000004',true);
@@ -115,9 +115,22 @@ SELECT is(
   'O contexto JWT identifica o utilizador externo esperado'
 );
 SELECT is(
+  private.workspace_role_for_current_user('b1331000-0000-4000-8000-000000000002'::uuid),
+  NULL,
+  'O utilizador externo não tem papel atribuído no workspace B'
+);
+SELECT is(
+  public.workspace_can_write(
+    'b1331000-0000-4000-8000-000000000002'::uuid,
+    auth.uid()
+  ),
+  false,
+  'A função pública de autorização rejeita o utilizador externo no workspace B'
+);
+SELECT is(
   private.obras_can_write('b1331000-0000-4000-8000-000000000002'::uuid),
   false,
-  'O utilizador externo não tem permissão de escrita no workspace B'
+  'A função canónica Works rejeita escrita do utilizador externo no workspace B'
 );
 SELECT throws_ok(
  $$ SELECT public.emitir_relatorio_visita(
