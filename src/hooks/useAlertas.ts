@@ -1,28 +1,32 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useObrasWorkspace } from '@/modules/obras/hooks/useObrasWorkspace';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { useAuth } from '@/contexts/AuthContext';
 import { Tables } from '@/integrations/supabase/types';
 
 export type Alerta = Tables<'alertas'>;
 export type AlertaModulo = 'juridico' | 'canil' | 'dev' | 'obras';
 
 export function useAlertas() {
-  const workspaceId = useObrasWorkspace();
+  const { workspace } = useModuloActivo();
+  const workspaceId = workspace?.id ?? null;
+  const { user } = useAuth();
   const query = useQuery({
     queryKey: ['alertas', workspaceId],
     queryFn: async () => {
-      if (!workspaceId) return [] as Alerta[];
+      if (!workspaceId || !user?.id) return [] as Alerta[];
       const { data, error } = await supabase
         .from('alertas')
         .select('*')
         .eq('workspace_id', workspaceId)
+        .or(`user_id.is.null,user_id.eq.${user.id}`)
         .eq('lido', false)
         .order('data_alerta', { ascending: true, nullsFirst: false })
         .order('created_at', { ascending: false });
       if (error) throw error;
       return (data ?? []) as Alerta[];
     },
-    enabled: !!workspaceId,
+    enabled: !!workspaceId && !!user?.id,
   });
 
   const alertas = query.data ?? [];
@@ -44,12 +48,15 @@ export function useAlertas() {
 
 export function useMarcarLido() {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
   return useMutation({
     mutationFn: async (id: string) => {
+      if (!user?.id) throw new Error('Sessão não autenticada');
       const { error } = await supabase
         .from('alertas')
         .update({ lido: true })
-        .eq('id', id);
+        .eq('id', id)
+        .or(`user_id.is.null,user_id.eq.${user.id}`);
       if (error) throw error;
     },
     onSuccess: () => {
