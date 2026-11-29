@@ -9,12 +9,13 @@ INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_
  ('a1331000-0000-4000-8000-000000000002','authenticated','authenticated','rpc-editor@example.test','{"full_name":"RPC Editor"}'::jsonb,now(),now()),
  ('a1331000-0000-4000-8000-000000000003','authenticated','authenticated','rpc-viewer@example.test','{"full_name":"RPC Viewer"}'::jsonb,now(),now()),
  ('a1331000-0000-4000-8000-000000000004','authenticated','authenticated','rpc-outsider@example.test','{"full_name":"RPC Outsider"}'::jsonb,now(),now()),
- ('a1331000-0000-4000-8000-000000000005','authenticated','authenticated','rpc-other-owner@example.test','{"full_name":"RPC Other"}'::jsonb,now(),now());
+ ('a1331000-0000-4000-8000-000000000005','authenticated','authenticated','rpc-other-owner@example.test','{"full_name":"RPC Other"}'::jsonb,now(),now()),
+ ('a1331000-0000-4000-8000-000000000006','authenticated','authenticated','rpc-lex-owner@example.test','{"full_name":"RPC Lex Owner"}'::jsonb,now(),now());
 
 INSERT INTO public.workspaces (id,user_id,modulo,name) VALUES
  ('b1331000-0000-4000-8000-000000000001','a1331000-0000-4000-8000-000000000001','obras','RPC workspace A'),
  ('b1331000-0000-4000-8000-000000000002','a1331000-0000-4000-8000-000000000005','obras','RPC workspace B'),
- ('b1331000-0000-4000-8000-000000000003','a1331000-0000-4000-8000-000000000001','juridico','RPC Lex A');
+ ('b1331000-0000-4000-8000-000000000003','a1331000-0000-4000-8000-000000000006','juridico','RPC Lex A');
 
 INSERT INTO public.workspace_members (workspace_id,user_id,role) VALUES
  ('b1331000-0000-4000-8000-000000000001','a1331000-0000-4000-8000-000000000002','editor'),
@@ -47,8 +48,8 @@ VALUES ('03331000-0000-4000-8000-000000000001','f1331000-0000-4000-8000-00000000
 
 -- Create a conclusion using its supported RPC, as the workspace owner.
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000001',true);
-SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000006',true);
+SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000006","role":"authenticated"}',true);
 SELECT public.create_juridico_conclusao_version(
  'e1331000-0000-4000-8000-000000000001',
  'b1331000-0000-4000-8000-000000000003',
