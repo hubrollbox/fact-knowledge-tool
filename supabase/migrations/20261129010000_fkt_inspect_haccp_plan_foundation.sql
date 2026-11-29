@@ -298,7 +298,7 @@ CREATE OR REPLACE FUNCTION private.inspect_can_read_food_safety_plan(
 )
 RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER
-SET search_path = pg_catalog, public, auth, private
+SET search_path = ''
 AS $function$
   SELECT private.inspect_has_active_establishment_role(
     _organisation_id, _establishment_id,
@@ -311,7 +311,7 @@ CREATE OR REPLACE FUNCTION private.inspect_can_edit_food_safety_plan(
 )
 RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER
-SET search_path = pg_catalog, public, auth, private
+SET search_path = ''
 AS $function$
   SELECT private.inspect_has_active_establishment_role(
     _organisation_id, _establishment_id,
