@@ -24,6 +24,14 @@ describe('resolveWorkspaceId', () => {
     expect(resolveWorkspaceId(workspaces.slice(1), 'member-b', 'user-1')).toBe('member-b');
   });
 
+  it('allows an explicit membership selection to override the owned workspace', () => {
+    expect(resolveWorkspaceId(workspaces, 'member-a', 'user-1')).toBe('member-a');
+  });
+
+  it('falls back to the owned workspace when a previous selection is no longer accessible', () => {
+    expect(resolveWorkspaceId([workspaces[0]], 'revoked-workspace', 'user-1')).toBe('owned');
+  });
+
   it('does not choose an arbitrary membership when several exist', () => {
     expect(resolveWorkspaceId(workspaces.slice(1), null, 'user-1')).toBeNull();
   });
