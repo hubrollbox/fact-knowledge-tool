@@ -31,7 +31,7 @@ O modelo de produto distingue dois níveis de administração:
 - **Administrador Global FKT:** requisito de controlo transversal da plataforma, abrangendo todos os módulos e workspaces, utilizadores, acessos, configurações, conteúdos públicos, suporte e auditoria.
 - **Administrador do workspace:** gere os membros, permissões e operações do seu próprio workspace, sem acesso administrativo automático aos restantes.
 
-Os restantes membros ficam limitados ao workspace e às permissões atribuídas. O controlo do Administrador Global é imposto no backend e nas políticas de segurança da base de dados, e não apenas na interface. A primeira fase está em revisão no PR #201: consola autónoma em `/admin`, gestão da lista de Administradores Globais, protecção contra a remoção do último administrador e histórico append-only destas operações. Esta fase não implementa ainda a gestão transversal de workspaces, utilizadores comuns, módulos, subscrições ou dados operacionais.
+Os restantes membros ficam limitados ao workspace e às permissões atribuídas. A autorização global deve ser imposta no backend e nas políticas de segurança da base de dados, e não apenas na interface. A primeira fase está em revisão no PR #201: consola autónoma em `/admin`, gestão da lista de Administradores Globais, protecção contra a remoção do último administrador e histórico append-only destas operações. Esta fase não implementa ainda a autorização transversal de todos os módulos, nem a gestão global de workspaces, utilizadores comuns, subscrições ou dados operacionais.
 
 ### Módulos
 
