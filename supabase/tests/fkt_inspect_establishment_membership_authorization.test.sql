@@ -37,7 +37,7 @@ SELECT id, 'Estabelecimento de teste'
 FROM public.inspect_organisations
 WHERE workspace_id = 'b1000000-0000-4000-8000-000000000001';
 
-SELECT plan(48);
+SELECT plan(50);
 
 -- Only Core owner/admin can bootstrap the first manager.
 SET LOCAL ROLE authenticated;
@@ -396,6 +396,19 @@ SELECT is(
  (SELECT valid_until IS NOT NULL FROM public.inspect_establishment_memberships
   WHERE user_id='a1000000-0000-4000-8000-000000000006' AND role='staff'),
  true,'Revogação durante suspensão fica registada no histórico');
+RESET ROLE;
+
+UPDATE public.inspect_organisations SET status='active'
+WHERE workspace_id='b1000000-0000-4000-8000-000000000001';
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000006',true);
+SELECT ok(NOT private.inspect_has_active_establishment_role(
+ (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),
+ (SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001')),
+ ARRAY['staff']::text[]),
+ 'Reactivar organização não restaura função Inspect terminada');
+SELECT is((SELECT count(*)::integer FROM public.inspect_areas),0,
+ 'Colaborador continua sem acesso operacional depois da reactivação da organização');
 RESET ROLE;
 SELECT * FROM finish();
 ROLLBACK;
