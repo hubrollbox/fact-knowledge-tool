@@ -236,8 +236,7 @@ BEGIN
   END IF;
 
   IF OLD.status <> 'draft' OR NEW.status IS DISTINCT FROM OLD.status
-     OR NEW.plan_id IS DISTINCT FROM OLD.plan_id
-     OR NEW.plan_version_id IS DISTINCT FROM OLD.plan_version_id THEN
+     OR NEW.plan_id IS DISTINCT FROM OLD.plan_id THEN
     RAISE EXCEPTION 'A versão publicada ou o seu estado não podem ser alterados directamente'
       USING ERRCODE = 'check_violation';
   END IF;
@@ -272,7 +271,10 @@ BEGIN
     RAISE EXCEPTION 'Só é possível alterar conteúdo de versões em rascunho'
       USING ERRCODE = 'check_violation';
   END IF;
-  RETURN CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
+  IF TG_OP = 'DELETE' THEN
+    RETURN OLD;
+  END IF;
+  RETURN NEW;
 END;
 $function$;
 
@@ -443,11 +445,11 @@ BEGIN
       _table || '_select', _table
     );
     EXECUTE format(
-      'CREATE POLICY %I ON public.%I FOR INSERT TO authenticated WITH CHECK (private.inspect_can_edit_food_safety_plan(inspect_organisation_id, establishment_id) AND EXISTS (SELECT 1 FROM public.inspect_food_safety_plan_versions v WHERE v.id = plan_version_id AND v.inspect_organisation_id = inspect_organisation_id AND v.establishment_id = establishment_id AND v.plan_id = plan_id AND v.status = ''draft''))',
+      format('CREATE POLICY %I ON public.%I FOR INSERT TO authenticated WITH CHECK (private.inspect_can_edit_food_safety_plan(inspect_organisation_id, establishment_id) AND EXISTS (SELECT 1 FROM public.inspect_food_safety_plan_versions v WHERE v.id = %I.plan_version_id AND v.inspect_organisation_id = %I.inspect_organisation_id AND v.establishment_id = %I.establishment_id AND v.plan_id = %I.plan_id AND v.status = ''draft''))', _table || '_insert', _table, _table, _table, _table, _table),
       _table || '_insert', _table
     );
     EXECUTE format(
-      'CREATE POLICY %I ON public.%I FOR UPDATE TO authenticated USING (private.inspect_can_edit_food_safety_plan(inspect_organisation_id, establishment_id) AND EXISTS (SELECT 1 FROM public.inspect_food_safety_plan_versions v WHERE v.id = plan_version_id AND v.inspect_organisation_id = inspect_organisation_id AND v.establishment_id = establishment_id AND v.plan_id = plan_id AND v.status = ''draft'')) WITH CHECK (private.inspect_can_edit_food_safety_plan(inspect_organisation_id, establishment_id) AND EXISTS (SELECT 1 FROM public.inspect_food_safety_plan_versions v WHERE v.id = plan_version_id AND v.inspect_organisation_id = inspect_organisation_id AND v.establishment_id = establishment_id AND v.plan_id = plan_id AND v.status = ''draft''))',
+      format('CREATE POLICY %I ON public.%I FOR UPDATE TO authenticated USING (private.inspect_can_edit_food_safety_plan(inspect_organisation_id, establishment_id) AND EXISTS (SELECT 1 FROM public.inspect_food_safety_plan_versions v WHERE v.id = %I.plan_version_id AND v.inspect_organisation_id = %I.inspect_organisation_id AND v.establishment_id = %I.establishment_id AND v.plan_id = %I.plan_id AND v.status = ''draft'')) WITH CHECK (private.inspect_can_edit_food_safety_plan(inspect_organisation_id, establishment_id) AND EXISTS (SELECT 1 FROM public.inspect_food_safety_plan_versions v WHERE v.id = %I.plan_version_id AND v.inspect_organisation_id = %I.inspect_organisation_id AND v.establishment_id = %I.establishment_id AND v.plan_id = %I.plan_id AND v.status = ''draft''))', _table || '_update', _table, _table, _table, _table, _table, _table, _table, _table, _table),
       _table || '_update', _table
     );
   END LOOP;
