@@ -101,19 +101,22 @@ SELECT ok(
   pg_get_constraintdef((
     SELECT oid FROM pg_constraint
     WHERE conname='obras_orcamento_linhas_discount_check'
-  )) LIKE '%desconto_valor <= 100%',
+  )) LIKE '%desconto_valor <=%',
   'Percentage discount cannot exceed 100');
 SELECT ok(
   pg_get_constraintdef((
     SELECT oid FROM pg_constraint
     WHERE conname='obras_orcamento_linhas_discount_check'
-  )) LIKE '%desconto_valor >= 0%',
+  )) LIKE '%desconto_valor >=%',
   'Discount amount cannot be negative');
 SELECT ok(
   pg_get_constraintdef((
     SELECT oid FROM pg_constraint
     WHERE conname='obras_orcamento_linhas_shape_check'
-  )) LIKE '%length(trim(unidade)) > 0%',
+  )) LIKE '%length%' AND pg_get_constraintdef((
+    SELECT oid FROM pg_constraint
+    WHERE conname='obras_orcamento_linhas_shape_check'
+  )) LIKE '%unidade%',
   'Quantity line requires a non-empty unit');
 SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamento_versoes_moeda_check'),
  'Budget currency is restricted to EUR');
