@@ -20,7 +20,9 @@ type TimelineItem = {
   detail?: string | null;
   status?: string | null;
   questionIds?: string[];
-  personIds?: string[];\n  relatedDocumentIds?: string[];\n  relatedFactIds?: string[];
+  personIds?: string[];
+  relatedDocumentIds?: string[];
+  relatedFactIds?: string[];
 };
 
 function parseTimelineDate(value: string) {
@@ -64,7 +66,13 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
   const queries = [factosQuery, documentosQuery, prazosQuery, eventosQuery, actosQuery, partesQuery, factosPartesQuery, questoesQuery, questaoFactosQuery, questaoFontesQuery, factosDocumentosQuery, aplicacoesQuery, aplicacaoFactosQuery, aplicacaoFontesQuery, conclusoesQuery];
   const items = useMemo(() => {
     const linksByFact = new Map<string, string[]>();
-    const peopleByFact = new Map<string, string[]>();\n    const documentsByFact = new Map<string, string[]>();\n    const factsByDocument = new Map<string, string[]>();\n    (factosDocumentosQuery.data ?? []).forEach(link => {\n      documentsByFact.set(link.facto_id, [...(documentsByFact.get(link.facto_id) ?? []), link.documento_id]);\n      factsByDocument.set(link.documento_id, [...(factsByDocument.get(link.documento_id) ?? []), link.facto_id]);\n    });
+    const peopleByFact = new Map<string, string[]>();
+    const documentsByFact = new Map<string, string[]>();
+    const factsByDocument = new Map<string, string[]>();
+    (factosDocumentosQuery.data ?? []).forEach(link => {
+      documentsByFact.set(link.facto_id, [...(documentsByFact.get(link.facto_id) ?? []), link.documento_id]);
+      factsByDocument.set(link.documento_id, [...(factsByDocument.get(link.documento_id) ?? []), link.facto_id]);
+    });
     (factosPartesQuery.data ?? []).forEach(link => { peopleByFact.set(link.facto_id, [...(peopleByFact.get(link.facto_id) ?? []), link.parte_id]); });
     (questaoFactosQuery.data ?? []).forEach(link => {
       linksByFact.set(link.facto_id, [...(linksByFact.get(link.facto_id) ?? []), link.questao_id]);
@@ -75,13 +83,15 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
       dateLabel: item.data_facto ? `Data do acontecimento · Registado em ${formatTimelineDate(item.created_at)}` : 'Data de registo — acontecimento sem data indicada',
       kind: 'facto', title: item.descricao, detail: item.origem, status: item.estado,
       questionIds: linksByFact.get(item.id) ?? [],
-      personIds: peopleByFact.get(item.id) ?? [],\n      relatedDocumentIds: documentsByFact.get(item.id) ?? [],
+      personIds: peopleByFact.get(item.id) ?? [],
+      relatedDocumentIds: documentsByFact.get(item.id) ?? [],
     }));
     const documentos: TimelineItem[] = (documentosQuery.data ?? []).map((item: any) => ({
       id: `documento-${item.id}`, date: item.data_documento ?? item.created_at,
       dateLabel: item.data_documento ? `Data do documento · Registado em ${formatTimelineDate(item.created_at)}` : 'Data de registo — data documental não indicada',
       kind: 'documento', title: item.nome, detail: item.categoria,
-      status: item.versao ? `Versão ${item.versao}` : null,\n      relatedFactIds: factsByDocument.get(item.id) ?? [],
+      status: item.versao ? `Versão ${item.versao}` : null,
+      relatedFactIds: factsByDocument.get(item.id) ?? [],
     }));
     const prazos: TimelineItem[] = (prazosQuery.data ?? []).map((item: any) => ({
       id: `prazo-${item.id}`, date: item.data_limite, dateLabel: 'Data-limite',
