@@ -38,6 +38,23 @@ CREATE TABLE public.obras_perfis_profissionais (
   CONSTRAINT obras_perfis_profissionais_unique UNIQUE (obra_id, user_id),
   CONSTRAINT obras_perfis_profissionais_id_context_unique UNIQUE (id, workspace_id, obra_id)
 );
+
+-- One explicitly designated approval owner per work. The user must be a member
+-- of the same workspace; write-capable workspace role is rechecked by RPCs.
+CREATE TABLE public.obras_orcamento_aprovadores (
+  obra_id uuid PRIMARY KEY,
+  workspace_id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  assigned_by uuid NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE RESTRICT,
+  assigned_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT obras_orcamento_aprovadores_obra_fkey
+    FOREIGN KEY (obra_id, workspace_id) REFERENCES public.obras(id, workspace_id) ON DELETE CASCADE,
+  CONSTRAINT obras_orcamento_aprovadores_member_fkey
+    FOREIGN KEY (workspace_id, user_id) REFERENCES public.workspace_members(workspace_id, user_id) ON DELETE RESTRICT,
+  CONSTRAINT obras_orcamento_aprovadores_context_user_unique UNIQUE (obra_id, workspace_id, user_id)
+);
+CREATE INDEX obras_orcamento_aprovadores_workspace_user_idx
+  ON public.obras_orcamento_aprovadores(workspace_id, user_id);
 CREATE INDEX obras_perfis_profissionais_workspace_user_idx
   ON public.obras_perfis_profissionais(workspace_id, user_id);
 
@@ -142,7 +159,8 @@ CREATE TABLE public.obras_orcamento_linhas (
   ),
   CONSTRAINT obras_orcamento_linhas_discount_check CHECK (
     (desconto_tipo IS NULL AND desconto_valor IS NULL)
-    OR (desconto_tipo IS NOT NULL AND desconto_valor IS NOT NULL AND desconto_valor >= 0)
+    OR (desconto_tipo = 'percentagem' AND desconto_valor >= 0 AND desconto_valor <= 100)
+    OR (desconto_tipo = 'valor' AND desconto_valor >= 0)
   ),
   CONSTRAINT obras_orcamento_linhas_order_unique UNIQUE (orcamento_versao_id, ordem),
   CONSTRAINT obras_orcamento_linhas_id_context_unique UNIQUE (id, workspace_id, obra_id)
@@ -191,6 +209,13 @@ CREATE TABLE public.obras_orcamento_aprovacoes (
   CONSTRAINT obras_orcamento_aprovacoes_version_fkey
     FOREIGN KEY (versao_id, workspace_id, obra_id)
     REFERENCES public.obras_orcamento_versoes(id, workspace_id, obra_id) ON DELETE CASCADE,
+  CONSTRAINT obras_orcamento_aprovacoes_designated_approver_fkey
+    FOREIGN KEY (obra_id, workspace_id, decidido_por)
+    REFERENCES public.obras_orcamento_aprovadores(obra_id, workspace_id, user_id) ON DELETE RESTRICT,
+  CONSTRAINT obras_orcamento_aprovacoes_decision_shape_check CHECK (
+    (estado IN ('pendente','cancelado') AND decidido_por IS NULL AND decidido_em IS NULL)
+    OR (estado IN ('aprovado','rejeitado') AND decidido_por IS NOT NULL AND decidido_em IS NOT NULL)
+  ),
   CONSTRAINT obras_orcamento_aprovacoes_document_fkey
     FOREIGN KEY (documento_comprovativo_id, workspace_id, obra_id)
     REFERENCES public.obras_documentos(id, workspace_id, obra_id) ON DELETE RESTRICT
@@ -226,6 +251,7 @@ CREATE INDEX obras_orcamento_eventos_history_idx
 
 ALTER TABLE public.obras_taxas_iva ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.obras_perfis_profissionais ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.obras_orcamento_aprovadores ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.obras_orcamentos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.obras_orcamento_versoes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.obras_orcamento_linhas ENABLE ROW LEVEL SECURITY;
@@ -234,12 +260,12 @@ ALTER TABLE public.obras_orcamento_aprovacoes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.obras_orcamento_eventos ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON TABLE
-  public.obras_taxas_iva, public.obras_perfis_profissionais, public.obras_orcamentos,
+  public.obras_taxas_iva, public.obras_perfis_profissionais, public.obras_orcamento_aprovadores, public.obras_orcamentos,
   public.obras_orcamento_versoes, public.obras_orcamento_linhas, public.obras_orcamento_custos,
   public.obras_orcamento_aprovacoes, public.obras_orcamento_eventos
 FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON TABLE
-  public.obras_taxas_iva, public.obras_perfis_profissionais, public.obras_orcamentos,
+  public.obras_taxas_iva, public.obras_perfis_profissionais, public.obras_orcamento_aprovadores, public.obras_orcamentos,
   public.obras_orcamento_versoes, public.obras_orcamento_linhas, public.obras_orcamento_custos,
   public.obras_orcamento_aprovacoes, public.obras_orcamento_eventos
 TO authenticated;
@@ -254,6 +280,12 @@ CREATE POLICY obras_taxas_iva_read ON public.obras_taxas_iva
 CREATE POLICY obras_taxas_iva_global_admin_write ON public.obras_taxas_iva
   FOR ALL TO authenticated USING (public.is_fkt_global_admin())
   WITH CHECK (public.is_fkt_global_admin());
+
+CREATE POLICY obras_orcamento_aprovadores_read ON public.obras_orcamento_aprovadores
+  FOR SELECT TO authenticated USING (private.obras_can_read(workspace_id));
+CREATE POLICY obras_orcamento_aprovadores_write ON public.obras_orcamento_aprovadores
+  FOR ALL TO authenticated USING (private.obras_can_write(workspace_id))
+  WITH CHECK (private.obras_can_write(workspace_id) AND assigned_by = (SELECT auth.uid()));
 
 CREATE POLICY obras_perfis_profissionais_read ON public.obras_perfis_profissionais
   FOR SELECT TO authenticated USING (private.obras_can_read(workspace_id));
