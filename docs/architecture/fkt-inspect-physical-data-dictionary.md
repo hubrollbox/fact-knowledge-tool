@@ -1,8 +1,8 @@
 # FKT Inspect — dicionário físico de dados (proposta para aprovação)
 
-**Estado:** proposta técnica detalhada; ainda não é DDL aprovado nem migração executável.  
+**Estado:** proposta técnica detalhada; a primeira implementação física de monitorização está na PR #208, ainda não integrada nem aplicada em produção. O restante dicionário continua candidato e não constitui DDL aprovado.  
 **Âmbito:** gestão HACCP operacional de um estabelecimento de restauração, com auditorias integradas.  
-**Regra de segurança:** não aplicar esta proposta à BD remota. Primeiro validar esquema Core, rever RLS/GRANT, implementar migrações locais e executar pgTAP.
+**Regra de segurança:** não aplicar propostas à BD remota sem revisão do esquema Core, RLS/GRANT, migrações locais, pgTAP e autorização explícita.
 
 ## 1. Convenções físicas
 
@@ -344,3 +344,18 @@ A existência da fundação e das permissões da carteira NÃO significa que o m
 - O documento funcional também menciona `inspect_equipment_checks` e `inspect_cleaning_products`; faltam especificações físicas completas destas entidades e das respectivas relações. Não as omitir da reconciliação do modelo.
 - `inspect_control_parameters` precisa de relação composta que prove que o parâmetro pertence à mesma `control_measure_id`/versão de plano do `inspect_monitoring_control`; a descrição actual deve tornar essa integridade explícita.
 - A referência `validation_evidence_document_id` na versão do plano e a FK do documento à própria versão podem criar dependência circular; resolver a ordem de criação e a regra de validação antes de DDL (por exemplo, entidade/evento de validação separado ou FK diferida cuidadosamente testada).
+
+
+## 17. Implementação inicial de monitorização — PR #208
+
+A primeira fatia física implementa as seguintes tabelas:
+- `inspect_monitoring_controls`: controlo recorrente ligado a medida e parâmetro de uma versão publicada, com alvo exclusivo de área ou equipamento, frequência e janela de execução.
+- `inspect_monitoring_assignments`: atribuição temporal de controlo a membro do estabelecimento.
+- `inspect_monitoring_schedule_cursors`: cursor por controlo, sem FK polimórfica.
+- `inspect_monitoring_tasks`: instâncias de execução com unicidade por controlo/instante e snapshot de instrução/parâmetro/local.
+- `inspect_monitoring_records`: leitura submetida com actor, instante observado e registado, unidade e snapshot da regra.
+- `inspect_monitoring_record_events`: eventos append-only de submissão e correcção.
+
+A migração acrescenta chaves únicas compostas para provar que o parâmetro pertence à mesma medida e versão do controlo e que o registo pertence à mesma tarefa/controlo. A geração é feita por `inspect_generate_monitoring_tasks`, com janela máxima de 14 dias e limite de 5000 tarefas por chamada. A submissão é feita por `inspect_submit_monitoring_record`; a correcção é feita por `inspect_correct_monitoring_record` e cria evento sem alterar o registo original.
+
+A primeira implementação suporta frequências recorrentes em minutos, horas, dias e semanas. Não cria tarefas por evento. Não inclui ainda higienização, alertas, desvios/NC ou relatórios. A migração permanece em revisão na PR #208 e não está aplicada à BD remota.
