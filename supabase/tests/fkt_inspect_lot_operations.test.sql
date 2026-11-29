@@ -13,6 +13,10 @@ SELECT ok(NOT has_table_privilege('authenticated','public.inspect_lots','INSERT'
  AND NOT has_table_privilege('authenticated','public.inspect_lot_receipt_items','INSERT')
  AND NOT has_table_privilege('authenticated','public.inspect_lot_transformations','INSERT')
  AND NOT has_table_privilege('authenticated','public.inspect_lot_transformation_inputs','INSERT'),'Escrita directa substituída por RPCs');
+SELECT ok(NOT has_column_privilege('authenticated','public.inspect_lots','internal_lot_code','INSERT'),'Sem grant de inserção por coluna em lotes');
+SELECT ok(NOT has_column_privilege('authenticated','public.inspect_lot_receipt_items','lot_id','INSERT'),'Sem grant de inserção por coluna em ligações à recepção');
+SELECT ok(NOT has_column_privilege('authenticated','public.inspect_lot_transformations','output_lot_id','INSERT'),'Sem grant de inserção por coluna em transformações');
+SELECT ok(NOT has_column_privilege('authenticated','public.inspect_lot_transformation_inputs','input_lot_id','INSERT'),'Sem grant de inserção por coluna em entradas de transformação');
 SELECT ok((SELECT pg_get_functiondef('public.inspect_register_supplier_lot(uuid,text,text,date,numeric,text,text)'::regprocedure) LIKE '%v_allocated+_quantity>v_item.quantity%'),'RPC impede alocar mais do que a quantidade recebida');
 SELECT ok((SELECT pg_get_functiondef('public.inspect_register_supplier_lot(uuid,text,text,date,numeric,text,text)'::regprocedure) LIKE '%condition_status%accepted%'),'RPC exige linha aceite');
 SELECT ok((SELECT pg_get_functiondef('public.inspect_record_lot_transformation(text,uuid,timestamptz,text,jsonb,date,numeric,text,text,text)'::regprocedure) LIKE '%jsonb_array_length(_inputs)=0%'),'RPC exige pelo menos um lote de entrada');
