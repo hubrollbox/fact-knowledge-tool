@@ -111,9 +111,10 @@ Já foram aplicadas na base Supabase existente as migrações aditivas para:
 - Criar workspace, activar o primeiro módulo e iniciar onboarding numa operação transaccional.
 - Activar/seleccionar um módulo e actualizar a preferência individual numa operação transaccional, com RPCs SECURITY INVOKER e controlo de permissões por RLS.
 - Concluir automaticamente o onboarding do Works quando é criada a primeira obra; o trigger foi testado numa transacção revertida, sem deixar registos de teste.
+- Corrigir as permissões de inserção de identificadores explícitos em organizações e estabelecimentos Inspect, mantendo as políticas RLS de proprietário.
 
 O código da branch já lê módulos activos e preferências individuais, usa as novas operações RPC para criar workspace e seleccionar módulo, e preserva o destino pretendido durante login, registo e confirmação de email. Os tipos TypeScript foram regenerados a partir do projecto Supabase.
 
-**Limites ainda por fechar:** Works é o único módulo actualmente disponível para nova activação; o onboarding operacional ainda não é acompanhado até à criação do primeiro registo; o fluxo de confirmação de email e a allowlist de URLs ainda precisam de teste funcional; a coluna legada `workspaces.modulo` continua em uso por compatibilidade. A etapa de build do workflow CI do GitHub concluiu com sucesso; os testes ainda estavam em execução na última consulta. O check Vercel falhou por limite de builds da conta, não por um erro de compilação identificado.
+**Limites ainda por fechar:** Works é o único módulo actualmente disponível para nova activação; o onboarding operacional ainda não é acompanhado até à criação do primeiro registo; o fluxo de confirmação de email e a allowlist de URLs ainda precisam de teste funcional; a coluna legada `workspaces.modulo` continua em uso por compatibilidade. O workflow CI de aplicação concluiu com sucesso (instalação limpa, build e testes). A bateria pgTAP identificou falta de privilégio de INSERT na coluna `id` de `inspect_establishments`; a migração aditiva `allow_inspect_establishment_id_insert` foi aplicada na base existente. É necessário repetir a bateria SQL para confirmar a correcção. O check Vercel falhou por limite de builds da conta, não por um erro de compilação identificado.
 
 Esta implementação está numa pull request Draft e não foi integrada em `main`.
