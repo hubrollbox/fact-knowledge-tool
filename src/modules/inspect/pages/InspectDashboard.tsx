@@ -155,11 +155,11 @@ function InspectPortfolio() {
   if (organisationQuery.isError) return <p className="text-destructive">Não foi possível carregar a organização Inspect. Verifica as permissões e a migração da base de dados.</p>;
 
   if (clientsQuery.isError || establishmentsQuery.isError || relationsQuery.isError) {
-    return <p className="p-8 text-destructive">Não foi possível carregar a carteira Inspect. Verifica as permissões e a migração da base de dados e tenta novamente.</p>;
+    return <p className="text-destructive">Não foi possível carregar a carteira Inspect. Verifica as permissões e a migração da base de dados e tenta novamente.</p>;
   }
 
   if (!organisation && !isOwner) return (
-    <div className="mx-auto max-w-xl p-6"><Card><CardHeader><CardTitle>Organização Inspect por configurar</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Apenas o proprietário do workspace pode criar a organização Inspect. Solicita ao proprietário que conclua esta configuração.</p></CardContent></Card>
+    <div className="mx-auto w-full max-w-xl"><Card><CardHeader><CardTitle>Organização Inspect por configurar</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Apenas o proprietário do workspace pode criar a organização Inspect. Solicita ao proprietário que conclua esta configuração.</p></CardContent></Card>
     </div>
   );
 
