@@ -21,7 +21,7 @@ export default function ConfiguracaoInicial() {
     ? requestedNext
     : null;
   const { user, loading: authLoading } = useAuth();
-  const { workspace, moduloSlug, isLoading, createWorkspace, isCreatingWorkspace, setModulo, isChanging } = useModuloActivo();
+  const { workspace, workspaceChoices, setWorkspace, isChangingWorkspace, moduloSlug, isLoading, createWorkspace, isCreatingWorkspace, setModulo, isChanging } = useModuloActivo();
   const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
   const navigate = useNavigate();
   const [nome, setNome] = useState('');
@@ -29,6 +29,15 @@ export default function ConfiguracaoInicial() {
 
   if (!authLoading && !user) return <Navigate to="/login?next=%2Fconfiguracao-inicial" replace />;
   if (!authLoading && !isLoading && workspace && moduloSlug) return <Navigate to={nextPath ?? modulos.find(m => m.slug === moduloSlug)?.rotaPrincipal ?? '/dashboard'} replace />;
+
+  const chooseWorkspace = async (workspaceId: string) => {
+    try {
+      await setWorkspace(workspaceId);
+      navigate(nextPath ?? '/dashboard', { replace: true });
+    } catch {
+      toast({ title: 'Não foi possível seleccionar o workspace', variant: 'destructive' });
+    }
+  };
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -51,6 +60,29 @@ export default function ConfiguracaoInicial() {
 
   if (authLoading || isLoading || roleLoading) {
     return <div className="min-h-screen flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div>;
+  }
+
+  if (!workspace && workspaceChoices.length > 1) {
+    return (
+      <div className="min-h-screen flex flex-col bg-background">
+        <main className="flex-1 w-full max-w-3xl mx-auto px-4 py-12">
+          <div className="mb-8 text-center">
+            <p className="text-sm font-semibold tracking-widest text-muted-foreground">FKT · ESPAÇOS DE TRABALHO</p>
+            <h1 className="mt-3 text-3xl font-bold tracking-tight">Escolha o workspace</h1>
+            <p className="mt-3 text-muted-foreground">A sua conta tem acesso a vários espaços. Seleccione aquele em que pretende trabalhar.</p>
+          </div>
+          <div className="grid gap-3">
+            {workspaceChoices.map((choice) => (
+              <button key={choice.id} type="button" onClick={() => chooseWorkspace(choice.id)} disabled={isChangingWorkspace} className="rounded-lg border border-border p-4 text-left transition-colors hover:border-primary/60 hover:bg-muted/40 disabled:opacity-60">
+                <span className="block font-semibold">{choice.name || 'Workspace sem nome'}</span>
+                <span className="mt-1 block text-sm text-muted-foreground">{choice.user_id === user?.id ? 'Proprietário' : 'Membro'} · {choice.modulo}</span>
+              </button>
+            ))}
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
   }
 
   return (
