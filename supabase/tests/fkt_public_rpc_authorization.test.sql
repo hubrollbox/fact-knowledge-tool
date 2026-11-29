@@ -56,7 +56,7 @@ SELECT public.create_juridico_conclusao_version(
  NULL,NULL,'Conclusão de teste','rascunho'
 );
 
-SELECT plan(7);
+SELECT plan(9);
 
 -- An outsider cannot use a valid dossier ID to create an application in another user's dossier.
 SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000004',true);
@@ -109,6 +109,16 @@ SELECT throws_ok(
 -- An outsider cannot issue a report for another workspace, even with both IDs known.
 SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000004',true);
 SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000004","role":"authenticated"}',true);
+SELECT is(
+  auth.uid(),
+  'a1331000-0000-4000-8000-000000000004'::uuid,
+  'O contexto JWT identifica o utilizador externo esperado'
+);
+SELECT is(
+  private.obras_can_write('b1331000-0000-4000-8000-000000000002'::uuid),
+  false,
+  'O utilizador externo não tem permissão de escrita no workspace B'
+);
 SELECT throws_ok(
  $$ SELECT public.emitir_relatorio_visita(
    'd1331000-0000-4000-8000-000000000002',
