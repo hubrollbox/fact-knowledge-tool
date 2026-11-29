@@ -31,10 +31,11 @@ INSERT INTO public.inspect_establishments (inspect_organisation_id,display_name)
 SELECT id,'Restaurante HACCP teste' FROM public.inspect_organisations
 WHERE workspace_id='b2000000-0000-4000-8000-000000000001';
 
-SELECT plan(31);
+SELECT plan(42);
 
 SELECT ok(to_regclass('public.inspect_food_safety_plans') IS NOT NULL,'Tabela de planos existe');
 SELECT ok(to_regclass('public.inspect_food_safety_plan_versions') IS NOT NULL,'Tabela de versões existe');
+SELECT ok(to_regclass('public.inspect_haccp_version_events') IS NOT NULL,'Tabela de eventos de revisão HACCP existe');
 SELECT ok(to_regclass('public.inspect_processes') IS NOT NULL,'Tabela de processos existe');
 SELECT ok(to_regclass('public.inspect_process_steps') IS NOT NULL,'Tabela de etapas existe');
 SELECT ok(to_regclass('public.inspect_hazards') IS NOT NULL,'Tabela de perigos existe');
@@ -53,6 +54,11 @@ SELECT ok(
  NOT has_table_privilege('anon','public.inspect_food_safety_plans','SELECT')
  AND NOT has_table_privilege('anon','public.inspect_control_parameters','SELECT'),
  'anon não tem acesso ao plano HACCP'
+);
+SELECT ok(
+ NOT has_table_privilege('authenticated','public.inspect_haccp_version_events','INSERT')
+ AND NOT has_table_privilege('authenticated','public.inspect_haccp_version_events','UPDATE'),
+ 'O histórico HACCP não admite escrita directa pelo cliente'
 );
 SELECT ok(
  NOT has_table_privilege('authenticated','public.inspect_food_safety_plans','DELETE')
@@ -164,9 +170,13 @@ SELECT lives_ok(
     WHERE p.plan_code='HACCP-01' $$,
  'Gerente define parâmetro com unidade e classificação de origem'
 );
+SELECT lives_ok(
+ $ UPDATE public.inspect_food_safety_plan_versions SET valid_from = clock_timestamp() WHERE version_number = 1 $,
+ 'Gerente define início de vigência antes da revisão'
+);
 RESET ROLE;
 SELECT throws_ok(
- $$ UPDATE public.inspect_food_safety_plan_versions SET status='published' WHERE version_number=1 $$,
+ $ UPDATE public.inspect_food_safety_plan_versions SET status='published' WHERE version_number=1 $,
  '23514', NULL, 'O trigger impede a publicação directa sem fluxo transaccional'
 );
 
@@ -182,6 +192,91 @@ SELECT lives_ok(
  'Responsável HACCP pode editar o conteúdo do plano'
 );
 RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000003',true);
+SELECT lives_ok(
+ $ SELECT public.inspect_submit_haccp_version(v.id)
+    FROM public.inspect_food_safety_plan_versions v
+    JOIN public.inspect_food_safety_plans p ON p.id=v.plan_id
+    WHERE p.plan_code='HACCP-01' $,
+ 'Gerente submete a versão completa para revisão'
+);
+SELECT throws_ok(
+ $ SELECT public.inspect_approve_publish_haccp_version(v.id)
+    FROM public.inspect_food_safety_plan_versions v
+    JOIN public.inspect_food_safety_plans p ON p.id=v.plan_id
+    WHERE p.plan_code='HACCP-01' $,
+ '42501', NULL, 'O autor da versão não pode aprovar a sua própria submissão'
+);
+SELECT is(
+ (SELECT status FROM public.inspect_food_safety_plan_versions WHERE version_number=1),
+ 'in_review', 'A tentativa de auto-aprovação não altera o estado'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000004',true);
+SELECT lives_ok(
+ $ SELECT public.inspect_approve_publish_haccp_version(v.id)
+    FROM public.inspect_food_safety_plan_versions v
+    JOIN public.inspect_food_safety_plans p ON p.id=v.plan_id
+    WHERE p.plan_code='HACCP-01' $,
+ 'Responsável HACCP distinto do autor aprova e publica transaccionalmente'
+);
+SELECT is(
+ (SELECT status FROM public.inspect_food_safety_plan_versions WHERE version_number=1),
+ 'published', 'A versão termina publicada'
+);
+SELECT ok(
+ (SELECT approved_by = 'a2000000-0000-4000-8000-000000000004'::uuid
+         AND approved_at IS NOT NULL AND submitted_at IS NOT NULL
+         AND snapshot <> '{}'::jsonb AND content_hash ~ '^[0-9a-f]{64}
+SELECT is((SELECT count(*)::integer FROM public.inspect_food_safety_plans),1,
+ 'Colaborador pode consultar o plano');
+SELECT throws_ok(
+ $$ INSERT INTO public.inspect_processes (inspect_organisation_id,establishment_id,plan_id,plan_version_id,code,name)
+    SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,'PROIBIDO','Não autorizado'
+    FROM public.inspect_food_safety_plans p JOIN public.inspect_food_safety_plan_versions v ON v.plan_id=p.id
+    WHERE p.plan_code='HACCP-01' $$,
+ '42501', NULL, 'Colaborador não pode alterar o plano HACCP'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000006',true);
+SELECT is((SELECT count(*)::integer FROM public.inspect_food_safety_plans),0,
+ 'Utilizador externo ao estabelecimento não vê o plano');
+RESET ROLE;
+
+SELECT throws_ok(
+ $$ INSERT INTO public.inspect_process_steps
+      (inspect_organisation_id,establishment_id,plan_id,plan_version_id,process_id,step_code,name)
+    SELECT p.inspect_organisation_id,p.establishment_id,gen_random_uuid(),v.id,pr.id,'CROSS-PLAN-UNIQUE','Relação inválida'
+    FROM public.inspect_processes pr
+    JOIN public.inspect_food_safety_plan_versions v ON v.id=pr.plan_version_id
+    JOIN public.inspect_food_safety_plans p ON p.id=pr.plan_id
+    WHERE p.plan_code='HACCP-01' AND pr.code='RECEPCAO' $$,
+ '23503', NULL,
+ 'A FK composta impede associar conteúdo a outro plano da mesma versão'
+);
+
+SELECT * FROM finish();
+ROLLBACK;
+
+  FROM public.inspect_food_safety_plan_versions WHERE version_number=1),
+ 'A aprovação guarda actor, datas, snapshot e hash SHA-256'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_haccp_version_events WHERE plan_version_id =
+   (SELECT id FROM public.inspect_food_safety_plan_versions WHERE version_number=1)),
+ 3, 'O histórico regista submissão, aprovação e publicação'
+);
+RESET ROLE;
+SELECT throws_ok(
+ $ UPDATE public.inspect_processes SET name='Alteração indevida' WHERE code='RECEPCAO' $,
+ '23514', NULL, 'O conteúdo de uma versão publicada é imutável'
+);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000005',true);
