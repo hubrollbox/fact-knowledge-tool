@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus, TimerReset } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/contexts/AuthContext';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -30,7 +31,8 @@ function toDatetimeLocal(value: string) {
 }
 
 export function CountdownWidgetsBoard() {
-  const { user } = useAuth();
+  const { workspace } = useModuloActivo();
+  const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
   const [events, setEvents] = useState<CountdownEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
@@ -38,16 +40,16 @@ export function CountdownWidgetsBoard() {
   const [form, setForm] = useState(defaultForm);
 
   const loadEvents = useCallback(async () => {
-    if (!user) return;
+    if (!workspace?.id) { setEvents([]); setLoading(false); return; }
     setLoading(true);
     const { data } = await supabase
       .from('countdown_events')
       .select('id, title, target_date, settings')
-      .eq('user_id', user.id)
+      .eq('workspace_id', workspace.id)
       .order('target_date', { ascending: true });
     setEvents((data as unknown as CountdownEvent[] | null) ?? []);
     setLoading(false);
-  }, [user]);
+  }, [workspace?.id]);
 
   useEffect(() => {
     void loadEvents();
@@ -76,10 +78,10 @@ export function CountdownWidgetsBoard() {
   };
 
   const saveEvent = async () => {
-    if (!user || !form.title || !form.targetDate) return;
+    if (!workspace?.id || !canWrite || !form.title.trim() || !form.targetDate) return;
 
     const payload = {
-      user_id: user.id,
+      workspace_id: workspace.id,
       title: form.title.trim(),
       target_date: toUtcISOString(form.targetDate),
       settings: {
@@ -90,7 +92,7 @@ export function CountdownWidgetsBoard() {
     };
 
     if (editingId) {
-      await supabase.from('countdown_events').update(payload).eq('id', editingId).eq('user_id', user.id);
+      await supabase.from('countdown_events').update(payload).eq('id', editingId).eq('workspace_id', workspace.id);
     } else {
       await supabase.from('countdown_events').insert(payload);
     }
@@ -101,7 +103,7 @@ export function CountdownWidgetsBoard() {
   };
 
   const removeEvent = async (event: CountdownEvent) => {
-    if (!user) return;
+    if (!workspace?.id || !canWrite) return;
     await supabase.from('countdown_events').delete().eq('id', event.id).eq('user_id', user.id);
     setEvents((prev) => prev.filter((item) => item.id !== event.id));
   };
@@ -115,13 +117,17 @@ export function CountdownWidgetsBoard() {
           <h2 className="text-lg font-semibold">Countdown Widgets</h2>
           <p className="text-sm text-muted-foreground">Blocos independentes reutilizáveis em qualquer página.</p>
         </div>
-        <Button onClick={openCreate}>
+        {canWrite && <Button onClick={openCreate}>
           <Plus className="h-4 w-4 mr-2" />
           Novo Countdown
-        </Button>
+        </Button>}
       </div>
 
-      {loading ? (
+      {!canWrite && !roleLoading && (
+        <p className="text-xs text-muted-foreground">Apenas membros com permissões de edição podem gerir os contadores.</p>
+      )}
+
+      {loading || roleLoading ? (
         <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
           {[1, 2, 3].map((item) => (
             <div key={item} className="h-44 rounded-lg bg-muted animate-pulse" />
@@ -141,14 +147,14 @@ export function CountdownWidgetsBoard() {
               key={event.id}
               event={event}
               variant={variants[idx % variants.length]}
-              onEdit={openEdit}
-              onDelete={removeEvent}
+              onEdit={canWrite ? openEdit : undefined}
+              onDelete={canWrite ? removeEvent : undefined}
             />
           ))}
         </div>
       )}
 
-      <Dialog open={open} onOpenChange={setOpen}>
+      {canWrite && <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{editingId ? 'Editar Countdown' : 'Novo Countdown'}</DialogTitle>
@@ -212,7 +218,7 @@ export function CountdownWidgetsBoard() {
             <Button onClick={saveEvent}>{editingId ? 'Guardar' : 'Criar'}</Button>
           </DialogFooter>
         </DialogContent>
-      </Dialog>
+      </Dialog>}
     </section>
   );
 }
