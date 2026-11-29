@@ -91,7 +91,7 @@ export default function BaseConhecimento() {
             <p className="text-base leading-7 text-muted-foreground">Encontre orientações para começar a utilizar o FKT, compreender a plataforma e conhecer o âmbito de cada módulo. A informação está organizada por assuntos e pode ser pesquisada numa única consulta.</p>
             <p className="text-xs text-muted-foreground">{latestReview ? 'Última atualização do conteúdo: ' + new Intl.DateTimeFormat('pt-PT', { dateStyle: 'long' }).format(latestReview) : 'A data da última revisão global ainda não está disponível.'}</p>
           </div>
-          <Link to={user ? '/ajuda-suporte/pedidos' : '/login'} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-input px-4 py-2 text-sm font-medium hover:bg-accent">
+          <Link to={user ? '/suporte' : '/login'} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-input px-4 py-2 text-sm font-medium hover:bg-accent">
             <LifeBuoy className="h-4 w-4" /> Contactar o suporte <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -148,7 +148,7 @@ export default function BaseConhecimento() {
             <CircleHelp className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
             <p className="font-medium">Não encontrámos artigos para esta pesquisa.</p>
             <p className="mt-1 text-sm text-muted-foreground">Experimente outros termos ou contacte o suporte se precisar de ajuda.</p>
-            <Link to={user ? '/ajuda-suporte/pedidos' : '/login'} className="mt-4 inline-flex items-center gap-2 rounded-md border border-input px-3 py-2 text-sm hover:bg-accent">Contactar o suporte <ArrowRight className="h-4 w-4" /></Link>
+            <Link to={user ? '/suporte' : '/login'} className="mt-4 inline-flex items-center gap-2 rounded-md border border-input px-3 py-2 text-sm hover:bg-accent">Contactar o suporte <ArrowRight className="h-4 w-4" /></Link>
           </div>
         )}
       </section>
