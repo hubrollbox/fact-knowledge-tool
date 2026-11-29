@@ -1,0 +1,126 @@
+import { useMemo, useState } from 'react';
+import { CalendarDays, FileText, Loader2, Plus, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useActosProcessuais, useCreateActoProcessual, useDeleteActoProcessual } from '../hooks/useActosProcessuais';
+import { usePartes } from '../hooks/useFIRAC';
+import { useDocumentos } from '../hooks/useDocumentos';
+import { usePrazos } from '../hooks/usePrazos';
+
+export function ActosProcessuaisTab({ processoId }: { processoId: string }) {
+  const actosQuery = useActosProcessuais(processoId);
+  const partesQuery = usePartes(processoId);
+  const documentosQuery = useDocumentos(processoId);
+  const prazosQuery = usePrazos(processoId);
+  const create = useCreateActoProcessual(processoId);
+  const remove = useDeleteActoProcessual(processoId);
+  const [tipo, setTipo] = useState('Despacho');
+  const [titulo, setTitulo] = useState('');
+  const [descricao, setDescricao] = useState('');
+  const [dataActo, setDataActo] = useState('');
+  const [dataNotificacao, setDataNotificacao] = useState('');
+  const [referencia, setReferencia] = useState('');
+  const [parteId, setParteId] = useState('none');
+  const [documentoId, setDocumentoId] = useState('none');
+  const [prazoId, setPrazoId] = useState('none');
+
+  const loading = [actosQuery, partesQuery, documentosQuery, prazosQuery].some(query => query.isLoading);
+  const failed = [actosQuery, partesQuery, documentosQuery, prazosQuery].some(query => query.isError);
+  const actos = useMemo(() => [...(actosQuery.data ?? [])].sort((a, b) => {
+    const da = a.data_acto ?? a.created_at.slice(0, 10);
+    const db = b.data_acto ?? b.created_at.slice(0, 10);
+    return db.localeCompare(da);
+  }), [actosQuery.data]);
+
+  const reset = () => {
+    setTipo('Despacho'); setTitulo(''); setDescricao(''); setDataActo('');
+    setDataNotificacao(''); setReferencia(''); setParteId('none');
+    setDocumentoId('none'); setPrazoId('none');
+  };
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!titulo.trim() || !tipo.trim()) return;
+    try {
+      await create.mutateAsync({
+        tipo: tipo.trim(), titulo: titulo.trim(), descricao: descricao.trim() || null,
+        data_acto: dataActo || null, data_notificacao: dataNotificacao || null,
+        referencia: referencia.trim() || null,
+        parte_id: parteId === 'none' ? null : parteId,
+        documento_id: documentoId === 'none' ? null : documentoId,
+        prazo_id: prazoId === 'none' ? null : prazoId,
+      });
+      toast.success('Acto processual registado');
+      reset();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível registar o acto');
+    }
+  };
+
+  const deleteAct = async (id: string) => {
+    if (!window.confirm('Eliminar este acto processual?')) return;
+    try {
+      await remove.mutateAsync(id);
+      toast.success('Acto eliminado');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível eliminar o acto');
+    }
+  };
+
+  if (loading) return <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin" /></div>;
+  if (failed) return <Card><CardContent className="py-6 text-sm text-destructive">Não foi possível carregar todos os dados dos actos processuais. Actualize a página e tente novamente.</CardContent></Card>;
+
+  return (
+    <div className="space-y-4">
+      <Card>
+        <CardHeader><CardTitle className="text-base">Registar acto processual</CardTitle></CardHeader>
+        <CardContent>
+          <form onSubmit={submit} className="space-y-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1"><Label>Tipo</Label><Input value={tipo} onChange={e => setTipo(e.target.value)} required placeholder="Despacho, requerimento, audiência..." /></div>
+              <div className="space-y-1"><Label>Título</Label><Input value={titulo} onChange={e => setTitulo(e.target.value)} required /></div>
+              <div className="space-y-1"><Label>Data do acto</Label><Input type="date" value={dataActo} onChange={e => setDataActo(e.target.value)} /></div>
+              <div className="space-y-1"><Label>Data da notificação</Label><Input type="date" value={dataNotificacao} onChange={e => setDataNotificacao(e.target.value)} /></div>
+              <div className="space-y-1"><Label>Referência externa</Label><Input value={referencia} onChange={e => setReferencia(e.target.value)} placeholder="Referência Citius / tribunal / ofício" /></div>
+              <div className="space-y-1"><Label>Parte relacionada</Label>
+                <Select value={parteId} onValueChange={setParteId}><SelectTrigger><SelectValue placeholder="Sem parte associada" /></SelectTrigger><SelectContent><SelectItem value="none">Sem parte associada</SelectItem>{(partesQuery.data ?? []).map(item => <SelectItem key={item.id} value={item.id}>{item.nome} ({item.tipo})</SelectItem>)}</SelectContent></Select>
+              </div>
+              <div className="space-y-1"><Label>Documento relacionado</Label>
+                <Select value={documentoId} onValueChange={setDocumentoId}><SelectTrigger><SelectValue placeholder="Sem documento associado" /></SelectTrigger><SelectContent><SelectItem value="none">Sem documento associado</SelectItem>{(documentosQuery.data ?? []).map(item => <SelectItem key={item.id} value={item.id}>{item.nome}</SelectItem>)}</SelectContent></Select>
+              </div>
+              <div className="space-y-1"><Label>Prazo relacionado</Label>
+                <Select value={prazoId} onValueChange={setPrazoId}><SelectTrigger><SelectValue placeholder="Sem prazo associado" /></SelectTrigger><SelectContent><SelectItem value="none">Sem prazo associado</SelectItem>{(prazosQuery.data ?? []).map(item => <SelectItem key={item.id} value={item.id}>{item.descricao} — {item.data_limite}</SelectItem>)}</SelectContent></Select>
+              </div>
+            </div>
+            <div className="space-y-1"><Label>Descrição / notas</Label><Textarea value={descricao} onChange={e => setDescricao(e.target.value)} rows={3} /></div>
+            <Button type="submit" disabled={create.isPending}><Plus className="mr-1.5 h-4 w-4" />Registar acto</Button>
+          </form>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader><CardTitle className="text-base">Actos registados</CardTitle></CardHeader>
+        <CardContent>
+          {actos.length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem actos processuais registados. Não foram importados nem inferidos actos anteriores.</p> :
+            <ol className="space-y-3">{actos.map(acto => <li key={acto.id} className="flex items-start gap-3 rounded-md border p-3">
+              <CalendarDays className="mt-0.5 h-4 w-4 text-muted-foreground" />
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{acto.tipo}</Badge><span className="text-xs text-muted-foreground">{acto.data_acto ? new Intl.DateTimeFormat('pt-PT').format(new Date(`${acto.data_acto}T12:00:00`)) : 'Data do acto não indicada'}</span></div>
+                <p className="text-sm font-medium">{acto.titulo}</p>
+                {acto.descricao && <p className="whitespace-pre-wrap text-sm text-muted-foreground">{acto.descricao}</p>}
+                {acto.referencia && <p className="text-xs text-muted-foreground">Referência: {acto.referencia}</p>}
+                {acto.data_notificacao && <p className="text-xs text-muted-foreground">Notificação: {acto.data_notificacao}</p>}
+              </div>
+              <Button variant="ghost" size="icon" aria-label="Eliminar acto" onClick={() => deleteAct(acto.id)} disabled={remove.isPending}><Trash2 className="h-4 w-4" /></Button>
+            </li>)}</ol>}
+        </CardContent>
+      </Card>
+      <p className="text-xs text-muted-foreground">O registo é manual. A associação a parte, documento ou prazo é opcional e limitada ao mesmo processo e workspace pela base de dados. A data de registo não substitui a data do acto.</p>
+    </div>
+  );
+}
