@@ -14,7 +14,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/hooks/use-toast';
-import { ArrowLeft, ClipboardList, Loader2, Plus, ShieldAlert, History } from 'lucide-react';
+import { ArrowLeft, ClipboardList, Loader2, Plus, ShieldAlert, History, Send, BadgeCheck } from 'lucide-react';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 const db = inspectDb as any;
 type Row = Record<string, any>;
@@ -24,7 +28,7 @@ function HACCPPlanEditor() {
   const { moduloSlug } = useModuloActivo();
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false);\n  const [publishDialogOpen, setPublishDialogOpen] = useState(false);\n  const [publishConfirmation, setPublishConfirmation] = useState('');
   const [editing, setEditing] = useState<{ table: string; id: string; values: Row } | null>(null);
   const [planId, setPlanId] = useState('');
   const [versionId, setVersionId] = useState('');
@@ -103,6 +107,16 @@ function HACCPPlanEditor() {
       return data as Row[];
     },
   });
+  const eventsQuery = useQuery({
+    queryKey: ['inspect-haccp-events', versionId],
+    enabled: !!versionId,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_haccp_version_events').select('*')
+        .eq('plan_version_id', versionId).order('created_at', { ascending: false });
+      if (error) throw error;
+      return data as Row[];
+    },
+  });
   const processesQuery = useQuery({
     queryKey: ['inspect-haccp-processes', versionId],
     enabled: !!versionId,
@@ -167,7 +181,7 @@ function HACCPPlanEditor() {
       queryClient.invalidateQueries({ queryKey: ['inspect-haccp-steps', versionId] }),
       queryClient.invalidateQueries({ queryKey: ['inspect-haccp-hazards', versionId] }),
       queryClient.invalidateQueries({ queryKey: ['inspect-haccp-measures', versionId] }),
-      queryClient.invalidateQueries({ queryKey: ['inspect-haccp-parameters', versionId] }),
+      queryClient.invalidateQueries({ queryKey: ['inspect-haccp-parameters', versionId] }),\n      queryClient.invalidateQueries({ queryKey: ['inspect-haccp-events', versionId] }),
     ]);
   };
   const run = async (action: () => Promise<void>, success: string) => {
@@ -181,6 +195,29 @@ function HACCPPlanEditor() {
     finally { setBusy(false); }
   };
   const scope = () => ({ inspect_organisation_id: organisationId, establishment_id: establishmentId, plan_id: planId, plan_version_id: versionId });
+  const submitForReview = () => {
+    if (!selectedVersion || selectedVersion.status !== 'draft' || !canEdit) return;
+    void run(async () => {
+      const { error } = await db.rpc('inspect_submit_haccp_version', { _version_id: versionId });
+      if (error) throw error;
+    }, 'Versão submetida para revisão independente');
+  };
+  const approveAndPublish = () => {
+    if (!selectedVersion || selectedVersion.status !== 'in_review' || !canEdit || selectedVersion.prepared_by === user?.id) return;
+    void run(async () => {
+      const { error } = await db.rpc('inspect_approve_publish_haccp_version', { _version_id: versionId });
+      if (error) throw error;
+      setPublishDialogOpen(false);
+      setPublishConfirmation('');
+    }, 'Versão aprovada e publicada');
+  };
+  const eventLabels: Record<string, string> = {
+    submitted_for_review: 'Submetida para revisão',
+    approved: 'Aprovada',
+    published: 'Publicada',
+    superseded: 'Substituída por nova versão',
+  };
+
   const editFields: Record<string, Array<{ key: string; label: string; kind?: 'long' | 'number' | 'select'; options?: Array<[string, string]> }>> = {
     inspect_food_safety_plans: [
       { key: 'title', label: 'Designação' },
@@ -397,7 +434,53 @@ function HACCPPlanEditor() {
                 <div className="divide-y">{parameters.map(p => <div key={p.id} className="py-2"><p className="font-medium">{p.parameter_name}: {p.lower_value ?? p.text_value ?? '—'}{p.upper_value !== null ? ` – ${p.upper_value}` : ''} {p.unit_code ?? ''}</p><p className="text-xs text-muted-foreground">{p.limit_class} · {p.source_reference || 'Sem referência indicada'} {p.source_version ? `· ${p.source_version}` : ''}</p><div className="mt-1 flex justify-end">{renderEditAction('inspect_control_parameters', p)}</div>{renderEditForm('inspect_control_parameters', p)}</div>)}{parameters.length === 0 && <p className="text-sm text-muted-foreground">Sem parâmetros registados.</p>}</div>
               </CardContent></Card></TabsContent>
             </Tabs>}
-            <Card><CardHeader><CardTitle>Revisão, aprovação e publicação</CardTitle></CardHeader><CardContent className="space-y-2 text-sm"><p>O estado de revisão e publicação não pode ser alterado nesta interface. A base de dados só permite criar versões em rascunho e bloqueia a promoção directa de estado.</p><p className="text-muted-foreground">A aprovação e publicação serão disponibilizadas apenas através de uma operação transaccional no servidor, depois de validar o conteúdo obrigatório, a identidade e competência do aprovador, o snapshot e o histórico de auditoria. Até lá, esta secção é informativa e não contém botões de aprovação/publicação.</p></CardContent></Card>
+            <Card>
+              <CardHeader><CardTitle>Revisão, aprovação e publicação</CardTitle></CardHeader>
+              <CardContent className="space-y-3 text-sm">
+                {selectedVersion?.status === 'draft' && canEdit && <div className="space-y-2">
+                  <p>O rascunho será validado no servidor antes de seguir para revisão. A submissão bloqueia a edição do conteúdo.</p>
+                  <Button onClick={submitForReview} disabled={busy}><Send className="mr-2 h-4 w-4" />Submeter para revisão</Button>
+                </div>}
+                {selectedVersion?.status === 'in_review' && <div className="space-y-2">
+                  <p>Esta versão aguarda aprovação por gerente ou responsável HACCP diferente de quem a preparou.</p>
+                  {selectedVersion.prepared_by === user?.id
+                    ? <p className="text-muted-foreground">Preparaste esta versão. Não podes aprová-la nem publicá-la.</p>
+                    : canEdit
+                      ? <Button onClick={() => setPublishDialogOpen(true)} disabled={busy}><BadgeCheck className="mr-2 h-4 w-4" />Aprovar e publicar</Button>
+                      : <p className="text-muted-foreground">Não tens competência para aprovar esta versão.</p>}
+                </div>}
+                {selectedVersion?.status === 'published' && <p className="font-medium">Versão publicada. O conteúdo está bloqueado e o snapshot é imutável.</p>}
+                {selectedVersion?.status === 'superseded' && <p className="text-muted-foreground">Esta versão foi substituída por uma versão posterior. Mantém-se no histórico.</p>}
+                {selectedVersion?.status === 'approved' && <p className="text-muted-foreground">Versão aprovada. A publicação é concluída na mesma transacção no fluxo normal.</p>}
+                {selectedVersion?.status === 'draft' && !canEdit && <p className="text-muted-foreground">Aguarda alterações do gerente ou responsável HACCP.</p>}
+                <div className="border-t pt-3">
+                  <p className="mb-2 font-medium">Histórico de revisão</p>
+                  {eventsQuery.isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> :
+                    eventsQuery.isError ? <p className="text-destructive">Não foi possível carregar o histórico.</p> :
+                    (eventsQuery.data ?? []).length === 0 ? <p className="text-muted-foreground">Ainda não existem eventos de revisão.</p> :
+                    <ol className="space-y-2">{(eventsQuery.data ?? []).map(event => <li key={event.id} className="flex flex-wrap justify-between gap-2 border-b pb-2">
+                      <span>{eventLabels[event.event_type] ?? event.event_type}{event.snapshot_hash ? <span className="block font-mono text-xs text-muted-foreground">SHA-256 {event.snapshot_hash.slice(0, 16)}…</span> : null}</span>
+                      <time className="text-xs text-muted-foreground">{new Date(event.created_at).toLocaleString('pt-PT')}</time>
+                    </li>)}</ol>}
+                </div>
+              </CardContent>
+            </Card>
+            <AlertDialog open={publishDialogOpen} onOpenChange={open => { setPublishDialogOpen(open); if (!open) setPublishConfirmation(''); }}>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Confirmar aprovação e publicação?</AlertDialogTitle>
+                  <AlertDialogDescription>Esta operação publica uma versão imutável, substitui a versão publicada anterior e regista o snapshot, hash e identidade do aprovador. Só pode continuar se tiveres revisto o conteúdo e fores diferente do autor.</AlertDialogDescription>
+                </AlertDialogHeader>
+                <div className="space-y-2">
+                  <Label>Escreve PUBLICAR para confirmar</Label>
+                  <Input value={publishConfirmation} onChange={event => setPublishConfirmation(event.target.value)} />
+                </div>
+                <AlertDialogFooter>
+                  <AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel>
+                  <AlertDialogAction onClick={event => { event.preventDefault(); approveAndPublish(); }} disabled={busy || publishConfirmation !== 'PUBLICAR'}>Aprovar e publicar</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </>}
         </div>
       </div>
