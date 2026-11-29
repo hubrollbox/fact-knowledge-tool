@@ -25,7 +25,10 @@ Implementação em revisão na PR #210. A migração é apenas código versionad
 - Sem acesso `anon`.
 - Sem escrita directa em tarefas, execuções ou eventos.
 - Atribuição e submissão verificadas no servidor, por estabelecimento.
+- A leitura de tarefas por colaboradores exige atribuição activa ao plano e função activa no estabelecimento.
+- A leitura de execuções e eventos pelo autor exige que a função de colaborador continue activa; a revogação corta o acesso na consulta seguinte.
 - FKs compostas preservam organização e estabelecimento.
+- A revisão da migração de monitorização diária identificou uma lacuna equivalente nas policies já integradas; a correcção está registada na issue #216 e exige nova migração, sem reescrever histórico.
 
 ## Limites desta entrega
 
