@@ -1,7 +1,7 @@
 import { useProcesso, useUpdateProcesso } from '../hooks/useProcessos';
 import { PartesTab, DocumentosTab, FactosTab, QuestoesTab, FontesTab, AplicacoesTab, ConclusoesTab } from '../components/FIRACSections';
 import { CronologiaTab } from '../components/CronologiaTab';
-import { usePrazos } from '../hooks/usePrazos';
+import { usePrazos, useCreatePrazo, useUpdatePrazo, useDeletePrazo } from '../hooks/usePrazos';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Loader2, ArrowLeft, Calendar, FileText, Users, Scale } from 'lucide-react';
+import { Loader2, ArrowLeft, Calendar, FileText, Users, Scale, Trash2, Pencil, Plus } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { pt } from 'date-fns/locale';
 import { useEffect, useState } from 'react';
@@ -323,25 +323,108 @@ function AnaliseTab({ processo, onUpdate }: { processo: any; onUpdate: any }) {
 }
 
 function PrazosTab({ prazos, processoId }: { prazos: any[]; processoId: string }) {
+  const create = useCreatePrazo(processoId);
+  const update = useUpdatePrazo(processoId);
+  const remove = useDeletePrazo(processoId);
+  const [descricao, setDescricao] = useState('');
+  const [dataLimite, setDataLimite] = useState('');
+  const [antecedencia, setAntecedencia] = useState('5');
+  const [notas, setNotas] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
+
+  const reset = () => {
+    setDescricao(''); setDataLimite(''); setAntecedencia('5'); setNotas(''); setEditingId(null);
+  };
+
+  const startEdit = (prazo: any) => {
+    setEditingId(prazo.id);
+    setDescricao(prazo.descricao);
+    setDataLimite(prazo.data_limite);
+    setAntecedencia(String(prazo.antecedencia_alerta));
+    setNotas(prazo.notas ?? '');
+  };
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!descricao.trim() || !dataLimite) return;
+    try {
+      const values = {
+        descricao: descricao.trim(),
+        data_limite: dataLimite,
+        antecedencia_alerta: Math.max(0, Number(antecedencia) || 0),
+        notas: notas.trim() || null,
+      };
+      if (editingId) {
+        await update.mutateAsync({ id: editingId, ...values });
+        toast.success('Prazo actualizado');
+      } else {
+        await create.mutateAsync(values);
+        toast.success('Prazo registado');
+      }
+      reset();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível guardar o prazo');
+    }
+  };
+
+  const changeState = async (id: string, estado: string) => {
+    try {
+      await update.mutateAsync({ id, estado });
+      toast.success('Estado do prazo actualizado');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível actualizar o prazo');
+    }
+  };
+
+  const deletePrazo = async (id: string) => {
+    if (!window.confirm('Eliminar este prazo?')) return;
+    try {
+      await remove.mutateAsync(id);
+      toast.success('Prazo eliminado');
+      if (editingId === id) reset();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível eliminar o prazo');
+    }
+  };
+
   return (
     <Card>
-      <CardHeader><CardTitle className="text-base">Prazos</CardTitle></CardHeader>
-      <CardContent>
+      <CardHeader><CardTitle className="text-base">Prazos do processo</CardTitle></CardHeader>
+      <CardContent className="space-y-5">
+        <form onSubmit={save} className="space-y-3 rounded-md border p-3">
+          <p className="text-sm font-medium">{editingId ? 'Editar prazo' : 'Registar prazo'}</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1"><Label>Descrição</Label><Input required value={descricao} onChange={e => setDescricao(e.target.value)} placeholder="Ex.: Entrega de articulado" /></div>
+            <div className="space-y-1"><Label>Data-limite</Label><Input required type="date" value={dataLimite} onChange={e => setDataLimite(e.target.value)} /></div>
+            <div className="space-y-1"><Label>Antecedência do alerta (dias)</Label><Input type="number" min="0" value={antecedencia} onChange={e => setAntecedencia(e.target.value)} /></div>
+            <div className="space-y-1"><Label>Notas / origem do prazo</Label><Input value={notas} onChange={e => setNotas(e.target.value)} placeholder="Indicar a notificação ou fonte" /></div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" size="sm" disabled={create.isPending || update.isPending}><Plus className="mr-1 h-4 w-4" />{editingId ? 'Guardar alterações' : 'Adicionar prazo'}</Button>
+            {editingId && <Button type="button" size="sm" variant="outline" onClick={reset}>Cancelar edição</Button>}
+          </div>
+        </form>
+
         {prazos.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhum prazo definido.</p>
         ) : (
           <div className="space-y-2">
             {prazos.map((prazo) => (
-              <div key={prazo.id} className="flex items-center justify-between rounded-md border p-3 text-sm">
-                <div>
+              <div key={prazo.id} className="flex flex-col gap-3 rounded-md border p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
                   <p className="font-medium">{prazo.descricao}</p>
                   {prazo.notas && <p className="text-xs text-muted-foreground">{prazo.notas}</p>}
+                  <p className="text-xs text-muted-foreground">Limite: {format(parseISO(prazo.data_limite), "d MMM yyyy", { locale: pt })} · Alerta: {prazo.antecedencia_alerta} dias antes</p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-muted-foreground">
-                    {format(parseISO(prazo.data_limite), "d MMM yyyy", { locale: pt })}
-                  </span>
+                <div className="flex flex-wrap items-center gap-2">
                   <Badge className={prazoCores[prazo.estado] ?? ''}>{prazo.estado}</Badge>
+                  {prazo.estado === 'pendente' && <>
+                    <Button size="sm" variant="outline" onClick={() => changeState(prazo.id, 'cumprido')}>Cumprido</Button>
+                    <Button size="sm" variant="outline" onClick={() => changeState(prazo.id, 'perdido')}>Perdido</Button>
+                  </>}
+                  {prazo.estado !== 'pendente' && <Button size="sm" variant="outline" onClick={() => changeState(prazo.id, 'pendente')}>Reabrir</Button>}
+                  <Button size="icon" variant="ghost" aria-label="Editar prazo" onClick={() => startEdit(prazo)}><Pencil className="h-4 w-4" /></Button>
+                  <Button size="icon" variant="ghost" aria-label="Eliminar prazo" disabled={remove.isPending} onClick={() => deletePrazo(prazo.id)}><Trash2 className="h-4 w-4" /></Button>
                 </div>
               </div>
             ))}
