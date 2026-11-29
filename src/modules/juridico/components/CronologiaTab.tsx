@@ -24,7 +24,7 @@ type TimelineItem = {
 };
 
 function parseTimelineDate(value: string) {
-  const date = /^\\d{4}-\\d{2}-\\d{2}$/.test(value) ? new Date(`${value}T12:00:00`) : new Date(value);
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T12:00:00`) : new Date(value);
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
@@ -38,7 +38,7 @@ const kindLabels: Record<TimelineItem['kind'], string> = {
 };
 const kindIcons = { facto: Scale, documento: FileText, prazo: Clock, revisao: CalendarClock, acto: ScrollText };
 
-export function CronologiaTab({ processoId }: { processoId: string }) {
+export function CronologiaTab({ processoId, onNavigate }: { processoId: string; onNavigate?: (tab: string, anchor: string) => void }) {
   const factosQuery = useFactos(processoId);
   const documentosQuery = useDocumentos(processoId);
   const prazosQuery = usePrazos(processoId);
@@ -203,6 +203,11 @@ export function CronologiaTab({ processoId }: { processoId: string }) {
                       {item.status && <Badge variant="secondary">{item.status}</Badge>}
                     </div>
                     <p className="text-sm font-medium">{item.title}</p>
+                    {onNavigate && (item.kind === 'facto' || item.kind === 'documento' || item.kind === 'acto') && (
+                      <button type="button" className="text-xs text-primary underline" onClick={() => onNavigate(item.kind === 'facto' ? 'factos' : item.kind === 'documento' ? 'documentos' : 'actos', item.id)}>
+                        Abrir registo
+                      </button>
+                    )}
                     <p className="text-xs text-muted-foreground">{item.dateLabel}{item.detail ? ` · ${item.detail}` : ''}{item.personIds?.length ? ` · Intervenientes: ${item.personIds.map(id => partesById.get(id) ?? 'Interveniente').join(', ')}` : ''}</p>
                   </div>
                 </li>
