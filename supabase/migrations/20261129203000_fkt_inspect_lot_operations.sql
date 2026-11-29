@@ -4,9 +4,18 @@
 
 -- Direct writes are replaced by narrowly-scoped transactional RPCs.
 REVOKE INSERT,UPDATE,DELETE ON public.inspect_lots FROM authenticated;
+REVOKE INSERT (inspect_organisation_id,establishment_id,food_product_id,internal_lot_code,supplier_lot_code,
+ origin_type,supplier_id,received_on,prepared_at,expiry_date,quantity,unit_code,notes) ON public.inspect_lots FROM authenticated;
+REVOKE UPDATE (status,notes) ON public.inspect_lots FROM authenticated;
 REVOKE INSERT,UPDATE,DELETE ON public.inspect_lot_receipt_items FROM authenticated;
+REVOKE INSERT (inspect_organisation_id,establishment_id,lot_id,receipt_item_id,quantity,unit_code)
+ ON public.inspect_lot_receipt_items FROM authenticated;
 REVOKE INSERT,UPDATE,DELETE ON public.inspect_lot_transformations FROM authenticated;
+REVOKE INSERT (inspect_organisation_id,establishment_id,output_lot_id,performed_at,performed_by,
+ description,procedure_reference,procedure_version) ON public.inspect_lot_transformations FROM authenticated;
 REVOKE INSERT,UPDATE,DELETE ON public.inspect_lot_transformation_inputs FROM authenticated;
+REVOKE INSERT (inspect_organisation_id,establishment_id,transformation_id,input_lot_id,quantity,unit_code)
+ ON public.inspect_lot_transformation_inputs FROM authenticated;
 
 CREATE OR REPLACE FUNCTION public.inspect_register_supplier_lot(
  _receipt_item_id uuid,
