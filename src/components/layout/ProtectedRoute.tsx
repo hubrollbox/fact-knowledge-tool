@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -6,6 +6,7 @@ import { ModuloSlug } from '@/types/modulos';
 import { modulos } from '@/data/modulos';
 
 export function ProtectedRoute({ children, module, allowNoWorkspace = false }: { children: React.ReactNode; module?: ModuloSlug; allowNoWorkspace?: boolean }) {
+  const location = useLocation();
   const { user, loading: authLoading } = useAuth();
   const { workspace, moduloSlug, isLoading: workspaceLoading } = useModuloActivo();
 
@@ -17,8 +18,14 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false }: {
     );
   }
 
-  if (!user) return <Navigate to="/" replace />;
-  if ((!workspace || !moduloSlug) && !allowNoWorkspace) return <Navigate to="/configuracao-inicial" replace />;
+  if (!user) {
+    const next = `${location.pathname}${location.search}${location.hash}`;
+    return <Navigate to={`/login?next=${encodeURIComponent(next)}`} replace />;
+  }
+  if ((!workspace || !moduloSlug) && !allowNoWorkspace) {
+    const next = `${location.pathname}${location.search}${location.hash}`;
+    return <Navigate to={`/configuracao-inicial?next=${encodeURIComponent(next)}`} replace />;
+  }
 
   if (module && moduloSlug !== module) {
     const activeModule = modulos.find((item) => item.slug === moduloSlug);

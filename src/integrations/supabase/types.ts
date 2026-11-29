@@ -4925,6 +4925,45 @@ export type Database = {
         }
         Relationships: []
       }
+      user_workspace_preferences: {
+        Row: {
+          active_module_slug: string | null
+          created_at: string
+          updated_at: string
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          active_module_slug?: string | null
+          created_at?: string
+          updated_at?: string
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          active_module_slug?: string | null
+          created_at?: string
+          updated_at?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_workspace_preferences_active_module_fk"
+            columns: ["workspace_id", "active_module_slug"]
+            isOneToOne: false
+            referencedRelation: "workspace_modules"
+            referencedColumns: ["workspace_id", "module_slug"]
+          },
+          {
+            foreignKeyName: "user_workspace_preferences_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workspace_members: {
         Row: {
           created_at: string
@@ -4953,6 +4992,85 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "workspace_members_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspace_module_onboarding: {
+        Row: {
+          completed_at: string | null
+          current_step: string | null
+          module_slug: string
+          started_at: string | null
+          status: string
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          current_step?: string | null
+          module_slug: string
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          current_step?: string | null
+          module_slug?: string
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_module_onboarding_module_fk"
+            columns: ["workspace_id", "module_slug"]
+            isOneToOne: true
+            referencedRelation: "workspace_modules"
+            referencedColumns: ["workspace_id", "module_slug"]
+          },
+        ]
+      }
+      workspace_modules: {
+        Row: {
+          activated_at: string
+          activated_by: string | null
+          created_at: string
+          id: string
+          is_active: boolean
+          module_slug: string
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          activated_at?: string
+          activated_by?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          module_slug: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          activated_at?: string
+          activated_by?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          module_slug?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_modules_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
@@ -5094,6 +5212,10 @@ export type Database = {
         }
         Returns: string
       }
+      create_workspace_with_module: {
+        Args: { _module_slug: string; _name: string }
+        Returns: string
+      }
       criar_obras_formulario_resposta: {
         Args: {
           p_formulario_id: string
@@ -5230,6 +5352,10 @@ export type Database = {
       reabrir_obras_ocorrencia: {
         Args: { _motivo: string; _ocorrencia_id: string }
         Returns: string
+      }
+      select_workspace_module: {
+        Args: { _module_slug: string; _workspace_id: string }
+        Returns: undefined
       }
       sincronizar_alertas_obras_acoes: { Args: never; Returns: number }
       transition_juridico_conclusao: {

@@ -1,4 +1,4 @@
-export type ModuloSlug = 'juridico' | 'canil' | 'dev' | 'obras';
+export type ModuloSlug = 'juridico' | 'canil' | 'dev' | 'obras' | 'inspect';
 
 export interface ModuloFeature {
   icone: string;
@@ -17,9 +17,7 @@ export interface ModuloFAQ {
 }
 
 export interface Modulo {
-  // Inspect is a public/planned module only. It is intentionally excluded from ModuloSlug
-  // because the current workspaces_modulo_check constraint does not permit activation.
-  slug: ModuloSlug | 'inspect';
+  slug: ModuloSlug;
   nome: string;
   descricao: string;
   icone: string;
