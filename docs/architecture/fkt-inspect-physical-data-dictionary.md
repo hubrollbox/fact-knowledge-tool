@@ -359,3 +359,22 @@ A primeira fatia física implementa as seguintes tabelas:
 A migração acrescenta chaves únicas compostas para provar que o parâmetro pertence à mesma medida e versão do controlo e que o registo pertence à mesma tarefa/controlo. A geração é feita por `inspect_generate_monitoring_tasks`, com janela máxima de 14 dias e limite de 5000 tarefas por chamada. A submissão é feita por `inspect_submit_monitoring_record`; a correcção é feita por `inspect_correct_monitoring_record` e cria evento sem alterar o registo original.
 
 A primeira implementação suporta frequências recorrentes em minutos, horas, dias e semanas. Não cria tarefas por evento. Não inclui ainda higienização, alertas, desvios/NC ou relatórios. A migração permanece em revisão na PR #208 e não está aplicada à BD remota.
+
+
+## 18. Primeira implementação de higienização — PR #210
+
+A migração `20261129130000_fkt_inspect_cleaning_hygiene.sql` prepara a primeira fatia de higienização, ainda sem aplicação à BD remota.
+
+Entidades:
+- `inspect_cleaning_plans`: plano recorrente por estabelecimento, ligado a uma versão HACCP publicada, área ou equipamento, método, produtos descritos e frequência definida pelo operador.
+- `inspect_cleaning_assignments`: atribuições temporais a membros activos do estabelecimento.
+- `inspect_cleaning_schedule_cursors`: cursor próprio com FK real, sem associação polimórfica.
+- `inspect_cleaning_tasks`: tarefas geradas on-demand, com unicidade por plano/instante e snapshot da instrução.
+- `inspect_cleaning_records`: execução com autor, instante, resultado, produtos/método usados e motivo para registo retroactivo.
+- `inspect_cleaning_record_events`: histórico append-only para submissão e correcções.
+
+As RPCs `inspect_generate_cleaning_tasks`, `inspect_submit_cleaning_record` e `inspect_correct_cleaning_record` controlam geração idempotente, submissão e correcção auditada. A janela de geração é limitada a 14 dias e 5000 tarefas por chamada. Os registos originais não são sobrescritos.
+
+A primeira fatia não inclui catálogo estruturado de produtos de limpeza, anexos/evidências, alertas, desvios/NC, relatórios nem interface de utilização. Produtos e métodos são capturados em texto no registo. Não são definidos produtos, concentrações, tempos de contacto, frequências ou limites universais pelo FKT.
+
+**Estado:** migração e teste pgTAP preparados na branch da PR #210. CI e reconstrução local ainda por validar. Não aplicar à BD remota sem revisão SQL/RLS e autorização explícita.
