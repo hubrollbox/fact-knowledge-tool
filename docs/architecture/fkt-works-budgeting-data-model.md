@@ -31,7 +31,7 @@ erDiagram
   OBRAS_DOCUMENTOS ||--o{ OBRAS_ORCAMENTOS : documento_origem
 ```
 
-As relações são lógicas. Os nomes finais e as chaves concretas serão validados no desenho SQL.
+As relações são lógicas. A migração proposta concretiza as chaves compostas; estas têm de garantir não só obra e workspace, mas também a pertença ao mesmo orçamento.
 
 ## 3. Entidades propostas
 
@@ -150,12 +150,12 @@ Este perfil é contextual e não concede acesso por si só. A autorização exig
 - A tabela/configuração de taxas deve ser administrada centralmente, com país/região, código, taxa, vigência e estado. Não codificar taxas no frontend nem inferir taxas ausentes durante importação.
 - Guardar base tributável, IVA e total com IVA em cada linha e totais por versão.
 - Precisão decimal e arredondamento seguem a secção 7 de `fkt-works-budgeting-schema-audit.md`.
-- Não está decidido se o MVP suporta moedas além de EUR; não converter moedas automaticamente.
+- O MVP suporta exclusivamente EUR; não há conversão de moeda.
 
 ## 5. Integridade, RLS e operações
 
 - Todas as tabelas operacionais incluem `workspace_id` e `obra_id`.
-- FKs compostas asseguram que orçamento, versão, linha, custo, aprovação e evento pertencem à mesma obra/workspace.
+- FKs compostas asseguram que orçamento, versão, linha, custo, aprovação e evento pertencem à mesma obra/workspace e que versões, aprovações e eventos pertencem ao mesmo orçamento.
 - Índices nas FKs e nas pesquisas usuais por obra, estado, número de versão e data.
 - RLS em todas as tabelas públicas, alinhada com `private.obras_can_read(workspace_id)` e `private.obras_can_write(workspace_id)`.
 - A tabela de custos internos tem política adicional por perfil profissional Empreiteiro.
@@ -175,11 +175,11 @@ Este perfil é contextual e não concede acesso por si só. A autorização exig
 6. O responsável abre uma ligação directa, vê um resumo curto (campos alterados, valores anterior/novo, diferença no total) e escolhe **Aprovar alterações** ou **Rejeitar alterações**.
 7. A decisão fica registada sem apagar versões ou decisões anteriores.
 
-O fluxo não deve exigir formulário longo nem navegação por várias páginas. A configuração do aprovador e a possibilidade de aprovação por utilizador externo ainda precisam de decisão funcional.
+O fluxo não deve exigir formulário longo nem navegação por várias páginas. No MVP, o aprovador é um membro designado do workspace da obra; aprovação por utilizador externo fica excluída.
 
 ## 7. Decisões funcionais anteriormente pendentes — encerradas em 29-11-2026
 
-As decisões de colaboração entre workspaces, moeda, aprovador e governação das taxas de IVA estão encerradas e registadas na secção 8. O desenho SQL continua sujeito a validação de RLS, constraints e cálculos antes de ser integrado.
+As decisões de colaboração entre workspaces, moeda, aprovador e governação das taxas de IVA estão encerradas e registadas na secção 8. O desenho SQL continua sujeito a validação de RLS, constraints, cálculos e execução da suite local antes de ser integrado.
 
 
 ## 8. Decisões confirmadas em 29-11-2026
@@ -281,4 +281,4 @@ Para cada linha, o servidor resolve a taxa e o modo de preço da linha; quando n
 - As tabelas de orçamento continuam sem escrita directa; apenas as RPCs aprovadas recebem privilégios específicos.
 - Os testes devem cobrir isolamento entre workspaces, membro sem escrita, aprovador não designado, submissão sem aprovador, dupla decisão, versão imutável, taxa fora de vigência, desconto excessivo, cálculo com/sem IVA, verba global, arredondamento e atomicidade em falha intermédia.
 
-**Ponto de bloqueio:** a migração de fundação na PR #211 ainda usa a versão `20261129130000`, já ocupada por uma migração Inspect na `main`. É necessário gerar uma versão de migração única com a Supabase CLI e reconciliar a branch antes de acrescentar e testar as RPCs. Não aplicar nada à BD remota.
+**Ponto de bloqueio:** a migração de fundação na PR #211 ainda usa a versão `20261129130000`, já ocupada por uma migração Inspect na `main`. É necessário gerar uma versão de migração única com a Supabase CLI e reconciliar a branch. Não aplicar nada à BD remota.
