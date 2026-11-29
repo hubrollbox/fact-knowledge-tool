@@ -53,7 +53,7 @@ const moduleNavigation: Record<string, { primary: NavigationItem; shortcut?: Nav
 
 function itemIsActive(pathname: string, item: NavigationItem) {
   if (item.href === '/dashboard') return pathname === '/dashboard';
-  if (item.href === '/obras') return pathname.startsWith('/obras') && !pathname.startsWith('/obras/acoes');
+  if (item.href === '/obras') return pathname.startsWith('/obras') && !pathname.startsWith('/obras/acoes') && !pathname.startsWith('/obras/formularios');
   if (item.href === '/canil') return pathname.startsWith('/canil') && !pathname.startsWith('/canil/agenda');
   return pathname.startsWith(item.href);
 }
@@ -75,6 +75,10 @@ export function AppLayout({ children }: AppLayoutProps) {
   const homeItem: NavigationItem = { label: 'Início', href: '/dashboard', icon: Home, exact: true };
   const moduleItem = moduleNav?.primary;
   const shortcutItem = moduleNav?.shortcut;
+  const contextualItems: NavigationItem[] = moduloSlug === 'obras'
+    ? [{ label: 'Formulários', href: '/obras/formularios', icon: ClipboardCheck }]
+    : [];
+  const allSecondaryItems = [...contextualItems, ...secondaryItems];
 
   useEffect(() => {
     setMoreOpen(false);
@@ -147,7 +151,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           {moduleItem && <DesktopLink item={moduleItem} />}
           {shortcutItem && <DesktopLink item={shortcutItem} />}
           <div className="my-3 border-t border-sidebar-border" />
-          {secondaryItems.map(item => <DesktopLink key={item.href} item={item} />)}
+          {allSecondaryItems.map(item => <DesktopLink key={item.href} item={item} />)}
         </nav>
 
         <div className="space-y-1 border-t border-sidebar-border p-3">
@@ -193,7 +197,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           </Button>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {secondaryItems.map(item => (
+          {allSecondaryItems.map(item => (
             <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
               <item.icon className="h-4 w-4" />
               {item.label}
