@@ -152,16 +152,32 @@ CREATE TABLE public.obras_orcamento_linhas (
     FOREIGN KEY (orcamento_versao_id, workspace_id, obra_id)
     REFERENCES public.obras_orcamento_versoes(id, workspace_id, obra_id) ON DELETE CASCADE,
   CONSTRAINT obras_orcamento_linhas_shape_check CHECK (
-    (tipo_linha = 'quantidade' AND quantidade > 0 AND unidade IS NOT NULL
-      AND length(trim(unidade)) > 0 AND preco_unitario >= 0 AND valor_global IS NULL)
+    (
+      tipo_linha = 'quantidade'
+      AND quantidade IS NOT NULL AND quantidade > 0
+      AND unidade IS NOT NULL AND length(trim(unidade)) > 0
+      AND preco_unitario IS NOT NULL AND preco_unitario >= 0
+      AND valor_global IS NULL
+    )
     OR
-    (tipo_linha = 'verba_global' AND quantidade IS NULL AND unidade IS NULL
-      AND preco_unitario IS NULL AND valor_global >= 0)
+    (
+      tipo_linha = 'verba_global'
+      AND quantidade IS NULL
+      AND unidade IS NULL
+      AND preco_unitario IS NULL
+      AND valor_global IS NOT NULL AND valor_global >= 0
+    )
   ),
   CONSTRAINT obras_orcamento_linhas_discount_check CHECK (
     (desconto_tipo IS NULL AND desconto_valor IS NULL)
-    OR (desconto_tipo = 'percentagem' AND desconto_valor >= 0 AND desconto_valor <= 100)
-    OR (desconto_tipo = 'valor' AND desconto_valor >= 0)
+    OR (
+      desconto_tipo IS NOT NULL
+      AND desconto_valor IS NOT NULL
+      AND (
+        (desconto_tipo = 'percentagem' AND desconto_valor >= 0 AND desconto_valor <= 100)
+        OR (desconto_tipo = 'valor' AND desconto_valor >= 0)
+      )
+    )
   ),
   CONSTRAINT obras_orcamento_linhas_order_unique UNIQUE (orcamento_versao_id, ordem),
   CONSTRAINT obras_orcamento_linhas_id_context_unique UNIQUE (id, workspace_id, obra_id)
