@@ -3165,37 +3165,67 @@ export type Database = {
         Row: {
           antecedencia_alerta: number
           created_at: string
+          data_inicio_contagem: string | null
           data_limite: string
+          data_limite_proposta: string | null
           descricao: string
           estado: string
+          estado_validacao: string
+          fundamento_legal: string | null
           id: string
           notas: string | null
+          notas_calculo: string | null
+          origem_tipo: string
           processo_id: string
+          regra_contagem: string | null
+          responsavel_id: string | null
           updated_at: string
+          validado_em: string | null
+          validado_por: string | null
           workspace_id: string
         }
         Insert: {
           antecedencia_alerta?: number
           created_at?: string
+          data_inicio_contagem?: string | null
           data_limite: string
+          data_limite_proposta?: string | null
           descricao: string
           estado?: string
+          estado_validacao?: string
+          fundamento_legal?: string | null
           id?: string
           notas?: string | null
+          notas_calculo?: string | null
+          origem_tipo?: string
           processo_id: string
+          regra_contagem?: string | null
+          responsavel_id?: string | null
           updated_at?: string
+          validado_em?: string | null
+          validado_por?: string | null
           workspace_id: string
         }
         Update: {
           antecedencia_alerta?: number
           created_at?: string
+          data_inicio_contagem?: string | null
           data_limite?: string
+          data_limite_proposta?: string | null
           descricao?: string
           estado?: string
+          estado_validacao?: string
+          fundamento_legal?: string | null
           id?: string
           notas?: string | null
+          notas_calculo?: string | null
+          origem_tipo?: string
           processo_id?: string
+          regra_contagem?: string | null
+          responsavel_id?: string | null
           updated_at?: string
+          validado_em?: string | null
+          validado_por?: string | null
           workspace_id?: string
         }
         Relationships: [
