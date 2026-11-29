@@ -167,7 +167,7 @@ export function CountdownWidgetsBoard() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="targetDate">Data e hora (UTC)</Label>
+              <Label htmlFor="targetDate">Data e hora</Label>
               <Input
                 id="targetDate"
                 type="datetime-local"
