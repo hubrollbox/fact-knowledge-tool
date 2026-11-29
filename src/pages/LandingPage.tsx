@@ -56,7 +56,6 @@ const modules = [
     name: 'FKT Dev',
     description: 'Organiza projetos, tarefas técnicas, documentação e decisões de arquitetura (ADRs), mantendo o contexto e as razões das opções tomadas.',
     problem: 'Evita que decisões técnicas fiquem isoladas de tarefas, mensagens e documentação.',
-    status: 'Em preparação',
     icon: Code,
     themeClass: 'fkt-dev-theme',
     href: '/modulos/dev',
