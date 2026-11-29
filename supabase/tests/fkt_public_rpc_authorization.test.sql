@@ -38,11 +38,11 @@ VALUES
  ('f1331000-0000-4000-8000-000000000001','a1331000-0000-4000-8000-000000000001','Dossier RPC A'),
  ('f1331000-0000-4000-8000-000000000002','a1331000-0000-4000-8000-000000000005','Dossier RPC B');
 
-INSERT INTO public.issues (id,processo_id,descricao)
+INSERT INTO public.issues (id,dossier_id,descricao)
 VALUES ('01331000-0000-4000-8000-000000000001','f1331000-0000-4000-8000-000000000001','Issue RPC A');
-INSERT INTO public.rules (id,processo_id,referencia,texto)
+INSERT INTO public.rules (id,dossier_id,referencia,texto)
 VALUES ('02331000-0000-4000-8000-000000000001','f1331000-0000-4000-8000-000000000001','Regra A','Texto da regra');
-INSERT INTO public.factos (id,processo_id,descricao)
+INSERT INTO public.factos (id,dossier_id,descricao)
 VALUES ('03331000-0000-4000-8000-000000000001','f1331000-0000-4000-8000-000000000001','Facto A');
 
 -- Create a conclusion using its supported RPC, as the workspace owner.
