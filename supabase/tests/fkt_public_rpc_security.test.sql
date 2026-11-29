@@ -1,7 +1,7 @@
 -- Issue #133: security regression checks for exposed RPCs.
--- SECURITY DEFINER is intentional only for RPCs whose implementation requires
--- controlled writes beyond the caller's direct table privileges. The Lex
--- conclusion-version RPC is SECURITY INVOKER and must remain so.
+-- The current migrations intentionally define all five reviewed RPCs as
+-- SECURITY DEFINER. Keep this explicit: changing execution mode requires a
+-- separate authorization/RLS review, not an incidental refactor.
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
