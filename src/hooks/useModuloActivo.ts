@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { ModuloSlug } from '@/types/modulos';
 import { modulos } from '@/data/modulos';
 import { toast } from '@/hooks/use-toast';
-import { getSelectedWorkspaceId, resolveWorkspaceId, setSelectedWorkspaceId, useSelectedWorkspaceId } from '@/hooks/workspaceSelection';
+import { resolveWorkspaceId, setSelectedWorkspaceId, useSelectedWorkspaceId } from '@/hooks/workspaceSelection';
 
 export function useModuloActivo() {
   const { user } = useAuth();
