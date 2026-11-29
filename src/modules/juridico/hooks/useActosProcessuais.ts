@@ -67,7 +67,10 @@ export function useUpdateActoProcessual(processoId: string) {
       if (!data) throw new Error('Não tem permissões para actualizar este acto');
       return data;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['juridico_actos_processuais', processoId] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['juridico_actos_processuais', processoId] });
+      qc.invalidateQueries({ queryKey: ['juridico_actos_processuais_eventos', processoId] });
+    },
   });
 }
 
