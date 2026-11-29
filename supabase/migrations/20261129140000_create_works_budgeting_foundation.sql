@@ -303,15 +303,29 @@ CREATE POLICY obras_taxas_iva_global_admin_write ON public.obras_taxas_iva
 
 CREATE POLICY obras_orcamento_aprovadores_read ON public.obras_orcamento_aprovadores
   FOR SELECT TO authenticated USING (private.obras_can_read(workspace_id));
-CREATE POLICY obras_orcamento_aprovadores_write ON public.obras_orcamento_aprovadores
-  FOR ALL TO authenticated USING (private.obras_can_write(workspace_id))
+CREATE POLICY obras_orcamento_aprovadores_insert ON public.obras_orcamento_aprovadores
+  FOR INSERT TO authenticated
   WITH CHECK (private.obras_can_write(workspace_id) AND assigned_by = (SELECT auth.uid()));
+CREATE POLICY obras_orcamento_aprovadores_update ON public.obras_orcamento_aprovadores
+  FOR UPDATE TO authenticated
+  USING (private.obras_can_write(workspace_id))
+  WITH CHECK (private.obras_can_write(workspace_id));
+CREATE POLICY obras_orcamento_aprovadores_delete ON public.obras_orcamento_aprovadores
+  FOR DELETE TO authenticated
+  USING (private.obras_can_write(workspace_id));
 
 CREATE POLICY obras_perfis_profissionais_read ON public.obras_perfis_profissionais
   FOR SELECT TO authenticated USING (private.obras_can_read(workspace_id));
-CREATE POLICY obras_perfis_profissionais_write ON public.obras_perfis_profissionais
-  FOR ALL TO authenticated USING (private.obras_can_write(workspace_id))
+CREATE POLICY obras_perfis_profissionais_insert ON public.obras_perfis_profissionais
+  FOR INSERT TO authenticated
   WITH CHECK (private.obras_can_write(workspace_id) AND assigned_by = (SELECT auth.uid()));
+CREATE POLICY obras_perfis_profissionais_update ON public.obras_perfis_profissionais
+  FOR UPDATE TO authenticated
+  USING (private.obras_can_write(workspace_id))
+  WITH CHECK (private.obras_can_write(workspace_id));
+CREATE POLICY obras_perfis_profissionais_delete ON public.obras_perfis_profissionais
+  FOR DELETE TO authenticated
+  USING (private.obras_can_write(workspace_id));
 
 CREATE POLICY obras_orcamentos_read ON public.obras_orcamentos
   FOR SELECT TO authenticated USING (private.obras_can_read(workspace_id));
