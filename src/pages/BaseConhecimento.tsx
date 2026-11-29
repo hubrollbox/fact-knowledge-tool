@@ -79,7 +79,7 @@ export default function BaseConhecimento() {
   const moduleFaqs = useMemo(() => faqs.filter(faq => selectedModule === 'all' || faq.module === selectedModule), [faqs, selectedModule]);
   const categories = useMemo(() => Array.from(new Set(moduleFaqs.map(faq => faq.category))).sort((a, b) => a.localeCompare(b, 'pt-PT')), [moduleFaqs]);
   const visibleFaqs = useMemo(() => {
-    const terms = query.trim().toLocaleLowerCase('pt-PT').split(/\\s+/).filter(Boolean);
+    const terms = query.trim().toLocaleLowerCase('pt-PT').split(/\s+/).filter(Boolean);
     return moduleFaqs.filter(faq => {
       const matchesCategory = selectedCategory === 'all' || faq.category === selectedCategory;
       const haystack = (faq.question + ' ' + faq.answer + ' ' + faq.category + ' ' + moduleName(faq.module)).toLocaleLowerCase('pt-PT');
