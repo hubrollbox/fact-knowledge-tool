@@ -2,7 +2,7 @@ import { useProcesso, useUpdateProcesso } from '../hooks/useProcessos';
 import { PartesTab, DocumentosTab, FactosTab, QuestoesTab, FontesTab, AplicacoesTab, ConclusoesTab } from '../components/FIRACSections';
 import { CronologiaTab } from '../components/CronologiaTab';
 import { ActosProcessuaisTab } from '../components/ActosProcessuaisTab';
-import { usePrazos, useCreatePrazo, useUpdatePrazo, useDeletePrazo } from '../hooks/usePrazos';
+import { usePrazos, useCreatePrazo, useUpdatePrazo, useDeletePrazo, useConfirmarCalculoPrazo } from '../hooks/usePrazos';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -329,14 +329,21 @@ function PrazosTab({ prazos, processoId }: { prazos: any[]; processoId: string }
   const create = useCreatePrazo(processoId);
   const update = useUpdatePrazo(processoId);
   const remove = useDeletePrazo(processoId);
+  const confirmCalculation = useConfirmarCalculoPrazo(processoId);
   const [descricao, setDescricao] = useState('');
   const [dataLimite, setDataLimite] = useState('');
   const [antecedencia, setAntecedencia] = useState('5');
   const [notas, setNotas] = useState('');
+  const [origemTipo, setOrigemTipo] = useState<'manual' | 'calculo_externo'>('manual');
+  const [dataInicioContagem, setDataInicioContagem] = useState('');
+  const [regraContagem, setRegraContagem] = useState('dias_corridos');
+  const [fundamentoLegal, setFundamentoLegal] = useState('');
+  const [dataLimiteProposta, setDataLimiteProposta] = useState('');
+  const [notasCalculo, setNotasCalculo] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const reset = () => {
-    setDescricao(''); setDataLimite(''); setAntecedencia('5'); setNotas(''); setEditingId(null);
+    setDescricao(''); setDataLimite(''); setAntecedencia('5'); setNotas(''); setOrigemTipo('manual'); setDataInicioContagem(''); setRegraContagem('dias_corridos'); setFundamentoLegal(''); setDataLimiteProposta(''); setNotasCalculo(''); setEditingId(null);
   };
 
   const startEdit = (prazo: any) => {
@@ -345,6 +352,12 @@ function PrazosTab({ prazos, processoId }: { prazos: any[]; processoId: string }
     setDataLimite(prazo.data_limite);
     setAntecedencia(String(prazo.antecedencia_alerta));
     setNotas(prazo.notas ?? '');
+    setOrigemTipo(prazo.origem_tipo ?? 'manual');
+    setDataInicioContagem(prazo.data_inicio_contagem ?? '');
+    setRegraContagem(prazo.regra_contagem ?? 'dias_corridos');
+    setFundamentoLegal(prazo.fundamento_legal ?? '');
+    setDataLimiteProposta(prazo.data_limite_proposta ?? '');
+    setNotasCalculo(prazo.notas_calculo ?? '');
   };
 
   const save = async (e: React.FormEvent) => {
@@ -356,6 +369,15 @@ function PrazosTab({ prazos, processoId }: { prazos: any[]; processoId: string }
         data_limite: dataLimite,
         antecedencia_alerta: Math.max(0, Number(antecedencia) || 0),
         notas: notas.trim() || null,
+        origem_tipo: origemTipo,
+        data_inicio_contagem: origemTipo === 'calculo_externo' ? dataInicioContagem || null : null,
+        regra_contagem: origemTipo === 'calculo_externo' ? regraContagem : null,
+        fundamento_legal: origemTipo === 'calculo_externo' ? fundamentoLegal.trim() || null : null,
+        data_limite_proposta: origemTipo === 'calculo_externo' ? dataLimiteProposta || null : null,
+        estado_validacao: origemTipo === 'calculo_externo' ? 'por_validar' : 'nao_aplicavel',
+        notas_calculo: origemTipo === 'calculo_externo' ? notasCalculo.trim() || null : null,
+        validado_por: null,
+        validado_em: null,
       };
       if (editingId) {
         await update.mutateAsync({ id: editingId, ...values });
@@ -398,9 +420,39 @@ function PrazosTab({ prazos, processoId }: { prazos: any[]; processoId: string }
           <p className="text-sm font-medium">{editingId ? 'Editar prazo' : 'Registar prazo'}</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1"><Label>Descrição</Label><Input required value={descricao} onChange={e => setDescricao(e.target.value)} placeholder="Ex.: Entrega de articulado" /></div>
-            <div className="space-y-1"><Label>Data-limite</Label><Input required type="date" value={dataLimite} onChange={e => setDataLimite(e.target.value)} /></div>
+            <div className="space-y-1"><Label>Data-limite em acompanhamento</Label><Input required type="date" value={dataLimite} onChange={e => setDataLimite(e.target.value)} /></div>
             <div className="space-y-1"><Label>Antecedência do alerta (dias)</Label><Input type="number" min="0" value={antecedencia} onChange={e => setAntecedencia(e.target.value)} /></div>
             <div className="space-y-1"><Label>Notas / origem do prazo</Label><Input value={notas} onChange={e => setNotas(e.target.value)} placeholder="Indicar a notificação ou fonte" /></div>
+            <div className="space-y-1">
+              <Label>Origem da data</Label>
+              <Select value={origemTipo} onValueChange={(v: 'manual' | 'calculo_externo') => setOrigemTipo(v)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="manual">Introduzida manualmente</SelectItem>
+                  <SelectItem value="calculo_externo">Cálculo externo / proposta</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {origemTipo === 'calculo_externo' && <>
+              <div className="space-y-1"><Label>Início da contagem</Label><Input type="date" required value={dataInicioContagem} onChange={e => setDataInicioContagem(e.target.value)} /></div>
+              <div className="space-y-1">
+                <Label>Regra de contagem indicada</Label>
+                <Select value={regraContagem} onValueChange={setRegraContagem}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="dias_corridos">Dias corridos</SelectItem>
+                    <SelectItem value="dias_uteis">Dias úteis</SelectItem>
+                    <SelectItem value="meses">Meses</SelectItem>
+                    <SelectItem value="anos">Anos</SelectItem>
+                    <SelectItem value="especial">Regra especial</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1"><Label>Data-limite proposta</Label><Input type="date" required value={dataLimiteProposta} onChange={e => setDataLimiteProposta(e.target.value)} /></div>
+              <div className="space-y-1"><Label>Fundamento legal / fonte</Label><Input required value={fundamentoLegal} onChange={e => setFundamentoLegal(e.target.value)} placeholder="Norma, artigo e versão consultada" /></div>
+              <div className="space-y-1 sm:col-span-2"><Label>Notas do cálculo e suspensões consideradas</Label><Textarea rows={2} value={notasCalculo} onChange={e => setNotasCalculo(e.target.value)} /></div>
+              <p className="text-xs text-muted-foreground sm:col-span-2">A aplicação não calcula nem valida o prazo. A data proposta só substitui a data em acompanhamento depois de confirmação humana.</p>
+            </>}
           </div>
           <div className="flex flex-wrap gap-2">
             <Button type="submit" size="sm" disabled={create.isPending || update.isPending}><Plus className="mr-1 h-4 w-4" />{editingId ? 'Guardar alterações' : 'Adicionar prazo'}</Button>
@@ -418,9 +470,12 @@ function PrazosTab({ prazos, processoId }: { prazos: any[]; processoId: string }
                   <p className="font-medium">{prazo.descricao}</p>
                   {prazo.notas && <p className="text-xs text-muted-foreground">{prazo.notas}</p>}
                   <p className="text-xs text-muted-foreground">Limite: {format(parseISO(prazo.data_limite), "d MMM yyyy", { locale: pt })} · Alerta: {prazo.antecedencia_alerta} dias antes</p>
+                  <p className="text-xs text-muted-foreground">Origem: {prazo.origem_tipo === 'calculo_externo' ? 'proposta externa' : 'introdução manual'}{prazo.estado_validacao === 'por_validar' ? ' · proposta por validar' : prazo.estado_validacao === 'confirmado' ? ' · proposta confirmada' : ''}</p>
+                  {prazo.origem_tipo === 'calculo_externo' && <p className="text-xs text-muted-foreground">Início: {prazo.data_inicio_contagem ?? '—'} · Regra: {prazo.regra_contagem ?? '—'} · Proposta: {prazo.data_limite_proposta ?? '—'} · Fundamento: {prazo.fundamento_legal ?? '—'}</p>}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge className={prazoCores[prazo.estado] ?? ''}>{prazo.estado}</Badge>
+                  {prazo.origem_tipo === 'calculo_externo' && prazo.estado_validacao === 'por_validar' && <Button size="sm" variant="outline" disabled={confirmCalculation.isPending} onClick={async () => { try { await confirmCalculation.mutateAsync(prazo.id); toast.success('Data proposta confirmada e aplicada'); } catch (error) { toast.error(error instanceof Error ? error.message : 'Não foi possível confirmar'); } }}>Confirmar data proposta</Button>}
                   {prazo.estado === 'pendente' && <>
                     <Button size="sm" variant="outline" onClick={() => changeState(prazo.id, 'cumprido')}>Cumprido</Button>
                     <Button size="sm" variant="outline" onClick={() => changeState(prazo.id, 'perdido')}>Perdido</Button>
