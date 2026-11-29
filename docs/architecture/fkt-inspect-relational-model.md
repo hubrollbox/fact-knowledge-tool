@@ -329,19 +329,21 @@ Não foram executados testes RLS Inspect, porque o módulo ainda não tem tabela
 
 ## 11. Compatibilidade com a cardinalidade actual de memberships do Core
 
-A revisão das migrações confirmou:
+A revisão do esquema e da implementação actual confirmou:
 - `workspaces_user_id_unique` limita a um workspace próprio por utilizador;
-- `workspace_members` tem unicidade por par `(workspace_id, user_id)`;
-- não foi encontrada unicidade global de `user_id` em `workspace_members`;
-- `useModuloActivo.ts` consulta a membership por utilizador com `.maybeSingle()`, assumindo no máximo uma.
+- `workspace_members` tem unicidade por par `(workspace_id, user_id)`, permitindo memberships em vários workspaces;
+- não existe unicidade global de `user_id` em `workspace_members`, nem deve ser acrescentada apenas para contornar a resolução do contexto;
+- `useModuloActivo.ts` carrega todas as memberships do utilizador e combina-as com o workspace de que é proprietário;
+- `resolveWorkspaceId()` respeita a selecção persistida se continuar acessível; sem selecção válida, escolhe o workspace próprio; se existir exactamente uma opção, escolhe-a; perante várias memberships sem workspace próprio ou selecção explícita, devolve `null` em vez de escolher arbitrariamente;
+- `AppLayout` apresenta selector de workspace quando existem várias opções, e `ConfiguracaoInicial` permite a escolha quando ainda não existe contexto activo.
 
-O esquema permite tecnicamente memberships em vários workspaces, mas o hook actual não resolve essa cardinalidade. A discrepância está registada na issue #173 e não deve ser resolvida implicitamente no âmbito do Inspect.
+A resolução múltipla está coberta por `src/test/workspaceSelection.test.ts`: zero workspaces, uma membership, workspace próprio, múltiplas memberships, selecção explícita, selecção revogada e ausência de escolha arbitrária. A discrepância originalmente descrita na issue #173 já não corresponde ao código actual.
 
 Consequências para este modelo:
+- manter memberships múltiplas permitidas; não adicionar `UNIQUE(user_id)`;
 - utilizadores externos Inspect nunca são adicionados a `workspace_members` da organização consultora;
-- o contexto «Partilhado comigo» não depende de `useModuloActivo` nem muda o workspace activo;
-- os membros internos da organização Inspect continuam sujeitos ao modelo Core; a política de memberships múltiplas tem de ser decidida na issue #173;
-- não criar constraints únicas globais nem alterar a resolução de workspace sem auditoria dos dados e decisão transversal ao Core.
+- o contexto «Partilhado comigo» não depende de `useModuloActivo` nem muda o workspace activo; o fluxo externo é acompanhado separadamente na issue #172;
+- os membros internos da organização Inspect continuam sujeitos ao modelo Core e à selecção explícita do workspace quando necessário.
 
 
 ## 12. Integridade entre versão do modelo e resultados
