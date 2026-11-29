@@ -68,10 +68,31 @@ BEGIN
   v_event:='finalized';
   SELECT jsonb_build_object(
    'overall_status',NEW.overall_status,
-   'accepted_items',count(*) FILTER(WHERE condition_status='accepted'),
-   'rejected_items',count(*) FILTER(WHERE condition_status='rejected'),
-   'total_items',count(*)
-  ) INTO v_payload FROM public.inspect_receipt_items WHERE receipt_id=NEW.id;
+   'items',coalesce(jsonb_agg(jsonb_build_object(
+     'receipt_item_id',ri.id,
+     'food_product_id',ri.food_product_id,
+     'product_name',fp.name,
+     'quantity',ri.quantity,
+     'unit_code',ri.unit_code,
+     'temperature_value',ri.temperature_value,
+     'temperature_unit',ri.temperature_unit,
+     'condition_status',ri.condition_status,
+     'rejection_reason',ri.rejection_reason,
+     'evidence_reference',ri.evidence_reference,
+     'notes',ri.notes
+   ) ORDER BY ri.created_at,ri.id),'[]'::jsonb),
+   'accepted_items',count(*) FILTER(WHERE ri.condition_status='accepted'),
+   'rejected_items',count(*) FILTER(WHERE ri.condition_status='rejected'),
+   'total_items',count(ri.id)
+  ) INTO v_payload
+  FROM public.inspect_receipt_items ri
+  JOIN public.inspect_food_products fp
+    ON fp.id=ri.food_product_id
+   AND fp.inspect_organisation_id=ri.inspect_organisation_id
+   AND fp.establishment_id=ri.establishment_id
+  WHERE ri.receipt_id=NEW.id
+    AND ri.inspect_organisation_id=NEW.inspect_organisation_id
+    AND ri.establishment_id=NEW.establishment_id;
  END IF;
  INSERT INTO public.inspect_receipt_events(
   inspect_organisation_id,establishment_id,receipt_id,event_type,actor_id,payload
