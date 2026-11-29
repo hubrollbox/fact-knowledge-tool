@@ -11,7 +11,8 @@ VALUES
   ('a1000000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'inspect-admin@example.test', now(), now()),
   ('a1000000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'inspect-manager@example.test', now(), now()),
   ('a1000000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'inspect-staff@example.test', now(), now()),
-  ('a1000000-0000-4000-8000-000000000005', 'authenticated', 'authenticated', 'inspect-outsider@example.test', now(), now());
+  ('a1000000-0000-4000-8000-000000000005', 'authenticated', 'authenticated', 'inspect-outsider@example.test', now(), now()),
+  ('a1000000-0000-4000-8000-000000000006', 'authenticated', 'authenticated', 'inspect-lifecycle-staff@example.test', now(), now());
 
 INSERT INTO public.workspaces (id, user_id, modulo, name)
 VALUES ('b1000000-0000-4000-8000-000000000001',
@@ -23,7 +24,8 @@ VALUES
   ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000002', 'admin'),
   ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000003', 'viewer'),
   ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000004', 'viewer'),
-  ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000005', 'viewer');
+  ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000005', 'viewer'),
+  ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000006', 'viewer');
 
 SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000001', true);
 
@@ -35,7 +37,7 @@ SELECT id, 'Estabelecimento de teste'
 FROM public.inspect_organisations
 WHERE workspace_id = 'b1000000-0000-4000-8000-000000000001';
 
-SELECT plan(16);
+SELECT plan(45);
 
 -- Only Core owner/admin can bootstrap the first manager.
 SET LOCAL ROLE authenticated;
@@ -225,6 +227,150 @@ SELECT lives_ok(
   'Core admin can appoint a replacement after previous manager is terminated'
 );
 RESET ROLE;
+
+
+-- Lifecycle-state policy: historical reads are management-only; all writes
+-- and staff access stop when either organisation or establishment is inactive.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000005', true);
+SELECT lives_ok(
+  $ INSERT INTO public.inspect_establishment_memberships
+       (inspect_organisation_id, establishment_id, user_id, role)
+     SELECT io.id, e.id, 'a1000000-0000-4000-8000-000000000006', 'staff'
+     FROM public.inspect_organisations io
+     JOIN public.inspect_establishments e ON e.inspect_organisation_id = io.id
+     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $,
+  'Manager can appoint lifecycle test staff'
+);
+RESET ROLE;
+
+-- Suspended organisation.
+UPDATE public.inspect_organisations SET status='suspended'
+WHERE workspace_id='b1000000-0000-4000-8000-000000000001';
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000005',true);
+SELECT ok(NOT private.inspect_has_active_establishment_role(
+ 'c1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001',ARRAY['manager']::text[])),
+ 'Suspensão bloqueia autorização operacional do gerente');
+SELECT ok(private.inspect_can_read_establishment_history(
+ 'c1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001'),
+ 'Gerente mantém autorização de leitura histórica durante suspensão');
+SELECT is((SELECT count(*)::integer FROM public.inspect_areas),1,
+ 'Gerente consulta histórico de áreas durante suspensão');
+SELECT throws_ok(
+ $ INSERT INTO public.inspect_areas(inspect_organisation_id,establishment_id,code,name)
+    VALUES('c1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001','BLOCKED-SUSP','Bloqueado') $,
+ '42501',NULL,'Suspensão bloqueia novas operações de escrita');
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000006',true);
+SELECT ok(NOT private.inspect_has_active_establishment_role(
+ 'c1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001',ARRAY['staff']::text[])),
+ 'Suspensão bloqueia acesso operacional do colaborador');
+SELECT ok(NOT private.inspect_can_read_establishment_history(
+ 'c1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001'),
+ 'Colaborador não recebe acesso histórico de gestão durante suspensão');
+SELECT is((SELECT count(*)::integer FROM public.inspect_areas),0,
+ 'Colaborador não consulta áreas durante suspensão');
+RESET ROLE;
+UPDATE public.inspect_organisations SET status='active'
+WHERE workspace_id='b1000000-0000-4000-8000-000000000001';
+
+-- Archived organisation.
+UPDATE public.inspect_organisations SET status='archived'
+WHERE workspace_id='b1000000-0000-4000-8000-000000000001';
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000005',true);
+SELECT ok(NOT private.inspect_has_active_establishment_role(
+ 'c1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001',ARRAY['manager']::text[])),
+ 'Arquivo da organização bloqueia autorização operacional do gerente');
+SELECT ok(private.inspect_can_read_establishment_history(
+ 'c1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001'),
+ 'Gerente mantém autorização histórica na organização arquivada');
+SELECT is((SELECT count(*)::integer FROM public.inspect_areas),1,
+ 'Gerente consulta histórico de áreas na organização arquivada');
+SELECT throws_ok(
+ $ INSERT INTO public.inspect_areas(inspect_organisation_id,establishment_id,code,name)
+    VALUES('c1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001','BLOCKED-ORG','Bloqueado') $,
+ '42501',NULL,'Arquivo da organização bloqueia escrita');
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000006',true);
+SELECT ok(NOT private.inspect_has_active_establishment_role(
+ 'c1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001',ARRAY['staff']::text[])),
+ 'Arquivo da organização bloqueia acesso operacional do colaborador');
+SELECT ok(NOT private.inspect_can_read_establishment_history(
+ 'c1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001'),
+ 'Colaborador não recebe acesso histórico na organização arquivada');
+SELECT is((SELECT count(*)::integer FROM public.inspect_areas),0,
+ 'Colaborador não consulta áreas na organização arquivada');
+RESET ROLE;
+UPDATE public.inspect_organisations SET status='active'
+WHERE workspace_id='b1000000-0000-4000-8000-000000000001';
+
+-- Inactive establishment.
+UPDATE public.inspect_establishments SET status='inactive'
+WHERE inspect_organisation_id='c1000000-0000-4000-8000-000000000001';
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000005',true);
+SELECT ok(NOT private.inspect_has_active_establishment_role(
+ 'c1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001',ARRAY['manager']::text[])),
+ 'Inactivação do estabelecimento bloqueia autorização operacional do gerente');
+SELECT ok(private.inspect_can_read_establishment_history(
+ 'c1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001'),
+ 'Gerente mantém autorização histórica no estabelecimento inactivo');
+SELECT is((SELECT count(*)::integer FROM public.inspect_areas),1,
+ 'Gerente consulta histórico de áreas no estabelecimento inactivo');
+SELECT throws_ok(
+ $ INSERT INTO public.inspect_areas(inspect_organisation_id,establishment_id,code,name)
+    VALUES('c1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001','BLOCKED-INACT','Bloqueado') $,
+ '42501',NULL,'Estabelecimento inactivo bloqueia escrita');
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000006',true);
+SELECT ok(NOT private.inspect_has_active_establishment_role(
+ 'c1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001',ARRAY['staff']::text[])),
+ 'Estabelecimento inactivo bloqueia acesso operacional do colaborador');
+SELECT ok(NOT private.inspect_can_read_establishment_history(
+ 'c1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001'),
+ 'Colaborador não recebe acesso histórico no estabelecimento inactivo');
+SELECT is((SELECT count(*)::integer FROM public.inspect_areas),0,
+ 'Colaborador não consulta áreas no estabelecimento inactivo');
+RESET ROLE;
+UPDATE public.inspect_establishments SET status='active'
+WHERE inspect_organisation_id='c1000000-0000-4000-8000-000000000001';
+
+-- Archived establishment.
+UPDATE public.inspect_establishments SET status='archived'
+WHERE inspect_organisation_id='c1000000-0000-4000-8000-000000000001';
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000005',true);
+SELECT ok(NOT private.inspect_has_active_establishment_role(
+ 'c1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001',ARRAY['manager']::text[])),
+ 'Arquivo do estabelecimento bloqueia autorização operacional do gerente');
+SELECT ok(private.inspect_can_read_establishment_history(
+ 'c1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001'),
+ 'Gerente mantém autorização histórica no estabelecimento arquivado');
+SELECT is((SELECT count(*)::integer FROM public.inspect_areas),1,
+ 'Gerente consulta histórico de áreas no estabelecimento arquivado');
+SELECT throws_ok(
+ $ INSERT INTO public.inspect_areas(inspect_organisation_id,establishment_id,code,name)
+    VALUES('c1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001','BLOCKED-ARCH','Bloqueado') $,
+ '42501',NULL,'Arquivo do estabelecimento bloqueia escrita');
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000006',true);
+SELECT ok(NOT private.inspect_has_active_establishment_role(
+ 'c1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001',ARRAY['staff']::text[])),
+ 'Arquivo do estabelecimento bloqueia acesso operacional do colaborador');
+SELECT ok(NOT private.inspect_can_read_establishment_history(
+ 'c1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001'),
+ 'Colaborador não recebe acesso histórico no estabelecimento arquivado');
+SELECT is((SELECT count(*)::integer FROM public.inspect_areas),0,
+ 'Colaborador não consulta áreas no estabelecimento arquivado');
+RESET ROLE;
+UPDATE public.inspect_establishments SET status='active'
+WHERE inspect_organisation_id='c1000000-0000-4000-8000-000000000001';
 
 SELECT * FROM finish();
 ROLLBACK;
