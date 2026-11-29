@@ -170,13 +170,13 @@ function EstablishmentSetup() {
   };
 
   if (workspaceLoading || roleLoading || establishmentQuery.isLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
-  if (!workspace || moduloSlug !== 'inspect') return <div className="mx-auto max-w-2xl p-8"><h1 className="text-xl font-semibold">FKT Inspect</h1><p className="mt-2 text-sm text-muted-foreground">Esta área só está disponível num workspace com o módulo Inspect activo.</p></div>;
-  if (establishmentQuery.isError) return <div className="mx-auto max-w-2xl p-6"><Card><CardHeader><CardTitle>Configuração indisponível</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Não foi possível carregar o estabelecimento. Confirma se a migração de estrutura Inspect está aplicada e se tens acesso a este estabelecimento.</p><Button className="mt-4" variant="outline" onClick={() => navigate('/inspect')}>Voltar à carteira</Button></CardContent></Card></div>;
-  if (!establishment) return <div className="p-8">Estabelecimento não encontrado.</div>;
+  if (!workspace || moduloSlug !== 'inspect') return <div className="mx-auto w-full max-w-2xl"><h1 className="text-xl font-semibold">FKT Inspect</h1><p className="mt-2 text-sm text-muted-foreground">Esta área só está disponível num workspace com o módulo Inspect activo.</p></div>;
+  if (establishmentQuery.isError) return <div className="mx-auto w-full max-w-2xl"><Card><CardHeader><CardTitle>Configuração indisponível</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Não foi possível carregar o estabelecimento. Confirma se a migração de estrutura Inspect está aplicada e se tens acesso a este estabelecimento.</p><Button className="mt-4" variant="outline" onClick={() => navigate('/inspect')}>Voltar à carteira</Button></CardContent></Card></div>;
+  if (!establishment) return <div>Estabelecimento não encontrado.</div>;
   if (membershipsQuery.isError || areasQuery.isError || equipmentQuery.isError) return <div className="mx-auto max-w-2xl p-6"><Card><CardHeader><CardTitle>Estrutura Inspect ainda indisponível</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">A gestão de equipa, áreas e equipamentos depende da migração de estrutura Inspect. Não foram alterados dados.</p><Button className="mt-4" variant="outline" onClick={() => navigate('/inspect')}>Voltar à carteira</Button></CardContent></Card></div>;
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6 p-4 md:p-8">
+    <div className="mx-auto w-full max-w-5xl space-y-6">
       <div className="space-y-2">
         <Button variant="ghost" size="sm" asChild><Link to="/inspect"><ArrowLeft className="mr-2 h-4 w-4" />Voltar à carteira</Link></Button>
         <p className="text-sm font-medium text-muted-foreground">FKT Inspect · Configuração do estabelecimento</p>
