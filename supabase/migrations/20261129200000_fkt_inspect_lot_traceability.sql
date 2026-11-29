@@ -274,3 +274,23 @@ COMMENT ON TABLE public.inspect_lot_events IS 'Histórico append-only de criaç�
 
 CREATE TRIGGER inspect_lot_transformation_input_event AFTER INSERT ON public.inspect_lot_transformation_inputs
  FOR EACH ROW EXECUTE FUNCTION private.inspect_log_lot_event();
+
+-- Validate output lot at transformation creation, not only when inputs are added.
+CREATE OR REPLACE FUNCTION private.inspect_validate_transformation_output()
+RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path=''
+AS $function$
+DECLARE l public.inspect_lots%ROWTYPE;
+BEGIN
+ SELECT * INTO l FROM public.inspect_lots
+ WHERE id=NEW.output_lot_id
+  AND inspect_organisation_id=NEW.inspect_organisation_id
+  AND establishment_id=NEW.establishment_id;
+ IF NOT FOUND OR l.origin_type NOT IN ('internal_preparation','transformation') THEN
+  RAISE EXCEPTION 'Uma transformação exige um lote interno de saída' USING ERRCODE='check_violation';
+ END IF;
+ RETURN NEW;
+END;
+$function$;
+REVOKE ALL ON FUNCTION private.inspect_validate_transformation_output() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER inspect_lot_transformation_output_validate BEFORE INSERT ON public.inspect_lot_transformations
+ FOR EACH ROW EXECUTE FUNCTION private.inspect_validate_transformation_output();
