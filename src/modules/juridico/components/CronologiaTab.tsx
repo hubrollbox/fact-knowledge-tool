@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useFactos, useConclusaoEventos, usePartes, useQuestoes, useQuestaoFactos, useQuestaoFontes, useFactosDocumentos, useAplicacoes, useAplicacaoFactos, useAplicacaoFontes, useConclusoes } from '../hooks/useFIRAC';
+import { useFactos, useConclusaoEventos, usePartes, useQuestoes, useQuestaoFactos, useQuestaoFontes, useFactosDocumentos, useAplicacoes, useAplicacaoFactos, useAplicacaoFontes, useConclusoes, useFactosPartes } from '../hooks/useFIRAC';
 import { useDocumentos } from '../hooks/useDocumentos';
 import { usePrazos } from '../hooks/usePrazos';
 import { useActosProcessuais } from '../hooks/useActosProcessuais';
@@ -44,7 +44,7 @@ export function CronologiaTab({ processoId }: { processoId: string }) {
   const prazosQuery = usePrazos(processoId);
   const eventosQuery = useConclusaoEventos(processoId);
   const actosQuery = useActosProcessuais(processoId);
-  const partesQuery = usePartes(processoId);
+  const partesQuery = usePartes(processoId);\n  const factosPartesQuery = useFactosPartes(processoId);
   const questoesQuery = useQuestoes(processoId);
   const questaoFactosQuery = useQuestaoFactos(processoId);
   const questaoFontesQuery = useQuestaoFontes(processoId);
@@ -60,9 +60,9 @@ export function CronologiaTab({ processoId }: { processoId: string }) {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
 
-  const queries = [factosQuery, documentosQuery, prazosQuery, eventosQuery, actosQuery, partesQuery, questoesQuery, questaoFactosQuery, questaoFontesQuery, factosDocumentosQuery, aplicacoesQuery, aplicacaoFactosQuery, aplicacaoFontesQuery, conclusoesQuery];
+  const queries = [factosQuery, documentosQuery, prazosQuery, eventosQuery, actosQuery, partesQuery, factosPartesQuery, questoesQuery, questaoFactosQuery, questaoFontesQuery, factosDocumentosQuery, aplicacoesQuery, aplicacaoFactosQuery, aplicacaoFontesQuery, conclusoesQuery];
   const items = useMemo(() => {
-    const linksByFact = new Map<string, string[]>();
+    const linksByFact = new Map<string, string[]>();\n    const peopleByFact = new Map<string, string[]>();\n    (factosPartesQuery.data ?? []).forEach(link => { peopleByFact.set(link.facto_id, [...(peopleByFact.get(link.facto_id) ?? []), link.parte_id]); });
     (questaoFactosQuery.data ?? []).forEach(link => {
       linksByFact.set(link.facto_id, [...(linksByFact.get(link.facto_id) ?? []), link.questao_id]);
     });
@@ -71,7 +71,7 @@ export function CronologiaTab({ processoId }: { processoId: string }) {
       id: `facto-${item.id}`, date: item.data_facto ?? item.created_at,
       dateLabel: item.data_facto ? `Data do acontecimento · Registado em ${formatTimelineDate(item.created_at)}` : 'Data de registo — acontecimento sem data indicada',
       kind: 'facto', title: item.descricao, detail: item.origem, status: item.estado,
-      questionIds: linksByFact.get(item.id) ?? [],
+      questionIds: linksByFact.get(item.id) ?? [],\n      personIds: peopleByFact.get(item.id) ?? [],
     }));
     const documentos: TimelineItem[] = (documentosQuery.data ?? []).map((item: any) => ({
       id: `documento-${item.id}`, date: item.data_documento ?? item.created_at,
@@ -91,7 +91,7 @@ export function CronologiaTab({ processoId }: { processoId: string }) {
       id: `acto-${item.id}`, date: item.data_acto ?? item.created_at,
       dateLabel: item.data_acto ? `Data do acto · Registado em ${formatTimelineDate(item.created_at)}` : 'Data de registo — data do acto não indicada',
       kind: 'acto', title: `${item.tipo}: ${item.titulo}`, detail: item.referencia ?? item.descricao,
-      personId: item.parte_id,
+      personIds: item.parte_id ? [item.parte_id] : [],
     }));
     return [...factos, ...documentos, ...prazos, ...revisoes, ...actos]
       .map(item => ({ ...item, parsedDate: parseTimelineDate(item.date) }))
@@ -100,14 +100,14 @@ export function CronologiaTab({ processoId }: { processoId: string }) {
 
   const filteredItems = items.filter(item => {
     if (filterQuestion !== 'all' && !item.questionIds?.includes(filterQuestion)) return false;
-    if (filterPerson !== 'all' && item.personId !== filterPerson) return false;
+    if (filterPerson !== 'all' && !item.personIds?.includes(filterPerson)) return false;
     if (filterStatus !== 'all' && item.status !== filterStatus) return false;
     const day = item.parsedDate ? item.parsedDate.toISOString().slice(0, 10) : '';
     if (dateFrom && (!day || day < dateFrom)) return false;
     if (dateTo && (!day || day > dateTo)) return false;
     return true;
   });
-  const statuses = [...new Set(items.map(item => item.status).filter((value): value is string => !!value))].sort();
+  const statuses = [...new Set(items.map(item => item.status).filter((value): value is string => !!value))].sort();\n  const partesById = new Map((partesQuery.data ?? []).map(parte => [parte.id, parte.nome]));
   const gaps = useMemo(() => {
     const questionFacts = questaoFactosQuery.data ?? [];
     const questionSources = questaoFontesQuery.data ?? [];
@@ -198,7 +198,7 @@ export function CronologiaTab({ processoId }: { processoId: string }) {
                       {item.status && <Badge variant="secondary">{item.status}</Badge>}
                     </div>
                     <p className="text-sm font-medium">{item.title}</p>
-                    <p className="text-xs text-muted-foreground">{item.dateLabel}{item.detail ? ` · ${item.detail}` : ''}</p>
+                    <p className="text-xs text-muted-foreground">{item.dateLabel}{item.detail ? ` · ${item.detail}` : ''}{item.personIds?.length ? ` · Intervenientes: ${item.personIds.map(id => partesById.get(id) ?? 'Interveniente').join(', ')}` : ''}</p>
                   </div>
                 </li>
               );
