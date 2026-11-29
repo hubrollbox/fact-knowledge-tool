@@ -244,6 +244,7 @@ A documentação detalha decisões e modelos que não devem ser inferidos apenas
 - [Desenho de permissões da carteira — Fase 3](docs/architecture/fkt-inspect-phase3-rls-design.md)
 - [Dicionário físico de dados](docs/architecture/fkt-inspect-physical-data-dictionary.md) — proposta técnica; não é, por si só, uma migração aprovada ou executável.
 - [Arquitetura operacional HACCP](docs/architecture/fkt-inspect-haccp-operational-architecture.md)
+- [Ciclo de vida dos planos HACCP](docs/architecture/fkt-inspect-haccp-plan-lifecycle.md)
 - [Modelo inicial de auditoria e segurança alimentar](docs/architecture/fkt-food-safety-audit-model.md)
 - [Matriz de permissões RLS e Storage](docs/architecture/fkt-inspect-rls-policy-matrix.md)
 - [Decisão de arquitetura multi-cliente](docs/architecture/fkt-inspect-multi-client-architecture-decision.md)
