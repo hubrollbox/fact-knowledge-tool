@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions,public;
 BEGIN;
-SELECT plan(20);
+SELECT plan(22);
 SELECT has_table('public','inspect_suppliers','Fornecedores');
 SELECT has_table('public','inspect_food_products','Produtos alimentares');
 SELECT has_table('public','inspect_receipts','Recepções');
@@ -45,5 +45,10 @@ SELECT ok((SELECT count(*)=4 FROM pg_policies WHERE schemaname='public'
 SELECT ok((SELECT count(*)=2 FROM pg_policies WHERE schemaname='public'
  AND tablename IN ('inspect_suppliers','inspect_food_products') AND cmd='INSERT'
  AND with_check LIKE '%manager%'),'Só manager cria fornecedores e produtos');
+SELECT ok(NOT has_column_privilege('authenticated','public.inspect_receipts','received_by','INSERT')
+ AND NOT has_column_privilege('authenticated','public.inspect_receipts','recorded_at','INSERT'),
+ 'Autor e instante de registo não podem ser forjados pelo cliente');
+SELECT ok(NOT has_column_privilege('authenticated','public.inspect_receipts','overall_status','UPDATE'),
+ 'Estado agregado não pode ser alterado directamente antes da RPC transaccional');
 SELECT * FROM finish();
 ROLLBACK;
