@@ -104,7 +104,7 @@ export function CountdownWidgetsBoard() {
 
   const removeEvent = async (event: CountdownEvent) => {
     if (!workspace?.id || !canWrite) return;
-    await supabase.from('countdown_events').delete().eq('id', event.id).eq('user_id', user.id);
+    await supabase.from('countdown_events').delete().eq('id', event.id).eq('workspace_id', workspace.id);
     setEvents((prev) => prev.filter((item) => item.id !== event.id));
   };
 
