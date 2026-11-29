@@ -118,7 +118,7 @@ SELECT lives_ok(
 SELECT lives_ok(
  $$ INSERT INTO public.inspect_food_safety_plan_versions (inspect_organisation_id,establishment_id,plan_id,version_number)
     SELECT p.inspect_organisation_id,p.establishment_id,p.id,1
-    FROM public.inspect_food_safety_plans p WHERE p.plan_code='HACCP-01' $$,
+    FROM public.inspect_food_safety_plans p WHERE p.plan_code='HACCP-01' $$$,
  'Gerente cria primeira versão em rascunho'
 );
 SELECT lives_ok(
