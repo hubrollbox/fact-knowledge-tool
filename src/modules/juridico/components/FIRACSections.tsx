@@ -17,7 +17,7 @@ import {
 import { useDocumentos, useUploadDocumento } from '../hooks/useDocumentos';
 import {
   usePartes, useCreateParte, useDeleteParte,
-  useFactos, useCreateFacto, useFactosDocumentos, useLinkFactoDocumento, useUnlinkFactoDocumento,
+  useFactos, useCreateFacto, useFactosDocumentos, useLinkFactoDocumento, useUnlinkFactoDocumento,\n  useFactosPartes, useLinkFactoParte, useUnlinkFactoParte,
   useQuestoes, useCreateQuestao, useQuestaoFactos, useQuestaoFontes,
   useLinkQuestaoFacto, useUnlinkQuestaoFacto, useLinkQuestaoFonte, useUnlinkQuestaoFonte,
   useFontes, useCreateFonte,
@@ -172,17 +172,17 @@ export function DocumentosTab({ processoId }: { processoId: string }) {
 export function FactosTab({ processoId }: { processoId: string }) {
   const { data: factos = [], isLoading } = useFactos(processoId);
   const { data: documentos = [] } = useDocumentos(processoId);
-  const { data: links = [] } = useFactosDocumentos(processoId);
+  const { data: links = [] } = useFactosDocumentos(processoId);\n  const { data: factosPartes = [] } = useFactosPartes(processoId);\n  const { data: partes = [] } = usePartes(processoId);
   const create = useCreateFacto(processoId);
   const link = useLinkFactoDocumento(processoId);
-  const unlink = useUnlinkFactoDocumento(processoId);
+  const unlink = useUnlinkFactoDocumento(processoId);\n  const linkParte = useLinkFactoParte(processoId);\n  const unlinkParte = useUnlinkFactoParte(processoId);
   const [open, setOpen] = useState(false);
   const [descricao, setDescricao] = useState('');
   const [estado, setEstado] = useState('por_confirmar');
   const [dataFacto, setDataFacto] = useState('');
   const [origem, setOrigem] = useState('');
   const [notas, setNotas] = useState('');
-  const [selected, setSelected] = useState<Record<string,string>>({});
+  const [selected, setSelected] = useState<Record<string,string>>({});\n  const [selectedParte, setSelectedParte] = useState<Record<string,string>>({});\n  const [papelParte, setPapelParte] = useState<Record<string,string>>({});\n  const partesById = useMemo(() => new Map(partes.map(p => [p.id,p])), [partes]);
   const docsById = useMemo(() => new Map(documentos.map(d => [d.id,d])), [documentos]);
 
   async function save(e: React.FormEvent) {
@@ -204,6 +204,25 @@ export function FactosTab({ processoId }: { processoId: string }) {
               return <div id={`facto-${facto.id}`} key={facto.id} className="space-y-2 rounded-md border p-3">
                 <div className="flex items-start justify-between gap-2"><div><p className="font-medium">{facto.descricao}</p><p className="text-xs text-muted-foreground">{[facto.data_facto, facto.origem].filter(Boolean).join(' · ') || 'Sem data ou origem indicada'}</p><AuthorMeta id={facto.created_by} /></div><Badge variant={facto.estado === 'confirmado' ? 'default' : 'secondary'}>{facto.estado.replace(/_/g, ' ')}</Badge></div>
                 {facto.notas && <p className="whitespace-pre-wrap text-sm text-muted-foreground">{facto.notas}</p>}
+                <div className="space-y-1">
+                  <Label className="text-xs">Intervenientes associados</Label>
+                  {factosPartes.filter(item => item.facto_id === facto.id).map(item => (
+                    <div key={item.parte_id} className="flex items-center justify-between gap-2 text-sm">
+                      <span>{partesById.get(item.parte_id)?.nome ?? 'Interveniente'}{item.papel ? ` · ${item.papel}` : ''}</span>
+                      <Button size="icon" variant="ghost" aria-label="Desassociar interveniente" onClick={async () => { try { await unlinkParte.mutateAsync({ factoId: facto.id, parteId: item.parte_id }); } catch (error) { ErrorToast(error, 'Não foi possível desassociar o interveniente'); } }}><Trash2 className="h-3.5 w-3.5" /></Button>
+                    </div>
+                  ))}
+                  {partes.filter(parte => !factosPartes.some(item => item.facto_id === facto.id && item.parte_id === parte.id)).length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      <Select value={selectedParte[facto.id] ?? ''} onValueChange={value => setSelectedParte(prev => ({ ...prev, [facto.id]: value }))}>
+                        <SelectTrigger className="h-9 min-w-[180px] flex-1"><SelectValue placeholder="Seleccionar interveniente" /></SelectTrigger>
+                        <SelectContent>{partes.filter(parte => !factosPartes.some(item => item.facto_id === facto.id && item.parte_id === parte.id)).map(parte => <SelectItem key={parte.id} value={parte.id}>{parte.nome} · {parte.tipo}</SelectItem>)}</SelectContent>
+                      </Select>
+                      <Input className="h-9 max-w-[150px]" placeholder="Papel (opcional)" value={papelParte[facto.id] ?? ''} onChange={event => setPapelParte(prev => ({ ...prev, [facto.id]: event.target.value }))} />
+                      <Button size="sm" variant="outline" disabled={!selectedParte[facto.id] || linkParte.isPending} onClick={async () => { try { await linkParte.mutateAsync({ factoId: facto.id, parteId: selectedParte[facto.id], papel: papelParte[facto.id] }); setSelectedParte(prev => ({ ...prev, [facto.id]: '' })); setPapelParte(prev => ({ ...prev, [facto.id]: '' })); toast.success('Interveniente associado ao facto'); } catch (error) { ErrorToast(error, 'Não foi possível associar o interveniente'); } }}>Associar</Button>
+                    </div>
+                  )}
+                </div>
                 <div className="space-y-1"><Label className="text-xs">Documentos que sustentam este facto</Label>
                   {evidence.map(item => <div key={item.documento_id} className="flex items-center justify-between text-sm">{docsById.get(item.documento_id)?.signed_url ? <a className="text-primary underline" href={docsById.get(item.documento_id)?.signed_url ?? undefined} target="_blank" rel="noreferrer">{docsById.get(item.documento_id)?.nome ?? 'Documento associado'}</a> : <span>{docsById.get(item.documento_id)?.nome ?? 'Documento associado'}</span>}<Button size="icon" variant="ghost" aria-label="Desligar documento" onClick={async () => { try { await unlink.mutateAsync({ factoId: facto.id, documentoId: item.documento_id }); } catch (error) { ErrorToast(error, 'Não foi possível desligar o documento'); } }}><Trash2 className="h-3.5 w-3.5" /></Button></div>)}
                   {documentos.length > 0 && <div className="flex gap-2"><Select value={selected[facto.id] ?? ''} onValueChange={v => setSelected(prev => ({...prev,[facto.id]:v}))}><SelectTrigger className="h-9"><SelectValue placeholder="Escolher documento" /></SelectTrigger><SelectContent>{documentos.filter(d => !evidence.some(e => e.documento_id === d.id)).map(d => <SelectItem key={d.id} value={d.id}>{d.nome}</SelectItem>)}</SelectContent></Select><Button size="sm" variant="outline" disabled={!selected[facto.id] || link.isPending} onClick={async () => { try { await link.mutateAsync({ factoId: facto.id, documentoId: selected[facto.id] }); setSelected(prev => ({...prev,[facto.id]:''})); toast.success('Evidência ligada ao facto'); } catch (error) { ErrorToast(error, 'Não foi possível ligar a evidência'); } }}><Link2 className="mr-1 h-3.5 w-3.5" />Ligar</Button></div>}
