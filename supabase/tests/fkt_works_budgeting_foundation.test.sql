@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(31);
+SELECT plan(36);
 
 SELECT has_table('public','obras_taxas_iva','VAT configuration table exists');
 SELECT has_table('public','obras_perfis_profissionais','Per-work professional profiles exist');
@@ -73,6 +73,48 @@ SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamento_eve
 
 SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamento_linhas_shape_check'),
  'Quantity and global-lump-sum lines have distinct required fields');
+SELECT ok(
+  pg_get_constraintdef((
+    SELECT oid FROM pg_constraint
+    WHERE conname='obras_orcamento_linhas_shape_check'
+  )) LIKE '%quantidade IS NOT NULL%'
+  AND pg_get_constraintdef((
+    SELECT oid FROM pg_constraint
+    WHERE conname='obras_orcamento_linhas_shape_check'
+  )) LIKE '%preco_unitario IS NOT NULL%'
+  AND pg_get_constraintdef((
+    SELECT oid FROM pg_constraint
+    WHERE conname='obras_orcamento_linhas_shape_check'
+  )) LIKE '%valor_global IS NOT NULL%',
+  'Line shape explicitly rejects null required amounts');
+SELECT ok(
+  pg_get_constraintdef((
+    SELECT oid FROM pg_constraint
+    WHERE conname='obras_orcamento_linhas_discount_check'
+  )) LIKE '%desconto_tipo IS NOT NULL%'
+  AND pg_get_constraintdef((
+    SELECT oid FROM pg_constraint
+    WHERE conname='obras_orcamento_linhas_discount_check'
+  )) LIKE '%desconto_valor IS NOT NULL%',
+  'Discount type and amount must be supplied together');
+SELECT ok(
+  pg_get_constraintdef((
+    SELECT oid FROM pg_constraint
+    WHERE conname='obras_orcamento_linhas_discount_check'
+  )) LIKE '%desconto_valor <= 100%',
+  'Percentage discount cannot exceed 100');
+SELECT ok(
+  pg_get_constraintdef((
+    SELECT oid FROM pg_constraint
+    WHERE conname='obras_orcamento_linhas_discount_check'
+  )) LIKE '%desconto_valor >= 0%',
+  'Discount amount cannot be negative');
+SELECT ok(
+  pg_get_constraintdef((
+    SELECT oid FROM pg_constraint
+    WHERE conname='obras_orcamento_linhas_shape_check'
+  )) LIKE '%length(trim(unidade)) > 0%',
+  'Quantity line requires a non-empty unit');
 SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamento_versoes_moeda_check'),
  'Budget currency is restricted to EUR');
 SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_perfis_profissionais_unique'),
