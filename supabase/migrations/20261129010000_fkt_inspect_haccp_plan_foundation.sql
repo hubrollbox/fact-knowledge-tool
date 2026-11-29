@@ -84,7 +84,7 @@ CREATE TABLE public.inspect_processes (
     REFERENCES public.inspect_food_safety_plan_versions (id, inspect_organisation_id, establishment_id, plan_id)
     ON DELETE RESTRICT,
   CONSTRAINT inspect_processes_id_scope_unique
-    UNIQUE (id, inspect_organisation_id, establishment_id, plan_version_id),
+    UNIQUE (id, inspect_organisation_id, establishment_id, plan_id, plan_version_id),
   CONSTRAINT inspect_processes_version_code_unique
     UNIQUE (plan_version_id, code)
 );
@@ -105,11 +105,11 @@ CREATE TABLE public.inspect_process_steps (
   updated_at timestamptz NOT NULL DEFAULT now(),
   updated_by uuid NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   CONSTRAINT inspect_process_steps_process_fk
-    FOREIGN KEY (process_id, inspect_organisation_id, establishment_id, plan_version_id)
-    REFERENCES public.inspect_processes (id, inspect_organisation_id, establishment_id, plan_version_id)
+    FOREIGN KEY (process_id, inspect_organisation_id, establishment_id, plan_id, plan_version_id)
+    REFERENCES public.inspect_processes (id, inspect_organisation_id, establishment_id, plan_id, plan_version_id)
     ON DELETE RESTRICT,
   CONSTRAINT inspect_process_steps_id_scope_unique
-    UNIQUE (id, inspect_organisation_id, establishment_id, plan_version_id),
+    UNIQUE (id, inspect_organisation_id, establishment_id, plan_id, plan_version_id),
   CONSTRAINT inspect_process_steps_version_code_unique
     UNIQUE (plan_version_id, step_code)
 );
@@ -135,11 +135,11 @@ CREATE TABLE public.inspect_hazards (
   updated_at timestamptz NOT NULL DEFAULT now(),
   updated_by uuid NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   CONSTRAINT inspect_hazards_step_fk
-    FOREIGN KEY (process_step_id, inspect_organisation_id, establishment_id, plan_version_id)
-    REFERENCES public.inspect_process_steps (id, inspect_organisation_id, establishment_id, plan_version_id)
+    FOREIGN KEY (process_step_id, inspect_organisation_id, establishment_id, plan_id, plan_version_id)
+    REFERENCES public.inspect_process_steps (id, inspect_organisation_id, establishment_id, plan_id, plan_version_id)
     ON DELETE RESTRICT,
   CONSTRAINT inspect_hazards_id_scope_unique
-    UNIQUE (id, inspect_organisation_id, establishment_id, plan_version_id)
+    UNIQUE (id, inspect_organisation_id, establishment_id, plan_id, plan_version_id)
 );
 
 CREATE TABLE public.inspect_control_measures (
@@ -159,11 +159,11 @@ CREATE TABLE public.inspect_control_measures (
   updated_at timestamptz NOT NULL DEFAULT now(),
   updated_by uuid NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   CONSTRAINT inspect_control_measures_hazard_fk
-    FOREIGN KEY (hazard_id, inspect_organisation_id, establishment_id, plan_version_id)
-    REFERENCES public.inspect_hazards (id, inspect_organisation_id, establishment_id, plan_version_id)
+    FOREIGN KEY (hazard_id, inspect_organisation_id, establishment_id, plan_id, plan_version_id)
+    REFERENCES public.inspect_hazards (id, inspect_organisation_id, establishment_id, plan_id, plan_version_id)
     ON DELETE RESTRICT,
   CONSTRAINT inspect_control_measures_id_scope_unique
-    UNIQUE (id, inspect_organisation_id, establishment_id, plan_version_id)
+    UNIQUE (id, inspect_organisation_id, establishment_id, plan_id, plan_version_id)
 );
 
 CREATE TABLE public.inspect_control_parameters (
@@ -192,8 +192,8 @@ CREATE TABLE public.inspect_control_parameters (
   updated_at timestamptz NOT NULL DEFAULT now(),
   updated_by uuid NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   CONSTRAINT inspect_control_parameters_measure_fk
-    FOREIGN KEY (control_measure_id, inspect_organisation_id, establishment_id, plan_version_id)
-    REFERENCES public.inspect_control_measures (id, inspect_organisation_id, establishment_id, plan_version_id)
+    FOREIGN KEY (control_measure_id, inspect_organisation_id, establishment_id, plan_id, plan_version_id)
+    REFERENCES public.inspect_control_measures (id, inspect_organisation_id, establishment_id, plan_id, plan_version_id)
     ON DELETE RESTRICT,
   CONSTRAINT inspect_control_parameters_effective_period_check
     CHECK (effective_until IS NULL OR effective_from IS NULL OR effective_until > effective_from),
@@ -212,7 +212,7 @@ CREATE TABLE public.inspect_control_parameters (
       OR (comparison_operator = 'presence' AND text_value IS NOT NULL)
     ),
   CONSTRAINT inspect_control_parameters_id_scope_unique
-    UNIQUE (id, inspect_organisation_id, establishment_id, plan_version_id),
+    UNIQUE (id, inspect_organisation_id, establishment_id, plan_id, plan_version_id),
   CONSTRAINT inspect_control_parameters_version_code_unique
     UNIQUE (plan_version_id, parameter_code)
 );
