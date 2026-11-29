@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useActosProcessuais, useCreateActoProcessual, useUpdateActoProcessual, useDeleteActoProcessual } from '../hooks/useActosProcessuais';
+import { useActosProcessuais, useCreateActoProcessual, useUpdateActoProcessual, useDeleteActoProcessual, useActosProcessuaisEventos } from '../hooks/useActosProcessuais';
 import { usePartes } from '../hooks/useFIRAC';
 import { useDocumentos } from '../hooks/useDocumentos';
 import { usePrazos } from '../hooks/usePrazos';
@@ -21,6 +21,7 @@ export function ActosProcessuaisTab({ processoId }: { processoId: string }) {
   const create = useCreateActoProcessual(processoId);
   const update = useUpdateActoProcessual(processoId);
   const remove = useDeleteActoProcessual(processoId);
+  const auditQuery = useActosProcessuaisEventos(processoId);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [tipo, setTipo] = useState('Despacho');
   const [titulo, setTitulo] = useState('');
@@ -32,8 +33,8 @@ export function ActosProcessuaisTab({ processoId }: { processoId: string }) {
   const [documentoId, setDocumentoId] = useState('none');
   const [prazoId, setPrazoId] = useState('none');
 
-  const loading = [actosQuery, partesQuery, documentosQuery, prazosQuery].some(query => query.isLoading);
-  const failed = [actosQuery, partesQuery, documentosQuery, prazosQuery].some(query => query.isError);
+  const loading = [actosQuery, partesQuery, documentosQuery, prazosQuery, auditQuery].some(query => query.isLoading);
+  const failed = [actosQuery, partesQuery, documentosQuery, prazosQuery, auditQuery].some(query => query.isError);
   const actos = useMemo(() => [...(actosQuery.data ?? [])].sort((a, b) => {
     const da = a.data_acto ?? a.created_at.slice(0, 10);
     const db = b.data_acto ?? b.created_at.slice(0, 10);
@@ -137,6 +138,25 @@ export function ActosProcessuaisTab({ processoId }: { processoId: string }) {
               </div>
               <Button variant="ghost" size="icon" aria-label="Editar acto" onClick={() => startEdit(acto)}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="icon" aria-label="Eliminar acto" onClick={() => deleteAct(acto.id)} disabled={remove.isPending}><Trash2 className="h-4 w-4" /></Button>
             </li>)}</ol>}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader><CardTitle className="text-base">Histórico de alterações</CardTitle></CardHeader>
+        <CardContent>
+          {(auditQuery.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem alterações ou eliminações registadas.</p> : (
+            <ol className="space-y-2">{(auditQuery.data ?? []).map(evento => {
+              const oldData = evento.dados_anteriores as Record<string, unknown>;
+              const newData = evento.dados_novos as Record<string, unknown> | null;
+              const title = String(newData?.titulo ?? oldData.titulo ?? 'Acto processual');
+              return <li key={evento.id} className="rounded-md border p-3 text-sm">
+                <div className="flex flex-wrap justify-between gap-2"><Badge variant="outline">{evento.operacao === 'actualizado' ? 'Alteração' : 'Eliminação'}</Badge><span className="text-xs text-muted-foreground">{new Intl.DateTimeFormat('pt-PT', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(evento.created_at))}</span></div>
+                <p className="mt-1 font-medium">{title}</p>
+                <p className="text-xs text-muted-foreground">Utilizador: {evento.actor_id ?? 'Não identificado'}</p>
+                {evento.operacao === 'actualizado' && <details className="mt-2"><summary className="cursor-pointer text-xs">Consultar valores anteriores e novos</summary><pre className="mt-2 overflow-auto whitespace-pre-wrap text-xs">{JSON.stringify({ antes: oldData, depois: newData }, null, 2)}</pre></details>}
+                {evento.operacao === 'eliminado' && <details className="mt-2"><summary className="cursor-pointer text-xs">Consultar registo eliminado</summary><pre className="mt-2 overflow-auto whitespace-pre-wrap text-xs">{JSON.stringify(oldData, null, 2)}</pre></details>}
+              </li>;
+            })}</ol>
+          )}
         </CardContent>
       </Card>
       <p className="text-xs text-muted-foreground">O registo é manual. A associação a parte, documento ou prazo é opcional e limitada ao mesmo processo e workspace pela base de dados. A data de registo não substitui a data do acto.</p>
