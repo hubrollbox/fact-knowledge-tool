@@ -166,15 +166,22 @@ RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000003',true);
-INSERT INTO public.inspect_areas(id,inspect_organisation_id,establishment_id,code,name)
-VALUES('e7100000-0000-4000-8000-000000000001','c7100000-0000-4000-8000-000000000001','d7100000-0000-4000-8000-000000000001','AREA-01','Área teste');
+CREATE TEMP TABLE inspect_monitoring_test_area (id uuid NOT NULL);
+
+WITH inserted_area AS (
+ INSERT INTO public.inspect_areas(inspect_organisation_id,establishment_id,code,name)
+ VALUES('c7100000-0000-4000-8000-000000000001','d7100000-0000-4000-8000-000000000001','AREA-01','Área teste')
+ RETURNING id
+)
+INSERT INTO inspect_monitoring_test_area(id)
+SELECT id FROM inserted_area;
 
 INSERT INTO public.inspect_monitoring_controls(
  inspect_organisation_id,establishment_id,plan_id,plan_version_id,control_measure_id,control_parameter_id,
  area_id,control_code,title,method,frequency_value,frequency_unit,first_due_at,due_window_minutes
 )
 SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,m.id,cp.id,
- 'e7100000-0000-4000-8000-000000000001'::uuid,'MON-01','Controlo teste','Medição de teste',1,'minute',
+ (SELECT id FROM inspect_monitoring_test_area),'MON-01','Controlo teste','Medição de teste',1,'minute',
  date_trunc('minute',clock_timestamp())-interval '1 minute',30
 FROM public.inspect_food_safety_plans p
 JOIN public.inspect_food_safety_plan_versions v ON v.plan_id=p.id AND v.status='published'
