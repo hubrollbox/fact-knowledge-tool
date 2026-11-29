@@ -352,7 +352,7 @@ SELECT ok((SELECT count(*) FROM public.inspect_monitoring_records WHERE establis
 SELECT ok((SELECT count(*) FROM public.inspect_monitoring_record_events WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
  'Gerente consulta eventos históricos com organização suspensa');
 SELECT throws_ok(
- $ SELECT public.inspect_generate_monitoring_tasks('d7100000-0000-4000-8000-000000000001',clock_timestamp(),clock_timestamp()+interval '1 day') $,
+ $q$ SELECT public.inspect_generate_monitoring_tasks('d7100000-0000-4000-8000-000000000001',clock_timestamp(),clock_timestamp()+interval '1 day') $q$,
  '42501',NULL,'Organização suspensa bloqueia geração de tarefas');
 RESET ROLE;
 
@@ -384,7 +384,7 @@ SELECT ok((SELECT count(*) FROM public.inspect_monitoring_records WHERE establis
 SELECT ok((SELECT count(*) FROM public.inspect_monitoring_record_events WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
  'Gerente consulta eventos históricos com estabelecimento inactivo');
 SELECT throws_ok(
- $ SELECT public.inspect_generate_monitoring_tasks('d7100000-0000-4000-8000-000000000001',clock_timestamp(),clock_timestamp()+interval '1 day') $,
+ $q$ SELECT public.inspect_generate_monitoring_tasks('d7100000-0000-4000-8000-000000000001',clock_timestamp(),clock_timestamp()+interval '1 day') $q$,
  '42501',NULL,'Estabelecimento inactivo bloqueia geração de tarefas');
 RESET ROLE;
 
@@ -473,13 +473,13 @@ SELECT ok((SELECT count(*) FROM public.inspect_cleaning_records WHERE establishm
 SELECT ok((SELECT count(*) FROM public.inspect_cleaning_record_events WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
  'Gerente consulta eventos de higienização com organização suspensa');
 SELECT throws_ok(
- $ SELECT public.inspect_generate_cleaning_tasks('d7100000-0000-4000-8000-000000000001',clock_timestamp(),clock_timestamp()+interval '1 day') $,
+ $q$ SELECT public.inspect_generate_cleaning_tasks('d7100000-0000-4000-8000-000000000001',clock_timestamp(),clock_timestamp()+interval '1 day') $q$,
  '42501',NULL,'Organização suspensa bloqueia geração de tarefas de higienização');
 SELECT throws_ok(
- $ SELECT public.inspect_submit_cleaning_record((SELECT id FROM public.inspect_cleaning_tasks WHERE status='pending' LIMIT 1),'completed','Produto','Método','Teste',clock_timestamp(),false,NULL) $,
+ $q$ SELECT public.inspect_submit_cleaning_record((SELECT id FROM public.inspect_cleaning_tasks WHERE status='pending' LIMIT 1),'completed','Produto','Método','Teste',clock_timestamp(),false,NULL) $q$,
  '42501',NULL,'Organização suspensa bloqueia submissão de execução');
 SELECT throws_ok(
- $ SELECT public.inspect_correct_cleaning_record((SELECT id FROM public.inspect_cleaning_records LIMIT 1),'completed','Produto','Método','Correcção','Motivo') $,
+ $q$ SELECT public.inspect_correct_cleaning_record((SELECT id FROM public.inspect_cleaning_records LIMIT 1),'completed','Produto','Método','Correcção','Motivo') $q$,
  '42501',NULL,'Organização suspensa bloqueia correcção de execução');
 RESET ROLE;
 SET LOCAL ROLE authenticated;
@@ -514,13 +514,13 @@ SELECT ok((SELECT count(*) FROM public.inspect_cleaning_records WHERE establishm
 SELECT ok((SELECT count(*) FROM public.inspect_cleaning_record_events WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
  'Gerente consulta eventos de higienização com estabelecimento inactivo');
 SELECT throws_ok(
- $ SELECT public.inspect_generate_cleaning_tasks('d7100000-0000-4000-8000-000000000001',clock_timestamp(),clock_timestamp()+interval '1 day') $,
+ $q$ SELECT public.inspect_generate_cleaning_tasks('d7100000-0000-4000-8000-000000000001',clock_timestamp(),clock_timestamp()+interval '1 day') $q$,
  '42501',NULL,'Estabelecimento inactivo bloqueia geração de tarefas de higienização');
 SELECT throws_ok(
- $ SELECT public.inspect_submit_cleaning_record((SELECT id FROM public.inspect_cleaning_tasks WHERE status='pending' LIMIT 1),'completed','Produto','Método','Teste',clock_timestamp(),false,NULL) $,
+ $q$ SELECT public.inspect_submit_cleaning_record((SELECT id FROM public.inspect_cleaning_tasks WHERE status='pending' LIMIT 1),'completed','Produto','Método','Teste',clock_timestamp(),false,NULL) $q$,
  '42501',NULL,'Estabelecimento inactivo bloqueia submissão de execução');
 SELECT throws_ok(
- $ SELECT public.inspect_correct_cleaning_record((SELECT id FROM public.inspect_cleaning_records LIMIT 1),'completed','Produto','Método','Correcção','Motivo') $,
+ $q$ SELECT public.inspect_correct_cleaning_record((SELECT id FROM public.inspect_cleaning_records LIMIT 1),'completed','Produto','Método','Correcção','Motivo') $q$,
  '42501',NULL,'Estabelecimento inactivo bloqueia correcção de execução');
 RESET ROLE;
 SET LOCAL ROLE authenticated;
