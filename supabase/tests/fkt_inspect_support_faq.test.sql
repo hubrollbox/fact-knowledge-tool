@@ -26,9 +26,9 @@ SELECT ok(
 
 SELECT is(
   (SELECT count(*)::integer FROM public.fkt_support_faq
-   WHERE module='inspect' AND is_published) >= 12,
+   WHERE module='inspect' AND is_published) >= 9,
   true,
-  'at least twelve Inspect FAQs cover the approved digital HACCP scope'
+  'at least nine published Inspect FAQs cover the currently available scope; future capabilities remain unpublished'
 );
 
 SELECT ok(
