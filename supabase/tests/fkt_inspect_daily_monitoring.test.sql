@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(40);
+SELECT plan(55);
 
 SELECT ok(to_regclass('public.inspect_monitoring_controls') IS NOT NULL,'Tabela de controlos existe');
 SELECT ok(to_regclass('public.inspect_monitoring_assignments') IS NOT NULL,'Tabela de atribuições existe');
@@ -249,6 +249,87 @@ SELECT is(
    WHERE establishment_id='d7100000-0000-4000-8000-000000000001' AND event_type='corrected' ORDER BY occurred_at DESC LIMIT 1),
  'deviation', 'A correcção reavalia o resultado contra o parâmetro'
 );
+RESET ROLE;
+
+
+-- Issue #216: a historical monitoring assignment must not outlive the
+-- user's active Inspect staff role for SELECT access.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000005',true);
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_tasks
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001') > 0,
+ 'Colaborador activo y atribuído consulta tarefas');
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_records
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001') > 0,
+ 'Autor com função activa consulta os seus registos');
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_record_events
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001') > 0,
+ 'Autor com função activa consulta o histórico dos seus registos');
+RESET ROLE;
+
+-- The manager terminates the staff role. The temporal control assignment is
+-- intentionally retained to prove that it cannot restore SELECT access.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000003',true);
+SELECT lives_ok(
+ $q$ UPDATE public.inspect_establishment_memberships
+     SET valid_until=clock_timestamp()
+     WHERE inspect_organisation_id='c7100000-0000-4000-8000-000000000001'
+       AND establishment_id='d7100000-0000-4000-8000-000000000001'
+       AND user_id='a7100000-0000-4000-8000-000000000005'
+       AND role='staff' AND valid_until IS NULL $q$,
+ 'Gerente termina a função Inspect do colaborador');
+SELECT is(
+ (SELECT count(*) FROM public.inspect_establishment_memberships
+  WHERE establishment_id='d7100000-0000-4000-8000-000000000001'
+    AND user_id='a7100000-0000-4000-8000-000000000005'
+    AND role='staff' AND valid_until IS NOT NULL),
+ 1::bigint,'A função do colaborador fica terminada');
+SELECT is(
+ (SELECT count(*) FROM public.inspect_monitoring_assignments
+  WHERE establishment_id='d7100000-0000-4000-8000-000000000001'
+    AND user_id='a7100000-0000-4000-8000-000000000005'
+    AND valid_until IS NULL),
+ 1::bigint,'A atribuição temporal permanece activa para testar a revogação efectiva');
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000005',true);
+SELECT is((SELECT count(*) FROM public.inspect_monitoring_tasks
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001'),0::bigint,
+ 'Após terminar a função, o colaborador deixa de consultar tarefas');
+SELECT is((SELECT count(*) FROM public.inspect_monitoring_records
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001'),0::bigint,
+ 'Após terminar a função, o autor deixa de consultar registos');
+SELECT is((SELECT count(*) FROM public.inspect_monitoring_record_events
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001'),0::bigint,
+ 'Após terminar a função, o autor deixa de consultar eventos');
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000003',true);
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_tasks
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001') > 0,
+ 'Gerente mantém acesso de gestão às tarefas');
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_records
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001') > 0,
+ 'Gerente mantém acesso de gestão aos registos');
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_record_events
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001') > 0,
+ 'Gerente mantém acesso de gestão aos eventos');
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000004',true);
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_tasks
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001') > 0,
+ 'Responsável HACCP mantém acesso de gestão às tarefas');
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_records
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001') > 0,
+ 'Responsável HACCP mantém acesso de gestão aos registos');
+SELECT ok((SELECT count(*) FROM public.inspect_monitoring_record_events
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001') > 0,
+ 'Responsável HACCP mantém acesso de gestão aos eventos');
 RESET ROLE;
 
 SELECT * FROM finish();
