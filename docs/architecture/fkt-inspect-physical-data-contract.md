@@ -278,8 +278,17 @@ A validação dos perigos, limites, frequências, métodos, prazos e campos de r
 
 ## 14. Estado físico confirmado após a Fase 3 — 28/11/2026
 
-As tabelas de carteira `inspect_organisations`, `inspect_parties`, `inspect_clients`, `inspect_establishments` e `inspect_client_establishments` existem na BD remota única. A migração remota está registada no histórico Supabase como `20261128193443_fkt_inspect_portfolio_permissions`; no repositório, o SQL correspondente está versionado como `20261128184957_fkt_inspect_portfolio_permissions.sql`. **Esta divergência de versões ainda precisa de reconciliação documental e técnica**: antes de qualquer `db push` ou nova sincronização, comparar o SQL aplicado com o ficheiro versionado e alinhar o histórico sem reaplicar a migração. Não assumir equivalência apenas pelo nome.
+As tabelas de carteira `inspect_organisations`, `inspect_parties`, `inspect_clients`, `inspect_establishments` e `inspect_client_establishments` existem na BD remota única. A migração remota está registada no histórico Supabase como `20261128193443_fkt_inspect_portfolio_permissions`; no repositório, o SQL correspondente está agora versionado com o mesmo timestamp: `20261128193443_fkt_inspect_portfolio_permissions.sql`. O SQL foi recuperado do histórico remoto e comparado com o ficheiro anterior após normalização de comentários e espaços; os statements são integralmente equivalentes. O nome antigo `20261128184957` foi removido por não corresponder a uma migração remota independente. Não foi executado `migration repair`, `db push` nem qualquer alteração à BD remota.
 
 A carteira tem RLS activa nas cinco tabelas; `authenticated` tem grants limitados por tabela/coluna, sujeitos a RLS; `anon`/`PUBLIC` não têm acesso; não há DELETE directo.
 
 O domínio operacional descrito nas secções anteriores continua por criar. Não inferir que o dicionário já corresponde ao schema remoto. A implementação física depende do trabalho técnico da issue #175, da validação operacional #176 para parâmetros concretos e de migrações/testes locais/CI por fase. Não aplicar novas migrações remotas sem revisão e autorização explícita.
+
+
+### Reconciliação confirmada — 29/11/2026
+
+- Histórico remoto: `20261128193443 / fkt_inspect_portfolio_permissions`.
+- Ficheiro canónico: `supabase/migrations/20261128193443_fkt_inspect_portfolio_permissions.sql`.
+- SQL recuperado do histórico remoto e comparado com o ficheiro anterior: equivalência integral após normalização de comentários e whitespace.
+- Catálogo remoto: RLS activa nas cinco tabelas; grants de tabela apenas SELECT para `authenticated`; INSERT/UPDATE limitados por coluna; sem grants de tabela/coluna para `anon` ou `PUBLIC`; sem DELETE directo; 13 policies para `authenticated`.
+- Sem alterações ao histórico remoto e sem reaplicação da migração.
