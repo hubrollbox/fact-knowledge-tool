@@ -267,7 +267,7 @@ SELECT ok(
          AND length(content_hash) = 64
          AND content_hash !~ '[^0-9a-f]'
   FROM public.inspect_food_safety_plan_versions WHERE version_number=1),
- $A aprovacao guarda actor, datas, snapshot e hash SHA-256$
+ $label$A aprovacao guarda actor, datas, snapshot e hash SHA-256$label$
 );
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_haccp_version_events WHERE plan_version_id =
