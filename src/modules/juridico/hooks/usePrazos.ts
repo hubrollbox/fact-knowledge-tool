@@ -102,10 +102,15 @@ export function useConfirmarCalculoPrazo(processoId: string) {
       const { data: auth, error: authError } = await supabase.auth.getUser();
       if (authError) throw authError;
       if (!auth.user) throw new Error('Sessão não autenticada');
+      const { data: current, error: currentError } = await supabase.from('juridico_prazos')
+        .select('data_limite_proposta').eq('id', id).eq('processo_id', processoId)
+        .eq('origem_tipo', 'calculo_externo').eq('estado_validacao', 'por_validar').maybeSingle();
+      if (currentError) throw currentError;
+      if (!current?.data_limite_proposta) throw new Error('Não existe uma data proposta por validar');
       const { data, error } = await supabase.from('juridico_prazos')
         .update({
           estado_validacao: 'confirmado',
-          data_limite: (await supabase.from('juridico_prazos').select('data_limite_proposta').eq('id', id).eq('processo_id', processoId).single()).data?.data_limite_proposta ?? undefined,
+          data_limite: current.data_limite_proposta,
           validado_por: auth.user.id,
           validado_em: new Date().toISOString(),
         })
