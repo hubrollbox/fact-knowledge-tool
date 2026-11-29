@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useFactos, useConclusaoEventos, usePartes, useQuestoes, useQuestaoFactos } from '../hooks/useFIRAC';
+import { useFactos, useConclusaoEventos, usePartes, useQuestoes, useQuestaoFactos, useQuestaoFontes, useFactosDocumentos, useAplicacoes, useAplicacaoFactos, useAplicacaoFontes, useConclusoes } from '../hooks/useFIRAC';
 import { useDocumentos } from '../hooks/useDocumentos';
 import { usePrazos } from '../hooks/usePrazos';
 import { useActosProcessuais } from '../hooks/useActosProcessuais';
@@ -47,6 +47,12 @@ export function CronologiaTab({ processoId }: { processoId: string }) {
   const partesQuery = usePartes(processoId);
   const questoesQuery = useQuestoes(processoId);
   const questaoFactosQuery = useQuestaoFactos(processoId);
+  const questaoFontesQuery = useQuestaoFontes(processoId);
+  const factosDocumentosQuery = useFactosDocumentos(processoId);
+  const aplicacoesQuery = useAplicacoes(processoId);
+  const aplicacaoFactosQuery = useAplicacaoFactos(processoId);
+  const aplicacaoFontesQuery = useAplicacaoFontes(processoId);
+  const conclusoesQuery = useConclusoes(processoId);
 
   const [filterQuestion, setFilterQuestion] = useState('all');
   const [filterPerson, setFilterPerson] = useState('all');
@@ -54,7 +60,7 @@ export function CronologiaTab({ processoId }: { processoId: string }) {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
 
-  const queries = [factosQuery, documentosQuery, prazosQuery, eventosQuery, actosQuery, partesQuery, questoesQuery, questaoFactosQuery];
+  const queries = [factosQuery, documentosQuery, prazosQuery, eventosQuery, actosQuery, partesQuery, questoesQuery, questaoFactosQuery, questaoFontesQuery, factosDocumentosQuery, aplicacoesQuery, aplicacaoFactosQuery, aplicacaoFontesQuery, conclusoesQuery];
   const items = useMemo(() => {
     const linksByFact = new Map<string, string[]>();
     (questaoFactosQuery.data ?? []).forEach(link => {
@@ -102,6 +108,30 @@ export function CronologiaTab({ processoId }: { processoId: string }) {
     return true;
   });
   const statuses = [...new Set(items.map(item => item.status).filter((value): value is string => !!value))].sort();
+  const gaps = useMemo(() => {
+    const questionFacts = questaoFactosQuery.data ?? [];
+    const questionSources = questaoFontesQuery.data ?? [];
+    const factDocuments = factosDocumentosQuery.data ?? [];
+    const applications = aplicacoesQuery.data ?? [];
+    const applicationFacts = aplicacaoFactosQuery.data ?? [];
+    const applicationSources = aplicacaoFontesQuery.data ?? [];
+    const findings: { id: string; label: string; detail: string }[] = [];
+    (questoesQuery.data ?? []).forEach(question => {
+      if (!questionFacts.some(link => link.questao_id === question.id)) findings.push({ id: 'question-fact-' + question.id, label: 'Questão sem factos associados', detail: question.titulo });
+      if (!questionSources.some(link => link.questao_id === question.id)) findings.push({ id: 'question-source-' + question.id, label: 'Questão sem fontes associadas', detail: question.titulo });
+    });
+    (factosQuery.data ?? []).forEach(fact => {
+      if (!factDocuments.some(link => link.facto_id === fact.id)) findings.push({ id: 'fact-document-' + fact.id, label: 'Facto sem documento associado', detail: fact.descricao });
+    });
+    applications.forEach(application => {
+      if (!applicationFacts.some(link => link.aplicacao_id === application.id)) findings.push({ id: 'application-fact-' + application.id, label: 'Aplicação sem factos associados', detail: application.raciocinio || 'Aplicação registada sem raciocínio descrito' });
+      if (!applicationSources.some(link => link.aplicacao_id === application.id)) findings.push({ id: 'application-source-' + application.id, label: 'Aplicação sem fontes associadas', detail: application.raciocinio || 'Aplicação registada sem raciocínio descrito' });
+    });
+    (conclusoesQuery.data ?? []).forEach(conclusion => {
+      if (!applications.some(application => application.id === conclusion.aplicacao_id)) findings.push({ id: 'conclusion-application-' + conclusion.id, label: 'Conclusão sem aplicação do direito associada', detail: 'Versão ' + conclusion.versao });
+    });
+    return findings;
+  }, [questoesQuery.data, questaoFactosQuery.data, questaoFontesQuery.data, factosQuery.data, factosDocumentosQuery.data, aplicacoesQuery.data, aplicacaoFactosQuery.data, aplicacaoFontesQuery.data, conclusoesQuery.data]);
   const resetFilters = () => {
     setFilterQuestion('all'); setFilterPerson('all'); setFilterStatus('all'); setDateFrom(''); setDateTo('');
   };
@@ -120,6 +150,21 @@ export function CronologiaTab({ processoId }: { processoId: string }) {
         <p className="text-sm text-muted-foreground">Factos, documentos, actos processuais, prazos e eventos de revisão. As datas do acontecimento/documento/acto são distintas da data de registo sempre que ambas existem.</p>
       </CardHeader>
       <CardContent className="space-y-4">
+        <section aria-label="Verificações de completude" className="rounded-md border p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold">Verificações de completude</h3>
+            <Badge variant={gaps.length ? 'secondary' : 'outline'}>{gaps.length} ligações em falta</Badge>
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">Verificações estruturais dos registos. A ausência de uma ligação não prova falta de prova nem determina a validade jurídica de uma conclusão.</p>
+          {gaps.length ? (
+            <ul className="mt-3 space-y-2">{gaps.map(gap => (
+              <li key={gap.id} className="rounded-sm border-l-2 border-muted-foreground/30 pl-3">
+                <p className="text-xs font-medium">{gap.label}</p>
+                <p className="text-xs text-muted-foreground">{gap.detail}</p>
+              </li>
+            ))}</ul>
+          ) : <p className="mt-3 text-xs text-muted-foreground">Não foram detectadas estas lacunas de associação nos registos actuais.</p>}
+        </section>
         <section aria-label="Filtros da cronologia" className="grid gap-3 rounded-md border p-3 sm:grid-cols-2 lg:grid-cols-5">
           <div className="space-y-1"><Label>Questão</Label>
             <Select value={filterQuestion} onValueChange={setFilterQuestion}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todas as questões</SelectItem>{(questoesQuery.data ?? []).map(q => <SelectItem key={q.id} value={q.id}>{q.titulo}</SelectItem>)}</SelectContent></Select>
