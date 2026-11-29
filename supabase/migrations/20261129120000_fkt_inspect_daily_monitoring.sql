@@ -179,7 +179,7 @@ BEGIN
    WHERE id=NEW.plan_version_id AND plan_id=NEW.plan_id
      AND inspect_organisation_id=NEW.inspect_organisation_id
      AND establishment_id=NEW.establishment_id;
-  IF v_status IS DISTINCT FROM 'published' THEN
+  IF TG_OP='INSERT' AND v_status IS DISTINCT FROM 'published' THEN
     RAISE EXCEPTION 'Os controlos operacionais exigem uma versão HACCP publicada' USING ERRCODE='check_violation';
   END IF;
   IF TG_OP='UPDATE' AND (
@@ -241,6 +241,10 @@ BEGIN
     SELECT mc.*, cp.parameter_name,cp.comparison_operator,cp.lower_value,cp.upper_value,
            cp.text_value,cp.unit_code,cp.limit_class,cp.source_reference,cp.source_version
     FROM public.inspect_monitoring_controls mc
+    JOIN public.inspect_food_safety_plan_versions v
+      ON v.id=mc.plan_version_id AND v.plan_id=mc.plan_id
+     AND v.inspect_organisation_id=mc.inspect_organisation_id
+     AND v.establishment_id=mc.establishment_id AND v.status='published'
     JOIN public.inspect_control_parameters cp
       ON cp.id=mc.control_parameter_id AND cp.inspect_organisation_id=mc.inspect_organisation_id
      AND cp.establishment_id=mc.establishment_id AND cp.plan_id=mc.plan_id
