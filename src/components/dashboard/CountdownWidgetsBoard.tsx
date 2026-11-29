@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus, TimerReset } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { toast } from '@/hooks/use-toast';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { Button } from '@/components/ui/button';
@@ -42,13 +43,23 @@ export function CountdownWidgetsBoard() {
   const loadEvents = useCallback(async () => {
     if (!workspace?.id) { setEvents([]); setLoading(false); return; }
     setLoading(true);
-    const { data } = await supabase
-      .from('countdown_events')
-      .select('id, title, target_date, settings')
-      .eq('workspace_id', workspace.id)
-      .order('target_date', { ascending: true });
-    setEvents((data as unknown as CountdownEvent[] | null) ?? []);
-    setLoading(false);
+    try {
+      const { data, error } = await supabase
+        .from('countdown_events')
+        .select('id, title, target_date, settings')
+        .eq('workspace_id', workspace.id)
+        .order('target_date', { ascending: true });
+      if (error) throw error;
+      setEvents((data as unknown as CountdownEvent[] | null) ?? []);
+    } catch (error) {
+      toast({
+        title: 'Não foi possível carregar as contagens',
+        description: error instanceof Error ? error.message : 'Tente novamente.',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoading(false);
+    }
   }, [workspace?.id]);
 
   useEffect(() => {
@@ -91,21 +102,43 @@ export function CountdownWidgetsBoard() {
       },
     };
 
-    if (editingId) {
-      await supabase.from('countdown_events').update(payload).eq('id', editingId).eq('workspace_id', workspace.id);
-    } else {
-      await supabase.from('countdown_events').insert(payload);
-    }
+    try {
+      const result = editingId
+        ? await supabase.from('countdown_events').update(payload).eq('id', editingId).eq('workspace_id', workspace.id)
+        : await supabase.from('countdown_events').insert(payload);
+      if (result.error) throw result.error;
 
-    setOpen(false);
-    resetForm();
-    void loadEvents();
+      setOpen(false);
+      resetForm();
+      toast({ title: editingId ? 'Contagem actualizada' : 'Contagem criada' });
+      void loadEvents();
+    } catch (error) {
+      toast({
+        title: 'Não foi possível guardar a contagem',
+        description: error instanceof Error ? error.message : 'Tente novamente.',
+        variant: 'destructive',
+      });
+    }
   };
 
   const removeEvent = async (event: CountdownEvent) => {
     if (!workspace?.id || !canWrite) return;
-    await supabase.from('countdown_events').delete().eq('id', event.id).eq('workspace_id', workspace.id);
-    setEvents((prev) => prev.filter((item) => item.id !== event.id));
+    try {
+      const { error } = await supabase
+        .from('countdown_events')
+        .delete()
+        .eq('id', event.id)
+        .eq('workspace_id', workspace.id);
+      if (error) throw error;
+      setEvents((prev) => prev.filter((item) => item.id !== event.id));
+      toast({ title: 'Contagem eliminada' });
+    } catch (error) {
+      toast({
+        title: 'Não foi possível eliminar a contagem',
+        description: error instanceof Error ? error.message : 'Tente novamente.',
+        variant: 'destructive',
+      });
+    }
   };
 
   const variants = useMemo(() => ['hero', 'medium', 'compact'] as const, []);
