@@ -358,7 +358,7 @@ A primeira fatia física implementa as seguintes tabelas:
 
 A migração acrescenta chaves únicas compostas para provar que o parâmetro pertence à mesma medida e versão do controlo e que o registo pertence à mesma tarefa/controlo. A geração é feita por `inspect_generate_monitoring_tasks`, com janela máxima de 14 dias e limite de 5000 tarefas por chamada. A submissão é feita por `inspect_submit_monitoring_record`; a correcção é feita por `inspect_correct_monitoring_record` e cria evento sem alterar o registo original.
 
-A primeira implementação suporta frequências recorrentes em minutos, horas, dias e semanas. Não cria tarefas por evento. Não inclui ainda higienização, alertas, desvios/NC ou relatórios. A migração permanece em revisão na PR #208 e não está aplicada à BD remota.
+A implementação inicial suporta frequências recorrentes em minutos, horas, dias e semanas. Não cria tarefas por evento. A PR #208 foi integrada na main; a migração de monitorização ainda não foi aplicada à BD remota.
 
 
 ## 18. Primeira implementação de higienização — PR #210
