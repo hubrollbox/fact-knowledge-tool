@@ -172,3 +172,30 @@ COMMENT ON TABLE public.inspect_suppliers IS 'Fornecedores associados a um estab
 COMMENT ON TABLE public.inspect_food_products IS 'Catálogo operacional de produtos alimentares; não substitui rotulagem ou documentação do fornecedor.';
 COMMENT ON TABLE public.inspect_receipts IS 'Cabeçalho de recepção alimentar com autoria e estado agregado.';
 COMMENT ON TABLE public.inspect_receipt_items IS 'Linhas de recepção; aceitação/rejeição individual, medições opcionais e evidência referenciada.';
+
+-- Serialize line creation against receipt finalisation. The same header row is
+-- locked by inspect_finalize_receipt(), so an insert either precedes the final
+-- snapshot or observes the committed final state and is rejected.
+CREATE OR REPLACE FUNCTION private.inspect_guard_receipt_item_draft()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
+AS $function$
+DECLARE r public.inspect_receipts%ROWTYPE;
+BEGIN
+ SELECT * INTO r FROM public.inspect_receipts
+ WHERE id=NEW.receipt_id
+  AND inspect_organisation_id=NEW.inspect_organisation_id
+  AND establishment_id=NEW.establishment_id
+ FOR UPDATE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Recepção não encontrada' USING ERRCODE='P0002'; END IF;
+ IF NOT private.inspect_has_active_establishment_role(
+  r.inspect_organisation_id,r.establishment_id,ARRAY['manager','haccp_responsible']::text[]
+ ) THEN RAISE EXCEPTION 'Sem competência para alterar linhas da recepção' USING ERRCODE='42501'; END IF;
+ IF r.overall_status<>'pending_review' THEN
+  RAISE EXCEPTION 'Não é possível adicionar linhas a uma recepção finalizada' USING ERRCODE='check_violation';
+ END IF;
+ RETURN NEW;
+END;
+$function$;
+REVOKE ALL ON FUNCTION private.inspect_guard_receipt_item_draft() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER inspect_receipt_items_draft_guard BEFORE INSERT ON public.inspect_receipt_items
+ FOR EACH ROW EXECUTE FUNCTION private.inspect_guard_receipt_item_draft();
