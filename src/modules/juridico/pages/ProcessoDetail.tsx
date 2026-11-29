@@ -413,7 +413,7 @@ function PrazosTab({ prazos, processoId }: { prazos: any[]; processoId: string }
         ) : (
           <div className="space-y-2">
             {prazos.map((prazo) => (
-              <div key={prazo.id} className="flex flex-col gap-3 rounded-md border p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+              <div id={`prazo-${prazo.id}`} key={prazo.id} className="flex flex-col gap-3 rounded-md border p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
                   <p className="font-medium">{prazo.descricao}</p>
                   {prazo.notas && <p className="text-xs text-muted-foreground">{prazo.notas}</p>}
