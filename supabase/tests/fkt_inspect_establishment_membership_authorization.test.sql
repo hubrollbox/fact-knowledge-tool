@@ -250,7 +250,7 @@ WHERE workspace_id='b1000000-0000-4000-8000-000000000001';
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000005',true);
 SELECT ok(NOT private.inspect_has_active_establishment_role(
- (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001')),ARRAY['manager']::text[])),
+ (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001')),ARRAY['manager']::text[]),
  'Suspensão bloqueia autorização operacional do gerente');
 SELECT ok(private.inspect_can_read_establishment_history(
  (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'))),
@@ -265,7 +265,7 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000006',true);
 SELECT ok(NOT private.inspect_has_active_establishment_role(
- (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001')),ARRAY['staff']::text[])),
+ (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001')),ARRAY['staff']::text[]),
  'Suspensão bloqueia acesso operacional do colaborador');
 SELECT ok(NOT private.inspect_can_read_establishment_history(
  (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'))),
@@ -282,7 +282,7 @@ WHERE workspace_id='b1000000-0000-4000-8000-000000000001';
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000005',true);
 SELECT ok(NOT private.inspect_has_active_establishment_role(
- (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001')),ARRAY['manager']::text[])),
+ (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001')),ARRAY['manager']::text[]),
  'Arquivo da organização bloqueia autorização operacional do gerente');
 SELECT ok(private.inspect_can_read_establishment_history(
  (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'))),
@@ -297,7 +297,7 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000006',true);
 SELECT ok(NOT private.inspect_has_active_establishment_role(
- (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001')),ARRAY['staff']::text[])),
+ (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001')),ARRAY['staff']::text[]),
  'Arquivo da organização bloqueia acesso operacional do colaborador');
 SELECT ok(NOT private.inspect_can_read_establishment_history(
  (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'))),
@@ -314,7 +314,7 @@ WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000005',true);
 SELECT ok(NOT private.inspect_has_active_establishment_role(
- (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001')),ARRAY['manager']::text[])),
+ (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001')),ARRAY['manager']::text[]),
  'Inactivação do estabelecimento bloqueia autorização operacional do gerente');
 SELECT ok(private.inspect_can_read_establishment_history(
  (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'))),
@@ -329,7 +329,7 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000006',true);
 SELECT ok(NOT private.inspect_has_active_establishment_role(
- (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001')),ARRAY['staff']::text[])),
+ (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001')),ARRAY['staff']::text[]),
  'Estabelecimento inactivo bloqueia acesso operacional do colaborador');
 SELECT ok(NOT private.inspect_can_read_establishment_history(
  (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'))),
@@ -346,7 +346,7 @@ WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000005',true);
 SELECT ok(NOT private.inspect_has_active_establishment_role(
- (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001')),ARRAY['manager']::text[])),
+ (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001')),ARRAY['manager']::text[]),
  'Arquivo do estabelecimento bloqueia autorização operacional do gerente');
 SELECT ok(private.inspect_can_read_establishment_history(
  (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'))),
@@ -361,7 +361,7 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000006',true);
 SELECT ok(NOT private.inspect_has_active_establishment_role(
- (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001')),ARRAY['staff']::text[])),
+ (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001')),ARRAY['staff']::text[]),
  'Arquivo do estabelecimento bloqueia acesso operacional do colaborador');
 SELECT ok(NOT private.inspect_can_read_establishment_history(
  (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),(SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'))),
