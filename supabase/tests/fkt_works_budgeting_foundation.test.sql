@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(39);
+SELECT plan(52);
 
 SELECT has_table('public','obras_taxas_iva','VAT configuration table exists');
 SELECT has_table('public','obras_perfis_profissionais','Per-work professional profiles exist');
@@ -149,6 +149,80 @@ SELECT ok(EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablen
 SELECT ok(EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='obras_taxas_iva'
  AND policyname='obras_taxas_iva_global_admin_write'),
  'Only global admins can manage VAT definitions');
+
+
+-- Transactional RPC surface and server-side exact-decimal calculation.
+SELECT ok(has_function_privilege(
+  'authenticated',
+  'public.works_create_budget(uuid,uuid,text,text,text,text,uuid,jsonb)',
+  'EXECUTE'
+), 'Authenticated users can invoke the budget creation wrapper');
+SELECT ok(NOT has_function_privilege(
+  'anon',
+  'public.works_create_budget(uuid,uuid,text,text,text,text,uuid,jsonb)',
+  'EXECUTE'
+), 'Anonymous users cannot invoke budget creation');
+SELECT ok(has_function_privilege(
+  'authenticated',
+  'private.works_create_budget(uuid,uuid,text,text,text,text,uuid,jsonb)',
+  'EXECUTE'
+), 'The private transactional implementation is executable by authenticated callers');
+SELECT ok(NOT has_function_privilege(
+  'authenticated',
+  'private.works_calculate_budget_line(text,numeric,text,numeric,numeric,text,numeric,text,numeric)',
+  'EXECUTE'
+), 'The internal calculation helper is not directly executable by authenticated callers');
+
+SELECT is((
+  SELECT base_tributavel FROM private.works_calculate_budget_line(
+    'quantidade', 2, 'un', 50, NULL, NULL, NULL, 'sem_iva', 23
+  )
+), 100.00::numeric, 'VAT-exclusive line preserves taxable base');
+SELECT is((
+  SELECT valor_iva FROM private.works_calculate_budget_line(
+    'quantidade', 2, 'un', 50, NULL, NULL, NULL, 'sem_iva', 23
+  )
+), 23.00::numeric, 'VAT-exclusive line calculates VAT');
+SELECT is((
+  SELECT total_com_iva FROM private.works_calculate_budget_line(
+    'quantidade', 2, 'un', 50, NULL, NULL, NULL, 'sem_iva', 23
+  )
+), 123.00::numeric, 'VAT-exclusive line calculates gross total');
+SELECT is((
+  SELECT base_tributavel FROM private.works_calculate_budget_line(
+    'quantidade', 1, 'un', 123, NULL, NULL, NULL, 'com_iva', 23
+  )
+), 100.00::numeric, 'VAT-inclusive line extracts taxable base');
+SELECT is((
+  SELECT total_com_iva FROM private.works_calculate_budget_line(
+    'quantidade', 1, 'un', 123, NULL, NULL, NULL, 'com_iva', 23
+  )
+), 123.00::numeric, 'VAT-inclusive line preserves entered gross total');
+SELECT is((
+  SELECT base_tributavel FROM private.works_calculate_budget_line(
+    'quantidade', 1, 'un', 100, NULL, 'percentagem', 10, 'sem_iva', 23
+  )
+), 90.00::numeric, 'Percentage discount is applied before VAT');
+SELECT is((
+  SELECT total_com_iva FROM private.works_calculate_budget_line(
+    'quantidade', 1, 'un', 100, NULL, 'valor', 5, 'sem_iva', 23
+  )
+), 116.85::numeric, 'Fixed discount is applied before VAT');
+SELECT is((
+  SELECT total_com_iva FROM private.works_calculate_budget_line(
+    'verba_global', NULL, NULL, NULL, 100, NULL, NULL, 'sem_iva', 23
+  )
+), 123.00::numeric, 'Global lump-sum line calculates correctly');
+SELECT is((
+  SELECT valor_desconto FROM private.works_calculate_budget_line(
+    'quantidade', 1, 'un', 0.05, NULL, 'percentagem', 10, 'sem_iva', 23
+  )
+), 0.01::numeric, 'Half-up rounding is applied at the line discount');
+SELECT is((
+  SELECT total_com_iva FROM private.works_calculate_budget_line(
+    'quantidade', 1, 'un', 0.05, NULL, 'percentagem', 10, 'sem_iva', 23
+  )
+), 0.05::numeric, 'Line total is the sum of rounded taxable base and VAT');
 
 SELECT * FROM finish();
 ROLLBACK;
