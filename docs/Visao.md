@@ -66,7 +66,7 @@ Os restantes perfis só podem consultar ou alterar informação dentro do âmbit
 
 O privilégio global deve ser reconhecido e aplicado no servidor e nas políticas de acesso à base de dados. A interface não pode ser o único mecanismo de autorização. As operações administrativas devem produzir registos de auditoria que identifiquem, pelo menos, o autor, a data, a operação e o alvo.
 
-**Estado:** esta secção regista um requisito de produto e arquitetura. Não constitui prova de que a administração global esteja integralmente implementada, nem de que todos os módulos e operações já estejam cobertos. A implementação e a validação devem ser verificadas no código, nas políticas RLS e com contas de teste distintas.
+**Estado:** a primeira fase da administração global está implementada na branch `feat/global-admin-console-foundation` e em revisão no PR #201. Inclui uma consola autónoma em `/admin`, independente de workspace/módulo, consulta e gestão de Administradores Globais, bloqueio no servidor à remoção do último administrador e histórico append-only das operações de adição/remoção. As RPCs privilegiadas residem no schema privado e são expostas por wrappers `SECURITY INVOKER` com grants explícitos. Foi acrescentada uma vista global apenas de leitura das contas e workspaces, com módulo, responsável, datas e contagens de associações. Ainda não permite alterar utilizadores comuns, workspaces ou subscrições, nem concede acesso transversal a documentos, processos, ocorrências ou outros registos operacionais dos módulos. A validação de CI e pgTAP e os testes comportamentais com contas distintas são condições para aprovação; não foi aplicada qualquer migração à base de dados remota.
 
 ### 3.4. Método de trabalho comum
 
