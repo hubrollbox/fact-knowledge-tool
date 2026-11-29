@@ -1,6 +1,6 @@
 # FKT — Arquitectura de navegação mobile first
 
-Estado: proposta de arquitectura para implementação  
+Estado: arquitectura implementada em ramo de trabalho; validação funcional e visual pendente  
 Âmbito: FKT Core, Works, Lex, Vet, Dev e Inspect  
 Princípio: simplificar a navegação sem remover funcionalidades nem alterar permissões ou regras de negócio.
 
@@ -32,12 +32,11 @@ Quando um módulo não tem um segundo destino operacional claro, não se inventa
 
 Concentra opções transversais e secundárias:
 
-- Alterar módulo activo.
-- Analytics.
-- Ajuda e suporte.
-- Perfil.
-- Preferência de tema, se mantida.
-- Terminar sessão.
+- Dossiers, Conhecimento e Gestão (áreas transversais do Core).
+- Formulários, quando o módulo activo é Works.
+- Módulos (inclui a alteração do módulo activo).
+- Analytics e Ajuda e suporte.
+- Perfil, preferência de tema e terminar sessão.
 
 A lista deve mostrar o nome e o ícone de cada opção. Não usar ícones isolados como único identificador.
 
@@ -54,8 +53,8 @@ O mapeamento abaixo usa apenas rotas actualmente presentes em `src/App.tsx` e fu
 
 | Área | Destino principal | Atalho operacional mobile | Observações |
 |---|---|---|---|
-| Core | `/dashboard` | Nenhum definido | Analytics, módulos, suporte e perfil ficam em «Mais». |
-| Works | `/obras` | `/obras/acoes` | Formulários ficam em «Mais»; confirmar utilização real antes de promover. |
+| Core | `/dashboard` | Nenhum definido | Dossiers, Conhecimento, Gestão, Analytics, Módulos e suporte ficam em «Mais». |
+| Works | `/obras` | `/obras/acoes` | Formulários ficam em «Mais». |
 | Lex | `/juridico` | Nenhum definido | A lista de processos e a criação já estão no dashboard; prazos urgentes são informação contextual, não uma rota. |
 | Vet | `/canil` | `/canil/agenda` | Animais e alertas estão no dashboard; não criar atalhos para rotas de detalhe. |
 | Dev | `/dev` | Nenhum definido | O dashboard já apresenta projectos activos e ADRs recentes. Criar projecto continua a ser uma acção contextual. |
@@ -92,9 +91,10 @@ A selecção do módulo, perfil, tema e sessão passam para «Mais». Não dupli
 - Works acrescenta uma barra inferior própria; deve ser absorvida pelo modelo comum.
 - O botão de abertura do menu mobile está actualmente oculto em Works, apesar de existir o drawer.
 - O cabeçalho inclui actualmente selecção de módulo em desktop, pesquisa e alertas; o tema só é apresentado em desktop.
-- O menu lateral apresenta Dashboard, Módulos, Analytics e Ajuda e acrescenta o módulo activo.
-- Inspect usa `AppLayout` dentro do seu dashboard e as rotas de estabelecimento/HACCP devem ser verificadas para garantir que conservam o mesmo shell.
-- Algumas rotas comuns (por exemplo, dossiers, conhecimento e gestão) não estão actualmente envolvidas por `AppLayout`; a sua integração no shell deve ser feita numa fase própria, após confirmar os fluxos e evitar layouts duplicados.
+- A navegação secundária inclui Dossiers, Conhecimento e Gestão, porque são rotas transversais do Core e não devem ficar acessíveis apenas por ligações contextuais.
+- Works mantém Formulários no menu secundário, enquanto Ações permanece como atalho operacional.
+- As rotas de configuração do estabelecimento e do editor HACCP do Inspect envolvem o conteúdo com `ProtectedRoute` e `AppLayout` nos próprios componentes; não devem receber um segundo shell em `src/App.tsx`.
+- As rotas de relatórios de Works e Lex não envolvem actualmente o conteúdo com `AppLayout`; devem ser verificadas separadamente para decidir se precisam de navegação persistente ou se o fluxo de impressão/exportação justifica um layout próprio.
 
 ## 7. Critérios de aceitação
 
