@@ -1,4 +1,7 @@
 import { useMemo, useState } from 'react';
+import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { CalendarClock, FileText, Scale, Clock, Loader2, ScrollText, FilterX } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -62,6 +65,8 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
   const [filterStatus, setFilterStatus] = useState('all');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+  const { workspace } = useModuloActivo();
+  const [creatingTaskFor, setCreatingTaskFor] = useState<string | null>(null);
 
   const queries = [factosQuery, documentosQuery, prazosQuery, eventosQuery, actosQuery, partesQuery, factosPartesQuery, questoesQuery, questaoFactosQuery, questaoFontesQuery, factosDocumentosQuery, aplicacoesQuery, aplicacaoFactosQuery, aplicacaoFontesQuery, conclusoesQuery];
   const items = useMemo(() => {
@@ -137,23 +142,53 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
     const applications = aplicacoesQuery.data ?? [];
     const applicationFacts = aplicacaoFactosQuery.data ?? [];
     const applicationSources = aplicacaoFontesQuery.data ?? [];
-    const findings: { id: string; label: string; detail: string }[] = [];
+    const findings: { id: string; label: string; detail: string; recordId: string }[] = [];
     (questoesQuery.data ?? []).forEach(question => {
-      if (!questionFacts.some(link => link.questao_id === question.id)) findings.push({ id: 'question-fact-' + question.id, label: 'Questão sem factos associados', detail: question.titulo });
-      if (!questionSources.some(link => link.questao_id === question.id)) findings.push({ id: 'question-source-' + question.id, label: 'Questão sem fontes associadas', detail: question.titulo });
+      if (!questionFacts.some(link => link.questao_id === question.id)) findings.push({ id: 'question-fact-' + question.id, label: 'Questão sem factos associados', detail: question.titulo, recordId: question.id });
+      if (!questionSources.some(link => link.questao_id === question.id)) findings.push({ id: 'question-source-' + question.id, label: 'Questão sem fontes associadas', detail: question.titulo, recordId: question.id });
     });
     (factosQuery.data ?? []).forEach(fact => {
-      if (!factDocuments.some(link => link.facto_id === fact.id)) findings.push({ id: 'fact-document-' + fact.id, label: 'Facto sem documento associado', detail: fact.descricao });
+      if (!factDocuments.some(link => link.facto_id === fact.id)) findings.push({ id: 'fact-document-' + fact.id, label: 'Facto sem documento associado', detail: fact.descricao, recordId: fact.id });
     });
     applications.forEach(application => {
-      if (!applicationFacts.some(link => link.aplicacao_id === application.id)) findings.push({ id: 'application-fact-' + application.id, label: 'Aplicação sem factos associados', detail: application.raciocinio || 'Aplicação registada sem raciocínio descrito' });
-      if (!applicationSources.some(link => link.aplicacao_id === application.id)) findings.push({ id: 'application-source-' + application.id, label: 'Aplicação sem fontes associadas', detail: application.raciocinio || 'Aplicação registada sem raciocínio descrito' });
+      if (!applicationFacts.some(link => link.aplicacao_id === application.id)) findings.push({ id: 'application-fact-' + application.id, label: 'Aplicação sem factos associados', detail: application.raciocinio || 'Aplicação registada sem raciocínio descrito', recordId: application.id });
+      if (!applicationSources.some(link => link.aplicacao_id === application.id)) findings.push({ id: 'application-source-' + application.id, label: 'Aplicação sem fontes associadas', detail: application.raciocinio || 'Aplicação registada sem raciocínio descrito', recordId: application.id });
     });
     (conclusoesQuery.data ?? []).forEach(conclusion => {
-      if (!applications.some(application => application.id === conclusion.aplicacao_id)) findings.push({ id: 'conclusion-application-' + conclusion.id, label: 'Conclusão sem aplicação do direito associada', detail: 'Versão ' + conclusion.versao });
+      if (!applications.some(application => application.id === conclusion.aplicacao_id)) findings.push({ id: 'conclusion-application-' + conclusion.id, label: 'Conclusão sem aplicação do direito associada', detail: 'Versão ' + conclusion.versao, recordId: conclusion.id });
     });
     return findings;
   }, [questoesQuery.data, questaoFactosQuery.data, questaoFontesQuery.data, factosQuery.data, factosDocumentosQuery.data, aplicacoesQuery.data, aplicacaoFactosQuery.data, aplicacaoFontesQuery.data, conclusoesQuery.data]);
+  const createInvestigationTask = async (gap: { id: string; label: string; detail: string; recordId: string }) => {
+    if (!workspace?.id || creatingTaskFor) return;
+    setCreatingTaskFor(gap.id);
+    const description = `Processo: ${processoId}\nLacuna: ${gap.id}\nRegisto: ${gap.detail}`;
+    try {
+      const existing = await supabase.from('core_tasks').select('id')
+        .eq('workspace_id', workspace.id).eq('related_module', 'juridico')
+        .eq('related_record_id', gap.recordId).eq('description', description).maybeSingle();
+      if (existing.error) throw existing.error;
+      if (existing.data) {
+        toast.info('Já existe uma tarefa para esta lacuna');
+        return;
+      }
+      const { error } = await supabase.from('core_tasks').insert({
+        workspace_id: workspace.id,
+        title: `Investigar: ${gap.label}`.slice(0, 180),
+        description,
+        priority: 'normal',
+        related_module: 'juridico',
+        related_record_id: gap.recordId,
+      });
+      if (error) throw error;
+      toast.success('Tarefa de investigação criada no FKT Core');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível criar a tarefa');
+    } finally {
+      setCreatingTaskFor(null);
+    }
+  };
+
   const resetFilters = () => {
     setFilterQuestion('all'); setFilterPerson('all'); setFilterStatus('all'); setDateFrom(''); setDateTo('');
   };
@@ -180,9 +215,14 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
           <p className="mt-1 text-xs text-muted-foreground">Verificações estruturais dos registos. A ausência de uma ligação não prova falta de prova nem determina a validade jurídica de uma conclusão.</p>
           {gaps.length ? (
             <ul className="mt-3 space-y-2">{gaps.map(gap => (
-              <li key={gap.id} className="rounded-sm border-l-2 border-muted-foreground/30 pl-3">
-                <p className="text-xs font-medium">{gap.label}</p>
-                <p className="text-xs text-muted-foreground">{gap.detail}</p>
+              <li key={gap.id} className="flex items-start justify-between gap-3 rounded-sm border-l-2 border-muted-foreground/30 pl-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-medium">{gap.label}</p>
+                  <p className="text-xs text-muted-foreground">{gap.detail}</p>
+                </div>
+                <Button type="button" size="sm" variant="outline" className="shrink-0" disabled={!workspace?.id || creatingTaskFor !== null} onClick={() => void createInvestigationTask(gap)}>
+                  {creatingTaskFor === gap.id ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : null}Criar tarefa
+                </Button>
               </li>
             ))}</ul>
           ) : <p className="mt-3 text-xs text-muted-foreground">Não foram detectadas estas lacunas de associação nos registos actuais.</p>}
@@ -249,7 +289,7 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
             })}
           </ol>
         )}
-        <p className="border-t pt-3 text-xs text-muted-foreground">Limitações conhecidas: documentos e prazos ainda não têm associação directa a intervenientes. As ligações a fontes são indirectas, através das questões jurídicas; a cronologia não determina suficiência probatória nem validade jurídica. A criação de tarefas a partir das lacunas aguarda a disponibilização efectiva da tabela core_tasks na BD principal.</p>
+        <p className="border-t pt-3 text-xs text-muted-foreground">Limitações conhecidas: documentos e prazos ainda não têm associação directa a intervenientes. As ligações a fontes são indirectas, através das questões jurídicas; a cronologia não determina suficiência probatória nem validade jurídica. As lacunas podem originar tarefas no FKT Core; a criação é manual e evita duplicados exactos no mesmo registo/processo.</p>
       </CardContent>
     </Card>
   );
