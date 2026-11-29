@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -15,6 +15,11 @@ import { Footer } from '@/components/layout/Footer';
 import { toast } from '@/hooks/use-toast';
 
 export default function ConfiguracaoInicial() {
+  const [searchParams] = useSearchParams();
+  const requestedNext = searchParams.get('next');
+  const nextPath = requestedNext && requestedNext.startsWith('/') && !requestedNext.startsWith('//') && !requestedNext.startsWith('/login') && !requestedNext.includes('\\')
+    ? requestedNext
+    : null;
   const { user, loading: authLoading } = useAuth();
   const { workspace, moduloSlug, isLoading, createWorkspace, isCreatingWorkspace, setModulo, isChanging } = useModuloActivo();
   const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
@@ -22,8 +27,8 @@ export default function ConfiguracaoInicial() {
   const [nome, setNome] = useState('');
   const [modulo, setModuloEscolhido] = useState<ModuloSlug | ''>('');
 
-  if (!authLoading && !user) return <Navigate to="/login" replace />;
-  if (!authLoading && !isLoading && workspace && moduloSlug) return <Navigate to={modulos.find(m => m.slug === moduloSlug)?.rotaPrincipal ?? '/dashboard'} replace />;
+  if (!authLoading && !user) return <Navigate to="/login?next=%2Fconfiguracao-inicial" replace />;
+  if (!authLoading && !isLoading && workspace && moduloSlug) return <Navigate to={nextPath ?? modulos.find(m => m.slug === moduloSlug)?.rotaPrincipal ?? '/dashboard'} replace />;
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -38,7 +43,7 @@ export default function ConfiguracaoInicial() {
       } else {
         await createWorkspace({ slug: modulo, name: nome.trim() || 'O meu espaço FKT' });
       }
-      navigate(modulos.find(m => m.slug === modulo)?.rotaPrincipal ?? '/dashboard', { replace: true });
+      navigate(nextPath ?? modulos.find(m => m.slug === modulo)?.rotaPrincipal ?? '/dashboard', { replace: true });
     } catch {
       // A mensagem de erro é apresentada pelo hook.
     }
