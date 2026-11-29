@@ -527,59 +527,6 @@ export type Database = {
           },
         ]
       }
-      core_tasks: {
-        Row: {
-          created_at: string
-          created_by: string
-          description: string | null
-          due_date: string | null
-          id: string
-          priority: string
-          related_module: string | null
-          related_record_id: string | null
-          status: string
-          title: string
-          updated_at: string
-          workspace_id: string
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string
-          description?: string | null
-          due_date?: string | null
-          id?: string
-          priority?: string
-          related_module?: string | null
-          related_record_id?: string | null
-          status?: string
-          title: string
-          updated_at?: string
-          workspace_id: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string
-          description?: string | null
-          due_date?: string | null
-          id?: string
-          priority?: string
-          related_module?: string | null
-          related_record_id?: string | null
-          status?: string
-          title?: string
-          updated_at?: string
-          workspace_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "core_tasks_workspace_id_fkey"
-            columns: ["workspace_id"]
-            isOneToOne: false
-            referencedRelation: "workspaces"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       countdown_events: {
         Row: {
           created_at: string | null
@@ -588,7 +535,7 @@ export type Database = {
           target_date: string
           title: string
           updated_at: string | null
-          workspace_id: string
+          user_id: string
         }
         Insert: {
           created_at?: string | null
@@ -597,7 +544,7 @@ export type Database = {
           target_date: string
           title: string
           updated_at?: string | null
-          workspace_id: string
+          user_id: string
         }
         Update: {
           created_at?: string | null
@@ -606,17 +553,9 @@ export type Database = {
           target_date?: string
           title?: string
           updated_at?: string | null
-          workspace_id?: string
+          user_id?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "countdown_events_workspace_id_fkey"
-            columns: ["workspace_id"]
-            isOneToOne: false
-            referencedRelation: "workspaces"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       dev_adrs: {
         Row: {
@@ -1208,6 +1147,1060 @@ export type Database = {
         }
         Relationships: []
       }
+      inspect_areas: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string
+          description: string | null
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          name: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          name: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          name?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_areas_establishment_org_fk"
+            columns: ["establishment_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_establishments"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_client_establishments: {
+        Row: {
+          client_id: string
+          created_at: string
+          created_by: string
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          updated_at: string
+          updated_by: string | null
+          valid_from: string
+          valid_until: string | null
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          created_by?: string
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          updated_at?: string
+          updated_by?: string | null
+          valid_from?: string
+          valid_until?: string | null
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          created_by?: string
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          valid_from?: string
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_client_establishments_client_org_fk"
+            columns: ["client_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_clients"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+          {
+            foreignKeyName: "inspect_client_establishments_establishment_org_fk"
+            columns: ["establishment_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_establishments"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_clients: {
+        Row: {
+          created_at: string
+          created_by: string
+          display_name: string
+          external_reference: string | null
+          id: string
+          inspect_organisation_id: string
+          notes: string | null
+          party_id: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          display_name: string
+          external_reference?: string | null
+          id?: string
+          inspect_organisation_id: string
+          notes?: string | null
+          party_id?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          display_name?: string
+          external_reference?: string | null
+          id?: string
+          inspect_organisation_id?: string
+          notes?: string | null
+          party_id?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_clients_inspect_organisation_id_fkey"
+            columns: ["inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_organisations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inspect_clients_party_org_fk"
+            columns: ["party_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_parties"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_control_measures: {
+        Row: {
+          corrective_reference: string | null
+          created_at: string
+          created_by: string
+          description: string
+          establishment_id: string
+          hazard_id: string
+          id: string
+          inspect_organisation_id: string
+          measure_type: string
+          plan_id: string
+          plan_version_id: string
+          responsible_role: string | null
+          updated_at: string
+          updated_by: string | null
+          verification_method: string | null
+        }
+        Insert: {
+          corrective_reference?: string | null
+          created_at?: string
+          created_by?: string
+          description: string
+          establishment_id: string
+          hazard_id: string
+          id?: string
+          inspect_organisation_id: string
+          measure_type: string
+          plan_id: string
+          plan_version_id: string
+          responsible_role?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          verification_method?: string | null
+        }
+        Update: {
+          corrective_reference?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string
+          establishment_id?: string
+          hazard_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          measure_type?: string
+          plan_id?: string
+          plan_version_id?: string
+          responsible_role?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          verification_method?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_control_measures_hazard_fk"
+            columns: [
+              "hazard_id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "plan_id",
+              "plan_version_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_hazards"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "plan_id",
+              "plan_version_id",
+            ]
+          },
+        ]
+      }
+      inspect_control_parameters: {
+        Row: {
+          applicability: string | null
+          comparison_operator: string
+          control_measure_id: string
+          created_at: string
+          created_by: string
+          effective_from: string | null
+          effective_until: string | null
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          limit_class: string
+          lower_value: number | null
+          parameter_code: string
+          parameter_name: string
+          plan_id: string
+          plan_version_id: string
+          source_reference: string | null
+          source_version: string | null
+          text_value: string | null
+          unit_code: string | null
+          updated_at: string
+          updated_by: string | null
+          upper_value: number | null
+        }
+        Insert: {
+          applicability?: string | null
+          comparison_operator: string
+          control_measure_id: string
+          created_at?: string
+          created_by?: string
+          effective_from?: string | null
+          effective_until?: string | null
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          limit_class: string
+          lower_value?: number | null
+          parameter_code: string
+          parameter_name: string
+          plan_id: string
+          plan_version_id: string
+          source_reference?: string | null
+          source_version?: string | null
+          text_value?: string | null
+          unit_code?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          upper_value?: number | null
+        }
+        Update: {
+          applicability?: string | null
+          comparison_operator?: string
+          control_measure_id?: string
+          created_at?: string
+          created_by?: string
+          effective_from?: string | null
+          effective_until?: string | null
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          limit_class?: string
+          lower_value?: number | null
+          parameter_code?: string
+          parameter_name?: string
+          plan_id?: string
+          plan_version_id?: string
+          source_reference?: string | null
+          source_version?: string | null
+          text_value?: string | null
+          unit_code?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          upper_value?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_control_parameters_measure_fk"
+            columns: [
+              "control_measure_id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "plan_id",
+              "plan_version_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_control_measures"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "plan_id",
+              "plan_version_id",
+            ]
+          },
+        ]
+      }
+      inspect_equipment: {
+        Row: {
+          area_id: string | null
+          code: string
+          created_at: string
+          created_by: string
+          equipment_type: string
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          installed_at: string | null
+          manufacturer: string | null
+          model: string | null
+          name: string
+          retired_at: string | null
+          serial_number: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          area_id?: string | null
+          code: string
+          created_at?: string
+          created_by?: string
+          equipment_type: string
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          installed_at?: string | null
+          manufacturer?: string | null
+          model?: string | null
+          name: string
+          retired_at?: string | null
+          serial_number?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          area_id?: string | null
+          code?: string
+          created_at?: string
+          created_by?: string
+          equipment_type?: string
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          installed_at?: string | null
+          manufacturer?: string | null
+          model?: string | null
+          name?: string
+          retired_at?: string | null
+          serial_number?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_equipment_area_scope_fk"
+            columns: ["area_id", "inspect_organisation_id", "establishment_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_areas"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_equipment_establishment_org_fk"
+            columns: ["establishment_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_establishments"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_establishment_memberships: {
+        Row: {
+          created_at: string
+          created_by: string
+          establishment_id: string
+          granted_by: string
+          id: string
+          inspect_organisation_id: string
+          role: string
+          updated_at: string
+          updated_by: string | null
+          user_id: string
+          valid_from: string
+          valid_until: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          establishment_id: string
+          granted_by?: string
+          id?: string
+          inspect_organisation_id: string
+          role: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id: string
+          valid_from?: string
+          valid_until?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          establishment_id?: string
+          granted_by?: string
+          id?: string
+          inspect_organisation_id?: string
+          role?: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id?: string
+          valid_from?: string
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_establishment_memberships_establishment_org_fk"
+            columns: ["establishment_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_establishments"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_establishments: {
+        Row: {
+          activity_description: string | null
+          address_line: string | null
+          country_code: string
+          created_at: string
+          created_by: string
+          display_name: string
+          id: string
+          inspect_organisation_id: string
+          locality: string | null
+          operator_identification_status: string
+          operator_party_id: string | null
+          operator_verified_at: string | null
+          operator_verified_by: string | null
+          postal_code: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          activity_description?: string | null
+          address_line?: string | null
+          country_code?: string
+          created_at?: string
+          created_by?: string
+          display_name: string
+          id?: string
+          inspect_organisation_id: string
+          locality?: string | null
+          operator_identification_status?: string
+          operator_party_id?: string | null
+          operator_verified_at?: string | null
+          operator_verified_by?: string | null
+          postal_code?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          activity_description?: string | null
+          address_line?: string | null
+          country_code?: string
+          created_at?: string
+          created_by?: string
+          display_name?: string
+          id?: string
+          inspect_organisation_id?: string
+          locality?: string | null
+          operator_identification_status?: string
+          operator_party_id?: string | null
+          operator_verified_at?: string | null
+          operator_verified_by?: string | null
+          postal_code?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_establishments_inspect_organisation_id_fkey"
+            columns: ["inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_organisations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inspect_establishments_operator_party_org_fk"
+            columns: ["operator_party_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_parties"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_food_safety_plan_versions: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          content_hash: string | null
+          created_at: string
+          created_by: string
+          establishment_id: string
+          external_validator_name: string | null
+          external_validator_qualification: string | null
+          id: string
+          inspect_organisation_id: string
+          plan_id: string
+          prepared_by: string
+          snapshot: Json
+          status: string
+          submitted_at: string | null
+          submitted_by: string | null
+          valid_from: string | null
+          valid_until: string | null
+          version_note: string | null
+          version_number: number
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          content_hash?: string | null
+          created_at?: string
+          created_by?: string
+          establishment_id: string
+          external_validator_name?: string | null
+          external_validator_qualification?: string | null
+          id?: string
+          inspect_organisation_id: string
+          plan_id: string
+          prepared_by?: string
+          snapshot?: Json
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          valid_from?: string | null
+          valid_until?: string | null
+          version_note?: string | null
+          version_number: number
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          content_hash?: string | null
+          created_at?: string
+          created_by?: string
+          establishment_id?: string
+          external_validator_name?: string | null
+          external_validator_qualification?: string | null
+          id?: string
+          inspect_organisation_id?: string
+          plan_id?: string
+          prepared_by?: string
+          snapshot?: Json
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          valid_from?: string | null
+          valid_until?: string | null
+          version_note?: string | null
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_food_safety_plan_versions_plan_fk"
+            columns: ["plan_id", "inspect_organisation_id", "establishment_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_food_safety_plans"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_food_safety_plans: {
+        Row: {
+          created_at: string
+          created_by: string
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          plan_code: string
+          scope_description: string | null
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          plan_code: string
+          scope_description?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          plan_code?: string
+          scope_description?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_food_safety_plans_establishment_fk"
+            columns: ["establishment_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_establishments"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_haccp_version_events: {
+        Row: {
+          actor_id: string
+          created_at: string
+          establishment_id: string
+          event_type: string
+          from_status: string | null
+          id: string
+          inspect_organisation_id: string
+          note: string | null
+          plan_id: string
+          plan_version_id: string
+          snapshot_hash: string | null
+          to_status: string
+        }
+        Insert: {
+          actor_id: string
+          created_at?: string
+          establishment_id: string
+          event_type: string
+          from_status?: string | null
+          id?: string
+          inspect_organisation_id: string
+          note?: string | null
+          plan_id: string
+          plan_version_id: string
+          snapshot_hash?: string | null
+          to_status: string
+        }
+        Update: {
+          actor_id?: string
+          created_at?: string
+          establishment_id?: string
+          event_type?: string
+          from_status?: string | null
+          id?: string
+          inspect_organisation_id?: string
+          note?: string | null
+          plan_id?: string
+          plan_version_id?: string
+          snapshot_hash?: string | null
+          to_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_haccp_version_events_version_fk"
+            columns: [
+              "plan_version_id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "plan_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_food_safety_plan_versions"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "plan_id",
+            ]
+          },
+        ]
+      }
+      inspect_hazards: {
+        Row: {
+          cause: string | null
+          created_at: string
+          created_by: string
+          decision_justification: string | null
+          description: string
+          establishment_id: string
+          hazard_category: string
+          id: string
+          inspect_organisation_id: string
+          likelihood_basis: string | null
+          plan_id: string
+          plan_version_id: string
+          process_step_id: string
+          risk_assessment: string | null
+          severity_basis: string | null
+          significance_decision: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          cause?: string | null
+          created_at?: string
+          created_by?: string
+          decision_justification?: string | null
+          description: string
+          establishment_id: string
+          hazard_category: string
+          id?: string
+          inspect_organisation_id: string
+          likelihood_basis?: string | null
+          plan_id: string
+          plan_version_id: string
+          process_step_id: string
+          risk_assessment?: string | null
+          severity_basis?: string | null
+          significance_decision?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          cause?: string | null
+          created_at?: string
+          created_by?: string
+          decision_justification?: string | null
+          description?: string
+          establishment_id?: string
+          hazard_category?: string
+          id?: string
+          inspect_organisation_id?: string
+          likelihood_basis?: string | null
+          plan_id?: string
+          plan_version_id?: string
+          process_step_id?: string
+          risk_assessment?: string | null
+          severity_basis?: string | null
+          significance_decision?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_hazards_step_fk"
+            columns: [
+              "process_step_id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "plan_id",
+              "plan_version_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_process_steps"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "plan_id",
+              "plan_version_id",
+            ]
+          },
+        ]
+      }
+      inspect_organisations: {
+        Row: {
+          created_at: string
+          created_by: string
+          display_name: string
+          id: string
+          organisation_type: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          display_name: string
+          id?: string
+          organisation_type: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          display_name?: string
+          id?: string
+          organisation_type?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_organisations_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inspect_parties: {
+        Row: {
+          created_at: string
+          created_by: string
+          display_name: string
+          id: string
+          inspect_organisation_id: string
+          legal_name: string | null
+          party_type: string
+          status: string
+          tax_country_code: string | null
+          tax_identifier: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          display_name: string
+          id?: string
+          inspect_organisation_id: string
+          legal_name?: string | null
+          party_type: string
+          status?: string
+          tax_country_code?: string | null
+          tax_identifier?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          display_name?: string
+          id?: string
+          inspect_organisation_id?: string
+          legal_name?: string | null
+          party_type?: string
+          status?: string
+          tax_country_code?: string | null
+          tax_identifier?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_parties_inspect_organisation_id_fkey"
+            columns: ["inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_organisations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inspect_process_steps: {
+        Row: {
+          created_at: string
+          created_by: string
+          description: string | null
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          name: string
+          plan_id: string
+          plan_version_id: string
+          process_id: string
+          sequence_no: number
+          step_code: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          name: string
+          plan_id: string
+          plan_version_id: string
+          process_id: string
+          sequence_no?: number
+          step_code: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          name?: string
+          plan_id?: string
+          plan_version_id?: string
+          process_id?: string
+          sequence_no?: number
+          step_code?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_process_steps_process_fk"
+            columns: [
+              "process_id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "plan_id",
+              "plan_version_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_processes"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "plan_id",
+              "plan_version_id",
+            ]
+          },
+        ]
+      }
+      inspect_processes: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string
+          description: string | null
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          name: string
+          plan_id: string
+          plan_version_id: string
+          sequence_no: number
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          name: string
+          plan_id: string
+          plan_version_id: string
+          sequence_no?: number
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          name?: string
+          plan_id?: string
+          plan_version_id?: string
+          sequence_no?: number
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_processes_version_fk"
+            columns: [
+              "plan_version_id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "plan_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_food_safety_plan_versions"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "plan_id",
+            ]
+          },
+        ]
+      }
       issues: {
         Row: {
           created_at: string | null
@@ -1561,76 +2554,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "juridico_conclusoes"
             referencedColumns: ["id"]
-          },
-        ]
-      }
-      juridico_conclusoes_snapshots: {
-        Row: {
-          aplicacao: Json | null
-          aplicacao_id: string | null
-          captured_at: string
-          captured_by: string | null
-          conclusao_id: string
-          factos_aplicacao: Json
-          factos_questao: Json
-          fontes_aplicacao: Json
-          fontes_questao: Json
-          id: string
-          processo_id: string
-          questao_id: string | null
-          workspace_id: string
-        }
-        Insert: {
-          aplicacao?: Json | null
-          aplicacao_id?: string | null
-          captured_at?: string
-          captured_by?: string | null
-          conclusao_id: string
-          factos_aplicacao?: Json
-          factos_questao?: Json
-          fontes_aplicacao?: Json
-          fontes_questao?: Json
-          id?: string
-          processo_id: string
-          questao_id?: string | null
-          workspace_id: string
-        }
-        Update: {
-          aplicacao?: Json | null
-          aplicacao_id?: string | null
-          captured_at?: string
-          captured_by?: string | null
-          conclusao_id?: string
-          factos_aplicacao?: Json
-          factos_questao?: Json
-          fontes_aplicacao?: Json
-          fontes_questao?: Json
-          id?: string
-          processo_id?: string
-          questao_id?: string | null
-          workspace_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "juridico_conclusoes_snapshots_conclusao_scope_fk"
-            columns: ["conclusao_id", "processo_id", "workspace_id"]
-            isOneToOne: true
-            referencedRelation: "juridico_conclusoes"
-            referencedColumns: ["id", "processo_id", "workspace_id"]
-          },
-          {
-            foreignKeyName: "juridico_conclusoes_snapshots_process_fk"
-            columns: ["processo_id", "workspace_id"]
-            isOneToOne: false
-            referencedRelation: "juridico_processos"
-            referencedColumns: ["id", "workspace_id"]
-          },
-          {
-            foreignKeyName: "juridico_conclusoes_snapshots_questao_scope_fk"
-            columns: ["questao_id", "processo_id", "workspace_id"]
-            isOneToOne: false
-            referencedRelation: "juridico_questoes"
-            referencedColumns: ["id", "processo_id", "workspace_id"]
           },
         ]
       }
@@ -2313,6 +3236,7 @@ export type Database = {
       }
       obras_acoes: {
         Row: {
+          concluida_em: string | null
           created_at: string
           descricao: string
           estado: string
@@ -2320,12 +3244,15 @@ export type Database = {
           obra_id: string
           ocorrencia_id: string | null
           prazo: string | null
+          prioridade: string
           responsavel: string | null
           responsavel_user_id: string | null
           updated_at: string
+          visita_id: string | null
           workspace_id: string
         }
         Insert: {
+          concluida_em?: string | null
           created_at?: string
           descricao: string
           estado?: string
@@ -2333,12 +3260,15 @@ export type Database = {
           obra_id: string
           ocorrencia_id?: string | null
           prazo?: string | null
+          prioridade?: string
           responsavel?: string | null
           responsavel_user_id?: string | null
           updated_at?: string
+          visita_id?: string | null
           workspace_id: string
         }
         Update: {
+          concluida_em?: string | null
           created_at?: string
           descricao?: string
           estado?: string
@@ -2346,9 +3276,11 @@ export type Database = {
           obra_id?: string
           ocorrencia_id?: string | null
           prazo?: string | null
+          prioridade?: string
           responsavel?: string | null
           responsavel_user_id?: string | null
           updated_at?: string
+          visita_id?: string | null
           workspace_id?: string
         }
         Relationships: [
@@ -2367,11 +3299,101 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "obras_acoes_visita_context_fk"
+            columns: ["visita_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_visitas"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
             foreignKeyName: "obras_acoes_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      obras_acoes_anexos: {
+        Row: {
+          acao_id: string
+          created_at: string
+          criado_por: string
+          documento_versao_id: string
+          id: string
+          obra_id: string
+          workspace_id: string
+        }
+        Insert: {
+          acao_id: string
+          created_at?: string
+          criado_por?: string
+          documento_versao_id: string
+          id?: string
+          obra_id: string
+          workspace_id: string
+        }
+        Update: {
+          acao_id?: string
+          created_at?: string
+          criado_por?: string
+          documento_versao_id?: string
+          id?: string
+          obra_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_acoes_anexos_action_fk"
+            columns: ["acao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_acoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_acoes_anexos_document_fk"
+            columns: ["documento_versao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_documento_versoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
+      obras_acoes_comentarios: {
+        Row: {
+          acao_id: string
+          autor_id: string
+          created_at: string
+          id: string
+          mensagem: string
+          obra_id: string
+          workspace_id: string
+        }
+        Insert: {
+          acao_id: string
+          autor_id?: string
+          created_at?: string
+          id?: string
+          mensagem: string
+          obra_id: string
+          workspace_id: string
+        }
+        Update: {
+          acao_id?: string
+          autor_id?: string
+          created_at?: string
+          id?: string
+          mensagem?: string
+          obra_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_acoes_comentarios_action_fk"
+            columns: ["acao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_acoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
           },
         ]
       }
@@ -2432,6 +3454,160 @@ export type Database = {
           },
           {
             foreignKeyName: "obras_acoes_verificacoes_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      obras_actividades: {
+        Row: {
+          acao_id: string | null
+          created_at: string
+          created_by: string
+          data_fim_prevista: string | null
+          data_fim_real: string | null
+          data_inicio_prevista: string | null
+          data_inicio_real: string | null
+          descricao: string | null
+          duracao_dias: number | null
+          estado: string
+          id: string
+          motivo_desvio: string | null
+          obra_id: string
+          ocorrencia_id: string | null
+          responsavel: string | null
+          responsavel_user_id: string | null
+          titulo: string
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          acao_id?: string | null
+          created_at?: string
+          created_by?: string
+          data_fim_prevista?: string | null
+          data_fim_real?: string | null
+          data_inicio_prevista?: string | null
+          data_inicio_real?: string | null
+          descricao?: string | null
+          duracao_dias?: number | null
+          estado?: string
+          id?: string
+          motivo_desvio?: string | null
+          obra_id: string
+          ocorrencia_id?: string | null
+          responsavel?: string | null
+          responsavel_user_id?: string | null
+          titulo: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          acao_id?: string | null
+          created_at?: string
+          created_by?: string
+          data_fim_prevista?: string | null
+          data_fim_real?: string | null
+          data_inicio_prevista?: string | null
+          data_inicio_real?: string | null
+          descricao?: string | null
+          duracao_dias?: number | null
+          estado?: string
+          id?: string
+          motivo_desvio?: string | null
+          obra_id?: string
+          ocorrencia_id?: string | null
+          responsavel?: string | null
+          responsavel_user_id?: string | null
+          titulo?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_actividades_acao_id_fkey"
+            columns: ["acao_id"]
+            isOneToOne: false
+            referencedRelation: "obras_acoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obras_actividades_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obras_actividades_ocorrencia_id_fkey"
+            columns: ["ocorrencia_id"]
+            isOneToOne: false
+            referencedRelation: "obras_ocorrencias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obras_actividades_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      obras_actividades_dependencias: {
+        Row: {
+          actividade_id: string
+          created_at: string
+          created_by: string
+          depende_de_id: string
+          id: string
+          obra_id: string
+          workspace_id: string
+        }
+        Insert: {
+          actividade_id: string
+          created_at?: string
+          created_by?: string
+          depende_de_id: string
+          id?: string
+          obra_id: string
+          workspace_id: string
+        }
+        Update: {
+          actividade_id?: string
+          created_at?: string
+          created_by?: string
+          depende_de_id?: string
+          id?: string
+          obra_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_actividades_dependencias_activity_fk"
+            columns: ["actividade_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_actividades"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_actividades_dependencias_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obras_actividades_dependencias_predecessor_fk"
+            columns: ["depende_de_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_actividades"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_actividades_dependencias_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
@@ -2604,6 +3780,190 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "obras_visitas"
             referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
+      obras_formularios: {
+        Row: {
+          created_at: string
+          created_by: string
+          current_version_id: string | null
+          descricao: string | null
+          draft_definicao: Json | null
+          estado: string
+          id: string
+          nome: string
+          tipo: string
+          updated_at: string
+          updated_by: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          current_version_id?: string | null
+          descricao?: string | null
+          draft_definicao?: Json | null
+          estado?: string
+          id?: string
+          nome: string
+          tipo?: string
+          updated_at?: string
+          updated_by?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          current_version_id?: string | null
+          descricao?: string | null
+          draft_definicao?: Json | null
+          estado?: string
+          id?: string
+          nome?: string
+          tipo?: string
+          updated_at?: string
+          updated_by?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_formularios_current_version_fk"
+            columns: ["current_version_id", "id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "obras_formularios_versoes"
+            referencedColumns: ["id", "formulario_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "obras_formularios_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      obras_formularios_respostas: {
+        Row: {
+          completed_at: string | null
+          completed_by: string | null
+          created_at: string
+          created_by: string
+          definicao_snapshot: Json
+          estado: string
+          formulario_id: string
+          id: string
+          obra_id: string
+          ocorrencia_id: string | null
+          respostas: Json
+          updated_at: string
+          updated_by: string
+          versao_id: string
+          visita_id: string
+          workspace_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          created_by: string
+          definicao_snapshot: Json
+          estado?: string
+          formulario_id: string
+          id?: string
+          obra_id: string
+          ocorrencia_id?: string | null
+          respostas?: Json
+          updated_at?: string
+          updated_by: string
+          versao_id: string
+          visita_id: string
+          workspace_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          created_by?: string
+          definicao_snapshot?: Json
+          estado?: string
+          formulario_id?: string
+          id?: string
+          obra_id?: string
+          ocorrencia_id?: string | null
+          respostas?: Json
+          updated_at?: string
+          updated_by?: string
+          versao_id?: string
+          visita_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_formularios_respostas_versao_fk"
+            columns: ["versao_id", "formulario_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "obras_formularios_versoes"
+            referencedColumns: ["id", "formulario_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "obras_formularios_respostas_workspace_obra_fk"
+            columns: ["obra_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "obras_formularios_respostas_workspace_ocorrencia_fk"
+            columns: ["ocorrencia_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_ocorrencias"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_formularios_respostas_workspace_visita_fk"
+            columns: ["visita_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_visitas"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
+      obras_formularios_versoes: {
+        Row: {
+          created_at: string
+          criado_por: string
+          definicao: Json
+          formulario_id: string
+          id: string
+          numero_versao: number
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          criado_por?: string
+          definicao: Json
+          formulario_id: string
+          id?: string
+          numero_versao: number
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          criado_por?: string
+          definicao?: Json
+          formulario_id?: string
+          id?: string
+          numero_versao?: number
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_formularios_versoes_formulario_fk"
+            columns: ["formulario_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "obras_formularios"
+            referencedColumns: ["id", "workspace_id"]
           },
         ]
       }
@@ -3159,6 +4519,69 @@ export type Database = {
           },
         ]
       }
+      obras_recepcoes: {
+        Row: {
+          created_at: string
+          created_by: string
+          documentos_ids: string[]
+          estado: string
+          id: string
+          notas: string | null
+          obra_id: string
+          pendencias: Json
+          recebido_em: string | null
+          recebido_por: string | null
+          reservas: string | null
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          documentos_ids?: string[]
+          estado?: string
+          id?: string
+          notas?: string | null
+          obra_id: string
+          pendencias?: Json
+          recebido_em?: string | null
+          recebido_por?: string | null
+          reservas?: string | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          documentos_ids?: string[]
+          estado?: string
+          id?: string
+          notas?: string | null
+          obra_id?: string
+          pendencias?: Json
+          recebido_em?: string | null
+          recebido_por?: string | null
+          reservas?: string | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_recepcoes_obra_workspace_fkey"
+            columns: ["obra_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "obras_recepcoes_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       obras_relatorios_emitidos: {
         Row: {
           created_at: string
@@ -3240,8 +4663,8 @@ export type Database = {
       obras_visitas: {
         Row: {
           atrasos: string | null
-          condicoes_meteo: string | null
           condicionantes: string | null
+          condicoes_meteo: string | null
           created_at: string
           created_by: string | null
           created_by_name: string | null
@@ -3262,8 +4685,8 @@ export type Database = {
         }
         Insert: {
           atrasos?: string | null
-          condicoes_meteo?: string | null
           condicionantes?: string | null
+          condicoes_meteo?: string | null
           created_at?: string
           created_by?: string | null
           created_by_name?: string | null
@@ -3284,8 +4707,8 @@ export type Database = {
         }
         Update: {
           atrasos?: string | null
-          condicoes_meteo?: string | null
           condicionantes?: string | null
+          condicoes_meteo?: string | null
           created_at?: string
           created_by?: string | null
           created_by_name?: string | null
@@ -3565,289 +4988,6 @@ export type Database = {
         Relationships: []
       }
     }
-      inspect_client_establishments: {
-        Row: {
-          client_id: string
-          created_at: string
-          created_by: string
-          establishment_id: string
-          id: string
-          inspect_organisation_id: string
-          updated_at: string
-          updated_by: string | null
-          valid_from: string
-          valid_until: string | null
-        }
-        Insert: {
-          client_id: string
-          created_at?: string
-          created_by?: string
-          establishment_id: string
-          id?: string
-          inspect_organisation_id: string
-          updated_at?: string
-          updated_by?: string | null
-          valid_from?: string
-          valid_until?: string | null
-        }
-        Update: {
-          client_id?: string
-          created_at?: string
-          created_by?: string
-          establishment_id?: string
-          id?: string
-          inspect_organisation_id?: string
-          updated_at?: string
-          updated_by?: string | null
-          valid_from?: string
-          valid_until?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "inspect_client_establishments_client_org_fk"
-            columns: ["client_id", "inspect_organisation_id"]
-            isOneToOne: false
-            referencedRelation: "inspect_clients"
-            referencedColumns: ["id", "inspect_organisation_id"]
-          },
-          {
-            foreignKeyName: "inspect_client_establishments_establishment_org_fk"
-            columns: ["establishment_id", "inspect_organisation_id"]
-            isOneToOne: false
-            referencedRelation: "inspect_establishments"
-            referencedColumns: ["id", "inspect_organisation_id"]
-          },
-        ]
-      }
-      inspect_clients: {
-        Row: {
-          created_at: string
-          created_by: string
-          display_name: string
-          external_reference: string | null
-          id: string
-          inspect_organisation_id: string
-          notes: string | null
-          party_id: string | null
-          status: string
-          updated_at: string
-          updated_by: string | null
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string
-          display_name: string
-          external_reference?: string | null
-          id?: string
-          inspect_organisation_id: string
-          notes?: string | null
-          party_id?: string | null
-          status?: string
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Update: {
-          created_at?: string
-          created_by?: string
-          display_name?: string
-          external_reference?: string | null
-          id?: string
-          inspect_organisation_id?: string
-          notes?: string | null
-          party_id?: string | null
-          status?: string
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "inspect_clients_inspect_organisation_id_fkey"
-            columns: ["inspect_organisation_id"]
-            isOneToOne: false
-            referencedRelation: "inspect_organisations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "inspect_clients_party_org_fk"
-            columns: ["party_id", "inspect_organisation_id"]
-            isOneToOne: false
-            referencedRelation: "inspect_parties"
-            referencedColumns: ["id", "inspect_organisation_id"]
-          },
-        ]
-      }
-      inspect_establishments: {
-        Row: {
-          activity_description: string | null
-          address_line: string | null
-          country_code: string
-          created_at: string
-          created_by: string
-          display_name: string
-          id: string
-          inspect_organisation_id: string
-          locality: string | null
-          operator_identification_status: string
-          operator_party_id: string | null
-          operator_verified_at: string | null
-          operator_verified_by: string | null
-          postal_code: string | null
-          status: string
-          updated_at: string
-          updated_by: string | null
-        }
-        Insert: {
-          activity_description?: string | null
-          address_line?: string | null
-          country_code?: string
-          created_at?: string
-          created_by?: string
-          display_name: string
-          id?: string
-          inspect_organisation_id: string
-          locality?: string | null
-          operator_identification_status?: string
-          operator_party_id?: string | null
-          operator_verified_at?: string | null
-          operator_verified_by?: string | null
-          postal_code?: string | null
-          status?: string
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Update: {
-          activity_description?: string | null
-          address_line?: string | null
-          country_code?: string
-          created_at?: string
-          created_by?: string
-          display_name?: string
-          id?: string
-          inspect_organisation_id?: string
-          locality?: string | null
-          operator_identification_status?: string
-          operator_party_id?: string | null
-          operator_verified_at?: string | null
-          operator_verified_by?: string | null
-          postal_code?: string | null
-          status?: string
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "inspect_establishments_inspect_organisation_id_fkey"
-            columns: ["inspect_organisation_id"]
-            isOneToOne: false
-            referencedRelation: "inspect_organisations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "inspect_establishments_operator_party_org_fk"
-            columns: ["operator_party_id", "inspect_organisation_id"]
-            isOneToOne: false
-            referencedRelation: "inspect_parties"
-            referencedColumns: ["id", "inspect_organisation_id"]
-          },
-        ]
-      }
-      inspect_organisations: {
-        Row: {
-          created_at: string
-          created_by: string
-          display_name: string
-          id: string
-          organisation_type: string
-          status: string
-          updated_at: string
-          updated_by: string | null
-          workspace_id: string
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string
-          display_name: string
-          id?: string
-          organisation_type: string
-          status?: string
-          updated_at?: string
-          updated_by?: string | null
-          workspace_id: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string
-          display_name?: string
-          id?: string
-          organisation_type?: string
-          status?: string
-          updated_at?: string
-          updated_by?: string | null
-          workspace_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "inspect_organisations_workspace_id_fkey"
-            columns: ["workspace_id"]
-            isOneToOne: true
-            referencedRelation: "workspaces"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      inspect_parties: {
-        Row: {
-          created_at: string
-          created_by: string
-          display_name: string
-          id: string
-          inspect_organisation_id: string
-          legal_name: string | null
-          party_type: string
-          status: string
-          tax_country_code: string | null
-          tax_identifier: string | null
-          updated_at: string
-          updated_by: string | null
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string
-          display_name: string
-          id?: string
-          inspect_organisation_id: string
-          legal_name?: string | null
-          party_type: string
-          status?: string
-          tax_country_code?: string | null
-          tax_identifier?: string | null
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Update: {
-          created_at?: string
-          created_by?: string
-          display_name?: string
-          id?: string
-          inspect_organisation_id?: string
-          legal_name?: string | null
-          party_type?: string
-          status?: string
-          tax_country_code?: string | null
-          tax_identifier?: string | null
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "inspect_parties_inspect_organisation_id_fkey"
-            columns: ["inspect_organisation_id"]
-            isOneToOne: false
-            referencedRelation: "inspect_organisations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
     Views: {
       user_oauth_credentials_safe: {
         Row: {
@@ -3881,11 +5021,33 @@ export type Database = {
       }
     }
     Functions: {
-      fkt_global_admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
-      fkt_global_admin_add: { Args: { _email: string; _note?: string | null }; Returns: string }
-      fkt_global_admin_audit_list: { Args: Record<PropertyKey, never>; Returns: { action: string; actor_email: string; created_at: string; id: string; note: string | null; target_email: string }[] }
-      fkt_global_admin_list: { Args: Record<PropertyKey, never>; Returns: { created_at: string; created_by: string | null; email: string; note: string | null; user_id: string }[] }
-      fkt_global_admin_remove: { Args: { _email: string; _note?: string | null }; Returns: string }
+      concluir_obras_formulario_resposta: {
+        Args: { p_resposta_id: string }
+        Returns: {
+          completed_at: string | null
+          completed_by: string | null
+          created_at: string
+          created_by: string
+          definicao_snapshot: Json
+          estado: string
+          formulario_id: string
+          id: string
+          obra_id: string
+          ocorrencia_id: string | null
+          respostas: Json
+          updated_at: string
+          updated_by: string
+          versao_id: string
+          visita_id: string
+          workspace_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "obras_formularios_respostas"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       create_application_with_factos: {
         Args: {
           _argumento: string
@@ -3908,6 +5070,19 @@ export type Database = {
         }
         Returns: string
       }
+      create_obras_acao_anexo: {
+        Args: {
+          _acao_id: string
+          _actor_id: string
+          _documento_id: string
+          _mime_type: string
+          _nome_ficheiro: string
+          _storage_path: string
+          _tamanho_bytes: number
+          _versao_id: string
+        }
+        Returns: string
+      }
       create_obras_documento_versao: {
         Args: {
           _documento_id: string
@@ -3918,6 +5093,42 @@ export type Database = {
           _tamanho_bytes: number
         }
         Returns: string
+      }
+      criar_obras_formulario_resposta: {
+        Args: {
+          p_formulario_id: string
+          p_obra_id: string
+          p_ocorrencia_id?: string
+          p_visita_id: string
+        }
+        Returns: {
+          completed_at: string | null
+          completed_by: string | null
+          created_at: string
+          created_by: string
+          definicao_snapshot: Json
+          estado: string
+          formulario_id: string
+          id: string
+          obra_id: string
+          ocorrencia_id: string | null
+          respostas: Json
+          updated_at: string
+          updated_by: string
+          versao_id: string
+          visita_id: string
+          workspace_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "obras_formularios_respostas"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      definir_dependencias_obras_actividade: {
+        Args: { p_actividade_id: string; p_dependencias: string[] }
+        Returns: undefined
       }
       emitir_relatorio_visita: {
         Args: { p_snapshot: Json; p_visita_id: string }
@@ -3975,7 +5186,47 @@ export type Database = {
         Returns: string
       }
       get_processo_user_id: { Args: { _processo_id: string }; Returns: string }
+      inspect_approve_publish_haccp_version: {
+        Args: { _version_id: string }
+        Returns: string
+      }
+      inspect_create_haccp_plan: {
+        Args: {
+          _establishment_id: string
+          _organisation_id: string
+          _plan_code: string
+          _scope_description?: string
+          _title: string
+        }
+        Returns: Json
+      }
+      inspect_create_haccp_version: {
+        Args: { _plan_id: string; _version_note?: string }
+        Returns: string
+      }
+      inspect_submit_haccp_version: {
+        Args: { _version_id: string }
+        Returns: string
+      }
       is_fkt_global_admin: { Args: never; Returns: boolean }
+      publicar_obras_formulario: {
+        Args: { p_formulario_id: string }
+        Returns: {
+          created_at: string
+          criado_por: string
+          definicao: Json
+          formulario_id: string
+          id: string
+          numero_versao: number
+          workspace_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "obras_formularios_versoes"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       reabrir_obras_ocorrencia: {
         Args: { _motivo: string; _ocorrencia_id: string }
         Returns: string
