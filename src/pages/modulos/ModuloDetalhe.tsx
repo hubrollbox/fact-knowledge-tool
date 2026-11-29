@@ -28,7 +28,7 @@ export default function ModuloDetalhe() {
 
   const themeClass = ({ obras: 'fkt-works-theme', juridico: 'fkt-lex-theme', canil: 'fkt-vet-theme', dev: 'fkt-dev-theme', inspect: 'fkt-inspect-theme' } as const)[modulo.slug as 'obras' | 'juridico' | 'canil' | 'dev' | 'inspect'];
 
-  const jsonLd = modulo.emPreparacao ? null : {
+  const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     name: `${modulo.nome} — FKT`,
@@ -54,14 +54,8 @@ export default function ModuloDetalhe() {
             <ModuloIcon name={modulo.icone} className="h-8 w-8 text-primary" />
           </div>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight">{modulo.nome}</h1>
-          {modulo.destaque && <span className="inline-block rounded-full border border-border px-3 py-1 text-[11px] uppercase tracking-wider text-muted-foreground">{modulo.destaque}</span>}
           {modulo.tagline && (
             <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">{modulo.tagline}</p>
-          )}
-          {modulo.emPreparacao && (
-            <p className="mx-auto max-w-2xl rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm leading-6 text-muted-foreground">
-              Este módulo está em preparação e ainda não está disponível para utilização. A informação seguinte apresenta o âmbito em desenvolvimento, não funcionalidades já disponíveis.
-            </p>
           )}
           <div className="flex justify-center pt-2">
             <ModuloCTA modulo={modulo} />
@@ -95,9 +89,9 @@ export default function ModuloDetalhe() {
 
         {/* FUNCIONALIDADES */}
         {modulo.funcionalidades && (
-          <section className="bg-secondary/30 border-t border-border">
+          <section id="funcionalidades" className="bg-secondary/30 border-t border-border">
             <div className="max-w-5xl mx-auto px-6 py-16">
-              <h2 className="text-2xl font-bold mb-8 text-center">{modulo.emPreparacao ? 'Âmbito funcional previsto' : 'Funcionalidades do módulo'}</h2>
+              <h2 className="text-2xl font-bold mb-8 text-center">Áreas funcionais</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {modulo.funcionalidades.map((f) => (
                   <Card key={f.titulo}>
@@ -116,7 +110,7 @@ export default function ModuloDetalhe() {
         {/* FLUXO */}
         {modulo.fluxo && (
           <section className="max-w-3xl mx-auto px-6 py-16 border-t border-border">
-            <h2 className="text-2xl font-bold mb-8 text-center">{modulo.emPreparacao ? 'Fluxo de utilização previsto' : 'Como funciona'}</h2>
+            <h2 className="text-2xl font-bold mb-8 text-center">Como funciona</h2>
             <ol className="space-y-4">
               {modulo.fluxo.map((p, i) => (
                 <li key={p.titulo} className="flex gap-4">
@@ -165,17 +159,17 @@ export default function ModuloDetalhe() {
 
         {/* CTA FINAL */}
         <section className="max-w-3xl mx-auto px-6 py-20 text-center space-y-6 border-t border-border">
-          {modulo.emPreparacao || modulo.slug === 'inspect' ? (
+          {modulo.slug === 'obras' ? (
             <>
-              <h2 className="text-3xl font-bold tracking-tight">{modulo.slug === 'inspect' ? 'Próximo MVP — ainda não disponível' : 'Em preparação'}</h2>
-              <p className="text-muted-foreground">{modulo.slug === 'inspect' ? 'O FKT Inspect é o próximo MVP do FKT e está em preparação. Ainda não é possível ativar ou utilizar o módulo.' : 'Este módulo ainda não está disponível para novas ativações. Se já o tem activo, pode continuar a aceder à respetiva área de trabalho.'}</p>
+              <h2 className="text-3xl font-bold tracking-tight">Conheça o FKT Works</h2>
+              <p className="text-muted-foreground">Fale connosco sobre a utilização do módulo no contexto da sua actividade de fiscalização.</p>
               <div className="flex justify-center"><ModuloCTA modulo={modulo} /></div>
             </>
           ) : (
             <>
-              <h2 className="text-3xl font-bold tracking-tight">Pronto para começar?</h2>
-              <p className="text-muted-foreground">Ative o módulo {modulo.nome} no seu workspace em segundos.</p>
-              <div className="flex justify-center"><ModuloCTA modulo={modulo} /></div>
+              <h2 className="text-3xl font-bold tracking-tight">Explore as áreas funcionais</h2>
+              <p className="text-muted-foreground">Consulte as funcionalidades e o fluxo de trabalho descritos nesta página.</p>
+              <div className="flex justify-center"><Link to="#funcionalidades" className="text-sm font-medium underline underline-offset-4">Ver áreas funcionais</Link></div>
             </>
           )}
         </section>
