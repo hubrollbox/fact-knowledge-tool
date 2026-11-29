@@ -314,33 +314,29 @@ function HACCPPlanEditor() {
     event.preventDefault();
     if (!organisationId || !canEdit) return;
     void run(async () => {
-      const { data, error } = await db.from('inspect_food_safety_plans').insert({
-        inspect_organisation_id: organisationId, establishment_id: establishmentId,
-        plan_code: planCode.trim(), title: planTitle.trim(), scope_description: planScope.trim() || null,
-      }).select('*').single();
+      const { data, error } = await db.rpc('inspect_create_haccp_plan', {
+        _organisation_id: organisationId,
+        _establishment_id: establishmentId,
+        _plan_code: planCode.trim(),
+        _title: planTitle.trim(),
+        _scope_description: planScope.trim() || null,
+      });
       if (error) throw error;
-      setPlanId(data.id);
-      setVersionId('');
-      const { data: version, error: versionError } = await db.from('inspect_food_safety_plan_versions').insert({
-        inspect_organisation_id: organisationId, establishment_id: establishmentId, plan_id: data.id,
-        version_number: 1, version_note: 'Versão inicial em rascunho',
-      }).select('*').single();
-      if (versionError) throw new Error('Plano criado, mas não foi possível criar a versão inicial: ' + versionError.message);
+      const created = data as Row;
       setPlanCode(''); setPlanTitle(''); setPlanScope('');
-      setPlanId(data.id); setVersionId(version.id);
+      setPlanId(created.plan_id); setVersionId(created.version_id);
     }, 'Plano e versão inicial criados em rascunho');
   };
   const createVersion = (event: FormEvent) => {
     event.preventDefault();
     if (!selectedPlan || !canEdit) return;
     void run(async () => {
-      const next = Math.max(0, ...versions.map(v => Number(v.version_number))) + 1;
-      const { data, error } = await db.from('inspect_food_safety_plan_versions').insert({
-        inspect_organisation_id: organisationId, establishment_id: establishmentId,
-        plan_id: selectedPlan.id, version_number: next, version_note: versionNote.trim() || null,
-      }).select('*').single();
+      const { data, error } = await db.rpc('inspect_create_haccp_version', {
+        _plan_id: selectedPlan.id,
+        _version_note: versionNote.trim() || null,
+      });
       if (error) throw error;
-      setVersionNote(''); setVersionId(data.id);
+      setVersionNote(''); setVersionId(data as string);
     }, 'Nova versão criada em rascunho');
   };
   const submit = (table: string, values: Row, success: string, reset: () => void) => (event: FormEvent) => {
