@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { resolveWorkspaceId, useSelectedWorkspaceId } from '@/hooks/workspaceSelection';
 
 const workspaceCacheKey = (userId: string) => 'fkt:works:workspace:' + userId;
 
@@ -12,42 +13,35 @@ function isNetworkFailure(error: unknown) {
 
 export function useObrasWorkspace() {
   const { user } = useAuth();
+  const selectedWorkspaceId = useSelectedWorkspaceId(user?.id);
   const { data } = useQuery({
-    queryKey: ['workspace', user?.id],
+    queryKey: ['workspace', user?.id, selectedWorkspaceId],
     queryFn: async () => {
       if (!user?.id) return null;
       try {
-        const { data: owned, error: ownerError } = await supabase
-          .from('workspaces')
-          .select('*')
-          .eq('user_id', user.id)
-          .maybeSingle();
+        const [{ data: owned, error: ownerError }, { data: memberships, error: memberError }] = await Promise.all([
+          supabase.from('workspaces').select('*').eq('user_id', user.id),
+          supabase.from('workspace_members').select('workspace_id').eq('user_id', user.id),
+        ]);
         if (ownerError) throw ownerError;
-        if (owned) {
-          localStorage.setItem(workspaceCacheKey(user.id), owned.id);
-          return owned;
-        }
-
-        const { data: membership, error: memberError } = await supabase
-          .from('workspace_members')
-          .select('workspace_id')
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: true })
-          .limit(1)
-          .maybeSingle();
         if (memberError) throw memberError;
-        if (!membership) return null;
-        const { data: memberWorkspace, error: memberWorkspaceError } = await supabase
+
+        const workspaceIds = [...new Set([...(owned ?? []).map((item) => item.id), ...(memberships ?? []).map((item) => item.workspace_id)])];
+        if (workspaceIds.length === 0) return null;
+
+        const { data: accessible, error: accessibleError } = await supabase
           .from('workspaces')
           .select('*')
-          .eq('id', membership.workspace_id)
-          .maybeSingle();
-        if (memberWorkspaceError) throw memberWorkspaceError;
-        if (memberWorkspace) localStorage.setItem(workspaceCacheKey(user.id), memberWorkspace.id);
-        return memberWorkspace;
+          .in('id', workspaceIds);
+        if (accessibleError) throw accessibleError;
+
+        const activeId = resolveWorkspaceId(accessible ?? [], selectedWorkspaceId, user.id);
+        const activeWorkspace = (accessible ?? []).find((item) => item.id === activeId) ?? null;
+        if (activeWorkspace) localStorage.setItem(workspaceCacheKey(user.id), activeWorkspace.id);
+        return activeWorkspace;
       } catch (error) {
         if (!isNetworkFailure(error)) throw error;
-        const cachedId = localStorage.getItem(workspaceCacheKey(user.id));
+        const cachedId = selectedWorkspaceId ?? localStorage.getItem(workspaceCacheKey(user.id));
         if (!cachedId) throw new Error('Este dispositivo ainda não tem um espaço de trabalho preparado para utilização offline.');
         return { id: cachedId };
       }
