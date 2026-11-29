@@ -37,7 +37,7 @@ Cada módulo tem um domínio funcional próprio. A ativação de um módulo não
 | **FKT Lex** | Organizar processos jurídicos, documentos, factos, prazos e análise estruturada, incluindo metodologia FIRAC. | Em preparação; não apresentar como serviço de utilização geral. |
 | **FKT Vet** | Organizar informação de animais, historial, reprodução, ninhadas, agenda e alojamento. | Em preparação; não apresentar como serviço de utilização geral. |
 | **FKT Dev** | Estruturar projetos, tarefas técnicas, decisões e respetiva documentação. | Em preparação; não apresentar como serviço de utilização geral. |
-| **FKT Inspect** | Apoiar a gestão diária de segurança alimentar e HACCP em estabelecimentos de restauração, com planos, registos, evidências, desvios e acompanhamento. | Planos HACCP versionados e revisão/publicação transaccional aplicados em produção. A primeira fatia de monitorização diária (configuração, tarefas, leituras e correcções auditadas) está em revisão na PR #208; a migração ainda não foi aplicada. O módulo continua indisponível até concluir higienização, desvios/NC, rastreabilidade, validação profissional e piloto. |
+| **FKT Inspect** | Apoiar a gestão diária de segurança alimentar e HACCP em estabelecimentos de restauração, com planos, registos, evidências, desvios e acompanhamento. | Planos HACCP versionados e revisão/publicação transaccional aplicados em produção. A primeira fatia de monitorização diária foi integrada pela PR #208; a migração de monitorização ainda não foi aplicada à BD remota. A higienização está em desenvolvimento na PR #210. O módulo continua indisponível até concluir os restantes fluxos, validação profissional e piloto. |
 
 O estado indicado é uma referência de produto, não uma declaração de conformidade legal, certificação, validação profissional ou disponibilidade comercial.
 
@@ -245,6 +245,7 @@ A documentação detalha decisões e modelos que não devem ser inferidos apenas
 - [Dicionário físico de dados](docs/architecture/fkt-inspect-physical-data-dictionary.md) — proposta técnica; não é, por si só, uma migração aprovada ou executável.
 - [Arquitetura operacional HACCP](docs/architecture/fkt-inspect-haccp-operational-architecture.md)
 - [Ciclo de vida dos planos HACCP](docs/architecture/fkt-inspect-haccp-plan-lifecycle.md)
+- [Implementação da higienização](docs/architecture/fkt-inspect-cleaning-hygiene.md) — estado técnico, migração e limites da primeira fatia.
 - [Modelo inicial de auditoria e segurança alimentar](docs/architecture/fkt-food-safety-audit-model.md)
 - [Matriz de permissões RLS e Storage](docs/architecture/fkt-inspect-rls-policy-matrix.md)
 - [Decisão de arquitetura multi-cliente](docs/architecture/fkt-inspect-multi-client-architecture-decision.md)
