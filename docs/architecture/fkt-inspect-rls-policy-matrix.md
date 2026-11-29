@@ -360,6 +360,7 @@ A implementação deve separar claramente:
 - Monitorização: gestão consulta controlos, atribuições, tarefas, registos e eventos; staff não consulta nem submete registos quando a organização/estabelecimento deixa de estar activo.
 - Higienização: gestão consulta planos, atribuições, tarefas, registos e eventos; staff não consulta nem executa tarefas quando a organização/estabelecimento deixa de estar activo.
 - Atribuições históricas não restauram acesso de um colaborador cuja função Inspect terminou. A consulta de atribuições pela própria pessoa também exige função activa; a gestão pode consultar o histórico.
+- A gestão Inspect mantém consulta histórica das memberships do estabelecimento durante suspensão/inactivação; manager pode revogar funções inferiores durante esse período, mas não conceder novas funções operacionais. Owner/admin Core mantém a gestão da função manager conforme a hierarquia existente.
 - RPCs de geração, submissão, correcção, aprovação e publicação devem validar estado activo no servidor, independentemente da RLS ou da visibilidade da interface.
 
 ### 14.4 Testes pgTAP obrigatórios
