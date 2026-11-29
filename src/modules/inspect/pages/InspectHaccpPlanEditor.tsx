@@ -364,13 +364,13 @@ function HACCPPlanEditor() {
     source_version: sourceVersion.trim() || null, applicability: applicability.trim() || null,
   }, 'Parâmetro registado', () => { setParameterCode(''); setParameterName(''); setLowerValue(''); setUpperValue(''); setTextValue(''); setUnitCode(''); setSourceReference(''); setSourceVersion(''); setApplicability(''); });
 
-  if (moduloSlug !== 'inspect') return <div className="p-8">O FKT Inspect tem de estar activo para aceder a esta área.</div>;
+  if (moduloSlug !== 'inspect') return <div>O FKT Inspect tem de estar activo para aceder a esta área.</div>;
   if (establishmentQuery.isLoading || membershipQuery.isLoading || plansQuery.isLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
-  if (establishmentQuery.isError || plansQuery.isError) return <p className="p-8 text-destructive">Não foi possível carregar o estabelecimento ou os planos HACCP.</p>;
-  if (!establishment) return <p className="p-8">Estabelecimento não encontrado ou sem acesso.</p>;
+  if (establishmentQuery.isError || plansQuery.isError) return <p className="text-destructive">Não foi possível carregar o estabelecimento ou os planos HACCP.</p>;
+  if (!establishment) return <p>Estabelecimento não encontrado ou sem acesso.</p>;
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-8">
+    <div className="mx-auto w-full max-w-7xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><Button variant="ghost" size="sm" asChild><Link to={`/inspect/estabelecimento/${establishmentId}`}><ArrowLeft className="mr-2 h-4 w-4" />Voltar ao estabelecimento</Link></Button><p className="mt-3 text-sm text-muted-foreground">FKT Inspect · HACCP</p><h1 className="text-2xl font-semibold">Planos de segurança alimentar</h1><p className="text-sm text-muted-foreground">{establishment.display_name}</p></div>
         <div className="rounded-md border px-3 py-2 text-sm"><span className="font-medium">Estado:</span> {selectedVersion?.status === 'draft' ? 'Rascunho editável' : selectedVersion?.status ?? 'Sem versão seleccionada'}</div>

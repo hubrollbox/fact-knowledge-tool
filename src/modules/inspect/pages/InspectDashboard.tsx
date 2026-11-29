@@ -150,21 +150,21 @@ function InspectPortfolio() {
   });
 
   if (workspaceLoading || roleLoading || organisationQuery.isLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
-  if (!workspace) return <p className="p-8">Não existe um workspace associado a esta conta.</p>;
-  if (moduloSlug !== 'inspect') return <div className="mx-auto max-w-3xl p-8"><h1 className="text-2xl font-semibold">FKT Inspect</h1><p className="mt-2 text-muted-foreground">A gestão de carteira só está disponível quando o workspace tiver o módulo Inspect activo. Não alterámos o módulo activo desta conta.</p></div>;
-  if (organisationQuery.isError) return <p className="p-8 text-destructive">Não foi possível carregar a organização Inspect. Verifica as permissões e a migração da base de dados.</p>;
+  if (!workspace) return <p>Não existe um workspace associado a esta conta.</p>;
+  if (moduloSlug !== 'inspect') return <div className="mx-auto w-full max-w-3xl"><h1 className="text-2xl font-semibold">FKT Inspect</h1><p className="mt-2 text-muted-foreground">A gestão de carteira só está disponível quando o workspace tiver o módulo Inspect activo. Não alterámos o módulo activo desta conta.</p></div>;
+  if (organisationQuery.isError) return <p className="text-destructive">Não foi possível carregar a organização Inspect. Verifica as permissões e a migração da base de dados.</p>;
 
   if (clientsQuery.isError || establishmentsQuery.isError || relationsQuery.isError) {
-    return <p className="p-8 text-destructive">Não foi possível carregar a carteira Inspect. Verifica as permissões e a migração da base de dados e tenta novamente.</p>;
+    return <p className="text-destructive">Não foi possível carregar a carteira Inspect. Verifica as permissões e a migração da base de dados e tenta novamente.</p>;
   }
 
   if (!organisation && !isOwner) return (
-    <div className="mx-auto max-w-xl p-6"><Card><CardHeader><CardTitle>Organização Inspect por configurar</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Apenas o proprietário do workspace pode criar a organização Inspect. Solicita ao proprietário que conclua esta configuração.</p></CardContent></Card>
+    <div className="mx-auto w-full max-w-xl"><Card><CardHeader><CardTitle>Organização Inspect por configurar</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Apenas o proprietário do workspace pode criar a organização Inspect. Solicita ao proprietário que conclua esta configuração.</p></CardContent></Card>
     </div>
   );
 
   if (!organisation) return (
-    <div className="mx-auto max-w-xl p-6">
+    <div className="mx-auto w-full max-w-xl">
       <Card><CardHeader><CardTitle>Configurar organização Inspect</CardTitle></CardHeader><CardContent>
         <p className="mb-4 text-sm text-muted-foreground">Define o tipo de utilização desta organização. Esta configuração é única por workspace.</p>
         <form onSubmit={createOrganisation} className="space-y-4">
@@ -182,7 +182,7 @@ function InspectPortfolio() {
   const loading = clientsQuery.isLoading || establishmentsQuery.isLoading || relationsQuery.isLoading;
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-8">
+    <div className="mx-auto w-full max-w-7xl space-y-6">
       <div><p className="text-sm font-medium text-muted-foreground">FKT Inspect</p><h1 className="text-2xl font-semibold tracking-tight">Carteira de clientes e estabelecimentos</h1><p className="mt-1 text-sm text-muted-foreground">{organisation.display_name} · gestão de relações e histórico</p></div>
       {!canWrite && <div role="status" className="rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">Acesso de consulta: não tens permissões para criar, editar ou terminar associações nesta carteira.</div>}
       {loading ? <div className="flex justify-center p-8"><Loader2 className="h-6 w-6 animate-spin" /></div> : (
