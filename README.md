@@ -1,95 +1,137 @@
 # FKT — Fact Knowledge Tool
 
-Plataforma modular para estruturar informação, relacionar evidências, fundamentar decisões e acompanhar ações.
+O **FKT (Fact Knowledge Tool)** é uma plataforma modular para organizar informação de trabalho, relacionar registos com evidências, fundamentar decisões e acompanhar responsabilidades e ações.
 
-O FKT combina um **Core transversal** com módulos especializados. Cada módulo mantém o seu domínio funcional, modelo de dados, regras e fluxos de trabalho.
+Foi concebido para contextos profissionais em que a informação se encontra dispersa por documentos, mensagens, folhas de cálculo e aplicações diferentes. O FKT procura dar-lhe estrutura, contexto e rastreabilidade, sem obrigar áreas de atividade distintas a utilizar os mesmos modelos de trabalho.
 
-> **Estado do produto:** o FKT Inspect é a prioridade atual de desenvolvimento do MVP. A presença de código, rotas, documentação ou FAQ não significa que uma funcionalidade esteja concluída, validada ou disponível em produção.
+A plataforma combina um **Core transversal** com módulos especializados. O Core fornece identidade, workspace, permissões e ferramentas comuns; cada módulo acrescenta os seus próprios dados, regras e processos.
 
-## Produto
+> **Estado do produto:** o FKT está em desenvolvimento e validação por módulos. O FKT Inspect é a prioridade atual para a construção do próximo MVP. Código, documentação, migrações ou interfaces existentes não significam, por si só, que uma funcionalidade esteja concluída, validada ou disponível em produção.
 
-### Core
+## 1. O produto e a sua organização
 
-O Core disponibiliza capacidades comuns, de acordo com o módulo e as permissões atribuídas:
+### FKT Core
+
+O Core é a base comum da plataforma. Não representa um setor de atividade nem substitui os módulos: assegura que a utilização do FKT mantém uma estrutura coerente.
+
+As capacidades transversais incluem:
 
 - autenticação e gestão de contas;
-- workspace principal;
-- membros e permissões;
-- organização de registos e documentos;
-- evidências, fontes e referências;
-- histórico e rastreabilidade;
-- ações, responsáveis e prazos;
+- workspace principal e respetiva composição de membros;
+- papéis e permissões de acesso;
+- dashboard geral do workspace;
+- tarefas comuns, independentes dos processos específicos dos módulos;
 - contagens decrescentes e marcos partilhados no workspace;
-- planeamento de tarefas comuns, independente dos dossiers e dos fluxos específicos dos módulos.
+- organização e acesso a informação comum;
+- mecanismos de evidência, histórico e rastreabilidade disponibilizados pelos módulos.
 
-O dashboard Core reúne estas capacidades transversais. Não substitui os dashboards operacionais dos módulos.
+O **Planner Core** destina-se a tarefas gerais do workspace. Não substitui tarefas, ações corretivas ou fluxos operacionais próprios de Works, Lex, Vet ou Inspect. Do mesmo modo, as contagens do Core pertencem ao workspace e não a uma conta individual.
 
-### Administração e permissões
+### Módulos especializados
 
-O modelo de produto distingue dois níveis de administração:
+Cada módulo tem um domínio funcional próprio. A ativação de um módulo não transforma os dados de outro módulo nem elimina a separação entre os respetivos modelos.
 
-- **Administrador Global FKT:** requisito de controlo transversal da plataforma, abrangendo todos os módulos e workspaces, utilizadores, acessos, configurações, conteúdos públicos, suporte e auditoria.
-- **Administrador do workspace:** gere os membros, permissões e operações do seu próprio workspace, sem acesso administrativo automático aos restantes.
-
-Os restantes membros ficam limitados ao workspace e às permissões atribuídas. A autorização global deve ser imposta no backend e nas políticas de segurança da base de dados, e não apenas na interface. A primeira fase está em revisão no PR #201: consola autónoma em `/admin`, gestão da lista de Administradores Globais, protecção contra a remoção do último administrador e histórico append-only destas operações. A consola inclui agora uma vista global apenas de leitura das contas e workspaces, com módulo, responsável, datas e contagens de associações. Não permite ainda alterar utilizadores comuns, workspaces, subscrições ou dados operacionais, nem concede acesso transversal aos registos dos módulos.
-
-### Módulos
-
-| Módulo | Âmbito | Estado de referência |
+| Módulo | Finalidade | Estado de referência |
 |---|---|---|
-| **FKT Works** | Fiscalização e acompanhamento de obras: visitas, ocorrências, evidências, ações e relatórios. | Piloto fechado; acesso sujeito a convite/aceitação. |
-| **FKT Lex** | Organização de processos, documentos, prazos e análise jurídica estruturada, incluindo FIRAC. | Em preparação; não apresentar como disponível para utilização geral. |
-| **FKT Vet** | Gestão de animais, registos sanitários, ninhadas, agenda e alojamento. | Em preparação; não apresentar como disponível para utilização geral. |
-| **FKT Dev** | Organização de projetos, tarefas técnicas e decisões técnicas. | Em preparação; não apresentar como disponível para utilização geral. |
-| **FKT Inspect** | Gestão digital diária do HACCP em restauração, incluindo registos, evidências e acompanhamento de desvios. | Próximo MVP prioritário; ainda não disponível em produção. A fundação está no repositório, mas os fluxos operacionais e a ativação ainda não estão concluídos. A divergência histórica das migrações está documentada na [issue #192](https://github.com/hubrollbox/fact-knowledge-tool/issues/192). |
+| **FKT Works** | Apoiar a fiscalização e o acompanhamento de obras: visitas, ocorrências, evidências, ações, comunicação e relatórios. | Piloto fechado; utilização sujeita a convite/aceitação. |
+| **FKT Lex** | Organizar processos jurídicos, documentos, factos, prazos e análise estruturada, incluindo metodologia FIRAC. | Em preparação; não apresentar como serviço de utilização geral. |
+| **FKT Vet** | Organizar informação de animais, historial, reprodução, ninhadas, agenda e alojamento. | Em preparação; não apresentar como serviço de utilização geral. |
+| **FKT Dev** | Estruturar projetos, tarefas técnicas, decisões e respetiva documentação. | Em preparação; não apresentar como serviço de utilização geral. |
+| **FKT Inspect** | Apoiar a gestão diária de segurança alimentar e HACCP em estabelecimentos de restauração, com planos, registos, evidências, desvios e acompanhamento. | Prioridade de desenvolvimento do MVP; ainda não disponível para utilização em produção. |
 
-A lista descreve o âmbito dos módulos no produto. Não constitui uma declaração de conformidade legal, certificação, validação funcional ou disponibilidade comercial.
+O estado indicado é uma referência de produto, não uma declaração de conformidade legal, certificação, validação profissional ou disponibilidade comercial.
 
-### Modelo de utilização
+## 2. Modelo de utilização
+
+O modelo funcional assenta nas seguintes regras:
 
 - Cada conta utiliza um workspace principal.
-- O workspace tem um módulo ativo de cada vez.
-- A mudança de módulo altera o contexto funcional; não funde os dados dos diferentes domínios.
-- O acesso a dados depende das permissões e das políticas de segurança aplicáveis.
+- O workspace constitui o contexto de colaboração e de partilha.
+- Os membros acedem apenas aos workspaces e aos dados para os quais têm autorização.
+- O workspace utiliza um módulo ativo de cada vez.
+- A mudança de módulo altera o contexto funcional, sem fundir os dados dos diferentes domínios.
+- As tarefas gerais do Core permanecem distintas dos registos e fluxos operacionais dos módulos.
 
-## Princípios de produto
+Esta separação permite que a plataforma partilhe identidade e ferramentas comuns sem transformar o FKT numa aplicação monolítica com um único modelo de dados para todos os setores.
 
-1. **Estrutura:** a informação deve ter contexto e relações explícitas.
-2. **Evidência:** os registos relevantes devem poder ser associados às respetivas fontes.
-3. **Rastreabilidade:** deve ser possível reconstruir o histórico e compreender a origem das decisões.
-4. **Responsabilidade:** ações, responsáveis e prazos devem ser identificáveis.
-5. **Autonomia dos módulos:** não impor a todos os sectores os mesmos modelos ou metodologias.
-6. **Segurança:** aplicar o princípio do menor privilégio e isolamento entre organizações.
-7. **Validação humana:** referências, análises e decisões não são substituídas por automatismos ou IA.
+## 3. Administração e controlo de acessos
 
-## Tecnologias
+O FKT distingue a administração da plataforma da administração de cada workspace.
 
-Tecnologias identificadas no repositório:
+### Administrador Global FKT
 
-- React 18, TypeScript e Vite;
-- Tailwind CSS e componentes shadcn/ui;
-- Supabase: Auth, PostgreSQL e Storage;
+O Administrador Global tem responsabilidades transversais sobre a plataforma. A fundação da consola global está integrada em `main` e permite:
+
+- consultar e gerir a lista de Administradores Globais;
+- impedir, no servidor, a remoção do último Administrador Global;
+- manter um histórico append-only das operações de adição e remoção de administradores;
+- consultar globalmente contas e workspaces numa vista apenas de leitura, com informação de enquadramento e contagens de associações.
+
+**Limites atuais:** a consola não permite ainda editar ou eliminar contas comuns, alterar workspaces, membros, módulos ou subscrições, nem consultar indiscriminadamente documentos, processos, ocorrências ou outros dados operacionais dos módulos. O controlo global de toda a informação operacional exige desenho de autorização, auditoria e implementação próprios.
+
+### Administrador do workspace
+
+Gere os membros, papéis, permissões e operações do seu workspace, sem adquirir por esse motivo privilégios sobre outros workspaces.
+
+### Segurança
+
+A autorização deve ser aplicada no backend e na base de dados. A interface pode ocultar ações não permitidas, mas essa ocultação nunca substitui a validação do servidor, as políticas RLS ou os privilégios SQL.
+
+O desenho segue o princípio do menor privilégio e exige isolamento entre workspaces, organizações, estabelecimentos e perfis, de acordo com o domínio funcional.
+
+## 4. Princípios de conceção
+
+1. **Contexto:** cada registo deve estar associado ao workspace e ao domínio a que pertence.
+2. **Estrutura:** a informação deve ter campos, relações e estados explícitos.
+3. **Evidência:** factos e decisões relevantes devem poder ser associados às respetivas fontes.
+4. **Rastreabilidade:** o histórico deve permitir compreender a origem e a evolução dos registos.
+5. **Responsabilidade:** ações, responsáveis e prazos devem ser identificáveis.
+6. **Separação de domínios:** cada módulo mantém os seus modelos e regras de negócio.
+7. **Menor privilégio:** cada utilizador recebe apenas o acesso necessário à sua função.
+8. **Validação humana:** automatismos e IA podem apoiar o trabalho, mas não substituem a apreciação profissional nem a responsabilidade de quem decide.
+
+## 5. Arquitetura e tecnologias
+
+### Aplicação
+
+- React 18 e TypeScript;
+- Vite;
+- React Router;
 - TanStack Query;
-- Vitest e Testing Library;
-- Vercel como plataforma de alojamento utilizada pelo projeto.
+- Tailwind CSS;
+- componentes Radix UI e shadcn/ui;
+- Vitest e Testing Library para testes da aplicação.
 
-As versões exactas das dependências estão definidas em `package.json` e no lockfile.
+### Serviços e dados
 
-## Requisitos de desenvolvimento
+- Supabase Auth para autenticação;
+- PostgreSQL para persistência relacional;
+- Row Level Security (RLS) e privilégios SQL para controlo de acesso;
+- Supabase Storage para ficheiros, sujeito às políticas aplicáveis;
+- migrações SQL versionadas em `supabase/migrations/`;
+- testes de base de dados, incluindo pgTAP, em `supabase/tests/`.
 
-- Node.js 22 (versão usada no workflow de CI);
+### Alojamento e integração contínua
+
+O projeto utiliza Vercel para alojamento e GitHub Actions para integração contínua. Os workflows existentes verificam a aplicação e reconstroem/testam uma instância Supabase local. A aprovação desses workflows não equivale a uma validação integral de todos os percursos, permissões ou condições de produção.
+
+As versões exatas das dependências estão definidas em `package.json` e nos ficheiros de lock.
+
+## 6. Requisitos de desenvolvimento
+
+- Node.js 22;
 - npm;
 - Git;
 - acesso ao repositório.
 
-Para executar e testar a base de dados localmente:
+Para executar os testes locais da base de dados:
 
 - Supabase CLI;
 - Docker em execução.
 
-## Configuração local
+## 7. Configuração local
 
-1. Clonar o repositório e entrar na pasta:
+1. Clonar o repositório:
 
    ```bash
    git clone https://github.com/hubrollbox/fact-knowledge-tool.git
@@ -102,7 +144,7 @@ Para executar e testar a base de dados localmente:
    npm ci
    ```
 
-3. Criar o ficheiro de ambiente local a partir do exemplo.
+3. Criar o ficheiro de ambiente local:
 
    macOS/Linux:
 
@@ -116,14 +158,14 @@ Para executar e testar a base de dados localmente:
    Copy-Item .env.example .env.local
    ```
 
-4. Preencher em `.env.local` as variáveis públicas necessárias ao cliente:
+4. Preencher em `.env.local` as variáveis públicas necessárias:
 
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_PUBLISHABLE_KEY`
 
-   O ficheiro `.env.example` contém o endereço do projeto e um valor de substituição para a chave publicável. Confirma a chave no painel do projeto autorizado antes de executar a aplicação.
+   O exemplo contém o identificador do projeto Supabase configurado e um valor de substituição para a chave publicável. Confirma os valores no projeto autorizado antes de executar a aplicação.
 
-   **Nunca coloques no frontend, em `.env.local` versionado ou em commits uma chave `service_role`, password ou outro segredo.** Não publiques ficheiros de ambiente com credenciais.
+   **Nunca coloques no frontend ou em ficheiros versionados chaves `service_role`, chaves secret, passwords ou outros segredos.** Não publiques ficheiros de ambiente com credenciais.
 
 5. Iniciar o servidor:
 
@@ -131,25 +173,25 @@ Para executar e testar a base de dados localmente:
    npm run dev
    ```
 
-O Vite está configurado para a porta 8080. Usa o endereço indicado no terminal.
+O Vite está configurado para a porta 8080. Utiliza o endereço indicado no terminal.
 
-## Comandos disponíveis
+## 8. Comandos disponíveis
 
 Os comandos correspondem aos scripts definidos em `package.json`.
 
 | Comando | Finalidade |
 |---|---|
-| `npm run dev` | Servidor de desenvolvimento |
-| `npm run build` | Build de produção |
-| `npm run build:dev` | Build em modo development |
+| `npm run dev` | Iniciar o servidor de desenvolvimento |
+| `npm run build` | Criar o build de produção |
+| `npm run build:dev` | Criar o build em modo development |
 | `npm run preview` | Pré-visualizar o build |
-| `npm run lint` | Análise estática ESLint |
+| `npm run lint` | Executar ESLint |
 | `npm test` | Executar os testes Vitest uma vez |
 | `npm run test:watch` | Executar Vitest em modo watch |
 
-## Testes locais da base de dados
+## 9. Testes e validação da base de dados
 
-O workflow [Supabase Database Tests](.github/workflows/database-tests.yml) inicia uma instância Supabase local, reconstrói a base de dados a partir das migrações versionadas, verifica a repetibilidade de migrações selecionadas e executa os testes pgTAP.
+O workflow [Supabase Database Tests](.github/workflows/database-tests.yml) inicia uma instância Supabase local, reconstrói a base de dados a partir das migrações versionadas e executa verificações de repetibilidade e testes pgTAP.
 
 Com Docker e Supabase CLI instalados:
 
@@ -160,22 +202,27 @@ supabase test db --local
 supabase stop
 ```
 
-Estes comandos actuam sobre a instância local. `supabase db reset --local` reconstrói a base local e elimina os dados locais existentes. Não executar sem salvaguardar dados locais que sejam necessários.
+Estes comandos atuam sobre a instância local. `supabase db reset --local` reconstrói a base local e elimina os dados locais existentes. Salvaguarda previamente quaisquer dados locais necessários.
 
-**Não uses `supabase db push`, `supabase migration repair`, `supabase link` ou comandos dirigidos à produção como parte da configuração inicial.** A aplicação de migrações remotas exige revisão específica, confirmação do projeto de destino e validação prévia. O projeto Supabase configurado no repositório é identificado em `supabase/config.toml`; não criar projetos ou bases de dados paralelos.
+**Não uses `supabase db push`, `supabase migration repair`, `supabase link` ou comandos dirigidos à produção como parte da configuração inicial.** Qualquer aplicação de migrações remotas exige revisão específica, confirmação do projeto de destino e validação prévia. O projeto Supabase configurado no repositório está identificado em `supabase/config.toml`. Não criar projetos ou bases de dados paralelos.
 
-## Migrações e segurança da base de dados
+## 10. Migrações e segurança dos dados
 
-- As alterações ao esquema devem ser versionadas em `supabase/migrations/`.
-- Os testes de base de dados devem acompanhar as alterações relevantes, em `supabase/tests/`.
-- Aplicar RLS e GRANT mínimos; não confiar apenas na ocultação de elementos da interface.
-- Validar isolamento entre workspaces, organizações, estabelecimentos e perfis.
-- Não alterar manualmente o histórico remoto para fazer coincidir versões sem uma análise da sequência e do conteúdo das migrações.
-- A divergência de histórico identificada no FKT Inspect está acompanhada na [issue #192](https://github.com/hubrollbox/fact-knowledge-tool/issues/192). Até à sua resolução, não assumir que o histórico remoto e os nomes/ordem dos ficheiros locais estão reconciliados.
+- Todas as alterações ao esquema devem ser versionadas em `supabase/migrations/`.
+- As alterações relevantes devem incluir ou atualizar testes em `supabase/tests/`.
+- Aplicar RLS e privilégios mínimos; nunca confiar apenas na interface.
+- Testar o isolamento entre workspaces e entre os diferentes domínios.
+- Preservar a integridade referencial, a consistência temporal e o histórico dos registos.
+- Não alterar manualmente o histórico remoto para fazer coincidir versões sem prova da correspondência entre o SQL aplicado e o ficheiro versionado.
+- Não executar migrações remotas sem revisão e autorização explícitas.
 
-## Documentação
+A divergência histórica da migração Fase 3 do Inspect foi reconciliada e documentada na [issue #192](https://github.com/hubrollbox/fact-knowledge-tool/issues/192). A reconciliação preservou o histórico remoto e foi validada por reconstrução local e CI; não foi feita através de reparação ou alteração SQL na base remota.
 
-### Visão e arquitetura geral
+## 11. Documentação técnica
+
+A documentação detalha decisões e modelos que não devem ser inferidos apenas a partir do README.
+
+### Produto e manutenção
 
 - [Visão do produto](docs/Visao.md)
 - [Manutenção das FAQ](docs/FAQ-MAINTENANCE.md)
@@ -207,33 +254,20 @@ Estes comandos actuam sobre a instância local. `supabase db reset --local` reco
 - [Testes SQL](supabase/tests/)
 - [Configuração Supabase](supabase/config.toml)
 
-A documentação descreve decisões e propostas com estados diferentes. Deve ser lida em conjunto com o código, as migrações, os testes e as issues. Uma proposta arquitetural não prova que a funcionalidade esteja implementada.
+Uma proposta arquitetural não prova que a funcionalidade esteja implementada. Para avaliar o estado real, consultar em conjunto o código, as migrações, os testes, os workflows e as issues/PRs relevantes.
 
-## Integração contínua
+## 12. Contribuição e regras de alteração
 
-Os workflows em `.github/workflows/` executam verificações em alterações a `main` e em pull requests dirigidos a `main`. Atualmente incluem:
+Antes de alterar código, dados ou documentação:
 
-- instalação limpa das dependências;
-- build;
-- testes Vitest;
-- reconstrução e testes da base de dados Supabase local;
-- verificações específicas de repetibilidade de migrações e integridade temporal.
-
-O resultado de CI valida apenas os passos efectivamente executados pelo workflow. Não substitui testes manuais dos percursos da interface, revisão de permissões em produção ou validação com utilizadores.
-
-## Contribuição e alterações
-
-Antes de alterar código ou esquema:
-
-1. Consultar as issues abertas e a documentação do módulo afectado.
-2. Confirmar o estado atual de `main` e não trabalhar sobre uma cópia desatualizada.
-3. Manter as alterações focadas e compatíveis com os módulos existentes.
-4. Incluir ou atualizar testes para o comportamento alterado.
-5. Rever FAQ e documentação sempre que os percursos ou funcionalidades mudem.
+1. Consultar as issues abertas e a documentação do módulo afetado.
+2. Confirmar o estado atual de `main` e trabalhar sobre uma versão atualizada.
+3. Delimitar a alteração e evitar efeitos laterais noutros módulos.
+4. Incluir testes para o comportamento alterado e para as permissões relevantes.
+5. Rever a documentação e as FAQ quando os percursos ou funcionalidades mudarem.
 6. Executar as verificações relevantes antes de integrar.
 7. Nunca incluir credenciais, dados pessoais reais ou segredos em commits, testes ou exemplos.
-
-Não criar branches, projetos Supabase ou bases de dados adicionais sem decisão explícita do responsável pelo projeto.
+8. Não criar projetos Supabase, bases de dados ou ambientes paralelos sem decisão explícita do responsável pelo projeto.
 
 ## Licença
 
