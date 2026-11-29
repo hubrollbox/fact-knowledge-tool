@@ -65,7 +65,7 @@ export default function AjudaSuporte() {
   const { user } = useAuth();
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<'faq' | 'tickets' | 'manage'>('faq');
+  const [tab, setTab] = useState<'faq' | 'tickets' | 'manage'>('tickets');
   const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [query, setQuery] = useState('');
@@ -128,7 +128,7 @@ export default function AjudaSuporte() {
         }
       })();
     } else {
-      setIsAdmin(false); setTickets([]); setSelectedTicket(null); setTab('faq');
+      setIsAdmin(false); setTickets([]); setSelectedTicket(null); setTab('tickets');
     }
     return () => { active = false; };
   }, [user, loadFaqs, loadTickets]);
@@ -273,7 +273,6 @@ export default function AjudaSuporte() {
       </header>
 
       <nav className="flex flex-wrap gap-2 border-b border-border pb-3">
-        <button className={tab === 'faq' ? buttonClass : secondaryButton} onClick={() => { setTab('faq'); setSelectedTicket(null); }}><BookOpen className="h-4 w-4" /> Perguntas frequentes</button>
         {user && <button className={tab === 'tickets' ? buttonClass : secondaryButton} onClick={() => setTab('tickets')}><Ticket className="h-4 w-4" /> Os meus pedidos</button>}
         {isAdmin && <button className={tab === 'manage' ? buttonClass : secondaryButton} onClick={() => { setTab('manage'); setSelectedTicket(null); }}><ShieldCheck className="h-4 w-4" /> Administração</button>}
       </nav>
@@ -361,6 +360,7 @@ export default function AjudaSuporte() {
 
       {tab === 'tickets' && (
         <section className="space-y-4">
+          {!user && <div className="rounded-lg border border-border bg-card p-5"><h2 className="font-semibold">Precisa de ajuda da equipa FKT?</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Entre na sua conta para criar pedidos de suporte e acompanhar as respostas. Para consultar instruções e respostas sobre o produto, utilize a Base de Conhecimento.</p><Link className={buttonClass + ' mt-4'} to="/login">Entrar na conta</Link></div>}
           {selectedTicket ? (
             <div className="space-y-4">
               <button className={secondaryButton} onClick={() => setSelectedTicket(null)}><ChevronLeft className="h-4 w-4" /> Voltar aos pedidos</button>
