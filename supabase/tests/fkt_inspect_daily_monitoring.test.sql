@@ -80,8 +80,8 @@ INSERT INTO public.inspect_establishments (id,inspect_organisation_id,display_na
 VALUES ('d7100000-0000-4000-8000-000000000001','c7100000-0000-4000-8000-000000000001','Restaurante monitorização');
 
 SELECT lives_ok(
- $ INSERT INTO public.inspect_establishment_memberships(inspect_organisation_id,establishment_id,user_id,role)
-    VALUES('c7100000-0000-4000-8000-000000000001','d7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000003','manager') $,
+ $q$ INSERT INTO public.inspect_establishment_memberships(inspect_organisation_id,establishment_id,user_id,role)
+    VALUES('c7100000-0000-4000-8000-000000000001','d7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000003','manager') $q$,
  'Admin Core atribui gerente do estabelecimento'
 );
 RESET ROLE;
@@ -144,10 +144,10 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000004',true);
 SELECT lives_ok(
- $ SELECT public.inspect_approve_publish_haccp_version(v.id)
+ $q$ SELECT public.inspect_approve_publish_haccp_version(v.id)
     FROM public.inspect_food_safety_plan_versions v
     JOIN public.inspect_food_safety_plans p ON p.id=v.plan_id
-    WHERE p.plan_code='MON-01' $,
+    WHERE p.plan_code='MON-01' $q$,
  'Responsável HACCP distinto publica a versão de teste'
 );
 RESET ROLE;
@@ -188,10 +188,10 @@ SELECT is(
  0, 'A geração repetida não duplica tarefas'
 );
 SELECT lives_ok(
- $ SELECT public.inspect_submit_monitoring_record(
+ $q$ SELECT public.inspect_submit_monitoring_record(
    (SELECT id FROM public.inspect_monitoring_tasks WHERE establishment_id='d7100000-0000-4000-8000-000000000001' AND status='pending' ORDER BY scheduled_for LIMIT 1),
    5,NULL,NULL,'Leitura de teste',clock_timestamp(),false,NULL
- ) $,
+ ) $q$,
  'Colaborador atribuído submete uma leitura'
 );
 SELECT is(
@@ -199,10 +199,10 @@ SELECT is(
  'within_limit', 'A avaliação é calculada no servidor segundo o parâmetro publicado'
 );
 SELECT throws_ok(
- $ SELECT public.inspect_correct_monitoring_record(
+ $q$ SELECT public.inspect_correct_monitoring_record(
    (SELECT id FROM public.inspect_monitoring_records WHERE establishment_id='d7100000-0000-4000-8000-000000000001' LIMIT 1),
    -1,NULL,NULL,'Tentativa de correcção pelo colaborador'
- ) $,
+ ) $q$,
  '42501', NULL, 'Colaborador não pode corrigir o registo'
 );
 RESET ROLE;
@@ -210,10 +210,10 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000003',true);
 SELECT lives_ok(
- $ SELECT public.inspect_correct_monitoring_record(
+ $q$ SELECT public.inspect_correct_monitoring_record(
    (SELECT id FROM public.inspect_monitoring_records WHERE establishment_id='d7100000-0000-4000-8000-000000000001' LIMIT 1),
    -1,NULL,'Correcção de teste','Motivo de correcção'
- ) $,
+ ) $q$,
  'Gerente corrige por evento append-only'
 );
 SELECT is(
