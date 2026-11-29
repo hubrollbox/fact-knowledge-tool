@@ -21,15 +21,7 @@ export default function CoreDashboard() {
           )}
         </header>
 
-        <section aria-labelledby="countdown-heading" className="space-y-3">
-          <div>
-            <h2 id="countdown-heading" className="text-lg font-semibold">Contagens decrescentes</h2>
-            <p className="text-sm text-muted-foreground">
-              Datas e marcos partilhados pelos membros autorizados deste workspace.
-            </p>
-          </div>
-          <CountdownWidgetsBoard />
-        </section>
+        <CountdownWidgetsBoard />
       </div>
     </AppLayout>
   );
