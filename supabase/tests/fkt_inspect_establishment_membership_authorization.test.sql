@@ -37,7 +37,7 @@ SELECT id, 'Estabelecimento de teste'
 FROM public.inspect_organisations
 WHERE workspace_id = 'b1000000-0000-4000-8000-000000000001';
 
-SELECT plan(45);
+SELECT plan(47);
 
 -- Only Core owner/admin can bootstrap the first manager.
 SET LOCAL ROLE authenticated;
@@ -372,5 +372,30 @@ RESET ROLE;
 UPDATE public.inspect_establishments SET status='active'
 WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001');
 
+
+-- Even during suspension, offboarding remains available to the manager, while
+-- granting new operational roles is blocked.
+UPDATE public.inspect_organisations SET status='suspended'
+WHERE workspace_id='b1000000-0000-4000-8000-000000000001';
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000005',true);
+SELECT throws_ok(
+ $ INSERT INTO public.inspect_establishment_memberships
+      (inspect_organisation_id,establishment_id,user_id,role)
+    SELECT io.id,e.id,'a1000000-0000-4000-8000-000000000006','haccp_responsible'
+    FROM public.inspect_organisations io JOIN public.inspect_establishments e ON e.inspect_organisation_id=io.id
+    WHERE io.workspace_id='b1000000-0000-4000-8000-000000000001' $,
+ '42501',NULL,'Suspensão bloqueia novas atribuições operacionais');
+SELECT lives_ok(
+ $ UPDATE public.inspect_establishment_memberships
+    SET valid_until=clock_timestamp()
+    WHERE user_id='a1000000-0000-4000-8000-000000000006'
+      AND role='staff' AND valid_until IS NULL $,
+ 'Gerente pode revogar função de colaborador durante suspensão');
+SELECT is(
+ (SELECT valid_until IS NOT NULL FROM public.inspect_establishment_memberships
+  WHERE user_id='a1000000-0000-4000-8000-000000000006' AND role='staff'),
+ true,'Revogação durante suspensão fica registada no histórico');
+RESET ROLE;
 SELECT * FROM finish();
 ROLLBACK;
