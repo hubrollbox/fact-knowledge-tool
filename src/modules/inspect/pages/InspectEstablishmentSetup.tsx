@@ -176,7 +176,7 @@ function EstablishmentSetup() {
   if (membershipsQuery.isError || areasQuery.isError || equipmentQuery.isError) return <div className="mx-auto w-full max-w-2xl"><Card><CardHeader><CardTitle>Estrutura Inspect ainda indisponível</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">A gestão de equipa, áreas e equipamentos depende da migração de estrutura Inspect. Não foram alterados dados.</p><Button className="mt-4" variant="outline" onClick={() => navigate('/inspect')}>Voltar à carteira</Button></CardContent></Card></div>;
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6">
+    <div className="mx-auto w-full max-w-7xl space-y-6">
       <div className="space-y-2">
         <Button variant="ghost" size="sm" asChild><Link to="/inspect"><ArrowLeft className="mr-2 h-4 w-4" />Voltar à carteira</Link></Button>
         <p className="text-sm font-medium text-muted-foreground">FKT Inspect · Configuração do estabelecimento</p>
