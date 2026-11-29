@@ -156,7 +156,7 @@ export function CountdownWidget({ event, variant = 'medium', onEdit, onDelete }:
             <CardTitle className="text-sm font-semibold leading-tight">{event.title}</CardTitle>
             <p className="text-[11px] text-muted-foreground mt-1 flex items-center gap-1">
               <CalendarClock className="h-3 w-3" />
-              {new Date(event.target_date).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short', timeZone: 'UTC' })} UTC
+              {new Date(event.target_date).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' })}
             </p>
           </div>
           <div className="flex items-center gap-1">
