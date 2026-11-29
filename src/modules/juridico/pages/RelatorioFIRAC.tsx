@@ -122,7 +122,7 @@ export function RelatorioFIRAC() {
                 return (
                   <section key={c.id} className="report-analysis-block">
                     <h4>Conclusão v{c.versao} — {latestEventByConclusion.get(c.id)?.estado_novo ?? c.estado}</h4>
-                    <p className="report-muted">Criada em {dataPt(c.created_at)} · Versão {c.versao} · {snapshot ? `Contexto capturado em ${dataPt(snapshot.captured_at)}` : 'Snapshot histórico indisponível — não é possível reconstruir com segurança a fundamentação desta versão.'}</p>
+                    <p className="report-muted">Criada em {dataPt(c.created_at)} · Versão {c.versao} · Autor: {c.autor_id ? `${c.autor_id.slice(0, 8)}…` : 'não identificado'} · {snapshot ? `Contexto capturado em ${dataPt(snapshot.captured_at)}` : 'Snapshot histórico indisponível — não é possível reconstruir com segurança a fundamentação desta versão.'}</p>
                     <div><strong>Factos considerados na questão</strong>
                       {qFacts.length ? <ul>{qFacts.map((f: any) => <li key={f.facto_id}>{f.descricao} <small>({f.estado}{f.data_facto ? ` · ${dataPt(f.data_facto)}` : ''})</small></li>)}</ul> : <p className="report-muted">Nenhum facto associado no momento da captura.</p>}
                     </div>
