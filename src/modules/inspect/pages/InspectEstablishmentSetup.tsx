@@ -185,6 +185,7 @@ function EstablishmentSetup() {
         <div className="flex flex-wrap gap-2 pt-2">
           <Button asChild><Link to={`/inspect/estabelecimento/${establishmentId}/haccp`}>Abrir plano HACCP</Link></Button>
           <Button variant="outline" asChild><Link to={`/inspect/estabelecimento/${establishmentId}/controlos`}>Controlos diários</Link></Button>
+          <Button variant="outline" asChild><Link to={`/inspect/estabelecimento/${establishmentId}/higienizacao`}>Higienização</Link></Button>
         </div>
       </div>
 

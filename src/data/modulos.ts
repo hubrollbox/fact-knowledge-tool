@@ -4,19 +4,18 @@ export const modulos: Modulo[] = [
   {
     slug: 'obras',
     nome: 'FKT Works',
-    descricao: 'Diário da obra, ocorrências e ações de fiscalização',
+    descricao: 'Fiscalização de obra, diário de obra, ocorrências e ações',
     icone: 'HardHat',
-    destaque: 'Piloto fechado',
-    tagline: 'Registo do Diário da obra, ocorrências e acompanhamento de ações de fiscalização.',
+    tagline: 'Organiza o acompanhamento da obra, desde as visitas e observações no terreno até à análise das ocorrências, às decisões e ao seguimento das ações.',
     problemas: [
-      'Registos de visitas, fotografias e notas espalhados por canais diferentes.',
-      'Dificuldade em ligar uma ocorrência à análise, decisão, responsável e prazo.',
-      'Perda de continuidade entre o que é observado no terreno e o que é tratado no escritório.',
+      'Visitas, fotografias e observações dispersas por cadernos, mensagens, folhas de cálculo e pastas.',
+      'Ocorrências sem ligação clara à análise técnica, à decisão tomada, ao responsável e ao prazo de resolução.',
+      'Retrabalho e perda de contexto na passagem da informação recolhida no terreno para o trabalho de análise e acompanhamento.',
     ],
     rotaPrincipal: '/obras',
     descricaoLonga: [
-      'O técnico regista os factos no momento, associa fotografias e notas ao Diário da obra ou à ocorrência e completa a análise posteriormente. As decisões e ações ficam organizadas, com responsáveis e prazos.',
-      'Pensado para fiscais de obra independentes e pequenas empresas de fiscalização. Não é um ERP nem gere toda a obra: é uma camada simples de evidência, decisão e seguimento.',
+      'O FKT Works liga o trabalho realizado no terreno ao acompanhamento no escritório. Cada obra reúne os seus dados de identificação, visitas, registos do Diário, fotografias e ocorrências. Uma observação pode ser desenvolvida com contexto, referências, análise e decisão, e acompanhada através de ações com responsáveis, prazos e estado.',
+      'Foi pensado para fiscais de obra independentes, diretores de fiscalização e pequenas equipas técnicas. Não pretende substituir um ERP, o planeamento global da empreitada ou os sistemas de gestão do empreiteiro. O seu foco é manter evidência, análise e seguimento ligados ao contexto da obra.',
     ],
     funcionalidades: [
       { icone: 'Building2', titulo: 'Obras', descricao: 'Nome, morada, cliente e responsável, com histórico de visitas.' },
@@ -36,8 +35,8 @@ export const modulos: Modulo[] = [
       { q: 'Para quem é?', a: 'Fiscais de obra, diretores de obra, técnicos de qualidade e empresas de remodelação.' },
       { q: 'Tenho de preencher tudo em obra?', a: 'Não. No terreno basta a fotografia e uma nota; a análise pode ser completada mais tarde.' },
       { q: 'A localização é certificada?', a: 'Não. É um registo de localização e hora, guardado apenas com a sua autorização.' },
-      { q: 'Já posso usar?', a: 'O módulo está em fase de piloto com um grupo restrito de utilizadores.' },
-      { q: 'O FKT Works já permite criar e importar orçamentos?', a: 'A orçamentação está planeada para uma evolução futura do módulo. O âmbito em definição prevê criar orçamentos de raiz, importar ficheiros Excel e PDF com validação antes de gravar, gerir versões e acompanhar medições. Estas funcionalidades ainda não estão disponíveis.' },
+      
+      { q: 'O FKT Works já permite criar e importar orçamentos?', a: 'A evolução funcional em estudo para orçamentação contempla criação de orçamentos, importação de ficheiros Excel e PDF com validação antes de gravar, gestão de versões e acompanhamento de medições. Esta área deve ser apresentada como evolução planeada, não como capacidade incluída no fluxo actual.' },
     ],
   },
   {
@@ -45,18 +44,17 @@ export const modulos: Modulo[] = [
     nome: 'FKT Lex',
     descricao: 'Processos, documentos e prazos',
     icone: 'Scale',
-    destaque: 'Em preparação',
     emPreparacao: true,
     tagline: 'Organiza processos, prazos e documentos com rigor.',
     problemas: [
-      'Factos, documentos e prazos dispersos por pastas, emails e apontamentos.',
-      'Dificuldade em ligar cada conclusão aos factos e fontes que a sustentam.',
-      'Histórico de alterações e decisões pouco claro ao longo do processo.',
+      'Factos, documentos, fontes e prazos distribuídos por emails, pastas e apontamentos sem uma relação comum.',
+      'Dificuldade em reconstruir o percurso entre os factos do processo, a questão jurídica, as fontes consultadas e a conclusão.',
+      'Alterações, diligências e decisões sem um histórico de consulta simples e coerente.',
     ],
     rotaPrincipal: '/juridico',
     descricaoLonga: [
-      'O FKT Lex ajuda a estruturar cada processo num dossier completo, com partes, factos, documentos e prazos sempre acessíveis.',
-      'Pensado para quem precisa de rastreabilidade total — cada decisão fica justificada por factos e referências.',
+      'O FKT Lex organiza o trabalho jurídico em dossiers estruturados. Em cada processo, relaciona intervenientes, factos, questões jurídicas, documentos, fontes, prazos e conclusões, mantendo o contexto necessário para compreender como a análise foi construída.',
+      'A análise pode ser organizada segundo o método FIRAC — Factos, Issue (questão), Rule (regra), Application (aplicação) e Conclusion (conclusão). Esta estrutura ajuda a separar o que aconteceu, a questão a resolver, as normas e fontes relevantes, a aplicação ao caso e a conclusão fundamentada.',
     ],
     funcionalidades: [
       { icone: 'FolderKanban', titulo: 'Processos estruturados', descricao: 'Cada processo num dossier com factos, partes e documentos.' },
@@ -74,8 +72,8 @@ export const modulos: Modulo[] = [
       { titulo: 'Conclui e arquiva', descricao: 'Fecha conclusões, exporta relatório, arquiva.' },
     ],
     faq: [
-      { q: 'O FKT Lex já está disponível?', a: 'Não. O FKT Lex está em preparação e ainda não está disponível para utilização. A informação desta página descreve o âmbito previsto.' },
-      { q: 'Que âmbito está previsto no FKT Lex?', a: 'A organização de processos jurídicos, factos, questões, fontes, documentos, partes, prazos e análise estruturada segundo o método FIRAC. Estas capacidades ainda não estão disponíveis para utilização.' },
+      
+      
       { q: 'O FKT Lex presta aconselhamento jurídico?', a: 'Não. É concebido como ferramenta de organização factual e de apoio à estruturação de processos. Não substitui a análise nem o aconselhamento de um profissional habilitado.' },
     ],
   },
@@ -84,18 +82,17 @@ export const modulos: Modulo[] = [
     nome: 'FKT Vet',
     descricao: 'Animais, ninhadas e alojamento',
     icone: 'Dog',
-    destaque: 'Em preparação',
     emPreparacao: true,
     tagline: 'Gere animais, ninhadas e reservas de alojamento.',
     problemas: [
-      'Informação de cada animal repartida por fichas, documentos e registos sanitários.',
-      'Histórico de tratamentos, vacinas e ocorrências difícil de consultar.',
-      'Gestão de ninhadas, tarefas e alojamento sem uma visão central.',
+      'Identificação, documentos e histórico de saúde repartidos por suportes e aplicações diferentes.',
+      'Dificuldade em consultar a sequência de vacinas, desparasitações, tratamentos, exames e ocorrências de cada animal.',
+      'Ninhadas, tarefas diárias, reservas e estadias geridas sem uma visão articulada.',
     ],
     rotaPrincipal: '/canil',
     descricaoLonga: [
-      'O FKT Vet centraliza fichas de animais, registos sanitários, ninhadas e reservas de alojamento.',
-      'Ideal para canis, criadores e clínicas que precisam de histórico claro por animal.',
+      'O FKT Vet organiza a informação de cada animal numa ficha longitudinal, reunindo identificação, origem, microchip, documentos e histórico sanitário. Relaciona essa informação com a gestão de ninhadas, agenda, tarefas e alojamento, de acordo com a actividade do estabelecimento.',
+      'Destina-se a estruturas que acompanham animais ao longo do tempo, como centros de alojamento, criadores responsáveis, associações e unidades veterinárias. A informação fica organizada por animal e pode ser consultada no contexto da ninhada, estadia ou acompanhamento.',
     ],
     funcionalidades: [
       { icone: 'Dog', titulo: 'Fichas de animais', descricao: 'Identificação, raça, microchip, histórico sanitário.' },
@@ -112,8 +109,8 @@ export const modulos: Modulo[] = [
       { titulo: 'Consulta agenda', descricao: 'Vê o que está marcado para hoje.' },
     ],
     faq: [
-      { q: 'O FKT Vet já está disponível?', a: 'Não. O FKT Vet está em preparação e ainda não está disponível para utilização. A informação desta página descreve o âmbito previsto.' },
-      { q: 'Que âmbito está previsto no FKT Vet?', a: 'A organização de fichas de animais, identificação, histórico sanitário, ninhadas, agenda, documentos e alojamento. Estas capacidades ainda não estão disponíveis para utilização.' },
+      
+      
     ],
   },
   {
@@ -121,18 +118,17 @@ export const modulos: Modulo[] = [
     nome: 'FKT Dev',
     descricao: 'Projetos, tarefas técnicas e decisões técnicas',
     icone: 'Code',
-    destaque: 'Em preparação',
     emPreparacao: true,
     tagline: 'Decisões técnicas documentadas, projetos sob controlo.',
     problemas: [
-      'Decisões técnicas perdem contexto entre tarefas técnicas, mensagens e documentos.',
-      'Projetos e tarefas acompanhados em ferramentas separadas.',
-      'Dificuldade em perceber por que razão uma opção foi tomada e que impacto teve.',
+      'Decisões de arquitetura e implementação registadas em conversas ou documentos sem ligação duradoura ao projeto.',
+      'Tarefas, documentação e decisões acompanhadas em locais diferentes.',
+      'Dificuldade em recuperar as alternativas consideradas, os critérios da escolha e as consequências de uma decisão.',
     ],
     rotaPrincipal: '/dev',
     descricaoLonga: [
-      'O FKT Dev ajuda equipas a registar decisões arquitetónicas (ADRs), gerir projetos e seguir tarefas técnicas.',
-      'Tudo num formato leve, sem a complexidade de ferramentas pesadas de gestão de projetos.',
+      'O FKT Dev reúne a informação de trabalho de desenvolvimento por projeto. Permite organizar objetivos e contexto, acompanhar tarefas técnicas e documentar decisões de arquitetura através de ADRs (Architecture Decision Records), relacionando cada decisão com o problema, as opções consideradas e as consequências.',
+      'O foco está na memória técnica do projeto: perceber o que está a ser feito, por que razão foi tomada determinada decisão e que impacto se espera. Complementa ferramentas de código e gestão de trabalho; não pressupõe substituir plataformas como GitHub.',
     ],
     funcionalidades: [
       { icone: 'FolderGit2', titulo: 'Projetos', descricao: 'Organiza trabalho por projeto com contexto e estado.' },
@@ -149,19 +145,19 @@ export const modulos: Modulo[] = [
       { titulo: 'Mantém Planner ativo', descricao: 'Próxima ação sempre visível.' },
     ],
     faq: [
-      { q: 'O FKT Dev já está disponível?', a: 'Não. O FKT Dev está em preparação e ainda não está disponível para utilização. A informação desta página descreve o âmbito previsto.' },
-      { q: 'Que âmbito está previsto no FKT Dev?', a: 'A organização de projetos, issues, documentação técnica e decisões de arquitetura através de registos ADR. Estas capacidades ainda não estão disponíveis para utilização.' },
+      
+      
       { q: 'O FKT Dev substituirá o GitHub Issues?', a: 'Não. O âmbito previsto contempla o registo interno de issues e decisões técnicas. Não está prevista sincronização automática com o GitHub Issues.' },
     ],
   },
   {
     slug: 'inspect',
     nome: 'FKT Inspect',
-    descricao: 'Gestão digital diária do HACCP em restauração',
+    descricao: 'Organização e acompanhamento dos processos HACCP em restauração',
     icone: 'ClipboardCheck',
-    destaque: 'Próximo MVP',
+    destaque: '',
     emPreparacao: true,
-    tagline: 'Organiza os controlos HACCP do dia-a-dia, dos registos de temperatura às ações corretivas.',
+    tagline: 'Relaciona o plano HACCP com os registos operacionais, a equipa, os equipamentos, os desvios e as ações corretivas de cada estabelecimento.',
     problemas: [
       'Registos HACCP diários distribuídos por papel, folhas de cálculo e aplicações diferentes.',
       'Dificuldade em acompanhar temperaturas, higienização, receção de mercadorias e validades num histórico coerente.',
@@ -169,10 +165,10 @@ export const modulos: Modulo[] = [
       'Preparação de auditorias exige reunir evidências e registos que estão dispersos.',
     ],
     descricaoLonga: [
-      'O FKT Inspect está a ser concebido como uma solução de gestão digital do HACCP para restaurantes e estabelecimentos de preparação de alimentos. O foco não é apenas a auditoria: é também o trabalho diário de registo, acompanhamento e consulta dos controlos definidos para cada estabelecimento.',
-      'O âmbito previsto inclui plano e procedimentos HACCP, equipamentos, temperaturas, higienização, receção de mercadorias, lotes e rastreabilidade, validades, óleos alimentares, não conformidades, ações corretivas, auditorias, documentação e relatórios. Os limites, frequências e controlos devem resultar da avaliação de perigos e do plano aplicável a cada estabelecimento; não serão apresentados como valores universais.',
-      'O módulo continua em desenvolvimento e ainda não está disponível para utilização. A fundação da carteira e parte das migrações já existem no repositório, mas faltam os fluxos operacionais HACCP, permissões específicas, validação técnica e ativação controlada.',
-      'O FKT Inspect será uma ferramenta de registo e acompanhamento. Não substitui o operador alimentar nem o profissional competente responsável por conceber, implementar ou rever o sistema HACCP, e não garante conformidade legal automática.',
+      'O FKT Inspect estrutura a gestão diária da segurança alimentar em restaurantes e estabelecimentos de preparação de alimentos. Liga o plano HACCP à execução dos procedimentos: quem verifica, o que é verificado, em que local ou equipamento, quando é feito o registo e que evidência fica associada.',
+      'A organização funcional abrange planos e versões HACCP, identificação de perigos e medidas de controlo, equipamentos, monitorização de temperaturas, higienização, receção de mercadorias, identificação de lotes, conservação e validades, óleos alimentares, desvios, ações corretivas, documentação e consulta do histórico. A rastreabilidade deve permitir relacionar entradas, lotes, operações e destinos, de acordo com os registos mantidos pelo operador.',
+      'Cada estabelecimento mantém os seus próprios procedimentos, parâmetros, frequências e responsabilidades. O sistema não impõe limites ou periodicidades universais: estes devem ser definidos com base na avaliação de perigos, nos requisitos aplicáveis e no plano HACCP validado para a actividade.',
+      'O FKT Inspect é uma ferramenta de organização, registo e acompanhamento. Não substitui a responsabilidade do operador alimentar nem o trabalho do profissional competente que concebe, implementa, verifica ou revê o sistema HACCP. A utilização da plataforma, por si só, não garante conformidade legal.',
     ],
     funcionalidades: [
       { icone: 'ClipboardList', titulo: 'Plano HACCP e procedimentos', descricao: 'Organização dos perigos, medidas de controlo, procedimentos e documentos aplicáveis a cada estabelecimento.' },
@@ -191,13 +187,13 @@ export const modulos: Modulo[] = [
       { titulo: 'Consulta o histórico', descricao: 'A gerência e o profissional responsável consultam registos, documentos e evidências.' },
     ],
     faq: [
-      { q: 'O FKT Inspect já está disponível?', a: 'Não. Está em desenvolvimento e ainda não pode ser ativado nem utilizado em produção. A página descreve o âmbito previsto, não funcionalidades já disponíveis.' },
-      { q: 'O FKT Inspect é apenas uma ferramenta de auditoria?', a: 'Não. A decisão de produto é desenvolver uma solução de gestão digital diária do HACCP para restauração. As auditorias e os relatórios são uma parte do âmbito, não o produto inteiro.' },
-      { q: 'Que controlos diários pretende abranger?', a: 'O âmbito previsto inclui temperaturas, higienização, receção de mercadorias, rastreabilidade de lotes, validades e conservação, óleos alimentares e acompanhamento de desvios e ações corretivas.' },
+      
+      { q: 'O FKT Inspect serve apenas para auditorias?', a: 'Não. A sua finalidade é apoiar a gestão diária dos procedimentos de segurança alimentar. A consulta de histórico e a preparação de auditorias são consequências de manter os registos organizados ao longo da operação.' },
+      { q: 'Que áreas da segurança alimentar abrange?', a: 'O modelo funcional abrange plano HACCP, monitorização, higienização, receção, lotes e rastreabilidade, conservação, validades, óleos alimentares, desvios, ações corretivas, documentação e histórico.' },
       { q: 'Quem define os limites e a frequência dos controlos?', a: 'Os limites, frequências e controlos devem ser definidos para cada estabelecimento com base na avaliação de perigos, no plano HACCP e nas orientações técnicas aplicáveis. O sistema não deve impor um valor universal sem fundamento.' },
       { q: 'O FKT Inspect garante conformidade legal?', a: 'Não. Apoia o registo e o acompanhamento, mas não garante conformidade legal automática nem substitui a responsabilidade do operador alimentar ou o trabalho do profissional HACCP.' },
       { q: 'Destina-se apenas a restaurantes?', a: 'A primeira aplicação está orientada para restaurantes e estabelecimentos de preparação de alimentos. A expansão para outros sectores exige análise e validação próprias.' },
-      { q: 'Pode gerir vários estabelecimentos?', a: 'A gestão de vários clientes e estabelecimentos faz parte da arquitetura prevista, mas o fluxo completo ainda não está disponível para utilização.' },
+      { q: 'Pode organizar vários estabelecimentos?', a: 'A estrutura de dados separa organizações e estabelecimentos, permitindo manter os registos operacionais associados ao local a que dizem respeito. A configuração e as permissões devem respeitar essa separação.' },
     ],
   }
 

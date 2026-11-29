@@ -30,45 +30,40 @@ const principles = [
 const modules = [
   {
     name: 'FKT Works',
-    description: 'Liga o Diário da obra, fotografias e ocorrências às decisões, responsáveis e prazos da fiscalização.',
+    description: 'Organiza obras, visitas, Diário de obra e ocorrências, ligando fotografias e observações à análise, às decisões e às ações de fiscalização.',
     problem: 'Evita perder o contexto entre o registo no terreno e o seguimento no escritório.',
-    status: 'Piloto fechado',
     icon: HardHat,
     themeClass: 'fkt-works-theme',
     href: '/modulos/obras',
   },
   {
     name: 'FKT Lex',
-    description: 'Reduz a dispersão de factos, documentos, fontes e prazos ao longo de cada processo.',
+    description: 'Estrutura dossiers jurídicos com partes, factos, questões, fontes, documentos, prazos e análise FIRAC, preservando a ligação entre evidência e conclusão.',
     problem: 'Ajuda a perceber em que factos e fontes assenta cada análise e decisão.',
-    status: 'Em preparação',
     icon: FileText,
     themeClass: 'fkt-lex-theme',
     href: '/modulos/juridico',
   },
   {
     name: 'FKT Vet',
-    description: 'Centraliza fichas de animais, histórico sanitário, ninhadas e alojamento.',
+    description: 'Reúne identificação, microchip, documentos e histórico sanitário por animal, articulando ninhadas, agenda, tarefas e alojamento.',
     problem: 'Reduz a fragmentação do historial de cada animal entre registos e documentos.',
-    status: 'Em preparação',
     icon: Dog,
     themeClass: 'fkt-vet-theme',
     href: '/modulos/canil',
   },
   {
     name: 'FKT Dev',
-    description: 'Mantém issues, documentação e decisões técnicas ligadas ao contexto do projeto.',
+    description: 'Organiza projetos, tarefas técnicas, documentação e decisões de arquitetura (ADRs), mantendo o contexto e as razões das opções tomadas.',
     problem: 'Evita que decisões técnicas fiquem isoladas de tarefas, mensagens e documentação.',
-    status: 'Em preparação',
     icon: Code,
     themeClass: 'fkt-dev-theme',
     href: '/modulos/dev',
   },
   {
     name: 'FKT Inspect',
-    description: 'Âmbito previsto de gestão digital diária do HACCP: temperaturas, higienização, receção, validades e ações corretivas.',
+    description: 'Relaciona o plano HACCP com temperaturas, higienização, receção de mercadorias, lotes, rastreabilidade, validades, desvios e ações corretivas.',
     problem: 'Reduz a dispersão dos registos HACCP e facilita o acompanhamento dos desvios e responsáveis.',
-    status: 'Próximo MVP · em desenvolvimento',
     icon: ClipboardCheck,
     themeClass: 'fkt-inspect-theme',
     href: '/modulos/inspect',
@@ -146,17 +141,16 @@ export default function LandingPage() {
               <p className="text-xs uppercase tracking-wider text-muted-foreground">Áreas de aplicação</p>
               <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Módulos FKT</h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
-                Consulte a página de cada módulo para conhecer o problema a que responde, o âmbito funcional e o respetivo estado de desenvolvimento. Quando um módulo ainda está em preparação, o conteúdo descreve objetivos e funcionalidades previstos, não capacidades disponíveis.
+                Cada módulo responde a necessidades próprias e organiza informação, processos e decisões de acordo com a sua área de actividade.
               </p>
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {modules.map(({ name, description, problem, status, icon: Icon, href, themeClass }) => (
+              {modules.map(({ name, description, problem, icon: Icon, href, themeClass }) => (
                 <article key={name} className={`flex flex-col rounded-lg border border-border bg-card p-6 ${themeClass}`}>
                   <div className="inline-flex items-center justify-center h-10 w-10 rounded-md bg-primary text-primary-foreground mb-4">
                     <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="font-semibold">{name}</h3>
-                  {status && <span className="mt-1 w-fit rounded-full border border-border px-2 py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">{status}</span>}
                   <p className="text-sm text-muted-foreground leading-relaxed mt-2">{description}</p>
                   <p className="text-xs text-muted-foreground leading-relaxed mt-2 flex-1">{problem}</p>
                   <Button asChild variant="outline" className="mt-5 w-full">
