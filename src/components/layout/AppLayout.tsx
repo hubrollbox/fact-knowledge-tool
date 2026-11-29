@@ -309,7 +309,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
           {workspaceChoices.length > 1 && workspace && (
             <Select value={workspace.id} onValueChange={(value) => { void setWorkspace(value); }}>
-              <SelectTrigger className="hidden h-9 w-[190px] md:flex" aria-label="Workspace activo">
+              <SelectTrigger className="h-9 w-[150px] max-w-[42vw]" aria-label="Workspace activo">
                 <SelectValue placeholder="Workspace" />
               </SelectTrigger>
               <SelectContent align="end">
