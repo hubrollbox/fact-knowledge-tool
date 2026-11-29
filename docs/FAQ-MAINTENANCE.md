@@ -92,5 +92,5 @@ A FAQ não guarda o commit nem a versão exata da aplicação contra a qual foi 
 - Os artigos públicos são lidos de `public.fkt_support_faq`; a gestão editorial continua reservada ao Administrador Global.
 - A data de atualização apresentada ao utilizador é única e global: corresponde à data mais recente de revisão entre os artigos publicados. Não mostrar data/hora em cada artigo.
 - A data global só é fiável se as datas `reviewed_at` forem actualizadas após revisão efectiva. Não actualizar em lote sem verificação do conteúdo.
-- Organizar os artigos por módulo e categoria, manter pesquisa transversal e não publicar capacidades planeadas como disponíveis.
+- Organizar os artigos por módulo e categoria, manter pesquisa transversal e não apresentar estados internos de desenvolvimento ou disponibilidade nas descrições públicas dos módulos.
 - O formulário de suporte e o histórico dos pedidos conservam os respectivos carimbos temporais operacionais; a regra de não mostrar data/hora individual aplica-se aos artigos da Base de Conhecimento, não ao histórico de pedidos.
