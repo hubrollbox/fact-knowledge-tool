@@ -135,6 +135,7 @@ begin
     raise exception 'Não existe uma conta com esse email' using errcode = 'P0002';
   end if;
 
+  perform pg_advisory_xact_lock(hashtext('fkt_global_admins'));
   select count(*) into admin_count from public.fkt_global_admins;
   if admin_count <= 1 then
     raise exception 'Não é possível remover o último Administrador Global' using errcode = '23514';
