@@ -15,6 +15,7 @@ import CoreDashboard from "./pages/CoreDashboard";
 import ConfiguracaoInicial from "./pages/ConfiguracaoInicial";
 import NotFound from "./pages/NotFound";
 import AjudaSuporte from "./pages/AjudaSuporte";
+import BaseConhecimento from "./pages/BaseConhecimento";
 
 import DossiersList from "./pages/dossiers/DossiersList";
 import DossierNovo from "./pages/dossiers/DossierNovo";
@@ -103,7 +104,8 @@ const App = () => (
             <Route path="/gestao/tesouraria" element={<ProtectedRoute><Tesouraria /></ProtectedRoute>} />
             <Route path="/gestao/pedidos-piloto" element={<ProtectedRoute><PedidosPiloto /></ProtectedRoute>} />
             <Route path="/gestao/perfil" element={<ProtectedRoute><Perfil /></ProtectedRoute>} />
-            <Route path="/ajuda-suporte" element={<AjudaSuporte />} />
+            <Route path="/ajuda-suporte" element={<BaseConhecimento />} />
+            <Route path="/suporte" element={<AjudaSuporte />} />
             <Route path="/juridico" element={<ProtectedRoute module="juridico"><AppLayout><JuridicoDashboard /></AppLayout></ProtectedRoute>} />
             <Route path="/juridico/:id/relatorio" element={<ProtectedRoute module="juridico"><RelatorioFIRAC /></ProtectedRoute>} />
             <Route path="/juridico/:id" element={<ProtectedRoute module="juridico"><AppLayout><ProcessoDetailRoute /></AppLayout></ProtectedRoute>} />
