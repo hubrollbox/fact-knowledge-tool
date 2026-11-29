@@ -37,7 +37,6 @@ export function useCreateActoProcessual(processoId: string) {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['juridico_actos_processuais', processoId] });
-      qc.invalidateQueries({ queryKey: ['juridico_cronologia', processoId] });
     },
   });
 }
