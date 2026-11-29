@@ -152,4 +152,7 @@ GRANT EXECUTE ON FUNCTION public.inspect_finalize_receipt(uuid) TO authenticated
 -- Draft line edits are no longer available once the header is finalised;
 -- the existing pending-only RLS policy remains an additional guard.
 REVOKE UPDATE ON public.inspect_receipts FROM authenticated;
+REVOKE UPDATE (notes) ON public.inspect_receipts FROM authenticated;
 REVOKE UPDATE ON public.inspect_receipt_items FROM authenticated;
+REVOKE UPDATE (quantity,unit_code,temperature_value,temperature_unit,condition_status,rejection_reason,evidence_reference,notes)
+ ON public.inspect_receipt_items FROM authenticated;
