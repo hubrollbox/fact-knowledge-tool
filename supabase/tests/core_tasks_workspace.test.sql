@@ -79,10 +79,16 @@ BEGIN
   END IF;
 
   IF NOT has_table_privilege('authenticated', 'public.core_tasks', 'SELECT')
-    OR NOT has_table_privilege('authenticated', 'public.core_tasks', 'INSERT')
-    OR NOT has_table_privilege('authenticated', 'public.core_tasks', 'UPDATE')
     OR NOT has_table_privilege('authenticated', 'public.core_tasks', 'DELETE') THEN
-    RAISE EXCEPTION 'authenticated is missing required Planner privileges';
+    RAISE EXCEPTION 'authenticated is missing table-level SELECT or DELETE privileges';
+  END IF;
+
+  IF NOT has_column_privilege('authenticated', 'public.core_tasks', 'workspace_id', 'INSERT')
+    OR NOT has_column_privilege('authenticated', 'public.core_tasks', 'title', 'INSERT')
+    OR NOT has_column_privilege('authenticated', 'public.core_tasks', 'created_by', 'INSERT')
+    OR NOT has_column_privilege('authenticated', 'public.core_tasks', 'status', 'UPDATE')
+    OR NOT has_column_privilege('authenticated', 'public.core_tasks', 'updated_at', 'UPDATE') THEN
+    RAISE EXCEPTION 'authenticated is missing required column-level Planner privileges';
   END IF;
 END;
 $$ $test$, 'Core Planner tasks are workspace-scoped with least-privilege RLS and grants');
