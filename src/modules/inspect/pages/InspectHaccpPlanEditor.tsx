@@ -207,7 +207,7 @@ function HACCPPlanEditor() {
     }, 'Versão submetida para revisão independente');
   };
   const approveAndPublish = () => {
-    if (!selectedVersion || selectedVersion.status !== 'in_review' || !canEdit || selectedVersion.prepared_by === user?.id) return;
+    if (!selectedVersion || selectedVersion.status !== 'in_review' || !canEdit || (selectedVersion.prepared_by === user?.id || selectedVersion.submitted_by === user?.id)) return;
     void run(async () => {
       const { error } = await db.rpc('inspect_approve_publish_haccp_version', { _version_id: versionId });
       if (error) throw error;
@@ -444,7 +444,7 @@ function HACCPPlanEditor() {
                 {selectedVersion?.status === 'in_review' && <div className="space-y-2">
                   <p>Esta versão aguarda aprovação por gerente ou responsável HACCP diferente de quem a preparou.</p>
                   {selectedVersion.prepared_by === user?.id
-                    ? <p className="text-muted-foreground">Preparaste esta versão. Não podes aprová-la nem publicá-la.</p>
+                    ? <p className="text-muted-foreground">Preparaste ou submeteste esta versão. Não podes aprová-la nem publicá-la.</p>
                     : canEdit
                       ? <Button onClick={() => setPublishDialogOpen(true)} disabled={busy}><BadgeCheck className="mr-2 h-4 w-4" />Aprovar e publicar</Button>
                       : <p className="text-muted-foreground">Não tens competência para aprovar esta versão.</p>}
