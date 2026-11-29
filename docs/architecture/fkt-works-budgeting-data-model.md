@@ -195,3 +195,17 @@ Migração proposta: `20261129140000_create_works_budgeting_foundation.sql`.
 Testes: `supabase/tests/fkt_works_budgeting_foundation.test.sql` (cobertura estrutural e de privilégios; não substitui testes comportamentais das RPCs).
 
 Esta alteração não autoriza nem executa aplicação à base de dados remota.
+
+## 9. Primeira operação transaccional implementada
+
+A migração `20261129225000_add_works_budget_create_rpc.sql` acrescenta:
+
+- `private.works_calculate_budget_line(...)`: cálculo decimal no servidor, sem acesso directo para utilizadores autenticados.
+- `private.works_create_budget(...)`: operação transaccional que valida o actor e a permissão de escrita na obra, cria o orçamento, a versão inicial, as linhas calculadas e o evento de auditoria.
+- `public.works_create_budget(...)`: wrapper `SECURITY INVOKER` para chamada autenticada; a implementação privada valida explicitamente o workspace e a obra.
+
+A criação exige pelo menos uma linha e uma taxa de IVA activa/vigente por linha (a taxa pode ser herdada do orçamento ou substituída na linha). O cliente não envia totais calculados como fonte de verdade. A função rejeita linhas incompletas, descontos inválidos e taxas sem vigência.
+
+Testes acrescentados à suite pgTAP: acesso à RPC, ausência de acesso anónimo e cálculos de IVA incluído/excluído, descontos percentual/fixo, verba global e arredondamento ao cêntimo. A suite passa a 53 asserções.
+
+**Limites actuais:** ainda não estão implementadas as RPCs de edição/versionamento, submissão, aprovação e rejeição; também não existe interface de orçamentação ligada a estas operações. Os testes novos ainda precisam de execução em CI local. A migração não foi aplicada à BD remota.
