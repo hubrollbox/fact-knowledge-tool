@@ -28,7 +28,7 @@ VALUES
  ('c7100000-0000-4000-8000-000000000001','b7100000-0000-4000-8000-000000000001','Obra privada A'),
  ('c7100000-0000-4000-8000-000000000002','b7100000-0000-4000-8000-000000000002','Obra privada B');
 
-SELECT plan(8);
+SELECT plan(9);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000001',true);
@@ -65,13 +65,15 @@ SELECT throws_ok(
  NULL,
  'Viewer não pode criar obras'
 );
+SELECT lives_ok(
+ $test$UPDATE public.obras SET nome='Alteração indevida do viewer'
+ WHERE id='c7100000-0000-4000-8000-000000000001'$test$,
+ 'Viewer não consegue alterar obras por RLS'
+);
 SELECT is(
- (WITH changed AS (
-   UPDATE public.obras SET nome='Alteração indevida do viewer'
-   WHERE id='c7100000-0000-4000-8000-000000000001' RETURNING id
- ) SELECT count(*)::integer FROM changed),
- 0,
- 'Viewer não pode alterar obras'
+ (SELECT nome FROM public.obras WHERE id='c7100000-0000-4000-8000-000000000001'),
+ 'Obra privada A',
+ 'A tentativa do viewer não altera o registo'
 );
 
 SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000005',true);
