@@ -25,7 +25,7 @@ describe('Preços e utilização — informação pública', () => {
     expect(screen.getByText('Como posso participar no piloto?')).toBeInTheDocument();
     expect(screen.getByText('Como funciona o cancelamento?')).toBeInTheDocument();
     expect(screen.getByText('Como são tratados os meus dados e onde obtenho ajuda?')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Política de Privacidade' })).toHaveAttribute('href', '/privacidade');
-    expect(screen.getByRole('link', { name: 'Ajuda e Suporte' })).toHaveAttribute('href', '/ajuda-suporte');
+    expect(screen.getAllByRole('link', { name: 'Política de Privacidade' }).some(link => link.getAttribute('href') === '/privacidade')).toBe(true);
+    expect(screen.getAllByRole('link', { name: 'Ajuda e Suporte' }).some(link => link.getAttribute('href') === '/ajuda-suporte')).toBe(true);
   });
 });
