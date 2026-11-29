@@ -183,7 +183,7 @@ function HACCPPlanEditor() {
   const scope = () => ({ inspect_organisation_id: organisationId, establishment_id: establishmentId, plan_id: planId, plan_version_id: versionId });
   const editFields: Record<string, Array<{ key: string; label: string; kind?: 'long' | 'number' | 'select'; options?: Array<[string, string]> }>> = {
     inspect_food_safety_plans: [
-      { key: 'plan_code', label: 'Código' }, { key: 'title', label: 'Designação' },
+      { key: 'title', label: 'Designação' },
       { key: 'scope_description', label: 'Âmbito e actividade', kind: 'long' },
     ],
     inspect_food_safety_plan_versions: [
