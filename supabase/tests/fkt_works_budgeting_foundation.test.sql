@@ -4,10 +4,11 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(24);
+SELECT plan(29);
 
 SELECT has_table('public','obras_taxas_iva','VAT configuration table exists');
 SELECT has_table('public','obras_perfis_profissionais','Per-work professional profiles exist');
+SELECT has_table('public','obras_orcamento_aprovadores','Designated approver per work exists');
 SELECT has_table('public','obras_orcamentos','Budget headers exist');
 SELECT has_table('public','obras_orcamento_versoes','Budget versions exist');
 SELECT has_table('public','obras_orcamento_linhas','Budget lines exist');
@@ -17,6 +18,7 @@ SELECT has_table('public','obras_orcamento_eventos','Append-only event table exi
 
 SELECT ok((SELECT bool_and(relrowsecurity) FROM pg_class WHERE oid IN (
  'public.obras_taxas_iva'::regclass,'public.obras_perfis_profissionais'::regclass,
+ 'public.obras_orcamento_aprovadores'::regclass,
  'public.obras_orcamentos'::regclass,'public.obras_orcamento_versoes'::regclass,
  'public.obras_orcamento_linhas'::regclass,'public.obras_orcamento_custos'::regclass,
  'public.obras_orcamento_aprovacoes'::regclass,'public.obras_orcamento_eventos'::regclass
@@ -31,8 +33,19 @@ SELECT ok(NOT has_table_privilege('authenticated','public.obras_orcamentos','INS
  'Direct writes are withheld until transactional RPCs exist');
 SELECT ok(has_table_privilege('authenticated','public.obras_taxas_iva','SELECT'),
  'Authenticated users can read configured VAT rates');
-SELECT ok(NOT has_table_privilege('authenticated','public.obras_taxas_iva','INSERT'),
- 'Authenticated users cannot directly manage VAT rates');
+SELECT ok(has_table_privilege('authenticated','public.obras_taxas_iva','INSERT')
+ AND EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='obras_taxas_iva'
+   AND policyname='obras_taxas_iva_global_admin_write'),
+ 'VAT writes are granted but constrained to global admins by RLS');
+
+SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamento_aprovacoes_designated_approver_fkey'),
+ 'A recorded approver must be the designated approver for that work');
+SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamento_aprovacoes_decision_shape_check'),
+ 'Approval decisions require actor and timestamp');
+SELECT ok(has_table_privilege('authenticated','public.obras_orcamento_aprovadores','INSERT')
+ AND EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='obras_orcamento_aprovadores'
+   AND policyname='obras_orcamento_aprovadores_write'),
+ 'Approver assignment writes are protected by workspace RLS');
 
 SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamentos_obra_fkey'),
  'Budget is constrained to its work and workspace');
