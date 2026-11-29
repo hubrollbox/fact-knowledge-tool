@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(52);
+SELECT plan(53);
 
 SELECT has_table('public','obras_taxas_iva','VAT configuration table exists');
 SELECT has_table('public','obras_perfis_profissionais','Per-work professional profiles exist');
