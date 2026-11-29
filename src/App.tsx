@@ -11,6 +11,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import LandingPage from "./pages/LandingPage";
 import PrecosUtilizacao from "./pages/PrecosUtilizacao";
 import Login from "./pages/Login";
+import RedefinirPalavraPasse from "./pages/RedefinirPalavraPasse";
 import CoreDashboard from "./pages/CoreDashboard";
 import ConfiguracaoInicial from "./pages/ConfiguracaoInicial";
 import NotFound from "./pages/NotFound";
@@ -87,6 +88,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/redefinir-palavra-passe" element={<RedefinirPalavraPasse />} />
             <Route path="/precos" element={<PrecosUtilizacao />} />
             <Route path="/admin" element={<GlobalAdminConsole />} />
             <Route path="/dashboard" element={<ProtectedRoute><CoreDashboard /></ProtectedRoute>} />
