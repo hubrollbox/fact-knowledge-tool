@@ -1,7 +1,7 @@
 # FKT Inspect — fundação do plano HACCP versionado
 
-**Estado:** migração local proposta, ainda não aplicada à BD remota.  
-**Branch:** `feat/inspect-haccp-plan-foundation`  
+**Estado:** integrada em `main` e aplicada à Supabase de produção em 29/11/2026. A interface HACCP ainda não está implementada.  
+**PR:** #199 — merge `68878d6e779332b74f97907a1b03a8a907a0ed99`.  
 **Migração:** `20261129010000_fkt_inspect_haccp_plan_foundation.sql`  
 **Teste:** `fkt_inspect_haccp_plan_foundation.test.sql`
 
@@ -45,15 +45,13 @@ Todas as relações operacionais incluem organização e estabelecimento e usam 
 - Não conformidades e acções correctivas.
 - Relatórios e evidências.
 
-## Validação obrigatória
+## Validação e estado após aplicação
 
-Antes de qualquer aplicação remota:
+- A migração foi integrada na `main` pela PR #199 e aplicada na Supabase de produção `gllrqrqonwuacjxbtgnp`, depois de autorização explícita.
+- A migração prerequisite de estrutura de estabelecimentos foi aplicada primeiro; a fundação HACCP foi aplicada e confirmada em seguida.
+- A suite local Supabase Database Tests executada antes da integração passou: 25 ficheiros e 214 asserções.
+- A verificação remota confirmou as 10 tabelas desta fundação/estrutura com RLS activa, sem SELECT para `anon` e sem DELETE para `authenticated`.
+- Foram confirmadas 34 FKs validadas, 10 PK e 13 restrições UNIQUE nas tabelas verificadas.
+- Os advisors continuam a apresentar avisos preexistentes noutras áreas; a sua existência não prova uma falha desta migração.
 
-1. Executar reconstrução completa local com Supabase CLI.
-2. Executar o teste pgTAP desta migração e a suite integral.
-3. Confirmar RLS, GRANTs, triggers, constraints e isolamento entre estabelecimentos.
-4. Rever advisors e o diff SQL.
-5. Implementar a interface e o fluxo de publicação antes de declarar o domínio disponível.
-6. Obter validação de profissional HACCP e restaurante piloto para o conteúdo e os parâmetros concretos.
-
-A BD remota permanece inalterada. A integração desta migração em `main`, se vier a ocorrer, não significa aplicação remota nem disponibilidade funcional.
+A aplicação remota da estrutura de dados não significa que o fluxo HACCP esteja disponível na interface. Continuam por implementar a interface para criar/editar planos e versões, a publicação/aprovação transaccional e os fluxos operacionais enumerados abaixo. A validação por profissional HACCP e restaurante piloto continua obrigatória antes de apresentar parâmetros concretos como adequados ao estabelecimento.
