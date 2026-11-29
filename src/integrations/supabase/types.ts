@@ -5353,6 +5353,10 @@ export type Database = {
         Args: { _motivo: string; _ocorrencia_id: string }
         Returns: string
       }
+      select_workspace_module: {
+        Args: { _module_slug: string; _workspace_id: string }
+        Returns: undefined
+      }
       sincronizar_alertas_obras_acoes: { Args: never; Returns: number }
       transition_juridico_conclusao: {
         Args: { _conclusao_id: string; _notas?: string; _novo_estado: string }
