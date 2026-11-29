@@ -1,0 +1,172 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Check, Circle, Plus, Trash2 } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
+import { toast } from '@/hooks/use-toast';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+type CoreTask = {
+  id: string;
+  title: string;
+  description: string | null;
+  due_date: string | null;
+  priority: 'low' | 'normal' | 'high';
+  status: 'open' | 'in_progress' | 'done';
+  created_at: string;
+};
+
+const priorityLabels = { low: 'Baixa', normal: 'Normal', high: 'Alta' };
+
+export function CorePlanner() {
+  const { workspace, isLoading: workspaceLoading } = useModuloActivo();
+  const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
+  const [tasks, setTasks] = useState<CoreTask[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [dueDate, setDueDate] = useState('');
+  const [priority, setPriority] = useState<'low' | 'normal' | 'high'>('normal');
+  const [saving, setSaving] = useState(false);
+
+  const loadTasks = useCallback(async () => {
+    if (workspaceLoading) return;
+    if (!workspace?.id) { setTasks([]); setLoading(false); return; }
+    setLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from('core_tasks')
+        .select('id,title,description,due_date,priority,status,created_at')
+        .eq('workspace_id', workspace.id)
+        .order('status', { ascending: true })
+        .order('due_date', { ascending: true, nullsFirst: false })
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      setTasks((data as CoreTask[] | null) ?? []);
+    } catch (error) {
+      toast({ title: 'Não foi possível carregar as tarefas', description: error instanceof Error ? error.message : 'Tente novamente.', variant: 'destructive' });
+    } finally { setLoading(false); }
+  }, [workspace?.id, workspaceLoading]);
+
+  useEffect(() => { void loadTasks(); }, [loadTasks]);
+
+  const createTask = async () => {
+    if (!workspace?.id || !canWrite || !title.trim() || saving) return;
+    setSaving(true);
+    try {
+      const { error } = await supabase.from('core_tasks').insert({
+        workspace_id: workspace.id,
+        title: title.trim(),
+        description: description.trim() || null,
+        due_date: dueDate || null,
+        priority,
+      });
+      if (error) throw error;
+      setTitle(''); setDescription(''); setDueDate(''); setPriority('normal');
+      toast({ title: 'Tarefa criada' });
+      await loadTasks();
+    } catch (error) {
+      toast({ title: 'Não foi possível criar a tarefa', description: error instanceof Error ? error.message : 'Tente novamente.', variant: 'destructive' });
+    } finally { setSaving(false); }
+  };
+
+  const toggleTask = async (task: CoreTask, checked: boolean) => {
+    if (!workspace?.id || !canWrite) return;
+    const status = checked ? 'done' : 'open';
+    const { error } = await supabase.from('core_tasks').update({ status, updated_at: new Date().toISOString() }).eq('id', task.id).eq('workspace_id', workspace.id);
+    if (error) {
+      toast({ title: 'Não foi possível actualizar a tarefa', description: error.message, variant: 'destructive' });
+      return;
+    }
+    setTasks(current => current.map(item => item.id === task.id ? { ...item, status } : item));
+  };
+
+  const deleteTask = async (task: CoreTask) => {
+    if (!workspace?.id || !canWrite) return;
+    const { error } = await supabase.from('core_tasks').delete().eq('id', task.id).eq('workspace_id', workspace.id);
+    if (error) {
+      toast({ title: 'Não foi possível eliminar a tarefa', description: error.message, variant: 'destructive' });
+      return;
+    }
+    setTasks(current => current.filter(item => item.id !== task.id));
+    toast({ title: 'Tarefa eliminada' });
+  };
+
+  const pending = tasks.filter(task => task.status !== 'done');
+  const completed = tasks.filter(task => task.status === 'done');
+
+  return (
+    <section className="space-y-4">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold">Planner</h2>
+          <p className="text-sm text-muted-foreground">Tarefas comuns do workspace, sem dependência de dossiers ou de um módulo.</p>
+        </div>
+        <span className="text-sm text-muted-foreground">{pending.length} por concluir</span>
+      </div>
+
+      {canWrite && !roleLoading && (
+        <Card><CardContent className="space-y-3 p-4">
+          <div className="space-y-1">
+            <Label htmlFor="core-task-title">Nova tarefa</Label>
+            <Input id="core-task-title" value={title} maxLength={180} placeholder="O que é necessário fazer?" onChange={event => setTitle(event.target.value)} />
+          </div>
+          <Textarea value={description} onChange={event => setDescription(event.target.value)} placeholder="Descrição (opcional)" rows={2} />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1">
+              <Label htmlFor="core-task-date">Prazo (opcional)</Label>
+              <Input id="core-task-date" type="date" value={dueDate} onChange={event => setDueDate(event.target.value)} />
+            </div>
+            <div className="space-y-1">
+              <Label>Prioridade</Label>
+              <Select value={priority} onValueChange={(value: 'low' | 'normal' | 'high') => setPriority(value)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="low">Baixa</SelectItem>
+                  <SelectItem value="normal">Normal</SelectItem>
+                  <SelectItem value="high">Alta</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="flex justify-end">
+            <Button onClick={createTask} disabled={!title.trim() || saving}><Plus className="mr-2 h-4 w-4" />Adicionar tarefa</Button>
+          </div>
+        </CardContent></Card>
+      )}
+
+      {loading || workspaceLoading || roleLoading ? (
+        <div className="h-24 animate-pulse rounded-lg bg-muted" />
+      ) : tasks.length === 0 ? (
+        <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">Ainda não existem tarefas neste workspace.</CardContent></Card>
+      ) : (
+        <div className="space-y-2">
+          {[...pending, ...completed].map(task => (
+            <Card key={task.id}><CardContent className="flex items-start gap-3 p-3">
+              {canWrite ? (
+                <Checkbox checked={task.status === 'done'} onCheckedChange={value => void toggleTask(task, value === true)} aria-label={task.status === 'done' ? 'Reabrir tarefa' : 'Concluir tarefa'} className="mt-1" />
+              ) : (
+                task.status === 'done' ? <Check className="mt-1 h-4 w-4 text-muted-foreground" /> : <Circle className="mt-1 h-4 w-4 text-muted-foreground" />
+              )}
+              <div className="min-w-0 flex-1 space-y-1">
+                <p className={task.status === 'done' ? 'text-sm text-muted-foreground line-through' : 'text-sm font-medium'}>{task.title}</p>
+                {task.description && <p className="whitespace-pre-wrap text-sm text-muted-foreground">{task.description}</p>}
+                <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                  <span>Prioridade: {priorityLabels[task.priority]}</span>
+                  {task.due_date && <span>Prazo: {new Date(task.due_date + 'T12:00:00').toLocaleDateString('pt-PT')}</span>}
+                </div>
+              </div>
+              {canWrite && <Button variant="ghost" size="icon" aria-label="Eliminar tarefa" onClick={() => void deleteTask(task)}><Trash2 className="h-4 w-4" /></Button>}
+            </CardContent></Card>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
