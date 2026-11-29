@@ -370,14 +370,38 @@ CREATE POLICY inspect_cleaning_assignments_update ON public.inspect_cleaning_ass
  WITH CHECK(private.inspect_has_active_establishment_role(inspect_organisation_id,establishment_id,ARRAY['manager']::text[]));
 
 CREATE POLICY inspect_cleaning_tasks_select ON public.inspect_cleaning_tasks FOR SELECT TO authenticated
- USING(private.inspect_has_active_establishment_role(inspect_organisation_id,establishment_id,ARRAY['manager','haccp_responsible']::text[])
-  OR EXISTS(SELECT 1 FROM public.inspect_cleaning_assignments a WHERE a.cleaning_plan_id=inspect_cleaning_tasks.cleaning_plan_id
-   AND a.user_id=(SELECT auth.uid()) AND a.valid_from<=clock_timestamp() AND (a.valid_until IS NULL OR a.valid_until>clock_timestamp())));
+ USING(
+  private.inspect_has_active_establishment_role(inspect_organisation_id,establishment_id,ARRAY['manager','haccp_responsible']::text[])
+  OR (
+   private.inspect_has_active_establishment_role(inspect_organisation_id,establishment_id,ARRAY['staff']::text[])
+   AND EXISTS(
+    SELECT 1 FROM public.inspect_cleaning_assignments a
+    WHERE a.cleaning_plan_id=inspect_cleaning_tasks.cleaning_plan_id
+      AND a.user_id=(SELECT auth.uid())
+      AND a.valid_from<=clock_timestamp()
+      AND (a.valid_until IS NULL OR a.valid_until>clock_timestamp())
+   )
+  )
+ );
 CREATE POLICY inspect_cleaning_records_select ON public.inspect_cleaning_records FOR SELECT TO authenticated
- USING(private.inspect_has_active_establishment_role(inspect_organisation_id,establishment_id,ARRAY['manager','haccp_responsible']::text[]) OR performed_by=(SELECT auth.uid()));
+ USING(
+  private.inspect_has_active_establishment_role(inspect_organisation_id,establishment_id,ARRAY['manager','haccp_responsible']::text[])
+  OR (
+   performed_by=(SELECT auth.uid())
+   AND private.inspect_has_active_establishment_role(inspect_organisation_id,establishment_id,ARRAY['staff']::text[])
+  )
+ );
 CREATE POLICY inspect_cleaning_record_events_select ON public.inspect_cleaning_record_events FOR SELECT TO authenticated
- USING(private.inspect_has_active_establishment_role(inspect_organisation_id,establishment_id,ARRAY['manager','haccp_responsible']::text[])
-  OR EXISTS(SELECT 1 FROM public.inspect_cleaning_records r WHERE r.id=cleaning_record_id AND r.performed_by=(SELECT auth.uid())));
+ USING(
+  private.inspect_has_active_establishment_role(inspect_organisation_id,establishment_id,ARRAY['manager','haccp_responsible']::text[])
+  OR EXISTS(
+   SELECT 1 FROM public.inspect_cleaning_records r
+   WHERE r.id=cleaning_record_id
+     AND r.performed_by=(SELECT auth.uid())
+     AND private.inspect_has_active_establishment_role(inspect_cleaning_record_events.inspect_organisation_id,
+       inspect_cleaning_record_events.establishment_id,ARRAY['staff']::text[])
+  )
+ );
 
 COMMENT ON TABLE public.inspect_cleaning_plans IS 'Planos de higienização configurados por estabelecimento e ligados a uma versão HACCP publicada.';
 COMMENT ON TABLE public.inspect_cleaning_tasks IS 'Tarefas recorrentes de higienização geradas on-demand com snapshot da instrução.';
