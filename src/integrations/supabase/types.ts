@@ -2239,6 +2239,96 @@ export type Database = {
           },
         ]
       }
+      juridico_actos_processuais: {
+        Row: {
+          created_at: string
+          created_by: string
+          data_acto: string | null
+          data_notificacao: string | null
+          descricao: string | null
+          documento_id: string | null
+          id: string
+          parte_id: string | null
+          prazo_id: string | null
+          processo_id: string
+          referencia: string | null
+          tipo: string
+          titulo: string
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          data_acto?: string | null
+          data_notificacao?: string | null
+          descricao?: string | null
+          documento_id?: string | null
+          id?: string
+          parte_id?: string | null
+          prazo_id?: string | null
+          processo_id: string
+          referencia?: string | null
+          tipo: string
+          titulo: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          data_acto?: string | null
+          data_notificacao?: string | null
+          descricao?: string | null
+          documento_id?: string | null
+          id?: string
+          parte_id?: string | null
+          prazo_id?: string | null
+          processo_id?: string
+          referencia?: string | null
+          tipo?: string
+          titulo?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "juridico_actos_processuais_documento_fk"
+            columns: ["documento_id", "processo_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "juridico_documentos"
+            referencedColumns: ["id", "processo_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "juridico_actos_processuais_parte_fk"
+            columns: ["parte_id", "processo_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "juridico_partes"
+            referencedColumns: ["id", "processo_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "juridico_actos_processuais_prazo_fk"
+            columns: ["prazo_id", "processo_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "juridico_prazos"
+            referencedColumns: ["id", "processo_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "juridico_actos_processuais_process_workspace_fk"
+            columns: ["processo_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "juridico_processos"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "juridico_actos_processuais_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       juridico_aplicacoes: {
         Row: {
           argumentos_contrarios: string | null
