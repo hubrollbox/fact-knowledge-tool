@@ -49,9 +49,14 @@ begin
         'owner_email', owner.email,
         'created_at', w.created_at,
         'member_count', (
-          select count(distinct wm.user_id)
-          from public.workspace_members wm
-          where wm.workspace_id = w.id
+          select count(distinct members.user_id)
+          from (
+            select wm.user_id
+            from public.workspace_members wm
+            where wm.workspace_id = w.id
+            union
+            select w.user_id
+          ) members
         )
       ) order by w.created_at desc)
       from public.workspaces w
