@@ -1,6 +1,10 @@
 -- FKT Inspect — first operational slice: scheduled monitoring and immutable readings.
 -- Migration repository/CI only. Production application requires separate explicit approval.
 
+ALTER TABLE public.inspect_equipment
+  ADD CONSTRAINT inspect_equipment_id_establishment_unique
+  UNIQUE (id, inspect_organisation_id, establishment_id);
+
 ALTER TABLE public.inspect_control_parameters
   ADD CONSTRAINT inspect_control_parameters_id_measure_scope_unique
   UNIQUE (id, inspect_organisation_id, establishment_id, plan_id, plan_version_id, control_measure_id),

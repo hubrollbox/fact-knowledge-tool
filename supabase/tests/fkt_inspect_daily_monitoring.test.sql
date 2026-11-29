@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(28);
+SELECT plan(29);
 
 SELECT ok(to_regclass('public.inspect_monitoring_controls') IS NOT NULL,'Tabela de controlos existe');
 SELECT ok(to_regclass('public.inspect_monitoring_assignments') IS NOT NULL,'Tabela de atribuições existe');
@@ -36,6 +36,7 @@ SELECT ok(NOT has_table_privilege('authenticated','public.inspect_monitoring_rec
 SELECT ok(NOT has_table_privilege('authenticated','public.inspect_monitoring_tasks','INSERT'),'As tarefas só são geradas por RPC');
 
 SELECT ok(EXISTS(SELECT 1 FROM pg_indexes WHERE schemaname='public' AND indexname='inspect_monitoring_tasks_control_schedule_unique'),'Geração tem unicidade por controlo e instante');
+SELECT ok(EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_equipment'::regclass AND conname='inspect_equipment_id_establishment_unique'), 'Equipamento tem chave composta por organização e estabelecimento');
 SELECT ok(EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_monitoring_controls'::regclass AND conname='inspect_monitoring_controls_parameter_fk'),'Controlo referencia parâmetro da mesma medida/versão');
 SELECT ok(EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_monitoring_records'::regclass AND conname='inspect_monitoring_records_parameter_fk'), 'A leitura referencia o parâmetro da medida e versão exactas');
 SELECT ok(EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid='public.inspect_monitoring_records'::regclass AND tgname='inspect_monitoring_records_immutable' AND NOT tgisinternal),'Registos submetidos têm trigger de imutabilidade');
