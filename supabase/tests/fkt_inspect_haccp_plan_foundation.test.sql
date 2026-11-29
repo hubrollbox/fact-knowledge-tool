@@ -31,7 +31,7 @@ INSERT INTO public.inspect_establishments (inspect_organisation_id,display_name)
 SELECT id,'Restaurante HACCP teste' FROM public.inspect_organisations
 WHERE workspace_id='b2000000-0000-4000-8000-000000000001';
 
-SELECT plan(30);
+SELECT plan(31);
 
 SELECT ok(to_regclass('public.inspect_food_safety_plans') IS NOT NULL,'Tabela de planos existe');
 SELECT ok(to_regclass('public.inspect_food_safety_plan_versions') IS NOT NULL,'Tabela de versões existe');
@@ -71,6 +71,12 @@ SELECT ok(
  NOT has_column_privilege('authenticated','public.inspect_food_safety_plan_versions','status','UPDATE')
  AND NOT has_column_privilege('authenticated','public.inspect_food_safety_plan_versions','approved_by','UPDATE'),
  'O cliente não pode promover nem aprovar directamente uma versão'
+);
+
+SELECT ok(
+ (SELECT prosecdef AND proconfig @> ARRAY['search_path=""'] FROM pg_proc WHERE oid='private.inspect_can_read_food_safety_plan(uuid,uuid)'::regprocedure)
+ AND (SELECT prosecdef AND proconfig @> ARRAY['search_path=""'] FROM pg_proc WHERE oid='private.inspect_can_edit_food_safety_plan(uuid,uuid)'::regprocedure),
+ 'Os helpers SECURITY DEFINER usam search_path vazio'
 );
 
 -- Core admin bootstraps the manager; manager assigns HACCP responsible and staff.
