@@ -100,6 +100,19 @@ Os passos exactos devem ser definidos com base nas tabelas e fluxos reais de cad
 6. Implementar onboarding específico com base nos modelos reais de cada módulo.
 7. Testar permissões e regressões; só então planear a remoção da dependência de `workspaces.modulo`.
 
-## Limites desta entrega
+## Estado de implementação — 29-11-2026
 
-Este documento regista a arquitectura proposta e o estado observado. Não aplica alterações à base de dados nem afirma que o novo fluxo está implementado.
+Já foram aplicadas na base Supabase existente as migrações aditivas para:
+
+- Criar `workspace_modules`, `user_workspace_preferences` e `workspace_module_onboarding`.
+- Migrar o módulo legado de cada workspace e inicializar preferências dos membros existentes.
+- Activar RLS e políticas por papel nas três tabelas.
+- Impedir, por trigger, a selecção de módulos inactivos.
+- Criar workspace, activar o primeiro módulo e iniciar onboarding numa operação transaccional.
+- Activar/seleccionar um módulo e actualizar a preferência individual numa operação transaccional.
+
+O código da branch já lê módulos activos e preferências individuais, usa as novas operações RPC para criar workspace e seleccionar módulo, e preserva o destino pretendido durante login, registo e confirmação de email. Os tipos TypeScript foram regenerados a partir do projecto Supabase.
+
+**Limites ainda por fechar:** Works é o único módulo actualmente disponível para nova activação; o onboarding operacional ainda não é acompanhado até à criação do primeiro registo; o fluxo de confirmação de email e a allowlist de URLs ainda precisam de teste funcional; a coluna legada `workspaces.modulo` continua em uso por compatibilidade. A build do commit actual não ficou validada: o check Vercel falhou por limite de builds da conta, não por um erro de compilação identificado.
+
+Esta implementação está numa pull request Draft e não foi integrada em `main`.
