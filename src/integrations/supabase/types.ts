@@ -2934,6 +2934,51 @@ export type Database = {
           },
         ]
       }
+      juridico_factos_partes: {
+        Row: {
+          created_at: string
+          facto_id: string
+          notas: string | null
+          papel: string | null
+          parte_id: string
+          processo_id: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          facto_id: string
+          notas?: string | null
+          papel?: string | null
+          parte_id: string
+          processo_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          facto_id?: string
+          notas?: string | null
+          papel?: string | null
+          parte_id?: string
+          processo_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "juridico_factos_partes_fact_fk"
+            columns: ["facto_id", "processo_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "juridico_factos"
+            referencedColumns: ["id", "processo_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "juridico_factos_partes_party_fk"
+            columns: ["parte_id", "processo_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "juridico_partes"
+            referencedColumns: ["id", "processo_id", "workspace_id"]
+          },
+        ]
+      }
       juridico_fontes: {
         Row: {
           created_at: string
