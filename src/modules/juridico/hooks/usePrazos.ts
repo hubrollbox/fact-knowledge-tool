@@ -62,6 +62,7 @@ export function useCreatePrazo(processoId: string) {
       qc.invalidateQueries({ queryKey: ['juridico_prazos', processoId] });
       qc.invalidateQueries({ queryKey: ['juridico_prazos_urgentes'] });
       qc.invalidateQueries({ queryKey: ['alertas'] });
+      qc.invalidateQueries({ queryKey: ['alertas'] });
     },
   });
 }
@@ -79,6 +80,7 @@ export function useUpdatePrazo(processoId: string) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['juridico_prazos', processoId] });
       qc.invalidateQueries({ queryKey: ['juridico_prazos_urgentes'] });
+      qc.invalidateQueries({ queryKey: ['alertas'] });
     },
   });
 }
@@ -95,6 +97,7 @@ export function useDeletePrazo(processoId: string) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['juridico_prazos', processoId] });
       qc.invalidateQueries({ queryKey: ['juridico_prazos_urgentes'] });
+      qc.invalidateQueries({ queryKey: ['alertas'] });
     },
   });
 }
@@ -128,6 +131,7 @@ export function useConfirmarCalculoPrazo(processoId: string) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['juridico_prazos', processoId] });
       qc.invalidateQueries({ queryKey: ['juridico_prazos_urgentes'] });
+      qc.invalidateQueries({ queryKey: ['alertas'] });
     },
   });
 }
