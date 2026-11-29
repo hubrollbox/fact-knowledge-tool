@@ -37,8 +37,9 @@ BEGIN
       RAISE EXCEPTION 'authenticated perdeu EXECUTE em %', _rpc.signature;
     END IF;
 
-    IF has_function_privilege('anon', _fn, 'EXECUTE')
-       OR has_function_privilege('public', _fn, 'EXECUTE') THEN
+    -- anon also inherits any EXECUTE grant made to PUBLIC, so this check
+    -- detects both direct anon grants and an accidental PUBLIC grant.
+    IF has_function_privilege('anon', _fn, 'EXECUTE') THEN
       RAISE EXCEPTION 'anon/PUBLIC mantém EXECUTE em %', _rpc.signature;
     END IF;
 
