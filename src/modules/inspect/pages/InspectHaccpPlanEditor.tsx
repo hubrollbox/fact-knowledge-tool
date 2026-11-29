@@ -182,6 +182,16 @@ function HACCPPlanEditor() {
   };
   const scope = () => ({ inspect_organisation_id: organisationId, establishment_id: establishmentId, plan_id: planId, plan_version_id: versionId });
   const editFields: Record<string, Array<{ key: string; label: string; kind?: 'long' | 'number' | 'select'; options?: Array<[string, string]> }>> = {
+    inspect_food_safety_plans: [
+      { key: 'plan_code', label: 'Código' }, { key: 'title', label: 'Designação' },
+      { key: 'scope_description', label: 'Âmbito e actividade', kind: 'long' },
+    ],
+    inspect_food_safety_plan_versions: [
+      { key: 'version_note', label: 'Nota da versão', kind: 'long' },
+      { key: 'valid_from', label: 'Válida desde' }, { key: 'valid_until', label: 'Válida até' },
+      { key: 'external_validator_name', label: 'Validador externo' },
+      { key: 'external_validator_qualification', label: 'Qualificação do validador' },
+    ],
     inspect_processes: [
       { key: 'code', label: 'Código' }, { key: 'name', label: 'Nome' }, { key: 'description', label: 'Descrição', kind: 'long' },
     ],
@@ -225,7 +235,7 @@ function HACCPPlanEditor() {
         const raw = editing.values[field.key];
         values[field.key] = field.kind === 'number' ? (raw === '' ? null : Number(raw)) : (raw === '' ? null : raw);
       }
-      const { error } = await db.from(editing.table).update(values).eq('id', editing.id).eq('plan_version_id', versionId);
+      let query = db.from(editing.table).update(values).eq('id', editing.id);\n      if (editing.table !== 'inspect_food_safety_plans') query = query.eq(editing.table === 'inspect_food_safety_plan_versions' ? 'plan_id' : 'plan_version_id', editing.table === 'inspect_food_safety_plan_versions' ? planId : versionId);\n      const { error } = await query;
       if (error) throw error;
       setEditing(null);
     }, 'Alterações guardadas no rascunho');
@@ -335,8 +345,8 @@ function HACCPPlanEditor() {
         </CardContent></Card>
         <div className="space-y-5">
           {!selectedPlan ? <Card><CardContent className="p-8 text-sm text-muted-foreground">Selecciona um plano ou cria o primeiro.</CardContent></Card> : <>
-            <Card><CardHeader><CardTitle>{selectedPlan.title}</CardTitle></CardHeader><CardContent className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2"><Label htmlFor="haccp-version">Versão</Label><Select value={versionId} onValueChange={setVersionId}><SelectTrigger id="haccp-version" className="w-48"><SelectValue placeholder="Seleccionar versão" /></SelectTrigger><SelectContent>{versions.map(v => <SelectItem key={v.id} value={v.id}>v{v.version_number} · {v.status}</SelectItem>)}</SelectContent></Select><span className="text-xs text-muted-foreground">{versions.length} versão(ões)</span></div>
+            <Card><CardHeader><div className="flex items-center justify-between gap-2"><CardTitle>{selectedPlan.title}</CardTitle>{renderEditAction('inspect_food_safety_plans', selectedPlan)}</div>{renderEditForm('inspect_food_safety_plans', selectedPlan)}</CardHeader><CardContent className="space-y-4">
+              <div className="flex flex-wrap items-center gap-2"><Label htmlFor="haccp-version">Versão</Label><Select value={versionId} onValueChange={setVersionId}><SelectTrigger id="haccp-version" className="w-48"><SelectValue placeholder="Seleccionar versão" /></SelectTrigger><SelectContent>{versions.map(v => <SelectItem key={v.id} value={v.id}>v{v.version_number} · {v.status}</SelectItem>)}</SelectContent></Select><span className="text-xs text-muted-foreground">{versions.length} versão(ões)</span>{selectedVersion && renderEditAction('inspect_food_safety_plan_versions', selectedVersion)}</div>{selectedVersion && renderEditForm('inspect_food_safety_plan_versions', selectedVersion)}
               {canEdit && <form onSubmit={createVersion} className="flex flex-wrap gap-2 border-t pt-3"><Input className="max-w-md" placeholder="Nota da nova versão (opcional)" value={versionNote} onChange={e => setVersionNote(e.target.value)} maxLength={500} /><Button type="submit" variant="outline" disabled={busy || versionsQuery.isLoading}><Plus className="mr-1 h-4 w-4" />Criar versão seguinte</Button></form>}
               <div className="rounded-md bg-muted/40 p-3 text-sm"><History className="mr-2 inline h-4 w-4" />Histórico: as versões são mantidas separadamente. Conteúdo de versões não rascunho não pode ser alterado. Aprovação/publicação ainda não está disponível nesta interface.</div>
             </CardContent></Card>
