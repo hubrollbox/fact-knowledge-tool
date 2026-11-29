@@ -105,7 +105,7 @@ function EstablishmentSetup() {
   const canManageTeam = isManager || isAdmin;
   const canGrantOtherRoles = isManager;
   const availableRoles: Array<'manager' | 'haccp_responsible' | 'staff'> = canGrantManager ? ['manager'] : canGrantOtherRoles ? ['haccp_responsible', 'staff'] : [];
-  const roleForForm = availableRoles.includes(memberRole) ? memberRole : availableRoles[0];
+  const roleForForm: 'manager' | 'haccp_responsible' | 'staff' = availableRoles.includes(memberRole) ? memberRole : (availableRoles[0] ?? 'staff');
   const canCreateStructure = isManager;
   const members = coreMembersQuery.data ?? [];
 
