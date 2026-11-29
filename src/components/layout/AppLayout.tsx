@@ -82,6 +82,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     ? [{ label: 'Formulários', href: '/obras/formularios', icon: ClipboardCheck }]
     : [];
   const allSecondaryItems = [...contextualItems, ...secondaryItems];
+  const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item));
 
   useEffect(() => {
     setMoreOpen(false);
@@ -251,7 +252,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             <span>{item.label}</span>
           </NavLink>
         ))}
-        <button type="button" onClick={() => setMoreOpen(true)} aria-expanded={moreOpen} aria-controls="fkt-more-navigation" className={cn('flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium', moreOpen ? 'text-primary' : 'text-muted-foreground')}>
+        <button type="button" onClick={() => setMoreOpen(true)} aria-expanded={moreOpen} aria-controls="fkt-more-navigation" className={cn('flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium', moreOpen || moreActive ? 'text-primary' : 'text-muted-foreground')}>
           <MoreHorizontal className="h-5 w-5" />
           <span>Mais</span>
         </button>
