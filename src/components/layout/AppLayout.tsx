@@ -7,7 +7,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { CountdownFab } from '@/components/dashboard/CountdownFab';
 import { AlertasBadge } from '@/components/AlertasBadge';
 import { Footer } from '@/components/layout/Footer';
 import { GlobalSearch } from '@/components/search/GlobalSearch';
@@ -316,7 +315,6 @@ export function AppLayout({ children }: AppLayoutProps) {
             </Button>
           )}
           <AlertasBadge />
-          <div className="hidden md:block"><CountdownFab contentSide="bottom" /></div>
 
           <Button
             variant="ghost"

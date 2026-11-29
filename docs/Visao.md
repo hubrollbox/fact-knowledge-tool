@@ -55,7 +55,20 @@ Os módulos partilham a infraestrutura e os princípios do FKT, preservando a au
 
 A utilização simultânea de vários módulos no mesmo workspace não é descrita como capacidade actual nesta visão.
 
-### 3.3. Método de trabalho comum
+### 3.3. Administração global e administração do workspace
+
+O modelo de governação do produto distingue dois âmbitos de administração:
+
+- **Administrador Global FKT:** deve ter capacidade de controlo transversal sobre toda a plataforma, independentemente do módulo ativo ou da pertença a um workspace. O âmbito previsto inclui gestão de utilizadores e acessos, workspaces, módulos, configurações, subscrições, conteúdos públicos, suporte e consulta da auditoria.
+- **Administrador do workspace:** gere os membros, as permissões e as operações do workspace a que pertence. Esse papel não confere autoridade sobre outros workspaces nem sobre a configuração global da plataforma.
+
+Os restantes perfis só podem consultar ou alterar informação dentro do âmbito autorizado para o respetivo workspace e função.
+
+O privilégio global deve ser reconhecido e aplicado no servidor e nas políticas de acesso à base de dados. A interface não pode ser o único mecanismo de autorização. As operações administrativas devem produzir registos de auditoria que identifiquem, pelo menos, o autor, a data, a operação e o alvo.
+
+**Estado:** esta secção regista um requisito de produto e arquitetura. Não constitui prova de que a administração global esteja integralmente implementada, nem de que todos os módulos e operações já estejam cobertos. A implementação e a validação devem ser verificadas no código, nas políticas RLS e com contas de teste distintas.
+
+### 3.4. Método de trabalho comum
 
 A plataforma procura assegurar um percurso de trabalho claro:
 
