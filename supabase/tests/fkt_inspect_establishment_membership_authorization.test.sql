@@ -35,7 +35,7 @@ SELECT id, 'Estabelecimento de teste'
 FROM public.inspect_organisations
 WHERE workspace_id = 'b1000000-0000-4000-8000-000000000001';
 
-SELECT plan(14);
+SELECT plan(16);
 
 -- Only Core owner/admin can bootstrap the first manager.
 SET LOCAL ROLE authenticated;
@@ -193,6 +193,36 @@ SELECT is(
      AND role = 'manager'),
   true,
   'Manager cannot revoke their own membership'
+);
+RESET ROLE;
+
+-- Core owner can terminate a manager; Core admin can then appoint a replacement.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000001', true);
+UPDATE public.inspect_establishment_memberships
+SET valid_until = now()
+WHERE user_id = 'a1000000-0000-4000-8000-000000000003'
+  AND role = 'manager' AND valid_until IS NULL;
+SELECT is(
+  (SELECT valid_until IS NOT NULL
+   FROM public.inspect_establishment_memberships
+   WHERE user_id = 'a1000000-0000-4000-8000-000000000003'
+     AND role = 'manager'),
+  true,
+  'Core owner can terminate the active manager'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000002', true);
+SELECT lives_ok(
+  $ INSERT INTO public.inspect_establishment_memberships
+       (inspect_organisation_id, establishment_id, user_id, role)
+     SELECT io.id, e.id, 'a1000000-0000-4000-8000-000000000005', 'manager'
+     FROM public.inspect_organisations io
+     JOIN public.inspect_establishments e ON e.inspect_organisation_id = io.id
+     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $,
+  'Core admin can appoint a replacement after previous manager is terminated'
 );
 RESET ROLE;
 
