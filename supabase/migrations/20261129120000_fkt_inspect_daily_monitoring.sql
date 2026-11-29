@@ -323,7 +323,8 @@ BEGIN
     RAISE EXCEPTION 'A tarefa não está atribuída a este utilizador' USING ERRCODE='42501';
   END IF;
   IF _observed_at IS NULL OR (_is_retroactive AND length(btrim(coalesce(_retroactive_reason,'')))<3)
-     OR (NOT _is_retroactive AND _observed_at<clock_timestamp()-interval '5 minutes') THEN
+     OR (NOT _is_retroactive AND _observed_at<clock_timestamp()-interval '5 minutes')
+     OR _observed_at>clock_timestamp()+interval '5 minutes' THEN
     RAISE EXCEPTION 'Registo retroactivo exige justificação' USING ERRCODE='22023';
   END IF;
   IF _result_override IS NOT NULL AND _result_override NOT IN ('not_applicable','not_verifiable') THEN
@@ -391,7 +392,7 @@ BEGIN
   IF auth.uid() IS NULL OR length(btrim(coalesce(_reason,'')))<3 THEN
     RAISE EXCEPTION 'Sessão e motivo de correcção obrigatórios' USING ERRCODE='42501';
   END IF;
-  SELECT * INTO r FROM public.inspect_monitoring_records WHERE id=_record_id;
+  SELECT * INTO r FROM public.inspect_monitoring_records WHERE id=_record_id FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'Registo não encontrado' USING ERRCODE='P0002'; END IF;
   IF NOT private.inspect_has_active_establishment_role(r.inspect_organisation_id,r.establishment_id,ARRAY['manager','haccp_responsible']::text[]) THEN
     RAISE EXCEPTION 'Só o gerente ou responsável HACCP pode corrigir registos' USING ERRCODE='42501';
