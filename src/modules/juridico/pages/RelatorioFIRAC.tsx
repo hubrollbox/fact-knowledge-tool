@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Loader2, Printer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useProcesso } from '../hooks/useProcessos';
-import { usePartes, useFactos, useQuestoes, useConclusoes, useConclusaoSnapshots } from '../hooks/useFIRAC';
+import { usePartes, useFactos, useQuestoes, useConclusoes, useConclusaoSnapshots, useConclusaoEventos } from '../hooks/useFIRAC';
 import '@/modules/obras/pages/relatorio-visita.css';
 
 const dataPt = (v?: string | null) => (v ? new Date(v.length === 10 ? `${v}T00:00:00` : v).toLocaleDateString('pt-PT') : '—');
@@ -10,16 +10,33 @@ const list = (value: unknown): any[] => Array.isArray(value) ? value as any[] : 
 
 export function RelatorioFIRAC() {
   const { id = '' } = useParams();
-  const { data: processo, isLoading } = useProcesso(id);
-  const partes = usePartes(id).data ?? [];
-  const factos = useFactos(id).data ?? [];
-  const questoes = useQuestoes(id).data ?? [];
-  const conclusoes = useConclusoes(id).data ?? [];
-  const snapshots = useConclusaoSnapshots(id).data ?? [];
+  const processoQuery = useProcesso(id);
+  const partesQuery = usePartes(id);
+  const factosQuery = useFactos(id);
+  const questoesQuery = useQuestoes(id);
+  const conclusoesQuery = useConclusoes(id);
+  const snapshotsQuery = useConclusaoSnapshots(id);
+  const eventosQuery = useConclusaoEventos(id);
 
-  if (isLoading || !processo) return <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin" /></div>;
+  const processo = processoQuery.data;
+  const partes = partesQuery.data ?? [];
+  const factos = factosQuery.data ?? [];
+  const questoes = questoesQuery.data ?? [];
+  const conclusoes = conclusoesQuery.data ?? [];
+  const snapshots = snapshotsQuery.data ?? [];
+  const eventos = eventosQuery.data ?? [];
+
+  const queries = [processoQuery, partesQuery, factosQuery, questoesQuery, conclusoesQuery, snapshotsQuery, eventosQuery];
+  if (queries.some(query => query.isLoading)) {
+    return <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin" /></div>;
+  }
+  if (queries.some(query => query.isError) || !processo) {
+    return <div className="mx-auto max-w-2xl py-12 text-center text-sm text-destructive">Não foi possível carregar todos os dados do relatório FIRAC. Actualize a página e tente novamente; não foi gerado um relatório parcial.</div>;
+  }
 
   const snapshotByConclusion = new Map(snapshots.map((snapshot: any) => [snapshot.conclusao_id, snapshot]));
+  const latestEventByConclusion = new Map<string, any>();
+  eventos.forEach((event: any) => latestEventByConclusion.set(event.conclusao_id, event));
   const conclusionsByIssue = new Map<string, any[]>();
   conclusoes.forEach((conclusao: any) => {
     const key = conclusao.questao_id ?? '__sem_questao__';
@@ -65,7 +82,7 @@ export function RelatorioFIRAC() {
                 const application = snapshot?.aplicacao;
                 return (
                   <section key={c.id} className="report-analysis-block">
-                    <h4>Conclusão v{c.versao} — {c.estado}</h4>
+                    <h4>Conclusão v{c.versao} — {latestEventByConclusion.get(c.id)?.estado_novo ?? c.estado}</h4>
                     <p className="report-muted">Criada em {dataPt(c.created_at)} · Versão {c.versao} · {snapshot ? `Contexto capturado em ${dataPt(snapshot.captured_at)}` : 'Snapshot histórico indisponível — não é possível reconstruir com segurança a fundamentação desta versão.'}</p>
                     <div><strong>Factos considerados na questão</strong>
                       {qFacts.length ? <ul>{qFacts.map((f: any) => <li key={f.facto_id}>{f.descricao} <small>({f.estado}{f.data_facto ? ` · ${dataPt(f.data_facto)}` : ''})</small></li>)}</ul> : <p className="report-muted">Nenhum facto associado no momento da captura.</p>}
