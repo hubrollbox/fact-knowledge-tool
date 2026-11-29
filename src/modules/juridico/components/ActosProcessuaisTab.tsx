@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CalendarDays, FileText, Loader2, Plus, Trash2, Pencil } from 'lucide-react';
+import { CalendarDays, FileText, Loader2, Plus, Trash2, Pencil, ArrowUpRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -13,7 +13,7 @@ import { usePartes } from '../hooks/useFIRAC';
 import { useDocumentos } from '../hooks/useDocumentos';
 import { usePrazos } from '../hooks/usePrazos';
 
-export function ActosProcessuaisTab({ processoId }: { processoId: string }) {
+export function ActosProcessuaisTab({ processoId, onNavigate }: { processoId: string; onNavigate: (tab: string, anchor: string) => void }) {
   const actosQuery = useActosProcessuais(processoId);
   const partesQuery = usePartes(processoId);
   const documentosQuery = useDocumentos(processoId);
@@ -132,9 +132,9 @@ export function ActosProcessuaisTab({ processoId }: { processoId: string }) {
                 {acto.descricao && <p className="whitespace-pre-wrap text-sm text-muted-foreground">{acto.descricao}</p>}
                 {acto.referencia && <p className="text-xs text-muted-foreground">Referência: {acto.referencia}</p>}
                 {acto.data_notificacao && <p className="text-xs text-muted-foreground">Notificação: {acto.data_notificacao}</p>}
-                {acto.parte_id && <p className="text-xs text-muted-foreground">Parte: {(partesQuery.data ?? []).find(item => item.id === acto.parte_id)?.nome ?? 'Parte associada'}</p>}
-                {acto.documento_id && <p className="text-xs text-muted-foreground">Documento: {(documentosQuery.data ?? []).find(item => item.id === acto.documento_id)?.nome ?? 'Documento associado'}</p>}
-                {acto.prazo_id && <p className="text-xs text-muted-foreground">Prazo: {(prazosQuery.data ?? []).find(item => item.id === acto.prazo_id)?.descricao ?? 'Prazo associado'}</p>}
+                {acto.parte_id && <Button variant="link" size="sm" className="h-auto p-0 text-xs" onClick={() => onNavigate('partes', `parte-${acto.parte_id}`)}>Parte: {(partesQuery.data ?? []).find(item => item.id === acto.parte_id)?.nome ?? 'Associada'} <ArrowUpRight className="ml-1 h-3 w-3" /></Button>}
+                {acto.documento_id && <Button variant="link" size="sm" className="h-auto p-0 text-xs" onClick={() => onNavigate('documentos', `documento-${acto.documento_id}`)}>Documento: {(documentosQuery.data ?? []).find(item => item.id === acto.documento_id)?.nome ?? 'Associado'} <ArrowUpRight className="ml-1 h-3 w-3" /></Button>}
+                {acto.prazo_id && <Button variant="link" size="sm" className="h-auto p-0 text-xs" onClick={() => onNavigate('prazos', `prazo-${acto.prazo_id}`)}>Prazo: {(prazosQuery.data ?? []).find(item => item.id === acto.prazo_id)?.descricao ?? 'Associado'} <ArrowUpRight className="ml-1 h-3 w-3" /></Button>}
               </div>
               <Button variant="ghost" size="icon" aria-label="Editar acto" onClick={() => startEdit(acto)}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="icon" aria-label="Eliminar acto" onClick={() => deleteAct(acto.id)} disabled={remove.isPending}><Trash2 className="h-4 w-4" /></Button>
             </li>)}</ol>}
