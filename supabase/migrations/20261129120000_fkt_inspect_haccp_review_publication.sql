@@ -345,8 +345,8 @@ BEGIN
     RAISE EXCEPTION 'Só pode ser aprovada uma versão submetida para revisão' USING ERRCODE = 'check_violation';
   END IF;
 
-  IF _version.prepared_by = _actor THEN
-    RAISE EXCEPTION 'O autor do rascunho não pode aprovar a sua própria versão' USING ERRCODE = '42501';
+  IF _version.prepared_by = _actor OR _version.submitted_by = _actor THEN
+    RAISE EXCEPTION 'O preparador e quem submete a versão não podem aprovar/publicar essa mesma versão' USING ERRCODE = '42501';
   END IF;
 
   SELECT * INTO _plan
