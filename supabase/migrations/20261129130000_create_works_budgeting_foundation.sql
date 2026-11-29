@@ -105,21 +105,22 @@ CREATE TABLE public.obras_orcamento_versoes (
     FOREIGN KEY (orcamento_id, workspace_id, obra_id)
     REFERENCES public.obras_orcamentos(id, workspace_id, obra_id) ON DELETE CASCADE,
   CONSTRAINT obras_orcamento_versoes_previous_fkey
-    FOREIGN KEY (versao_anterior_id, workspace_id, obra_id)
-    REFERENCES public.obras_orcamento_versoes(id, workspace_id, obra_id) ON DELETE RESTRICT,
+    FOREIGN KEY (versao_anterior_id, orcamento_id, workspace_id, obra_id)
+    REFERENCES public.obras_orcamento_versoes(id, orcamento_id, workspace_id, obra_id) ON DELETE RESTRICT,
   CONSTRAINT obras_orcamento_versoes_number_unique UNIQUE (orcamento_id, numero_versao),
-  CONSTRAINT obras_orcamento_versoes_id_context_unique UNIQUE (id, workspace_id, obra_id)
+  CONSTRAINT obras_orcamento_versoes_id_context_unique UNIQUE (id, workspace_id, obra_id),
+  CONSTRAINT obras_orcamento_versoes_id_budget_context_unique UNIQUE (id, orcamento_id, workspace_id, obra_id)
 );
 CREATE INDEX obras_orcamento_versoes_status_idx
   ON public.obras_orcamento_versoes(workspace_id, obra_id, estado, created_at DESC);
 
 ALTER TABLE public.obras_orcamentos
   ADD CONSTRAINT obras_orcamentos_current_version_fkey
-    FOREIGN KEY (current_version_id, workspace_id, obra_id)
-    REFERENCES public.obras_orcamento_versoes(id, workspace_id, obra_id) ON DELETE RESTRICT,
+    FOREIGN KEY (current_version_id, id, workspace_id, obra_id)
+    REFERENCES public.obras_orcamento_versoes(id, orcamento_id, workspace_id, obra_id) ON DELETE RESTRICT,
   ADD CONSTRAINT obras_orcamentos_approved_version_fkey
-    FOREIGN KEY (approved_version_id, workspace_id, obra_id)
-    REFERENCES public.obras_orcamento_versoes(id, workspace_id, obra_id) ON DELETE RESTRICT;
+    FOREIGN KEY (approved_version_id, id, workspace_id, obra_id)
+    REFERENCES public.obras_orcamento_versoes(id, orcamento_id, workspace_id, obra_id) ON DELETE RESTRICT;
 
 CREATE TABLE public.obras_orcamento_linhas (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -207,8 +208,8 @@ CREATE TABLE public.obras_orcamento_aprovacoes (
     FOREIGN KEY (orcamento_id, workspace_id, obra_id)
     REFERENCES public.obras_orcamentos(id, workspace_id, obra_id) ON DELETE CASCADE,
   CONSTRAINT obras_orcamento_aprovacoes_version_fkey
-    FOREIGN KEY (versao_id, workspace_id, obra_id)
-    REFERENCES public.obras_orcamento_versoes(id, workspace_id, obra_id) ON DELETE CASCADE,
+    FOREIGN KEY (orcamento_id, versao_id, workspace_id, obra_id)
+    REFERENCES public.obras_orcamento_versoes(orcamento_id, id, workspace_id, obra_id) ON DELETE CASCADE,
   CONSTRAINT obras_orcamento_aprovacoes_designated_approver_fkey
     FOREIGN KEY (obra_id, workspace_id, decidido_por)
     REFERENCES public.obras_orcamento_aprovadores(obra_id, workspace_id, user_id) ON DELETE RESTRICT,
@@ -243,8 +244,8 @@ CREATE TABLE public.obras_orcamento_eventos (
     FOREIGN KEY (orcamento_id, workspace_id, obra_id)
     REFERENCES public.obras_orcamentos(id, workspace_id, obra_id) ON DELETE CASCADE,
   CONSTRAINT obras_orcamento_eventos_version_fkey
-    FOREIGN KEY (versao_id, workspace_id, obra_id)
-    REFERENCES public.obras_orcamento_versoes(id, workspace_id, obra_id) ON DELETE RESTRICT
+    FOREIGN KEY (orcamento_id, versao_id, workspace_id, obra_id)
+    REFERENCES public.obras_orcamento_versoes(orcamento_id, id, workspace_id, obra_id) ON DELETE RESTRICT
 );
 CREATE INDEX obras_orcamento_eventos_history_idx
   ON public.obras_orcamento_eventos(orcamento_id, ocorrido_em DESC);
