@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { Layers } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { getSafeAuthNextPath } from '@/contexts/authRedirect';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -25,9 +26,7 @@ function formatAuthError(message: string) {
 export default function Login() {
   const [searchParams] = useSearchParams();
   const requestedNext = searchParams.get('next');
-  const nextPath = requestedNext && requestedNext.startsWith('/') && !requestedNext.startsWith('//') && !requestedNext.startsWith('/login') && !requestedNext.includes('\\')
-    ? requestedNext
-    : null;
+  const nextPath = requestedNext ? getSafeAuthNextPath(requestedNext) : null;
   const { user, signIn, signUp, loading } = useAuth();
   const [mode, setMode] = useState<'login' | 'register'>(searchParams.get('mode') === 'register' ? 'register' : 'login');
   const [email, setEmail] = useState('');
