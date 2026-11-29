@@ -1,6 +1,6 @@
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { Layers } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -23,15 +23,20 @@ function formatAuthError(message: string) {
 }
 
 export default function Login() {
+  const [searchParams] = useSearchParams();
+  const requestedNext = searchParams.get('next');
+  const nextPath = requestedNext && requestedNext.startsWith('/') && !requestedNext.startsWith('//') && !requestedNext.startsWith('/login') && !requestedNext.includes('\\')
+    ? requestedNext
+    : null;
   const { user, signIn, signUp, loading } = useAuth();
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register'>(searchParams.get('mode') === 'register' ? 'register' : 'login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  if (!loading && user) return <Navigate to="/dashboard" replace />;
+  if (!loading && user) return <Navigate to={nextPath ?? '/dashboard'} replace />;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,7 +48,7 @@ export default function Login() {
       const { error } = await signIn(email, password);
       if (error) setError(formatAuthError(error.message));
     } else {
-      const { error } = await signUp(email, password);
+      const { error } = await signUp(email, password, nextPath);
       if (error) setError(formatAuthError(error.message));
       else setSuccess('Conta criada! Verifique o seu email para confirmar o registo.');
     }
