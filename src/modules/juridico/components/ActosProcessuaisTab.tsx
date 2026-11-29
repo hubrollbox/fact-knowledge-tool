@@ -145,8 +145,8 @@ export function ActosProcessuaisTab({ processoId, onNavigate }: { processoId: st
         <CardContent>
           {(auditQuery.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem alterações ou eliminações registadas.</p> : (
             <ol className="space-y-2">{(auditQuery.data ?? []).map(evento => {
-              const oldData = evento.dados_anteriores as Record<string, unknown>;
-              const newData = evento.dados_novos as Record<string, unknown> | null;
+              const oldData = evento.dados_anteriores as unknown as Record<string, unknown>;
+              const newData = evento.dados_novos as unknown as Record<string, unknown> | null;
               const title = String(newData?.titulo ?? oldData.titulo ?? 'Acto processual');
               return <li key={evento.id} className="rounded-md border p-3 text-sm">
                 <div className="flex flex-wrap justify-between gap-2"><Badge variant="outline">{evento.operacao === 'actualizado' ? 'Alteração' : 'Eliminação'}</Badge><span className="text-xs text-muted-foreground">{new Intl.DateTimeFormat('pt-PT', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(evento.created_at))}</span></div>
