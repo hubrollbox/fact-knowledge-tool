@@ -82,7 +82,6 @@ export const modulos: Modulo[] = [
     nome: 'FKT Vet',
     descricao: 'Animais, ninhadas e alojamento',
     icone: 'Dog',
-    destaque: 'Em preparação',
     emPreparacao: true,
     tagline: 'Gere animais, ninhadas e reservas de alojamento.',
     problemas: [
@@ -119,7 +118,6 @@ export const modulos: Modulo[] = [
     nome: 'FKT Dev',
     descricao: 'Projetos, tarefas técnicas e decisões técnicas',
     icone: 'Code',
-    destaque: 'Em preparação',
     emPreparacao: true,
     tagline: 'Decisões técnicas documentadas, projetos sob controlo.',
     problemas: [
