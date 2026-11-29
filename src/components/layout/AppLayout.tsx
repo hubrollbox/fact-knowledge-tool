@@ -105,7 +105,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     );
 
   const DesktopLink = ({ item }: { item: NavigationItem }) => (
-    <NavLink to={item.href} end={item.exact} className={linkClass(item)}>
+    <NavLink to={item.href} end={item.exact} title={item.label} className={linkClass(item)}>
       <item.icon className="h-4 w-4 shrink-0" />
       {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
       {sidebarCollapsed && <span className="sr-only">{item.label}</span>}
@@ -174,6 +174,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         id="fkt-more-navigation"
         aria-label="Mais opções"
         aria-hidden={!moreOpen}
+        hidden={!moreOpen}
         className={cn(
           'fixed inset-y-0 right-0 z-50 flex w-[min(20rem,88vw)] flex-col border-l border-border bg-background shadow-xl transition-transform duration-200 md:hidden',
           moreOpen ? 'translate-x-0' : 'translate-x-full'
