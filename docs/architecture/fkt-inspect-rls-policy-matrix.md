@@ -352,6 +352,7 @@ A implementação deve separar claramente:
 - **Consulta de histórico pela gestão:** actor autenticado, membership Core activa, membership Inspect temporal activa com papel `manager` ou `haccp_responsible`, sem exigir que a organização/estabelecimento estejam activos. Usada apenas em SELECT histórico.
 - **Acesso staff:** exige estado activo da organização e estabelecimento, função Inspect activa e atribuição activa quando o recurso a exige. Nunca herda a excepção de consulta histórica da gestão.
 - **Gestão administrativa de metadados:** operações de gestão de organização/carteira são distintas do acesso operacional e devem seguir as permissões Core já definidas; não usar esta excepção para reactivar uma organização/estabelecimento.
+- **Offboarding:** revogar/terminar uma função Inspect continua permitido durante suspensão, inactivação ou arquivo, por manager activo ou owner/admin Core conforme a hierarquia existente. Conceder novas funções operacionais fica bloqueado enquanto a organização ou estabelecimento não estiver activo.
 
 ### 14.3 Aplicação por domínio
 
