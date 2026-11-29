@@ -5714,6 +5714,7 @@ export type Database = {
         Returns: undefined
       }
       sincronizar_alertas_obras_acoes: { Args: never; Returns: number }
+      sincronizar_alertas_prazos_juridicos: { Args: never; Returns: number }
       transition_juridico_conclusao: {
         Args: { _conclusao_id: string; _notas?: string; _novo_estado: string }
         Returns: string
