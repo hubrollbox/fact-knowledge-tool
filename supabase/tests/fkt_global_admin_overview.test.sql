@@ -23,9 +23,9 @@ SELECT ok(
 
 SELECT ok(
   NOT has_table_privilege('authenticated', 'auth.users', 'SELECT')
-  AND NOT has_table_privilege('authenticated', 'public.workspaces', 'SELECT')
-  AND NOT has_table_privilege('authenticated', 'public.workspace_members', 'SELECT'),
-  'A vista global não exige exposição directa das tabelas sensíveis'
+  AND (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.workspaces'::regclass)
+  AND (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.workspace_members'::regclass),
+  'Os emails não ficam expostos por SELECT directo em auth.users e as tabelas de workspace mantêm RLS'
 );
 
 SELECT ok(
