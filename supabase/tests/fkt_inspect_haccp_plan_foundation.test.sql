@@ -1,0 +1,218 @@
+-- FKT Inspect — HACCP plan foundation, RLS and draft immutability.
+-- Run with: supabase test db --local
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
+SET search_path TO extensions, public;
+
+BEGIN;
+
+INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
+VALUES
+ ('a2000000-0000-4000-8000-000000000001','authenticated','authenticated','inspect-haccp-owner@example.test','{}'::jsonb,now(),now()),
+ ('a2000000-0000-4000-8000-000000000002','authenticated','authenticated','inspect-haccp-admin@example.test','{}'::jsonb,now(),now()),
+ ('a2000000-0000-4000-8000-000000000003','authenticated','authenticated','inspect-haccp-manager@example.test','{}'::jsonb,now(),now()),
+ ('a2000000-0000-4000-8000-000000000004','authenticated','authenticated','inspect-haccp-responsible@example.test','{}'::jsonb,now(),now()),
+ ('a2000000-0000-4000-8000-000000000005','authenticated','authenticated','inspect-haccp-staff@example.test','{}'::jsonb,now(),now()),
+ ('a2000000-0000-4000-8000-000000000006','authenticated','authenticated','inspect-haccp-outsider@example.test','{}'::jsonb,now(),now());
+
+INSERT INTO public.workspaces (id,user_id,modulo,name)
+VALUES ('b2000000-0000-4000-8000-000000000001','a2000000-0000-4000-8000-000000000001','inspect','Inspect HACCP plan test');
+
+INSERT INTO public.workspace_members (workspace_id,user_id,role)
+VALUES
+ ('b2000000-0000-4000-8000-000000000001','a2000000-0000-4000-8000-000000000002','admin'),
+ ('b2000000-0000-4000-8000-000000000001','a2000000-0000-4000-8000-000000000003','viewer'),
+ ('b2000000-0000-4000-8000-000000000001','a2000000-0000-4000-8000-000000000004','viewer'),
+ ('b2000000-0000-4000-8000-000000000001','a2000000-0000-4000-8000-000000000005','viewer');
+
+SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000001',true);
+INSERT INTO public.inspect_organisations (workspace_id,organisation_type,display_name)
+VALUES ('b2000000-0000-4000-8000-000000000001','operator','Organização HACCP teste');
+INSERT INTO public.inspect_establishments (inspect_organisation_id,display_name)
+SELECT id,'Restaurante HACCP teste' FROM public.inspect_organisations
+WHERE workspace_id='b2000000-0000-4000-8000-000000000001';
+
+SELECT plan(31);
+
+SELECT ok(to_regclass('public.inspect_food_safety_plans') IS NOT NULL,'Tabela de planos existe');
+SELECT ok(to_regclass('public.inspect_food_safety_plan_versions') IS NOT NULL,'Tabela de versões existe');
+SELECT ok(to_regclass('public.inspect_processes') IS NOT NULL,'Tabela de processos existe');
+SELECT ok(to_regclass('public.inspect_process_steps') IS NOT NULL,'Tabela de etapas existe');
+SELECT ok(to_regclass('public.inspect_hazards') IS NOT NULL,'Tabela de perigos existe');
+SELECT ok(to_regclass('public.inspect_control_measures') IS NOT NULL,'Tabela de medidas de controlo existe');
+SELECT ok(to_regclass('public.inspect_control_parameters') IS NOT NULL,'Tabela de parâmetros existe');
+SELECT ok(
+ (SELECT bool_and(relrowsecurity) FROM pg_class WHERE oid IN (
+  'public.inspect_food_safety_plans'::regclass,'public.inspect_food_safety_plan_versions'::regclass,
+  'public.inspect_processes'::regclass,'public.inspect_process_steps'::regclass,
+  'public.inspect_hazards'::regclass,'public.inspect_control_measures'::regclass,
+  'public.inspect_control_parameters'::regclass
+ )),
+ 'RLS activa em todas as tabelas do plano'
+);
+SELECT ok(
+ NOT has_table_privilege('anon','public.inspect_food_safety_plans','SELECT')
+ AND NOT has_table_privilege('anon','public.inspect_control_parameters','SELECT'),
+ 'anon não tem acesso ao plano HACCP'
+);
+SELECT ok(
+ NOT has_table_privilege('authenticated','public.inspect_food_safety_plans','DELETE')
+ AND NOT has_table_privilege('authenticated','public.inspect_control_parameters','DELETE'),
+ 'authenticated não tem DELETE directo'
+);
+SELECT ok(
+ EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname='public' AND indexname='inspect_food_safety_plan_versions_one_published'),
+ 'Existe índice único parcial para uma versão publicada por plano'
+);
+SELECT ok(
+ EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_control_parameters'::regclass AND conname='inspect_control_parameters_operator_shape_check'),
+ 'Os parâmetros validam a forma do operador e dos valores'
+);
+SELECT ok(
+ NOT has_column_privilege('authenticated','public.inspect_food_safety_plan_versions','status','UPDATE')
+ AND NOT has_column_privilege('authenticated','public.inspect_food_safety_plan_versions','approved_by','UPDATE'),
+ 'O cliente não pode promover nem aprovar directamente uma versão'
+);
+
+SELECT ok(
+ (SELECT prosecdef AND proconfig @> ARRAY['search_path=""'] FROM pg_proc WHERE oid='private.inspect_can_read_food_safety_plan(uuid,uuid)'::regprocedure)
+ AND (SELECT prosecdef AND proconfig @> ARRAY['search_path=""'] FROM pg_proc WHERE oid='private.inspect_can_edit_food_safety_plan(uuid,uuid)'::regprocedure),
+ 'Os helpers SECURITY DEFINER usam search_path vazio'
+);
+
+-- Core admin bootstraps the manager; manager assigns HACCP responsible and staff.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000002',true);
+SELECT lives_ok(
+ $$ INSERT INTO public.inspect_establishment_memberships (inspect_organisation_id,establishment_id,user_id,role)
+    SELECT io.id,e.id,'a2000000-0000-4000-8000-000000000003','manager'
+    FROM public.inspect_organisations io JOIN public.inspect_establishments e ON e.inspect_organisation_id=io.id
+    WHERE io.workspace_id='b2000000-0000-4000-8000-000000000001' $$,
+ 'Admin atribui gerente'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000003',true);
+SELECT lives_ok(
+ $$ INSERT INTO public.inspect_establishment_memberships (inspect_organisation_id,establishment_id,user_id,role)
+    SELECT io.id,e.id,'a2000000-0000-4000-8000-000000000004','haccp_responsible'
+    FROM public.inspect_organisations io JOIN public.inspect_establishments e ON e.inspect_organisation_id=io.id
+    WHERE io.workspace_id='b2000000-0000-4000-8000-000000000001' $$,
+ 'Gerente atribui responsável HACCP'
+);
+SELECT lives_ok(
+ $$ INSERT INTO public.inspect_establishment_memberships (inspect_organisation_id,establishment_id,user_id,role)
+    SELECT io.id,e.id,'a2000000-0000-4000-8000-000000000005','staff'
+    FROM public.inspect_organisations io JOIN public.inspect_establishments e ON e.inspect_organisation_id=io.id
+    WHERE io.workspace_id='b2000000-0000-4000-8000-000000000001' $$,
+ 'Gerente atribui colaborador'
+);
+
+SELECT lives_ok(
+ $$ INSERT INTO public.inspect_food_safety_plans (inspect_organisation_id,establishment_id,plan_code,title)
+    SELECT io.id,e.id,'HACCP-01','Plano HACCP'
+    FROM public.inspect_organisations io JOIN public.inspect_establishments e ON e.inspect_organisation_id=io.id
+    WHERE io.workspace_id='b2000000-0000-4000-8000-000000000001' $$,
+ 'Gerente cria plano HACCP em rascunho'
+);
+SELECT lives_ok(
+ $$ INSERT INTO public.inspect_food_safety_plan_versions (inspect_organisation_id,establishment_id,plan_id,version_number)
+    SELECT p.inspect_organisation_id,p.establishment_id,p.id,1
+    FROM public.inspect_food_safety_plans p WHERE p.plan_code='HACCP-01' $$,
+ 'Gerente cria primeira versão em rascunho'
+);
+SELECT lives_ok(
+ $$ INSERT INTO public.inspect_processes (inspect_organisation_id,establishment_id,plan_id,plan_version_id,code,name)
+    SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,'RECEPCAO','Recepção de matérias-primas'
+    FROM public.inspect_food_safety_plans p JOIN public.inspect_food_safety_plan_versions v ON v.plan_id=p.id
+    WHERE p.plan_code='HACCP-01' $$,
+ 'Gerente cria processo na versão em rascunho'
+);
+SELECT lives_ok(
+ $$ INSERT INTO public.inspect_process_steps (inspect_organisation_id,establishment_id,plan_id,plan_version_id,process_id,step_code,name)
+    SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,pr.id,'RECEPCAO-01','Receber produto'
+    FROM public.inspect_food_safety_plans p
+    JOIN public.inspect_food_safety_plan_versions v ON v.plan_id=p.id
+    JOIN public.inspect_processes pr ON pr.plan_version_id=v.id AND pr.code='RECEPCAO'
+    WHERE p.plan_code='HACCP-01' $,
+ 'Gerente cria etapa do processo'
+);
+SELECT lives_ok(
+ $$ INSERT INTO public.inspect_hazards (inspect_organisation_id,establishment_id,plan_id,plan_version_id,process_step_id,hazard_category,description)
+    SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,st.id,'biological','Perigo biológico identificado no processo'
+    FROM public.inspect_food_safety_plans p
+    JOIN public.inspect_food_safety_plan_versions v ON v.plan_id=p.id
+    JOIN public.inspect_process_steps st ON st.plan_version_id=v.id
+    WHERE p.plan_code='HACCP-01' $$,
+ 'Gerente regista perigo'
+);
+SELECT lives_ok(
+ $$ INSERT INTO public.inspect_control_measures (inspect_organisation_id,establishment_id,plan_id,plan_version_id,hazard_id,measure_type,description)
+    SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,h.id,'operational_prerequisite','Procedimento definido pelo estabelecimento'
+    FROM public.inspect_food_safety_plans p
+    JOIN public.inspect_food_safety_plan_versions v ON v.plan_id=p.id
+    JOIN public.inspect_hazards h ON h.plan_version_id=v.id
+    WHERE p.plan_code='HACCP-01' $$,
+ 'Gerente define medida de controlo'
+);
+SELECT lives_ok(
+ $$ INSERT INTO public.inspect_control_parameters (inspect_organisation_id,establishment_id,plan_id,plan_version_id,control_measure_id,parameter_code,parameter_name,comparison_operator,lower_value,unit_code,limit_class)
+    SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,m.id,'PARAM-01','Parâmetro validado','gte',0,'C','validated_plan'
+    FROM public.inspect_food_safety_plans p
+    JOIN public.inspect_food_safety_plan_versions v ON v.plan_id=p.id
+    JOIN public.inspect_control_measures m ON m.plan_version_id=v.id
+    WHERE p.plan_code='HACCP-01' $$,
+ 'Gerente define parâmetro com unidade e classificação de origem'
+);
+RESET ROLE;
+SELECT throws_ok(
+ $$ UPDATE public.inspect_food_safety_plan_versions SET status='published' WHERE version_number=1 $$,
+ '23514', NULL, 'O trigger impede a publicação directa sem fluxo transaccional'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000004',true);
+SELECT is((SELECT count(*)::integer FROM public.inspect_food_safety_plans),1,
+ 'Responsável HACCP pode consultar o plano');
+SELECT lives_ok(
+ $$ INSERT INTO public.inspect_processes (inspect_organisation_id,establishment_id,plan_id,plan_version_id,code,name)
+    SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,'ARMAZENAMENTO','Armazenamento'
+    FROM public.inspect_food_safety_plans p JOIN public.inspect_food_safety_plan_versions v ON v.plan_id=p.id
+    WHERE p.plan_code='HACCP-01' $$,
+ 'Responsável HACCP pode editar o conteúdo do plano'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000005',true);
+SELECT is((SELECT count(*)::integer FROM public.inspect_food_safety_plans),1,
+ 'Colaborador pode consultar o plano');
+SELECT throws_ok(
+ $$ INSERT INTO public.inspect_processes (inspect_organisation_id,establishment_id,plan_id,plan_version_id,code,name)
+    SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,'PROIBIDO','Não autorizado'
+    FROM public.inspect_food_safety_plans p JOIN public.inspect_food_safety_plan_versions v ON v.plan_id=p.id
+    WHERE p.plan_code='HACCP-01' $$,
+ '42501', NULL, 'Colaborador não pode alterar o plano HACCP'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000006',true);
+SELECT is((SELECT count(*)::integer FROM public.inspect_food_safety_plans),0,
+ 'Utilizador externo ao estabelecimento não vê o plano');
+RESET ROLE;
+
+SELECT throws_ok(
+ $$ INSERT INTO public.inspect_process_steps
+      (inspect_organisation_id,establishment_id,plan_id,plan_version_id,process_id,step_code,name)
+    SELECT p.inspect_organisation_id,p.establishment_id,gen_random_uuid(),v.id,pr.id,'CROSS-PLAN-UNIQUE','Relação inválida'
+    FROM public.inspect_processes pr
+    JOIN public.inspect_food_safety_plan_versions v ON v.id=pr.plan_version_id
+    JOIN public.inspect_food_safety_plans p ON p.id=pr.plan_id
+    WHERE p.plan_code='HACCP-01' $$,
+ '23503', NULL,
+ 'A FK composta impede associar conteúdo a outro plano da mesma versão'
+);
+
+SELECT * FROM finish();
+ROLLBACK;
