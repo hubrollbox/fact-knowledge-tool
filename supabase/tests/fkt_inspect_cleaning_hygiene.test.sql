@@ -64,7 +64,7 @@ SELECT ok(
  (SELECT pg_get_expr(polqual,polrelid) LIKE '%inspect_can_read_establishment_history%'
    AND pg_get_expr(polqual,polrelid) LIKE '%inspect_has_active_establishment_role%'
   FROM pg_policy WHERE polrelid='public.inspect_cleaning_assignments'::regclass AND polname='inspect_cleaning_assignments_select'),
- 'Atribuições não ficam visíveis ao próprio após perder acesso operacional';
+ 'Atribuições não ficam visíveis ao próprio após perder acesso operacional'
 );
 
 SELECT ok(to_regprocedure('public.inspect_generate_cleaning_tasks(uuid,timestamp with time zone,timestamp with time zone)') IS NOT NULL,'RPC de geração existe');
