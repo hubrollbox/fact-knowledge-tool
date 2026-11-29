@@ -72,12 +72,13 @@ VALUES
  ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000004','viewer'),
  ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000005','viewer');
 
-SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000001',true);
 INSERT INTO public.inspect_organisations (id,workspace_id,organisation_type,display_name)
 VALUES ('c7100000-0000-4000-8000-000000000001','b7100000-0000-4000-8000-000000000001','operator','Organização monitorização');
 INSERT INTO public.inspect_establishments (id,inspect_organisation_id,display_name)
 VALUES ('d7100000-0000-4000-8000-000000000001','c7100000-0000-4000-8000-000000000001','Restaurante monitorização');
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000001',true);
 
 SELECT lives_ok(
  $q$ INSERT INTO public.inspect_establishment_memberships(inspect_organisation_id,establishment_id,user_id,role)
