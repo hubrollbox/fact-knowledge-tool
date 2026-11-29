@@ -6,7 +6,6 @@ export const modulos: Modulo[] = [
     nome: 'FKT Works',
     descricao: 'Fiscalização de obra, diário de obra, ocorrências e ações',
     icone: 'HardHat',
-    destaque: 'Piloto fechado',
     tagline: 'Organiza o acompanhamento da obra, desde as visitas e observações no terreno até à análise das ocorrências, às decisões e ao seguimento das ações.',
     problemas: [
       'Visitas, fotografias e observações dispersas por cadernos, mensagens, folhas de cálculo e pastas.',
@@ -45,7 +44,6 @@ export const modulos: Modulo[] = [
     nome: 'FKT Lex',
     descricao: 'Processos, documentos e prazos',
     icone: 'Scale',
-    destaque: 'Em preparação',
     emPreparacao: true,
     tagline: 'Organiza processos, prazos e documentos com rigor.',
     problemas: [
