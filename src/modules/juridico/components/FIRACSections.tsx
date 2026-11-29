@@ -281,7 +281,7 @@ export function QuestoesTab({ processoId, onNavigate }: { processoId: string; on
       {questoes.map(q => {
         const linkedFacts = factLinks.filter(x => x.questao_id === q.id);
         const linkedSources = sourceLinks.filter(x => x.questao_id === q.id);
-        return <div key={q.id} className="space-y-2 rounded-md border p-3">
+        return <div id={`questao-${q.id}`} key={q.id} className="space-y-2 rounded-md border p-3">
           <div className="flex items-start justify-between"><div><p className="font-medium">{q.ordem + 1}. {q.titulo}</p><p className="text-sm">{q.pergunta}</p><AuthorMeta id={q.created_by} /></div><Badge variant="secondary">{q.estado.replace(/_/g, ' ')}</Badge></div>
           <div className="grid gap-3 md:grid-cols-2">
             <div className="space-y-1"><Label className="text-xs">Factos relacionados</Label>{linkedFacts.map(x => <div key={x.facto_id} className="flex items-center justify-between text-sm"><a className="text-primary underline" href={`#facto-${x.facto_id}`} onClick={e => { if (onNavigate) { e.preventDefault(); onNavigate("factos", `facto-${x.facto_id}`); } }}>{factos.find(f => f.id === x.facto_id)?.descricao ?? 'Facto'}</a><Button size="icon" variant="ghost" onClick={async () => { try { await unlinkFact.mutateAsync({questaoId:q.id,factoId:x.facto_id}); } catch(error) { ErrorToast(error,'Não foi possível desligar o facto'); } }}><Trash2 className="h-3.5 w-3.5" /></Button></div>)}
