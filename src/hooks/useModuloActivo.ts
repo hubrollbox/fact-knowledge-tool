@@ -4,47 +4,42 @@ import { useAuth } from '@/contexts/AuthContext';
 import { ModuloSlug } from '@/types/modulos';
 import { modulos } from '@/data/modulos';
 import { toast } from '@/hooks/use-toast';
+import { getSelectedWorkspaceId, resolveWorkspaceId, setSelectedWorkspaceId, useSelectedWorkspaceId } from '@/hooks/workspaceSelection';
 
 export function useModuloActivo() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const selectedWorkspaceId = useSelectedWorkspaceId(user?.id);
 
-  const { data: workspace, isLoading: workspaceLoading } = useQuery({
-    queryKey: ['workspace', user?.id],
+  const { data: workspaceContext, isLoading: workspaceLoading } = useQuery({
+    queryKey: ['workspace-context', user?.id, selectedWorkspaceId],
     queryFn: async () => {
-      if (!user) return null;
+      if (!user) return { workspace: null, choices: [] };
 
-      const { data: ownWorkspace, error: ownError } = await supabase
-        .from('workspaces')
-        .select('*')
-        .eq('user_id', user.id)
-        .maybeSingle();
-
-      if (ownError) throw ownError;
-      if (ownWorkspace) return ownWorkspace;
-
-      // A member must enter the workspace to which they were invited,
-      // not create a second workspace of their own.
-      const { data: membership, error: membershipError } = await supabase
-        .from('workspace_members')
-        .select('workspace_id')
-        .eq('user_id', user.id)
-        .maybeSingle();
-
+      const [{ data: owned, error: ownerError }, { data: memberships, error: membershipError }] = await Promise.all([
+        supabase.from('workspaces').select('*').eq('user_id', user.id),
+        supabase.from('workspace_members').select('workspace_id').eq('user_id', user.id),
+      ]);
+      if (ownerError) throw ownerError;
       if (membershipError) throw membershipError;
-      if (!membership) return null;
 
-      const { data: memberWorkspace, error: memberWorkspaceError } = await supabase
+      const workspaceIds = [...new Set([...(owned ?? []).map((item) => item.id), ...(memberships ?? []).map((item) => item.workspace_id)])];
+      if (workspaceIds.length === 0) return { workspace: null, choices: [] };
+
+      const { data: accessible, error: accessibleError } = await supabase
         .from('workspaces')
         .select('*')
-        .eq('id', membership.workspace_id)
-        .maybeSingle();
+        .in('id', workspaceIds);
+      if (accessibleError) throw accessibleError;
 
-      if (memberWorkspaceError) throw memberWorkspaceError;
-      return memberWorkspace;
+      const choices = accessible ?? [];
+      const activeId = resolveWorkspaceId(choices, selectedWorkspaceId, user.id);
+      return { workspace: choices.find((item) => item.id === activeId) ?? null, choices };
     },
     enabled: !!user,
   });
+  const workspace = workspaceContext?.workspace ?? null;
+  const workspaceChoices = workspaceContext?.choices ?? [];
 
   const { data: activeModules = [], isLoading: modulesLoading } = useQuery({
     queryKey: ['workspace-modules', workspace?.id],
@@ -87,6 +82,24 @@ export function useModuloActivo() {
     ? modulos.find((item) => item.slug === moduloSlug) ?? null
     : null;
 
+  const selectWorkspace = useMutation({
+    mutationFn: async (workspaceId: string) => {
+      if (!user) throw new Error('Não autenticado');
+      if (!workspaceChoices.some((item) => item.id === workspaceId)) throw new Error('Não tem acesso a este workspace.');
+      setSelectedWorkspaceId(user.id, workspaceId);
+    },
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['workspace-context', user?.id] }),
+        queryClient.invalidateQueries({ queryKey: ['workspace'] }),
+        queryClient.invalidateQueries({ queryKey: ['workspace-modules'] }),
+        queryClient.invalidateQueries({ queryKey: ['workspace-module-preference'] }),
+        queryClient.invalidateQueries({ queryKey: ['workspace-module-onboarding'] }),
+        queryClient.invalidateQueries({ queryKey: ['workspace-role'] }),
+      ]);
+    },
+  });
+
   const createWorkspace = useMutation({
     mutationFn: async ({ slug, name }: { slug: ModuloSlug; name: string }) => {
       if (!user) throw new Error('Não autenticado');
@@ -102,6 +115,7 @@ export function useModuloActivo() {
     },
     onSuccess: async () => {
       await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['workspace-context', user?.id] }),
         queryClient.invalidateQueries({ queryKey: ['workspace', user?.id] }),
         queryClient.invalidateQueries({ queryKey: ['workspace-modules'] }),
         queryClient.invalidateQueries({ queryKey: ['workspace-module-preference'] }),
@@ -148,6 +162,9 @@ export function useModuloActivo() {
 
   return {
     workspace,
+    workspaceChoices,
+    setWorkspace: selectWorkspace.mutateAsync,
+    isChangingWorkspace: selectWorkspace.isPending,
     moduloActivo,
     activeModules,
     createWorkspace: createWorkspace.mutateAsync,
