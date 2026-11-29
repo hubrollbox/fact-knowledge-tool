@@ -20,13 +20,13 @@ type FAQ = {
 };
 
 const db = supabase as any;
-const modules: { value: ModuleKey; label: string; description: string; availability: string }[] = [
-  { value: 'core', label: 'FKT Core', description: 'A estrutura comum da plataforma: conta, espaço de trabalho, organização, pesquisa, informação e utilização.', availability: 'Base da plataforma' },
-  { value: 'works', label: 'FKT Works', description: 'Diário da obra, visitas, ocorrências, fotografias, análise, decisões e acompanhamento de ações.', availability: 'Piloto fechado' },
-  { value: 'lex', label: 'FKT Lex', description: 'Organização de processos jurídicos, partes, factos, documentos, fontes, análise FIRAC e prazos.', availability: 'Em preparação' },
-  { value: 'vet', label: 'FKT Vet', description: 'Organização de fichas de animais, identificação, histórico sanitário, ninhadas, agenda e alojamento.', availability: 'Em preparação' },
-  { value: 'dev', label: 'FKT Dev', description: 'Organização de projetos, tarefas técnicas, documentação e decisões de arquitetura.', availability: 'Em preparação' },
-  { value: 'inspect', label: 'FKT Inspect', description: 'Gestão digital diária do HACCP em restauração: planos, controlos, higienização, receção, rastreabilidade e ações corretivas.', availability: 'Em desenvolvimento' },
+const modules: { value: ModuleKey; label: string; description: string }[] = [
+  { value: 'core', label: 'FKT Core', description: 'A estrutura comum da plataforma: conta, espaço de trabalho, organização, pesquisa, informação e utilização.' },
+  { value: 'works', label: 'FKT Works', description: 'Diário da obra, visitas, ocorrências, fotografias, análise, decisões e acompanhamento de ações.' },
+  { value: 'lex', label: 'FKT Lex', description: 'Organização de processos jurídicos, partes, factos, documentos, fontes, análise FIRAC e prazos.' },
+  { value: 'vet', label: 'FKT Vet', description: 'Organização de fichas de animais, identificação, histórico sanitário, ninhadas, agenda e alojamento.' },
+  { value: 'dev', label: 'FKT Dev', description: 'Organização de projetos, tarefas técnicas, documentação e decisões de arquitetura.' },
+  { value: 'inspect', label: 'FKT Inspect', description: 'Gestão digital diária do HACCP em restauração: planos, controlos, higienização, receção, rastreabilidade e ações corretivas.' },
 ];
 
 const moduleStyles: Record<ModuleKey, string> = {
@@ -112,7 +112,7 @@ export default function BaseConhecimento() {
                   <span className="block font-semibold">{item.label}</span>
                   <span className="block text-sm leading-6 text-muted-foreground">{item.description}</span>
                 </span>
-                <span className="flex w-full items-center justify-between gap-2 text-xs text-muted-foreground"><span>{item.availability}</span><span>{count} {count === 1 ? 'artigo' : 'artigos'} <ArrowRight className="ml-1 inline h-3 w-3" /></span></span>
+                <span className="flex w-full items-center justify-end gap-2 text-xs text-muted-foreground"><span>{count} {count === 1 ? 'artigo' : 'artigos'} <ArrowRight className="ml-1 inline h-3 w-3" /></span></span>
               </button>;
             })}
           </div>
