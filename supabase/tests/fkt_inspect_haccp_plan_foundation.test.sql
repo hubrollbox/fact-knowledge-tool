@@ -203,7 +203,7 @@ SELECT is((SELECT count(*)::integer FROM public.inspect_food_safety_plans),0,
 RESET ROLE;
 
 SELECT throws_ok(
- $ INSERT INTO public.inspect_process_steps
+ $$ INSERT INTO public.inspect_process_steps
       (inspect_organisation_id,establishment_id,plan_id,plan_version_id,process_id,step_code,name)
     SELECT p.inspect_organisation_id,p.establishment_id,gen_random_uuid(),v.id,pr.id,'CROSS-PLAN','Relação inválida'
     FROM public.inspect_processes pr
