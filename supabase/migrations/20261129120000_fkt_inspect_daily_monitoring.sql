@@ -83,8 +83,8 @@ CREATE TABLE public.inspect_monitoring_schedule_cursors (
   generated_through timestamptz NOT NULL,
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT inspect_monitoring_schedule_cursors_control_fk
-    FOREIGN KEY(monitoring_control_id,inspect_organisation_id,establishment_id,plan_id,plan_version_id)
-    REFERENCES public.inspect_monitoring_controls(id,inspect_organisation_id,establishment_id,plan_id,plan_version_id) ON DELETE RESTRICT
+    FOREIGN KEY(monitoring_control_id,inspect_organisation_id,establishment_id)
+    REFERENCES public.inspect_monitoring_controls(id,inspect_organisation_id,establishment_id) ON DELETE RESTRICT
 );
 
 CREATE TABLE public.inspect_monitoring_tasks (
