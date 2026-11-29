@@ -217,6 +217,21 @@ CREATE TABLE public.inspect_control_parameters (
     UNIQUE (plan_version_id, parameter_code)
 );
 
+CREATE INDEX inspect_food_safety_plans_org_status_idx
+  ON public.inspect_food_safety_plans (inspect_organisation_id, status, title);
+CREATE INDEX inspect_food_safety_plan_versions_establishment_idx
+  ON public.inspect_food_safety_plan_versions (inspect_organisation_id, establishment_id, plan_id, version_number DESC);
+CREATE INDEX inspect_processes_version_sequence_idx
+  ON public.inspect_processes (plan_version_id, sequence_no);
+CREATE INDEX inspect_process_steps_process_sequence_idx
+  ON public.inspect_process_steps (process_id, sequence_no);
+CREATE INDEX inspect_hazards_step_idx
+  ON public.inspect_hazards (process_step_id);
+CREATE INDEX inspect_control_measures_hazard_idx
+  ON public.inspect_control_measures (hazard_id);
+CREATE INDEX inspect_control_parameters_measure_idx
+  ON public.inspect_control_parameters (control_measure_id);
+
 -- Prevent client-side status promotion. Approval and publication require a later
 -- audited, transactional RPC; draft content cannot be rewritten after publication.
 CREATE OR REPLACE FUNCTION private.inspect_guard_food_safety_plan_version()
