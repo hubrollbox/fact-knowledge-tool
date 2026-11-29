@@ -25,7 +25,7 @@ create table if not exists public.user_workspace_preferences (
   constraint user_workspace_preferences_active_module_fk
     foreign key (workspace_id, active_module_slug)
     references public.workspace_modules(workspace_id, module_slug)
-    on update cascade on delete set null
+    on update cascade on delete restrict
 );
 
 create table if not exists public.workspace_module_onboarding (
@@ -92,38 +92,23 @@ create policy workspace_modules_delete_owner
 drop policy if exists user_workspace_preferences_select_member on public.user_workspace_preferences;
 create policy user_workspace_preferences_select_member
   on public.user_workspace_preferences for select to authenticated
-  using (
-    user_id = (select auth.uid())
-    and private.workspace_can_read(workspace_id)
-  );
+  using (user_id = (select auth.uid()) and private.workspace_can_read(workspace_id));
 
 drop policy if exists user_workspace_preferences_insert_self on public.user_workspace_preferences;
 create policy user_workspace_preferences_insert_self
   on public.user_workspace_preferences for insert to authenticated
-  with check (
-    user_id = (select auth.uid())
-    and private.workspace_can_read(workspace_id)
-  );
+  with check (user_id = (select auth.uid()) and private.workspace_can_read(workspace_id));
 
 drop policy if exists user_workspace_preferences_update_self on public.user_workspace_preferences;
 create policy user_workspace_preferences_update_self
   on public.user_workspace_preferences for update to authenticated
-  using (
-    user_id = (select auth.uid())
-    and private.workspace_can_read(workspace_id)
-  )
-  with check (
-    user_id = (select auth.uid())
-    and private.workspace_can_read(workspace_id)
-  );
+  using (user_id = (select auth.uid()) and private.workspace_can_read(workspace_id))
+  with check (user_id = (select auth.uid()) and private.workspace_can_read(workspace_id));
 
 drop policy if exists user_workspace_preferences_delete_self on public.user_workspace_preferences;
 create policy user_workspace_preferences_delete_self
   on public.user_workspace_preferences for delete to authenticated
-  using (
-    user_id = (select auth.uid())
-    and private.workspace_can_read(workspace_id)
-  );
+  using (user_id = (select auth.uid()) and private.workspace_can_read(workspace_id));
 
 drop policy if exists workspace_module_onboarding_select_member on public.workspace_module_onboarding;
 create policy workspace_module_onboarding_select_member
@@ -158,8 +143,7 @@ select w.id, w.user_id, w.modulo
 from public.workspaces w
 on conflict (workspace_id, user_id) do nothing;
 
--- Give existing workspace members the same initial preference without changing
--- the owner's or another member's future independent selection.
+-- Give existing workspace members the same initial preference.
 insert into public.user_workspace_preferences (workspace_id, user_id, active_module_slug)
 select wm.workspace_id, wm.user_id, w.modulo
 from public.workspace_members wm
