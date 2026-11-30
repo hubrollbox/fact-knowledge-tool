@@ -1,0 +1,63 @@
+-- FKT Works transactional submission and approval RPC contracts.
+-- Run with: supabase test db --local
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
+SET search_path TO extensions, public;
+
+BEGIN;
+SELECT plan(14);
+
+SELECT has_function('public', 'works_submit_budget', ARRAY['uuid','uuid','uuid'],
+  'Public submit RPC exists');
+SELECT has_function('public', 'works_decide_budget', ARRAY['uuid','uuid','uuid','text','text'],
+  'Public approval decision RPC exists');
+SELECT has_function('private', 'works_submit_budget', ARRAY['uuid','uuid','uuid'],
+  'Private submit implementation exists');
+SELECT has_function('private', 'works_decide_budget', ARRAY['uuid','uuid','uuid','text','text'],
+  'Private decision implementation exists');
+
+SELECT ok((SELECT prosecdef FROM pg_proc WHERE oid =
+  'private.works_submit_budget(uuid,uuid,uuid)'::regprocedure),
+  'Submission implementation uses SECURITY DEFINER with explicit actor checks');
+SELECT ok((SELECT prosecdef FROM pg_proc WHERE oid =
+  'private.works_decide_budget(uuid,uuid,uuid,text,text)'::regprocedure),
+  'Decision implementation uses SECURITY DEFINER with explicit actor checks');
+SELECT ok(NOT (SELECT prosecdef FROM pg_proc WHERE oid =
+  'public.works_submit_budget(uuid,uuid,uuid)'::regprocedure),
+  'Public submit wrapper uses SECURITY INVOKER');
+SELECT ok(NOT (SELECT prosecdef FROM pg_proc WHERE oid =
+  'public.works_decide_budget(uuid,uuid,uuid,text,text)'::regprocedure),
+  'Public decision wrapper uses SECURITY INVOKER');
+
+SELECT ok(has_function_privilege('authenticated',
+  'public.works_submit_budget(uuid,uuid,uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('anon',
+  'public.works_submit_budget(uuid,uuid,uuid)', 'EXECUTE'),
+  'Only authenticated users can execute public submit RPC');
+SELECT ok(has_function_privilege('authenticated',
+  'public.works_decide_budget(uuid,uuid,uuid,text,text)', 'EXECUTE')
+  AND NOT has_function_privilege('anon',
+  'public.works_decide_budget(uuid,uuid,uuid,text,text)', 'EXECUTE'),
+  'Only authenticated users can execute public decision RPC');
+SELECT ok(has_function_privilege('authenticated',
+  'private.works_submit_budget(uuid,uuid,uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('anon',
+  'private.works_submit_budget(uuid,uuid,uuid)', 'EXECUTE'),
+  'Private submit implementation is restricted to authenticated callers');
+SELECT ok(has_function_privilege('authenticated',
+  'private.works_decide_budget(uuid,uuid,uuid,text,text)', 'EXECUTE')
+  AND NOT has_function_privilege('anon',
+  'private.works_decide_budget(uuid,uuid,uuid,text,text)', 'EXECUTE'),
+  'Private decision implementation is restricted to authenticated callers');
+
+SELECT ok(NOT has_table_privilege('authenticated','public.obras_orcamento_aprovacoes','INSERT')
+  AND NOT has_table_privilege('authenticated','public.obras_orcamento_aprovacoes','UPDATE')
+  AND NOT has_table_privilege('authenticated','public.obras_orcamento_versoes','UPDATE')
+  AND NOT has_table_privilege('authenticated','public.obras_orcamento_eventos','INSERT'),
+  'Approval state, versions and audit events remain unwritable directly');
+SELECT ok(EXISTS (
+  SELECT 1 FROM pg_constraint
+  WHERE conname = 'obras_orcamento_aprovacoes_decision_shape_check'
+), 'Approval records require actor and timestamp for final decisions');
+
+SELECT * FROM finish();
+ROLLBACK;
