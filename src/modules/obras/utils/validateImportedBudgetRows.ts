@@ -86,7 +86,13 @@ export function validateImportedBudgetRows(
     if (unitPrice.value !== undefined && unitPrice.value < 0) errors.push('O preço unitário não pode ser negativo.');
     if (subtotal.value !== undefined && subtotal.value < 0) errors.push('O subtotal não pode ser negativo.');
     if (vatRate.value !== undefined && (vatRate.value < 0 || vatRate.value > 100)) errors.push('A taxa de IVA tem de estar entre 0 e 100%.');
+    if ((quantidadeRaw || precoRaw) && (!quantidadeRaw || !precoRaw)) {
+      errors.push('Quantidade e preço unitário têm de estar ambos preenchidos; em alternativa, indique um subtotal para revisão como verba global.');
+    }
     if (precoRaw && !unidade) errors.push('Unidade em falta para o preço unitário.');
+    if (!subtotalRaw && (!quantidadeRaw || !precoRaw)) {
+      errors.push('Valor da linha incompleto: indique quantidade e preço unitário, ou subtotal.');
+    }
 
     if (subtotal.value !== undefined && quantity.value !== undefined && unitPrice.value !== undefined) {
       const calculated = Math.round(quantity.value * unitPrice.value * 100) / 100;
@@ -94,7 +100,7 @@ export function validateImportedBudgetRows(
         errors.push('Subtotal divergente: quantidade × preço unitário = ' + calculated.toFixed(2) + ', origem = ' + subtotal.value.toFixed(2) + '.');
       }
     } else if (subtotal.value !== undefined && (!quantityRaw || !precoRaw)) {
-      warnings.push('Subtotal fornecido sem quantidade e preço unitário completos; tipo de linha por confirmar.');
+      warnings.push('Subtotal fornecido sem quantidade e preço unitário completos; poderá corresponder a verba global, sujeita a confirmação.');
     }
 
     let modoIva: 'com_iva' | 'sem_iva' | undefined;
