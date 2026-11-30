@@ -121,14 +121,15 @@ BEGIN
    ON i.transformation_id=t.id
    AND i.inspect_organisation_id=t.inspect_organisation_id
    AND i.establishment_id=t.establishment_id
-  JOIN lot_ids x ON x.lot_id=t.output_lot_id OR x.lot_id=i.input_lot_id
-  JOIN public.inspect_lots input_lot ON input_lot.id=i.input_lot_id
+    JOIN public.inspect_lots input_lot ON input_lot.id=i.input_lot_id
    AND input_lot.inspect_organisation_id=i.inspect_organisation_id
    AND input_lot.establishment_id=i.establishment_id
   JOIN public.inspect_food_products input_product ON input_product.id=input_lot.food_product_id
    AND input_product.inspect_organisation_id=input_lot.inspect_organisation_id
    AND input_product.establishment_id=input_lot.establishment_id
   WHERE t.inspect_organisation_id=v_org AND t.establishment_id=v_establishment
+   AND (EXISTS(SELECT 1 FROM lot_ids x WHERE x.lot_id=t.output_lot_id)
+    OR EXISTS(SELECT 1 FROM lot_ids x WHERE x.lot_id=i.input_lot_id))
   GROUP BY t.id
  )
  SELECT jsonb_build_object(
@@ -139,7 +140,7 @@ BEGIN
   ),'[]'::jsonb),
   'events',coalesce((
    SELECT jsonb_agg(jsonb_build_object(
-    'lot_id',d.id,'lot_code',d.internal_lot_code,'event',e.event
+    'lot_id',d.id,'lot_code',d.internal_lot_code,'event',e.events
    ) ORDER BY d.internal_lot_code)
    FROM lot_data d
    JOIN event_data e ON e.lot_id=d.id
