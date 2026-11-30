@@ -16,7 +16,8 @@ SELECT ok(EXISTS(
   AND pg_get_constraintdef(oid) LIKE '%used%'
   AND pg_get_constraintdef(oid) LIKE '%returned%'
   AND pg_get_constraintdef(oid) LIKE '%discarded%'
-),'check constraint inclui utilização, devolução e eliminação');
+  AND pg_get_constraintdef(oid) LIKE '%package_opened%'
+),'check constraint preserva abertura e inclui utilização, devolução e eliminação');
 SELECT ok((SELECT pg_get_functiondef('public.inspect_record_lot_operation(uuid,text,text,numeric,text,text)'::regprocedure) LIKE '%private.inspect_has_active_establishment_role%'),'RPC valida membership e função no servidor');
 SELECT ok((SELECT pg_get_functiondef('public.inspect_record_lot_operation(uuid,text,text,numeric,text,text)'::regprocedure) LIKE '%ARRAY[''manager'',''haccp_responsible'',''staff'']%'),'utilização permite staff, gestor e responsável HACCP');
 SELECT ok((SELECT pg_get_functiondef('public.inspect_record_lot_operation(uuid,text,text,numeric,text,text)'::regprocedure) LIKE '%ARRAY[''manager'',''haccp_responsible'']%'),'devolução e eliminação exigem gestor ou responsável HACCP');
