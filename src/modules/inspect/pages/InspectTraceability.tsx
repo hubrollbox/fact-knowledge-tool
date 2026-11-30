@@ -18,6 +18,20 @@ import { ArrowLeft, Download, FileSearch, Loader2, Search, Printer } from 'lucid
 const db = inspectDb as any;
 type Row = Record<string, any>;
 
+function lotEventLabel(type: string) {
+  const labels: Record<string, string> = {
+    created: 'Criação do lote',
+    status_changed: 'Alteração de estado',
+    receipt_linked: 'Ligação à recepção',
+    transformation_recorded: 'Transformação registada',
+    transformation_input_linked: 'Lote utilizado numa transformação',
+    used: 'Utilização / consumo',
+    returned: 'Devolução ao fornecedor',
+    discarded: 'Eliminação / desperdício',
+  };
+  return labels[type] ?? type;
+}
+
 function csvCell(value: unknown) {
   const text = value == null ? '' : typeof value === 'string' ? value : JSON.stringify(value);
   return '"' + text.replaceAll('"', '""') + '"';
@@ -112,6 +126,7 @@ function TraceabilityWorkspace() {
   const search = (event: FormEvent) => {
     event.preventDefault();
     setSelectedLotId('');
+    setOperationType('used');
     setSubmittedCode(lotCode.trim());
   };
 
@@ -268,7 +283,7 @@ function TraceabilityWorkspace() {
 
           <Card><CardHeader><CardTitle>Histórico de eventos</CardTitle></CardHeader><CardContent className="divide-y">
             {timeline.length === 0 && <p className="text-sm text-muted-foreground">Não existem eventos associados aos lotes desta linhagem.</p>}
-            {timeline.map((item, index) => <div key={item.id ?? index} className="py-3"><div className="flex flex-wrap items-center justify-between gap-2"><p className="font-medium">{item.type} · {item.lot_code}</p><p className="text-xs text-muted-foreground">{item.occurred_at ? new Date(item.occurred_at).toLocaleString('pt-PT') : 'Data não indicada'}</p></div><pre className="mt-1 whitespace-pre-wrap break-words text-xs text-muted-foreground">{JSON.stringify(item.payload ?? {}, null, 2)}</pre></div>)}
+            {timeline.map((item, index) => <div key={item.id ?? index} className="py-3"><div className="flex flex-wrap items-center justify-between gap-2"><p className="font-medium">{lotEventLabel(item.type)} · {item.lot_code}</p><p className="text-xs text-muted-foreground">{item.occurred_at ? new Date(item.occurred_at).toLocaleString('pt-PT') : 'Data não indicada'}</p></div><pre className="mt-1 whitespace-pre-wrap break-words text-xs text-muted-foreground">{JSON.stringify(item.payload ?? {}, null, 2)}</pre></div>)}
           </CardContent></Card>
         </>
       )}
