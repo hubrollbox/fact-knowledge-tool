@@ -1,0 +1,170 @@
+-- Behavioural tests for FKT Works measurement and reported-execution workflows.
+-- Fixtures are rolled back; local/CI only.
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
+SET search_path TO extensions, public;
+BEGIN;
+
+INSERT INTO auth.users (id,aud,role,email,created_at,updated_at)
+VALUES
+ ('a1390000-0000-4000-8000-000000000001','authenticated','authenticated','works-contractor@example.test',now(),now()),
+ ('a1390000-0000-4000-8000-000000000002','authenticated','authenticated','works-fiscal@example.test',now(),now()),
+ ('a1390000-0000-4000-8000-000000000003','authenticated','authenticated','works-viewer@example.test',now(),now());
+
+INSERT INTO public.workspaces (id,user_id,modulo,name)
+VALUES ('b1390000-0000-4000-8000-000000000001','a1390000-0000-4000-8000-000000000001','obras','Measurement workflow test');
+
+INSERT INTO public.workspace_members (workspace_id,user_id,role)
+VALUES
+ ('b1390000-0000-4000-8000-000000000001','a1390000-0000-4000-8000-000000000001','owner'),
+ ('b1390000-0000-4000-8000-000000000001','a1390000-0000-4000-8000-000000000002','editor'),
+ ('b1390000-0000-4000-8000-000000000001','a1390000-0000-4000-8000-000000000003','viewer')
+ON CONFLICT (workspace_id,user_id) DO NOTHING;
+
+INSERT INTO public.obras (id,workspace_id,nome)
+VALUES ('c1390000-0000-4000-8000-000000000001','b1390000-0000-4000-8000-000000000001','Obra teste medições');
+
+INSERT INTO public.obras_perfis_profissionais (workspace_id,obra_id,user_id,perfil,assigned_by)
+VALUES
+ ('b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001','a1390000-0000-4000-8000-000000000001','empreiteiro','a1390000-0000-4000-8000-000000000001'),
+ ('b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001','a1390000-0000-4000-8000-000000000002','fiscal','a1390000-0000-4000-8000-000000000001');
+
+INSERT INTO public.obras_orcamento_aprovadores (workspace_id,obra_id,user_id,assigned_by)
+VALUES ('b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001','a1390000-0000-4000-8000-000000000002','a1390000-0000-4000-8000-000000000001');
+
+INSERT INTO public.obras_orcamentos (id,workspace_id,obra_id,titulo,tipo,created_by)
+VALUES ('d1390000-0000-4000-8000-000000000001','b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001','Contrato aprovado','inicial','a1390000-0000-4000-8000-000000000001');
+
+INSERT INTO public.obras_orcamento_versoes
+ (id,orcamento_id,workspace_id,obra_id,numero_versao,estado,titulo,created_by)
+VALUES ('e1390000-0000-4000-8000-000000000001','d1390000-0000-4000-8000-000000000001','b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',1,'aprovado','Contrato aprovado','a1390000-0000-4000-8000-000000000001');
+
+UPDATE public.obras_orcamentos
+SET current_version_id='e1390000-0000-4000-8000-000000000001',
+    approved_version_id='e1390000-0000-4000-8000-000000000001'
+WHERE id='d1390000-0000-4000-8000-000000000001';
+
+INSERT INTO public.obras_orcamento_linhas
+ (id,orcamento_versao_id,workspace_id,obra_id,ordem,descricao,tipo_linha,quantidade,unidade,preco_unitario,created_by)
+VALUES ('f1390000-0000-4000-8000-000000000001','e1390000-0000-4000-8000-000000000001','b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',1,'Aplicação de revestimento','quantidade',100,'m2',25,'a1390000-0000-4000-8000-000000000001');
+
+SELECT plan(15);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000001',true);
+
+SELECT lives_ok(
+ $$ SELECT set_config('test.measurement_id', public.works_create_measurement(
+   'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
+   'd1390000-0000-4000-8000-000000000001','e1390000-0000-4000-8000-000000000001',
+   '2026-11-01','2026-11-30','2026-11-30','Medição de novembro',
+   '[{"linha_orcamento_id":"f1390000-0000-4000-8000-000000000001","quantidade_periodo":12.5}]'::jsonb,
+   '[]'::jsonb
+ )::text,true) $$,
+ 'Assigned contractor can create a physical measurement with approved contract line'
+);
+SELECT is(
+ (SELECT estado FROM public.obras_medicoes WHERE id=current_setting('test.measurement_id')::uuid),
+ 'rascunho','New measurement starts as draft'
+);
+SELECT lives_ok(
+ $$ SELECT public.works_submit_measurement(
+   'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
+   current_setting('test.measurement_id')::uuid
+ ) $$,
+ 'Measurement author can submit its draft'
+);
+
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000002',true);
+SELECT lives_ok(
+ $$ SELECT public.works_decide_measurement(
+   'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
+   current_setting('test.measurement_id')::uuid,'aprovada','Conferida em obra'
+ ) $$,
+ 'Designated fiscal approver can approve a submitted measurement'
+);
+SELECT is(
+ (SELECT estado FROM public.obras_medicoes WHERE id=current_setting('test.measurement_id')::uuid),
+ 'aprovada','Measurement approval is persisted'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.obras_medicao_eventos WHERE medicao_id=current_setting('test.measurement_id')::uuid),
+ 3,'Measurement creation, submission and decision are all audited'
+);
+
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000001',true);
+SELECT lives_ok(
+ $$ SELECT set_config('test.execution_id', public.works_create_execution(
+   'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
+   'd1390000-0000-4000-8000-000000000001','e1390000-0000-4000-8000-000000000001',
+   '2026-11-01','2026-11-30','2026-11-30','Execução reportada em novembro',
+   '[{"linha_orcamento_id":"f1390000-0000-4000-8000-000000000001","quantidade_reportada":10}]'::jsonb
+ )::text,true) $$,
+ 'Assigned contractor can create a separate reported-execution record'
+);
+SELECT lives_ok(
+ $$ SELECT public.works_submit_execution(
+   'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
+   current_setting('test.execution_id')::uuid
+ ) $$,
+ 'Execution author can submit its draft'
+);
+
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000002',true);
+SELECT lives_ok(
+ $$ SELECT public.works_decide_execution(
+   'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
+   current_setting('test.execution_id')::uuid,'confirmada','Execução observada'
+ ) $$,
+ 'Designated fiscal approver can confirm reported execution'
+);
+SELECT is(
+ (SELECT estado FROM public.obras_execucoes WHERE id=current_setting('test.execution_id')::uuid),
+ 'confirmada','Execution confirmation is persisted separately from measurement'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.obras_execucao_eventos WHERE execucao_id=current_setting('test.execution_id')::uuid),
+ 3,'Execution creation, submission and confirmation are all audited'
+);
+
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000002',true);
+SELECT throws_ok(
+ $$ SELECT public.works_create_measurement(
+   'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
+   'd1390000-0000-4000-8000-000000000001','e1390000-0000-4000-8000-000000000001',
+   '2026-11-01','2026-11-30','2026-11-30',NULL,
+   '[{"linha_orcamento_id":"f1390000-0000-4000-8000-000000000001","quantidade_periodo":1}]'::jsonb,'[]'::jsonb
+ ) $$,
+ '42501',NULL,'Fiscal cannot create a contractor measurement'
+);
+SELECT throws_ok(
+ $$ SELECT public.works_decide_execution(
+   'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
+   current_setting('test.execution_id')::uuid,'confirmada',NULL
+ ) $$,
+ '42501',NULL,'Fiscal decision cannot be performed without a submitted execution state'
+);
+
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000003',true);
+SELECT throws_ok(
+ $$ SELECT public.works_create_measurement(
+   'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
+   'd1390000-0000-4000-8000-000000000001','e1390000-0000-4000-8000-000000000001',
+   '2026-11-01','2026-11-30','2026-11-30',NULL,
+   '[{"linha_orcamento_id":"f1390000-0000-4000-8000-000000000001","quantidade_periodo":1}]'::jsonb,'[]'::jsonb
+ ) $$,
+ '42501',NULL,'Viewer cannot create a measurement'
+);
+
+RESET ROLE;
+SELECT * FROM finish();
+ROLLBACK;
