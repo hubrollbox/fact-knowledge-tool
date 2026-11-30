@@ -24,7 +24,7 @@ BEGIN
   SELECT v.* INTO v_visita
   FROM public.obras_visitas AS v
   WHERE v.id = p_visita_id
-  FOR SHARE;
+;
 
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Visita não encontrada';
