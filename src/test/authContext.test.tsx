@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const authState = vi.hoisted(() => ({
   signOut: vi.fn(),
+  resetPasswordForEmail: vi.fn(),
+  updateUser: vi.fn(),
   getSession: vi.fn(),
   onAuthStateChange: vi.fn(),
 }));
@@ -16,11 +18,13 @@ vi.mock('@/integrations/supabase/client', () => ({
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 
 function AuthProbe() {
-  const { user, loading, signOut } = useAuth();
+  const { user, loading, signOut, requestPasswordReset, updatePassword } = useAuth();
   return (
     <div>
       <span data-testid="status">{loading ? 'loading' : user?.email ?? 'anonymous'}</span>
       <button onClick={signOut}>logout</button>
+      <button onClick={() => requestPasswordReset(' person@example.test ')}>recover</button>
+      <button onClick={() => updatePassword('New-password-123')}>update-password</button>
     </div>
   );
 }
@@ -47,6 +51,24 @@ describe('AuthContext logout', () => {
     await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('anonymous'));
     expect(authState.signOut).toHaveBeenCalledWith({ scope: 'local' });
     expect(clearPersistedAuthSession).not.toHaveBeenCalled();
+  });
+
+  it('requests a password reset with a same-origin callback', async () => {
+    authState.resetPasswordForEmail.mockResolvedValue({ error: null });
+    render(<AuthProvider><AuthProbe /></AuthProvider>);
+    fireEvent.click(await screen.findByRole('button', { name: 'recover' }));
+    await waitFor(() => expect(authState.resetPasswordForEmail).toHaveBeenCalledOnce());
+    expect(authState.resetPasswordForEmail).toHaveBeenCalledWith(
+      'person@example.test',
+      { redirectTo: 'http://localhost:3000/redefinir-palavra-passe' },
+    );
+  });
+
+  it('updates the password through Supabase Auth', async () => {
+    authState.updateUser.mockResolvedValue({ error: null });
+    render(<AuthProvider><AuthProbe /></AuthProvider>);
+    fireEvent.click(await screen.findByRole('button', { name: 'update-password' }));
+    await waitFor(() => expect(authState.updateUser).toHaveBeenCalledWith({ password: 'New-password-123' }));
   });
 
   it('clears persisted storage when the auth API returns an error', async () => {

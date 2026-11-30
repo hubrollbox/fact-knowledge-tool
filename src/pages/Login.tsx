@@ -16,6 +16,10 @@ function formatAuthError(message: string) {
     return 'Email ou palavra-passe inválidos.';
   }
 
+  if (normalized.includes('password') && (normalized.includes('leaked') || normalized.includes('pwned') || normalized.includes('compromised'))) {
+    return 'Esta palavra-passe foi identificada como comprometida. Escolha outra palavra-passe.';
+  }
+
   if (normalized.includes('email not confirmed')) {
     return 'A conta ainda não foi confirmada. Verifique o seu email.';
   }
@@ -27,8 +31,8 @@ export default function Login() {
   const [searchParams] = useSearchParams();
   const requestedNext = searchParams.get('next');
   const nextPath = requestedNext ? getSafeAuthNextPath(requestedNext) : null;
-  const { user, signIn, signUp, loading } = useAuth();
-  const [mode, setMode] = useState<'login' | 'register'>(searchParams.get('mode') === 'register' ? 'register' : 'login');
+  const { user, signIn, signUp, requestPasswordReset, loading } = useAuth();
+  const [mode, setMode] = useState<'login' | 'register' | 'recover'>(searchParams.get('mode') === 'register' ? 'register' : 'login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -46,10 +50,14 @@ export default function Login() {
     if (mode === 'login') {
       const { error } = await signIn(email, password);
       if (error) setError(formatAuthError(error.message));
-    } else {
+    } else if (mode === 'register') {
       const { error } = await signUp(email, password, nextPath);
       if (error) setError(formatAuthError(error.message));
       else setSuccess('Conta criada! Verifique o seu email para confirmar o registo.');
+    } else {
+      const { error } = await requestPasswordReset(email);
+      if (error) setError(formatAuthError(error.message));
+      else setSuccess('Se existir uma conta associada a este email, receberá instruções para redefinir a palavra-passe.');
     }
     setSubmitting(false);
   };
@@ -70,11 +78,13 @@ export default function Login() {
 
           <Card className="border-border shadow-sm">
             <CardHeader className="pb-4">
-              <CardTitle className="text-lg">{mode === 'login' ? 'Entrar' : 'Criar conta'}</CardTitle>
+              <CardTitle className="text-lg">{mode === 'login' ? 'Entrar' : mode === 'register' ? 'Criar conta' : 'Recuperar palavra-passe'}</CardTitle>
               <CardDescription>
                 {mode === 'login'
                   ? 'Entre para aceder ao seu workspace FKT.'
-                  : 'Crie uma conta para configurar o seu workspace e escolher um módulo disponível.'}
+                  : mode === 'register'
+                    ? 'Crie uma conta para configurar o seu workspace e escolher um módulo disponível.'
+                    : 'Indique o email da sua conta para receber uma ligação de redefinição.'}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -92,7 +102,7 @@ export default function Login() {
                     autoComplete="email"
                   />
                 </div>
-                <div className="space-y-2">
+                {mode !== 'recover' && <div className="space-y-2">
                   <Label htmlFor="password">Palavra-passe</Label>
                   <Input
                     id="password"
@@ -103,7 +113,7 @@ export default function Login() {
                     required
                     autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                   />
-                </div>
+                </div>}
 
                 {error && (
                   <p className="text-sm text-destructive bg-destructive/10 px-3 py-2 rounded-md">
@@ -117,17 +127,18 @@ export default function Login() {
                 )}
 
                 <Button type="submit" className="w-full" disabled={submitting}>
-                  {submitting ? 'A processar...' : mode === 'login' ? 'Entrar' : 'Criar conta'}
+                  {submitting ? 'A processar...' : mode === 'login' ? 'Entrar' : mode === 'register' ? 'Criar conta' : 'Enviar ligação'}
                 </Button>
               </form>
 
-              <div className="mt-4 text-center">
+              <div className="mt-4 flex flex-col items-center gap-1">
+                {mode === 'login' && <Button variant="link" type="button" onClick={() => { setMode('recover'); setError(null); setSuccess(null); }} className="text-sm text-muted-foreground">Esqueceu-se da palavra-passe?</Button>}
                 <Button variant="link"
                   type="button"
                   onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(null); setSuccess(null); }}
                   className="text-sm text-muted-foreground hover:text-foreground underline-offset-2 hover:underline transition-colors"
                 >
-                  {mode === 'login' ? 'Não tem conta? Registe-se' : 'Já tem conta? Entre'}
+                  {mode === 'login' ? 'Não tem conta? Registe-se' : 'Voltar ao início de sessão'}
                 </Button>
               </div>
             </CardContent>
