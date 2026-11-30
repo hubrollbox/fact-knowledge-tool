@@ -2,9 +2,8 @@
 -- The original binary remains in the existing private obras-documentos bucket.
 -- This migration adds metadata only; it does not change or apply anything remotely.
 
-ALTER TABLE public.obras_documento_versoes
-  ADD CONSTRAINT obras_documento_versoes_id_workspace_obra_unique
-  UNIQUE (id, workspace_id, obra_id);
+-- The composite unique key on (id, workspace_id, obra_id) already exists
+-- on obras_documento_versoes; reuse it for the provenance foreign key.
 
 CREATE TABLE public.obras_orcamento_importacoes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
