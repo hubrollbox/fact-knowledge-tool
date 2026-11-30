@@ -1,7 +1,7 @@
--- FKT Inspect: operational FAQs verified against the current Inspect screens.
+-- FKT Inspect operational FAQs. Keep unpublished until the required database migrations and live flows are deployed and validated.
 INSERT INTO public.fkt_support_faq
   (module, category, question, answer, is_published, sort_order, reviewed_at)
-SELECT v.module, v.category, v.question, v.answer, true, v.sort_order, now()
+SELECT v.module, v.category, v.question, v.answer, false, v.sort_order, NULL
 FROM (VALUES
   ('inspect', 'Recepção alimentar', 'Como registo a recepção de uma entrega alimentar?', 'Abra «Recepção alimentar» e escolha o estabelecimento. Se ainda não existirem, registe primeiro o fornecedor e o produto alimentar no catálogo. Em «Nova recepção», seleccione o fornecedor, indique a data e hora da entrega e, se aplicável, a referência da guia e observações. Depois crie a recepção, seleccione-a no histórico e acrescente os artigos entregues, indicando produto, quantidade e unidade, temperatura quando medida e a condição do artigo. Se rejeitar um artigo, indique o motivo. O registo documenta a recepção e a decisão; não gere compras nem stock.', 630),
   ('inspect', 'Rastreabilidade', 'Como consulto a origem e o percurso de um lote?', 'Abra «Rastreabilidade de lotes», escolha o estabelecimento e introduza o código interno do lote. Depois de o resultado ser encontrado, confirme «Abrir histórico». A ficha apresenta a origem, fornecedor e lote de fornecedor quando registados, validade, recepções associadas, lotes relacionados, transformações e eventos do histórico. Pode imprimir ou guardar o relatório em PDF. Se o código não for único, a pesquisa não abre um lote até existir uma identificação inequívoca.', 640),
