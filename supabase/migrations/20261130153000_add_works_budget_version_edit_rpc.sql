@@ -16,6 +16,9 @@ WHERE b.id = v.orcamento_id
   AND b.obra_id = v.obra_id
   AND v.titulo IS NULL;
 
+ALTER TABLE public.obras_orcamento_versoes
+  ALTER COLUMN titulo SET NOT NULL;
+
 CREATE OR REPLACE FUNCTION private.works_snapshot_budget_header()
 RETURNS trigger
 LANGUAGE plpgsql
