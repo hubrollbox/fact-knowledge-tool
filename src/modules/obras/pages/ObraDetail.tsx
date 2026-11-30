@@ -18,6 +18,7 @@ import { AcaoComentarios } from '../components/AcaoComentarios';
 import { PlaneamentoObra } from '../components/PlaneamentoObra';
 import { IndicadoresObra } from '../components/IndicadoresObra';
 import { RecepcaoObra } from '../components/RecepcaoObra';
+import { OrcamentosObra } from '../components/OrcamentosObra';
 
 export function ObraDetail() {
   const { id } = useParams();
@@ -80,6 +81,7 @@ export function ObraDetail() {
           <TabsTrigger className="min-h-10 shrink-0 px-3" value="planeamento">Planeamento</TabsTrigger>
           <TabsTrigger className="min-h-10 shrink-0 px-3" value="documentos">Documentos</TabsTrigger>
           <TabsTrigger className="min-h-10 shrink-0 px-3" value="recepcao">Recepção</TabsTrigger>
+          <TabsTrigger className="min-h-10 shrink-0 px-3" value="orcamentos">Orçamentos</TabsTrigger>
         </TabsList>
 
         <TabsContent value="indicadores" className="space-y-3">
@@ -110,6 +112,10 @@ export function ObraDetail() {
 
         <TabsContent value="planeamento" className="space-y-3">
           <PlaneamentoObra obraId={obra.id} workspaceId={obra.workspace_id} canWrite={canWrite} />
+        </TabsContent>
+
+        <TabsContent value="orcamentos" className="space-y-3">
+          <OrcamentosObra obraId={obra.id} workspaceId={obra.workspace_id} canWrite={canWrite} />
         </TabsContent>
 
         <TabsContent value="documentos" className="space-y-3">
