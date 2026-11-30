@@ -9,9 +9,8 @@ CREATE POLICY inspect_monitoring_tasks_select
   ON public.inspect_monitoring_tasks
   FOR SELECT TO authenticated
   USING (
-    private.inspect_has_active_establishment_role(
-      inspect_organisation_id, establishment_id,
-      ARRAY['manager','haccp_responsible']::text[]
+    private.inspect_can_read_establishment_history(
+      inspect_organisation_id, establishment_id
     )
     OR (
       private.inspect_has_active_establishment_role(
