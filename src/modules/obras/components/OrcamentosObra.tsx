@@ -164,9 +164,16 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
         .eq('workspace_id', workspaceId).eq('obra_id', obraId).in('orcamento_id', ids)
         .order('created_at', { ascending: false });
       if (approvalsError) throw approvalsError;
-      const latestApproval = new Map<string, any>();
-      for (const approval of approvals ?? []) if (!latestApproval.has(approval.orcamento_id)) latestApproval.set(approval.orcamento_id, approval);
-      return (budgets ?? []).map((budget: any) => ({ ...budget, versao: byId.get(budget.current_version_id) ?? null, versoes: (versions ?? []).filter((version: any) => version.orcamento_id === budget.id).map((version: any) => ({ ...version, linhas: linesByVersion.get(version.id) ?? [] })).sort((a: any, b: any) => b.numero_versao - a.numero_versao), aprovacao: latestApproval.get(budget.id) ?? null }));
+      const latestApprovalByVersion = new Map<string, any>();
+      for (const approval of approvals ?? []) if (!latestApprovalByVersion.has(approval.versao_id)) latestApprovalByVersion.set(approval.versao_id, approval);
+      return (budgets ?? []).map((budget: any) => ({
+        ...budget,
+        versao: byId.get(budget.current_version_id) ?? null,
+        versoes: (versions ?? []).filter((version: any) => version.orcamento_id === budget.id)
+          .map((version: any) => ({ ...version, linhas: linesByVersion.get(version.id) ?? [], aprovacao: latestApprovalByVersion.get(version.id) ?? null }))
+          .sort((a: any, b: any) => b.numero_versao - a.numero_versao),
+        aprovacao: latestApprovalByVersion.get(budget.current_version_id) ?? null,
+      }));
     },
   });
 
