@@ -32,6 +32,17 @@ BEGIN
     RAISE EXCEPTION 'Sem permissões para emitir relatórios nesta obra';
   END IF;
 
+  -- Lock only after authorization, then re-read the visit so its workspace
+  -- and obra cannot change between the permission check and snapshot insert.
+  SELECT v.* INTO v_visita
+  FROM public.obras_visitas AS v
+  WHERE v.id = p_visita_id
+  FOR SHARE;
+
+  IF NOT FOUND OR NOT private.obras_can_write(v_visita.workspace_id) THEN
+    RAISE EXCEPTION 'Sem permissões para emitir relatórios nesta obra';
+  END IF;
+
   -- One SQL statement captures the obra, visita and all related data from the
   -- same MVCC snapshot. No report fields are accepted from the caller.
   SELECT jsonb_build_object(
