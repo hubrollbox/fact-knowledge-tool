@@ -1,7 +1,7 @@
--- Practical FKT Works budget guidance verified against ObraDetail and OrcamentosObra.
+-- FKT Works budget guidance. Keep unpublished until the database and application are deployed and validated.
 INSERT INTO public.fkt_support_faq
   (module, category, question, answer, is_published, sort_order, reviewed_at)
-SELECT v.module, v.category, v.question, v.answer, true, v.sort_order, now()
+SELECT v.module, v.category, v.question, v.answer, false, v.sort_order, NULL
 FROM (VALUES
   ('works', 'Orçamentos', 'Onde encontro os orçamentos de uma obra?', 'Abra «FKT Works» > «Obras» e seleccione a obra. No detalhe da obra, entre no separador «Orçamentos». Aí encontra a criação de novos rascunhos, a configuração do aprovador e a lista dos orçamentos existentes, com a respectiva versão, estado e total.', 530),
   ('works', 'Orçamentos', 'Como crio um orçamento no FKT Works?', 'Abra «FKT Works» > «Obras», seleccione a obra e entre em «Orçamentos». Na secção «Novo orçamento», indique o título. A entidade proponente é opcional. Escolha o modo de preço predefinido (com ou sem IVA) e a taxa de IVA. Em «Linhas do orçamento», adicione uma ou mais linhas e preencha a descrição. Pode usar «Quantidade × preço unitário» ou «Verba global», configurar descontos e escolher o modo e a taxa de IVA de cada linha. Termine em «Criar rascunho». Os totais são calculados no servidor.', 540),
