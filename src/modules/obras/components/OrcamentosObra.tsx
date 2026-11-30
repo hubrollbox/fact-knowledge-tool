@@ -235,7 +235,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
     enabled: !!workspaceId && canWrite,
     queryFn: async () => {
       const { data, error } = await db.from('workspace_members')
-        .select('user_id,role').eq('workspace_id', workspaceId).in('role', ['admin', 'editor']).order('role');
+        .select('user_id,role').eq('workspace_id', workspaceId).in('role', ['owner', 'admin', 'editor']).order('role');
       if (error) throw error;
       return data ?? [];
     },
@@ -641,7 +641,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                 {(professionalProfileMembersQuery.data ?? []).map((member: any) => {
                   const currentProfile = (professionalProfilesQuery.data ?? []).find((profile: any) => profile.user_id === member.user_id);
                   return <div key={member.user_id} className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs">{member.role === 'admin' ? 'Administrador' : 'Editor'} · {member.user_id.slice(0, 8)}</span>
+                    <span className="text-xs">{member.role === 'owner' ? 'Proprietário' : member.role === 'admin' ? 'Administrador' : 'Editor'} · {member.user_id.slice(0, 8)}</span>
                     <Select value={currentProfile?.perfil ?? '__none__'} onValueChange={(perfil) => assignProfessionalProfile.mutate(member.user_id + ':' + perfil)} disabled={assignProfessionalProfile.isPending}>
                       <SelectTrigger className="w-44"><SelectValue placeholder="Sem perfil" /></SelectTrigger>
                       <SelectContent><SelectItem value="__none__">Sem perfil</SelectItem><SelectItem value="empreiteiro">Empreiteiro</SelectItem><SelectItem value="fiscal">Fiscal</SelectItem></SelectContent>
