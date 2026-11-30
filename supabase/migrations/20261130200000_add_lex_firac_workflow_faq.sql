@@ -1,4 +1,13 @@
 -- FKT Lex: workflow guidance verified against the current legal module screens.
+-- The initial process FAQ already exists in production but is unpublished.
+-- Refresh by the exact key so the migration does not silently skip it.
+UPDATE public.fkt_support_faq
+SET answer = 'No módulo FKT Lex, abra «Processos» e escolha «Novo processo». Indique o título; os restantes dados apresentados, como referência, número do processo, tipo e tribunal, podem ser preenchidos conforme a informação disponível. Depois de criar, abre a ficha do processo, onde pode organizar os elementos jurídicos.',
+    is_published = true,
+    reviewed_at = now()
+WHERE module = 'lex'
+  AND question = 'Como crio um processo no FKT Lex?';
+
 INSERT INTO public.fkt_support_faq
   (module, category, question, answer, is_published, sort_order, reviewed_at)
 SELECT v.module, v.category, v.question, v.answer, true, v.sort_order, now()
