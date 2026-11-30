@@ -9,6 +9,7 @@ import { toast } from '@/hooks/use-toast';
 import { extractXlsxPreview, type XlsxPreview } from '../utils/extractXlsxPreview';
 import { validateImportedBudgetRows } from '../utils/validateImportedBudgetRows';
 
+const db = supabase as any;
 const BUCKET = 'obras-documentos';
 const MAX_SIZE = 25 * 1024 * 1024;
 const FORMATS = {
@@ -208,7 +209,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
           taxa_iva_origem: row.taxaIvaPercent ?? null,
         };
       });
-      const { data, error } = await supabase.rpc('works_confirm_budget_import', {
+      const { data, error } = await db.rpc('works_confirm_budget_import', {
         p_workspace_id: workspaceId,
         p_obra_id: obraId,
         p_importacao_id: importId,
