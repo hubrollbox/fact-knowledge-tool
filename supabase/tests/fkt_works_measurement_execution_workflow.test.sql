@@ -146,10 +146,10 @@ SELECT throws_ok(
 );
 SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000001',true);
 SELECT throws_ok(
- $ SELECT public.works_decide_execution(
+ $$ SELECT public.works_decide_execution(
    'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
    current_setting('test.execution_id')::uuid,'confirmada',NULL
- ) $,
+ ) $$,
  '42501',NULL,'Contractor cannot decide/confirm execution'
 );
 
