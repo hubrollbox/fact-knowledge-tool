@@ -73,10 +73,12 @@ SELECT is(
  'Pesquisa inclui transformação e respectiva linhagem'
 );
 SELECT is(
- (SELECT count(*)::integer FROM jsonb_array_elements(
-  public.inspect_get_lot_traceability((SELECT id FROM public.inspect_lots WHERE internal_lot_code='TRACE-OUTPUT'))->'events')),
+ (SELECT sum(jsonb_array_length(value->'event'))::integer
+  FROM jsonb_array_elements(
+   public.inspect_get_lot_traceability((SELECT id FROM public.inspect_lots WHERE internal_lot_code='TRACE-OUTPUT'))->'events'
+  ) AS value),
  6,
- 'Pesquisa inclui eventos dos três lotes'
+ 'Pesquisa inclui os seis eventos dos três lotes'
 );
 SELECT is(
  public.inspect_get_lot_traceability('d1790000-0000-4000-8000-000000000001'::uuid)->'root_lot'->>'internal_lot_code',
