@@ -119,10 +119,10 @@ SELECT ok(
 );
 
 SELECT ok(
-  position('tipo_linha <> ''quantidade''' IN pg_get_functiondef(
+  position('v_line_type <> ''quantidade''' IN pg_get_functiondef(
     'private.validar_obras_medicao_linha()'::regprocedure
   )) > 0
-  AND position('tipo_linha <> ''quantidade''' IN pg_get_functiondef(
+  AND position('v_line_type <> ''quantidade''' IN pg_get_functiondef(
     'private.validar_obras_execucao_linha()'::regprocedure
   )) > 0,
   'Physical quantity and reported execution cannot be recorded against global-value lines'
