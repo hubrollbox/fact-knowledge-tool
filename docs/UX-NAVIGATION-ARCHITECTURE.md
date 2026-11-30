@@ -84,8 +84,8 @@ O `AppLayout` autenticado é o contentor comum. As páginas que já são apresen
 
 ## 7. Validação e limitações conhecidas
 
-- CI concluído com sucesso na PR #264 (run `46433744702`).
-- Supabase Database Tests concluídos com sucesso (run `46433744735`), incluindo rebuild local das migrações e pgTAP.
+- CI inicial concluído com sucesso (run `46433744702`) e nova execução após os ajustes Inspect também aprovada (run `46437032896`).
+- Supabase Database Tests inicial concluído com sucesso (run `46433744735`); nova execução após os ajustes Inspect está em curso (run `46437032796`), incluindo rebuild local das migrações e pgTAP.
 - A falha histórica de permissão em `inspect_organisations` não se reproduziu; não foram alargadas permissões.
 - O deployment Vercel foi bloqueado pela quota diária gratuita da conta (`api-deployments-free-per-day`), não por erro de compilação.
 - Continua pendente a revisão visual manual em larguras de 320, 375, 390 e 430 px e desktop.
