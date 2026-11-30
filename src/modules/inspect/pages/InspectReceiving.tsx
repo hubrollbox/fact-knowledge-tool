@@ -1,0 +1,317 @@
+import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { AppLayout } from '@/components/layout/AppLayout';
+import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { useAuth } from '@/contexts/AuthContext';
+import { inspectDb } from '../types';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
+import { toast } from '@/hooks/use-toast';
+import { ArrowLeft, ClipboardCheck, Loader2, Plus, Truck } from 'lucide-react';
+
+const db = inspectDb as any;
+type Row = Record<string, any>;
+
+function localDateTimeValue() {
+  const date = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
+  return date.toISOString().slice(0, 16);
+}
+
+function InspectReceivingWorkspace() {
+  const { moduloSlug, workspace } = useModuloActivo();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const [establishmentId, setEstablishmentId] = useState('');
+  const [supplierName, setSupplierName] = useState('');
+  const [supplierReference, setSupplierReference] = useState('');
+  const [productName, setProductName] = useState('');
+  const [productCode, setProductCode] = useState('');
+  const [selectedSupplier, setSelectedSupplier] = useState('');
+  const [receivedAt, setReceivedAt] = useState(localDateTimeValue());
+  const [deliveryReference, setDeliveryReference] = useState('');
+  const [receiptNotes, setReceiptNotes] = useState('');
+  const [selectedReceipt, setSelectedReceipt] = useState('');
+  const [selectedProduct, setSelectedProduct] = useState('');
+  const [quantity, setQuantity] = useState('');
+  const [unitCode, setUnitCode] = useState('kg');
+  const [temperature, setTemperature] = useState('');
+  const [temperatureUnit, setTemperatureUnit] = useState('°C');
+  const [condition, setCondition] = useState<'accepted' | 'rejected'>('accepted');
+  const [rejectionReason, setRejectionReason] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const organisationQuery = useQuery({
+    queryKey: ['inspect-receiving-organisation', workspace?.id],
+    enabled: !!workspace?.id && moduloSlug === 'inspect',
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_organisations').select('id')
+        .eq('workspace_id', workspace!.id).maybeSingle();
+      if (error) throw error;
+      return data as Row | null;
+    },
+  });
+  const organisationId = organisationQuery.data?.id;
+
+  const establishmentsQuery = useQuery({
+    queryKey: ['inspect-receiving-establishments', organisationId],
+    enabled: !!organisationId,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_establishments')
+        .select('id,display_name,locality').eq('inspect_organisation_id', organisationId)
+        .eq('status', 'active').order('display_name');
+      if (error) throw error;
+      return (data ?? []) as Row[];
+    },
+  });
+
+  const membershipQuery = useQuery({
+    queryKey: ['inspect-receiving-membership', establishmentId, user?.id],
+    enabled: !!establishmentId && !!user?.id,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_establishment_memberships').select('role,valid_until')
+        .eq('establishment_id', establishmentId).eq('user_id', user!.id).lte('valid_from', new Date().toISOString()).is('valid_until', null);
+      if (error) throw error;
+      return (data ?? []) as Row[];
+    },
+  });
+  const roles = membershipQuery.data ?? [];
+  const canReceive = roles.some(role => role.role === 'manager' || role.role === 'haccp_responsible');
+  const canManageCatalog = roles.some(role => role.role === 'manager');
+
+  const suppliersQuery = useQuery({
+    queryKey: ['inspect-receiving-suppliers', establishmentId],
+    enabled: !!establishmentId,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_suppliers')
+        .select('id,display_name,supplier_reference,status').eq('establishment_id', establishmentId)
+        .eq('status', 'active').order('display_name');
+      if (error) throw error;
+      return (data ?? []) as Row[];
+    },
+  });
+  const productsQuery = useQuery({
+    queryKey: ['inspect-receiving-products', establishmentId],
+    enabled: !!establishmentId,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_food_products')
+        .select('id,name,product_code').eq('establishment_id', establishmentId)
+        .eq('status', 'active').order('name');
+      if (error) throw error;
+      return (data ?? []) as Row[];
+    },
+  });
+  const receiptsQuery = useQuery({
+    queryKey: ['inspect-receiving-receipts', establishmentId],
+    enabled: !!establishmentId,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_receipts')
+        .select('id,received_at,delivery_reference,overall_status,finalized_at,inspect_suppliers(display_name)')
+        .eq('establishment_id', establishmentId).order('received_at', { ascending: false }).limit(50);
+      if (error) throw error;
+      return (data ?? []) as Row[];
+    },
+  });
+  const itemsQuery = useQuery({
+    queryKey: ['inspect-receiving-items', selectedReceipt],
+    enabled: !!selectedReceipt,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_receipt_items')
+        .select('id,quantity,unit_code,temperature_value,temperature_unit,condition_status,rejection_reason,notes,inspect_food_products(name)')
+        .eq('receipt_id', selectedReceipt).order('created_at');
+      if (error) throw error;
+      return (data ?? []) as Row[];
+    },
+  });
+
+  const refresh = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['inspect-receiving-suppliers', establishmentId] }),
+      queryClient.invalidateQueries({ queryKey: ['inspect-receiving-products', establishmentId] }),
+      queryClient.invalidateQueries({ queryKey: ['inspect-receiving-receipts', establishmentId] }),
+      queryClient.invalidateQueries({ queryKey: ['inspect-receiving-items', selectedReceipt] }),
+    ]);
+  };
+  const run = async (action: () => Promise<void>, success: string) => {
+    setBusy(true);
+    try { await action(); await refresh(); toast({ title: success }); }
+    catch (error) {
+      toast({ title: 'Não foi possível concluir a operação', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
+    } finally { setBusy(false); }
+  };
+
+  const createSupplier = (event: FormEvent) => {
+    event.preventDefault();
+    if (!organisationId || !establishmentId) return;
+    void run(async () => {
+      const { error } = await db.from('inspect_suppliers').insert({
+        inspect_organisation_id: organisationId, establishment_id: establishmentId,
+        display_name: supplierName.trim(), supplier_reference: supplierReference.trim() || null,
+      });
+      if (error) throw error;
+      setSupplierName(''); setSupplierReference('');
+    }, 'Fornecedor registado');
+  };
+  const createProduct = (event: FormEvent) => {
+    event.preventDefault();
+    if (!organisationId || !establishmentId) return;
+    void run(async () => {
+      const { error } = await db.from('inspect_food_products').insert({
+        inspect_organisation_id: organisationId, establishment_id: establishmentId,
+        name: productName.trim(), product_code: productCode.trim() || null,
+      });
+      if (error) throw error;
+      setProductName(''); setProductCode('');
+    }, 'Produto alimentar registado');
+  };
+  const createReceipt = (event: FormEvent) => {
+    event.preventDefault();
+    if (!organisationId || !establishmentId || !selectedSupplier) return;
+    void run(async () => {
+      const { data, error } = await db.from('inspect_receipts').insert({
+        inspect_organisation_id: organisationId, establishment_id: establishmentId,
+        supplier_id: selectedSupplier, received_at: new Date(receivedAt).toISOString(),
+        delivery_reference: deliveryReference.trim() || null, notes: receiptNotes.trim() || null,
+      }).select('id').single();
+      if (error) throw error;
+      setSelectedReceipt(data.id);
+      setDeliveryReference(''); setReceiptNotes('');
+    }, 'Recepção iniciada');
+  };
+  const addReceiptItem = (event: FormEvent) => {
+    event.preventDefault();
+    if (!organisationId || !establishmentId || !selectedReceipt || !selectedProduct) return;
+    void run(async () => {
+      const { error } = await db.from('inspect_receipt_items').insert({
+        inspect_organisation_id: organisationId, establishment_id: establishmentId,
+        receipt_id: selectedReceipt, food_product_id: selectedProduct,
+        quantity: quantity ? Number(quantity) : null, unit_code: quantity ? unitCode : null,
+        temperature_value: temperature ? Number(temperature) : null,
+        temperature_unit: temperature ? temperatureUnit : null,
+        condition_status: condition,
+        rejection_reason: condition === 'rejected' ? rejectionReason.trim() : null,
+      });
+      if (error) throw error;
+      setQuantity(''); setTemperature(''); setRejectionReason('');
+    }, 'Linha de recepção registada');
+  };
+  const finalizeReceipt = () => void run(async () => {
+    const { error } = await db.rpc('inspect_finalize_receipt', { _receipt_id: selectedReceipt });
+    if (error) throw error;
+  }, 'Recepção finalizada e histórico registado');
+
+  const establishments = establishmentsQuery.data ?? [];
+  const suppliers = suppliersQuery.data ?? [];
+  const products = productsQuery.data ?? [];
+  const receipts = receiptsQuery.data ?? [];
+  const items = itemsQuery.data ?? [];
+  const currentReceipt = receipts.find(receipt => receipt.id === selectedReceipt);
+  const canFinalize = items.length > 0 && items.every(item => item.condition_status === 'accepted' || item.condition_status === 'rejected');
+  const statusLabel: Record<string, string> = { pending_review: 'Em revisão', accepted: 'Aceite', partially_accepted: 'Parcialmente aceite', rejected: 'Rejeitada' };
+
+  if (moduloSlug !== 'inspect') return <div className="mx-auto max-w-3xl p-8"><h1 className="text-xl font-semibold">Recepção alimentar</h1><p className="mt-2 text-sm text-muted-foreground">Esta área só está disponível quando o módulo Inspect está activo no workspace.</p><Button asChild className="mt-4" variant="outline"><Link to="/modulos">Ver módulos</Link></Button></div>;
+
+  return (
+    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-8">
+      <div className="space-y-2">
+        <Button variant="ghost" size="sm" asChild><Link to="/inspect"><ArrowLeft className="mr-2 h-4 w-4" />Voltar à carteira</Link></Button>
+        <p className="text-sm font-medium text-muted-foreground">FKT Inspect</p>
+        <h1 className="text-2xl font-semibold tracking-tight">Recepção alimentar</h1>
+        <p className="text-sm text-muted-foreground">Regista a entrega, avalia cada artigo e conserva o histórico da decisão. Não é um sistema de compras ou gestão de stock.</p>
+      </div>
+
+      <Card>
+        <CardHeader><CardTitle className="text-lg">Estabelecimento</CardTitle></CardHeader>
+        <CardContent>
+          <Label>Seleccionar estabelecimento</Label>
+          <Select value={establishmentId} onValueChange={value => { setEstablishmentId(value); setSelectedReceipt(''); setSelectedSupplier(''); setSelectedProduct(''); }}>
+            <SelectTrigger><SelectValue placeholder="Escolher estabelecimento" /></SelectTrigger>
+            <SelectContent>{establishments.map(item => <SelectItem key={item.id} value={item.id}>{item.display_name}{item.locality ? ' · ' + item.locality : ''}</SelectItem>)}</SelectContent>
+          </Select>
+          {establishmentsQuery.isLoading && <p className="mt-2 text-sm text-muted-foreground">A carregar estabelecimentos…</p>}
+          {membershipQuery.isLoading && <p className="mt-2 text-sm text-muted-foreground">A verificar permissões do estabelecimento…</p>}
+          {membershipQuery.isError && <p role="alert" className="mt-2 text-sm text-destructive">Não foi possível verificar as permissões Inspect deste estabelecimento.</p>}
+          {establishmentsQuery.isError && <p role="alert" className="mt-2 text-sm text-destructive">Não foi possível carregar os estabelecimentos. Confirma a membership Inspect e as migrações disponíveis.</p>}
+        </CardContent>
+      </Card>
+
+      {establishmentId && (
+        <>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card><CardHeader><CardTitle className="text-lg">Fornecedores</CardTitle></CardHeader><CardContent className="space-y-3">
+              {canManageCatalog && <form onSubmit={createSupplier} className="space-y-2">
+                <div><Label htmlFor="inspect-supplier-name">Nome do fornecedor</Label><Input id="inspect-supplier-name" value={supplierName} onChange={e => setSupplierName(e.target.value)} minLength={2} maxLength={180} required /></div>
+                <div><Label htmlFor="inspect-supplier-ref">Referência (opcional)</Label><Input id="inspect-supplier-ref" value={supplierReference} onChange={e => setSupplierReference(e.target.value)} maxLength={120} /></div>
+                <Button type="submit" disabled={busy || supplierName.trim().length < 2}><Plus className="mr-2 h-4 w-4" />Registar fornecedor</Button>
+              </form>}
+              <div className="divide-y">{suppliers.map(item => <div key={item.id} className="py-2"><p className="font-medium">{item.display_name}</p><p className="text-xs text-muted-foreground">{item.supplier_reference || 'Sem referência'}</p></div>)}{suppliers.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem fornecedores.</p>}{suppliersQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os fornecedores.</p>}</div>
+            </CardContent></Card>
+            <Card><CardHeader><CardTitle className="text-lg">Produtos alimentares</CardTitle></CardHeader><CardContent className="space-y-3">
+              {canManageCatalog && <form onSubmit={createProduct} className="space-y-2">
+                <div><Label htmlFor="inspect-product-name">Nome do produto</Label><Input id="inspect-product-name" value={productName} onChange={e => setProductName(e.target.value)} minLength={2} maxLength={180} required /></div>
+                <div><Label htmlFor="inspect-product-code">Código (opcional)</Label><Input id="inspect-product-code" value={productCode} onChange={e => setProductCode(e.target.value)} maxLength={100} /></div>
+                <Button type="submit" disabled={busy || productName.trim().length < 2}><Plus className="mr-2 h-4 w-4" />Registar produto</Button>
+              </form>}
+              <div className="divide-y">{products.map(item => <div key={item.id} className="py-2"><p className="font-medium">{item.name}</p><p className="text-xs text-muted-foreground">{item.product_code || 'Sem código'}</p></div>)}{products.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem produtos.</p>}{productsQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os produtos alimentares.</p>}</div>
+            </CardContent></Card>
+          </div>
+
+          <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Truck className="h-5 w-5" />Nova recepção</CardTitle></CardHeader><CardContent>
+            {canReceive && <form onSubmit={createReceipt} className="grid gap-3 md:grid-cols-2">
+              <div className="space-y-2"><Label>Fornecedor</Label><Select value={selectedSupplier} onValueChange={setSelectedSupplier}><SelectTrigger><SelectValue placeholder="Seleccionar fornecedor" /></SelectTrigger><SelectContent>{suppliers.map(item => <SelectItem key={item.id} value={item.id}>{item.display_name}</SelectItem>)}</SelectContent></Select></div>
+              <div className="space-y-2"><Label htmlFor="inspect-received-at">Data/hora da recepção</Label><Input id="inspect-received-at" type="datetime-local" value={receivedAt} onChange={e => setReceivedAt(e.target.value)} required /></div>
+              <div className="space-y-2"><Label htmlFor="inspect-delivery-ref">Referência da guia (opcional)</Label><Input id="inspect-delivery-ref" value={deliveryReference} onChange={e => setDeliveryReference(e.target.value)} maxLength={160} /></div>
+              <div className="space-y-2"><Label htmlFor="inspect-receipt-notes">Observações (opcional)</Label><Input id="inspect-receipt-notes" value={receiptNotes} onChange={e => setReceiptNotes(e.target.value)} maxLength={2000} /></div>
+              <div><Button type="submit" disabled={busy || !selectedSupplier}><Plus className="mr-2 h-4 w-4" />Criar recepção</Button></div>
+            </form>}
+            {!canReceive && <p className="text-sm text-muted-foreground">É necessário ter o perfil de responsável HACCP ou gestor para registar e finalizar recepções.</p>}
+          </CardContent></Card>
+
+          <div className="grid gap-4 lg:grid-cols-[0.85fr_1.15fr]">
+            <Card><CardHeader><CardTitle className="text-lg">Histórico de recepções</CardTitle></CardHeader><CardContent className="space-y-2">
+              {receiptsQuery.isLoading && <Loader2 className="h-5 w-5 animate-spin" />}
+              {receipts.map(receipt => <button type="button" key={receipt.id} onClick={() => setSelectedReceipt(receipt.id)} className={'w-full rounded-md border p-3 text-left transition-colors hover:bg-muted/50 ' + (selectedReceipt === receipt.id ? 'border-primary bg-muted/40' : '')}>
+                <div className="flex items-center justify-between gap-2"><span className="font-medium">{receipt.inspect_suppliers?.display_name || 'Fornecedor'}</span><Badge variant={receipt.overall_status === 'pending_review' ? 'secondary' : 'default'}>{statusLabel[receipt.overall_status] || receipt.overall_status}</Badge></div>
+                <p className="mt-1 text-xs text-muted-foreground">{new Date(receipt.received_at).toLocaleString('pt-PT')} · {receipt.delivery_reference || 'Sem referência'}</p>
+              </button>)}
+              {receipts.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem recepções neste estabelecimento.</p>}{receiptsQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar o histórico de recepções.</p>}
+            </CardContent></Card>
+
+            <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><ClipboardCheck className="h-5 w-5" />Artigos e decisão</CardTitle></CardHeader><CardContent className="space-y-4">
+              {!selectedReceipt && <p className="text-sm text-muted-foreground">Seleccione uma recepção ou crie uma nova para registar os artigos entregues.</p>}
+              {selectedReceipt && currentReceipt?.overall_status === 'pending_review' && canReceive && (
+                <form onSubmit={addReceiptItem} className="space-y-3 rounded-md border p-3">
+                  <div className="space-y-2"><Label>Produto</Label><Select value={selectedProduct} onValueChange={setSelectedProduct}><SelectTrigger><SelectValue placeholder="Seleccionar produto" /></SelectTrigger><SelectContent>{products.map(item => <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>)}</SelectContent></Select></div>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <div className="space-y-2"><Label htmlFor="inspect-quantity">Quantidade (opcional)</Label><Input id="inspect-quantity" type="number" min="0.001" step="0.001" value={quantity} onChange={e => setQuantity(e.target.value)} /></div>
+                    <div className="space-y-2"><Label>Unidade</Label><Select value={unitCode} onValueChange={setUnitCode}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="kg">kg</SelectItem><SelectItem value="g">g</SelectItem><SelectItem value="l">l</SelectItem><SelectItem value="ml">ml</SelectItem><SelectItem value="un">unidade</SelectItem></SelectContent></Select></div>
+                    <div className="space-y-2"><Label htmlFor="inspect-temperature">Temperatura (opcional)</Label><Input id="inspect-temperature" type="number" min="-100" max="200" step="0.1" value={temperature} onChange={e => setTemperature(e.target.value)} /></div>
+                    <div className="space-y-2"><Label>Unidade da temperatura</Label><Select value={temperatureUnit} onValueChange={setTemperatureUnit}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="°C">°C</SelectItem><SelectItem value="°F">°F</SelectItem></SelectContent></Select></div>
+                  </div>
+                  <div className="space-y-2"><Label>Decisão sobre o artigo</Label><Select value={condition} onValueChange={value => setCondition(value as 'accepted' | 'rejected')}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="accepted">Aceitar</SelectItem><SelectItem value="rejected">Rejeitar</SelectItem></SelectContent></Select></div>
+                  {condition === 'rejected' && <div className="space-y-2"><Label htmlFor="inspect-rejection-reason">Motivo da rejeição</Label><Textarea id="inspect-rejection-reason" value={rejectionReason} onChange={e => setRejectionReason(e.target.value)} minLength={2} maxLength={1000} required /></div>}
+                  <Button type="submit" disabled={busy || !selectedProduct || (condition === 'rejected' && rejectionReason.trim().length < 2)}><Plus className="mr-2 h-4 w-4" />Adicionar artigo</Button>
+                </form>
+              )}
+              {selectedReceipt && itemsQuery.isLoading && <Loader2 className="h-5 w-5 animate-spin" />}
+              {selectedReceipt && <div className="divide-y">{items.map(item => <div key={item.id} className="flex flex-wrap items-start justify-between gap-2 py-3"><div><p className="font-medium">{item.inspect_food_products?.name || 'Produto'}</p><p className="text-xs text-muted-foreground">{item.quantity ?? 'Quantidade não indicada'} {item.unit_code || ''}{item.temperature_value !== null ? ' · ' + item.temperature_value + ' ' + item.temperature_unit : ''}</p>{item.rejection_reason && <p className="text-xs text-destructive">Motivo: {item.rejection_reason}</p>}</div><Badge variant={item.condition_status === 'rejected' ? 'destructive' : 'secondary'}>{item.condition_status === 'accepted' ? 'Aceite' : item.condition_status === 'rejected' ? 'Rejeitado' : 'Pendente'}</Badge></div>)}{items.length === 0 && <p className="py-3 text-sm text-muted-foreground">Ainda não foram registados artigos.</p>}</div>}
+              {selectedReceipt && currentReceipt?.overall_status === 'pending_review' && canReceive && <div className="border-t pt-4"><p className="mb-2 text-xs text-muted-foreground">A finalização é definitiva. Confirme que todos os artigos estão classificados.</p><Button onClick={finalizeReceipt} disabled={busy || !canFinalize}>Finalizar recepção</Button></div>}
+              {selectedReceipt && currentReceipt && currentReceipt.overall_status !== 'pending_review' && <div className="rounded-md border bg-muted/30 p-3"><p className="font-medium">Recepção finalizada</p><p className="text-sm text-muted-foreground">{statusLabel[currentReceipt.overall_status]}. O registo é imutável; a decisão ficou guardada no histórico.</p></div>}
+              {itemsQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os artigos desta recepção.</p>}
+            </CardContent></Card>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+export default function InspectReceiving() {
+  return <ProtectedRoute><AppLayout><InspectReceivingWorkspace /></AppLayout></ProtectedRoute>;
+}

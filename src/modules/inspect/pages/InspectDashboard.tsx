@@ -183,7 +183,7 @@ function InspectPortfolio() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-8">
-      <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm font-medium text-muted-foreground">FKT Inspect</p><h1 className="text-2xl font-semibold tracking-tight">Carteira de clientes e estabelecimentos</h1><p className="mt-1 text-sm text-muted-foreground">{organisation.display_name} · gestão de relações e histórico</p></div><Button asChild variant="outline"><Link to="/inspect/rastreabilidade"><Search className="mr-2 h-4 w-4" />Rastreabilidade de lotes</Link></Button></div>
+      <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm font-medium text-muted-foreground">FKT Inspect</p><h1 className="text-2xl font-semibold tracking-tight">Carteira de clientes e estabelecimentos</h1><p className="mt-1 text-sm text-muted-foreground">{organisation.display_name} · gestão de relações e histórico</p></div><div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link to="/inspect/recepcao"><Plus className="mr-2 h-4 w-4" />Recepção alimentar</Link></Button><Button asChild variant="outline"><Link to="/inspect/rastreabilidade"><Search className="mr-2 h-4 w-4" />Rastreabilidade de lotes</Link></Button></div></div>
       {!canWrite && <div role="status" className="rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">Acesso de consulta: não tens permissões para criar, editar ou terminar associações nesta carteira.</div>}
       {loading ? <div className="flex justify-center p-8"><Loader2 className="h-6 w-6 animate-spin" /></div> : (
         <>
