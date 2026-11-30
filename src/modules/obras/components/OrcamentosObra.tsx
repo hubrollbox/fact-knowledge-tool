@@ -101,7 +101,7 @@ function compareBudgetVersions(previous: any, current: any): string[] {
     if (oldValue !== newValue) changes.push(label + ': ' + (oldValue || '—') + ' → ' + (newValue || '—'));
   }
   const fields: Array<[string, string]> = [
-    ['descricao', 'Descrição'], ['tipo_linha', 'Tipo de linha'], ['quantidade', 'Quantidade'],
+    ['referencia', 'Referência'], ['rubrica', 'Rubrica'], ['descricao', 'Descrição'], ['tipo_linha', 'Tipo de linha'], ['quantidade', 'Quantidade'],
     ['unidade', 'Unidade'], ['preco_unitario', 'Preço unitário'], ['valor_global', 'Verba global'],
     ['desconto_tipo', 'Tipo de desconto'], ['desconto_valor', 'Desconto'], ['taxa_iva', 'Taxa de IVA'],
     ['modo_preco', 'Modo de preço'], ['base_tributavel', 'Base tributável'], ['valor_iva', 'IVA'], ['total_com_iva', 'Total com IVA'],
@@ -186,7 +186,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       if (versionsError) throw versionsError;
       const versionIds = (versions ?? []).map((version: any) => version.id);
       const { data: versionLines, error: linesError } = versionIds.length
-        ? await db.from('obras_orcamento_linhas').select('id,orcamento_versao_id,ordem,descricao,tipo_linha,quantidade,unidade,preco_unitario,valor_global,desconto_tipo,desconto_valor,modo_preco,taxa_iva,base_tributavel,valor_iva,total_com_iva').eq('workspace_id', workspaceId).eq('obra_id', obraId).in('orcamento_versao_id', versionIds).order('ordem')
+        ? await db.from('obras_orcamento_linhas').select('id,orcamento_versao_id,ordem,referencia,rubrica,descricao,tipo_linha,quantidade,unidade,preco_unitario,valor_global,desconto_tipo,desconto_valor,modo_preco,taxa_iva,base_tributavel,valor_iva,total_com_iva').eq('workspace_id', workspaceId).eq('obra_id', obraId).in('orcamento_versao_id', versionIds).order('ordem')
         : { data: [], error: null };
       if (linesError) throw linesError;
       const linesByVersion = new Map<string, any[]>();
