@@ -189,8 +189,11 @@ SELECT lives_ok(
  'A RPC de transição Lex permite ao editor submeter uma conclusão para revisão'
 );
 SELECT lives_ok(
- $$ SELECT public.emitir_relatorio_visita('d1331000-0000-4000-8000-000000000001') $$,
- 'A RPC de relatórios permite emitir a um membro editor'
+ $ SELECT public.emitir_relatorio_visita(
+   'd1331000-0000-4000-8000-000000000001',
+   '{"obra":{"nome":"NOME FALSO DO CLIENTE"},"visita":{"notas":"NOTA FALSA"},"emitido_em_cliente":"2000-01-01T00:00:00Z"}'::jsonb
+ ) $,
+ 'A RPC de compatibilidade permite a emissão mas ignora o snapshot fornecido pelo cliente'
 );
 SELECT is(
   (SELECT snapshot->'obra'->>'nome' FROM public.obras_relatorios_emitidos
@@ -210,8 +213,8 @@ SELECT ok(
 );
 SELECT ok(
   to_regprocedure('public.emitir_relatorio_visita(uuid)') IS NOT NULL
-  AND to_regprocedure('public.emitir_relatorio_visita(uuid,jsonb)') IS NULL,
-  'A RPC antiga que aceitava conteúdo do relatório do cliente deixou de estar exposta'
+  AND to_regprocedure('public.emitir_relatorio_visita(uuid,jsonb)') IS NOT NULL,
+  'As assinaturas nova e de compatibilidade existem durante a transição'
 );
 SELECT is(
   public.sincronizar_alertas_obras_acoes(),
