@@ -343,28 +343,61 @@ BEGIN
 END;
 $function$;
 
--- Public wrappers are SECURITY INVOKER. The private implementations perform
--- explicit auth.uid(), workspace, work and professional-profile checks.
+-- Public wrappers are SECURITY INVOKER. Named parameters are part of the
+-- PostgREST RPC contract; private implementations perform all authorization.
 CREATE OR REPLACE FUNCTION public.works_create_measurement(
-  uuid,uuid,uuid,uuid,date,date,date,text,jsonb,jsonb
+  p_workspace_id uuid, p_obra_id uuid, p_orcamento_id uuid,
+  p_versao_contratual_id uuid, p_periodo_inicio date, p_periodo_fim date,
+  p_data_medicao date, p_observacao text, p_linhas jsonb, p_referencias jsonb
 ) RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path=''
-AS $function$ SELECT private.works_create_measurement($1,$2,$3,$4,$5,$6,$7,$8,$9,$10); $function$;
-CREATE OR REPLACE FUNCTION public.works_submit_measurement(uuid,uuid,uuid)
-RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path=''
-AS $function$ SELECT private.works_submit_measurement($1,$2,$3); $function$;
-CREATE OR REPLACE FUNCTION public.works_decide_measurement(uuid,uuid,uuid,text,text DEFAULT NULL)
-RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path=''
-AS $function$ SELECT private.works_decide_measurement($1,$2,$3,$4,$5); $function$;
+AS $function$
+  SELECT private.works_create_measurement(
+    p_workspace_id,p_obra_id,p_orcamento_id,p_versao_contratual_id,
+    p_periodo_inicio,p_periodo_fim,p_data_medicao,p_observacao,p_linhas,p_referencias
+  );
+$function$;
+
+CREATE OR REPLACE FUNCTION public.works_submit_measurement(
+  p_workspace_id uuid, p_obra_id uuid, p_medicao_id uuid
+) RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path=''
+AS $function$
+  SELECT private.works_submit_measurement(p_workspace_id,p_obra_id,p_medicao_id);
+$function$;
+
+CREATE OR REPLACE FUNCTION public.works_decide_measurement(
+  p_workspace_id uuid, p_obra_id uuid, p_medicao_id uuid,
+  p_decisao text, p_observacao text DEFAULT NULL
+) RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path=''
+AS $function$
+  SELECT private.works_decide_measurement(p_workspace_id,p_obra_id,p_medicao_id,p_decisao,p_observacao);
+$function$;
+
 CREATE OR REPLACE FUNCTION public.works_create_execution(
-  uuid,uuid,uuid,uuid,date,date,date,text,jsonb
+  p_workspace_id uuid, p_obra_id uuid, p_orcamento_id uuid,
+  p_versao_contratual_id uuid, p_periodo_inicio date, p_periodo_fim date,
+  p_data_execucao date, p_observacao text, p_linhas jsonb
 ) RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path=''
-AS $function$ SELECT private.works_create_execution($1,$2,$3,$4,$5,$6,$7,$8,$9); $function$;
-CREATE OR REPLACE FUNCTION public.works_submit_execution(uuid,uuid,uuid)
-RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path=''
-AS $function$ SELECT private.works_submit_execution($1,$2,$3); $function$;
-CREATE OR REPLACE FUNCTION public.works_decide_execution(uuid,uuid,uuid,text,text DEFAULT NULL)
-RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path=''
-AS $function$ SELECT private.works_decide_execution($1,$2,$3,$4,$5); $function$;
+AS $function$
+  SELECT private.works_create_execution(
+    p_workspace_id,p_obra_id,p_orcamento_id,p_versao_contratual_id,
+    p_periodo_inicio,p_periodo_fim,p_data_execucao,p_observacao,p_linhas
+  );
+$function$;
+
+CREATE OR REPLACE FUNCTION public.works_submit_execution(
+  p_workspace_id uuid, p_obra_id uuid, p_execucao_id uuid
+) RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path=''
+AS $function$
+  SELECT private.works_submit_execution(p_workspace_id,p_obra_id,p_execucao_id);
+$function$;
+
+CREATE OR REPLACE FUNCTION public.works_decide_execution(
+  p_workspace_id uuid, p_obra_id uuid, p_execucao_id uuid,
+  p_decisao text, p_observacao text DEFAULT NULL
+) RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path=''
+AS $function$
+  SELECT private.works_decide_execution(p_workspace_id,p_obra_id,p_execucao_id,p_decisao,p_observacao);
+$function$;
 
 REVOKE ALL ON FUNCTION private.works_create_measurement(uuid,uuid,uuid,uuid,date,date,date,text,jsonb,jsonb) FROM PUBLIC,anon,authenticated;
 REVOKE ALL ON FUNCTION private.works_submit_measurement(uuid,uuid,uuid) FROM PUBLIC,anon,authenticated;
