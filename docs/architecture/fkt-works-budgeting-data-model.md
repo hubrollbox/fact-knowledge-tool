@@ -1,7 +1,7 @@
 # FKT Works — Modelo de dados da orçamentação
 
-**Estado:** desenho lógico proposto; não implementado.
-**Data:** 28-11-2026
+**Estado:** fundação SQL proposta em PR; ainda não integrada nem aplicada à BD remota.
+**Data:** 29-11-2026
 **Base de referência:** esquema real da única BD `gllrqrqonwuacjxbtgnp`, migrações da `main` e auditoria em `fkt-works-budgeting-schema-audit.md`.
 **Importante:** este documento não é uma migração SQL e não autoriza alterações à BD.
 
@@ -183,4 +183,29 @@ O fluxo não deve exigir formulário longo nem navegação por várias páginas.
 3. **Aprovador:** definir quem pode aprovar (responsável designado na obra, owner/admin, ou membro com perfil Fiscal/Empreiteiro) e o fallback se não houver responsável.
 4. **Taxas:** confirmar a origem e o responsável pela manutenção da configuração de taxas, incluindo jurisdição e vigência.
 
-Não criar migração enquanto estes pontos não forem decididos e enquanto o desenho não tiver testes de RLS/isolamento e de cálculos.
+Decisões do MVP confirmadas em 29-11-2026: sem colaboração entre workspaces; moeda exclusivamente EUR; um aprovador designado por obra, membro do workspace, com validação de permissão de escrita na RPC; taxas de IVA geridas pelo Administrador Global com jurisdição e vigência. A fundação SQL e testes estruturais estão propostos na PR de implementação. As RPCs transaccionais e testes comportamentais continuam por implementar.
+
+
+## 8. Estado da implementação da fundação
+
+A fundação SQL proposta cria as tabelas de taxas de IVA, perfis profissionais por obra, aprovador designado, orçamentos, versões, linhas, custos internos, aprovações e eventos. Todas têm RLS e privilégios separados. A escrita directa do domínio orçamental permanece bloqueada até à implementação das RPCs transaccionais. Os custos internos têm leitura restrita a membros com permissão de escrita e perfil Empreiteiro. A gestão das taxas de IVA fica limitada ao Administrador Global.
+
+Migração proposta: `20261129140000_create_works_budgeting_foundation.sql`.
+
+Testes: `supabase/tests/fkt_works_budgeting_foundation.test.sql` (cobertura estrutural e de privilégios; não substitui testes comportamentais das RPCs).
+
+Esta alteração não autoriza nem executa aplicação à base de dados remota.
+
+## 9. Primeira operação transaccional implementada
+
+A migração `20261129225000_add_works_budget_create_rpc.sql` acrescenta:
+
+- `private.works_calculate_budget_line(...)`: cálculo decimal no servidor, sem acesso directo para utilizadores autenticados.
+- `private.works_create_budget(...)`: operação transaccional que valida o actor e a permissão de escrita na obra, cria o orçamento, a versão inicial, as linhas calculadas e o evento de auditoria.
+- `public.works_create_budget(...)`: wrapper `SECURITY INVOKER` para chamada autenticada; a implementação privada valida explicitamente o workspace e a obra.
+
+A criação exige pelo menos uma linha e uma taxa de IVA activa/vigente por linha (a taxa pode ser herdada do orçamento ou substituída na linha). O cliente não envia totais calculados como fonte de verdade. A função rejeita linhas incompletas, descontos inválidos e taxas sem vigência.
+
+Testes acrescentados à suite pgTAP: acesso à RPC, ausência de acesso anónimo e cálculos de IVA incluído/excluído, descontos percentual/fixo, verba global e arredondamento ao cêntimo. A suite passa a 53 asserções.
+
+**Limites actuais:** ainda não estão implementadas as RPCs de edição/versionamento, submissão, aprovação e rejeição; também não existe interface de orçamentação ligada a estas operações. Os testes novos ainda precisam de execução em CI local. A migração não foi aplicada à BD remota.
