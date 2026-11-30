@@ -1,7 +1,7 @@
 # FKT Works — Modelo de dados da orçamentação
 
-**Estado:** fundação SQL e primeira RPC de criação integradas na `main`; migrações ainda não aplicadas à BD remota.
-**Data:** 29-11-2026
+**Estado:** criação, submissão/aprovação e edição/versionamento integrados na `main`; migrações ainda não aplicadas à BD remota.
+**Data:** 30-11-2026
 **Base de referência:** esquema real da única BD `gllrqrqonwuacjxbtgnp`, migrações da `main` e auditoria em `fkt-works-budgeting-schema-audit.md`.
 **Importante:** este documento não é uma migração SQL e não autoriza alterações à BD.
 
@@ -210,3 +210,41 @@ A criação exige pelo menos uma linha e uma taxa de IVA activa/vigente por linh
 Testes acrescentados à suite pgTAP: acesso à RPC, ausência de acesso anónimo e cálculos de IVA incluído/excluído, descontos percentual/fixo, verba global e arredondamento ao cêntimo. A suite passa a 53 asserções.
 
 **Limites actuais:** ainda não estão implementadas as RPCs de edição/versionamento, submissão, aprovação e rejeição; também não existe interface de orçamentação ligada à RPC de criação. A fundação e a RPC de criação passaram CI e Supabase Database Tests em 30-11-2026. A migração não foi aplicada à BD remota.
+
+
+## 10. Estado actualizado da implementação — 30-11-2026
+
+As PRs seguintes foram integradas na `main`:
+
+- **#233 — Fundação SQL:** tabelas, constraints, RLS, privilégios e cálculo decimal.
+- **#250 — Criação/listagem:** interface de criação de rascunhos por obra, linhas por quantidade/preço ou verba global, taxa e modo de IVA, descontos.
+- **#251 — Submissão e decisão:** atribuição de aprovador por obra, submissão, aprovação/rejeição e eventos transaccionais.
+- **#265 — Edição/versionamento:** edição de rascunhos, novas versões após aprovação/rejeição, snapshots comerciais por versão, histórico e comparação de linhas/totais.
+
+### 10.1 Edição e versionamento implementados
+
+Migração fonte: `supabase/migrations/20261130153000_add_works_budget_version_edit_rpc.sql`.
+
+- `public.works_save_budget_version(...)` é o wrapper `SECURITY INVOKER`; a implementação `private.works_save_budget_version(...)` é `SECURITY DEFINER`, usa `search_path = ''`, valida `auth.uid()`, workspace e obra e bloqueia concorrência com `FOR UPDATE`.
+- Um rascunho pode ser editado na mesma versão; o servidor recalcula todas as linhas e regista snapshots anterior/novo no evento de auditoria.
+- Uma versão aprovada ou rejeitada não é alterada. A operação cria uma nova versão em rascunho, preserva a versão aprovada e a decisão anterior e muda apenas a referência `current_version_id`.
+- O título e a entidade proponente são guardados por versão. As versões anteriores não herdam alterações posteriores do cabeçalho.
+- Versões submetidas ou pendentes de aprovação não podem ser editadas.
+- Se existirem custos internos ligados às linhas, a operação bloqueia a edição para não eliminar decomposições ainda não suportadas pelo editor.
+- A UI permite editar rascunhos, preparar novas versões e comparar campos/linhas/totais no histórico.
+- Todas as alterações a versões aprovadas/rejeitadas são, nesta fase, tratadas como materiais e exigem nova aprovação.
+
+### 10.2 Limites que permanecem
+
+- Classificação automática de alterações não materiais (por exemplo, gralhas/notas internas) sem nova aprovação.
+- Resumo comparativo dentro do próprio ecrã de decisão e notificação ao aprovador com fallback.
+- Editor de decomposição de custos internos e protecção/visibilidade específica do perfil profissional.
+- Apresentação completa da base tributável e discriminação por taxa no ecrã do orçamento.
+- Duplicação para alternativa, pré-visualização e exportação PDF A4.
+- Testes comportamentais autenticados com dois workspaces e revisão visual funcional em dispositivos reais.
+
+### 10.3 Validação e estado da base de dados
+
+Na PR #265, CI e Supabase Database Tests passaram no head `a8a32ac845539af3a16a1233f94f30e5c77bbe7b` (runs `46439975365` e `46439955674`). Os testes incluem rebuild integral das migrações e pgTAP.
+
+As migrações continuam apenas no repositório. **Não foram aplicadas à BD remota**; por isso, as novas operações de edição/versionamento só ficam disponíveis depois da aplicação controlada da migração. A interface mantém compatibilidade com a BD anterior, ocultando as acções novas enquanto as colunas da migração não existirem.
