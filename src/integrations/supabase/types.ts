@@ -5609,7 +5609,7 @@ export type Database = {
         Returns: undefined
       }
       emitir_relatorio_visita: {
-        Args: { p_snapshot: Json; p_visita_id: string }
+        Args: { p_snapshot?: Json; p_visita_id: string }
         Returns: {
           created_at: string
           emitido_em: string
