@@ -230,11 +230,12 @@ function InspectReceivingWorkspace() {
         <CardHeader><CardTitle className="text-lg">Estabelecimento</CardTitle></CardHeader>
         <CardContent>
           <Label>Seleccionar estabelecimento</Label>
-          <Select value={establishmentId} onValueChange={value => { setEstablishmentId(value); setSelectedReceipt(''); setSelectedSupplier(''); }}>
+          <Select value={establishmentId} onValueChange={value => { setEstablishmentId(value); setSelectedReceipt(''); setSelectedSupplier(''); setSelectedProduct(''); }}>
             <SelectTrigger><SelectValue placeholder="Escolher estabelecimento" /></SelectTrigger>
             <SelectContent>{establishments.map(item => <SelectItem key={item.id} value={item.id}>{item.display_name}{item.locality ? ' · ' + item.locality : ''}</SelectItem>)}</SelectContent>
           </Select>
           {establishmentsQuery.isLoading && <p className="mt-2 text-sm text-muted-foreground">A carregar estabelecimentos…</p>}
+          {membershipQuery.isLoading && <p className="mt-2 text-sm text-muted-foreground">A verificar permissões do estabelecimento…</p>}
           {membershipQuery.isError && <p role="alert" className="mt-2 text-sm text-destructive">Não foi possível verificar as permissões Inspect deste estabelecimento.</p>}
           {establishmentsQuery.isError && <p role="alert" className="mt-2 text-sm text-destructive">Não foi possível carregar os estabelecimentos. Confirma a membership Inspect e as migrações disponíveis.</p>}
         </CardContent>
@@ -249,7 +250,7 @@ function InspectReceivingWorkspace() {
                 <div><Label htmlFor="inspect-supplier-ref">Referência (opcional)</Label><Input id="inspect-supplier-ref" value={supplierReference} onChange={e => setSupplierReference(e.target.value)} maxLength={120} /></div>
                 <Button type="submit" disabled={busy || supplierName.trim().length < 2}><Plus className="mr-2 h-4 w-4" />Registar fornecedor</Button>
               </form>}
-              <div className="divide-y">{suppliers.map(item => <div key={item.id} className="py-2"><p className="font-medium">{item.display_name}</p><p className="text-xs text-muted-foreground">{item.supplier_reference || 'Sem referência'}</p></div>)}{suppliers.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem fornecedores.</p>}</div>
+              <div className="divide-y">{suppliers.map(item => <div key={item.id} className="py-2"><p className="font-medium">{item.display_name}</p><p className="text-xs text-muted-foreground">{item.supplier_reference || 'Sem referência'}</p></div>)}{suppliers.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem fornecedores.</p>}{suppliersQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os fornecedores.</p>}</div>
             </CardContent></Card>
             <Card><CardHeader><CardTitle className="text-lg">Produtos alimentares</CardTitle></CardHeader><CardContent className="space-y-3">
               {canManageCatalog && <form onSubmit={createProduct} className="space-y-2">
@@ -257,7 +258,7 @@ function InspectReceivingWorkspace() {
                 <div><Label htmlFor="inspect-product-code">Código (opcional)</Label><Input id="inspect-product-code" value={productCode} onChange={e => setProductCode(e.target.value)} maxLength={100} /></div>
                 <Button type="submit" disabled={busy || productName.trim().length < 2}><Plus className="mr-2 h-4 w-4" />Registar produto</Button>
               </form>}
-              <div className="divide-y">{products.map(item => <div key={item.id} className="py-2"><p className="font-medium">{item.name}</p><p className="text-xs text-muted-foreground">{item.product_code || 'Sem código'}</p></div>)}{products.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem produtos.</p>}</div>
+              <div className="divide-y">{products.map(item => <div key={item.id} className="py-2"><p className="font-medium">{item.name}</p><p className="text-xs text-muted-foreground">{item.product_code || 'Sem código'}</p></div>)}{products.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem produtos.</p>}{productsQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os produtos alimentares.</p>}</div>
             </CardContent></Card>
           </div>
 
@@ -279,7 +280,7 @@ function InspectReceivingWorkspace() {
                 <div className="flex items-center justify-between gap-2"><span className="font-medium">{receipt.inspect_suppliers?.display_name || 'Fornecedor'}</span><Badge variant={receipt.overall_status === 'pending_review' ? 'secondary' : 'default'}>{statusLabel[receipt.overall_status] || receipt.overall_status}</Badge></div>
                 <p className="mt-1 text-xs text-muted-foreground">{new Date(receipt.received_at).toLocaleString('pt-PT')} · {receipt.delivery_reference || 'Sem referência'}</p>
               </button>)}
-              {receipts.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem recepções neste estabelecimento.</p>}
+              {receipts.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem recepções neste estabelecimento.</p>}{receiptsQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar o histórico de recepções.</p>}
             </CardContent></Card>
 
             <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><ClipboardCheck className="h-5 w-5" />Artigos e decisão</CardTitle></CardHeader><CardContent className="space-y-4">
