@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BookOpen, LifeBuoy, MessageSquare, Plus, Search, Send, ShieldCheck, Ticket, ChevronLeft, RefreshCw } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { LifeBuoy, MessageSquare, Plus, Send, ShieldCheck, Ticket, ChevronLeft, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -65,12 +65,9 @@ export default function AjudaSuporte() {
   const { user } = useAuth();
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<'faq' | 'tickets' | 'manage'>('faq');
+  const [tab, setTab] = useState<'tickets' | 'manage'>('tickets');
   const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
-  const [query, setQuery] = useState('');
-  const [moduleFilter, setModuleFilter] = useState<ModuleKey | 'all'>('all');
-  const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [selectedTicket, setSelectedTicket] = useState<SupportTicket | null>(null);
   const [messages, setMessages] = useState<SupportMessage[]>([]);
   const [ticketEvents, setTicketEvents] = useState<TicketEvent[]>([]);
@@ -128,33 +125,10 @@ export default function AjudaSuporte() {
         }
       })();
     } else {
-      setIsAdmin(false); setTickets([]); setSelectedTicket(null); setTab('faq');
+      setIsAdmin(false); setTickets([]); setSelectedTicket(null); setTab('tickets');
     }
     return () => { active = false; };
   }, [user, loadFaqs, loadTickets]);
-
-  const filteredFaqs = useMemo(() => {
-    const terms = query.trim().toLocaleLowerCase('pt-PT').split(/\s+/).filter(Boolean);
-    return faqs.filter(faq => {
-      const matchesModule = moduleFilter === 'all' || faq.module === moduleFilter;
-      const matchesCategory = categoryFilter === 'all' || faq.category === categoryFilter;
-      const text = `${faq.question} ${faq.answer} ${faq.category} ${moduleName(faq.module)}`.toLocaleLowerCase('pt-PT');
-      return faq.is_published && matchesModule && matchesCategory && terms.every(term => text.includes(term));
-    });
-  }, [faqs, moduleFilter, categoryFilter, query]);
-
-  const moduleCounts = useMemo(() => modules.map(item => ({ ...item, count: faqs.filter(faq => faq.module === item.value && faq.is_published).length })), [faqs]);
-  const categories = useMemo(() => Array.from(new Set(faqs.filter(faq => faq.is_published && (moduleFilter === 'all' || faq.module === moduleFilter)).map(faq => faq.category))).sort((a,b) => a.localeCompare(b, 'pt-PT')), [faqs, moduleFilter]);
-  const groupedFaqs = useMemo(() => {
-    const groups = new Map<string, { module: ModuleKey; category: string; items: FAQ[] }>();
-    filteredFaqs.filter(faq => faq.is_published).forEach(faq => {
-      const key = `${faq.module}::${faq.category}`;
-      const group = groups.get(key) ?? { module: faq.module, category: faq.category, items: [] };
-      group.items.push(faq);
-      groups.set(key, group);
-    });
-    return Array.from(groups.values());
-  }, [filteredFaqs]);
 
   const openTicket = async (ticket: SupportTicket) => {
     setSelectedTicket(ticket);
@@ -280,95 +254,16 @@ export default function AjudaSuporte() {
         <div>
           <div className="mb-2 flex items-center gap-2 text-sm text-muted-foreground"><LifeBuoy className="h-4 w-4" /> FKT · Área comum</div>
           <h1 className="text-2xl font-semibold tracking-tight">Ajuda e Suporte</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Respostas, orientações e acompanhamento de pedidos para toda a plataforma FKT.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Consulte a Base de Conhecimento para instruções e acompanhe aqui os pedidos enviados à equipa FKT.</p>
+          <Link className={secondaryButton + ' mt-3'} to="/ajuda-suporte">Consultar Base de Conhecimento</Link>
         </div>
         {user ? <button className={buttonClass} onClick={() => { setNewTicketOpen(true); setTab('tickets'); }}><Plus className="h-4 w-4" /> Novo pedido</button> : <Link className={buttonClass} to="/login">Entrar para pedir suporte</Link>}
       </header>
 
       <nav className="flex flex-wrap gap-2 border-b border-border pb-3">
-        <button className={tab === 'faq' ? buttonClass : secondaryButton} onClick={() => { setTab('faq'); setSelectedTicket(null); }}>Ajuda e FAQ</button>
         {user && <button className={tab === 'tickets' ? buttonClass : secondaryButton} onClick={() => setTab('tickets')}><Ticket className="h-4 w-4" /> Os meus pedidos</button>}
         {isAdmin && <button className={tab === 'manage' ? buttonClass : secondaryButton} onClick={() => { setTab('manage'); setSelectedTicket(null); }}><ShieldCheck className="h-4 w-4" /> Administração</button>}
       </nav>
-
-      {tab === 'faq' && (
-        <section className="space-y-8">
-          <div className="mx-auto max-w-3xl space-y-4">
-            <div className="space-y-2">
-              <p className="text-sm font-medium text-primary">Uma plataforma. Uma forma organizada de trabalhar.</p>
-              <h2 className="text-2xl font-semibold tracking-tight">Conheça o FKT</h2>
-              <p className="text-sm leading-6 text-muted-foreground">O FKT é uma plataforma modular para organizar informação, registos, referências, decisões e ações. O Core fornece a estrutura comum; cada módulo responde a uma área de trabalho. A disponibilidade não é igual em todos os módulos: consulte o respetivo estado antes de contar com uma funcionalidade.</p>
-            </div>
-            <div className="relative"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input className={inputClass + ' pl-9 py-3'} placeholder="Pesquise uma dúvida, tarefa ou funcionalidade…" value={query} onChange={event => { setQuery(event.target.value); setCategoryFilter('all'); }} /></div>
-          </div>
-
-          {query.trim() === '' && moduleFilter === 'all' ? (
-            <div className="mx-auto max-w-3xl space-y-8">
-              <div className="space-y-3">
-                <h3 className="text-base font-semibold">Ajuda sobre as ferramentas do FKT</h3>
-                <p className="text-sm text-muted-foreground">Quando já souber o que pretende fazer, consulte as orientações da ferramenta correspondente.</p>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {modules.map(item => (
-                    <button key={item.value} onClick={() => { setModuleFilter(item.value); setCategoryFilter('all'); }} className={`flex min-h-32 flex-col items-start justify-between gap-4 rounded-lg border border-border border-l-4 p-4 text-left transition-shadow hover:shadow-sm ${moduleToneClass(item.value)}`}>
-                      <span>
-                        <span className="block font-semibold">{item.label}</span>
-                        <span className="mt-1 block text-[10px] font-semibold uppercase tracking-wide opacity-75">{item.status}</span>
-                        <span className="mt-2 block text-sm opacity-80">{item.description}</span>
-                      </span>
-                      <span className="text-xs font-medium underline underline-offset-4">Consultar ajuda</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <h3 className="text-base font-semibold">Não encontrou o que procurava?</h3>
-                <p className="text-sm text-muted-foreground">Pode pesquisar em toda a plataforma ou criar um pedido de suporte.</p>
-                {user ? <button className={secondaryButton} onClick={() => { setTab('tickets'); setNewTicketOpen(true); }}>Criar pedido de suporte</button> : <Link className={secondaryButton} to="/login">Entrar para pedir suporte</Link>}
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  {(moduleFilter !== 'all' || query.trim() !== '') && <button className={secondaryButton} onClick={() => { setModuleFilter('all'); setCategoryFilter('all'); setQuery(''); }}>← Ajuda geral</button>}
-                  <h2 className={moduleFilter === 'all' ? 'font-semibold' : `rounded-sm border-l-4 px-3 py-1 font-semibold ${moduleToneClass(moduleFilter)}`}>{moduleFilter === 'all' ? 'Resultados da pesquisa' : moduleName(moduleFilter)}</h2>
-                </div>
-                <span className="text-xs text-muted-foreground">{filteredFaqs.length} {filteredFaqs.length === 1 ? 'resposta' : 'respostas'}</span>
-              </div>
-              {moduleFilter !== 'all' && (
-                <div className="flex flex-wrap gap-2">
-                  <button className={categoryFilter === 'all' ? buttonClass : secondaryButton} onClick={() => setCategoryFilter('all')}>Todas as categorias</button>
-                  {categories.map(category => <button key={category} className={categoryFilter === category ? buttonClass : secondaryButton} onClick={() => setCategoryFilter(category)}>{category}</button>)}
-                </div>
-              )}
-              <div className="space-y-3">
-                {groupedFaqs.map(group => (
-                  <details key={`${group.module}::${group.category}`} className="group rounded-lg border border-border bg-card">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-semibold marker:hidden sm:px-5">
-                      <span>{group.category}<span className="ml-2 text-xs font-normal text-muted-foreground">{moduleName(group.module)} · {group.items.length} {group.items.length === 1 ? 'resposta' : 'respostas'}</span></span>
-                      <span className="shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
-                    </summary>
-                    <div className="divide-y divide-border border-t border-border">
-                      {group.items.map(faq => (
-                        <details key={faq.id} className="group/item p-4 sm:px-5">
-                          <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-sm font-medium marker:hidden">
-                            <span>{faq.question}</span>
-                            <span className="shrink-0 text-muted-foreground transition-transform group-open/item:rotate-180" aria-hidden="true">⌄</span>
-                          </summary>
-                          <div className="mt-3 whitespace-pre-wrap border-t border-border pt-3 text-sm leading-7 text-muted-foreground">{faq.answer}</div>
-                          <p className="mt-2 text-xs text-muted-foreground">Revisto: {faq.reviewed_at ? formatDate(faq.reviewed_at) : 'Data não indicada'}</p>
-                        </details>
-                      ))}
-                    </div>
-                  </details>
-                ))}
-              </div>
-              {filteredFaqs.filter(faq => faq.is_published).length === 0 && <div className="rounded-lg border border-dashed border-border p-10 text-center"><BookOpen className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><p className="font-medium">{moduleFilter !== 'all' && query.trim() === '' ? 'Ainda não existem respostas publicadas para esta área.' : 'Não encontrámos resultados.'}</p><p className="mt-1 text-sm text-muted-foreground">{moduleFilter !== 'all' && query.trim() === '' ? 'Pode consultar outra área ou enviar um pedido de suporte.' : 'Experimente outros termos ou altere os filtros.'}</p>{user && <button className={secondaryButton + ' mt-4'} onClick={() => { setTab('tickets'); setNewTicketOpen(true); }}>Criar pedido de suporte</button>}</div>}
-            </div>
-          )}
-        </section>
-      )}
 
       {tab === 'tickets' && (
         <section className="space-y-4">
