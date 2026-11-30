@@ -33,18 +33,23 @@ function downloadCsv(filename: string, rows: unknown[][]) {
 }
 
 function TraceabilityWorkspace() {
-  const { moduloSlug } = useModuloActivo();
+  const { moduloSlug, workspace } = useModuloActivo();
   const [establishmentId, setEstablishmentId] = useState('');
   const [lotCode, setLotCode] = useState('');
   const [submittedCode, setSubmittedCode] = useState('');
   const [selectedLotId, setSelectedLotId] = useState('');
 
   const establishmentsQuery = useQuery({
-    queryKey: ['inspect-traceability-establishments'],
-    enabled: moduloSlug === 'inspect',
+    queryKey: ['inspect-traceability-establishments', workspace?.id],
+    enabled: moduloSlug === 'inspect' && !!workspace?.id,
     queryFn: async () => {
+      const { data: organisation, error: organisationError } = await db.from('inspect_organisations')
+        .select('id').eq('workspace_id', workspace!.id).maybeSingle();
+      if (organisationError) throw organisationError;
+      if (!organisation) return [] as Row[];
       const { data, error } = await db.from('inspect_establishments')
         .select('id,display_name,locality,status')
+        .eq('inspect_organisation_id', organisation.id)
         .eq('status', 'active').order('display_name');
       if (error) throw error;
       return (data ?? []) as Row[];
