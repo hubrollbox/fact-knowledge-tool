@@ -5,7 +5,9 @@ BEGIN;
 SELECT plan(2);
 
 INSERT INTO auth.users (id,aud,role,email,created_at,updated_at)
-VALUES ('a2400000-0000-4000-8000-000000000001','authenticated','authenticated','owner-membership@example.test',now(),now());
+VALUES
+ ('a2400000-0000-4000-8000-000000000001','authenticated','authenticated','owner-membership@example.test',now(),now()),
+ ('a2400000-0000-4000-8000-000000000002','authenticated','authenticated','new-owner-membership@example.test',now(),now());
 
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES ('b2400000-0000-4000-8000-000000000001','a2400000-0000-4000-8000-000000000001','obras','Owner membership trigger test');
