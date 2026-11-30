@@ -70,6 +70,7 @@ import InspectMonitoring from "./modules/inspect/pages/InspectMonitoring";
 import InspectCleaning from "./modules/inspect/pages/InspectCleaning";
 import InspectTraceability from "./modules/inspect/pages/InspectTraceability";
 import InspectReceiving from "./modules/inspect/pages/InspectReceiving";
+import InspectLotTransformation from "./modules/inspect/pages/InspectLotTransformation";
 import { FormTemplatesPage, FormTemplatesListPage } from "./modules/obras/pages/FormTemplates";
 
 const queryClient = new QueryClient();
@@ -127,6 +128,7 @@ const App = () => (
             <Route path="/inspect" element={<InspectDashboard />} />
             <Route path="/inspect/rastreabilidade" element={<InspectTraceability />} />
             <Route path="/inspect/recepcao" element={<InspectReceiving />} />
+            <Route path="/inspect/transformacao" element={<InspectLotTransformation />} />
             <Route path="/inspect/estabelecimento/:establishmentId" element={<InspectEstablishmentSetup />} />
             <Route path="/inspect/estabelecimento/:establishmentId/haccp" element={<InspectHaccpPlanEditor />} />
             <Route path="/inspect/estabelecimento/:establishmentId/controlos" element={<InspectMonitoring />} />
