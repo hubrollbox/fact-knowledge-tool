@@ -514,7 +514,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                       <details className="mt-1 text-left text-xs">
                         <summary className="cursor-pointer text-muted-foreground">IVA por taxa</summary>
                         <div className="mt-1 space-y-1">
-                          {getBudgetVatBreakdown(budget.versao.linhas ?? []).map((item) => <div key={item.rate} className="flex justify-between gap-3"><span>{item.rate.toLocaleString('pt-PT')}% · Base {money(item.base)}</span><span>{money(item.vat)}</span></div>)}
+                          {getBudgetVatBreakdown(budget.versao.linhas ?? []).map((item) => <div key={item.rate} className="flex justify-between gap-3"><span>{item.rate.toLocaleString('pt-PT')}% · Base {money(item.base)}</span><span>IVA {money(item.vat)} · Total {money(item.gross)}</span></div>)}
                         </div>
                       </details>
                     </div>}
