@@ -35,9 +35,8 @@ CREATE POLICY inspect_monitoring_records_select
   ON public.inspect_monitoring_records
   FOR SELECT TO authenticated
   USING (
-    private.inspect_has_active_establishment_role(
-      inspect_organisation_id, establishment_id,
-      ARRAY['manager','haccp_responsible']::text[]
+    private.inspect_can_read_establishment_history(
+      inspect_organisation_id, establishment_id
     )
     OR (
       recorded_by = (SELECT auth.uid())
@@ -53,9 +52,8 @@ CREATE POLICY inspect_monitoring_record_events_select
   ON public.inspect_monitoring_record_events
   FOR SELECT TO authenticated
   USING (
-    private.inspect_has_active_establishment_role(
-      inspect_organisation_id, establishment_id,
-      ARRAY['manager','haccp_responsible']::text[]
+    private.inspect_can_read_establishment_history(
+      inspect_organisation_id, establishment_id
     )
     OR EXISTS (
       SELECT 1
@@ -72,10 +70,10 @@ CREATE POLICY inspect_monitoring_record_events_select
 
 COMMENT ON POLICY inspect_monitoring_tasks_select
   ON public.inspect_monitoring_tasks IS
-  'Gestores/responsáveis activos ou colaboradores com função activa e atribuição temporal activa ao controlo.';
+  'Gestores/responsáveis com membership activa mantêm leitura histórica; colaboradores só lêem tarefas atribuídas enquanto a organização e o estabelecimento estão activos.';
 COMMENT ON POLICY inspect_monitoring_records_select
   ON public.inspect_monitoring_records IS
-  'Gestores/responsáveis activos ou autor enquanto mantiver função Inspect staff activa no estabelecimento.';
+  'Gestores/responsáveis com membership activa mantêm leitura histórica; o autor staff só lê enquanto a organização e o estabelecimento estão activos.';
 COMMENT ON POLICY inspect_monitoring_record_events_select
   ON public.inspect_monitoring_record_events IS
-  'Gestores/responsáveis activos ou autor do registo enquanto mantiver função Inspect staff activa no estabelecimento.';
+  'Gestores/responsáveis com membership activa mantêm leitura histórica; o autor staff só lê enquanto a organização e o estabelecimento estão activos.';
