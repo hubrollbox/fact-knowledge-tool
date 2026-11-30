@@ -101,7 +101,7 @@ function compareBudgetVersions(previous: any, current: any): string[] {
     if (oldValue !== newValue) changes.push(label + ': ' + (oldValue || '—') + ' → ' + (newValue || '—'));
   }
   const fields: Array<[string, string]> = [
-    ['descricao', 'Descrição'], ['tipo_linha', 'Tipo de linha'], ['quantidade', 'Quantidade'],
+    ['referencia', 'Referência'], ['rubrica', 'Rubrica'], ['descricao', 'Descrição'], ['tipo_linha', 'Tipo de linha'], ['quantidade', 'Quantidade'],
     ['unidade', 'Unidade'], ['preco_unitario', 'Preço unitário'], ['valor_global', 'Verba global'],
     ['desconto_tipo', 'Tipo de desconto'], ['desconto_valor', 'Desconto'], ['taxa_iva', 'Taxa de IVA'],
     ['modo_preco', 'Modo de preço'], ['base_tributavel', 'Base tributável'], ['valor_iva', 'IVA'], ['total_com_iva', 'Total com IVA'],
@@ -167,7 +167,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       if (!ids.length) return [];
       let versioningAvailable = true;
       let { data: versions, error: versionsError } = await db.from('obras_orcamento_versoes')
-        .select('id,orcamento_id,numero_versao,estado,titulo,entidade_proponente,base_tributavel,total_iva,total_com_iva,created_at')
+        .select('id,orcamento_id,versao_anterior_id,aprovacao_herdada_de_versao_id,numero_versao,estado,titulo,entidade_proponente,base_tributavel,total_iva,total_com_iva,created_at')
         .eq('workspace_id', workspaceId)
         .eq('obra_id', obraId)
         .in('orcamento_id', ids);
@@ -186,7 +186,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       if (versionsError) throw versionsError;
       const versionIds = (versions ?? []).map((version: any) => version.id);
       const { data: versionLines, error: linesError } = versionIds.length
-        ? await db.from('obras_orcamento_linhas').select('id,orcamento_versao_id,ordem,descricao,tipo_linha,quantidade,unidade,preco_unitario,valor_global,desconto_tipo,desconto_valor,modo_preco,taxa_iva,base_tributavel,valor_iva,total_com_iva').eq('workspace_id', workspaceId).eq('obra_id', obraId).in('orcamento_versao_id', versionIds).order('ordem')
+        ? await db.from('obras_orcamento_linhas').select('id,orcamento_versao_id,ordem,referencia,rubrica,descricao,tipo_linha,quantidade,unidade,preco_unitario,valor_global,desconto_tipo,desconto_valor,modo_preco,taxa_iva,base_tributavel,valor_iva,total_com_iva').eq('workspace_id', workspaceId).eq('obra_id', obraId).in('orcamento_versao_id', versionIds).order('ordem')
         : { data: [], error: null };
       if (linesError) throw linesError;
       const linesByVersion = new Map<string, any[]>();
@@ -243,6 +243,31 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       if (error) throw error;
       return data.user?.id ?? null;
     },
+  });
+
+  const notificationsQuery = useQuery({
+    queryKey: ['works-budget-approval-notifications', workspaceId, obraId, currentUserQuery.data],
+    enabled: !!workspaceId && !!obraId && !!currentUserQuery.data && approverQuery.data?.user_id === currentUserQuery.data,
+    queryFn: async () => {
+      const { data, error } = await db.from('obras_orcamento_notificacoes')
+        .select('id,orcamento_id,versao_id,titulo,mensagem,created_at,lida_em')
+        .eq('workspace_id', workspaceId)
+        .eq('obra_id', obraId)
+        .eq('destinatario_id', currentUserQuery.data)
+        .order('created_at', { ascending: false })
+        .limit(10);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const markNotificationRead = useMutation({
+    mutationFn: async (notificationId: string) => {
+      const { error } = await db.rpc('works_mark_budget_notification_read', { p_notification_id: notificationId });
+      if (error) throw error;
+    },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['works-budget-approval-notifications', workspaceId, obraId] }),
+    onError: (error: Error) => toast({ title: 'Não foi possível actualizar a notificação', description: error.message, variant: 'destructive' }),
   });
 
   const assignApprover = useMutation({
@@ -521,6 +546,32 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">Só são apresentados administradores e editores do mesmo espaço de trabalho. A permissão é novamente verificada no servidor quando a decisão é tomada.</p>
+              {approverQuery.data?.user_id === currentUserQuery.data && (
+                <div className="space-y-2 border-t pt-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold">Notificações de aprovação</h3>
+                    <Badge variant="outline">{notificationsQuery.data?.filter((item: any) => !item.lida_em).length ?? 0} por ler</Badge>
+                  </div>
+                  {notificationsQuery.isLoading ? <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /> :
+                    notificationsQuery.isError ? <p className="text-xs text-destructive">Não foi possível carregar as notificações.</p> :
+                    !notificationsQuery.data?.length ? <p className="text-xs text-muted-foreground">Não existem notificações de aprovação.</p> :
+                    <ul className="space-y-2">
+                      {notificationsQuery.data.map((notification: any) => (
+                        <li key={notification.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2">
+                          <div className="min-w-0">
+                            <p className="text-xs font-medium">{notification.titulo}{!notification.lida_em && <Badge className="ml-2" variant="secondary">Nova</Badge>}</p>
+                            <p className="text-xs text-muted-foreground">{notification.mensagem}</p>
+                            <p className="text-[11px] text-muted-foreground">{new Date(notification.created_at).toLocaleString('pt-PT')}</p>
+                          </div>
+                          <Button asChild size="sm" variant="outline">
+                            <Link to={'/obras/' + obraId} onClick={() => { if (!notification.lida_em) markNotificationRead.mutate(notification.id); }}>Abrir obra</Link>
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  }
+                </div>
+              )}
             </>
           ) : (
             <p className="text-sm text-muted-foreground">Aprovador: {approverQuery.data?.user_id ? approverQuery.data.user_id.slice(0, 8) : 'Ainda não designado'}.</p>
@@ -557,9 +608,33 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                     </div>}
                     {canWrite && budget.versioningAvailable && ['rascunho','aprovado','rejeitado'].includes(budget.versao?.estado) && <Button size="sm" variant="outline" disabled={saveBudgetVersion.isPending} onClick={() => void loadBudgetForEditing(budget)}><Pencil className="mr-1 h-3.5 w-3.5" />{budget.versao?.estado === 'rascunho' ? 'Editar rascunho' : 'Criar nova versão'}</Button>}
                     {canWrite && budget.versao?.estado === 'rascunho' && <Button size="sm" variant="outline" disabled={!approverQuery.data?.user_id || submitBudget.isPending} onClick={() => submitBudget.mutate(budget.id)}><Send className="mr-1 h-3.5 w-3.5" />Submeter</Button>}
-                    {canWrite && budget.versao?.estado === 'pendente_aprovacao' && approverQuery.data?.user_id === currentUserQuery.data && <div className="flex flex-wrap items-center gap-2"><Input className="h-8 w-40" placeholder="Observação (opcional)" aria-label="Observação da decisão" id={`approval-note-${budget.id}`} value={decisionNotes[budget.id] ?? ''} onChange={(event) => setDecisionNotes((current) => ({ ...current, [budget.id]: event.target.value }))} /><Button size="sm" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'aprovado', observation: decisionNotes[budget.id] ?? '' })}><Check className="mr-1 h-3.5 w-3.5" />Aprovar</Button><Button size="sm" variant="destructive" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'rejeitado', observation: decisionNotes[budget.id] ?? '' })}><X className="mr-1 h-3.5 w-3.5" />Rejeitar</Button></div>}
+                    {canWrite && budget.versao?.estado === 'pendente_aprovacao' && approverQuery.data?.user_id === currentUserQuery.data && <div className="w-full space-y-3 rounded-md border border-primary/30 p-3">
+                      <div className="space-y-1">
+                        <p className="text-sm font-semibold">Resumo das alterações para decisão</p>
+                        <p className="text-xs text-muted-foreground">Compare esta versão com a anterior antes de aprovar ou rejeitar. A versão anteriormente aprovada permanece disponível no histórico.</p>
+                      </div>
+                      {(() => {
+                        const previous = budget.versoes?.find((version: any) => version.id === budget.versao.versao_anterior_id)
+                          ?? budget.versoes?.find((version: any) => version.numero_versao === budget.versao.numero_versao - 1);
+                        const changes = previous ? compareBudgetVersions(previous, budget.versao) : [];
+                        return previous ? (
+                          <div className="space-y-2 rounded-md bg-muted/40 p-3 text-xs">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="font-medium">v{previous.numero_versao} → v{budget.versao.numero_versao}</span>
+                              <span className="tabular-nums">Total: {money(previous.total_com_iva)} → {money(budget.versao.total_com_iva)}</span>
+                            </div>
+                            {changes.length ? <ul className="max-h-56 list-disc space-y-1 overflow-y-auto pl-5">{changes.map((change: string, index: number) => <li key={index}>{change}</li>)}</ul> : <p className="text-muted-foreground">Não foram detectadas diferenças nos campos comparados.</p>}
+                          </div>
+                        ) : <p role="status" className="text-xs text-amber-700">A versão anterior não está disponível para comparação. Consulte o histórico antes de decidir.</p>;
+                      })()}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Input className="h-8 min-w-[180px] flex-1" placeholder="Observação (opcional)" aria-label="Observação da decisão" id={`approval-note-${budget.id}`} value={decisionNotes[budget.id] ?? ''} onChange={(event) => setDecisionNotes((current) => ({ ...current, [budget.id]: event.target.value }))} />
+                        <Button size="sm" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'aprovado', observation: decisionNotes[budget.id] ?? '' })}><Check className="mr-1 h-3.5 w-3.5" />Aprovar alterações</Button>
+                        <Button size="sm" variant="destructive" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'rejeitado', observation: decisionNotes[budget.id] ?? '' })}><X className="mr-1 h-3.5 w-3.5" />Rejeitar alterações</Button>
+                      </div>
+                    </div>}
                     {budget.aprovacao && <span className="text-xs text-muted-foreground">Decisão: {budget.aprovacao.estado}</span>}
-                    {budget.versoes?.length > 1 && <details className="w-full text-xs"><summary className="cursor-pointer text-muted-foreground">Histórico e comparação de versões ({budget.versoes.length})</summary><div className="mt-2 space-y-3 rounded-md bg-muted/40 p-3">{budget.versoes.slice().sort((a: any, b: any) => a.numero_versao - b.numero_versao).map((version: any, index: number, all: any[]) => <div key={version.id} className="space-y-1"><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">v{version.numero_versao} · {version.estado}</Badge><span>{money(version.total_com_iva)}</span>{budget.approved_version_id === version.id && <Badge>Última aprovada</Badge>}</div><Link className="text-primary underline underline-offset-2" to={'/obras/' + obraId + '/orcamentos/' + budget.id + '/versao/' + version.id + '/relatorio'}>PDF A4</Link><div className="text-muted-foreground">{version.titulo ?? budget.titulo}{version.entidade_proponente ? ' · ' + version.entidade_proponente : ''}</div>{index > 0 && <ul className="list-disc space-y-1 pl-5 text-muted-foreground">{(compareBudgetVersions(all[index - 1], version).length ? compareBudgetVersions(all[index - 1], version) : ['Sem diferenças nos campos comparados.']).map((change: string, changeIndex: number) => <li key={changeIndex}>{change}</li>)}</ul>}</div>)}</div></details>}
+                    {budget.versoes?.length > 1 && <details className="w-full text-xs"><summary className="cursor-pointer text-muted-foreground">Histórico e comparação de versões ({budget.versoes.length})</summary><div className="mt-2 space-y-3 rounded-md bg-muted/40 p-3">{budget.versoes.slice().sort((a: any, b: any) => a.numero_versao - b.numero_versao).map((version: any, index: number, all: any[]) => <div key={version.id} className="space-y-1"><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">v{version.numero_versao} · {version.estado}</Badge><span>{money(version.total_com_iva)}</span>{budget.approved_version_id === version.id && <Badge>Última aprovada</Badge>}{version.aprovacao_herdada_de_versao_id && <Badge variant="secondary">Aprovação herdada de v{all.find((item: any) => item.id === version.aprovacao_herdada_de_versao_id)?.numero_versao ?? 'anterior'}</Badge>}</div><Link className="text-primary underline underline-offset-2" to={'/obras/' + obraId + '/orcamentos/' + budget.id + '/versao/' + version.id + '/relatorio'}>PDF A4</Link><div className="text-muted-foreground">{version.titulo ?? budget.titulo}{version.entidade_proponente ? ' · ' + version.entidade_proponente : ''}</div>{index > 0 && <ul className="list-disc space-y-1 pl-5 text-muted-foreground">{(compareBudgetVersions(all[index - 1], version).length ? compareBudgetVersions(all[index - 1], version) : ['Sem diferenças nos campos comparados.']).map((change: string, changeIndex: number) => <li key={changeIndex}>{change}</li>)}</ul>}</div>)}</div></details>}
                   </div>
                 </CardContent>
               </Card>
