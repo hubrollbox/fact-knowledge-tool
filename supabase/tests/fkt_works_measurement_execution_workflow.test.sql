@@ -47,7 +47,7 @@ INSERT INTO public.obras_orcamento_linhas
  (id,orcamento_versao_id,workspace_id,obra_id,ordem,descricao,tipo_linha,quantidade,unidade,preco_unitario,created_by)
 VALUES ('f1390000-0000-4000-8000-000000000001','e1390000-0000-4000-8000-000000000001','b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',1,'Aplicação de revestimento','quantidade',100,'m2',25,'a1390000-0000-4000-8000-000000000001');
 
-SELECT plan(15);
+SELECT plan(14);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000001',true);
@@ -144,12 +144,13 @@ SELECT throws_ok(
  ) $$,
  '42501',NULL,'Fiscal cannot create a contractor measurement'
 );
+SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000001',true);
 SELECT throws_ok(
- $$ SELECT public.works_decide_execution(
+ $ SELECT public.works_decide_execution(
    'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
    current_setting('test.execution_id')::uuid,'confirmada',NULL
- ) $$,
- '42501',NULL,'Fiscal decision cannot be performed without a submitted execution state'
+ ) $,
+ '42501',NULL,'Contractor cannot decide/confirm execution'
 );
 
 RESET ROLE;
