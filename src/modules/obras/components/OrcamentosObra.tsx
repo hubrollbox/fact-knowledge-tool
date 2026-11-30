@@ -77,7 +77,7 @@ function money(value: number | string | null | undefined) {
 function compareBudgetVersions(previous: any, current: any): string[] {
   const changes: string[] = [];
   const fields: Array<[string, string]> = [
-    ['descricao', 'Descrição'], ['tipo_linha', 'Tipo de linha'], ['quantidade', 'Quantidade'],
+    ['titulo', 'Título'], ['entidade_proponente', 'Entidade proponente'], ['descricao', 'Descrição'], ['tipo_linha', 'Tipo de linha'], ['quantidade', 'Quantidade'],
     ['unidade', 'Unidade'], ['preco_unitario', 'Preço unitário'], ['valor_global', 'Verba global'],
     ['desconto_tipo', 'Tipo de desconto'], ['desconto_valor', 'Desconto'], ['taxa_iva', 'Taxa de IVA'],
     ['modo_preco', 'Modo de preço'], ['base_tributavel', 'Base tributável'], ['valor_iva', 'IVA'], ['total_com_iva', 'Total com IVA'],
@@ -141,7 +141,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       const ids = (budgets ?? []).map((item: any) => item.id);
       if (!ids.length) return [];
       const { data: versions, error: versionsError } = await db.from('obras_orcamento_versoes')
-        .select('id,orcamento_id,numero_versao,estado,base_tributavel,total_iva,total_com_iva,created_at')
+        .select('id,orcamento_id,numero_versao,estado,titulo,entidade_proponente,base_tributavel,total_iva,total_com_iva,created_at')
         .eq('workspace_id', workspaceId)
         .eq('obra_id', obraId)
         .in('orcamento_id', ids);
@@ -311,13 +311,13 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       const versionId = budget.versao?.id;
       if (!versionId) throw new Error('O orçamento não tem uma versão actual.');
       const [{ data: version, error: versionError }, { data: savedLines, error: linesError }] = await Promise.all([
-        db.from('obras_orcamento_versoes').select('id,estado,modo_preco,taxa_iva_predefinida_id').eq('id', versionId).eq('workspace_id', workspaceId).eq('obra_id', obraId).single(),
+        db.from('obras_orcamento_versoes').select('id,estado,titulo,entidade_proponente,modo_preco,taxa_iva_predefinida_id').eq('id', versionId).eq('workspace_id', workspaceId).eq('obra_id', obraId).single(),
         db.from('obras_orcamento_linhas').select('id,ordem,descricao,tipo_linha,quantidade,unidade,preco_unitario,valor_global,desconto_tipo,desconto_valor,taxa_iva_id,modo_preco').eq('orcamento_versao_id', versionId).eq('workspace_id', workspaceId).eq('obra_id', obraId).order('ordem'),
       ]);
       if (versionError) throw versionError;
       if (linesError) throw linesError;
       setEditingBudgetId(budget.id); setEditingSourceState(version.estado);
-      setTitulo(budget.titulo ?? ''); setEntidade(budget.entidade_proponente ?? '');
+      setTitulo(version.titulo ?? budget.titulo ?? ''); setEntidade(version.entidade_proponente ?? '');
       setModo(version.modo_preco); setTaxaId(version.taxa_iva_predefinida_id ?? '');
       setLinhas((savedLines ?? []).map((line: any) => ({
         key: line.id, descricao: line.descricao, tipo: line.tipo_linha,
@@ -467,7 +467,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                     {canWrite && budget.versao?.estado === 'rascunho' && <Button size="sm" variant="outline" disabled={!approverQuery.data?.user_id || submitBudget.isPending} onClick={() => submitBudget.mutate(budget.id)}><Send className="mr-1 h-3.5 w-3.5" />Submeter</Button>}
                     {canWrite && budget.versao?.estado === 'pendente_aprovacao' && approverQuery.data?.user_id === currentUserQuery.data && <div className="flex flex-wrap items-center gap-2"><Input className="h-8 w-40" placeholder="Observação (opcional)" aria-label="Observação da decisão" id={`approval-note-${budget.id}`} value={decisionNotes[budget.id] ?? ''} onChange={(event) => setDecisionNotes((current) => ({ ...current, [budget.id]: event.target.value }))} /><Button size="sm" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'aprovado', observation: decisionNotes[budget.id] ?? '' })}><Check className="mr-1 h-3.5 w-3.5" />Aprovar</Button><Button size="sm" variant="destructive" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'rejeitado', observation: decisionNotes[budget.id] ?? '' })}><X className="mr-1 h-3.5 w-3.5" />Rejeitar</Button></div>}
                     {budget.aprovacao && <span className="text-xs text-muted-foreground">Decisão: {budget.aprovacao.estado}</span>}
-                    {budget.versoes?.length > 1 && <details className="w-full text-xs"><summary className="cursor-pointer text-muted-foreground">Histórico e comparação de versões ({budget.versoes.length})</summary><div className="mt-2 space-y-3 rounded-md bg-muted/40 p-3">{budget.versoes.slice().sort((a: any, b: any) => a.numero_versao - b.numero_versao).map((version: any, index: number, all: any[]) => <div key={version.id} className="space-y-1"><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">v{version.numero_versao} · {version.estado}</Badge><span>{money(version.total_com_iva)}</span>{budget.approved_version_id === version.id && <Badge>Última aprovada</Badge>}</div>{index > 0 && <ul className="list-disc space-y-1 pl-5 text-muted-foreground">{(compareBudgetVersions(all[index - 1], version).length ? compareBudgetVersions(all[index - 1], version) : ['Sem diferenças nos campos comparados.']).map((change: string, changeIndex: number) => <li key={changeIndex}>{change}</li>)}</ul>}</div>)}</div></details>}
+                    {budget.versoes?.length > 1 && <details className="w-full text-xs"><summary className="cursor-pointer text-muted-foreground">Histórico e comparação de versões ({budget.versoes.length})</summary><div className="mt-2 space-y-3 rounded-md bg-muted/40 p-3">{budget.versoes.slice().sort((a: any, b: any) => a.numero_versao - b.numero_versao).map((version: any, index: number, all: any[]) => <div key={version.id} className="space-y-1"><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">v{version.numero_versao} · {version.estado}</Badge><span>{money(version.total_com_iva)}</span>{budget.approved_version_id === version.id && <Badge>Última aprovada</Badge>}</div><div className="text-muted-foreground">{version.titulo ?? budget.titulo}{version.entidade_proponente ? ' · ' + version.entidade_proponente : ''}</div>{index > 0 && <ul className="list-disc space-y-1 pl-5 text-muted-foreground">{(compareBudgetVersions(all[index - 1], version).length ? compareBudgetVersions(all[index - 1], version) : ['Sem diferenças nos campos comparados.']).map((change: string, changeIndex: number) => <li key={changeIndex}>{change}</li>)}</ul>}</div>)}</div></details>}
                   </div>
                 </CardContent>
               </Card>
