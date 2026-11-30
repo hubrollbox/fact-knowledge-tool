@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(19);
+SELECT plan(20);
 
 SELECT has_column('public', 'obras_orcamento_versoes', 'titulo', 'Each budget version stores its own commercial title');
 SELECT has_column('public', 'obras_orcamento_versoes', 'entidade_proponente', 'Each budget version stores its own proponent');
