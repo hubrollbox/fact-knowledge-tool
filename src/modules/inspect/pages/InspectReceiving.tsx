@@ -45,6 +45,12 @@ function InspectReceivingWorkspace() {
   const [temperatureUnit, setTemperatureUnit] = useState('°C');
   const [condition, setCondition] = useState<'accepted' | 'rejected'>('accepted');
   const [rejectionReason, setRejectionReason] = useState('');
+  const [lotReceiptItemId, setLotReceiptItemId] = useState('');
+  const [internalLotCode, setInternalLotCode] = useState('');
+  const [supplierLotCode, setSupplierLotCode] = useState('');
+  const [lotExpiryDate, setLotExpiryDate] = useState('');
+  const [lotQuantity, setLotQuantity] = useState('');
+  const [lotNotes, setLotNotes] = useState('');
   const [busy, setBusy] = useState(false);
 
   const organisationQuery = useQuery({
@@ -130,12 +136,25 @@ function InspectReceivingWorkspace() {
     },
   });
 
+  const lotLinksQuery = useQuery({
+    queryKey: ['inspect-receiving-lot-links', selectedReceipt, items.map(item => item.id).join(',')],
+    enabled: !!selectedReceipt && items.length > 0,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_lot_receipt_items')
+        .select('id,receipt_item_id,quantity,unit_code,inspect_lots(internal_lot_code,supplier_lot_code,expiry_date,quantity,unit_code)')
+        .in('receipt_item_id', items.map(item => item.id));
+      if (error) throw error;
+      return (data ?? []) as Row[];
+    },
+  });
+
   const refresh = async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['inspect-receiving-suppliers', establishmentId] }),
       queryClient.invalidateQueries({ queryKey: ['inspect-receiving-products', establishmentId] }),
       queryClient.invalidateQueries({ queryKey: ['inspect-receiving-receipts', establishmentId] }),
       queryClient.invalidateQueries({ queryKey: ['inspect-receiving-items', selectedReceipt] }),
+      queryClient.invalidateQueries({ queryKey: ['inspect-receiving-lot-links', selectedReceipt] }),
     ]);
   };
   const run = async (action: () => Promise<void>, success: string) => {
@@ -201,6 +220,26 @@ function InspectReceivingWorkspace() {
       setQuantity(''); setTemperature(''); setRejectionReason('');
     }, 'Linha de recepção registada');
   };
+  const registerSupplierLot = (event: FormEvent) => {
+    event.preventDefault();
+    const item = items.find(row => row.id === lotReceiptItemId);
+    if (!item || !lotQuantity || !internalLotCode.trim()) return;
+    void run(async () => {
+      const { error } = await db.rpc('inspect_register_supplier_lot', {
+        _receipt_item_id: item.id,
+        _internal_lot_code: internalLotCode.trim(),
+        _supplier_lot_code: supplierLotCode.trim() || null,
+        _expiry_date: lotExpiryDate || null,
+        _quantity: Number(lotQuantity),
+        _unit_code: item.unit_code,
+        _notes: lotNotes.trim() || null,
+      });
+      if (error) throw error;
+      setLotReceiptItemId(''); setInternalLotCode(''); setSupplierLotCode('');
+      setLotExpiryDate(''); setLotQuantity(''); setLotNotes('');
+    }, 'Lote registado e associado à recepção');
+  };
+
   const finalizeReceipt = () => void run(async () => {
     const { error } = await db.rpc('inspect_finalize_receipt', { _receipt_id: selectedReceipt });
     if (error) throw error;
@@ -211,6 +250,8 @@ function InspectReceivingWorkspace() {
   const products = productsQuery.data ?? [];
   const receipts = receiptsQuery.data ?? [];
   const items = itemsQuery.data ?? [];
+  const lotLinks = lotLinksQuery.data ?? [];
+  const allocatedFor = (itemId: string) => lotLinks.filter(link => link.receipt_item_id === itemId).reduce((sum, link) => sum + Number(link.quantity || 0), 0);
   const currentReceipt = receipts.find(receipt => receipt.id === selectedReceipt);
   const canFinalize = items.length > 0 && items.every(item => item.condition_status === 'accepted' || item.condition_status === 'rejected');
   const statusLabel: Record<string, string> = { pending_review: 'Em revisão', accepted: 'Aceite', partially_accepted: 'Parcialmente aceite', rejected: 'Rejeitada' };
@@ -300,9 +341,39 @@ function InspectReceivingWorkspace() {
                 </form>
               )}
               {selectedReceipt && itemsQuery.isLoading && <Loader2 className="h-5 w-5 animate-spin" />}
-              {selectedReceipt && <div className="divide-y">{items.map(item => <div key={item.id} className="flex flex-wrap items-start justify-between gap-2 py-3"><div><p className="font-medium">{item.inspect_food_products?.name || 'Produto'}</p><p className="text-xs text-muted-foreground">{item.quantity ?? 'Quantidade não indicada'} {item.unit_code || ''}{item.temperature_value !== null ? ' · ' + item.temperature_value + ' ' + item.temperature_unit : ''}</p>{item.rejection_reason && <p className="text-xs text-destructive">Motivo: {item.rejection_reason}</p>}</div><Badge variant={item.condition_status === 'rejected' ? 'destructive' : 'secondary'}>{item.condition_status === 'accepted' ? 'Aceite' : item.condition_status === 'rejected' ? 'Rejeitado' : 'Pendente'}</Badge></div>)}{items.length === 0 && <p className="py-3 text-sm text-muted-foreground">Ainda não foram registados artigos.</p>}</div>}
+              {selectedReceipt && <div className="divide-y">{items.map(item => {
+                const linked = lotLinks.filter(link => link.receipt_item_id === item.id);
+                const allocated = allocatedFor(item.id);
+                const remaining = item.quantity === null ? 0 : Math.max(0, Number(item.quantity) - allocated);
+                const canRegisterLot = canReceive && item.condition_status === 'accepted'
+                  && currentReceipt && ['accepted', 'partially_accepted'].includes(currentReceipt.overall_status)
+                  && !!item.quantity && !!item.unit_code && remaining > 0;
+                return <div key={item.id} className="space-y-2 py-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div><p className="font-medium">{item.inspect_food_products?.name || 'Produto'}</p><p className="text-xs text-muted-foreground">{item.quantity ?? 'Quantidade não indicada'} {item.unit_code || ''}{item.temperature_value !== null ? ' · ' + item.temperature_value + ' ' + item.temperature_unit : ''}</p>{item.rejection_reason && <p className="text-xs text-destructive">Motivo: {item.rejection_reason}</p>}</div>
+                    <Badge variant={item.condition_status === 'rejected' ? 'destructive' : 'secondary'}>{item.condition_status === 'accepted' ? 'Aceite' : item.condition_status === 'rejected' ? 'Rejeitado' : 'Pendente'}</Badge>
+                  </div>
+                  {linked.map(link => <div key={link.id} className="rounded-md bg-muted/40 px-3 py-2 text-xs">
+                    <p className="font-medium">Lote interno: {link.inspect_lots?.internal_lot_code}</p>
+                    <p className="text-muted-foreground">Lote fornecedor: {link.inspect_lots?.supplier_lot_code || 'Não indicado'} · Quantidade: {link.quantity} {link.unit_code}{link.inspect_lots?.expiry_date ? ' · Validade: ' + link.inspect_lots.expiry_date : ''}</p>
+                  </div>)}
+                  {canRegisterLot && <div className="space-y-2">
+                    <p className="text-xs text-muted-foreground">Quantidade ainda sem lote: {remaining} {item.unit_code}</p>
+                    {lotReceiptItemId === item.id ? <form onSubmit={registerSupplierLot} className="grid gap-2 rounded-md border p-3 sm:grid-cols-2">
+                      <div className="space-y-1"><Label htmlFor={'lot-internal-' + item.id}>Código interno</Label><Input id={'lot-internal-' + item.id} value={internalLotCode} onChange={e => setInternalLotCode(e.target.value)} minLength={1} maxLength={100} required /></div>
+                      <div className="space-y-1"><Label htmlFor={'lot-supplier-' + item.id}>Lote do fornecedor</Label><Input id={'lot-supplier-' + item.id} value={supplierLotCode} onChange={e => setSupplierLotCode(e.target.value)} maxLength={100} /></div>
+                      <div className="space-y-1"><Label htmlFor={'lot-expiry-' + item.id}>Validade (opcional)</Label><Input id={'lot-expiry-' + item.id} type="date" value={lotExpiryDate} onChange={e => setLotExpiryDate(e.target.value)} /></div>
+                      <div className="space-y-1"><Label htmlFor={'lot-quantity-' + item.id}>Quantidade ({item.unit_code})</Label><Input id={'lot-quantity-' + item.id} type="number" min="0.001" max={remaining} step="0.001" value={lotQuantity} onChange={e => setLotQuantity(e.target.value)} required /></div>
+                      <div className="space-y-1 sm:col-span-2"><Label htmlFor={'lot-notes-' + item.id}>Observações (opcional)</Label><Input id={'lot-notes-' + item.id} value={lotNotes} onChange={e => setLotNotes(e.target.value)} maxLength={2000} /></div>
+                      <div className="flex gap-2 sm:col-span-2"><Button type="submit" disabled={busy || Number(lotQuantity) <= 0 || Number(lotQuantity) > remaining || !internalLotCode.trim()}>Registar lote</Button><Button type="button" variant="outline" onClick={() => setLotReceiptItemId('')}>Cancelar</Button></div>
+                    </form> : <Button type="button" variant="outline" size="sm" onClick={() => { setLotReceiptItemId(item.id); setLotQuantity(String(remaining)); }}><Plus className="mr-2 h-4 w-4" />Associar lote de fornecedor</Button>}
+                  </div>}
+                  {item.condition_status === 'accepted' && currentReceipt && ['accepted', 'partially_accepted'].includes(currentReceipt.overall_status) && (!item.quantity || !item.unit_code) && <p className="text-xs text-muted-foreground">Para registar lotes, esta linha necessita de quantidade e unidade definidas na recepção.</p>}
+                </div>;
+              })}{items.length === 0 && <p className="py-3 text-sm text-muted-foreground">Ainda não foram registados artigos.</p>}</div>}
               {selectedReceipt && currentReceipt?.overall_status === 'pending_review' && canReceive && <div className="border-t pt-4"><p className="mb-2 text-xs text-muted-foreground">A finalização é definitiva. Confirme que todos os artigos estão classificados.</p><Button onClick={finalizeReceipt} disabled={busy || !canFinalize}>Finalizar recepção</Button></div>}
               {selectedReceipt && currentReceipt && currentReceipt.overall_status !== 'pending_review' && <div className="rounded-md border bg-muted/30 p-3"><p className="font-medium">Recepção finalizada</p><p className="text-sm text-muted-foreground">{statusLabel[currentReceipt.overall_status]}. O registo é imutável; a decisão ficou guardada no histórico.</p></div>}
+              {lotLinksQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os lotes associados às linhas.</p>}
               {itemsQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os artigos desta recepção.</p>}
             </CardContent></Card>
           </div>
