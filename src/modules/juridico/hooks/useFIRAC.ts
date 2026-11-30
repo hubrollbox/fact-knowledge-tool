@@ -79,7 +79,7 @@ export function useCreateFacto(processoId: string) {
   });
 }
 
-export function useDeleteFacto(processoId: string) {export function useUpdateFacto(processoId: string) {
+export function useUpdateFacto(processoId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, changes }: { id: string; changes: Partial<Pick<FactoRecord, 'descricao' | 'estado' | 'data_facto' | 'origem' | 'notas'>> }) => {
@@ -93,7 +93,7 @@ export function useDeleteFacto(processoId: string) {export function useUpdateFac
   });
 }
 
-
+export function useDeleteFacto(processoId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
@@ -221,7 +221,7 @@ export function useCreateQuestao(processoId: string) {
   });
 }
 
-export function useQuestaoFactos(processoId: string) {export function useUpdateQuestao(processoId: string) {
+export function useUpdateQuestao(processoId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, changes }: { id: string; changes: Partial<Pick<QuestaoRecord, 'titulo' | 'pergunta' | 'ordem' | 'estado' | 'notas'>> }) => {
@@ -235,7 +235,7 @@ export function useQuestaoFactos(processoId: string) {export function useUpdateQ
   });
 }
 
-
+export function useQuestaoFactos(processoId: string) {
   return useQuery({
     queryKey: ['juridico_questoes_factos', processoId],
     queryFn: async () => {
@@ -304,7 +304,7 @@ export function useCreateFonte(processoId: string) {
   });
 }
 
-export function useQuestaoFontes(processoId: string) {export function useUpdateFonte(processoId: string) {
+export function useUpdateFonte(processoId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, changes }: { id: string; changes: Partial<Pick<FonteRecord, 'tipo' | 'titulo' | 'entidade' | 'referencia' | 'jurisdicao' | 'url_origem' | 'data_fonte' | 'versao' | 'notas' | 'documento_id'>> }) => {
@@ -318,7 +318,7 @@ export function useQuestaoFontes(processoId: string) {export function useUpdateF
   });
 }
 
-
+export function useQuestaoFontes(processoId: string) {
   return useQuery({
     queryKey: ['juridico_questoes_fontes', processoId],
     queryFn: async () => {
@@ -388,7 +388,7 @@ export function useCreateAplicacao(processoId: string) {
   });
 }
 
-export function useAplicacaoFactos(processoId: string) {export function useUpdateAplicacao(processoId: string) {
+export function useUpdateAplicacao(processoId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, changes }: { id: string; changes: Partial<Pick<AplicacaoRecord, 'raciocinio' | 'argumentos_favoraveis' | 'argumentos_contrarios' | 'pressupostos' | 'lacunas'>> }) => {
@@ -402,7 +402,7 @@ export function useAplicacaoFactos(processoId: string) {export function useUpdat
   });
 }
 
-
+export function useAplicacaoFactos(processoId: string) {
   return useQuery({
     queryKey: ['juridico_aplicacoes_factos', processoId],
     queryFn: async () => {
