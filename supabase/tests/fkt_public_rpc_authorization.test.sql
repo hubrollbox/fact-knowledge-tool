@@ -171,10 +171,10 @@ SELECT lives_ok(
  'A RPC Lex permite criar uma versão a um membro editor'
 );
 SELECT lives_ok(
- $ SELECT public.emitir_relatorio_visita(
+ $$ SELECT public.emitir_relatorio_visita(
    'd1331000-0000-4000-8000-000000000001',
    '{"visita_id":"d1331000-0000-4000-8000-000000000001","obra_id":"c1331000-0000-4000-8000-000000000001","schema_version":1}'::jsonb
- ) $,
+ ) $$,
  'A RPC de relatórios permite emitir a um membro editor'
 );
 SELECT is(
