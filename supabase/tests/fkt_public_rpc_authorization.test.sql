@@ -69,7 +69,7 @@ SELECT public.create_juridico_conclusao_version(
  NULL,NULL,'Conclusão de teste','rascunho'
 );
 
-SELECT plan(14);
+SELECT plan(18);
 
 -- An outsider cannot use a valid dossier ID to create an application in another user's dossier.
 SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000004',true);
@@ -171,16 +171,49 @@ SELECT lives_ok(
  'A RPC Lex permite criar uma versão a um membro editor'
 );
 SELECT lives_ok(
- $$ SELECT public.emitir_relatorio_visita(
+ $ SELECT public.emitir_relatorio_visita(
    'd1331000-0000-4000-8000-000000000001',
    '{"visita_id":"d1331000-0000-4000-8000-000000000001","obra_id":"c1331000-0000-4000-8000-000000000001","schema_version":1}'::jsonb
- ) $$,
+ ) $,
  'A RPC de relatórios permite emitir a um membro editor'
+);
+SELECT is(
+  public.sincronizar_alertas_obras_acoes(),
+  1,
+  'A sincronização cria um alerta para o editor autorizado responsável pela acção'
 );
 
 RESET ROLE;
+SELECT is(
+  (SELECT count(*) FROM public.alertas
+   WHERE workspace_id='b1331000-0000-4000-8000-000000000001'
+     AND user_id='a1331000-0000-4000-8000-000000000002'
+     AND referencia_id='c1331000-0000-4000-8000-000000000003'
+     AND tipo='acao_atrasada'),
+  1::bigint,
+  'O alerta fica associado exclusivamente ao utilizador responsável'
+);
 
--- A former member must not receive overdue-action alerts after access is revoked.
+-- Another workspace member must not receive an alert for an action assigned to the editor.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000003',true);
+SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000003","role":"authenticated"}',true);
+SELECT is(
+  public.sincronizar_alertas_obras_acoes(),
+  0,
+  'A sincronização não cria alertas para outro membro não responsável'
+);
+RESET ROLE;
+SELECT is(
+  (SELECT count(*) FROM public.alertas
+   WHERE workspace_id='b1331000-0000-4000-8000-000000000001'
+     AND user_id='a1331000-0000-4000-8000-000000000003'
+     AND referencia_id='c1331000-0000-4000-8000-000000000003'),
+  0::bigint,
+  'O membro não responsável não recebe o alerta do editor'
+);
+
+-- A former member must not receive new overdue-action alerts after access is revoked.
 DELETE FROM public.workspace_members
 WHERE workspace_id='b1331000-0000-4000-8000-000000000001'
   AND user_id='a1331000-0000-4000-8000-000000000002';
@@ -199,8 +232,8 @@ SELECT is(
      AND user_id='a1331000-0000-4000-8000-000000000002'
      AND referencia_id='c1331000-0000-4000-8000-000000000003'
      AND tipo IN ('acao_atrasada','acao_prazo_proximo')),
-  0::bigint,
-  'Nenhum alerta de prazo é persistido após revogação do acesso'
+  1::bigint,
+  'A revogação impede novos alertas e preserva apenas o alerta criado enquanto o acesso era válido'
 );
 SELECT * FROM finish();
 ROLLBACK;
