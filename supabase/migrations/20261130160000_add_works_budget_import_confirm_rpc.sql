@@ -44,6 +44,9 @@ BEGIN
      OR NOT private.obras_can_write(p_workspace_id) THEN
     RAISE EXCEPTION 'Sem permissão para confirmar importações nesta obra' USING ERRCODE = '42501';
   END IF;
+  IF p_linhas IS NULL OR jsonb_typeof(p_linhas) <> 'array' OR jsonb_array_length(p_linhas) = 0 THEN
+    RAISE EXCEPTION 'A importação tem de conter pelo menos uma linha válida' USING ERRCODE = '22023';
+  END IF;
   IF p_dados_extraidos IS NULL OR jsonb_typeof(p_dados_extraidos) <> 'object'
      OR p_relatorio_validacao IS NULL OR jsonb_typeof(p_relatorio_validacao) <> 'object' THEN
     RAISE EXCEPTION 'Os dados extraídos e o relatório de validação têm de ser objectos JSON' USING ERRCODE = '22023';
@@ -124,7 +127,7 @@ BEGIN
       AND l.ordem = v_line_order;
 
     IF v_source_subtotal IS NOT NULL THEN
-      IF v_source_vat_mode NOT IN ('com_iva', 'sem_iva') THEN
+      IF v_source_vat_mode IS NULL OR v_source_vat_mode NOT IN ('com_iva', 'sem_iva') THEN
         RAISE EXCEPTION 'A linha % tem subtotal de origem sem modo de IVA confirmado' , v_line_order + 1 USING ERRCODE = '22023';
       END IF;
       IF abs(round(v_source_subtotal, 2) - round(
