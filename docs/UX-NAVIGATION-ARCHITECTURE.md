@@ -1,0 +1,104 @@
+# FKT — Arquitectura de navegação mobile first
+
+Estado: implementação integrada na PR #264; validação automatizada concluída; revisão visual em dispositivos reais pendente.
+Âmbito: FKT Core, Works, Lex, Vet, Dev e Inspect.
+Princípio: simplificar a navegação sem remover funcionalidades nem alterar permissões ou regras de negócio.
+
+## 1. Objectivos
+
+- Dar prioridade à utilização em telemóveis.
+- Manter uma lógica de navegação comum em todos os módulos.
+- Tornar as tarefas frequentes acessíveis com poucos toques.
+- Reduzir opções simultâneas, menus aninhados e duplicação de acessos.
+- Preservar a navegação por teclado, acessibilidade e utilização em computador.
+- Manter as funcionalidades existentes acessíveis através de uma área «Mais».
+
+## 2. Modelo comum
+
+### Mobile
+
+Barra fixa inferior com até quatro destinos:
+1. **Início** — FKT Core, rota `/dashboard`.
+2. **Área principal do módulo** — rota principal do módulo activo.
+3. **Atalho operacional** — apenas quando existe uma segunda área frequente e uma rota própria já implementada.
+4. **Mais** — abre o painel de navegação secundária.
+
+A barra respeita a safe area do dispositivo e o conteúdo reserva espaço inferior para não ficar tapado. Quando um módulo não tem segundo destino operacional claro, não se inventa um.
+
+### Painel «Mais»
+
+Concentra opções transversais e secundárias:
+- Dossiers, Conhecimento e Gestão.
+- Formulários, quando o módulo activo é Works.
+- Módulos, Analytics e Ajuda e suporte.
+- Perfil, preferência de tema e terminar sessão.
+
+O painel fecha ao seleccionar um destino, tocar fora ou premir Escape. O foco entra no painel, fica contido durante a navegação por teclado e regressa ao botão de abertura quando fecha.
+
+### Desktop
+
+- Barra lateral única, com os mesmos destinos e hierarquia do mobile.
+- A barra pode ser recolhida; os itens mantêm texto acessível.
+- O cabeçalho mantém identificação contextual, pesquisa global e alertas.
+- A selecção de workspace surge no cabeçalho quando existem várias opções acessíveis.
+
+## 3. Mapeamento por módulo
+
+| Área | Destino principal | Atalho operacional mobile |
+|---|---|---|
+| Core | `/dashboard` | Nenhum |
+| Works | `/obras` | `/obras/acoes` |
+| Lex | `/juridico` | Nenhum |
+| Vet | `/canil` | `/canil/agenda` |
+| Dev | `/dev` | Nenhum |
+| Inspect | `/inspect` | Nenhum |
+
+Formulários Works fica em «Mais». Não são promovidas a destinos permanentes páginas de detalhe, criação ou relatórios.
+
+## 4. Regras de comportamento
+
+- «Início» regressa sempre ao FKT Core.
+- O destino principal regressa ao dashboard/lista do módulo activo.
+- A navegação activa reflecte dashboards e sub-rotas.
+- Não se altera o módulo activo por abrir o painel ou consultar uma opção.
+- As rotas protegidas e permissões existentes mantêm-se inalteradas.
+- Não existe navegação inferior exclusiva de Works: o padrão é comum aos módulos.
+- Não são apresentados atalhos para módulos indisponíveis no workspace.
+
+## 5. Contentores e espaçamento
+
+O `AppLayout` autenticado é o contentor comum. As páginas que já são apresentadas dentro deste shell não devem duplicar o padding exterior. Páginas públicas mantêm o seu próprio espaçamento e estrutura. O rodapé institucional permanece no fluxo do conteúdo.
+
+## 6. Critérios de aceitação
+
+1. A mesma arquitectura de navegação em Core, Works, Lex, Vet, Dev e Inspect.
+2. Em mobile, no máximo quatro destinos inferiores, sem duplicação de barras.
+3. Em desktop, uma única navegação lateral coerente.
+4. Todas as funcionalidades e rotas existentes continuam acessíveis.
+5. O estado activo é correcto em dashboards, listas e sub-rotas.
+6. O painel «Mais» fecha com Escape, clique fora e navegação.
+7. Nenhum conteúdo fica tapado pela barra inferior ou safe area.
+8. Sem scroll horizontal a 320 px, salvo componentes cujo conteúdo o exija explicitamente.
+9. Pesquisa, alertas, perfil, alteração de workspace, tema e logout continuam funcionais.
+10. Sem alterações a permissões, RLS, dados, activação de módulos ou lógica de negócio.
+
+## 7. Validação e limitações conhecidas
+
+- CI inicial concluído com sucesso (run `46433744702`) e nova execução após os ajustes Inspect também aprovada (run `46437032896`).
+- Supabase Database Tests concluídos com sucesso (runs `46433744735` e `46437032796`), incluindo rebuild local das migrações e pgTAP.
+- A falha histórica de permissão em `inspect_organisations` não se reproduziu; não foram alargadas permissões.
+- O deployment Vercel foi bloqueado pela quota diária gratuita da conta (`api-deployments-free-per-day`), não por erro de compilação.
+- Continua pendente a revisão visual manual em larguras de 320, 375, 390 e 430 px e desktop.
+- Nenhuma alteração foi aplicada à base de dados remota.
+
+## 8. Sequência de implementação concluída
+
+1. Configuração única de navegação por módulo baseada nas rotas existentes.
+2. Refactorização de `AppLayout` para usar a mesma hierarquia em desktop e mobile.
+3. Remoção da barra inferior exclusiva de Works.
+4. Painel «Mais» com comportamento de teclado e foco.
+5. Harmonização de contentores e espaçamentos em Core, Inspect e Ajuda/Suporte.
+6. Adaptação de pesquisa e alertas a ecrãs estreitos.
+7. Execução de CI e testes de base de dados.
+
+A revisão visual em dispositivos reais continua pendente e não deve ser declarada concluída sem essa verificação.

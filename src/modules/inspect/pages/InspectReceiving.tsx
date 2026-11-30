@@ -259,7 +259,7 @@ function InspectReceivingWorkspace() {
   if (moduloSlug !== 'inspect') return <div className="mx-auto max-w-3xl p-8"><h1 className="text-xl font-semibold">Recepção alimentar</h1><p className="mt-2 text-sm text-muted-foreground">Esta área só está disponível quando o módulo Inspect está activo no workspace.</p><Button asChild className="mt-4" variant="outline"><Link to="/modulos">Ver módulos</Link></Button></div>;
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-8">
+    <div className="w-full space-y-6">
       <div className="space-y-2">
         <Button variant="ghost" size="sm" asChild><Link to="/inspect"><ArrowLeft className="mr-2 h-4 w-4" />Voltar à carteira</Link></Button>
         <p className="text-sm font-medium text-muted-foreground">FKT Inspect</p>

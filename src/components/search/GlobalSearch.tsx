@@ -144,7 +144,7 @@ export function GlobalSearch() {
 
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)} className="gap-2 text-muted-foreground">
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)} aria-label="Pesquisar" className="gap-2 text-muted-foreground">
         <Search className="h-4 w-4" />
         <span className="hidden sm:inline">Pesquisar</span>
         <kbd className="hidden rounded border bg-muted px-1.5 py-0.5 text-[10px] sm:inline">Ctrl K</kbd>

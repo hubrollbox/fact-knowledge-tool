@@ -370,7 +370,7 @@ function HACCPPlanEditor() {
   if (!establishment) return <p className="p-8">Estabelecimento não encontrado ou sem acesso.</p>;
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-8">
+    <div className="mx-auto w-full max-w-7xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><Button variant="ghost" size="sm" asChild><Link to={`/inspect/estabelecimento/${establishmentId}`}><ArrowLeft className="mr-2 h-4 w-4" />Voltar ao estabelecimento</Link></Button><p className="mt-3 text-sm text-muted-foreground">FKT Inspect · HACCP</p><h1 className="text-2xl font-semibold">Planos de segurança alimentar</h1><p className="text-sm text-muted-foreground">{establishment.display_name}</p></div>
         <div className="rounded-md border px-3 py-2 text-sm"><span className="font-medium">Estado:</span> {selectedVersion?.status === 'draft' ? 'Rascunho editável' : selectedVersion?.status ?? 'Sem versão seleccionada'}</div>

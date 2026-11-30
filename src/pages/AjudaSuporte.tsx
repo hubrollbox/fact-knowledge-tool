@@ -249,7 +249,7 @@ export default function AjudaSuporte() {
   if (loading) return <div className="flex min-h-[50vh] items-center justify-center text-sm text-muted-foreground">A carregar Ajuda e Suporte…</div>;
 
   const page = (
-    <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-8">
+    <div className={"mx-auto w-full max-w-7xl space-y-6 " + (user ? "" : "p-4 md:p-8")}>
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="mb-2 flex items-center gap-2 text-sm text-muted-foreground"><LifeBuoy className="h-4 w-4" /> FKT · Área comum</div>
