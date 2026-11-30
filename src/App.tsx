@@ -128,14 +128,14 @@ const App = () => (
             <Route path="/dev/projecto/:id" element={<ProtectedRoute module="dev"><AppLayout><ProjectoDetail /></AppLayout></ProtectedRoute>} />
             <Route path="/dev/adr/novo" element={<ProtectedRoute module="dev"><AppLayout><NovoADR /></AppLayout></ProtectedRoute>} />
             <Route path="/obras" element={<ProtectedRoute module="obras"><AppLayout><ObrasDashboard /></AppLayout></ProtectedRoute>} />
-            <Route path="/inspect" element={<InspectDashboard />} />
-            <Route path="/inspect/rastreabilidade" element={<InspectTraceability />} />
-            <Route path="/inspect/recepcao" element={<InspectReceiving />} />
-            <Route path="/inspect/transformacao" element={<InspectLotTransformation />} />
-            <Route path="/inspect/estabelecimento/:establishmentId" element={<InspectEstablishmentSetup />} />
-            <Route path="/inspect/estabelecimento/:establishmentId/haccp" element={<InspectHaccpPlanEditor />} />
-            <Route path="/inspect/estabelecimento/:establishmentId/controlos" element={<InspectMonitoring />} />
-            <Route path="/inspect/estabelecimento/:establishmentId/higienizacao" element={<InspectCleaning />} />
+            <Route path="/inspect" element={<ProtectedRoute module="inspect"><InspectDashboard /></ProtectedRoute>} />
+            <Route path="/inspect/rastreabilidade" element={<ProtectedRoute module="inspect"><InspectTraceability /></ProtectedRoute>} />
+            <Route path="/inspect/recepcao" element={<ProtectedRoute module="inspect"><InspectReceiving /></ProtectedRoute>} />
+            <Route path="/inspect/transformacao" element={<ProtectedRoute module="inspect"><InspectLotTransformation /></ProtectedRoute>} />
+            <Route path="/inspect/estabelecimento/:establishmentId" element={<ProtectedRoute module="inspect"><InspectEstablishmentSetup /></ProtectedRoute>} />
+            <Route path="/inspect/estabelecimento/:establishmentId/haccp" element={<ProtectedRoute module="inspect"><InspectHaccpPlanEditor /></ProtectedRoute>} />
+            <Route path="/inspect/estabelecimento/:establishmentId/controlos" element={<ProtectedRoute module="inspect"><InspectMonitoring /></ProtectedRoute>} />
+            <Route path="/inspect/estabelecimento/:establishmentId/higienizacao" element={<ProtectedRoute module="inspect"><InspectCleaning /></ProtectedRoute>} />
             <Route path="/obras/nova" element={<ProtectedRoute module="obras"><AppLayout><NovaObra /></AppLayout></ProtectedRoute>} />
             <Route path="/obras/acoes" element={<ProtectedRoute module="obras"><AppLayout><FilaAcoes /></AppLayout></ProtectedRoute>} />
             <Route path="/obras/formularios" element={<ProtectedRoute module="obras"><AppLayout><FormTemplatesListPage /></AppLayout></ProtectedRoute>} />
