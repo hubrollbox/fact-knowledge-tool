@@ -76,12 +76,12 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000001',true);
 SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 SELECT lives_ok(
- $ SELECT public.create_application_with_factos(
+ $$ SELECT public.create_application_with_factos(
    'f1331000-0000-4000-8000-000000000001',
    '01331000-0000-4000-8000-000000000001',
    '02331000-0000-4000-8000-000000000001',
    'Aplicação criada pelo proprietário','pro',ARRAY['03331000-0000-4000-8000-000000000001']::uuid[]
- ) $,
+ ) $$,
  'A RPC de aplicações permite ao proprietário usar factos do próprio dossier'
 );
 RESET ROLE;
