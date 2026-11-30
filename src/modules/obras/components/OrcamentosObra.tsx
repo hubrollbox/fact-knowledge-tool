@@ -365,7 +365,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       ]);
       if (versionError) throw versionError;
       if (linesError) throw linesError;
-      setEditingBudgetId(budget.id); setEditingSourceState(version.estado);
+      setEditingBudgetId(budget.id); setEditingSourceState(version.estado); setTipoOrcamento('inicial');
       setTitulo(version.titulo ?? budget.titulo ?? ''); setEntidade(version.entidade_proponente ?? '');
       setModo(version.modo_preco); setTaxaId(version.taxa_iva_predefinida_id ?? '');
       setLinhas((savedLines ?? []).map((line: any) => ({
@@ -382,7 +382,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
     }
   };
   const cancelBudgetEdit = () => {
-    setEditingBudgetId(null); setEditingSourceState(null);
+    setEditingBudgetId(null); setEditingSourceState(null); setTipoOrcamento('inicial');
     setTitulo(''); setEntidade(''); setTaxaId(''); setModo('sem_iva'); setLinhas([novaLinha()]);
   };
 
