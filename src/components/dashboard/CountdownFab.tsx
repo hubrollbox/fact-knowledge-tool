@@ -89,12 +89,12 @@ export function CountdownFab({ className, contentSide = 'top' }: CountdownFabPro
         <PopoverContent align="end" side={contentSide} className="w-80 p-0">
           <div className="flex items-center justify-between border-b px-4 py-3">
             <h3 className="text-sm font-semibold">Countdowns</h3>
-            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setShowForm(f => !f)}>
+            {canWrite && <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setShowForm(f => !f)}>
               {showForm ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-            </Button>
+            </Button>}
           </div>
 
-          {showForm && (
+          {showForm && canWrite && (
             <div className="border-b p-4 space-y-3">
               <div className="space-y-1">
                 <Label className="text-xs">Título</Label>
@@ -120,14 +120,14 @@ export function CountdownFab({ className, contentSide = 'top' }: CountdownFabPro
                     <p className="text-sm font-medium truncate">{event.title}</p>
                     <p className="text-xs text-muted-foreground">{timeLeft(event.target_date)}</p>
                   </div>
-                  <Button
+                  {canWrite && <Button
                     variant="ghost"
                     size="icon"
                     className="h-7 w-7 opacity-0 group-hover:opacity-100 text-destructive"
                     onClick={() => remove(event.id)}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
+                  </Button>}
                 </div>
               ))
             )}
