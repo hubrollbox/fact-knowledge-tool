@@ -258,3 +258,8 @@ A listagem de orçamentos apresenta base tributável, IVA e total com IVA. A dis
 ### 10.5 Pré-visualização e PDF A4 — PR #267
 
 Foi criada a rota protegida `/obras/:id/orcamentos/:budgetId/versao/:versionId/relatorio`. O relatório permite consultar e imprimir cada versão, incluindo versões anteriores, com identificação da obra/orçamento, linhas, preços, descontos, IVA, totais, discriminação por taxa e decisão registada. Usa a folha A4 já existente no FKT Works e a função de impressão do navegador para guardar em PDF. PR #267 integrada no commit `0bbb57aaec01ac0d22461a35a195ba99c3fe8894`; CI run `46441778241` e Supabase Database Tests run `46441778239` aprovados. Sem alterações à BD remota.
+
+
+### 10.6 Duplicação para orçamento alternativo — PR #268
+
+A acção «Duplicar alternativa» cria um novo orçamento independente do tipo `alternativo`, copiando a versão actual e as suas linhas, referências, rubricas, quantidades, unidades, preços/verbas, descontos e taxas/modos de IVA. A criação usa a RPC autenticada `works_create_budget`; o orçamento original, versões e aprovações não são alterados. PR #268 integrada no commit `d7e10faab2fe401ac5b2f8a7d8d8681f1bdf482d`; CI run `46442479486` e Supabase Database Tests run `46442479831` aprovados. Sem alterações à BD remota.
