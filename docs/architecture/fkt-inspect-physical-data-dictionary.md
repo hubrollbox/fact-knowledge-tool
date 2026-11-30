@@ -187,7 +187,7 @@ Transformação/preparação que gera lote interno:
 ### 6.8 `inspect_lot_events` — implementação física actual
 A tabela real já integrada na `main` tem `inspect_organisation_id`, `establishment_id`, `lot_id`, `event_type`, `event_at`, `actor_id` e `payload jsonb`, com FK composta para o lote. O histórico é append-only, com trigger que rejeita UPDATE/DELETE e sem escrita directa concedida a `authenticated`.
 
-Tipos automáticos actuais: `created`, `status_changed`, `receipt_linked`, `transformation_recorded`, `transformation_input_linked`. A migração `20261130033000_fkt_inspect_lot_operation_events.sql` acrescenta `used`, `returned` e `discarded`, criados exclusivamente pela RPC `inspect_record_lot_operation`.
+Tipos automáticos actuais: `created`, `status_changed`, `receipt_linked`, `transformation_recorded`, `transformation_input_linked` e `package_opened`. A migração `20261130033000_fkt_inspect_lot_operation_events.sql` acrescenta `used`, `returned` e `discarded`, criados exclusivamente pela RPC `inspect_record_lot_operation`.
 - A RPC valida sessão, membership, papel, estado activo do lote, motivo e par opcional quantidade/unidade. `used` admite `manager`, `haccp_responsible` e `staff`; `returned` e `discarded` exigem `manager` ou `haccp_responsible`.
 - `returned` só se aplica a lote de fornecedor e regista a devolução à origem identificada no lote.
 - Estes eventos não alteram quantidade, saldo ou estado do lote. Não são um livro de stock.
