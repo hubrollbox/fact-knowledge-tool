@@ -11,12 +11,21 @@ import { Loader2, ShieldCheck, Users, History, LogOut } from 'lucide-react';
 
 type GlobalAdmin = { user_id: string; email: string; created_at: string; created_by: string | null; note: string | null };
 type AuditEntry = { id: string; actor_email: string; action: string; target_email: string; note: string | null; created_at: string };
+type VatRate = { id: string; pais: string; regiao: string; codigo: string; designacao: string; taxa: number; vigente_desde: string; vigente_ate: string | null; activa: boolean; created_at: string };
+type VatRateAudit = { id: string; taxa_id: string; actor_user_id: string | null; actor_email: string; action: 'created' | 'activated' | 'deactivated'; previous_data: unknown; new_data: unknown; created_at: string };
 
 export default function GlobalAdminConsole() {
   const { user, loading: authLoading, signOut } = useAuth();
   const qc = useQueryClient();
   const [email, setEmail] = useState('');
   const [note, setNote] = useState('');
+  const [vatPais, setVatPais] = useState('PT');
+  const [vatRegiao, setVatRegiao] = useState('');
+  const [vatCodigo, setVatCodigo] = useState('');
+  const [vatDesignacao, setVatDesignacao] = useState('');
+  const [vatTaxa, setVatTaxa] = useState('');
+  const [vatInicio, setVatInicio] = useState('');
+  const [vatFim, setVatFim] = useState('');
 
   const access = useQuery({
     queryKey: ['global-admin-access', user?.id],
@@ -49,6 +58,35 @@ export default function GlobalAdminConsole() {
     },
   });
 
+  const vatRates = useQuery({
+    queryKey: ['global-admin-vat-rates'],
+    enabled: access.data === true,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('obras_taxas_iva')
+        .select('id, pais, regiao, codigo, designacao, taxa, vigente_desde, vigente_ate, activa, created_at')
+        .order('pais', { ascending: true })
+        .order('regiao', { ascending: true })
+        .order('vigente_desde', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as VatRate[];
+    },
+  });
+
+  const vatAudit = useQuery({
+    queryKey: ['global-admin-vat-audit'],
+    enabled: access.data === true,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('obras_taxas_iva_audit')
+        .select('id, taxa_id, actor_user_id, actor_email, action, previous_data, new_data, created_at')
+        .order('created_at', { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      return (data ?? []) as VatRateAudit[];
+    },
+  });
+
   const overview = useQuery({
     queryKey: ['global-admin-overview'],
     enabled: access.data === true,
@@ -67,6 +105,7 @@ export default function GlobalAdminConsole() {
       qc.invalidateQueries({ queryKey: ['global-admin-list'] }),
       qc.invalidateQueries({ queryKey: ['global-admin-audit'] }),
       qc.invalidateQueries({ queryKey: ['global-admin-overview'] }),
+      qc.invalidateQueries({ queryKey: ['global-admin-vat-rates'] }),
     ]);
   };
 
@@ -86,6 +125,44 @@ export default function GlobalAdminConsole() {
     },
     onSuccess: async () => { toast.success('Administrador Global removido.'); await refresh(); },
     onError: (error: Error) => toast.error(error.message || 'Não foi possível remover o administrador.'),
+  });
+
+  const addVatRate = useMutation({
+    mutationFn: async () => {
+      const rate = Number(vatTaxa);
+      if (!Number.isFinite(rate) || rate < 0 || rate > 100) throw new Error('A taxa tem de estar entre 0 e 100.');
+      if (vatFim && vatFim < vatInicio) throw new Error('A data final não pode anteceder a data inicial.');
+      const { error } = await supabase.from('obras_taxas_iva').insert({
+        pais: vatPais.trim().toUpperCase(),
+        regiao: vatRegiao.trim(),
+        codigo: vatCodigo.trim(),
+        designacao: vatDesignacao.trim(),
+        taxa: rate,
+        vigente_desde: vatInicio,
+        vigente_ate: vatFim || null,
+        activa: true,
+        created_by: user!.id,
+      });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      toast.success('Taxa de IVA registada.');
+      setVatCodigo(''); setVatDesignacao(''); setVatTaxa(''); setVatRegiao(''); setVatInicio(''); setVatFim('');
+      await qc.invalidateQueries({ queryKey: ['global-admin-vat-rates'] });
+    },
+    onError: (error: Error) => toast.error(error.message || 'Não foi possível registar a taxa.'),
+  });
+
+  const toggleVatRate = useMutation({
+    mutationFn: async ({ id, active }: { id: string; active: boolean }) => {
+      const { error } = await supabase.from('obras_taxas_iva').update({ activa: active }).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      toast.success('Estado da taxa actualizado.');
+      await qc.invalidateQueries({ queryKey: ['global-admin-vat-rates'] });
+    },
+    onError: (error: Error) => toast.error(error.message || 'Não foi possível alterar o estado da taxa.'),
   });
 
   const isCurrentAdmin = useMemo(() => admins.data?.some(a => a.user_id === user?.id) ?? false, [admins.data, user?.id]);
@@ -156,6 +233,49 @@ export default function GlobalAdminConsole() {
               </div>
             )}
             {isCurrentAdmin && <p className="text-xs text-muted-foreground">Sessão autenticada como Administrador Global.</p>}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader><CardTitle className="flex items-center gap-2">Taxas de IVA — FKT Works</CardTitle></CardHeader>
+          <CardContent className="space-y-5">
+            <p className="text-sm text-muted-foreground">Configuração por país, região e período de vigência. Introduza apenas taxas confirmadas em fonte oficial. Os registos não são apagados; podem ser desactivados.</p>
+            <form className="grid gap-3 md:grid-cols-2 lg:grid-cols-4" onSubmit={e => { e.preventDefault(); if (vatFim && vatFim < vatInicio) { toast.error('A data final não pode anteceder a data inicial.'); return; } addVatRate.mutate(); }}>
+              <div className="space-y-1"><label className="text-sm font-medium" htmlFor="vat-country">País (ISO 2)</label><Input id="vat-country" required minLength={2} maxLength={2} value={vatPais} onChange={e => setVatPais(e.target.value.toUpperCase())} /></div>
+              <div className="space-y-1"><label className="text-sm font-medium" htmlFor="vat-region">Região</label><Input id="vat-region" maxLength={80} placeholder="Ex.: Continente" value={vatRegiao} onChange={e => setVatRegiao(e.target.value)} /></div>
+              <div className="space-y-1"><label className="text-sm font-medium" htmlFor="vat-code">Código</label><Input id="vat-code" required maxLength={40} value={vatCodigo} onChange={e => setVatCodigo(e.target.value)} /></div>
+              <div className="space-y-1"><label className="text-sm font-medium" htmlFor="vat-name">Designação</label><Input id="vat-name" required maxLength={120} value={vatDesignacao} onChange={e => setVatDesignacao(e.target.value)} /></div>
+              <div className="space-y-1"><label className="text-sm font-medium" htmlFor="vat-rate">Taxa (%)</label><Input id="vat-rate" type="number" required min="0" max="100" step="0.0001" value={vatTaxa} onChange={e => setVatTaxa(e.target.value)} /></div>
+              <div className="space-y-1"><label className="text-sm font-medium" htmlFor="vat-from">Vigente desde</label><Input id="vat-from" type="date" required value={vatInicio} onChange={e => setVatInicio(e.target.value)} /></div>
+              <div className="space-y-1"><label className="text-sm font-medium" htmlFor="vat-until">Vigente até (opcional)</label><Input id="vat-until" type="date" value={vatFim} onChange={e => setVatFim(e.target.value)} /></div>
+              <div className="flex items-end"><Button type="submit" disabled={addVatRate.isPending || !vatPais.trim() || !vatCodigo.trim() || !vatDesignacao.trim() || !vatTaxa || !vatInicio} className="w-full">{addVatRate.isPending ? 'A registar…' : 'Registar taxa'}</Button></div>
+            </form>
+            {vatRates.isLoading ? <p className="text-sm text-muted-foreground">A carregar taxas…</p> : vatRates.error ? <p className="text-sm text-destructive">Não foi possível carregar as taxas de IVA.</p> : (vatRates.data ?? []).length === 0 ? <p className="rounded-md border p-4 text-sm text-muted-foreground">Ainda não existem taxas configuradas. A criação de orçamentos que exija IVA continuará bloqueada até existir uma taxa activa e vigente.</p> : (
+              <div className="overflow-x-auto rounded-md border"><table className="w-full text-sm">
+                <thead className="bg-muted/50 text-left"><tr><th className="p-3">Jurisdição</th><th className="p-3">Código / designação</th><th className="p-3">Taxa</th><th className="p-3">Vigência</th><th className="p-3">Estado</th><th className="p-3">Acção</th></tr></thead>
+                <tbody className="divide-y">{vatRates.data?.map(rate => <tr key={rate.id}>
+                  <td className="p-3">{rate.pais}{rate.regiao ? ` · ${rate.regiao}` : ''}</td>
+                  <td className="p-3"><span className="font-medium">{rate.codigo}</span><br /><span className="text-muted-foreground">{rate.designacao}</span></td>
+                  <td className="p-3 whitespace-nowrap">{Number(rate.taxa).toLocaleString('pt-PT', { maximumFractionDigits: 4 })}%</td>
+                  <td className="p-3 whitespace-nowrap">{new Date(`${rate.vigente_desde}T00:00:00`).toLocaleDateString('pt-PT')} – {rate.vigente_ate ? new Date(`${rate.vigente_ate}T00:00:00`).toLocaleDateString('pt-PT') : 'Sem data final'}</td>
+                  <td className="p-3">{rate.activa ? 'Activa' : 'Inactiva'}</td>
+                  <td className="p-3"><Button size="sm" variant="outline" disabled={toggleVatRate.isPending} onClick={() => toggleVatRate.mutate({ id: rate.id, active: !rate.activa })}>{rate.activa ? 'Desactivar' : 'Activar'}</Button></td>
+                </tr>)}</tbody>
+              </table></div>
+            )}
+            <p className="text-xs text-muted-foreground">A desactivação preserva o registo e a respectiva referência histórica. Não se alteram automaticamente taxas já associadas a orçamentos.</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader><CardTitle className="flex items-center gap-2">Histórico imutável — taxas de IVA</CardTitle></CardHeader>
+          <CardContent>
+            {vatAudit.isLoading ? <p className="text-sm text-muted-foreground">A carregar histórico fiscal…</p> : vatAudit.error ? <p className="text-sm text-destructive">Não foi possível carregar o histórico fiscal.</p> : (vatAudit.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem alterações registadas às taxas.</p> : (
+              <div className="space-y-3">{vatAudit.data?.map(entry => <div key={entry.id} className="border-b pb-3 text-sm last:border-0">
+                <p className="font-medium">{entry.action === 'created' ? 'Taxa criada' : entry.action === 'activated' ? 'Taxa activada' : 'Taxa desactivada'}</p>
+                <p className="text-muted-foreground">Taxa {entry.taxa_id} · Por {entry.actor_email} · {new Date(entry.created_at).toLocaleString('pt-PT')}</p>
+                {entry.new_data && <pre className="mt-1 overflow-x-auto rounded bg-muted p-2 text-xs">{JSON.stringify(entry.new_data, null, 2)}</pre>}
+              </div>)}</div>
+            )}
+            <p className="mt-3 text-xs text-muted-foreground">Histórico append-only; os registos fiscais não podem ser eliminados nem ter os seus dados alterados. São apresentadas as 100 operações mais recentes.</p>
           </CardContent>
         </Card>
         <Card>
