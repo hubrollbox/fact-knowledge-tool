@@ -298,6 +298,7 @@ DECLARE
   v_line_id uuid;
   v_version_number integer;
   v_create_version boolean := false;
+  v_is_material boolean := true;
   v_item jsonb;
   v_line_order integer := 0;
   v_rate_id uuid;
@@ -519,15 +520,6 @@ BEGIN
     AND workspace_id = p_workspace_id
     AND obra_id = p_obra_id;
 
-  UPDATE public.obras_orcamentos
-  SET titulo = btrim(p_titulo),
-      entidade_proponente = NULLIF(btrim(p_entidade_proponente), ''),
-      current_version_id = v_version_id,
-      updated_at = clock_timestamp()
-  WHERE id = p_orcamento_id
-    AND workspace_id = p_workspace_id
-    AND obra_id = p_obra_id;
-
   v_after := jsonb_build_object(
     'titulo', btrim(p_titulo),
     'entidade_proponente', NULLIF(btrim(p_entidade_proponente), ''),
@@ -553,6 +545,29 @@ BEGIN
     ), '[]'::jsonb)
   );
 
+  v_is_material := private.works_budget_change_is_material(v_before, v_after)
+    OR v_previous.estado <> 'aprovado';
+
+  IF v_create_version AND NOT v_is_material THEN
+    UPDATE public.obras_orcamento_versoes
+    SET estado = 'aprovado',
+        aprovacao_herdada_de_versao_id = v_previous.id
+    WHERE id = v_version_id
+      AND orcamento_id = p_orcamento_id
+      AND workspace_id = p_workspace_id
+      AND obra_id = p_obra_id;
+  END IF;
+
+  UPDATE public.obras_orcamentos
+  SET titulo = btrim(p_titulo),
+      entidade_proponente = NULLIF(btrim(p_entidade_proponente), ''),
+      current_version_id = v_version_id,
+      approved_version_id = CASE WHEN v_create_version AND NOT v_is_material THEN v_version_id ELSE approved_version_id END,
+      updated_at = clock_timestamp()
+  WHERE id = p_orcamento_id
+    AND workspace_id = p_workspace_id
+    AND obra_id = p_obra_id;
+
   INSERT INTO public.obras_orcamento_eventos (
     orcamento_id, versao_id, workspace_id, obra_id,
     tipo_evento, actor_id, dados_anteriores, dados_novos, resumo
@@ -572,8 +587,12 @@ BEGIN
       tipo_evento, actor_id, dados_anteriores, dados_novos, resumo
     ) VALUES (
       p_orcamento_id, v_version_id, p_workspace_id, p_obra_id,
-      'alteracao_material', v_actor, v_before, v_after,
-      'Alteração tratada conservadoramente como material; é necessária nova aprovação'
+      CASE WHEN v_is_material THEN 'alteracao_material' ELSE 'alteracao_nao_material' END,
+      v_actor, v_before, v_after,
+      CASE WHEN v_is_material
+        THEN 'Alteração material; é necessária nova aprovação'
+        ELSE 'Alteração limitada a referência/rubrica interna; aprovação comercial anterior herdada sem nova decisão'
+      END
     );
   END IF;
 
