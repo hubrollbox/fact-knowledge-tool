@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Trash2, Loader2, FileText } from 'lucide-react';
+import { Plus, Trash2, Loader2, FileText, Send, Check, X, UserCheck } from 'lucide-react';
 
 type TaxRate = {
   id: string;
@@ -85,7 +85,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
     enabled: !!workspaceId && !!obraId,
     queryFn: async () => {
       const { data: budgets, error } = await db.from('obras_orcamentos')
-        .select('id,titulo,tipo,created_at,current_version_id')
+        .select('id,titulo,tipo,created_at,current_version_id,approved_version_id')
         .eq('workspace_id', workspaceId)
         .eq('obra_id', obraId)
         .order('created_at', { ascending: false });
@@ -99,8 +99,97 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
         .in('orcamento_id', ids);
       if (versionsError) throw versionsError;
       const byId = new Map((versions ?? []).map((version: any) => [version.id, version]));
-      return (budgets ?? []).map((budget: any) => ({ ...budget, versao: byId.get(budget.current_version_id) ?? null }));
+      const { data: approvals, error: approvalsError } = await db.from('obras_orcamento_aprovacoes')
+        .select('id,orcamento_id,versao_id,estado,decidido_por,decidido_em,observacao,created_at')
+        .eq('workspace_id', workspaceId).eq('obra_id', obraId).in('orcamento_id', ids)
+        .order('created_at', { ascending: false });
+      if (approvalsError) throw approvalsError;
+      const latestApproval = new Map<string, any>();
+      for (const approval of approvals ?? []) if (!latestApproval.has(approval.orcamento_id)) latestApproval.set(approval.orcamento_id, approval);
+      return (budgets ?? []).map((budget: any) => ({ ...budget, versao: byId.get(budget.current_version_id) ?? null, aprovacao: latestApproval.get(budget.id) ?? null }));
     },
+  });
+
+  const approverQuery = useQuery({
+    queryKey: ['works-budget-approver', workspaceId, obraId],
+    enabled: !!workspaceId && !!obraId,
+    queryFn: async () => {
+      const { data, error } = await db.from('obras_orcamento_aprovadores')
+        .select('user_id,assigned_at').eq('workspace_id', workspaceId).eq('obra_id', obraId).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const membersQuery = useQuery({
+    queryKey: ['works-budget-approver-members', workspaceId],
+    enabled: !!workspaceId && canWrite,
+    queryFn: async () => {
+      const { data, error } = await db.from('workspace_members')
+        .select('user_id,role').eq('workspace_id', workspaceId).in('role', ['admin', 'editor']).order('role');
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const currentUserQuery = useQuery({
+    queryKey: ['works-budget-current-user'],
+    queryFn: async () => {
+      const { data, error } = await supabase.auth.getUser();
+      if (error) throw error;
+      return data.user?.id ?? null;
+    },
+  });
+
+  const assignApprover = useMutation({
+    mutationFn: async (userId: string) => {
+      if (userId === '__none__') {
+        const { error } = await db.from('obras_orcamento_aprovadores').delete()
+          .eq('workspace_id', workspaceId).eq('obra_id', obraId);
+        if (error) throw error;
+        return;
+      }
+      const { error } = await db.from('obras_orcamento_aprovadores').upsert({
+        workspace_id: workspaceId, obra_id: obraId, user_id: userId,
+      }, { onConflict: 'obra_id' });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast({ title: 'Aprovador actualizado' });
+      void qc.invalidateQueries({ queryKey: ['works-budget-approver', workspaceId, obraId] });
+    },
+    onError: (error: Error) => toast({ title: 'Não foi possível actualizar o aprovador', description: error.message, variant: 'destructive' }),
+  });
+
+  const submitBudget = useMutation({
+    mutationFn: async (budgetId: string) => {
+      const { data, error } = await db.rpc('works_submit_budget', {
+        p_workspace_id: workspaceId, p_obra_id: obraId, p_orcamento_id: budgetId,
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      toast({ title: 'Orçamento submetido', description: 'O aprovador designado já pode decidir.' });
+      void qc.invalidateQueries({ queryKey: ['works-budgets', workspaceId, obraId] });
+    },
+    onError: (error: Error) => toast({ title: 'Não foi possível submeter', description: error.message, variant: 'destructive' }),
+  });
+
+  const decideBudget = useMutation({
+    mutationFn: async ({ budgetId, decision, observation }: { budgetId: string; decision: 'aprovado' | 'rejeitado'; observation: string }) => {
+      const { data, error } = await db.rpc('works_decide_budget', {
+        p_workspace_id: workspaceId, p_obra_id: obraId, p_orcamento_id: budgetId,
+        p_decisao: decision, p_observacao: observation.trim() || null,
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (_data, variables) => {
+      toast({ title: variables.decision === 'aprovado' ? 'Orçamento aprovado' : 'Orçamento rejeitado' });
+      void qc.invalidateQueries({ queryKey: ['works-budgets', workspaceId, obraId] });
+    },
+    onError: (error: Error) => toast({ title: 'Não foi possível registar a decisão', description: error.message, variant: 'destructive' }),
   });
 
   const selectedRate = useMemo(
@@ -165,8 +254,8 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
   const updateLine = (key: string, changes: Partial<BudgetLine>) =>
     setLinhas((current) => current.map((line) => line.key === key ? { ...line, ...changes } : line));
 
-  if (taxasQuery.isLoading || budgetsQuery.isLoading) return <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />;
-  if (taxasQuery.isError || budgetsQuery.isError) return <p className="text-sm text-destructive">Não foi possível carregar os dados de orçamentação. Confirme as permissões e tente novamente.</p>;
+  if (taxasQuery.isLoading || budgetsQuery.isLoading || approverQuery.isLoading || currentUserQuery.isLoading || (canWrite && membersQuery.isLoading)) return <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />;
+  if (taxasQuery.isError || budgetsQuery.isError || approverQuery.isError || currentUserQuery.isError || (canWrite && membersQuery.isError)) return <p className="text-sm text-destructive">Não foi possível carregar os dados de orçamentação. Confirme as permissões e tente novamente.</p>;
 
   const taxas = taxasQuery.data ?? [];
 
@@ -255,6 +344,27 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
         </Card>
       )}
 
+      <Card>
+        <CardHeader><CardTitle className="flex items-center gap-2 text-base"><UserCheck className="h-4 w-4" />Aprovação da obra</CardTitle></CardHeader>
+        <CardContent className="space-y-2">
+          {canWrite ? (
+            <>
+              <Label>Aprovador designado</Label>
+              <Select value={approverQuery.data?.user_id ?? '__none__'} onValueChange={(value) => assignApprover.mutate(value)} disabled={assignApprover.isPending}>
+                <SelectTrigger><SelectValue placeholder="Seleccione um membro com permissões de edição" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">Sem aprovador</SelectItem>
+                  {(membersQuery.data ?? []).map((member: any) => <SelectItem key={member.user_id} value={member.user_id}>{member.role === 'admin' ? 'Administrador' : 'Editor'} · {member.user_id.slice(0, 8)}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">Só são apresentados administradores e editores do mesmo espaço de trabalho. A permissão é novamente verificada no servidor quando a decisão é tomada.</p>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">Aprovador: {approverQuery.data?.user_id ? approverQuery.data.user_id.slice(0, 8) : 'Ainda não designado'}.</p>
+          )}
+        </CardContent>
+      </Card>
+
       <section className="space-y-3">
         <h3 className="text-sm font-semibold">Orçamentos desta obra</h3>
         {budgetsQuery.isFetching && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
@@ -270,6 +380,9 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant="outline">{budget.versao?.estado ?? 'Sem versão'}</Badge>
                     {budget.versao && <div className="text-right text-sm tabular-nums"><div className="font-semibold">{money(budget.versao.total_com_iva)}</div><div className="text-xs text-muted-foreground">IVA {money(budget.versao.total_iva)}</div></div>}
+                    {canWrite && budget.versao?.estado === 'rascunho' && <Button size="sm" variant="outline" disabled={!approverQuery.data?.user_id || submitBudget.isPending} onClick={() => submitBudget.mutate(budget.id)}><Send className="mr-1 h-3.5 w-3.5" />Submeter</Button>}
+                    {canWrite && budget.versao?.estado === 'pendente_aprovacao' && approverQuery.data?.user_id === currentUserQuery.data && <div className="flex flex-wrap items-center gap-2"><Input className="h-8 w-40" placeholder="Observação (opcional)" aria-label="Observação da decisão" id={`approval-note-${budget.id}`} onChange={(event) => { (window as any).__fktApprovalNotes ??= {}; (window as any).__fktApprovalNotes[budget.id] = event.target.value; }} /><Button size="sm" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'aprovado', observation: (window as any).__fktApprovalNotes?.[budget.id] ?? '' })}><Check className="mr-1 h-3.5 w-3.5" />Aprovar</Button><Button size="sm" variant="destructive" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'rejeitado', observation: (window as any).__fktApprovalNotes?.[budget.id] ?? '' })}><X className="mr-1 h-3.5 w-3.5" />Rejeitar</Button></div>}
+                    {budget.aprovacao && <span className="text-xs text-muted-foreground">Decisão: {budget.aprovacao.estado}</span>}
                   </div>
                 </CardContent>
               </Card>
