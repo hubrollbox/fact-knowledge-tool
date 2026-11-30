@@ -1,4 +1,13 @@
 -- FKT Dev: practical guidance verified against the current project and ADR screens.
+-- The ADR entry may already exist from the earlier platform FAQ seed.
+-- Update it by its stable key instead of letting NOT EXISTS leave stale unpublished content.
+UPDATE public.fkt_support_faq
+SET answer = 'Abra um projecto no FKT Dev, entre em «ADRs» e escolha «Novo ADR». Indique um título e registe o contexto, problema, alternativas, análise e decisão. Termine em «Guardar ADR». Só o título é obrigatório. O registo é criado com o estado «proposto» e fica associado ao projecto.',
+    is_published = true,
+    reviewed_at = now()
+WHERE module = 'dev'
+  AND question = 'Como registo uma decisão de arquitectura (ADR)?';
+
 INSERT INTO public.fkt_support_faq
   (module, category, question, answer, is_published, sort_order, reviewed_at)
 SELECT v.module, v.category, v.question, v.answer, true, v.sort_order, now()
