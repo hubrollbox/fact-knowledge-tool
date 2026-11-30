@@ -167,7 +167,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
       void queryClient.invalidateQueries({ queryKey: ['works-budget-imports', workspaceId, obraId] });
       toast({
         title: 'Ficheiro original arquivado',
-        description: 'O original ficou associado a um registo de importação. A leitura XLSX e a validação preliminar são locais; a confirmação e criação do orçamento continuam indisponíveis.',
+        description: 'O original ficou associado ao registo de importação. Reveja os dados e confirme explicitamente a criação do orçamento.',
       });
     },
     onError: (error: Error) => toast({
@@ -184,6 +184,8 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
       if (!budgetTitle.trim()) throw new Error('Indique o título do orçamento.');
       if (!vatRateId) throw new Error('Seleccione uma taxa de IVA vigente.');
       if (invalidRows.length) throw new Error('Corrija os erros de todas as linhas antes de confirmar.');
+      const mappedColumns = Object.values(columnMap).filter((value) => value !== undefined);
+      if (new Set(mappedColumns).size !== mappedColumns.length) throw new Error('A mesma coluna está associada a vários campos. Corrija o mapeamento.');
       const lines = validatedRows.map((row) => {
         const quantityLine = row.quantidade !== undefined && row.precoUnitario !== undefined && Boolean(row.unidade);
         const globalLine = !quantityLine && row.subtotal !== undefined;
@@ -250,7 +252,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
           type="file"
           accept=".xlsx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           required
-          disabled={upload.isPending || reading}
+          disabled={upload.isPending || reading || Boolean(importId)}
           onChange={(event) => void handleFileChange(event.target.files?.[0])}
         />
         <Button type="submit" size="sm" disabled={upload.isPending || reading || !selectedFile || Boolean(previewError) || Boolean(importId)}>
