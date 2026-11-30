@@ -22,6 +22,8 @@ type TaxRate = {
   vigente_ate: string | null;
 };
 
+type InternalCost = { key: string; categoria: 'materiais' | 'mao_de_obra' | 'equipamentos' | 'outros'; descricao: string; quantidade: string; unidade: string; custoUnitario: string; };
+
 type BudgetLine = {
   key: string;
   descricao: string;
@@ -36,6 +38,7 @@ type BudgetLine = {
   descontoValor: string;
   taxaId: string;
   modo: 'predefinido' | 'com_iva' | 'sem_iva';
+  custos: InternalCost[];
 };
 
 const novaLinha = (): BudgetLine => ({
@@ -50,6 +53,7 @@ const novaLinha = (): BudgetLine => ({
   descontoValor: '',
   taxaId: 'predefinida',
   modo: 'predefinido',
+  custos: [],
 });
 
 const db = supabase as any;
@@ -70,7 +74,8 @@ function buildBudgetLinesPayload(linhas: BudgetLine[]) {
       desconto_tipo: line.descontoTipo === 'nenhum' ? null : line.descontoTipo,
       desconto_valor: line.descontoTipo === 'nenhum' ? null : line.descontoValor,
       taxa_iva_id: line.taxaId === 'predefinida' ? null : line.taxaId,
-      modo_preco: line.modo === 'predefinido' ? null : line.modo };
+      modo_preco: line.modo === 'predefinido' ? null : line.modo,
+      custos: line.custos.map((cost) => ({ categoria: cost.categoria, descricao: cost.descricao.trim(), quantidade: cost.quantidade || null, unidade: cost.unidade.trim() || null, custo_unitario: cost.custoUnitario })) };
   });
 }
 function money(value: number | string | null | undefined) {
@@ -245,6 +250,19 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
     },
   });
 
+  const internalCostProfileQuery = useQuery({
+    queryKey: ['works-internal-cost-profile', workspaceId, obraId, currentUserQuery.data],
+    enabled: !!workspaceId && !!obraId && !!currentUserQuery.data && canWrite,
+    queryFn: async () => {
+      const { data, error } = await db.from('obras_perfis_profissionais')
+        .select('perfil').eq('workspace_id', workspaceId).eq('obra_id', obraId)
+        .eq('user_id', currentUserQuery.data).maybeSingle();
+      if (error) throw error;
+      return data?.perfil === 'empreiteiro';
+    },
+  });
+  const canManageInternalCosts = canWrite && internalCostProfileQuery.data === true;
+
   const notificationsQuery = useQuery({
     queryKey: ['works-budget-approval-notifications', workspaceId, obraId, currentUserQuery.data],
     enabled: !!workspaceId && !!obraId && !!currentUserQuery.data && approverQuery.data?.user_id === currentUserQuery.data,
@@ -358,6 +376,9 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
 
   const updateLine = (key: string, changes: Partial<BudgetLine>) =>
     setLinhas((current) => current.map((line) => line.key === key ? { ...line, ...changes } : line));
+  const updateInternalCost = (lineKey: string, costKey: string, changes: Partial<InternalCost>) =>
+    setLinhas((current) => current.map((line) => line.key === lineKey ? { ...line, custos: line.custos.map((cost) => cost.key === costKey ? { ...cost, ...changes } : cost) } : line));
+
 
   const saveBudgetVersion = useMutation({
     mutationFn: async () => {
@@ -392,6 +413,12 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       ]);
       if (versionError) throw versionError;
       if (linesError) throw linesError;
+      const costsResult = canManageInternalCosts && (savedLines ?? []).length
+        ? await db.from('obras_orcamento_custos').select('linha_id,categoria,descricao,quantidade,unidade,custo_unitario,ordem').eq('workspace_id', workspaceId).eq('obra_id', obraId).in('linha_id', (savedLines ?? []).map((line: any) => line.id)).order('ordem')
+        : { data: [], error: null };
+      if (costsResult.error) throw costsResult.error;
+      const costsByLine = new Map<string, any[]>();
+      for (const cost of costsResult.data ?? []) costsByLine.set(cost.linha_id, [...(costsByLine.get(cost.linha_id) ?? []), cost]);
       setEditingBudgetId(budget.id); setEditingSourceState(version.estado); setTipoOrcamento('inicial');
       setTitulo(version.titulo ?? budget.titulo ?? ''); setEntidade(version.entidade_proponente ?? '');
       setModo(version.modo_preco); setTaxaId(version.taxa_iva_predefinida_id ?? '');
@@ -402,6 +429,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
         valorGlobal: line.valor_global == null ? '' : String(line.valor_global),
         descontoTipo: line.desconto_tipo ?? 'nenhum', descontoValor: line.desconto_valor == null ? '' : String(line.desconto_valor),
         taxaId: line.taxa_iva_id ?? 'predefinida', modo: line.modo_preco ?? 'predefinido',
+        custos: (costsByLine.get(line.id) ?? []).map((cost: any) => ({ key: crypto.randomUUID(), categoria: cost.categoria, descricao: cost.descricao, quantidade: cost.quantidade == null ? '' : String(cost.quantidade), unidade: cost.unidade ?? '', custoUnitario: String(cost.custo_unitario) })),
       })));
       document.getElementById('budget-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch (error) {
@@ -423,6 +451,12 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       ]);
       if (versionError) throw versionError;
       if (linesError) throw linesError;
+      const costsResult = canManageInternalCosts && (savedLines ?? []).length
+        ? await db.from('obras_orcamento_custos').select('linha_id,categoria,descricao,quantidade,unidade,custo_unitario,ordem').eq('workspace_id', workspaceId).eq('obra_id', obraId).in('linha_id', (savedLines ?? []).map((line: any) => line.id)).order('ordem')
+        : { data: [], error: null };
+      if (costsResult.error) throw costsResult.error;
+      const costsByLine = new Map<string, any[]>();
+      for (const cost of costsResult.data ?? []) costsByLine.set(cost.linha_id, [...(costsByLine.get(cost.linha_id) ?? []), cost]);
       setEditingBudgetId(null); setEditingSourceState(null); setTipoOrcamento('alternativo');
       setTitulo((budget.titulo ?? 'Orçamento') + ' — alternativa');
       setEntidade(budget.entidade_proponente ?? '');
@@ -519,6 +553,19 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                         <div className="space-y-1.5"><Label>IVA desta linha</Label><Select value={line.taxaId} onValueChange={(value) => updateLine(line.key, { taxaId: value })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="predefinida">Usar taxa predefinida</SelectItem>{taxas.map((rate) => <SelectItem key={rate.id} value={rate.id}>{rate.designacao} · {Number(rate.taxa).toLocaleString('pt-PT')}%</SelectItem>)}</SelectContent></Select></div>
                         <div className="space-y-1.5"><Label>Modo de preço</Label><Select value={line.modo} onValueChange={(value: BudgetLine['modo']) => updateLine(line.key, { modo: value })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="predefinido">Usar modo predefinido</SelectItem><SelectItem value="sem_iva">Sem IVA</SelectItem><SelectItem value="com_iva">Com IVA incluído</SelectItem></SelectContent></Select></div>
                       </div>
+                      {canManageInternalCosts && (
+                        <div className="space-y-2 rounded-md border border-dashed p-3">
+                          <div className="flex items-center justify-between gap-2"><div><p className="text-sm font-medium">Custos internos</p><p className="text-xs text-muted-foreground">Privados do empreiteiro; não integram o orçamento comercial nem o PDF.</p></div>
+                            <Button type="button" size="sm" variant="outline" onClick={() => updateLine(line.key, { custos: [...line.custos, { key: crypto.randomUUID(), categoria: 'materiais', descricao: '', quantidade: '1', unidade: 'un', custoUnitario: '' }] })}><Plus className="mr-1 h-3.5 w-3.5" />Adicionar custo</Button></div>
+                          {line.custos.map((cost) => <div key={cost.key} className="grid gap-2 rounded-md bg-muted/30 p-2 sm:grid-cols-6">
+                            <Select value={cost.categoria} onValueChange={(value: InternalCost['categoria']) => updateInternalCost(line.key, cost.key, { categoria: value })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="materiais">Materiais</SelectItem><SelectItem value="mao_de_obra">Mão-de-obra</SelectItem><SelectItem value="equipamentos">Equipamentos</SelectItem><SelectItem value="outros">Outros</SelectItem></SelectContent></Select>
+                            <Input className="sm:col-span-2" placeholder="Descrição" value={cost.descricao} onChange={(event) => updateInternalCost(line.key, cost.key, { descricao: event.target.value })} maxLength={300} />
+                            <Input type="number" min="0.0001" step="0.0001" placeholder="Qtd." value={cost.quantidade} onChange={(event) => updateInternalCost(line.key, cost.key, { quantidade: event.target.value })} />
+                            <Input placeholder="Unidade" value={cost.unidade} onChange={(event) => updateInternalCost(line.key, cost.key, { unidade: event.target.value })} maxLength={24} />
+                            <div className="flex gap-1"><Input type="number" min="0" step="0.0001" placeholder="Custo unit. €" value={cost.custoUnitario} onChange={(event) => updateInternalCost(line.key, cost.key, { custoUnitario: event.target.value })} /><Button type="button" size="icon" variant="ghost" aria-label="Remover custo interno" onClick={() => updateLine(line.key, { custos: line.custos.filter((item) => item.key !== cost.key) })}><Trash2 className="h-4 w-4" /></Button></div>
+                          </div>)}
+                        </div>
+                      )}
                     </section>
                   ))}
                 </div>
