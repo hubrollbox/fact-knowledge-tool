@@ -1,9 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { FileUp, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/hooks/use-toast';
+import { extractXlsxPreview, type XlsxPreview } from '../utils/extractXlsxPreview';
 
 const BUCKET = 'obras-documentos';
 const MAX_SIZE = 25 * 1024 * 1024;
@@ -20,6 +22,25 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
   canWrite: boolean;
 }) {
   const queryClient = useQueryClient();
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<XlsxPreview | null>(null);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+  const [reading, setReading] = useState(false);
+
+  const handleFileChange = async (file?: File) => {
+    setSelectedFile(file ?? null);
+    setPreview(null);
+    setPreviewError(null);
+    if (!file || !file.name.toLowerCase().endsWith('.xlsx')) return;
+    setReading(true);
+    try {
+      setPreview(await extractXlsxPreview(file));
+    } catch (error) {
+      setPreviewError(error instanceof Error ? error.message : 'Não foi possível ler o XLSX.');
+    } finally {
+      setReading(false);
+    }
+  };
 
   const upload = useMutation({
     mutationFn: async (file: File) => {
@@ -121,22 +142,41 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
       </div>
       <form className="flex flex-col gap-2 sm:flex-row sm:items-center" onSubmit={(event) => {
         event.preventDefault();
-        const input = event.currentTarget.elements.namedItem('budget-import-file') as HTMLInputElement;
-        const file = input.files?.[0];
-        if (file) upload.mutate(file);
+        if (selectedFile && !reading && !previewError) upload.mutate(selectedFile);
       }}>
         <Input
           name="budget-import-file"
           type="file"
           accept=".xlsx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           required
-          disabled={upload.isPending}
+          disabled={upload.isPending || reading}
+          onChange={(event) => void handleFileChange(event.target.files?.[0])}
         />
-        <Button type="submit" size="sm" disabled={upload.isPending}>
+        <Button type="submit" size="sm" disabled={upload.isPending || reading || !selectedFile || Boolean(previewError)}>
           {upload.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileUp className="mr-2 h-4 w-4" />}
           {upload.isPending ? 'A arquivar…' : 'Arquivar original'}
         </Button>
       </form>
+      {reading && <p className="text-xs text-muted-foreground">A ler a primeira folha do Excel localmente…</p>}
+      {previewError && <p role="alert" className="text-xs text-destructive">{previewError}</p>}
+      {preview && (
+        <div className="space-y-2">
+          <p className="text-xs font-medium">Pré-visualização: {preview.sheetName} · {preview.rows.length} linhas</p>
+          <p className="text-xs text-muted-foreground">Apenas a primeira folha é apresentada. Confirme manualmente os dados; ainda não são convertidos em linhas de orçamento.</p>
+          {preview.truncated && <p className="text-xs text-amber-600">A pré-visualização foi limitada às primeiras 5 000 linhas.</p>}
+          <div className="max-h-64 overflow-auto rounded border">
+            <table className="w-full text-xs">
+              <tbody>{preview.rows.slice(0, 20).map((row, rowIndex) => (
+                <tr key={rowIndex} className="border-b last:border-0">
+                  <th className="sticky left-0 bg-muted px-2 py-1 text-left font-medium">{rowIndex + 1}</th>
+                  {row.slice(0, 12).map((value, cellIndex) => <td key={cellIndex} className="max-w-48 truncate px-2 py-1">{value}</td>)}
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+        </div>
+      )}
+      {selectedFile?.name.toLowerCase().endsWith('.pdf') && <p className="text-xs text-muted-foreground">A pré-visualização e extracção de texto PDF ainda não estão implementadas. O PDF será apenas arquivado.</p>}
     </section>
   );
 }
