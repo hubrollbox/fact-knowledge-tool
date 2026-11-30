@@ -248,3 +248,8 @@ Migração fonte: `supabase/migrations/20261130153000_add_works_budget_version_e
 Na PR #265, CI e Supabase Database Tests passaram no head `a8a32ac845539af3a16a1233f94f30e5c77bbe7b` (runs `46439975365` e `46439955674`). Os testes incluem rebuild integral das migrações e pgTAP.
 
 As migrações continuam apenas no repositório. **Não foram aplicadas à BD remota**; por isso, as novas operações de edição/versionamento só ficam disponíveis depois da aplicação controlada da migração. A interface mantém compatibilidade com a BD anterior, ocultando as acções novas enquanto as colunas da migração não existirem.
+
+
+### 10.4 Apresentação financeira no orçamento — PR #266
+
+A listagem de orçamentos apresenta base tributável, IVA e total com IVA. A discriminação por taxa agrega a base, o IVA e o total de cada grupo usando os valores persistidos por linha; o cliente não recalcula os preços. PR #266 integrada na `main` (commit `9e8ec77c06484817fac58949619c9d10fd68b4f8`), CI run `46440634018` e Supabase Database Tests run `46440634006` aprovados. Sem alterações à BD remota.
