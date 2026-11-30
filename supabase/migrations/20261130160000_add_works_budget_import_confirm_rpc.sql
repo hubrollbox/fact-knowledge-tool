@@ -25,6 +25,14 @@ DECLARE
   v_actor uuid := auth.uid();
   v_import public.obras_orcamento_importacoes%ROWTYPE;
   v_budget_id uuid;
+  v_line jsonb;
+  v_line_order integer := 0;
+  v_source_subtotal numeric;
+  v_source_vat_mode text;
+  v_source_vat_rate numeric;
+  v_actual_base numeric;
+  v_actual_gross numeric;
+  v_actual_rate numeric;
 BEGIN
   IF v_actor IS NULL THEN
     RAISE EXCEPTION 'Autenticação obrigatória' USING ERRCODE = '42501';
@@ -51,9 +59,6 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Registo de importação não encontrado nesta obra' USING ERRCODE = 'P0002';
   END IF;
-  IF v_import.imported_by <> v_actor THEN
-    RAISE EXCEPTION 'Só o utilizador que carregou o original pode confirmar esta importação' USING ERRCODE = '42501';
-  END IF;
   IF v_import.estado NOT IN ('recebido', 'extraido', 'em_validacao')
      OR v_import.orcamento_id IS NOT NULL
      OR v_import.orcamento_versao_id IS NOT NULL
@@ -66,6 +71,7 @@ BEGIN
 
   -- The existing budget RPC validates every line, resolves active VAT rates,
   -- calculates all totals server-side and writes the initial draft atomically.
+  -- Any reconciliation exception below rolls back this entire transaction.
   v_budget_id := private.works_create_budget(
     p_workspace_id,
     p_obra_id,
@@ -99,6 +105,41 @@ BEGIN
   WHERE id = p_importacao_id
     AND workspace_id = p_workspace_id
     AND obra_id = p_obra_id;
+
+  -- Reconcile source values against server-calculated results. Client-side
+  -- validation is advisory only and is never trusted for financial acceptance.
+  FOR v_line IN SELECT value FROM jsonb_array_elements(p_linhas)
+  LOOP
+    v_source_subtotal := NULLIF(v_line->>'subtotal_origem', '')::numeric;
+    v_source_vat_mode := NULLIF(v_line->>'modo_iva_origem', '');
+    v_source_vat_rate := NULLIF(v_line->>'taxa_iva_origem', '')::numeric;
+
+    SELECT l.base_tributavel, l.total_com_iva, l.taxa_iva
+    INTO v_actual_base, v_actual_gross, v_actual_rate
+    FROM public.obras_orcamento_linhas l
+    JOIN public.obras_orcamentos b ON b.current_version_id = l.orcamento_versao_id
+    WHERE b.id = v_budget_id
+      AND b.workspace_id = p_workspace_id
+      AND b.obra_id = p_obra_id
+      AND l.ordem = v_line_order;
+
+    IF v_source_subtotal IS NOT NULL THEN
+      IF v_source_vat_mode NOT IN ('com_iva', 'sem_iva') THEN
+        RAISE EXCEPTION 'A linha % tem subtotal de origem sem modo de IVA confirmado' , v_line_order + 1 USING ERRCODE = '22023';
+      END IF;
+      IF abs(round(v_source_subtotal, 2) - round(
+        CASE WHEN v_source_vat_mode = 'com_iva' THEN v_actual_gross ELSE v_actual_base END, 2
+      )) > 0.01 THEN
+        RAISE EXCEPTION 'Subtotal divergente na linha %: confirme ou corrija os valores antes de importar', v_line_order + 1 USING ERRCODE = '22023';
+      END IF;
+    END IF;
+
+    IF v_source_vat_rate IS NOT NULL AND abs(v_source_vat_rate - v_actual_rate) > 0.0001 THEN
+      RAISE EXCEPTION 'A taxa de IVA da linha % diverge da taxa seleccionada; resolva a divergência antes de importar', v_line_order + 1 USING ERRCODE = '22023';
+    END IF;
+
+    v_line_order := v_line_order + 1;
+  END LOOP;
 
   INSERT INTO public.obras_orcamento_eventos (
     orcamento_id, versao_id, workspace_id, obra_id,
