@@ -9,7 +9,7 @@ ALTER TABLE public.inspect_lot_events
  ADD CONSTRAINT inspect_lot_events_event_type_check
  CHECK(event_type IN (
   'created','status_changed','receipt_linked','transformation_recorded',
-  'transformation_input_linked','used','returned','discarded'
+  'transformation_input_linked','package_opened','used','returned','discarded'
  ));
 
 CREATE OR REPLACE FUNCTION public.inspect_record_lot_operation(
