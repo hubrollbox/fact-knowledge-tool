@@ -7090,6 +7090,63 @@ export type Database = {
         Args: { _conclusao_id: string; _notas?: string; _novo_estado: string }
         Returns: string
       }
+      works_create_measurement: {
+        Args: {
+          p_data_medicao: string
+          p_linhas: Json
+          p_observacao: string
+          p_obra_id: string
+          p_orcamento_id: string
+          p_periodo_fim: string
+          p_periodo_inicio: string
+          p_referencias: Json
+          p_versao_contratual_id: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
+      works_create_execution: {
+        Args: {
+          p_data_execucao: string
+          p_linhas: Json
+          p_observacao: string
+          p_obra_id: string
+          p_orcamento_id: string
+          p_periodo_fim: string
+          p_periodo_inicio: string
+          p_versao_contratual_id: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
+      works_decide_measurement: {
+        Args: {
+          p_decisao: string
+          p_medicao_id: string
+          p_observacao?: string
+          p_obra_id: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
+      works_decide_execution: {
+        Args: {
+          p_decisao: string
+          p_execucao_id: string
+          p_observacao?: string
+          p_obra_id: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
+      works_submit_measurement: {
+        Args: { p_medicao_id: string; p_obra_id: string; p_workspace_id: string }
+        Returns: string
+      }
+      works_submit_execution: {
+        Args: { p_execucao_id: string; p_obra_id: string; p_workspace_id: string }
+        Returns: string
+      }
       works_confirm_budget_import: {
         Args: {
           p_confirmacao_humana: boolean
