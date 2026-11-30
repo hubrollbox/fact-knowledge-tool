@@ -69,7 +69,7 @@ SELECT public.create_juridico_conclusao_version(
  NULL,NULL,'Conclusão de teste','rascunho'
 );
 
-SELECT plan(22);
+SELECT plan(23);
 
 -- The dossier owner can create an application with facts from that dossier.
 SET LOCAL ROLE authenticated;
@@ -207,6 +207,11 @@ SELECT ok(
    WHERE visita_id='d1331000-0000-4000-8000-000000000001'
    ORDER BY numero_versao DESC LIMIT 1),
   'O snapshot é gerado no servidor e não contém metadados de emissão fornecidos pelo cliente'
+);
+SELECT ok(
+  to_regprocedure('public.emitir_relatorio_visita(uuid)') IS NOT NULL
+  AND to_regprocedure('public.emitir_relatorio_visita(uuid,jsonb)') IS NULL,
+  'A RPC antiga que aceitava conteúdo do relatório do cliente deixou de estar exposta'
 );
 SELECT is(
   public.sincronizar_alertas_obras_acoes(),
