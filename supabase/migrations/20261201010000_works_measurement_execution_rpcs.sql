@@ -153,7 +153,7 @@ BEGIN
   IF v_actor IS NULL OR NOT private.obras_can_write(p_workspace_id) THEN
     RAISE EXCEPTION 'Autenticação e permissão de escrita na obra são obrigatórias' USING ERRCODE = '42501';
   END IF;
-  IF p_decisao NOT IN ('aprovada','rejeitada') THEN
+  IF p_decisao IS NULL OR p_decisao NOT IN ('aprovada','rejeitada') THEN
     RAISE EXCEPTION 'Decisão inválida' USING ERRCODE = '22023';
   END IF;
   SELECT p.perfil INTO v_profile FROM public.obras_perfis_profissionais p
@@ -310,7 +310,7 @@ BEGIN
   IF v_actor IS NULL OR NOT private.obras_can_write(p_workspace_id) THEN
     RAISE EXCEPTION 'Autenticação e permissão de escrita na obra são obrigatórias' USING ERRCODE = '42501';
   END IF;
-  IF p_decisao NOT IN ('confirmada','rejeitada') THEN
+  IF p_decisao IS NULL OR p_decisao NOT IN ('confirmada','rejeitada') THEN
     RAISE EXCEPTION 'Decisão inválida' USING ERRCODE = '22023';
   END IF;
   IF NOT EXISTS (
