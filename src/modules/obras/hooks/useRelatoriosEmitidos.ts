@@ -34,11 +34,10 @@ export function useRelatoriosEmitidos(visitaId?: string) {
 export function useEmitirRelatorioVisita(visitaId?: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (snapshot: Record<string, unknown>) => {
+    mutationFn: async () => {
       if (!visitaId) throw new Error('Visita não identificada');
       const { data, error } = await (supabase as any).rpc('emitir_relatorio_visita', {
         p_visita_id: visitaId,
-        p_snapshot: snapshot,
       }).single();
       if (error) throw error;
       return data as RelatorioEmitido;
