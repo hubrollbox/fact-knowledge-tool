@@ -27,6 +27,7 @@ type TimelineItem = {
   relatedDocumentIds?: string[];
   relatedFactIds?: string[];
   relatedSourceIds?: string[];
+  relatedDeadlineIds?: string[];
 };
 
 function parseTimelineDate(value: string) {
@@ -118,6 +119,8 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
       dateLabel: item.data_acto ? `Data do acto · Registado em ${formatTimelineDate(item.created_at)}` : 'Data de registo — data do acto não indicada',
       kind: 'acto', title: `${item.tipo}: ${item.titulo}`, detail: item.referencia ?? item.descricao,
       personIds: item.parte_id ? [item.parte_id] : [],
+      relatedDocumentIds: item.documento_id ? [item.documento_id] : [],
+      relatedDeadlineIds: item.prazo_id ? [item.prazo_id] : [],
     }));
     return [...factos, ...documentos, ...prazos, ...revisoes, ...actos]
       .map(item => ({ ...item, parsedDate: parseTimelineDate(item.date) }))
@@ -271,6 +274,13 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
                       <div className="flex flex-wrap gap-2">{item.relatedDocumentIds.map(id => (
                         <button key={id} type="button" className="text-xs text-primary underline" onClick={() => onNavigate('documentos', `documento-${id}`)}>
                           Abrir documento: {(documentosQuery.data ?? []).find(document => document.id === id)?.nome ?? 'Documento'}
+                        </button>
+                      ))}</div>
+                    ) : null}
+                    {onNavigate && item.relatedDeadlineIds?.length ? (
+                      <div className="flex flex-wrap gap-2">{item.relatedDeadlineIds.map(id => (
+                        <button key={id} type="button" className="text-xs text-primary underline" onClick={() => onNavigate('prazos', `prazo-${id}`)}>
+                          Abrir prazo: {(prazosQuery.data ?? []).find(deadline => deadline.id === id)?.descricao ?? 'Prazo associado'}
                         </button>
                       ))}</div>
                     ) : null}
