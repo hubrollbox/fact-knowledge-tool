@@ -406,6 +406,7 @@ export function ConclusoesTab({ processoId, onNavigate }: { processoId: string; 
   const [questaoId,setQuestaoId] = useState('');
   const [aplicacaoId,setAplicacaoId] = useState('');
   const [texto,setTexto] = useState('');
+  const [versioningFrom,setVersioningFrom] = useState<{ id: string; version: number } | null>(null);
   const [expandedComparison,setExpandedComparison] = useState<string | null>(null);
   const availableApplications=aplicacoes.filter(a=>!questaoId || a.questao_id===questaoId);
 
@@ -428,7 +429,7 @@ export function ConclusoesTab({ processoId, onNavigate }: { processoId: string; 
     try {
       await create.mutateAsync({questao_id:questaoId||null,aplicacao_id:aplicacaoId||null,texto});
       toast.success('Conclusão registada como rascunho');
-      setOpen(false);setQuestaoId('');setAplicacaoId('');setTexto('');
+      setOpen(false);setQuestaoId('');setAplicacaoId('');setTexto('');setVersioningFrom(null);
     } catch(error) {
       ErrorToast(error,'Não foi possível registar a conclusão');
     }
@@ -451,7 +452,7 @@ export function ConclusoesTab({ processoId, onNavigate }: { processoId: string; 
   return <Card>
     <CardHeader className="flex flex-row items-center justify-between">
       <CardTitle className="text-base">Conclusões</CardTitle>
-      <Button size="sm" onClick={()=>setOpen(true)}><Plus className="mr-1.5 h-4 w-4" />Nova conclusão</Button>
+      <Button size="sm" onClick={()=>{setVersioningFrom(null);setQuestaoId('');setAplicacaoId('');setTexto('');setOpen(true);}}><Plus className="mr-1.5 h-4 w-4" />Nova conclusão</Button>
     </CardHeader>
     <CardContent>
       {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : conclusoes.length===0 ? <EmptyState>As conclusões devem remeter para a questão e para a aplicação que as fundamenta. Cada nova versão começa como rascunho.</EmptyState> : (
@@ -484,7 +485,7 @@ export function ConclusoesTab({ processoId, onNavigate }: { processoId: string; 
                 <Badge>{stateLabels[currentState] ?? currentState}</Badge>
                 <span className="text-xs text-muted-foreground">{c.questao_id ? questoes.find(q=>q.id===c.questao_id)?.titulo ?? 'Questão' : 'Conclusão do processo'}</span>
               </div>
-              <AuthorMeta id={c.autor_id} />
+              <div className="flex items-center justify-between gap-2"><AuthorMeta id={c.autor_id} /><Button type="button" size="sm" variant="outline" onClick={()=>{setVersioningFrom({id:c.id,version:c.versao});setQuestaoId(c.questao_id ?? '');setAplicacaoId(c.aplicacao_id ?? '');setTexto(c.texto);setOpen(true);}}>Criar nova versão</Button></div>
               <p className="whitespace-pre-wrap text-sm">{c.texto}</p>
               {previousVersion && <div className="space-y-2">
                 <Button type="button" size="sm" variant="outline" onClick={()=>setExpandedComparison(expanded ? null : c.id)}>
@@ -575,7 +576,7 @@ export function ConclusoesTab({ processoId, onNavigate }: { processoId: string; 
     </CardContent>
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
-        <DialogHeader><DialogTitle>Nova conclusão</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{versioningFrom ? `Nova versão da conclusão v${versioningFrom.version}` : 'Nova conclusão'}</DialogTitle></DialogHeader>
         <form onSubmit={save} className="space-y-3">
           <div className="space-y-1"><Label>Questão (opcional)</Label><Select value={questaoId} onValueChange={v=>{setQuestaoId(v);setAplicacaoId('');}}><SelectTrigger><SelectValue placeholder="Conclusão geral do processo" /></SelectTrigger><SelectContent>{questoes.map(q=><SelectItem key={q.id} value={q.id}>{q.titulo}</SelectItem>)}</SelectContent></Select></div>
           <div className="space-y-1"><Label>Aplicação que fundamenta (opcional)</Label><Select value={aplicacaoId} onValueChange={setAplicacaoId} disabled={!questaoId}><SelectTrigger><SelectValue placeholder={questaoId?"Sem aplicação associada":"Seleccione primeiro a questão"} /></SelectTrigger><SelectContent>{availableApplications.map(a=><SelectItem key={a.id} value={a.id}>{questoes.find(q=>q.id===a.questao_id)?.titulo ?? 'Aplicação'}</SelectItem>)}</SelectContent></Select></div>
