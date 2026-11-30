@@ -413,7 +413,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       ]);
       if (versionError) throw versionError;
       if (linesError) throw linesError;
-      const costsResult = canManageInternalCosts && (savedLines ?? []).length
+      const costsResult = (savedLines ?? []).length
         ? await db.from('obras_orcamento_custos').select('linha_id,categoria,descricao,quantidade,unidade,custo_unitario,ordem').eq('workspace_id', workspaceId).eq('obra_id', obraId).in('linha_id', (savedLines ?? []).map((line: any) => line.id)).order('ordem')
         : { data: [], error: null };
       if (costsResult.error) throw costsResult.error;
@@ -468,6 +468,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
         valorGlobal: line.valor_global == null ? '' : String(line.valor_global),
         descontoTipo: line.desconto_tipo ?? 'nenhum', descontoValor: line.desconto_valor == null ? '' : String(line.desconto_valor),
         taxaId: line.taxa_iva_id ?? 'predefinida', modo: line.modo_preco ?? 'predefinido',
+        custos: (costsByLine.get(line.id) ?? []).map((cost: any) => ({ key: crypto.randomUUID(), categoria: cost.categoria, descricao: cost.descricao, quantidade: cost.quantidade == null ? '' : String(cost.quantidade), unidade: cost.unidade ?? '', custoUnitario: String(cost.custo_unitario) })),
       })));
       document.getElementById('budget-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch (error) {
@@ -476,8 +477,8 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
   };
 
 
-  if (taxasQuery.isLoading || budgetsQuery.isLoading || approverQuery.isLoading || currentUserQuery.isLoading || (canWrite && membersQuery.isLoading)) return <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />;
-  if (taxasQuery.isError || budgetsQuery.isError || approverQuery.isError || currentUserQuery.isError || (canWrite && membersQuery.isError)) return <p className="text-sm text-destructive">Não foi possível carregar os dados de orçamentação. Confirme as permissões e tente novamente.</p>;
+  if (taxasQuery.isLoading || budgetsQuery.isLoading || approverQuery.isLoading || currentUserQuery.isLoading || (canWrite && (membersQuery.isLoading || internalCostProfileQuery.isLoading))) return <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />;
+  if (taxasQuery.isError || budgetsQuery.isError || approverQuery.isError || currentUserQuery.isError || (canWrite && (membersQuery.isError || internalCostProfileQuery.isError))) return <p className="text-sm text-destructive">Não foi possível carregar os dados de orçamentação. Confirme as permissões e tente novamente.</p>;
 
   const taxas = taxasQuery.data ?? [];
 
