@@ -63,7 +63,7 @@ Campos principais:
 - `modo_preco`: com_iva ou sem_iva;
 - `taxa_iva_predefinida` e referência opcional à configuração de taxas;
 - `validade`, `prazo` e condições comerciais, se aplicáveis;
-- `moeda` (código ISO 4217; proposta inicial EUR, a confirmar);
+- `moeda` (código ISO 4217; exclusivamente `EUR` no MVP);
 - totais calculados: base tributável, IVA e total;
 - `created_by`, `created_at`, `submitted_at`.
 
@@ -72,7 +72,7 @@ Regras:
 - Alteração material gera nova versão derivada da anterior.
 - `approved_version_id` no orçamento continua a apontar para a última versão aprovada enquanto a versão seguinte aguarda decisão.
 - A versão anterior aprovada mantém-se consultável e comparável.
-- Alterações não materiais são registadas e não devem criar um pedido de aprovação desnecessário. A forma exacta de as representar (evento de auditoria ou nova versão não material) será fechada no contrato da RPC.
+- Alterações não materiais são registadas e não devem criar um pedido de aprovação desnecessário. A representação é feita por evento de auditoria append-only, sem criar uma nova versão nem exigir aprovação.
 
 ### 3.3 `obras_orcamento_linhas` — artigos/itens comerciais
 
@@ -149,7 +149,7 @@ Este perfil é contextual e não concede acesso por si só. A autorização exig
 - A tabela/configuração de taxas deve ser administrada centralmente, com país/região, código, taxa, vigência e estado. Não codificar taxas no frontend nem inferir taxas ausentes durante importação.
 - Guardar base tributável, IVA e total com IVA em cada linha e totais por versão.
 - Precisão decimal e arredondamento seguem a secção 7 de `fkt-works-budgeting-schema-audit.md`.
-- Não está decidido se o MVP suporta moedas além de EUR; não converter moedas automaticamente.
+- O MVP suporta exclusivamente `EUR`; não existe conversão cambial.
 
 ## 5. Integridade, RLS e operações
 
@@ -174,17 +174,18 @@ Este perfil é contextual e não concede acesso por si só. A autorização exig
 6. O responsável abre uma ligação directa, vê um resumo curto (campos alterados, valores anterior/novo, diferença no total) e escolhe **Aprovar alterações** ou **Rejeitar alterações**.
 7. A decisão fica registada sem apagar versões ou decisões anteriores.
 
-O fluxo não deve exigir formulário longo nem navegação por várias páginas. A configuração do aprovador e a possibilidade de aprovação por utilizador externo ainda precisam de decisão funcional.
+O fluxo não deve exigir formulário longo nem navegação por várias páginas. O aprovador é designado por obra e tem de pertencer ao mesmo workspace. A RPC valida a permissão de escrita no momento da decisão.
 
-## 7. Pontos que impedem fechar a migração
+## 7. Decisões de produto confirmadas
 
-1. **Colaboração externa:** a tabela `obras` pertence actualmente a um único `workspace_id`. O desenho acima cobre utilizadores membros desse workspace. Se o cliente/empreiteiro/fiscal de outra empresa tiver de entrar no FKT e aprovar directamente, é necessário decidir um modelo de partilha entre workspaces (não se resolve atribuindo apenas o perfil Fiscal).
-2. **Moeda:** confirmar se o MVP é exclusivamente EUR ou se deve aceitar outras moedas desde o início.
-3. **Aprovador:** definir quem pode aprovar (responsável designado na obra, owner/admin, ou membro com perfil Fiscal/Empreiteiro) e o fallback se não houver responsável.
-4. **Taxas:** confirmar a origem e o responsável pela manutenção da configuração de taxas, incluindo jurisdição e vigência.
+As decisões seguintes estão fechadas para o MVP e não devem voltar a ser tratadas como questões em aberto:
 
-Decisões do MVP confirmadas em 29-11-2026: sem colaboração entre workspaces; moeda exclusivamente EUR; um aprovador designado por obra, membro do workspace, com validação de permissão de escrita na RPC; taxas de IVA geridas pelo Administrador Global com jurisdição e vigência. A fundação SQL e testes estruturais estão propostos na PR de implementação. A primeira RPC transaccional de criação está implementada e os testes pgTAP passam em CI. As RPCs de edição/versionamento, submissão, aprovação e rejeição continuam por implementar.
+1. **Colaboração externa:** fora do MVP. Todos os intervenientes pertencem ao workspace da obra; não existe partilha entre workspaces nesta fase.
+2. **Moeda:** exclusivamente `EUR`; não há conversão cambial.
+3. **Aprovador:** um utilizador designado por obra, membro do mesmo workspace. A RPC valida novamente a permissão de escrita no momento da decisão.
+4. **Taxas de IVA:** mantidas pelo Administrador Global, com jurisdição e período de vigência.
 
+A fundação SQL e a primeira RPC transaccional de criação estão integradas na `main`. A RPC cria orçamento, primeira versão, linhas calculadas no servidor e evento de auditoria. As operações de edição/versionamento, submissão, aprovação e rejeição, bem como a interface, continuam por implementar. A migração não foi aplicada à base de dados remota.
 
 ## 8. Estado da implementação da fundação
 
