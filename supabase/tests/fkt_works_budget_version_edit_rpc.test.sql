@@ -4,7 +4,11 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(10);
+SELECT plan(13);
+
+SELECT has_column('public', 'obras_orcamento_versoes', 'titulo', 'Each budget version stores its own commercial title');
+SELECT has_column('public', 'obras_orcamento_versoes', 'entidade_proponente', 'Each budget version stores its own proponent');
+SELECT ok(EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'obras_orcamento_versoes_snapshot_header' AND NOT tgisinternal), 'Initial budget creation snapshots header fields into its first version');
 
 SELECT has_function('public', 'works_save_budget_version',
   ARRAY['uuid','uuid','uuid','text','text','text','uuid','jsonb'],
