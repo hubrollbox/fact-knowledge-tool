@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import type {
   ParteInsert, FactoInsert, QuestaoInsert, FonteInsert, AplicacaoInsert, ConclusaoInsert,
+  Facto as FactoRecord, Questao as QuestaoRecord, Fonte as FonteRecord, Aplicacao as AplicacaoRecord,
 } from '../types/juridico';
 
 function useWorkspaceId() {
@@ -72,6 +73,20 @@ export function useCreateFacto(processoId: string) {
       const { data, error } = await supabase.from('juridico_factos')
         .insert({ ...input, processo_id: processoId, workspace_id: workspaceId }).select().single();
       if (error) throw error;
+      return data;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['juridico_factos', processoId] }),
+  });
+}
+
+export function useUpdateFacto(processoId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, changes }: { id: string; changes: Partial<Pick<FactoRecord, 'descricao' | 'estado' | 'data_facto' | 'origem' | 'notas'>> }) => {
+      const { data, error } = await supabase.from('juridico_factos').update(changes)
+        .eq('id', id).eq('processo_id', processoId).select().maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('Não tem permissões para editar este facto');
       return data;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['juridico_factos', processoId] }),
@@ -206,6 +221,20 @@ export function useCreateQuestao(processoId: string) {
   });
 }
 
+export function useUpdateQuestao(processoId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, changes }: { id: string; changes: Partial<Pick<QuestaoRecord, 'titulo' | 'pergunta' | 'ordem' | 'estado' | 'notas'>> }) => {
+      const { data, error } = await supabase.from('juridico_questoes').update(changes)
+        .eq('id', id).eq('processo_id', processoId).select().maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('Não tem permissões para editar esta questão');
+      return data;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['juridico_questoes', processoId] }),
+  });
+}
+
 export function useQuestaoFactos(processoId: string) {
   return useQuery({
     queryKey: ['juridico_questoes_factos', processoId],
@@ -269,6 +298,20 @@ export function useCreateFonte(processoId: string) {
       const { data, error } = await supabase.from('juridico_fontes')
         .insert({ ...input, processo_id: processoId, workspace_id: workspaceId }).select().single();
       if (error) throw error;
+      return data;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['juridico_fontes', processoId] }),
+  });
+}
+
+export function useUpdateFonte(processoId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, changes }: { id: string; changes: Partial<Pick<FonteRecord, 'tipo' | 'titulo' | 'entidade' | 'referencia' | 'jurisdicao' | 'url_origem' | 'data_fonte' | 'versao' | 'notas' | 'documento_id'>> }) => {
+      const { data, error } = await supabase.from('juridico_fontes').update(changes)
+        .eq('id', id).eq('processo_id', processoId).select().maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('Não tem permissões para editar esta fonte');
       return data;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['juridico_fontes', processoId] }),
@@ -339,6 +382,20 @@ export function useCreateAplicacao(processoId: string) {
       const { data, error } = await supabase.from('juridico_aplicacoes')
         .insert({ ...input, processo_id: processoId, workspace_id: workspaceId }).select().single();
       if (error) throw error;
+      return data;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['juridico_aplicacoes', processoId] }),
+  });
+}
+
+export function useUpdateAplicacao(processoId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, changes }: { id: string; changes: Partial<Pick<AplicacaoRecord, 'raciocinio' | 'argumentos_favoraveis' | 'argumentos_contrarios' | 'pressupostos' | 'lacunas'>> }) => {
+      const { data, error } = await supabase.from('juridico_aplicacoes').update(changes)
+        .eq('id', id).eq('processo_id', processoId).select().maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('Não tem permissões para editar esta aplicação');
       return data;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['juridico_aplicacoes', processoId] }),
