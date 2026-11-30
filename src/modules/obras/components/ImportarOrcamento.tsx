@@ -4,6 +4,7 @@ import { FileUp, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
 import { extractXlsxPreview, type XlsxPreview } from '../utils/extractXlsxPreview';
 
@@ -15,6 +16,17 @@ const FORMATS = {
 } as const;
 
 type ImportFormat = keyof typeof FORMATS;
+type ImportField = 'descricao' | 'quantidade' | 'unidade' | 'preco_unitario' | 'subtotal' | 'rubrica' | 'modo_iva' | 'taxa_iva';
+const IMPORT_FIELDS: Array<{ key: ImportField; label: string }> = [
+  { key: 'descricao', label: 'Descrição' },
+  { key: 'quantidade', label: 'Quantidade' },
+  { key: 'unidade', label: 'Unidade' },
+  { key: 'preco_unitario', label: 'Preço unitário' },
+  { key: 'subtotal', label: 'Subtotal' },
+  { key: 'rubrica', label: 'Rubrica' },
+  { key: 'modo_iva', label: 'Modo de IVA (incluído/excluído)' },
+  { key: 'taxa_iva', label: 'Taxa de IVA' },
+];
 
 export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
   obraId: string;
@@ -26,11 +38,15 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
   const [preview, setPreview] = useState<XlsxPreview | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
+  const [headerRow, setHeaderRow] = useState(0);
+  const [columnMap, setColumnMap] = useState<Partial<Record<ImportField, string>>>({});
 
   const handleFileChange = async (file?: File) => {
     setSelectedFile(file ?? null);
     setPreview(null);
     setPreviewError(null);
+    setHeaderRow(0);
+    setColumnMap({});
     if (!file || !file.name.toLowerCase().endsWith('.xlsx')) return;
     setReading(true);
     try {
@@ -159,6 +175,60 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
       </form>
       {reading && <p className="text-xs text-muted-foreground">A ler a primeira folha do Excel localmente…</p>}
       {previewError && <p role="alert" className="text-xs text-destructive">{previewError}</p>}
+      {preview && (
+        <div className="space-y-3 rounded-md border p-3">
+          <div className="space-y-1">
+            <h4 className="text-sm font-semibold">Mapeamento manual de colunas</h4>
+            <p className="text-xs text-muted-foreground">Escolha a linha que contém os cabeçalhos e associe cada campo à coluna correspondente. Nenhuma taxa de IVA será inferida. O mapeamento ainda não grava linhas no orçamento.</p>
+          </div>
+          <div className="max-w-xs space-y-1">
+            <Label htmlFor="budget-import-header-row">Linha dos cabeçalhos</Label>
+            <select id="budget-import-header-row" className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" value={headerRow} onChange={(event) => setHeaderRow(Number(event.target.value))}>
+              {preview.rows.slice(0, 20).map((_, index) => <option key={index} value={index}>Linha {index + 1}</option>)}
+            </select>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {IMPORT_FIELDS.map((field) => {
+              const header = preview.rows[headerRow] ?? [];
+              return (
+                <div key={field.key} className="space-y-1">
+                  <Label htmlFor={`budget-map-${field.key}`}>{field.label}</Label>
+                  <select
+                    id={`budget-map-${field.key}`}
+                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                    value={columnMap[field.key] ?? ''}
+                    onChange={(event) => setColumnMap((current) => ({ ...current, [field.key]: event.target.value || undefined }))}
+                  >
+                    <option value="">Não associar</option>
+                    {Array.from({ length: Math.max(header.length, ...preview.rows.map((row) => row.length)) }, (_, index) => (
+                      <option key={index} value={String(index)}>Coluna {String.fromCharCode(65 + (index % 26))}{index >= 26 ? Math.floor(index / 26) : ''} — {header[index]?.trim() || 'sem cabeçalho'}</option>
+                    ))}
+                  </select>
+                </div>
+              );
+            })}
+          </div>
+          {(() => {
+            const mapped = Object.entries(columnMap).filter(([, value]) => value !== undefined).map(([key, value]) => ({ key, value }));
+            const duplicates = mapped.filter((item, index) => mapped.some((other, otherIndex) => other.value === item.value && otherIndex !== index));
+            const descriptionMapped = Boolean(columnMap.descricao);
+            return (
+              <div className="space-y-1 text-xs">
+                {duplicates.length > 0 && <p role="alert" className="text-destructive">A mesma coluna está associada a vários campos. Reveja o mapeamento.</p>}
+                {!descriptionMapped && <p className="text-amber-600">A descrição não está associada. Não será possível identificar linhas de orçamento.</p>}
+                {columnMap.taxa_iva && <p className="text-amber-600">A taxa indicada na origem será lida como texto/número; terá de ser validada contra as taxas disponíveis. Não será convertida automaticamente.</p>}
+                {!columnMap.taxa_iva && <p className="text-amber-600">A origem ainda não tem uma coluna de taxa de IVA associada. A taxa ficará por confirmar.</p>}
+                <p className="text-muted-foreground">Mapeamento em memória, sem gravação. Linhas de dados de exemplo:</p>
+                <div className="max-h-32 overflow-auto rounded border p-2">
+                  {preview.rows.slice(headerRow + 1, headerRow + 4).map((row, index) => (
+                    <p key={index}>Linha {headerRow + index + 2}: {columnMap.descricao ? row[Number(columnMap.descricao)] || '—' : 'Descrição por mapear'} · {columnMap.quantidade ? row[Number(columnMap.quantidade)] || '—' : 'Quantidade por mapear'} · {columnMap.preco_unitario ? row[Number(columnMap.preco_unitario)] || '—' : 'Preço por mapear'}</p>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
+        </div>
+      )}
       {preview && (
         <div className="space-y-2">
           <p className="text-xs font-medium">Pré-visualização: {preview.sheetName} · {preview.rows.length} linhas</p>
