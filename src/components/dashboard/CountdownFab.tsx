@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Timer, Plus, Trash2, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CountdownEvent } from './CountdownWidget';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { cn } from '@/lib/utils';
 
 function timeLeft(target: string) {
@@ -26,21 +27,23 @@ type CountdownFabProps = {
 };
 
 export function CountdownFab({ className, contentSide = 'top' }: CountdownFabProps) {
-  const { user } = useAuth();
+  const { workspace, isLoading: workspaceLoading } = useModuloActivo();
+  const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
   const [events, setEvents] = useState<CountdownEvent[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [title, setTitle] = useState('');
   const [targetDate, setTargetDate] = useState('');
 
   const load = useCallback(async () => {
-    if (!user) return;
+    if (workspaceLoading) return;
+    if (!workspace?.id) { setEvents([]); return; }
     const { data } = await supabase
       .from('countdown_events')
       .select('id, title, target_date, settings')
-      .eq('user_id', user.id)
+      .eq('workspace_id', workspace.id)
       .order('target_date', { ascending: true });
     setEvents((data as unknown as CountdownEvent[] | null) ?? []);
-  }, [user]);
+  }, [workspace?.id, workspaceLoading]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -51,9 +54,9 @@ export function CountdownFab({ className, contentSide = 'top' }: CountdownFabPro
   }, []);
 
   const create = async () => {
-    if (!user || !title.trim() || !targetDate) return;
+    if (!workspace?.id || !canWrite || !title.trim() || !targetDate) return;
     await supabase.from('countdown_events').insert({
-      user_id: user.id,
+      workspace_id: workspace.id,
       title: title.trim(),
       target_date: new Date(targetDate).toISOString(),
       settings: { colorTheme: '#2563eb', showSeconds: true, modeAfterEnd: 'finished' },
@@ -65,12 +68,12 @@ export function CountdownFab({ className, contentSide = 'top' }: CountdownFabPro
   };
 
   const remove = async (id: string) => {
-    if (!user) return;
-    await supabase.from('countdown_events').delete().eq('id', id).eq('user_id', user.id);
+    if (!workspace?.id || !canWrite) return;
+    await supabase.from('countdown_events').delete().eq('id', id).eq('workspace_id', workspace.id);
     setEvents(prev => prev.filter(e => e.id !== id));
   };
 
-  if (!user) return null;
+  if (workspaceLoading || roleLoading || !workspace) return null;
 
   return (
     <div className={cn('z-50', className)}>
@@ -86,12 +89,12 @@ export function CountdownFab({ className, contentSide = 'top' }: CountdownFabPro
         <PopoverContent align="end" side={contentSide} className="w-80 p-0">
           <div className="flex items-center justify-between border-b px-4 py-3">
             <h3 className="text-sm font-semibold">Countdowns</h3>
-            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setShowForm(f => !f)}>
+            {canWrite && <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setShowForm(f => !f)}>
               {showForm ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-            </Button>
+            </Button>}
           </div>
 
-          {showForm && (
+          {showForm && canWrite && (
             <div className="border-b p-4 space-y-3">
               <div className="space-y-1">
                 <Label className="text-xs">Título</Label>
@@ -117,14 +120,14 @@ export function CountdownFab({ className, contentSide = 'top' }: CountdownFabPro
                     <p className="text-sm font-medium truncate">{event.title}</p>
                     <p className="text-xs text-muted-foreground">{timeLeft(event.target_date)}</p>
                   </div>
-                  <Button
+                  {canWrite && <Button
                     variant="ghost"
                     size="icon"
                     className="h-7 w-7 opacity-0 group-hover:opacity-100 text-destructive"
                     onClick={() => remove(event.id)}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
+                  </Button>}
                 </div>
               ))
             )}

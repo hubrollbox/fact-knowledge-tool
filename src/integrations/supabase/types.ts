@@ -588,7 +588,7 @@ export type Database = {
           target_date: string
           title: string
           updated_at: string | null
-          user_id: string
+          workspace_id: string
         }
         Insert: {
           created_at?: string | null
@@ -597,7 +597,7 @@ export type Database = {
           target_date: string
           title: string
           updated_at?: string | null
-          user_id: string
+          workspace_id: string
         }
         Update: {
           created_at?: string | null
@@ -606,9 +606,17 @@ export type Database = {
           target_date?: string
           title?: string
           updated_at?: string | null
-          user_id?: string
+          workspace_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "countdown_events_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       dev_adrs: {
         Row: {
