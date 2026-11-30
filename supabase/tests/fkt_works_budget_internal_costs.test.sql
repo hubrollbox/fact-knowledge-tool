@@ -3,7 +3,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(10);
+SELECT plan(11);
 
 SELECT has_function('private','works_can_manage_internal_costs',ARRAY['uuid','uuid'],
   'Internal cost management permission helper exists');
@@ -35,6 +35,14 @@ SELECT ok(position('works_can_manage_internal_costs' IN pg_get_functiondef(
   AND position('custos' IN pg_get_functiondef(
   'private.works_save_budget_version(uuid,uuid,uuid,text,text,text,uuid,jsonb)'::regprocedure)) > 0,
   'Version edits require the designated contractor when costs exist and snapshot costs in audit data');
+
+SELECT ok(
+  NOT private.works_budget_change_is_material(
+    '{"titulo":"Orçamento","base_tributavel":100,"total_iva":23,"total_com_iva":123,"linhas":[{"descricao":"Pintura","quantidade":1,"preco_unitario":100,"custos":[{"categoria":"materiais","descricao":"Tinta","custo_total":20}]}]}'::jsonb,
+    '{"titulo":"Orçamento","base_tributavel":100,"total_iva":23,"total_com_iva":123,"linhas":[{"descricao":"Pintura","quantidade":1,"preco_unitario":100,"custos":[{"categoria":"materiais","descricao":"Tinta premium","custo_total":25}]}]}'::jsonb
+  ),
+  'Changes to private internal costs alone do not trigger commercial re-approval'
+);
 
 SELECT * FROM finish();
 ROLLBACK;
