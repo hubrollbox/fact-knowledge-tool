@@ -8,7 +8,7 @@ export default function CoreDashboard() {
 
   return (
     <AppLayout>
-      <div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
+      <div className="space-y-6">
         <header className="space-y-1">
           <p className="text-sm text-muted-foreground">FKT Core</p>
           <h1 className="text-2xl font-semibold tracking-tight">O seu espaço de trabalho</h1>
