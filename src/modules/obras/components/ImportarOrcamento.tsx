@@ -37,6 +37,12 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
         throw new Error('O ficheiro tem de ter conteúdo e não pode exceder 25 MB.');
       }
 
+      const signature = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+      const validSignature = format === 'pdf'
+        ? signature[0] === 0x25 && signature[1] === 0x50 && signature[2] === 0x44 && signature[3] === 0x46
+        : signature[0] === 0x50 && signature[1] === 0x4b && signature[2] === 0x03 && signature[3] === 0x04;
+      if (!validSignature) throw new Error('O conteúdo do ficheiro não corresponde a um PDF ou XLSX válido.');
+
       const documentId = crypto.randomUUID();
       const versionId = crypto.randomUUID();
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -47,6 +53,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
       });
       if (uploaded.error) throw uploaded.error;
 
+      let documentVersionCreated = false;
       try {
         const document = await supabase.from('obras_documentos').insert({
           id: documentId,
@@ -67,6 +74,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
         });
         if (version.error) throw version.error;
         if (!version.data) throw new Error('O arquivo documental não devolveu a versão criada.');
+        documentVersionCreated = true;
 
         const imported = await supabase.from('obras_orcamento_importacoes').insert({
           workspace_id: workspaceId,
@@ -77,10 +85,11 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
         });
         if (imported.error) throw imported.error;
       } catch (error) {
-        // Keep the original if cleanup cannot complete; never delete a document version silently.
-        const removed = await supabase.storage.from(BUCKET).remove([path]);
-        if (!removed.error) {
-          await supabase.from('obras_documentos').delete().eq('id', documentId);
+        // Once the document version exists, keep its original binary and metadata intact.
+        // A failed import-row insert must not leave a document version pointing to a deleted object.
+        if (!documentVersionCreated) {
+          const removed = await supabase.storage.from(BUCKET).remove([path]);
+          if (!removed.error) await supabase.from('obras_documentos').delete().eq('id', documentId);
         }
         throw error;
       }
