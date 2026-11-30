@@ -81,7 +81,7 @@ SELECT lives_ok(
    '01331000-0000-4000-8000-000000000001',
    '02331000-0000-4000-8000-000000000001',
    'Aplicação criada pelo proprietário','pro',ARRAY['03331000-0000-4000-8000-000000000001']::uuid[]
- ) $,
+ ) $$,
  'A RPC de aplicações permite ao proprietário usar factos do próprio dossier com coluna enum'
 );
 RESET ROLE;
@@ -99,7 +99,7 @@ SELECT lives_ok(
    '01331000-0000-4000-8000-000000000001',
    '02331000-0000-4000-8000-000000000001',
    'Aplicação criada com coluna text','contra',ARRAY[]::uuid[]
- ) $,
+ ) $$,
  'A RPC de aplicações também funciona quando applications.tipo é text'
 );
 RESET ROLE;
