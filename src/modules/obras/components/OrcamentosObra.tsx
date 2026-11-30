@@ -250,6 +250,33 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
     },
   });
 
+  const professionalProfilesQuery = useQuery({
+    queryKey: ['works-professional-profiles', workspaceId, obraId],
+    enabled: !!workspaceId && !!obraId && canWrite,
+    queryFn: async () => {
+      const { data, error } = await db.from('obras_perfis_profissionais')
+        .select('user_id,perfil,updated_at').eq('workspace_id', workspaceId).eq('obra_id', obraId);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const assignProfessionalProfile = useMutation({
+    mutationFn: async (value: string) => {
+      const [userId, perfil] = value.split(':');
+      if (userId === '__none__') return;
+      const { error } = await db.from('obras_perfis_profissionais').upsert({
+        workspace_id: workspaceId, obra_id: obraId, user_id: userId, perfil,
+      }, { onConflict: 'obra_id,user_id' });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast({ title: 'Perfil profissional actualizado' });
+      void qc.invalidateQueries({ queryKey: ['works-professional-profiles', workspaceId, obraId] });
+      void qc.invalidateQueries({ queryKey: ['works-internal-cost-profile', workspaceId, obraId] });
+    },
+    onError: (error: Error) => toast({ title: 'Não foi possível actualizar o perfil', description: error.message, variant: 'destructive' }),
+  });
+
   const internalCostProfileQuery = useQuery({
     queryKey: ['works-internal-cost-profile', workspaceId, obraId, currentUserQuery.data],
     enabled: !!workspaceId && !!obraId && !!currentUserQuery.data && canWrite,
@@ -477,8 +504,8 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
   };
 
 
-  if (taxasQuery.isLoading || budgetsQuery.isLoading || approverQuery.isLoading || currentUserQuery.isLoading || (canWrite && (membersQuery.isLoading || internalCostProfileQuery.isLoading))) return <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />;
-  if (taxasQuery.isError || budgetsQuery.isError || approverQuery.isError || currentUserQuery.isError || (canWrite && (membersQuery.isError || internalCostProfileQuery.isError))) return <p className="text-sm text-destructive">Não foi possível carregar os dados de orçamentação. Confirme as permissões e tente novamente.</p>;
+  if (taxasQuery.isLoading || budgetsQuery.isLoading || approverQuery.isLoading || currentUserQuery.isLoading || (canWrite && (membersQuery.isLoading || internalCostProfileQuery.isLoading || professionalProfilesQuery.isLoading))) return <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />;
+  if (taxasQuery.isError || budgetsQuery.isError || approverQuery.isError || currentUserQuery.isError || (canWrite && (membersQuery.isError || internalCostProfileQuery.isError || professionalProfilesQuery.isError))) return <p className="text-sm text-destructive">Não foi possível carregar os dados de orçamentação. Confirme as permissões e tente novamente.</p>;
 
   const taxas = taxasQuery.data ?? [];
 
@@ -594,6 +621,20 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">Só são apresentados administradores e editores do mesmo espaço de trabalho. A permissão é novamente verificada no servidor quando a decisão é tomada.</p>
+              <div className="space-y-2 border-t pt-3">
+                <h3 className="text-sm font-semibold">Perfis profissionais da obra</h3>
+                <p className="text-xs text-muted-foreground">O perfil Empreiteiro permite gerir custos internos quando o membro também tem permissão de edição no workspace. O perfil Fiscal não tem acesso à decomposição.</p>
+                {(membersQuery.data ?? []).map((member: any) => {
+                  const currentProfile = (professionalProfilesQuery.data ?? []).find((profile: any) => profile.user_id === member.user_id);
+                  return <div key={member.user_id} className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs">{member.role === 'admin' ? 'Administrador' : 'Editor'} · {member.user_id.slice(0, 8)}</span>
+                    <Select value={currentProfile?.perfil ?? '__none__'} onValueChange={(perfil) => assignProfessionalProfile.mutate(member.user_id + ':' + perfil)} disabled={assignProfessionalProfile.isPending}>
+                      <SelectTrigger className="w-44"><SelectValue placeholder="Sem perfil" /></SelectTrigger>
+                      <SelectContent><SelectItem value="__none__">Sem perfil</SelectItem><SelectItem value="empreiteiro">Empreiteiro</SelectItem><SelectItem value="fiscal">Fiscal</SelectItem></SelectContent>
+                    </Select>
+                  </div>;
+                })}
+              </div>
               {approverQuery.data?.user_id === currentUserQuery.data && (
                 <div className="space-y-2 border-t pt-3">
                   <div className="flex items-center justify-between gap-2">
