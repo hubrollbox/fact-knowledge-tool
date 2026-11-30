@@ -315,7 +315,7 @@ function MonitoringWorkspace() {
 
   const numeric = (operator: string) => ['lt','lte','eq','gte','gt','between'].includes(operator);
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-8">
+    <div className="w-full space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><Button variant="ghost" size="sm" asChild><Link to={`/inspect/estabelecimento/${establishmentId}`}><ArrowLeft className="mr-1 h-4 w-4" />Estabelecimento</Link></Button><h1 className="mt-2 text-2xl font-semibold">Controlos diários</h1><p className="text-sm text-muted-foreground">{establishment.display_name}</p></div>
         <Badge variant="outline">{canManage ? 'Gestão HACCP' : 'Colaborador'}</Badge>
