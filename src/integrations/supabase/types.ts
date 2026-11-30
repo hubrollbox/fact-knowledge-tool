@@ -6300,6 +6300,48 @@ export type Database = {
         }
         Relationships: []
       }
+      obras_taxas_iva_audit: {
+        Row: {
+          action: string
+          actor_email: string
+          actor_user_id: string | null
+          created_at: string
+          id: string
+          new_data: Json | null
+          previous_data: Json | null
+          taxa_id: string
+        }
+        Insert: {
+          action: string
+          actor_email: string
+          actor_user_id?: string | null
+          created_at?: string
+          id?: string
+          new_data?: Json | null
+          previous_data?: Json | null
+          taxa_id: string
+        }
+        Update: {
+          action?: string
+          actor_email?: string
+          actor_user_id?: string | null
+          created_at?: string
+          id?: string
+          new_data?: Json | null
+          previous_data?: Json | null
+          taxa_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_taxas_iva_audit_taxa_id_fkey"
+            columns: ["taxa_id"]
+            isOneToOne: false
+            referencedRelation: "obras_taxas_iva"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+
       obras_visitas: {
         Row: {
           atrasos: string | null
