@@ -27,7 +27,10 @@ BEGIN
   IF v_profile IS DISTINCT FROM 'empreiteiro' THEN
     RAISE EXCEPTION 'Só o Empreiteiro designado pode criar medições' USING ERRCODE = '42501';
   END IF;
-  IF p_linhas IS NULL OR jsonb_typeof(p_linhas) <> 'array' OR jsonb_array_length(p_linhas)=0 THEN
+  IF p_linhas IS NULL OR jsonb_typeof(p_linhas) <> 'array' THEN
+    RAISE EXCEPTION 'As linhas da medição têm de ser uma lista' USING ERRCODE = '22023';
+  END IF;
+  IF jsonb_array_length(p_linhas)=0 THEN
     RAISE EXCEPTION 'A medição exige pelo menos uma linha' USING ERRCODE = '22023';
   END IF;
   IF p_referencias IS NOT NULL AND jsonb_typeof(p_referencias) <> 'array' THEN
@@ -208,7 +211,10 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Só o Empreiteiro designado pode registar execução' USING ERRCODE = '42501';
   END IF;
-  IF p_linhas IS NULL OR jsonb_typeof(p_linhas) <> 'array' OR jsonb_array_length(p_linhas)=0 THEN
+  IF p_linhas IS NULL OR jsonb_typeof(p_linhas) <> 'array' THEN
+    RAISE EXCEPTION 'As linhas de execução têm de ser uma lista' USING ERRCODE = '22023';
+  END IF;
+  IF jsonb_array_length(p_linhas)=0 THEN
     RAISE EXCEPTION 'O registo de execução exige pelo menos uma linha' USING ERRCODE = '22023';
   END IF;
   IF NOT EXISTS (
