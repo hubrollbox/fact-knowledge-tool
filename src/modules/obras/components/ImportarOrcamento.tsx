@@ -191,6 +191,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
         const globalLine = !quantityLine && row.subtotal !== undefined;
         if (!quantityLine && !globalLine) throw new Error('A linha ' + row.sourceRow + ' não pode ser convertida num tipo de linha suportado.');
         const sourceVatMode = row.modoIva ?? (row.subtotal !== undefined ? manualSubtotalMode : undefined);
+        const linePriceMode = sourceVatMode ?? budgetMode;
         if (row.subtotal !== undefined && !sourceVatMode) throw new Error('Indique se o subtotal da linha ' + row.sourceRow + ' inclui ou exclui IVA.');
         return {
           descricao: row.descricao,
@@ -201,7 +202,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
           preco_unitario: quantityLine ? row.precoUnitario : null,
           valor_global: globalLine ? row.subtotal : null,
           taxa_iva_id: vatRateId,
-          modo_preco: budgetMode,
+          modo_preco: linePriceMode,
           subtotal_origem: row.subtotal ?? null,
           modo_iva_origem: sourceVatMode ?? null,
           taxa_iva_origem: row.taxaIvaPercent ?? null,
