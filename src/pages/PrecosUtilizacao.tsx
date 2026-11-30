@@ -48,6 +48,37 @@ export default function PrecosUtilizacao() {
           </div>
         </section>
 
+        <section className="border-t border-border px-6 py-16">
+          <div className="mx-auto max-w-3xl space-y-6">
+            <div className="text-center space-y-2">
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">Informação prática</p>
+              <h2 className="text-2xl font-bold tracking-tight">Perguntas frequentes</h2>
+            </div>
+            <div className="divide-y divide-border rounded-lg border border-border">
+              <details className="p-4">
+                <summary className="cursor-pointer font-medium">Já existem preços definitivos?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. Os preços e os limites dos planos ainda não foram aprovados. Qualquer valor discutido durante a preparação do piloto é apenas uma hipótese e não constitui uma oferta comercial.</p>
+              </details>
+              <details className="p-4">
+                <summary className="cursor-pointer font-medium">O que será considerado na subscrição?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">O workspace é a unidade comercial de referência actualmente em avaliação. A composição dos planos, os membros incluídos e eventuais módulos adicionais serão comunicados antes de qualquer adesão paga.</p>
+              </details>
+              <details className="p-4">
+                <summary className="cursor-pointer font-medium">Como posso participar no piloto?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Pode apresentar um pedido de acesso ao piloto FKT Works na página do módulo. O envio do pedido não cria uma conta nem garante a admissão; o acesso depende de confirmação.</p>
+              </details>
+              <details className="p-4">
+                <summary className="cursor-pointer font-medium">Como funciona o cancelamento?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">As condições de cancelamento, renovação e cobrança serão apresentadas antes da contratação de qualquer plano pago. Não é devido pagamento pela mera criação de conta ou pelo envio de um pedido de acesso ao piloto, na ausência de uma oferta comercial activa e aceite.</p>
+              </details>
+              <details className="p-4">
+                <summary className="cursor-pointer font-medium">Como são tratados os meus dados e onde obtenho ajuda?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">O tratamento de dados está descrito na <Link to="/privacidade" className="underline underline-offset-2">Política de Privacidade</Link>. Para instruções de utilização e apoio, consulte <Link to="/ajuda-suporte" className="underline underline-offset-2">Ajuda e Suporte</Link>.</p>
+              </details>
+            </div>
+          </div>
+        </section>
+
         <section className="mx-auto max-w-3xl space-y-5 px-6 py-16 text-center">
           <h2 className="text-2xl font-bold tracking-tight">Interessado no piloto FKT Works?</h2>
           <p className="text-muted-foreground">O piloto permite validar a utilização real com fiscais de obra e pequenas equipas antes da definição final das condições comerciais.</p>
