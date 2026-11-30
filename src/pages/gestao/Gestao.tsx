@@ -16,7 +16,7 @@ const cards = [
 
 export default function Gestao() {
   const { data: isGlobalAdmin } = useQuery({ queryKey: ['is-fkt-global-admin'], queryFn: async () => { const { data } = await supabase.rpc('is_fkt_global_admin'); return data === true; } });
-  const visible = isGlobalAdmin ? [...cards, { label: 'Pedidos de piloto', desc: 'Contactos recebidos e estado de admissão', href: '/gestao/pedidos-piloto', icon: Inbox }] : cards;
+  const visible = isGlobalAdmin ? [...cards, { label: 'Pedidos de piloto', desc: 'Contactos recebidos e estado de admissão', href: '/gestao/pedidos-piloto', icon: Inbox }, { label: 'Utilizadores demo', desc: 'Criar contas e workspace isolados para testes', href: '/gestao/utilizadores-demo', icon: Users }] : cards;
   return (
     <AppLayout>
       <div className="space-y-6">
