@@ -46,7 +46,7 @@ SELECT public.inspect_record_lot_transformation(
    {"lot_id":"d1790000-0000-4000-8000-000000000002","quantity":3,"unit_code":"kg"}]'::jsonb
 );
 
-SELECT plan(8);
+SELECT plan(9);
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1790000-0000-4000-8000-000000000001',true);
 
@@ -91,6 +91,12 @@ SELECT ok(
  has_function_privilege('authenticated','public.inspect_get_lot_traceability(uuid)','EXECUTE')
  AND NOT has_function_privilege('anon','public.inspect_get_lot_traceability(uuid)','EXECUTE'),
  'RPC disponível apenas a utilizadores autenticados'
+);
+
+SELECT set_config('request.jwt.claim.sub','a1790000-0000-4000-8000-000000000002',true);
+SELECT throws_ok(
+ $q$ SELECT public.inspect_get_lot_traceability((SELECT id FROM public.inspect_lots WHERE internal_lot_code='TRACE-OUTPUT')) $q$,
+ '42501',NULL,'Membro do workspace sem membership Inspect não consulta a rastreabilidade'
 );
 
 RESET ROLE;
