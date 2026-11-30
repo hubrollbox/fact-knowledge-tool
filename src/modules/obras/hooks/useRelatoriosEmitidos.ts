@@ -36,7 +36,7 @@ export function useEmitirRelatorioVisita(visitaId?: string) {
   return useMutation({
     mutationFn: async () => {
       if (!visitaId) throw new Error('Visita não identificada');
-      const { data, error } = await (supabase as any).rpc('emitir_relatorio_visita', {
+      const { data, error } = await supabase.rpc('emitir_relatorio_visita', {
         p_visita_id: visitaId,
       }).single();
       if (error) throw error;
