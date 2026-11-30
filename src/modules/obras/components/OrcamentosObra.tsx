@@ -74,6 +74,22 @@ function money(value: number | string | null | undefined) {
   return new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(Number(value ?? 0));
 }
 
+
+function getBudgetVatBreakdown(lines: any[]) {
+  const totals = new Map<number, { baseCents: number; vatCents: number; grossCents: number }>();
+  for (const line of lines ?? []) {
+    const rate = Number(line.taxa_iva ?? 0);
+    const current = totals.get(rate) ?? { baseCents: 0, vatCents: 0, grossCents: 0 };
+    current.baseCents += Math.round(Number(line.base_tributavel ?? 0) * 100);
+    current.vatCents += Math.round(Number(line.valor_iva ?? 0) * 100);
+    current.grossCents += Math.round(Number(line.total_com_iva ?? 0) * 100);
+    totals.set(rate, current);
+  }
+  return Array.from(totals.entries()).sort((a, b) => a[0] - b[0]).map(([rate, values]) => ({
+    rate, base: values.baseCents / 100, vat: values.vatCents / 100, gross: values.grossCents / 100,
+  }));
+}
+
 function compareBudgetVersions(previous: any, current: any): string[] {
   const changes: string[] = [];
   for (const [field, label] of [['titulo', 'Título'], ['entidade_proponente', 'Entidade proponente']] as Array<[string, string]>) {
@@ -179,15 +195,18 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       if (approvalsError) throw approvalsError;
       const latestApprovalByVersion = new Map<string, any>();
       for (const approval of approvals ?? []) if (!latestApprovalByVersion.has(approval.versao_id)) latestApprovalByVersion.set(approval.versao_id, approval);
-      return (budgets ?? []).map((budget: any) => ({
-        ...budget,
-        versioningAvailable,
-        versao: byId.get(budget.current_version_id) ?? null,
-        versoes: (versions ?? []).filter((version: any) => version.orcamento_id === budget.id)
+      return (budgets ?? []).map((budget: any) => {
+        const budgetVersions = (versions ?? []).filter((version: any) => version.orcamento_id === budget.id)
           .map((version: any) => ({ ...version, linhas: linesByVersion.get(version.id) ?? [], aprovacao: latestApprovalByVersion.get(version.id) ?? null }))
-          .sort((a: any, b: any) => b.numero_versao - a.numero_versao),
-        aprovacao: latestApprovalByVersion.get(budget.current_version_id) ?? null,
-      }));
+          .sort((a: any, b: any) => b.numero_versao - a.numero_versao);
+        return {
+          ...budget,
+          versioningAvailable,
+          versao: budgetVersions.find((version: any) => version.id === budget.current_version_id) ?? byId.get(budget.current_version_id) ?? null,
+          versoes: budgetVersions,
+          aprovacao: latestApprovalByVersion.get(budget.current_version_id) ?? null,
+        };
+      });
     },
   });
 
@@ -488,7 +507,17 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant="outline">{budget.versao?.estado ?? 'Sem versão'}</Badge>
-                    {budget.versao && <div className="text-right text-sm tabular-nums"><div className="font-semibold">{money(budget.versao.total_com_iva)}</div><div className="text-xs text-muted-foreground">IVA {money(budget.versao.total_iva)}</div></div>}
+                    {budget.versao && <div className="min-w-[170px] text-right text-sm tabular-nums">
+                      <div className="text-xs text-muted-foreground">Base tributável {money(budget.versao.base_tributavel)}</div>
+                      <div className="text-xs text-muted-foreground">IVA {money(budget.versao.total_iva)}</div>
+                      <div className="font-semibold">Total {money(budget.versao.total_com_iva)}</div>
+                      <details className="mt-1 text-left text-xs">
+                        <summary className="cursor-pointer text-muted-foreground">IVA por taxa</summary>
+                        <div className="mt-1 space-y-1">
+                          {getBudgetVatBreakdown(budget.versao.linhas ?? []).map((item) => <div key={item.rate} className="flex justify-between gap-3"><span>{item.rate.toLocaleString('pt-PT')}% · Base {money(item.base)}</span><span>IVA {money(item.vat)} · Total {money(item.gross)}</span></div>)}
+                        </div>
+                      </details>
+                    </div>}
                     {canWrite && budget.versioningAvailable && ['rascunho','aprovado','rejeitado'].includes(budget.versao?.estado) && <Button size="sm" variant="outline" disabled={saveBudgetVersion.isPending} onClick={() => void loadBudgetForEditing(budget)}><Pencil className="mr-1 h-3.5 w-3.5" />{budget.versao?.estado === 'rascunho' ? 'Editar rascunho' : 'Criar nova versão'}</Button>}
                     {canWrite && budget.versao?.estado === 'rascunho' && <Button size="sm" variant="outline" disabled={!approverQuery.data?.user_id || submitBudget.isPending} onClick={() => submitBudget.mutate(budget.id)}><Send className="mr-1 h-3.5 w-3.5" />Submeter</Button>}
                     {canWrite && budget.versao?.estado === 'pendente_aprovacao' && approverQuery.data?.user_id === currentUserQuery.data && <div className="flex flex-wrap items-center gap-2"><Input className="h-8 w-40" placeholder="Observação (opcional)" aria-label="Observação da decisão" id={`approval-note-${budget.id}`} value={decisionNotes[budget.id] ?? ''} onChange={(event) => setDecisionNotes((current) => ({ ...current, [budget.id]: event.target.value }))} /><Button size="sm" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'aprovado', observation: decisionNotes[budget.id] ?? '' })}><Check className="mr-1 h-3.5 w-3.5" />Aprovar</Button><Button size="sm" variant="destructive" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'rejeitado', observation: decisionNotes[budget.id] ?? '' })}><X className="mr-1 h-3.5 w-3.5" />Rejeitar</Button></div>}
