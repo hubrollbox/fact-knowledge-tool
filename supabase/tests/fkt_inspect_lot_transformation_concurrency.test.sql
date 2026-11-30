@@ -5,9 +5,12 @@ SET search_path TO extensions,public;
 BEGIN;
 
 INSERT INTO auth.users(id,aud,role,email,created_at,updated_at) VALUES
- ('a1780000-0000-4000-8000-000000000001','authenticated','authenticated','inspect-lot-owner@example.test',now(),now());
+ ('a1780000-0000-4000-8000-000000000001','authenticated','authenticated','inspect-lot-owner@example.test',now(),now()),
+ ('a1780000-0000-4000-8000-000000000002','authenticated','authenticated','inspect-lot-outsider@example.test',now(),now());
 INSERT INTO public.workspaces(id,user_id,modulo,name) VALUES
  ('b1780000-0000-4000-8000-000000000001','a1780000-0000-4000-8000-000000000001','inspect','Inspect lot transformation tests');
+INSERT INTO public.workspace_members(workspace_id,user_id,role)
+ VALUES('b1780000-0000-4000-8000-000000000001','a1780000-0000-4000-8000-000000000002','viewer');
 SELECT set_config('request.jwt.claim.sub','a1780000-0000-4000-8000-000000000001',true);
 INSERT INTO public.inspect_organisations(workspace_id,organisation_type,display_name)
  VALUES('b1780000-0000-4000-8000-000000000001','operator','Organização de rastreabilidade');
@@ -41,7 +44,7 @@ JOIN public.inspect_organisations io ON io.workspace_id='b1780000-0000-4000-8000
 JOIN public.inspect_establishments e ON e.inspect_organisation_id=io.id AND e.display_name=x.establishment_name
 JOIN public.inspect_food_products fp ON fp.inspect_organisation_id=io.id AND fp.establishment_id=e.id;
 
-SELECT plan(9);
+SELECT plan(11);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1780000-0000-4000-8000-000000000001',true);
@@ -113,6 +116,33 @@ SELECT ok(
  ))>0,
  'A RPC bloqueia os lotes de entrada antes de validar e criar a transformação'
 );
+
+SELECT throws_ok(
+ $q$ SELECT public.inspect_record_lot_transformation(
+  'OUTPUT-DUPLICATE',
+  (SELECT id FROM public.inspect_food_products WHERE name='Produto A' AND establishment_id=(
+   SELECT id FROM public.inspect_establishments WHERE display_name='Estabelecimento A')),
+  now(),'Não deve aceitar lote repetido',
+  '[{"lot_id":"d1780000-0000-4000-8000-000000000001","quantity":1,"unit_code":"kg"},
+    {"lot_id":"d1780000-0000-4000-8000-000000000001","quantity":1,"unit_code":"kg"}]'::jsonb
+ ) $q$,
+ 'check_violation',NULL,
+ 'Não permite repetir o mesmo lote de entrada'
+);
+
+SELECT set_config('request.jwt.claim.sub','a1780000-0000-4000-8000-000000000002',true);
+SELECT throws_ok(
+ $q$ SELECT public.inspect_record_lot_transformation(
+  'OUTPUT-OUTSIDER',
+  (SELECT id FROM public.inspect_food_products WHERE name='Produto A' AND establishment_id=(
+   SELECT id FROM public.inspect_establishments WHERE display_name='Estabelecimento A')),
+  now(),'Não deve permitir utilizador sem papel Inspect',
+  '[{"lot_id":"d1780000-0000-4000-8000-000000000001","quantity":1,"unit_code":"kg"}]'::jsonb
+ ) $q$,
+ '42501',NULL,
+ 'Utilizador sem papel Inspect activo não pode criar transformações'
+);
+RESET ROLE;
 
 RESET ROLE;
 SELECT * FROM finish();
