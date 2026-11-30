@@ -15,10 +15,10 @@ const corsHeaders = {
   "Vary": "Origin",
 };
 
-function response(body: unknown, status = 200): Response {
+function response(body: unknown, status = 200, origin = "https://fact-knowledge-tool.lovable.app"): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" },
+    headers: { ...corsHeaders, "Access-Control-Allow-Origin": origin, "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 }
 
@@ -37,12 +37,12 @@ Deno.serve(async (req: Request) => {
   ]);
   const headers = { ...corsHeaders, "Access-Control-Allow-Origin": allowedOrigins.has(origin ?? "") ? origin! : "https://fact-knowledge-tool.lovable.app" };
   if (req.method === "OPTIONS") return new Response("ok", { headers });
-  if (req.method !== "POST") return response({ error: "Método não permitido." }, 405);
+  if (req.method !== "POST") return response({ error: "Método não permitido." }, 405, headers["Access-Control-Allow-Origin"]);
   if (!allowedOrigins.has(origin ?? "")) return response({ error: "Origem não autorizada." }, 403);
 
   try {
     const authorization = req.headers.get("Authorization");
-    if (!authorization?.startsWith("Bearer ")) return response({ error: "Sessão inválida." }, 401);
+    if (!authorization?.startsWith("Bearer ")) return response({ error: "Sessão inválida." }, 401, headers["Access-Control-Allow-Origin"]);
 
     const url = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
@@ -54,11 +54,11 @@ Deno.serve(async (req: Request) => {
       global: { headers: { Authorization: authorization } },
     });
     const { data: callerData, error: callerError } = await callerClient.auth.getUser();
-    if (callerError || !callerData.user) return response({ error: "Sessão inválida ou expirada." }, 401);
+    if (callerError || !callerData.user) return response({ error: "Sessão inválida ou expirada." }, 401, headers["Access-Control-Allow-Origin"]);
 
     const { data: isGlobalAdmin, error: adminCheckError } = await callerClient.rpc("is_fkt_global_admin");
     if (adminCheckError) throw adminCheckError;
-    if (isGlobalAdmin !== true) return response({ error: "Apenas o Administrador Global FKT pode provisionar as contas demo." }, 403);
+    if (isGlobalAdmin !== true) return response({ error: "Apenas o Administrador Global FKT pode provisionar as contas demo." }, 403, headers["Access-Control-Allow-Origin"]);
 
     const admin = createClient(url, serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false },
@@ -88,7 +88,7 @@ Deno.serve(async (req: Request) => {
           email: account.email,
           password,
           email_confirm: true,
-          app_metadata: { fkt_demo: true },
+          app_metadata: { ...existing.app_metadata, fkt_demo: true },
         });
         if (error) throw error;
         userId = data.user.id;
@@ -150,7 +150,7 @@ Deno.serve(async (req: Request) => {
       }, { onConflict: "workspace_id,user_id" });
       if (error) throw error;
       const { error: metadataError } = await admin.auth.admin.updateUserById(account.id, {
-        app_metadata: { fkt_demo: true, fkt_demo_workspace_id: workspaceId, fkt_demo_role: account.role },
+        app_metadata: { ...(await admin.auth.admin.getUserById(account.id)).data.user.app_metadata, fkt_demo: true, fkt_demo_workspace_id: workspaceId, fkt_demo_role: account.role },
       });
       if (metadataError) throw metadataError;
     }
@@ -162,6 +162,6 @@ Deno.serve(async (req: Request) => {
     });
   } catch (error) {
     console.error("FKT demo provisioning failed:", error);
-    return response({ error: "Não foi possível concluir o provisionamento demo. Consulta os logs da Edge Function." }, 500);
+    return response({ error: "Não foi possível concluir o provisionamento demo. Consulta os logs da Edge Function." }, 500, headers["Access-Control-Allow-Origin"]);
   }
 });
