@@ -1,5 +1,7 @@
 # FKT Inspect — matriz de políticas RLS e Storage
 
+> **Estado actualizado — 30/11/2026:** esta especificação foi escrita antes da implementação faseada. Parte do conteúdo já está implementada na `main`; não tratar todas as tabelas/policies descritas como pendentes. O estado real e as lacunas actuais estão no [documento de reconciliação](fkt-inspect-implementation-reconciliation.md). Este documento mantém valor como referência de arquitectura para os domínios ainda por implementar, mas não substitui a leitura das migrações actuais.
+
 ## Estado
 
 **Especificação de segurança para revisão antes de SQL.** Não contém políticas executáveis. A matriz pressupõe o modelo relacional lógico documentado em `fkt-inspect-relational-model.md` e a matriz externa em `fkt-inspect-external-access-permissions-matrix.md`.
