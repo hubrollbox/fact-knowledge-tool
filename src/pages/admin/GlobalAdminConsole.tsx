@@ -12,6 +12,7 @@ import { Loader2, ShieldCheck, Users, History, LogOut } from 'lucide-react';
 type GlobalAdmin = { user_id: string; email: string; created_at: string; created_by: string | null; note: string | null };
 type AuditEntry = { id: string; actor_email: string; action: string; target_email: string; note: string | null; created_at: string };
 type VatRate = { id: string; pais: string; regiao: string; codigo: string; designacao: string; taxa: number; vigente_desde: string; vigente_ate: string | null; activa: boolean; created_at: string };
+type VatRateAudit = { id: string; taxa_id: string; actor_user_id: string | null; actor_email: string; action: 'created' | 'activated' | 'deactivated'; previous_data: unknown; new_data: unknown; created_at: string };
 
 export default function GlobalAdminConsole() {
   const { user, loading: authLoading, signOut } = useAuth();
@@ -69,6 +70,20 @@ export default function GlobalAdminConsole() {
         .order('vigente_desde', { ascending: false });
       if (error) throw error;
       return (data ?? []) as VatRate[];
+    },
+  });
+
+  const vatAudit = useQuery({
+    queryKey: ['global-admin-vat-audit'],
+    enabled: access.data === true,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('obras_taxas_iva_audit')
+        .select('id, taxa_id, actor_user_id, actor_email, action, previous_data, new_data, created_at')
+        .order('created_at', { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      return (data ?? []) as VatRateAudit[];
     },
   });
 
@@ -248,6 +263,19 @@ export default function GlobalAdminConsole() {
               </table></div>
             )}
             <p className="text-xs text-muted-foreground">A desactivação preserva o registo e a respectiva referência histórica. Não se alteram automaticamente taxas já associadas a orçamentos.</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader><CardTitle className="flex items-center gap-2">Histórico imutável — taxas de IVA</CardTitle></CardHeader>
+          <CardContent>
+            {vatAudit.isLoading ? <p className="text-sm text-muted-foreground">A carregar histórico fiscal…</p> : vatAudit.error ? <p className="text-sm text-destructive">Não foi possível carregar o histórico fiscal.</p> : (vatAudit.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem alterações registadas às taxas.</p> : (
+              <div className="space-y-3">{vatAudit.data?.map(entry => <div key={entry.id} className="border-b pb-3 text-sm last:border-0">
+                <p className="font-medium">{entry.action === 'created' ? 'Taxa criada' : entry.action === 'activated' ? 'Taxa activada' : 'Taxa desactivada'}</p>
+                <p className="text-muted-foreground">Taxa {entry.taxa_id} · Por {entry.actor_email} · {new Date(entry.created_at).toLocaleString('pt-PT')}</p>
+                {entry.new_data && <pre className="mt-1 overflow-x-auto rounded bg-muted p-2 text-xs">{JSON.stringify(entry.new_data, null, 2)}</pre>}
+              </div>)}</div>
+            )}
+            <p className="mt-3 text-xs text-muted-foreground">Histórico append-only; os registos fiscais não podem ser eliminados nem ter os seus dados alterados. São apresentadas as 100 operações mais recentes.</p>
           </CardContent>
         </Card>
         <Card>
