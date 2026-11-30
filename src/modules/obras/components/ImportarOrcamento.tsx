@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { FileUp, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
 import { extractXlsxPreview, type XlsxPreview } from '../utils/extractXlsxPreview';
+import { validateImportedBudgetRows } from '../utils/validateImportedBudgetRows';
 
 const BUCKET = 'obras-documentos';
 const MAX_SIZE = 25 * 1024 * 1024;
@@ -40,6 +41,12 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
   const [reading, setReading] = useState(false);
   const [headerRow, setHeaderRow] = useState(0);
   const [columnMap, setColumnMap] = useState<Partial<Record<ImportField, string>>>({});
+  const validatedRows = useMemo(
+    () => preview ? validateImportedBudgetRows(preview.rows, headerRow, columnMap) : [],
+    [preview, headerRow, columnMap],
+  );
+  const invalidRows = validatedRows.filter((row) => row.errors.length > 0);
+  const warningCount = validatedRows.reduce((total, row) => total + row.warnings.length, 0);
 
   const handleFileChange = async (file?: File) => {
     setSelectedFile(file ?? null);
@@ -218,6 +225,20 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
                 {!descriptionMapped && <p className="text-amber-600">A descrição não está associada. Não será possível identificar linhas de orçamento.</p>}
                 {columnMap.taxa_iva && <p className="text-amber-600">A taxa indicada na origem será lida como texto/número; terá de ser validada contra as taxas disponíveis. Não será convertida automaticamente.</p>}
                 {!columnMap.taxa_iva && <p className="text-amber-600">A origem ainda não tem uma coluna de taxa de IVA associada. A taxa ficará por confirmar.</p>}
+                <div className="rounded border p-2">
+                  <p className="font-medium">Validação preliminar das linhas</p>
+                  <p>{validatedRows.length} linhas com conteúdo · {invalidRows.length} com erros · {warningCount} avisos</p>
+                  {validatedRows.length === 0 && <p className="text-amber-600">Não foram encontradas linhas de dados depois do cabeçalho seleccionado.</p>}
+                  {validatedRows.slice(0, 100).map((row) => (
+                    <div key={row.sourceRow} className="border-t py-1">
+                      <p className="font-medium">Linha de origem {row.sourceRow}: {row.descricao || 'Sem descrição'}</p>
+                      {row.errors.map((message, index) => <p key={index} role="alert" className="text-destructive">Erro: {message}</p>)}
+                      {row.warnings.map((message, index) => <p key={index} className="text-amber-600">Aviso: {message}</p>)}
+                    </div>
+                  ))}
+                  {validatedRows.length > 100 && <p className="text-muted-foreground">A apresentação foi limitada às primeiras 100 linhas; a validação abrange {validatedRows.length} linhas.</p>}
+                  <p className="text-muted-foreground">Esta validação é preliminar e local. Não cria orçamento, não valida a taxa contra a tabela legal nem substitui a confirmação humana.</p>
+                </div>
                 <p className="text-muted-foreground">Mapeamento em memória, sem gravação. Linhas de dados de exemplo:</p>
                 <div className="max-h-32 overflow-auto rounded border p-2">
                   {preview.rows.slice(headerRow + 1, headerRow + 4).map((row, index) => (
