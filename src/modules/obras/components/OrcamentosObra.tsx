@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Trash2, Loader2, FileText, Send, Check, X, UserCheck, Pencil, GitBranch, Printer } from 'lucide-react';
+import { Plus, Trash2, Loader2, FileText, Send, Check, X, UserCheck, Pencil, GitBranch, Printer, Copy } from 'lucide-react';
 
 type TaxRate = {
   id: string;
@@ -132,6 +132,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
   const [decisionNotes, setDecisionNotes] = useState<Record<string, string>>({});
   const [editingBudgetId, setEditingBudgetId] = useState<string | null>(null);
   const [editingSourceState, setEditingSourceState] = useState<string | null>(null);
+  const [tipoOrcamento, setTipoOrcamento] = useState<'inicial' | 'alternativo'>('inicial');
 
   const hoje = new Date().toISOString().slice(0, 10);
   const taxasQuery = useQuery({
@@ -307,7 +308,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
         p_workspace_id: workspaceId,
         p_obra_id: obraId,
         p_titulo: titulo.trim(),
-        p_tipo: 'inicial',
+        p_tipo: tipoOrcamento,
         p_entidade_proponente: entidade.trim() || null,
         p_modo_preco: modo,
         p_taxa_iva_predefinida_id: taxaId,
@@ -320,6 +321,8 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       toast({ title: 'Orçamento criado', description: 'O rascunho e os cálculos foram guardados no servidor.' });
       setTitulo('');
       setEntidade('');
+      setTipoOrcamento('inicial');
+      setModo('sem_iva'); setTaxaId('');
       setLinhas([novaLinha()]);
       void qc.invalidateQueries({ queryKey: ['works-budgets', workspaceId, obraId] });
     },
@@ -383,6 +386,35 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
     setTitulo(''); setEntidade(''); setTaxaId(''); setModo('sem_iva'); setLinhas([novaLinha()]);
   };
 
+  const loadBudgetForDuplication = async (budget: any) => {
+    try {
+      const versionId = budget.versao?.id;
+      if (!versionId) throw new Error('O orçamento não tem uma versão actual.');
+      const [{ data: version, error: versionError }, { data: savedLines, error: linesError }] = await Promise.all([
+        db.from('obras_orcamento_versoes').select('id,modo_preco,taxa_iva_predefinida_id').eq('id', versionId).eq('workspace_id', workspaceId).eq('obra_id', obraId).single(),
+        db.from('obras_orcamento_linhas').select('id,ordem,descricao,tipo_linha,quantidade,unidade,preco_unitario,valor_global,desconto_tipo,desconto_valor,taxa_iva_id,modo_preco').eq('orcamento_versao_id', versionId).eq('workspace_id', workspaceId).eq('obra_id', obraId).order('ordem'),
+      ]);
+      if (versionError) throw versionError;
+      if (linesError) throw linesError;
+      setEditingBudgetId(null); setEditingSourceState(null); setTipoOrcamento('alternativo');
+      setTitulo((budget.titulo ?? 'Orçamento') + ' — alternativa');
+      setEntidade(budget.entidade_proponente ?? '');
+      setModo(version.modo_preco); setTaxaId(version.taxa_iva_predefinida_id ?? '');
+      setLinhas((savedLines ?? []).map((line: any) => ({
+        key: crypto.randomUUID(), descricao: line.descricao, tipo: line.tipo_linha,
+        quantidade: line.quantidade == null ? '1' : String(line.quantidade), unidade: line.unidade ?? 'un',
+        precoUnitario: line.preco_unitario == null ? '' : String(line.preco_unitario),
+        valorGlobal: line.valor_global == null ? '' : String(line.valor_global),
+        descontoTipo: line.desconto_tipo ?? 'nenhum', descontoValor: line.desconto_valor == null ? '' : String(line.desconto_valor),
+        taxaId: line.taxa_iva_id ?? 'predefinida', modo: line.modo_preco ?? 'predefinido',
+      })));
+      document.getElementById('budget-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (error) {
+      toast({ title: 'Não foi possível duplicar o orçamento', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
+    }
+  };
+
+
   if (taxasQuery.isLoading || budgetsQuery.isLoading || approverQuery.isLoading || currentUserQuery.isLoading || (canWrite && membersQuery.isLoading)) return <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />;
   if (taxasQuery.isError || budgetsQuery.isError || approverQuery.isError || currentUserQuery.isError || (canWrite && membersQuery.isError)) return <p className="text-sm text-destructive">Não foi possível carregar os dados de orçamentação. Confirme as permissões e tente novamente.</p>;
 
@@ -397,7 +429,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
 
       {canWrite && (
         <Card>
-          <CardHeader><CardTitle className="text-base">{editingBudgetId ? (editingSourceState === 'rascunho' ? 'Editar rascunho' : 'Preparar nova versão') : 'Novo orçamento'}</CardTitle>{editingBudgetId && <p className="text-sm text-muted-foreground">{editingSourceState === 'rascunho' ? 'A versão em rascunho será actualizada e o histórico ficará registado.' : 'Será criada uma nova versão em rascunho. A versão aprovada anterior não será alterada e a nova versão terá de ser novamente submetida e aprovada.'}</p>}</CardHeader>
+          <CardHeader><CardTitle className="text-base">{editingBudgetId ? (editingSourceState === 'rascunho' ? 'Editar rascunho' : 'Preparar nova versão') : tipoOrcamento === 'alternativo' ? 'Duplicar como alternativa' : 'Novo orçamento'}</CardTitle>{editingBudgetId && <p className="text-sm text-muted-foreground">{editingSourceState === 'rascunho' ? 'A versão em rascunho será actualizada e o histórico ficará registado.' : 'Será criada uma nova versão em rascunho. A versão aprovada anterior não será alterada e a nova versão terá de ser novamente submetida e aprovada.'}</p>}{!editingBudgetId && tipoOrcamento === 'alternativo' && <p className="text-sm text-muted-foreground">Será criado um orçamento independente, com cópia das linhas actuais. O original e as suas aprovações não serão alterados.</p>}</CardHeader>
           <CardContent>
             {!taxas.length ? (
               <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
@@ -465,7 +497,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
                   <p className="text-xs text-muted-foreground">Os totais são calculados e arredondados por linha na base de dados. A taxa escolhida fica associada ao rascunho.</p>
-                  <div className="flex flex-wrap gap-2">{editingBudgetId && <Button type="button" variant="outline" onClick={cancelBudgetEdit}>Cancelar</Button>}<Button type="submit" disabled={createBudget.isPending || saveBudgetVersion.isPending || !taxaId}>{createBudget.isPending || saveBudgetVersion.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : editingBudgetId && editingSourceState !== 'rascunho' ? <GitBranch className="mr-2 h-4 w-4" /> : <FileText className="mr-2 h-4 w-4" />}{editingBudgetId ? (editingSourceState === 'rascunho' ? 'Guardar alterações' : 'Criar nova versão') : 'Criar rascunho'}</Button></div>
+                  <div className="flex flex-wrap gap-2">{editingBudgetId && <Button type="button" variant="outline" onClick={cancelBudgetEdit}>Cancelar</Button>}<Button type="submit" disabled={createBudget.isPending || saveBudgetVersion.isPending || !taxaId}>{createBudget.isPending || saveBudgetVersion.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : editingBudgetId && editingSourceState !== 'rascunho' ? <GitBranch className="mr-2 h-4 w-4" /> : <FileText className="mr-2 h-4 w-4" />}{editingBudgetId ? (editingSourceState === 'rascunho' ? 'Guardar alterações' : 'Criar nova versão') : tipoOrcamento === 'alternativo' ? 'Criar alternativa' : 'Criar rascunho'}</Button></div>
                 </div>
               </form>
             )}
@@ -509,6 +541,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant="outline">{budget.versao?.estado ?? 'Sem versão'}</Badge>
                     {budget.versao && <Button asChild size="sm" variant="outline"><Link to={'/obras/' + obraId + '/orcamentos/' + budget.id + '/versao/' + budget.versao.id + '/relatorio'}><Printer className="mr-1 h-3.5 w-3.5" />PDF A4</Link></Button>}
+                    {canWrite && budget.versao && <Button size="sm" variant="outline" onClick={() => void loadBudgetForDuplication(budget)}><Copy className="mr-1 h-3.5 w-3.5" />Duplicar alternativa</Button>}
                     {budget.versao && <div className="min-w-[170px] text-right text-sm tabular-nums">
                       <div className="text-xs text-muted-foreground">Base tributável {money(budget.versao.base_tributavel)}</div>
                       <div className="text-xs text-muted-foreground">IVA {money(budget.versao.total_iva)}</div>
