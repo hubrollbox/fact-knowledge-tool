@@ -31,6 +31,19 @@ INSERT INTO public.obras_visitas (id,workspace_id,obra_id,data_visita) VALUES
  ('d1331000-0000-4000-8000-000000000001','b1331000-0000-4000-8000-000000000001','c1331000-0000-4000-8000-000000000001',current_date),
  ('d1331000-0000-4000-8000-000000000002','b1331000-0000-4000-8000-000000000002','c1331000-0000-4000-8000-000000000002',current_date);
 
+-- An editor is assigned an overdue action; the membership is revoked before sync.
+INSERT INTO public.obras_acoes (
+ id, obra_id, workspace_id, descricao, responsavel_user_id, prazo, estado
+) VALUES (
+ 'c1331000-0000-4000-8000-000000000003',
+ 'c1331000-0000-4000-8000-000000000001',
+ 'b1331000-0000-4000-8000-000000000001',
+ 'Acção confidencial após revogação',
+ 'a1331000-0000-4000-8000-000000000002',
+ current_date - 1,
+ 'pendente'
+);
+
 INSERT INTO public.juridico_processos (id,workspace_id,titulo)
 VALUES ('e1331000-0000-4000-8000-000000000001','b1331000-0000-4000-8000-000000000003','Processo RPC teste');
 
@@ -56,7 +69,7 @@ SELECT public.create_juridico_conclusao_version(
  NULL,NULL,'Conclusão de teste','rascunho'
 );
 
-SELECT plan(12);
+SELECT plan(14);
 
 -- An outsider cannot use a valid dossier ID to create an application in another user's dossier.
 SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000004',true);
@@ -166,5 +179,28 @@ SELECT lives_ok(
 );
 
 RESET ROLE;
+
+-- A former member must not receive overdue-action alerts after access is revoked.
+DELETE FROM public.workspace_members
+WHERE workspace_id='b1331000-0000-4000-8000-000000000001'
+  AND user_id='a1331000-0000-4000-8000-000000000002';
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000002","role":"authenticated"}',true);
+SELECT is(
+  public.sincronizar_alertas_obras_acoes(),
+  0,
+  'A sincronização não cria alertas para um antigo membro sem acesso ao workspace'
+);
+RESET ROLE;
+SELECT is(
+  (SELECT count(*) FROM public.alertas
+   WHERE workspace_id='b1331000-0000-4000-8000-000000000001'
+     AND user_id='a1331000-0000-4000-8000-000000000002'
+     AND referencia_id='c1331000-0000-4000-8000-000000000003'
+     AND tipo IN ('acao_atrasada','acao_prazo_proximo')),
+  0::bigint,
+  'Nenhum alerta de prazo é persistido após revogação do acesso'
+);
 SELECT * FROM finish();
 ROLLBACK;
