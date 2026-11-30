@@ -69,7 +69,22 @@ SELECT public.create_juridico_conclusao_version(
  NULL,NULL,'Conclusão de teste','rascunho'
 );
 
-SELECT plan(18);
+SELECT plan(20);
+
+-- The dossier owner can create an application with facts from that dossier.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+SELECT lives_ok(
+ $ SELECT public.create_application_with_factos(
+   'f1331000-0000-4000-8000-000000000001',
+   '01331000-0000-4000-8000-000000000001',
+   '02331000-0000-4000-8000-000000000001',
+   'Aplicação criada pelo proprietário','pro',ARRAY['03331000-0000-4000-8000-000000000001']::uuid[]
+ ) $,
+ 'A RPC de aplicações permite ao proprietário usar factos do próprio dossier'
+);
+RESET ROLE;
 
 -- An outsider cannot use a valid dossier ID to create an application in another user's dossier.
 SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000004',true);
@@ -163,12 +178,21 @@ SELECT throws_ok(
 SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000002',true);
 SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 SELECT lives_ok(
- $$ SELECT public.create_juridico_conclusao_version(
+ $ SELECT public.create_juridico_conclusao_version(
    'e1331000-0000-4000-8000-000000000001',
    'b1331000-0000-4000-8000-000000000003',
    NULL,NULL,'Conclusão criada pelo editor','rascunho'
- ) $$,
+ ) $,
  'A RPC Lex permite criar uma versão a um membro editor'
+);
+SELECT lives_ok(
+ $ SELECT public.transition_juridico_conclusao(
+   (SELECT id FROM public.juridico_conclusoes
+    WHERE processo_id='e1331000-0000-4000-8000-000000000001'
+    ORDER BY versao DESC LIMIT 1),
+   'em_revisao','Submissão pelo editor autorizado'
+ ) $,
+ 'A RPC de transição Lex permite ao editor submeter uma conclusão para revisão'
 );
 SELECT lives_ok(
  $$ SELECT public.emitir_relatorio_visita(
