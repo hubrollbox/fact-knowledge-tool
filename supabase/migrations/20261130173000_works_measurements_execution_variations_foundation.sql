@@ -2,10 +2,6 @@
 -- contractual variations are separate records. This is schema/RLS only;
 -- state transitions and calculations will be exposed through transactional RPCs.
 
-ALTER TABLE public.obras_documento_versoes
-  ADD CONSTRAINT obras_documento_versoes_id_workspace_obra_unique
-  UNIQUE (id, workspace_id, obra_id);
-
 CREATE TABLE public.obras_medicoes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   workspace_id uuid NOT NULL,
