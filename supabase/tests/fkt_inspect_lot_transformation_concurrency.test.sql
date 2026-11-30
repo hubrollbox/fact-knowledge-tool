@@ -89,7 +89,7 @@ SELECT throws_ok(
   now(),'Não deve aceitar lote bloqueado',
   '[{"lot_id":"d1780000-0000-4000-8000-000000000003","quantity":1,"unit_code":"kg"}]'::jsonb
  ) $q$,
- 'check_violation',NULL,
+ '23514',NULL,
  'Não permite transformar um lote bloqueado'
 );
 SELECT is((SELECT count(*)::integer FROM public.inspect_lots WHERE internal_lot_code='OUTPUT-BLOCKED'),0,
@@ -104,7 +104,7 @@ SELECT throws_ok(
   '[{"lot_id":"d1780000-0000-4000-8000-000000000001","quantity":1,"unit_code":"kg"},
     {"lot_id":"d1780000-0000-4000-8000-000000000004","quantity":1,"unit_code":"kg"}]'::jsonb
  ) $q$,
- 'check_violation',NULL,
+ '23514',NULL,
  'Não permite misturar lotes de estabelecimentos diferentes'
 );
 SELECT is((SELECT count(*)::integer FROM public.inspect_lots WHERE internal_lot_code='OUTPUT-CROSS'),0,
@@ -126,7 +126,7 @@ SELECT throws_ok(
   '[{"lot_id":"d1780000-0000-4000-8000-000000000001","quantity":1,"unit_code":"kg"},
     {"lot_id":"d1780000-0000-4000-8000-000000000001","quantity":1,"unit_code":"kg"}]'::jsonb
  ) $q$,
- 'check_violation',NULL,
+ '23514',NULL,
  'Não permite repetir o mesmo lote de entrada'
 );
 
