@@ -1,6 +1,6 @@
 # FKT Works — Modelo de dados da orçamentação
 
-**Estado:** fundação SQL proposta em PR; ainda não integrada nem aplicada à BD remota.
+**Estado:** fundação SQL e primeira RPC de criação integradas na `main`; migrações ainda não aplicadas à BD remota.
 **Data:** 29-11-2026
 **Base de referência:** esquema real da única BD `gllrqrqonwuacjxbtgnp`, migrações da `main` e auditoria em `fkt-works-budgeting-schema-audit.md`.
 **Importante:** este documento não é uma migração SQL e não autoriza alterações à BD.
@@ -183,7 +183,7 @@ O fluxo não deve exigir formulário longo nem navegação por várias páginas.
 3. **Aprovador:** definir quem pode aprovar (responsável designado na obra, owner/admin, ou membro com perfil Fiscal/Empreiteiro) e o fallback se não houver responsável.
 4. **Taxas:** confirmar a origem e o responsável pela manutenção da configuração de taxas, incluindo jurisdição e vigência.
 
-Decisões do MVP confirmadas em 29-11-2026: sem colaboração entre workspaces; moeda exclusivamente EUR; um aprovador designado por obra, membro do workspace, com validação de permissão de escrita na RPC; taxas de IVA geridas pelo Administrador Global com jurisdição e vigência. A fundação SQL e testes estruturais estão propostos na PR de implementação. As RPCs transaccionais e testes comportamentais continuam por implementar.
+Decisões do MVP confirmadas em 29-11-2026: sem colaboração entre workspaces; moeda exclusivamente EUR; um aprovador designado por obra, membro do workspace, com validação de permissão de escrita na RPC; taxas de IVA geridas pelo Administrador Global com jurisdição e vigência. A fundação SQL e testes estruturais estão propostos na PR de implementação. A primeira RPC transaccional de criação está implementada e os testes pgTAP passam em CI. As RPCs de edição/versionamento, submissão, aprovação e rejeição continuam por implementar.
 
 
 ## 8. Estado da implementação da fundação
@@ -208,4 +208,4 @@ A criação exige pelo menos uma linha e uma taxa de IVA activa/vigente por linh
 
 Testes acrescentados à suite pgTAP: acesso à RPC, ausência de acesso anónimo e cálculos de IVA incluído/excluído, descontos percentual/fixo, verba global e arredondamento ao cêntimo. A suite passa a 53 asserções.
 
-**Limites actuais:** ainda não estão implementadas as RPCs de edição/versionamento, submissão, aprovação e rejeição; também não existe interface de orçamentação ligada a estas operações. Os testes novos ainda precisam de execução em CI local. A migração não foi aplicada à BD remota.
+**Limites actuais:** ainda não estão implementadas as RPCs de edição/versionamento, submissão, aprovação e rejeição; também não existe interface de orçamentação ligada à RPC de criação. A fundação e a RPC de criação passaram CI e Supabase Database Tests em 30-11-2026. A migração não foi aplicada à BD remota.
