@@ -19,6 +19,7 @@ import { PlaneamentoObra } from '../components/PlaneamentoObra';
 import { IndicadoresObra } from '../components/IndicadoresObra';
 import { RecepcaoObra } from '../components/RecepcaoObra';
 import { OrcamentosObra } from '../components/OrcamentosObra';
+import { ImportarOrcamento } from '../components/ImportarOrcamento';
 
 export function ObraDetail() {
   const { id } = useParams();
@@ -116,6 +117,7 @@ export function ObraDetail() {
 
         <TabsContent value="orcamentos" className="space-y-3">
           <OrcamentosObra obraId={obra.id} workspaceId={obra.workspace_id} canWrite={canWrite} />
+          <ImportarOrcamento obraId={obra.id} workspaceId={obra.workspace_id} canWrite={canWrite} />
         </TabsContent>
 
         <TabsContent value="documentos" className="space-y-3">
