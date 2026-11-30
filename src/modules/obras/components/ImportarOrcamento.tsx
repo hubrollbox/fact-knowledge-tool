@@ -147,7 +147,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
           documento_versao_id: version.data,
           formato_origem: format,
           estado: 'recebido',
-        });
+        }).select('id').single();
         if (imported.error) throw imported.error;
         return imported.data.id as string;
       } catch (error) {
