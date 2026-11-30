@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(17);
+SELECT plan(18);
 
 SELECT has_table('public', 'obras_medicoes', 'Physical measurement headers exist');
 SELECT has_table('public', 'obras_medicoes_linhas', 'Physical measurement lines exist');
