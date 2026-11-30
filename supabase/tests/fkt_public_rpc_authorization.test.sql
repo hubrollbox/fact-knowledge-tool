@@ -69,20 +69,38 @@ SELECT public.create_juridico_conclusao_version(
  NULL,NULL,'Conclusão de teste','rascunho'
 );
 
-SELECT plan(23);
+SELECT plan(24);
 
 -- The dossier owner can create an application with facts from that dossier.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000001',true);
 SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 SELECT lives_ok(
- $$ SELECT public.create_application_with_factos(
+ $ SELECT public.create_application_with_factos(
    'f1331000-0000-4000-8000-000000000001',
    '01331000-0000-4000-8000-000000000001',
    '02331000-0000-4000-8000-000000000001',
    'Aplicação criada pelo proprietário','pro',ARRAY['03331000-0000-4000-8000-000000000001']::uuid[]
- ) $$,
- 'A RPC de aplicações permite ao proprietário usar factos do próprio dossier'
+ ) $,
+ 'A RPC de aplicações permite ao proprietário usar factos do próprio dossier com coluna enum'
+);
+RESET ROLE;
+
+-- Production currently has applications.tipo as text, while the repository
+-- baseline uses application_tipo. Exercise the same RPC against both shapes.
+ALTER TABLE public.applications ALTER COLUMN tipo DROP DEFAULT;
+ALTER TABLE public.applications ALTER COLUMN tipo TYPE text USING tipo::text;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+SELECT lives_ok(
+ $ SELECT public.create_application_with_factos(
+   'f1331000-0000-4000-8000-000000000001',
+   '01331000-0000-4000-8000-000000000001',
+   '02331000-0000-4000-8000-000000000001',
+   'Aplicação criada com coluna text','contra',ARRAY[]::uuid[]
+ ) $,
+ 'A RPC de aplicações também funciona quando applications.tipo é text'
 );
 RESET ROLE;
 
