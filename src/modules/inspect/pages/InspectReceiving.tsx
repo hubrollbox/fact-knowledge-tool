@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { useAuth } from '@/contexts/AuthContext';
 import { inspectDb } from '../types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -25,6 +26,7 @@ function localDateTimeValue() {
 
 function InspectReceivingWorkspace() {
   const { moduloSlug, workspace } = useModuloActivo();
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const [establishmentId, setEstablishmentId] = useState('');
   const [supplierName, setSupplierName] = useState('');
@@ -68,6 +70,20 @@ function InspectReceivingWorkspace() {
       return (data ?? []) as Row[];
     },
   });
+
+  const membershipQuery = useQuery({
+    queryKey: ['inspect-receiving-membership', establishmentId, user?.id],
+    enabled: !!establishmentId && !!user?.id,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_establishment_memberships').select('role,valid_until')
+        .eq('establishment_id', establishmentId).eq('user_id', user!.id).is('valid_until', null);
+      if (error) throw error;
+      return (data ?? []) as Row[];
+    },
+  });
+  const roles = membershipQuery.data ?? [];
+  const canReceive = roles.some(role => role.role === 'manager' || role.role === 'haccp_responsible');
+  const canManageCatalog = roles.some(role => role.role === 'manager');
 
   const suppliersQuery = useQuery({
     queryKey: ['inspect-receiving-suppliers', establishmentId],
@@ -219,6 +235,7 @@ function InspectReceivingWorkspace() {
             <SelectContent>{establishments.map(item => <SelectItem key={item.id} value={item.id}>{item.display_name}{item.locality ? ' · ' + item.locality : ''}</SelectItem>)}</SelectContent>
           </Select>
           {establishmentsQuery.isLoading && <p className="mt-2 text-sm text-muted-foreground">A carregar estabelecimentos…</p>}
+          {membershipQuery.isError && <p role="alert" className="mt-2 text-sm text-destructive">Não foi possível verificar as permissões Inspect deste estabelecimento.</p>}
           {establishmentsQuery.isError && <p role="alert" className="mt-2 text-sm text-destructive">Não foi possível carregar os estabelecimentos. Confirma a membership Inspect e as migrações disponíveis.</p>}
         </CardContent>
       </Card>
@@ -227,31 +244,32 @@ function InspectReceivingWorkspace() {
         <>
           <div className="grid gap-4 lg:grid-cols-2">
             <Card><CardHeader><CardTitle className="text-lg">Fornecedores</CardTitle></CardHeader><CardContent className="space-y-3">
-              <form onSubmit={createSupplier} className="space-y-2">
+              {canManageCatalog && <form onSubmit={createSupplier} className="space-y-2">
                 <div><Label htmlFor="inspect-supplier-name">Nome do fornecedor</Label><Input id="inspect-supplier-name" value={supplierName} onChange={e => setSupplierName(e.target.value)} minLength={2} maxLength={180} required /></div>
                 <div><Label htmlFor="inspect-supplier-ref">Referência (opcional)</Label><Input id="inspect-supplier-ref" value={supplierReference} onChange={e => setSupplierReference(e.target.value)} maxLength={120} /></div>
                 <Button type="submit" disabled={busy || supplierName.trim().length < 2}><Plus className="mr-2 h-4 w-4" />Registar fornecedor</Button>
-              </form>
+              </form>}
               <div className="divide-y">{suppliers.map(item => <div key={item.id} className="py-2"><p className="font-medium">{item.display_name}</p><p className="text-xs text-muted-foreground">{item.supplier_reference || 'Sem referência'}</p></div>)}{suppliers.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem fornecedores.</p>}</div>
             </CardContent></Card>
             <Card><CardHeader><CardTitle className="text-lg">Produtos alimentares</CardTitle></CardHeader><CardContent className="space-y-3">
-              <form onSubmit={createProduct} className="space-y-2">
+              {canManageCatalog && <form onSubmit={createProduct} className="space-y-2">
                 <div><Label htmlFor="inspect-product-name">Nome do produto</Label><Input id="inspect-product-name" value={productName} onChange={e => setProductName(e.target.value)} minLength={2} maxLength={180} required /></div>
                 <div><Label htmlFor="inspect-product-code">Código (opcional)</Label><Input id="inspect-product-code" value={productCode} onChange={e => setProductCode(e.target.value)} maxLength={100} /></div>
                 <Button type="submit" disabled={busy || productName.trim().length < 2}><Plus className="mr-2 h-4 w-4" />Registar produto</Button>
-              </form>
+              </form>}
               <div className="divide-y">{products.map(item => <div key={item.id} className="py-2"><p className="font-medium">{item.name}</p><p className="text-xs text-muted-foreground">{item.product_code || 'Sem código'}</p></div>)}{products.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem produtos.</p>}</div>
             </CardContent></Card>
           </div>
 
           <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Truck className="h-5 w-5" />Nova recepção</CardTitle></CardHeader><CardContent>
-            <form onSubmit={createReceipt} className="grid gap-3 md:grid-cols-2">
+            {canReceive && <form onSubmit={createReceipt} className="grid gap-3 md:grid-cols-2">
               <div className="space-y-2"><Label>Fornecedor</Label><Select value={selectedSupplier} onValueChange={setSelectedSupplier}><SelectTrigger><SelectValue placeholder="Seleccionar fornecedor" /></SelectTrigger><SelectContent>{suppliers.map(item => <SelectItem key={item.id} value={item.id}>{item.display_name}</SelectItem>)}</SelectContent></Select></div>
               <div className="space-y-2"><Label htmlFor="inspect-received-at">Data/hora da recepção</Label><Input id="inspect-received-at" type="datetime-local" value={receivedAt} onChange={e => setReceivedAt(e.target.value)} required /></div>
               <div className="space-y-2"><Label htmlFor="inspect-delivery-ref">Referência da guia (opcional)</Label><Input id="inspect-delivery-ref" value={deliveryReference} onChange={e => setDeliveryReference(e.target.value)} maxLength={160} /></div>
               <div className="space-y-2"><Label htmlFor="inspect-receipt-notes">Observações (opcional)</Label><Input id="inspect-receipt-notes" value={receiptNotes} onChange={e => setReceiptNotes(e.target.value)} maxLength={2000} /></div>
               <div><Button type="submit" disabled={busy || !selectedSupplier}><Plus className="mr-2 h-4 w-4" />Criar recepção</Button></div>
-            </form>
+            </form>}
+            {!canReceive && <p className="text-sm text-muted-foreground">É necessário ter o perfil de responsável HACCP ou gestor para registar e finalizar recepções.</p>}
           </CardContent></Card>
 
           <div className="grid gap-4 lg:grid-cols-[0.85fr_1.15fr]">
@@ -266,7 +284,7 @@ function InspectReceivingWorkspace() {
 
             <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><ClipboardCheck className="h-5 w-5" />Artigos e decisão</CardTitle></CardHeader><CardContent className="space-y-4">
               {!selectedReceipt && <p className="text-sm text-muted-foreground">Seleccione uma recepção ou crie uma nova para registar os artigos entregues.</p>}
-              {selectedReceipt && currentReceipt?.overall_status === 'pending_review' && (
+              {selectedReceipt && currentReceipt?.overall_status === 'pending_review' && canReceive && (
                 <form onSubmit={addReceiptItem} className="space-y-3 rounded-md border p-3">
                   <div className="space-y-2"><Label>Produto</Label><Select value={selectedProduct} onValueChange={setSelectedProduct}><SelectTrigger><SelectValue placeholder="Seleccionar produto" /></SelectTrigger><SelectContent>{products.map(item => <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>)}</SelectContent></Select></div>
                   <div className="grid gap-2 sm:grid-cols-2">
@@ -282,7 +300,7 @@ function InspectReceivingWorkspace() {
               )}
               {selectedReceipt && itemsQuery.isLoading && <Loader2 className="h-5 w-5 animate-spin" />}
               {selectedReceipt && <div className="divide-y">{items.map(item => <div key={item.id} className="flex flex-wrap items-start justify-between gap-2 py-3"><div><p className="font-medium">{item.inspect_food_products?.name || 'Produto'}</p><p className="text-xs text-muted-foreground">{item.quantity ?? 'Quantidade não indicada'} {item.unit_code || ''}{item.temperature_value !== null ? ' · ' + item.temperature_value + ' ' + item.temperature_unit : ''}</p>{item.rejection_reason && <p className="text-xs text-destructive">Motivo: {item.rejection_reason}</p>}</div><Badge variant={item.condition_status === 'rejected' ? 'destructive' : 'secondary'}>{item.condition_status === 'accepted' ? 'Aceite' : item.condition_status === 'rejected' ? 'Rejeitado' : 'Pendente'}</Badge></div>)}{items.length === 0 && <p className="py-3 text-sm text-muted-foreground">Ainda não foram registados artigos.</p>}</div>}
-              {selectedReceipt && currentReceipt?.overall_status === 'pending_review' && <div className="border-t pt-4"><p className="mb-2 text-xs text-muted-foreground">A finalização é definitiva. Confirme que todos os artigos estão classificados.</p><Button onClick={finalizeReceipt} disabled={busy || !canFinalize}>Finalizar recepção</Button></div>}
+              {selectedReceipt && currentReceipt?.overall_status === 'pending_review' && canReceive && <div className="border-t pt-4"><p className="mb-2 text-xs text-muted-foreground">A finalização é definitiva. Confirme que todos os artigos estão classificados.</p><Button onClick={finalizeReceipt} disabled={busy || !canFinalize}>Finalizar recepção</Button></div>}
               {selectedReceipt && currentReceipt && currentReceipt.overall_status !== 'pending_review' && <div className="rounded-md border bg-muted/30 p-3"><p className="font-medium">Recepção finalizada</p><p className="text-sm text-muted-foreground">{statusLabel[currentReceipt.overall_status]}. O registo é imutável; a decisão ficou guardada no histórico.</p></div>}
               {itemsQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os artigos desta recepção.</p>}
             </CardContent></Card>
