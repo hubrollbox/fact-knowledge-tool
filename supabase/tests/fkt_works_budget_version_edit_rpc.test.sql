@@ -1,4 +1,4 @@
--- FKT Works budget editing/versioning RPC contract.
+-- FKT Works budget editing/versioning RPC contract, including immutable version header snapshots.
 -- Run with: supabase test db --local
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
