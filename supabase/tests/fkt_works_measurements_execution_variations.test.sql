@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(18);
+SELECT plan(21);
 
 SELECT has_table('public', 'obras_medicoes', 'Physical measurement headers exist');
 SELECT has_table('public', 'obras_medicoes_linhas', 'Physical measurement lines exist');
@@ -54,8 +54,11 @@ SELECT ok(
 
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_medicoes_period_unique')
+  AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_execucoes_period_unique')
   AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_medicoes_periodo_check')
-  AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_execucoes_periodo_check'),
+  AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_execucoes_periodo_check')
+  AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_medicoes_submission_shape_check')
+  AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_execucoes_report_shape_check'),
   'Measurement periods are unique per contract version and date range'
 );
 
@@ -97,6 +100,32 @@ SELECT ok(
   AND NOT has_table_privilege('authenticated','public.obras_execucao_eventos','UPDATE')
   AND NOT has_table_privilege('authenticated','public.obras_execucao_eventos','DELETE'),
   'Measurement and execution audit history is append-only for clients'
+);
+
+SELECT ok(
+  position('b.tipo IN (''inicial'',''revisao'')' IN pg_get_functiondef(
+    'private.validar_obras_orcamento_variacao()'::regprocedure
+  )) > 0
+  AND position('NEW.tipo_variacao' IN pg_get_functiondef(
+    'private.validar_obras_orcamento_variacao()'::regprocedure
+  )) > 0,
+  'Variations must refer to an approved base contract and matching additional/less budget type'
+);
+
+SELECT ok(
+  EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'obras_medicoes_updated_at' AND NOT tgisinternal)
+  AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'obras_execucoes_updated_at' AND NOT tgisinternal),
+  'Measurement and execution headers maintain updated_at timestamps'
+);
+
+SELECT ok(
+  position('tipo_linha <> ''quantidade''' IN pg_get_functiondef(
+    'private.validar_obras_medicao_linha()'::regprocedure
+  )) > 0
+  AND position('tipo_linha <> ''quantidade''' IN pg_get_functiondef(
+    'private.validar_obras_execucao_linha()'::regprocedure
+  )) > 0,
+  'Physical quantity and reported execution cannot be recorded against global-value lines'
 );
 
 SELECT * FROM finish();
