@@ -23,8 +23,7 @@ BEGIN
 
   SELECT v.* INTO v_visita
   FROM public.obras_visitas AS v
-  WHERE v.id = p_visita_id
-;
+  WHERE v.id = p_visita_id;
 
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Visita não encontrada';
