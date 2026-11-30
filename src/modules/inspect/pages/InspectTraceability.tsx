@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AppLayout } from '@/components/layout/AppLayout';
@@ -29,7 +29,7 @@ function downloadCsv(filename: string, rows: unknown[][]) {
   anchor.href = url;
   anchor.download = filename;
   anchor.click();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function TraceabilityWorkspace() {
@@ -38,7 +38,6 @@ function TraceabilityWorkspace() {
   const [lotCode, setLotCode] = useState('');
   const [submittedCode, setSubmittedCode] = useState('');
   const [selectedLotId, setSelectedLotId] = useState('');
-  const [searchError, setSearchError] = useState('');
 
   const establishmentsQuery = useQuery({
     queryKey: ['inspect-traceability-establishments'],
@@ -59,7 +58,7 @@ function TraceabilityWorkspace() {
       const { data, error } = await db.from('inspect_lots')
         .select('id,internal_lot_code')
         .eq('establishment_id', establishmentId)
-        .ilike('internal_lot_code', submittedCode)
+        .eq('internal_lot_code', submittedCode)
         .limit(2);
       if (error) throw error;
       if (!data?.length) throw new Error('Não foi encontrado um lote com esse código neste estabelecimento, ou não tens acesso ao registo.');
@@ -96,9 +95,8 @@ function TraceabilityWorkspace() {
     return rows.sort((a, b) => String(a.occurred_at).localeCompare(String(b.occurred_at)));
   }, [events]);
 
-  const search = (event: React.FormEvent) => {
+  const search = (event: FormEvent) => {
     event.preventDefault();
-    setSearchError('');
     setSelectedLotId('');
     setSubmittedCode(lotCode.trim());
   };
