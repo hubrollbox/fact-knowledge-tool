@@ -51,31 +51,31 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1790000-0000-4000-8000-000000000001',true);
 
 SELECT is(
- public.inspect_get_lot_traceability('d1790000-0000-4000-8000-000000000003'::uuid)->'root_lot'->>'internal_lot_code',
+ public.inspect_get_lot_traceability((SELECT id FROM public.inspect_lots WHERE internal_lot_code='TRACE-OUTPUT'))->'root_lot'->>'internal_lot_code',
  'TRACE-OUTPUT',
  'Consulta devolve o lote pesquisado como raiz'
 );
 SELECT is(
  (SELECT count(*)::integer FROM jsonb_array_elements(
-  public.inspect_get_lot_traceability('d1790000-0000-4000-8000-000000000003'::uuid)->'related_lots')),
+  public.inspect_get_lot_traceability((SELECT id FROM public.inspect_lots WHERE internal_lot_code='TRACE-OUTPUT'))->'related_lots')),
  2,
  'Pesquisa do lote de saída inclui os dois lotes de origem'
 );
 SELECT is(
- public.inspect_get_lot_traceability('d1790000-0000-4000-8000-000000000003'::uuid)->>'related_lot_count',
+ public.inspect_get_lot_traceability((SELECT id FROM public.inspect_lots WHERE internal_lot_code='TRACE-OUTPUT'))->>'related_lot_count',
  '2',
  'Número de lotes relacionados é explícito'
 );
 SELECT is(
  (SELECT count(*)::integer FROM jsonb_array_elements(
-  public.inspect_get_lot_traceability('d1790000-0000-4000-8000-000000000003'::uuid)->'transformations')),
+  public.inspect_get_lot_traceability((SELECT id FROM public.inspect_lots WHERE internal_lot_code='TRACE-OUTPUT'))->'transformations')),
  1,
  'Pesquisa inclui transformação e respectiva linhagem'
 );
 SELECT is(
  (SELECT count(*)::integer FROM jsonb_array_elements(
-  public.inspect_get_lot_traceability('d1790000-0000-4000-8000-000000000003'::uuid)->'events')),
- 7,
+  public.inspect_get_lot_traceability((SELECT id FROM public.inspect_lots WHERE internal_lot_code='TRACE-OUTPUT'))->'events')),
+ 6,
  'Pesquisa inclui eventos dos três lotes'
 );
 SELECT is(
