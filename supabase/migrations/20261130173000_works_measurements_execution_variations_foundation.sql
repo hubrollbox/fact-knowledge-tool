@@ -149,6 +149,9 @@ CREATE INDEX obras_execucoes_work_period_idx
 CREATE INDEX obras_execucoes_status_idx
   ON public.obras_execucoes(workspace_id, obra_id, estado, created_at DESC);
 
+CREATE TRIGGER obras_medicoes_updated_at BEFORE UPDATE ON public.obras_medicoes FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+CREATE TRIGGER obras_execucoes_updated_at BEFORE UPDATE ON public.obras_execucoes FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
 CREATE TABLE public.obras_execucoes_linhas (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   execucao_id uuid NOT NULL,
