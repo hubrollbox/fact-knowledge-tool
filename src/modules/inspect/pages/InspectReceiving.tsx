@@ -76,7 +76,7 @@ function InspectReceivingWorkspace() {
     enabled: !!establishmentId && !!user?.id,
     queryFn: async () => {
       const { data, error } = await db.from('inspect_establishment_memberships').select('role,valid_until')
-        .eq('establishment_id', establishmentId).eq('user_id', user!.id).is('valid_until', null);
+        .eq('establishment_id', establishmentId).eq('user_id', user!.id).lte('valid_from', new Date().toISOString()).is('valid_until', null);
       if (error) throw error;
       return (data ?? []) as Row[];
     },
