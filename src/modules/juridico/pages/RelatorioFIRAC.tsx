@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Loader2, Printer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useProcesso } from '../hooks/useProcessos';
@@ -13,6 +13,8 @@ const list = (value: unknown): any[] => Array.isArray(value) ? value as any[] : 
 
 export function RelatorioFIRAC() {
   const { id = '' } = useParams();
+  const [searchParams] = useSearchParams();
+  const requestedQuestionId = searchParams.get('questao');
   const processoQuery = useProcesso(id);
   const partesQuery = usePartes(id);
   const factosQuery = useFactos(id);
@@ -46,6 +48,8 @@ export function RelatorioFIRAC() {
   const snapshotByConclusion = new Map(snapshots.map((snapshot: any) => [snapshot.conclusao_id, snapshot]));
   const latestEventByConclusion = new Map<string, any>();
   eventos.forEach((event: any) => latestEventByConclusion.set(event.conclusao_id, event));
+  const visibleQuestoes = requestedQuestionId ? questoes.filter((question: any) => question.id === requestedQuestionId) : questoes;
+  const selectedQuestionMissing = !!requestedQuestionId && visibleQuestoes.length === 0;
   const conclusionsByIssue = new Map<string, any[]>();
   conclusoes.forEach((conclusao: any) => {
     const key = conclusao.questao_id ?? '__sem_questao__';
@@ -60,13 +64,15 @@ export function RelatorioFIRAC() {
       </div>
       <header className="report-header">
         <div>
-          <p className="report-eyebrow">FKT LEX · RELATÓRIO FIRAC</p>
+          <p className="report-eyebrow">FKT LEX · {requestedQuestionId ? 'RELATÓRIO FIRAC POR QUESTÃO' : 'RELATÓRIO FIRAC CONSOLIDADO'}</p>
           <h1>{processo.titulo}</h1>
           <p className="report-subtitle">{[processo.numero_processo && `Proc. ${processo.numero_processo}`, processo.estado].filter(Boolean).join(' · ')}</p>
         </div>
         <div className="report-number"><small>Emitido em</small><br /><strong>{dataPt(new Date().toISOString())}</strong></div>
       </header>
 
+      {requestedQuestionId && <p className="report-muted no-print print:hidden"><Link className="underline" to={`/juridico/${id}/relatorio`}>Ver relatório consolidado do processo</Link></p>}
+      {!requestedQuestionId && questoes.length > 0 && <section className="no-print print:hidden"><h2>Relatórios por questão</h2><ul>{questoes.map((q: any) => <li key={q.id}><Link className="underline" to={`/juridico/${id}/relatorio?questao=${encodeURIComponent(q.id)}`}>{q.titulo} — abrir relatório autónomo</Link></li>)}</ul></section>}
       {partes.length > 0 && <section><h2>Partes</h2><ul>{partes.map((p: any) => <li key={p.id}><strong>{p.nome}</strong> — {p.tipo}{p.mandatario ? ` (mandatário: ${p.mandatario})` : ''}</li>)}</ul></section>}
 
       <section>
@@ -106,7 +112,7 @@ export function RelatorioFIRAC() {
       </section>
 
       <section><h2>I / R / A / C — Questões e fundamentação</h2>
-        {questoes.length ? questoes.map((q: any, i: number) => {
+        {selectedQuestionMissing ? <p className="report-muted">A questão solicitada não pertence a este processo ou já não está disponível.</p> : visibleQuestoes.length ? visibleQuestoes.map((q: any, i: number) => {
           const versions = conclusionsByIssue.get(q.id) ?? [];
           return (
             <article key={q.id} className="report-occurrence">
