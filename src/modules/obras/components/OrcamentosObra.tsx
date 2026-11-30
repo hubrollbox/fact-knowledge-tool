@@ -245,6 +245,31 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
     },
   });
 
+  const notificationsQuery = useQuery({
+    queryKey: ['works-budget-approval-notifications', workspaceId, obraId, currentUserQuery.data],
+    enabled: !!workspaceId && !!obraId && !!currentUserQuery.data && approverQuery.data?.user_id === currentUserQuery.data,
+    queryFn: async () => {
+      const { data, error } = await db.from('obras_orcamento_notificacoes')
+        .select('id,orcamento_id,versao_id,titulo,mensagem,created_at,lida_em')
+        .eq('workspace_id', workspaceId)
+        .eq('obra_id', obraId)
+        .eq('destinatario_id', currentUserQuery.data)
+        .order('created_at', { ascending: false })
+        .limit(10);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const markNotificationRead = useMutation({
+    mutationFn: async (notificationId: string) => {
+      const { error } = await db.rpc('works_mark_budget_notification_read', { p_notification_id: notificationId });
+      if (error) throw error;
+    },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['works-budget-approval-notifications', workspaceId, obraId] }),
+    onError: (error: Error) => toast({ title: 'Não foi possível actualizar a notificação', description: error.message, variant: 'destructive' }),
+  });
+
   const assignApprover = useMutation({
     mutationFn: async (userId: string) => {
       if (userId === '__none__') {
@@ -521,6 +546,32 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">Só são apresentados administradores e editores do mesmo espaço de trabalho. A permissão é novamente verificada no servidor quando a decisão é tomada.</p>
+              {approverQuery.data?.user_id === currentUserQuery.data && (
+                <div className="space-y-2 border-t pt-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold">Notificações de aprovação</h3>
+                    <Badge variant="outline">{notificationsQuery.data?.filter((item: any) => !item.lida_em).length ?? 0} por ler</Badge>
+                  </div>
+                  {notificationsQuery.isLoading ? <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /> :
+                    notificationsQuery.isError ? <p className="text-xs text-destructive">Não foi possível carregar as notificações.</p> :
+                    !notificationsQuery.data?.length ? <p className="text-xs text-muted-foreground">Não existem notificações de aprovação.</p> :
+                    <ul className="space-y-2">
+                      {notificationsQuery.data.map((notification: any) => (
+                        <li key={notification.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2">
+                          <div className="min-w-0">
+                            <p className="text-xs font-medium">{notification.titulo}{!notification.lida_em && <Badge className="ml-2" variant="secondary">Nova</Badge>}</p>
+                            <p className="text-xs text-muted-foreground">{notification.mensagem}</p>
+                            <p className="text-[11px] text-muted-foreground">{new Date(notification.created_at).toLocaleString('pt-PT')}</p>
+                          </div>
+                          <Button asChild size="sm" variant="outline">
+                            <Link to={'/obras/' + obraId} onClick={() => { if (!notification.lida_em) markNotificationRead.mutate(notification.id); }}>Abrir obra</Link>
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  }
+                </div>
+              )}
             </>
           ) : (
             <p className="text-sm text-muted-foreground">Aprovador: {approverQuery.data?.user_id ? approverQuery.data.user_id.slice(0, 8) : 'Ainda não designado'}.</p>
