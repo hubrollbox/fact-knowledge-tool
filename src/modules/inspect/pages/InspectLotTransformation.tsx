@@ -72,10 +72,11 @@ function LotTransformationWorkspace() {
     queryKey: ['inspect-transformation-membership', establishmentId, user?.id],
     enabled: !!establishmentId && !!user?.id,
     queryFn: async () => {
+      const now = new Date().toISOString();
       const { data, error } = await db.from('inspect_establishment_memberships')
         .select('role,status,valid_from,valid_until')
         .eq('establishment_id', establishmentId).eq('user_id', user!.id)
-        .eq('status', 'active').lte('valid_from', new Date().toISOString()).is('valid_until', null);
+        .eq('status', 'active').lte('valid_from', now).or('valid_until.is.null,valid_until.gt.' + now);
       if (error) throw error;
       return (data ?? []) as Row[];
     },
@@ -127,7 +128,6 @@ function LotTransformationWorkspace() {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!organisationId || !establishmentId || !canTransform || !outputProductId || !outputCode.trim() || !description.trim() || !validInputs) return;
-    if ((outputQuantity.trim() === '') !== false && outputQuantity.trim() !== '') return;
     void (async () => {
       setBusy(true);
       setCreatedLot(null);
