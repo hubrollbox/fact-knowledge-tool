@@ -1,4 +1,5 @@
 import PedidosPiloto from "@/pages/gestao/PedidosPiloto";
+import DemoUsers from "@/pages/gestao/DemoUsers";
 import GlobalAdminConsole from "@/pages/admin/GlobalAdminConsole";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -110,6 +111,7 @@ const App = () => (
             <Route path="/gestao/relatorios" element={<ProtectedRoute><Relatorios /></ProtectedRoute>} />
             <Route path="/gestao/tesouraria" element={<ProtectedRoute><Tesouraria /></ProtectedRoute>} />
             <Route path="/gestao/pedidos-piloto" element={<ProtectedRoute><PedidosPiloto /></ProtectedRoute>} />
+            <Route path="/gestao/utilizadores-demo" element={<ProtectedRoute><DemoUsers /></ProtectedRoute>} />
             <Route path="/gestao/perfil" element={<ProtectedRoute><Perfil /></ProtectedRoute>} />
             <Route path="/ajuda-suporte" element={<BaseConhecimento />} />
             <Route path="/suporte" element={<AjudaSuporte />} />
