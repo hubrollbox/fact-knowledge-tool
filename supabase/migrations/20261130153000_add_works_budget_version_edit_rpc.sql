@@ -1,6 +1,44 @@
 -- FKT Works: safe editing of drafts and creation of immutable follow-up versions.
 -- Source-only migration. Do not apply to the production Supabase project here.
 
+-- Snapshot commercial header fields per version. Older versions inherit the
+-- header as it exists at migration time; subsequent versions preserve their own.
+ALTER TABLE public.obras_orcamento_versoes
+  ADD COLUMN IF NOT EXISTS titulo text,
+  ADD COLUMN IF NOT EXISTS entidade_proponente text;
+
+UPDATE public.obras_orcamento_versoes v
+SET titulo = b.titulo,
+    entidade_proponente = b.entidade_proponente
+FROM public.obras_orcamentos b
+WHERE b.id = v.orcamento_id
+  AND b.workspace_id = v.workspace_id
+  AND b.obra_id = v.obra_id
+  AND v.titulo IS NULL;
+
+CREATE OR REPLACE FUNCTION private.works_snapshot_budget_header()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $function$
+BEGIN
+  IF NEW.titulo IS NULL THEN
+    SELECT b.titulo, b.entidade_proponente
+    INTO NEW.titulo, NEW.entidade_proponente
+    FROM public.obras_orcamentos b
+    WHERE b.id = NEW.orcamento_id
+      AND b.workspace_id = NEW.workspace_id
+      AND b.obra_id = NEW.obra_id;
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.works_snapshot_budget_header() FROM PUBLIC, anon;
+CREATE TRIGGER obras_orcamento_versoes_snapshot_header
+BEFORE INSERT ON public.obras_orcamento_versoes
+FOR EACH ROW EXECUTE FUNCTION private.works_snapshot_budget_header();
+
 CREATE OR REPLACE FUNCTION private.works_save_budget_version(
   p_workspace_id uuid,
   p_obra_id uuid,
@@ -107,8 +145,8 @@ BEGIN
   END IF;
 
   v_before := jsonb_build_object(
-    'titulo', v_budget.titulo,
-    'entidade_proponente', v_budget.entidade_proponente,
+    'titulo', COALESCE(v_previous.titulo, v_budget.titulo),
+    'entidade_proponente', v_previous.entidade_proponente,
     'modo_preco', v_previous.modo_preco,
     'taxa_iva_predefinida_id', v_previous.taxa_iva_predefinida_id,
     'base_tributavel', v_previous.base_tributavel,
@@ -134,18 +172,20 @@ BEGIN
     INSERT INTO public.obras_orcamento_versoes (
       orcamento_id, workspace_id, obra_id, numero_versao,
       versao_anterior_id, estado, modo_preco, taxa_iva_predefinida_id,
-      moeda, validade, prazo, condicoes_comerciais, created_by
+      moeda, validade, prazo, condicoes_comerciais, titulo, entidade_proponente, created_by
     ) VALUES (
       p_orcamento_id, p_workspace_id, p_obra_id, v_version_number,
       v_previous.id, 'rascunho', p_modo_preco, p_taxa_iva_predefinida_id,
       'EUR', v_previous.validade, v_previous.prazo,
-      v_previous.condicoes_comerciais, v_actor
+      v_previous.condicoes_comerciais, btrim(p_titulo), NULLIF(btrim(p_entidade_proponente), ''), v_actor
     ) RETURNING id INTO v_version_id;
   ELSE
     v_version_id := v_previous.id;
     UPDATE public.obras_orcamento_versoes
     SET modo_preco = p_modo_preco,
-        taxa_iva_predefinida_id = p_taxa_iva_predefinida_id
+        taxa_iva_predefinida_id = p_taxa_iva_predefinida_id,
+        titulo = btrim(p_titulo),
+        entidade_proponente = NULLIF(btrim(p_entidade_proponente), '')
     WHERE id = v_version_id
       AND orcamento_id = p_orcamento_id
       AND workspace_id = p_workspace_id
