@@ -8,3 +8,5 @@ verify_jwt = false
 
 [functions.upload-works-action-attachment]
 verify_jwt = true
+[functions.provision-fkt-demo-users]
+verify_jwt = true
