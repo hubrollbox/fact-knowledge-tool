@@ -26,7 +26,6 @@ type TimelineItem = {
   personIds?: string[];
   relatedDocumentIds?: string[];
   relatedFactIds?: string[];
-  relatedQuestionIds?: string[];
   relatedSourceIds?: string[];
 };
 
@@ -97,7 +96,6 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
       questionIds: linksByFact.get(item.id) ?? [],
       personIds: peopleByFact.get(item.id) ?? [],
       relatedDocumentIds: documentsByFact.get(item.id) ?? [],
-      relatedQuestionIds: linksByFact.get(item.id) ?? [],
       relatedSourceIds: [...new Set((linksByFact.get(item.id) ?? []).flatMap(questionId => sourcesByQuestion.get(questionId) ?? []))],
     }));
     const documentos: TimelineItem[] = (documentosQuery.data ?? []).map((item: any) => ({
@@ -283,18 +281,13 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
                         </button>
                       ))}</div>
                     ) : null}
-                    {item.relatedQuestionIds?.length ? (
-                      <div className="flex flex-wrap gap-2 text-xs">
-                        {item.relatedQuestionIds.map(id => onNavigate ? (
-                          <button key={id} type="button" className="text-primary underline" onClick={() => onNavigate('questoes', `questao-${id}`)}>
-                            Questão: {questionTitles.get(id) ?? 'Questão relacionada'}
-                          </button>
-                        ) : <span key={id}>Questão: {questionTitles.get(id) ?? 'Questão relacionada'}</span>)}
-                      </div>
-                    ) : null}
                     {item.relatedSourceIds?.length ? (
                       <div className="flex flex-wrap gap-2 text-xs">
-                        {item.relatedSourceIds.map(id => <span key={id} className="text-muted-foreground">Fonte: {sourceTitles.get(id) ?? 'Fonte relacionada'}</span>)}
+                        {item.relatedSourceIds.map(id => onNavigate ? (
+                          <button key={id} type="button" className="text-primary underline" onClick={() => onNavigate('fontes', `fonte-${id}`)}>
+                            Fonte: {sourceTitles.get(id) ?? 'Fonte relacionada'}
+                          </button>
+                        ) : <span key={id} className="text-muted-foreground">Fonte: {sourceTitles.get(id) ?? 'Fonte relacionada'}</span>)}
                       </div>
                     ) : null}
                     <p className="text-xs text-muted-foreground">{item.dateLabel}{item.detail ? ` · ${item.detail}` : ''}{item.personIds?.length ? ` · Intervenientes: ${item.personIds.map(id => partesById.get(id) ?? 'Interveniente').join(', ')}` : ''}</p>

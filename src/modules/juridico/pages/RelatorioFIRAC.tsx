@@ -50,6 +50,14 @@ export function RelatorioFIRAC() {
   eventos.forEach((event: any) => latestEventByConclusion.set(event.conclusao_id, event));
   const visibleQuestoes = requestedQuestionId ? questoes.filter((question: any) => question.id === requestedQuestionId) : questoes;
   const selectedQuestionMissing = !!requestedQuestionId && visibleQuestoes.length === 0;
+  if (selectedQuestionMissing) {
+    return (
+      <div className="mx-auto max-w-2xl py-12 text-center">
+        <p className="text-sm text-destructive">A questão solicitada não pertence a este processo ou já não está disponível.</p>
+        <Link className="mt-4 inline-block text-sm underline" to={`/juridico/${id}/relatorio`}>Voltar ao relatório consolidado</Link>
+      </div>
+    );
+  }
   const conclusionsByIssue = new Map<string, any[]>();
   conclusoes.forEach((conclusao: any) => {
     const key = conclusao.questao_id ?? '__sem_questao__';
@@ -73,9 +81,9 @@ export function RelatorioFIRAC() {
 
       {requestedQuestionId && <p className="report-muted no-print print:hidden"><Link className="underline" to={`/juridico/${id}/relatorio`}>Ver relatório consolidado do processo</Link></p>}
       {!requestedQuestionId && questoes.length > 0 && <section className="no-print print:hidden"><h2>Relatórios por questão</h2><ul>{questoes.map((q: any) => <li key={q.id}><Link className="underline" to={`/juridico/${id}/relatorio?questao=${encodeURIComponent(q.id)}`}>{q.titulo} — abrir relatório autónomo</Link></li>)}</ul></section>}
-      {partes.length > 0 && <section><h2>Partes</h2><ul>{partes.map((p: any) => <li key={p.id}><strong>{p.nome}</strong> — {p.tipo}{p.mandatario ? ` (mandatário: ${p.mandatario})` : ''}</li>)}</ul></section>}
+      {!requestedQuestionId && partes.length > 0 && <section><h2>Partes</h2><ul>{partes.map((p: any) => <li key={p.id}><strong>{p.nome}</strong> — {p.tipo}{p.mandatario ? ` (mandatário: ${p.mandatario})` : ''}</li>)}</ul></section>}
 
-      <section>
+      {!requestedQuestionId && <section>
         <h2>Cronologia processual</h2>
         <p className="report-muted">Elementos ordenados pela data relevante. Quando a data do acto ou acontecimento não está indicada, é apresentada a data de registo como tal.</p>
         {(() => {
@@ -88,28 +96,28 @@ export function RelatorioFIRAC() {
           ].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
           return timeline.length ? <ol>{timeline.map(item => <li key={item.id}><strong>{dataPt(item.date)} — {item.title}</strong><br/><small className="report-muted">{item.label}{item.detail ? ` · ${item.detail}` : ''}</small></li>)}</ol> : <p className="report-muted">Sem elementos cronológicos registados.</p>;
         })()}
-      </section>
+      </section>}
 
-      <section>
+      {!requestedQuestionId && <section>
         <h2>Actos processuais</h2>
         {actos.length ? <ol>{actos.map((item: any) => <li key={item.id}><strong>{item.tipo}: {item.titulo}</strong> — {item.data_acto ? dataPt(item.data_acto) : 'Data do acto não indicada'}{item.data_notificacao ? ` · Notificação: ${dataPt(item.data_notificacao)}` : ''}{item.referencia ? ` · Ref.: ${item.referencia}` : ''}{item.descricao ? <p>{item.descricao}</p> : null}</li>)}</ol> : <p className="report-muted">Sem actos processuais registados.</p>}
-      </section>
+      </section>}
 
-      <section>
+      {!requestedQuestionId && <section>
         <h2>Documentos e evidências</h2>
         {documentos.length ? <ul>{documentos.map((item: any) => <li key={item.id}>{item.nome} — {item.categoria}{item.data_documento ? ` · ${dataPt(item.data_documento)}` : ''}{item.notas ? ` · ${item.notas}` : ''}</li>)}</ul> : <p className="report-muted">Sem documentos registados.</p>}
-      </section>
+      </section>}
 
-      <section>
+      {!requestedQuestionId && <section>
         <h2>Prazos</h2>
         {prazos.length ? <ul>{prazos.map((item: any) => <li key={item.id}>{item.descricao} — limite: {dataPt(item.data_limite)} · Estado: {item.estado}{item.notas ? ` · ${item.notas}` : ''}</li>)}</ul> : <p className="report-muted">Sem prazos registados.</p>}
-      </section>
+      </section>}
 
-      <section>
+      {!requestedQuestionId && <section>
         <h2>F — Factos do processo</h2>
         <p className="report-muted">Lista actual dos factos registados. A fundamentação de cada versão de conclusão é apresentada separadamente através do respectivo snapshot histórico.</p>
         {factos.length ? <ol>{factos.map((f: any) => <li key={f.id}>{f.descricao} <small className="report-muted">[{f.estado}{f.data_facto ? ` · ${dataPt(f.data_facto)}` : ''}{f.origem ? ` · ${f.origem}` : ''}]</small></li>)}</ol> : <p className="report-muted">Sem factos registados.</p>}
-      </section>
+      </section>}
 
       <section><h2>I / R / A / C — Questões e fundamentação</h2>
         {selectedQuestionMissing ? <p className="report-muted">A questão solicitada não pertence a este processo ou já não está disponível.</p> : visibleQuestoes.length ? visibleQuestoes.map((q: any, i: number) => {
