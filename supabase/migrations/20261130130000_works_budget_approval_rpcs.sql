@@ -147,7 +147,7 @@ BEGIN
   IF v_actor IS NULL THEN
     RAISE EXCEPTION 'Autenticação obrigatória' USING ERRCODE = '42501';
   END IF;
-  IF p_decisao NOT IN ('aprovado', 'rejeitado') THEN
+  IF p_decisao IS NULL OR p_decisao NOT IN ('aprovado', 'rejeitado') THEN
     RAISE EXCEPTION 'Decisão inválida; indique aprovado ou rejeitado' USING ERRCODE = '22023';
   END IF;
   IF NOT private.obras_can_write(p_workspace_id) THEN
