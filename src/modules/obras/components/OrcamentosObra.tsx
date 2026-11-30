@@ -145,11 +145,24 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       if (error) throw error;
       const ids = (budgets ?? []).map((item: any) => item.id);
       if (!ids.length) return [];
-      const { data: versions, error: versionsError } = await db.from('obras_orcamento_versoes')
+      let versioningAvailable = true;
+      let { data: versions, error: versionsError } = await db.from('obras_orcamento_versoes')
         .select('id,orcamento_id,numero_versao,estado,titulo,entidade_proponente,base_tributavel,total_iva,total_com_iva,created_at')
         .eq('workspace_id', workspaceId)
         .eq('obra_id', obraId)
         .in('orcamento_id', ids);
+      const missingSnapshotColumns = versionsError && (
+        versionsError.code === '42703' || versionsError.code === 'PGRST204' ||
+        /column .* does not exist|could not find .* column/i.test(versionsError.message ?? '')
+      );
+      if (missingSnapshotColumns) {
+        versioningAvailable = false;
+        const fallback = await db.from('obras_orcamento_versoes')
+          .select('id,orcamento_id,numero_versao,estado,base_tributavel,total_iva,total_com_iva,created_at')
+          .eq('workspace_id', workspaceId).eq('obra_id', obraId).in('orcamento_id', ids);
+        versions = fallback.data;
+        versionsError = fallback.error;
+      }
       if (versionsError) throw versionsError;
       const versionIds = (versions ?? []).map((version: any) => version.id);
       const { data: versionLines, error: linesError } = versionIds.length
@@ -168,6 +181,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       for (const approval of approvals ?? []) if (!latestApprovalByVersion.has(approval.versao_id)) latestApprovalByVersion.set(approval.versao_id, approval);
       return (budgets ?? []).map((budget: any) => ({
         ...budget,
+        versioningAvailable,
         versao: byId.get(budget.current_version_id) ?? null,
         versoes: (versions ?? []).filter((version: any) => version.orcamento_id === budget.id)
           .map((version: any) => ({ ...version, linhas: linesByVersion.get(version.id) ?? [], aprovacao: latestApprovalByVersion.get(version.id) ?? null }))
@@ -475,7 +489,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant="outline">{budget.versao?.estado ?? 'Sem versão'}</Badge>
                     {budget.versao && <div className="text-right text-sm tabular-nums"><div className="font-semibold">{money(budget.versao.total_com_iva)}</div><div className="text-xs text-muted-foreground">IVA {money(budget.versao.total_iva)}</div></div>}
-                    {canWrite && ['rascunho','aprovado','rejeitado'].includes(budget.versao?.estado) && <Button size="sm" variant="outline" disabled={saveBudgetVersion.isPending} onClick={() => void loadBudgetForEditing(budget)}><Pencil className="mr-1 h-3.5 w-3.5" />{budget.versao?.estado === 'rascunho' ? 'Editar rascunho' : 'Criar nova versão'}</Button>}
+                    {canWrite && budget.versioningAvailable && ['rascunho','aprovado','rejeitado'].includes(budget.versao?.estado) && <Button size="sm" variant="outline" disabled={saveBudgetVersion.isPending} onClick={() => void loadBudgetForEditing(budget)}><Pencil className="mr-1 h-3.5 w-3.5" />{budget.versao?.estado === 'rascunho' ? 'Editar rascunho' : 'Criar nova versão'}</Button>}
                     {canWrite && budget.versao?.estado === 'rascunho' && <Button size="sm" variant="outline" disabled={!approverQuery.data?.user_id || submitBudget.isPending} onClick={() => submitBudget.mutate(budget.id)}><Send className="mr-1 h-3.5 w-3.5" />Submeter</Button>}
                     {canWrite && budget.versao?.estado === 'pendente_aprovacao' && approverQuery.data?.user_id === currentUserQuery.data && <div className="flex flex-wrap items-center gap-2"><Input className="h-8 w-40" placeholder="Observação (opcional)" aria-label="Observação da decisão" id={`approval-note-${budget.id}`} value={decisionNotes[budget.id] ?? ''} onChange={(event) => setDecisionNotes((current) => ({ ...current, [budget.id]: event.target.value }))} /><Button size="sm" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'aprovado', observation: decisionNotes[budget.id] ?? '' })}><Check className="mr-1 h-3.5 w-3.5" />Aprovar</Button><Button size="sm" variant="destructive" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'rejeitado', observation: decisionNotes[budget.id] ?? '' })}><X className="mr-1 h-3.5 w-3.5" />Rejeitar</Button></div>}
                     {budget.aprovacao && <span className="text-xs text-muted-foreground">Decisão: {budget.aprovacao.estado}</span>}
