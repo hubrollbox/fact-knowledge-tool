@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -11,10 +11,26 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
+import { Textarea } from '@/components/ui/textarea';
+import { toast } from '@/hooks/use-toast';
 import { ArrowLeft, Download, FileSearch, Loader2, Search, Printer } from 'lucide-react';
 
 const db = inspectDb as any;
 type Row = Record<string, any>;
+
+function lotEventLabel(type: string) {
+  const labels: Record<string, string> = {
+    created: 'Criação do lote',
+    status_changed: 'Alteração de estado',
+    receipt_linked: 'Ligação à recepção',
+    transformation_recorded: 'Transformação registada',
+    transformation_input_linked: 'Lote utilizado numa transformação',
+    used: 'Utilização / consumo',
+    returned: 'Devolução ao fornecedor',
+    discarded: 'Eliminação / desperdício',
+  };
+  return labels[type] ?? type;
+}
 
 function csvCell(value: unknown) {
   const text = value == null ? '' : typeof value === 'string' ? value : JSON.stringify(value);
@@ -38,6 +54,13 @@ function TraceabilityWorkspace() {
   const [lotCode, setLotCode] = useState('');
   const [submittedCode, setSubmittedCode] = useState('');
   const [selectedLotId, setSelectedLotId] = useState('');
+  const [operationType, setOperationType] = useState('used');
+  const [operationReason, setOperationReason] = useState('');
+  const [operationQuantity, setOperationQuantity] = useState('');
+  const [operationUnit, setOperationUnit] = useState('');
+  const [operationReference, setOperationReference] = useState('');
+  const [operationBusy, setOperationBusy] = useState(false);
+  const queryClient = useQueryClient();
 
   const establishmentsQuery = useQuery({
     queryKey: ['inspect-traceability-establishments', workspace?.id],
@@ -103,7 +126,38 @@ function TraceabilityWorkspace() {
   const search = (event: FormEvent) => {
     event.preventDefault();
     setSelectedLotId('');
+    setOperationType('used');
     setSubmittedCode(lotCode.trim());
+  };
+
+  const recordOperation = (event: FormEvent) => {
+    event.preventDefault();
+    if (!root || !selectedLotId || !operationReason.trim()) return;
+    if ((operationQuantity.trim() === '') !== (operationUnit.trim() === '')) return;
+    void (async () => {
+      setOperationBusy(true);
+      try {
+        const { error } = await db.rpc('inspect_record_lot_operation', {
+          _lot_id: selectedLotId,
+          _event_type: operationType,
+          _reason: operationReason.trim(),
+          _quantity: operationQuantity.trim() ? Number(operationQuantity) : null,
+          _unit_code: operationUnit.trim() || null,
+          _reference: operationReference.trim() || null,
+        });
+        if (error) throw error;
+        setOperationReason('');
+        setOperationQuantity('');
+        setOperationUnit('');
+        setOperationReference('');
+        await queryClient.invalidateQueries({ queryKey: ['inspect-traceability-result', selectedLotId] });
+        toast({ title: 'Operação registada', description: 'O evento foi acrescentado ao histórico imutável do lote.' });
+      } catch (error) {
+        toast({ title: 'Não foi possível registar a operação', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
+      } finally {
+        setOperationBusy(false);
+      }
+    })();
   };
 
   const exportHistory = () => {
@@ -193,9 +247,43 @@ function TraceabilityWorkspace() {
             {transformations.map(item => <div key={item.id} className="space-y-2 py-3"><p className="font-medium">{item.description}</p><p className="text-xs text-muted-foreground">{new Date(item.performed_at).toLocaleString('pt-PT')} · {item.procedure_reference ?? 'Sem referência de procedimento'} {item.procedure_version ? '· v' + item.procedure_version : ''}</p><p className="text-sm">Entradas: {(item.inputs ?? []).map((input: Row) => input.lot_code + ' (' + (input.quantity ?? '—') + ' ' + (input.unit_code ?? '') + ')').join('; ')}</p></div>)}
           </CardContent></Card>
 
+          {root.status === 'active' && (
+            <Card>
+              <CardHeader><CardTitle>Registar operação</CardTitle><p className="text-sm text-muted-foreground">Acrescenta um registo ao histórico. Não altera quantidades, saldos ou estado do lote.</p></CardHeader>
+              <CardContent>
+                <form onSubmit={recordOperation} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label>Tipo de operação</Label>
+                    <Select value={operationType} onValueChange={setOperationType}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="used">Utilização / consumo</SelectItem>
+                        {root.origin_type === 'supplier' && <SelectItem value="returned">Devolução ao fornecedor</SelectItem>}
+                        <SelectItem value="discarded">Eliminação / desperdício</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="inspect-lot-operation-reason">Motivo / descrição</Label>
+                    <Textarea id="inspect-lot-operation-reason" value={operationReason} onChange={event => setOperationReason(event.target.value)} minLength={3} maxLength={2000} required placeholder="Descreva a operação e o contexto relevante." />
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <div className="space-y-2"><Label htmlFor="inspect-lot-operation-quantity">Quantidade (opcional)</Label><Input id="inspect-lot-operation-quantity" type="number" min="0.001" step="0.001" value={operationQuantity} onChange={event => setOperationQuantity(event.target.value)} /></div>
+                    <div className="space-y-2"><Label htmlFor="inspect-lot-operation-unit">Unidade (com quantidade)</Label><Input id="inspect-lot-operation-unit" value={operationUnit} onChange={event => setOperationUnit(event.target.value)} maxLength={20} placeholder="kg, un, l…" /></div>
+                    <div className="space-y-2"><Label htmlFor="inspect-lot-operation-reference">Referência (opcional)</Label><Input id="inspect-lot-operation-reference" value={operationReference} onChange={event => setOperationReference(event.target.value)} maxLength={200} placeholder="Documento / registo" /></div>
+                  </div>
+                  <Button type="submit" disabled={operationBusy || operationReason.trim().length < 3 || ((operationQuantity.trim() === '') !== (operationUnit.trim() === '')) || (operationQuantity.trim() !== '' && Number(operationQuantity) <= 0)}>
+                    {operationBusy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Registar no histórico
+                  </Button>
+                  <p className="text-xs text-muted-foreground">Utilização disponível para staff, gestor e responsável HACCP. Devoluções e eliminações exigem gestor ou responsável HACCP. A autorização é validada no servidor.</p>
+                </form>
+              </CardContent>
+            </Card>
+          )}
+
           <Card><CardHeader><CardTitle>Histórico de eventos</CardTitle></CardHeader><CardContent className="divide-y">
             {timeline.length === 0 && <p className="text-sm text-muted-foreground">Não existem eventos associados aos lotes desta linhagem.</p>}
-            {timeline.map((item, index) => <div key={item.id ?? index} className="py-3"><div className="flex flex-wrap items-center justify-between gap-2"><p className="font-medium">{item.type} · {item.lot_code}</p><p className="text-xs text-muted-foreground">{item.occurred_at ? new Date(item.occurred_at).toLocaleString('pt-PT') : 'Data não indicada'}</p></div><pre className="mt-1 whitespace-pre-wrap break-words text-xs text-muted-foreground">{JSON.stringify(item.payload ?? {}, null, 2)}</pre></div>)}
+            {timeline.map((item, index) => <div key={item.id ?? index} className="py-3"><div className="flex flex-wrap items-center justify-between gap-2"><p className="font-medium">{lotEventLabel(item.type)} · {item.lot_code}</p><p className="text-xs text-muted-foreground">{item.occurred_at ? new Date(item.occurred_at).toLocaleString('pt-PT') : 'Data não indicada'}</p></div><pre className="mt-1 whitespace-pre-wrap break-words text-xs text-muted-foreground">{JSON.stringify(item.payload ?? {}, null, 2)}</pre></div>)}
           </CardContent></Card>
         </>
       )}

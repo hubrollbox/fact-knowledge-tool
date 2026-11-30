@@ -184,10 +184,15 @@ Transformação/preparação que gera lote interno:
 - Um lote resultante pode ter várias entradas; um lote de entrada pode alimentar várias transformações. CHECK impede que output_lot_id também seja input na mesma transformação.
 - FKs compostas impedem cruzamento de estabelecimento. Não é um livro de stock.
 
-### 6.8 `inspect_lot_events`
-Append-only: `lot_id`, `event_type CHECK ('received','opened','prepared','transferred','used','blocked','released','discarded','returned','recalled')`, `occurred_at`, `actor_id`, `related_lot_id NULL`, `reference_type NULL`, `reference_id NULL`, `notes`, `created_at`.
-- Para relações críticas, usar FKs dedicadas/tabelas de ligação (recepção, transformação); `reference_type/reference_id` serve apenas como metadado auxiliar e nunca como integridade principal.
-- Eventos não são editáveis/apagáveis.
+### 6.8 `inspect_lot_events` — implementação física actual
+A tabela real já integrada na `main` tem `inspect_organisation_id`, `establishment_id`, `lot_id`, `event_type`, `event_at`, `actor_id` e `payload jsonb`, com FK composta para o lote. O histórico é append-only, com trigger que rejeita UPDATE/DELETE e sem escrita directa concedida a `authenticated`.
+
+Tipos automáticos actuais: `created`, `status_changed`, `receipt_linked`, `transformation_recorded`, `transformation_input_linked` e `package_opened`. A migração `20261130033000_fkt_inspect_lot_operation_events.sql` acrescenta `used`, `returned` e `discarded`, criados exclusivamente pela RPC `inspect_record_lot_operation`.
+- A RPC valida sessão, membership, papel, estado activo do lote, motivo e par opcional quantidade/unidade. `used` admite `manager`, `haccp_responsible` e `staff`; `returned` e `discarded` exigem `manager` ou `haccp_responsible`.
+- `returned` só se aplica a lote de fornecedor e regista a devolução à origem identificada no lote.
+- Estes eventos não alteram quantidade, saldo ou estado do lote. Não são um livro de stock.
+- Transferências não estão implementadas: exigem primeiro definir se significam mudança de localização no mesmo estabelecimento ou transferência entre estabelecimentos, com destino relacional e autorização próprios. Não registar uma transferência como texto livre.
+- Para relações críticas, manter FKs dedicadas/tabelas de ligação; o payload é apenas detalhe complementar.
 
 ### 6.9 `inspect_product_life_records`
 Abertura/preparação de embalagem ou produto sem transformação de lote:
