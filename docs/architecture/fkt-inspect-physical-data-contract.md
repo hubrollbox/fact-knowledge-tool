@@ -1,5 +1,7 @@
 # FKT Inspect — contrato físico de dados (pré-DDL)
 
+> **Estado actualizado — 30/11/2026:** esta especificação foi escrita antes da implementação faseada. Parte do conteúdo já está implementada na `main`; não tratar todas as tabelas/policies descritas como pendentes. O estado real e as lacunas actuais estão no [documento de reconciliação](fkt-inspect-implementation-reconciliation.md). Este documento mantém valor como referência de arquitectura para os domínios ainda por implementar, mas não substitui a leitura das migrações actuais.
+
 ## Estado
 
 **Especificação física candidata; não é SQL executável.** Este documento prepara a primeira migração local. Não autoriza alterações à BD remota. Deve ser revisto em conjunto com:
