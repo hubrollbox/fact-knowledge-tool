@@ -74,6 +74,32 @@ function money(value: number | string | null | undefined) {
   return new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(Number(value ?? 0));
 }
 
+function compareBudgetVersions(previous: any, current: any): string[] {
+  const changes: string[] = [];
+  const fields: Array<[string, string]> = [
+    ['descricao', 'Descrição'], ['tipo_linha', 'Tipo de linha'], ['quantidade', 'Quantidade'],
+    ['unidade', 'Unidade'], ['preco_unitario', 'Preço unitário'], ['valor_global', 'Verba global'],
+    ['desconto_tipo', 'Tipo de desconto'], ['desconto_valor', 'Desconto'], ['taxa_iva', 'Taxa de IVA'],
+    ['modo_preco', 'Modo de preço'], ['base_tributavel', 'Base tributável'], ['valor_iva', 'IVA'], ['total_com_iva', 'Total com IVA'],
+  ];
+  const before = previous.linhas ?? [];
+  const after = current.linhas ?? [];
+  for (let index = 0; index < Math.max(before.length, after.length); index += 1) {
+    const oldLine = before[index]; const newLine = after[index];
+    if (!oldLine) { changes.push('Linha ' + (index + 1) + ' adicionada: ' + newLine.descricao); continue; }
+    if (!newLine) { changes.push('Linha ' + (index + 1) + ' removida: ' + oldLine.descricao); continue; }
+    for (const [field, label] of fields) {
+      const oldValue = oldLine[field] == null ? '' : String(oldLine[field]);
+      const newValue = newLine[field] == null ? '' : String(newLine[field]);
+      if (oldValue !== newValue) changes.push('Linha ' + (index + 1) + ' · ' + label + ': ' + (oldValue || '—') + ' → ' + (newValue || '—'));
+    }
+  }
+  if (String(previous.base_tributavel) !== String(current.base_tributavel)) changes.push('Base tributável total: ' + money(previous.base_tributavel) + ' → ' + money(current.base_tributavel));
+  if (String(previous.total_iva) !== String(current.total_iva)) changes.push('IVA total: ' + money(previous.total_iva) + ' → ' + money(current.total_iva));
+  if (String(previous.total_com_iva) !== String(current.total_com_iva)) changes.push('Total com IVA: ' + money(previous.total_com_iva) + ' → ' + money(current.total_com_iva));
+  return changes;
+}
+
 export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: string; workspaceId: string; canWrite: boolean }) {
   const qc = useQueryClient();
   const [titulo, setTitulo] = useState('');
@@ -107,7 +133,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
     enabled: !!workspaceId && !!obraId,
     queryFn: async () => {
       const { data: budgets, error } = await db.from('obras_orcamentos')
-        .select('id,titulo,tipo,created_at,current_version_id,approved_version_id')
+        .select('id,titulo,tipo,entidade_proponente,created_at,current_version_id,approved_version_id')
         .eq('workspace_id', workspaceId)
         .eq('obra_id', obraId)
         .order('created_at', { ascending: false });
@@ -120,6 +146,13 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
         .eq('obra_id', obraId)
         .in('orcamento_id', ids);
       if (versionsError) throw versionsError;
+      const versionIds = (versions ?? []).map((version: any) => version.id);
+      const { data: versionLines, error: linesError } = versionIds.length
+        ? await db.from('obras_orcamento_linhas').select('id,orcamento_versao_id,ordem,descricao,tipo_linha,quantidade,unidade,preco_unitario,valor_global,desconto_tipo,desconto_valor,modo_preco,taxa_iva,base_tributavel,valor_iva,total_com_iva').eq('workspace_id', workspaceId).eq('obra_id', obraId).in('orcamento_versao_id', versionIds).order('ordem')
+        : { data: [], error: null };
+      if (linesError) throw linesError;
+      const linesByVersion = new Map<string, any[]>();
+      for (const line of versionLines ?? []) linesByVersion.set(line.orcamento_versao_id, [...(linesByVersion.get(line.orcamento_versao_id) ?? []), line]);
       const byId = new Map((versions ?? []).map((version: any) => [version.id, version]));
       const { data: approvals, error: approvalsError } = await db.from('obras_orcamento_aprovacoes')
         .select('id,orcamento_id,versao_id,estado,decidido_por,decidido_em,observacao,created_at')
@@ -128,7 +161,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       if (approvalsError) throw approvalsError;
       const latestApproval = new Map<string, any>();
       for (const approval of approvals ?? []) if (!latestApproval.has(approval.orcamento_id)) latestApproval.set(approval.orcamento_id, approval);
-      return (budgets ?? []).map((budget: any) => ({ ...budget, versao: byId.get(budget.current_version_id) ?? null, versoes: (versions ?? []).filter((version: any) => version.orcamento_id === budget.id).sort((a: any, b: any) => b.numero_versao - a.numero_versao), aprovacao: latestApproval.get(budget.id) ?? null }));
+      return (budgets ?? []).map((budget: any) => ({ ...budget, versao: byId.get(budget.current_version_id) ?? null, versoes: (versions ?? []).filter((version: any) => version.orcamento_id === budget.id).map((version: any) => ({ ...version, linhas: linesByVersion.get(version.id) ?? [] })).sort((a: any, b: any) => b.numero_versao - a.numero_versao), aprovacao: latestApproval.get(budget.id) ?? null }));
     },
   });
 
@@ -434,7 +467,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                     {canWrite && budget.versao?.estado === 'rascunho' && <Button size="sm" variant="outline" disabled={!approverQuery.data?.user_id || submitBudget.isPending} onClick={() => submitBudget.mutate(budget.id)}><Send className="mr-1 h-3.5 w-3.5" />Submeter</Button>}
                     {canWrite && budget.versao?.estado === 'pendente_aprovacao' && approverQuery.data?.user_id === currentUserQuery.data && <div className="flex flex-wrap items-center gap-2"><Input className="h-8 w-40" placeholder="Observação (opcional)" aria-label="Observação da decisão" id={`approval-note-${budget.id}`} value={decisionNotes[budget.id] ?? ''} onChange={(event) => setDecisionNotes((current) => ({ ...current, [budget.id]: event.target.value }))} /><Button size="sm" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'aprovado', observation: decisionNotes[budget.id] ?? '' })}><Check className="mr-1 h-3.5 w-3.5" />Aprovar</Button><Button size="sm" variant="destructive" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'rejeitado', observation: decisionNotes[budget.id] ?? '' })}><X className="mr-1 h-3.5 w-3.5" />Rejeitar</Button></div>}
                     {budget.aprovacao && <span className="text-xs text-muted-foreground">Decisão: {budget.aprovacao.estado}</span>}
-                    {budget.versoes?.length > 1 && <span className="w-full text-xs text-muted-foreground">Histórico: {budget.versoes.slice().sort((a: any, b: any) => a.numero_versao - b.numero_versao).map((version: any) => 'v' + version.numero_versao + ' (' + version.estado + ')').join(' · ')}</span>}
+                    {budget.versoes?.length > 1 && <details className="w-full text-xs"><summary className="cursor-pointer text-muted-foreground">Histórico e comparação de versões ({budget.versoes.length})</summary><div className="mt-2 space-y-3 rounded-md bg-muted/40 p-3">{budget.versoes.slice().sort((a: any, b: any) => a.numero_versao - b.numero_versao).map((version: any, index: number, all: any[]) => <div key={version.id} className="space-y-1"><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">v{version.numero_versao} · {version.estado}</Badge><span>{money(version.total_com_iva)}</span>{budget.approved_version_id === version.id && <Badge>Última aprovada</Badge>}</div>{index > 0 && <ul className="list-disc space-y-1 pl-5 text-muted-foreground">{(compareBudgetVersions(all[index - 1], version).length ? compareBudgetVersions(all[index - 1], version) : ['Sem diferenças nos campos comparados.']).map((change: string, changeIndex: number) => <li key={changeIndex}>{change}</li>)}</ul>}</div>)}</div></details>}
                   </div>
                 </CardContent>
               </Card>
