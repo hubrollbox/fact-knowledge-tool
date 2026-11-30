@@ -2,8 +2,6 @@
 -- The client no longer supplies report content to this SECURITY DEFINER RPC.
 BEGIN;
 
-DROP FUNCTION IF EXISTS public.emitir_relatorio_visita(uuid, jsonb);
-
 CREATE OR REPLACE FUNCTION public.emitir_relatorio_visita(p_visita_id uuid)
 RETURNS public.obras_relatorios_emitidos
 LANGUAGE plpgsql
@@ -214,7 +212,24 @@ BEGIN
 END;
 $function$;
 
+-- Backward-compatible overload for already-open clients. The legacy JSON
+-- argument is intentionally ignored; every version is rebuilt from persisted
+-- records by the one-argument SECURITY DEFINER function above.
+CREATE OR REPLACE FUNCTION public.emitir_relatorio_visita(
+  p_visita_id uuid,
+  p_snapshot jsonb
+)
+RETURNS public.obras_relatorios_emitidos
+LANGUAGE sql
+SECURITY INVOKER
+SET search_path = ''
+AS $function$
+  SELECT public.emitir_relatorio_visita(p_visita_id);
+$function$;
+
 REVOKE ALL ON FUNCTION public.emitir_relatorio_visita(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.emitir_relatorio_visita(uuid, jsonb) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.emitir_relatorio_visita(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.emitir_relatorio_visita(uuid, jsonb) TO authenticated;
 
 COMMIT;
