@@ -253,3 +253,8 @@ As migrações continuam apenas no repositório. **Não foram aplicadas à BD re
 ### 10.4 Apresentação financeira no orçamento — PR #266
 
 A listagem de orçamentos apresenta base tributável, IVA e total com IVA. A discriminação por taxa agrega a base, o IVA e o total de cada grupo usando os valores persistidos por linha; o cliente não recalcula os preços. PR #266 integrada na `main` (commit `9e8ec77c06484817fac58949619c9d10fd68b4f8`), CI run `46440634018` e Supabase Database Tests run `46440634006` aprovados. Sem alterações à BD remota.
+
+
+### 10.5 Pré-visualização e PDF A4 — PR #267
+
+Foi criada a rota protegida `/obras/:id/orcamentos/:budgetId/versao/:versionId/relatorio`. O relatório permite consultar e imprimir cada versão, incluindo versões anteriores, com identificação da obra/orçamento, linhas, preços, descontos, IVA, totais, discriminação por taxa e decisão registada. Usa a folha A4 já existente no FKT Works e a função de impressão do navegador para guardar em PDF. PR #267 integrada no commit `0bbb57aaec01ac0d22461a35a195ba99c3fe8894`; CI run `46441778241` e Supabase Database Tests run `46441778239` aprovados. Sem alterações à BD remota.
