@@ -335,16 +335,6 @@ BEGIN
     AND workspace_id = p_workspace_id
     AND obra_id = p_obra_id;
 
-  UPDATE public.obras_orcamentos
-  SET titulo = btrim(p_titulo),
-      entidade_proponente = NULLIF(btrim(p_entidade_proponente), ''),
-      current_version_id = v_version_id,
-      approved_version_id = CASE WHEN v_create_version AND NOT v_is_material THEN v_version_id ELSE approved_version_id END,
-      updated_at = clock_timestamp()
-  WHERE id = p_orcamento_id
-    AND workspace_id = p_workspace_id
-    AND obra_id = p_obra_id;
-
   v_after := jsonb_build_object(
     'titulo', btrim(p_titulo),
     'entidade_proponente', NULLIF(btrim(p_entidade_proponente), ''),
@@ -362,7 +352,8 @@ BEGIN
     ), '[]'::jsonb)
   );
 
-  v_is_material := private.works_budget_change_is_material(v_before, v_after);
+  v_is_material := private.works_budget_change_is_material(v_before, v_after)
+    OR v_previous.estado <> 'aprovado';
 
   IF v_create_version AND NOT v_is_material THEN
     UPDATE public.obras_orcamento_versoes
@@ -373,6 +364,16 @@ BEGIN
       AND workspace_id = p_workspace_id
       AND obra_id = p_obra_id;
   END IF;
+
+  UPDATE public.obras_orcamentos
+  SET titulo = btrim(p_titulo),
+      entidade_proponente = NULLIF(btrim(p_entidade_proponente), ''),
+      current_version_id = v_version_id,
+      approved_version_id = CASE WHEN v_create_version AND NOT v_is_material THEN v_version_id ELSE approved_version_id END,
+      updated_at = clock_timestamp()
+  WHERE id = p_orcamento_id
+    AND workspace_id = p_workspace_id
+    AND obra_id = p_obra_id;
 
   INSERT INTO public.obras_orcamento_eventos (
     orcamento_id, versao_id, workspace_id, obra_id,
