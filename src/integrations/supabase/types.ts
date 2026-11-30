@@ -4147,6 +4147,186 @@ export type Database = {
           },
         ]
       }
+      obras_execucao_eventos: {
+        Row: {
+          actor_id: string
+          dados_anteriores: Json | null
+          dados_novos: Json | null
+          execucao_id: string
+          id: string
+          obra_id: string
+          ocorrido_em: string
+          resumo: string | null
+          tipo_evento: string
+          workspace_id: string
+        }
+        Insert: {
+          actor_id?: string
+          dados_anteriores?: Json | null
+          dados_novos?: Json | null
+          execucao_id: string
+          id?: string
+          obra_id: string
+          ocorrido_em?: string
+          resumo?: string | null
+          tipo_evento: string
+          workspace_id: string
+        }
+        Update: {
+          actor_id?: string
+          dados_anteriores?: Json | null
+          dados_novos?: Json | null
+          execucao_id?: string
+          id?: string
+          obra_id?: string
+          ocorrido_em?: string
+          resumo?: string | null
+          tipo_evento?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_execucao_eventos_execucao_fkey"
+            columns: ["execucao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_execucoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
+      obras_execucoes: {
+        Row: {
+          confirmada_em: string | null
+          confirmada_por: string | null
+          created_at: string
+          created_by: string
+          data_execucao: string
+          estado: string
+          id: string
+          obra_id: string
+          observacao: string | null
+          observacao_confirmacao: string | null
+          orcamento_id: string
+          periodo_fim: string
+          periodo_inicio: string
+          reportada_em: string | null
+          reportada_por: string | null
+          updated_at: string
+          versao_contratual_id: string
+          workspace_id: string
+        }
+        Insert: {
+          confirmada_em?: string | null
+          confirmada_por?: string | null
+          created_at?: string
+          created_by?: string
+          data_execucao: string
+          estado?: string
+          id?: string
+          obra_id: string
+          observacao?: string | null
+          observacao_confirmacao?: string | null
+          orcamento_id: string
+          periodo_fim: string
+          periodo_inicio: string
+          reportada_em?: string | null
+          reportada_por?: string | null
+          updated_at?: string
+          versao_contratual_id: string
+          workspace_id: string
+        }
+        Update: {
+          confirmada_em?: string | null
+          confirmada_por?: string | null
+          created_at?: string
+          created_by?: string
+          data_execucao?: string
+          estado?: string
+          id?: string
+          obra_id?: string
+          observacao?: string | null
+          observacao_confirmacao?: string | null
+          orcamento_id?: string
+          periodo_fim?: string
+          periodo_inicio?: string
+          reportada_em?: string | null
+          reportada_por?: string | null
+          updated_at?: string
+          versao_contratual_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_execucoes_contract_version_fkey"
+            columns: [
+              "versao_contratual_id",
+              "orcamento_id",
+              "workspace_id",
+              "obra_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_versoes"
+            referencedColumns: ["id", "orcamento_id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
+      obras_execucoes_linhas: {
+        Row: {
+          created_at: string
+          created_by: string
+          descricao_snapshot: string
+          execucao_id: string
+          id: string
+          linha_orcamento_id: string
+          obra_id: string
+          observacao: string | null
+          quantidade_reportada: number
+          unidade_snapshot: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          descricao_snapshot: string
+          execucao_id: string
+          id?: string
+          linha_orcamento_id: string
+          obra_id: string
+          observacao?: string | null
+          quantidade_reportada: number
+          unidade_snapshot: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          descricao_snapshot?: string
+          execucao_id?: string
+          id?: string
+          linha_orcamento_id?: string
+          obra_id?: string
+          observacao?: string | null
+          quantidade_reportada?: number
+          unidade_snapshot?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_execucoes_linhas_budget_line_fkey"
+            columns: ["linha_orcamento_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_linhas"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_execucoes_linhas_header_fkey"
+            columns: ["execucao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_execucoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
       obras_formularios: {
         Row: {
           created_at: string
@@ -4439,6 +4619,261 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "workspaces"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      obras_medicao_eventos: {
+        Row: {
+          actor_id: string
+          dados_anteriores: Json | null
+          dados_novos: Json | null
+          id: string
+          medicao_id: string
+          obra_id: string
+          ocorrido_em: string
+          resumo: string | null
+          tipo_evento: string
+          workspace_id: string
+        }
+        Insert: {
+          actor_id?: string
+          dados_anteriores?: Json | null
+          dados_novos?: Json | null
+          id?: string
+          medicao_id: string
+          obra_id: string
+          ocorrido_em?: string
+          resumo?: string | null
+          tipo_evento: string
+          workspace_id: string
+        }
+        Update: {
+          actor_id?: string
+          dados_anteriores?: Json | null
+          dados_novos?: Json | null
+          id?: string
+          medicao_id?: string
+          obra_id?: string
+          ocorrido_em?: string
+          resumo?: string | null
+          tipo_evento?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_medicao_eventos_medicao_fkey"
+            columns: ["medicao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_medicoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
+      obras_medicao_referencias: {
+        Row: {
+          acao_id: string | null
+          created_at: string
+          created_by: string
+          documento_versao_id: string | null
+          id: string
+          medicao_id: string
+          obra_id: string
+          ocorrencia_id: string | null
+          visita_id: string | null
+          workspace_id: string
+        }
+        Insert: {
+          acao_id?: string | null
+          created_at?: string
+          created_by?: string
+          documento_versao_id?: string | null
+          id?: string
+          medicao_id: string
+          obra_id: string
+          ocorrencia_id?: string | null
+          visita_id?: string | null
+          workspace_id: string
+        }
+        Update: {
+          acao_id?: string | null
+          created_at?: string
+          created_by?: string
+          documento_versao_id?: string | null
+          id?: string
+          medicao_id?: string
+          obra_id?: string
+          ocorrencia_id?: string | null
+          visita_id?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_medicao_referencias_acao_fkey"
+            columns: ["acao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_acoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_medicao_referencias_document_fkey"
+            columns: ["documento_versao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_documento_versoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_medicao_referencias_medicao_fkey"
+            columns: ["medicao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_medicoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_medicao_referencias_ocorrencia_fkey"
+            columns: ["ocorrencia_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_ocorrencias"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_medicao_referencias_visita_fkey"
+            columns: ["visita_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_visitas"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
+      obras_medicoes: {
+        Row: {
+          created_at: string
+          created_by: string
+          data_medicao: string
+          decidida_em: string | null
+          decidida_por: string | null
+          estado: string
+          id: string
+          obra_id: string
+          observacao: string | null
+          observacao_decisao: string | null
+          orcamento_id: string
+          periodo_fim: string
+          periodo_inicio: string
+          submetida_em: string | null
+          submetida_por: string | null
+          updated_at: string
+          versao_contratual_id: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          data_medicao: string
+          decidida_em?: string | null
+          decidida_por?: string | null
+          estado?: string
+          id?: string
+          obra_id: string
+          observacao?: string | null
+          observacao_decisao?: string | null
+          orcamento_id: string
+          periodo_fim: string
+          periodo_inicio: string
+          submetida_em?: string | null
+          submetida_por?: string | null
+          updated_at?: string
+          versao_contratual_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          data_medicao?: string
+          decidida_em?: string | null
+          decidida_por?: string | null
+          estado?: string
+          id?: string
+          obra_id?: string
+          observacao?: string | null
+          observacao_decisao?: string | null
+          orcamento_id?: string
+          periodo_fim?: string
+          periodo_inicio?: string
+          submetida_em?: string | null
+          submetida_por?: string | null
+          updated_at?: string
+          versao_contratual_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_medicoes_contract_version_fkey"
+            columns: [
+              "versao_contratual_id",
+              "orcamento_id",
+              "workspace_id",
+              "obra_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_versoes"
+            referencedColumns: ["id", "orcamento_id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
+      obras_medicoes_linhas: {
+        Row: {
+          created_at: string
+          created_by: string
+          descricao_snapshot: string
+          id: string
+          linha_orcamento_id: string
+          medicao_id: string
+          obra_id: string
+          observacao: string | null
+          quantidade_periodo: number
+          unidade_snapshot: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          descricao_snapshot: string
+          id?: string
+          linha_orcamento_id: string
+          medicao_id: string
+          obra_id: string
+          observacao?: string | null
+          quantidade_periodo: number
+          unidade_snapshot: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          descricao_snapshot?: string
+          id?: string
+          linha_orcamento_id?: string
+          medicao_id?: string
+          obra_id?: string
+          observacao?: string | null
+          quantidade_periodo?: number
+          unidade_snapshot?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_medicoes_linhas_budget_line_fkey"
+            columns: ["linha_orcamento_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_linhas"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_medicoes_linhas_medicao_fkey"
+            columns: ["medicao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_medicoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
           },
         ]
       }
@@ -4883,6 +5318,805 @@ export type Database = {
           },
         ]
       }
+      obras_orcamento_aprovacoes: {
+        Row: {
+          created_at: string
+          created_by: string
+          decidido_em: string | null
+          decidido_por: string | null
+          documento_comprovativo_id: string | null
+          entidade_decisora: string | null
+          estado: string
+          id: string
+          obra_id: string
+          observacao: string | null
+          orcamento_id: string
+          versao_id: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          decidido_em?: string | null
+          decidido_por?: string | null
+          documento_comprovativo_id?: string | null
+          entidade_decisora?: string | null
+          estado: string
+          id?: string
+          obra_id: string
+          observacao?: string | null
+          orcamento_id: string
+          versao_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          decidido_em?: string | null
+          decidido_por?: string | null
+          documento_comprovativo_id?: string | null
+          entidade_decisora?: string | null
+          estado?: string
+          id?: string
+          obra_id?: string
+          observacao?: string | null
+          orcamento_id?: string
+          versao_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_orcamento_aprovacoes_designated_approver_fkey"
+            columns: ["obra_id", "workspace_id", "decidido_por"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_aprovadores"
+            referencedColumns: ["obra_id", "workspace_id", "user_id"]
+          },
+          {
+            foreignKeyName: "obras_orcamento_aprovacoes_document_fkey"
+            columns: ["documento_comprovativo_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_documentos"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_orcamento_aprovacoes_orcamento_fkey"
+            columns: ["orcamento_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamentos"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_orcamento_aprovacoes_version_fkey"
+            columns: ["orcamento_id", "versao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_versoes"
+            referencedColumns: ["orcamento_id", "id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
+      obras_orcamento_aprovadores: {
+        Row: {
+          assigned_at: string
+          assigned_by: string
+          obra_id: string
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          assigned_at?: string
+          assigned_by?: string
+          obra_id: string
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          assigned_at?: string
+          assigned_by?: string
+          obra_id?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_orcamento_aprovadores_member_fkey"
+            columns: ["workspace_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_members"
+            referencedColumns: ["workspace_id", "user_id"]
+          },
+          {
+            foreignKeyName: "obras_orcamento_aprovadores_obra_fkey"
+            columns: ["obra_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["id", "workspace_id"]
+          },
+        ]
+      }
+      obras_orcamento_custos: {
+        Row: {
+          categoria: string
+          created_at: string
+          created_by: string
+          custo_total: number
+          custo_unitario: number
+          descricao: string
+          id: string
+          linha_id: string
+          obra_id: string
+          ordem: number
+          quantidade: number | null
+          unidade: string | null
+          workspace_id: string
+        }
+        Insert: {
+          categoria: string
+          created_at?: string
+          created_by?: string
+          custo_total: number
+          custo_unitario: number
+          descricao: string
+          id?: string
+          linha_id: string
+          obra_id: string
+          ordem?: number
+          quantidade?: number | null
+          unidade?: string | null
+          workspace_id: string
+        }
+        Update: {
+          categoria?: string
+          created_at?: string
+          created_by?: string
+          custo_total?: number
+          custo_unitario?: number
+          descricao?: string
+          id?: string
+          linha_id?: string
+          obra_id?: string
+          ordem?: number
+          quantidade?: number | null
+          unidade?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_orcamento_custos_linha_fkey"
+            columns: ["linha_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_linhas"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
+      obras_orcamento_eventos: {
+        Row: {
+          actor_id: string
+          dados_anteriores: Json | null
+          dados_novos: Json | null
+          id: string
+          obra_id: string
+          ocorrido_em: string
+          orcamento_id: string
+          resumo: string | null
+          tipo_evento: string
+          versao_id: string | null
+          workspace_id: string
+        }
+        Insert: {
+          actor_id?: string
+          dados_anteriores?: Json | null
+          dados_novos?: Json | null
+          id?: string
+          obra_id: string
+          ocorrido_em?: string
+          orcamento_id: string
+          resumo?: string | null
+          tipo_evento: string
+          versao_id?: string | null
+          workspace_id: string
+        }
+        Update: {
+          actor_id?: string
+          dados_anteriores?: Json | null
+          dados_novos?: Json | null
+          id?: string
+          obra_id?: string
+          ocorrido_em?: string
+          orcamento_id?: string
+          resumo?: string | null
+          tipo_evento?: string
+          versao_id?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_orcamento_eventos_orcamento_fkey"
+            columns: ["orcamento_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamentos"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_orcamento_eventos_version_fkey"
+            columns: ["orcamento_id", "versao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_versoes"
+            referencedColumns: ["orcamento_id", "id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
+      obras_orcamento_importacoes: {
+        Row: {
+          confirmed_at: string | null
+          dados_extraidos: Json
+          documento_versao_id: string
+          estado: string
+          formato_origem: string
+          id: string
+          imported_at: string
+          imported_by: string
+          obra_id: string
+          orcamento_id: string | null
+          orcamento_versao_id: string | null
+          relatorio_validacao: Json
+          workspace_id: string
+        }
+        Insert: {
+          confirmed_at?: string | null
+          dados_extraidos?: Json
+          documento_versao_id: string
+          estado?: string
+          formato_origem: string
+          id?: string
+          imported_at?: string
+          imported_by?: string
+          obra_id: string
+          orcamento_id?: string | null
+          orcamento_versao_id?: string | null
+          relatorio_validacao?: Json
+          workspace_id: string
+        }
+        Update: {
+          confirmed_at?: string | null
+          dados_extraidos?: Json
+          documento_versao_id?: string
+          estado?: string
+          formato_origem?: string
+          id?: string
+          imported_at?: string
+          imported_by?: string
+          obra_id?: string
+          orcamento_id?: string | null
+          orcamento_versao_id?: string | null
+          relatorio_validacao?: Json
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_orcamento_importacoes_documento_fkey"
+            columns: ["documento_versao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_documento_versoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_orcamento_importacoes_orcamento_fkey"
+            columns: ["orcamento_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamentos"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_orcamento_importacoes_versao_fkey"
+            columns: [
+              "orcamento_versao_id",
+              "orcamento_id",
+              "workspace_id",
+              "obra_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_versoes"
+            referencedColumns: ["id", "orcamento_id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
+      obras_orcamento_linhas: {
+        Row: {
+          base_tributavel: number
+          created_at: string
+          created_by: string
+          desconto_tipo: string | null
+          desconto_valor: number | null
+          descricao: string
+          id: string
+          modo_preco: string | null
+          obra_id: string
+          orcamento_versao_id: string
+          ordem: number
+          preco_unitario: number | null
+          quantidade: number | null
+          referencia: string | null
+          rubrica: string | null
+          taxa_iva: number
+          taxa_iva_id: string | null
+          tipo_linha: string
+          total_com_iva: number
+          unidade: string | null
+          valor_antes_desconto: number
+          valor_desconto: number
+          valor_global: number | null
+          valor_iva: number
+          workspace_id: string
+        }
+        Insert: {
+          base_tributavel?: number
+          created_at?: string
+          created_by?: string
+          desconto_tipo?: string | null
+          desconto_valor?: number | null
+          descricao: string
+          id?: string
+          modo_preco?: string | null
+          obra_id: string
+          orcamento_versao_id: string
+          ordem: number
+          preco_unitario?: number | null
+          quantidade?: number | null
+          referencia?: string | null
+          rubrica?: string | null
+          taxa_iva?: number
+          taxa_iva_id?: string | null
+          tipo_linha?: string
+          total_com_iva?: number
+          unidade?: string | null
+          valor_antes_desconto?: number
+          valor_desconto?: number
+          valor_global?: number | null
+          valor_iva?: number
+          workspace_id: string
+        }
+        Update: {
+          base_tributavel?: number
+          created_at?: string
+          created_by?: string
+          desconto_tipo?: string | null
+          desconto_valor?: number | null
+          descricao?: string
+          id?: string
+          modo_preco?: string | null
+          obra_id?: string
+          orcamento_versao_id?: string
+          ordem?: number
+          preco_unitario?: number | null
+          quantidade?: number | null
+          referencia?: string | null
+          rubrica?: string | null
+          taxa_iva?: number
+          taxa_iva_id?: string | null
+          tipo_linha?: string
+          total_com_iva?: number
+          unidade?: string | null
+          valor_antes_desconto?: number
+          valor_desconto?: number
+          valor_global?: number | null
+          valor_iva?: number
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_orcamento_linhas_taxa_iva_id_fkey"
+            columns: ["taxa_iva_id"]
+            isOneToOne: false
+            referencedRelation: "obras_taxas_iva"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obras_orcamento_linhas_versao_fkey"
+            columns: ["orcamento_versao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_versoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
+      obras_orcamento_notificacoes: {
+        Row: {
+          created_at: string
+          created_by: string
+          destinatario_id: string
+          id: string
+          lida_em: string | null
+          mensagem: string
+          obra_id: string
+          orcamento_id: string
+          tipo: string
+          titulo: string
+          versao_id: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          destinatario_id: string
+          id?: string
+          lida_em?: string | null
+          mensagem: string
+          obra_id: string
+          orcamento_id: string
+          tipo: string
+          titulo: string
+          versao_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          destinatario_id?: string
+          id?: string
+          lida_em?: string | null
+          mensagem?: string
+          obra_id?: string
+          orcamento_id?: string
+          tipo?: string
+          titulo?: string
+          versao_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_orcamento_notificacoes_version_fkey"
+            columns: ["orcamento_id", "versao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_versoes"
+            referencedColumns: ["orcamento_id", "id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
+      obras_orcamento_variacao_documentos: {
+        Row: {
+          created_at: string
+          created_by: string
+          documento_versao_id: string
+          id: string
+          obra_id: string
+          variacao_id: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          documento_versao_id: string
+          id?: string
+          obra_id: string
+          variacao_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          documento_versao_id?: string
+          id?: string
+          obra_id?: string
+          variacao_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_orcamento_variacao_documentos_document_fkey"
+            columns: ["documento_versao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_documento_versoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_orcamento_variacao_documentos_variacao_fkey"
+            columns: ["variacao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_variacoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
+      obras_orcamento_variacoes: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          justificacao: string
+          obra_id: string
+          orcamento_id: string
+          tipo_variacao: string
+          versao_contratual_base_id: string
+          versao_orcamento_id: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          justificacao: string
+          obra_id: string
+          orcamento_id: string
+          tipo_variacao: string
+          versao_contratual_base_id: string
+          versao_orcamento_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          justificacao?: string
+          obra_id?: string
+          orcamento_id?: string
+          tipo_variacao?: string
+          versao_contratual_base_id?: string
+          versao_orcamento_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_orcamento_variacoes_base_version_fkey"
+            columns: ["versao_contratual_base_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_versoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_orcamento_variacoes_budget_fkey"
+            columns: ["orcamento_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamentos"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_orcamento_variacoes_budget_version_fkey"
+            columns: [
+              "versao_orcamento_id",
+              "orcamento_id",
+              "workspace_id",
+              "obra_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_versoes"
+            referencedColumns: ["id", "orcamento_id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
+      obras_orcamento_versoes: {
+        Row: {
+          aprovacao_herdada_de_versao_id: string | null
+          base_tributavel: number
+          condicoes_comerciais: string | null
+          created_at: string
+          created_by: string
+          entidade_proponente: string | null
+          estado: string
+          id: string
+          modo_preco: string
+          moeda: string
+          numero_versao: number
+          obra_id: string
+          orcamento_id: string
+          prazo: string | null
+          submitted_at: string | null
+          taxa_iva_predefinida_id: string | null
+          titulo: string
+          total_com_iva: number
+          total_iva: number
+          validade: string | null
+          versao_anterior_id: string | null
+          workspace_id: string
+        }
+        Insert: {
+          aprovacao_herdada_de_versao_id?: string | null
+          base_tributavel?: number
+          condicoes_comerciais?: string | null
+          created_at?: string
+          created_by?: string
+          entidade_proponente?: string | null
+          estado?: string
+          id?: string
+          modo_preco?: string
+          moeda?: string
+          numero_versao: number
+          obra_id: string
+          orcamento_id: string
+          prazo?: string | null
+          submitted_at?: string | null
+          taxa_iva_predefinida_id?: string | null
+          titulo: string
+          total_com_iva?: number
+          total_iva?: number
+          validade?: string | null
+          versao_anterior_id?: string | null
+          workspace_id: string
+        }
+        Update: {
+          aprovacao_herdada_de_versao_id?: string | null
+          base_tributavel?: number
+          condicoes_comerciais?: string | null
+          created_at?: string
+          created_by?: string
+          entidade_proponente?: string | null
+          estado?: string
+          id?: string
+          modo_preco?: string
+          moeda?: string
+          numero_versao?: number
+          obra_id?: string
+          orcamento_id?: string
+          prazo?: string | null
+          submitted_at?: string | null
+          taxa_iva_predefinida_id?: string | null
+          titulo?: string
+          total_com_iva?: number
+          total_iva?: number
+          validade?: string | null
+          versao_anterior_id?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_orcamento_versoes_inherited_approval_fkey"
+            columns: [
+              "aprovacao_herdada_de_versao_id",
+              "orcamento_id",
+              "workspace_id",
+              "obra_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_versoes"
+            referencedColumns: ["id", "orcamento_id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_orcamento_versoes_orcamento_fkey"
+            columns: ["orcamento_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamentos"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_orcamento_versoes_previous_fkey"
+            columns: [
+              "versao_anterior_id",
+              "orcamento_id",
+              "workspace_id",
+              "obra_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_versoes"
+            referencedColumns: ["id", "orcamento_id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_orcamento_versoes_taxa_iva_predefinida_id_fkey"
+            columns: ["taxa_iva_predefinida_id"]
+            isOneToOne: false
+            referencedRelation: "obras_taxas_iva"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      obras_orcamentos: {
+        Row: {
+          approved_version_id: string | null
+          codigo: string | null
+          created_at: string
+          created_by: string
+          current_version_id: string | null
+          entidade_proponente: string | null
+          id: string
+          obra_id: string
+          origem: string
+          tipo: string
+          titulo: string
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          approved_version_id?: string | null
+          codigo?: string | null
+          created_at?: string
+          created_by?: string
+          current_version_id?: string | null
+          entidade_proponente?: string | null
+          id?: string
+          obra_id: string
+          origem?: string
+          tipo?: string
+          titulo: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          approved_version_id?: string | null
+          codigo?: string | null
+          created_at?: string
+          created_by?: string
+          current_version_id?: string | null
+          entidade_proponente?: string | null
+          id?: string
+          obra_id?: string
+          origem?: string
+          tipo?: string
+          titulo?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_orcamentos_approved_version_fkey"
+            columns: ["approved_version_id", "id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_versoes"
+            referencedColumns: ["id", "orcamento_id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_orcamentos_current_version_fkey"
+            columns: ["current_version_id", "id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_orcamento_versoes"
+            referencedColumns: ["id", "orcamento_id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_orcamentos_obra_fkey"
+            columns: ["obra_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["id", "workspace_id"]
+          },
+        ]
+      }
+      obras_perfis_profissionais: {
+        Row: {
+          assigned_by: string
+          created_at: string
+          id: string
+          obra_id: string
+          perfil: string
+          updated_at: string
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          assigned_by?: string
+          created_at?: string
+          id?: string
+          obra_id: string
+          perfil: string
+          updated_at?: string
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          assigned_by?: string
+          created_at?: string
+          id?: string
+          obra_id?: string
+          perfil?: string
+          updated_at?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_perfis_profissionais_member_fkey"
+            columns: ["workspace_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_members"
+            referencedColumns: ["workspace_id", "user_id"]
+          },
+          {
+            foreignKeyName: "obras_perfis_profissionais_obra_fkey"
+            columns: ["obra_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["id", "workspace_id"]
+          },
+        ]
+      }
       obras_recepcoes: {
         Row: {
           created_at: string
@@ -5023,6 +6257,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      obras_taxas_iva: {
+        Row: {
+          activa: boolean
+          codigo: string
+          created_at: string
+          created_by: string | null
+          designacao: string
+          id: string
+          pais: string
+          regiao: string
+          taxa: number
+          vigente_ate: string | null
+          vigente_desde: string
+        }
+        Insert: {
+          activa?: boolean
+          codigo: string
+          created_at?: string
+          created_by?: string | null
+          designacao: string
+          id?: string
+          pais: string
+          regiao?: string
+          taxa: number
+          vigente_ate?: string | null
+          vigente_desde: string
+        }
+        Update: {
+          activa?: boolean
+          codigo?: string
+          created_at?: string
+          created_by?: string | null
+          designacao?: string
+          id?: string
+          pais?: string
+          regiao?: string
+          taxa?: number
+          vigente_ate?: string | null
+          vigente_desde?: string
+        }
+        Relationships: []
       }
       obras_visitas: {
         Row: {
@@ -5616,6 +6892,51 @@ export type Database = {
         Args: { p_actividade_id: string; p_dependencias: string[] }
         Returns: undefined
       }
+      emitir_relatorio_visita:
+        | {
+            Args: { p_visita_id: string }
+            Returns: {
+              created_at: string
+              emitido_em: string
+              emitido_por: string
+              estado: string
+              id: string
+              numero_versao: number
+              obra_id: string
+              relatorio_anterior_id: string | null
+              snapshot: Json
+              visita_id: string
+              workspace_id: string
+            }
+            SetofOptions: {
+              from: "*"
+              to: "obras_relatorios_emitidos"
+              isOneToOne: true
+              isSetofReturn: false
+            }
+          }
+        | {
+            Args: { p_snapshot: Json; p_visita_id: string }
+            Returns: {
+              created_at: string
+              emitido_em: string
+              emitido_por: string
+              estado: string
+              id: string
+              numero_versao: number
+              obra_id: string
+              relatorio_anterior_id: string | null
+              snapshot: Json
+              visita_id: string
+              workspace_id: string
+            }
+            SetofOptions: {
+              from: "*"
+              to: "obras_relatorios_emitidos"
+              isOneToOne: true
+              isSetofReturn: false
+            }
+          }
       emitir_relatorio_visita: {
         Args: { p_snapshot?: Json; p_visita_id: string }
         Returns: {
@@ -5725,6 +7046,71 @@ export type Database = {
       sincronizar_alertas_prazos_juridicos: { Args: never; Returns: number }
       transition_juridico_conclusao: {
         Args: { _conclusao_id: string; _notas?: string; _novo_estado: string }
+        Returns: string
+      }
+      works_confirm_budget_import: {
+        Args: {
+          p_confirmacao_humana: boolean
+          p_dados_extraidos: Json
+          p_entidade_proponente: string
+          p_importacao_id: string
+          p_linhas: Json
+          p_modo_preco: string
+          p_obra_id: string
+          p_relatorio_validacao: Json
+          p_taxa_iva_predefinida_id: string
+          p_tipo: string
+          p_titulo: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
+      works_create_budget: {
+        Args: {
+          p_entidade_proponente: string
+          p_linhas: Json
+          p_modo_preco: string
+          p_obra_id: string
+          p_taxa_iva_predefinida_id: string
+          p_tipo: string
+          p_titulo: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
+      works_decide_budget: {
+        Args: {
+          p_decisao: string
+          p_obra_id: string
+          p_observacao?: string
+          p_orcamento_id: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
+      works_mark_budget_notification_read: {
+        Args: { p_notification_id: string }
+        Returns: string
+      }
+      works_save_budget_version: {
+        Args: {
+          p_entidade_proponente: string
+          p_linhas: Json
+          p_modo_preco: string
+          p_obra_id: string
+          p_orcamento_id: string
+          p_taxa_iva_predefinida_id: string
+          p_titulo: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
+      works_submit_budget: {
+        Args: {
+          p_obra_id: string
+          p_orcamento_id: string
+          p_workspace_id: string
+        }
         Returns: string
       }
       workspace_can_manage_members: {
