@@ -76,8 +76,13 @@ function money(value: number | string | null | undefined) {
 
 function compareBudgetVersions(previous: any, current: any): string[] {
   const changes: string[] = [];
+  for (const [field, label] of [['titulo', 'Título'], ['entidade_proponente', 'Entidade proponente']] as Array<[string, string]>) {
+    const oldValue = previous[field] == null ? '' : String(previous[field]);
+    const newValue = current[field] == null ? '' : String(current[field]);
+    if (oldValue !== newValue) changes.push(label + ': ' + (oldValue || '—') + ' → ' + (newValue || '—'));
+  }
   const fields: Array<[string, string]> = [
-    ['titulo', 'Título'], ['entidade_proponente', 'Entidade proponente'], ['descricao', 'Descrição'], ['tipo_linha', 'Tipo de linha'], ['quantidade', 'Quantidade'],
+    ['descricao', 'Descrição'], ['tipo_linha', 'Tipo de linha'], ['quantidade', 'Quantidade'],
     ['unidade', 'Unidade'], ['preco_unitario', 'Preço unitário'], ['valor_global', 'Verba global'],
     ['desconto_tipo', 'Tipo de desconto'], ['desconto_valor', 'Desconto'], ['taxa_iva', 'Taxa de IVA'],
     ['modo_preco', 'Modo de preço'], ['base_tributavel', 'Base tributável'], ['valor_iva', 'IVA'], ['total_com_iva', 'Total com IVA'],
