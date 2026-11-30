@@ -161,8 +161,11 @@ BEGIN
   END IF;
   SELECT p.perfil INTO v_profile FROM public.obras_perfis_profissionais p
   WHERE p.workspace_id=p_workspace_id AND p.obra_id=p_obra_id AND p.user_id=v_actor;
-  IF v_profile IS DISTINCT FROM 'fiscal' THEN
-    RAISE EXCEPTION 'Só o Fiscal designado pode decidir medições' USING ERRCODE = '42501';
+  IF v_profile IS DISTINCT FROM 'fiscal' OR NOT EXISTS (
+    SELECT 1 FROM public.obras_orcamento_aprovadores a
+    WHERE a.workspace_id=p_workspace_id AND a.obra_id=p_obra_id AND a.user_id=v_actor
+  ) THEN
+    RAISE EXCEPTION 'Só o Fiscal designado e aprovador da obra pode decidir medições' USING ERRCODE = '42501';
   END IF;
   SELECT * INTO v_row FROM public.obras_medicoes m
   WHERE m.id=p_medicao_id AND m.workspace_id=p_workspace_id AND m.obra_id=p_obra_id
@@ -323,8 +326,11 @@ BEGIN
     SELECT 1 FROM public.obras_perfis_profissionais p
     WHERE p.workspace_id=p_workspace_id AND p.obra_id=p_obra_id
       AND p.user_id=v_actor AND p.perfil='fiscal'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM public.obras_orcamento_aprovadores a
+    WHERE a.workspace_id=p_workspace_id AND a.obra_id=p_obra_id AND a.user_id=v_actor
   ) THEN
-    RAISE EXCEPTION 'Só o Fiscal designado pode confirmar execução' USING ERRCODE = '42501';
+    RAISE EXCEPTION 'Só o Fiscal designado e aprovador da obra pode confirmar execução' USING ERRCODE = '42501';
   END IF;
   SELECT * INTO v_row FROM public.obras_execucoes e
   WHERE e.id=p_execucao_id AND e.workspace_id=p_workspace_id AND e.obra_id=p_obra_id
