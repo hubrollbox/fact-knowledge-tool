@@ -1,7 +1,7 @@
 -- Issue #133: security regression checks for exposed RPCs.
--- The current migrations intentionally define all five reviewed RPCs as
--- SECURITY DEFINER. Keep this explicit: changing execution mode requires a
--- separate authorization/RLS review, not an incidental refactor.
+-- The reviewed RPCs have explicit execution modes. The server-built report
+-- function is SECURITY DEFINER; its legacy compatibility wrapper is INVOKER.
+-- Changing either mode requires a separate authorization/RLS review.
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
@@ -17,7 +17,8 @@ BEGIN
     SELECT * FROM (VALUES
       ('public.create_application_with_factos(uuid,uuid,uuid,text,text,uuid[])', true),
       ('public.create_juridico_conclusao_version(uuid,uuid,uuid,uuid,text,text)', true),
-      ('public.emitir_relatorio_visita(uuid,jsonb)', true),
+      ('public.emitir_relatorio_visita(uuid)', true),
+      ('public.emitir_relatorio_visita(uuid,jsonb)', false),
       ('public.sincronizar_alertas_obras_acoes()', true),
       ('public.transition_juridico_conclusao(uuid,text,text)', true)
     ) AS expected(signature, security_definer)
