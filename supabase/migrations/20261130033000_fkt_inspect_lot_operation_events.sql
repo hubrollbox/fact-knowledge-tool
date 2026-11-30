@@ -35,7 +35,7 @@ BEGIN
   RAISE EXCEPTION 'Sessão obrigatória' USING ERRCODE='42501';
  END IF;
 
- IF _event_type NOT IN ('used','returned','discarded') THEN
+ IF _event_type IS NULL OR _event_type NOT IN ('used','returned','discarded') THEN
   RAISE EXCEPTION 'Tipo de operação não suportado' USING ERRCODE='22023';
  END IF;
 
@@ -89,8 +89,7 @@ BEGIN
    'reason',btrim(_reason),
    'quantity',_quantity,
    'unit_code',nullif(btrim(_unit_code),''),
-   'reference',nullif(btrim(_reference),''),
-   'supplier_id',CASE WHEN _event_type='returned' THEN v_lot.supplier_id ELSE NULL END
+   'reference',nullif(btrim(_reference),'')
   ))
  ) RETURNING id INTO v_event_id;
 
