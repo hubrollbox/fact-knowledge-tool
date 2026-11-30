@@ -65,7 +65,7 @@ export default function AjudaSuporte() {
   const { user } = useAuth();
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<'faq' | 'tickets' | 'manage'>('tickets');
+  const [tab, setTab] = useState<'faq' | 'tickets' | 'manage'>('faq');
   const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [query, setQuery] = useState('');
@@ -128,7 +128,7 @@ export default function AjudaSuporte() {
         }
       })();
     } else {
-      setIsAdmin(false); setTickets([]); setSelectedTicket(null); setTab('tickets');
+      setIsAdmin(false); setTickets([]); setSelectedTicket(null); setTab('faq');
     }
     return () => { active = false; };
   }, [user, loadFaqs, loadTickets]);
