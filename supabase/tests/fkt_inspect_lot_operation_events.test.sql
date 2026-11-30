@@ -24,7 +24,7 @@ SELECT ok((SELECT pg_get_functiondef('public.inspect_record_lot_operation(uuid,t
 SELECT ok((SELECT pg_get_functiondef('public.inspect_record_lot_operation(uuid,text,text,numeric,text,text)'::regprocedure) LIKE '%origin_type%supplier%'),'devolução só aceita lotes de fornecedor');
 SELECT ok((SELECT pg_get_functiondef('public.inspect_record_lot_operation(uuid,text,text,numeric,text,text)'::regprocedure) LIKE '%_quantity IS NULL%_unit_code IS NULL%'),'quantidade e unidade são validadas em conjunto');
 SELECT ok((SELECT pg_get_functiondef('public.inspect_record_lot_operation(uuid,text,text,numeric,text,text)'::regprocedure) LIKE '%jsonb_strip_nulls%'),'payload não guarda campos nulos');
-SELECT ok((SELECT pg_get_functiondef('public.inspect_record_lot_operation(uuid,text,text,numeric,text,text)'::regprocedure NOT LIKE '%UPDATE public.inspect_lots%'),'RPC não altera quantidades nem estado do lote');
+SELECT ok((SELECT pg_get_functiondef('public.inspect_record_lot_operation(uuid,text,text,numeric,text,text)'::regprocedure) NOT LIKE '%UPDATE public.inspect_lots%'),'RPC não altera quantidades nem estado do lote');
 SELECT ok(EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid='public.inspect_lot_events'::regclass AND tgname='inspect_lot_events_immutable'),'eventos continuam imutáveis');
 SELECT ok((SELECT pg_get_functiondef('public.inspect_get_lot_traceability(uuid)'::regprocedure) LIKE '%event_data%'),'consulta de rastreabilidade inclui os eventos');
 SELECT * FROM finish();
