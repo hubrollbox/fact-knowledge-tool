@@ -11,7 +11,7 @@ CREATE OR REPLACE FUNCTION public.create_application_with_factos(
 RETURNS uuid
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path TO 'public'
+SET search_path = ''
 AS $function$
 DECLARE
   _app_id uuid;
