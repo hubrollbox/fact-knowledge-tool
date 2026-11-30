@@ -95,6 +95,7 @@ END;
 $function$;
 
 REVOKE ALL ON FUNCTION private.works_snapshot_budget_header() FROM PUBLIC, anon;
+DROP TRIGGER IF EXISTS obras_orcamento_versoes_snapshot_header ON public.obras_orcamento_versoes;
 CREATE TRIGGER obras_orcamento_versoes_snapshot_header
 BEFORE INSERT ON public.obras_orcamento_versoes
 FOR EACH ROW EXECUTE FUNCTION private.works_snapshot_budget_header();
