@@ -6,7 +6,7 @@ Comparação feita entre:
 - os ficheiros `supabase/migrations/*.sql` na branch desta PR;
 - o histórico remoto `supabase_migrations.schema_migrations` do projecto de produção `gllrqrqonwuacjxbtgnp`.
 
-Resultado actual: **163 ficheiros SQL; 124 versões no histórico remoto; 124 correspondências exactas; 39 ficheiros sem versão correspondente**. Não existem versões remotas sem ficheiro de origem no repositório.
+Resultado actual: **164 ficheiros SQL; 124 versões no histórico remoto; 124 correspondências exactas; 40 ficheiros sem versão correspondente**. Não existem versões remotas sem ficheiro de origem no repositório.
 
 Importante: «sem correspondência no histórico» não significa automaticamente «aplicar». A classificação abaixo combina o histórico com a inspecção read-only dos objectos reais.
 
@@ -33,7 +33,7 @@ Importante: «sem correspondência no histórico» não significa automaticament
 | 20261130024000 | fkt_inspect_package_openings | **Pendente, dependente de 30022000.** A tabela de aberturas de embalagem e a RPC não existem. |
 | 20261130025000 | fkt_inspect_historical_read_access | **Pendente, dependente das fundações Inspect anteriores.** As políticas de leitura histórica não estão instaladas nas novas tabelas. |
 | 20261130026000 | fkt_inspect_lot_transformation_concurrency | **Pendente, dependente de 30023000.** A versão concorrente da RPC de transformação não existe. |
-| 20261130027000 | fkt_inspect_lot_traceability_search | **Pendente, dependente de 30022000/30023000.** A RPC de consulta de rastreabilidade não existe. |
+| 20261130027000 | fkt_inspect_lot_traceability_search | **Pendente, dependente de 30022000/30023000.** A RPC de consulta de rastreabilidade não existe. |\n| 20261130031000 | fix_application_type_enum_cast | **Pendente e necessária.** O tipo da coluna `applications.tipo` diverge: `text` na produção e `public.application_tipo` no esquema reconstruído. A migração foi reintroduzida nesta PR com cast dinâmico para o tipo real da coluna, mantendo a RPC compatível com ambos os esquemas. |
 | 20261130033000 | fkt_inspect_lot_operation_events | **Pendente, dependente de 30022000/30023000.** A RPC de registo de eventos operacionais não existe. |
 | 20261130130000 | works_budget_approval_rpcs | **Pendente, dependente da fundação e criação de orçamentos.** As RPCs de submissão e decisão não existem. |
 | 20261130150000 | works_budget_import_foundation | **Pendente, dependente de 29140000.** A tabela de importações não existe. |
@@ -58,7 +58,7 @@ Importante: «sem correspondência no histórico» não significa automaticament
 
 - `20261120141500_revoke_anon_juridico_conclusao_version.sql`: redundante face a `20261120141458_enforce_anon_revoke_conclusion_rpc.sql`, já registada.
 - `20261129231500_fkt_lex_deadline_alert_dedup.sql`: versão ultrapassada; a produção já tem o índice com hash criado pela migração registada `20261129190323`.
-- `20261130031000_fix_application_type_enum_cast.sql`: inválida para o esquema real; `applications.tipo` é `text` e `public.application_tipo` não existe. O cast proposto falharia.
+- `20261130031000_fix_application_type_enum_cast.sql`: reintroduzida com cast dinâmico a partir do tipo real da coluna. A produção usa `text`, enquanto a reconstrução local usa `public.application_tipo`; a divergência é real e deve ser tratada sem assumir um único tipo.
 - A migração de sincronização owner, antes datada `20261130240000`, foi reposicionada como `20261129135500`, antes da fundação de orçamentos que depende de memberships.
 - A política de revogação de leitura Inspect, antes datada `20261129174000`, foi reposicionada como `20261129183000`, depois da migração de ciclo de vida `20261129182000`.
 
