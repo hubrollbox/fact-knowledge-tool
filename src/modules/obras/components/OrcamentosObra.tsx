@@ -167,7 +167,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       if (!ids.length) return [];
       let versioningAvailable = true;
       let { data: versions, error: versionsError } = await db.from('obras_orcamento_versoes')
-        .select('id,orcamento_id,numero_versao,estado,titulo,entidade_proponente,base_tributavel,total_iva,total_com_iva,created_at')
+        .select('id,orcamento_id,versao_anterior_id,numero_versao,estado,titulo,entidade_proponente,base_tributavel,total_iva,total_com_iva,created_at')
         .eq('workspace_id', workspaceId)
         .eq('obra_id', obraId)
         .in('orcamento_id', ids);
@@ -557,7 +557,31 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                     </div>}
                     {canWrite && budget.versioningAvailable && ['rascunho','aprovado','rejeitado'].includes(budget.versao?.estado) && <Button size="sm" variant="outline" disabled={saveBudgetVersion.isPending} onClick={() => void loadBudgetForEditing(budget)}><Pencil className="mr-1 h-3.5 w-3.5" />{budget.versao?.estado === 'rascunho' ? 'Editar rascunho' : 'Criar nova versão'}</Button>}
                     {canWrite && budget.versao?.estado === 'rascunho' && <Button size="sm" variant="outline" disabled={!approverQuery.data?.user_id || submitBudget.isPending} onClick={() => submitBudget.mutate(budget.id)}><Send className="mr-1 h-3.5 w-3.5" />Submeter</Button>}
-                    {canWrite && budget.versao?.estado === 'pendente_aprovacao' && approverQuery.data?.user_id === currentUserQuery.data && <div className="flex flex-wrap items-center gap-2"><Input className="h-8 w-40" placeholder="Observação (opcional)" aria-label="Observação da decisão" id={`approval-note-${budget.id}`} value={decisionNotes[budget.id] ?? ''} onChange={(event) => setDecisionNotes((current) => ({ ...current, [budget.id]: event.target.value }))} /><Button size="sm" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'aprovado', observation: decisionNotes[budget.id] ?? '' })}><Check className="mr-1 h-3.5 w-3.5" />Aprovar</Button><Button size="sm" variant="destructive" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'rejeitado', observation: decisionNotes[budget.id] ?? '' })}><X className="mr-1 h-3.5 w-3.5" />Rejeitar</Button></div>}
+                    {canWrite && budget.versao?.estado === 'pendente_aprovacao' && approverQuery.data?.user_id === currentUserQuery.data && <div className="w-full space-y-3 rounded-md border border-primary/30 p-3">
+                      <div className="space-y-1">
+                        <p className="text-sm font-semibold">Resumo das alterações para decisão</p>
+                        <p className="text-xs text-muted-foreground">Compare esta versão com a anterior antes de aprovar ou rejeitar. A versão anteriormente aprovada permanece disponível no histórico.</p>
+                      </div>
+                      {(() => {
+                        const previous = budget.versoes?.find((version: any) => version.id === budget.versao.versao_anterior_id)
+                          ?? budget.versoes?.find((version: any) => version.numero_versao === budget.versao.numero_versao - 1);
+                        const changes = previous ? compareBudgetVersions(previous, budget.versao) : [];
+                        return previous ? (
+                          <div className="space-y-2 rounded-md bg-muted/40 p-3 text-xs">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="font-medium">v{previous.numero_versao} → v{budget.versao.numero_versao}</span>
+                              <span className="tabular-nums">Total: {money(previous.total_com_iva)} → {money(budget.versao.total_com_iva)}</span>
+                            </div>
+                            {changes.length ? <ul className="max-h-56 list-disc space-y-1 overflow-y-auto pl-5">{changes.map((change: string, index: number) => <li key={index}>{change}</li>)}</ul> : <p className="text-muted-foreground">Não foram detectadas diferenças nos campos comparados.</p>}
+                          </div>
+                        ) : <p role="status" className="text-xs text-amber-700">A versão anterior não está disponível para comparação. Consulte o histórico antes de decidir.</p>;
+                      })()}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Input className="h-8 min-w-[180px] flex-1" placeholder="Observação (opcional)" aria-label="Observação da decisão" id={`approval-note-${budget.id}`} value={decisionNotes[budget.id] ?? ''} onChange={(event) => setDecisionNotes((current) => ({ ...current, [budget.id]: event.target.value }))} />
+                        <Button size="sm" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'aprovado', observation: decisionNotes[budget.id] ?? '' })}><Check className="mr-1 h-3.5 w-3.5" />Aprovar alterações</Button>
+                        <Button size="sm" variant="destructive" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'rejeitado', observation: decisionNotes[budget.id] ?? '' })}><X className="mr-1 h-3.5 w-3.5" />Rejeitar alterações</Button>
+                      </div>
+                    </div>}
                     {budget.aprovacao && <span className="text-xs text-muted-foreground">Decisão: {budget.aprovacao.estado}</span>}
                     {budget.versoes?.length > 1 && <details className="w-full text-xs"><summary className="cursor-pointer text-muted-foreground">Histórico e comparação de versões ({budget.versoes.length})</summary><div className="mt-2 space-y-3 rounded-md bg-muted/40 p-3">{budget.versoes.slice().sort((a: any, b: any) => a.numero_versao - b.numero_versao).map((version: any, index: number, all: any[]) => <div key={version.id} className="space-y-1"><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">v{version.numero_versao} · {version.estado}</Badge><span>{money(version.total_com_iva)}</span>{budget.approved_version_id === version.id && <Badge>Última aprovada</Badge>}</div><Link className="text-primary underline underline-offset-2" to={'/obras/' + obraId + '/orcamentos/' + budget.id + '/versao/' + version.id + '/relatorio'}>PDF A4</Link><div className="text-muted-foreground">{version.titulo ?? budget.titulo}{version.entidade_proponente ? ' · ' + version.entidade_proponente : ''}</div>{index > 0 && <ul className="list-disc space-y-1 pl-5 text-muted-foreground">{(compareBudgetVersions(all[index - 1], version).length ? compareBudgetVersions(all[index - 1], version) : ['Sem diferenças nos campos comparados.']).map((change: string, changeIndex: number) => <li key={changeIndex}>{change}</li>)}</ul>}</div>)}</div></details>}
                   </div>
