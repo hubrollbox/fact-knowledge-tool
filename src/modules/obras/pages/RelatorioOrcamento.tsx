@@ -59,9 +59,20 @@ export function RelatorioOrcamento() {
         .select('id,codigo,titulo,tipo,entidade_proponente,obra_id,workspace_id')
         .eq('id', budgetId).eq('obra_id', id).eq('workspace_id', workspaceId).single();
       if (budgetError) throw budgetError;
-      const { data: version, error: versionError } = await db.from('obras_orcamento_versoes')
+      let { data: version, error: versionError } = await db.from('obras_orcamento_versoes')
         .select('id,numero_versao,estado,titulo,entidade_proponente,modo_preco,moeda,validade,prazo,condicoes_comerciais,base_tributavel,total_iva,total_com_iva,created_at,submitted_at')
         .eq('id', versionId).eq('orcamento_id', budgetId).eq('obra_id', id).eq('workspace_id', workspaceId).single();
+      const missingSnapshotColumns = versionError && (
+        versionError.code === '42703' || versionError.code === 'PGRST204' ||
+        /column .* does not exist|could not find .* column/i.test(versionError.message ?? '')
+      );
+      if (missingSnapshotColumns) {
+        const fallback = await db.from('obras_orcamento_versoes')
+          .select('id,numero_versao,estado,modo_preco,moeda,validade,prazo,condicoes_comerciais,base_tributavel,total_iva,total_com_iva,created_at,submitted_at')
+          .eq('id', versionId).eq('orcamento_id', budgetId).eq('obra_id', id).eq('workspace_id', workspaceId).single();
+        version = fallback.data;
+        versionError = fallback.error;
+      }
       if (versionError) throw versionError;
       const [{ data: lines, error: linesError }, { data: approvals, error: approvalsError }] = await Promise.all([
         db.from('obras_orcamento_linhas')
@@ -87,7 +98,7 @@ export function RelatorioOrcamento() {
 
   const { budget, version, lines, approval } = data;
   const title = version.titulo ?? budget.titulo;
-  const entity = version.entidade_proponente ?? '';
+  const entity = version.entidade_proponente ?? budget.entidade_proponente ?? '';
   const statusLabels: Record<string, string> = {
     rascunho: 'Rascunho', submetido: 'Submetido', pendente_aprovacao: 'Pendente de aprovação',
     aprovado: 'Aprovado', rejeitado: 'Rejeitado', substituido: 'Substituído',
