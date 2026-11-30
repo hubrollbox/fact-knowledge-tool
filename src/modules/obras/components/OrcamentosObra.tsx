@@ -25,6 +25,8 @@ type TaxRate = {
 type BudgetLine = {
   key: string;
   descricao: string;
+  referencia?: string;
+  rubrica?: string;
   tipo: 'quantidade' | 'verba_global';
   quantidade: string;
   unidade: string;
@@ -60,7 +62,7 @@ function buildBudgetLinesPayload(linhas: BudgetLine[]) {
       if (!line.quantidade || Number(line.quantidade) <= 0 || !line.unidade.trim() || line.precoUnitario === '' || Number(line.precoUnitario) < 0) throw new Error('Complete quantidade, unidade e preço unitário da linha ' + (index + 1) + '.');
     } else if (line.valorGlobal === '' || Number(line.valorGlobal) < 0) throw new Error('Indique o valor da verba global na linha ' + (index + 1) + '.');
     if (line.descontoTipo !== 'nenhum' && (line.descontoValor === '' || Number(line.descontoValor) < 0)) throw new Error('Indique um desconto válido na linha ' + (index + 1) + '.');
-    return { ordem: index, descricao: line.descricao.trim(), tipo_linha: line.tipo,
+    return { ordem: index, referencia: line.referencia ?? null, descricao: line.descricao.trim(), rubrica: line.rubrica ?? null, tipo_linha: line.tipo,
       quantidade: line.tipo === 'quantidade' ? line.quantidade : null,
       unidade: line.tipo === 'quantidade' ? line.unidade.trim() : null,
       preco_unitario: line.tipo === 'quantidade' ? line.precoUnitario : null,
@@ -361,7 +363,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       if (!versionId) throw new Error('O orçamento não tem uma versão actual.');
       const [{ data: version, error: versionError }, { data: savedLines, error: linesError }] = await Promise.all([
         db.from('obras_orcamento_versoes').select('id,estado,titulo,entidade_proponente,modo_preco,taxa_iva_predefinida_id').eq('id', versionId).eq('workspace_id', workspaceId).eq('obra_id', obraId).single(),
-        db.from('obras_orcamento_linhas').select('id,ordem,descricao,tipo_linha,quantidade,unidade,preco_unitario,valor_global,desconto_tipo,desconto_valor,taxa_iva_id,modo_preco').eq('orcamento_versao_id', versionId).eq('workspace_id', workspaceId).eq('obra_id', obraId).order('ordem'),
+        db.from('obras_orcamento_linhas').select('id,ordem,referencia,descricao,rubrica,tipo_linha,quantidade,unidade,preco_unitario,valor_global,desconto_tipo,desconto_valor,taxa_iva_id,modo_preco').eq('orcamento_versao_id', versionId).eq('workspace_id', workspaceId).eq('obra_id', obraId).order('ordem'),
       ]);
       if (versionError) throw versionError;
       if (linesError) throw linesError;
@@ -369,7 +371,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       setTitulo(version.titulo ?? budget.titulo ?? ''); setEntidade(version.entidade_proponente ?? '');
       setModo(version.modo_preco); setTaxaId(version.taxa_iva_predefinida_id ?? '');
       setLinhas((savedLines ?? []).map((line: any) => ({
-        key: line.id, descricao: line.descricao, tipo: line.tipo_linha,
+        key: line.id, referencia: line.referencia ?? '', descricao: line.descricao, rubrica: line.rubrica ?? '', tipo: line.tipo_linha,
         quantidade: line.quantidade == null ? '1' : String(line.quantidade), unidade: line.unidade ?? 'un',
         precoUnitario: line.preco_unitario == null ? '' : String(line.preco_unitario),
         valorGlobal: line.valor_global == null ? '' : String(line.valor_global),
@@ -401,7 +403,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       setEntidade(budget.entidade_proponente ?? '');
       setModo(version.modo_preco); setTaxaId(version.taxa_iva_predefinida_id ?? '');
       setLinhas((savedLines ?? []).map((line: any) => ({
-        key: crypto.randomUUID(), descricao: line.descricao, tipo: line.tipo_linha,
+        key: crypto.randomUUID(), referencia: line.referencia ?? '', descricao: line.descricao, rubrica: line.rubrica ?? '', tipo: line.tipo_linha,
         quantidade: line.quantidade == null ? '1' : String(line.quantidade), unidade: line.unidade ?? 'un',
         precoUnitario: line.preco_unitario == null ? '' : String(line.preco_unitario),
         valorGlobal: line.valor_global == null ? '' : String(line.valor_global),
