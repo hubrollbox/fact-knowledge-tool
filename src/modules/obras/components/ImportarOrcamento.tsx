@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { FileUp, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -18,6 +18,7 @@ const FORMATS = {
 
 type ImportFormat = keyof typeof FORMATS;
 type ImportField = 'descricao' | 'quantidade' | 'unidade' | 'preco_unitario' | 'subtotal' | 'rubrica' | 'modo_iva' | 'taxa_iva';
+type VatRate = { id: string; pais: string; regiao: string; designacao: string; taxa: number | string; vigente_desde: string; vigente_ate: string | null };
 const IMPORT_FIELDS: Array<{ key: ImportField; label: string }> = [
   { key: 'descricao', label: 'Descrição' },
   { key: 'quantidade', label: 'Quantidade' },
@@ -41,6 +42,26 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
   const [reading, setReading] = useState(false);
   const [headerRow, setHeaderRow] = useState(0);
   const [columnMap, setColumnMap] = useState<Partial<Record<ImportField, string>>>({});
+  const [importId, setImportId] = useState<string | null>(null);
+  const [budgetTitle, setBudgetTitle] = useState('');
+  const [budgetEntity, setBudgetEntity] = useState('');
+  const [budgetMode, setBudgetMode] = useState<'com_iva' | 'sem_iva'>('sem_iva');
+  const [vatRateId, setVatRateId] = useState('');
+  const [manualSubtotalMode, setManualSubtotalMode] = useState<'com_iva' | 'sem_iva' | ''>('');
+  const [humanConfirmed, setHumanConfirmed] = useState(false);
+  const today = new Date().toISOString().slice(0, 10);
+  const vatRatesQuery = useQuery({
+    queryKey: ['works-import-vat-rates', workspaceId, today],
+    enabled: !!workspaceId,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('obras_taxas_iva')
+        .select('id,pais,regiao,designacao,taxa,vigente_desde,vigente_ate')
+        .eq('pais', 'PT').eq('activa', true).lte('vigente_desde', today)
+        .order('regiao').order('taxa');
+      if (error) throw error;
+      return (data ?? []).filter((rate: VatRate) => !rate.vigente_ate || rate.vigente_ate >= today) as VatRate[];
+    },
+  });
   const validatedRows = useMemo(
     () => preview ? validateImportedBudgetRows(preview.rows, headerRow, columnMap) : [],
     [preview, headerRow, columnMap],
@@ -128,6 +149,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
           estado: 'recebido',
         });
         if (imported.error) throw imported.error;
+        return imported.data.id as string;
       } catch (error) {
         // Once the document version exists, keep its original binary and metadata intact.
         // A failed import-row insert must not leave a document version pointing to a deleted object.
@@ -138,7 +160,9 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
         throw error;
       }
     },
-    onSuccess: () => {
+    onSuccess: (createdImportId: string) => {
+      setImportId(createdImportId);
+      setHumanConfirmed(false);
       void queryClient.invalidateQueries({ queryKey: ['works-budgets', workspaceId, obraId] });
       void queryClient.invalidateQueries({ queryKey: ['works-budget-imports', workspaceId, obraId] });
       toast({
@@ -153,6 +177,60 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
     }),
   });
 
+  const confirmImport = useMutation({
+    mutationFn: async () => {
+      if (!importId) throw new Error('O original ainda não foi arquivado.');
+      if (!humanConfirmed) throw new Error('É necessária confirmação humana explícita.');
+      if (!budgetTitle.trim()) throw new Error('Indique o título do orçamento.');
+      if (!vatRateId) throw new Error('Seleccione uma taxa de IVA vigente.');
+      if (invalidRows.length) throw new Error('Corrija os erros de todas as linhas antes de confirmar.');
+      const lines = validatedRows.map((row) => {
+        const quantityLine = row.quantidade !== undefined && row.precoUnitario !== undefined && Boolean(row.unidade);
+        const globalLine = !quantityLine && row.subtotal !== undefined;
+        if (!quantityLine && !globalLine) throw new Error('A linha ' + row.sourceRow + ' não pode ser convertida num tipo de linha suportado.');
+        const sourceVatMode = row.modoIva ?? (row.subtotal !== undefined ? manualSubtotalMode : undefined);
+        if (row.subtotal !== undefined && !sourceVatMode) throw new Error('Indique se o subtotal da linha ' + row.sourceRow + ' inclui ou exclui IVA.');
+        return {
+          descricao: row.descricao,
+          rubrica: row.rubrica ?? null,
+          tipo_linha: quantityLine ? 'quantidade' : 'verba_global',
+          quantidade: quantityLine ? row.quantidade : null,
+          unidade: quantityLine ? row.unidade : null,
+          preco_unitario: quantityLine ? row.precoUnitario : null,
+          valor_global: globalLine ? row.subtotal : null,
+          taxa_iva_id: vatRateId,
+          modo_preco: budgetMode,
+          subtotal_origem: row.subtotal ?? null,
+          modo_iva_origem: sourceVatMode ?? null,
+          taxa_iva_origem: row.taxaIvaPercent ?? null,
+        };
+      });
+      const { data, error } = await supabase.rpc('works_confirm_budget_import', {
+        p_workspace_id: workspaceId,
+        p_obra_id: obraId,
+        p_importacao_id: importId,
+        p_confirmacao_humana: true,
+        p_titulo: budgetTitle.trim(),
+        p_tipo: 'inicial',
+        p_entidade_proponente: budgetEntity.trim() || null,
+        p_modo_preco: budgetMode,
+        p_taxa_iva_predefinida_id: vatRateId,
+        p_linhas: lines,
+        p_dados_extraidos: { sheet: preview?.sheetName, header_row: headerRow, rows: preview?.rows.length ?? 0, column_map: columnMap },
+        p_relatorio_validacao: { errors: invalidRows.length, warnings: warningCount, source_rows: validatedRows.length },
+      });
+      if (error) throw error;
+      return data as string;
+    },
+    onSuccess: () => {
+      toast({ title: 'Orçamento importado', description: 'O orçamento foi criado em rascunho e associado ao original, com cálculos efectuados no servidor.' });
+      setImportId(null); setSelectedFile(null); setPreview(null); setColumnMap({}); setBudgetTitle(''); setBudgetEntity(''); setVatRateId(''); setHumanConfirmed(false);
+      void queryClient.invalidateQueries({ queryKey: ['works-budgets', workspaceId, obraId] });
+      void queryClient.invalidateQueries({ queryKey: ['works-budget-imports', workspaceId, obraId] });
+    },
+    onError: (error: Error) => toast({ title: 'Não foi possível confirmar a importação', description: error.message, variant: 'destructive' }),
+  });
+
   if (!canWrite) return null;
 
   return (
@@ -165,7 +243,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
       </div>
       <form className="flex flex-col gap-2 sm:flex-row sm:items-center" onSubmit={(event) => {
         event.preventDefault();
-        if (selectedFile && !reading && !previewError) upload.mutate(selectedFile);
+        if (selectedFile && !reading && !previewError && !importId) upload.mutate(selectedFile);
       }}>
         <Input
           name="budget-import-file"
@@ -175,9 +253,9 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
           disabled={upload.isPending || reading}
           onChange={(event) => void handleFileChange(event.target.files?.[0])}
         />
-        <Button type="submit" size="sm" disabled={upload.isPending || reading || !selectedFile || Boolean(previewError)}>
+        <Button type="submit" size="sm" disabled={upload.isPending || reading || !selectedFile || Boolean(previewError) || Boolean(importId)}>
           {upload.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileUp className="mr-2 h-4 w-4" />}
-          {upload.isPending ? 'A arquivar…' : 'Arquivar original'}
+          {upload.isPending ? 'A arquivar…' : importId ? 'Original arquivado' : 'Arquivar original'}
         </Button>
       </form>
       {reading && <p className="text-xs text-muted-foreground">A ler a primeira folha do Excel localmente…</p>}
@@ -248,6 +326,55 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
               </div>
             );
           })()}
+        </div>
+      )}
+      {importId && preview && (
+        <div className="space-y-3 rounded-md border border-primary/30 p-3">
+          <h4 className="text-sm font-semibold">Confirmar criação do orçamento</h4>
+          <p className="text-xs text-muted-foreground">O original já está arquivado. A confirmação cria um orçamento em rascunho, recalculado no servidor e ligado ao documento original. A operação é atómica: se qualquer validação falhar, nada é confirmado.</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <div className="space-y-1">
+              <Label htmlFor="import-budget-title">Título do orçamento</Label>
+              <Input id="import-budget-title" value={budgetTitle} onChange={(event) => setBudgetTitle(event.target.value)} />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="import-budget-entity">Entidade proponente (opcional)</Label>
+              <Input id="import-budget-entity" value={budgetEntity} onChange={(event) => setBudgetEntity(event.target.value)} />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="import-budget-mode">Modo de preço do orçamento</Label>
+              <select id="import-budget-mode" className="h-9 w-full rounded-md border bg-background px-3 text-sm" value={budgetMode} onChange={(event) => setBudgetMode(event.target.value as 'com_iva' | 'sem_iva')}>
+                <option value="sem_iva">Preços sem IVA</option>
+                <option value="com_iva">Preços com IVA</option>
+              </select>
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="import-budget-vat">Taxa de IVA predefinida (confirmação explícita)</Label>
+              <select id="import-budget-vat" className="h-9 w-full rounded-md border bg-background px-3 text-sm" value={vatRateId} onChange={(event) => setVatRateId(event.target.value)}>
+                <option value="">Seleccione uma taxa vigente</option>
+                {(vatRatesQuery.data ?? []).map((rate) => <option key={rate.id} value={rate.id}>{rate.regiao || 'Região não indicada'} · {rate.designacao} · {Number(rate.taxa)}%</option>)}
+              </select>
+              {vatRatesQuery.isLoading && <p className="text-xs text-muted-foreground">A carregar taxas vigentes…</p>}
+              {vatRatesQuery.isError && <p role="alert" className="text-xs text-destructive">Não foi possível carregar as taxas de IVA.</p>}
+            </div>
+            <div className="space-y-1 sm:col-span-2">
+              <Label htmlFor="import-subtotal-mode">Interpretação de subtotais sem modo de IVA indicado na origem</Label>
+              <select id="import-subtotal-mode" className="h-9 w-full rounded-md border bg-background px-3 text-sm" value={manualSubtotalMode} onChange={(event) => setManualSubtotalMode(event.target.value as 'com_iva' | 'sem_iva' | '')}>
+                <option value="">Não interpretar automaticamente</option>
+                <option value="com_iva">Confirmo que os subtotais sem indicação são com IVA</option>
+                <option value="sem_iva">Confirmo que os subtotais sem indicação são sem IVA</option>
+              </select>
+            </div>
+          </div>
+          {validatedRows.some((row) => row.taxaIvaPercent === undefined) && <p className="text-xs text-amber-600">Há linhas sem taxa indicada na origem. A taxa seleccionada será aplicada apenas após esta confirmação explícita; não é uma taxa inferida do ficheiro.</p>}
+          <label className="flex items-start gap-2 text-xs">
+            <input type="checkbox" checked={humanConfirmed} onChange={(event) => setHumanConfirmed(event.target.checked)} />
+            <span>Confirmo que revi as linhas, as divergências, o modo de IVA e a taxa seleccionada. Autorizo a criação do orçamento em rascunho.</span>
+          </label>
+          <Button type="button" size="sm" disabled={confirmImport.isPending || !humanConfirmed || !budgetTitle.trim() || !vatRateId || invalidRows.length > 0 || validatedRows.length === 0 || vatRatesQuery.isError} onClick={() => confirmImport.mutate()}>
+            {confirmImport.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {confirmImport.isPending ? 'A confirmar…' : 'Confirmar e criar orçamento'}
+          </Button>
         </div>
       )}
       {preview && (
