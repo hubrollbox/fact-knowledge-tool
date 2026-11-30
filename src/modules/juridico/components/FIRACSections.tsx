@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { Plus, Trash2, Link2, FileText, Loader2, Upload } from 'lucide-react';
+import { Plus, Pencil, Trash2, Link2, FileText, Loader2, Upload } from 'lucide-react';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,12 +17,12 @@ import {
 import { useDocumentos, useUploadDocumento } from '../hooks/useDocumentos';
 import {
   usePartes, useCreateParte, useDeleteParte,
-  useFactos, useCreateFacto, useFactosDocumentos, useLinkFactoDocumento, useUnlinkFactoDocumento,
+  useFactos, useCreateFacto, useUpdateFacto, useFactosDocumentos, useLinkFactoDocumento, useUnlinkFactoDocumento,
   useFactosPartes, useLinkFactoParte, useUnlinkFactoParte,
-  useQuestoes, useCreateQuestao, useQuestaoFactos, useQuestaoFontes,
+  useQuestoes, useCreateQuestao, useUpdateQuestao, useQuestaoFactos, useQuestaoFontes,
   useLinkQuestaoFacto, useUnlinkQuestaoFacto, useLinkQuestaoFonte, useUnlinkQuestaoFonte,
-  useFontes, useCreateFonte,
-  useAplicacoes, useCreateAplicacao, useAplicacaoFactos, useAplicacaoFontes,
+  useFontes, useCreateFonte, useUpdateFonte,
+  useAplicacoes, useCreateAplicacao, useUpdateAplicacao, useAplicacaoFactos, useAplicacaoFontes,
   useLinkAplicacaoFacto, useLinkAplicacaoFonte,
   useConclusoes, useConclusaoEventos, useConclusaoSnapshots, useCreateConclusao, useTransicaoConclusao,
 } from '../hooks/useFIRAC';
@@ -177,6 +177,8 @@ export function FactosTab({ processoId }: { processoId: string }) {
   const { data: factosPartes = [] } = useFactosPartes(processoId);
   const { data: partes = [] } = usePartes(processoId);
   const create = useCreateFacto(processoId);
+  const update = useUpdateFacto(processoId);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const link = useLinkFactoDocumento(processoId);
   const unlink = useUnlinkFactoDocumento(processoId);
   const linkParte = useLinkFactoParte(processoId);
@@ -196,8 +198,10 @@ export function FactosTab({ processoId }: { processoId: string }) {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     try {
-      await create.mutateAsync({ descricao, estado, data_facto: dataFacto || null, origem: origem || null, notas: notas || null });
-      toast.success('Facto registado'); setOpen(false); setDescricao(''); setDataFacto(''); setOrigem(''); setNotas('');
+      const changes = { descricao, estado, data_facto: dataFacto || null, origem: origem || null, notas: notas || null };
+      if (editingId) { await update.mutateAsync({ id: editingId, changes }); toast.success('Facto actualizado'); }
+      else { await create.mutateAsync(changes); toast.success('Facto registado'); }
+      setOpen(false); setEditingId(null); setDescricao(''); setEstado('por_confirmar'); setDataFacto(''); setOrigem(''); setNotas('');
     } catch (error) { ErrorToast(error, 'Não foi possível registar o facto'); }
   }
 
@@ -210,7 +214,7 @@ export function FactosTab({ processoId }: { processoId: string }) {
             {factos.map(facto => {
               const evidence = links.filter(l => l.facto_id === facto.id);
               return <div id={`facto-${facto.id}`} key={facto.id} className="space-y-2 rounded-md border p-3">
-                <div className="flex items-start justify-between gap-2"><div><p className="font-medium">{facto.descricao}</p><p className="text-xs text-muted-foreground">{[facto.data_facto, facto.origem].filter(Boolean).join(' · ') || 'Sem data ou origem indicada'}</p><AuthorMeta id={facto.created_by} /></div><Badge variant={facto.estado === 'confirmado' ? 'default' : 'secondary'}>{facto.estado.replace(/_/g, ' ')}</Badge></div>
+                <div className="flex items-start justify-between gap-2"><div><p className="font-medium">{facto.descricao}</p><p className="text-xs text-muted-foreground">{[facto.data_facto, facto.origem].filter(Boolean).join(' · ') || 'Sem data ou origem indicada'}</p><AuthorMeta id={facto.created_by} /></div><div className="flex items-center gap-2"><Badge variant={facto.estado === 'confirmado' ? 'default' : 'secondary'}>{facto.estado.replace(/_/g, ' ')}</Badge><Button type="button" size="icon" variant="ghost" aria-label="Editar facto" onClick={() => { setEditingId(facto.id); setDescricao(facto.descricao); setEstado(facto.estado); setDataFacto(facto.data_facto ?? ''); setOrigem(facto.origem ?? ''); setNotas(facto.notas ?? ''); setOpen(true); }}><Pencil className="h-4 w-4" /></Button></div></div>
                 {facto.notas && <p className="whitespace-pre-wrap text-sm text-muted-foreground">{facto.notas}</p>}
                 <div className="space-y-1">
                   <Label className="text-xs">Intervenientes associados</Label>
@@ -240,12 +244,12 @@ export function FactosTab({ processoId }: { processoId: string }) {
           </div>
         )}
       </CardContent>
-      <Dialog open={open} onOpenChange={setOpen}><DialogContent><DialogHeader><DialogTitle>Registar facto</DialogTitle></DialogHeader><form onSubmit={save} className="space-y-3">
+      <Dialog open={open} onOpenChange={setOpen}><DialogContent><DialogHeader><DialogTitle>{editingId ? 'Editar facto' : 'Registar facto'}</DialogTitle></DialogHeader><form onSubmit={save} className="space-y-3">
         <div className="space-y-1"><Label>Descrição factual</Label><Textarea required value={descricao} onChange={e => setDescricao(e.target.value)} rows={3} /></div>
         <div className="grid grid-cols-2 gap-3"><div className="space-y-1"><Label>Estado de validação</Label><Select value={estado} onValueChange={setEstado}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{['por_confirmar','confirmado','contestado','nao_provado'].map(v => <SelectItem key={v} value={v}>{v.replace(/_/g, ' ')}</SelectItem>)}</SelectContent></Select></div><div className="space-y-1"><Label>Data do facto</Label><Input type="date" value={dataFacto} onChange={e => setDataFacto(e.target.value)} /></div></div>
         <div className="space-y-1"><Label>Origem</Label><Input value={origem} onChange={e => setOrigem(e.target.value)} placeholder="Ex.: depoimento, documento, alegação" /></div>
         <div className="space-y-1"><Label>Notas</Label><Textarea value={notas} onChange={e => setNotas(e.target.value)} rows={2} /></div>
-        <DialogFooter><Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancelar</Button><Button type="submit" disabled={create.isPending}>Guardar facto</Button></DialogFooter>
+        <DialogFooter><Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancelar</Button><Button type="submit" disabled={create.isPending || update.isPending}>{editingId ? 'Guardar alterações' : 'Guardar facto'}</Button></DialogFooter>
       </form></DialogContent></Dialog>
     </Card>
   );
@@ -258,6 +262,8 @@ export function QuestoesTab({ processoId, onNavigate }: { processoId: string; on
   const { data: factLinks = [] } = useQuestaoFactos(processoId);
   const { data: sourceLinks = [] } = useQuestaoFontes(processoId);
   const create = useCreateQuestao(processoId);
+  const update = useUpdateQuestao(processoId);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const linkFact = useLinkQuestaoFacto(processoId);
   const unlinkFact = useUnlinkQuestaoFacto(processoId);
   const linkSource = useLinkQuestaoFonte(processoId);
@@ -271,7 +277,10 @@ export function QuestoesTab({ processoId, onNavigate }: { processoId: string; on
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    try { await create.mutateAsync({ titulo, pergunta, ordem: Number(ordem) || 0 }); toast.success('Questão jurídica criada'); setOpen(false); setTitulo(''); setPergunta(''); setOrdem('0'); }
+    try { const changes = { titulo, pergunta, ordem: Number(ordem) || 0 };
+      if (editingId) { await update.mutateAsync({ id: editingId, changes }); toast.success('Questão actualizada'); }
+      else { await create.mutateAsync(changes); toast.success('Questão jurídica criada'); }
+      setOpen(false); setEditingId(null); setTitulo(''); setPergunta(''); setOrdem('0'); }
     catch (error) { ErrorToast(error, 'Não foi possível criar a questão'); }
   }
 
@@ -282,7 +291,7 @@ export function QuestoesTab({ processoId, onNavigate }: { processoId: string; on
         const linkedFacts = factLinks.filter(x => x.questao_id === q.id);
         const linkedSources = sourceLinks.filter(x => x.questao_id === q.id);
         return <div id={`questao-${q.id}`} key={q.id} className="space-y-2 rounded-md border p-3">
-          <div className="flex items-start justify-between"><div><p className="font-medium">{q.ordem + 1}. {q.titulo}</p><p className="text-sm">{q.pergunta}</p><AuthorMeta id={q.created_by} /></div><Badge variant="secondary">{q.estado.replace(/_/g, ' ')}</Badge></div>
+          <div className="flex items-start justify-between"><div><p className="font-medium">{q.ordem + 1}. {q.titulo}</p><p className="text-sm">{q.pergunta}</p><AuthorMeta id={q.created_by} /></div><div className="flex items-center gap-2"><Badge variant="secondary">{q.estado.replace(/_/g, ' ')}</Badge><Button type="button" size="icon" variant="ghost" aria-label="Editar questão" onClick={() => { setEditingId(q.id); setTitulo(q.titulo); setPergunta(q.pergunta); setOrdem(String(q.ordem)); setOpen(true); }}><Pencil className="h-4 w-4" /></Button></div></div>
           <div className="grid gap-3 md:grid-cols-2">
             <div className="space-y-1"><Label className="text-xs">Factos relacionados</Label>{linkedFacts.map(x => <div key={x.facto_id} className="flex items-center justify-between text-sm"><a className="text-primary underline" href={`#facto-${x.facto_id}`} onClick={e => { if (onNavigate) { e.preventDefault(); onNavigate("factos", `facto-${x.facto_id}`); } }}>{factos.find(f => f.id === x.facto_id)?.descricao ?? 'Facto'}</a><Button size="icon" variant="ghost" onClick={async () => { try { await unlinkFact.mutateAsync({questaoId:q.id,factoId:x.facto_id}); } catch(error) { ErrorToast(error,'Não foi possível desligar o facto'); } }}><Trash2 className="h-3.5 w-3.5" /></Button></div>)}
               <div className="flex gap-1"><Select value={selectedFact[q.id] ?? ''} onValueChange={v => setSelectedFact(p => ({...p,[q.id]:v}))}><SelectTrigger className="h-9"><SelectValue placeholder="Seleccionar facto" /></SelectTrigger><SelectContent>{factos.filter(f => !linkedFacts.some(x=>x.facto_id===f.id)).map(f=><SelectItem key={f.id} value={f.id}>{f.descricao.slice(0,70)}</SelectItem>)}</SelectContent></Select><Button size="sm" variant="outline" disabled={!selectedFact[q.id]} onClick={async()=>{try{await linkFact.mutateAsync({questaoId:q.id,factoId:selectedFact[q.id]});setSelectedFact(p=>({...p,[q.id]:''}));}catch(error){ErrorToast(error,'Não foi possível ligar o facto');}}}>Ligar</Button></div>
@@ -294,7 +303,7 @@ export function QuestoesTab({ processoId, onNavigate }: { processoId: string; on
         </div>;
       })}
     </div>}</CardContent>
-    <Dialog open={open} onOpenChange={setOpen}><DialogContent><DialogHeader><DialogTitle>Nova questão jurídica</DialogTitle></DialogHeader><form onSubmit={save} className="space-y-3"><div className="space-y-1"><Label>Título</Label><Input required value={titulo} onChange={e=>setTitulo(e.target.value)} /></div><div className="space-y-1"><Label>Pergunta jurídica</Label><Textarea required value={pergunta} onChange={e=>setPergunta(e.target.value)} rows={3} /></div><div className="space-y-1"><Label>Ordem</Label><Input type="number" value={ordem} onChange={e=>setOrdem(e.target.value)} /></div><DialogFooter><Button type="button" variant="outline" onClick={()=>setOpen(false)}>Cancelar</Button><Button type="submit" disabled={create.isPending}>Guardar questão</Button></DialogFooter></form></DialogContent></Dialog>
+    <Dialog open={open} onOpenChange={setOpen}><DialogContent><DialogHeader><DialogTitle>{editingId ? 'Editar questão jurídica' : 'Nova questão jurídica'}</DialogTitle></DialogHeader><form onSubmit={save} className="space-y-3"><div className="space-y-1"><Label>Título</Label><Input required value={titulo} onChange={e=>setTitulo(e.target.value)} /></div><div className="space-y-1"><Label>Pergunta jurídica</Label><Textarea required value={pergunta} onChange={e=>setPergunta(e.target.value)} rows={3} /></div><div className="space-y-1"><Label>Ordem</Label><Input type="number" value={ordem} onChange={e=>setOrdem(e.target.value)} /></div><DialogFooter><Button type="button" variant="outline" onClick={()=>setOpen(false)}>Cancelar</Button><Button type="submit" disabled={create.isPending || update.isPending}>{editingId ? 'Guardar alterações' : 'Guardar questão'}</Button></DialogFooter></form></DialogContent></Dialog>
   </Card>;
 }
 
@@ -302,6 +311,8 @@ export function FontesTab({ processoId }: { processoId: string }) {
   const { data: fontes = [], isLoading } = useFontes(processoId);
   const { data: documentos = [] } = useDocumentos(processoId);
   const create = useCreateFonte(processoId);
+  const update = useUpdateFonte(processoId);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [tipo, setTipo] = useState('legislacao');
   const [titulo, setTitulo] = useState('');
@@ -314,13 +325,16 @@ export function FontesTab({ processoId }: { processoId: string }) {
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    try { await create.mutateAsync({ tipo, titulo, entidade: entidade || null, referencia: referencia || null, jurisdicao, url_origem: url || null, documento_id: documentoId || null, notas: notas || null }); toast.success('Fonte registada'); setOpen(false); setTitulo(''); setEntidade(''); setReferencia(''); setUrl(''); setDocumentoId(''); setNotas(''); }
+    try { const changes = { tipo, titulo, entidade: entidade || null, referencia: referencia || null, jurisdicao, url_origem: url || null, documento_id: documentoId || null, notas: notas || null };
+      if (editingId) { await update.mutateAsync({ id: editingId, changes }); toast.success('Fonte actualizada'); }
+      else { await create.mutateAsync(changes); toast.success('Fonte registada'); }
+      setOpen(false); setEditingId(null); setTitulo(''); setEntidade(''); setReferencia(''); setUrl(''); setDocumentoId(''); setNotas(''); }
     catch(error) { ErrorToast(error,'Não foi possível registar a fonte'); }
   }
 
   return <Card><CardHeader className="flex flex-row items-center justify-between"><CardTitle className="text-base">Fontes e regras</CardTitle><Button size="sm" onClick={()=>setOpen(true)}><Plus className="mr-1.5 h-4 w-4" />Adicionar fonte</Button></CardHeader><CardContent>
-    {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : fontes.length===0 ? <EmptyState>Registe legislação, jurisprudência, doutrina ou outras fontes relevantes. Sempre que possível, identifique a referência e o documento de origem.</EmptyState> : <div className="space-y-2">{fontes.map(f=><div id={`fonte-${f.id}`} key={f.id} className="rounded-md border p-3"><div className="flex flex-wrap items-center gap-2"><span className="font-medium">{f.titulo}</span><Badge variant="secondary">{f.tipo}</Badge></div><p className="text-xs text-muted-foreground">{[f.entidade,f.referencia,f.jurisdicao].filter(Boolean).join(' · ')}</p><AuthorMeta id={f.created_by} />{f.documento_id && <p className="text-xs text-muted-foreground">Documento: {documentos.find(d=>d.id===f.documento_id)?.nome ?? 'Associado'}</p>}{f.url_origem && <a className="text-xs text-primary underline" href={f.url_origem} target="_blank" rel="noreferrer">Consultar origem</a>}{f.notas && <p className="mt-1 text-sm">{f.notas}</p>}</div>)}</div>}
-  </CardContent><Dialog open={open} onOpenChange={setOpen}><DialogContent><DialogHeader><DialogTitle>Registar fonte jurídica</DialogTitle></DialogHeader><form onSubmit={save} className="space-y-3"><div className="space-y-1"><Label>Tipo</Label><Select value={tipo} onValueChange={setTipo}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{['legislacao','jurisprudencia','doutrina','outro'].map(v=><SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent></Select></div><div className="space-y-1"><Label>Título</Label><Input required value={titulo} onChange={e=>setTitulo(e.target.value)} /></div><div className="grid grid-cols-2 gap-3"><div className="space-y-1"><Label>Entidade</Label><Input value={entidade} onChange={e=>setEntidade(e.target.value)} /></div><div className="space-y-1"><Label>Referência</Label><Input value={referencia} onChange={e=>setReferencia(e.target.value)} /></div></div><div className="grid grid-cols-2 gap-3"><div className="space-y-1"><Label>Jurisdição</Label><Input value={jurisdicao} onChange={e=>setJurisdicao(e.target.value)} /></div><div className="space-y-1"><Label>URL de origem</Label><Input type="url" value={url} onChange={e=>setUrl(e.target.value)} /></div></div><div className="space-y-1"><Label>Documento do processo (opcional)</Label><Select value={documentoId} onValueChange={setDocumentoId}><SelectTrigger><SelectValue placeholder="Sem documento associado" /></SelectTrigger><SelectContent>{documentos.map(d=><SelectItem key={d.id} value={d.id}>{d.nome}</SelectItem>)}</SelectContent></Select></div><div className="space-y-1"><Label>Notas</Label><Textarea value={notas} onChange={e=>setNotas(e.target.value)} rows={2} /></div><DialogFooter><Button type="button" variant="outline" onClick={()=>setOpen(false)}>Cancelar</Button><Button type="submit" disabled={create.isPending}>Guardar fonte</Button></DialogFooter></form></DialogContent></Dialog></Card>;
+    {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : fontes.length===0 ? <EmptyState>Registe legislação, jurisprudência, doutrina ou outras fontes relevantes. Sempre que possível, identifique a referência e o documento de origem.</EmptyState> : <div className="space-y-2">{fontes.map(f=><div id={`fonte-${f.id}`} key={f.id} className="rounded-md border p-3"><div className="flex flex-wrap items-center gap-2"><span className="font-medium">{f.titulo}</span><Badge variant="secondary">{f.tipo}</Badge><Button type="button" size="icon" variant="ghost" aria-label="Editar fonte" onClick={() => { setEditingId(f.id); setTipo(f.tipo); setTitulo(f.titulo); setEntidade(f.entidade ?? ''); setReferencia(f.referencia ?? ''); setJurisdicao(f.jurisdicao ?? 'Portugal'); setUrl(f.url_origem ?? ''); setDocumentoId(f.documento_id ?? ''); setNotas(f.notas ?? ''); setOpen(true); }}><Pencil className="h-4 w-4" /></Button></div><p className="text-xs text-muted-foreground">{[f.entidade,f.referencia,f.jurisdicao].filter(Boolean).join(' · ')}</p><AuthorMeta id={f.created_by} />{f.documento_id && <p className="text-xs text-muted-foreground">Documento: {documentos.find(d=>d.id===f.documento_id)?.nome ?? 'Associado'}</p>}{f.url_origem && <a className="text-xs text-primary underline" href={f.url_origem} target="_blank" rel="noreferrer">Consultar origem</a>}{f.notas && <p className="mt-1 text-sm">{f.notas}</p>}</div>)}</div>}
+  </CardContent><Dialog open={open} onOpenChange={setOpen}><DialogContent><DialogHeader><DialogTitle>{editingId ? 'Editar fonte jurídica' : 'Registar fonte jurídica'}</DialogTitle></DialogHeader><form onSubmit={save} className="space-y-3"><div className="space-y-1"><Label>Tipo</Label><Select value={tipo} onValueChange={setTipo}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{['legislacao','jurisprudencia','doutrina','outro'].map(v=><SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent></Select></div><div className="space-y-1"><Label>Título</Label><Input required value={titulo} onChange={e=>setTitulo(e.target.value)} /></div><div className="grid grid-cols-2 gap-3"><div className="space-y-1"><Label>Entidade</Label><Input value={entidade} onChange={e=>setEntidade(e.target.value)} /></div><div className="space-y-1"><Label>Referência</Label><Input value={referencia} onChange={e=>setReferencia(e.target.value)} /></div></div><div className="grid grid-cols-2 gap-3"><div className="space-y-1"><Label>Jurisdição</Label><Input value={jurisdicao} onChange={e=>setJurisdicao(e.target.value)} /></div><div className="space-y-1"><Label>URL de origem</Label><Input type="url" value={url} onChange={e=>setUrl(e.target.value)} /></div></div><div className="space-y-1"><Label>Documento do processo (opcional)</Label><Select value={documentoId} onValueChange={setDocumentoId}><SelectTrigger><SelectValue placeholder="Sem documento associado" /></SelectTrigger><SelectContent>{documentos.map(d=><SelectItem key={d.id} value={d.id}>{d.nome}</SelectItem>)}</SelectContent></Select></div><div className="space-y-1"><Label>Notas</Label><Textarea value={notas} onChange={e=>setNotas(e.target.value)} rows={2} /></div><DialogFooter><Button type="button" variant="outline" onClick={()=>setOpen(false)}>Cancelar</Button><Button type="submit" disabled={create.isPending || update.isPending}>{editingId ? 'Guardar alterações' : 'Guardar fonte'}</Button></DialogFooter></form></DialogContent></Dialog></Card>;
 }
 
 export function AplicacoesTab({ processoId, onNavigate }: { processoId: string; onNavigate?: (tab: string, anchor: string) => void }) {
@@ -333,6 +347,8 @@ export function AplicacoesTab({ processoId, onNavigate }: { processoId: string; 
   const { data: aFactLinks = [] } = useAplicacaoFactos(processoId);
   const { data: aSourceLinks = [] } = useAplicacaoFontes(processoId);
   const create = useCreateAplicacao(processoId);
+  const update = useUpdateAplicacao(processoId);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const linkFact = useLinkAplicacaoFacto(processoId);
   const linkSource = useLinkAplicacaoFonte(processoId);
   const [open,setOpen] = useState(false);
@@ -348,7 +364,10 @@ export function AplicacoesTab({ processoId, onNavigate }: { processoId: string; 
   async function save(e:React.FormEvent) {
     e.preventDefault();
     if(!questaoId){toast.error('Seleccione a questão jurídica');return;}
-    try{await create.mutateAsync({questao_id:questaoId,raciocinio,argumentos_favoraveis:favoraveis||null,argumentos_contrarios:contrarios||null,pressupostos:pressupostos||null,lacunas:lacunas||null});toast.success('Aplicação jurídica registada');setOpen(false);setRaciocinio('');setFavoraveis('');setContrarios('');setPressupostos('');setLacunas('');}
+    try { const changes = { raciocinio, argumentos_favoraveis: favoraveis || null, argumentos_contrarios: contrarios || null, pressupostos: pressupostos || null, lacunas: lacunas || null };
+      if (editingId) { await update.mutateAsync({ id: editingId, changes }); toast.success('Aplicação actualizada'); }
+      else { await create.mutateAsync({ questao_id: questaoId, ...changes }); toast.success('Aplicação jurídica registada'); }
+      setOpen(false); setEditingId(null); setRaciocinio(''); setFavoraveis(''); setContrarios(''); setPressupostos(''); setLacunas(''); }
     catch(error){ErrorToast(error,'Não foi possível guardar a aplicação');}
   }
 
@@ -359,7 +378,7 @@ export function AplicacoesTab({ processoId, onNavigate }: { processoId: string; 
       const linkedFacts=aFactLinks.filter(x=>x.aplicacao_id===a.id);
       const linkedSources=aSourceLinks.filter(x=>x.aplicacao_id===a.id);
       return <div id={`aplicacao-${a.id}`} key={a.id} className="space-y-2 rounded-md border p-3">
-        <div className="flex items-center justify-between gap-2"><p className="font-medium">{questoes.find(q=>q.id===a.questao_id)?.titulo ?? 'Questão'}</p><Badge variant="secondary">{a.estado}</Badge></div>
+        <div className="flex items-center justify-between gap-2"><p className="font-medium">{questoes.find(q=>q.id===a.questao_id)?.titulo ?? 'Questão'}</p><div className="flex items-center gap-2"><Badge variant="secondary">{a.estado}</Badge><Button type="button" size="icon" variant="ghost" aria-label="Editar aplicação" onClick={() => { setEditingId(a.id); setQuestaoId(a.questao_id); setRaciocinio(a.raciocinio); setFavoraveis(a.argumentos_favoraveis ?? ''); setContrarios(a.argumentos_contrarios ?? ''); setPressupostos(a.pressupostos ?? ''); setLacunas(a.lacunas ?? ''); setOpen(true); }}><Pencil className="h-4 w-4" /></Button></div></div>
         <AuthorMeta id={a.autor_id} /><p className="whitespace-pre-wrap text-sm">{a.raciocinio}</p>
         <div className="grid gap-2 md:grid-cols-2">{[['Argumentos favoráveis',a.argumentos_favoraveis],['Argumentos contrários',a.argumentos_contrarios],['Pressupostos',a.pressupostos],['Lacunas',a.lacunas]].map(([label,value])=><div key={String(label)} className="rounded bg-muted/40 p-2"><p className="text-xs font-medium">{label}</p><p className="whitespace-pre-wrap text-sm">{value || 'Não registado'}</p></div>)}</div>
         <div className="grid gap-3 md:grid-cols-2">
@@ -368,7 +387,7 @@ export function AplicacoesTab({ processoId, onNavigate }: { processoId: string; 
         </div>
       </div>;
     })}</div>}
-  </CardContent><Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>Nova aplicação jurídica</DialogTitle></DialogHeader><form onSubmit={save} className="space-y-3"><div className="space-y-1"><Label>Questão jurídica</Label><Select value={questaoId} onValueChange={setQuestaoId}><SelectTrigger><SelectValue placeholder="Seleccione a questão" /></SelectTrigger><SelectContent>{questoes.map(q=><SelectItem key={q.id} value={q.id}>{q.titulo}</SelectItem>)}</SelectContent></Select></div><div className="space-y-1"><Label>Raciocínio</Label><Textarea required value={raciocinio} onChange={e=>setRaciocinio(e.target.value)} rows={4} /></div><div className="space-y-1"><Label>Argumentos favoráveis</Label><Textarea value={favoraveis} onChange={e=>setFavoraveis(e.target.value)} rows={2} /></div><div className="space-y-1"><Label>Argumentos contrários</Label><Textarea value={contrarios} onChange={e=>setContrarios(e.target.value)} rows={2} /></div><div className="space-y-1"><Label>Pressupostos</Label><Textarea value={pressupostos} onChange={e=>setPressupostos(e.target.value)} rows={2} /></div><div className="space-y-1"><Label>Lacunas</Label><Textarea value={lacunas} onChange={e=>setLacunas(e.target.value)} rows={2} /></div><DialogFooter><Button type="button" variant="outline" onClick={()=>setOpen(false)}>Cancelar</Button><Button type="submit" disabled={create.isPending}>Guardar aplicação</Button></DialogFooter></form></DialogContent></Dialog></Card>;
+  </CardContent><Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>{editingId ? 'Editar aplicação jurídica' : 'Nova aplicação jurídica'}</DialogTitle></DialogHeader><form onSubmit={save} className="space-y-3"><div className="space-y-1"><Label>Questão jurídica</Label><Select value={questaoId} onValueChange={setQuestaoId}><SelectTrigger><SelectValue placeholder="Seleccione a questão" /></SelectTrigger><SelectContent>{questoes.map(q=><SelectItem key={q.id} value={q.id}>{q.titulo}</SelectItem>)}</SelectContent></Select></div><div className="space-y-1"><Label>Raciocínio</Label><Textarea required value={raciocinio} onChange={e=>setRaciocinio(e.target.value)} rows={4} /></div><div className="space-y-1"><Label>Argumentos favoráveis</Label><Textarea value={favoraveis} onChange={e=>setFavoraveis(e.target.value)} rows={2} /></div><div className="space-y-1"><Label>Argumentos contrários</Label><Textarea value={contrarios} onChange={e=>setContrarios(e.target.value)} rows={2} /></div><div className="space-y-1"><Label>Pressupostos</Label><Textarea value={pressupostos} onChange={e=>setPressupostos(e.target.value)} rows={2} /></div><div className="space-y-1"><Label>Lacunas</Label><Textarea value={lacunas} onChange={e=>setLacunas(e.target.value)} rows={2} /></div><DialogFooter><Button type="button" variant="outline" onClick={()=>setOpen(false)}>Cancelar</Button><Button type="submit" disabled={create.isPending || update.isPending}>{editingId ? 'Guardar alterações' : 'Guardar aplicação'}</Button></DialogFooter></form></DialogContent></Dialog></Card>;
 }
 
 export function ConclusoesTab({ processoId, onNavigate }: { processoId: string; onNavigate?: (tab: string, anchor: string) => void }) {
