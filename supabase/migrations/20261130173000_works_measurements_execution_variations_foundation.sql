@@ -28,6 +28,10 @@ CREATE TABLE public.obras_medicoes (
   updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   CONSTRAINT obras_medicoes_periodo_check CHECK (periodo_fim >= periodo_inicio),
   CONSTRAINT obras_medicoes_data_check CHECK (data_medicao BETWEEN periodo_inicio AND periodo_fim),
+  CONSTRAINT obras_medicoes_submission_shape_check CHECK (
+    (estado = 'rascunho' AND submetida_por IS NULL AND submetida_em IS NULL)
+    OR (estado IN ('submetida','aprovada','rejeitada','cancelada') AND submetida_por IS NOT NULL AND submetida_em IS NOT NULL)
+  ),
   CONSTRAINT obras_medicoes_decision_shape_check CHECK (
     (estado IN ('rascunho','submetida','cancelada') AND decidida_por IS NULL AND decidida_em IS NULL)
     OR (estado IN ('aprovada','rejeitada') AND decidida_por IS NOT NULL AND decidida_em IS NOT NULL)
@@ -124,6 +128,10 @@ CREATE TABLE public.obras_execucoes (
   updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   CONSTRAINT obras_execucoes_periodo_check CHECK (periodo_fim >= periodo_inicio),
   CONSTRAINT obras_execucoes_data_check CHECK (data_execucao BETWEEN periodo_inicio AND periodo_fim),
+  CONSTRAINT obras_execucoes_report_shape_check CHECK (
+    (estado = 'rascunho' AND reportada_por IS NULL AND reportada_em IS NULL)
+    OR (estado IN ('submetida','confirmada','rejeitada','cancelada') AND reportada_por IS NOT NULL AND reportada_em IS NOT NULL)
+  ),
   CONSTRAINT obras_execucoes_confirmation_shape_check CHECK (
     (estado IN ('rascunho','submetida','cancelada') AND confirmada_por IS NULL AND confirmada_em IS NULL)
     OR (estado IN ('confirmada','rejeitada') AND confirmada_por IS NOT NULL AND confirmada_em IS NOT NULL)
@@ -132,7 +140,9 @@ CREATE TABLE public.obras_execucoes (
   CONSTRAINT obras_execucoes_contract_version_fkey
     FOREIGN KEY (versao_contratual_id, orcamento_id, workspace_id, obra_id)
     REFERENCES public.obras_orcamento_versoes(id, orcamento_id, workspace_id, obra_id)
-    ON DELETE RESTRICT
+    ON DELETE RESTRICT,
+  CONSTRAINT obras_execucoes_period_unique
+    UNIQUE (workspace_id, obra_id, versao_contratual_id, periodo_inicio, periodo_fim)
 );
 CREATE INDEX obras_execucoes_work_period_idx
   ON public.obras_execucoes(workspace_id, obra_id, periodo_inicio DESC, periodo_fim DESC);
@@ -396,11 +406,17 @@ DECLARE
   v_budget_type text;
 BEGIN
   IF NOT EXISTS (
-    SELECT 1 FROM public.obras_orcamento_versoes v
+    SELECT 1
+    FROM public.obras_orcamento_versoes v
+    JOIN public.obras_orcamentos b
+      ON b.id = v.orcamento_id
+     AND b.workspace_id = v.workspace_id
+     AND b.obra_id = v.obra_id
     WHERE v.id = NEW.versao_contratual_base_id
       AND v.workspace_id = NEW.workspace_id
       AND v.obra_id = NEW.obra_id
       AND v.estado = 'aprovado'
+      AND b.tipo IN ('inicial','revisao')
   ) THEN
     RAISE EXCEPTION 'A variação tem de identificar uma versão contratual anteriormente aprovada' USING ERRCODE = '23514';
   END IF;
