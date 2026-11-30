@@ -1,6 +1,42 @@
 -- FKT Works internal cost decomposition: authorised write path and version-safe editing.
 -- Authenticated users never receive direct INSERT/UPDATE/DELETE on the costs table.
 -- Only write-capable workspace members explicitly assigned as contractor may manage costs.
+CREATE OR REPLACE FUNCTION private.works_budget_change_is_material(
+  p_before jsonb,
+  p_after jsonb
+)
+RETURNS boolean
+LANGUAGE sql
+IMMUTABLE
+SET search_path = ''
+AS $function$
+  SELECT
+    (COALESCE(p_before, '{}'::jsonb) - 'linhas')
+      IS DISTINCT FROM
+    (COALESCE(p_after, '{}'::jsonb) - 'linhas')
+    OR
+    COALESCE((
+      SELECT jsonb_agg(item - ARRAY[
+        'id','orcamento_versao_id','workspace_id','obra_id',
+        'referencia','rubrica','custos','created_by','created_at'
+      ] ORDER BY ord)
+      FROM jsonb_array_elements(COALESCE(p_before->'linhas', '[]'::jsonb))
+        WITH ORDINALITY AS old_lines(item, ord)
+    ), '[]'::jsonb)
+      IS DISTINCT FROM
+    COALESCE((
+      SELECT jsonb_agg(item - ARRAY[
+        'id','orcamento_versao_id','workspace_id','obra_id',
+        'referencia','rubrica','custos','created_by','created_at'
+      ] ORDER BY ord)
+      FROM jsonb_array_elements(COALESCE(p_after->'linhas', '[]'::jsonb))
+        WITH ORDINALITY AS new_lines(item, ord)
+    ), '[]'::jsonb);
+$function$;
+
+
+REVOKE ALL ON FUNCTION private.works_budget_change_is_material(jsonb,jsonb) FROM PUBLIC, anon, authenticated;
+
 CREATE OR REPLACE FUNCTION private.works_can_manage_internal_costs(p_workspace_id uuid, p_obra_id uuid)
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $function$
