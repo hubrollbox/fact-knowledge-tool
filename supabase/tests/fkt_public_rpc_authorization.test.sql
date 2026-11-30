@@ -69,7 +69,7 @@ SELECT public.create_juridico_conclusao_version(
  NULL,NULL,'Conclusão de teste','rascunho'
 );
 
-SELECT plan(20);
+SELECT plan(23);
 
 -- The dossier owner can create an application with facts from that dossier.
 SET LOCAL ROLE authenticated;
@@ -126,10 +126,7 @@ SELECT throws_ok(
 
 -- A read-only Works member cannot issue a report for a visit in its workspace.
 SELECT throws_ok(
- $$ SELECT public.emitir_relatorio_visita(
-   'd1331000-0000-4000-8000-000000000001',
-   '{"visita_id":"d1331000-0000-4000-8000-000000000001","obra_id":"c1331000-0000-4000-8000-000000000001"}'::jsonb
- ) $$,
+ $$ SELECT public.emitir_relatorio_visita('d1331000-0000-4000-8000-000000000001') $$,
  'P0001', 'Sem permissões para emitir relatórios nesta obra',
  'A RPC de relatórios rejeita um membro viewer'
 );
@@ -166,10 +163,7 @@ SELECT is(
   'A função canónica Works rejeita escrita do utilizador externo no workspace B'
 );
 SELECT throws_ok(
- $$ SELECT public.emitir_relatorio_visita(
-   'd1331000-0000-4000-8000-000000000002',
-   '{"visita_id":"d1331000-0000-4000-8000-000000000002","obra_id":"c1331000-0000-4000-8000-000000000002"}'::jsonb
- ) $$,
+ $$ SELECT public.emitir_relatorio_visita('d1331000-0000-4000-8000-000000000002') $$,
  'P0001', 'Sem permissões para emitir relatórios nesta obra',
  'A RPC de relatórios rejeita um utilizador sem acesso ao workspace'
 );
@@ -197,9 +191,30 @@ SELECT lives_ok(
 SELECT lives_ok(
  $$ SELECT public.emitir_relatorio_visita(
    'd1331000-0000-4000-8000-000000000001',
-   '{"visita_id":"d1331000-0000-4000-8000-000000000001","obra_id":"c1331000-0000-4000-8000-000000000001","schema_version":1}'::jsonb
+   '{"obra":{"nome":"NOME FALSO DO CLIENTE"},"visita":{"notas":"NOTA FALSA"},"emitido_em_cliente":"2000-01-01T00:00:00Z"}'::jsonb
  ) $$,
- 'A RPC de relatórios permite emitir a um membro editor'
+ 'A RPC de compatibilidade permite a emissão mas ignora o snapshot fornecido pelo cliente'
+);
+SELECT is(
+  (SELECT snapshot->'obra'->>'nome' FROM public.obras_relatorios_emitidos
+   WHERE visita_id='d1331000-0000-4000-8000-000000000001'
+   ORDER BY numero_versao DESC LIMIT 1),
+  'RPC obra A',
+  'O snapshot usa o nome da obra persistido na base de dados'
+);
+SELECT ok(
+  (SELECT snapshot ? 'emitido_em_servidor'
+      AND snapshot->>'schema_version' = '2'
+      AND NOT (snapshot ? 'emitido_em_cliente')
+   FROM public.obras_relatorios_emitidos
+   WHERE visita_id='d1331000-0000-4000-8000-000000000001'
+   ORDER BY numero_versao DESC LIMIT 1),
+  'O snapshot é gerado no servidor e não contém metadados de emissão fornecidos pelo cliente'
+);
+SELECT ok(
+  to_regprocedure('public.emitir_relatorio_visita(uuid)') IS NOT NULL
+  AND to_regprocedure('public.emitir_relatorio_visita(uuid,jsonb)') IS NOT NULL,
+  'As assinaturas nova e de compatibilidade existem durante a transição'
 );
 SELECT is(
   public.sincronizar_alertas_obras_acoes(),

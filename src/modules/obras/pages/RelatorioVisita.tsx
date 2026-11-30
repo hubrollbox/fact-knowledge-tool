@@ -203,27 +203,7 @@ export function RelatorioVisita() {
   const podeEmitir = !!user && !analisesError && !analisesLoading && !fotosLoading && !fotosOcorrenciasLoading && !formulariosError && !formulariosLoading && !documentosFormularioLoading;
   const emitir = () => {
     if (!obra || !visita || !podeEmitir) return;
-    const semUrl = (fotos: FotoRelatorio[]) => fotos.map(({ url: _url, ...foto }) => foto);
-    const snapshot = {
-      schema_version: 1,
-      obra_id: obra.id,
-      visita_id: visita.id,
-      emitido_em_cliente: new Date().toISOString(),
-      emitido_por: user.id,
-      obra,
-      visita,
-      ocorrencias: ocorrenciasVisita,
-      acoes: acoesVisita,
-      fotos_visita: semUrl(fotosVisita ?? []),
-      fotos_ocorrencias: semUrl(fotosOcorrencias ?? []),
-      formularios: formulariosConcluidos,
-      analises: [...analisePorOcorrencia.entries()].map(([ocorrencia_id, dados]) => ({
-        ocorrencia_id,
-        ...dados,
-        versoes: dados.versoes.map(({ signedUrl: _signedUrl, ...versao }) => versao),
-      })),
-    };
-    emitirRelatorio.mutate(snapshot);
+    emitirRelatorio.mutate();
   };
 
   return (
