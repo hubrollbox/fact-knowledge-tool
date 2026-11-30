@@ -143,7 +143,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
       void queryClient.invalidateQueries({ queryKey: ['works-budget-imports', workspaceId, obraId] });
       toast({
         title: 'Ficheiro original arquivado',
-        description: 'O original ficou associado a um registo de importação. A extracção e validação ainda não estão disponíveis.',
+        description: 'O original ficou associado a um registo de importação. A leitura XLSX e a validação preliminar são locais; a confirmação e criação do orçamento continuam indisponíveis.',
       });
     },
     onError: (error: Error) => toast({
@@ -160,7 +160,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
       <div>
         <h3 className="text-sm font-semibold">Importar orçamento existente</h3>
         <p className="text-xs text-muted-foreground">
-          Arquive o original em Excel (.xlsx) ou PDF, até 25 MB. Este passo não cria um orçamento nem extrai linhas.
+          Arquive o original em Excel (.xlsx) ou PDF, até 25 MB. No Excel, pode pré-visualizar, mapear e validar preliminarmente os dados; ainda não cria linhas de orçamento.
         </p>
       </div>
       <form className="flex flex-col gap-2 sm:flex-row sm:items-center" onSubmit={(event) => {
@@ -186,7 +186,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
         <div className="space-y-3 rounded-md border p-3">
           <div className="space-y-1">
             <h4 className="text-sm font-semibold">Mapeamento manual de colunas</h4>
-            <p className="text-xs text-muted-foreground">Escolha a linha que contém os cabeçalhos e associe cada campo à coluna correspondente. Nenhuma taxa de IVA será inferida. O mapeamento ainda não grava linhas no orçamento.</p>
+            <p className="text-xs text-muted-foreground">Escolha a linha que contém os cabeçalhos e associe cada campo à coluna correspondente. Nenhuma taxa de IVA será inferida. O mapeamento e a validação ainda não gravam linhas no orçamento.</p>
           </div>
           <div className="max-w-xs space-y-1">
             <Label htmlFor="budget-import-header-row">Linha dos cabeçalhos</Label>
