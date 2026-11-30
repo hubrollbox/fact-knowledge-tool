@@ -1,6 +1,7 @@
 -- FKT Inspect — enforce active establishment role for monitoring history.
--- Fixes issue #216. Keep the historical daily-monitoring migration unchanged.
--- Repository/CI only; do not apply to the remote Supabase project without explicit approval.
+-- Fixes issue #216. This policy override must run after the lifecycle policies
+-- introduced by 20261129182000_fkt_inspect_lifecycle_state_authorization.sql.
+-- Keep the historical daily-monitoring migration unchanged.
 
 DROP POLICY IF EXISTS inspect_monitoring_tasks_select
   ON public.inspect_monitoring_tasks;
@@ -8,9 +9,8 @@ CREATE POLICY inspect_monitoring_tasks_select
   ON public.inspect_monitoring_tasks
   FOR SELECT TO authenticated
   USING (
-    private.inspect_has_active_establishment_role(
-      inspect_organisation_id, establishment_id,
-      ARRAY['manager','haccp_responsible']::text[]
+    private.inspect_can_read_establishment_history(
+      inspect_organisation_id, establishment_id
     )
     OR (
       private.inspect_has_active_establishment_role(
@@ -35,9 +35,8 @@ CREATE POLICY inspect_monitoring_records_select
   ON public.inspect_monitoring_records
   FOR SELECT TO authenticated
   USING (
-    private.inspect_has_active_establishment_role(
-      inspect_organisation_id, establishment_id,
-      ARRAY['manager','haccp_responsible']::text[]
+    private.inspect_can_read_establishment_history(
+      inspect_organisation_id, establishment_id
     )
     OR (
       recorded_by = (SELECT auth.uid())
@@ -53,9 +52,8 @@ CREATE POLICY inspect_monitoring_record_events_select
   ON public.inspect_monitoring_record_events
   FOR SELECT TO authenticated
   USING (
-    private.inspect_has_active_establishment_role(
-      inspect_organisation_id, establishment_id,
-      ARRAY['manager','haccp_responsible']::text[]
+    private.inspect_can_read_establishment_history(
+      inspect_organisation_id, establishment_id
     )
     OR EXISTS (
       SELECT 1
@@ -72,10 +70,10 @@ CREATE POLICY inspect_monitoring_record_events_select
 
 COMMENT ON POLICY inspect_monitoring_tasks_select
   ON public.inspect_monitoring_tasks IS
-  'Gestores/responsáveis activos ou colaboradores com função activa e atribuição temporal activa ao controlo.';
+  'Gestores/responsáveis com membership activa mantêm leitura histórica; colaboradores só lêem tarefas atribuídas enquanto a organização e o estabelecimento estão activos.';
 COMMENT ON POLICY inspect_monitoring_records_select
   ON public.inspect_monitoring_records IS
-  'Gestores/responsáveis activos ou autor enquanto mantiver função Inspect staff activa no estabelecimento.';
+  'Gestores/responsáveis com membership activa mantêm leitura histórica; o autor staff só lê enquanto a organização e o estabelecimento estão activos.';
 COMMENT ON POLICY inspect_monitoring_record_events_select
   ON public.inspect_monitoring_record_events IS
-  'Gestores/responsáveis activos ou autor do registo enquanto mantiver função Inspect staff activa no estabelecimento.';
+  'Gestores/responsáveis com membership activa mantêm leitura histórica; o autor staff só lê enquanto a organização e o estabelecimento estão activos.';

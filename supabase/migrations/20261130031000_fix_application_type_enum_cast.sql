@@ -1,5 +1,6 @@
--- Keep the public RPC signature stable while casting its text input to the
--- enum used by public.applications.tipo.
+-- Preserve the RPC contract across the production text column and the
+-- repository's application_tipo enum schema.
+-- The target column type is read from pg_catalog; no user input is interpolated.
 CREATE OR REPLACE FUNCTION public.create_application_with_factos(
   _dossier_id uuid,
   _issue_id uuid,
@@ -16,6 +17,7 @@ AS $function$
 DECLARE
   _app_id uuid;
   _fid uuid;
+  _tipo_column_type text;
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM public.dossiers
@@ -49,13 +51,30 @@ BEGIN
     RAISE EXCEPTION 'Acesso negado';
   END IF;
 
-  INSERT INTO public.applications (
-    dossier_id, issue_id, rule_id, argumento, tipo
+  IF _tipo IS NULL OR _tipo NOT IN ('pro', 'contra') THEN
+    RAISE EXCEPTION 'Tipo de aplicação inválido' USING ERRCODE = '22023';
+  END IF;
+
+  SELECT pg_catalog.format_type(a.atttypid, a.atttypmod)
+    INTO _tipo_column_type
+  FROM pg_catalog.pg_attribute a
+  WHERE a.attrelid = 'public.applications'::regclass
+    AND a.attname = 'tipo'
+    AND a.attnum > 0
+    AND NOT a.attisdropped;
+
+  IF _tipo_column_type IS NULL THEN
+    RAISE EXCEPTION 'Não foi possível determinar o tipo da coluna applications.tipo';
+  END IF;
+
+  EXECUTE pg_catalog.format(
+    'INSERT INTO public.applications (dossier_id, issue_id, rule_id, argumento, tipo)
+     VALUES ($1, $2, $3, $4, $5::%s)
+     RETURNING id',
+    _tipo_column_type
   )
-  VALUES (
-    _dossier_id, _issue_id, _rule_id, _argumento, _tipo::public.application_tipo
-  )
-  RETURNING id INTO _app_id;
+  INTO _app_id
+  USING _dossier_id, _issue_id, _rule_id, _argumento, _tipo;
 
   FOREACH _fid IN ARRAY COALESCE(_facto_ids, '{}'::uuid[]) LOOP
     INSERT INTO public.application_factos (application_id, facto_id)
