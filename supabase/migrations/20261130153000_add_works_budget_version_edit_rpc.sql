@@ -1,0 +1,362 @@
+-- FKT Works: safe editing of drafts and creation of immutable follow-up versions.
+-- Source-only migration. Do not apply to the production Supabase project here.
+
+-- Snapshot commercial header fields per version. Older versions inherit the
+-- header as it exists at migration time; subsequent versions preserve their own.
+ALTER TABLE public.obras_orcamento_versoes
+  ADD COLUMN IF NOT EXISTS titulo text,
+  ADD COLUMN IF NOT EXISTS entidade_proponente text;
+
+UPDATE public.obras_orcamento_versoes v
+SET titulo = b.titulo,
+    entidade_proponente = b.entidade_proponente
+FROM public.obras_orcamentos b
+WHERE b.id = v.orcamento_id
+  AND b.workspace_id = v.workspace_id
+  AND b.obra_id = v.obra_id
+  AND v.titulo IS NULL;
+
+ALTER TABLE public.obras_orcamento_versoes
+  ALTER COLUMN titulo SET NOT NULL;
+
+CREATE OR REPLACE FUNCTION private.works_snapshot_budget_header()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $function$
+BEGIN
+  IF NEW.titulo IS NULL THEN
+    SELECT b.titulo, b.entidade_proponente
+    INTO NEW.titulo, NEW.entidade_proponente
+    FROM public.obras_orcamentos b
+    WHERE b.id = NEW.orcamento_id
+      AND b.workspace_id = NEW.workspace_id
+      AND b.obra_id = NEW.obra_id;
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.works_snapshot_budget_header() FROM PUBLIC, anon;
+CREATE TRIGGER obras_orcamento_versoes_snapshot_header
+BEFORE INSERT ON public.obras_orcamento_versoes
+FOR EACH ROW EXECUTE FUNCTION private.works_snapshot_budget_header();
+
+CREATE OR REPLACE FUNCTION private.works_save_budget_version(
+  p_workspace_id uuid,
+  p_obra_id uuid,
+  p_orcamento_id uuid,
+  p_titulo text,
+  p_entidade_proponente text,
+  p_modo_preco text,
+  p_taxa_iva_predefinida_id uuid,
+  p_linhas jsonb
+)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_actor uuid := auth.uid();
+  v_budget public.obras_orcamentos%ROWTYPE;
+  v_previous public.obras_orcamento_versoes%ROWTYPE;
+  v_version_id uuid;
+  v_version_number integer;
+  v_create_version boolean := false;
+  v_item jsonb;
+  v_line_order integer := 0;
+  v_rate_id uuid;
+  v_rate numeric(7,4);
+  v_line_mode text;
+  v_line_type text;
+  v_quantity numeric(14,4);
+  v_unit text;
+  v_unit_price numeric(14,4);
+  v_global numeric(14,2);
+  v_discount_type text;
+  v_discount_value numeric(14,4);
+  v_calc record;
+  v_base_total numeric(14,2) := 0;
+  v_vat_total numeric(14,2) := 0;
+  v_gross_total numeric(14,2) := 0;
+  v_before jsonb;
+  v_after jsonb;
+BEGIN
+  IF v_actor IS NULL THEN
+    RAISE EXCEPTION 'Autenticação obrigatória' USING ERRCODE = '42501';
+  END IF;
+  IF p_workspace_id IS NULL OR p_obra_id IS NULL
+     OR NOT private.obras_can_write(p_workspace_id) THEN
+    RAISE EXCEPTION 'Sem permissão para alterar este orçamento' USING ERRCODE = '42501';
+  END IF;
+  IF p_titulo IS NULL OR length(btrim(p_titulo)) = 0 THEN
+    RAISE EXCEPTION 'O título do orçamento é obrigatório' USING ERRCODE = '22023';
+  END IF;
+  IF p_modo_preco IS NULL OR p_modo_preco NOT IN ('com_iva','sem_iva') THEN
+    RAISE EXCEPTION 'Modo de preço inválido' USING ERRCODE = '22023';
+  END IF;
+  IF p_linhas IS NULL OR jsonb_typeof(p_linhas) <> 'array' THEN
+    RAISE EXCEPTION 'As linhas do orçamento têm de ser uma lista' USING ERRCODE = '22023';
+  END IF;
+  IF jsonb_array_length(p_linhas) = 0 THEN
+    RAISE EXCEPTION 'O orçamento tem de conter pelo menos uma linha' USING ERRCODE = '22023';
+  END IF;
+
+  SELECT * INTO v_budget
+  FROM public.obras_orcamentos b
+  WHERE b.id = p_orcamento_id
+    AND b.workspace_id = p_workspace_id
+    AND b.obra_id = p_obra_id
+  FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Orçamento não encontrado nesta obra' USING ERRCODE = 'P0002';
+  END IF;
+  IF v_budget.current_version_id IS NULL THEN
+    RAISE EXCEPTION 'O orçamento não tem uma versão actual' USING ERRCODE = '23514';
+  END IF;
+
+  SELECT * INTO v_previous
+  FROM public.obras_orcamento_versoes v
+  WHERE v.id = v_budget.current_version_id
+    AND v.orcamento_id = p_orcamento_id
+    AND v.workspace_id = p_workspace_id
+    AND v.obra_id = p_obra_id
+  FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'A versão actual do orçamento não foi encontrada' USING ERRCODE = '23514';
+  END IF;
+  IF v_previous.estado IN ('submetido','pendente_aprovacao') THEN
+    RAISE EXCEPTION 'Não é possível editar uma versão submetida ou pendente de aprovação' USING ERRCODE = '23514';
+  END IF;
+  IF v_previous.estado NOT IN ('rascunho','aprovado','rejeitado','substituido') THEN
+    RAISE EXCEPTION 'O estado actual não permite criar ou editar uma versão' USING ERRCODE = '23514';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM public.obras_orcamento_linhas l
+    JOIN public.obras_orcamento_custos c
+      ON c.linha_id = l.id
+     AND c.workspace_id = l.workspace_id
+     AND c.obra_id = l.obra_id
+    WHERE l.orcamento_versao_id = v_previous.id
+      AND l.workspace_id = p_workspace_id
+      AND l.obra_id = p_obra_id
+  ) THEN
+    RAISE EXCEPTION 'Esta versão contém decomposição de custos internos; a edição será disponibilizada quando o editor de custos estiver integrado' USING ERRCODE = '23514';
+  END IF;
+
+  v_before := jsonb_build_object(
+    'titulo', COALESCE(v_previous.titulo, v_budget.titulo),
+    'entidade_proponente', v_previous.entidade_proponente,
+    'modo_preco', v_previous.modo_preco,
+    'taxa_iva_predefinida_id', v_previous.taxa_iva_predefinida_id,
+    'base_tributavel', v_previous.base_tributavel,
+    'total_iva', v_previous.total_iva,
+    'total_com_iva', v_previous.total_com_iva,
+    'linhas', COALESCE((
+      SELECT jsonb_agg(to_jsonb(l) - 'created_by' - 'created_at' ORDER BY l.ordem)
+      FROM public.obras_orcamento_linhas l
+      WHERE l.orcamento_versao_id = v_previous.id
+        AND l.workspace_id = p_workspace_id
+        AND l.obra_id = p_obra_id
+    ), '[]'::jsonb)
+  );
+
+  v_create_version := v_previous.estado <> 'rascunho';
+  IF v_create_version THEN
+    SELECT COALESCE(max(v.numero_versao), 0) + 1 INTO v_version_number
+    FROM public.obras_orcamento_versoes v
+    WHERE v.orcamento_id = p_orcamento_id
+      AND v.workspace_id = p_workspace_id
+      AND v.obra_id = p_obra_id;
+
+    INSERT INTO public.obras_orcamento_versoes (
+      orcamento_id, workspace_id, obra_id, numero_versao,
+      versao_anterior_id, estado, modo_preco, taxa_iva_predefinida_id,
+      moeda, validade, prazo, condicoes_comerciais, titulo, entidade_proponente, created_by
+    ) VALUES (
+      p_orcamento_id, p_workspace_id, p_obra_id, v_version_number,
+      v_previous.id, 'rascunho', p_modo_preco, p_taxa_iva_predefinida_id,
+      'EUR', v_previous.validade, v_previous.prazo,
+      v_previous.condicoes_comerciais, btrim(p_titulo), NULLIF(btrim(p_entidade_proponente), ''), v_actor
+    ) RETURNING id INTO v_version_id;
+  ELSE
+    v_version_id := v_previous.id;
+    UPDATE public.obras_orcamento_versoes
+    SET modo_preco = p_modo_preco,
+        taxa_iva_predefinida_id = p_taxa_iva_predefinida_id,
+        titulo = btrim(p_titulo),
+        entidade_proponente = NULLIF(btrim(p_entidade_proponente), '')
+    WHERE id = v_version_id
+      AND orcamento_id = p_orcamento_id
+      AND workspace_id = p_workspace_id
+      AND obra_id = p_obra_id;
+  END IF;
+
+  IF p_taxa_iva_predefinida_id IS NULL OR NOT EXISTS (
+    SELECT 1 FROM public.obras_taxas_iva t
+    WHERE t.id = p_taxa_iva_predefinida_id
+      AND t.activa
+      AND t.vigente_desde <= CURRENT_DATE
+      AND (t.vigente_ate IS NULL OR t.vigente_ate >= CURRENT_DATE)
+  ) THEN
+    RAISE EXCEPTION 'A taxa de IVA predefinida não está activa ou vigente' USING ERRCODE = '22023';
+  END IF;
+
+  DELETE FROM public.obras_orcamento_linhas l
+  WHERE l.orcamento_versao_id = v_version_id
+    AND l.workspace_id = p_workspace_id
+    AND l.obra_id = p_obra_id;
+
+  FOR v_item IN SELECT value FROM jsonb_array_elements(p_linhas)
+  LOOP
+    v_line_type := COALESCE(NULLIF(v_item->>'tipo_linha', ''), 'quantidade');
+    v_line_mode := COALESCE(NULLIF(v_item->>'modo_preco', ''), p_modo_preco);
+    v_quantity := NULLIF(v_item->>'quantidade', '')::numeric;
+    v_unit := NULLIF(v_item->>'unidade', '');
+    v_unit_price := NULLIF(v_item->>'preco_unitario', '')::numeric;
+    v_global := NULLIF(v_item->>'valor_global', '')::numeric;
+    v_discount_type := NULLIF(v_item->>'desconto_tipo', '');
+    v_discount_value := NULLIF(v_item->>'desconto_valor', '')::numeric;
+    v_rate_id := COALESCE(NULLIF(v_item->>'taxa_iva_id', '')::uuid, p_taxa_iva_predefinida_id);
+
+    IF v_rate_id IS NULL THEN
+      RAISE EXCEPTION 'Cada linha tem de ter uma taxa de IVA configurada' USING ERRCODE = '22023';
+    END IF;
+    SELECT t.taxa INTO v_rate
+    FROM public.obras_taxas_iva t
+    WHERE t.id = v_rate_id
+      AND t.activa
+      AND t.vigente_desde <= CURRENT_DATE
+      AND (t.vigente_ate IS NULL OR t.vigente_ate >= CURRENT_DATE);
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'A taxa de IVA indicada não está activa ou vigente' USING ERRCODE = '22023';
+    END IF;
+    IF NULLIF(btrim(v_item->>'descricao'), '') IS NULL THEN
+      RAISE EXCEPTION 'A descrição da linha é obrigatória' USING ERRCODE = '22023';
+    END IF;
+
+    SELECT * INTO v_calc
+    FROM private.works_calculate_budget_line(
+      v_line_type, v_quantity, v_unit, v_unit_price, v_global,
+      v_discount_type, v_discount_value, v_line_mode, v_rate
+    );
+
+    INSERT INTO public.obras_orcamento_linhas (
+      orcamento_versao_id, workspace_id, obra_id, ordem, referencia,
+      descricao, rubrica, tipo_linha, quantidade, unidade, preco_unitario,
+      valor_global, desconto_tipo, desconto_valor, modo_preco, taxa_iva_id,
+      valor_antes_desconto, valor_desconto, base_tributavel, taxa_iva,
+      valor_iva, total_com_iva, created_by
+    ) VALUES (
+      v_version_id, p_workspace_id, p_obra_id, v_line_order,
+      NULLIF(v_item->>'referencia', ''),
+      btrim(v_item->>'descricao'),
+      NULLIF(v_item->>'rubrica', ''),
+      v_line_type, v_quantity, v_unit, v_unit_price, v_global,
+      v_discount_type, v_discount_value, v_line_mode, v_rate_id,
+      v_calc.valor_antes_desconto, v_calc.valor_desconto,
+      v_calc.base_tributavel, v_calc.taxa_iva, v_calc.valor_iva,
+      v_calc.total_com_iva, v_actor
+    );
+
+    v_base_total := v_base_total + v_calc.base_tributavel;
+    v_vat_total := v_vat_total + v_calc.valor_iva;
+    v_gross_total := v_gross_total + v_calc.total_com_iva;
+    v_line_order := v_line_order + 1;
+  END LOOP;
+
+  UPDATE public.obras_orcamento_versoes
+  SET base_tributavel = v_base_total,
+      total_iva = v_vat_total,
+      total_com_iva = v_gross_total
+  WHERE id = v_version_id
+    AND orcamento_id = p_orcamento_id
+    AND workspace_id = p_workspace_id
+    AND obra_id = p_obra_id;
+
+  UPDATE public.obras_orcamentos
+  SET titulo = btrim(p_titulo),
+      entidade_proponente = NULLIF(btrim(p_entidade_proponente), ''),
+      current_version_id = v_version_id,
+      updated_at = clock_timestamp()
+  WHERE id = p_orcamento_id
+    AND workspace_id = p_workspace_id
+    AND obra_id = p_obra_id;
+
+  v_after := jsonb_build_object(
+    'titulo', btrim(p_titulo),
+    'entidade_proponente', NULLIF(btrim(p_entidade_proponente), ''),
+    'modo_preco', p_modo_preco,
+    'taxa_iva_predefinida_id', p_taxa_iva_predefinida_id,
+    'base_tributavel', v_base_total,
+    'total_iva', v_vat_total,
+    'total_com_iva', v_gross_total,
+    'linhas', COALESCE((
+      SELECT jsonb_agg(to_jsonb(l) - 'created_by' - 'created_at' ORDER BY l.ordem)
+      FROM public.obras_orcamento_linhas l
+      WHERE l.orcamento_versao_id = v_version_id
+        AND l.workspace_id = p_workspace_id
+        AND l.obra_id = p_obra_id
+    ), '[]'::jsonb)
+  );
+
+  INSERT INTO public.obras_orcamento_eventos (
+    orcamento_id, versao_id, workspace_id, obra_id,
+    tipo_evento, actor_id, dados_anteriores, dados_novos, resumo
+  ) VALUES (
+    p_orcamento_id, v_version_id, p_workspace_id, p_obra_id,
+    CASE WHEN v_create_version THEN 'nova_versao' ELSE 'linha_alterada' END,
+    v_actor, v_before, v_after,
+    CASE WHEN v_create_version
+      THEN 'Nova versão de orçamento criada; a versão aprovada anterior permanece preservada'
+      ELSE 'Rascunho de orçamento actualizado com histórico de alterações'
+    END
+  );
+
+  IF v_create_version THEN
+    INSERT INTO public.obras_orcamento_eventos (
+      orcamento_id, versao_id, workspace_id, obra_id,
+      tipo_evento, actor_id, dados_anteriores, dados_novos, resumo
+    ) VALUES (
+      p_orcamento_id, v_version_id, p_workspace_id, p_obra_id,
+      'alteracao_material', v_actor, v_before, v_after,
+      'Alteração tratada conservadoramente como material; é necessária nova aprovação'
+    );
+  END IF;
+
+  RETURN v_version_id;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.works_save_budget_version(uuid, uuid, uuid, text, text, text, uuid, jsonb) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.works_save_budget_version(uuid, uuid, uuid, text, text, text, uuid, jsonb) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.works_save_budget_version(
+  p_workspace_id uuid,
+  p_obra_id uuid,
+  p_orcamento_id uuid,
+  p_titulo text,
+  p_entidade_proponente text,
+  p_modo_preco text,
+  p_taxa_iva_predefinida_id uuid,
+  p_linhas jsonb
+)
+RETURNS uuid
+LANGUAGE sql
+SECURITY INVOKER
+SET search_path = ''
+AS $function$
+  SELECT private.works_save_budget_version(
+    p_workspace_id, p_obra_id, p_orcamento_id, p_titulo,
+    p_entidade_proponente, p_modo_preco, p_taxa_iva_predefinida_id, p_linhas
+  );
+$function$;
+
+REVOKE ALL ON FUNCTION public.works_save_budget_version(uuid, uuid, uuid, text, text, text, uuid, jsonb) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.works_save_budget_version(uuid, uuid, uuid, text, text, text, uuid, jsonb) TO authenticated;
+
+COMMENT ON FUNCTION public.works_save_budget_version(uuid, uuid, uuid, text, text, text, uuid, jsonb)
+IS 'Edita um rascunho existente ou cria uma nova versão para orçamento aprovado/rejeitado, recalculando linhas no servidor e preservando o histórico de aprovação.';

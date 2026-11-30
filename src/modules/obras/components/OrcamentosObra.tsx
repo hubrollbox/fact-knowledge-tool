@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Trash2, Loader2, FileText, Send, Check, X, UserCheck } from 'lucide-react';
+import { Plus, Trash2, Loader2, FileText, Send, Check, X, UserCheck, Pencil, GitBranch } from 'lucide-react';
 
 type TaxRate = {
   id: string;
@@ -51,8 +51,58 @@ const novaLinha = (): BudgetLine => ({
 
 const db = supabase as any;
 
+function buildBudgetLinesPayload(linhas: BudgetLine[]) {
+  if (!linhas.length) throw new Error('Adicione pelo menos uma linha.');
+  return linhas.map((line, index) => {
+    if (!line.descricao.trim()) throw new Error('Indique a descrição da linha ' + (index + 1) + '.');
+    if (line.tipo === 'quantidade') {
+      if (!line.quantidade || Number(line.quantidade) <= 0 || !line.unidade.trim() || line.precoUnitario === '' || Number(line.precoUnitario) < 0) throw new Error('Complete quantidade, unidade e preço unitário da linha ' + (index + 1) + '.');
+    } else if (line.valorGlobal === '' || Number(line.valorGlobal) < 0) throw new Error('Indique o valor da verba global na linha ' + (index + 1) + '.');
+    if (line.descontoTipo !== 'nenhum' && (line.descontoValor === '' || Number(line.descontoValor) < 0)) throw new Error('Indique um desconto válido na linha ' + (index + 1) + '.');
+    return { ordem: index, descricao: line.descricao.trim(), tipo_linha: line.tipo,
+      quantidade: line.tipo === 'quantidade' ? line.quantidade : null,
+      unidade: line.tipo === 'quantidade' ? line.unidade.trim() : null,
+      preco_unitario: line.tipo === 'quantidade' ? line.precoUnitario : null,
+      valor_global: line.tipo === 'verba_global' ? line.valorGlobal : null,
+      desconto_tipo: line.descontoTipo === 'nenhum' ? null : line.descontoTipo,
+      desconto_valor: line.descontoTipo === 'nenhum' ? null : line.descontoValor,
+      taxa_iva_id: line.taxaId === 'predefinida' ? null : line.taxaId,
+      modo_preco: line.modo === 'predefinido' ? null : line.modo };
+  });
+}
 function money(value: number | string | null | undefined) {
   return new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(Number(value ?? 0));
+}
+
+function compareBudgetVersions(previous: any, current: any): string[] {
+  const changes: string[] = [];
+  for (const [field, label] of [['titulo', 'Título'], ['entidade_proponente', 'Entidade proponente']] as Array<[string, string]>) {
+    const oldValue = previous[field] == null ? '' : String(previous[field]);
+    const newValue = current[field] == null ? '' : String(current[field]);
+    if (oldValue !== newValue) changes.push(label + ': ' + (oldValue || '—') + ' → ' + (newValue || '—'));
+  }
+  const fields: Array<[string, string]> = [
+    ['descricao', 'Descrição'], ['tipo_linha', 'Tipo de linha'], ['quantidade', 'Quantidade'],
+    ['unidade', 'Unidade'], ['preco_unitario', 'Preço unitário'], ['valor_global', 'Verba global'],
+    ['desconto_tipo', 'Tipo de desconto'], ['desconto_valor', 'Desconto'], ['taxa_iva', 'Taxa de IVA'],
+    ['modo_preco', 'Modo de preço'], ['base_tributavel', 'Base tributável'], ['valor_iva', 'IVA'], ['total_com_iva', 'Total com IVA'],
+  ];
+  const before = previous.linhas ?? [];
+  const after = current.linhas ?? [];
+  for (let index = 0; index < Math.max(before.length, after.length); index += 1) {
+    const oldLine = before[index]; const newLine = after[index];
+    if (!oldLine) { changes.push('Linha ' + (index + 1) + ' adicionada: ' + newLine.descricao); continue; }
+    if (!newLine) { changes.push('Linha ' + (index + 1) + ' removida: ' + oldLine.descricao); continue; }
+    for (const [field, label] of fields) {
+      const oldValue = oldLine[field] == null ? '' : String(oldLine[field]);
+      const newValue = newLine[field] == null ? '' : String(newLine[field]);
+      if (oldValue !== newValue) changes.push('Linha ' + (index + 1) + ' · ' + label + ': ' + (oldValue || '—') + ' → ' + (newValue || '—'));
+    }
+  }
+  if (String(previous.base_tributavel) !== String(current.base_tributavel)) changes.push('Base tributável total: ' + money(previous.base_tributavel) + ' → ' + money(current.base_tributavel));
+  if (String(previous.total_iva) !== String(current.total_iva)) changes.push('IVA total: ' + money(previous.total_iva) + ' → ' + money(current.total_iva));
+  if (String(previous.total_com_iva) !== String(current.total_com_iva)) changes.push('Total com IVA: ' + money(previous.total_com_iva) + ' → ' + money(current.total_com_iva));
+  return changes;
 }
 
 export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: string; workspaceId: string; canWrite: boolean }) {
@@ -63,6 +113,8 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
   const [taxaId, setTaxaId] = useState('');
   const [linhas, setLinhas] = useState<BudgetLine[]>([novaLinha()]);
   const [decisionNotes, setDecisionNotes] = useState<Record<string, string>>({});
+  const [editingBudgetId, setEditingBudgetId] = useState<string | null>(null);
+  const [editingSourceState, setEditingSourceState] = useState<string | null>(null);
 
   const hoje = new Date().toISOString().slice(0, 10);
   const taxasQuery = useQuery({
@@ -86,28 +138,56 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
     enabled: !!workspaceId && !!obraId,
     queryFn: async () => {
       const { data: budgets, error } = await db.from('obras_orcamentos')
-        .select('id,titulo,tipo,created_at,current_version_id,approved_version_id')
+        .select('id,titulo,tipo,entidade_proponente,created_at,current_version_id,approved_version_id')
         .eq('workspace_id', workspaceId)
         .eq('obra_id', obraId)
         .order('created_at', { ascending: false });
       if (error) throw error;
       const ids = (budgets ?? []).map((item: any) => item.id);
       if (!ids.length) return [];
-      const { data: versions, error: versionsError } = await db.from('obras_orcamento_versoes')
-        .select('id,orcamento_id,numero_versao,estado,base_tributavel,total_iva,total_com_iva')
+      let versioningAvailable = true;
+      let { data: versions, error: versionsError } = await db.from('obras_orcamento_versoes')
+        .select('id,orcamento_id,numero_versao,estado,titulo,entidade_proponente,base_tributavel,total_iva,total_com_iva,created_at')
         .eq('workspace_id', workspaceId)
         .eq('obra_id', obraId)
         .in('orcamento_id', ids);
+      const missingSnapshotColumns = versionsError && (
+        versionsError.code === '42703' || versionsError.code === 'PGRST204' ||
+        /column .* does not exist|could not find .* column/i.test(versionsError.message ?? '')
+      );
+      if (missingSnapshotColumns) {
+        versioningAvailable = false;
+        const fallback = await db.from('obras_orcamento_versoes')
+          .select('id,orcamento_id,numero_versao,estado,base_tributavel,total_iva,total_com_iva,created_at')
+          .eq('workspace_id', workspaceId).eq('obra_id', obraId).in('orcamento_id', ids);
+        versions = fallback.data;
+        versionsError = fallback.error;
+      }
       if (versionsError) throw versionsError;
+      const versionIds = (versions ?? []).map((version: any) => version.id);
+      const { data: versionLines, error: linesError } = versionIds.length
+        ? await db.from('obras_orcamento_linhas').select('id,orcamento_versao_id,ordem,descricao,tipo_linha,quantidade,unidade,preco_unitario,valor_global,desconto_tipo,desconto_valor,modo_preco,taxa_iva,base_tributavel,valor_iva,total_com_iva').eq('workspace_id', workspaceId).eq('obra_id', obraId).in('orcamento_versao_id', versionIds).order('ordem')
+        : { data: [], error: null };
+      if (linesError) throw linesError;
+      const linesByVersion = new Map<string, any[]>();
+      for (const line of versionLines ?? []) linesByVersion.set(line.orcamento_versao_id, [...(linesByVersion.get(line.orcamento_versao_id) ?? []), line]);
       const byId = new Map((versions ?? []).map((version: any) => [version.id, version]));
       const { data: approvals, error: approvalsError } = await db.from('obras_orcamento_aprovacoes')
         .select('id,orcamento_id,versao_id,estado,decidido_por,decidido_em,observacao,created_at')
         .eq('workspace_id', workspaceId).eq('obra_id', obraId).in('orcamento_id', ids)
         .order('created_at', { ascending: false });
       if (approvalsError) throw approvalsError;
-      const latestApproval = new Map<string, any>();
-      for (const approval of approvals ?? []) if (!latestApproval.has(approval.orcamento_id)) latestApproval.set(approval.orcamento_id, approval);
-      return (budgets ?? []).map((budget: any) => ({ ...budget, versao: byId.get(budget.current_version_id) ?? null, aprovacao: latestApproval.get(budget.id) ?? null }));
+      const latestApprovalByVersion = new Map<string, any>();
+      for (const approval of approvals ?? []) if (!latestApprovalByVersion.has(approval.versao_id)) latestApprovalByVersion.set(approval.versao_id, approval);
+      return (budgets ?? []).map((budget: any) => ({
+        ...budget,
+        versioningAvailable,
+        versao: byId.get(budget.current_version_id) ?? null,
+        versoes: (versions ?? []).filter((version: any) => version.orcamento_id === budget.id)
+          .map((version: any) => ({ ...version, linhas: linesByVersion.get(version.id) ?? [], aprovacao: latestApprovalByVersion.get(version.id) ?? null }))
+          .sort((a: any, b: any) => b.numero_versao - a.numero_versao),
+        aprovacao: latestApprovalByVersion.get(budget.current_version_id) ?? null,
+      }));
     },
   });
 
@@ -202,33 +282,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
     mutationFn: async () => {
       if (!titulo.trim()) throw new Error('Indique um título para o orçamento.');
       if (!taxaId) throw new Error('Seleccione uma taxa de IVA predefinida.');
-      if (!linhas.length) throw new Error('Adicione pelo menos uma linha.');
-      const payload = linhas.map((line, index) => {
-        if (!line.descricao.trim()) throw new Error(`Indique a descrição da linha ${index + 1}.`);
-        if (line.tipo === 'quantidade') {
-          if (!line.quantidade || Number(line.quantidade) <= 0 || !line.unidade.trim() || line.precoUnitario === '' || Number(line.precoUnitario) < 0) {
-            throw new Error(`Complete quantidade, unidade e preço unitário da linha ${index + 1}.`);
-          }
-        } else if (line.valorGlobal === '' || Number(line.valorGlobal) < 0) {
-          throw new Error(`Indique o valor da verba global na linha ${index + 1}.`);
-        }
-        if (line.descontoTipo !== 'nenhum' && (line.descontoValor === '' || Number(line.descontoValor) < 0)) {
-          throw new Error(`Indique um desconto válido na linha ${index + 1}.`);
-        }
-        return {
-          ordem: index,
-          descricao: line.descricao.trim(),
-          tipo_linha: line.tipo,
-          quantidade: line.tipo === 'quantidade' ? line.quantidade : null,
-          unidade: line.tipo === 'quantidade' ? line.unidade.trim() : null,
-          preco_unitario: line.tipo === 'quantidade' ? line.precoUnitario : null,
-          valor_global: line.tipo === 'verba_global' ? line.valorGlobal : null,
-          desconto_tipo: line.descontoTipo === 'nenhum' ? null : line.descontoTipo,
-          desconto_valor: line.descontoTipo === 'nenhum' ? null : line.descontoValor,
-          taxa_iva_id: line.taxaId === 'predefinida' ? null : line.taxaId,
-          modo_preco: line.modo === 'predefinido' ? null : line.modo,
-        };
-      });
+      const payload = buildBudgetLinesPayload(linhas);
       const { data, error } = await db.rpc('works_create_budget', {
         p_workspace_id: workspaceId,
         p_obra_id: obraId,
@@ -255,6 +309,60 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
   const updateLine = (key: string, changes: Partial<BudgetLine>) =>
     setLinhas((current) => current.map((line) => line.key === key ? { ...line, ...changes } : line));
 
+  const saveBudgetVersion = useMutation({
+    mutationFn: async () => {
+      if (!editingBudgetId) throw new Error('Seleccione um orçamento para editar.');
+      if (!titulo.trim()) throw new Error('Indique um título para o orçamento.');
+      if (!taxaId) throw new Error('Seleccione uma taxa de IVA predefinida.');
+      const payload = buildBudgetLinesPayload(linhas);
+      const { data, error } = await db.rpc('works_save_budget_version', {
+        p_workspace_id: workspaceId, p_obra_id: obraId, p_orcamento_id: editingBudgetId,
+        p_titulo: titulo.trim(), p_entidade_proponente: entidade.trim() || null,
+        p_modo_preco: modo, p_taxa_iva_predefinida_id: taxaId, p_linhas: payload,
+      });
+      if (error) throw error;
+      return data as string;
+    },
+    onSuccess: () => {
+      toast({ title: editingSourceState === 'rascunho' ? 'Rascunho actualizado' : 'Nova versão criada', description: editingSourceState === 'rascunho' ? 'As alterações foram guardadas no histórico.' : 'A versão anterior e a aprovação existente foram preservadas. A nova versão aguarda submissão e aprovação.' });
+      setEditingBudgetId(null); setEditingSourceState(null);
+      setTitulo(''); setEntidade(''); setTaxaId(''); setModo('sem_iva'); setLinhas([novaLinha()]);
+      void qc.invalidateQueries({ queryKey: ['works-budgets', workspaceId, obraId] });
+    },
+    onError: (error: Error) => toast({ title: 'Não foi possível guardar a versão', description: error.message, variant: 'destructive' }),
+  });
+
+  const loadBudgetForEditing = async (budget: any) => {
+    try {
+      const versionId = budget.versao?.id;
+      if (!versionId) throw new Error('O orçamento não tem uma versão actual.');
+      const [{ data: version, error: versionError }, { data: savedLines, error: linesError }] = await Promise.all([
+        db.from('obras_orcamento_versoes').select('id,estado,titulo,entidade_proponente,modo_preco,taxa_iva_predefinida_id').eq('id', versionId).eq('workspace_id', workspaceId).eq('obra_id', obraId).single(),
+        db.from('obras_orcamento_linhas').select('id,ordem,descricao,tipo_linha,quantidade,unidade,preco_unitario,valor_global,desconto_tipo,desconto_valor,taxa_iva_id,modo_preco').eq('orcamento_versao_id', versionId).eq('workspace_id', workspaceId).eq('obra_id', obraId).order('ordem'),
+      ]);
+      if (versionError) throw versionError;
+      if (linesError) throw linesError;
+      setEditingBudgetId(budget.id); setEditingSourceState(version.estado);
+      setTitulo(version.titulo ?? budget.titulo ?? ''); setEntidade(version.entidade_proponente ?? '');
+      setModo(version.modo_preco); setTaxaId(version.taxa_iva_predefinida_id ?? '');
+      setLinhas((savedLines ?? []).map((line: any) => ({
+        key: line.id, descricao: line.descricao, tipo: line.tipo_linha,
+        quantidade: line.quantidade == null ? '1' : String(line.quantidade), unidade: line.unidade ?? 'un',
+        precoUnitario: line.preco_unitario == null ? '' : String(line.preco_unitario),
+        valorGlobal: line.valor_global == null ? '' : String(line.valor_global),
+        descontoTipo: line.desconto_tipo ?? 'nenhum', descontoValor: line.desconto_valor == null ? '' : String(line.desconto_valor),
+        taxaId: line.taxa_iva_id ?? 'predefinida', modo: line.modo_preco ?? 'predefinido',
+      })));
+      document.getElementById('budget-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (error) {
+      toast({ title: 'Não foi possível abrir o orçamento', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
+    }
+  };
+  const cancelBudgetEdit = () => {
+    setEditingBudgetId(null); setEditingSourceState(null);
+    setTitulo(''); setEntidade(''); setTaxaId(''); setModo('sem_iva'); setLinhas([novaLinha()]);
+  };
+
   if (taxasQuery.isLoading || budgetsQuery.isLoading || approverQuery.isLoading || currentUserQuery.isLoading || (canWrite && membersQuery.isLoading)) return <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />;
   if (taxasQuery.isError || budgetsQuery.isError || approverQuery.isError || currentUserQuery.isError || (canWrite && membersQuery.isError)) return <p className="text-sm text-destructive">Não foi possível carregar os dados de orçamentação. Confirme as permissões e tente novamente.</p>;
 
@@ -269,14 +377,14 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
 
       {canWrite && (
         <Card>
-          <CardHeader><CardTitle className="text-base">Novo orçamento</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">{editingBudgetId ? (editingSourceState === 'rascunho' ? 'Editar rascunho' : 'Preparar nova versão') : 'Novo orçamento'}</CardTitle>{editingBudgetId && <p className="text-sm text-muted-foreground">{editingSourceState === 'rascunho' ? 'A versão em rascunho será actualizada e o histórico ficará registado.' : 'Será criada uma nova versão em rascunho. A versão aprovada anterior não será alterada e a nova versão terá de ser novamente submetida e aprovada.'}</p>}</CardHeader>
           <CardContent>
             {!taxas.length ? (
               <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
                 Não existem taxas de IVA portuguesas activas e vigentes configuradas. A criação fica indisponível até o Administrador Global configurar as taxas.
               </div>
             ) : (
-              <form className="space-y-5" onSubmit={(event) => { event.preventDefault(); createBudget.mutate(); }}>
+              <form className="space-y-5" onSubmit={(event) => { event.preventDefault(); editingBudgetId ? saveBudgetVersion.mutate() : createBudget.mutate(); }}>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5">
                     <Label htmlFor="budget-title">Título</Label>
@@ -337,7 +445,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
                   <p className="text-xs text-muted-foreground">Os totais são calculados e arredondados por linha na base de dados. A taxa escolhida fica associada ao rascunho.</p>
-                  <Button type="submit" disabled={createBudget.isPending || !taxaId}>{createBudget.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileText className="mr-2 h-4 w-4" />}Criar rascunho</Button>
+                  <div className="flex flex-wrap gap-2">{editingBudgetId && <Button type="button" variant="outline" onClick={cancelBudgetEdit}>Cancelar</Button>}<Button type="submit" disabled={createBudget.isPending || saveBudgetVersion.isPending || !taxaId}>{createBudget.isPending || saveBudgetVersion.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : editingBudgetId && editingSourceState !== 'rascunho' ? <GitBranch className="mr-2 h-4 w-4" /> : <FileText className="mr-2 h-4 w-4" />}{editingBudgetId ? (editingSourceState === 'rascunho' ? 'Guardar alterações' : 'Criar nova versão') : 'Criar rascunho'}</Button></div>
                 </div>
               </form>
             )}
@@ -381,9 +489,11 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant="outline">{budget.versao?.estado ?? 'Sem versão'}</Badge>
                     {budget.versao && <div className="text-right text-sm tabular-nums"><div className="font-semibold">{money(budget.versao.total_com_iva)}</div><div className="text-xs text-muted-foreground">IVA {money(budget.versao.total_iva)}</div></div>}
+                    {canWrite && budget.versioningAvailable && ['rascunho','aprovado','rejeitado'].includes(budget.versao?.estado) && <Button size="sm" variant="outline" disabled={saveBudgetVersion.isPending} onClick={() => void loadBudgetForEditing(budget)}><Pencil className="mr-1 h-3.5 w-3.5" />{budget.versao?.estado === 'rascunho' ? 'Editar rascunho' : 'Criar nova versão'}</Button>}
                     {canWrite && budget.versao?.estado === 'rascunho' && <Button size="sm" variant="outline" disabled={!approverQuery.data?.user_id || submitBudget.isPending} onClick={() => submitBudget.mutate(budget.id)}><Send className="mr-1 h-3.5 w-3.5" />Submeter</Button>}
                     {canWrite && budget.versao?.estado === 'pendente_aprovacao' && approverQuery.data?.user_id === currentUserQuery.data && <div className="flex flex-wrap items-center gap-2"><Input className="h-8 w-40" placeholder="Observação (opcional)" aria-label="Observação da decisão" id={`approval-note-${budget.id}`} value={decisionNotes[budget.id] ?? ''} onChange={(event) => setDecisionNotes((current) => ({ ...current, [budget.id]: event.target.value }))} /><Button size="sm" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'aprovado', observation: decisionNotes[budget.id] ?? '' })}><Check className="mr-1 h-3.5 w-3.5" />Aprovar</Button><Button size="sm" variant="destructive" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'rejeitado', observation: decisionNotes[budget.id] ?? '' })}><X className="mr-1 h-3.5 w-3.5" />Rejeitar</Button></div>}
                     {budget.aprovacao && <span className="text-xs text-muted-foreground">Decisão: {budget.aprovacao.estado}</span>}
+                    {budget.versoes?.length > 1 && <details className="w-full text-xs"><summary className="cursor-pointer text-muted-foreground">Histórico e comparação de versões ({budget.versoes.length})</summary><div className="mt-2 space-y-3 rounded-md bg-muted/40 p-3">{budget.versoes.slice().sort((a: any, b: any) => a.numero_versao - b.numero_versao).map((version: any, index: number, all: any[]) => <div key={version.id} className="space-y-1"><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">v{version.numero_versao} · {version.estado}</Badge><span>{money(version.total_com_iva)}</span>{budget.approved_version_id === version.id && <Badge>Última aprovada</Badge>}</div><div className="text-muted-foreground">{version.titulo ?? budget.titulo}{version.entidade_proponente ? ' · ' + version.entidade_proponente : ''}</div>{index > 0 && <ul className="list-disc space-y-1 pl-5 text-muted-foreground">{(compareBudgetVersions(all[index - 1], version).length ? compareBudgetVersions(all[index - 1], version) : ['Sem diferenças nos campos comparados.']).map((change: string, changeIndex: number) => <li key={changeIndex}>{change}</li>)}</ul>}</div>)}</div></details>}
                   </div>
                 </CardContent>
               </Card>
