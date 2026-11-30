@@ -97,7 +97,7 @@ SELECT ok(
 
 SELECT set_config('request.jwt.claim.sub','a1790000-0000-4000-8000-000000000002',true);
 SELECT throws_ok(
- $q$ SELECT public.inspect_get_lot_traceability((SELECT id FROM public.inspect_lots WHERE internal_lot_code='TRACE-OUTPUT')) $q$,
+ $q$ SELECT public.inspect_get_lot_traceability('d1790000-0000-4000-8000-000000000001'::uuid) $q$,
  '42501',NULL,'Membro do workspace sem membership Inspect não consulta a rastreabilidade'
 );
 
