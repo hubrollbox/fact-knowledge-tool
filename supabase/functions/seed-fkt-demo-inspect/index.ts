@@ -236,9 +236,16 @@ Deno.serve(async (req: Request) => {
         address_line: row.address_line,
         locality: row.locality,
       }, ["inspect_organisation_id", "display_name", "activity_description", "address_line", "locality"]);
-      const { error: timezoneError } = await ownerActor.from("inspect_establishments")
-        .update({ time_zone: row.time_zone }).eq("id", row.id);
-      if (timezoneError) throw new Error(`Actualização do fuso horário do estabelecimento falhou: ${timezoneError.message}`);
+      const { data: currentEstablishment, error: timezoneReadError } = await ownerActor.from("inspect_establishments")
+        .select("time_zone").eq("id", row.id).single();
+      if (timezoneReadError) throw new Error(`Leitura do fuso horário do estabelecimento falhou: ${timezoneReadError.message}`);
+      if (currentEstablishment.time_zone === null) {
+        const { error: timezoneUpdateError } = await ownerActor.from("inspect_establishments")
+          .update({ time_zone: row.time_zone }).eq("id", row.id).is("time_zone", null);
+        if (timezoneUpdateError) throw new Error(`Actualização do fuso horário do estabelecimento falhou: ${timezoneUpdateError.message}`);
+      } else if (currentEstablishment.time_zone !== row.time_zone) {
+        throw new Error(`O estabelecimento Demo ${row.id} já tem um fuso horário diferente; não foi alterado.`);
+      }
       if (result === "added") added++;
     }
     counts.establishments = count(seed.establishments.length, added);
