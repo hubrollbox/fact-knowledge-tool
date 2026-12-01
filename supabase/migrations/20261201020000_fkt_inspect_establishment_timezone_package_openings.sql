@@ -19,22 +19,8 @@ AS $function$
 DECLARE
   v_workspace_id uuid;
 BEGIN
-  IF NEW.time_zone IS NULL THEN
-    RETURN NEW;
-  END IF;
-
-  IF length(btrim(NEW.time_zone)) = 0
-     OR NOT EXISTS (
-       SELECT 1
-       FROM pg_catalog.pg_timezone_names z
-       WHERE z.name = NEW.time_zone
-     ) THEN
-    RAISE EXCEPTION 'Indique um fuso horário IANA válido (por exemplo Europe/Lisbon)'
-      USING ERRCODE = '22023';
-  END IF;
-
   -- Workspace owners/admins and active establishment managers may configure
-  -- the time zone. Trusted service-role operations remain possible.
+  -- or clear the time zone. Trusted service-role operations remain possible.
   IF auth.uid() IS NOT NULL THEN
     SELECT io.workspace_id
       INTO v_workspace_id
@@ -54,6 +40,20 @@ BEGIN
       RAISE EXCEPTION 'Só o proprietário, administrador ou gerente pode definir o fuso horário'
         USING ERRCODE = '42501';
     END IF;
+  END IF;
+
+  IF NEW.time_zone IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  IF length(btrim(NEW.time_zone)) = 0
+     OR NOT EXISTS (
+       SELECT 1
+       FROM pg_catalog.pg_timezone_names z
+       WHERE z.name = NEW.time_zone
+     ) THEN
+    RAISE EXCEPTION 'Indique um fuso horário IANA válido (por exemplo Europe/Lisbon)'
+      USING ERRCODE = '22023';
   END IF;
 
   RETURN NEW;
