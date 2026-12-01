@@ -203,11 +203,11 @@ Decisão expressa do responsável pelo produto: **apenas Core `owner` e `admin` 
 
 1. A capacidade de gestão de modelos é derivada no servidor/BD do actor autenticado, de membership Core activa no workspace da organização e de papel Core `owner` ou `admin`. Não aceitar papel, user_id, workspace_id ou capacidade enviados pelo cliente.
 2. A organização Inspect tem de estar `active` para criar/editar drafts, submeter, devolver, publicar ou retirar. A suspensão/arquivamento bloqueia todas estas escritas; não apaga modelos nem versões publicadas.
-3. O actor tem de conservar a membership Inspect activa exigida pela fundação do módulo. A função Core não substitui nem cria uma membership Inspect.
+3. Para gestão do catálogo organizacional, não se exige membership Inspect por estabelecimento: o catálogo pertence à organização/workspace, e a fundação só modela memberships Inspect ao nível do estabelecimento. Exige-se membership Core efectiva no workspace. A execução de auditorias continua a exigir função Inspect e atribuição próprias do estabelecimento/auditoria.
 4. `editor` nunca recebe capacidade de gestão de modelos por ser `editor` Core ou por ter uma atribuição de auditoria. Atribuições `auditor`/`reviewer` só autorizam operações de execução/revisão da auditoria, não a gestão do catálogo de modelos.
 5. `viewer` é estritamente read-only. Não pode criar/editar modelos, executar auditorias, registar resultados, medições ou NC, nem chamar RPCs de escrita. A leitura continua limitada à membership e ao âmbito de recursos autorizado; não equivale a acesso global a todas as auditorias da organização.
 6. Mesmo `owner/admin` não obtêm acesso automático a notas internas, medições ou evidências de auditorias concretas. O conteúdo operacional continua sujeito às atribuições explícitas por auditoria e às regras de publicação.
-7. A autorização é negada por defeito, incluindo quando falta membership, esta está terminada, a organização não está activa, ou o estado/atribuição não permite a operação.
+7. A autorização é negada por defeito, incluindo quando falta membership Core, a organização não está activa, ou o estado/atribuição não permite a operação.
 
 ### Transições do ciclo de vida
 
@@ -224,7 +224,7 @@ Decisão expressa do responsável pelo produto: **apenas Core `owner` e `admin` 
 - editor sem atribuição activa não executa auditoria; editor com atribuição activa só executa as operações dessa atribuição;
 - viewer consegue apenas SELECT dentro do âmbito autorizado e é recusado em INSERT/UPDATE/DELETE e RPC de escrita;
 - owner/admin sem atribuição não lê conteúdo operacional privado da auditoria;
-- memberships Core/Inspect terminadas e organização suspensa/arquivada bloqueiam escrita;
+- membership Core removida e organização suspensa/arquivada bloqueiam escrita; ausência de membership Inspect por estabelecimento não bloqueia a gestão do catálogo;
 - a remoção de papel ou membership produz negação imediata em novos pedidos;
 - tentativas de forjar papel, actor ou workspace no payload não alteram a decisão do servidor.
 

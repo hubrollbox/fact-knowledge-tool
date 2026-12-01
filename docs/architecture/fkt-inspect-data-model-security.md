@@ -369,7 +369,7 @@ O modelo lógico e físico foram revistos para distinguir plano/versão, configu
 
 ## 17. Papéis Core aprovados para o catálogo de auditorias — 01/12/2026
 
-- `owner/admin`: únicos gestores de templates e versões; gestão editorial completa sujeita a membership Core/Inspect activa e organização Inspect `active`.
+- `owner/admin`: únicos gestores de templates e versões; gestão editorial completa sujeita a membership Core efectiva e organização Inspect `active`; não depende de membership Inspect por estabelecimento.
 - `editor`: execução apenas de auditorias com atribuição activa; sem gestão de modelos.
 - `viewer`: apenas leitura dentro do âmbito autorizado; sem execução ou escrita.
 - As atribuições operacionais não dão acesso ao catálogo de modelos; a gestão de modelos não dá acesso automático a conteúdo privado das auditorias.

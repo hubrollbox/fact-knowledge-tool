@@ -634,6 +634,6 @@ A fundação e as permissões da carteira estão aplicadas no Supabase remoto. A
 
 Decisão aprovada: Core `owner/admin` são os únicos papéis autorizados a gerir modelos e versões (criar, editar drafts, submeter, devolver, publicar e retirar). Core `editor` executa apenas auditorias atribuídas; Core `viewer` tem apenas leitura no âmbito autorizado e nunca executa ou escreve.
 
-A gestão de modelos exige membership Core activa, membership Inspect activa e organização Inspect `active`; a autorização é derivada no servidor/BD. Atribuições de auditoria não conferem gestão do catálogo. Owner/admin não têm acesso automático a conteúdo operacional privado de auditorias sem atribuição explícita. Viewer não tem acesso de escrita nem a RPCs de mutação.
+A gestão de modelos exige membership Core efectiva, papel Core `owner/admin` e organização Inspect `active`; não exige membership Inspect por estabelecimento, porque os templates são organizacionais e o esquema actual só define memberships Inspect por estabelecimento. A autorização é derivada no servidor/BD. Atribuições de auditoria não conferem gestão do catálogo. Owner/admin não têm acesso automático a conteúdo operacional privado de auditorias sem atribuição explícita. Viewer não tem acesso de escrita nem a RPCs de mutação.
 
 As transições de estado são transaccionais, com actor `auth.uid()`, motivo quando aplicável e eventos append-only. Não existe DELETE directo; versões publicadas/retiradas são imutáveis. Ver contrato físico e matriz RLS para operações e testes pgTAP. Esta decisão não autoriza migração remota.

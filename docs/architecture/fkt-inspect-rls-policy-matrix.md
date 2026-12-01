@@ -400,13 +400,13 @@ O contrato detalhado está em `fkt-inspect-audit-template-contract.md`. Esta mat
 
 ### Condições comuns e limites
 
-- A autorização de escrita valida simultaneamente `auth.uid()`, membership Core activa, membership Inspect activa, capacidade Inspect específica para a operação e organização `active`.
-- Não inferir capacidade de gerir modelos apenas de `owner`, `admin`, `editor`, `manager` ou `haccp_responsible`. O mapeamento exacto de papéis/capacidades continua por decidir e tem de ser aprovado antes do SQL.
+- A autorização de escrita do catálogo valida `auth.uid()`, membership Core efectiva, papel Core `owner/admin` e organização `active`. Não exige membership Inspect por estabelecimento: os templates são organizacionais e o esquema actual só modela memberships Inspect por estabelecimento. A execução operacional de auditorias exige, separadamente, função Inspect e atribuição à auditoria.
+- Não inferir capacidade de gerir modelos de `editor`, `manager` ou `haccp_responsible`. A decisão aprovada reserva-a a Core `owner/admin`, validada pelo helper Core e pelo estado da organização.
 - A leitura histórica, se aprovada para determinados papéis Inspect, é separada da escrita e não permite criar/alterar modelos quando a organização está `suspended` ou `archived`.
 - Versões `in_review`, `published` ou `retired` não permitem edição directa de conteúdo. A devolução a `draft`, publicação e retirada são transições transaccionais com actor derivado de `auth.uid()`, motivo quando aplicável e evento append-only.
 - As quatro tabelas têm RLS activa, grants mínimos a `authenticated`, sem privilégios `anon`/`PUBLIC` e sem DELETE. As FKs compostas têm de impedir referências cruzadas entre organização, template e versão.
 - O acesso externo por auditoria não concede acesso a templates ou versões.
-- Testes pgTAP devem cobrir papéis Core sem capacidade Inspect, membership Inspect ausente/terminada, organização suspensa/arquivada, versão fora de draft, tentativas de alteração de colunas protegidas e acesso externo directo.
+- Testes pgTAP devem cobrir papéis Core sem capacidade Inspect, membership Core ausente, organização suspensa/arquivada; testar expressamente que owner/admin sem membership Inspect por estabelecimento conseguem gerir templates, versão fora de draft, tentativas de alteração de colunas protegidas e acesso externo directo.
 
 **Gate:** não criar nem aplicar migração até estar aprovada a matriz de papéis/capacidades para gerir modelos e os testes locais cobrirem as regras acima.
 
@@ -427,7 +427,7 @@ Decisão do responsável pelo produto: apenas Core `owner/admin` podem gerir tem
 | Ler conteúdo operacional privado | Só com âmbito/atribuição autorizada | Só com âmbito/atribuição autorizada | Só com âmbito/atribuição autorizada | Só leitura no âmbito autorizado |
 | INSERT/UPDATE/DELETE de conteúdo operacional | Conforme atribuição e operação | Conforme atribuição e operação | Conforme atribuição e operação | Nunca |
 
-Condições cumulativas para gestão editorial: `auth.uid()`, membership Core activa no workspace da organização, papel Core em `owner/admin`, membership Inspect activa e organização Inspect `active`. As decisões de papel e estado são calculadas no servidor/BD; não aceitar claims/payload do cliente como autoridade.
+Condições cumulativas para gestão editorial: `auth.uid()`, membership Core efectiva no workspace da organização, papel Core em `owner/admin` e organização Inspect `active`. Não exigir membership Inspect por estabelecimento para gerir o catálogo organizacional. As decisões de papel e estado são calculadas no servidor/BD; não aceitar claims/payload do cliente como autoridade.
 
 A atribuição de auditoria nunca concede gestão do catálogo. Mesmo owner/admin não recebem acesso automático às notas, medições ou evidências privadas de uma auditoria concreta: o conteúdo operacional continua sujeito a atribuição explícita. Viewer não executa auditorias nem chama RPCs de escrita.
 
