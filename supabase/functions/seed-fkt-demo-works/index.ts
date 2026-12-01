@@ -48,18 +48,18 @@ async function insertMissing(
   rows: SeedRow[],
 ) {
   const ids = rows.map((row) => row.id);
-  const selectedColumns = table === "obras" ? "id,workspace_id" : "id,workspace_id,obra_id";
+  const selectedColumns = {
+    obras: "id,workspace_id",
+    obras_visitas: "id,workspace_id,obra_id",
+    obras_ocorrencias: "id,workspace_id,obra_id,visita_id",
+    obras_acoes: "id,workspace_id,obra_id,ocorrencia_id,visita_id",
+  }[table];
   const { data: existing, error: existingError } = await admin.from(table)
     .select(selectedColumns).in("id", ids);
   if (existingError) throw existingError;
 
-  const expectedById = new Map(rows.map((row) => [row.id, row]));
-  for (const row of existing ?? []) {
-    const expected = expectedById.get(row.id);
-    if (!expected || row.workspace_id !== expected.workspace_id ||
-        (expected.obra_id && row.obra_id !== expected.obra_id)) {
-      throw new Error(`O ID demo ${row.id} já existe fora do contexto esperado em ${table}; nenhuma linha foi substituída.`);
-    }
+  if (!hasExpectedDemoRelations(rows, existing ?? [])) {
+    throw new Error(`Os IDs Demo existentes em ${table} têm workspace ou relações divergentes; nenhuma linha foi substituída.`);
   }
 
   const existingIds = new Set((existing ?? []).map((row) => row.id));
