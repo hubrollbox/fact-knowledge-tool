@@ -7,6 +7,7 @@ import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { Modulo } from '@/types/modulos';
 import { toast } from '@/hooks/use-toast';
+import { isDemoWorkspace } from '@/lib/demoAccess';
 
 interface Props {
   modulo: Modulo;
@@ -16,16 +17,8 @@ interface Props {
 export function ModuloCTA({ modulo, size = 'lg' }: Props) {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
-  const { moduloSlug, setModulo, isChanging, isLoading } = useModuloActivo();
+  const { workspace, activeModules, moduloSlug, setModulo, isChanging, isLoading } = useModuloActivo();
   const { role } = useWorkspaceRole();
-
-  if (modulo.slug === 'inspect') {
-    return (
-      <Button size={size} variant="outline" disabled>
-        Em preparação — ainda não disponível
-      </Button>
-    );
-  }
 
   if (loading || isLoading) {
     return (
@@ -53,18 +46,22 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
     );
   }
 
+  const demoWorkspace = isDemoWorkspace(user, workspace?.id);
+  const demoModuleActive = demoWorkspace && activeModules.includes(modulo.slug);
+  const moduleHome = modulo.rotaPrincipal ?? (modulo.slug === 'inspect' ? '/inspect' : '/dashboard');
+
+  if (modulo.emPreparacao && !demoModuleActive) {
+    return <Button size={size} variant="outline" disabled>Em preparação — ainda não disponível</Button>;
+  }
+
   const canEdit = role === 'owner' || role === 'admin' || role === 'editor';
 
   if (moduloSlug === modulo.slug) {
     return (
-      <Button size={size} onClick={() => navigate(modulo.rotaPrincipal ?? '/dashboard')}>
+      <Button size={size} onClick={() => navigate(moduleHome)}>
         Abrir módulo <ArrowRight className="h-4 w-4 ml-2" />
       </Button>
     );
-  }
-
-  if (modulo.emPreparacao) {
-    return <Button size={size} variant="outline" disabled>Em preparação — ainda não disponível</Button>;
   }
 
   const handleActivate = async () => {
@@ -72,7 +69,7 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
     try {
       await setModulo(modulo.slug);
       toast({ title: 'Módulo activado', description: `${modulo.nome} é agora o módulo activo.` });
-      navigate(modulo.rotaPrincipal ?? '/dashboard');
+      navigate(moduleHome);
     } catch {
       // The mutation displays the database error state through its error handler.
     }
