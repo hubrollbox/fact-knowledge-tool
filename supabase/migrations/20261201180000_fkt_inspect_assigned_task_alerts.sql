@@ -38,14 +38,15 @@ BEGIN
       THEN 'tarefa_atrasada' ELSE 'tarefa_proxima' END,
     CASE WHEN t.status='missed' OR (t.due_until IS NOT NULL AND t.due_until < clock_timestamp()) OR (t.due_until IS NULL AND t.scheduled_for < clock_timestamp())
       THEN 'Monitorização em atraso' ELSE 'Monitorização próxima' END,
-    c.title || E'\nAgendada para: ' || to_char(t.scheduled_for AT TIME ZONE 'UTC','DD/MM/YYYY HH24:MI') ||
-    CASE WHEN t.due_until IS NULL THEN '' ELSE E'\nPrazo: ' || to_char(t.due_until AT TIME ZONE 'UTC','DD/MM/YYYY HH24:MI') END,
-    t.scheduled_for::date,t.id,'inspect_monitoring_tasks'
+    c.title || E'\nAgendada para: ' || to_char(t.scheduled_for AT TIME ZONE COALESCE(e.time_zone,'UTC'),'DD/MM/YYYY HH24:MI') ||
+    CASE WHEN t.due_until IS NULL THEN '' ELSE E'\nPrazo: ' || to_char(t.due_until AT TIME ZONE COALESCE(e.time_zone,'UTC'),'DD/MM/YYYY HH24:MI') END,
+    (t.scheduled_for AT TIME ZONE COALESCE(e.time_zone,'UTC'))::date,t.id,'inspect_monitoring_tasks'
   FROM public.inspect_monitoring_tasks t
   JOIN public.inspect_monitoring_controls c
     ON c.id=t.monitoring_control_id AND c.inspect_organisation_id=t.inspect_organisation_id
     AND c.establishment_id=t.establishment_id
   JOIN public.inspect_organisations org ON org.id=t.inspect_organisation_id
+  JOIN public.inspect_establishments e ON e.id=t.establishment_id AND e.inspect_organisation_id=t.inspect_organisation_id
   JOIN public.inspect_monitoring_assignments a
     ON a.monitoring_control_id=t.monitoring_control_id
     AND a.inspect_organisation_id=t.inspect_organisation_id
@@ -82,12 +83,13 @@ BEGIN
       THEN 'Higienização em atraso' ELSE 'Higienização próxima' END,
     p.name || E'\nAgendada para: ' || to_char(t.scheduled_for AT TIME ZONE 'UTC','DD/MM/YYYY HH24:MI') ||
     CASE WHEN t.due_until IS NULL THEN '' ELSE E'\nPrazo: ' || to_char(t.due_until AT TIME ZONE 'UTC','DD/MM/YYYY HH24:MI') END,
-    t.scheduled_for::date,t.id,'inspect_cleaning_tasks'
+    (t.scheduled_for AT TIME ZONE COALESCE(e.time_zone,'UTC'))::date,t.id,'inspect_cleaning_tasks'
   FROM public.inspect_cleaning_tasks t
   JOIN public.inspect_cleaning_plans p
     ON p.id=t.cleaning_plan_id AND p.inspect_organisation_id=t.inspect_organisation_id
     AND p.establishment_id=t.establishment_id
   JOIN public.inspect_organisations org ON org.id=t.inspect_organisation_id
+  JOIN public.inspect_establishments e ON e.id=t.establishment_id AND e.inspect_organisation_id=t.inspect_organisation_id
   JOIN public.inspect_cleaning_assignments a
     ON a.cleaning_plan_id=t.cleaning_plan_id
     AND a.inspect_organisation_id=t.inspect_organisation_id
