@@ -410,22 +410,22 @@ SELECT ok(NOT private.inspect_has_active_establishment_role(
 SELECT is((SELECT count(*)::integer FROM public.inspect_areas),0,
  'Colaborador continua sem acesso operacional depois da reactivação da organização');
 RESET ROLE;
--- A Core Viewer receives the dedicated Inspect viewer role. It can read
--- history but is not treated as staff and cannot perform operational writes.
+-- The replacement manager assigns a dedicated Inspect viewer to a
+-- different workspace member. The viewer has no active operational role.
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000003',true);
+SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000005',true);
 SELECT lives_ok(
  $q$ INSERT INTO public.inspect_establishment_memberships
       (inspect_organisation_id,establishment_id,user_id,role)
-    SELECT io.id,e.id,'a1000000-0000-4000-8000-000000000005','viewer'
+    SELECT io.id,e.id,'a1000000-0000-4000-8000-000000000006','viewer'
     FROM public.inspect_organisations io
     JOIN public.inspect_establishments e ON e.inspect_organisation_id=io.id
     WHERE io.workspace_id='b1000000-0000-4000-8000-000000000001' $q$,
- 'Manager can assign a dedicated read-only Inspect viewer');
+ 'Active manager can assign a dedicated read-only Inspect viewer');
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000005',true);
+SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000006',true);
 SELECT ok(private.inspect_can_read_establishment_history(
  (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),
  (SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'))),
