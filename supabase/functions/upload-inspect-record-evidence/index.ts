@@ -114,7 +114,7 @@ Deno.serve(async (req: Request) => {
     const kind = form.get("record_kind");
     const recordId = form.get("record_id");
     const file = form.get("file");
-    if ((kind !== "monitoring" && kind !== "cleaning") ||
+    if ((kind !== "monitoring" && kind !== "cleaning" && kind !== "receipt" && kind !== "receipt_item") ||
         typeof recordId !== "string" ||
         !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(recordId) ||
         !(file instanceof File)) return response({ error: "Registo ou ficheiro inválido." }, 400);
