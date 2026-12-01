@@ -16,29 +16,40 @@ VALUES
  ('a7300000-0000-4000-8000-000000000003','authenticated','authenticated','inspect-isolation-responsible-a@example.test','{}'::jsonb,now(),now()),
  ('a7300000-0000-4000-8000-000000000004','authenticated','authenticated','inspect-isolation-manager-b@example.test','{}'::jsonb,now(),now()),
  ('a7300000-0000-4000-8000-000000000005','authenticated','authenticated','inspect-isolation-responsible-b@example.test','{}'::jsonb,now(),now()),
- ('a7300000-0000-4000-8000-000000000006','authenticated','authenticated','inspect-isolation-viewer@example.test','{}'::jsonb,now(),now());
+ ('a7300000-0000-4000-8000-000000000006','authenticated','authenticated','inspect-isolation-viewer@example.test','{}'::jsonb,now(),now()),
+ ('a7300000-0000-4000-8000-000000000007','authenticated','authenticated','inspect-isolation-owner-b@example.test','{}'::jsonb,now(),now());
 
 INSERT INTO public.workspaces (id,user_id,modulo,name)
-VALUES ('b7300000-0000-4000-8000-000000000001','a7300000-0000-4000-8000-000000000001','inspect','Inspect isolation workspace');
+VALUES
+ ('b7300000-0000-4000-8000-000000000001','a7300000-0000-4000-8000-000000000001','inspect','Inspect isolation workspace A'),
+ ('b7300000-0000-4000-8000-000000000002','a7300000-0000-4000-8000-000000000007','inspect','Inspect isolation workspace B');
 
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES
  ('b7300000-0000-4000-8000-000000000001','a7300000-0000-4000-8000-000000000002','viewer'),
  ('b7300000-0000-4000-8000-000000000001','a7300000-0000-4000-8000-000000000003','viewer'),
- ('b7300000-0000-4000-8000-000000000001','a7300000-0000-4000-8000-000000000004','viewer'),
- ('b7300000-0000-4000-8000-000000000001','a7300000-0000-4000-8000-000000000005','viewer'),
+ ('b7300000-0000-4000-8000-000000000002','a7300000-0000-4000-8000-000000000004','viewer'),
+ ('b7300000-0000-4000-8000-000000000002','a7300000-0000-4000-8000-000000000005','viewer'),
  ('b7300000-0000-4000-8000-000000000001','a7300000-0000-4000-8000-000000000006','viewer');
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a7300000-0000-4000-8000-000000000001',true);
 INSERT INTO public.inspect_organisations (id,workspace_id,organisation_type,display_name)
-VALUES
- ('c7300000-0000-4000-8000-000000000001','b7300000-0000-4000-8000-000000000001','operator','Operador A'),
- ('c7300000-0000-4000-8000-000000000002','b7300000-0000-4000-8000-000000000001','operator','Operador B');
+VALUES ('c7300000-0000-4000-8000-000000000001','b7300000-0000-4000-8000-000000000001','operator','Operador A');
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7300000-0000-4000-8000-000000000007',true);
+INSERT INTO public.inspect_organisations (id,workspace_id,organisation_type,display_name)
+VALUES ('c7300000-0000-4000-8000-000000000002','b7300000-0000-4000-8000-000000000002','operator','Operador B');
 INSERT INTO public.inspect_establishments (id,inspect_organisation_id,display_name)
-VALUES
- ('d7300000-0000-4000-8000-000000000001','c7300000-0000-4000-8000-000000000001','Restaurante A'),
- ('d7300000-0000-4000-8000-000000000002','c7300000-0000-4000-8000-000000000002','Restaurante B');
+VALUES ('d7300000-0000-4000-8000-000000000001','c7300000-0000-4000-8000-000000000001','Restaurante A');
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7300000-0000-4000-8000-000000000007',true);
+INSERT INTO public.inspect_establishments (id,inspect_organisation_id,display_name)
+VALUES ('d7300000-0000-4000-8000-000000000002','c7300000-0000-4000-8000-000000000002','Restaurante B');
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
