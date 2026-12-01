@@ -365,3 +365,13 @@ A arquitectura funcional detalhada e o inventário de entidades constam de fkt-i
 A matriz provisória de autorização operacional está na secção 14 de fkt-inspect-rls-policy-matrix.md. Deve ser fechada por tabela e operação em #175. Não criar ainda papéis ou policies SQL.
 
 O modelo lógico e físico foram revistos para distinguir plano/versão, configuração de controlo, atribuição, tarefa prevista, execução, evento, recepção, lote, transformação, validade e não conformidade. As entidades permanecem candidatas até validação e DDL revisto.
+
+
+## 17. Papéis Core aprovados para o catálogo de auditorias — 01/12/2026
+
+- `owner/admin`: únicos gestores de templates e versões; gestão editorial completa sujeita a membership Core/Inspect activa e organização Inspect `active`.
+- `editor`: execução apenas de auditorias com atribuição activa; sem gestão de modelos.
+- `viewer`: apenas leitura dentro do âmbito autorizado; sem execução ou escrita.
+- As atribuições operacionais não dão acesso ao catálogo de modelos; a gestão de modelos não dá acesso automático a conteúdo privado das auditorias.
+
+A autorização deve ser verificada no servidor/BD. A decisão está aprovada, mas a sua implementação requer migração, policies, RPCs e testes pgTAP locais/CI. Não aplicar remotamente sem autorização específica.
