@@ -46,7 +46,9 @@ async function insertNatural(
   verifyFields: string[],
 ): Promise<"added" | "already_present"> {
   let query = actor.from(table).select("*");
-  for (const [field, value] of Object.entries(filters)) query = query.eq(field, value);
+  for (const [field, value] of Object.entries(filters)) {
+    query = value === null ? query.is(field, null) : query.eq(field, value);
+  }
   const { data: existing, error: readError } = await query.maybeSingle();
   if (readError) throw new Error(`Leitura de ${table} falhou: ${readError.message}`);
   if (existing) {
@@ -248,6 +250,7 @@ Deno.serve(async (req: Request) => {
         inspect_organisation_id: organisation.id,
         client_id: clientId,
         establishment_id: row.establishment_id,
+        valid_until: null,
       }, {
         inspect_organisation_id: organisation.id,
         client_id: clientId,
@@ -280,6 +283,7 @@ Deno.serve(async (req: Request) => {
         establishment_id: row.establishment_id,
         user_id: row.user_id,
         role: row.role,
+        valid_until: null,
       }, {
         inspect_organisation_id: organisation.id,
         establishment_id: row.establishment_id,
@@ -299,6 +303,7 @@ Deno.serve(async (req: Request) => {
         establishment_id: row.establishment_id,
         user_id: row.user_id,
         role: row.role,
+        valid_until: null,
       }, {
         inspect_organisation_id: organisation.id,
         establishment_id: row.establishment_id,
@@ -313,7 +318,7 @@ Deno.serve(async (req: Request) => {
     added = 0;
     for (const row of seed.areas) {
       const result = await insertNatural(adminActor, "inspect_areas",
-        { establishment_id: row.establishment_id, code: row.code },
+        { establishment_id: row.establishment_id, code: row.code, status: "active" },
         { inspect_organisation_id: organisation.id, establishment_id: row.establishment_id, code: row.code, name: row.name, description: row.description },
         ["inspect_organisation_id", "establishment_id", "code", "name", "description"]);
       if (result === "added") added++;
@@ -323,7 +328,7 @@ Deno.serve(async (req: Request) => {
     added = 0;
     for (const row of seed.equipment) {
       const result = await insertNatural(adminActor, "inspect_equipment",
-        { establishment_id: row.establishment_id, code: row.code },
+        { establishment_id: row.establishment_id, code: row.code, status: "active" },
         { inspect_organisation_id: organisation.id, establishment_id: row.establishment_id, area_id: row.area_id, equipment_type: row.equipment_type, code: row.code, name: row.name, manufacturer: row.manufacturer, model: row.model, serial_number: row.serial_number },
         ["inspect_organisation_id", "establishment_id", "area_id", "equipment_type", "code", "name", "manufacturer", "model", "serial_number"]);
       if (result === "added") added++;
