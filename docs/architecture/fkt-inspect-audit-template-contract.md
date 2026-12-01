@@ -147,6 +147,19 @@ Regras obrigatórias:
 - Submissões, relatórios, convites, grants e projecção externa (#167).
 - Reutilização do bucket operacional inspect-evidencias: não o duplicar; a integração futura exige extensão tipada e políticas próprias para os objectos de auditoria.
 
+## 8.1. Condição de estado da organização para escrita
+
+A revisão do catálogo remoto confirmou que `private.workspace_can_write(_ws uuid)` só verifica se o actor tem papel Core `owner`, `admin` ou `editor`; não consulta o estado da organização Inspect. Portanto, **não pode ser usada isoladamente** nas policies de INSERT/UPDATE dos templates ou versões.
+
+Para qualquer escrita neste domínio, a policy tem de validar cumulativamente:
+- `private.workspace_can_write(inspect_organisations.workspace_id)`;
+- `inspect_organisations.status = 'active'`;
+- versão-pai em `draft` (ou `in_review` apenas nas operações de revisão expressamente permitidas).
+
+A validação do estado deve ser feita no servidor/BD, por helper Inspect dedicado ou condição equivalente na policy, sem aceitar o estado do payload. A leitura histórica e a escrita são decisões distintas: suspender/arquivar a organização não deve apagar nem reescrever versões publicadas.
+
+Adicionar pgTAP para provar que owner/admin/editor não conseguem criar ou alterar templates/versões quando a organização está `suspended` ou `archived`, enquanto a leitura histórica autorizada permanece conforme a política aprovada. Não alterar o helper Core global para resolver este caso.
+
 ## 8. Condições para avançar a DDL
 
 Este documento é uma proposta detalhada para revisão. Antes da migração:
