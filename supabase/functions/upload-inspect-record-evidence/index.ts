@@ -101,7 +101,9 @@ Deno.serve(async (req: Request) => {
     }
     const headers = new Headers(req.headers);
     headers.delete("content-length");
-    const bounded = new Request(req.url, { method: "POST", headers, body: raw });
+    const bodyCopy = new Uint8Array(raw.byteLength);
+    bodyCopy.set(raw);
+    const bounded = new Request(req.url, { method: "POST", headers, body: bodyCopy.buffer as ArrayBuffer });
     const form = await bounded.formData();
     const entries = [...form.entries()];
     if (entries.length !== 3 || form.getAll("record_kind").length !== 1 ||
