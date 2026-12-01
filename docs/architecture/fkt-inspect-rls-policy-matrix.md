@@ -393,7 +393,7 @@ O contrato detalhado está em fkt-inspect-audit-template-contract.md. A matriz g
 
 | Tabela | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|
-| inspect_audit_templates | private.workspace_can_read(workspace_id) | private.workspace_can_write(workspace_id) | private.workspace_can_write(workspace_id), apenas metadados | Negado |
+| inspect_audit_templates | private.workspace_can_read(_ws uuid) | private.workspace_can_write(_ws uuid) | private.workspace_can_write(_ws uuid), apenas metadados | Negado |
 | inspect_audit_template_versions | Leitura do workspace | Escrita autorizada apenas para criar draft | Só draft/in_review; publicada imutável | Negado |
 | inspect_audit_sections | Leitura do workspace | Escrita autorizada se versão-pai draft | Escrita autorizada se versão-pai draft | Negado directamente |
 | inspect_audit_criteria | Leitura do workspace | Escrita autorizada se versão-pai draft | Escrita autorizada se versão-pai draft | Negado directamente |
