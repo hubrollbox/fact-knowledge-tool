@@ -34,7 +34,7 @@ VALUES
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000003','editor'),
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000004','viewer');
 
-SELECT plan(98);
+SELECT plan(101);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audits'::regclass),
@@ -882,6 +882,30 @@ SELECT set_config('test.external_invite_expired',
  (current_setting('test.external_invite_expired_response')::jsonb->>'invitation_id'),true);
 SELECT set_config('test.external_invite_expired_token',
  (current_setting('test.external_invite_expired_response')::jsonb->>'token'),true);
+SELECT lives_ok(
+ $q$SELECT set_config(
+      'test.external_invite_revoked_response',
+      public.inspect_create_access_invitation(
+        current_setting('test.audit_a')::uuid,
+        'external-no-workspace@example.test',
+        now()+interval '6 days',
+        ARRAY['view_published_summary']::text[]
+      )::text,
+      true
+    )$q$,
+ 'Owner cria convite pendente para revogação explícita'
+);
+SELECT set_config('test.external_invite_revoked',
+ (current_setting('test.external_invite_revoked_response')::jsonb->>'invitation_id'),true);
+SELECT set_config('test.external_invite_revoked_token',
+ (current_setting('test.external_invite_revoked_response')::jsonb->>'token'),true);
+SELECT lives_ok(
+ $q$SELECT public.inspect_revoke_access_invitation(
+      current_setting('test.external_invite_revoked')::uuid,
+      'Convite cancelado pelo gestor'
+    )$q$,
+ 'Owner revoga convite pendente explicitamente'
+);
 RESET ROLE;
 
 SET LOCAL ROLE postgres;
@@ -907,6 +931,10 @@ SELECT throws_ok(
 SELECT throws_ok(
  $q$SELECT public.inspect_accept_access_invitation(current_setting('test.external_invite_expired_token'))$q$,
  '42501',NULL,'Convite expirado não pode ser aceite'
+);
+SELECT throws_ok(
+ $q$SELECT public.inspect_accept_access_invitation(current_setting('test.external_invite_revoked_token'))$q$,
+ '42501',NULL,'Convite revogado não pode ser aceite'
 );
 RESET ROLE;
 
@@ -960,7 +988,7 @@ SELECT is(
   WHERE audit_id=current_setting('test.audit_a')::uuid
     AND event_type IN ('invitation_created','invitation_resent','invitation_accepted','invitation_revoked',
                        'grant_created','grant_revoked','permission_added','permission_removed')),
- 18,'Eventos append-only registam convites, aceitação, permissões e revogações'
+ 20,'Eventos append-only registam convites, aceitação, permissões e revogações'
 );
 RESET ROLE;
 
