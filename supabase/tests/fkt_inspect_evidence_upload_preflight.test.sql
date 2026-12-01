@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(6);
+SELECT plan(8);
 
 SELECT ok(
   to_regprocedure('public.inspect_can_upload_record_evidence(text,uuid)') IS NOT NULL,
@@ -45,6 +45,18 @@ SELECT ok(
   AND pg_get_functiondef('public.inspect_can_upload_record_evidence(text,uuid)'::regprocedure)
     LIKE '%auth.uid()%',
   'Preflight deriva o actor da sessão e delega no helper de autorização Inspect'
+);
+
+SELECT is(
+  public.inspect_can_upload_record_evidence('monitoring','00000000-0000-4000-8000-000000000001'::uuid),
+  false,
+  'Sem sessão autenticada o preflight recusa o upload'
+);
+
+SELECT is(
+  public.inspect_can_upload_record_evidence('unknown','00000000-0000-4000-8000-000000000001'::uuid),
+  false,
+  'Tipo de registo desconhecido é recusado'
 );
 
 SELECT * FROM finish();
