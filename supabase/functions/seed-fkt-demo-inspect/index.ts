@@ -90,6 +90,11 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "Método não permitido." }, 405, requestOrigin);
 
   try {
+    const body = await req.json().catch(() => ({}));
+    const requestedWorkspaceId = typeof body.workspaceId === "string" ? body.workspaceId : "";
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestedWorkspaceId)) {
+      return json({ error: "Workspace Demo inválido." }, 400, requestOrigin);
+    }
     const authorization = req.headers.get("Authorization");
     if (!authorization?.startsWith("Bearer ")) return json({ error: "Sessão inválida." }, 401, requestOrigin);
 
@@ -128,6 +133,9 @@ Deno.serve(async (req: Request) => {
     const owner = accounts.find((item) => item.role === "owner")!;
     const ownerRecord = listed.users.find((item) => item.id === owner.id)!;
     const workspaceId = ownerRecord.app_metadata?.fkt_demo_workspace_id as string;
+    if (requestedWorkspaceId !== workspaceId) {
+      return json({ error: "O workspace pedido não corresponde ao workspace Demo reservado." }, 409, requestOrigin);
+    }
     if (accounts.some((item) => listed.users.find((u) => u.id === item.id)?.app_metadata?.fkt_demo_workspace_id !== workspaceId)) {
       throw new Error("As quatro contas Demo não pertencem ao mesmo workspace.");
     }
@@ -228,6 +236,9 @@ Deno.serve(async (req: Request) => {
         address_line: row.address_line,
         locality: row.locality,
       }, ["inspect_organisation_id", "display_name", "activity_description", "address_line", "locality"]);
+      const { error: timezoneError } = await ownerActor.from("inspect_establishments")
+        .update({ time_zone: row.time_zone }).eq("id", row.id);
+      if (timezoneError) throw new Error(`Actualização do fuso horário do estabelecimento falhou: ${timezoneError.message}`);
       if (result === "added") added++;
     }
     counts.establishments = count(seed.establishments.length, added);
