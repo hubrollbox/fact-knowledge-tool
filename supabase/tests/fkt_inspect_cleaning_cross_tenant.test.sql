@@ -7,7 +7,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(5);
+SELECT plan(6);
 
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
 VALUES
@@ -17,7 +17,8 @@ VALUES
  ('a7300000-0000-4000-8000-000000000004','authenticated','authenticated','inspect-isolation-manager-b@example.test','{}'::jsonb,now(),now()),
  ('a7300000-0000-4000-8000-000000000005','authenticated','authenticated','inspect-isolation-responsible-b@example.test','{}'::jsonb,now(),now()),
  ('a7300000-0000-4000-8000-000000000006','authenticated','authenticated','inspect-isolation-viewer@example.test','{}'::jsonb,now(),now()),
- ('a7300000-0000-4000-8000-000000000007','authenticated','authenticated','inspect-isolation-owner-b@example.test','{}'::jsonb,now(),now());
+ ('a7300000-0000-4000-8000-000000000007','authenticated','authenticated','inspect-isolation-owner-b@example.test','{}'::jsonb,now(),now()),
+ ('a7300000-0000-4000-8000-000000000008','authenticated','authenticated','inspect-isolation-staff-a@example.test','{}'::jsonb,now(),now());
 
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES
@@ -30,7 +31,8 @@ VALUES
  ('b7300000-0000-4000-8000-000000000001','a7300000-0000-4000-8000-000000000003','viewer'),
  ('b7300000-0000-4000-8000-000000000002','a7300000-0000-4000-8000-000000000004','viewer'),
  ('b7300000-0000-4000-8000-000000000002','a7300000-0000-4000-8000-000000000005','viewer'),
- ('b7300000-0000-4000-8000-000000000001','a7300000-0000-4000-8000-000000000006','viewer');
+ ('b7300000-0000-4000-8000-000000000001','a7300000-0000-4000-8000-000000000006','viewer'),
+ ('b7300000-0000-4000-8000-000000000001','a7300000-0000-4000-8000-000000000008','viewer');
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a7300000-0000-4000-8000-000000000001',true);
@@ -150,10 +152,20 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a7300000-0000-4000-8000-000000000002',true);
 INSERT INTO public.inspect_areas(inspect_organisation_id,establishment_id,code,name)
 VALUES ('c7300000-0000-4000-8000-000000000001','d7300000-0000-4000-8000-000000000001','AREA-A','Área A');
+INSERT INTO public.inspect_establishment_memberships(inspect_organisation_id,establishment_id,user_id,role)
+VALUES ('c7300000-0000-4000-8000-000000000001','d7300000-0000-4000-8000-000000000001','a7300000-0000-4000-8000-000000000008','staff');
 INSERT INTO public.inspect_cleaning_plans(inspect_organisation_id,establishment_id,plan_id,plan_version_id,area_id,code,name,method,products_description,frequency_value,frequency_unit,first_due_at,due_window_minutes)
 SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,a.id,'CLN-A','Higienização A','Método A','Produto A',1,'minute',clock_timestamp(),60
 FROM public.inspect_food_safety_plans p JOIN public.inspect_food_safety_plan_versions v ON v.plan_id=p.id AND v.status='published'
 JOIN public.inspect_areas a ON a.establishment_id=p.establishment_id WHERE p.plan_code='ISO-A';
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7300000-0000-4000-8000-000000000008',true);
+SELECT throws_ok(
+ $q$ SELECT public.inspect_generate_cleaning_tasks('d7300000-0000-4000-8000-000000000001',clock_timestamp(),clock_timestamp()+interval '1 day') $q$,
+ '42501',NULL,'Colaborador activo não pode gerar tarefas de higienização'
+);
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
