@@ -156,18 +156,23 @@ SELECT is(
 );
 RESET ROLE;
 
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a9100000-0000-4000-8000-000000000002',true);
 SELECT throws_ok(
  $q$UPDATE public.inspect_audit_template_versions SET status='published' WHERE id=current_setting('test.audit_version_id')::uuid$q$,
- '42501',NULL,'Cliente não pode publicar directamente uma versão'
+ '42501',NULL,'Editor não pode publicar directamente uma versão'
 );
 SELECT lives_ok(
  $q$UPDATE public.inspect_audit_template_versions SET change_summary='Revisão editorial' WHERE id=current_setting('test.audit_version_id')::uuid$q$,
  'Versão draft permite actualizar apenas o resumo de alteração'
 );
-SELECT throws_ok(
- $q$UPDATE public.inspect_audit_sections SET title='Alteração sem actor' WHERE id=current_setting('test.audit_section_id')::uuid$q$,
- '42501',NULL,'Utilizador sem sessão não pode alterar secções'
-);
+SELECT set_config('request.jwt.claim.sub','a9100000-0000-4000-8000-000000000003',true);
+WITH changed AS (
+ UPDATE public.inspect_audit_sections SET title='Alteração viewer'
+ WHERE id=current_setting('test.audit_section_id')::uuid RETURNING id
+)
+SELECT is((SELECT count(*)::integer FROM changed),0,'Viewer não consegue alterar secções');
+RESET ROLE;
 
 SELECT * FROM finish();
 ROLLBACK;
