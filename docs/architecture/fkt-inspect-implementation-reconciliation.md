@@ -143,3 +143,27 @@ Por isso, a frase anterior «não existe bucket Inspect» fica substituída: o b
 - [ ] Upload/download ponta a ponta com sessões reais dos perfis operacionais.
 - [ ] Testar autorização com estabelecimento e memberships reais; a consulta de produção anterior encontrou zero estabelecimentos Inspect e zero memberships activos.
 - [ ] Não declarar o serviço de evidências genericamente concluído para auditorias.
+
+
+
+## 9. Atribuições, evidências e grants externos — 01/12/2026
+
+Estado do repositório após integração das PRs #358–#361:
+
+- #358: identidade da auditoria e integridade referencial.
+- #359: atribuições internas, papéis auditor/reviewer/observer e histórico.
+- #360: evidências de auditoria e política de objecto no bucket privado existente.
+- #361: convites externos, grants por auditoria, permissões e eventos.
+
+Validação local/CI:
+- reconstrução integral das migrações: sucesso;
+- CI de aplicação: sucesso;
+- type-check das Edge Functions: sucesso na PR #360;
+- suite pgTAP de auditoria/atribuições/evidências/grants: 101 asserções, sucesso na PR #361.
+
+Limites confirmados:
+- nenhuma destas migrações foi aplicada à Supabase remota;
+- a Edge Function de upload foi alterada no repositório, mas não foi publicada;
+- o token de convite é gerado no servidor e devolvido uma vez; não existe ainda envio automático de email;
+- o helper de grants não substitui a validação de publicação do recurso;
+- resultados, submissões/snapshots, relatórios, NC/acções correctivas e rotas externas permanecem nas issues funcionais dependentes.
