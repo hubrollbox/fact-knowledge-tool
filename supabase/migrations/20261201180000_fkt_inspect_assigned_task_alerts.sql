@@ -34,9 +34,9 @@ BEGIN
     workspace_id,user_id,modulo,tipo,titulo,descricao,data_alerta,referencia_id,referencia_tipo
   )
   SELECT org.workspace_id,v_user,'inspect',
-    CASE WHEN t.status='missed' OR (t.due_until IS NOT NULL AND t.due_until < clock_timestamp()) OR (t.due_until IS NULL AND t.scheduled_for < clock_timestamp()) OR (t.due_until IS NULL AND t.scheduled_for < clock_timestamp())
+    CASE WHEN t.status='missed' OR (t.due_until IS NOT NULL AND t.due_until < clock_timestamp()) OR (t.due_until IS NULL AND t.scheduled_for < clock_timestamp())
       THEN 'tarefa_atrasada' ELSE 'tarefa_proxima' END,
-    CASE WHEN t.status='missed' OR (t.due_until IS NOT NULL AND t.due_until < clock_timestamp()) OR (t.due_until IS NULL AND t.scheduled_for < clock_timestamp()) OR (t.due_until IS NULL AND t.scheduled_for < clock_timestamp())
+    CASE WHEN t.status='missed' OR (t.due_until IS NOT NULL AND t.due_until < clock_timestamp()) OR (t.due_until IS NULL AND t.scheduled_for < clock_timestamp())
       THEN 'Monitorização em atraso' ELSE 'Monitorização próxima' END,
     c.title || E'\nAgendada para: ' || to_char(t.scheduled_for AT TIME ZONE COALESCE(e.time_zone,'UTC'),'DD/MM/YYYY HH24:MI') ||
     CASE WHEN t.due_until IS NULL THEN '' ELSE E'\nPrazo: ' || to_char(t.due_until AT TIME ZONE COALESCE(e.time_zone,'UTC'),'DD/MM/YYYY HH24:MI') END,
@@ -77,9 +77,9 @@ BEGIN
     workspace_id,user_id,modulo,tipo,titulo,descricao,data_alerta,referencia_id,referencia_tipo
   )
   SELECT org.workspace_id,v_user,'inspect',
-    CASE WHEN t.status='missed' OR (t.due_until IS NOT NULL AND t.due_until < clock_timestamp()) OR (t.due_until IS NULL AND t.scheduled_for < clock_timestamp()) OR (t.due_until IS NULL AND t.scheduled_for < clock_timestamp())
+    CASE WHEN t.status='missed' OR (t.due_until IS NOT NULL AND t.due_until < clock_timestamp()) OR (t.due_until IS NULL AND t.scheduled_for < clock_timestamp())
       THEN 'tarefa_atrasada' ELSE 'tarefa_proxima' END,
-    CASE WHEN t.status='missed' OR (t.due_until IS NOT NULL AND t.due_until < clock_timestamp()) OR (t.due_until IS NULL AND t.scheduled_for < clock_timestamp()) OR (t.due_until IS NULL AND t.scheduled_for < clock_timestamp())
+    CASE WHEN t.status='missed' OR (t.due_until IS NOT NULL AND t.due_until < clock_timestamp()) OR (t.due_until IS NULL AND t.scheduled_for < clock_timestamp())
       THEN 'Higienização em atraso' ELSE 'Higienização próxima' END,
     p.name || E'\nAgendada para: ' || to_char(t.scheduled_for AT TIME ZONE COALESCE(e.time_zone,'UTC'),'DD/MM/YYYY HH24:MI') ||
     CASE WHEN t.due_until IS NULL THEN '' ELSE E'\nPrazo: ' || to_char(t.due_until AT TIME ZONE COALESCE(e.time_zone,'UTC'),'DD/MM/YYYY HH24:MI') END,
