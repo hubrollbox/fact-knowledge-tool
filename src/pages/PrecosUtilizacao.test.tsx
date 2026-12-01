@@ -12,7 +12,8 @@ describe('Preços e utilização — FKT', () => {
   it('apresenta os três preços de referência sem os tratar como oferta contratual', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
 
-    expect(screen.getByRole('heading', { name: /Preços simples\. Por equipa/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Preços por módulo/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'FKT Works' })).toBeInTheDocument();
     expect(screen.getByText('29 €')).toBeInTheDocument();
     expect(screen.getByText('79 €')).toBeInTheDocument();
     expect(screen.getByText('149 €')).toBeInTheDocument();
