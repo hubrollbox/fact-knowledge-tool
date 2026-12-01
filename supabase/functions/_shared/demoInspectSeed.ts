@@ -4,7 +4,7 @@ export type InspectDemoSeed = {
   clients: Array<Record<string, unknown> & { id: string; inspect_organisation_id: string }>;
   establishments: Array<Record<string, unknown> & { id: string; inspect_organisation_id: string }>;
   clientEstablishments: Array<Record<string, unknown> & { id: string; inspect_organisation_id: string; client_id: string; establishment_id: string }>;
-  memberships: Array<Record<string, unknown> & { id: string; inspect_organisation_id: string; establishment_id: string; user_id: string }>;
+  managerBootstrap: Array<Record<string, unknown> & { id: string; inspect_organisation_id: string; establishment_id: string; user_id: string }>;\n  teamMemberships: Array<Record<string, unknown> & { id: string; inspect_organisation_id: string; establishment_id: string; user_id: string }>;
   areas: Array<Record<string, unknown> & { id: string; inspect_organisation_id: string; establishment_id: string }>;
   equipment: Array<Record<string, unknown> & { id: string; inspect_organisation_id: string; establishment_id: string }>;
   suppliers: Array<Record<string, unknown> & { id: string; inspect_organisation_id: string; establishment_id: string }>;
