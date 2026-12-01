@@ -6300,48 +6300,6 @@ export type Database = {
         }
         Relationships: []
       }
-      obras_taxas_iva_audit: {
-        Row: {
-          action: string
-          actor_email: string
-          actor_user_id: string | null
-          created_at: string
-          id: string
-          new_data: Json | null
-          previous_data: Json | null
-          taxa_id: string
-        }
-        Insert: {
-          action: string
-          actor_email: string
-          actor_user_id?: string | null
-          created_at?: string
-          id?: string
-          new_data?: Json | null
-          previous_data?: Json | null
-          taxa_id: string
-        }
-        Update: {
-          action?: string
-          actor_email?: string
-          actor_user_id?: string | null
-          created_at?: string
-          id?: string
-          new_data?: Json | null
-          previous_data?: Json | null
-          taxa_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "obras_taxas_iva_audit_taxa_id_fkey"
-            columns: ["taxa_id"]
-            isOneToOne: false
-            referencedRelation: "obras_taxas_iva"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-
       obras_visitas: {
         Row: {
           atrasos: string | null
@@ -6979,28 +6937,6 @@ export type Database = {
               isSetofReturn: false
             }
           }
-      emitir_relatorio_visita: {
-        Args: { p_snapshot?: Json; p_visita_id: string }
-        Returns: {
-          created_at: string
-          emitido_em: string
-          emitido_por: string
-          estado: string
-          id: string
-          numero_versao: number
-          obra_id: string
-          relatorio_anterior_id: string | null
-          snapshot: Json
-          visita_id: string
-          workspace_id: string
-        }
-        SetofOptions: {
-          from: "*"
-          to: "obras_relatorios_emitidos"
-          isOneToOne: true
-          isSetofReturn: false
-        }
-      }
       fkt_global_search: {
         Args: {
           p_date_from?: string
@@ -7088,63 +7024,6 @@ export type Database = {
       sincronizar_alertas_prazos_juridicos: { Args: never; Returns: number }
       transition_juridico_conclusao: {
         Args: { _conclusao_id: string; _notas?: string; _novo_estado: string }
-        Returns: string
-      }
-      works_create_measurement: {
-        Args: {
-          p_data_medicao: string
-          p_linhas: Json
-          p_observacao: string
-          p_obra_id: string
-          p_orcamento_id: string
-          p_periodo_fim: string
-          p_periodo_inicio: string
-          p_referencias: Json
-          p_versao_contratual_id: string
-          p_workspace_id: string
-        }
-        Returns: string
-      }
-      works_create_execution: {
-        Args: {
-          p_data_execucao: string
-          p_linhas: Json
-          p_observacao: string
-          p_obra_id: string
-          p_orcamento_id: string
-          p_periodo_fim: string
-          p_periodo_inicio: string
-          p_versao_contratual_id: string
-          p_workspace_id: string
-        }
-        Returns: string
-      }
-      works_decide_measurement: {
-        Args: {
-          p_decisao: string
-          p_medicao_id: string
-          p_observacao?: string
-          p_obra_id: string
-          p_workspace_id: string
-        }
-        Returns: string
-      }
-      works_decide_execution: {
-        Args: {
-          p_decisao: string
-          p_execucao_id: string
-          p_observacao?: string
-          p_obra_id: string
-          p_workspace_id: string
-        }
-        Returns: string
-      }
-      works_submit_measurement: {
-        Args: { p_medicao_id: string; p_obra_id: string; p_workspace_id: string }
-        Returns: string
-      }
-      works_submit_execution: {
-        Args: { p_execucao_id: string; p_obra_id: string; p_workspace_id: string }
         Returns: string
       }
       works_confirm_budget_import: {
