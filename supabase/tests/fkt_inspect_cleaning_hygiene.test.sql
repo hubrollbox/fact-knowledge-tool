@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(27);
+SELECT plan(28);
 
 SELECT ok(to_regclass('public.inspect_cleaning_plans') IS NOT NULL,'Tabela de planos de higienização existe');
 SELECT ok(to_regclass('public.inspect_cleaning_assignments') IS NOT NULL,'Tabela de atribuições existe');
@@ -72,6 +72,13 @@ SELECT ok(to_regprocedure('public.inspect_submit_cleaning_record(uuid,text,text,
 SELECT ok(to_regprocedure('public.inspect_correct_cleaning_record(uuid,text,text,text,text,text)') IS NOT NULL,'RPC de correcção auditada existe');
 
 SELECT ok(NOT has_function_privilege('anon','public.inspect_generate_cleaning_tasks(uuid,timestamp with time zone,timestamp with time zone)','EXECUTE'),'anon não gera tarefas');
+SELECT ok(
+ pg_get_functiondef('public.inspect_generate_cleaning_tasks(uuid,timestamp with time zone,timestamp with time zone)'::regprocedure)
+   LIKE '%ARRAY[''manager'',''haccp_responsible'']::text[]%'
+ AND pg_get_functiondef('public.inspect_generate_cleaning_tasks(uuid,timestamp with time zone,timestamp with time zone)'::regprocedure)
+   NOT LIKE '%ARRAY[''manager'',''haccp_responsible'',''staff'']::text[]%',
+ 'Geração de higienização está limitada a gerente e responsável HACCP'
+);
 SELECT ok(has_function_privilege('authenticated','public.inspect_submit_cleaning_record(uuid,text,text,text,text,timestamp with time zone,boolean,text)','EXECUTE'),'authenticated submete execuções apenas pela RPC');
 
 SELECT * FROM finish();
