@@ -291,7 +291,7 @@ DECLARE
   _actor uuid := (SELECT auth.uid());
   _org_id uuid;
   _audit_status text;
-  _normalized_email text := lower(btrim(coalesce(_normalized_email,'')));
+  _normalized_email text := lower(btrim(coalesce(_email,'')));
   _invitation_id uuid;
   _resent boolean := false;
   _old record;
@@ -327,7 +327,7 @@ BEGIN
     _resent:=true;
     INSERT INTO public.inspect_access_events(
       inspect_organisation_id,audit_id,invitation_id,event_type,actor_id,
-      normalized_normalized_email,reason
+      normalized_email,reason
     ) VALUES (
       _org_id,_audit_id,_old.id,'invitation_revoked',_actor,_normalized_email,
       'Reenvio: token anterior invalidado'
@@ -335,7 +335,7 @@ BEGIN
   END LOOP;
 
   INSERT INTO public.inspect_access_invitations(
-    inspect_organisation_id,audit_id,normalized_normalized_email,token_hash,
+    inspect_organisation_id,audit_id,normalized_email,token_hash,
     requested_permissions,status,expires_at,created_by
   ) VALUES (
     _org_id,_audit_id,_normalized_email,_token_hash,_permissions,'pending',_expires_at,_actor
