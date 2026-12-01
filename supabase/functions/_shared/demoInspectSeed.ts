@@ -125,9 +125,13 @@ export function buildInspectDemoSeed(
       client_id: ID.client,
       establishment_id: establishment,
     }],
-    memberships: [
-      { id: ID.memberships[0], inspect_organisation_id: org, establishment_id: establishment, user_id: users.ownerId, role: "manager" },
-      { id: ID.memberships[1], inspect_organisation_id: org, establishment_id: establishment, user_id: users.adminId, role: "haccp_responsible" },
+    // Phase A: Core owner/admin (ownerId) bootstraps a different user as manager.
+    managerBootstrap: [
+      { id: ID.memberships[0], inspect_organisation_id: org, establishment_id: establishment, user_id: users.adminId, role: "manager" },
+    ],
+    // Phase B: after adminId has an active manager membership, that actor grants the remaining roles.
+    teamMemberships: [
+      { id: ID.memberships[1], inspect_organisation_id: org, establishment_id: establishment, user_id: users.ownerId, role: "haccp_responsible" },
       { id: ID.memberships[2], inspect_organisation_id: org, establishment_id: establishment, user_id: users.editorId, role: "staff" },
       { id: ID.memberships[3], inspect_organisation_id: org, establishment_id: establishment, user_id: users.viewerId, role: "staff" },
     ],
