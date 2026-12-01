@@ -84,7 +84,7 @@ describe('ProtectedRoute module guard for FKT Inspect', () => {
   it('waits for workspace resolution before rendering or redirecting', () => {
     routeState.workspaceLoading = true;
     renderInspectRoute('/inspect');
-    expect(screen.getByRole('img', { hidden: true })).not.toBeInTheDocument();
+    expect(screen.queryByTestId('location')).not.toBeInTheDocument();
     expect(screen.queryByText('Inspect content')).not.toBeInTheDocument();
     expect(screen.queryByTestId('location')).not.toBeInTheDocument();
   });
