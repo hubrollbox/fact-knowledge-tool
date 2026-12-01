@@ -47,7 +47,7 @@ export function InspectRecordEvidenceList({ recordKind, records }: Props) {
     try {
       const recordColumn = ({ monitoring: 'monitoring_record_id', cleaning: 'cleaning_record_id', receipt: 'receipt_id', receipt_item: 'receipt_item_id' } as const)[recordKind];
       const { data, error } = await db.from('inspect_record_evidence')
-        .select('id,monitoring_record_id,cleaning_record_id,storage_path,original_name,mime_type,size_bytes,uploaded_at')
+        .select('id,monitoring_record_id,cleaning_record_id,receipt_id,receipt_item_id,storage_path,original_name,mime_type,size_bytes,uploaded_at')
         .eq('record_kind', recordKind)
         .in(recordColumn, ids)
         .order('uploaded_at', { ascending: true });
