@@ -7,6 +7,7 @@ import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useAuth } from '@/contexts/AuthContext';
 import { inspectDb } from '../types';
+import { InspectRecordEvidenceList } from '../components/InspectRecordEvidenceList';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -369,6 +370,7 @@ function MonitoringWorkspace() {
 
       <Card><CardHeader><CardTitle className="flex items-center gap-2"><History className="h-5 w-5" />Registos recentes</CardTitle></CardHeader><CardContent className="space-y-3">
         {records.map(record => <div key={record.id} className="flex flex-wrap items-center justify-between gap-3 border-b pb-3 last:border-0"><div><p className="font-medium">{record.observed_value ?? record.observed_text} {record.unit_code ?? ''}</p><p className="text-xs text-muted-foreground">{new Date(record.observed_at).toLocaleString('pt-PT')} · {record.result_status} · actor {record.recorded_by.slice(0,8)}…</p>{latestCorrection(record.id) && <p className="text-xs text-amber-700">Correcção posterior: {latestCorrection(record.id).new_value?.observed_value ?? latestCorrection(record.id).new_value?.observed_text} · {latestCorrection(record.id).new_value?.result_status}</p>}</div>{canManage && <Button size="sm" variant="outline" onClick={() => { setCorrectionRecord(record); setCorrectionValue(record.observed_value?.toString() ?? ''); setCorrectionText(record.observed_text ?? ''); setCorrectionComment(record.comment ?? ''); setCorrectionReason(''); }}>Corrigir com histórico</Button>}</div>)}
+        <InspectRecordEvidenceList recordKind="monitoring" records={records} />
         {records.length===0 && <p className="text-sm text-muted-foreground">Ainda não existem registos.</p>}
         {correctionRecord && <form onSubmit={correctRecord} className="rounded-lg border p-3 space-y-2"><p className="font-medium">Nova correcção — o registo original não será alterado</p>{numeric(correctionRecord.parameter_snapshot?.comparison_operator) ? <Input aria-label="Novo valor" type="number" step="any" value={correctionValue} onChange={e=>setCorrectionValue(e.target.value)} required /> : <Input aria-label="Novo resultado" value={correctionText} onChange={e=>setCorrectionText(e.target.value)} required />}<Textarea aria-label="Observação da correcção" placeholder="Observação (opcional)" value={correctionComment} onChange={e=>setCorrectionComment(e.target.value)} /><Input aria-label="Motivo da correcção" placeholder="Motivo obrigatório" value={correctionReason} onChange={e=>setCorrectionReason(e.target.value)} minLength={3} required /><div className="flex gap-2"><Button type="submit" disabled={busy || correctionReason.trim().length<3}>Guardar evento de correcção</Button><Button type="button" variant="outline" onClick={()=>setCorrectionRecord(null)}>Cancelar</Button></div></form>}
       </CardContent></Card>
