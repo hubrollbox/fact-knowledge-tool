@@ -53,7 +53,7 @@ describe("buildInspectDemoSeed", () => {
     expect(seed.foodProducts.every(row => row.establishment_id === establishmentId)).toBe(true);
   });
 
-  it("separates Core bootstrap from manager-granted team roles", () => {
+  it("separates Core bootstrap from manager-granted team roles without self-assignment", () => {
     const seed = buildInspectDemoSeed(workspaceId, users);
     expect(seed.managerBootstrap.map(row => [row.user_id, row.role])).toEqual([[users.adminId, "manager"]]);
     expect(seed.teamMemberships.map(row => [row.user_id, row.role])).toEqual([
