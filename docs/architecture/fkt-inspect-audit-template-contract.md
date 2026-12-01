@@ -1,0 +1,157 @@
+# FKT Inspect — contrato físico da primeira fase de auditorias
+
+**Estado: proposta física para revisão; não é migração nem autorização de produção.**
+
+Este contrato cobre apenas modelos de auditoria versionados: templates, versões, secções e critérios. Não cria auditorias executadas, resultados, medições, evidências, findings, não conformidades, relatórios ou partilha externa. Esses domínios mantêm as dependências próprias das issues #161, #163, #165 e #167.
+
+## 1. Separação de domínios
+
+- Um **template de auditoria** é um modelo reutilizável da organização Inspect.
+- Uma **versão** é uma revisão concreta do template. Só uma versão em rascunho pode ser alterada.
+- **Secções** e **critérios** pertencem a uma versão concreta, nunca directamente ao template.
+- A publicação congela a versão e todo o seu conteúdo. Uma alteração posterior cria uma nova versão.
+- A versão do plano HACCP (inspect_food_safety_plan_versions) é um domínio diferente. Uma futura auditoria poderá referenciar uma versão HACCP concreta, mas não reutiliza nem altera os seus critérios.
+- Os estados de resposta (conforme, não conforme, não aplicável, não verificado) pertencem aos resultados da auditoria (#161), não ao estado editorial do critério.
+
+## 2. Esquema proposto
+
+Todas as tabelas incluem id UUID com geração na BD, inspect_organisation_id obrigatório, created_at e created_by derivado de auth.uid(). Todas têm RLS activa na migração de criação, grants explícitos e sem acesso de anon.
+
+### 2.1 inspect_audit_templates
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| code | text | Obrigatório, normalizado, único por organização |
+| name | text | Obrigatório, 2–160 caracteres |
+| description | text | Opcional |
+| status | text | active, archived |
+| updated_at | timestamptz | Actualizado por trigger |
+
+Constraints: UNIQUE(id, inspect_organisation_id); UNIQUE( inspect_organisation_id, lower(btrim(code)) ); nome entre 2 e 160 caracteres; não apagar fisicamente, arquivar.
+
+### 2.2 inspect_audit_template_versions
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| template_id | uuid | FK composta para template e organização |
+| version_number | integer | Inteiro positivo, sequencial por template |
+| status | text | draft, in_review, published, retired |
+| change_summary | text | Obrigatório a partir da versão 2 |
+| published_at / published_by | timestamptz / uuid | Nulos até publicação; actor Auth |
+| retired_at / retired_by | timestamptz / uuid | Nulos até retirada |
+| content_hash | text | SHA-256 do snapshot canónico, preenchido na publicação |
+
+Constraints: UNIQUE(id, inspect_organisation_id); UNIQUE(template_id, version_number); FK composta para template e organização; version_number > 0; estado published exige data, actor e hash; estados não publicados não podem ter metadados de publicação. Uma versão publicada não é editável nem eliminável; retirada é transição auditada, sem reescrita do conteúdo. Concorrência na criação da versão seguinte resolve-se por transacção/lock do template e constraint única, não por cálculo no browser.
+
+### 2.3 inspect_audit_sections
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| template_version_id | uuid | Versão concreta |
+| code | text | Obrigatório e único na versão |
+| title | text | Obrigatório, 2–160 caracteres |
+| description | text | Opcional |
+| sort_order | integer | Inteiro não negativo |
+
+Constraints: UNIQUE(id, template_version_id, inspect_organisation_id); UNIQUE(template_version_id, code); FK composta para versão e organização; alteração apenas enquanto a versão estiver em rascunho.
+
+### 2.4 inspect_audit_criteria
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| template_version_id | uuid | Versão concreta |
+| section_id | uuid | Secção da mesma versão e organização |
+| code | text | Obrigatório e único na versão |
+| title | text | Obrigatório |
+| guidance | text | Orientação factual para o auditor |
+| response_type | text | binary, text, numeric, choice, measurement |
+| is_mandatory | boolean | Default true |
+| applicability_rule | text | Descrição da aplicabilidade; não é decisão automática |
+| reference_source | text | Fonte identificada, não URL isolado |
+| reference_locator | text | Artigo/ponto/secção, quando aplicável |
+| reference_version | text | Versão/data da fonte consultada |
+| applicability_note | text | Limites e nota de interpretação |
+
+Constraints: UNIQUE(id, template_version_id, inspect_organisation_id); UNIQUE(template_version_id, code); FK composta (section_id, template_version_id, inspect_organisation_id) para secção da mesma versão; response_type limitado aos valores acima; alteração apenas enquanto a versão estiver em rascunho.
+
+**Limite jurídico/profissional:** a estrutura permite identificar fontes e aplicabilidade, mas não declara que um critério está legalmente validado. Catálogos e critérios que dependam de revisão profissional continuam sujeitos a #159. Não introduzir limites HACCP universais.
+
+## 3. Imutabilidade e publicação
+
+A publicação deve ser uma operação transaccional (RPC), não um UPDATE livre do browser:
+
+1. Bloquear a linha da versão.
+2. Confirmar que está em in_review e que pertence à organização autorizada.
+3. Confirmar pelo menos uma secção e um critério válido por secção aplicável.
+4. Validar códigos únicos, tipos de resposta e referências declaradas.
+5. Gerar snapshot canónico ordenado por sort_order e código.
+6. Calcular SHA-256 no servidor.
+7. Definir published_at, published_by = auth.uid(), content_hash e estado published.
+8. Registar evento append-only de publicação na mesma transacção.
+
+O mecanismo de publicação e o evento ficam na fase de execução #161; este contrato não autoriza ainda criar uma RPC incompleta. Uma versão publicada não volta a rascunho. Para corrigir, cria-se a versão seguinte.
+
+## 4. GRANT e RLS propostos
+
+Os helpers Core existentes são a fronteira de organização: private.workspace_can_read(workspace_id) para leitura de membros e private.workspace_can_write(workspace_id) para escrita por owner/admin/editor. A organização Inspect obtém o workspace através de inspect_organisations.workspace_id; não aceitar workspace_id do cliente como autoridade.
+
+| Tabela | SELECT | INSERT | UPDATE | DELETE |
+|---|---|---|---|---|
+| Templates | Membro do workspace Inspect | workspace_can_write | workspace_can_write; apenas metadados | Negado |
+| Versões | Leitura do workspace | Escrita autorizada apenas para criar draft | Só draft/in_review; publicada imutável | Negado |
+| Secções | Leitura do workspace | Escrita autorizada se versão-pai draft | Escrita autorizada se versão-pai draft | Negado directamente |
+| Critérios | Leitura do workspace | Escrita autorizada se versão-pai draft | Escrita autorizada se versão-pai draft | Negado directamente |
+
+Regras obrigatórias:
+- REVOKE ALL de PUBLIC, anon e authenticated antes de grants mínimos.
+- GRANT SELECT a authenticated nas quatro tabelas; INSERT/UPDATE apenas nas colunas editáveis e apenas após RLS.
+- Não conceder DELETE directo.
+- Cada policy verifica a organização através da relação da tabela até inspect_organisations e o helper Core correspondente.
+- Policies de escrita das secções/critério exigem que a versão-pai esteja em draft; trigger/servidor bloqueia alterações após publicação, inclusive por RPCs futuras.
+- Externos não têm acesso a templates nem versões por concessão de auditoria. A projecção externa só é criada nas fases de submissão/publicação.
+- Não usar service_role para simular actor nos testes.
+
+## 5. Índices e integridade
+
+- Índice por (inspect_organisation_id, status, name) em templates.
+- Índice por (template_id, version_number desc) em versões.
+- Índice por (template_version_id, sort_order) em secções e critérios.
+- Índices nas FKs compostas que não estejam cobertas pelo prefixo de uma chave única.
+- Todas as relações carregam inspect_organisation_id; constraints compostas impedem secções/critério de outra organização.
+- ON DELETE RESTRICT para relações históricas.
+- Não guardar critérios inteiros apenas em JSONB. JSONB só pode ser usado para snapshot canónico imutável adicional, nunca como substituto das linhas normalizadas.
+
+## 6. Testes pgTAP exigidos antes de #158 poder ser fechada
+
+1. As quatro tabelas existem e têm RLS activa.
+2. anon e PUBLIC não têm SELECT/INSERT/UPDATE/DELETE.
+3. Membro autorizado lê templates da própria organização.
+4. Utilizador sem membership não lê nem escreve.
+5. Owner/admin/editor autorizado cria template e versão draft.
+6. Viewer não cria nem altera modelos.
+7. Não é possível inserir versão ligada a template de outra organização.
+8. Não é possível ligar secção/critério a versão de outra organização.
+9. Não é possível ligar critério a secção de outra versão.
+10. Códigos e números de versão duplicados são recusados.
+11. Versão publicada não permite UPDATE/DELETE de versão, secções ou critérios.
+12. Alterar template publicado cria uma nova versão sem alterar auditorias que referenciem a anterior.
+13. Duas transacções concorrentes não criam o mesmo número de versão.
+14. RLS continua a isolar duas organizações e não afecta Works, Lex, Vet ou Dev.
+
+## 7. Fora desta primeira fase
+
+- Auditorias, atribuições auditor/reviewer/observer e estados de execução (#161).
+- Resultados, medições e notas internas (#161).
+- Evidências genéricas e medições ligadas a critérios (#163).
+- Findings e NC/acções correctivas (#165).
+- Submissões, relatórios, convites, grants e projecção externa (#167).
+- Reutilização do bucket operacional inspect-evidencias: não o duplicar; a integração futura exige extensão tipada e políticas próprias para os objectos de auditoria.
+
+## 8. Condições para avançar a DDL
+
+Este documento é uma proposta detalhada para revisão. Antes da migração:
+- confirmar nomes/assinaturas e semântica dos helpers Core na versão actual;
+- rever com o modelo relacional e a matriz RLS, incluindo as diferenças entre owner/admin/editor/viewer;
+- decidir se response_type e os campos de referência normativa cobrem o piloto sem criar defaults legais;
+- gerar a migração com Supabase CLI no checkout do repositório, testar localmente e em CI;
+- não aplicar à Supabase remota sem revisão e autorização específica.
