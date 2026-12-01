@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(119);
+SELECT plan(120);
 
 SELECT ok(to_regclass('public.inspect_monitoring_controls') IS NOT NULL,'Tabela de controlos existe');
 SELECT ok(to_regclass('public.inspect_monitoring_assignments') IS NOT NULL,'Tabela de atribuições existe');
@@ -457,9 +457,18 @@ SELECT ok((SELECT count(*) FROM public.inspect_cleaning_record_events
 RESET ROLE;
 
 -- Revoking the Inspect membership must revoke cleaning access even while the
--- temporal cleaning assignment remains active.
+-- temporal cleaning assignment remains active. Ensure a pending task exists so
+-- the post-revocation submission assertion reaches the authorization check.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000003',true);
+SELECT public.inspect_generate_cleaning_tasks(
+ 'd7100000-0000-4000-8000-000000000001',
+ clock_timestamp(),
+ clock_timestamp()+interval '5 minutes'
+);
+SELECT ok((SELECT count(*) FROM public.inspect_cleaning_tasks
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001' AND status='pending')>0,
+ 'Existe tarefa pendente antes da revogação para testar bloqueio da submissão');
 SELECT lives_ok(
  $q$ UPDATE public.inspect_establishment_memberships
      SET valid_until=clock_timestamp()
