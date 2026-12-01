@@ -331,7 +331,8 @@ DECLARE
   _old record;
 BEGIN
   IF _actor IS NULL THEN RAISE EXCEPTION 'Sessão obrigatória' USING ERRCODE='42501'; END IF;
-  IF _normalized_email !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+
+  IF _normalized_email !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
+    OR _expires_at IS NULL OR _expires_at <= now()
     OR _expires_at > now()+interval '7 days'
     OR NOT private.inspect_valid_external_permissions(_permissions) THEN
     RAISE EXCEPTION 'Email, token, validade ou permissões do convite inválidos'
