@@ -29,7 +29,7 @@ VALUES
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000003','editor'),
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000004','viewer');
 
-SELECT plan(50);
+SELECT plan(51);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audits'::regclass),
@@ -440,6 +440,17 @@ RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT throws_ok(
+ $q$SELECT public.inspect_assign_audit_role(
+      current_setting('test.audit_a')::uuid,
+      'c5200000-0000-4000-8000-000000000004',
+      'observer',
+      now()-interval '2 days',
+      now()-interval '1 day',
+      NULL
+    )$q$,
+ '22023',NULL,'Atribuição já expirada é rejeitada'
+);
 SELECT lives_ok(
  $q$SELECT set_config(
       'test.audit_assignment_viewer',
