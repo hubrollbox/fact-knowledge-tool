@@ -119,3 +119,65 @@ Tabelas: `obras_recepcoes`, `obras_ocorrencias`, `obras_acoes`, `obras_documento
 6. **Sem escrita na produção:** esta auditoria não cria utilizadores, workspaces, registos nem ficheiros na Supabase.
 
 **Estado:** campos visíveis dos fluxos principais de criação Works documentados; auditoria das constraints e cobertura integral dos formulários continua pendente. Seed não autorizado por este documento.
+
+
+## 8. Actividades de planeamento — detalhe do formulário
+
+Ficheiro: `components/PlaneamentoObra.tsx`.
+
+| Campo | Obrigatório UI | Regra observada |
+|---|---|---|
+| Actividade / título | Sim; máximo 240 caracteres | trim; impede guardar vazio |
+| Descrição | Não | trim; vazio convertido em null |
+| Início previsto | Não | data |
+| Fim previsto | Não | data; o input impede data anterior ao início previsto |
+| Duração | Não | inteiro mínimo 1 dia |
+| Responsável / equipa | Não | texto |
+| Utilizador responsável | Não | referência opcional a utilizador |
+| Tarefa associada | Não | referência opcional a acção da mesma obra |
+| Ocorrência associada | Não | referência opcional a ocorrência da mesma obra |
+| Dependências | Não | conjunto de outras actividades da obra |
+| Início real | Não | data |
+| Fim real | Não | data; o input impede data anterior ao início real |
+| Motivo do desvio | Não | texto |
+
+A gravação cria/actualiza `obras_actividades` e depois chama `definir_dependencias_obras_actividade`. Os estados são alterados por acção separada; ao passar para em curso/concluída o frontend preenche datas reais se estiverem vazias. O seed deve evitar ciclos nas dependências e não pode presumir que duas operações separadas sejam atómicas.
+
+## 9. Análise técnica da ocorrência — detalhe do formulário
+
+Ficheiro: `components/AnaliseOcorrencia.tsx`.
+
+Campos principais da análise: interpretação técnica, conclusão, recomendação e informação em falta/pontos por confirmar. A interface também permite registar factos com descrição obrigatória e associar fotografia e referência documental. As referências têm:
+- tipo;
+- título/designação obrigatório;
+- entidade/origem;
+- número/identificador;
+- versão/edição;
+- data do documento;
+- versão exacta de ficheiro arquivado (opcional);
+- URL da fonte (opcional);
+- notas/localização no documento.
+
+Tabelas observadas nos hooks/componentes: `obras_ocorrencia_analises`, `obras_ocorrencia_factos`, `obras_ocorrencia_referencias`, `obras_documentos`, `obras_documento_versoes`. O seed deve distinguir observação factual de interpretação/conclusão técnica; não gerar conclusões peremptórias para ocorrências que estejam deliberadamente por confirmar.
+
+## 10. Causas, verificações e reabertura
+
+Ficheiros: `components/AcompanhamentoOcorrencia.tsx` e `components/AcaoVerificacao.tsx`.
+
+- Causa: descrição obrigatória e fundamentação obrigatória; registo em `obras_ocorrencia_causas`.
+- Verificação de acção: resultado e descrição do que foi verificado (obrigatória no fluxo de acompanhamento); evidência escrita opcional; pode associar fotografia da ocorrência. Registo em `obras_acoes_verificacoes`.
+- Resultados apresentados: `eficaz`, `parcial`, `ineficaz`.
+- Reabertura: motivo obrigatório; operação pela RPC `reabrir_obras_ocorrencia`.
+- A verificação de acção permite associar fotografia e evidência textual; a evidência não deve ser confundida com uma fotografia carregada.
+
+Estes registos fazem parte do histórico do ciclo de resolução. Não inserir directamente eventos de reabertura ou simular verificação eficaz sem passar pelo fluxo próprio.
+
+## 11. Comentários e anexos de acção
+
+- Comentário: mensagem de texto até 10.000 caracteres, em `AcaoComentarios.tsx`.
+- Anexos: `AcaoAnexos.tsx` disponibiliza carregamento de ficheiros; o contrato de Storage e a tabela exacta devem ser confirmados no componente/hook e nas políticas antes do seed.
+- Galeria de fotografias: legenda é opcional; a fotografia está ligada a visita ou ocorrência e o componente `FotosGaleria` apresenta os anexos correspondentes.
+
+## Cobertura Works — estado actualizado
+
+Foram revistos os formulários principais e componentes de planeamento, análise técnica e acompanhamento. Ainda não é exaustivo: permanecem por inspeccionar integralmente os formulários de importação de orçamento, criação/versões de documentos, templates e respostas dinâmicas, perfis/aprovadores, notificações, anexos de acção e todos os campos do relatório de recepção. A verificação de constraints/RLS e de contratos RPC continua pendente.
