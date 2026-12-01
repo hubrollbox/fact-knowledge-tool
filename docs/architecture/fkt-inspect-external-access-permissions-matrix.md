@@ -193,3 +193,22 @@ Ficam para desenho físico:
 - revisão de requisitos legais de conservação e acesso.
 
 Nenhuma destas decisões autoriza por si só migrações remotas. A implementação só começa após o desenho ER/RLS e os testes locais/CI serem revistos, e a base remota só muda com autorização explícita.
+
+
+
+## 11. Estado executável dos convites e grants — 01/12/2026
+
+A fundação de dados e autorização externa está implementada nas PRs #361 e dependências anteriores:
+
+- convite por auditoria concreta, não por workspace;
+- token de 256 bits gerado no servidor, hash SHA-256 guardado na BD e token claro devolvido uma única vez ao owner/admin;
+- validade do convite até 7 dias, uso único e invalidação dos convites pendentes anteriores em caso de reenvio;
+- aceitação apenas com sessão autenticada, email confirmado e correspondência exacta do email normalizado;
+- concessão por auditoria/utilizador e permissões granulares;
+- revogação explícita de convite e concessão;
+- histórico append-only;
+- utilizador externo não entra em `workspace_members` e não tem SELECT directo sobre auditorias, convites, grants, permissões ou eventos.
+
+A permissão de grant só é considerada activa para auditorias submetidas/fechadas e quando organização, estabelecimento e módulo estão activos. Isto não é suficiente para devolver conteúdo: a rota tem de confirmar a publicação concreta, a versão publicada e a permissão do recurso.
+
+**Ainda não implementado:** envio automático de email/provider, aceitação através de link público, rotas «Partilhado comigo», consulta de conteúdo publicado, respostas externas a acções e upload de evidência de acção atribuída. O token é actualmente gerado pelo servidor e devolvido uma vez ao gestor; a entrega ao destinatário não é automática.
