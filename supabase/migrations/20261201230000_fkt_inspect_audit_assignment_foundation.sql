@@ -241,10 +241,10 @@ BEGIN
   IF _actor IS NULL OR _user_id IS NULL THEN
     RAISE EXCEPTION 'Sessão e utilizador-alvo obrigatórios' USING ERRCODE = '42501';
   END IF;
-  IF _assignment_role NOT IN ('auditor','reviewer','observer') THEN
+  IF _assignment_role IS NULL OR _assignment_role NOT IN ('auditor','reviewer','observer') THEN
     RAISE EXCEPTION 'Função de auditoria inválida' USING ERRCODE = '22023';
   END IF;
-  IF _valid_from IS NULL OR (_valid_until IS NOT NULL AND _valid_until <= _valid_from) THEN
+  IF _valid_from IS NULL OR (_valid_until IS NOT NULL AND (_valid_until <= _valid_from OR _valid_until <= now())) THEN
     RAISE EXCEPTION 'Período de atribuição inválido' USING ERRCODE = '22023';
   END IF;
 
