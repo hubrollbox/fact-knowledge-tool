@@ -35,11 +35,12 @@ export default function PrecosUtilizacao() {
         <section className="px-6 py-16 md:py-24">
           <div className="mx-auto max-w-5xl space-y-8">
             <div className="mx-auto max-w-3xl space-y-5 text-center">
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">FKT Works · Preçário de referência</p>
-              <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Preços simples. Por equipa, não por pessoa.</h1>
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">FKT · Preçários de referência</p>
+              <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Preços por módulo, alinhados com o trabalho.</h1>
               <p className="mx-auto max-w-2xl text-lg leading-relaxed text-muted-foreground">
-                Uma subscrição por workspace, pensada para acompanhar o trabalho de fiscalização e não para penalizar cada novo colaborador.
+                Cada módulo tem um modelo próprio: por workspace no FKT Works e por estabelecimento no FKT Inspect. Os valores apresentados são referências de validação comercial.
               </p>
+              <h2 className="pt-4 text-2xl font-semibold tracking-tight">FKT Works</h2>
             </div>
 
             <div className="grid gap-5 md:grid-cols-3">
@@ -76,6 +77,102 @@ export default function PrecosUtilizacao() {
                 </div>
               </div>
             </div>
+          </div>
+        </section>
+
+
+        <section className="border-t border-border px-6 py-16">
+          <div className="mx-auto max-w-5xl space-y-8">
+            <div className="mx-auto max-w-3xl space-y-3 text-center">
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">Segurança alimentar · HACCP</p>
+              <h2 className="text-3xl font-bold tracking-tight">FKT Inspect</h2>
+              <p className="text-muted-foreground leading-relaxed">
+                Preço por estabelecimento, não por utilizador. Cada local tem os seus procedimentos, parâmetros e registos operacionais. Os valores seguintes são uma proposta comercial faseada e não significam que todas as funcionalidades estejam já disponíveis.
+              </p>
+            </div>
+
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+              <Card className="border-primary shadow-md">
+                <CardHeader className="space-y-3">
+                  <CardTitle className="text-xl">Piloto fundador</CardTitle>
+                  <p className="text-sm text-muted-foreground">Para validar o núcleo operacional com restaurantes e profissionais HACCP.</p>
+                  <div className="flex items-baseline gap-1 pt-2">
+                    <span className="text-4xl font-bold tracking-tight">29 €</span>
+                    <span className="text-sm text-muted-foreground">/ estabelecimento / mês</span>
+                  </div>
+                  <p className="text-sm leading-6 text-muted-foreground">Três meses de duração, compromisso mínimo de três meses, até cinco estabelecimentos por organização e onboarding acompanhado incluído.</p>
+                </CardHeader>
+                <CardContent className="text-sm leading-6 text-muted-foreground">
+                  Acesso apenas aos fluxos incluídos no piloto e efectivamente disponíveis. Não inclui consultoria HACCP nem garantia de conformidade legal.
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="space-y-3">
+                  <CardTitle className="text-xl">Operador</CardTitle>
+                  <p className="text-sm text-muted-foreground">Para um restaurante ou estabelecimento alimentar.</p>
+                  <div className="flex items-baseline gap-1 pt-2">
+                    <span className="text-4xl font-bold tracking-tight">49 €</span>
+                    <span className="text-sm text-muted-foreground">/ estabelecimento / mês</span>
+                  </div>
+                  <p className="text-sm leading-6 text-muted-foreground">Um estabelecimento activo. Utilizadores internos sem cobrança individual.</p>
+                </CardHeader>
+                <CardContent className="text-sm leading-6 text-muted-foreground">
+                  Preço previsto após validação dos fluxos essenciais: plano HACCP versionado, controlos diários, temperaturas, higienização, recepção, lotes, rastreabilidade, desvios, acções e histórico.
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="space-y-3">
+                  <CardTitle className="text-xl">Multi-site</CardTitle>
+                  <p className="text-sm text-muted-foreground">Para empresas com vários estabelecimentos próprios.</p>
+                  <div className="space-y-1 pt-2">
+                    <p className="text-3xl font-bold tracking-tight">39 € <span className="text-sm font-normal text-muted-foreground">/ local / mês · 2–5 locais</span></p>
+                    <p className="text-3xl font-bold tracking-tight">32 € <span className="text-sm font-normal text-muted-foreground">/ local / mês · 6–20 locais</span></p>
+                  </div>
+                  <p className="text-sm leading-6 text-muted-foreground">Acima de 20 locais: proposta personalizada.</p>
+                </CardHeader>
+                <CardContent className="text-sm leading-6 text-muted-foreground">
+                  Valores de referência para uma carteira multi-estabelecimento, dependentes da validação da gestão consolidada e das permissões entre locais.
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="space-y-3">
+                  <CardTitle className="text-xl">Inspect Pro</CardTitle>
+                  <p className="text-sm text-muted-foreground">Para consultoras e profissionais HACCP com carteira de clientes.</p>
+                  <div className="flex items-baseline gap-1 pt-2">
+                    <span className="text-4xl font-bold tracking-tight">129 €</span>
+                    <span className="text-sm text-muted-foreground">/ mês</span>
+                  </div>
+                  <p className="text-sm leading-6 text-muted-foreground">Inclui até cinco estabelecimentos activos; cada estabelecimento adicional: 15 €/mês.</p>
+                </CardHeader>
+                <CardContent className="text-sm leading-6 text-muted-foreground">
+                  Plano previsto para gestão de carteira, planos por cliente e acessos delimitados. Auditorias formais, partilha externa e relatórios só serão incluídos quando implementados e validados.
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="grid gap-5 md:grid-cols-2">
+              <Card>
+                <CardHeader><CardTitle>Condições comerciais em avaliação</CardTitle></CardHeader>
+                <CardContent className="space-y-3 text-sm leading-6 text-muted-foreground">
+                  <p><strong className="text-foreground">Anualidade:</strong> dez mensalidades pagas por ano, equivalentes a dois meses sem cobrança. Não é obrigatória durante o piloto.</p>
+                  <p><strong className="text-foreground">Onboarding:</strong> incluído no piloto. Após validação, configuração assistida a partir de 149 € por estabelecimento quando envolver importação, organização documental, configuração extensa ou formação.</p>
+                  <p><strong className="text-foreground">Utilizadores:</strong> o modelo proposto não cobra individualmente os utilizadores internos do estabelecimento.</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader><CardTitle>O que este preço não promete</CardTitle></CardHeader>
+                <CardContent className="space-y-3 text-sm leading-6 text-muted-foreground">
+                  <p>O FKT Inspect organiza registos e acompanha procedimentos. Não certifica o estabelecimento, não garante conformidade legal nem substitui o operador alimentar ou o profissional competente em HACCP.</p>
+                  <p>Os parâmetros, limites e frequências dependem do plano HACCP aplicável a cada estabelecimento. Auditorias formais, evidências privadas, acções correctivas transversais e relatórios não devem ser anunciados como disponíveis antes da sua validação técnica.</p>
+                </CardContent>
+              </Card>
+            </div>
+            <p className="mx-auto max-w-3xl text-center text-sm leading-6 text-muted-foreground">
+              O piloto pago a 29 €/estabelecimento/mês é a única fase de entrada recomendada neste momento. Os planos Operador, Multi-site e Inspect Pro são referências para fases posteriores, condicionadas à implementação e validação dos respectivos fluxos.
+            </p>
           </div>
         </section>
 
