@@ -1,5 +1,5 @@
 import { PageHeader } from '@/modules/experience/components/PageHeader';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppLayout } from '@/components/layout/AppLayout';
@@ -42,6 +42,7 @@ function EstablishmentSetup() {
   const [serialNumber, setSerialNumber] = useState('');
   const [installedAt, setInstalledAt] = useState('');
   const [busy, setBusy] = useState(false);
+  const [timeZone, setTimeZone] = useState('');
 
   const establishmentQuery = useQuery({
     queryKey: ['inspect-establishment', establishmentId],
@@ -54,6 +55,10 @@ function EstablishmentSetup() {
   });
   const establishment = establishmentQuery.data;
   const organisationId = establishment?.inspect_organisation_id;
+
+  useEffect(() => {
+    setTimeZone(establishment?.time_zone ?? '');
+  }, [establishment?.id, establishment?.time_zone]);
 
   const membershipsQuery = useQuery({
     queryKey: ['inspect-establishment-memberships', establishmentId],
@@ -188,6 +193,32 @@ function EstablishmentSetup() {
           <Button variant="outline" asChild><Link to={`/inspect/estabelecimento/${establishmentId}/higienizacao`}>Higienização</Link></Button>
         </div>
       </div>
+
+      <Card>
+        <CardHeader><CardTitle className="text-lg">Fuso horário do estabelecimento</CardTitle></CardHeader>
+        <CardContent className="space-y-3">
+          <p className="text-sm text-muted-foreground">
+            Necessário para validar datas de abertura de embalagens segundo a data civil local.
+            Indica um identificador IANA, por exemplo <code>Europe/Lisbon</code> ou <code>Atlantic/Azores</code>.
+            Não é inferido automaticamente a partir da morada.
+          </p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="min-w-0 flex-1 space-y-1">
+              <Label htmlFor="inspect-time-zone">Fuso horário IANA</Label>
+              <Input id="inspect-time-zone" value={timeZone} onChange={event => setTimeZone(event.target.value)} placeholder="Europe/Lisbon" maxLength={100} />
+            </div>
+            <div className="flex items-end">
+              <Button disabled={busy || (timeZone.trim() === (establishment.time_zone ?? ''))} onClick={() => void run(async () => {
+                const { error } = await inspectDb.from('inspect_establishments')
+                  .update({ time_zone: timeZone.trim() || null })
+                  .eq('id', establishmentId);
+                if (error) throw error;
+              }, 'Fuso horário actualizado')}>Guardar fuso horário</Button>
+            </div>
+          </div>
+          {!establishment.time_zone && <p className="text-sm text-amber-700">Ainda não configurado. O registo de abertura de embalagens ficará bloqueado até ser definido.</p>}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Users className="h-5 w-5" /> Equipa e responsabilidades</CardTitle></CardHeader>
