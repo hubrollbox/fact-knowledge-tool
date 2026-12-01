@@ -1,8 +1,8 @@
 export type WorksDemoSeed = {
   obras: Array<Record<string, unknown> & { id: string; workspace_id: string }>;
   visitas: Array<Record<string, unknown> & { id: string; workspace_id: string; obra_id: string }>;
-  ocorrencias: Array<Record<string, unknown> & { id: string; workspace_id: string; obra_id: string }>;
-  acoes: Array<Record<string, unknown> & { id: string; workspace_id: string; obra_id: string }>;
+  ocorrencias: Array<Record<string, unknown> & { id: string; workspace_id: string; obra_id: string; visita_id: string }>;
+  acoes: Array<Record<string, unknown> & { id: string; workspace_id: string; obra_id: string; ocorrencia_id: string; visita_id: string }>;
 };
 
 const IDS = {
