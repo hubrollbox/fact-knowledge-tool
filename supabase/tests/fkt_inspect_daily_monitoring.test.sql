@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(104);
+SELECT plan(119);
 
 SELECT ok(to_regclass('public.inspect_monitoring_controls') IS NOT NULL,'Tabela de controlos existe');
 SELECT ok(to_regclass('public.inspect_monitoring_assignments') IS NOT NULL,'Tabela de atribuições existe');
@@ -454,6 +454,86 @@ SELECT ok((SELECT count(*) FROM public.inspect_cleaning_records
 SELECT ok((SELECT count(*) FROM public.inspect_cleaning_record_events
  WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
  'Colaborador consulta eventos da sua execução');
+RESET ROLE;
+
+-- Revoking the Inspect membership must revoke cleaning access even while the
+-- temporal cleaning assignment remains active.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000003',true);
+SELECT lives_ok(
+ $q$ UPDATE public.inspect_establishment_memberships
+     SET valid_until=clock_timestamp()
+     WHERE inspect_organisation_id='c7100000-0000-4000-8000-000000000001'
+       AND establishment_id='d7100000-0000-4000-8000-000000000001'
+       AND user_id='a7100000-0000-4000-8000-000000000006'
+       AND role='staff' AND valid_until IS NULL $q$,
+ 'Gerente termina a função Inspect do colaborador de higienização'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_establishment_memberships
+  WHERE establishment_id='d7100000-0000-4000-8000-000000000001'
+   AND user_id='a7100000-0000-4000-8000-000000000006'
+   AND role='staff' AND valid_until IS NOT NULL),
+ 1,'A função Inspect do colaborador fica terminada'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_cleaning_assignments
+  WHERE establishment_id='d7100000-0000-4000-8000-000000000001'
+   AND user_id='a7100000-0000-4000-8000-000000000006'
+   AND valid_until IS NULL),
+ 1,'A atribuição de higienização permanece activa para testar revogação por membership'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000006',true);
+SELECT is((SELECT count(*)::integer FROM public.inspect_cleaning_plans
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001'),0,
+ 'Após terminar a função, o colaborador deixa de consultar planos');
+SELECT is((SELECT count(*)::integer FROM public.inspect_cleaning_assignments
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001'),0,
+ 'Após terminar a função, o colaborador deixa de consultar atribuições');
+SELECT is((SELECT count(*)::integer FROM public.inspect_cleaning_tasks
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001'),0,
+ 'Após terminar a função, o colaborador deixa de consultar tarefas');
+SELECT is((SELECT count(*)::integer FROM public.inspect_cleaning_records
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001'),0,
+ 'Após terminar a função, o colaborador deixa de consultar execuções');
+SELECT is((SELECT count(*)::integer FROM public.inspect_cleaning_record_events
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001'),0,
+ 'Após terminar a função, o colaborador deixa de consultar eventos');
+SELECT throws_ok(
+ $q$ SELECT public.inspect_generate_cleaning_tasks('d7100000-0000-4000-8000-000000000001',clock_timestamp(),clock_timestamp()+interval '1 day') $q$,
+ '42501',NULL,'Função terminada bloqueia geração de tarefas de higienização'
+);
+SELECT throws_ok(
+ $q$ SELECT public.inspect_submit_cleaning_record(
+   (SELECT id FROM public.inspect_cleaning_tasks
+    WHERE establishment_id='d7100000-0000-4000-8000-000000000001' AND status='pending'
+    ORDER BY scheduled_for LIMIT 1),
+   'completed','Produto','Método','Tentativa após revogação',clock_timestamp(),false,NULL
+ ) $q$,
+ '42501',NULL,'Função terminada bloqueia submissão apesar da atribuição activa'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000003',true);
+SELECT ok((SELECT count(*) FROM public.inspect_cleaning_plans
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Gerente mantém leitura dos planos após revogação do colaborador');
+SELECT ok((SELECT count(*) FROM public.inspect_cleaning_assignments
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Gerente mantém leitura das atribuições após revogação do colaborador');
+SELECT ok((SELECT count(*) FROM public.inspect_cleaning_tasks
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Gerente mantém leitura das tarefas após revogação do colaborador');
+SELECT ok((SELECT count(*) FROM public.inspect_cleaning_records
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Gerente mantém leitura das execuções após revogação do colaborador');
+SELECT ok((SELECT count(*) FROM public.inspect_cleaning_record_events
+ WHERE establishment_id='d7100000-0000-4000-8000-000000000001')>0,
+ 'Gerente mantém leitura dos eventos após revogação do colaborador');
 RESET ROLE;
 
 -- Suspended organisation: management retains history; staff loses access and
