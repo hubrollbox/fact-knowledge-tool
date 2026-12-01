@@ -10,7 +10,7 @@ CREATE TABLE public.inspect_audit_assignments (
   user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   assignment_role text NOT NULL CHECK (assignment_role IN ('auditor','reviewer','observer')),
   status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','revoked')),
-  valid_from timestamptz NOT NULL DEFAULT clock_timestamp(),
+  valid_from timestamptz NOT NULL DEFAULT now(),
   valid_until timestamptz NULL,
   assigned_by uuid NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE RESTRICT,
   revoked_at timestamptz NULL,
@@ -217,7 +217,7 @@ CREATE OR REPLACE FUNCTION private.inspect_assign_audit_role(
   _audit_id uuid,
   _user_id uuid,
   _assignment_role text,
-  _valid_from timestamptz DEFAULT clock_timestamp(),
+  _valid_from timestamptz DEFAULT now(),
   _valid_until timestamptz DEFAULT NULL,
   _reason text DEFAULT NULL
 )
