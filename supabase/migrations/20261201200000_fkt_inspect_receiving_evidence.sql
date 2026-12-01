@@ -3,7 +3,10 @@
 
 ALTER TABLE public.inspect_record_evidence
   ADD COLUMN receipt_id uuid NULL,
-  ADD COLUMN receipt_item_id uuid NULL;
+  ADD COLUMN receipt_item_id uuid NULL,
+  DROP CONSTRAINT inspect_record_evidence_record_kind_check,
+  ADD CONSTRAINT inspect_record_evidence_record_kind_check
+    CHECK(record_kind IN ('monitoring','cleaning','receipt','receipt_item'));
 
 ALTER TABLE public.inspect_record_evidence
   DROP CONSTRAINT inspect_record_evidence_scope_check,
