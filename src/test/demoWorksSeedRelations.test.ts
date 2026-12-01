@@ -43,9 +43,12 @@ describe("hasExpectedDemoRelations", () => {
     expect(hasExpectedDemoRelations(expected, actual)).toBe(false);
   });
 
-  it("rejects missing or unexpected rows", () => {
+  it("allows a valid subset during preflight but requires all rows after insertion", () => {
+    expect(hasExpectedDemoRelations(expected, [expected[0]], false)).toBe(true);
     expect(hasExpectedDemoRelations(expected, [expected[0]])).toBe(false);
-    expect(hasExpectedDemoRelations([...expected, { id: "extra", workspace_id: "workspace-demo" }], [...expected, { id: "extra", workspace_id: "workspace-demo" }])).toBe(true);
+  });
+
+  it("rejects missing or unexpected rows after insertion", () => {
     expect(hasExpectedDemoRelations(expected, [...expected, { id: "extra", workspace_id: "workspace-demo" }])).toBe(false);
   });
 });
