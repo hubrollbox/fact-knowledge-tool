@@ -122,10 +122,10 @@ SELECT is(
  'Aplicação de revestimento','Execution line snapshots the approved contract description'
 );
 SELECT lives_ok(
- $ SELECT public.works_submit_execution(
+ $$ SELECT public.works_submit_execution(
    'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
    current_setting('test.execution_id')::uuid
- ) $,
+ ) $$,
  'Execution author can submit its draft'
 );
 
