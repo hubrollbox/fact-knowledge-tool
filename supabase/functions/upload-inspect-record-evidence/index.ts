@@ -7,7 +7,7 @@ const corsHeaders = {
 };
 const BUCKET = "inspect-evidencias";
 const MAX_SIZE = 10 * 1024 * 1024;
-type Kind = "monitoring" | "cleaning";
+type Kind = "monitoring" | "cleaning" | "receipt" | "receipt_item";
 
 function response(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -114,7 +114,7 @@ Deno.serve(async (req: Request) => {
     const kind = form.get("record_kind");
     const recordId = form.get("record_id");
     const file = form.get("file");
-    if ((kind !== "monitoring" && kind !== "cleaning") ||
+    if ((kind !== "monitoring" && kind !== "cleaning" && kind !== "receipt" && kind !== "receipt_item") ||
         typeof recordId !== "string" ||
         !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(recordId) ||
         !(file instanceof File)) return response({ error: "Registo ou ficheiro inválido." }, 400);
@@ -125,7 +125,9 @@ Deno.serve(async (req: Request) => {
     const admin = createClient(supabaseUrl, serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const table = kind === "monitoring" ? "inspect_monitoring_records" : "inspect_cleaning_records";
+    const table = kind === "monitoring" ? "inspect_monitoring_records"
+      : kind === "cleaning" ? "inspect_cleaning_records"
+      : kind === "receipt" ? "inspect_receipts" : "inspect_receipt_items";
     const { data: record, error: recordError } = await admin.from(table)
       .select("id,inspect_organisation_id,establishment_id").eq("id", recordId).maybeSingle();
     if (recordError) throw recordError;
