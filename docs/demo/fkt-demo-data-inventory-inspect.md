@@ -4,7 +4,7 @@
 **Base verificada:** Supabase FKT `gllrqrqonwuacjxbtgnp` (consulta read-only)  
 **Código de referência:** `main` em `24c4884e2d0c161dce2e1748e7a9122014ce4ff5`
 
-Este é o primeiro bloco do inventário Demo. Abrange o módulo Inspect, obrigatório no conjunto de demonstração. O documento é um mapa de schema e de referências de UI; não afirma que o módulo esteja validado para uso profissional/HACCP.
+Este bloco cobre o módulo Inspect, obrigatório no conjunto de demonstração. O inventário físico dos restantes módulos está em `fkt-demo-data-inventory-core-modules.md`. Estes documentos são mapas de schema e referências de UI; não afirmam que os módulos estejam validados para uso profissional/HACCP.
 
 ## 1. Regras para os dados Demo
 
@@ -823,7 +823,7 @@ Os contadores acima são exactos para as dez tabelas consultadas, não uma afirm
 
 1. Rever este mapa com os formulários reais e identificar campos editáveis vs. campos calculados/snapshot/evento.
 2. Completar o inventário equivalente para Works, Lex, Vet e Dev.
-3. Fechar o acesso Demo por workspace e a migração de autorização.
+3. O selector Demo e o provisionador multi-módulo estão integrados pela PR #307; validar o runtime após deploy e aplicar a migração de autorização com autorização específica.
 4. Implementar seed idempotente, com transacções e testes locais; só depois provisionar contas/workspace Demo.
 5. Validar o percurso com as quatro contas e confirmar que nenhuma operação dispara email ou notificação externa.
 
