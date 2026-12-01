@@ -434,3 +434,35 @@ A atribuição de auditoria nunca concede gestão do catálogo. Mesmo owner/admi
 As transições editoriais são transaccionais e auditadas. Não há UPDATE directo de estado, metadados de publicação/hash, nem DELETE. O conteúdo só é editável em `draft`; publicação congela a versão e exige snapshot/hash, actor/data e evento append-only. A organização suspensa/arquivada bloqueia todas as escritas editoriais.
 
 Testes pgTAP devem provar owner/admin autorizados, editor/viewer recusados em gestão de modelos, editor limitado à auditoria atribuída, viewer read-only, owner/admin sem atribuição sem acesso a conteúdo privado e bloqueio por membership/organização inactiva.
+
+
+
+## 19. Policies implementadas para auditorias e acesso externo — 01/12/2026
+
+As PRs #358–#361 acrescentam as seguintes regras executáveis:
+
+| Recurso | SELECT | Escrita |
+|---|---|---|
+| `inspect_audits` | Owner/admin para metadados históricos; utilizador interno com atribuição activa | RPCs/fluxos controlados; sem alteração directa de estado ou tenant |
+| `inspect_audit_assignments` | Owner/admin e destinatário da atribuição | Apenas RPCs de atribuir/revogar |
+| `inspect_audit_assignment_events` | Owner/admin e destinatário | Append-only; sem UPDATE/DELETE |
+| `inspect_audit_evidence` | Owner/admin para metadados; utilizador com atribuição activa | Registo via RPC após preflight |
+| `storage.objects` no bucket Inspect | Objecto ligado a evidência operacional autorizada ou a auditoria com atribuição activa | Sem INSERT directo autenticado; upload via Edge Function |
+| `inspect_access_invitations` | Owner/admin; SELECT por colunas, excluindo `token_hash` | RPCs de criação/reenvio/revogação |
+| `inspect_access_grants` | Owner/admin | RPCs de aceitação/revogação |
+| `inspect_access_grant_permissions` | Owner/admin | RPC de alteração com motivo |
+| `inspect_access_events` | Owner/admin | Append-only; sem UPDATE/DELETE |
+
+### 19.1. Regras críticas
+
+- Não atribuir auditorias a utilizadores fora do workspace da organização.
+- Core viewer só pode receber `observer`; auditor/reviewer exige owner/admin/editor.
+- Reavaliar o papel Core actual em cada pedido.
+- Revogação corta imediatamente o acesso operacional; gestores conservam histórico e podem fazer offboarding durante suspensão.
+- Evidência binária exige atribuição activa, mesmo quando owner/admin consegue consultar metadados.
+- Convites externos não criam membership em `workspace_members`.
+- Aceitação exige email confirmado e correspondência exacta; token de uso único, hash-only em repouso e TTL máximo de 7 dias.
+- Grants externos não dão SELECT directo às tabelas internas.
+- `inspect_has_active_access_grant` é apenas entitlement; o consumidor deve ainda exigir publicação concreta e verificar a permissão do recurso.
+
+A suite pgTAP de auditoria/atribuições/evidências/grants cobre 101 asserções no estado da PR #361. A reconstrução integral das migrações e os testes de base de dados passaram em CI. A matriz não substitui os testes de UI nem a validação de rotas/publicações externas.
