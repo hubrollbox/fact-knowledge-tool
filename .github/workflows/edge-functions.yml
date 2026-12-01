@@ -31,3 +31,5 @@ jobs:
         run: deno check --node-modules-dir=auto supabase/functions/seed-fkt-demo-works/index.ts
       - name: Type-check Inspect demo seed function
         run: deno check --node-modules-dir=auto supabase/functions/seed-fkt-demo-inspect/index.ts
+      - name: Type-check Inspect evidence upload function
+        run: deno check --node-modules-dir=auto supabase/functions/upload-inspect-record-evidence/index.ts
