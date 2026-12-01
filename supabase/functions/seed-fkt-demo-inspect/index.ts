@@ -707,7 +707,7 @@ Deno.serve(async (req: Request) => {
       });
       if (createLotError) throw createLotError;
       supplierLotId = String(createdLot);
-    } else if (supplierLot.food_product_id !== seed.foodProducts[0].id || supplierLot.origin_type !== "supplier" || Number(supplierLot.quantity) !== 5 || supplierLot.unit_code !== "kg") {
+    } else if (supplierLot && (supplierLot.food_product_id !== seed.foodProducts[0].id || supplierLot.origin_type !== "supplier" || Number(supplierLot.quantity) !== 5 || supplierLot.unit_code !== "kg")) {
       throw new Error("O lote fornecedor Demo existente tem dados divergentes; não foi alterado.");
     }
     const transformedLotCode = "DEMO-TRANS-LOT-001";
