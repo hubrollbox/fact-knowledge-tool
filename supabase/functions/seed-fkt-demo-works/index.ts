@@ -312,13 +312,28 @@ Deno.serve(async (req: Request) => {
     }, ["workspace_id","obra_id","visita_id","ocorrencia_id","created_by"]);
     counts.documentos = { total: 1, added: documentVersionAdded ? 1 : 0 };
     counts.documentLinks = { total: 1, added: documentLink.added ? 1 : 0 };
-    const actionAttachment = await insertNatural(ownerActor, "obras_acoes_anexos", {
-      acao_id: seed.acoes[0].id, documento_versao_id: documentVersionId,
-    }, {
-      acao_id: seed.acoes[0].id, documento_versao_id: documentVersionId,
-      workspace_id: workspaceId, obra_id: primaryObra.id, criado_por: owner.id,
-    }, ["workspace_id","obra_id","criado_por"]);
-    counts.actionAttachments = { total: 1, added: actionAttachment.added ? 1 : 0 };
+    const { data: existingActionAttachments, error: existingActionAttachmentsError } = await ownerActor.from("obras_acoes_anexos")
+      .select("id,criado_por,versao:obras_documento_versoes!inner(nome_ficheiro)")
+      .eq("acao_id", seed.acoes[0].id);
+    if (existingActionAttachmentsError) throw existingActionAttachmentsError;
+    const existingDemoActionAttachment = (existingActionAttachments ?? []).find((item) =>
+      (item.versao as { nome_ficheiro: string }).nome_ficheiro === "anexo-visita-demo.txt"
+    );
+    let actionAttachmentAdded = false;
+    if (!existingDemoActionAttachment) {
+      const attachmentForm = new FormData();
+      attachmentForm.append("acao_id", seed.acoes[0].id);
+      attachmentForm.append("file", new File([documentText], "anexo-visita-demo.txt", { type: "text/plain" }));
+      const { data: uploadedActionAttachment, error: uploadActionAttachmentError } = await ownerActor.functions.invoke(
+        "upload-works-action-attachment", { body: attachmentForm },
+      );
+      if (uploadActionAttachmentError) throw uploadActionAttachmentError;
+      if (!uploadedActionAttachment?.id) throw new Error("O serviço de anexos não confirmou a associação à acção Demo.");
+      actionAttachmentAdded = true;
+    } else if (existingDemoActionAttachment.criado_por !== owner.id) {
+      throw new Error("O anexo Demo existente foi criado por outro actor; não foi alterado.");
+    }
+    counts.actionAttachments = { total: 1, added: actionAttachmentAdded ? 1 : 0 };
 
 
     // Append-only discussion and effectiveness checks are recorded by their
