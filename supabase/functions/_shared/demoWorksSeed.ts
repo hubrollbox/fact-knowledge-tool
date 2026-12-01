@@ -219,3 +219,20 @@ export function buildWorksDemoSeed(
     ],
   };
 }
+
+
+export function hasExpectedDemoRelations(
+  expectedRows: Array<{ id: string; workspace_id: string; obra_id?: string }>,
+  actualRows: Array<{ id: string; workspace_id: string; obra_id?: string }>,
+): boolean {
+  if (actualRows.length !== expectedRows.length) return false;
+  const actualById = new Map(actualRows.map((row) => [row.id, row]));
+  return expectedRows.every((expected) => {
+    const actual = actualById.get(expected.id);
+    return Boolean(
+      actual &&
+      actual.workspace_id === expected.workspace_id &&
+      (!expected.obra_id || actual.obra_id === expected.obra_id)
+    );
+  });
+}
