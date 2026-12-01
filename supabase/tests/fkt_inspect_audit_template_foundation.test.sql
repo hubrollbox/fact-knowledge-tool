@@ -27,7 +27,7 @@ SELECT set_config('request.jwt.claim.sub','c3000000-0000-4000-8000-000000000001'
 INSERT INTO public.inspect_organisations (workspace_id,organisation_type,display_name)
 VALUES ('c3100000-0000-4000-8000-000000000001','consultant','Organização de auditorias teste');
 
-SELECT plan(32);
+SELECT plan(33);
 
 SELECT ok(to_regclass('public.inspect_audit_templates') IS NOT NULL,'Tabela de modelos existe');
 SELECT ok(to_regclass('public.inspect_audit_template_versions') IS NOT NULL,'Tabela de versões existe');
@@ -154,6 +154,10 @@ SELECT lives_ok(
      WHERE io.workspace_id='c3100000-0000-4000-8000-000000000001' $q$,
   'Owner cria critério em draft'
 );
+SELECT set_config('test.criteria_id',(
+  SELECT id::text FROM public.inspect_audit_criteria
+  WHERE template_version_id=current_setting('test.version_id')::uuid
+),true);
 SELECT lives_ok(
   $q$ SELECT public.inspect_submit_audit_template_version(current_setting('test.version_id')::uuid) $q$,
   'Owner submete versão completa para revisão'
@@ -161,7 +165,7 @@ SELECT lives_ok(
 SELECT is(
   (WITH changed AS (
      UPDATE public.inspect_audit_criteria SET title='Alteração indevida'
-     WHERE id=current_setting('test.section_id')::uuid
+     WHERE id=current_setting('test.criteria_id')::uuid
      RETURNING id
    ) SELECT count(*)::integer FROM changed),
   0,
@@ -201,7 +205,7 @@ SELECT ok(
 SELECT is(
   (WITH changed AS (
      UPDATE public.inspect_audit_criteria SET title='Alteração após publicação'
-     WHERE template_version_id=current_setting('test.version_id')::uuid
+     WHERE id=current_setting('test.criteria_id')::uuid
      RETURNING id
    ) SELECT count(*)::integer FROM changed),
   0,
@@ -216,6 +220,27 @@ SELECT is(
    WHERE template_version_id=current_setting('test.version_id')::uuid),
   6,
   'Histórico append-only regista criação, submissões, devolução, publicação e retirada'
+);
+RESET ROLE;
+
+-- An inactive organisation blocks all further editorial writes.
+SET LOCAL ROLE postgres;
+UPDATE public.inspect_organisations
+SET status='suspended'
+WHERE workspace_id='c3100000-0000-4000-8000-000000000001';
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c3000000-0000-4000-8000-000000000001',true);
+SELECT throws_ok(
+  $q$ INSERT INTO public.inspect_audit_templates(inspect_organisation_id,code,name)
+     SELECT id,'SUSPENDED-BLOCK','Modelo bloqueado' FROM public.inspect_organisations
+     WHERE workspace_id='c3100000-0000-4000-8000-000000000001' $q$,
+  '42501',NULL,'Organização suspensa não permite criar modelos'
+);
+SELECT throws_ok(
+  $q$ SELECT public.inspect_create_audit_template_version(current_setting('test.template_id')::uuid,'Nova versão') $q$,
+  '42501',NULL,'Organização suspensa não permite criar versões'
 );
 RESET ROLE;
 
