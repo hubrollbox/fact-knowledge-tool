@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { buildWorksDemoSeed } from "../_shared/demoWorksSeed.ts";
+import { buildWorksDemoSeed, hasExpectedDemoRelations } from "../_shared/demoWorksSeed.ts";
 
 const DEMO_ACCOUNTS = [
   { email: "demo.owner@fkt.test", role: "owner" },
@@ -75,8 +75,8 @@ async function insertMissing(
   const { data: verified, error: verifyError } = await admin.from(table)
     .select(selectedColumns).in("id", ids);
   if (verifyError) throw verifyError;
-  if ((verified ?? []).length !== rows.length) {
-    throw new Error(`A verificação final de ${table} encontrou ${verified?.length ?? 0}/${rows.length} registos.`);
+  if (!hasExpectedDemoRelations(rows, verified ?? [])) {
+    throw new Error(`A verificação final de ${table} detectou registos em falta ou relações/workspace divergentes.`);
   }
 
   return { total: rows.length, added: missing.length, already_present: rows.length - missing.length };
