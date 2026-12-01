@@ -144,6 +144,10 @@ AS $function$
         AND (aa.valid_until IS NULL OR aa.valid_until > now())
         AND io.status='active'
         AND e.status='active'
+        AND (
+          aa.assignment_role='observer'
+          OR private.workspace_role_for_current_user(io.workspace_id) IN ('owner','admin','editor')
+        )
         AND (_roles IS NULL OR aa.assignment_role=ANY(_roles))
     );
 $function$;
