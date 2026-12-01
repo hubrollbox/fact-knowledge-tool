@@ -97,10 +97,10 @@ Os helpers Core existentes são a fronteira de organização: private.workspace_
 
 | Tabela | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|
-| Templates | Membro do workspace Inspect | workspace_can_write | workspace_can_write; apenas metadados | Negado |
-| Versões | Leitura do workspace | Escrita autorizada apenas para criar draft | Só draft/in_review; publicada imutável | Negado |
-| Secções | Leitura do workspace | Escrita autorizada se versão-pai draft | Escrita autorizada se versão-pai draft | Negado directamente |
-| Critérios | Leitura do workspace | Escrita autorizada se versão-pai draft | Escrita autorizada se versão-pai draft | Negado directamente |
+| Templates | A definir: gestão Inspect autorizada, sem acesso externo | Papel Inspect explícito + workspace Core activo + organização active | Mesma autorização; apenas metadados | Negado |
+| Versões | Conforme papel Inspect de gestão e regra de histórico | Criar draft com autorização explícita | Colunas editoriais apenas em draft; estado e metadados protegidos por RPC | Negado |
+| Secções | Acesso herdado da versão-pai | Actor com permissão de gestão de modelos e versão-pai draft | Apenas quando versão-pai draft | Negado directamente |
+| Critérios | Acesso herdado da versão-pai | Actor com permissão de gestão de modelos e versão-pai draft | Apenas quando versão-pai draft | Negado directamente |
 
 Regras obrigatórias:
 - REVOKE ALL de PUBLIC, anon e authenticated antes de grants mínimos.
@@ -146,6 +146,42 @@ Regras obrigatórias:
 - Findings e NC/acções correctivas (#165).
 - Submissões, relatórios, convites, grants e projecção externa (#167).
 - Reutilização do bucket operacional inspect-evidencias: não o duplicar; a integração futura exige extensão tipada e políticas próprias para os objectos de auditoria.
+
+## 8.1. Condição de estado da organização para escrita
+
+A revisão do catálogo remoto confirmou que `private.workspace_can_write(_ws uuid)` só verifica se o actor tem papel Core `owner`, `admin` ou `editor`; não consulta o estado da organização Inspect. Portanto, **não pode ser usada isoladamente** nas policies de INSERT/UPDATE dos templates ou versões.
+
+Para qualquer escrita neste domínio, a policy tem de validar cumulativamente:
+- `private.workspace_can_write(inspect_organisations.workspace_id)`;
+- `inspect_organisations.status = 'active'`;
+- versão-pai em `draft` (ou `in_review` apenas nas operações de revisão expressamente permitidas).
+
+A validação do estado deve ser feita no servidor/BD, por helper Inspect dedicado ou condição equivalente na policy, sem aceitar o estado do payload. A leitura histórica e a escrita são decisões distintas: suspender/arquivar a organização não deve apagar nem reescrever versões publicadas.
+
+Adicionar pgTAP para provar que owner/admin/editor não conseguem criar ou alterar templates/versões quando a organização está `suspended` ou `archived`, enquanto a leitura histórica autorizada permanece conforme a política aprovada. Não alterar o helper Core global para resolver este caso.
+
+## 8.2. Transições e imutabilidade do ciclo de vida
+
+A versão não pode controlar o próprio estado através de UPDATE directo do cliente. O GRANT de UPDATE em `inspect_audit_template_versions` não deve incluir `status`, `published_at`, `published_by`, `content_hash`, `retired_at` ou `retired_by`.
+
+As transições de estado são operações de servidor transaccionais, com actor derivado de `auth.uid()` e evento append-only:
+- `draft -> in_review`: submissão para revisão por actor com permissão de gestão de modelos;
+- `in_review -> draft`: devolução fundamentada por reviewer autorizado, se forem necessárias alterações;
+- `in_review -> published`: publicação por RPC que valida conteúdo, gera snapshot/hash e preenche actor/data;
+- `published -> retired`: retirada por RPC, sem alterar conteúdo ou metadados da publicação.
+
+Uma versão em `in_review`, `published` ou `retired` não permite INSERT/UPDATE/DELETE de secções ou critérios. O conteúdo só é editável em `draft`; a devolução `in_review -> draft` exige motivo e evento append-only, após o que a edição volta a ser permitida. Não permitir saltos de estado nem UPDATE directo para simular uma transição. O trigger de imutabilidade deve proteger também chamadas futuras de RPC e operações privilegiadas que não sejam a transição autorizada.
+
+Testes pgTAP devem tentar alterar cada coluna protegida e forçar cada transição inválida com `authenticated`, bem como verificar a devolução fundamentada e a publicação transaccional.
+
+## 8.3. Decisão de autorização ainda em aberto — não avançar DDL
+
+A matriz de segurança Inspect já distingue gestão da organização, acesso operacional e consulta histórica. Contudo, os documentos actuais não fecham de forma inequívoca quem pode criar/editar modelos de auditoria:
+- a matriz de papéis Core atribui gestão de modelos a owner/admin, mas limita o editor e não define a correspondência com funções Inspect;
+- a política aprovada de estados da organização reserva consulta histórica a manager/responsável HACCP com membership Core activa;
+- o contrato desta primeira fase não pode converter automaticamente qualquer membro Core em gestor de modelos.
+
+Antes de SQL, é necessária uma decisão explícita sobre quais os papéis Inspect autorizados a criar templates, criar drafts, submeter para revisão, devolver e publicar. A policy deve verificar simultaneamente a membership Core activa, membership Inspect activa, organização `active` para escrita e capacidade específica da operação. Não usar apenas `workspace_can_write` como autorização final.
 
 ## 8. Condições para avançar a DDL
 
