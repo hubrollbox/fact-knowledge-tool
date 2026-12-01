@@ -47,7 +47,7 @@ async function createDemoActor(
   url: string,
   anonKey: string,
   email: string,
-): Promise<SupabaseClient> {
+): Promise<SupabaseClient<any, "public", "public", any, any>> {
   const { data: link, error: linkError } = await admin.auth.admin.generateLink({ type: "magiclink", email });
   if (linkError) throw linkError;
   const tokenHash = link.properties?.hashed_token;
@@ -71,7 +71,7 @@ async function createDemoActor(
 }
 
 async function insertMissing(
-  actor: SupabaseClient,
+  actor: SupabaseClient<any, "public", "public", any, any>,
   table: "obras" | "obras_visitas" | "obras_ocorrencias" | "obras_acoes",
   rows: SeedRow[],
 ) {
@@ -86,11 +86,12 @@ async function insertMissing(
     .select(selectedColumns).in("id", ids);
   if (existingError) throw existingError;
 
-  if (!hasExpectedDemoRelations(rows, existing ?? [], false)) {
+  const existingRows = (existing ?? []) as unknown as SeedRow[];
+  if (!hasExpectedDemoRelations(rows, existingRows, false)) {
     throw new Error(`Os IDs Demo existentes em ${table} têm workspace ou relações divergentes; nenhuma linha foi substituída.`);
   }
 
-  const existingIds = new Set((existing ?? []).map((row) => row.id));
+  const existingIds = new Set(existingRows.map((row) => row.id));
   const missing = rows.filter((row) => !existingIds.has(row.id));
   if (missing.length > 0) {
     const { error } = await actor.from(table).insert(missing);
@@ -100,7 +101,8 @@ async function insertMissing(
   const { data: verified, error: verifyError } = await actor.from(table)
     .select(selectedColumns).in("id", ids);
   if (verifyError) throw verifyError;
-  if (!hasExpectedDemoRelations(rows, verified ?? [])) {
+  const verifiedRows = (verified ?? []) as unknown as SeedRow[];
+  if (!hasExpectedDemoRelations(rows, verifiedRows)) {
     throw new Error(`A verificação final de ${table} detectou registos em falta ou relações/workspace divergentes.`);
   }
 
