@@ -627,6 +627,172 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+
+    // Measurements and reported execution require a contract-approved budget
+    // and explicit professional profiles. Never manufacture either prerequisite.
+    if (!approvedDemoBudgetId || !approvedDemoBudgetVersionId) {
+      counts.measurement = { status: "skipped", reason: "Sem versão contratual aprovada no cenário Demo." };
+      counts.execution = { status: "skipped", reason: "Sem versão contratual aprovada no cenário Demo." };
+    } else {
+      const { data: existingProfiles, error: existingProfilesError } = await ownerActor.from("obras_perfis_profissionais")
+        .select("user_id,perfil").eq("workspace_id", workspaceId).eq("obra_id", primaryObra.id)
+        .in("user_id", [owner.id, adminAccount.id]);
+      if (existingProfilesError) throw existingProfilesError;
+      const ownerProfile = (existingProfiles ?? []).find((row) => row.user_id === owner.id);
+      const adminProfile = (existingProfiles ?? []).find((row) => row.user_id === adminAccount.id);
+      let profilesReady = true;
+      if (ownerProfile && ownerProfile.perfil !== "empreiteiro") profilesReady = false;
+      if (adminProfile && adminProfile.perfil !== "fiscal") profilesReady = false;
+      if (profilesReady && !ownerProfile) {
+        await insertNatural(ownerActor, "obras_perfis_profissionais", {
+          workspace_id: workspaceId, obra_id: primaryObra.id, user_id: owner.id,
+        }, {
+          workspace_id: workspaceId, obra_id: primaryObra.id, user_id: owner.id,
+          perfil: "empreiteiro", assigned_by: owner.id,
+        }, ["perfil"]);
+      }
+      if (profilesReady && !adminProfile) {
+        await insertNatural(ownerActor, "obras_perfis_profissionais", {
+          workspace_id: workspaceId, obra_id: primaryObra.id, user_id: adminAccount.id,
+        }, {
+          workspace_id: workspaceId, obra_id: primaryObra.id, user_id: adminAccount.id,
+          perfil: "fiscal", assigned_by: owner.id,
+        }, ["perfil"]);
+      }
+      if (!profilesReady) {
+        counts.measurement = { status: "skipped", reason: "Os perfis profissionais existentes diferem de Empreiteiro/Fiscal; não foram substituídos." };
+        counts.execution = { status: "skipped", reason: "Os perfis profissionais existentes diferem de Empreiteiro/Fiscal; não foram substituídos." };
+      } else {
+        const { data: contractLine, error: contractLineError } = await ownerActor.from("obras_orcamento_linhas")
+          .select("id,descricao,unidade,tipo_linha").eq("orcamento_versao_id", approvedDemoBudgetVersionId)
+          .eq("tipo_linha", "quantidade").order("ordem", { ascending: true }).limit(1).maybeSingle();
+        if (contractLineError) throw contractLineError;
+        if (!contractLine || !contractLine.unidade || !contractLine.descricao) {
+          throw new Error("A versão contratual Demo não tem uma linha de quantidade com unidade e descrição.");
+        }
+
+        const periodStart = "2026-11-24";
+        const periodEnd = "2026-11-30";
+        const measurementObservation = "Medição fictícia de demonstração — DEMO-MED-001.";
+        const { data: existingMeasurement, error: existingMeasurementError } = await ownerActor.from("obras_medicoes")
+          .select("id,estado,observacao,created_by").eq("workspace_id", workspaceId).eq("obra_id", primaryObra.id)
+          .eq("versao_contratual_id", approvedDemoBudgetVersionId)
+          .eq("periodo_inicio", periodStart).eq("periodo_fim", periodEnd).maybeSingle();
+        if (existingMeasurementError) throw existingMeasurementError;
+        let measurementId = existingMeasurement?.id as string | undefined;
+        let measurementAdded = false;
+        if (!measurementId) {
+          const { data: createdMeasurement, error: createMeasurementError } = await ownerActor.rpc("works_create_measurement", {
+            p_workspace_id: workspaceId, p_obra_id: primaryObra.id,
+            p_orcamento_id: approvedDemoBudgetId, p_versao_contratual_id: approvedDemoBudgetVersionId,
+            p_periodo_inicio: periodStart, p_periodo_fim: periodEnd, p_data_medicao: periodEnd,
+            p_observacao: measurementObservation,
+            p_linhas: [{ linha_orcamento_id: contractLine.id, quantidade_periodo: 25, observacao: "Quantidade fictícia medida no período Demo." }],
+            p_referencias: [
+              { tipo: "visita", id: demoVisit.id },
+              { tipo: "ocorrencia", id: demoOccurrence.id },
+              { tipo: "acao", id: seed.acoes[0].id },
+              { tipo: "documento_versao", id: documentVersionId },
+            ],
+          });
+          if (createMeasurementError) throw createMeasurementError;
+          measurementId = String(createdMeasurement);
+          measurementAdded = true;
+        } else if (existingMeasurement.created_by !== owner.id || existingMeasurement.observacao !== measurementObservation) {
+          throw new Error("A medição Demo existente tem outro autor ou observação; não foi alterada.");
+        }
+        const { data: measurementLines, error: measurementLinesError } = await ownerActor.from("obras_medicoes_linhas")
+          .select("linha_orcamento_id,quantidade_periodo,unidade_snapshot,descricao_snapshot")
+          .eq("medicao_id", measurementId);
+        if (measurementLinesError) throw measurementLinesError;
+        const measurementLine = measurementLines?.[0];
+        if (measurementLines?.length !== 1 || measurementLine.linha_orcamento_id !== contractLine.id ||
+            Number(measurementLine.quantidade_periodo) !== 25 ||
+            measurementLine.unidade_snapshot !== contractLine.unidade ||
+            measurementLine.descricao_snapshot !== contractLine.descricao) {
+          throw new Error("A linha/snapshot da medição Demo diverge da linha contratual aprovada.");
+        }
+        const { data: measurementState, error: measurementStateError } = await ownerActor.from("obras_medicoes")
+          .select("estado").eq("id", measurementId).single();
+        if (measurementStateError) throw measurementStateError;
+        if (measurementState.estado === "rascunho") {
+          const { error: submitMeasurementError } = await ownerActor.rpc("works_submit_measurement", {
+            p_workspace_id: workspaceId, p_obra_id: primaryObra.id, p_medicao_id: measurementId,
+          });
+          if (submitMeasurementError) throw submitMeasurementError;
+        }
+        const { data: submittedMeasurement, error: submittedMeasurementError } = await ownerActor.from("obras_medicoes")
+          .select("estado").eq("id", measurementId).single();
+        if (submittedMeasurementError) throw submittedMeasurementError;
+        if (submittedMeasurement.estado === "submetida") {
+          const { error: decideMeasurementError } = await adminActor.rpc("works_decide_measurement", {
+            p_workspace_id: workspaceId, p_obra_id: primaryObra.id, p_medicao_id: measurementId,
+            p_decisao: "aprovada", p_observacao: "Aprovação fictícia no cenário FKT Demo.",
+          });
+          if (decideMeasurementError) throw decideMeasurementError;
+        } else if (submittedMeasurement.estado !== "aprovada") {
+          throw new Error("A medição Demo está num estado inesperado e não foi alterada.");
+        }
+        counts.measurement = { status: "aprovada", added: measurementAdded ? 1 : 0 };
+
+        const executionObservation = "Execução fictícia reportada — DEMO-EXEC-001.";
+        const { data: existingExecution, error: existingExecutionError } = await ownerActor.from("obras_execucoes")
+          .select("id,estado,observacao,created_by").eq("workspace_id", workspaceId).eq("obra_id", primaryObra.id)
+          .eq("versao_contratual_id", approvedDemoBudgetVersionId)
+          .eq("periodo_inicio", periodStart).eq("periodo_fim", periodEnd).maybeSingle();
+        if (existingExecutionError) throw existingExecutionError;
+        let executionId = existingExecution?.id as string | undefined;
+        let executionAdded = false;
+        if (!executionId) {
+          const { data: createdExecution, error: createExecutionError } = await ownerActor.rpc("works_create_execution", {
+            p_workspace_id: workspaceId, p_obra_id: primaryObra.id,
+            p_orcamento_id: approvedDemoBudgetId, p_versao_contratual_id: approvedDemoBudgetVersionId,
+            p_periodo_inicio: periodStart, p_periodo_fim: periodEnd, p_data_execucao: periodEnd,
+            p_observacao: executionObservation,
+            p_linhas: [{ linha_orcamento_id: contractLine.id, quantidade_reportada: 20, observacao: "Quantidade fictícia reportada no período Demo." }],
+          });
+          if (createExecutionError) throw createExecutionError;
+          executionId = String(createdExecution);
+          executionAdded = true;
+        } else if (existingExecution.created_by !== owner.id || existingExecution.observacao !== executionObservation) {
+          throw new Error("A execução Demo existente tem outro autor ou observação; não foi alterada.");
+        }
+        const { data: executionLines, error: executionLinesError } = await ownerActor.from("obras_execucoes_linhas")
+          .select("linha_orcamento_id,quantidade_reportada,unidade_snapshot,descricao_snapshot")
+          .eq("execucao_id", executionId);
+        if (executionLinesError) throw executionLinesError;
+        const executionLine = executionLines?.[0];
+        if (executionLines?.length !== 1 || executionLine.linha_orcamento_id !== contractLine.id ||
+            Number(executionLine.quantidade_reportada) !== 20 ||
+            executionLine.unidade_snapshot !== contractLine.unidade ||
+            executionLine.descricao_snapshot !== contractLine.descricao) {
+          throw new Error("A linha/snapshot da execução Demo diverge da linha contratual aprovada.");
+        }
+        const { data: executionState, error: executionStateError } = await ownerActor.from("obras_execucoes")
+          .select("estado").eq("id", executionId).single();
+        if (executionStateError) throw executionStateError;
+        if (executionState.estado === "rascunho") {
+          const { error: submitExecutionError } = await ownerActor.rpc("works_submit_execution", {
+            p_workspace_id: workspaceId, p_obra_id: primaryObra.id, p_execucao_id: executionId,
+          });
+          if (submitExecutionError) throw submitExecutionError;
+        }
+        const { data: submittedExecution, error: submittedExecutionError } = await ownerActor.from("obras_execucoes")
+          .select("estado").eq("id", executionId).single();
+        if (submittedExecutionError) throw submittedExecutionError;
+        if (submittedExecution.estado === "submetida") {
+          const { error: decideExecutionError } = await adminActor.rpc("works_decide_execution", {
+            p_workspace_id: workspaceId, p_obra_id: primaryObra.id, p_execucao_id: executionId,
+            p_decisao: "confirmada", p_observacao: "Confirmação fictícia no cenário FKT Demo.",
+          });
+          if (decideExecutionError) throw decideExecutionError;
+        } else if (submittedExecution.estado !== "confirmada") {
+          throw new Error("A execução Demo está num estado inesperado e não foi alterada.");
+        }
+        counts.execution = { status: "confirmada", added: executionAdded ? 1 : 0 };
+      }
+    }
+
     // Publish a reusable visit form through the same RPC as the UI, then create
     // and complete a response as the Demo Editor with every required field set.
     const formDefinition = {
