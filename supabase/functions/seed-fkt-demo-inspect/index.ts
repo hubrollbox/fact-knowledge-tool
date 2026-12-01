@@ -692,6 +692,10 @@ Deno.serve(async (req: Request) => {
     } else if (receipt.overall_status !== "accepted") {
       throw new Error("A recepção Demo existente tem estado divergente; não foi alterada.");
     }
+    const { data: finalizedReceipt, error: finalizedReceiptError } = await adminActor.from("inspect_receipts")
+      .select("overall_status").eq("id", receiptId).single();
+    if (finalizedReceiptError) throw finalizedReceiptError;
+    if (finalizedReceipt.overall_status !== "accepted") throw new Error("A recepção Demo não ficou finalizada como aceite.");
     const supplierLotCode = "DEMO-SUP-LOT-001";
     const { data: supplierLot, error: supplierLotReadError } = await adminActor.from("inspect_lots")
       .select("id,food_product_id,quantity,unit_code,origin_type").eq("establishment_id", primaryEstablishment.id)
@@ -709,6 +713,12 @@ Deno.serve(async (req: Request) => {
       supplierLotId = String(createdLot);
     } else if (supplierLot && (supplierLot.food_product_id !== seed.foodProducts[0].id || supplierLot.origin_type !== "supplier" || Number(supplierLot.quantity) !== 5 || supplierLot.unit_code !== "kg")) {
       throw new Error("O lote fornecedor Demo existente tem dados divergentes; não foi alterado.");
+    }
+    const { data: supplierLotLink, error: supplierLotLinkError } = await adminActor.from("inspect_lot_receipt_items")
+      .select("quantity,unit_code").eq("lot_id", supplierLotId).eq("receipt_item_id", receiptItem.id).maybeSingle();
+    if (supplierLotLinkError) throw supplierLotLinkError;
+    if (!supplierLotLink || Number(supplierLotLink.quantity) !== 5 || supplierLotLink.unit_code !== "kg") {
+      throw new Error("A ligação entre o lote fornecedor e a linha de recepção não está íntegra.");
     }
     const transformedLotCode = "DEMO-TRANS-LOT-001";
     const { data: transformedLot, error: transformedLotReadError } = await adminActor.from("inspect_lots")
@@ -729,6 +739,18 @@ Deno.serve(async (req: Request) => {
       if (transformError) throw transformError;
     } else if (transformedLot.food_product_id !== seed.foodProducts[2].id || transformedLot.origin_type !== "transformation") {
       throw new Error("O lote transformado Demo existente tem dados divergentes; não foi alterado.");
+    }
+    const { data: finalTransformedLot, error: finalTransformedLotError } = await adminActor.from("inspect_lots")
+      .select("id").eq("establishment_id", primaryEstablishment.id).eq("internal_lot_code", transformedLotCode).single();
+    if (finalTransformedLotError) throw finalTransformedLotError;
+    const { data: transformation, error: transformationReadError } = await adminActor.from("inspect_lot_transformations")
+      .select("id").eq("output_lot_id", finalTransformedLot.id).single();
+    if (transformationReadError) throw transformationReadError;
+    const { data: transformationInput, error: transformationInputError } = await adminActor.from("inspect_lot_transformation_inputs")
+      .select("quantity,unit_code").eq("transformation_id", transformation.id).eq("input_lot_id", supplierLotId).maybeSingle();
+    if (transformationInputError) throw transformationInputError;
+    if (!transformationInput || Number(transformationInput.quantity) !== 2 || transformationInput.unit_code !== "kg") {
+      throw new Error("A ligação de transformação entre os lotes Demo não está íntegra.");
     }
     counts.receiving = count(1, receipt.overall_status === "pending_review" ? 1 : 0);
     counts.supplierLot = count(1, supplierLot ? 0 : 1);
