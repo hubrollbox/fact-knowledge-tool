@@ -416,6 +416,17 @@ Deno.serve(async (req: Request) => {
     }
     counts.foodProducts = count(seed.foodProducts.length, added);
 
+    // Resolve the database-generated product ID by its natural key. The seed
+    // payload's illustrative UUID is not persisted by inspect_food_products.
+    const { data: persistedFoodProduct, error: foodProductReadError } = await adminActor
+      .from("inspect_food_products").select("id")
+      .eq("establishment_id", seed.foodProducts[0].establishment_id)
+      .eq("product_code", seed.foodProducts[0].product_code).single();
+    if (foodProductReadError || !persistedFoodProduct) {
+      throw new Error(`Não foi possível resolver o produto Demo persistido: ${foodProductReadError?.message ?? "ausente"}`);
+    }
+    const persistedFoodProductId = String(persistedFoodProduct.id);
+
     // 5. HACCP demonstration plan. Every text explicitly identifies this as
     // fictitious training data; no legal limits or real establishment procedures
     // are asserted. The owner prepares/submits; a distinct manager approves.
@@ -704,16 +715,16 @@ Deno.serve(async (req: Request) => {
     if (receiptReadError) throw receiptReadError;
     const receiptId = String(receipt.id);
     await insertNatural(adminActor, "inspect_receipt_items", {
-      receipt_id: receiptId, food_product_id: seed.foodProducts[0].id,
+      receipt_id: receiptId, food_product_id: persistedFoodProductId,
     }, {
       inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
-      receipt_id: receiptId, food_product_id: seed.foodProducts[0].id,
+      receipt_id: receiptId, food_product_id: persistedFoodProductId,
       quantity: 5, unit_code: "kg", temperature_value: null, temperature_unit: null,
       condition_status: "accepted", rejection_reason: null, evidence_reference: "EVID-DEMO-001",
       notes: "Aceitação fictícia; não constitui avaliação de segurança alimentar.",
     }, ["inspect_organisation_id","establishment_id","receipt_id","food_product_id","quantity","unit_code","temperature_value","temperature_unit","condition_status","rejection_reason","evidence_reference","notes"]);
     const { data: receiptItem, error: receiptItemReadError } = await adminActor.from("inspect_receipt_items")
-      .select("id").eq("receipt_id", receiptId).eq("food_product_id", seed.foodProducts[0].id).single();
+      .select("id").eq("receipt_id", receiptId).eq("food_product_id", persistedFoodProductId).single();
     if (receiptItemReadError) throw receiptItemReadError;
     if (receipt.overall_status === "pending_review") {
       const { error: finalizeReceiptError } = await adminActor.rpc("inspect_finalize_receipt", { _receipt_id: receiptId });
@@ -740,7 +751,7 @@ Deno.serve(async (req: Request) => {
       });
       if (createLotError) throw createLotError;
       supplierLotId = String(createdLot);
-    } else if (supplierLot && (supplierLot.food_product_id !== seed.foodProducts[0].id || supplierLot.origin_type !== "supplier" || Number(supplierLot.quantity) !== 5 || supplierLot.unit_code !== "kg")) {
+    } else if (supplierLot && (supplierLot.food_product_id !== persistedFoodProductId || supplierLot.origin_type !== "supplier" || Number(supplierLot.quantity) !== 5 || supplierLot.unit_code !== "kg")) {
       throw new Error("O lote fornecedor Demo existente tem dados divergentes; não foi alterado.");
     }
     const { data: supplierLotLink, error: supplierLotLinkError } = await adminActor.from("inspect_lot_receipt_items")
