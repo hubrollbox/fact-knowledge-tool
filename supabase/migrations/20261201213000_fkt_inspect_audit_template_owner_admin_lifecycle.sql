@@ -129,6 +129,7 @@ REVOKE ALL ON FUNCTION private.inspect_can_manage_audit_templates(uuid) FROM PUB
 REVOKE ALL ON FUNCTION private.inspect_can_edit_audit_template_version(uuid,uuid) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION private.inspect_can_manage_audit_templates(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.inspect_can_edit_audit_template_version(uuid,uuid) TO authenticated;
+GRANT INSERT (template_id,change_summary) ON public.inspect_audit_template_versions TO authenticated;
 
 -- Replace the previous workspace_can_write policies: Core editor is not a
 -- template manager. Core owner/admin are the only editorial administrators.
