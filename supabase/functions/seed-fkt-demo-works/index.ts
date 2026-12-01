@@ -221,7 +221,7 @@ Deno.serve(async (req: Request) => {
 
 
     const primaryObra = seed.obras[0];
-    const demoVisit = seed.visitas[1];
+    const demoVisit = seed.visitas[0];
     const demoOccurrence = seed.ocorrencias[0];
     const { data: actualVisit, error: actualVisitError } = await ownerActor.from("obras_visitas")
       .select("data_visita").eq("id", demoVisit.id).single();
@@ -489,6 +489,120 @@ Deno.serve(async (req: Request) => {
       documentos_ids: [documentId],
     }, ["workspace_id","estado","pendencias","reservas","notas","recebido_em","recebido_por","created_by","documentos_ids"]);
     counts.reception = { total: 1, added: receptionResult.added ? 1 : 0 };
+
+
+    // Publish a reusable visit form through the same RPC as the UI, then create
+    // and complete a response as the Demo Editor with every required field set.
+    const formDefinition = {
+      sections: [{
+        id: "f7160000-0000-4000-8000-000000000001",
+        title: "Registo da visita",
+        fields: [
+          { id: "f7160000-0000-4000-8000-000000000011", label: "Frente de trabalho observada", type: "text", required: true },
+          { id: "f7160000-0000-4000-8000-000000000012", label: "Elementos da equipa presentes", type: "number", required: true },
+          { id: "f7160000-0000-4000-8000-000000000013", label: "Data do registo", type: "date", required: true },
+          { id: "f7160000-0000-4000-8000-000000000014", label: "Resultado da observação", type: "choice", required: true, options: ["Conforme","Com observações","Não conforme"] },
+          { id: "f7160000-0000-4000-8000-000000000015", label: "Registo revisto pelo responsável", type: "boolean", required: true },
+          { id: "f7160000-0000-4000-8000-000000000016", label: "Documento associado", type: "attachment", required: true },
+          { id: "f7160000-0000-4000-8000-000000000017", label: "Imagem de demonstração", type: "photo", required: true },
+        ],
+      }],
+    };
+    const formName = "Checklist de visita — FKT Demo";
+    const formResult = await insertNatural(ownerActor, "obras_formularios", {
+      workspace_id: workspaceId, nome: formName,
+    }, {
+      workspace_id: workspaceId, nome: formName,
+      descricao: "Modelo fictício para demonstrar campos, validação, anexos e fotografia.",
+      tipo: "visita", estado: "rascunho", draft_definicao: formDefinition,
+      created_by: owner.id, updated_by: owner.id,
+    }, ["descricao","tipo","created_by","updated_by"]);
+    const formId = String(formResult.data.id);
+    let { data: formRecord, error: formReadError } = await ownerActor.from("obras_formularios")
+      .select("id,estado,current_version_id,draft_definicao").eq("id", formId).single();
+    if (formReadError) throw formReadError;
+    if (formRecord.estado === "rascunho") {
+      if (!sameSeedValue(formRecord.draft_definicao, formDefinition)) {
+        throw new Error("O rascunho do formulário Demo foi alterado; não foi substituído.");
+      }
+      const { error: publishFormError } = await ownerActor.rpc("publicar_obras_formulario", {
+        p_formulario_id: formId,
+      });
+      if (publishFormError) throw publishFormError;
+      const refreshed = await ownerActor.from("obras_formularios")
+        .select("id,estado,current_version_id,draft_definicao").eq("id", formId).single();
+      if (refreshed.error) throw refreshed.error;
+      formRecord = refreshed.data;
+    } else if (formRecord.estado !== "activo") {
+      throw new Error("O formulário Demo está arquivado e não foi alterado.");
+    }
+    if (!formRecord.current_version_id) throw new Error("O formulário Demo não tem uma versão publicada.");
+    const { data: publishedFormVersion, error: publishedFormVersionError } = await ownerActor.from("obras_formularios_versoes")
+      .select("id,definicao").eq("id", formRecord.current_version_id).single();
+    if (publishedFormVersionError) throw publishedFormVersionError;
+    if (!sameSeedValue(publishedFormVersion.definicao, formDefinition)) {
+      throw new Error("A versão publicada do formulário Demo diverge da definição esperada.");
+    }
+    const formAnswers = {
+      "f7160000-0000-4000-8000-000000000011": "Inspecção visual da frente de fachada — registo fictício.",
+      "f7160000-0000-4000-8000-000000000012": 3,
+      "f7160000-0000-4000-8000-000000000013": actualVisit.data_visita,
+      "f7160000-0000-4000-8000-000000000014": "Com observações",
+      "f7160000-0000-4000-8000-000000000015": true,
+      "f7160000-0000-4000-8000-000000000016": [documentId],
+      "f7160000-0000-4000-8000-000000000017": [photoId],
+    };
+    const { data: existingResponse, error: responseReadError } = await editorActor.from("obras_formularios_respostas")
+      .select("id,estado,respostas").eq("formulario_id", formId).eq("visita_id", demoVisit.id).is("ocorrencia_id", null).maybeSingle();
+    if (responseReadError) throw responseReadError;
+    let responseAdded = false;
+    let responseId = existingResponse?.id as string | undefined;
+    if (!responseId) {
+      const { data: createdResponse, error: createResponseError } = await editorActor.rpc("criar_obras_formulario_resposta", {
+        p_formulario_id: formId, p_obra_id: primaryObra.id, p_visita_id: demoVisit.id, p_ocorrencia_id: null,
+      });
+      if (createResponseError) throw createResponseError;
+      responseId = String((createdResponse as Record<string, unknown>).id);
+      responseAdded = true;
+    }
+    const { data: responseRecord, error: responseRecordError } = await editorActor.from("obras_formularios_respostas")
+      .select("id,estado,respostas").eq("id", responseId).single();
+    if (responseRecordError) throw responseRecordError;
+    if (responseRecord.estado === "rascunho") {
+      const { error: saveResponseError } = await editorActor.from("obras_formularios_respostas")
+        .update({ respostas: formAnswers }).eq("id", responseId);
+      if (saveResponseError) throw saveResponseError;
+      const { error: completeResponseError } = await editorActor.rpc("concluir_obras_formulario_resposta", {
+        p_resposta_id: responseId,
+      });
+      if (completeResponseError) throw completeResponseError;
+    } else if (responseRecord.estado !== "concluido" || !sameSeedValue(responseRecord.respostas, formAnswers)) {
+      throw new Error("A resposta concluída do formulário Demo diverge; não foi alterada.");
+    }
+    counts.formTemplates = { total: 1, added: formResult.added ? 1 : 0 };
+    counts.formResponses = { total: 1, added: responseAdded ? 1 : 0 };
+
+    // Emit one immutable report snapshot only after the visit, analysis,
+    // document, photograph and completed form are all present.
+    const { data: existingReports, error: reportReadError } = await ownerActor.from("obras_relatorios_emitidos")
+      .select("id,numero_versao,estado,snapshot").eq("visita_id", demoVisit.id).order("numero_versao", { ascending: false });
+    if (reportReadError) throw reportReadError;
+    let reportAdded = false;
+    if (!existingReports?.length) {
+      const { error: emitReportError } = await ownerActor.rpc("emitir_relatorio_visita", {
+        p_visita_id: demoVisit.id,
+      });
+      if (emitReportError) throw emitReportError;
+      reportAdded = true;
+    } else {
+      const snapshot = existingReports[0].snapshot as Record<string, unknown>;
+      if (!Array.isArray(snapshot.formularios) || snapshot.formularios.length === 0 ||
+          !Array.isArray(snapshot.analises) || snapshot.analises.length === 0 ||
+          !Array.isArray(snapshot.fotos_visita) || snapshot.fotos_visita.length === 0) {
+        throw new Error("O relatório Demo existente não contém o snapshot completo esperado; não foi reemitido.");
+      }
+    }
+    counts.visitReports = { total: 1, added: reportAdded ? 1 : 0 };
 
     return json({
       module: "obras",
