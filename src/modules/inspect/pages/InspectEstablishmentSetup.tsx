@@ -19,6 +19,9 @@ import { toast } from '@/hooks/use-toast';
 import { ArrowLeft, Loader2, Plus, Users, MapPin, Wrench, XCircle } from 'lucide-react';
 
 type CoreMember = { user_id: string; role: string };
+type InspectRole = InspectEstablishmentMembership['role'];
+
+const inspectRoleLabel = (role: InspectRole) => role === 'manager' ? 'Gerente' : role === 'haccp_responsible' ? 'Responsável HACCP' : role === 'viewer' ? 'Consulta (só leitura)' : 'Colaborador';
 
 function EstablishmentSetup() {
   const { establishmentId = '' } = useParams();
@@ -29,7 +32,7 @@ function EstablishmentSetup() {
   const queryClient = useQueryClient();
 
   const [memberUserId, setMemberUserId] = useState('');
-  const [memberRole, setMemberRole] = useState<'manager' | 'haccp_responsible' | 'staff'>('manager');
+  const [memberRole, setMemberRole] = useState<InspectRole>('manager');
   const [areaCode, setAreaCode] = useState('');
   const [areaName, setAreaName] = useState('');
   const [areaDescription, setAreaDescription] = useState('');
@@ -110,8 +113,8 @@ function EstablishmentSetup() {
   const canGrantManager = isAdmin && !hasManager;
   const canManageTeam = isManager || isAdmin;
   const canGrantOtherRoles = isManager;
-  const availableRoles: Array<'manager' | 'haccp_responsible' | 'staff'> = canGrantManager ? ['manager'] : canGrantOtherRoles ? ['haccp_responsible', 'staff'] : [];
-  const roleForForm: 'manager' | 'haccp_responsible' | 'staff' = availableRoles.includes(memberRole) ? memberRole : (availableRoles[0] ?? 'staff');
+  const availableRoles: InspectRole[] = canGrantManager ? ['manager'] : canGrantOtherRoles ? ['haccp_responsible', 'staff', 'viewer'] : [];
+  const roleForForm: InspectRole = availableRoles.includes(memberRole) ? memberRole : (availableRoles[0] ?? 'staff');
   const canCreateStructure = isManager;
   const members = coreMembersQuery.data ?? [];
 
@@ -226,13 +229,13 @@ function EstablishmentSetup() {
           {canManageTeam && (canGrantManager || canGrantOtherRoles) && (
             <form onSubmit={grantMembership} className="grid gap-3 md:grid-cols-[1.4fr_1fr_auto]">
               <div className="space-y-1"><Label>Utilizador do workspace</Label><Select value={memberUserId} onValueChange={setMemberUserId}><SelectTrigger><SelectValue placeholder="Seleccionar utilizador" /></SelectTrigger><SelectContent>{members.filter(item => item.user_id !== user?.id && !activeMemberships.some(active => active.user_id === item.user_id && active.role === memberRole)).map(item => <SelectItem key={item.user_id} value={item.user_id}>{item.role} · {item.user_id.slice(0, 8)}…</SelectItem>)}</SelectContent></Select></div>
-              <div className="space-y-1"><Label>Função Inspect</Label><Select value={roleForForm} onValueChange={value => setMemberRole(value as typeof memberRole)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{availableRoles.includes('manager') && <SelectItem value="manager">Gerente</SelectItem>}{availableRoles.includes('haccp_responsible') && <SelectItem value="haccp_responsible">Responsável HACCP</SelectItem>}{availableRoles.includes('staff') && <SelectItem value="staff">Colaborador</SelectItem>}</SelectContent></Select></div>
+              <div className="space-y-1"><Label>Função Inspect</Label><Select value={roleForForm} onValueChange={value => setMemberRole(value as typeof memberRole)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{availableRoles.includes('manager') && <SelectItem value="manager">Gerente</SelectItem>}{availableRoles.includes('haccp_responsible') && <SelectItem value="haccp_responsible">Responsável HACCP</SelectItem>}{availableRoles.includes('staff') && <SelectItem value="staff">Colaborador</SelectItem>}{availableRoles.includes('viewer') && <SelectItem value="viewer">Consulta (só leitura)</SelectItem>}</SelectContent></Select></div>
               <div className="flex items-end"><Button type="submit" disabled={busy || !memberUserId}><Plus className="mr-1 h-4 w-4" />Atribuir</Button></div>
             </form>
           )}
           {isAdmin && !hasManager && <p className="rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">Ainda não existe gerente neste estabelecimento. O proprietário ou administrador do workspace pode atribuir o primeiro gerente.</p>}
-          <div className="divide-y">{activeMemberships.map(item => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="font-medium">{item.role === 'manager' ? 'Gerente' : item.role === 'haccp_responsible' ? 'Responsável HACCP' : 'Colaborador'}</p><p className="text-xs text-muted-foreground">{item.user_id}</p></div>{item.user_id !== user?.id && ((item.role === 'manager' && isAdmin) || (item.role !== 'manager' && isManager)) && <Button variant="ghost" size="sm" disabled={busy} onClick={() => revokeMembership(item)}><XCircle className="mr-1 h-4 w-4" />Terminar função</Button>}</div>)}{activeMemberships.length === 0 && <p className="py-3 text-sm text-muted-foreground">Não há funções activas visíveis para esta conta.</p>}</div>
-          {memberships.some(item => item.valid_until) && <details className="text-sm"><summary className="cursor-pointer text-muted-foreground">Ver histórico de funções terminadas</summary><div className="mt-2 divide-y">{memberships.filter(item => item.valid_until).map(item => <div key={item.id} className="py-2"><p>{item.role} · {item.user_id}</p><p className="text-xs text-muted-foreground">Terminada em {new Date(item.valid_until!).toLocaleString('pt-PT')}</p></div>)}</div></details>}
+          <div className="divide-y">{activeMemberships.map(item => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="font-medium">{inspectRoleLabel(item.role)}</p><p className="text-xs text-muted-foreground">{item.user_id}</p></div>{item.user_id !== user?.id && ((item.role === 'manager' && isAdmin) || (item.role !== 'manager' && isManager)) && <Button variant="ghost" size="sm" disabled={busy} onClick={() => revokeMembership(item)}><XCircle className="mr-1 h-4 w-4" />Terminar função</Button>}</div>)}{activeMemberships.length === 0 && <p className="py-3 text-sm text-muted-foreground">Não há funções activas visíveis para esta conta.</p>}</div>
+          {memberships.some(item => item.valid_until) && <details className="text-sm"><summary className="cursor-pointer text-muted-foreground">Ver histórico de funções terminadas</summary><div className="mt-2 divide-y">{memberships.filter(item => item.valid_until).map(item => <div key={item.id} className="py-2"><p>{inspectRoleLabel(item.role)} · {item.user_id}</p><p className="text-xs text-muted-foreground">Terminada em {new Date(item.valid_until!).toLocaleString('pt-PT')}</p></div>)}</div></details>}
         </CardContent>
       </Card>
 
