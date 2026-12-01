@@ -346,7 +346,7 @@ BEGIN
   ) VALUES (
     _org_id,_audit_id,_invitation_id,
     CASE WHEN _resent THEN 'invitation_resent' ELSE 'invitation_created' END,
-    _actor,_email
+    _actor,_normalized_email
   );
 
   RETURN _invitation_id;
