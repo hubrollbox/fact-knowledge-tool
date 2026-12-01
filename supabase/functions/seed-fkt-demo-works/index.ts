@@ -561,7 +561,7 @@ Deno.serve(async (req: Request) => {
           reason: "A obra já tem outro aprovador designado; o seed não substitui a decisão de configuração existente.",
         };
       } else {
-        const budgetTitle = "Orçamento de acompanhamento técnico — FKT Demo";
+        const budgetTitle = "Orçamento de reabilitação de fachada — FKT Demo";
         const { data: existingBudget, error: existingBudgetError } = await ownerActor.from("obras_orcamentos")
           .select("id,current_version_id,approved_version_id").eq("workspace_id", workspaceId)
           .eq("obra_id", primaryObra.id).eq("titulo", budgetTitle).maybeSingle();
@@ -581,7 +581,7 @@ Deno.serve(async (req: Request) => {
           const { data: createdBudget, error: createBudgetError } = await ownerActor.rpc("works_create_budget", {
             p_workspace_id: workspaceId, p_obra_id: primaryObra.id,
             p_titulo: budgetTitle, p_tipo: "inicial",
-            p_entidade_proponente: "Equipa de fiscalização Demo",
+            p_entidade_proponente: "Empreiteiro Demo",
             p_modo_preco: "sem_iva", p_taxa_iva_predefinida_id: standardContinentalRate.id,
             p_linhas: linePayload,
           });
