@@ -58,7 +58,7 @@ async function insertMissing(
     .select(selectedColumns).in("id", ids);
   if (existingError) throw existingError;
 
-  if (!hasExpectedDemoRelations(rows, existing ?? [])) {
+  if (!hasExpectedDemoRelations(rows, existing ?? [], false)) {
     throw new Error(`Os IDs Demo existentes em ${table} têm workspace ou relações divergentes; nenhuma linha foi substituída.`);
   }
 
