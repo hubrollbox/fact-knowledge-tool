@@ -465,4 +465,4 @@ As PRs #358–#361 acrescentam as seguintes regras executáveis:
 - Grants externos não dão SELECT directo às tabelas internas.
 - `inspect_has_active_access_grant` é apenas entitlement; o consumidor deve ainda exigir publicação concreta e verificar a permissão do recurso.
 
-A suite pgTAP de auditoria/atribuições/evidências/grants cobre 101 asserções no estado da PR #361. A reconstrução integral das migrações e os testes de base de dados passaram em CI. A matriz não substitui os testes de UI nem a validação de rotas/publicações externas.
+A suite pgTAP de auditoria/atribuições/evidências/grants cobre 103 asserções após a extensão de isolamento por cliente na PR #363. A reconstrução integral das migrações e os testes de base de dados passaram em CI. A matriz não substitui os testes de UI nem a validação de rotas/publicações externas.
