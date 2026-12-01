@@ -151,7 +151,7 @@ SELECT set_config('request.jwt.claim.sub','a7300000-0000-4000-8000-000000000002'
 INSERT INTO public.inspect_areas(inspect_organisation_id,establishment_id,code,name)
 VALUES ('c7300000-0000-4000-8000-000000000001','d7300000-0000-4000-8000-000000000001','AREA-A','Área A');
 INSERT INTO public.inspect_cleaning_plans(inspect_organisation_id,establishment_id,plan_id,plan_version_id,area_id,code,name,method,products_description,frequency_value,frequency_unit,first_due_at,due_window_minutes)
-SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,a.id,'CLN-A','Higienização A','Método A','Produto A',1,'day',clock_timestamp(),60
+SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,a.id,'CLN-A','Higienização A','Método A','Produto A',1,'minute',clock_timestamp(),60
 FROM public.inspect_food_safety_plans p JOIN public.inspect_food_safety_plan_versions v ON v.plan_id=p.id AND v.status='published'
 JOIN public.inspect_areas a ON a.establishment_id=p.establishment_id WHERE p.plan_code='ISO-A';
 RESET ROLE;
@@ -161,7 +161,7 @@ SELECT set_config('request.jwt.claim.sub','a7300000-0000-4000-8000-000000000004'
 INSERT INTO public.inspect_areas(inspect_organisation_id,establishment_id,code,name)
 VALUES ('c7300000-0000-4000-8000-000000000002','d7300000-0000-4000-8000-000000000002','AREA-B','Área B');
 INSERT INTO public.inspect_cleaning_plans(inspect_organisation_id,establishment_id,plan_id,plan_version_id,area_id,code,name,method,products_description,frequency_value,frequency_unit,first_due_at,due_window_minutes)
-SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,a.id,'CLN-B','Higienização B','Método B','Produto B',1,'day',clock_timestamp(),60
+SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,a.id,'CLN-B','Higienização B','Método B','Produto B',1,'minute',clock_timestamp(),60
 FROM public.inspect_food_safety_plans p JOIN public.inspect_food_safety_plan_versions v ON v.plan_id=p.id AND v.status='published'
 JOIN public.inspect_areas a ON a.establishment_id=p.establishment_id WHERE p.plan_code='ISO-B';
 RESET ROLE;
