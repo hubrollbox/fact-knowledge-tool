@@ -69,6 +69,45 @@ CREATE TRIGGER inspect_establishments_timezone_validate
   FOR EACH ROW
   EXECUTE FUNCTION private.inspect_validate_establishment_timezone();
 
+-- Existing portfolio policy only allowed workspace writers. Extend it to
+-- active Inspect establishment managers for this single configuration field.
+DROP POLICY IF EXISTS inspect_establishments_update
+  ON public.inspect_establishments;
+
+CREATE POLICY inspect_establishments_update
+  ON public.inspect_establishments
+  FOR UPDATE TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1
+      FROM public.inspect_organisations io
+      WHERE io.id = inspect_establishments.inspect_organisation_id
+        AND (
+          private.workspace_can_write(io.workspace_id)
+          OR private.inspect_has_active_establishment_role(
+            inspect_establishments.inspect_organisation_id,
+            inspect_establishments.id,
+            ARRAY['manager']::text[]
+          )
+        )
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1
+      FROM public.inspect_organisations io
+      WHERE io.id = inspect_establishments.inspect_organisation_id
+        AND (
+          private.workspace_can_write(io.workspace_id)
+          OR private.inspect_has_active_establishment_role(
+            inspect_establishments.inspect_organisation_id,
+            inspect_establishments.id,
+            ARRAY['manager']::text[]
+          )
+        )
+    )
+  );
+
 -- Remove the session-time-zone-dependent CHECK from the earlier foundation.
 DO $migration$
 DECLARE
