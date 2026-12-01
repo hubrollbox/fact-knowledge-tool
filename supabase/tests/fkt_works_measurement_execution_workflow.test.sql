@@ -47,7 +47,7 @@ INSERT INTO public.obras_orcamento_linhas
  (id,orcamento_versao_id,workspace_id,obra_id,ordem,descricao,tipo_linha,quantidade,unidade,preco_unitario,created_by)
 VALUES ('f1390000-0000-4000-8000-000000000001','e1390000-0000-4000-8000-000000000001','b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',1,'Aplicação de revestimento','quantidade',100,'m2',25,'a1390000-0000-4000-8000-000000000001');
 
-SELECT plan(14);
+SELECT plan(18);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000001',true);
@@ -65,6 +65,14 @@ SELECT lives_ok(
 SELECT is(
  (SELECT estado FROM public.obras_medicoes WHERE id=current_setting('test.measurement_id')::uuid),
  'rascunho','New measurement starts as draft'
+);
+SELECT is(
+ (SELECT unidade_snapshot FROM public.obras_medicoes_linhas WHERE medicao_id=current_setting('test.measurement_id')::uuid),
+ 'm2','Measurement line snapshots the approved contract unit'
+);
+SELECT is(
+ (SELECT descricao_snapshot FROM public.obras_medicoes_linhas WHERE medicao_id=current_setting('test.measurement_id')::uuid),
+ 'Aplicação de revestimento','Measurement line snapshots the approved contract description'
 );
 SELECT lives_ok(
  $$ SELECT public.works_submit_measurement(
@@ -104,6 +112,14 @@ SELECT lives_ok(
    '[{"linha_orcamento_id":"f1390000-0000-4000-8000-000000000001","quantidade_reportada":10}]'::jsonb
  )::text,true) $$,
  'Assigned contractor can create a separate reported-execution record'
+);
+SELECT is(
+ (SELECT unidade_snapshot FROM public.obras_execucoes_linhas WHERE execucao_id=current_setting('test.execution_id')::uuid),
+ 'm2','Execution line snapshots the approved contract unit'
+);
+SELECT is(
+ (SELECT descricao_snapshot FROM public.obras_execucoes_linhas WHERE execucao_id=current_setting('test.execution_id')::uuid),
+ 'Aplicação de revestimento','Execution line snapshots the approved contract description'
 );
 SELECT lives_ok(
  $$ SELECT public.works_submit_execution(
