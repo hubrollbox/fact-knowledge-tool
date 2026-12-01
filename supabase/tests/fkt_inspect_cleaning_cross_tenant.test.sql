@@ -57,9 +57,15 @@ VALUES ('d7300000-0000-4000-8000-000000000002','c7300000-0000-4000-8000-00000000
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','a7300000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claim.sub','a7300000-0000-4000-8000-000000000001',true);
 INSERT INTO public.inspect_establishment_memberships(inspect_organisation_id,establishment_id,user_id,role)
 VALUES ('c7300000-0000-4000-8000-000000000001','d7300000-0000-4000-8000-000000000001','a7300000-0000-4000-8000-000000000002','manager');
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7300000-0000-4000-8000-000000000002',true);
+INSERT INTO public.inspect_establishment_memberships(inspect_organisation_id,establishment_id,user_id,role)
+VALUES ('c7300000-0000-4000-8000-000000000001','d7300000-0000-4000-8000-000000000001','a7300000-0000-4000-8000-000000000003','haccp_responsible');
 SELECT public.inspect_create_haccp_plan('c7300000-0000-4000-8000-000000000001','d7300000-0000-4000-8000-000000000001','ISO-A','Plano HACCP A','Cenário de isolamento A');
 INSERT INTO public.inspect_processes(inspect_organisation_id,establishment_id,plan_id,plan_version_id,code,name)
 SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,'PROC-A','Processo A'
@@ -96,9 +102,15 @@ WHERE p.plan_code='ISO-A';
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','a7300000-0000-4000-8000-000000000004',true);
+SELECT set_config('request.jwt.claim.sub','a7300000-0000-4000-8000-000000000007',true);
 INSERT INTO public.inspect_establishment_memberships(inspect_organisation_id,establishment_id,user_id,role)
 VALUES ('c7300000-0000-4000-8000-000000000002','d7300000-0000-4000-8000-000000000002','a7300000-0000-4000-8000-000000000004','manager');
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7300000-0000-4000-8000-000000000004',true);
+INSERT INTO public.inspect_establishment_memberships(inspect_organisation_id,establishment_id,user_id,role)
+VALUES ('c7300000-0000-4000-8000-000000000002','d7300000-0000-4000-8000-000000000002','a7300000-0000-4000-8000-000000000005','haccp_responsible');
 SELECT public.inspect_create_haccp_plan('c7300000-0000-4000-8000-000000000002','d7300000-0000-4000-8000-000000000002','ISO-B','Plano HACCP B','Cenário de isolamento B');
 INSERT INTO public.inspect_processes(inspect_organisation_id,establishment_id,plan_id,plan_version_id,code,name)
 SELECT p.inspect_organisation_id,p.establishment_id,p.id,v.id,'PROC-B','Processo B'
