@@ -164,8 +164,8 @@ export default function DemoUsers() {
         {result && (
           <Card>
             <CardHeader>
-              <CardTitle>Dados fictícios — Inspect (fase 1)</CardTitle>
-              <CardDescription>Cria a estrutura multi-cliente, estabelecimentos, equipa, áreas, equipamentos, fornecedores e produtos. Os registos operacionais HACCP serão acrescentados em fases próprias.</CardDescription>
+              <CardTitle>Dados fictícios — Inspect (fases 1 e 2)</CardTitle>
+              <CardDescription>Cria a estrutura multi-cliente e multi-estabelecimento e acrescenta fluxos operacionais fictícios: HACCP, monitorização, higienização, recepção, lotes, aberturas e transformações, através das RPCs autenticadas.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <Button variant="outline" onClick={seedInspect} disabled={seedingInspect} className="w-full sm:w-auto">
