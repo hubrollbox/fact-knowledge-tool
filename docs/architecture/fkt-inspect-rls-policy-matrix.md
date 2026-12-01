@@ -389,13 +389,23 @@ Esta secção regista a decisão aprovada; não significa que o SQL já a implem
 As notas de baseline de 28/11 abaixo são históricas. A constraint do módulo Inspect e a fundação operacional já foram aplicadas; existe agora o bucket privado `inspect-evidencias` para anexos operacionais de monitorização, higienização e recepção. Isto não implementa evidências genéricas de auditoria. Para o estado actual, consultar `fkt-inspect-implementation-reconciliation.md`. A matriz abaixo continua a ser uma especificação candidata e não deve ser tratada como prova de políticas já implementadas.
 \n\n## 17. RLS por tabela — primeira fase de templates de auditoria (01/12/2026)
 
-O contrato detalhado está em fkt-inspect-audit-template-contract.md. A matriz genérica da secção 3 fica concretizada assim:
+O contrato detalhado está em `fkt-inspect-audit-template-contract.md`. Esta matriz substitui a proposta preliminar abaixo e não autoriza ainda DDL. A função `private.workspace_can_write(uuid)` verifica apenas papéis Core `owner`, `admin` e `editor`; não valida membership Inspect, estado da organização nem a capacidade específica de gerir modelos. Por isso, não pode ser usada isoladamente nas policies deste domínio.
 
 | Tabela | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|
-| inspect_audit_templates | private.workspace_can_read(inspect_organisations.workspace_id) | private.workspace_can_write(inspect_organisations.workspace_id) | private.workspace_can_write(inspect_organisations.workspace_id), apenas metadados | Negado |
-| inspect_audit_template_versions | Leitura do workspace | Escrita autorizada apenas para criar draft | Só draft/in_review; publicada imutável | Negado |
-| inspect_audit_sections | Leitura do workspace | Escrita autorizada se versão-pai draft | Escrita autorizada se versão-pai draft | Negado directamente |
-| inspect_audit_criteria | Leitura do workspace | Escrita autorizada se versão-pai draft | Escrita autorizada se versão-pai draft | Negado directamente |
+| `inspect_audit_templates` | Apenas utilizador autenticado com capacidade Inspect explícita de consultar/gerir modelos e membership Core/Inspect activa; nunca externo | Capacidade Inspect explícita de criar modelos + workspace Core activo + organização `active` | Mesmas condições; apenas campos de metadados permitidos | Negado |
+| `inspect_audit_template_versions` | Acesso autorizado ao modelo e às versões, segundo capacidade Inspect explícita; leitura histórica separada da escrita | Capacidade explícita de criar versão draft + workspace Core/Inspect activos + organização `active` | Apenas conteúdo editorial enquanto `draft`; colunas de estado/publicação/retirada/hash protegidas e alteradas apenas por RPC transaccional | Negado |
+| `inspect_audit_sections` | Herdado da autorização de SELECT da versão-pai | Capacidade explícita de gerir modelos e versão-pai em `draft` | Capacidade explícita de gerir modelos e versão-pai em `draft` | Negado directamente |
+| `inspect_audit_criteria` | Herdado da autorização de SELECT da versão-pai | Capacidade explícita de gerir modelos e versão-pai em `draft` | Capacidade explícita de gerir modelos e versão-pai em `draft` | Negado directamente |
 
-As quatro tabelas propostas deverão ter RLS activa na migração, grants explícitos apenas a authenticated, sem privilégios anon/PUBLIC e sem DELETE. As futuras policies de secções/critério terão de validar o estado da versão-pai e as FKs compostas validarão organização/versão. O estado publicado terá de ser protegido no servidor, não apenas por desactivar botões. Acesso externo por auditoria não deverá dar acesso a templates. Esta é uma proposta para revisão, ainda não SQL implementado.
+### Condições comuns e limites
+
+- A autorização de escrita valida simultaneamente `auth.uid()`, membership Core activa, membership Inspect activa, capacidade Inspect específica para a operação e organização `active`.
+- Não inferir capacidade de gerir modelos apenas de `owner`, `admin`, `editor`, `manager` ou `haccp_responsible`. O mapeamento exacto de papéis/capacidades continua por decidir e tem de ser aprovado antes do SQL.
+- A leitura histórica, se aprovada para determinados papéis Inspect, é separada da escrita e não permite criar/alterar modelos quando a organização está `suspended` ou `archived`.
+- Versões `in_review`, `published` ou `retired` não permitem edição directa de conteúdo. A devolução a `draft`, publicação e retirada são transições transaccionais com actor derivado de `auth.uid()`, motivo quando aplicável e evento append-only.
+- As quatro tabelas têm RLS activa, grants mínimos a `authenticated`, sem privilégios `anon`/`PUBLIC` e sem DELETE. As FKs compostas têm de impedir referências cruzadas entre organização, template e versão.
+- O acesso externo por auditoria não concede acesso a templates ou versões.
+- Testes pgTAP devem cobrir papéis Core sem capacidade Inspect, membership Inspect ausente/terminada, organização suspensa/arquivada, versão fora de draft, tentativas de alteração de colunas protegidas e acesso externo directo.
+
+**Gate:** não criar nem aplicar migração até estar aprovada a matriz de papéis/capacidades para gerir modelos e os testes locais cobrirem as regras acima.

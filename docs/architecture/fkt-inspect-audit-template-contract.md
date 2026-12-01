@@ -93,7 +93,7 @@ O mecanismo de publicação e o evento ficam na fase de execução #161; este co
 
 ## 4. GRANT e RLS propostos
 
-Os helpers Core existentes são a fronteira de organização: private.workspace_can_read(workspace_id) para leitura de membros e private.workspace_can_write(workspace_id) para escrita por owner/admin/editor. A organização Inspect obtém o workspace através de inspect_organisations.workspace_id; não aceitar workspace_id do cliente como autoridade.
+Os helpers Core existentes são apenas verificações base: `private.workspace_can_read(workspace_id)` valida leitura do workspace e `private.workspace_can_write(workspace_id)` valida papéis Core owner/admin/editor. Nenhum deles substitui a membership Inspect, o estado da organização ou a capacidade específica de gerir modelos. A organização Inspect obtém o workspace através de `inspect_organisations.workspace_id`; não aceitar workspace_id do cliente como autoridade.
 
 | Tabela | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|
@@ -127,7 +127,7 @@ Regras obrigatórias:
 2. anon e PUBLIC não têm SELECT/INSERT/UPDATE/DELETE.
 3. Membro autorizado lê templates da própria organização.
 4. Utilizador sem membership não lê nem escreve.
-5. Owner/admin/editor autorizado cria template e versão draft.
+5. Apenas os papéis/capacidades Inspect aprovados criam template e versão draft; owner/admin/editor Core sem essa capacidade são recusados.
 6. Viewer não cria nem altera modelos.
 7. Não é possível inserir versão ligada a template de outra organização.
 8. Não é possível ligar secção/critério a versão de outra organização.
