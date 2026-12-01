@@ -150,8 +150,8 @@ REVOKE ALL PRIVILEGES ON TABLE public.inspect_audits
 GRANT SELECT ON TABLE public.inspect_audits TO authenticated;
 GRANT INSERT (
   inspect_organisation_id,establishment_id,contract_client_id,client_establishment_id,
-  operator_party_id,operator_name_snapshot,operator_tax_identifier_snapshot,
-  operator_identity_pending_reason,template_version_id,title,scope_description,planned_at
+  operator_party_id,operator_identity_pending_reason,
+  template_version_id,title,scope_description,planned_at
 ) ON public.inspect_audits TO authenticated;
 GRANT UPDATE (title,scope_description,planned_at)
   ON public.inspect_audits TO authenticated;
@@ -186,6 +186,9 @@ LANGUAGE plpgsql
 SECURITY INVOKER
 SET search_path = pg_catalog
 AS $function$
+DECLARE
+  _operator_name text;
+  _operator_tax_identifier text;
 BEGIN
   IF TG_OP = 'INSERT' THEN
     IF auth.uid() IS NULL THEN
@@ -199,6 +202,34 @@ BEGIN
       RAISE EXCEPTION 'Uma auditoria nova começa em draft'
         USING ERRCODE = 'check_violation';
     END IF;
+
+    IF NEW.operator_party_id IS NOT NULL THEN
+      SELECT p.display_name,
+             CASE
+               WHEN p.tax_identifier IS NULL THEN NULL
+               ELSE concat_ws(':',p.tax_country_code,p.tax_identifier)
+             END
+        INTO _operator_name,_operator_tax_identifier
+      FROM public.inspect_parties p
+      WHERE p.id = NEW.operator_party_id
+        AND p.inspect_organisation_id = NEW.inspect_organisation_id
+        AND p.status = 'active';
+      IF _operator_name IS NULL THEN
+        RAISE EXCEPTION 'Operador inexistente, inactivo ou fora da organização'
+          USING ERRCODE = '23503';
+      END IF;
+      NEW.operator_name_snapshot := _operator_name;
+      NEW.operator_tax_identifier_snapshot := _operator_tax_identifier;
+      NEW.operator_identity_pending_reason := NULL;
+    ELSE
+      NEW.operator_name_snapshot := NULL;
+      NEW.operator_tax_identifier_snapshot := NULL;
+      IF length(btrim(coalesce(NEW.operator_identity_pending_reason,''))) NOT BETWEEN 3 AND 1000 THEN
+        RAISE EXCEPTION 'Justifique porque o operador não está identificado'
+          USING ERRCODE = '22023';
+      END IF;
+    END IF;
+
     NEW.created_by := auth.uid();
     NEW.updated_by := auth.uid();
     RETURN NEW;
