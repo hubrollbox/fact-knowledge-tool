@@ -37,7 +37,7 @@ SELECT id, 'Estabelecimento de teste'
 FROM public.inspect_organisations
 WHERE workspace_id = 'b1000000-0000-4000-8000-000000000001';
 
-SELECT plan(55);
+SELECT plan(59);
 
 -- Only Core owner/admin can bootstrap the first manager.
 SET LOCAL ROLE authenticated;
@@ -430,6 +430,20 @@ SELECT lives_ok(
  'Active manager can assign a dedicated read-only Inspect viewer');
 RESET ROLE;
 
+-- Manager creates catalogue fixtures; the dedicated viewer must be able to
+-- read them without receiving staff or write privileges.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000005',true);
+INSERT INTO public.inspect_food_products(inspect_organisation_id,establishment_id,product_code,name)
+VALUES(current_setting('test.inspect_org_id')::uuid,
+       current_setting('test.inspect_establishment_id')::uuid,
+       'VIEWER-READ-PRODUCT','Produto de teste para leitura Viewer');
+INSERT INTO public.inspect_suppliers(inspect_organisation_id,establishment_id,display_name)
+VALUES(current_setting('test.inspect_org_id')::uuid,
+       current_setting('test.inspect_establishment_id')::uuid,
+       'Fornecedor de teste para leitura Viewer');
+RESET ROLE;
+
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000006',true);
 SELECT ok(private.inspect_can_read_establishment_history(
@@ -449,6 +463,24 @@ SELECT throws_ok(
            current_setting('test.inspect_establishment_id')::uuid,
            'VIEWER-BLOCKED','Viewer não pode escrever') $q$,
  '42501',NULL,'Inspect viewer cannot create operational structure');
+SELECT is((SELECT count(*)::integer FROM public.inspect_food_products
+           WHERE product_code='VIEWER-READ-PRODUCT'),1,
+          'Inspect viewer can read food product catalogue');
+SELECT is((SELECT count(*)::integer FROM public.inspect_suppliers
+           WHERE display_name='Fornecedor de teste para leitura Viewer'),1,
+          'Inspect viewer can read supplier catalogue');
+SELECT throws_ok(
+ $q$ INSERT INTO public.inspect_food_products(inspect_organisation_id,establishment_id,name)
+    VALUES(current_setting('test.inspect_org_id')::uuid,
+           current_setting('test.inspect_establishment_id')::uuid,
+           'Produto bloqueado') $q$,
+ '42501',NULL,'Inspect viewer cannot create food products');
+SELECT throws_ok(
+ $q$ INSERT INTO public.inspect_suppliers(inspect_organisation_id,establishment_id,display_name)
+    VALUES(current_setting('test.inspect_org_id')::uuid,
+           current_setting('test.inspect_establishment_id')::uuid,
+           'Fornecedor bloqueado') $q$,
+ '42501',NULL,'Inspect viewer cannot create suppliers');
 RESET ROLE;
 
 SELECT * FROM finish();
