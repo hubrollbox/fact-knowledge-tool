@@ -201,6 +201,7 @@ Deno.serve(async (req: Request) => {
     const owner = demoUsers.find((item) => item.role === "owner")!;
     const adminAccount = demoUsers.find((item) => item.role === "admin")!;
     const editor = demoUsers.find((item) => item.role === "editor")!;
+    const viewerAccount = demoUsers.find((item) => item.role === "viewer")!;
 
     const { data: workspace, error: workspaceError } = await admin.from("workspaces")
       .select("id,user_id,name").eq("id", workspaceId).eq("user_id", owner.id)
@@ -220,6 +221,7 @@ Deno.serve(async (req: Request) => {
     const ownerActor = await createDemoActor(admin, url, anonKey, owner.email);
     const adminActor = await createDemoActor(admin, url, anonKey, adminAccount.email);
     const editorActor = await createDemoActor(admin, url, anonKey, editor.email);
+    const viewerActor = await createDemoActor(admin, url, anonKey, viewerAccount.email);
     const seed = buildWorksDemoSeed(workspaceId, owner.id, editor.id);
     const counts: Record<string, unknown> = {
       obras: await insertMissing(ownerActor, "obras", seed.obras),
@@ -637,6 +639,27 @@ Deno.serve(async (req: Request) => {
       }
     }
     counts.visitReports = { total: 1, added: reportAdded ? 1 : 0 };
+
+
+    // The Viewer is read-only: verify that the authenticated Viewer session can
+    // read each principal demo surface after all data has been created.
+    const viewerReadChecks = [
+      ["obras", "id"],
+      ["obras_visitas", "id"],
+      ["obras_ocorrencias", "id"],
+      ["obras_acoes", "id"],
+      ["obras_fotos", "id"],
+      ["obras_documentos", "id"],
+      ["obras_formularios_respostas", "id"],
+      ["obras_relatorios_emitidos", "id"],
+    ] as const;
+    for (const [table, column] of viewerReadChecks) {
+      const { data: viewerRow, error: viewerReadError } = await viewerActor.from(table)
+        .select(column).eq("workspace_id", workspaceId).limit(1).maybeSingle();
+      if (viewerReadError) throw new Error("O Demo Viewer não consegue consultar " + table + ": " + viewerReadError.message);
+      if (!viewerRow) throw new Error("O Demo Viewer não encontrou dados de demonstração em " + table + ".");
+    }
+    counts.viewerReadChecks = viewerReadChecks.length;
 
     return json({
       module: "obras",
