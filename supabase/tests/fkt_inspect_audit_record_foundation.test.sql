@@ -29,7 +29,7 @@ VALUES
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000003','editor'),
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000004','viewer');
 
-SELECT plan(30);
+SELECT plan(51);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audits'::regclass),
@@ -387,6 +387,199 @@ SELECT throws_ok(
  '42501',NULL,'Organização suspensa bloqueia nova auditoria'
 );
 RESET ROLE;
+
+-- Internal assignments are the sole route for editor/viewer access to audit records.
+SET LOCAL ROLE postgres;
+UPDATE public.inspect_organisations
+SET status='active'
+WHERE id=current_setting('test.audit_org_a')::uuid;
+RESET ROLE;
+
+SELECT ok(
+  NOT has_table_privilege('authenticated','public.inspect_audit_assignments','INSERT')
+  AND NOT has_table_privilege('authenticated','public.inspect_audit_assignments','UPDATE')
+  AND NOT has_table_privilege('authenticated','public.inspect_audit_assignments','DELETE')
+  AND NOT has_table_privilege('authenticated','public.inspect_audit_assignment_events','INSERT'),
+  'Atribuições e eventos não admitem escrita directa'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT lives_ok(
+ $q$SELECT set_config(
+      'test.audit_assignment_editor',
+      public.inspect_assign_audit_role(
+        current_setting('test.audit_a')::uuid,
+        'c5200000-0000-4000-8000-000000000003',
+        'auditor'
+      )::text,
+      true
+    )$q$,
+ 'Owner atribui editor como auditor'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000003',true);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audits
+  WHERE id=current_setting('test.audit_a')::uuid),
+ 1,'Editor consulta auditoria atribuída'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audits
+  WHERE title='Auditoria criada por admin'),
+ 0,'Editor não consulta outra auditoria sem atribuição'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audit_assignments
+  WHERE id=current_setting('test.audit_assignment_editor')::uuid),
+ 1,'Editor consulta a sua própria atribuição'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT throws_ok(
+ $q$SELECT public.inspect_assign_audit_role(
+      current_setting('test.audit_a')::uuid,
+      'c5200000-0000-4000-8000-000000000004',
+      'observer',
+      now()-interval '2 days',
+      now()-interval '1 day',
+      NULL
+    )$q$,
+ '22023',NULL,'Atribuição já expirada é rejeitada'
+);
+SELECT lives_ok(
+ $q$SELECT set_config(
+      'test.audit_assignment_viewer',
+      public.inspect_assign_audit_role(
+        current_setting('test.audit_a')::uuid,
+        'c5200000-0000-4000-8000-000000000004',
+        'observer'
+      )::text,
+      true
+    )$q$,
+ 'Owner atribui viewer como observer'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000004',true);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audits
+  WHERE id=current_setting('test.audit_a')::uuid),
+ 1,'Viewer consulta auditoria atribuída em modo read-only'
+);
+WITH changed AS (
+ UPDATE public.inspect_audits SET title='Alteração viewer'
+ WHERE id=current_setting('test.audit_a')::uuid RETURNING id
+)
+SELECT is((SELECT count(*)::integer FROM changed),0,'Viewer não altera metadados da auditoria');
+SELECT throws_ok(
+ $q$SELECT public.inspect_assign_audit_role(
+      current_setting('test.audit_a')::uuid,
+      'c5200000-0000-4000-8000-000000000003',
+      'auditor'
+    )$q$,
+ '42501',NULL,'Viewer não gere atribuições'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT throws_ok(
+ $q$SELECT public.inspect_assign_audit_role(
+      current_setting('test.audit_a')::uuid,
+      'c5200000-0000-4000-8000-000000000004',
+      'auditor'
+    )$q$,
+ '42501',NULL,'Core viewer só pode receber função observer'
+);
+SELECT throws_ok(
+ $q$SELECT public.inspect_assign_audit_role(
+      current_setting('test.audit_a')::uuid,
+      'c5200000-0000-4000-8000-000000000005',
+      'observer'
+    )$q$,
+ '42501',NULL,'Utilizador externo sem membership Core não pode receber atribuição interna'
+);
+SELECT lives_ok(
+ $q$SELECT public.inspect_revoke_audit_assignment(
+      current_setting('test.audit_assignment_editor')::uuid,
+      'Fim da participação na auditoria'
+    )$q$,
+ 'Owner revoga atribuição do editor'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000003',true);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audits
+  WHERE id=current_setting('test.audit_a')::uuid),
+ 0,'Revogação corta imediatamente o acesso do editor'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audit_assignment_events
+  WHERE assignment_id=current_setting('test.audit_assignment_editor')::uuid),
+ 2,'Editor consulta histórico próprio da atribuição, incluindo revogação'
+);
+RESET ROLE;
+
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audit_assignment_events
+  WHERE audit_id=current_setting('test.audit_a')::uuid),
+ 3,'Histórico regista atribuição auditor, atribuição observer e revogação'
+);
+
+-- A suspension blocks operational access, but management retains history and may revoke.
+SET LOCAL ROLE postgres;
+UPDATE public.inspect_organisations
+SET status='suspended'
+WHERE id=current_setting('test.audit_org_a')::uuid;
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000004',true);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audits
+  WHERE id=current_setting('test.audit_a')::uuid),
+ 0,'Viewer perde acesso operacional quando a organização está suspensa'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audits
+  WHERE id=current_setting('test.audit_a')::uuid),
+ 1,'Owner mantém consulta histórica após suspensão'
+);
+SELECT lives_ok(
+ $q$SELECT public.inspect_revoke_audit_assignment(
+      current_setting('test.audit_assignment_viewer')::uuid,
+      'Revogação de acesso durante suspensão'
+    )$q$,
+ 'Owner pode revogar/offboard durante suspensão'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000004',true);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audits
+  WHERE id=current_setting('test.audit_a')::uuid),
+ 0,'Revogação durante suspensão mantém o viewer sem acesso'
+);
+RESET ROLE;
+
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audit_assignment_events
+  WHERE audit_id=current_setting('test.audit_a')::uuid),
+ 4,'Histórico append-only inclui revogação durante suspensão'
+);
 
 SELECT * FROM finish();
 ROLLBACK;
