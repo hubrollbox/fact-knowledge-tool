@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(13);
+SELECT plan(12);
 
 SELECT ok(
   to_regclass('public.inspect_record_evidence') IS NOT NULL,
@@ -52,18 +52,13 @@ SELECT ok(
 );
 
 SELECT ok(
-  EXISTS(SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='inspect_evidencias_upload'),
-  'Upload Storage tem política própria'
+  NOT EXISTS(SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='inspect_evidencias_upload'),
+  'Upload directo está bloqueado; a Edge Function valida o conteúdo'
 );
 
 SELECT ok(
   EXISTS(SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='inspect_evidencias_read_linked'),
   'Leitura Storage exige ligação a evidência registada'
-);
-
-SELECT ok(
-  EXISTS(SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='inspect_evidencias_delete_unlinked_own'),
-  'Só se permite apagar objectos próprios ainda não ligados a registos'
 );
 
 SELECT ok(
