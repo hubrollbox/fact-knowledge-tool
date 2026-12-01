@@ -10,7 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 type DemoCredential = { email: string; role: string; password: string };
 type ProvisionResult = { workspace: { id: string; name: string; module: string }; credentials: DemoCredential[]; warning: string };
-type SeedResult = { module: string; phase: number; counts: Record<string, { total: number; added: number; already_present: number }>; idempotent: boolean; note: string };
+type SeedResult = { module: string; phase: number; counts: Record<string, { total: number; added: number; already_present: number }>; idempotent: boolean; note?: string; audit?: string; omitted?: string[] };
 
 export default function DemoUsers() {
   const [result, setResult] = useState<ProvisionResult | null>(null);
@@ -182,7 +182,13 @@ export default function DemoUsers() {
                       </div>
                     ))}
                   </div>
-                  <p className="text-sm text-muted-foreground">{inspectSeedResult.note ?? "Seed Inspect fase 1 concluído. Consulta os campos omitidos e os limites de auditoria na resposta da função."}</p>
+                  {inspectSeedResult.audit && <p className="text-sm text-muted-foreground">{inspectSeedResult.audit}</p>}
+                  {inspectSeedResult.note && <p className="text-sm text-muted-foreground">{inspectSeedResult.note}</p>}
+                  {inspectSeedResult.omitted && (
+                    <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                      {inspectSeedResult.omitted.map((item) => <li key={item}>{item}</li>)}
+                    </ul>
+                  )}
                 </div>
               )}
             </CardContent>
