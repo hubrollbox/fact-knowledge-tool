@@ -402,9 +402,6 @@ Deno.serve(async (req: Request) => {
     const fridgeArea = seed.areas.find((row) =>
       row.establishment_id === primaryEstablishment.id && row.code === "FRI"
     )!;
-    const fridgeEquipment = seed.equipment.find((row) =>
-      row.establishment_id === primaryEstablishment.id && row.code === "FR-01"
-    )!;
     const planCode = "DEMO-HACCP-001";
     let { data: plan, error: planReadError } = await ownerActor.from("inspect_food_safety_plans")
       .select("id,status").eq("establishment_id", primaryEstablishment.id)
@@ -438,24 +435,37 @@ Deno.serve(async (req: Request) => {
       .select("id,status,valid_from").eq("id", versionId).single();
     if (currentVersionError) throw currentVersionError;
 
-    if (currentVersion.status === "draft") {
-      const processId = "f7310000-0000-4000-8000-000000000001";
-      const stepId = "f7320000-0000-4000-8000-000000000001";
-      const hazardId = "f7330000-0000-4000-8000-000000000001";
-      const measureId = "f7340000-0000-4000-8000-000000000001";
-      const parameterId = "f7350000-0000-4000-8000-000000000001";
-      await insertById(ownerActor, "inspect_processes", {
-        id: processId, inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
+    const haccpWasDraft = currentVersion.status === "draft";
+    if (haccpWasDraft) {
+      await insertNatural(ownerActor, "inspect_processes", {
+        plan_version_id: versionId, code: "REC",
+      }, {
+        inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
         plan_id: planId, plan_version_id: versionId, code: "REC", name: "Recepção de matérias-primas",
         description: "Etapa fictícia de recepção e conferência para demonstração.", sequence_no: 1, status: "active",
       }, ["inspect_organisation_id","establishment_id","plan_id","plan_version_id","code","name","description","sequence_no","status"]);
-      await insertById(ownerActor, "inspect_process_steps", {
-        id: stepId, inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
+      const { data: processRow, error: processReadError } = await ownerActor.from("inspect_processes")
+        .select("id").eq("plan_version_id", versionId).eq("code", "REC").single();
+      if (processReadError) throw processReadError;
+      const processId = String(processRow.id);
+
+      await insertNatural(ownerActor, "inspect_process_steps", {
+        plan_version_id: versionId, step_code: "REC-01",
+      }, {
+        inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
         plan_id: planId, plan_version_id: versionId, process_id: processId, step_code: "REC-01",
         name: "Verificação visual da embalagem", description: "Exemplo fictício de etapa; validar o fluxo real no estabelecimento.", sequence_no: 1,
       }, ["inspect_organisation_id","establishment_id","plan_id","plan_version_id","process_id","step_code","name","description","sequence_no"]);
-      await insertById(ownerActor, "inspect_hazards", {
-        id: hazardId, inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
+      const { data: stepRow, error: stepReadError } = await ownerActor.from("inspect_process_steps")
+        .select("id").eq("plan_version_id", versionId).eq("step_code", "REC-01").single();
+      if (stepReadError) throw stepReadError;
+      const stepId = String(stepRow.id);
+
+      await insertNatural(ownerActor, "inspect_hazards", {
+        plan_version_id: versionId, process_step_id: stepId,
+        description: "Possível presença de fragmentos de embalagem no produto recebido (cenário fictício).",
+      }, {
+        inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
         plan_id: planId, plan_version_id: versionId, process_step_id: stepId, hazard_category: "physical",
         description: "Possível presença de fragmentos de embalagem no produto recebido (cenário fictício).",
         cause: "Dano hipotético da embalagem durante transporte ou manuseamento.",
@@ -465,22 +475,42 @@ Deno.serve(async (req: Request) => {
         significance_decision: "significant",
         decision_justification: "Classificação escolhida apenas para demonstrar o fluxo e não representa uma avaliação real.",
       }, ["inspect_organisation_id","establishment_id","plan_id","plan_version_id","process_step_id","hazard_category","description","cause","severity_basis","likelihood_basis","risk_assessment","significance_decision","decision_justification"]);
-      await insertById(ownerActor, "inspect_control_measures", {
-        id: measureId, inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
+      const { data: hazardRow, error: hazardReadError } = await ownerActor.from("inspect_hazards")
+        .select("id").eq("plan_version_id", versionId).eq("process_step_id", stepId)
+        .eq("description", "Possível presença de fragmentos de embalagem no produto recebido (cenário fictício).").single();
+      if (hazardReadError) throw hazardReadError;
+      const hazardId = String(hazardRow.id);
+
+      await insertNatural(ownerActor, "inspect_control_measures", {
+        plan_version_id: versionId, hazard_id: hazardId,
+      }, {
+        inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
         plan_id: planId, plan_version_id: versionId, hazard_id: hazardId, measure_type: "operational_prerequisite",
         description: "Conferência visual da integridade da embalagem — exemplo de demonstração.",
         responsible_role: "Responsável pela recepção (papel fictício).",
         verification_method: "Registo demonstrativo da observação; método real a definir e validar pelo operador.",
         corrective_reference: "Exemplo: separar o produto e encaminhar a decisão para o responsável; procedimento real por validar.",
       }, ["inspect_organisation_id","establishment_id","plan_id","plan_version_id","hazard_id","measure_type","description","responsible_role","verification_method","corrective_reference"]);
-      await insertById(ownerActor, "inspect_control_parameters", {
-        id: parameterId, inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
+      const { data: measureRow, error: measureReadError } = await ownerActor.from("inspect_control_measures")
+        .select("id").eq("plan_version_id", versionId).eq("hazard_id", hazardId).single();
+      if (measureReadError) throw measureReadError;
+      const measureId = String(measureRow.id);
+
+      await insertNatural(ownerActor, "inspect_control_parameters", {
+        plan_version_id: versionId, parameter_code: "EMB-VIS",
+      }, {
+        inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
         plan_id: planId, plan_version_id: versionId, control_measure_id: measureId,
         parameter_code: "EMB-VIS", parameter_name: "Integridade visual da embalagem (demo)",
         comparison_operator: "text_equals", text_value: "Conforme", limit_class: "internal",
         source_reference: "Valor textual fictício para demonstração; não é limite legal nem validação técnica.",
         applicability: "Apenas ao cenário de demonstração FKT.",
       }, ["inspect_organisation_id","establishment_id","plan_id","plan_version_id","control_measure_id","parameter_code","parameter_name","comparison_operator","text_value","limit_class","source_reference","applicability"]);
+      const { data: parameterRow, error: parameterReadError } = await ownerActor.from("inspect_control_parameters")
+        .select("id").eq("plan_version_id", versionId).eq("parameter_code", "EMB-VIS").single();
+      if (parameterReadError) throw parameterReadError;
+      const parameterId = String(parameterRow.id);
+
       if (currentVersion.valid_from === null) {
         const { error: validFromError } = await ownerActor.from("inspect_food_safety_plan_versions")
           .update({ valid_from: new Date().toISOString() }).eq("id", versionId).is("valid_from", null);
@@ -489,6 +519,9 @@ Deno.serve(async (req: Request) => {
       const { error: submitError } = await ownerActor.rpc("inspect_submit_haccp_version", { _version_id: versionId });
       if (submitError) throw submitError;
       currentVersion.status = "in_review";
+
+      // Keep the IDs in scope for the operational records below.
+      void parameterId;
     }
     if (currentVersion.status === "in_review") {
       const { error: publishError } = await adminActor.rpc("inspect_approve_publish_haccp_version", { _version_id: versionId });
@@ -498,37 +531,46 @@ Deno.serve(async (req: Request) => {
       .select("status").eq("id", versionId).single();
     if (publishedReadError) throw publishedReadError;
     if (publishedVersion.status !== "published") throw new Error("O plano HACCP Demo não ficou publicado; a fase operacional foi interrompida.");
-    counts.haccp = count(1, currentVersion.status === "draft" ? 1 : 0);
+    counts.haccp = count(1, haccpWasDraft ? 1 : 0);
 
-    // 6. Monitoring control and one assigned demonstration task. The textual
-    // parameter is explicitly internal and fictitious, not a food-safety limit.
-    const monitoringControlId = "f7360000-0000-4000-8000-000000000001";
+    // Resolve the published plan's operational measure and parameter.
+    const { data: measureForControl, error: measureForControlError } = await adminActor.from("inspect_control_measures")
+      .select("id").eq("plan_version_id", versionId)
+      .eq("description", "Conferência visual da integridade da embalagem — exemplo de demonstração.").single();
+    if (measureForControlError) throw measureForControlError;
+    const { data: parameterForControl, error: parameterForControlError } = await adminActor.from("inspect_control_parameters")
+      .select("id").eq("plan_version_id", versionId).eq("parameter_code", "EMB-VIS").single();
+    if (parameterForControlError) throw parameterForControlError;
+
+    // 6. Monitoring control and one assigned demonstration task.
     const { data: monitoringControl, error: monitoringControlReadError } = await adminActor.from("inspect_monitoring_controls")
-      .select("id,first_due_at").eq("id", monitoringControlId).maybeSingle();
+      .select("id,first_due_at").eq("plan_version_id", versionId).eq("control_code", "DEMO-EMB-01").maybeSingle();
     if (monitoringControlReadError) throw monitoringControlReadError;
     if (!monitoringControl) {
-      const firstDueAt = new Date(Date.now() - 5 * 60_000).toISOString();
-      await insertById(adminActor, "inspect_monitoring_controls", {
-        id: monitoringControlId, inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
-        plan_id: planId, plan_version_id: versionId, control_measure_id: "f7340000-0000-4000-8000-000000000001",
-        control_parameter_id: "f7350000-0000-4000-8000-000000000001",
-        area_id: receptionArea.id, equipment_id: null, control_code: "DEMO-EMB-01",
-        title: "Conferência visual de embalagem (demo)",
+      await insertNatural(adminActor, "inspect_monitoring_controls", {
+        plan_version_id: versionId, control_code: "DEMO-EMB-01",
+      }, {
+        inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
+        plan_id: planId, plan_version_id: versionId, control_measure_id: measureForControl.id,
+        control_parameter_id: parameterForControl.id, area_id: receptionArea.id, equipment_id: null,
+        control_code: "DEMO-EMB-01", title: "Conferência visual de embalagem (demo)",
         method: "Registo textual fictício para demonstrar a tarefa; não constitui procedimento validado.",
-        frequency_value: 1, frequency_unit: "day", first_due_at: firstDueAt, due_window_minutes: 720, is_active: true,
-      }, ["inspect_organisation_id","establishment_id","plan_id","plan_version_id","control_measure_id","control_parameter_id","area_id","equipment_id","control_code","title","method","frequency_value","frequency_unit","due_window_minutes","is_active"]);
+        frequency_value: 1, frequency_unit: "day",
+        first_due_at: new Date(Date.now() - 5 * 60_000).toISOString(),
+        due_window_minutes: 720,
+      }, ["inspect_organisation_id","establishment_id","plan_id","plan_version_id","control_measure_id","control_parameter_id","area_id","equipment_id","control_code","title","method","frequency_value","frequency_unit","due_window_minutes"]);
     }
     const { data: monitoringConfig, error: monitoringConfigError } = await adminActor.from("inspect_monitoring_controls")
-      .select("first_due_at").eq("id", monitoringControlId).single();
+      .select("id,first_due_at").eq("plan_version_id", versionId).eq("control_code", "DEMO-EMB-01").single();
     if (monitoringConfigError) throw monitoringConfigError;
     await insertNatural(adminActor, "inspect_monitoring_assignments", {
-      monitoring_control_id: monitoringControlId, user_id: editor.id,
+      monitoring_control_id: monitoringConfig.id, user_id: editor.id,
     }, {
       inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
-      monitoring_control_id: monitoringControlId, user_id: editor.id,
+      monitoring_control_id: monitoringConfig.id, user_id: editor.id,
     }, ["inspect_organisation_id","establishment_id","monitoring_control_id","user_id"]);
     const { data: monitoringTasksBefore, error: monitoringTasksReadError } = await adminActor.from("inspect_monitoring_tasks")
-      .select("id,status,scheduled_for").eq("monitoring_control_id", monitoringControlId).order("scheduled_for", { ascending: true });
+      .select("id,status,scheduled_for").eq("monitoring_control_id", monitoringConfig.id).order("scheduled_for", { ascending: true });
     if (monitoringTasksReadError) throw monitoringTasksReadError;
     if (!monitoringTasksBefore?.length) {
       const firstDue = new Date(String(monitoringConfig.first_due_at));
@@ -540,7 +582,7 @@ Deno.serve(async (req: Request) => {
       if (generateMonitoringError) throw generateMonitoringError;
     }
     const { data: monitoringTasks, error: monitoringTasksError } = await adminActor.from("inspect_monitoring_tasks")
-      .select("id,status").eq("monitoring_control_id", monitoringControlId).order("scheduled_for", { ascending: true }).limit(1);
+      .select("id,status").eq("monitoring_control_id", monitoringConfig.id).order("scheduled_for", { ascending: true }).limit(1);
     if (monitoringTasksError) throw monitoringTasksError;
     const monitoringTask = monitoringTasks?.[0];
     if (!monitoringTask) throw new Error("A tarefa de monitorização Demo não foi gerada.");
@@ -554,35 +596,36 @@ Deno.serve(async (req: Request) => {
     }
     counts.monitoring = count(1, monitoringTask.status === "pending" ? 1 : 0);
 
-    // 7. Cleaning/hygiene: one assigned demonstration task and append-only
-    // record. No real chemical, dilution, contact time or sanitation procedure
-    // is invented in this seed.
-    const cleaningPlanId = "f7370000-0000-4000-8000-000000000001";
+    // 7. Cleaning/hygiene. No chemical, dilution, contact time or sanitation
+    // procedure is invented in this demonstration.
     const { data: cleaningPlan, error: cleaningPlanReadError } = await adminActor.from("inspect_cleaning_plans")
-      .select("id,first_due_at").eq("id", cleaningPlanId).maybeSingle();
+      .select("id,first_due_at").eq("plan_version_id", versionId).eq("code", "DEMO-HIG-01").maybeSingle();
     if (cleaningPlanReadError) throw cleaningPlanReadError;
     if (!cleaningPlan) {
-      await insertById(adminActor, "inspect_cleaning_plans", {
-        id: cleaningPlanId, inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
+      await insertNatural(adminActor, "inspect_cleaning_plans", {
+        plan_version_id: versionId, code: "DEMO-HIG-01",
+      }, {
+        inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
         plan_id: planId, plan_version_id: versionId, area_id: fridgeArea.id, equipment_id: null,
         code: "DEMO-HIG-01", name: "Verificação de higienização — área fria (demo)",
         method: "Exemplo fictício de registo. O método real, produtos, concentração e tempo devem ser definidos pelo estabelecimento.",
         products_description: "Não especificado no cenário; não representa produto aprovado.",
-        frequency_value: 1, frequency_unit: "day", first_due_at: new Date(Date.now() - 5 * 60_000).toISOString(),
-        due_window_minutes: 720, is_active: true,
-      }, ["inspect_organisation_id","establishment_id","plan_id","plan_version_id","area_id","equipment_id","code","name","method","products_description","frequency_value","frequency_unit","due_window_minutes","is_active"]);
+        frequency_value: 1, frequency_unit: "day",
+        first_due_at: new Date(Date.now() - 5 * 60_000).toISOString(),
+        due_window_minutes: 720,
+      }, ["inspect_organisation_id","establishment_id","plan_id","plan_version_id","area_id","equipment_id","code","name","method","products_description","frequency_value","frequency_unit","due_window_minutes"]);
     }
     const { data: cleaningConfig, error: cleaningConfigError } = await adminActor.from("inspect_cleaning_plans")
-      .select("first_due_at").eq("id", cleaningPlanId).single();
+      .select("id,first_due_at").eq("plan_version_id", versionId).eq("code", "DEMO-HIG-01").single();
     if (cleaningConfigError) throw cleaningConfigError;
     await insertNatural(adminActor, "inspect_cleaning_assignments", {
-      cleaning_plan_id: cleaningPlanId, user_id: editor.id,
+      cleaning_plan_id: cleaningConfig.id, user_id: editor.id,
     }, {
       inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
-      cleaning_plan_id: cleaningPlanId, user_id: editor.id,
+      cleaning_plan_id: cleaningConfig.id, user_id: editor.id,
     }, ["inspect_organisation_id","establishment_id","cleaning_plan_id","user_id"]);
     const { data: cleaningTasksBefore, error: cleaningTasksReadError } = await adminActor.from("inspect_cleaning_tasks")
-      .select("id,status,scheduled_for").eq("cleaning_plan_id", cleaningPlanId).order("scheduled_for", { ascending: true });
+      .select("id,status,scheduled_for").eq("cleaning_plan_id", cleaningConfig.id).order("scheduled_for", { ascending: true });
     if (cleaningTasksReadError) throw cleaningTasksReadError;
     if (!cleaningTasksBefore?.length) {
       const firstDue = new Date(String(cleaningConfig.first_due_at));
@@ -594,7 +637,7 @@ Deno.serve(async (req: Request) => {
       if (generateCleaningError) throw generateCleaningError;
     }
     const { data: cleaningTasks, error: cleaningTasksError } = await adminActor.from("inspect_cleaning_tasks")
-      .select("id,status").eq("cleaning_plan_id", cleaningPlanId).order("scheduled_for", { ascending: true }).limit(1);
+      .select("id,status").eq("cleaning_plan_id", cleaningConfig.id).order("scheduled_for", { ascending: true }).limit(1);
     if (cleaningTasksError) throw cleaningTasksError;
     const cleaningTask = cleaningTasks?.[0];
     if (!cleaningTask) throw new Error("A tarefa de higienização Demo não foi gerada.");
@@ -613,29 +656,36 @@ Deno.serve(async (req: Request) => {
     // 8. Receiving, supplier-lot registration and lot transformation use the
     // audited RPCs. Fixed demonstration dates and explicit notes avoid
     // implying real food deliveries, stock movements or shelf-life advice.
-    const receiptId = "f7380000-0000-4000-8000-000000000001";
-    const receiptItemId = "f7390000-0000-4000-8000-000000000001";
     const demoReceivedAt = "2026-12-01T10:00:00.000Z";
-    await insertById(adminActor, "inspect_receipts", {
-      id: receiptId, inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
+    await insertNatural(adminActor, "inspect_receipts", {
+      establishment_id: primaryEstablishment.id, delivery_reference: "GUIA-DEMO-001",
+    }, {
+      inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
       supplier_id: seed.suppliers[0].id, received_at: demoReceivedAt,
       delivery_reference: "GUIA-DEMO-001",
       notes: "Recepção inteiramente fictícia para demonstração; não corresponde a entrega real.",
     }, ["inspect_organisation_id","establishment_id","supplier_id","received_at","delivery_reference","notes"]);
-    await insertById(adminActor, "inspect_receipt_items", {
-      id: receiptItemId, inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
+    const { data: receipt, error: receiptReadError } = await adminActor.from("inspect_receipts")
+      .select("id,overall_status").eq("establishment_id", primaryEstablishment.id)
+      .eq("delivery_reference", "GUIA-DEMO-001").single();
+    if (receiptReadError) throw receiptReadError;
+    const receiptId = String(receipt.id);
+    await insertNatural(adminActor, "inspect_receipt_items", {
+      receipt_id: receiptId, food_product_id: seed.foodProducts[0].id,
+    }, {
+      inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
       receipt_id: receiptId, food_product_id: seed.foodProducts[0].id,
       quantity: 5, unit_code: "kg", temperature_value: null, temperature_unit: null,
       condition_status: "accepted", rejection_reason: null, evidence_reference: "EVID-DEMO-001",
       notes: "Aceitação fictícia; não constitui avaliação de segurança alimentar.",
     }, ["inspect_organisation_id","establishment_id","receipt_id","food_product_id","quantity","unit_code","temperature_value","temperature_unit","condition_status","rejection_reason","evidence_reference","notes"]);
-    const { data: receiptStatus, error: receiptReadError } = await adminActor.from("inspect_receipts")
-      .select("overall_status").eq("id", receiptId).single();
-    if (receiptReadError) throw receiptReadError;
-    if (receiptStatus.overall_status === "pending_review") {
+    const { data: receiptItem, error: receiptItemReadError } = await adminActor.from("inspect_receipt_items")
+      .select("id").eq("receipt_id", receiptId).eq("food_product_id", seed.foodProducts[0].id).single();
+    if (receiptItemReadError) throw receiptItemReadError;
+    if (receipt.overall_status === "pending_review") {
       const { error: finalizeReceiptError } = await adminActor.rpc("inspect_finalize_receipt", { _receipt_id: receiptId });
       if (finalizeReceiptError) throw finalizeReceiptError;
-    } else if (receiptStatus.overall_status !== "accepted") {
+    } else if (receipt.overall_status !== "accepted") {
       throw new Error("A recepção Demo existente tem estado divergente; não foi alterada.");
     }
     const supplierLotCode = "DEMO-SUP-LOT-001";
@@ -646,7 +696,7 @@ Deno.serve(async (req: Request) => {
     let supplierLotId = supplierLot?.id as string | undefined;
     if (!supplierLotId) {
       const { data: createdLot, error: createLotError } = await adminActor.rpc("inspect_register_supplier_lot", {
-        _receipt_item_id: receiptItemId, _internal_lot_code: supplierLotCode,
+        _receipt_item_id: receiptItem.id, _internal_lot_code: supplierLotCode,
         _supplier_lot_code: "FORN-DEMO-LOTE-001", _expiry_date: "2026-12-07",
         _quantity: 5, _unit_code: "kg",
         _notes: "Lote fictício para demonstração; validade ilustrativa, não usar como referência real.",
@@ -676,14 +726,16 @@ Deno.serve(async (req: Request) => {
     } else if (transformedLot.food_product_id !== seed.foodProducts[2].id || transformedLot.origin_type !== "transformation") {
       throw new Error("O lote transformado Demo existente tem dados divergentes; não foi alterado.");
     }
-    counts.receiving = count(1, receiptStatus.overall_status === "pending_review" ? 1 : 0);
+    counts.receiving = count(1, receipt.overall_status === "pending_review" ? 1 : 0);
     counts.supplierLot = count(1, supplierLot ? 0 : 1);
     counts.transformation = count(1, transformedLot ? 0 : 1);
+
 
     return json({
       module: "inspect",
       phase: 2,
       counts,
+      operationalDemo: true,
       operationalDemo: true,
       idempotent: true,
       audit: "Todos os inserts foram executados com sessões Demo reais; created_by/updated_by/granted_by são derivados de auth.uid().",
