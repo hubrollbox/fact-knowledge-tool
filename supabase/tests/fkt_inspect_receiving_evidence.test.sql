@@ -4,12 +4,18 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(8);
+SELECT plan(9);
 
 SELECT ok(
   EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='inspect_record_evidence' AND column_name='receipt_id')
   AND EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='inspect_record_evidence' AND column_name='receipt_item_id'),
   'Tabela comum inclui ligações tipadas a recepção e artigo'
+);
+
+SELECT ok(
+  (SELECT pg_get_constraintdef(oid) LIKE '%receipt_item%'
+   FROM pg_constraint WHERE conrelid='public.inspect_record_evidence'::regclass AND conname='inspect_record_evidence_record_kind_check'),
+  'Discriminador de origem admite recepção e artigo'
 );
 
 SELECT ok(
