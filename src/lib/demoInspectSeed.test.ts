@@ -19,7 +19,7 @@ describe("buildInspectDemoSeed", () => {
     expect(first.clients).toHaveLength(1);
     expect(first.establishments).toHaveLength(1);
     expect(first.clientEstablishments).toHaveLength(1);
-    expect(first.memberships).toHaveLength(4);
+    expect(first.managerBootstrap).toHaveLength(1);\n    expect(first.teamMemberships).toHaveLength(3);
     expect(first.areas).toHaveLength(5);
     expect(first.equipment).toHaveLength(3);
     expect(first.suppliers).toHaveLength(1);
@@ -30,7 +30,7 @@ describe("buildInspectDemoSeed", () => {
     const seed = buildInspectDemoSeed(workspaceId, users);
     const rows = [
       ...seed.organisations, ...seed.parties, ...seed.clients,
-      ...seed.establishments, ...seed.clientEstablishments, ...seed.memberships,
+      ...seed.establishments, ...seed.clientEstablishments, ...seed.managerBootstrap, ...seed.teamMemberships,
       ...seed.areas, ...seed.equipment, ...seed.suppliers, ...seed.foodProducts,
     ];
     expect(new Set(rows.map(row => row.id)).size).toBe(rows.length);
@@ -43,7 +43,7 @@ describe("buildInspectDemoSeed", () => {
     expect(seed.establishments[0].operator_party_id).toBe(seed.parties.find(row => row.display_name === "Operador Alimentar Demo")?.id);
     expect(seed.clientEstablishments[0].client_id).toBe(seed.clients[0].id);
     expect(seed.clientEstablishments[0].establishment_id).toBe(establishmentId);
-    expect(seed.memberships.every(row => row.establishment_id === establishmentId)).toBe(true);
+    expect([...seed.managerBootstrap, ...seed.teamMemberships].every(row => row.establishment_id === establishmentId)).toBe(true);
     expect(seed.areas.every(row => row.establishment_id === establishmentId)).toBe(true);
     expect(seed.equipment.every(row => row.establishment_id === establishmentId &&
       seed.areas.some(area => area.id === row.area_id))).toBe(true);
