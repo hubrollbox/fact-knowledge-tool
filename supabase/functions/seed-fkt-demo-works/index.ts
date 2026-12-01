@@ -588,11 +588,14 @@ Deno.serve(async (req: Request) => {
     let responseAdded = false;
     let responseId = existingResponse?.id as string | undefined;
     if (!responseId) {
-      const { data: createdResponse, error: createResponseError } = await editorActor.rpc("criar_obras_formulario_resposta", {
+      const { error: createResponseError } = await editorActor.rpc("criar_obras_formulario_resposta", {
         p_formulario_id: formId, p_obra_id: primaryObra.id, p_visita_id: demoVisit.id, p_ocorrencia_id: null,
       });
       if (createResponseError) throw createResponseError;
-      responseId = String((createdResponse as Record<string, unknown>).id);
+      const { data: createdResponse, error: createdResponseReadError } = await editorActor.from("obras_formularios_respostas")
+        .select("id").eq("formulario_id", formId).eq("visita_id", demoVisit.id).is("ocorrencia_id", null).single();
+      if (createdResponseReadError) throw createdResponseReadError;
+      responseId = String(createdResponse.id);
       responseAdded = true;
     }
     const { data: responseRecord, error: responseRecordError } = await editorActor.from("obras_formularios_respostas")
