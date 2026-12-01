@@ -27,7 +27,7 @@ Todas as tabelas incluem id UUID com geração na BD, inspect_organisation_id ob
 | status | text | active, archived |
 | updated_at | timestamptz | Actualizado por trigger |
 
-Constraints: UNIQUE(id, inspect_organisation_id); UNIQUE( inspect_organisation_id, lower(btrim(code)) ); nome entre 2 e 160 caracteres; não apagar fisicamente, arquivar.
+Constraints: UNIQUE(id, inspect_organisation_id); índice único por expressão em (inspect_organisation_id, lower(btrim(code))) — deve ser criado com CREATE UNIQUE INDEX, não como constraint UNIQUE; nome entre 2 e 160 caracteres; não apagar fisicamente, arquivar.
 
 ### 2.2 inspect_audit_template_versions
 
@@ -37,11 +37,11 @@ Constraints: UNIQUE(id, inspect_organisation_id); UNIQUE( inspect_organisation_i
 | version_number | integer | Inteiro positivo, sequencial por template |
 | status | text | draft, in_review, published, retired |
 | change_summary | text | Obrigatório a partir da versão 2 |
-| published_at / published_by | timestamptz / uuid | Nulos até publicação; actor Auth |
-| retired_at / retired_by | timestamptz / uuid | Nulos até retirada |
+| published_at / published_by | timestamptz / uuid | Nulos até publicação; published_by referencia auth.users(id) |
+| retired_at / retired_by | timestamptz / uuid | Nulos até retirada; retired_by referencia auth.users(id) |
 | content_hash | text | SHA-256 do snapshot canónico, preenchido na publicação |
 
-Constraints: UNIQUE(id, inspect_organisation_id); UNIQUE(template_id, version_number); FK composta para template e organização; version_number > 0; estado published exige data, actor e hash; estados não publicados não podem ter metadados de publicação. Uma versão publicada não é editável nem eliminável; retirada é transição auditada, sem reescrita do conteúdo. Concorrência na criação da versão seguinte resolve-se por transacção/lock do template e constraint única, não por cálculo no browser.
+Constraints: UNIQUE(id, inspect_organisation_id); UNIQUE(template_id, version_number); FK composta para template e organização; version_number > 0; estado published exige data, actor e hash; estados não publicados não podem ter metadados de publicação; retired exige retired_at e retired_by, e os restantes estados não os podem ter. Uma versão publicada não é editável nem eliminável; retirada é transição auditada, sem reescrita do conteúdo. Concorrência na criação da versão seguinte resolve-se por transacção/lock do template e constraint única, não por cálculo no browser.
 
 ### 2.3 inspect_audit_sections
 
@@ -107,7 +107,7 @@ Regras obrigatórias:
 - GRANT SELECT a authenticated nas quatro tabelas; INSERT/UPDATE apenas nas colunas editáveis e apenas após RLS.
 - Não conceder DELETE directo.
 - Cada policy verifica a organização através da relação da tabela até inspect_organisations e o helper Core correspondente.
-- Policies de escrita das secções/critério exigem que a versão-pai esteja em draft; trigger/servidor bloqueia alterações após publicação, inclusive por RPCs futuras.
+- Policies de escrita das secções/critério exigem que a versão-pai esteja em draft; trigger de imutabilidade bloqueia alterações de versão publicada/retirada e alterações às secções/critério cuja versão-pai não esteja em draft, inclusive por RPCs futuras. A transição para published/retired só ocorre por RPC transaccional que define os metadados de actor/data/hash.
 - Externos não têm acesso a templates nem versões por concessão de auditoria. A projecção externa só é criada nas fases de submissão/publicação.
 - Não usar service_role para simular actor nos testes.
 
