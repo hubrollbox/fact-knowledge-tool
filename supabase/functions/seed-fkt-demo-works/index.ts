@@ -698,7 +698,7 @@ Deno.serve(async (req: Request) => {
           if (createMeasurementError) throw createMeasurementError;
           measurementId = String(createdMeasurement);
           measurementAdded = true;
-        } else if (existingMeasurement.created_by !== owner.id || existingMeasurement.observacao !== measurementObservation) {
+        } else if (!existingMeasurement || existingMeasurement.created_by !== owner.id || existingMeasurement.observacao !== measurementObservation) {
           throw new Error("A medição Demo existente tem outro autor ou observação; não foi alterada.");
         }
         const { data: measurementLines, error: measurementLinesError } = await ownerActor.from("obras_medicoes_linhas")
@@ -754,7 +754,7 @@ Deno.serve(async (req: Request) => {
           if (createExecutionError) throw createExecutionError;
           executionId = String(createdExecution);
           executionAdded = true;
-        } else if (existingExecution.created_by !== owner.id || existingExecution.observacao !== executionObservation) {
+        } else if (!existingExecution || existingExecution.created_by !== owner.id || existingExecution.observacao !== executionObservation) {
           throw new Error("A execução Demo existente tem outro autor ou observação; não foi alterada.");
         }
         const { data: executionLines, error: executionLinesError } = await ownerActor.from("obras_execucoes_linhas")
