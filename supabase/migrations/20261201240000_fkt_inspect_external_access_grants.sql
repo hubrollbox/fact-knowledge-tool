@@ -235,6 +235,38 @@ AS $function$
 $function$;
 REVOKE ALL ON FUNCTION private.inspect_valid_external_permissions(text[]) FROM PUBLIC,anon,authenticated;
 
+CREATE OR REPLACE FUNCTION private.inspect_is_audit_module_active(_audit_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.inspect_audits a
+    JOIN public.inspect_organisations io ON io.id=a.inspect_organisation_id
+    JOIN public.workspaces w ON w.id=io.workspace_id
+    WHERE a.id=_audit_id
+      AND io.status='active'
+      AND (
+        EXISTS (
+          SELECT 1 FROM public.workspace_modules wm
+          WHERE wm.workspace_id=w.id AND wm.module_slug='inspect' AND wm.is_active=true
+        )
+        OR (
+          w.modulo='inspect'
+          AND NOT EXISTS (
+            SELECT 1 FROM public.workspace_modules wm
+            WHERE wm.workspace_id=w.id AND wm.module_slug='inspect'
+          )
+        )
+      )
+  );
+$function$;
+REVOKE ALL ON FUNCTION private.inspect_is_audit_module_active(uuid) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION private.inspect_is_audit_module_active(uuid) TO authenticated;
+
 -- Entitlement only. Callers must also verify that the requested resource is
 -- part of a published submission/publication before returning external data.
 CREATE OR REPLACE FUNCTION private.inspect_has_active_access_grant(
@@ -262,6 +294,7 @@ AS $function$
         AND a.status IN ('submitted','closed')
         AND io.status='active'
         AND e.status='active'
+        AND private.inspect_is_audit_module_active(_audit_id)
         AND (
           _permission IS NULL
           OR EXISTS (
@@ -312,8 +345,8 @@ BEGIN
     RAISE EXCEPTION 'Sem permissão para convidar utilizadores para esta auditoria'
       USING ERRCODE='42501';
   END IF;
-  IF _audit_status='cancelled' THEN
-    RAISE EXCEPTION 'Não é possível convidar para uma auditoria cancelada'
+  IF _audit_status NOT IN ('in_progress','submitted','closed') THEN
+    RAISE EXCEPTION 'Só é possível convidar durante execução ou após submissão'
       USING ERRCODE='check_violation';
   END IF;
 
@@ -403,8 +436,10 @@ BEGIN
   FROM public.inspect_audits a
   JOIN public.inspect_organisations io ON io.id=a.inspect_organisation_id
   WHERE a.id=_invitation.audit_id;
-  IF _audit_status='cancelled' OR _org_status<>'active' THEN
-    RAISE EXCEPTION 'A auditoria ou organização já não aceita convites'
+  IF _audit_status NOT IN ('in_progress','submitted','closed')
+    OR _org_status<>'active'
+    OR NOT private.inspect_is_audit_module_active(_invitation.audit_id) THEN
+    RAISE EXCEPTION 'A auditoria, organização ou módulo já não aceita convites'
       USING ERRCODE='check_violation';
   END IF;
 
