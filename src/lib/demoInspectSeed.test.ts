@@ -61,8 +61,8 @@ describe("buildInspectDemoSeed", () => {
       [users.adminId, "manager"], [users.adminId, "manager"],
     ]);
     expect(seed.teamMemberships.map(row => [row.user_id, row.role])).toEqual([
-      [users.ownerId, "haccp_responsible"], [users.editorId, "staff"], [users.viewerId, "staff"],
-      [users.ownerId, "haccp_responsible"], [users.editorId, "staff"], [users.viewerId, "staff"],
+      [users.ownerId, "haccp_responsible"], [users.editorId, "staff"], [users.viewerId, "viewer"],
+      [users.ownerId, "haccp_responsible"], [users.editorId, "staff"], [users.viewerId, "viewer"],
     ]);
     expect(new Set([...seed.managerBootstrap, ...seed.teamMemberships].map(row => row.user_id)).size).toBe(4);
     expect(seed.managerBootstrap.every(row => row.user_id !== users.ownerId)).toBe(true);

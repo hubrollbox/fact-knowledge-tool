@@ -37,7 +37,7 @@ SELECT id, 'Estabelecimento de teste'
 FROM public.inspect_organisations
 WHERE workspace_id = 'b1000000-0000-4000-8000-000000000001';
 
-SELECT plan(50);
+SELECT plan(55);
 
 -- Only Core owner/admin can bootstrap the first manager.
 SET LOCAL ROLE authenticated;
@@ -410,5 +410,46 @@ SELECT ok(NOT private.inspect_has_active_establishment_role(
 SELECT is((SELECT count(*)::integer FROM public.inspect_areas),0,
  'Colaborador continua sem acesso operacional depois da reactivação da organização');
 RESET ROLE;
+-- The replacement manager assigns a dedicated Inspect viewer to a
+-- different workspace member. Cache fixture IDs before switching to the
+-- viewer so the negative INSERT test cannot silently insert zero rows.
+SELECT set_config('test.inspect_org_id',
+  (SELECT id::text FROM public.inspect_organisations
+   WHERE workspace_id='b1000000-0000-4000-8000-000000000001'), true);
+SELECT set_config('test.inspect_establishment_id',
+  (SELECT id::text FROM public.inspect_establishments
+   WHERE inspect_organisation_id=current_setting('test.inspect_org_id')::uuid), true);
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000005',true);
+SELECT lives_ok(
+ $q$ INSERT INTO public.inspect_establishment_memberships
+      (inspect_organisation_id,establishment_id,user_id,role)
+    VALUES(current_setting('test.inspect_org_id')::uuid,
+           current_setting('test.inspect_establishment_id')::uuid,
+           'a1000000-0000-4000-8000-000000000006','viewer') $q$,
+ 'Active manager can assign a dedicated read-only Inspect viewer');
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000006',true);
+SELECT ok(private.inspect_can_read_establishment_history(
+ (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),
+ (SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'))),
+ 'Inspect viewer can read establishment history');
+SELECT is((SELECT count(*)::integer FROM public.inspect_areas),1,
+ 'Inspect viewer can read establishment areas');
+SELECT ok(NOT private.inspect_has_active_establishment_role(
+ (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),
+ (SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001')),
+ ARRAY['staff']::text[]),
+ 'Inspect viewer is not granted the staff operational role');
+SELECT throws_ok(
+ $q$ INSERT INTO public.inspect_areas(inspect_organisation_id,establishment_id,code,name)
+    VALUES(current_setting('test.inspect_org_id')::uuid,
+           current_setting('test.inspect_establishment_id')::uuid,
+           'VIEWER-BLOCKED','Viewer não pode escrever') $q$,
+ '42501',NULL,'Inspect viewer cannot create operational structure');
+RESET ROLE;
+
 SELECT * FROM finish();
 ROLLBACK;

@@ -328,6 +328,14 @@ Deno.serve(async (req: Request) => {
     counts.managerMemberships.added += added;
     counts.managerMemberships.already_present = counts.managerMemberships.total - counts.managerMemberships.added;
 
+    const { data: existingViewerMemberships, error: existingViewerMembershipsError } = await ownerActor.from("inspect_establishment_memberships")
+      .select("establishment_id,role,valid_until").eq("user_id", viewer.id)
+      .in("establishment_id", [seed.establishments[0].id, seed.establishments[1].id]).is("valid_until", null);
+    if (existingViewerMembershipsError) throw existingViewerMembershipsError;
+    if ((existingViewerMemberships ?? []).some((row) => row.role !== "viewer")) {
+      throw new Error("O Demo Viewer já tem uma função Inspect com permissões operacionais; não foi alterada automaticamente.");
+    }
+
     added = 0;
     for (const row of seed.teamMemberships) {
       const result = await insertNatural(adminActor, "inspect_establishment_memberships", {
@@ -777,11 +785,46 @@ Deno.serve(async (req: Request) => {
     counts.supplierLot = count(1, supplierLot ? 0 : 1);
     counts.transformation = count(1, transformedLot ? 0 : 1);
 
+    // A Core Viewer has a dedicated Inspect viewer membership: it can read
+    // operational history and lot traceability, but is never assigned staff.
+    const viewerActor = actorClients.get("viewer")!;
+    const viewerReadTables = [
+      "inspect_areas", "inspect_equipment", "inspect_food_products", "inspect_suppliers",
+      "inspect_food_safety_plans", "inspect_monitoring_tasks", "inspect_cleaning_tasks",
+      "inspect_receipts", "inspect_lots", "inspect_lot_transformations", "inspect_lot_openings",
+    ];
+    for (const table of viewerReadTables) {
+      const { data: visibleRow, error: viewerReadError } = await viewerActor.from(table)
+        .select("id").eq("establishment_id", primaryEstablishment.id).limit(1).maybeSingle();
+      if (viewerReadError) throw new Error("O Demo Viewer não consegue consultar " + table + ": " + viewerReadError.message);
+      if (!visibleRow) throw new Error("O Demo Viewer não encontrou dados de demonstração em " + table + ".");
+    }
+    const { data: traceability, error: traceabilityError } = await viewerActor.rpc("inspect_get_lot_traceability", {
+      _lot_id: finalTransformedLot.id,
+    });
+    if (traceabilityError) throw traceabilityError;
+    const trace = traceability as {
+      root_lot?: { id?: string; internal_lot_code?: string };
+      related_lots?: Array<{ id?: string }>;
+      events?: unknown[];
+      receipts?: Array<{ lot_id?: string }>;
+      transformations?: Array<{ output_lot_id?: string }>;
+    };
+    if (!trace.root_lot || trace.root_lot.id !== finalTransformedLot.id ||
+        trace.root_lot.internal_lot_code !== transformedLotCode ||
+        !trace.related_lots?.some((lot) => lot.id === supplierLotId) ||
+        !trace.receipts?.some((receipt) => receipt.lot_id === supplierLotId) ||
+        !trace.transformations?.some((item) => item.output_lot_id === finalTransformedLot.id) ||
+        !trace.events?.length) {
+      throw new Error("O Demo Viewer não recebeu a linhagem completa do lote transformado.");
+    }
+    const viewerValidation = { readChecks: viewerReadTables.length, traceability: true };
 
     return json({
       module: "inspect",
       phase: 2,
       counts,
+      viewerValidation,
       operationalDemo: true,
       idempotent: true,
       audit: "Todos os inserts foram executados com sessões Demo reais; created_by/updated_by/granted_by são derivados de auth.uid().",
