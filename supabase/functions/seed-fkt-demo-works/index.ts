@@ -93,14 +93,11 @@ async function insertMissing(
   const existingIds = new Set((existing ?? []).map((row) => row.id));
   const missing = rows.filter((row) => !existingIds.has(row.id));
   if (missing.length > 0) {
-    const { error } = await admin.from(table).upsert(missing, {
-      onConflict: "id",
-      ignoreDuplicates: true,
-    });
+    const { error } = await actor.from(table).insert(missing);
     if (error) throw error;
   }
 
-  const { data: verified, error: verifyError } = await admin.from(table)
+  const { data: verified, error: verifyError } = await actor.from(table)
     .select(selectedColumns).in("id", ids);
   if (verifyError) throw verifyError;
   if (!hasExpectedDemoRelations(rows, verified ?? [])) {
