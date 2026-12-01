@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FileText, ImagePlus, Loader2, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/hooks/use-toast';
 
 type RecordKind = 'monitoring' | 'cleaning';
@@ -21,8 +20,6 @@ type EvidenceRow = {
 type Props = {
   recordKind: RecordKind;
   records: RecordRow[];
-  organisationId: string;
-  establishmentId: string;
 };
 
 const db = supabase as any;
@@ -30,12 +27,7 @@ const BUCKET = 'inspect-evidencias';
 const MAX_BYTES = 10 * 1024 * 1024;
 const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
 
-function safeName(name: string) {
-  return name.normalize('NFKC').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 100) || 'evidencia';
-}
-
-export function InspectRecordEvidenceList({ recordKind, records, organisationId, establishmentId }: Props) {
-  const { user } = useAuth();
+export function InspectRecordEvidenceList({ recordKind, records }: Props) {
   const [evidence, setEvidence] = useState<EvidenceRow[]>([]);
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
@@ -76,7 +68,7 @@ export function InspectRecordEvidenceList({ recordKind, records, organisationId,
   useEffect(() => { void refresh(); }, [refresh]);
 
   const upload = async (recordId: string, file?: File) => {
-    if (!file || !user?.id) return;
+    if (!file) return;
     if (!ALLOWED_TYPES.includes(file.type) || file.size < 1 || file.size > MAX_BYTES) {
       toast({ title: 'Ficheiro não permitido', description: 'Aceitam-se PDF, JPEG ou PNG até 10 MB.', variant: 'destructive' });
       return;
