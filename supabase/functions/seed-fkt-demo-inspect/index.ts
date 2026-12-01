@@ -330,7 +330,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: existingViewerMemberships, error: existingViewerMembershipsError } = await ownerActor.from("inspect_establishment_memberships")
       .select("establishment_id,role,valid_until").eq("user_id", viewer.id)
-      .in("establishment_id", [primaryEstablishment.id, secondaryEstablishment.id]).is("valid_until", null);
+      .in("establishment_id", [primaryEstablishment.id, seed.establishments[1].id]).is("valid_until", null);
     if (existingViewerMembershipsError) throw existingViewerMembershipsError;
     if ((existingViewerMemberships ?? []).some((row) => row.role !== "viewer")) {
       throw new Error("O Demo Viewer já tem uma função Inspect com permissões operacionais; não foi alterada automaticamente.");
