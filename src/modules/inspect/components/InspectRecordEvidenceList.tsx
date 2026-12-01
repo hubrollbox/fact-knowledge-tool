@@ -93,7 +93,13 @@ export function InspectRecordEvidenceList({ recordKind, records }: Props) {
       form.append('record_kind', recordKind);
       form.append('record_id', recordId);
       form.append('file', file, file.name);
-      const { error: uploadError } = await db.functions.invoke('upload-inspect-record-evidence', { body: form });
+      const { error: uploadError } = await db.functions.invoke('upload-inspect-record-evidence', {
+        body: form,
+        headers: {
+          'x-inspect-record-kind': recordKind,
+          'x-inspect-record-id': recordId,
+        },
+      });
       if (uploadError) throw uploadError;
       await refresh();
       toast({ title: 'Evidência anexada' });
