@@ -54,7 +54,9 @@ Os nomes abaixo são candidatos alinhados com o modelo lógico. A migração dev
 
 **Regra temporal:** usar intervalos semiabertos `[valid_from, valid_until)`. A migração da Fase 2 instala `btree_gist` no schema `extensions` e usa uma exclusion constraint GiST para impedir sobreposições, incluindo concorrência. A extensão e a constraint constam do estado físico confirmado em 28/11/2026. Não substituir esta garantia por validação apenas na aplicação.
 
-#Detalhe físico da primeira fase de modelos e critérios: fkt-inspect-audit-template-contract.md. Esse documento prevalece para as quatro tabelas de templates; este inventário mantém-se como resumo.\n\n## 2.2. Modelos e critérios versionados
+Detalhe físico da primeira fase de modelos e critérios: `fkt-inspect-audit-template-contract.md`. Esse documento prevalece para as quatro tabelas de templates; este inventário mantém-se como resumo.
+
+### 2.2. Modelos e critérios versionados
 
 | Tabela | Campos mínimos e tipos | Constraints/índices essenciais |
 |---|---|---|
