@@ -78,6 +78,7 @@ function MonitoringWorkspace() {
   });
   const roles = membershipQuery.data ?? [];
   const canManage = roles.some(r => r.role === 'manager' || r.role === 'haccp_responsible');
+  const canRecord = roles.some(r => ['manager', 'haccp_responsible', 'staff'].includes(r.role));
   const isManager = roles.some(r => r.role === 'manager');
 
   const versionsQuery = useQuery({
@@ -320,7 +321,7 @@ function MonitoringWorkspace() {
     <div className="w-full space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><Button variant="ghost" size="sm" asChild><Link to={`/inspect/estabelecimento/${establishmentId}`}><ArrowLeft className="mr-1 h-4 w-4" />Estabelecimento</Link></Button><PageHeader title="Controlos diários" description={<>{establishment.display_name}</>} /></div>
-        <Badge variant="outline">{canManage ? 'Gestão HACCP' : 'Colaborador'}</Badge>
+        <Badge variant="outline">{canManage ? 'Gestão HACCP' : canRecord ? 'Colaborador' : 'Consulta (só leitura)'}</Badge>
       </div>
 
       {canManage && <Card><CardHeader><CardTitle className="flex items-center gap-2"><Plus className="h-5 w-5" />Configurar controlo</CardTitle></CardHeader><CardContent>
@@ -354,8 +355,8 @@ function MonitoringWorkspace() {
           return <div key={task.id} className="rounded-lg border p-3 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="font-medium">{snapshot.title ?? control?.title ?? 'Controlo'}</p><p className="text-xs text-muted-foreground">{snapshot.control_code ?? control?.control_code} · {control ? controlLocation(control) : 'Local'} · {new Date(task.scheduled_for).toLocaleString('pt-PT')}</p></div><Badge variant={task.status === 'pending' ? 'secondary' : task.status === 'completed' ? 'default' : 'destructive'}>{task.status === 'pending' ? 'Pendente' : task.status === 'completed' ? 'Concluída' : task.status === 'missed' ? 'Atrasada' : task.status}</Badge></div>
             <p className="text-sm text-muted-foreground">{snapshot.parameter_name} · {snapshot.comparison_operator} {snapshot.lower_value ?? snapshot.text_value ?? ''} {snapshot.upper_value ? `– ${snapshot.upper_value}` : ''} {snapshot.unit_code ?? ''}</p>
-            {task.status === 'pending' && <Button size="sm" onClick={() => openRecord(task)}>Registar execução</Button>}
-            {isOpen && <form onSubmit={submitRecord} className="grid gap-2 rounded-md bg-muted/40 p-3">
+            {task.status === 'pending' && canRecord && <Button size="sm" onClick={() => openRecord(task)}>Registar execução</Button>}
+            {isOpen && canRecord && <form onSubmit={submitRecord} className="grid gap-2 rounded-md bg-muted/40 p-3">
               {numeric(snapshot.comparison_operator) ? <div className="space-y-1"><Label>Valor observado ({snapshot.unit_code ?? 'unidade não definida'})</Label><Input type="number" step="any" value={observedValue} onChange={e => setObservedValue(e.target.value)} required /></div> : <div className="space-y-1"><Label>Resultado observado</Label><Input value={observedText} onChange={e => setObservedText(e.target.value)} required /></div>}
               <div className="space-y-1"><Label>Data/hora da observação</Label><Input type="datetime-local" value={observedAt} onChange={e => setObservedAt(e.target.value)} required /></div>
               <div className="space-y-1"><Label>Observações</Label><Textarea value={recordComment} onChange={e => setRecordComment(e.target.value)} /></div>
