@@ -3,32 +3,49 @@ import { hasExpectedDemoRelations } from "../../supabase/functions/_shared/demoW
 
 describe("hasExpectedDemoRelations", () => {
   const expected = [
-    { id: "demo-1", workspace_id: "workspace-demo", obra_id: "obra-1" },
-    { id: "demo-2", workspace_id: "workspace-demo", obra_id: "obra-1" },
+    {
+      id: "action-1",
+      workspace_id: "workspace-demo",
+      obra_id: "obra-1",
+      ocorrencia_id: "occurrence-1",
+      visita_id: "visit-1",
+    },
+    {
+      id: "action-2",
+      workspace_id: "workspace-demo",
+      obra_id: "obra-1",
+      ocorrencia_id: "occurrence-2",
+      visita_id: "visit-2",
+    },
   ];
 
-  it("accepts the exact workspace and parent relations", () => {
+  it("accepts exact workspace and all parent relations", () => {
     expect(hasExpectedDemoRelations(expected, expected)).toBe(true);
   });
 
   it("rejects a row that belongs to another workspace", () => {
-    const actual = [
-      expected[0],
-      { ...expected[1], workspace_id: "workspace-real" },
-    ];
+    const actual = [expected[0], { ...expected[1], workspace_id: "workspace-real" }];
     expect(hasExpectedDemoRelations(expected, actual)).toBe(false);
   });
 
-  it("rejects a row linked to another parent record", () => {
-    const actual = [
-      expected[0],
-      { ...expected[1], obra_id: "obra-other" },
-    ];
+  it("rejects a divergent obra relation", () => {
+    const actual = [expected[0], { ...expected[1], obra_id: "obra-other" }];
+    expect(hasExpectedDemoRelations(expected, actual)).toBe(false);
+  });
+
+  it("rejects a divergent occurrence relation", () => {
+    const actual = [expected[0], { ...expected[1], ocorrencia_id: "occurrence-other" }];
+    expect(hasExpectedDemoRelations(expected, actual)).toBe(false);
+  });
+
+  it("rejects a divergent visit relation", () => {
+    const actual = [expected[0], { ...expected[1], visita_id: "visit-other" }];
     expect(hasExpectedDemoRelations(expected, actual)).toBe(false);
   });
 
   it("rejects missing or unexpected rows", () => {
     expect(hasExpectedDemoRelations(expected, [expected[0]])).toBe(false);
+    expect(hasExpectedDemoRelations([...expected, { id: "extra", workspace_id: "workspace-demo" }], [...expected, { id: "extra", workspace_id: "workspace-demo" }])).toBe(true);
     expect(hasExpectedDemoRelations(expected, [...expected, { id: "extra", workspace_id: "workspace-demo" }])).toBe(false);
   });
 });
