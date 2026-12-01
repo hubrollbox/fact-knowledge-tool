@@ -10,7 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 type DemoCredential = { email: string; role: string; password: string };
 type ProvisionResult = { workspace: { id: string; name: string; module: string }; credentials: DemoCredential[]; warning: string };
-type SeedResult = { module: string; phase: number; counts: Record<string, { total: number; added: number; already_present: number }>; idempotent: boolean; note: string };
+type SeedResult = { module: string; phase: number; counts: Record<string, { total: number; added: number; already_present: number }>; idempotent: boolean; note?: string; audit?: string; omitted?: string[] };
 
 export default function DemoUsers() {
   const [result, setResult] = useState<ProvisionResult | null>(null);
@@ -19,6 +19,9 @@ export default function DemoUsers() {
   const [seedResult, setSeedResult] = useState<SeedResult | null>(null);
   const [seedErrorMessage, setSeedErrorMessage] = useState("");
   const [seeding, setSeeding] = useState(false);
+  const [inspectSeedResult, setInspectSeedResult] = useState<SeedResult | null>(null);
+  const [inspectSeedErrorMessage, setInspectSeedErrorMessage] = useState("");
+  const [seedingInspect, setSeedingInspect] = useState(false);
 
   const admin = useQuery({
     queryKey: ["is-fkt-global-admin"],
@@ -35,6 +38,8 @@ export default function DemoUsers() {
     setResult(null);
     setSeedResult(null);
     setSeedErrorMessage("");
+    setInspectSeedResult(null);
+    setInspectSeedErrorMessage("");
     try {
       const { data, error } = await supabase.functions.invoke("provision-fkt-demo-users", { body: {} });
       if (error) throw error;
@@ -69,6 +74,25 @@ export default function DemoUsers() {
       setSeedErrorMessage(error instanceof Error ? error.message : "Não foi possível gerar os dados fictícios Works.");
     } finally {
       setSeeding(false);
+    }
+  };
+
+  const seedInspect = async () => {
+    if (!result) return;
+    setSeedingInspect(true);
+    setInspectSeedErrorMessage("");
+    setInspectSeedResult(null);
+    try {
+      const { data, error } = await supabase.functions.invoke("seed-fkt-demo-inspect", {
+        body: { workspaceId: result.workspace.id },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setInspectSeedResult(data as SeedResult);
+    } catch (error) {
+      setInspectSeedErrorMessage(error instanceof Error ? error.message : "Não foi possível gerar os dados fictícios Inspect.");
+    } finally {
+      setSeedingInspect(false);
     }
   };
 
@@ -132,6 +156,39 @@ export default function DemoUsers() {
                     ))}
                   </div>
                   <p className="text-sm text-muted-foreground">{seedResult.note}</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
+        {result && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Dados fictícios — Inspect (fase 1)</CardTitle>
+              <CardDescription>Cria a estrutura multi-cliente, estabelecimentos, equipa, áreas, equipamentos, fornecedores e produtos. Os registos operacionais HACCP serão acrescentados em fases próprias.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Button variant="outline" onClick={seedInspect} disabled={seedingInspect} className="w-full sm:w-auto">
+                {seedingInspect ? "A gerar dados fictícios…" : "Gerar / completar dados fictícios Inspect"}
+              </Button>
+              {inspectSeedErrorMessage && <p role="alert" className="text-sm text-destructive">{inspectSeedErrorMessage}</p>}
+              {inspectSeedResult && (
+                <div className="space-y-3">
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {Object.entries(inspectSeedResult.counts).map(([label, count]) => (
+                      <div key={label} className="rounded-md border p-3 text-sm">
+                        <div className="font-medium capitalize">{label}</div>
+                        <div className="text-muted-foreground">{count.total} disponíveis · {count.added} novos · {count.already_present} já existentes</div>
+                      </div>
+                    ))}
+                  </div>
+                  {inspectSeedResult.audit && <p className="text-sm text-muted-foreground">{inspectSeedResult.audit}</p>}
+                  {inspectSeedResult.note && <p className="text-sm text-muted-foreground">{inspectSeedResult.note}</p>}
+                  {inspectSeedResult.omitted && (
+                    <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                      {inspectSeedResult.omitted.map((item) => <li key={item}>{item}</li>)}
+                    </ul>
+                  )}
                 </div>
               )}
             </CardContent>
