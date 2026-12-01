@@ -234,8 +234,10 @@ const DEMO_RELATION_KEYS = ["obra_id", "visita_id", "ocorrencia_id"] as const;
 export function hasExpectedDemoRelations(
   expectedRows: DemoRelationRow[],
   actualRows: DemoRelationRow[],
+  requireAll = true,
 ): boolean {
-  if (actualRows.length !== expectedRows.length) return false;
+  if (requireAll && actualRows.length !== expectedRows.length) return false;
+  if (actualRows.length > expectedRows.length) return false;
   const actualById = new Map(actualRows.map((row) => [row.id, row]));
   return expectedRows.every((expected) => {
     const actual = actualById.get(expected.id);
