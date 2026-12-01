@@ -564,7 +564,7 @@ Deno.serve(async (req: Request) => {
       }, {
         inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
         plan_id: planId, plan_version_id: versionId, control_measure_id: measureForControl.id,
-        control_parameter_id: parameterForControl.id, area_id: receptionArea.id, equipment_id: null,
+        control_parameter_id: parameterForControl.id, area_id: actualAreaIds.get(receptionArea.id) ?? (() => { throw new Error("A área de recepção Demo não foi resolvida para o ID persistido."); })(), equipment_id: null,
         control_code: "DEMO-EMB-01", title: "Conferência visual de embalagem (demo)",
         method: "Registo textual fictício para demonstrar a tarefa; não constitui procedimento validado.",
         frequency_value: 1, frequency_unit: "day",
