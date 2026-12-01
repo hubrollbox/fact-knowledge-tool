@@ -10,7 +10,7 @@ Este documento complementa `fkt-demo-data-inventory-inspect.md`. É um inventár
 
 | Módulo | Tabelas | Páginas de rota |
 |---|---:|---:|
-| Works | 45 | 10 |
+| Works | 46 | 10 |
 | Lex | 19 | 3 |
 | Vet | 5 | 5 |
 | Dev | 3 | 4 |
@@ -23,7 +23,7 @@ Páginas identificadas:
 - **Dev:** DevDashboard.tsx, NovoADR.tsx, NovoProjecto.tsx, ProjectoDetail.tsx
 - **Inspect:** ver `fkt-demo-data-inventory-inspect.md`.
 
-O catálogo de produção contém ainda 35 tabelas Core/Other partilhadas, não incluídas nas contagens por módulo acima.
+O catálogo de produção contém ainda 34 tabelas Core/Other partilhadas, não incluídas nas contagens por módulo acima. A tabela base `obras` é contada em Works, embora não tenha o prefixo `obras_`.
 
 ## 2. Regras comuns do seed
 
