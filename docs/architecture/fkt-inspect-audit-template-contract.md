@@ -160,6 +160,20 @@ A validação do estado deve ser feita no servidor/BD, por helper Inspect dedica
 
 Adicionar pgTAP para provar que owner/admin/editor não conseguem criar ou alterar templates/versões quando a organização está `suspended` ou `archived`, enquanto a leitura histórica autorizada permanece conforme a política aprovada. Não alterar o helper Core global para resolver este caso.
 
+## 8.2. Transições e imutabilidade do ciclo de vida
+
+A versão não pode controlar o próprio estado através de UPDATE directo do cliente. O GRANT de UPDATE em `inspect_audit_template_versions` não deve incluir `status`, `published_at`, `published_by`, `content_hash`, `retired_at` ou `retired_by`.
+
+As transições de estado são operações de servidor transaccionais, com actor derivado de `auth.uid()` e evento append-only:
+- `draft -> in_review`: submissão para revisão por actor com permissão de gestão de modelos;
+- `in_review -> draft`: devolução fundamentada por reviewer autorizado, se forem necessárias alterações;
+- `in_review -> published`: publicação por RPC que valida conteúdo, gera snapshot/hash e preenche actor/data;
+- `published -> retired`: retirada por RPC, sem alterar conteúdo ou metadados da publicação.
+
+Uma versão em `in_review`, `published` ou `retired` não permite INSERT/UPDATE/DELETE de secções ou critérios. Não permitir saltos de estado nem UPDATE directo para simular uma transição. O trigger de imutabilidade deve proteger também chamadas futuras de RPC e operações privilegiadas que não sejam a transição autorizada.
+
+Testes pgTAP devem tentar alterar cada coluna protegida e forçar cada transição inválida com `authenticated`, bem como verificar a devolução fundamentada e a publicação transaccional.
+
 ## 8. Condições para avançar a DDL
 
 Este documento é uma proposta detalhada para revisão. Antes da migração:
