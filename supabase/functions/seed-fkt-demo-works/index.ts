@@ -110,8 +110,17 @@ async function insertMissing(
 }
 
 
+function canonicalSeedValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalSeedValue);
+  if (value && typeof value === "object") {
+    const source = value as Record<string, unknown>;
+    return Object.fromEntries(Object.keys(source).sort().map((key) => [key, canonicalSeedValue(source[key])]));
+  }
+  return value;
+}
+
 function sameSeedValue(left: unknown, right: unknown): boolean {
-  return JSON.stringify(left) === JSON.stringify(right);
+  return JSON.stringify(canonicalSeedValue(left)) === JSON.stringify(canonicalSeedValue(right));
 }
 
 async function insertNatural(
@@ -303,6 +312,13 @@ Deno.serve(async (req: Request) => {
     }, ["workspace_id","obra_id","visita_id","ocorrencia_id","created_by"]);
     counts.documentos = { total: 1, added: documentVersionAdded ? 1 : 0 };
     counts.documentLinks = { total: 1, added: documentLink.added ? 1 : 0 };
+    const actionAttachment = await insertNatural(ownerActor, "obras_acoes_anexos", {
+      acao_id: seed.acoes[0].id, documento_versao_id: documentVersionId,
+    }, {
+      acao_id: seed.acoes[0].id, documento_versao_id: documentVersionId,
+      workspace_id: workspaceId, obra_id: primaryObra.id, criado_por: owner.id,
+    }, ["workspace_id","obra_id","criado_por"]);
+    counts.actionAttachments = { total: 1, added: actionAttachment.added ? 1 : 0 };
 
 
     // Append-only discussion and effectiveness checks are recorded by their
