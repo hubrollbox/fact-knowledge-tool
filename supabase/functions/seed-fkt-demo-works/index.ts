@@ -400,6 +400,96 @@ Deno.serve(async (req: Request) => {
     }, ["workspace_id","criado_por"]);
     counts.relatedOccurrences = { total: 1, added: relationResult.added ? 1 : 0 };
 
+
+    // Planning activities are linked to the existing action/occurrence records.
+    const dateOffset = (days: number) => {
+      const value = new Date();
+      value.setUTCDate(value.getUTCDate() + days);
+      return value.toISOString().slice(0, 10);
+    };
+    const activityDefinitions = [
+      {
+        title: "Inspecção inicial da frente de fachada — Demo",
+        descricao: "Registo fictício de preparação e levantamento inicial.",
+        data_inicio_prevista: dateOffset(-4), data_fim_prevista: dateOffset(-3), duracao_dias: 2,
+        responsavel: "Encarregado Demo", responsavel_user_id: editor.id, estado: "concluida",
+        data_inicio_real: dateOffset(-4), data_fim_real: dateOffset(-3), motivo_desvio: null,
+        acao_id: null, ocorrencia_id: demoOccurrence.id,
+      },
+      {
+        title: "Reparação da zona afectada — Demo",
+        descricao: "Actividade de demonstração associada à acção de reparação da fissura.",
+        data_inicio_prevista: dateOffset(-2), data_fim_prevista: dateOffset(2), duracao_dias: 5,
+        responsavel: "Equipa de fachadas", responsavel_user_id: editor.id, estado: "em_curso",
+        data_inicio_real: dateOffset(-1), data_fim_real: null, motivo_desvio: "Aguarda validação de materiais no cenário fictício.",
+        acao_id: seed.acoes[0].id, ocorrencia_id: demoOccurrence.id,
+      },
+      {
+        title: "Verificação final da fachada — Demo",
+        descricao: "Actividade planeada para demonstrar dependências e encerramento.",
+        data_inicio_prevista: dateOffset(3), data_fim_prevista: dateOffset(4), duracao_dias: 2,
+        responsavel: "Fiscalização Demo", responsavel_user_id: editor.id, estado: "planeada",
+        data_inicio_real: null, data_fim_real: null, motivo_desvio: null,
+        acao_id: seed.acoes[0].id, ocorrencia_id: demoOccurrence.id,
+      },
+    ];
+    const activityRows: Array<{ id: string }> = [];
+    let activitiesAdded = 0;
+    for (const activity of activityDefinitions) {
+      const result = await insertNatural(ownerActor, "obras_actividades", {
+        workspace_id: workspaceId, obra_id: primaryObra.id, titulo: activity.title,
+      }, {
+        ...activity, workspace_id: workspaceId, obra_id: primaryObra.id, created_by: owner.id,
+      }, ["descricao","duracao_dias","responsavel","responsavel_user_id","estado","motivo_desvio","acao_id","ocorrencia_id","created_by"]);
+      activityRows.push({ id: String(result.data.id) });
+      if (result.added) activitiesAdded++;
+    }
+    const expectedDependencies = [
+      { activityId: activityRows[1].id, dependencyIds: [activityRows[0].id] },
+      { activityId: activityRows[2].id, dependencyIds: [activityRows[1].id] },
+    ];
+    for (const dependency of expectedDependencies) {
+      const { data: currentDependencies, error: dependencyReadError } = await ownerActor.from("obras_actividades_dependencias")
+        .select("depende_de_id").eq("actividade_id", dependency.activityId);
+      if (dependencyReadError) throw dependencyReadError;
+      const actual = (currentDependencies ?? []).map((row) => String(row.depende_de_id)).sort();
+      const expected = [...dependency.dependencyIds].sort();
+      if (actual.length === 0) {
+        const { error: dependencyError } = await ownerActor.rpc("definir_dependencias_obras_actividade", {
+          p_actividade_id: dependency.activityId, p_dependencias: expected,
+        });
+        if (dependencyError) throw dependencyError;
+      } else if (!sameSeedValue(actual, expected)) {
+        throw new Error("As dependências de uma actividade Demo foram alteradas; não foram substituídas.");
+      }
+    }
+    counts.planning = { total: activityDefinitions.length, added: activitiesAdded };
+
+    // One preparation-stage reception includes all currently open issues/actions
+    // and the private synthetic document; it is deliberately not marked received.
+    const receptionItems = [
+      ...seed.ocorrencias.filter((row) => row.obra_id === primaryObra.id && row.estado !== "resolvida")
+        .map((row) => ({
+          id: "ocorrencia:" + row.id, origem: "ocorrencia", origem_id: row.id,
+          titulo: row.titulo, estado_origem: row.estado, decisao: "", justificacao: "",
+        })),
+      ...seed.acoes.filter((row) => row.obra_id === primaryObra.id && !["concluida","cancelada"].includes(String(row.estado)))
+        .map((row) => ({
+          id: "acao:" + row.id, origem: "acao", origem_id: row.id,
+          titulo: row.descricao, estado_origem: row.estado, decisao: "", justificacao: "",
+        })),
+    ];
+    const receptionResult = await insertNatural(ownerActor, "obras_recepcoes", {
+      obra_id: primaryObra.id,
+    }, {
+      workspace_id: workspaceId, obra_id: primaryObra.id, estado: "em_preparacao",
+      pendencias: receptionItems, reservas: null,
+      notas: "Preparação de recepção fictícia. As pendências permanecem por decidir; não representa entrega ou aceitação real.",
+      recebido_em: null, recebido_por: null, created_by: owner.id,
+      documentos_ids: [documentId],
+    }, ["workspace_id","estado","pendencias","reservas","notas","recebido_em","recebido_por","created_by","documentos_ids"]);
+    counts.reception = { total: 1, added: receptionResult.added ? 1 : 0 };
+
     return json({
       module: "obras",
       phase: 1,
