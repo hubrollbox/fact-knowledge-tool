@@ -5,16 +5,20 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Tables } from '@/integrations/supabase/types';
 
 export type Alerta = Tables<'alertas'>;
-export type AlertaModulo = 'juridico' | 'canil' | 'dev' | 'obras';
+export type AlertaModulo = 'juridico' | 'canil' | 'dev' | 'obras' | 'inspect';
 
 export function useAlertas() {
-  const { workspace } = useModuloActivo();
+  const { workspace, moduloSlug } = useModuloActivo();
   const workspaceId = workspace?.id ?? null;
   const { user } = useAuth();
   const query = useQuery({
-    queryKey: ['alertas', workspaceId],
+    queryKey: ['alertas', workspaceId, moduloSlug],
     queryFn: async () => {
       if (!workspaceId || !user?.id) return [] as Alerta[];
+      if (moduloSlug === 'inspect') {
+        const { error: syncError } = await supabase.rpc('sincronizar_alertas_inspect');
+        if (syncError) throw syncError;
+      }
       const { data, error } = await supabase
         .from('alertas')
         .select('*')
@@ -35,6 +39,7 @@ export function useAlertas() {
     canil: alertas.filter((a) => a.modulo === 'canil'),
     dev: alertas.filter((a) => a.modulo === 'dev'),
     obras: alertas.filter((a) => a.modulo === 'obras'),
+    inspect: alertas.filter((a) => a.modulo === 'inspect'),
   };
 
   return {
@@ -78,6 +83,9 @@ export function rotaParaAlerta(a: Alerta): string {
       return '/canil/agenda';
     case 'obras_acoes':
       return '/obras/acoes';
+    case 'inspect_monitoring_tasks':
+    case 'inspect_cleaning_tasks':
+      return '/inspect';
     case 'dev_issues':
     case 'dev_projectos':
     case 'dev_adrs':
