@@ -356,24 +356,28 @@ Deno.serve(async (req: Request) => {
 
     // 4. Manager creates operational master data under the establishment role.
     added = 0;
+    const actualAreaIds = new Map<string, string>();
     for (const row of seed.areas) {
       const result = await insertNatural(adminActor, "inspect_areas",
         { establishment_id: row.establishment_id, code: row.code },
         { inspect_organisation_id: organisation.id, establishment_id: row.establishment_id, code: row.code, name: row.name, description: row.description },
         ["inspect_organisation_id", "establishment_id", "code", "name", "description"]);
-      const { data: areaStatus, error: areaStatusError } = await adminActor.from("inspect_areas")
-        .select("status").eq("establishment_id", row.establishment_id).eq("code", row.code).single();
-      if (areaStatusError) throw areaStatusError;
-      if (areaStatus.status !== "active") throw new Error(`A área Demo ${row.code} existe mas não está activa; não foi alterada.`);
+      const { data: areaRecord, error: areaRecordError } = await adminActor.from("inspect_areas")
+        .select("id,status").eq("establishment_id", row.establishment_id).eq("code", row.code).single();
+      if (areaRecordError) throw areaRecordError;
+      if (areaRecord.status !== "active") throw new Error(`A área Demo ${row.code} existe mas não está activa; não foi alterada.`);
+      actualAreaIds.set(row.id, String(areaRecord.id));
       if (result === "added") added++;
     }
     counts.areas = count(seed.areas.length, added);
 
     added = 0;
     for (const row of seed.equipment) {
+      const actualAreaId = row.area_id ? actualAreaIds.get(String(row.area_id)) : null;
+      if (row.area_id && !actualAreaId) throw new Error(`A área associada ao equipamento Demo ${row.code} não foi encontrada no estabelecimento correcto.`);
       const result = await insertNatural(adminActor, "inspect_equipment",
         { establishment_id: row.establishment_id, code: row.code },
-        { inspect_organisation_id: organisation.id, establishment_id: row.establishment_id, area_id: row.area_id, equipment_type: row.equipment_type, code: row.code, name: row.name, manufacturer: row.manufacturer, model: row.model, serial_number: row.serial_number },
+        { inspect_organisation_id: organisation.id, establishment_id: row.establishment_id, area_id: actualAreaId, equipment_type: row.equipment_type, code: row.code, name: row.name, manufacturer: row.manufacturer, model: row.model, serial_number: row.serial_number },
         ["inspect_organisation_id", "establishment_id", "area_id", "equipment_type", "code", "name", "manufacturer", "model", "serial_number"]);
       if (result === "added") added++;
     }
