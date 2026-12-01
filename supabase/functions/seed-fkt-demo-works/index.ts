@@ -109,6 +109,37 @@ async function insertMissing(
   return { total: rows.length, added: missing.length, already_present: rows.length - missing.length };
 }
 
+
+function sameSeedValue(left: unknown, right: unknown): boolean {
+  return JSON.stringify(left) === JSON.stringify(right);
+}
+
+async function insertNatural(
+  actor: SupabaseClient<any, "public", "public", any, any>,
+  table: string,
+  filters: Record<string, unknown>,
+  row: Record<string, unknown>,
+  verifyFields: string[],
+) {
+  let query = actor.from(table).select("*");
+  for (const [column, value] of Object.entries(filters)) {
+    query = value === null ? query.is(column, null) : query.eq(column, value);
+  }
+  const { data: existing, error: readError } = await query.maybeSingle();
+  if (readError) throw readError;
+  if (existing) {
+    for (const field of verifyFields) {
+      if (!sameSeedValue((existing as Record<string, unknown>)[field], row[field])) {
+        throw new Error(`O registo Demo existente em ${table} diverge no campo ${field}; não foi alterado.`);
+      }
+    }
+    return { data: existing as Record<string, unknown>, added: false };
+  }
+  const { data, error } = await actor.from(table).insert(row).select("*").single();
+  if (error) throw error;
+  return { data: data as Record<string, unknown>, added: true };
+}
+
 Deno.serve(async (req: Request) => {
   const requestOrigin = req.headers.get("Origin") ?? "";
   if (!ALLOWED_ORIGINS.has(requestOrigin)) return json({ error: "Origem não autorizada." }, 403, "https://fact-knowledge-tool.lovable.app");
