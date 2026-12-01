@@ -1,3 +1,4 @@
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { FormEvent, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -7,7 +8,7 @@ import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import { inspectDb, InspectArea, InspectEquipment, InspectEstablishmentMembership } from '../types';
+import { inspectDb, InspectEstablishment, InspectArea, InspectEquipment, InspectEstablishmentMembership } from '../types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -48,7 +49,7 @@ function EstablishmentSetup() {
     queryFn: async () => {
       const { data, error } = await inspectDb.from('inspect_establishments').select('*').eq('id', establishmentId).maybeSingle();
       if (error) throw error;
-      return data;
+      return data as InspectEstablishment | null;
     },
   });
   const establishment = establishmentQuery.data;
@@ -180,8 +181,7 @@ function EstablishmentSetup() {
       <div className="space-y-2">
         <Button variant="ghost" size="sm" asChild><Link to="/inspect"><ArrowLeft className="mr-2 h-4 w-4" />Voltar à carteira</Link></Button>
         <p className="text-sm font-medium text-muted-foreground">FKT Inspect · Configuração do estabelecimento</p>
-        <h1 className="text-2xl font-semibold tracking-tight">{establishment.display_name}</h1>
-        <p className="text-sm text-muted-foreground">{[establishment.activity_description, establishment.locality].filter(Boolean).join(' · ')}</p>
+        <PageHeader title={<>{establishment.display_name}</>} description={<>{[establishment.activity_description, establishment.locality].filter(Boolean).join(' · ')}</>} />
         <div className="flex flex-wrap gap-2 pt-2">
           <Button asChild><Link to={`/inspect/estabelecimento/${establishmentId}/haccp`}>Abrir plano HACCP</Link></Button>
           <Button variant="outline" asChild><Link to={`/inspect/estabelecimento/${establishmentId}/controlos`}>Controlos diários</Link></Button>

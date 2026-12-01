@@ -1,3 +1,5 @@
+import { QueryState } from '@/components/common/QueryState';
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { Link, useParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -18,29 +20,28 @@ export function VisitaDetail() {
   const { data: visita, isLoading } = useVisita(visitaId);
   const { data: ocorrencias } = useOcorrencias(id);
   const { canWrite } = useWorkspaceRole();
-  if (isLoading) return <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />;
+  if (isLoading) return <QueryState loading skeletonRows={3}>{null}</QueryState>;
   if (!visita) return <p className="text-sm text-muted-foreground">Visita não encontrada.</p>;
   const daVisita = (ocorrencias ?? []).filter((o) => o.visita_id === visita.id);
 
   return (
     <div className="space-y-5">
-      <Button variant="ghost" size="sm" asChild><Link to={`/obras/${id}`}><ArrowLeft className="h-4 w-4 mr-1" />{obra?.nome ?? 'Obra'}</Link></Button>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-        <h1 className="text-2xl font-bold tracking-tight">Visita de {new Date(visita.data_visita).toLocaleDateString('pt-PT')}</h1>
-        <p className="text-sm text-muted-foreground">{[visita.hora_inicio?.slice(0, 5), visita.tecnico, visita.condicoes_meteo].filter(Boolean).join(' · ')}</p>
+      <PageHeader
+        title={`Visita de ${new Date(visita.data_visita).toLocaleDateString('pt-PT')}`}
+        backTo={`/obras/${visita.obra_id}`}
+        breadcrumbs={[{ label: 'FKT Works', href: '/obras' }, { label: obra?.nome ?? 'Obra', href: `/obras/${visita.obra_id}` }, { label: 'Visita' }]}
+        description={[visita.hora_inicio?.slice(0, 5), visita.tecnico, visita.condicoes_meteo].filter(Boolean).join(' · ')}
+        actions={<>{canWrite && <EditarRegistoDialog entity="visita" record={visita} obraId={visita.obra_id} />}<Button asChild size="sm"><Link to={`/obras/${visita.obra_id}/visita/${visita.id}/relatorio`}><FileText className="h-4 w-4 mr-2" />Gerar relatório PDF</Link></Button></>}
+      >
         {visita.notas && <p className="text-sm mt-2 whitespace-pre-wrap">{visita.notas}</p>}
-        </div>
-        {canWrite && <EditarRegistoDialog entity="visita" record={visita} obraId={id!} />}
-        <Button asChild size="sm"><Link to={`/obras/${id}/visita/${visita.id}/relatorio`}><FileText className="h-4 w-4 mr-2" />Gerar relatório PDF</Link></Button>
-      </div>
+      </PageHeader>
       <FormResponses obraId={visita.obra_id} visitaId={visita.id} canWrite={canWrite} />
       <Card>
         <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0">
           <CardTitle className="text-base">Ocorrências ({daVisita.length})</CardTitle>
           {canWrite && <div className="flex flex-wrap gap-2">
-            <OcorrenciaDialog obraId={id!} visitaId={visita.id} />
-            <AcaoDialog obraId={id!} ocorrencias={daVisita} visitas={[visita]} visitaId={visita.id} triggerLabel="Nova acção desta visita" />
+            <OcorrenciaDialog obraId={visita.obra_id} visitaId={visita.id} />
+            <AcaoDialog obraId={visita.obra_id} ocorrencias={daVisita} visitas={[visita]} visitaId={visita.id} triggerLabel="Nova acção desta visita" />
           </div>}
         </CardHeader>
         <CardContent className="space-y-2">

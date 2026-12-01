@@ -1,3 +1,4 @@
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -34,7 +35,7 @@ function lotEventLabel(type: string) {
 
 function csvCell(value: unknown) {
   const text = value == null ? '' : typeof value === 'string' ? value : JSON.stringify(value);
-  return '"' + text.replaceAll('"', '""') + '"';
+  return '"' + text.replace(/"/g, '""') + '"';
 }
 
 function downloadCsv(filename: string, rows: unknown[][]) {
@@ -180,8 +181,7 @@ function TraceabilityWorkspace() {
       <div className="space-y-2">
         <Button variant="ghost" size="sm" asChild><Link to="/inspect"><ArrowLeft className="mr-2 h-4 w-4" />Voltar à carteira</Link></Button>
         <p className="text-sm font-medium text-muted-foreground">FKT Inspect</p>
-        <h1 className="text-2xl font-semibold tracking-tight">Rastreabilidade de lotes</h1>
-        <p className="text-sm text-muted-foreground">Consulta a origem, as transformações e o histórico de um lote dentro do estabelecimento autorizado.</p>
+        <PageHeader title="Rastreabilidade de lotes" description={<>Consulta a origem, as transformações e o histórico de um lote dentro do estabelecimento autorizado.</>} />
       </div>
 
       <Card>

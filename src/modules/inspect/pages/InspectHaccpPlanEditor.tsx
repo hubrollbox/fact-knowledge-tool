@@ -1,3 +1,4 @@
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { FormEvent, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -372,7 +373,7 @@ function HACCPPlanEditor() {
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><Button variant="ghost" size="sm" asChild><Link to={`/inspect/estabelecimento/${establishmentId}`}><ArrowLeft className="mr-2 h-4 w-4" />Voltar ao estabelecimento</Link></Button><p className="mt-3 text-sm text-muted-foreground">FKT Inspect · HACCP</p><h1 className="text-2xl font-semibold">Planos de segurança alimentar</h1><p className="text-sm text-muted-foreground">{establishment.display_name}</p></div>
+        <div><Button variant="ghost" size="sm" asChild><Link to={`/inspect/estabelecimento/${establishmentId}`}><ArrowLeft className="mr-2 h-4 w-4" />Voltar ao estabelecimento</Link></Button><p className="mt-3 text-sm text-muted-foreground">FKT Inspect · HACCP</p><PageHeader title="Planos de segurança alimentar" description={<>{establishment.display_name}</>} /></div>
         <div className="rounded-md border px-3 py-2 text-sm"><span className="font-medium">Estado:</span> {selectedVersion?.status === 'draft' ? 'Rascunho editável' : selectedVersion?.status ?? 'Sem versão seleccionada'}</div>
       </div>
       {!canEdit && <div role="status" className="flex gap-2 rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground"><ShieldAlert className="h-4 w-4 shrink-0" />Acesso de consulta. Só gerente e responsável HACCP podem criar ou editar o plano.</div>}

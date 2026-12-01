@@ -1,3 +1,4 @@
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Loader2 } from 'lucide-react';
@@ -52,20 +53,7 @@ export function NovaReserva() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem><BreadcrumbLink asChild><Link to="/canil">Canil</Link></BreadcrumbLink></BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem><BreadcrumbPage>Nova reserva</BreadcrumbPage></BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-        <Button variant="outline" size="sm" onClick={() => navigate('/canil')}>
-          <ArrowLeft className="mr-1.5 h-4 w-4" /> Voltar
-        </Button>
-      </div>
-
-      <h1 className="text-2xl font-bold tracking-tight">Nova reserva</h1>
+      <PageHeader title="Nova reserva" backTo="/canil" breadcrumbs={[{ label: "FKT Vet", href: "/canil" }, { label: "Nova reserva" }]} />
 
       <Card>
         <CardContent className="p-6">

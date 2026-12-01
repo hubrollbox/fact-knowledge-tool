@@ -1,3 +1,4 @@
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { Link, useParams } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -32,18 +33,18 @@ export function OcorrenciaDetail() {
   const { canWrite } = useWorkspaceRole();
 
   if (obraLoading || ocorrenciaLoading || acoesLoading || (ocorrencia?.visita_id && visitaLoading)) {
-    return <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />A carregar dossier da ocorrência…</div>;
+    return <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />A carregar dossier da ocorrência…</div>;
   }
 
   if (!obra || !ocorrencia || ocorrencia.obra_id !== obra.id) {
-    return <div className="space-y-3 p-6"><p className="text-sm text-muted-foreground">Não foi possível localizar esta ocorrência nesta obra.</p><Button asChild variant="outline"><Link to={id ? `/obras/${id}` : '/obras'}>Voltar</Link></Button></div>;
+    return <div className="space-y-3 py-6"><p className="text-sm text-muted-foreground">Não foi possível localizar esta ocorrência nesta obra.</p><Button asChild variant="outline"><Link to={id ? `/obras/${id}` : '/obras'}>Voltar</Link></Button></div>;
   }
 
   const acoesOcorrencia = (acoes ?? []).filter((acao) => acao.ocorrencia_id === ocorrencia.id);
   const visitaUrl = visita ? `/obras/${obra.id}/visita/${visita.id}` : `/obras/${obra.id}`;
 
   return (
-    <main className="space-y-5">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button asChild variant="ghost" size="sm"><Link to={visitaUrl}><ArrowLeft className="mr-1 h-4 w-4" />{visita ? 'Voltar à visita' : obra.nome}</Link></Button>
         <div className="flex flex-wrap items-center gap-2">
@@ -57,13 +58,7 @@ export function OcorrenciaDetail() {
           <Badge variant={gravidadeVariant(ocorrencia.gravidade)}>{GRAVIDADES[ocorrencia.gravidade as keyof typeof GRAVIDADES] ?? ocorrencia.gravidade}</Badge>
           <Badge variant="outline">{ESTADOS_OCORRENCIA[ocorrencia.estado as keyof typeof ESTADOS_OCORRENCIA] ?? ocorrencia.estado}</Badge>
         </div>
-        <div>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="text-2xl font-bold tracking-tight">{ocorrencia.titulo}</h1>
-            {canWrite && <EditarRegistoDialog entity="ocorrencia" record={ocorrencia} obraId={obra.id} />}
-          </div>
-          <p className="text-sm text-muted-foreground">{obra.nome}</p>
-        </div>
+        <PageHeader title={ocorrencia.titulo} description={obra.nome} actions={canWrite && <EditarRegistoDialog entity="ocorrencia" record={ocorrencia} obraId={obra.id} />} />
         <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
           {ocorrencia.localizacao && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{ocorrencia.localizacao}</span>}
           {visita && <span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" />Visita de {dataPt(visita.data_visita)}{visita.tecnico ? ` · ${visita.tecnico}` : ''}</span>}
@@ -126,6 +121,6 @@ export function OcorrenciaDetail() {
         <CardHeader><CardTitle className="text-base">8. Histórico e rastreabilidade</CardTitle></CardHeader>
         <CardContent><HistoricoOcorrencia ocorrenciaId={ocorrencia.id} /></CardContent>
       </Card>
-    </main>
+    </div>
   );
 }

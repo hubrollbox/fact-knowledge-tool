@@ -1,6 +1,7 @@
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, Trash2, FileText, Clock, User, AlignLeft, FileText, BookOpen, ArrowRightLeft, CheckCircle2, ChevronDown, Plus, Check, Pencil, X } from 'lucide-react';
+import { ArrowLeft, Trash2, FileText, Clock, User, AlignLeft, BookOpen, ArrowRightLeft, CheckCircle2, ChevronDown, Plus, Check, Pencil, X } from 'lucide-react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -134,23 +135,9 @@ export default function DossierDetalhe() {
   return (
     <AppLayout>
       <div className="space-y-6">
-        {/* Header */}
-        <div className="flex items-start gap-4">
-          <Button variant="ghost" size="icon" onClick={() => navigate('/dossiers')}>
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0">
-                <h1 className="text-2xl font-bold text-foreground truncate">{dossier.titulo}</h1>
-                <div className="flex items-center gap-3 mt-1 flex-wrap text-sm text-muted-foreground">
-                  <span className="capitalize">{dossier.tipo}</span>
-                  {dossier.materia && <span>· {dossier.materia}</span>}
-                  {cliente && <span>· {cliente.nome}</span>}
-                  <span>· {formatarData(dossier.created_at)}</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
+        <PageHeader title={dossier.titulo} backTo="/dossiers" breadcrumbs={[{ label: 'Dossiers', href: '/dossiers' }, { label: dossier.titulo }]}
+          description={<div className="flex flex-wrap items-center gap-3"><span className="capitalize">{dossier.tipo}</span>{dossier.materia && <span>· {dossier.materia}</span>}{cliente && <span>· {cliente.nome}</span>}<span>· {formatarData(dossier.created_at)}</span></div>}
+          actions={              <div className="flex items-center gap-2 shrink-0">
                 <Select value={dossier.estado} onValueChange={handleEstadoChange} disabled={updatingEstado}>
                   <SelectTrigger className="w-36 h-8 text-xs">
                     <SelectValue />
@@ -167,10 +154,8 @@ export default function DossierDetalhe() {
                 <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={() => setDeleteOpen(true)} aria-label="Eliminar dossier">
                   <Trash2 className="h-4 w-4" />
                 </Button>
-              </div>
-            </div>
-          </div>
-        </div>
+              </div>}
+        />
 
         {/* Ações */}
         <Card className="border-border">

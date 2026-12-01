@@ -1,3 +1,5 @@
+import { QueryState } from '@/components/common/QueryState';
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { Link } from 'react-router-dom';
 import { useProjectos } from '../hooks/useProjectos';
 import { useIssuesAbertasCount } from '../hooks/useIssues';
@@ -15,10 +17,7 @@ export function DevDashboard() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Dev</h1>
-        <p className="text-sm text-muted-foreground">Projectos, issues e decisões de arquitectura</p>
-      </div>
+      <PageHeader title="FKT Dev" description={<>Projectos, issues e decisões de arquitectura</>} />
 
       {/* Projectos activos */}
       <section className="space-y-3">
@@ -26,7 +25,7 @@ export function DevDashboard() {
           Projectos activos
         </h2>
         {isLoading ? (
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+          <QueryState loading skeletonRows={3}>{null}</QueryState>
         ) : activos.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhum projecto activo.</p>
         ) : (

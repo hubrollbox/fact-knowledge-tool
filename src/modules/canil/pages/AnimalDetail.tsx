@@ -1,3 +1,5 @@
+import { QueryState } from '@/components/common/QueryState';
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Loader2, Plus, Dog, Archive, RotateCcw } from 'lucide-react';
@@ -36,7 +38,7 @@ export function AnimalDetail() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        <QueryState loading skeletonRows={3}>{null}</QueryState>
       </div>
     );
   }
@@ -47,7 +49,7 @@ export function AnimalDetail() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
@@ -58,7 +60,7 @@ export function AnimalDetail() {
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link to="/canil">Canil</Link>
+                <Link to="/canil">FKT Vet</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
@@ -106,17 +108,11 @@ export function AnimalDetail() {
             </div>
           )}
         </div>
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight">{animal.nome}</h1>
-          <div className="flex flex-wrap gap-1.5">
-            {animal.raca && <Badge variant="outline">{animal.raca}</Badge>}
-            {animal.sexo && <Badge variant="outline" className="capitalize">{animal.sexo}</Badge>}
-          </div>
-        </div>
+        <PageHeader title={animal.nome} titleAside={<>{animal.raca && <Badge variant="outline">{animal.raca}</Badge>}{animal.sexo && <Badge variant="outline" className="capitalize">{animal.sexo}</Badge>}</>} />
       </div>
 
       <Tabs defaultValue="ficha">
-        <TabsList>
+        <TabsList className="max-w-full justify-start overflow-x-auto">
           <TabsTrigger value="ficha">Ficha</TabsTrigger>
           <TabsTrigger value="clinico">Historial clínico</TabsTrigger>
           <TabsTrigger value="ninhadas">Ninhadas</TabsTrigger>
@@ -207,7 +203,7 @@ export function AnimalDetail() {
             ninhadas.map((n: NinhadaComProgenitores) => (
               <Card key={n.id}>
                 <CardContent className="p-4 text-sm">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
                       <div className="font-medium">
                         {n.data_parto

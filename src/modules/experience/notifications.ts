@@ -17,7 +17,8 @@ export function toast(props: LegacyToast) {
       ? notify.error(value.title ?? value.description, options)
       : notify(value.title ?? value.description, options);
   };
-  const id = String(show(props, props.id));
+  const id = props.id ?? crypto.randomUUID();
+  show(props, id);
   return { id, dismiss: () => notify.dismiss(id), update: (next: Partial<LegacyToast>) => show({ ...props, ...next }, id) };
 }
 

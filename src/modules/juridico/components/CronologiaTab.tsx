@@ -112,7 +112,7 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
     }));
     const revisoes: TimelineItem[] = (eventosQuery.data ?? []).map((item: any) => ({
       id: `revisao-${item.id}`, date: item.created_at, dateLabel: 'Data do registo de auditoria',
-      kind: 'revisao', title: `Conclusão: ${item.evento.replaceAll('_', ' ')}`, detail: item.notas, status: item.estado_novo,
+      kind: 'revisao', title: `Conclusão: ${item.evento.replace(/_/g, ' ')}`, detail: item.notas, status: item.estado_novo,
     }));
     const actos: TimelineItem[] = (actosQuery.data ?? []).map(item => ({
       id: `acto-${item.id}`, date: item.data_acto ?? item.created_at,
@@ -301,7 +301,7 @@ export function CronologiaTab({ processoId, onNavigate }: { processoId: string; 
                       </div>
                     ) : null}
                     <p className="text-xs text-muted-foreground">{item.dateLabel}{item.detail ? ` · ${item.detail}` : ''}{item.personIds?.length ? ` · Intervenientes: ${item.personIds.map(id => partesById.get(id) ?? 'Interveniente').join(', ')}` : ''}</p>
-                    {item.documentIds?.length ? <div className="flex flex-wrap gap-2 text-xs">{item.documentIds.map(id => <button key={id} type="button" className="text-primary underline" onClick={() => onNavigate?.('documentos', `documento-${id}`)}>Documento associado</button>)}</div> : null}
+                    {item.relatedDocumentIds?.length ? <div className="flex flex-wrap gap-2 text-xs">{item.relatedDocumentIds.map(id => <button key={id} type="button" className="text-primary underline" onClick={() => onNavigate?.('documentos', `documento-${id}`)}>Documento associado</button>)}</div> : null}
                     {item.questionIds?.length ? <div className="flex flex-wrap gap-2 text-xs">{item.questionIds.map(id => <button key={id} type="button" className="text-primary underline" onClick={() => onNavigate?.('questoes', `questao-${id}`)}>{questionTitles.get(id) ?? 'Questão associada'}</button>)}</div> : null}
                     {item.relatedFactIds?.length ? <div className="flex flex-wrap gap-2 text-xs">{item.relatedFactIds.map(id => <button key={id} type="button" className="text-primary underline" onClick={() => onNavigate?.('factos', `facto-${id}`)}>Facto associado</button>)}</div> : null}
                   </div>

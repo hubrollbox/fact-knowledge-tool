@@ -1,3 +1,4 @@
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -136,6 +137,8 @@ function InspectReceivingWorkspace() {
     },
   });
 
+  const items = itemsQuery.data ?? [];
+
   const lotLinksQuery = useQuery({
     queryKey: ['inspect-receiving-lot-links', selectedReceipt, items.map(item => item.id).join(',')],
     enabled: !!selectedReceipt && items.length > 0,
@@ -249,7 +252,6 @@ function InspectReceivingWorkspace() {
   const suppliers = suppliersQuery.data ?? [];
   const products = productsQuery.data ?? [];
   const receipts = receiptsQuery.data ?? [];
-  const items = itemsQuery.data ?? [];
   const lotLinks = lotLinksQuery.data ?? [];
   const allocatedFor = (itemId: string) => lotLinks.filter(link => link.receipt_item_id === itemId).reduce((sum, link) => sum + Number(link.quantity || 0), 0);
   const currentReceipt = receipts.find(receipt => receipt.id === selectedReceipt);
@@ -263,8 +265,7 @@ function InspectReceivingWorkspace() {
       <div className="space-y-2">
         <Button variant="ghost" size="sm" asChild><Link to="/inspect"><ArrowLeft className="mr-2 h-4 w-4" />Voltar à carteira</Link></Button>
         <p className="text-sm font-medium text-muted-foreground">FKT Inspect</p>
-        <h1 className="text-2xl font-semibold tracking-tight">Recepção alimentar</h1>
-        <p className="text-sm text-muted-foreground">Regista a entrega, avalia cada artigo e conserva o histórico da decisão. Não é um sistema de compras ou gestão de stock.</p>
+        <PageHeader title="Recepção alimentar" description={<>Regista a entrega, avalia cada artigo e conserva o histórico da decisão. Não é um sistema de compras ou gestão de stock.</>} />
       </div>
 
       <Card>

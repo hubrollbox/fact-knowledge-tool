@@ -1,3 +1,4 @@
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useNavigate } from 'react-router-dom';
 import { Calendar, LogIn, LogOut, Syringe, Stethoscope } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
@@ -48,12 +49,9 @@ export function AgendaDiaria() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Agenda diária</h1>
-        <p className="text-sm text-muted-foreground capitalize">
+      <PageHeader title="Agenda diária" description={<>
           {format(hoje, "EEEE, d 'de' MMMM yyyy", { locale: pt })}
-        </p>
-      </div>
+        </>} descriptionClassName="capitalize" />
 
       <Card>
         <CardHeader className="pb-3">

@@ -1,3 +1,4 @@
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, CalendarClock, ClipboardList, ExternalLink, Filter, Loader2 } from 'lucide-react';
@@ -64,7 +65,7 @@ export function FilaAcoes() {
     <main className="space-y-5">
       <Button asChild variant="ghost" size="sm"><Link to="/obras"><ArrowLeft className="mr-1 h-4 w-4" />Voltar às obras</Link></Button>
       <header className="flex flex-wrap items-start justify-between gap-3">
-        <div><h1 className="text-2xl font-bold tracking-tight">Fila de acções</h1><p className="text-sm text-muted-foreground">Acompanhamento de responsáveis, prazos e ocorrências associadas</p></div>
+        <PageHeader title="Fila de acções" description={<>Acompanhamento de responsáveis, prazos e ocorrências associadas</>} />
         <Badge variant="outline">{abertas.length} por concluir</Badge>
       </header>
 

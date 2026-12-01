@@ -1,3 +1,4 @@
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Archive, Plus, Save, Send, Trash2 } from 'lucide-react';
@@ -85,7 +86,7 @@ export function FormTemplatesPage() {
   if (!id) return (
     <div className="space-y-5">
       <Button variant="ghost" size="sm" asChild><Link to="/obras/formularios"><ArrowLeft className="mr-1 h-4 w-4" />Modelos de formulários</Link></Button>
-      <header><h1 className="text-2xl font-bold">Novo modelo</h1><p className="text-sm text-muted-foreground">Defina as secções e os campos reutilizáveis.</p></header>
+      <PageHeader title="Novo modelo" description="Defina as secções e os campos reutilizáveis." />
       {editorContent()}
     </div>
   );
@@ -99,7 +100,7 @@ export function FormTemplatesPage() {
           <div className="space-y-2"><Label>Tipo</Label><Select value={tipo} onValueChange={setTipo} disabled={!canEdit}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="visita">Visita</SelectItem><SelectItem value="inspeccao">Inspecção</SelectItem><SelectItem value="verificacao">Verificação</SelectItem><SelectItem value="outro">Outro</SelectItem></SelectContent></Select></div>
         </CardContent></Card>
         <div className="space-y-3">
-          <div className="flex items-center justify-between"><h2 className="font-semibold">Estrutura do formulário</h2>{canEdit && <Button size="sm" variant="outline" onClick={addSection}><Plus className="mr-1 h-4 w-4" />Secção</Button>}</div>
+          <div className="flex flex-wrap items-center justify-between gap-4"><h2 className="font-semibold">Estrutura do formulário</h2>{canEdit && <Button size="sm" variant="outline" onClick={addSection}><Plus className="mr-1 h-4 w-4" />Secção</Button>}</div>
           {definition.sections.map((section, sectionIndex) => (
             <Card key={section.id}><CardHeader className="pb-3"><div className="flex items-center gap-2"><CardTitle className="text-base flex-1">Secção {sectionIndex + 1}</CardTitle>{canEdit && <Button size="icon" variant="ghost" onClick={() => removeSection(section.id)} disabled={definition.sections.length === 1}><Trash2 className="h-4 w-4" /></Button>}</div><Input value={section.title} onChange={(e) => updateSection(section.id, { title: e.target.value })} disabled={!canEdit} /></CardHeader>
               <CardContent className="space-y-3">
@@ -131,7 +132,7 @@ export function FormTemplatesPage() {
   if (id) return (
     <div className="space-y-5">
       <Button variant="ghost" size="sm" asChild><Link to="/obras/formularios"><ArrowLeft className="mr-1 h-4 w-4" />Modelos de formulários</Link></Button>
-      <header><h1 className="text-2xl font-bold">{selected?.nome}</h1><p className="text-sm text-muted-foreground">Gestão do modelo e das suas versões.</p></header>
+      <PageHeader title={selected?.nome} description="Gestão do modelo e das suas versões." />
       {editorContent()}
     </div>
   );
@@ -144,7 +145,7 @@ export function FormTemplatesListPage() {
   const { data, isLoading, isError } = useFormTemplates();
   return (
     <div className="space-y-5">
-      <header className="flex items-start justify-between gap-3"><div><h1 className="text-2xl font-bold">Modelos de formulários</h1><p className="text-sm text-muted-foreground">Modelos reutilizáveis para visitas, inspecções e verificações.</p></div>{canWrite && <Button asChild size="sm"><Link to="/obras/formularios/novo"><Plus className="mr-1 h-4 w-4" />Novo modelo</Link></Button>}</header>
+      <header className="flex flex-wrap items-start justify-between gap-4"><PageHeader title="Modelos de formulários" description={<>Modelos reutilizáveis para visitas, inspecções e verificações.</>} />{canWrite && <Button asChild size="sm"><Link to="/obras/formularios/novo"><Plus className="mr-1 h-4 w-4" />Novo modelo</Link></Button>}</header>
       {isLoading ? <p className="text-sm text-muted-foreground">A carregar modelos...</p> : isError ? <p className="text-sm text-destructive">Não foi possível carregar os modelos.</p> : !data?.length ? <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">Ainda não existem modelos de formulários.</CardContent></Card> : <div className="grid gap-3 md:grid-cols-2">{data.map((item) => <Link key={item.id} to={'/obras/formularios/' + item.id}><Card className="h-full hover:border-primary/50"><CardHeader><div className="flex items-center justify-between gap-2"><CardTitle className="text-base">{item.nome}</CardTitle><Badge variant={item.estado === 'activo' ? 'default' : 'outline'}>{item.estado}</Badge></div></CardHeader><CardContent className="text-sm text-muted-foreground space-y-1"><p>{item.descricao || 'Sem descrição.'}</p><p>Tipo: {item.tipo} · Actualizado em {new Date(item.updated_at).toLocaleDateString('pt-PT')}</p></CardContent></Card></Link>)}</div>}
     </div>
   );

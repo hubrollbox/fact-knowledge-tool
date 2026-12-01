@@ -1,3 +1,4 @@
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { FormEvent, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -317,7 +318,7 @@ function MonitoringWorkspace() {
   return (
     <div className="w-full space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><Button variant="ghost" size="sm" asChild><Link to={`/inspect/estabelecimento/${establishmentId}`}><ArrowLeft className="mr-1 h-4 w-4" />Estabelecimento</Link></Button><h1 className="mt-2 text-2xl font-semibold">Controlos diários</h1><p className="text-sm text-muted-foreground">{establishment.display_name}</p></div>
+        <div><Button variant="ghost" size="sm" asChild><Link to={`/inspect/estabelecimento/${establishmentId}`}><ArrowLeft className="mr-1 h-4 w-4" />Estabelecimento</Link></Button><PageHeader title="Controlos diários" description={<>{establishment.display_name}</>} /></div>
         <Badge variant="outline">{canManage ? 'Gestão HACCP' : 'Colaborador'}</Badge>
       </div>
 

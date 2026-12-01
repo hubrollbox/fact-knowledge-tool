@@ -1,3 +1,5 @@
+import { QueryState } from '@/components/common/QueryState';
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useProcessos } from '../hooks/useProcessos';
 import { usePrazosUrgentes } from '../hooks/usePrazos';
 import { ProcessoCard } from '../components/ProcessoCard';
@@ -15,11 +17,8 @@ export function JuridicoDashboard() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight">Processos</h1>
-          <p className="text-sm text-muted-foreground">Gestão de processos jurídicos</p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <PageHeader title="FKT Lex" description={<>Gestão de processos jurídicos</>} />
         <Button onClick={() => setNovoOpen(true)}>
           <Plus className="mr-1.5 h-4 w-4" />
           Novo processo
@@ -39,7 +38,7 @@ export function JuridicoDashboard() {
       {/* Lista de processos */}
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          <QueryState loading skeletonRows={3}>{null}</QueryState>
         </div>
       ) : !processos?.length ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">

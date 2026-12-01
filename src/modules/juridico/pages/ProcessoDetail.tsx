@@ -1,3 +1,5 @@
+import { QueryState } from '@/components/common/QueryState';
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useProcesso, useUpdateProcesso } from '../hooks/useProcessos';
 import { PartesTab, DocumentosTab, FactosTab, QuestoesTab, FontesTab, AplicacoesTab, ConclusoesTab } from '../components/FIRACSections';
 import { CronologiaTab } from '../components/CronologiaTab';
@@ -86,54 +88,19 @@ export function ProcessoDetail({ processoId, onBack }: Props) {
   if (isLoading || !processo) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        <QueryState loading skeletonRows={3}>{null}</QueryState>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      {/* Breadcrumb */}
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild>
-              <Link to="/dashboard">Dashboard</Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild>
-              <Link to="/juridico">Jurídico</Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage className="max-w-[240px] truncate">{processo.titulo}</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
-
-      {/* Header */}
-      <div className="flex items-start gap-3">
-        <Button variant="outline" size="sm" onClick={handleBack}>
-          <ArrowLeft className="mr-1.5 h-4 w-4" />
-          Voltar
-        </Button>
-        <div className="flex-1 space-y-1">
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold">{processo.titulo}</h1>
-            <Badge className={estadoCores[processo.estado] ?? ''}>{processo.estado}</Badge>
-          </div>
-          {processo.numero_processo && (
-            <p className="text-sm text-muted-foreground">Proc. {processo.numero_processo}</p>
-          )}
-        </div>
-        <Button variant="outline" size="sm" asChild>
-          <Link to={`/juridico/${processoId}/relatorio`}><FileText className="mr-1.5 h-4 w-4" />Relatório PDF</Link>
-        </Button>
-      </div>
-
+      <PageHeader title={processo.titulo} onBack={handleBack}
+        breadcrumbs={[{ label: 'Início', href: '/dashboard' }, { label: 'FKT Lex', href: '/juridico' }, { label: processo.titulo }]}
+        titleAside={<Badge className={estadoCores[processo.estado] ?? ''}>{processo.estado}</Badge>}
+        description={processo.numero_processo ? `Proc. ${processo.numero_processo}` : undefined}
+        actions={<Button variant="outline" size="sm" asChild><Link to={`/juridico/${processoId}/relatorio`}><FileText className="mr-1.5 h-4 w-4" />Relatório PDF</Link></Button>}
+      />
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="w-full justify-start overflow-x-auto">

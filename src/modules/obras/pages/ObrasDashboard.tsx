@@ -1,3 +1,5 @@
+import { QueryState } from '@/components/common/QueryState';
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -14,11 +16,8 @@ export function ObrasDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Obras</h1>
-          <p className="text-sm text-muted-foreground">Visitas, ocorrências, fotos e ações no terreno</p>
-        </div>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <PageHeader title="FKT Works" description={<>Visitas, ocorrências, fotos e ações no terreno</>} />
         {canWrite && <Button asChild size="sm"><Link to="/obras/nova"><Plus className="h-4 w-4 mr-1" />Nova obra</Link></Button>}
       </div>
 
@@ -41,7 +40,7 @@ export function ObrasDashboard() {
 
       <section className="space-y-3">
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Obras</h2>
-        {isLoading ? <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /> : isError ? (
+        {isLoading ? <QueryState loading skeletonRows={3}>{null}</QueryState> : isError ? (
           <p className="text-sm text-destructive">Não foi possível carregar as obras. Tente recarregar a página.</p>
         ) : !obras?.length ? (
           <Card><CardContent className="py-8 text-center space-y-3">

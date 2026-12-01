@@ -1,3 +1,4 @@
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, Plus, Mail, Phone } from 'lucide-react';
@@ -120,16 +121,7 @@ export default function DisciplinaDetalhe() {
   return (
     <AppLayout>
       <div className="space-y-6">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" onClick={() => navigate('/conhecimento')}><ArrowLeft className="h-4 w-4" /></Button>
-            <div>
-              <h1 className="text-2xl font-bold">{disciplina.nome}</h1>
-              {disciplina.descricao && <p className="text-sm text-muted-foreground mt-0.5">{disciplina.descricao}</p>}
-            </div>
-          </div>
-          <p className="text-sm text-muted-foreground font-medium">{topicos.length} tópicos</p>
-        </div>
+        <PageHeader title={disciplina.nome} description={disciplina.descricao} backTo="/conhecimento" breadcrumbs={[{ label: 'Conhecimento', href: '/conhecimento' }, { label: disciplina.nome }]} actions={<p className="text-sm text-muted-foreground">{topicos.length} tópicos</p>} />
 
         <Input
           placeholder="Buscar tópicos..."

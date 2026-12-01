@@ -37,7 +37,7 @@ async function inflateRaw(data: Uint8Array) {
     throw new Error('Este navegador não suporta a leitura local de ficheiros XLSX.');
   }
   try {
-    const stream = new Blob([data]).stream().pipeThrough(
+    const stream = new Blob([new Uint8Array(data)]).stream().pipeThrough(
       new DecompressionStream('deflate-raw' as CompressionFormat),
     );
     return new Uint8Array(await new Response(stream).arrayBuffer());

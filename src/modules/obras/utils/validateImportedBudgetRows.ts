@@ -99,7 +99,7 @@ export function validateImportedBudgetRows(
       if (Math.abs(calculated - subtotal.value) > 0.01) {
         errors.push('Subtotal divergente: quantidade × preço unitário = ' + calculated.toFixed(2) + ', origem = ' + subtotal.value.toFixed(2) + '.');
       }
-    } else if (subtotal.value !== undefined && (!quantityRaw || !precoRaw)) {
+    } else if (subtotal.value !== undefined && (!quantidadeRaw || !precoRaw)) {
       warnings.push('Subtotal fornecido sem quantidade e preço unitário completos; poderá corresponder a verba global, sujeita a confirmação.');
     }
 

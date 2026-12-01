@@ -1,3 +1,5 @@
+import { QueryState } from '@/components/common/QueryState';
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useState, useMemo, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -48,7 +50,7 @@ export function ProjectoDetail() {
   }, [issues, fTipo, fPrio, fEstado]);
 
   if (isLoading) {
-    return <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />;
+    return <QueryState loading skeletonRows={3}>{null}</QueryState>;
   }
   if (!projecto) {
     return <p className="text-sm text-muted-foreground">Projecto não encontrado.</p>;
@@ -63,17 +65,10 @@ export function ProjectoDetail() {
         </Button>
       </div>
 
-      <div className="space-y-1">
-        <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-bold tracking-tight">{projecto.nome}</h1>
-          <Badge variant="outline" className="capitalize">{projecto.estado}</Badge>
-          {projecto.versao_actual && <Badge variant="secondary">v{projecto.versao_actual}</Badge>}
-        </div>
-        {projecto.descricao && <p className="text-sm text-muted-foreground">{projecto.descricao}</p>}
-      </div>
+      <PageHeader title={projecto.nome} description={projecto.descricao} titleAside={<><Badge variant="outline" className="capitalize">{projecto.estado}</Badge>{projecto.versao_actual && <Badge variant="secondary">v{projecto.versao_actual}</Badge>}</>} />
 
       <Tabs defaultValue={initialTab}>
-        <TabsList>
+        <TabsList className="max-w-full justify-start overflow-x-auto">
           <TabsTrigger value="projecto">Projecto</TabsTrigger>
           <TabsTrigger value="issues">Issues</TabsTrigger>
           <TabsTrigger value="adrs">ADRs</TabsTrigger>

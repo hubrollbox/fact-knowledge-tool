@@ -59,7 +59,7 @@ function itemIsActive(pathname: string, item: NavigationItem) {
   if (item.href === '/dashboard') return pathname === '/dashboard';
   if (item.href === '/obras') return pathname.startsWith('/obras') && !pathname.startsWith('/obras/acoes') && !pathname.startsWith('/obras/formularios');
   if (item.href === '/canil') return pathname.startsWith('/canil') && !pathname.startsWith('/canil/agenda');
-  return pathname.startsWith(item.href);
+  return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
 export function AppLayout({ children }: AppLayoutProps) {
@@ -170,7 +170,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
   return (
     <div className={cn(
-      'flex h-screen overflow-hidden bg-background',
+      'flex h-dvh overflow-hidden bg-background',
       moduloSlug === 'obras' && 'fkt-works-theme',
       moduloSlug === 'canil' && 'fkt-vet-theme',
       moduloSlug === 'dev' && 'fkt-dev-theme',
@@ -208,11 +208,11 @@ export function AppLayout({ children }: AppLayoutProps) {
             {!sidebarCollapsed && 'Perfil'}
             {sidebarCollapsed && <span className="sr-only">Perfil</span>}
           </NavLink>
-          <button type="button" onClick={handleSignOut} className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-sidebar-foreground hover:bg-sidebar-accent">
+          <Button variant="ghost" type="button" onClick={handleSignOut} className="flex w-full justify-start gap-3 rounded-md px-3 py-2 text-left text-sm text-sidebar-foreground hover:bg-sidebar-accent">
             <LogOut className="h-4 w-4 shrink-0" />
             {!sidebarCollapsed && 'Terminar sessão'}
             {sidebarCollapsed && <span className="sr-only">Terminar sessão</span>}
-          </button>
+          </Button>
           <Button type="button" variant="ghost" size="sm" className="w-full justify-start" onClick={() => setSidebarCollapsed(value => !value)} aria-label={sidebarCollapsed ? 'Expandir navegação' : 'Recolher navegação'}>
             <Menu className="h-4 w-4" />
             {!sidebarCollapsed && <span className="ml-2">Recolher</span>}
@@ -221,7 +221,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       </aside>
 
       {moreOpen && (
-        <button type="button" aria-label="Fechar menu" className="fixed inset-0 z-40 bg-black/50 md:hidden" onClick={() => setMoreOpen(false)} />
+        <Button variant="ghost" type="button" aria-label="Fechar menu" className="fixed inset-0 z-40 h-auto w-auto rounded-none bg-foreground/50 hover:bg-foreground/50 md:hidden" onClick={() => setMoreOpen(false)} />
       )}
 
       <aside
@@ -257,18 +257,18 @@ export function AppLayout({ children }: AppLayoutProps) {
           <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
             <UserCircle className="h-4 w-4" />Perfil
           </NavLink>
-          <button type="button" onClick={() => setDark(value => !value)} className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm hover:bg-muted">
+          <Button variant="ghost" type="button" onClick={() => setDark(value => !value)} className="flex min-h-11 w-full justify-start gap-3 rounded-md px-3 py-2.5 text-left text-sm hover:bg-muted">
             {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             {dark ? 'Modo claro' : 'Modo escuro'}
-          </button>
-          <button type="button" onClick={handleSignOut} className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm text-destructive hover:bg-muted">
+          </Button>
+          <Button variant="ghost" type="button" onClick={handleSignOut} className="flex min-h-11 w-full justify-start gap-3 rounded-md px-3 py-2.5 text-left text-sm text-destructive hover:bg-muted">
             <LogOut className="h-4 w-4" />Terminar sessão
-          </button>
+          </Button>
         </nav>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background px-3 md:px-4">
+        <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-border bg-background px-3 py-2 md:px-4">
           <div className="min-w-0 flex-1 md:hidden">
             <p className="truncate text-sm font-semibold">{moduloActivo?.nome ?? 'FKT'}</p>
           </div>
@@ -313,10 +313,10 @@ export function AppLayout({ children }: AppLayoutProps) {
             <span>{item.label}</span>
           </NavLink>
         ))}
-        <button ref={moreTriggerRef} type="button" onClick={() => setMoreOpen(true)} aria-haspopup="dialog" aria-expanded={moreOpen} aria-controls="fkt-more-navigation" className={cn('flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium', moreOpen || moreActive ? 'text-primary' : 'text-muted-foreground')}>
+        <Button variant="ghost" ref={moreTriggerRef} type="button" onClick={() => setMoreOpen(true)} aria-haspopup="dialog" aria-expanded={moreOpen} aria-controls="fkt-more-navigation" className={cn('flex h-auto min-h-14 flex-col items-center justify-center gap-1 rounded-none px-1 text-[11px] font-medium', moreOpen || moreActive ? 'text-primary' : 'text-muted-foreground')}>
           <MoreHorizontal className="h-5 w-5" />
           <span>Mais</span>
-        </button>
+        </Button>
       </nav>
     </div>
   );

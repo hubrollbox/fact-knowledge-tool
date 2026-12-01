@@ -1,3 +1,4 @@
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -5,7 +6,7 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
-import { inspectDb, InspectClient, InspectEstablishment, InspectOrganisation } from '../types';
+import { inspectDb, InspectClientEstablishment, InspectClient, InspectEstablishment, InspectOrganisation } from '../types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -69,7 +70,7 @@ function InspectPortfolio() {
     queryFn: async () => {
       const { data, error } = await inspectDb.from('inspect_client_establishments').select('*').eq('inspect_organisation_id', organisation!.id).order('valid_from', { ascending: false });
       if (error) throw error;
-      return data;
+      return data as InspectClientEstablishment[];
     },
   });
 
@@ -183,7 +184,7 @@ function InspectPortfolio() {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm font-medium text-muted-foreground">FKT Inspect</p><h1 className="text-2xl font-semibold tracking-tight">Carteira de clientes e estabelecimentos</h1><p className="mt-1 text-sm text-muted-foreground">{organisation.display_name} · gestão de relações e histórico</p></div><div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link to="/inspect/recepcao"><Plus className="mr-2 h-4 w-4" />Recepção alimentar</Link></Button><Button asChild variant="outline"><Link to="/inspect/rastreabilidade"><Search className="mr-2 h-4 w-4" />Rastreabilidade de lotes</Link></Button><Button asChild variant="outline"><Link to="/inspect/transformacao">Preparação e transformação</Link></Button></div></div>
+      <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm font-medium text-muted-foreground">FKT Inspect</p><PageHeader title="Carteira de clientes e estabelecimentos" description={`${organisation.display_name} · gestão de relações e histórico`} /></div><div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link to="/inspect/recepcao"><Plus className="mr-2 h-4 w-4" />Recepção alimentar</Link></Button><Button asChild variant="outline"><Link to="/inspect/rastreabilidade"><Search className="mr-2 h-4 w-4" />Rastreabilidade de lotes</Link></Button><Button asChild variant="outline"><Link to="/inspect/transformacao">Preparação e transformação</Link></Button></div></div>
       {!canWrite && <div role="status" className="rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">Acesso de consulta: não tens permissões para criar, editar ou terminar associações nesta carteira.</div>}
       {loading ? <div className="flex justify-center p-8"><Loader2 className="h-6 w-6 animate-spin" /></div> : (
         <>

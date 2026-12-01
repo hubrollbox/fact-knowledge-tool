@@ -1,3 +1,4 @@
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Loader2 } from 'lucide-react';
@@ -59,20 +60,7 @@ export function NovoProjecto() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem><BreadcrumbLink asChild><Link to="/dev">Dev</Link></BreadcrumbLink></BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem><BreadcrumbPage>Novo projecto</BreadcrumbPage></BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-        <Button variant="outline" size="sm" onClick={() => navigate('/dev')}>
-          <ArrowLeft className="mr-1.5 h-4 w-4" /> Voltar
-        </Button>
-      </div>
-
-      <h1 className="text-2xl font-bold tracking-tight">Novo projecto</h1>
+      <PageHeader title="Novo projecto" backTo="/dev" breadcrumbs={[{ label: "FKT Dev", href: "/dev" }, { label: "Novo projecto" }]} />
 
       <Card>
         <CardContent className="p-6">

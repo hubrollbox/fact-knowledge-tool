@@ -92,7 +92,7 @@ export function RelatorioFIRAC() {
             ...factos.map((item: any) => ({ id: `facto-${item.id}`, date: item.data_facto ?? item.created_at, label: item.data_facto ? 'Data do acontecimento' : 'Data de registo; data do acontecimento não indicada', title: item.descricao, detail: item.origem })),
             ...documentos.map((item: any) => ({ id: `doc-${item.id}`, date: item.data_documento ?? item.created_at, label: item.data_documento ? 'Data do documento' : 'Data de registo; data documental não indicada', title: item.nome, detail: item.categoria })),
             ...prazos.map((item: any) => ({ id: `prazo-${item.id}`, date: item.data_limite, label: 'Data-limite', title: item.descricao, detail: `Estado: ${item.estado}` })),
-            ...eventos.map((item: any) => ({ id: `revisao-${item.id}`, date: item.created_at, label: 'Data do registo de auditoria', title: `Conclusão: ${String(item.evento).replaceAll('_', ' ')}`, detail: item.notas }))
+            ...eventos.map((item: any) => ({ id: `revisao-${item.id}`, date: item.created_at, label: 'Data do registo de auditoria', title: `Conclusão: ${String(item.evento).replace(/_/g, ' ')}`, detail: item.notas }))
           ].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
           return timeline.length ? <ol>{timeline.map(item => <li key={item.id}><strong>{dataPt(item.date)} — {item.title}</strong><br/><small className="report-muted">{item.label}{item.detail ? ` · ${item.detail}` : ''}</small></li>)}</ol> : <p className="report-muted">Sem elementos cronológicos registados.</p>;
         })()}

@@ -1,3 +1,5 @@
+import { QueryState } from '@/components/common/QueryState';
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, Dog, Syringe, Calendar, LogIn, LogOut } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
@@ -20,12 +22,9 @@ export function CanilDashboard() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Canil</h1>
-        <p className="text-sm text-muted-foreground">
+      <PageHeader title="FKT Vet" description={<>
           Gestão de animais, reservas e alertas clínicos
-        </p>
-      </div>
+        </>} />
 
       {/* Reservas hoje + Alertas */}
       <div className="grid gap-4 md:grid-cols-2">
@@ -107,7 +106,7 @@ export function CanilDashboard() {
         <h2 className="mb-3 text-lg font-semibold">Animais</h2>
         {loadingA ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            <QueryState loading skeletonRows={3}>{null}</QueryState>
           </div>
         ) : !animais?.length ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">

@@ -1,3 +1,4 @@
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -175,8 +176,7 @@ function LotTransformationWorkspace() {
       <div className="space-y-2">
         <Button variant="ghost" size="sm" asChild><Link to="/inspect/rastreabilidade"><ArrowLeft className="mr-2 h-4 w-4" />Voltar à rastreabilidade</Link></Button>
         <p className="text-sm font-medium text-muted-foreground">FKT Inspect</p>
-        <h1 className="text-2xl font-semibold tracking-tight">Preparação e transformação de lotes</h1>
-        <p className="text-sm text-muted-foreground">Regista um lote interno resultante de preparação ou transformação e conserva a ligação aos lotes de origem. Não gere stock nem calcula prazos de conservação.</p>
+        <PageHeader title="Preparação e transformação de lotes" description={<>Regista um lote interno resultante de preparação ou transformação e conserva a ligação aos lotes de origem. Não gere stock nem calcula prazos de conservação.</>} />
       </div>
 
       <Card>

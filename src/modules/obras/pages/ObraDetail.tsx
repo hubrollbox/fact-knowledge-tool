@@ -1,3 +1,5 @@
+import { QueryState } from '@/components/common/QueryState';
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -40,17 +42,14 @@ export function ObraDetail() {
     return (!dataDesde || row.data_visita >= dataDesde) && (!dataAte || row.data_visita <= dataAte) && (tipoRegisto === 'todos' || (row.tipo_registo ?? 'visita') === tipoRegisto) && (!pesquisaDiario.trim() || texto.includes(pesquisaDiario.trim().toLocaleLowerCase('pt-PT')));
   }), [visitas, dataDesde, dataAte, tipoRegisto, pesquisaDiario]);
 
-  if (isLoading) return <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />;
+  if (isLoading) return <QueryState loading skeletonRows={3}>{null}</QueryState>;
   if (!obra) return <p className="text-sm text-muted-foreground">Obra não encontrada.</p>;
 
   return (
     <div className="space-y-5">
       <Button variant="ghost" size="sm" asChild><Link to="/obras"><ArrowLeft className="h-4 w-4 mr-1" />Obras</Link></Button>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">{obra.nome}</h1>
-          <p className="text-sm text-muted-foreground">{[obra.codigo, obra.morada, obra.dono_obra].filter(Boolean).join(' · ')}</p>
-        </div>
+        <PageHeader title={<> {obra.nome} </>} description={<>{[obra.codigo, obra.morada, obra.dono_obra].filter(Boolean).join(' · ')}</>} />
         {canWrite ? (
           <Select value={obra.estado} onValueChange={(estado) => upd.mutate({ table: 'obras', id: obra.id, estado })}>
             <SelectTrigger className="w-[140px]"><SelectValue /></SelectTrigger>

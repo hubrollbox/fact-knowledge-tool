@@ -1,3 +1,9 @@
+import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
+import { QueryState } from '@/components/common/QueryState';
 import { useCallback, useEffect, useState } from 'react';
 import { LifeBuoy, MessageSquare, Plus, Send, ShieldCheck, Ticket, ChevronLeft, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
@@ -41,8 +47,6 @@ const statusStyles: Record<TicketStatus, string> = {
   resolved: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
 };
 const inputClass = 'w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring';
-const buttonClass = 'inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50';
-const secondaryButton = 'inline-flex items-center justify-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50';
 
 
 function moduleToneClass(key: ModuleKey) {
@@ -246,31 +250,27 @@ export default function AjudaSuporte() {
   const visibleTickets = tickets;
   const moduleName = (key: ModuleKey) => modules.find(item => item.value === key)?.label ?? key;
 
-  if (loading) return <div className="flex min-h-[50vh] items-center justify-center text-sm text-muted-foreground">A carregar Ajuda e Suporte…</div>;
+
 
   const page = (
-    <div className={"mx-auto w-full max-w-7xl space-y-6 " + (user ? "" : "p-4 md:p-8")}>
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="mb-2 flex items-center gap-2 text-sm text-muted-foreground"><LifeBuoy className="h-4 w-4" /> FKT · Área comum</div>
-          <h1 className="text-2xl font-semibold tracking-tight">Ajuda e Suporte</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Consulte a Base de Conhecimento para instruções e acompanhe aqui os pedidos enviados à equipa FKT.</p>
-          <Link className={secondaryButton + ' mt-3'} to="/ajuda-suporte">Consultar Base de Conhecimento</Link>
-        </div>
-        {user ? <button className={buttonClass} onClick={() => { setNewTicketOpen(true); setTab('tickets'); }}><Plus className="h-4 w-4" /> Novo pedido</button> : <Link className={buttonClass} to="/login">Entrar para pedir suporte</Link>}
-      </header>
-
+    <div className={user ? "space-y-6" : "mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6"}>
+      <PageHeader title="Ajuda e Suporte" description="Consulte a Base de Conhecimento para instruções e acompanhe aqui os pedidos enviados à equipa FKT."
+        actions={user ? <Button onClick={() => { setNewTicketOpen(true); setTab('tickets'); }}><Plus className="h-4 w-4" />Novo pedido</Button> : <Button asChild><Link to="/login">Entrar para pedir suporte</Link></Button>}
+      >
+        <Button asChild variant="outline" className="mt-3"><Link to="/ajuda-suporte">Consultar Base de Conhecimento</Link></Button>
+      </PageHeader>
+      <QueryState loading={loading} skeletonRows={3}>
       <nav className="flex flex-wrap gap-2 border-b border-border pb-3">
-        {user && <button className={tab === 'tickets' ? buttonClass : secondaryButton} onClick={() => setTab('tickets')}><Ticket className="h-4 w-4" /> Os meus pedidos</button>}
-        {isAdmin && <button className={tab === 'manage' ? buttonClass : secondaryButton} onClick={() => { setTab('manage'); setSelectedTicket(null); }}><ShieldCheck className="h-4 w-4" /> Administração</button>}
+        {user && <Button type="button" variant={tab === 'tickets' ? 'default' : 'outline'} onClick={() => setTab('tickets')}><Ticket className="h-4 w-4" /> Os meus pedidos</Button>}
+        {isAdmin && <Button type="button" variant={tab === 'manage' ? 'default' : 'outline'} onClick={() => { setTab('manage'); setSelectedTicket(null); }}><ShieldCheck className="h-4 w-4" /> Administração</Button>}
       </nav>
 
       {tab === 'tickets' && (
         <section className="space-y-4">
-          {!user && <div className="rounded-lg border border-border bg-card p-5"><h2 className="font-semibold">Precisa de ajuda da equipa FKT?</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Entre na sua conta para criar pedidos de suporte e acompanhar as respostas. Para consultar instruções e respostas sobre o produto, utilize a Base de Conhecimento.</p><Link className={buttonClass + ' mt-4'} to="/login">Entrar na conta</Link></div>}
+          {!user && <div className="rounded-lg border border-border bg-card p-5"><h2 className="font-semibold">Precisa de ajuda da equipa FKT?</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Entre na sua conta para criar pedidos de suporte e acompanhar as respostas. Para consultar instruções e respostas sobre o produto, utilize a Base de Conhecimento.</p><Button asChild className="mt-4"><Link to="/login">Entrar na conta</Link></Button></div>}
           {selectedTicket ? (
             <div className="space-y-4">
-              <button className={secondaryButton} onClick={() => setSelectedTicket(null)}><ChevronLeft className="h-4 w-4" /> Voltar aos pedidos</button>
+              <Button type="button" variant="outline" onClick={() => setSelectedTicket(null)}><ChevronLeft className="h-4 w-4" /> Voltar aos pedidos</Button>
               <div className="rounded-lg border border-border bg-card p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div><p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>{selectedTicket.reference_code}</span><span className={`rounded-sm border-l-2 px-2 py-1 font-medium ${moduleToneClass(selectedTicket.module)}`}>{moduleName(selectedTicket.module)}</span><span>· {selectedTicket.category}</span></p><h2 className="mt-1 text-lg font-semibold">{selectedTicket.subject}</h2></div>
@@ -292,28 +292,28 @@ export default function AjudaSuporte() {
               </div>
               <form onSubmit={submitReply} className="space-y-3 rounded-lg border border-border bg-card p-4">
                 <label className="text-sm font-medium" htmlFor="support-reply">Escrever resposta</label>
-                <textarea id="support-reply" className={inputClass} rows={4} value={reply} onChange={event => setReply(event.target.value)} placeholder="Escreva a sua mensagem…" required />
-                <button className={buttonClass} disabled={saving || !reply.trim()}><Send className="h-4 w-4" /> Enviar resposta</button>
+                <Textarea id="support-reply" className={inputClass} rows={4} value={reply} onChange={event => setReply(event.target.value)} placeholder="Escreva a sua mensagem…" required />
+                <Button type="submit" disabled={saving || !reply.trim()}><Send className="h-4 w-4" /> Enviar resposta</Button>
               </form>
             </div>
           ) : (
             <>
               {newTicketOpen && <form onSubmit={submitTicket} className="space-y-4 rounded-lg border border-border bg-card p-5">
-                <div className="flex items-center justify-between"><h2 className="font-semibold">Novo pedido de suporte</h2><button type="button" className="text-sm text-muted-foreground hover:text-foreground" onClick={() => setNewTicketOpen(false)}>Cancelar</button></div>
+                <div className="flex items-center justify-between"><h2 className="font-semibold">Novo pedido de suporte</h2><Button type="button" variant="ghost" className="text-sm text-muted-foreground hover:text-foreground" onClick={() => setNewTicketOpen(false)}>Cancelar</Button></div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="space-y-1 text-sm">Módulo<select className={inputClass} value={ticketForm.module} onChange={event => setTicketForm({ ...ticketForm, module: event.target.value as ModuleKey })}>{modules.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
                   <label className="space-y-1 text-sm">Tipo de pedido<select className={inputClass} value={ticketForm.category} onChange={event => setTicketForm({ ...ticketForm, category: event.target.value })}>{['Dúvida', 'Problema técnico', 'Acesso e permissões', 'Sugestão', 'Outro'].map(item => <option key={item}>{item}</option>)}</select></label>
                 </div>
-                <label className="block space-y-1 text-sm">Assunto<input className={inputClass} value={ticketForm.subject} onChange={event => setTicketForm({ ...ticketForm, subject: event.target.value })} maxLength={160} required /></label>
-                <label className="block space-y-1 text-sm">Descrição<textarea className={inputClass} rows={5} value={ticketForm.description} onChange={event => setTicketForm({ ...ticketForm, description: event.target.value })} required /></label>
-                <label className="block space-y-1 text-sm">Anexos (PDF, JPG, PNG, WEBP ou TXT; até 10 MB por ficheiro)<input className={inputClass} type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.txt,application/pdf,image/jpeg,image/png,image/webp,text/plain" onChange={event => setSelectedFiles(Array.from(event.target.files ?? []))} />{selectedFiles.length > 0 && <span className="block text-xs text-muted-foreground">{selectedFiles.map(file => file.name).join(', ')}</span>}</label>
-                <button className={buttonClass} disabled={saving}><Send className="h-4 w-4" /> Submeter pedido</button>
+                <label className="block space-y-1 text-sm">Assunto<Input className={inputClass} value={ticketForm.subject} onChange={event => setTicketForm({ ...ticketForm, subject: event.target.value })} maxLength={160} required /></label>
+                <label className="block space-y-1 text-sm">Descrição<Textarea className={inputClass} rows={5} value={ticketForm.description} onChange={event => setTicketForm({ ...ticketForm, description: event.target.value })} required /></label>
+                <label className="block space-y-1 text-sm">Anexos (PDF, JPG, PNG, WEBP ou TXT; até 10 MB por ficheiro)<Input className={inputClass} type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.txt,application/pdf,image/jpeg,image/png,image/webp,text/plain" onChange={event => setSelectedFiles(Array.from(event.target.files ?? []))} />{selectedFiles.length > 0 && <span className="block text-xs text-muted-foreground">{selectedFiles.map(file => file.name).join(', ')}</span>}</label>
+                <Button type="submit" disabled={saving}><Send className="h-4 w-4" /> Submeter pedido</Button>
               </form>}
               <div className="space-y-2">
-                {visibleTickets.map(ticket => <button key={ticket.id} onClick={() => void openTicket(ticket)} className="flex w-full flex-col gap-2 rounded-lg border border-border bg-card p-4 text-left hover:bg-accent/50 sm:flex-row sm:items-center sm:justify-between">
+                {visibleTickets.map(ticket => <Button type="button" key={ticket.id} onClick={() => void openTicket(ticket)} variant="outline" className="flex h-auto w-full flex-col items-start gap-2 whitespace-normal rounded-lg border-border bg-card p-4 text-left hover:bg-accent/50 sm:flex-row sm:items-center sm:justify-between">
                   <div><p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>{ticket.reference_code}</span><span className={`rounded-sm border-l-2 px-2 py-1 font-medium ${moduleToneClass(ticket.module)}`}>{moduleName(ticket.module)}</span><span>· {ticket.category}</span></p><p className="mt-1 font-medium">{ticket.subject}</p><p className="mt-1 text-xs text-muted-foreground">Actualizado em {formatDate(ticket.updated_at)}</p></div>
                   <span className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${statusStyles[ticket.status]}`}>{statusLabels[ticket.status]}</span>
-                </button>)}
+                </Button>)}
                 {tickets.length === 0 && <div className="rounded-lg border border-dashed border-border p-10 text-center"><MessageSquare className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><p className="font-medium">Ainda não existem pedidos.</p><p className="mt-1 text-sm text-muted-foreground">Quando submeter um pedido, poderá acompanhar aqui o estado e as respostas.</p></div>}
               </div>
             </>
@@ -323,22 +323,23 @@ export default function AjudaSuporte() {
 
       {tab === 'manage' && isAdmin && (
         <section className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">Gestão central</h2><p className="text-sm text-muted-foreground">Apenas o Administrador Global pode gerir FAQ e pedidos.</p></div><button className={secondaryButton} onClick={() => void refresh()}><RefreshCw className="h-4 w-4" /> Actualizar</button></div>
+          <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">Gestão central</h2><p className="text-sm text-muted-foreground">Apenas o Administrador Global pode gerir FAQ e pedidos.</p></div><Button type="button" variant="outline" onClick={() => void refresh()}><RefreshCw className="h-4 w-4" /> Actualizar</Button></div>
           <form onSubmit={saveFaq} className="space-y-4 rounded-lg border border-border bg-card p-5">
-            <div className="flex items-center justify-between gap-2"><h3 className="font-semibold">{editingFaq ? 'Editar FAQ' : 'Criar FAQ'}</h3>{editingFaq && <button type="button" className="text-sm text-muted-foreground" onClick={() => { setEditingFaq(false); setFaqForm({ id: '', module: 'core', category: 'Utilização', question: '', answer: '', is_published: false }); }}>Cancelar edição</button>}</div>
+            <div className="flex items-center justify-between gap-2"><h3 className="font-semibold">{editingFaq ? 'Editar FAQ' : 'Criar FAQ'}</h3>{editingFaq && <Button type="button" variant="ghost" className="text-sm text-muted-foreground" onClick={() => { setEditingFaq(false); setFaqForm({ id: '', module: 'core', category: 'Utilização', question: '', answer: '', is_published: false }); }}>Cancelar edição</Button>}</div>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="space-y-1 text-sm">Módulo<select className={inputClass} value={faqForm.module} onChange={event => setFaqForm({ ...faqForm, module: event.target.value as ModuleKey })}>{modules.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
-              <label className="space-y-1 text-sm">Categoria<input className={inputClass} value={faqForm.category} onChange={event => setFaqForm({ ...faqForm, category: event.target.value })} required /></label>
+              <label className="space-y-1 text-sm">Categoria<Input className={inputClass} value={faqForm.category} onChange={event => setFaqForm({ ...faqForm, category: event.target.value })} required /></label>
             </div>
-            <label className="block space-y-1 text-sm">Pergunta<input className={inputClass} value={faqForm.question} onChange={event => setFaqForm({ ...faqForm, question: event.target.value })} required /></label>
-            <label className="block space-y-1 text-sm">Resposta<textarea className={inputClass} rows={5} value={faqForm.answer} onChange={event => setFaqForm({ ...faqForm, answer: event.target.value })} required /></label>
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={faqForm.is_published} onChange={event => setFaqForm({ ...faqForm, is_published: event.target.checked })} /> Publicar FAQ</label>
-            <button className={buttonClass} disabled={saving}><Plus className="h-4 w-4" /> Guardar FAQ</button>
+            <label className="block space-y-1 text-sm">Pergunta<Input className={inputClass} value={faqForm.question} onChange={event => setFaqForm({ ...faqForm, question: event.target.value })} required /></label>
+            <label className="block space-y-1 text-sm">Resposta<Textarea className={inputClass} rows={5} value={faqForm.answer} onChange={event => setFaqForm({ ...faqForm, answer: event.target.value })} required /></label>
+            <label className="flex items-center gap-2 text-sm"><Checkbox checked={faqForm.is_published} onCheckedChange={checked => setFaqForm({ ...faqForm, is_published: checked === true })} /> Publicar FAQ</label>
+            <Button type="submit" disabled={saving}><Plus className="h-4 w-4" /> Guardar FAQ</Button>
           </form>
-          <div className="space-y-2"><h3 className="font-semibold">FAQ existentes ({faqs.length})</h3>{faqs.map(faq => <div key={faq.id} className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-medium">{faq.question}</p><p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span className={`rounded-sm border-l-2 px-2 py-1 font-medium ${moduleToneClass(faq.module)}`}>{moduleName(faq.module)}</span><span>{faq.category} · {faq.is_published ? 'Publicada' : 'Rascunho'}</span></p></div><div className="flex gap-2"><button className={secondaryButton} onClick={() => editFaq(faq)}>Editar</button><button className={secondaryButton} onClick={() => void deleteFaq(faq)}>Eliminar</button></div></div>)}</div>
-          <div className="space-y-2"><h3 className="font-semibold">Pedidos de todos os utilizadores ({tickets.length})</h3>{tickets.map(ticket => <button key={ticket.id} onClick={() => { setTab('tickets'); void openTicket(ticket); }} className="flex w-full flex-col gap-2 rounded-lg border border-border bg-card p-4 text-left hover:bg-accent/50 sm:flex-row sm:items-center sm:justify-between"><div><p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>{ticket.reference_code}</span><span className={`rounded-sm border-l-2 px-2 py-1 font-medium ${moduleToneClass(ticket.module)}`}>{moduleName(ticket.module)}</span></p><p className="font-medium">{ticket.subject}</p></div><span className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${statusStyles[ticket.status]}`}>{statusLabels[ticket.status]}</span></button>)}</div>
+          <div className="space-y-2"><h3 className="font-semibold">FAQ existentes ({faqs.length})</h3>{faqs.map(faq => <div key={faq.id} className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-medium">{faq.question}</p><p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span className={`rounded-sm border-l-2 px-2 py-1 font-medium ${moduleToneClass(faq.module)}`}>{moduleName(faq.module)}</span><span>{faq.category} · {faq.is_published ? 'Publicada' : 'Rascunho'}</span></p></div><div className="flex gap-2"><Button type="button" variant="outline" onClick={() => editFaq(faq)}>Editar</Button><Button type="button" variant="outline" onClick={() => void deleteFaq(faq)}>Eliminar</Button></div></div>)}</div>
+          <div className="space-y-2"><h3 className="font-semibold">Pedidos de todos os utilizadores ({tickets.length})</h3>{tickets.map(ticket => <Button type="button" key={ticket.id} onClick={() => { setTab('tickets'); void openTicket(ticket); }} variant="outline" className="flex h-auto w-full flex-col items-start gap-2 whitespace-normal rounded-lg border-border bg-card p-4 text-left hover:bg-accent/50 sm:flex-row sm:items-center sm:justify-between"><div><p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>{ticket.reference_code}</span><span className={`rounded-sm border-l-2 px-2 py-1 font-medium ${moduleToneClass(ticket.module)}`}>{moduleName(ticket.module)}</span></p><p className="font-medium">{ticket.subject}</p></div><span className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${statusStyles[ticket.status]}`}>{statusLabels[ticket.status]}</span></Button>)}</div>
         </section>
       )}
+      </QueryState>
     </div>
   );
 

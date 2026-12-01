@@ -1,3 +1,4 @@
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { FormEvent, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -278,8 +279,7 @@ function CleaningWorkspace() {
       <div className="space-y-2">
         <Button variant="ghost" size="sm" asChild><Link to={`/inspect/estabelecimento/${establishmentId}`}><ArrowLeft className="mr-2 h-4 w-4" />Voltar ao estabelecimento</Link></Button>
         <p className="text-sm font-medium text-muted-foreground">FKT Inspect · Higienização</p>
-        <h1 className="text-2xl font-semibold tracking-tight">{establishment.display_name}</h1>
-        <p className="text-sm text-muted-foreground">Planos, tarefas e registos de higienização definidos para este estabelecimento.</p>
+        <PageHeader title={<>{establishment.display_name}</>} description={<>Planos, tarefas e registos de higienização definidos para este estabelecimento.</>} />
       </div>
 
       {canManage && <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Plus className="h-5 w-5" />Novo plano</CardTitle></CardHeader><CardContent>
