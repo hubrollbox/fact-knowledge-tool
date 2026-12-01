@@ -111,7 +111,7 @@ export default function DemoUsers() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><ShieldCheck className="h-5 w-5" /> Ambiente isolado</CardTitle>
-            <CardDescription>Cria quatro contas fixas no domínio reservado .test e um workspace exclusivo FKT Demo Workspace, no módulo Works.</CardDescription>
+            <CardDescription>Cria quatro contas fixas no domínio reservado .test e um workspace exclusivo FKT Demo Workspace para os módulos Works e Inspect.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-2 text-sm sm:grid-cols-2">
@@ -198,7 +198,7 @@ export default function DemoUsers() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><KeyRound className="h-5 w-5" /> Credenciais geradas</CardTitle>
-              <CardDescription>{result.workspace.name} · módulo {result.workspace.module} · ID {result.workspace.id}</CardDescription>
+              <CardDescription>{result.workspace.name} · módulos activos: Works + Inspect · ID {result.workspace.id}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-3">
