@@ -33,8 +33,21 @@ function json(body: unknown, status: number, origin: string): Response {
   });
 }
 
+function sameValue(field: string, actual: unknown, expected: unknown): boolean {
+  if (actual === expected) return true;
+  // Postgres timestamptz values are returned in a normalized textual form
+  // (for example "2026-12-01 10:00:00+00"), while seed payloads use ISO 8601.
+  // Compare instants, not their different string representations.
+  if (field.endsWith("_at") && typeof actual === "string" && typeof expected === "string") {
+    const actualTime = Date.parse(actual);
+    const expectedTime = Date.parse(expected);
+    return Number.isFinite(actualTime) && Number.isFinite(expectedTime) && actualTime === expectedTime;
+  }
+  return false;
+}
+
 function sameFields(actual: Row, expected: Row, fields: string[]): boolean {
-  return fields.every((field) => actual[field] === expected[field]);
+  return fields.every((field) => sameValue(field, actual[field], expected[field]));
 }
 
 /** Inserts a row only when its natural key is absent; never overwrites demo data. */
