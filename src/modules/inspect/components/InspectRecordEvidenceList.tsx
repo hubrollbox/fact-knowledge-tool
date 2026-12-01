@@ -31,16 +31,15 @@ const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
 
 export function InspectRecordEvidenceList({ recordKind, records }: Props) {
   const [evidence, setEvidence] = useState<EvidenceRow[]>([]);
-  const [urls, setUrls] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [busyRecordId, setBusyRecordId] = useState<string | null>(null);
+  const [busyEvidenceId, setBusyEvidenceId] = useState<string | null>(null);
   const idsKey = records.map(record => record.id).filter(Boolean).join(',');
   const ids = useMemo(() => idsKey ? idsKey.split(',') : [], [idsKey]);
 
   const refresh = useCallback(async () => {
     if (!ids.length) {
       setEvidence([]);
-      setUrls({});
       return;
     }
     setLoading(true);
@@ -53,19 +52,7 @@ export function InspectRecordEvidenceList({ recordKind, records }: Props) {
         .order('uploaded_at', { ascending: true });
       if (error) throw error;
       const rows = (data ?? []) as EvidenceRow[];
-      const objectUrls: Array<readonly [string, string]> = [];
-      try {
-        for (const row of rows) {
-          const { data: file, error: downloadError } = await db.storage.from(BUCKET).download(row.storage_path);
-          if (downloadError) throw downloadError;
-          objectUrls.push([row.id, URL.createObjectURL(file)]);
-        }
-      } catch (downloadError) {
-        objectUrls.forEach(([, url]) => URL.revokeObjectURL(url));
-        throw downloadError;
-      }
       setEvidence(rows);
-      setUrls(Object.fromEntries(objectUrls));
     } catch (error) {
       toast({ title: 'Não foi possível carregar as evidências', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
     } finally {
@@ -74,9 +61,25 @@ export function InspectRecordEvidenceList({ recordKind, records }: Props) {
   }, [ids, idsKey, recordKind]);
 
   useEffect(() => { void refresh(); }, [refresh]);
-  useEffect(() => () => {
-    Object.values(urls).forEach(url => URL.revokeObjectURL(url));
-  }, [urls]);
+  const downloadEvidence = async (item: EvidenceRow) => {
+    setBusyEvidenceId(item.id);
+    try {
+      const { data: file, error } = await db.storage.from(BUCKET).download(item.storage_path);
+      if (error) throw error;
+      const objectUrl = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = item.original_name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    } catch (error) {
+      toast({ title: 'Não foi possível descarregar a evidência', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
+    } finally {
+      setBusyEvidenceId(null);
+    }
+  };
 
   const upload = async (recordId: string, file?: File) => {
     if (!file) return;
@@ -117,11 +120,11 @@ export function InspectRecordEvidenceList({ recordKind, records }: Props) {
           <div key={record.id} className="flex flex-wrap items-center gap-2 text-xs">
             <span className="min-w-0 flex-1 text-muted-foreground">{date ? new Date(date).toLocaleString('pt-PT') : record.id.slice(0, 8)}</span>
             {items.map(item => (
-              <a key={item.id} href={urls[item.id]} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-center gap-1 rounded border px-2 py-1 hover:bg-accent">
-                {item.mime_type === 'application/pdf' ? <FileText className="h-3 w-3 shrink-0" /> : <ImagePlus className="h-3 w-3 shrink-0" />}
+              <button key={item.id} type="button" onClick={() => void downloadEvidence(item)} disabled={busyEvidenceId !== null} className="inline-flex max-w-full items-center gap-1 rounded border px-2 py-1 hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50">
+                {busyEvidenceId === item.id ? <Loader2 className="h-3 w-3 animate-spin" /> : item.mime_type === 'application/pdf' ? <FileText className="h-3 w-3 shrink-0" /> : <ImagePlus className="h-3 w-3 shrink-0" />}
                 <span className="max-w-32 truncate">{item.original_name}</span>
                 <ExternalLink className="h-3 w-3 shrink-0" />
-              </a>
+              </button>
             ))}
             <label className="inline-flex cursor-pointer items-center gap-1 rounded border px-2 py-1 hover:bg-accent has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50">
               {busyRecordId === record.id || loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <ImagePlus className="h-3 w-3" />}
