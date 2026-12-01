@@ -19,6 +19,12 @@ AS $function$
 DECLARE
   v_workspace_id uuid;
 BEGIN
+  -- Ordinary portfolio creation may omit the optional time zone. Clearing an
+  -- already configured value remains a privileged configuration operation.
+  IF TG_OP = 'INSERT' AND NEW.time_zone IS NULL THEN
+    RETURN NEW;
+  END IF;
+
   -- Workspace owners/admins and active establishment managers may configure
   -- or clear the time zone. Trusted service-role operations remain possible.
   IF auth.uid() IS NOT NULL THEN
