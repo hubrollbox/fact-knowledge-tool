@@ -101,6 +101,23 @@ AS $function$
     );
 $function$;
 
+CREATE OR REPLACE FUNCTION private.inspect_is_audit_workspace_manager(_audit_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT (SELECT auth.uid()) IS NOT NULL
+    AND EXISTS (
+      SELECT 1
+      FROM public.inspect_audits a
+      JOIN public.inspect_organisations io ON io.id=a.inspect_organisation_id
+      WHERE a.id=_audit_id
+        AND private.workspace_role_for_current_user(io.workspace_id) IN ('owner','admin')
+    );
+$function$;
+
 CREATE OR REPLACE FUNCTION private.inspect_has_active_audit_assignment(
   _audit_id uuid,
   _roles text[] DEFAULT NULL
@@ -116,11 +133,17 @@ AS $function$
     AND EXISTS (
       SELECT 1
       FROM public.inspect_audit_assignments aa
+      JOIN public.inspect_audits a ON a.id=aa.audit_id
+      JOIN public.inspect_organisations io ON io.id=a.inspect_organisation_id
+      JOIN public.inspect_establishments e
+        ON e.id=a.establishment_id AND e.inspect_organisation_id=a.inspect_organisation_id
       WHERE aa.audit_id=_audit_id
         AND aa.user_id=(SELECT auth.uid())
         AND aa.status='active'
-        AND aa.valid_from <= clock_timestamp()
-        AND (aa.valid_until IS NULL OR aa.valid_until > clock_timestamp())
+        AND aa.valid_from <= now()
+        AND (aa.valid_until IS NULL OR aa.valid_until > now())
+        AND io.status='active'
+        AND e.status='active'
         AND (_roles IS NULL OR aa.assignment_role=ANY(_roles))
     );
 $function$;
@@ -132,18 +155,16 @@ STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $function$
-  SELECT EXISTS (
-    SELECT 1 FROM public.inspect_audits a
-    WHERE a.id=_audit_id
-      AND private.inspect_can_manage_audit_templates(a.inspect_organisation_id)
-  )
-  OR private.inspect_has_active_audit_assignment(_audit_id,ARRAY['auditor','reviewer','observer']);
+  SELECT private.inspect_is_audit_workspace_manager(_audit_id)
+    OR private.inspect_has_active_audit_assignment(_audit_id,ARRAY['auditor','reviewer','observer']);
 $function$;
 
 REVOKE ALL ON FUNCTION private.inspect_is_audit_workspace_member(uuid) FROM PUBLIC,anon;
+REVOKE ALL ON FUNCTION private.inspect_is_audit_workspace_manager(uuid) FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION private.inspect_has_active_audit_assignment(uuid,text[]) FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION private.inspect_can_read_audit(uuid) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION private.inspect_is_audit_workspace_member(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION private.inspect_is_audit_workspace_manager(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.inspect_has_active_audit_assignment(uuid,text[]) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.inspect_can_read_audit(uuid) TO authenticated;
 
@@ -155,7 +176,7 @@ CREATE POLICY inspect_audits_select_authorized
 CREATE POLICY inspect_audit_assignments_select
   ON public.inspect_audit_assignments FOR SELECT TO authenticated
   USING (
-    private.inspect_can_manage_audit_templates(inspect_organisation_id)
+    private.inspect_is_audit_workspace_manager(audit_id)
     OR (
       user_id=(SELECT auth.uid())
       AND private.inspect_is_audit_workspace_member(audit_id)
@@ -164,7 +185,7 @@ CREATE POLICY inspect_audit_assignments_select
 CREATE POLICY inspect_audit_assignment_events_select
   ON public.inspect_audit_assignment_events FOR SELECT TO authenticated
   USING (
-    private.inspect_can_manage_audit_templates(inspect_organisation_id)
+    private.inspect_is_audit_workspace_manager(audit_id)
     OR (
       user_id=(SELECT auth.uid())
       AND private.inspect_is_audit_workspace_member(audit_id)
@@ -343,7 +364,7 @@ BEGIN
   FOR UPDATE;
 
   IF NOT FOUND
-    OR NOT private.inspect_can_manage_audit_templates(_assignment.inspect_organisation_id) THEN
+    OR NOT private.inspect_is_audit_workspace_manager(_assignment.audit_id) THEN
     RAISE EXCEPTION 'Sem permissão para revogar esta atribuição' USING ERRCODE = '42501';
   END IF;
   IF _assignment.status <> 'active' THEN
