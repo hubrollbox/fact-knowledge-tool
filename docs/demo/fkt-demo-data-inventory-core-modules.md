@@ -41,6 +41,19 @@ O catálogo de produção contém ainda 34 tabelas Core/Other partilhadas, não 
 
 ## 3. Campos Works
 
+### `obras`
+- `id` uuid NOT NULL DEFAULT `gen_random_uuid()`
+- `workspace_id` uuid NOT NULL
+- `codigo` text
+- `nome` text NOT NULL
+- `morada` text
+- `dono_obra` text
+- `data_inicio` date
+- `data_prevista_fim` date
+- `estado` text NOT NULL DEFAULT `'ativa'::text`
+- `created_at` timestamp with time zone NOT NULL DEFAULT `now()`
+- `updated_at` timestamp with time zone NOT NULL DEFAULT `now()`
+
 ## Works — tabelas e colunas
 
 ### `obras_acoes`
