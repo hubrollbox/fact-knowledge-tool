@@ -317,7 +317,7 @@ Deno.serve(async (req: Request) => {
       .eq("acao_id", seed.acoes[0].id);
     if (existingActionAttachmentsError) throw existingActionAttachmentsError;
     const existingDemoActionAttachment = (existingActionAttachments ?? []).find((item) =>
-      (item.versao as { nome_ficheiro: string }).nome_ficheiro === "anexo-visita-demo.txt"
+      (Array.isArray(item.versao) ? item.versao[0]?.nome_ficheiro : (item.versao as { nome_ficheiro: string } | null)?.nome_ficheiro) === "anexo-visita-demo.txt"
     );
     let actionAttachmentAdded = false;
     if (!existingDemoActionAttachment) {
@@ -358,7 +358,7 @@ Deno.serve(async (req: Request) => {
         acao_id: action.id, verificado_por: editor.id, descricao: description,
       }, {
         acao_id: action.id, ocorrencia_id: action.ocorrencia_id, workspace_id: workspaceId,
-        resultado: "eficaz", descricao, evidencia: "Cenário fictício; não representa inspecção real.",
+        resultado: "eficaz", descricao: description, evidencia: "Cenário fictício; não representa inspecção real.",
         evidencia_foto_id: null, verificado_por: editor.id,
       }, ["ocorrencia_id","workspace_id","resultado","descricao","evidencia","evidencia_foto_id","verificado_por"]);
       if (result.added) verificationsAdded++;
@@ -551,6 +551,7 @@ Deno.serve(async (req: Request) => {
     let { data: formRecord, error: formReadError } = await ownerActor.from("obras_formularios")
       .select("id,estado,current_version_id,draft_definicao").eq("id", formId).single();
     if (formReadError) throw formReadError;
+    if (!formRecord) throw new Error("O formulário Demo não foi encontrado após a criação.");
     if (formRecord.estado === "rascunho") {
       if (!sameSeedValue(formRecord.draft_definicao, formDefinition)) {
         throw new Error("O rascunho do formulário Demo foi alterado; não foi substituído.");
