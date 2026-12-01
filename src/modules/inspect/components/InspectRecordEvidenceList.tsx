@@ -4,12 +4,14 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 
-type RecordKind = 'monitoring' | 'cleaning';
-type RecordRow = { id: string; observed_at?: string; performed_at?: string };
+type RecordKind = 'monitoring' | 'cleaning' | 'receipt' | 'receipt_item';
+type RecordRow = { id: string; date?: string; observed_at?: string; performed_at?: string };
 type EvidenceRow = {
   id: string;
   monitoring_record_id: string | null;
   cleaning_record_id: string | null;
+  receipt_id: string | null;
+  receipt_item_id: string | null;
   storage_path: string;
   original_name: string;
   mime_type: string;
@@ -43,7 +45,7 @@ export function InspectRecordEvidenceList({ recordKind, records }: Props) {
     }
     setLoading(true);
     try {
-      const recordColumn = recordKind === 'monitoring' ? 'monitoring_record_id' : 'cleaning_record_id';
+      const recordColumn = ({ monitoring: 'monitoring_record_id', cleaning: 'cleaning_record_id', receipt: 'receipt_id', receipt_item: 'receipt_item_id' } as const)[recordKind];
       const { data, error } = await db.from('inspect_record_evidence')
         .select('id,monitoring_record_id,cleaning_record_id,storage_path,original_name,mime_type,size_bytes,uploaded_at')
         .eq('record_kind', recordKind)
@@ -91,7 +93,7 @@ export function InspectRecordEvidenceList({ recordKind, records }: Props) {
   };
 
   const evidenceFor = (recordId: string) => evidence.filter(item =>
-    (recordKind === 'monitoring' ? item.monitoring_record_id : item.cleaning_record_id) === recordId
+    ({ monitoring: item.monitoring_record_id, cleaning: item.cleaning_record_id, receipt: item.receipt_id, receipt_item: item.receipt_item_id } as const)[recordKind] === recordId
   );
 
   if (records.length === 0) return null;
@@ -101,7 +103,7 @@ export function InspectRecordEvidenceList({ recordKind, records }: Props) {
       <p className="text-xs font-medium text-muted-foreground">Evidências dos registos</p>
       {records.map(record => {
         const items = evidenceFor(record.id);
-        const date = recordKind === 'monitoring' ? record.observed_at : record.performed_at;
+        const date = record.date ?? (recordKind === 'monitoring' ? record.observed_at : recordKind === 'cleaning' ? record.performed_at : undefined);
         return (
           <div key={record.id} className="flex flex-wrap items-center gap-2 text-xs">
             <span className="min-w-0 flex-1 text-muted-foreground">{date ? new Date(date).toLocaleString('pt-PT') : record.id.slice(0, 8)}</span>
