@@ -269,10 +269,10 @@ Deno.serve(async (req: Request) => {
       created_by: owner.id,
     }, ["workspace_id","obra_id","titulo","categoria","entidade_origem","identificador","data_documento","notas","created_by"]);
     const documentPath = workspaceId + "/" + primaryObra.id + "/" + documentId + "/v1/nota-visita-demo.txt";
-    const documentText = "FKT WORKS — DOCUMENTO FICTÍCIO DE DEMONSTRAÇÃO\\n\\nObra: " + primaryObra.nome +
-      "\\nVisita: " + actualVisit.data_visita +
-      "\\nOcorrência associada: " + demoOccurrence.titulo +
-      "\\n\\nEste ficheiro serve exclusivamente para demonstrar o arquivo documental, versões e associações. Não é um documento contratual, técnico ou evidência de obra real.\\n";
+    const documentText = "FKT WORKS — DOCUMENTO FICTÍCIO DE DEMONSTRAÇÃO\n\nObra: " + primaryObra.nome +
+      "\nVisita: " + actualVisit.data_visita +
+      "\nOcorrência associada: " + demoOccurrence.titulo +
+      "\n\nEste ficheiro serve exclusivamente para demonstrar o arquivo documental, versões e associações. Não é um documento contratual, técnico ou evidência de obra real.\n";
     const { data: documentVersions, error: documentVersionsError } = await ownerActor.from("obras_documento_versoes")
       .select("id,numero_versao,storage_path,nome_ficheiro").eq("documento_id", documentId).order("numero_versao", { ascending: true });
     if (documentVersionsError) throw documentVersionsError;
@@ -367,7 +367,6 @@ Deno.serve(async (req: Request) => {
 
     // Structured occurrence analysis keeps observations, hypotheses and
     // conclusions separate; the cause remains a hypothesis, not a confirmed fact.
-    const analysisText = "Na visita Demo foi observada uma fissura superficial junto a um vão da fachada. A descrição e a imagem associada são dados fictícios.";
     const analysisResult = await insertNatural(ownerActor, "obras_ocorrencia_analises", {
       ocorrencia_id: demoOccurrence.id,
     }, {
