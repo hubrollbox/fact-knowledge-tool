@@ -563,9 +563,12 @@ Deno.serve(async (req: Request) => {
       } else {
         const budgetTitle = "Orçamento de reabilitação de fachada — FKT Demo";
         const { data: existingBudget, error: existingBudgetError } = await ownerActor.from("obras_orcamentos")
-          .select("id,current_version_id,approved_version_id").eq("workspace_id", workspaceId)
+          .select("id,current_version_id,approved_version_id,created_by").eq("workspace_id", workspaceId)
           .eq("obra_id", primaryObra.id).eq("titulo", budgetTitle).maybeSingle();
         if (existingBudgetError) throw existingBudgetError;
+        if (existingBudget && existingBudget.created_by !== owner.id) {
+          throw new Error("O orçamento Demo existente foi criado por outro actor; não foi alterado nem submetido.");
+        }
         let budgetId = existingBudget?.id as string | undefined;
         let budgetAdded = false;
         if (!budgetId) {
@@ -664,11 +667,11 @@ Deno.serve(async (req: Request) => {
         counts.execution = { status: "skipped", reason: "Os perfis profissionais existentes diferem de Empreiteiro/Fiscal; não foram substituídos." };
       } else {
         const { data: contractLine, error: contractLineError } = await ownerActor.from("obras_orcamento_linhas")
-          .select("id,descricao,unidade,tipo_linha").eq("orcamento_versao_id", approvedDemoBudgetVersionId)
+          .select("id,descricao,unidade,tipo_linha,quantidade,preco_unitario").eq("orcamento_versao_id", approvedDemoBudgetVersionId)
           .eq("tipo_linha", "quantidade").order("ordem", { ascending: true }).limit(1).maybeSingle();
         if (contractLineError) throw contractLineError;
-        if (!contractLine || !contractLine.unidade || !contractLine.descricao) {
-          throw new Error("A versão contratual Demo não tem uma linha de quantidade com unidade e descrição.");
+        if (!contractLine || contractLine.tipo_linha !== "quantidade" || contractLine.descricao !== "Aplicação de revestimento de fachada — cenário fictício." || contractLine.unidade !== "m²" || Number(contractLine.quantidade) !== 100 || Number(contractLine.preco_unitario) !== 35) {
+          throw new Error("A linha contratual Demo diverge dos dados fictícios esperados; não foi usada para medições.");
         }
 
         const periodStart = "2026-11-24";
