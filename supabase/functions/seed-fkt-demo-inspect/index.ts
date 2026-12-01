@@ -818,13 +818,13 @@ Deno.serve(async (req: Request) => {
         !trace.events?.length) {
       throw new Error("O Demo Viewer não recebeu a linhagem completa do lote transformado.");
     }
-    counts.viewerReadChecks = count(viewerReadTables.length, 0);
-    counts.viewerTraceability = count(1, 0);
+    const viewerValidation = { readChecks: viewerReadTables.length, traceability: true };
 
     return json({
       module: "inspect",
       phase: 2,
       counts,
+      viewerValidation,
       operationalDemo: true,
       idempotent: true,
       audit: "Todos os inserts foram executados com sessões Demo reais; created_by/updated_by/granted_by são derivados de auth.uid().",
