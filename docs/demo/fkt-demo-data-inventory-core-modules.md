@@ -36,7 +36,9 @@ Mapeamento confirmado pela leitura dos imports das páginas e das queries nos ho
 - `ObrasDashboard` → `useObras`: resumo de obras, visitas, ocorrências, documentos, recepções e relatórios.
 - `OcorrenciaDetail` → `useAnaliseOcorrencia`, `useFotosObra`: `obras_ocorrencia_analises`, `obras_ocorrencia_factos`, `obras_ocorrencia_causas`, `obras_ocorrencia_referencias`, `obras_ocorrencias_relacoes`, `obras_fotos`.
 - `RelatorioVisita` / `VisitaDetail` → `useRelatoriosEmitidos`, `useFotosObra`, `useObras`: `obras_relatorios_emitidos`, `obras_fotos`, `obras_visitas`.
-- `NovaObra`, `RelatorioDiario` e `RelatorioOrcamento` exigem ainda rastreio dos componentes/API importados; não inferir a tabela apenas pelo nome da página.
+- `NovaObra` → `useObras`: criação da obra (o hook concentra a escrita em `obras`).
+- `RelatorioDiario` → `useObras`, `useObrasWorkspace` e queries directas: `obras_documentos`, `obras_documento_versoes`, `obras_documentos_ligacoes`, `obras_fotos`, `obras_ocorrencias`.
+- `RelatorioOrcamento` → `useObras`, `useObrasWorkspace` e queries directas: `obras_orcamentos`, `obras_orcamento_versoes`, `obras_orcamento_linhas`, `obras_orcamento_aprovacoes`.
 
 ### Lex
 - `JuridicoDashboard` → `usePrazos`, `useProcessos`: `juridico_prazos`, `juridico_processos`.
