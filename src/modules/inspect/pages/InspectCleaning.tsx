@@ -79,6 +79,7 @@ function CleaningWorkspace() {
   });
   const roles = membershipQuery.data ?? [];
   const canManage = roles.some(r => r.role === 'manager' || r.role === 'haccp_responsible');
+  const canRecord = roles.some(r => ['manager', 'haccp_responsible', 'staff'].includes(r.role));
   const isManager = roles.some(r => r.role === 'manager');
 
   const versionsQuery = useQuery({
@@ -318,8 +319,8 @@ function CleaningWorkspace() {
           return <div key={task.id} className="space-y-2 rounded-lg border p-3">
             <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="font-medium">{snapshot.name ?? plan?.name ?? 'Higienização'}</p><p className="text-xs text-muted-foreground">{locationName(plan ?? {})} · {new Date(task.scheduled_for).toLocaleString('pt-PT')}</p></div><Badge variant={task.status === 'pending' ? 'secondary' : task.status === 'completed' ? 'default' : 'destructive'}>{task.status === 'pending' ? 'Pendente' : task.status === 'completed' ? 'Executada' : task.status === 'missed' ? 'Atrasada' : task.status}</Badge></div>
             <p className="text-sm text-muted-foreground">{snapshot.method ?? plan?.method}</p>
-            {task.status === 'pending' && <Button size="sm" onClick={() => { setActiveTask(task); setPerformedAt(new Date().toISOString().slice(0,16)); }}>Registar execução</Button>}
-            {open && <form onSubmit={submitRecord} className="grid gap-2 rounded-md bg-muted/40 p-3">
+            {task.status === 'pending' && canRecord && <Button size="sm" onClick={() => { setActiveTask(task); setPerformedAt(new Date().toISOString().slice(0,16)); }}>Registar execução</Button>}
+            {open && canRecord && <form onSubmit={submitRecord} className="grid gap-2 rounded-md bg-muted/40 p-3">
               <Label>Resultado</Label><Select value={resultStatus} onValueChange={setResultStatus}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="completed">Concluída</SelectItem><SelectItem value="incomplete">Incompleta</SelectItem><SelectItem value="failed">Falhada</SelectItem></SelectContent></Select>
               <div className="space-y-1"><Label>Produto utilizado (opcional)</Label><Input value={productsUsed} onChange={e => setProductsUsed(e.target.value)} /></div>
               <div className="space-y-1"><Label>Método / diluição efectivamente usados</Label><Textarea value={methodUsed} onChange={e => setMethodUsed(e.target.value)} /></div>
