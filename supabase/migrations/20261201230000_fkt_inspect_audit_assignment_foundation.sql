@@ -410,7 +410,7 @@ CREATE OR REPLACE FUNCTION public.inspect_assign_audit_role(
   _audit_id uuid,
   _user_id uuid,
   _assignment_role text,
-  _valid_from timestamptz DEFAULT clock_timestamp(),
+  _valid_from timestamptz DEFAULT now(),
   _valid_until timestamptz DEFAULT NULL,
   _reason text DEFAULT NULL
 )
