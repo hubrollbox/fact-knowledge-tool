@@ -36,6 +36,6 @@ describe("buildWorksDemoSeed", () => {
     const seed = buildWorksDemoSeed(workspaceId, ownerId, editorId, now);
     expect(seed.visitas.every((row) => row.created_by === ownerId && row.created_by_name)).toBe(true);
     expect(seed.acoes.every((row) => row.responsavel_user_id === editorId)).toBe(true);
-    expect(seed.acoes.filter((row) => row.estado === "concluida").every((row) => row.concluida_em)).toBe(true);
+    expect(seed.acoes.filter((row) => row.estado === "concluida").every((row) => Boolean(row.concluida_em))).toBe(true);
   });
 });
