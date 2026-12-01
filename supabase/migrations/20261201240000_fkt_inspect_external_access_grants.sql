@@ -291,13 +291,13 @@ DECLARE
   _actor uuid := (SELECT auth.uid());
   _org_id uuid;
   _audit_status text;
-  _email text := lower(btrim(coalesce(_email,'')));
+  _normalized_email text := lower(btrim(coalesce(_normalized_email,'')));
   _invitation_id uuid;
   _resent boolean := false;
   _old record;
 BEGIN
   IF _actor IS NULL THEN RAISE EXCEPTION 'Sessão obrigatória' USING ERRCODE='42501'; END IF;
-  IF _email !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
+  IF _normalized_email !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
     OR _token_hash IS NULL OR _token_hash !~ '^[0-9a-f]{64}$'
     OR _expires_at IS NULL OR _expires_at <= now()
     OR _expires_at > now()+interval '7 days'
@@ -321,24 +321,24 @@ BEGIN
     UPDATE public.inspect_access_invitations
     SET status='revoked',revoked_at=clock_timestamp(),revoked_by=_actor,
         revoked_reason='Reenvio: token anterior invalidado'
-    WHERE audit_id=_audit_id AND normalized_email=_email AND status='pending'
+    WHERE audit_id=_audit_id AND normalized_email=_normalized_email AND status='pending'
     RETURNING id
   LOOP
     _resent:=true;
     INSERT INTO public.inspect_access_events(
       inspect_organisation_id,audit_id,invitation_id,event_type,actor_id,
-      normalized_email,reason
+      normalized_normalized_email,reason
     ) VALUES (
-      _org_id,_audit_id,_old.id,'invitation_revoked',_actor,_email,
+      _org_id,_audit_id,_old.id,'invitation_revoked',_actor,_normalized_email,
       'Reenvio: token anterior invalidado'
     );
   END LOOP;
 
   INSERT INTO public.inspect_access_invitations(
-    inspect_organisation_id,audit_id,normalized_email,token_hash,
+    inspect_organisation_id,audit_id,normalized_normalized_email,token_hash,
     requested_permissions,status,expires_at,created_by
   ) VALUES (
-    _org_id,_audit_id,_email,_token_hash,_permissions,'pending',_expires_at,_actor
+    _org_id,_audit_id,_normalized_email,_token_hash,_permissions,'pending',_expires_at,_actor
   ) RETURNING id INTO _invitation_id;
 
   INSERT INTO public.inspect_access_events(
@@ -441,20 +441,42 @@ BEGIN
       consumed_at=clock_timestamp()
   WHERE id=_invitation.id;
 
-  DELETE FROM public.inspect_access_grant_permissions WHERE grant_id=_grant_id;
-  FOREACH _permission IN ARRAY _invitation.requested_permissions LOOP
-    INSERT INTO public.inspect_access_grant_permissions(
-      grant_id,audit_id,inspect_organisation_id,permission_code,created_by
-    ) VALUES (
-      _grant_id,_invitation.audit_id,_invitation.inspect_organisation_id,_permission,_actor
-    );
+  FOR _permission IN
+    SELECT gp.permission_code
+    FROM public.inspect_access_grant_permissions gp
+    WHERE gp.grant_id=_grant_id
+      AND NOT (gp.permission_code=ANY(_invitation.requested_permissions))
+  LOOP
+    DELETE FROM public.inspect_access_grant_permissions
+    WHERE grant_id=_grant_id AND permission_code=_permission;
     INSERT INTO public.inspect_access_events(
       inspect_organisation_id,audit_id,invitation_id,grant_id,event_type,
-      actor_id,target_user_id,normalized_email,permission_code
+      actor_id,target_user_id,normalized_email,permission_code,reason
     ) VALUES (
       _invitation.inspect_organisation_id,_invitation.audit_id,_invitation.id,_grant_id,
-      'permission_added',_actor,_actor,_account_email,_permission
+      'permission_removed',_actor,_actor,_account_email,_permission,
+      'Permissões substituídas por nova aceitação'
     );
+  END LOOP;
+
+  FOREACH _permission IN ARRAY _invitation.requested_permissions LOOP
+    IF NOT EXISTS (
+      SELECT 1 FROM public.inspect_access_grant_permissions gp
+      WHERE gp.grant_id=_grant_id AND gp.permission_code=_permission
+    ) THEN
+      INSERT INTO public.inspect_access_grant_permissions(
+        grant_id,audit_id,inspect_organisation_id,permission_code,created_by
+      ) VALUES (
+        _grant_id,_invitation.audit_id,_invitation.inspect_organisation_id,_permission,_actor
+      );
+      INSERT INTO public.inspect_access_events(
+        inspect_organisation_id,audit_id,invitation_id,grant_id,event_type,
+        actor_id,target_user_id,normalized_email,permission_code
+      ) VALUES (
+        _invitation.inspect_organisation_id,_invitation.audit_id,_invitation.id,_grant_id,
+        'permission_added',_actor,_actor,_account_email,_permission
+      );
+    END IF;
   END LOOP;
 
   INSERT INTO public.inspect_access_events(
