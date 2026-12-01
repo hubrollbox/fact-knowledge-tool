@@ -15,6 +15,7 @@ const MODULO_LABEL: Record<AlertaModulo, string> = {
   canil: 'Canil',
   dev: 'Dev',
   obras: 'Obras',
+  inspect: 'Inspect',
 };
 
 export function AlertasBadge() {
