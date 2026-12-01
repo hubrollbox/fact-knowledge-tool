@@ -71,7 +71,7 @@ export function InspectRecordEvidenceList({ recordKind, records, organisationId,
     } finally {
       setLoading(false);
     }
-  }, [idsKey, recordKind]);
+  }, [ids, idsKey, recordKind]);
 
   useEffect(() => { void refresh(); }, [refresh]);
 
@@ -82,26 +82,13 @@ export function InspectRecordEvidenceList({ recordKind, records, organisationId,
       return;
     }
     setBusyRecordId(recordId);
-    const path = `${user.id}/${organisationId}/${establishmentId}/${recordKind}/${recordId}/${crypto.randomUUID()}-${safeName(file.name)}`;
     try {
-      const { error: uploadError } = await db.storage.from(BUCKET).upload(path, file, {
-        contentType: file.type,
-        upsert: false,
-      });
+      const form = new FormData();
+      form.append('record_kind', recordKind);
+      form.append('record_id', recordId);
+      form.append('file', file, file.name);
+      const { error: uploadError } = await db.functions.invoke('upload-inspect-record-evidence', { body: form });
       if (uploadError) throw uploadError;
-      const { error: registerError } = await db.rpc('inspect_register_record_evidence', {
-        _record_kind: recordKind,
-        _record_id: recordId,
-        _storage_path: path,
-        _original_name: file.name,
-        _mime_type: file.type,
-        _size_bytes: file.size,
-      });
-      if (registerError) {
-        const { error: cleanupError } = await db.storage.from(BUCKET).remove([path]);
-        if (cleanupError) console.error('Inspect evidence cleanup failed', cleanupError);
-        throw registerError;
-      }
       await refresh();
       toast({ title: 'Evidência anexada' });
     } catch (error) {
