@@ -389,6 +389,12 @@ SELECT throws_ok(
 RESET ROLE;
 
 -- Internal assignments are the sole route for editor/viewer access to audit records.
+SET LOCAL ROLE postgres;
+UPDATE public.inspect_organisations
+SET status='active'
+WHERE id=current_setting('test.audit_org_a')::uuid;
+RESET ROLE;
+
 SELECT ok(
   NOT has_table_privilege('authenticated','public.inspect_audit_assignments','INSERT')
   AND NOT has_table_privilege('authenticated','public.inspect_audit_assignments','UPDATE')
@@ -518,6 +524,12 @@ SELECT is(
 );
 
 -- A suspension blocks operational access, but management retains history and may revoke.
+SET LOCAL ROLE postgres;
+UPDATE public.inspect_organisations
+SET status='suspended'
+WHERE id=current_setting('test.audit_org_a')::uuid;
+RESET ROLE;
+
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000004',true);
 SELECT is(
