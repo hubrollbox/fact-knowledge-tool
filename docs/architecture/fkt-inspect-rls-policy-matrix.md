@@ -382,3 +382,8 @@ Cobertura mínima em HACCP, monitorização e higienização. Testar chamadas di
 ### 14.5 Estado da implementação
 
 Esta secção regista a decisão aprovada; não significa que o SQL já a implemente. A implementação deve ser feita em nova migração, com testes locais pgTAP e CI. Não alterar migrações históricas nem aplicar alterações à BD remota sem autorização explícita.
+
+
+## Correcção de estado — 01/12/2026
+
+As notas de baseline de 28/11 abaixo são históricas. A constraint do módulo Inspect e a fundação operacional já foram aplicadas; existe agora o bucket privado `inspect-evidencias` para anexos operacionais de monitorização, higienização e recepção. Isto não implementa evidências genéricas de auditoria. Para o estado actual, consultar `fkt-inspect-implementation-reconciliation.md`. A matriz abaixo continua a ser uma especificação candidata e não deve ser tratada como prova de políticas já implementadas.

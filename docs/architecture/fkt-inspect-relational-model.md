@@ -320,6 +320,12 @@ Testar com roles reais (`anon`, `authenticated`) e claims reais de sessão nos t
 - Não assumir TTL fixo para URLs assinadas; preferir download autenticado com autorização revalidada em cada pedido. Se URL bearer for inevitável, definir o TTL mínimo compatível com o uso móvel e documentar que a revogação não é imediata.
 - Rever cardinalidade da relação cliente contratual/estabelecimento para contratos que abrangem múltiplos locais.
 
+
+
+## Nota histórica — estado de 28/11/2026
+
+A secção 10 abaixo descreve apenas o estado observado em 28/11/2026 e está desactualizada quanto à existência de tabelas Inspect, bucket e activação do módulo. Para o estado actual, prevalece `fkt-inspect-implementation-reconciliation.md`, actualizado em 01/12/2026. A proposta lógica continua a ser referência para os domínios de auditoria, NC, relatórios e partilha externa ainda não implementados.
+
 ## 10. Limites e validação efectuada
 
 Este documento é um modelo lógico-relacional proposto, não migração SQL. Foi feita revisão estática do repositório e consulta read-only ao catálogo da única BD remota. Confirmou-se que não existem tabelas/bucket Inspect e que a constraint actual de módulos não permite ainda `inspect`. Foram também verificadas as políticas e constraints actuais de `workspaces` e `workspace_members`.

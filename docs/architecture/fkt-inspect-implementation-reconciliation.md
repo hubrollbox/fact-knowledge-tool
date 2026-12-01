@@ -116,3 +116,30 @@ A existência de RLS em todas as tabelas não aprova a matriz de policies. Duas 
 A migração local `20261201103000_restrict_prepared_module_activation.sql` continua pendente em produção: a função `private.can_manage_workspace_module(uuid,text)` não existe e as policies actuais de `workspace_modules` ainda não usam esse helper. Não aplicar sem autorização específica.
 
 Nenhuma escrita foi feita na Supabase nesta verificação.
+
+
+## 8. Actualização posterior — evidências operacionais (01/12/2026)
+
+A implementação posterior das PRs #331/#332 e a publicação remota das migrações `20261201174947` e `20261201174952` alteram parcialmente a secção 7:
+
+### Presente agora em produção
+- Bucket privado dedicado `inspect-evidencias`, limite 10 MB e MIME PDF/JPEG/PNG.
+- Tabela `public.inspect_record_evidence`, com RLS e relações tipadas para registos de monitorização, higienização, cabeçalhos de recepção e artigos recebidos.
+- RPC autenticada `inspect_register_record_evidence`, que valida actor, âmbito, path, tipo/tamanho e existência/metadados do objecto.
+- Edge Function `upload-inspect-record-evidence` ACTIVE, JWT obrigatório.
+- Leitura Storage condicionada à existência de metadados ligados a um registo autorizado.
+- PR #333 integrada (estabilidade do refresh da lista) e PR #334 integrada (testes pgTAP adicionais); CI e Supabase Database Tests passaram.
+
+### Limite importante — não confundir com evidência de auditoria
+Esta entrega é **evidência operacional**. Não cria ainda o domínio genérico de auditorias:
+- não existem `inspect_audits`, resultados/medições de auditoria ou atribuições auditor/reviewer/observer;
+- não existem `inspect_evidence` e ligações tipadas a resultados/findings/respostas/publicações;
+- não existem submissões, snapshots e relatórios de auditoria;
+- não existem NC/acções correctivas transversais nem grants externos por auditoria.
+
+Por isso, a frase anterior «não existe bucket Inspect» fica substituída: o bucket `inspect-evidencias` existe, mas só está ligado aos quatro tipos de registo operacional acima. O contrato genérico de evidências para auditorias continua pendente.
+
+### Validação ainda em falta
+- [ ] Upload/download ponta a ponta com sessões reais dos perfis operacionais.
+- [ ] Testar autorização com estabelecimento e memberships reais; a consulta de produção anterior encontrou zero estabelecimentos Inspect e zero memberships activos.
+- [ ] Não declarar o serviço de evidências genericamente concluído para auditorias.
