@@ -72,7 +72,8 @@ BEGIN
   ) OR private.inspect_has_active_establishment_role(v_org,v_est,ARRAY['manager','haccp_responsible']::text[]);
 END;
 $function$;
-REVOKE ALL ON FUNCTION private.inspect_can_access_record_evidence(text,uuid) FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION private.inspect_can_access_record_evidence(text,uuid) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION private.inspect_can_access_record_evidence(text,uuid) TO authenticated;
 
 ALTER TABLE public.inspect_record_evidence ENABLE ROW LEVEL SECURITY;
 CREATE POLICY inspect_record_evidence_select
