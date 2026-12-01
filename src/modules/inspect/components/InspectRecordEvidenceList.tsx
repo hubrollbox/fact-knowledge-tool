@@ -34,8 +34,8 @@ export function InspectRecordEvidenceList({ recordKind, records }: Props) {
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [busyRecordId, setBusyRecordId] = useState<string | null>(null);
-  const ids = useMemo(() => records.map(record => record.id).filter(Boolean), [records]);
-  const idsKey = ids.join(',');
+  const idsKey = records.map(record => record.id).filter(Boolean).join(',');
+  const ids = useMemo(() => idsKey ? idsKey.split(',') : [], [idsKey]);
 
   const refresh = useCallback(async () => {
     if (!ids.length) {
