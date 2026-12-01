@@ -620,7 +620,7 @@ Deno.serve(async (req: Request) => {
         plan_version_id: versionId, code: "DEMO-HIG-01",
       }, {
         inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
-        plan_id: planId, plan_version_id: versionId, area_id: fridgeArea.id, equipment_id: null,
+        plan_id: planId, plan_version_id: versionId, area_id: actualAreaIds.get(fridgeArea.id) ?? (() => { throw new Error("A área de refrigeração Demo não foi resolvida para o ID persistido."); })(), equipment_id: null,
         code: "DEMO-HIG-01", name: "Verificação de higienização — área fria (demo)",
         method: "Exemplo fictício de registo. O método real, produtos, concentração e tempo devem ser definidos pelo estabelecimento.",
         products_description: "Não especificado no cenário; não representa produto aprovado.",
