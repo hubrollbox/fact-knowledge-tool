@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { buildWorksDemoSeed, hasExpectedDemoRelations } from "../_shared/demoWorksSeed.ts";
 
 const DEMO_ACCOUNTS = [
@@ -42,8 +42,36 @@ async function listAllUsers(admin: ReturnType<typeof createClient>) {
 
 type SeedRow = Record<string, unknown> & { id: string; workspace_id: string; obra_id?: string };
 
-async function insertMissing(
+async function createDemoActor(
   admin: ReturnType<typeof createClient>,
+  url: string,
+  anonKey: string,
+  email: string,
+): Promise<SupabaseClient> {
+  const { data: link, error: linkError } = await admin.auth.admin.generateLink({ type: "magiclink", email });
+  if (linkError) throw linkError;
+  const tokenHash = link.properties?.hashed_token;
+  if (!tokenHash) throw new Error(`Não foi possível gerar sessão autenticada para ${email}.`);
+
+  const authClient = createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: verified, error: verifyError } = await authClient.auth.verifyOtp({
+    token_hash: tokenHash,
+    type: "magiclink",
+  });
+  if (verifyError || !verified.session) {
+    throw new Error(`Não foi possível iniciar sessão autenticada para ${email}: ${verifyError?.message ?? "sessão ausente"}`);
+  }
+
+  return createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: `Bearer ${verified.session.access_token}` } },
+  });
+}
+
+async function insertMissing(
+  actor: SupabaseClient,
   table: "obras" | "obras_visitas" | "obras_ocorrencias" | "obras_acoes",
   rows: SeedRow[],
 ) {
@@ -54,7 +82,7 @@ async function insertMissing(
     obras_ocorrencias: "id,workspace_id,obra_id,visita_id",
     obras_acoes: "id,workspace_id,obra_id,ocorrencia_id,visita_id",
   }[table];
-  const { data: existing, error: existingError } = await admin.from(table)
+  const { data: existing, error: existingError } = await actor.from(table)
     .select(selectedColumns).in("id", ids);
   if (existingError) throw existingError;
 
@@ -146,12 +174,16 @@ Deno.serve(async (req: Request) => {
     if (moduleError) throw moduleError;
     if (!module) return json({ error: "O módulo Works não está activo no workspace Demo." }, 409, requestOrigin);
 
+    // Use a genuine Demo owner session for all Works inserts. The service-role
+    // client is restricted to account/workspace verification and minting this
+    // short-lived magic-link session; it never writes Works business rows.
+    const ownerActor = await createDemoActor(admin, url, anonKey, owner.email);
     const seed = buildWorksDemoSeed(workspaceId, owner.id, editor.id);
     const counts = {
-      obras: await insertMissing(admin, "obras", seed.obras),
-      visitas: await insertMissing(admin, "obras_visitas", seed.visitas),
-      ocorrencias: await insertMissing(admin, "obras_ocorrencias", seed.ocorrencias),
-      acoes: await insertMissing(admin, "obras_acoes", seed.acoes),
+      obras: await insertMissing(ownerActor, "obras", seed.obras),
+      visitas: await insertMissing(ownerActor, "obras_visitas", seed.visitas),
+      ocorrencias: await insertMissing(ownerActor, "obras_ocorrencias", seed.ocorrencias),
+      acoes: await insertMissing(ownerActor, "obras_acoes", seed.acoes),
     };
 
     return json({
@@ -159,6 +191,7 @@ Deno.serve(async (req: Request) => {
       phase: 1,
       counts,
       idempotent: true,
+      audit: "Todos os inserts foram executados com sessão autenticada Demo Owner; RLS e triggers de autoria/histórico recebem auth.uid() real. O cliente service_role não escreve registos de negócio Works.",
       note: "Fase 1 inclui obras, visitas, ocorrências e acções. Orçamentos, medições, anexos e relatórios serão adicionados em fases próprias.",
     }, 200, requestOrigin);
   } catch (error) {
