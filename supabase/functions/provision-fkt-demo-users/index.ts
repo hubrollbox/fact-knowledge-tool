@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 
 const ACCOUNTS = [
   { email: "demo.owner@fkt.test", role: "owner" },
@@ -8,7 +8,7 @@ const ACCOUNTS = [
 ] as const;
 const WORKSPACE_NAME = "FKT Demo Workspace";
 const PRIMARY_MODULE = "obras";
-const DEMO_MODULES = ["obras", "juridico", "canil", "dev", "inspect"] as const;
+const DEMO_MODULES = ["obras", "inspect"] as const;
 const ALLOWED_ORIGINS = new Set([
   "https://fact-knowledge-tool.lovable.app",
   "https://v0-fact-knowledge-tool.vercel.app",
@@ -34,6 +34,17 @@ function generatePassword(): string {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%_-";
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join("");
+}
+
+async function listAllUsers(admin: SupabaseClient) {
+  const users = [];
+  for (let page = 1; page <= 100; page += 1) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) throw error;
+    users.push(...data.users);
+    if (data.users.length < 1000) return users;
+  }
+  throw new Error("Não foi possível concluir a pesquisa paginada das contas Demo.");
 }
 
 Deno.serve(async (req: Request) => {
@@ -69,40 +80,37 @@ Deno.serve(async (req: Request) => {
     if (isGlobalAdmin !== true) return json({ error: "Apenas o Administrador Global FKT pode provisionar contas demo." }, 403, requestOrigin);
 
     const admin = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: listed, error: listError } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-    if (listError) throw listError;
+    const listedUsers = await listAllUsers(admin);
 
     // Validate all collisions before changing any Auth account.
-    const existingByEmail = new Map<string, (typeof listed.users)[number]>();
+    const existingByEmail = new Map<string, (typeof listedUsers)[number]>();
     for (const account of ACCOUNTS) {
-      const existing = listed.users.find((item) => item.email?.toLowerCase() === account.email);
+      const existing = listedUsers.find((item) => item.email?.toLowerCase() === account.email);
       if (existing && existing.app_metadata?.fkt_demo !== true) {
         return json({ error: `A conta ${account.email} já existe e não está marcada como demo. Não foi alterada.` }, 409, requestOrigin);
       }
       if (existing) existingByEmail.set(account.email, existing);
     }
 
-    const credentials: Array<{ id: string; email: string; role: string; password: string }> = [];
+    const credentials: Array<{ id: string; email: string; role: string; password: string | null; passwordStatus: "created" | "preserved" }> = [];
     for (const account of ACCOUNTS) {
-      const password = generatePassword();
       const existing = existingByEmail.get(account.email);
       if (existing) {
         const { data, error } = await admin.auth.admin.updateUserById(existing.id, {
-          password,
-          email_confirm: true,
-          app_metadata: { ...existing.app_metadata, fkt_demo: true },
+          app_metadata: { ...existing.app_metadata, fkt_demo: true, fkt_demo_role: account.role },
         });
         if (error) throw error;
-        credentials.push({ id: data.user.id, email: account.email, role: account.role, password });
+        credentials.push({ id: data.user.id, email: account.email, role: account.role, password: null, passwordStatus: "preserved" });
       } else {
+        const password = generatePassword();
         const { data, error } = await admin.auth.admin.createUser({
           email: account.email,
           password,
           email_confirm: true,
-          app_metadata: { fkt_demo: true },
+          app_metadata: { fkt_demo: true, fkt_demo_role: account.role },
         });
         if (error) throw error;
-        credentials.push({ id: data.user.id, email: account.email, role: account.role, password });
+        credentials.push({ id: data.user.id, email: account.email, role: account.role, password, passwordStatus: "created" });
       }
     }
 
@@ -138,13 +146,27 @@ Deno.serve(async (req: Request) => {
       if (metadataError) throw metadataError;
     }
 
+    const { data: currentModules, error: currentModulesError } = await admin.from("workspace_modules")
+      .select("module_slug,is_active").eq("workspace_id", workspaceId);
+    if (currentModulesError) throw currentModulesError;
+    const unsupportedActiveModules = (currentModules ?? [])
+      .filter((item) => item.is_active && !DEMO_MODULES.includes(item.module_slug as typeof DEMO_MODULES[number]))
+      .map((item) => item.module_slug);
+    if (unsupportedActiveModules.length > 0) {
+      throw new Error(`O workspace Demo tem módulos activos fora do piloto (${unsupportedActiveModules.join(", ")}). Intervenção explícita necessária; não foram alterados.`);
+    }
     for (const moduleSlug of DEMO_MODULES) {
-      const { error: moduleError } = await admin.from("workspace_modules").upsert({
+      const current = (currentModules ?? []).find((item) => item.module_slug === moduleSlug);
+      if (current?.is_active === true) continue;
+      if (current?.is_active === false) {
+        throw new Error(`O módulo ${moduleSlug} está explicitamente inactivo no workspace Demo. Não foi reactivado automaticamente.`);
+      }
+      const { error: moduleError } = await admin.from("workspace_modules").insert({
         workspace_id: workspaceId,
         module_slug: moduleSlug,
         is_active: true,
         activated_by: owner.id,
-      }, { onConflict: "workspace_id,module_slug" });
+      });
       if (moduleError) throw moduleError;
     }
 
@@ -183,8 +205,8 @@ Deno.serve(async (req: Request) => {
     return json({
       workspace: { id: workspaceId, name: WORKSPACE_NAME, module: PRIMARY_MODULE },
       modules: DEMO_MODULES,
-      credentials: credentials.map(({ email, role, password }) => ({ email, role, password })),
-      warning: "As palavras-passe são apresentadas apenas nesta resposta. Guarda-as num gestor de palavras-passe. As contas ficam confirmadas e não recebem mensagens de email.",
+      credentials: credentials.map(({ email, role, password, passwordStatus }) => ({ email, role, password, passwordStatus })),
+      warning: "As palavras-passe só são mostradas para contas criadas nesta execução. As palavras-passe das contas existentes são preservadas e nunca devolvidas nem renovadas automaticamente. Não são enviados emails.",
     }, 200, requestOrigin);
   } catch (error) {
     console.error("FKT demo provisioning failed:", error);

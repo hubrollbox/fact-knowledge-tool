@@ -52,6 +52,9 @@ async function insertNatural(
   const { data: existing, error: readError } = await query.maybeSingle();
   if (readError) throw new Error(`Leitura de ${table} falhou: ${readError.message}`);
   if (existing) {
+    if ("status" in existing && existing.status !== "active") {
+      throw new Error(`O registo existente em ${table} está inactivo; não foi alterado nem duplicado.`);
+    }
     if (!sameFields(existing as Row, payload, verifyFields)) {
       throw new Error(`O registo existente em ${table} tem dados divergentes; não foi alterado.`);
     }
@@ -73,6 +76,17 @@ async function insertById(
 
 function count(total: number, added: number): Count {
   return { total, added, already_present: total - added };
+}
+
+async function listAllUsers(admin: SupabaseClient) {
+  const users = [];
+  for (let page = 1; page <= 100; page += 1) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) throw error;
+    users.push(...data.users);
+    if (data.users.length < 1000) return users;
+  }
+  throw new Error("Não foi possível concluir a pesquisa paginada das contas Demo.");
 }
 
 Deno.serve(async (req: Request) => {
@@ -115,11 +129,10 @@ Deno.serve(async (req: Request) => {
     if (isGlobalAdmin !== true) return json({ error: "Apenas o Administrador Global FKT pode gerar dados Demo." }, 403, requestOrigin);
 
     const admin = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: listed, error: listError } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-    if (listError) throw listError;
+    const listedUsers = await listAllUsers(admin);
 
     const accounts: DemoAccount[] = DEMO_ACCOUNTS.map((account) => {
-      const user = listed.users.find((item) => item.email?.toLowerCase() === account.email);
+      const user = listedUsers.find((item) => item.email?.toLowerCase() === account.email);
       if (!user || user.app_metadata?.fkt_demo !== true || user.app_metadata?.fkt_demo_role !== account.role) {
         throw new Error(`A conta Demo ${account.email} não está provisionada com o papel esperado.`);
       }
@@ -131,12 +144,12 @@ Deno.serve(async (req: Request) => {
     });
 
     const owner = accounts.find((item) => item.role === "owner")!;
-    const ownerRecord = listed.users.find((item) => item.id === owner.id)!;
+    const ownerRecord = listedUsers.find((item) => item.id === owner.id)!;
     const workspaceId = ownerRecord.app_metadata?.fkt_demo_workspace_id as string;
     if (requestedWorkspaceId !== workspaceId) {
       return json({ error: "O workspace pedido não corresponde ao workspace Demo reservado." }, 409, requestOrigin);
     }
-    if (accounts.some((item) => listed.users.find((u) => u.id === item.id)?.app_metadata?.fkt_demo_workspace_id !== workspaceId)) {
+    if (accounts.some((item) => listedUsers.find((u) => u.id === item.id)?.app_metadata?.fkt_demo_workspace_id !== workspaceId)) {
       throw new Error("As quatro contas Demo não pertencem ao mesmo workspace.");
     }
 
@@ -236,9 +249,16 @@ Deno.serve(async (req: Request) => {
         address_line: row.address_line,
         locality: row.locality,
       }, ["inspect_organisation_id", "display_name", "activity_description", "address_line", "locality"]);
-      const { error: timezoneError } = await ownerActor.from("inspect_establishments")
-        .update({ time_zone: row.time_zone }).eq("id", row.id);
-      if (timezoneError) throw new Error(`Actualização do fuso horário do estabelecimento falhou: ${timezoneError.message}`);
+      const { data: currentEstablishment, error: timezoneReadError } = await ownerActor.from("inspect_establishments")
+        .select("time_zone").eq("id", row.id).single();
+      if (timezoneReadError) throw new Error(`Leitura do fuso horário do estabelecimento falhou: ${timezoneReadError.message}`);
+      if (currentEstablishment.time_zone === null) {
+        const { error: timezoneUpdateError } = await ownerActor.from("inspect_establishments")
+          .update({ time_zone: row.time_zone }).eq("id", row.id).is("time_zone", null);
+        if (timezoneUpdateError) throw new Error(`Actualização do fuso horário do estabelecimento falhou: ${timezoneUpdateError.message}`);
+      } else if (currentEstablishment.time_zone !== row.time_zone) {
+        throw new Error(`O estabelecimento Demo ${row.id} já tem um fuso horário diferente; não foi alterado.`);
+      }
       if (result === "added") added++;
     }
     counts.establishments = count(seed.establishments.length, added);
@@ -344,7 +364,7 @@ Deno.serve(async (req: Request) => {
     added = 0;
     for (const row of seed.equipment) {
       const result = await insertNatural(adminActor, "inspect_equipment",
-        { establishment_id: row.establishment_id, code: row.code, status: "active" },
+        { establishment_id: row.establishment_id, code: row.code },
         { inspect_organisation_id: organisation.id, establishment_id: row.establishment_id, area_id: row.area_id, equipment_type: row.equipment_type, code: row.code, name: row.name, manufacturer: row.manufacturer, model: row.model, serial_number: row.serial_number },
         ["inspect_organisation_id", "establishment_id", "area_id", "equipment_type", "code", "name", "manufacturer", "model", "serial_number"]);
       if (result === "added") added++;
