@@ -943,9 +943,9 @@ SELECT lives_ok(
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_access_events
   WHERE audit_id=current_setting('test.audit_a')::uuid
-    AND event_type IN ('invitation_created','invitation_resent','invitation_accepted',
+    AND event_type IN ('invitation_created','invitation_resent','invitation_accepted','invitation_revoked',
                        'grant_created','grant_revoked','permission_added','permission_removed')),
- 14,'Eventos append-only registam convites, aceitação, permissões e revogações'
+ 18,'Eventos append-only registam convites, aceitação, permissões e revogações'
 );
 RESET ROLE;
 
