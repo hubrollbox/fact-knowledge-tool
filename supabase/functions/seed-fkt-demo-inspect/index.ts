@@ -78,6 +78,17 @@ function count(total: number, added: number): Count {
   return { total, added, already_present: total - added };
 }
 
+async function listAllUsers(admin: SupabaseClient) {
+  const users = [];
+  for (let page = 1; page <= 100; page += 1) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) throw error;
+    users.push(...data.users);
+    if (data.users.length < 1000) return users;
+  }
+  throw new Error("Não foi possível concluir a pesquisa paginada das contas Demo.");
+}
+
 Deno.serve(async (req: Request) => {
   const requestOrigin = req.headers.get("Origin") ?? "";
   if (!ALLOWED_ORIGINS.has(requestOrigin)) {
@@ -118,11 +129,10 @@ Deno.serve(async (req: Request) => {
     if (isGlobalAdmin !== true) return json({ error: "Apenas o Administrador Global FKT pode gerar dados Demo." }, 403, requestOrigin);
 
     const admin = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: listed, error: listError } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-    if (listError) throw listError;
+    const listedUsers = await listAllUsers(admin);
 
     const accounts: DemoAccount[] = DEMO_ACCOUNTS.map((account) => {
-      const user = listed.users.find((item) => item.email?.toLowerCase() === account.email);
+      const user = listedUsers.find((item) => item.email?.toLowerCase() === account.email);
       if (!user || user.app_metadata?.fkt_demo !== true || user.app_metadata?.fkt_demo_role !== account.role) {
         throw new Error(`A conta Demo ${account.email} não está provisionada com o papel esperado.`);
       }
@@ -134,12 +144,12 @@ Deno.serve(async (req: Request) => {
     });
 
     const owner = accounts.find((item) => item.role === "owner")!;
-    const ownerRecord = listed.users.find((item) => item.id === owner.id)!;
+    const ownerRecord = listedUsers.find((item) => item.id === owner.id)!;
     const workspaceId = ownerRecord.app_metadata?.fkt_demo_workspace_id as string;
     if (requestedWorkspaceId !== workspaceId) {
       return json({ error: "O workspace pedido não corresponde ao workspace Demo reservado." }, 409, requestOrigin);
     }
-    if (accounts.some((item) => listed.users.find((u) => u.id === item.id)?.app_metadata?.fkt_demo_workspace_id !== workspaceId)) {
+    if (accounts.some((item) => listedUsers.find((u) => u.id === item.id)?.app_metadata?.fkt_demo_workspace_id !== workspaceId)) {
       throw new Error("As quatro contas Demo não pertencem ao mesmo workspace.");
     }
 
