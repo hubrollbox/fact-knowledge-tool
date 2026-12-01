@@ -282,7 +282,7 @@ function CleaningWorkspace() {
     }, 'Correcção guardada no histórico');
   };
 
-  if (establishmentQuery.isLoading || membershipQuery.isLoading) return <div className="flex justify-center p-8"><Loader2 className="h-6 w-6 animate-spin" /></div>;
+  if (establishmentQuery.isLoading || membershipQuery.isLoading || taskGenerationQuery.isLoading) return <div className="flex justify-center p-8"><Loader2 className="h-6 w-6 animate-spin" /></div>;
   if (establishmentQuery.isError || membershipQuery.isError || !establishment || roles.length === 0) return <div className="mx-auto max-w-2xl p-4"><Card><CardHeader><CardTitle>Acesso à higienização indisponível</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Confirma a função activa neste estabelecimento. Não foram alterados dados.</p><Button className="mt-4" variant="outline" asChild><Link to={`/inspect/estabelecimento/${establishmentId}`}>Voltar ao estabelecimento</Link></Button></CardContent></Card></div>;
 
   return (
