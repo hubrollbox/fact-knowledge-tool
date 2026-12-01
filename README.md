@@ -274,4 +274,5 @@ Antes de alterar código, dados ou documentação:
 ## Licença
 
 Todos os direitos reservados. Este repositório não concede uma licença open source.
-\n- docs/architecture/fkt-inspect-audit-template-contract.md — contrato físico da primeira fase de modelos de auditoria.\n
+
+- `docs/architecture/fkt-inspect-audit-template-contract.md` — contrato físico da primeira fase de modelos de auditoria.
