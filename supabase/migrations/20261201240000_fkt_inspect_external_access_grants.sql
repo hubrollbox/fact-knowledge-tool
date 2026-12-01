@@ -536,6 +536,53 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.inspect_revoke_access_invitation(
+  _invitation_id uuid,
+  _reason text
+)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  _actor uuid := (SELECT auth.uid());
+  _invitation public.inspect_access_invitations%ROWTYPE;
+BEGIN
+  IF _actor IS NULL THEN RAISE EXCEPTION 'Sessão obrigatória' USING ERRCODE='42501'; END IF;
+  IF length(btrim(coalesce(_reason,''))) NOT BETWEEN 3 AND 1000 THEN
+    RAISE EXCEPTION 'Indique o motivo da revogação do convite' USING ERRCODE='22023';
+  END IF;
+
+  SELECT * INTO _invitation
+  FROM public.inspect_access_invitations i
+  WHERE i.id=_invitation_id
+  FOR UPDATE;
+
+  IF NOT FOUND OR NOT private.inspect_is_audit_workspace_manager(_invitation.audit_id) THEN
+    RAISE EXCEPTION 'Sem permissão para revogar este convite' USING ERRCODE='42501';
+  END IF;
+  IF _invitation.status<>'pending' THEN
+    RAISE EXCEPTION 'O convite já não está pendente' USING ERRCODE='check_violation';
+  END IF;
+
+  UPDATE public.inspect_access_invitations
+  SET status='revoked',revoked_at=clock_timestamp(),revoked_by=_actor,
+      revoked_reason=btrim(_reason)
+  WHERE id=_invitation_id;
+
+  INSERT INTO public.inspect_access_events(
+    inspect_organisation_id,audit_id,invitation_id,event_type,actor_id,
+    normalized_email,reason
+  ) VALUES (
+    _invitation.inspect_organisation_id,_invitation.audit_id,_invitation.id,
+    'invitation_revoked',_actor,_invitation.normalized_email,btrim(_reason)
+  );
+
+  RETURN _invitation_id;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.inspect_revoke_access_grant(_grant_id uuid,_reason text)
 RETURNS uuid
 LANGUAGE plpgsql
@@ -650,6 +697,7 @@ REVOKE ALL ON FUNCTION private.inspect_create_access_invitation(uuid,text,timest
   FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION private.inspect_accept_access_invitation(text)
   FROM PUBLIC,anon;
+REVOKE ALL ON FUNCTION private.inspect_revoke_access_invitation(uuid,text) FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION private.inspect_revoke_access_grant(uuid,text)
   FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION private.inspect_update_access_grant_permissions(uuid,text[],text)
@@ -658,6 +706,7 @@ GRANT EXECUTE ON FUNCTION private.inspect_create_access_invitation(uuid,text,tim
   TO authenticated;
 GRANT EXECUTE ON FUNCTION private.inspect_accept_access_invitation(text)
   TO authenticated;
+GRANT EXECUTE ON FUNCTION private.inspect_revoke_access_invitation(uuid,text) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.inspect_revoke_access_grant(uuid,text)
   TO authenticated;
 GRANT EXECUTE ON FUNCTION private.inspect_update_access_grant_permissions(uuid,text[],text)
@@ -672,6 +721,12 @@ AS $function$ SELECT private.inspect_create_access_invitation(_audit_id,_email,_
 CREATE OR REPLACE FUNCTION public.inspect_accept_access_invitation(_token text)
 RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path=''
 AS $function$ SELECT private.inspect_accept_access_invitation(_token); $function$;
+
+CREATE OR REPLACE FUNCTION public.inspect_revoke_access_invitation(
+  _invitation_id uuid,_reason text
+)
+RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path=''
+AS $function$ SELECT private.inspect_revoke_access_invitation(_invitation_id,_reason); $function$;
 
 CREATE OR REPLACE FUNCTION public.inspect_revoke_access_grant(_grant_id uuid,_reason text)
 RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path=''
@@ -693,6 +748,7 @@ REVOKE ALL ON FUNCTION public.inspect_create_access_invitation(uuid,text,timesta
   FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION public.inspect_accept_access_invitation(text)
   FROM PUBLIC,anon;
+REVOKE ALL ON FUNCTION public.inspect_revoke_access_invitation(uuid,text) FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION public.inspect_revoke_access_grant(uuid,text)
   FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION public.inspect_update_access_grant_permissions(uuid,text[],text)
@@ -703,6 +759,7 @@ GRANT EXECUTE ON FUNCTION public.inspect_create_access_invitation(uuid,text,time
   TO authenticated;
 GRANT EXECUTE ON FUNCTION public.inspect_accept_access_invitation(text)
   TO authenticated;
+GRANT EXECUTE ON FUNCTION public.inspect_revoke_access_invitation(uuid,text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.inspect_revoke_access_grant(uuid,text)
   TO authenticated;
 GRANT EXECUTE ON FUNCTION public.inspect_update_access_grant_permissions(uuid,text[],text)
