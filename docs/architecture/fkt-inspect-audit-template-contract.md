@@ -158,7 +158,7 @@ Para qualquer escrita neste domínio, a policy tem de validar cumulativamente:
 
 A validação do estado deve ser feita no servidor/BD, por helper Inspect dedicado ou condição equivalente na policy, sem aceitar o estado do payload. A leitura histórica e a escrita são decisões distintas: suspender/arquivar a organização não deve apagar nem reescrever versões publicadas.
 
-Adicionar pgTAP para provar que owner/admin/editor não conseguem criar ou alterar templates/versões quando a organização está `suspended` ou `archived`, enquanto a leitura histórica autorizada permanece conforme a política aprovada. Não alterar o helper Core global para resolver este caso.
+Adicionar pgTAP para provar separadamente: (a) owner/admin/editor Core sem capacidade Inspect não conseguem criar/alterar templates mesmo com organização `active`; (b) um actor com capacidade Inspect de gestão aprovada não consegue escrever quando a organização está `suspended` ou `archived`; (c) a leitura histórica autorizada permanece conforme a política aprovada. Não alterar o helper Core global para resolver este caso.
 
 ## 8.2. Transições e imutabilidade do ciclo de vida
 
