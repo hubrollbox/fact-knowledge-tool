@@ -387,3 +387,15 @@ Esta secção regista a decisão aprovada; não significa que o SQL já a implem
 ## Correcção de estado — 01/12/2026
 
 As notas de baseline de 28/11 abaixo são históricas. A constraint do módulo Inspect e a fundação operacional já foram aplicadas; existe agora o bucket privado `inspect-evidencias` para anexos operacionais de monitorização, higienização e recepção. Isto não implementa evidências genéricas de auditoria. Para o estado actual, consultar `fkt-inspect-implementation-reconciliation.md`. A matriz abaixo continua a ser uma especificação candidata e não deve ser tratada como prova de políticas já implementadas.
+\n\n## 17. RLS por tabela — primeira fase de templates de auditoria (01/12/2026)
+
+O contrato detalhado está em fkt-inspect-audit-template-contract.md. A matriz genérica da secção 3 fica concretizada assim:
+
+| Tabela | SELECT | INSERT | UPDATE | DELETE |
+|---|---|---|---|---|
+| inspect_audit_templates | private.workspace_can_read(workspace_id) | private.workspace_can_write(workspace_id) | private.workspace_can_write(workspace_id), apenas metadados | Negado |
+| inspect_audit_template_versions | Leitura do workspace | Escrita autorizada apenas para criar draft | Só draft/in_review; publicada imutável | Negado |
+| inspect_audit_sections | Leitura do workspace | Escrita autorizada se versão-pai draft | Escrita autorizada se versão-pai draft | Negado directamente |
+| inspect_audit_criteria | Leitura do workspace | Escrita autorizada se versão-pai draft | Escrita autorizada se versão-pai draft | Negado directamente |
+
+As quatro tabelas têm RLS, grants explícitos apenas a authenticated, sem privilégios anon/PUBLIC e sem DELETE. As policies de secções/critério validam o estado da versão-pai e as FKs compostas validam organização/versão. O estado publicado é protegido no servidor, não apenas por desactivar botões. Acesso externo por auditoria não dá acesso a templates. Esta é uma proposta para revisão, ainda não SQL implementado.
