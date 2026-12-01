@@ -35,7 +35,7 @@ SELECT set_config('request.jwt.claim.sub','a7400000-0000-4000-8000-000000000002'
 
 SELECT lives_ok(
   $$SELECT public.select_workspace_module('b7400000-0000-4000-8000-000000000001','inspect')$$,
-  'Demo viewer can select a prepared module that is already active'
+  'Workspace viewer can select a prepared module that is already active'
 );
 
 SELECT is(
