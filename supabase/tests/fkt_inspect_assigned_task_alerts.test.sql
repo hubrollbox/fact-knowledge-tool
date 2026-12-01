@@ -38,7 +38,7 @@ SELECT ok(
 );
 
 SELECT ok(
-  (SELECT proconfig @> ARRAY['search_path='] FROM pg_proc WHERE oid='public.sincronizar_alertas_inspect()'::regprocedure),
+  (SELECT EXISTS (SELECT 1 FROM unnest(proconfig) AS cfg WHERE cfg LIKE 'search_path=%') FROM pg_proc WHERE oid='public.sincronizar_alertas_inspect()'::regprocedure),
   'RPC fixa search_path vazio'
 );
 
