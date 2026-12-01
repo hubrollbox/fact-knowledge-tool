@@ -673,11 +673,15 @@ Deno.serve(async (req: Request) => {
     // audited RPCs. Fixed demonstration dates and explicit notes avoid
     // implying real food deliveries, stock movements or shelf-life advice.
     const demoReceivedAt = "2026-12-01T10:00:00.000Z";
+    const { data: persistedSupplier, error: supplierReadError } = await adminActor.from("inspect_suppliers")
+      .select("id").eq("establishment_id", primaryEstablishment.id)
+      .eq("supplier_reference", seed.suppliers[0].supplier_reference).single();
+    if (supplierReadError) throw supplierReadError;
     await insertNatural(adminActor, "inspect_receipts", {
       establishment_id: primaryEstablishment.id, delivery_reference: "GUIA-DEMO-001",
     }, {
       inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
-      supplier_id: seed.suppliers[0].id, received_at: demoReceivedAt,
+      supplier_id: persistedSupplier.id, received_at: demoReceivedAt,
       delivery_reference: "GUIA-DEMO-001",
       notes: "Recepção inteiramente fictícia para demonstração; não corresponde a entrega real.",
     }, ["inspect_organisation_id","establishment_id","supplier_id","received_at","delivery_reference","notes"]);
