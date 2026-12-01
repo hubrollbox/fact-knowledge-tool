@@ -35,7 +35,8 @@ SELECT ok(has_table_privilege('authenticated','public.obras_taxas_iva','SELECT')
  'Authenticated users can read configured VAT rates');
 SELECT ok(has_table_privilege('authenticated','public.obras_taxas_iva','INSERT')
  AND EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='obras_taxas_iva'
-   AND policyname='obras_taxas_iva_global_admin_write'),
+   AND policyname IN ('obras_taxas_iva_global_admin_insert','obras_taxas_iva_global_admin_update','obras_taxas_iva_global_admin_delete')
+   AND cmd IN ('INSERT','UPDATE','DELETE')),
  'VAT writes are granted but constrained to global admins by RLS');
 
 SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamento_aprovacoes_designated_approver_fkey'),
@@ -146,8 +147,13 @@ SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_perfis_profis
 SELECT ok(EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='obras_orcamento_custos'
  AND policyname='obras_orcamento_custos_read'),
  'Internal cost reads have a dedicated policy');
-SELECT ok(EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='obras_taxas_iva'
- AND policyname='obras_taxas_iva_global_admin_write'),
+SELECT ok(
+ EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='obras_taxas_iva'
+   AND policyname='obras_taxas_iva_global_admin_insert' AND cmd='INSERT')
+ AND EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='obras_taxas_iva'
+   AND policyname='obras_taxas_iva_global_admin_update' AND cmd='UPDATE')
+ AND EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='obras_taxas_iva'
+   AND policyname='obras_taxas_iva_global_admin_delete' AND cmd='DELETE'),
  'Only global admins can manage VAT definitions');
 
 
