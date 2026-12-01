@@ -260,19 +260,20 @@ Deno.serve(async (req: Request) => {
       created_by: owner.id,
     }, ["workspace_id","obra_id","titulo","categoria","entidade_origem","identificador","data_documento","notas","created_by"]);
     const documentPath = workspaceId + "/" + primaryObra.id + "/" + documentId + "/v1/nota-visita-demo.txt";
+    const documentText = "FKT WORKS — DOCUMENTO FICTÍCIO DE DEMONSTRAÇÃO\\n\\nObra: " + primaryObra.nome +
+      "\\nVisita: " + actualVisit.data_visita +
+      "\\nOcorrência associada: " + demoOccurrence.titulo +
+      "\\n\\nEste ficheiro serve exclusivamente para demonstrar o arquivo documental, versões e associações. Não é um documento contratual, técnico ou evidência de obra real.\\n";
     const { data: documentVersions, error: documentVersionsError } = await ownerActor.from("obras_documento_versoes")
       .select("id,numero_versao,storage_path,nome_ficheiro").eq("documento_id", documentId).order("numero_versao", { ascending: true });
     if (documentVersionsError) throw documentVersionsError;
     let documentVersionId = "";
+    let documentVersionAdded = false;
     if (!documentVersions?.length) {
       const { data: storedObjects, error: storedObjectsError } = await ownerActor.storage.from("obras-documentos")
         .list(workspaceId + "/" + primaryObra.id + "/" + documentId + "/v1");
       if (storedObjectsError) throw storedObjectsError;
       if (!(storedObjects ?? []).some((object) => object.name === "nota-visita-demo.txt")) {
-        const documentText = "FKT WORKS — DOCUMENTO FICTÍCIO DE DEMONSTRAÇÃO\n\nObra: " + primaryObra.nome +
-          "\nVisita: " + actualVisit.data_visita +
-          "\nOcorrência associada: " + demoOccurrence.titulo +
-          "\n\nEste ficheiro serve exclusivamente para demonstrar o arquivo documental, versões e associações. Não é um documento contratual, técnico ou evidência de obra real.\n";
         const { error: documentUploadError } = await ownerActor.storage.from("obras-documentos").upload(
           documentPath, new Blob([documentText], { type: "text/plain" }), { contentType: "text/plain", upsert: false },
         );
@@ -281,11 +282,12 @@ Deno.serve(async (req: Request) => {
       const { data: createdVersion, error: createVersionError } = await ownerActor.rpc("create_obras_documento_versao", {
         _documento_id: documentId, _storage_path: documentPath,
         _nome_ficheiro: "nota-visita-demo.txt", _mime_type: "text/plain",
-        _tamanho_bytes: new TextEncoder().encode("FKT WORKS — DOCUMENTO FICTÍCIO DE DEMONSTRAÇÃO").length,
+        _tamanho_bytes: new TextEncoder().encode(documentText).length,
         _notas: "Versão inicial fictícia para demonstração.",
       });
       if (createVersionError) throw createVersionError;
       documentVersionId = String(createdVersion);
+      documentVersionAdded = true;
     } else {
       const firstVersion = documentVersions[0];
       if (firstVersion.storage_path !== documentPath || firstVersion.nome_ficheiro !== "nota-visita-demo.txt") {
@@ -299,7 +301,7 @@ Deno.serve(async (req: Request) => {
       documento_id: documentId, workspace_id: workspaceId, obra_id: primaryObra.id,
       visita_id: demoVisit.id, ocorrencia_id: demoOccurrence.id, created_by: owner.id,
     }, ["workspace_id","obra_id","visita_id","ocorrencia_id","created_by"]);
-    counts.documentos = { total: 1, added: documentVersionId ? 1 : 0 };
+    counts.documentos = { total: 1, added: documentVersionAdded ? 1 : 0 };
     counts.documentLinks = { total: 1, added: documentLink.added ? 1 : 0 };
 
     return json({
