@@ -134,7 +134,7 @@ AS $function$
 DECLARE v_actor uuid:=(SELECT auth.uid()); v_org uuid; v_est uuid; v_id uuid; v_folders text[];
 BEGIN
   IF v_actor IS NULL THEN RAISE EXCEPTION 'Sessão obrigatória' USING ERRCODE='42501'; END IF;
-  IF _record_kind NOT IN ('monitoring','cleaning') OR _record_id IS NULL THEN
+  IF _record_kind IS NULL OR _record_kind NOT IN ('monitoring','cleaning') OR _record_id IS NULL THEN
     RAISE EXCEPTION 'Registo de evidência inválido' USING ERRCODE='22023';
   END IF;
   IF NOT private.inspect_can_access_record_evidence(_record_kind,_record_id) THEN
@@ -151,6 +151,9 @@ BEGIN
   ELSE
     SELECT inspect_organisation_id,establishment_id INTO v_org,v_est
     FROM public.inspect_cleaning_records WHERE id=_record_id;
+  END IF;
+  IF _storage_path IS NULL OR length(_storage_path)>1024 THEN
+    RAISE EXCEPTION 'Caminho de Storage inválido' USING ERRCODE='22023';
   END IF;
   v_folders:=storage.foldername(_storage_path);
   IF cardinality(v_folders)<>5
@@ -245,8 +248,8 @@ BEGIN
     RAISE EXCEPTION 'Sem permissão para anexar evidência a este registo' USING ERRCODE='42501';
   END IF;
   IF _original_name IS NULL OR length(btrim(_original_name)) NOT BETWEEN 1 AND 255
-     OR _mime_type NOT IN ('application/pdf','image/jpeg','image/png')
-     OR _size_bytes NOT BETWEEN 1 AND 10485760 THEN
+     OR _mime_type IS NULL OR _mime_type NOT IN ('application/pdf','image/jpeg','image/png')
+     OR _size_bytes IS NULL OR _size_bytes NOT BETWEEN 1 AND 10485760 THEN
     RAISE EXCEPTION 'Ficheiro inválido ou acima do limite de 10 MB' USING ERRCODE='22023';
   END IF;
   IF _record_kind='monitoring' THEN
