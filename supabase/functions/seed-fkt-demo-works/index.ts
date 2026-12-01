@@ -29,7 +29,7 @@ function json(body: unknown, status: number, origin: string): Response {
   });
 }
 
-async function listAllUsers(admin: ReturnType<typeof createClient>) {
+async function listAllUsers(admin: SupabaseClient<any, "public", "public", any, any>) {
   const users = [];
   for (let page = 1; page <= 100; page += 1) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
@@ -43,7 +43,7 @@ async function listAllUsers(admin: ReturnType<typeof createClient>) {
 type SeedRow = Record<string, unknown> & { id: string; workspace_id: string; obra_id?: string };
 
 async function createDemoActor(
-  admin: ReturnType<typeof createClient>,
+  admin: SupabaseClient<any, "public", "public", any, any>,
   url: string,
   anonKey: string,
   email: string,
