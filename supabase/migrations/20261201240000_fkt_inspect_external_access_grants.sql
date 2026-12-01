@@ -230,7 +230,7 @@ AS $function$
       'respond_assigned_actions','upload_assigned_action_evidence'
     ]::text[]
     AND cardinality(_permissions) = (
-      SELECT count(DISTINCT p)::integer FROM unnest(_permissions) AS p
+      SELECT count(DISTINCT permission_code)::integer FROM unnest(_permissions) AS u(permission_code)
     );
 $function$;
 REVOKE ALL ON FUNCTION private.inspect_valid_external_permissions(text[]) FROM PUBLIC,anon,authenticated;
