@@ -2,7 +2,7 @@
 
 **Data da verificação:** 01-12-2026  
 **Repositório:** `hubrollbox/fact-knowledge-tool`  
-**Branch/commit:** `main` — `9106541677b89c7840bcfed47e7ebd4270c9e02b`  
+**Branch/commit:** `main` — `3052c943eea15d3674763378d0b49cffcd0629df`  
 **Projecto Supabase:** `gllrqrqonwuacjxbtgnp` (única instância FKT)
 
 Este documento substitui a análise datada de 30-11-2026. A classificação baseia-se na árvore Git, em `supabase_migrations.schema_migrations`, em comparação SQL e em consultas read-only ao catálogo. Não é autorização para executar migrações em produção.
@@ -100,10 +100,13 @@ A existência de tabelas/funções não equivale a validação funcional em brow
 
 ## 6. Reconstrução e testes locais/CI
 
-No commit `9106541677b89c7840bcfed47e7ebd4270c9e02b`, em 01-12-2026:
+No commit `3052c943eea15d3674763378d0b49cffcd0629df`, em 01-12-2026:
 - workflow **CI**: `success`;
 - workflow **Supabase Database Tests**: `success`;
-- o workflow de base de dados reconstrói a BD local e executa `supabase test db --local`.
+- o workflow de base de dados reconstrói a BD local com `supabase db reset --local` e executa `supabase test db --local`;
+- execução CI: [46642284322](https://github.com/hubrollbox/fact-knowledge-tool/actions/runs/46642284322);
+- execução Supabase Database Tests: [46642284263](https://github.com/hubrollbox/fact-knowledge-tool/actions/runs/46642284263);
+- todos os passos, incluindo rebuild, verificação de migrações repetíveis, teste de concorrência Inspect e pgTAP, terminaram com `success`.
 
 Estes resultados validam a cadeia versionada em `main` no ambiente local/CI. Não provam que a produção tenha exactamente o mesmo esquema: essa diferença está documentada acima.
 
@@ -115,4 +118,4 @@ Estes resultados validam a cadeia versionada em `main` no ambiente local/CI. Nã
 4. Preservar as diferenças históricas documentadas; não reescrever versões antigas para forçar igualdade.
 5. Manter as issues #292 (Demo), #158 (modelo/RLS/Storage) e #176 (validação HACCP) abertas para os respectivos critérios funcionais e profissionais.
 
-**Estado:** confronto de histórico e classificação das divergências concluídos nesta ronda; validação física integral de todos os objectos de todas as migrações e aplicação controlada da única migração pendente continuam fora deste fecho. Nenhuma escrita foi feita na Supabase.
+**Estado:** confronto de histórico e classificação das divergências concluídos nesta ronda. A reconstrução limpa em CI foi repetida com sucesso no commit `3052c943eea15d3674763378d0b49cffcd0629df`. A única migração local pendente continua deliberadamente por aplicar em produção, sujeita a revisão e autorização explícita. Nenhuma escrita foi feita na Supabase.
