@@ -89,24 +89,11 @@ REVOKE ALL ON TABLE public.inspect_record_evidence FROM PUBLIC,anon,authenticate
 GRANT SELECT ON TABLE public.inspect_record_evidence TO authenticated;
 GRANT SELECT,INSERT ON TABLE public.inspect_record_evidence TO service_role;
 
-CREATE POLICY inspect_evidencias_upload
-ON storage.objects FOR INSERT TO authenticated
-WITH CHECK(
-  bucket_id='inspect-evidencias'
-  AND cardinality(storage.foldername(name))=5
-  AND (storage.foldername(name))[1]=(SELECT auth.uid())::text
-  AND (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}
-  AND (storage.foldername(name))[3] ~* '^[0-9a-f-]{36}$'
-  AND (storage.foldername(name))[4] IN ('monitoring','cleaning')
-  AND (storage.foldername(name))[5] ~* '^[0-9a-f-]{36}$'
-  AND (
-    ((storage.foldername(name))[4]='monitoring'
-      AND private.inspect_can_access_record_evidence('monitoring',((storage.foldername(name))[5])::uuid))
-    OR
-    ((storage.foldername(name))[4]='cleaning'
-      AND private.inspect_can_access_record_evidence('cleaning',((storage.foldername(name))[5])::uuid))
-  )
-);
+-- Uploads are server-side only: the Edge Function validates file signatures before
+-- using service_role to place objects in this private bucket. Authenticated users
+-- cannot upload arbitrary bytes by spoofing a MIME type.
+DROP POLICY IF EXISTS inspect_evidencias_upload ON storage.objects;
+DROP POLICY IF EXISTS inspect_evidencias_delete_unlinked_own ON storage.objects;
 
 CREATE POLICY inspect_evidencias_read_linked
 ON storage.objects FOR SELECT TO authenticated
