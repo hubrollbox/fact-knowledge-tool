@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 
 const ACCOUNTS = [
   { email: "demo.owner@fkt.test", role: "owner" },
@@ -36,7 +36,7 @@ function generatePassword(): string {
   return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join("");
 }
 
-async function listAllUsers(admin: ReturnType<typeof createClient>) {
+async function listAllUsers(admin: SupabaseClient) {
   const users = [];
   for (let page = 1; page <= 100; page += 1) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
