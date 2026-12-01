@@ -628,3 +628,12 @@ O dicionário físico especifica campos e constraints. Este modelo relacional n�
 ## 23. Estado após Fase 3 da carteira — 28/11/2026
 
 A fundação e as permissões da carteira estão aplicadas no Supabase remoto. A migração `20261128193443_fkt_inspect_portfolio_permissions` abre apenas as cinco tabelas da carteira. Os dados operacionais HACCP permanecem sem tabelas e sem grants. O modelo lógico das secções 19–22 continua proposta de implementação; a issue #175 é a próxima etapa para reconciliar lacunas e preparar DDL faseado. A validação de limites, frequências, perigos e procedimentos concretos continua dependente de #176.
+
+
+## 24. Decisão de papéis para modelos de auditoria — 01/12/2026
+
+Decisão aprovada: Core `owner/admin` são os únicos papéis autorizados a gerir modelos e versões (criar, editar drafts, submeter, devolver, publicar e retirar). Core `editor` executa apenas auditorias atribuídas; Core `viewer` tem apenas leitura no âmbito autorizado e nunca executa ou escreve.
+
+A gestão de modelos exige membership Core activa, membership Inspect activa e organização Inspect `active`; a autorização é derivada no servidor/BD. Atribuições de auditoria não conferem gestão do catálogo. Owner/admin não têm acesso automático a conteúdo operacional privado de auditorias sem atribuição explícita. Viewer não tem acesso de escrita nem a RPCs de mutação.
+
+As transições de estado são transaccionais, com actor `auth.uid()`, motivo quando aplicável e eventos append-only. Não existe DELETE directo; versões publicadas/retiradas são imutáveis. Ver contrato físico e matriz RLS para operações e testes pgTAP. Esta decisão não autoriza migração remota.
