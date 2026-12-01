@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.95.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
+  "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type, x-inspect-record-kind, x-inspect-record-id",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const BUCKET = "inspect-evidencias";
@@ -85,6 +85,21 @@ Deno.serve(async (req: Request) => {
     if (authError || !userData.user) return response({ error: "Sessão inválida ou expirada." }, 401);
     const actorId = userData.user.id;
 
+    // Authorize the target record before reading or buffering the uploaded bytes.
+    const preflightKind = req.headers.get("x-inspect-record-kind");
+    const preflightRecordId = req.headers.get("x-inspect-record-id");
+    if ((preflightKind !== "monitoring" && preflightKind !== "cleaning" && preflightKind !== "receipt" && preflightKind !== "receipt_item") ||
+        !preflightRecordId ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(preflightRecordId)) {
+      return response({ error: "Registo inválido ou sem autorização." }, 403);
+    }
+    const { data: canUpload, error: preflightError } = await userClient.rpc("inspect_can_upload_record_evidence", {
+      _record_kind: preflightKind,
+      _record_id: preflightRecordId,
+    });
+    if (preflightError) throw preflightError;
+    if (canUpload !== true) return response({ error: "Registo inválido ou sem autorização." }, 403);
+
     const contentType = req.headers.get("content-type") ?? "";
     if (!contentType.toLowerCase().startsWith("multipart/form-data;")) {
       return response({ error: "O pedido tem de usar multipart/form-data." }, 415);
@@ -117,7 +132,9 @@ Deno.serve(async (req: Request) => {
     if ((kind !== "monitoring" && kind !== "cleaning" && kind !== "receipt" && kind !== "receipt_item") ||
         typeof recordId !== "string" ||
         !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(recordId) ||
-        !(file instanceof File)) return response({ error: "Registo ou ficheiro inválido." }, 400);
+        !(file instanceof File) || kind !== preflightKind || recordId !== preflightRecordId) {
+      return response({ error: "Registo ou ficheiro inválido." }, 400);
+    }
     if (file.size < 1 || file.size > MAX_SIZE || !file.name || file.name.length > 255) {
       return response({ error: "O ficheiro tem de ter conteúdo e não pode exceder 10 MB." }, 413);
     }
