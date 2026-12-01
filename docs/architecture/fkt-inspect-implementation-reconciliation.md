@@ -86,6 +86,33 @@ Não confundir eventos de monitorização/higienização/rastreabilidade já exi
 
 ## 6. Limites e estado remoto
 
-Este levantamento é feito sobre os ficheiros versionados na `main`. Não confirma o estado actual do catálogo remoto. As notas históricas da issue indicam que várias migrações operacionais não foram aplicadas à BD remota; essa situação tem de ser reconciliada separadamente, por consulta read-only e com autorização antes de qualquer escrita.
+Este levantamento é feito sobre os ficheiros versionados na `main`. O estado do catálogo remoto foi entretanto confrontado por consulta read-only em 01/12/2026; ver a secção 7 e o documento `production-migration-reconciliation-2026-11-30.md`. Não foi feita qualquer escrita remota.
 
 **Conclusão:** a carteira, o plano HACCP operacional, monitorização, higienização, recepção e rastreabilidade já têm implementação no repositório. #158 deve deixar de acompanhar essas entregas e concentrar-se nos domínios de auditoria, evidência, NC, relatórios, partilha externa e Storage, mais a revisão transversal de segurança desses domínios.
+
+
+## 7. Estado de produção confirmado — 01/12/2026
+
+Base: Supabase FKT `gllrqrqonwuacjxbtgnp`, consulta read-only; `main` em `9106541677b89c7840bcfed47e7ebd4270c9e02b`.
+
+### Presente em produção
+- 39 tabelas-base `inspect_*`, todas com RLS activa.
+- Carteira, estabelecimentos, áreas/equipamentos, plano HACCP/versionamento, monitorização e higienização.
+- Recepção, lotes, transformações, aberturas de embalagens, eventos de utilização/devolução/eliminação e pesquisa de rastreabilidade.
+- A validação de data de abertura usa o fuso IANA do estabelecimento; a constraint dependente do fuso da sessão foi removida.
+- As migrações de abertura, timezone, rastreabilidade e operações de lote têm aliases remotos confirmados; consultar o documento de reconciliação de migrações para os pares exactos.
+
+### Ainda não presente / não demonstrado
+- Bucket dedicado Inspect e policies Storage por objecto. Existe o bucket privado genérico `documentos`, mas não foi demonstrado contrato de ligação/autorizações de evidências Inspect.
+- Domínio formal de auditorias, resultados e medições de auditoria.
+- Evidências genéricas com ligações tipadas e hash/metadados.
+- Motor único de não conformidades/acções correctivas com origens operacionais tipadas.
+- Submissões, snapshots e relatórios de auditoria versionados/adendas.
+- Convites e grants externos por auditoria/publicação.
+
+### Limites da verificação
+A existência de RLS em todas as tabelas não aprova a matriz de policies. Duas tabelas de cursor de geração têm RLS activa, sem policies e sem grants para `authenticated`, por desenho de acesso mediado por RPC. Os testes pgTAP/CI cobrem os fluxos implementados, mas não substituem validação browser/mobile, sessão real nem validação profissional HACCP.
+
+A migração local `20261201103000_restrict_prepared_module_activation.sql` continua pendente em produção: a função `private.can_manage_workspace_module(uuid,text)` não existe e as policies actuais de `workspace_modules` ainda não usam esse helper. Não aplicar sem autorização específica.
+
+Nenhuma escrita foi feita na Supabase nesta verificação.
