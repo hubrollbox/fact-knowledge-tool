@@ -887,7 +887,7 @@ SELECT lives_ok(
       'test.external_invite_revoked_response',
       public.inspect_create_access_invitation(
         current_setting('test.audit_a')::uuid,
-        'external-no-workspace@example.test',
+        'audit-owner-b@example.test',
         now()+interval '6 days',
         ARRAY['view_published_summary']::text[]
       )::text,
@@ -932,6 +932,10 @@ SELECT throws_ok(
  $q$SELECT public.inspect_accept_access_invitation(current_setting('test.external_invite_expired_token'))$q$,
  '42501',NULL,'Convite expirado não pode ser aceite'
 );
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000005',true);
 SELECT throws_ok(
  $q$SELECT public.inspect_accept_access_invitation(current_setting('test.external_invite_revoked_token'))$q$,
  '42501',NULL,'Convite revogado não pode ser aceite'
