@@ -281,7 +281,7 @@ function CleaningWorkspace() {
       <div className="space-y-2">
         <Button variant="ghost" size="sm" asChild><Link to={`/inspect/estabelecimento/${establishmentId}`}><ArrowLeft className="mr-2 h-4 w-4" />Voltar ao estabelecimento</Link></Button>
         <p className="text-sm font-medium text-muted-foreground">FKT Inspect · Higienização</p>
-        <PageHeader title={<>{establishment.display_name}</>} description={<>Planos, tarefas e registos de higienização definidos para este estabelecimento.</>} />
+        <div className="flex flex-wrap items-center justify-between gap-3"><PageHeader title={<>{establishment.display_name}</>} description={<>Planos, tarefas e registos de higienização definidos para este estabelecimento.</>} /><Badge variant="outline">{canManage ? 'Gestão HACCP' : canRecord ? 'Colaborador' : 'Consulta (só leitura)'}</Badge></div>
       </div>
 
       {canManage && <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Plus className="h-5 w-5" />Novo plano</CardTitle></CardHeader><CardContent>
