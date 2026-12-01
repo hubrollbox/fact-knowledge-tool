@@ -330,7 +330,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: existingViewerMemberships, error: existingViewerMembershipsError } = await ownerActor.from("inspect_establishment_memberships")
       .select("establishment_id,role,valid_until").eq("user_id", viewer.id)
-      .in("establishment_id", [primaryEstablishment.id, seed.establishments[1].id]).is("valid_until", null);
+      .in("establishment_id", [seed.establishments[0].id, seed.establishments[1].id]).is("valid_until", null);
     if (existingViewerMembershipsError) throw existingViewerMembershipsError;
     if ((existingViewerMemberships ?? []).some((row) => row.role !== "viewer")) {
       throw new Error("O Demo Viewer já tem uma função Inspect com permissões operacionais; não foi alterada automaticamente.");
@@ -810,7 +810,7 @@ Deno.serve(async (req: Request) => {
       receipts?: Array<{ lot_id?: string }>;
       transformations?: Array<{ output_lot_id?: string }>;
     };
-    if (trace.root_lot?.id !== finalTransformedLot.id ||
+    if (!trace.root_lot || trace.root_lot.id !== finalTransformedLot.id ||
         trace.root_lot.internal_lot_code !== transformedLotCode ||
         !trace.related_lots?.some((lot) => lot.id === supplierLotId) ||
         !trace.receipts?.some((receipt) => receipt.lot_id === supplierLotId) ||
@@ -818,8 +818,8 @@ Deno.serve(async (req: Request) => {
         !trace.events?.length) {
       throw new Error("O Demo Viewer não recebeu a linhagem completa do lote transformado.");
     }
-    counts.viewerReadChecks = viewerReadTables.length;
-    counts.viewerTraceability = 1;
+    counts.viewerReadChecks = count(viewerReadTables.length, 0);
+    counts.viewerTraceability = count(1, 0);
 
     return json({
       module: "inspect",
