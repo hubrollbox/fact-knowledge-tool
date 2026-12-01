@@ -393,9 +393,9 @@ O contrato detalhado está em fkt-inspect-audit-template-contract.md. A matriz g
 
 | Tabela | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|
-| inspect_audit_templates | private.workspace_can_read(_ws uuid) | private.workspace_can_write(_ws uuid) | private.workspace_can_write(_ws uuid), apenas metadados | Negado |
+| inspect_audit_templates | private.workspace_can_read(inspect_organisations.workspace_id) | private.workspace_can_write(inspect_organisations.workspace_id) | private.workspace_can_write(inspect_organisations.workspace_id), apenas metadados | Negado |
 | inspect_audit_template_versions | Leitura do workspace | Escrita autorizada apenas para criar draft | Só draft/in_review; publicada imutável | Negado |
 | inspect_audit_sections | Leitura do workspace | Escrita autorizada se versão-pai draft | Escrita autorizada se versão-pai draft | Negado directamente |
 | inspect_audit_criteria | Leitura do workspace | Escrita autorizada se versão-pai draft | Escrita autorizada se versão-pai draft | Negado directamente |
 
-As quatro tabelas têm RLS, grants explícitos apenas a authenticated, sem privilégios anon/PUBLIC e sem DELETE. As policies de secções/critério validam o estado da versão-pai e as FKs compostas validam organização/versão. O estado publicado é protegido no servidor, não apenas por desactivar botões. Acesso externo por auditoria não dá acesso a templates. Esta é uma proposta para revisão, ainda não SQL implementado.
+As quatro tabelas propostas deverão ter RLS activa na migração, grants explícitos apenas a authenticated, sem privilégios anon/PUBLIC e sem DELETE. As futuras policies de secções/critério terão de validar o estado da versão-pai e as FKs compostas validarão organização/versão. O estado publicado terá de ser protegido no servidor, não apenas por desactivar botões. Acesso externo por auditoria não deverá dar acesso a templates. Esta é uma proposta para revisão, ainda não SQL implementado.
