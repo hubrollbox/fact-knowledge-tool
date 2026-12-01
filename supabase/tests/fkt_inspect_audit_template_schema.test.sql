@@ -193,7 +193,8 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a9100000-0000-4000-8000-000000000005',true);
 SELECT is(
- (SELECT count(*)::integer FROM public.inspect_audit_templates),0,
+ (SELECT count(*)::integer FROM public.inspect_audit_templates
+  WHERE inspect_organisation_id=current_setting('test.audit_template_org_a')::uuid),0,
  'Outro workspace não consulta templates da organização A'
 );
 RESET ROLE;
