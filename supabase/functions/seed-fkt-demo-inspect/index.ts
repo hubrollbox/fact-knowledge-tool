@@ -593,6 +593,8 @@ Deno.serve(async (req: Request) => {
         _observed_at: new Date().toISOString(), _is_retroactive: false,
       });
       if (monitoringSubmitError) throw monitoringSubmitError;
+    } else if (monitoringTask.status !== "completed") {
+      throw new Error(`A tarefa de monitorização Demo está no estado ${monitoringTask.status}; não foi alterada.`);
     }
     counts.monitoring = count(1, monitoringTask.status === "pending" ? 1 : 0);
 
@@ -650,6 +652,8 @@ Deno.serve(async (req: Request) => {
         _performed_at: new Date().toISOString(), _is_retroactive: false,
       });
       if (cleaningSubmitError) throw cleaningSubmitError;
+    } else if (cleaningTask.status !== "completed") {
+      throw new Error(`A tarefa de higienização Demo está no estado ${cleaningTask.status}; não foi alterada.`);
     }
     counts.cleaning = count(1, cleaningTask.status === "pending" ? 1 : 0);
 
@@ -697,7 +701,7 @@ Deno.serve(async (req: Request) => {
     if (!supplierLotId) {
       const { data: createdLot, error: createLotError } = await adminActor.rpc("inspect_register_supplier_lot", {
         _receipt_item_id: receiptItem.id, _internal_lot_code: supplierLotCode,
-        _supplier_lot_code: "FORN-DEMO-LOTE-001", _expiry_date: "2026-12-07",
+        _supplier_lot_code: "FORN-DEMO-LOTE-001", _expiry_date: new Date(Date.now() + 7 * 86400_000).toISOString().slice(0, 10),
         _quantity: 5, _unit_code: "kg",
         _notes: "Lote fictício para demonstração; validade ilustrativa, não usar como referência real.",
       });
@@ -718,7 +722,7 @@ Deno.serve(async (req: Request) => {
         _performed_at: new Date().toISOString(),
         _description: "Preparação fictícia para demonstração da ligação entre lote fornecedor e lote interno; não descreve processo alimentar real.",
         _inputs: [{ lot_id: supplierLotId, quantity: 2, unit_code: "kg" }],
-        _output_expiry_date: "2026-12-04",
+        _output_expiry_date: new Date(Date.now() + 4 * 86400_000).toISOString().slice(0, 10),
         _output_quantity: 2, _output_unit_code: "kg",
         _procedure_reference: "PROC-DEMO-001", _procedure_version: "0-demo",
       });
@@ -735,7 +739,6 @@ Deno.serve(async (req: Request) => {
       module: "inspect",
       phase: 2,
       counts,
-      operationalDemo: true,
       operationalDemo: true,
       idempotent: true,
       audit: "Todos os inserts foram executados com sessões Demo reais; created_by/updated_by/granted_by são derivados de auth.uid().",
