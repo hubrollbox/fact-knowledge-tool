@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions,public;
 BEGIN;
-SELECT plan(10);
+SELECT plan(15);
 SELECT has_table('public','inspect_lot_openings','Registos de abertura');
 SELECT has_function('public','inspect_record_package_opening',ARRAY['uuid','timestamp with time zone','numeric','text','date','text','text','text'],'RPC de abertura');
 SELECT ok(has_function_privilege('authenticated','public.inspect_record_package_opening(uuid,timestamptz,numeric,text,date,text,text,text)','EXECUTE'),'Utilizador autenticado pode registar abertura via RPC');
@@ -13,5 +13,10 @@ SELECT ok((SELECT pg_get_functiondef('public.inspect_record_package_opening(uuid
 SELECT ok((SELECT pg_get_functiondef('public.inspect_record_package_opening(uuid,timestamptz,numeric,text,date,text,text,text)'::regprocedure) LIKE '%v_lot.expiry_date%'),'RPC não permite ultrapassar validade original conhecida');
 SELECT ok((SELECT pg_get_functiondef('public.inspect_record_package_opening(uuid,timestamptz,numeric,text,date,text,text,text)'::regprocedure) NOT LIKE '%INTERVAL%'),'RPC não inventa prazo automático');
 SELECT ok(EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_lot_openings'::regclass AND contype='c'),'Restrições de integridade da abertura');
+SELECT has_column('public','inspect_establishments','time_zone','Fuso horário IANA por estabelecimento');
+SELECT ok(EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid='public.inspect_establishments'::regclass AND tgname='inspect_establishments_timezone_validate'),'Validação e autorização do fuso horário');
+SELECT ok(EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid='public.inspect_lot_openings'::regclass AND tgname='inspect_lot_openings_timezone_validate'),'Data de utilização validada no fuso local');
+SELECT ok((SELECT pg_get_functiondef('private.inspect_validate_lot_opening_date()'::regprocedure) LIKE '%AT TIME ZONE v_time_zone%'),'A data local usa explicitamente o fuso do estabelecimento');
+SELECT ok((SELECT pg_get_functiondef('public.inspect_record_package_opening(uuid,timestamptz,numeric,text,date,text,text,text)'::regprocedure) NOT LIKE '%_opened_at::date%'),'RPC não depende do TimeZone da sessão');
 SELECT * FROM finish();
 ROLLBACK;
