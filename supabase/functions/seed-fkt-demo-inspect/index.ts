@@ -279,6 +279,7 @@ Deno.serve(async (req: Request) => {
       establishment_id: managerRow.establishment_id,
       user_id: managerRow.user_id,
       role: managerRow.role,
+      valid_until: null,
     }, {
       inspect_organisation_id: organisation.id,
       establishment_id: managerRow.establishment_id,
@@ -374,7 +375,7 @@ Deno.serve(async (req: Request) => {
       audit: "Todos os inserts foram executados com sessões Demo reais; created_by/updated_by/granted_by são derivados de auth.uid().",
       omitted: [
         "inspect_parties: permanece read-only até existir fluxo próprio de gestão; party_id fica NULL nos clientes/fornecedores e operador.",
-        "Campos não concedidos para INSERT (por exemplo, status, notas do cliente, código postal e fuso horário) não são forçados pelo seed.",
+        "Campos sem permissão de escrita não são forçados: party_id, notas do cliente e código postal permanecem por preencher; o fuso horário é definido através do UPDATE autorizado.",
         "Planos HACCP, versões, monitorização, higienização, recepção e rastreabilidade ficam para fases próprias, usando RPCs e actores autenticados.",
       ],
     }, 200, requestOrigin);
