@@ -48,8 +48,9 @@ async function insertMissing(
   rows: SeedRow[],
 ) {
   const ids = rows.map((row) => row.id);
+  const selectedColumns = table === "obras" ? "id,workspace_id" : "id,workspace_id,obra_id";
   const { data: existing, error: existingError } = await admin.from(table)
-    .select("id,workspace_id,obra_id").in("id", ids);
+    .select(selectedColumns).in("id", ids);
   if (existingError) throw existingError;
 
   const expectedById = new Map(rows.map((row) => [row.id, row]));
@@ -72,7 +73,7 @@ async function insertMissing(
   }
 
   const { data: verified, error: verifyError } = await admin.from(table)
-    .select("id,workspace_id,obra_id").in("id", ids);
+    .select(selectedColumns).in("id", ids);
   if (verifyError) throw verifyError;
   if ((verified ?? []).length !== rows.length) {
     throw new Error(`A verificação final de ${table} encontrou ${verified?.length ?? 0}/${rows.length} registos.`);
