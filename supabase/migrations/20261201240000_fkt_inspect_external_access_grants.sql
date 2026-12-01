@@ -389,61 +389,6 @@ BEGIN
 END;
 $function$;
 
-
-    OR _expires_at IS NULL OR _expires_at <= now()
-    OR _expires_at > now()+interval '7 days'
-    OR NOT private.inspect_valid_external_permissions(_permissions) THEN
-    RAISE EXCEPTION 'Email, token, validade ou permissões do convite inválidos'
-      USING ERRCODE='22023';
-  END IF;
-
-  SELECT a.inspect_organisation_id,a.status INTO _org_id,_audit_status
-  FROM public.inspect_audits a WHERE a.id=_audit_id FOR UPDATE;
-  IF _org_id IS NULL OR NOT private.inspect_can_manage_audit_templates(_org_id) THEN
-    RAISE EXCEPTION 'Sem permissão para convidar utilizadores para esta auditoria'
-      USING ERRCODE='42501';
-  END IF;
-  IF _audit_status NOT IN ('in_progress','submitted','closed') THEN
-    RAISE EXCEPTION 'Só é possível convidar durante execução ou após submissão'
-      USING ERRCODE='check_violation';
-  END IF;
-
-  FOR _old IN
-    UPDATE public.inspect_access_invitations
-    SET status='revoked',revoked_at=clock_timestamp(),revoked_by=_actor,
-        revoked_reason='Reenvio: token anterior invalidado'
-    WHERE audit_id=_audit_id AND normalized_email=_normalized_email AND status='pending'
-    RETURNING id
-  LOOP
-    _resent:=true;
-    INSERT INTO public.inspect_access_events(
-      inspect_organisation_id,audit_id,invitation_id,event_type,actor_id,
-      normalized_email,reason
-    ) VALUES (
-      _org_id,_audit_id,_old.id,'invitation_revoked',_actor,_normalized_email,
-      'Reenvio: token anterior invalidado'
-    );
-  END LOOP;
-
-  INSERT INTO public.inspect_access_invitations(
-    inspect_organisation_id,audit_id,normalized_email,token_hash,
-    requested_permissions,status,expires_at,created_by
-  ) VALUES (
-    _org_id,_audit_id,_normalized_email,_token_hash,_permissions,'pending',_expires_at,_actor
-  ) RETURNING id INTO _invitation_id;
-
-  INSERT INTO public.inspect_access_events(
-    inspect_organisation_id,audit_id,invitation_id,event_type,actor_id,normalized_email
-  ) VALUES (
-    _org_id,_audit_id,_invitation_id,
-    CASE WHEN _resent THEN 'invitation_resent' ELSE 'invitation_created' END,
-    _actor,_normalized_email
-  );
-
-  RETURN _invitation_id;
-END;
-$function$;
-
 CREATE OR REPLACE FUNCTION private.inspect_accept_access_invitation(_token text)
 RETURNS uuid
 LANGUAGE plpgsql
