@@ -385,3 +385,8 @@ As RPCs `inspect_generate_cleaning_tasks`, `inspect_submit_cleaning_record` e `i
 A primeira fatia não inclui catálogo estruturado de produtos de limpeza, anexos/evidências, alertas, desvios/NC, relatórios nem interface de utilização. Produtos e métodos são capturados em texto no registo. Não são definidos produtos, concentrações, tempos de contacto, frequências ou limites universais pelo FKT.
 
 **Estado:** migração e teste pgTAP preparados na branch da PR #210. CI e reconstrução local ainda por validar. Não aplicar à BD remota sem revisão SQL/RLS e autorização explícita.
+
+
+## Correcção de estado — 01/12/2026
+
+As notas históricas de 28/11 nas secções anteriores que descrevem HACCP, monitorização, higienização, recepção e rastreabilidade como propostas por implementar estão desactualizadas. Estes domínios operacionais estão implementados e aplicados na única Supabase. O serviço de evidências operacionais está agora publicado para monitorização, higienização, recepção e artigos recebidos. Não confundir este serviço com o domínio genérico de evidências de auditoria, que continua pendente. O estado actual é mantido em `fkt-inspect-implementation-reconciliation.md`.
