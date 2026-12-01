@@ -52,6 +52,9 @@ async function insertNatural(
   const { data: existing, error: readError } = await query.maybeSingle();
   if (readError) throw new Error(`Leitura de ${table} falhou: ${readError.message}`);
   if (existing) {
+    if ("status" in existing && existing.status !== "active") {
+      throw new Error(`O registo existente em ${table} está inactivo; não foi alterado nem duplicado.`);
+    }
     if (!sameFields(existing as Row, payload, verifyFields)) {
       throw new Error(`O registo existente em ${table} tem dados divergentes; não foi alterado.`);
     }
@@ -351,7 +354,7 @@ Deno.serve(async (req: Request) => {
     added = 0;
     for (const row of seed.equipment) {
       const result = await insertNatural(adminActor, "inspect_equipment",
-        { establishment_id: row.establishment_id, code: row.code, status: "active" },
+        { establishment_id: row.establishment_id, code: row.code },
         { inspect_organisation_id: organisation.id, establishment_id: row.establishment_id, area_id: row.area_id, equipment_type: row.equipment_type, code: row.code, name: row.name, manufacturer: row.manufacturer, model: row.model, serial_number: row.serial_number },
         ["inspect_organisation_id", "establishment_id", "area_id", "equipment_type", "code", "name", "manufacturer", "model", "serial_number"]);
       if (result === "added") added++;
