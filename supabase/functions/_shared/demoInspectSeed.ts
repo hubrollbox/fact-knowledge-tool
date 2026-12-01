@@ -190,7 +190,7 @@ export function buildInspectDemoSeed(
       { id: ID.memberships[3], inspect_organisation_id: org, establishment_id: establishment, user_id: users.viewerId, role: "viewer" },
       { id: ID.memberships[5], inspect_organisation_id: org, establishment_id: ID.establishment2, user_id: users.ownerId, role: "haccp_responsible" },
       { id: ID.memberships[6], inspect_organisation_id: org, establishment_id: ID.establishment2, user_id: users.editorId, role: "staff" },
-      { id: ID.memberships[7], inspect_organisation_id: org, establishment_id: ID.establishment2, user_id: users.viewerId, role: "staff" },
+      { id: ID.memberships[7], inspect_organisation_id: org, establishment_id: ID.establishment2, user_id: users.viewerId, role: "viewer" },
     ],
     areas: [
       { id: area[0], inspect_organisation_id: org, establishment_id: establishment, code: "REC", name: "Recepção", description: "Zona fictícia de recepção e verificação de mercadorias." },
