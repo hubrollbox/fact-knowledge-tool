@@ -304,6 +304,102 @@ Deno.serve(async (req: Request) => {
     counts.documentos = { total: 1, added: documentVersionAdded ? 1 : 0 };
     counts.documentLinks = { total: 1, added: documentLink.added ? 1 : 0 };
 
+
+    // Append-only discussion and effectiveness checks are recorded by their
+    // real Demo actors. Only already-concluded actions receive a verification.
+    let commentsAdded = 0;
+    for (const action of seed.acoes) {
+      const commentText = "Acompanhamento fictício: a equipa Demo actualizou o estado e manterá o registo de evidência associado à acção.";
+      const result = await insertNatural(editorActor, "obras_acoes_comentarios", {
+        acao_id: action.id, autor_id: editor.id, mensagem: commentText,
+      }, {
+        acao_id: action.id, workspace_id: workspaceId, obra_id: action.obra_id,
+        autor_id: editor.id, mensagem: commentText,
+      }, ["workspace_id","obra_id","autor_id","mensagem"]);
+      if (result.added) commentsAdded++;
+    }
+    counts.actionComments = { total: seed.acoes.length, added: commentsAdded };
+
+    let verificationsAdded = 0;
+    for (const action of seed.acoes.filter((row) => row.estado === "concluida")) {
+      const description = "Verificação fictícia de demonstração: a tarefa foi revista no cenário Demo e o resultado registado para ilustrar o histórico de eficácia.";
+      const result = await insertNatural(editorActor, "obras_acoes_verificacoes", {
+        acao_id: action.id, verificado_por: editor.id, descricao: description,
+      }, {
+        acao_id: action.id, ocorrencia_id: action.ocorrencia_id, workspace_id: workspaceId,
+        resultado: "eficaz", descricao, evidencia: "Cenário fictício; não representa inspecção real.",
+        evidencia_foto_id: null, verificado_por: editor.id,
+      }, ["ocorrencia_id","workspace_id","resultado","descricao","evidencia","evidencia_foto_id","verificado_por"]);
+      if (result.added) verificationsAdded++;
+    }
+    counts.actionVerifications = { total: seed.acoes.filter((row) => row.estado === "concluida").length, added: verificationsAdded };
+
+    // Structured occurrence analysis keeps observations, hypotheses and
+    // conclusions separate; the cause remains a hypothesis, not a confirmed fact.
+    const analysisText = "Na visita Demo foi observada uma fissura superficial junto a um vão da fachada. A descrição e a imagem associada são dados fictícios.";
+    const analysisResult = await insertNatural(ownerActor, "obras_ocorrencia_analises", {
+      ocorrencia_id: demoOccurrence.id,
+    }, {
+      ocorrencia_id: demoOccurrence.id, workspace_id: workspaceId,
+      interpretacao: "A observação pode estar relacionada com a execução do revestimento ou com movimentos do suporte; ambas são hipóteses por validar.",
+      conclusao: "Não existe informação suficiente para atribuir uma causa técnica definitiva no cenário fictício.",
+      recomendacao: "Registar a inspecção complementar e comparar com os elementos de projecto e a documentação aplicável.",
+      informacao_em_falta: "Faltam medições, histórico de execução e validação técnica no local. Este exemplo não constitui diagnóstico.",
+      created_by: owner.id, updated_by: owner.id,
+    }, ["workspace_id","interpretacao","conclusao","recomendacao","informacao_em_falta","created_by","updated_by"]);
+    const analysisId = String(analysisResult.data.id);
+
+    const referenceTitle = "Nota de visita fictícia — DEMO-REF-001";
+    const referenceResult = await insertNatural(ownerActor, "obras_ocorrencia_referencias", {
+      analise_id: analysisId, titulo: referenceTitle,
+    }, {
+      analise_id: analysisId, ocorrencia_id: demoOccurrence.id, workspace_id: workspaceId,
+      tipo: "outro", titulo: referenceTitle, entidade_origem: "FKT Demo",
+      identificador: "DEMO-REF-001", versao: "1.0", data_documento: actualVisit.data_visita,
+      url: null, notas: "Referência fictícia ligada ao documento de demonstração; não é fonte técnica real.",
+      documento_versao_id: documentVersionId, created_by: owner.id, updated_by: owner.id,
+    }, ["ocorrencia_id","workspace_id","tipo","entidade_origem","identificador","versao","data_documento","url","notas","documento_versao_id","created_by","updated_by"]);
+    const referenceId = String(referenceResult.data.id);
+
+    const confirmedFact = "A fissura está localizada junto ao vão do segundo piso, conforme registo fictício da visita.";
+    const factResult = await insertNatural(ownerActor, "obras_ocorrencia_factos", {
+      analise_id: analysisId, descricao: confirmedFact,
+    }, {
+      analise_id: analysisId, ocorrencia_id: demoOccurrence.id, workspace_id: workspaceId,
+      descricao: confirmedFact, estado: "confirmado", evidencia_foto_id: photoId,
+      referencia_id: referenceId, created_by: owner.id, updated_by: owner.id,
+    }, ["ocorrencia_id","workspace_id","estado","evidencia_foto_id","referencia_id","created_by","updated_by"]);
+    const pendingFact = "A origem da fissura e a eventual relação com o suporte permanecem por confirmar.";
+    const pendingFactResult = await insertNatural(ownerActor, "obras_ocorrencia_factos", {
+      analise_id: analysisId, descricao: pendingFact,
+    }, {
+      analise_id: analysisId, ocorrencia_id: demoOccurrence.id, workspace_id: workspaceId,
+      descricao: pendingFact, estado: "por_confirmar", evidencia_foto_id: null,
+      referencia_id: null, created_by: owner.id, updated_by: owner.id,
+    }, ["ocorrencia_id","workspace_id","estado","evidencia_foto_id","referencia_id","created_by","updated_by"]);
+    counts.occurrenceAnalysis = { total: 1, added: analysisResult.added ? 1 : 0 };
+    counts.occurrenceReferences = { total: 1, added: referenceResult.added ? 1 : 0 };
+    counts.occurrenceFacts = { total: 2, added: (factResult.added ? 1 : 0) + (pendingFactResult.added ? 1 : 0) };
+
+    const causeDescription = "Possível retracção ou preparação insuficiente do suporte (hipótese Demo).";
+    const causeResult = await insertNatural(adminActor, "obras_ocorrencia_causas", {
+      ocorrencia_id: demoOccurrence.id, descricao: causeDescription,
+    }, {
+      ocorrencia_id: demoOccurrence.id, workspace_id: workspaceId,
+      descricao: causeDescription, estado: "hipotese",
+      fundamentacao: "Hipótese meramente ilustrativa. Não foi confirmada por ensaio, medição ou inspecção técnica real.",
+    }, ["workspace_id","estado","fundamentacao"]);
+    counts.occurrenceCauses = { total: 1, added: causeResult.added ? 1 : 0 };
+
+    const relatedOccurrence = seed.ocorrencias[1];
+    const relationResult = await insertNatural(ownerActor, "obras_ocorrencias_relacoes", {
+      ocorrencia_id: demoOccurrence.id, ocorrencia_relacionada_id: relatedOccurrence.id,
+    }, {
+      workspace_id: workspaceId, ocorrencia_id: demoOccurrence.id,
+      ocorrencia_relacionada_id: relatedOccurrence.id, criado_por: owner.id,
+    }, ["workspace_id","criado_por"]);
+    counts.relatedOccurrences = { total: 1, added: relationResult.added ? 1 : 0 };
+
     return json({
       module: "obras",
       phase: 1,
