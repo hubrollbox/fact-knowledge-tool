@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(120);
+SELECT plan(121);
 
 SELECT ok(to_regclass('public.inspect_monitoring_controls') IS NOT NULL,'Tabela de controlos existe');
 SELECT ok(to_regclass('public.inspect_monitoring_assignments') IS NOT NULL,'Tabela de atribuições existe');
@@ -199,16 +199,28 @@ RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000005',true);
+SELECT throws_ok(
+ $q$ SELECT public.inspect_generate_monitoring_tasks('d7100000-0000-4000-8000-000000000001',clock_timestamp(),clock_timestamp()+interval '2 minutes') $q$,
+ '42501',NULL,'Colaborador não pode gerar tarefas de monitorização'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000003',true);
 SELECT is(
  (SELECT public.inspect_generate_monitoring_tasks('d7100000-0000-4000-8000-000000000001',first_due_at,first_due_at+interval '2 minutes')
   FROM public.inspect_monitoring_controls WHERE control_code='MON-01'),
- 3, 'A geração cria tarefas recorrentes ancoradas na primeira execução'
+ 3, 'Gerente gera tarefas recorrentes ancoradas na primeira execução'
 );
 SELECT is(
  (SELECT public.inspect_generate_monitoring_tasks('d7100000-0000-4000-8000-000000000001',first_due_at,first_due_at+interval '2 minutes')
   FROM public.inspect_monitoring_controls WHERE control_code='MON-01'),
  0, 'A geração repetida não duplica tarefas'
 );
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000005',true);
 SELECT lives_ok(
  $q$ SELECT public.inspect_submit_monitoring_record(
    (SELECT id FROM public.inspect_monitoring_tasks WHERE establishment_id='d7100000-0000-4000-8000-000000000001' AND status='pending' ORDER BY scheduled_for LIMIT 1),

@@ -159,21 +159,29 @@ function MonitoringWorkspace() {
       return data as Row[];
     },
   });
-  const tasksQuery = useQuery({
-    queryKey: ['inspect-monitoring-tasks', establishmentId],
-    enabled: !!organisationId && roles.length > 0,
+  const taskGenerationQuery = useQuery({
+    queryKey: ['inspect-monitoring-task-generation', establishmentId],
+    enabled: !!organisationId && canManage,
     queryFn: async () => {
       const from = new Date();
       const through = new Date(from.getTime() + 7 * 86400000);
-      const { error: generateError } = await db.rpc('inspect_generate_monitoring_tasks', {
+      const { data, error } = await db.rpc('inspect_generate_monitoring_tasks', {
         _establishment_id: establishmentId, _from: from.toISOString(), _through: through.toISOString(),
       });
-      if (generateError) throw generateError;
+      if (error) throw error;
+      return data;
+    },
+    refetchInterval: 60000,
+  });
+  const tasksQuery = useQuery({
+    queryKey: ['inspect-monitoring-tasks', establishmentId],
+    enabled: !!organisationId && roles.length > 0 && (!canManage || taskGenerationQuery.isSuccess),
+    queryFn: async () => {
+      const through = new Date(Date.now() + 7 * 86400000);
       const { data, error } = await db.from('inspect_monitoring_tasks').select('*')
         .eq('establishment_id', establishmentId)
         .gte('scheduled_for', new Date(Date.now() - 86400000).toISOString())
-        .lte('scheduled_for', through.toISOString())
-        .order('scheduled_for');
+        .lte('scheduled_for', through.toISOString()).order('scheduled_for');
       if (error) throw error;
       return data as Row[];
     },
@@ -311,9 +319,9 @@ function MonitoringWorkspace() {
     }, 'Correcção registada no histórico');
   };
 
-  if (establishmentQuery.isLoading || membershipQuery.isLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
+  if (establishmentQuery.isLoading || membershipQuery.isLoading || taskGenerationQuery.isLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
   if (!establishment || moduloSlug !== 'inspect') return <div className="mx-auto max-w-2xl p-8"><Card><CardHeader><CardTitle>Monitorização indisponível</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Confirma o estabelecimento, o módulo activo e a atribuição de equipa.</p><Button asChild className="mt-4" variant="outline"><Link to="/inspect">Voltar à carteira</Link></Button></CardContent></Card></div>;
-  if (membershipQuery.isError || controlsQuery.isError || tasksQuery.isError || recordsQuery.isError || eventsQuery.isError) return <div className="mx-auto max-w-2xl p-6"><Card><CardHeader><CardTitle>Não foi possível carregar a monitorização</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Confirma se a migração de monitorização está aplicada e se tens uma atribuição activa neste estabelecimento.</p></CardContent></Card></div>;
+  if (membershipQuery.isError || controlsQuery.isError || taskGenerationQuery.isError || tasksQuery.isError || recordsQuery.isError || eventsQuery.isError) return <div className="mx-auto max-w-2xl p-6"><Card><CardHeader><CardTitle>Não foi possível carregar a monitorização</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Confirma se a migração de monitorização está aplicada e se tens uma atribuição activa neste estabelecimento.</p></CardContent></Card></div>;
   if (roles.length === 0) return <div className="mx-auto max-w-2xl p-6"><Card><CardHeader><CardTitle>Acesso não atribuído</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">É necessária uma atribuição activa de gerente, responsável HACCP ou colaborador neste estabelecimento.</p></CardContent></Card></div>;
 
   const numeric = (operator: string) => ['lt','lte','eq','gte','gt','between'].includes(operator);
