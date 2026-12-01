@@ -760,6 +760,15 @@ Deno.serve(async (req: Request) => {
     if (!supplierLotLink || Number(supplierLotLink.quantity) !== 5 || supplierLotLink.unit_code !== "kg") {
       throw new Error("A ligação entre o lote fornecedor e a linha de recepção não está íntegra.");
     }
+    const { data: persistedOutputFoodProduct, error: outputFoodProductReadError } = await adminActor
+      .from("inspect_food_products").select("id")
+      .eq("establishment_id", seed.foodProducts[2].establishment_id)
+      .eq("product_code", seed.foodProducts[2].product_code).single();
+    if (outputFoodProductReadError || !persistedOutputFoodProduct) {
+      throw new Error(`Não foi possível resolver o produto de transformação Demo persistido: ${outputFoodProductReadError?.message ?? "ausente"}`);
+    }
+    const persistedOutputFoodProductId = String(persistedOutputFoodProduct.id);
+
     const transformedLotCode = "DEMO-TRANS-LOT-001";
     const { data: transformedLot, error: transformedLotReadError } = await adminActor.from("inspect_lots")
       .select("id,food_product_id,origin_type").eq("establishment_id", primaryEstablishment.id)
@@ -768,7 +777,7 @@ Deno.serve(async (req: Request) => {
     if (!transformedLot) {
       const { error: transformError } = await adminActor.rpc("inspect_record_lot_transformation", {
         _output_internal_lot_code: transformedLotCode,
-        _output_food_product_id: seed.foodProducts[2].id,
+        _output_food_product_id: persistedOutputFoodProductId,
         _performed_at: new Date().toISOString(),
         _description: "Preparação fictícia para demonstração da ligação entre lote fornecedor e lote interno; não descreve processo alimentar real.",
         _inputs: [{ lot_id: supplierLotId, quantity: 2, unit_code: "kg" }],
@@ -777,7 +786,7 @@ Deno.serve(async (req: Request) => {
         _procedure_reference: "PROC-DEMO-001", _procedure_version: "0-demo",
       });
       if (transformError) throw transformError;
-    } else if (transformedLot.food_product_id !== seed.foodProducts[2].id || transformedLot.origin_type !== "transformation") {
+    } else if (transformedLot.food_product_id !== persistedOutputFoodProductId || transformedLot.origin_type !== "transformation") {
       throw new Error("O lote transformado Demo existente tem dados divergentes; não foi alterado.");
     }
     const { data: finalTransformedLot, error: finalTransformedLotError } = await adminActor.from("inspect_lots")
