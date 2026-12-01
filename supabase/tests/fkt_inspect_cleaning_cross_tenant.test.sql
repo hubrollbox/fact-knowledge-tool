@@ -42,6 +42,10 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a7300000-0000-4000-8000-000000000007',true);
 INSERT INTO public.inspect_organisations (id,workspace_id,organisation_type,display_name)
 VALUES ('c7300000-0000-4000-8000-000000000002','b7300000-0000-4000-8000-000000000002','operator','Operador B');
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7300000-0000-4000-8000-000000000001',true);
 INSERT INTO public.inspect_establishments (id,inspect_organisation_id,display_name)
 VALUES ('d7300000-0000-4000-8000-000000000001','c7300000-0000-4000-8000-000000000001','Restaurante A');
 RESET ROLE;
