@@ -1,73 +1,118 @@
-# Reconciliação de migrações — produção — 30-11-2026
+# Reconciliação de migrações — Supabase FKT
 
-## Método e resultado
+**Data da verificação:** 01-12-2026  
+**Repositório:** `hubrollbox/fact-knowledge-tool`  
+**Branch/commit:** `main` — `9106541677b89c7840bcfed47e7ebd4270c9e02b`  
+**Projecto Supabase:** `gllrqrqonwuacjxbtgnp` (única instância FKT)
 
-Comparação feita entre:
-- os ficheiros `supabase/migrations/*.sql` na branch desta PR;
-- o histórico remoto `supabase_migrations.schema_migrations` do projecto de produção `gllrqrqonwuacjxbtgnp`.
+Este documento substitui a análise datada de 30-11-2026. A classificação baseia-se na árvore Git, em `supabase_migrations.schema_migrations`, em comparação SQL e em consultas read-only ao catálogo. Não é autorização para executar migrações em produção.
 
-Resultado actual: **164 ficheiros SQL; 124 versões no histórico remoto; 124 correspondências exactas; 40 ficheiros sem versão correspondente**. Não existem versões remotas sem ficheiro de origem no repositório.
+## 1. Resultado do confronto Git ↔ histórico remoto
 
-Importante: «sem correspondência no histórico» não significa automaticamente «aplicar». A classificação abaixo combina o histórico com a inspecção read-only dos objectos reais.
+| Elemento | Resultado |
+|---|---:|
+| Ficheiros locais `supabase/migrations/*.sql` | 169 |
+| Entradas no histórico remoto | 168 |
+| Pares com timestamp coincidente | 124 |
+| Entradas remotas sem timestamp local exacto | 44 |
+| Ficheiros locais distintos cobertos por essas 44 entradas | 43 |
+| Ficheiro local sem versão remota nem alias correspondente | 1 |
+| Baseline legado local-only, excluído da aplicação | 1 |
 
-## Classificação dos 39 ficheiros sem correspondência
+A duplicação que explica a diferença 44/43 é `fkt_lex_conclusion_lifecycle_faq`, registada duas vezes no histórico remoto. Os 43 ficheiros locais têm correspondência remota por nome lógico ou alias; os 44 conteúdos SQL remotos coincidem com os ficheiros locais correspondentes após normalização de CRLF/LF e espaços finais.
 
-| Versão | Ficheiro | Estado verificado / decisão |
-|---|---|---|
-| 20260222000000 | restore_initial_core_schema | **Legacy — não aplicar.** É uma migração de reconstrução inicial; o esquema Core actual já existe e evoluiu muito para além deste baseline. |
-| 20261128133000 | fkt_lex_conclusion_lifecycle_faq | **Conteúdo em falta.** A FAQ de versionamento não existe; a migração também actualiza a FAQ existente sobre factos/questões. Aplicar após revisão do texto. |
-| 20261129011103 | countdown_events_workspace_scope | **Pendente.** A tabela ainda tem `user_id` e apenas a política antiga `own`; a migração de âmbito workspace não está reflectida. |
-| 20261129020000 | fkt_global_admin_console | **Pendente.** A tabela de auditoria e as funções da consola não existem; a tabela de administradores globais já existe. |
-| 20261129030000 | fkt_global_admin_read_only_overview | **Pendente, dependente de 29020000.** A função de overview não existe. |
-| 20261129120000 | fkt_inspect_daily_monitoring | **Pendente.** Tabelas de controlos, tarefas e registos de monitorização não existem. |
-| 20261129130000 | fkt_inspect_cleaning_hygiene | **Pendente.** Tabelas de planos, tarefas e registos de higienização não existem. |
-| 20261129135500 | sync_workspace_owner_membership | **Pendente.** O único workspace não tem membership correspondente ao seu owner nem o trigger de sincronização. Esta PR antecipa a migração para antes da fundação de orçamentos. |
-| 20261129140000 | create_works_budgeting_foundation | **Pendente.** Nenhuma das nove tabelas-base de orçamentos existe. |
-| 20261129182000 | fkt_inspect_lifecycle_state_authorization | **Parcialmente reflectida, mas incompleta.** Os helpers existem, mas a versão actual não verifica o estado activo da organização/estabelecimento e as políticas consultadas ainda usam a lógica antiga. Aplicar depois das fundações de monitorização e higienização. |
-| 20261129183000 | fkt_inspect_monitoring_role_revocation | **Pendente, dependente de 29182000.** Reaplica as políticas específicas de atribuição de tarefas depois da migração de ciclo de vida. |
-| 20261129225000 | add_works_budget_create_rpc | **Pendente, dependente de 29140000.** A RPC de criação não existe. |
-| 20261130020000 | fkt_inspect_receiving_foundation | **Pendente.** Fornecedores, produtos alimentares e recepções não existem. |
-| 20261130021000 | fkt_inspect_receipt_finalization | **Pendente, dependente de 30020000.** A tabela de eventos e a RPC de finalização não existem. |
-| 20261130022000 | fkt_inspect_lot_traceability | **Pendente, dependente de 30020000/30021000.** As tabelas de lotes e transformações não existem. |
-| 20261130023000 | fkt_inspect_lot_operations | **Pendente, dependente de 30022000.** As RPCs de registo de lote e transformação não existem. |
-| 20261130024000 | fkt_inspect_package_openings | **Pendente, dependente de 30022000.** A tabela de aberturas de embalagem e a RPC não existem. |
-| 20261130025000 | fkt_inspect_historical_read_access | **Pendente, dependente das fundações Inspect anteriores.** As políticas de leitura histórica não estão instaladas nas novas tabelas. |
-| 20261130026000 | fkt_inspect_lot_transformation_concurrency | **Pendente, dependente de 30023000.** A versão concorrente da RPC de transformação não existe. |
-| 20261130027000 | fkt_inspect_lot_traceability_search | **Pendente, dependente de 30022000/30023000.** A RPC de consulta de rastreabilidade não existe. |\n| 20261130031000 | fix_application_type_enum_cast | **Pendente e necessária.** O tipo da coluna `applications.tipo` diverge: `text` na produção e `public.application_tipo` no esquema reconstruído. A migração foi reintroduzida nesta PR com cast dinâmico para o tipo real da coluna, mantendo a RPC compatível com ambos os esquemas. |
-| 20261130033000 | fkt_inspect_lot_operation_events | **Pendente, dependente de 30022000/30023000.** A RPC de registo de eventos operacionais não existe. |
-| 20261130130000 | works_budget_approval_rpcs | **Pendente, dependente da fundação e criação de orçamentos.** As RPCs de submissão e decisão não existem. |
-| 20261130150000 | works_budget_import_foundation | **Pendente, dependente de 29140000.** A tabela de importações não existe. |
-| 20261130153000 | add_works_budget_version_edit_rpc | **Pendente, dependente da fundação de orçamentos.** A RPC de edição/versionamento não existe. |
-| 20261130160000 | add_works_budget_import_confirm_rpc | **Pendente, dependente de 30150000 e da criação de orçamentos.** A RPC de confirmação não existe. |
-| 20261130170000 | add_fkt_support_navigation_faq | **Conteúdo em falta.** As três perguntas de navegação da Base de Conhecimento não existem. |
-| 20261130171000 | add_works_budget_approval_notifications | **Pendente, dependente de 30130000.** Tabela, trigger e RPC de notificações não existem. |
-| 20261130172000 | classify_works_budget_material_changes | **Pendente, dependente de 29140000/30153000.** A função de classificação de alterações materiais não existe. |
-| 20261130173000 | works_measurements_execution_variations_foundation | **Pendente, dependente da fundação de orçamentos.** Tabelas de medições, execuções e variações não existem. |
-| 20261130180000 | add_works_budget_faq | **Conteúdo em falta.** As cinco FAQs de orçamento não existem. Esta PR altera a inserção para não publicar enquanto DB e interface não estiverem disponíveis e validadas. |
-| 20261130190000 | add_vet_animal_record_faq | **Conteúdo em falta.** As cinco perguntas operacionais listadas não existem; rever texto e aplicar após validação do módulo. |
-| 20261130191000 | add_works_budget_version_pdf_faq_drafts | **Rascunhos em falta.** As FAQs de edição, versões, PDF e custos internos não existem; devem continuar não publicadas até validação. |
-| 20261130200000 | add_lex_firac_workflow_faq | **Conteúdo parcialmente existente.** A FAQ «Como crio um processo no FKT Lex?» existe mas está não publicada; esta PR acrescenta um UPDATE explícito para a actualizar/publicar. As restantes perguntas não existem. |
-| 20261130203000 | works_budget_internal_costs | **Pendente, dependente de 29140000 e das migrações de versionamento.** As funções de custos internos e as RPCs correspondentes não existem. |
-| 20261130204000 | refresh_works_internal_costs_faq | **Pendente, dependente de 30203000 e da validação da interface.** Actualiza a FAQ de custos internos, mantendo-a não publicada. |
-| 20261130210000 | add_inspect_operational_faq | **Conteúdo em falta.** As cinco FAQs operacionais não existem. Esta PR mantém-nas não publicadas até as respectivas tabelas/RPCs e fluxos serem disponibilizados. |
-| 20261130220000 | add_core_account_workspace_faq | **Conteúdo em falta.** As cinco FAQs específicas de conta/workspace não existem; rever e aplicar após validação dos textos contra o onboarding actual. |
-| 20261130230000 | add_dev_project_adr_faq | **Conteúdo parcialmente existente.** A FAQ de ADR já existe como não publicada. Esta PR corrige a chave exacta (`arquitetura`) e actualiza/publica a entrada existente em vez de a duplicar ou ignorar. |
-| 20261130233000 | add_works_visit_report_version_faq | **Conteúdo parcialmente existente.** Actualiza a FAQ existente de ocorrência e acrescenta duas FAQs de snapshots. A migração de snapshots de relatório já consta do histórico remoto e a interface de consulta existe; validar o fluxo antes de publicar o novo conteúdo. |
+Os cinco aliases Works identificados são:
+- `works_budget_create_rpc` ↔ `add_works_budget_create_rpc`;
+- `works_budget_version_edit_rpc` ↔ `add_works_budget_version_edit_rpc`;
+- `works_budget_materiality_classification` ↔ `classify_works_budget_material_changes`;
+- `works_budget_import_confirm_rpc` ↔ `add_works_budget_import_confirm_rpc`;
+- `works_budget_approval_notifications` ↔ `add_works_budget_approval_notifications`.
 
-## Migrações removidas ou reposicionadas nesta PR
+As migrações Inspect de recepção, lotes, abertura, timezone e eventos também têm aliases remotos. Exemplos confirmados:
+- `20261130024000_fkt_inspect_package_openings.sql` → `20261201092351 / fkt_inspect_package_openings`;
+- `20261130027000_fkt_inspect_lot_traceability_search.sql` → `20261201092408 / fkt_inspect_lot_traceability_search`;
+- `20261130033000_fkt_inspect_lot_operation_events.sql` → `20261201092420 / fkt_inspect_lot_operation_events`;
+- `20261201020000_fkt_inspect_establishment_timezone_package_openings.sql` → `20261201092427 / fkt_inspect_establishment_timezone_package_openings`.
 
-- `20261120141500_revoke_anon_juridico_conclusao_version.sql`: redundante face a `20261120141458_enforce_anon_revoke_conclusion_rpc.sql`, já registada.
-- `20261129231500_fkt_lex_deadline_alert_dedup.sql`: versão ultrapassada; a produção já tem o índice com hash criado pela migração registada `20261129190323`.
-- `20261130031000_fix_application_type_enum_cast.sql`: reintroduzida com cast dinâmico a partir do tipo real da coluna. A produção usa `text`, enquanto a reconstrução local usa `public.application_tipo`; a divergência é real e deve ser tratada sem assumir um único tipo.
-- A migração de sincronização owner, antes datada `20261130240000`, foi reposicionada como `20261129135500`, antes da fundação de orçamentos que depende de memberships.
-- A política de revogação de leitura Inspect, antes datada `20261129174000`, foi reposicionada como `20261129183000`, depois da migração de ciclo de vida `20261129182000`.
+## 2. Registos remotos sem nome
 
-## Sequência de execução — ainda não autorizada nem executada em produção
+Existem 17 entradas remotas com `name = ''`. A comparação SQL com o ficheiro local do mesmo timestamp confirmou:
+- 16/17 conteúdos coincidentes;
+- uma diferença em `20260508080201`: o SQL remoto contém `REVOKE EXECUTE ON FUNCTION public.rls_auto_enable() FROM anon, authenticated, public`, ausente do ficheiro local.
 
-1. Countdown e consola de administrador: `29011103`, `29020000`, `29030000`.
-2. Inspect base: `29120000`, `29130000`, depois `29182000` e `29183000`.
-3. Works owner e orçamento: `29135500`, `29140000`, `29225000`, `30130000`, `30150000`, `30153000`, `30160000`, `30171000`, `30172000`, `30173000`, `30203000`.
-4. Inspect recepção/lotes: `30020000`, `30021000`, `30022000`, `30023000`, `30024000`, `30025000`, `30026000`, `30027000`, `30033000`.
-5. FAQs: executar individualmente, confirmando duplicados, estado de publicação e dependências da funcionalidade antes de publicar.
+O catálogo de produção confirma que `public.rls_auto_enable()` existe e que `anon`, `authenticated` e `PUBLIC` não têm EXECUTE; apenas `postgres` e `service_role` o têm. A divergência histórica fica documentada. Não acrescentar cegamente o REVOKE ao ficheiro local: numa reconstrução limpa a função pode não existir.
 
-A sequência acima é uma proposta de dependências, não uma autorização de execução. Antes da produção, a cadeia deve passar pelos testes de base de dados e ser revista como conjunto. Não aplicar o baseline de 20260222000000.
+## 3. Comparação dos 124 pares por timestamp
+
+A comparação foi feita por texto normalizado e sequência de tokens SQL, preservando literais:
+- 93/124 são textualmente iguais após normalização;
+- 17/124 têm a mesma sequência de tokens, apesar de diferenças de formatação/comentários;
+- 14/124 têm diferenças de tokens e foram analisados individualmente.
+
+### Classificação das 14 diferenças
+
+| Versão | Classificação |
+|---|---|
+| `20260508080201` | Diferença do REVOKE descrita na secção 2; o efeito de permissões está presente em produção. |
+| `20261119105529` | O remoto é bootstrap one-off de uma conta Auth específica; o ficheiro local é documentação para não semear uma conta pessoal em ambientes limpos. Não reaplicar. |
+| `20261119105547` | O remoto altera uma constraint transitória de roles; o ficheiro local documenta que a constraint canónica é reconstruída numa migração posterior. Não aplicar isoladamente. |
+| `20261119221530` | Migração intermédia de autorização de workspace, posteriormente substituída por `20261119222331`, `20261120124849` e `20261130174953`. Helpers, policies e ACL finais foram confirmados em produção. |
+| `20261119225427` | Diferença transitória na policy de auto-leitura e no teste fail-fast do bootstrap. `20261119225727` substitui a policy; produção tem a policy final e a conta Global Admin configurada. |
+| `20261119225608` | Diferenças de idempotência (`DROP POLICY IF EXISTS`) e comentários SQL. A migração posterior `20261119225727` endurece as policies com helper privado; tabelas, índices, triggers, RLS e policies finais foram confirmados. Eventos/anexos pertencem à migração seguinte `20261119225817`. |
+| `20261119225727` | O remoto remove o wrapper público; o ficheiro local volta a criá-lo. A migração seguinte `20261119225732` cria o wrapper para a aplicação. O helper privado e as policies finais estão presentes. |
+| `20261119225732` | O SQL remoto concede EXECUTE a `authenticated`; o ficheiro local inclui também `service_role`. A diferença é explicada pelos privilégios predefinidos de funções criadas por `postgres` no schema `public`, que incluem `service_role`. A ACL de produção corresponde a esse default; o helper privado não concede EXECUTE a `service_role`. |
+| `20261120111103` | O ficheiro local acrescenta verificação do estado antes de reabrir ocorrências; a migração seguinte reconstrói a função com a restrição de estado resolvido. A definição actual de produção confirma a restrição. |
+| `20261120111912` | O registo remoto não contém a reconstrução integral da função; o ficheiro local foi reconstruído a partir da definição e ACL observadas em produção. A ACL adicional para `service_role` é explicada pelos privilégios predefinidos do owner `postgres` no schema `public`. |
+| `20261120210558` | Diferença entre `p.estado` e `p.estado::text`; a coluna real é `text`, pelo que o cast explícito não altera o comportamento. |
+| `20261128183315` | O remoto executa UPDATE directo; o local envolve a operação num DO block e exige que a linha exista. A alteração de dados pretendida é a mesma quando a linha existe; o local acrescenta falha explícita. |
+| `20261128192322` | O ficheiro local acrescenta despublicação de uma FAQ Inspect legada que não consta do SQL remoto. A FAQ está presente em produção com `is_published = false`; efeito satisfeito, origem exacta da despublicação não determinada. Não reaplicar. |
+| `20261129185413` | Diferença na forma de expressar a transição do trigger Lex; a lógica é equivalente no ramo de confirmação. A definição actual de produção foi comparada. |
+
+Estas classificações distinguem igualdade SQL de equivalência funcional/estado final. Não se alteraram ficheiros históricos para ocultar diferenças.
+
+## 4. Migração local realmente pendente
+
+A única migração local sem timestamp remoto ou alias lógico correspondente é:
+
+`20261201103000_restrict_prepared_module_activation.sql`
+
+Verificação read-only em produção:
+- `private.can_manage_workspace_module(uuid,text)` não existe;
+- as policies INSERT/UPDATE/DELETE de `workspace_modules` ainda não chamam esse helper;
+- a migração não consta do histórico remoto.
+
+A migração está, portanto, **pendente em produção**. Em `main`, contém testes pgTAP dedicados (13 asserções) para permitir Works e restringir módulos preparados ao workspace Demo autorizado. A reconstrução local e os testes passaram em CI.
+
+**Não aplicar sem revisão e autorização específica.** Não usar `migration repair`, baseline artificial, renomeação ou DDL manual para disfarçar a divergência.
+
+## 5. Estado físico de produção — pontos relevantes confirmados
+
+Consultas read-only à única Supabase FKT confirmaram:
+- 146 tabelas-base no schema `public`; 39 tabelas-base `inspect_*`;
+- RLS activa nas 39 tabelas Inspect;
+- estruturas Inspect de plano HACCP, monitorização, higienização, recepção, lotes, transformações, abertura, timezone e eventos presentes;
+- RPCs de rastreabilidade, abertura e operações de lote presentes; eventos de lote continuam sem INSERT/UPDATE/DELETE directo para `authenticated`;
+- `inspect_lot_openings` valida a data civil usando o fuso IANA do estabelecimento; a antiga constraint dependente de `timestamptz::date` foi removida;
+- consola Global Admin, tabelas de suporte e objectos de orçamento/IVA Works observados em consultas anteriores estão presentes;
+- a função de activação restrita de módulos preparados continua ausente.
+
+A existência de tabelas/funções não equivale a validação funcional em browser/mobile nem a validação profissional HACCP.
+
+## 6. Reconstrução e testes locais/CI
+
+No commit `9106541677b89c7840bcfed47e7ebd4270c9e02b`, em 01-12-2026:
+- workflow **CI**: `success`;
+- workflow **Supabase Database Tests**: `success`;
+- o workflow de base de dados reconstrói a BD local e executa `supabase test db --local`.
+
+Estes resultados validam a cadeia versionada em `main` no ambiente local/CI. Não provam que a produção tenha exactamente o mesmo esquema: essa diferença está documentada acima.
+
+## 7. Decisão operacional
+
+1. Manter a migração `20261201103000` pendente até revisão final e autorização explícita para aplicação em produção.
+2. Não reaplicar migrações cobertas por aliases remotos.
+3. Não publicar FAQ em rascunho sem validação funcional do fluxo correspondente.
+4. Preservar as diferenças históricas documentadas; não reescrever versões antigas para forçar igualdade.
+5. Manter as issues #292 (Demo), #158 (modelo/RLS/Storage) e #176 (validação HACCP) abertas para os respectivos critérios funcionais e profissionais.
+
+**Estado:** confronto de histórico e classificação das divergências concluídos nesta ronda; validação física integral de todos os objectos de todas as migrações e aplicação controlada da única migração pendente continuam fora deste fecho. Nenhuma escrita foi feita na Supabase.
