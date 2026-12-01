@@ -23,7 +23,7 @@ Páginas identificadas:
 - **Dev:** DevDashboard.tsx, NovoADR.tsx, NovoProjecto.tsx, ProjectoDetail.tsx
 - **Inspect:** ver `fkt-demo-data-inventory-inspect.md`.
 
-O catálogo de produção contém ainda 34 tabelas Core/Other partilhadas, não incluídas nas contagens por módulo acima. A tabela base `obras` é contada em Works, embora não tenha o prefixo `obras_`.
+O catálogo de produção contém ainda 34 tabelas Core/Other partilhadas, não incluídas nas contagens por módulo acima. A tabela base `obras` é contada em Works, embora não tenha o prefixo `obras_`. No total, os cinco módulos têm 112 tabelas e 1.355 colunas físicas; as 34 tabelas Core/Other são partilhadas.
 
 ## 2. Regras comuns do seed
 
