@@ -16,15 +16,15 @@ describe("buildInspectDemoSeed", () => {
     expect(first).toEqual(second);
     expect(first.organisations).toHaveLength(1);
     expect(first.parties).toHaveLength(3);
-    expect(first.clients).toHaveLength(1);
-    expect(first.establishments).toHaveLength(1);
-    expect(first.clientEstablishments).toHaveLength(1);
-    expect(first.managerBootstrap).toHaveLength(1);
-    expect(first.teamMemberships).toHaveLength(3);
-    expect(first.areas).toHaveLength(5);
-    expect(first.equipment).toHaveLength(3);
-    expect(first.suppliers).toHaveLength(1);
-    expect(first.foodProducts).toHaveLength(3);
+    expect(first.clients).toHaveLength(2);
+    expect(first.establishments).toHaveLength(2);
+    expect(first.clientEstablishments).toHaveLength(2);
+    expect(first.managerBootstrap).toHaveLength(2);
+    expect(first.teamMemberships).toHaveLength(6);
+    expect(first.areas).toHaveLength(10);
+    expect(first.equipment).toHaveLength(6);
+    expect(first.suppliers).toHaveLength(2);
+    expect(first.foodProducts).toHaveLength(6);
   });
 
   it("uses unique stable IDs and keeps every row inside the same organisation and establishment", () => {
@@ -45,24 +45,27 @@ describe("buildInspectDemoSeed", () => {
     expect(seed.establishments[0].operator_party_id).toBe(seed.parties.find(row => row.display_name === "Operador Alimentar Demo")?.id);
     expect(seed.clientEstablishments[0].client_id).toBe(seed.clients[0].id);
     expect(seed.clientEstablishments[0].establishment_id).toBe(establishmentId);
-    expect([...seed.managerBootstrap, ...seed.teamMemberships].every(row => row.establishment_id === establishmentId)).toBe(true);
-    expect(seed.areas.every(row => row.establishment_id === establishmentId)).toBe(true);
-    expect(seed.equipment.every(row => row.establishment_id === establishmentId &&
-      seed.areas.some(area => area.id === row.area_id))).toBe(true);
-    expect(seed.suppliers.every(row => row.establishment_id === establishmentId)).toBe(true);
-    expect(seed.foodProducts.every(row => row.establishment_id === establishmentId)).toBe(true);
+    const establishmentIds = new Set(seed.establishments.map(row => row.id));
+    expect(seed.clientEstablishments.every(row => establishmentIds.has(row.establishment_id))).toBe(true);
+    expect([...seed.managerBootstrap, ...seed.teamMemberships].every(row => establishmentIds.has(row.establishment_id))).toBe(true);
+    expect(seed.areas.every(row => establishmentIds.has(row.establishment_id))).toBe(true);
+    expect(seed.equipment.every(row => establishmentIds.has(row.establishment_id) &&
+      seed.areas.some(area => area.id === row.area_id && area.establishment_id === row.establishment_id))).toBe(true);
+    expect(seed.suppliers.every(row => establishmentIds.has(row.establishment_id))).toBe(true);
+    expect(seed.foodProducts.every(row => establishmentIds.has(row.establishment_id))).toBe(true);
   });
 
   it("separates Core bootstrap from manager-granted team roles without self-assignment", () => {
     const seed = buildInspectDemoSeed(workspaceId, users);
-    expect(seed.managerBootstrap.map(row => [row.user_id, row.role])).toEqual([[users.adminId, "manager"]]);
+    expect(seed.managerBootstrap.map(row => [row.user_id, row.role])).toEqual([
+      [users.adminId, "manager"], [users.adminId, "manager"],
+    ]);
     expect(seed.teamMemberships.map(row => [row.user_id, row.role])).toEqual([
-      [users.ownerId, "haccp_responsible"],
-      [users.editorId, "staff"],
-      [users.viewerId, "staff"],
+      [users.ownerId, "haccp_responsible"], [users.editorId, "staff"], [users.viewerId, "staff"],
+      [users.ownerId, "haccp_responsible"], [users.editorId, "staff"], [users.viewerId, "staff"],
     ]);
     expect(new Set([...seed.managerBootstrap, ...seed.teamMemberships].map(row => row.user_id)).size).toBe(4);
-    expect(seed.managerBootstrap[0].user_id).not.toBe(users.ownerId);
+    expect(seed.managerBootstrap.every(row => row.user_id !== users.ownerId)).toBe(true);
   });
 
   it("does not fabricate actor fields or operational/audit evidence", () => {
