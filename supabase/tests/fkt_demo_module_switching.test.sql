@@ -11,12 +11,13 @@ SELECT plan(4);
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
 VALUES
  ('a7400000-0000-4000-8000-000000000001','authenticated','authenticated','demo-switch-owner@example.test','{}'::jsonb,now(),now()),
- ('a7400000-0000-4000-8000-000000000002','authenticated','authenticated','demo-switch-viewer@example.test','{}'::jsonb,now(),now());
+ ('a7400000-0000-4000-8000-000000000002','authenticated','authenticated','demo-switch-viewer@example.test','{}'::jsonb,now(),now()),
+ ('a7400000-0000-4000-8000-000000000003','authenticated','authenticated','demo-switch-other-owner@example.test','{}'::jsonb,now(),now());
 
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES
  ('b7400000-0000-4000-8000-000000000001','a7400000-0000-4000-8000-000000000001','obras','Demo switch workspace'),
- ('b7400000-0000-4000-8000-000000000002','a7400000-0000-4000-8000-000000000001','obras','Other workspace');
+ ('b7400000-0000-4000-8000-000000000002','a7400000-0000-4000-8000-000000000003','obras','Other workspace');
 
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES
