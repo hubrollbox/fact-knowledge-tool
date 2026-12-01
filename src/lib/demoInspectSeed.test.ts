@@ -19,7 +19,8 @@ describe("buildInspectDemoSeed", () => {
     expect(first.clients).toHaveLength(1);
     expect(first.establishments).toHaveLength(1);
     expect(first.clientEstablishments).toHaveLength(1);
-    expect(first.managerBootstrap).toHaveLength(1);\n    expect(first.teamMemberships).toHaveLength(3);
+    expect(first.managerBootstrap).toHaveLength(1);
+    expect(first.teamMemberships).toHaveLength(3);
     expect(first.areas).toHaveLength(5);
     expect(first.equipment).toHaveLength(3);
     expect(first.suppliers).toHaveLength(1);
@@ -30,7 +31,8 @@ describe("buildInspectDemoSeed", () => {
     const seed = buildInspectDemoSeed(workspaceId, users);
     const rows = [
       ...seed.organisations, ...seed.parties, ...seed.clients,
-      ...seed.establishments, ...seed.clientEstablishments, ...seed.managerBootstrap, ...seed.teamMemberships,
+      ...seed.establishments, ...seed.clientEstablishments,
+      ...seed.managerBootstrap, ...seed.teamMemberships,
       ...seed.areas, ...seed.equipment, ...seed.suppliers, ...seed.foodProducts,
     ];
     expect(new Set(rows.map(row => row.id)).size).toBe(rows.length);
@@ -51,15 +53,16 @@ describe("buildInspectDemoSeed", () => {
     expect(seed.foodProducts.every(row => row.establishment_id === establishmentId)).toBe(true);
   });
 
-  it("maps workspace roles to distinct Inspect establishment roles", () => {
+  it("separates Core bootstrap from manager-granted team roles", () => {
     const seed = buildInspectDemoSeed(workspaceId, users);
-    expect(seed.memberships.map(row => [row.user_id, row.role])).toEqual([
-      [users.ownerId, "manager"],
-      [users.adminId, "haccp_responsible"],
+    expect(seed.managerBootstrap.map(row => [row.user_id, row.role])).toEqual([[users.adminId, "manager"]]);
+    expect(seed.teamMemberships.map(row => [row.user_id, row.role])).toEqual([
+      [users.ownerId, "haccp_responsible"],
       [users.editorId, "staff"],
       [users.viewerId, "staff"],
     ]);
-    expect(new Set(seed.memberships.map(row => row.user_id)).size).toBe(4);
+    expect(new Set([...seed.managerBootstrap, ...seed.teamMemberships].map(row => row.user_id)).size).toBe(4);
+    expect(seed.managerBootstrap[0].user_id).not.toBe(users.ownerId);
   });
 
   it("does not fabricate actor fields or operational/audit evidence", () => {
