@@ -15,7 +15,7 @@ type InspectClient = {
 type InspectEstablishment = {
   id: string; inspect_organisation_id: string; display_name: string;
   activity_description: string | null; address_line: string | null; postal_code: string | null;
-  locality: string | null; country_code: string; status: 'active' | 'inactive' | 'archived';
+  locality: string | null; country_code: string; time_zone: string | null; status: 'active' | 'inactive' | 'archived';
   created_at: string; created_by: string; updated_at: string; updated_by: string | null;
 };
 type InspectClientEstablishment = {
@@ -51,8 +51,8 @@ type InspectDatabase = {
         { id?: string; inspect_organisation_id: string; display_name: string; external_reference?: string | null; notes?: string | null; status?: InspectClient['status'] },
         { display_name?: string; external_reference?: string | null; notes?: string | null; status?: InspectClient['status'] }>;
       inspect_establishments: Table<InspectEstablishment,
-        { id?: string; inspect_organisation_id: string; display_name: string; activity_description?: string | null; address_line?: string | null; postal_code?: string | null; locality?: string | null; country_code?: string; status?: InspectEstablishment['status'] },
-        { display_name?: string; activity_description?: string | null; address_line?: string | null; postal_code?: string | null; locality?: string | null; country_code?: string; status?: InspectEstablishment['status'] }>;
+        { id?: string; inspect_organisation_id: string; display_name: string; activity_description?: string | null; address_line?: string | null; postal_code?: string | null; locality?: string | null; country_code?: string; time_zone?: string | null; status?: InspectEstablishment['status'] },
+        { display_name?: string; activity_description?: string | null; address_line?: string | null; postal_code?: string | null; locality?: string | null; country_code?: string; time_zone?: string | null; status?: InspectEstablishment['status'] }>;
       inspect_client_establishments: Table<InspectClientEstablishment,
         { id?: string; inspect_organisation_id: string; client_id: string; establishment_id: string; valid_from?: string; valid_until?: string | null },
         { valid_until?: string | null }>;
