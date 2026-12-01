@@ -797,7 +797,7 @@ Os nomes foram confirmados nas páginas Inspect e/ou nas migrações e catálogo
 6. Controlos de monitorização com tarefas geradas por RPC; pelo menos uma execução conforme e uma execução fora do parâmetro Demo, com correcção auditada sem apagar o original.
 7. Planos de higienização associados à versão publicada; atribuição ao colaborador Demo, tarefas geradas, execução e correcção auditada.
 8. Recepção de uma entrega com vários artigos, pelo menos um lote rejeitado e um lote aceite; finalização por RPC e registo dos lotes.
-9. Transformação de lotes com entradas e lote de saída; abertura de embalagem com data/hora no fuso local; operações de utilização/devolução/eliminaçāo no histórico.
+9. Transformação de lotes com entradas e lote de saída; abertura de embalagem com data/hora no fuso local; operações de utilização/devolução/eliminação no histórico.
 10. Consulta de rastreabilidade inversa e directa a partir do lote final.
 
 **Limite:** qualquer exemplo de HACCP, alergénios, temperaturas, prazos, frequências ou medidas correctivas é dado fictício de interface, não recomendação profissional nem prova de conformidade. A validação do plano cabe a profissional competente/estabelecimento piloto (#176).
