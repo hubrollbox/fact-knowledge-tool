@@ -1,0 +1,91 @@
+import { render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+
+const routeState = vi.hoisted(() => ({
+  user: { id: 'demo-user' } as { id: string } | null,
+  authLoading: false,
+  workspace: { id: 'demo-workspace' } as { id: string } | null,
+  moduloSlug: 'inspect' as string | null,
+  workspaceLoading: false,
+}));
+
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({ user: routeState.user, loading: routeState.authLoading }),
+}));
+
+vi.mock('@/hooks/useModuloActivo', () => ({
+  useModuloActivo: () => ({
+    workspace: routeState.workspace,
+    moduloSlug: routeState.moduloSlug,
+    isLoading: routeState.workspaceLoading,
+  }),
+}));
+
+import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
+
+function LocationProbe() {
+  const location = useLocation();
+  return <output data-testid="location">{location.pathname}{location.search}{location.hash}</output>;
+}
+
+function renderInspectRoute(initialEntry = '/inspect?tab=haccp#plan') {
+  return render(
+    <MemoryRouter initialEntries={[initialEntry]}>
+      <Routes>
+        <Route
+          path="/inspect"
+          element={<ProtectedRoute module="inspect"><div>Inspect content</div></ProtectedRoute>}
+        />
+        <Route path="*" element={<LocationProbe />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+describe('ProtectedRoute module guard for FKT Inspect', () => {
+  beforeEach(() => {
+    routeState.user = { id: 'demo-user' };
+    routeState.authLoading = false;
+    routeState.workspace = { id: 'demo-workspace' };
+    routeState.moduloSlug = 'inspect';
+    routeState.workspaceLoading = false;
+  });
+
+  it('renders Inspect when the authenticated workspace has Inspect active', () => {
+    renderInspectRoute();
+    expect(screen.getByText('Inspect content')).toBeInTheDocument();
+  });
+
+  it('redirects unauthenticated users to login and preserves the requested destination', () => {
+    routeState.user = null;
+    renderInspectRoute('/inspect?tab=haccp#plan');
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      '/login?next=%2Finspect%3Ftab%3Dhaccp%23plan',
+    );
+  });
+
+  it('redirects users without a workspace to initial setup', () => {
+    routeState.workspace = null;
+    routeState.moduloSlug = null;
+    renderInspectRoute('/inspect');
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      '/configuracao-inicial?next=%2Finspect',
+    );
+  });
+
+  it('redirects users whose active module is Works away from Inspect', () => {
+    routeState.moduloSlug = 'obras';
+    renderInspectRoute('/inspect');
+    expect(screen.getByTestId('location')).toHaveTextContent('/obras');
+    expect(screen.queryByText('Inspect content')).not.toBeInTheDocument();
+  });
+
+  it('waits for workspace resolution before rendering or redirecting', () => {
+    routeState.workspaceLoading = true;
+    renderInspectRoute('/inspect');
+    expect(screen.queryByTestId('location')).not.toBeInTheDocument();
+    expect(screen.queryByText('Inspect content')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('location')).not.toBeInTheDocument();
+  });
+});
