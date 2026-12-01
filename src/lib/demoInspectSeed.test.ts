@@ -15,7 +15,7 @@ describe("buildInspectDemoSeed", () => {
     const second = buildInspectDemoSeed(workspaceId, users);
     expect(first).toEqual(second);
     expect(first.organisations).toHaveLength(1);
-    expect(first.parties).toHaveLength(3);
+    expect(first.parties).toHaveLength(4);
     expect(first.clients).toHaveLength(2);
     expect(first.establishments).toHaveLength(2);
     expect(first.clientEstablishments).toHaveLength(2);
