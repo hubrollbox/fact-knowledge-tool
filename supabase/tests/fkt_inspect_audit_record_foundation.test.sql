@@ -11,7 +11,12 @@ VALUES
  ('c5200000-0000-4000-8000-000000000002','authenticated','authenticated','audit-admin-a@example.test','{}'::jsonb,now(),now()),
  ('c5200000-0000-4000-8000-000000000003','authenticated','authenticated','audit-editor-a@example.test','{}'::jsonb,now(),now()),
  ('c5200000-0000-4000-8000-000000000004','authenticated','authenticated','audit-viewer-a@example.test','{}'::jsonb,now(),now()),
- ('c5200000-0000-4000-8000-000000000005','authenticated','authenticated','audit-owner-b@example.test','{}'::jsonb,now(),now());
+ ('c5200000-0000-4000-8000-000000000005','authenticated','authenticated','audit-owner-b@example.test','{}'::jsonb,now(),now()),
+ ('c5200000-0000-4000-8000-000000000006','authenticated','authenticated','external-no-workspace@example.test','{}'::jsonb,now(),now()),
+ ('c5200000-0000-4000-8000-000000000007','authenticated','authenticated','external-unverified@example.test','{}'::jsonb,now(),now());
+
+UPDATE auth.users SET email_confirmed_at=now()
+WHERE id IN ('c5200000-0000-4000-8000-000000000005','c5200000-0000-4000-8000-000000000006');
 
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES
@@ -29,7 +34,7 @@ VALUES
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000003','editor'),
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000004','viewer');
 
-SELECT plan(65);
+SELECT plan(101);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audits'::regclass),
@@ -640,6 +645,356 @@ SELECT is(
   WHERE audit_id=current_setting('test.audit_a')::uuid),
  4,'Histórico append-only inclui revogação durante suspensão'
 );
+
+
+-- External invitations/grants are separate from workspace membership and internal assignments.
+SET LOCAL ROLE postgres;
+UPDATE public.inspect_organisations
+SET status='active'
+WHERE id=current_setting('test.audit_org_a')::uuid;
+ALTER TABLE public.inspect_audits DISABLE TRIGGER inspect_audits_identity_guard;
+UPDATE public.inspect_audits
+SET status='submitted',submitted_at=now(),closed_at=NULL
+WHERE id=current_setting('test.audit_a')::uuid;
+ALTER TABLE public.inspect_audits ENABLE TRIGGER inspect_audits_identity_guard;
+RESET ROLE;
+
+SELECT ok(
+ (SELECT bool_and(relrowsecurity) FROM pg_class WHERE oid IN (
+  'public.inspect_access_invitations'::regclass,
+  'public.inspect_access_grants'::regclass,
+  'public.inspect_access_grant_permissions'::regclass,
+  'public.inspect_access_events'::regclass
+ )),
+ 'RLS activa nas quatro tabelas de convites/concessões'
+);
+SELECT ok(
+ NOT has_table_privilege('authenticated','public.inspect_access_invitations','INSERT')
+ AND NOT has_table_privilege('authenticated','public.inspect_access_invitations','UPDATE')
+ AND NOT has_table_privilege('authenticated','public.inspect_access_grants','INSERT')
+ AND NOT has_table_privilege('authenticated','public.inspect_access_grants','UPDATE')
+ AND NOT has_table_privilege('authenticated','public.inspect_access_grant_permissions','INSERT')
+ AND NOT has_table_privilege('authenticated','public.inspect_access_events','INSERT'),
+ 'Convites, concessões, permissões e eventos não admitem escrita directa'
+);
+SELECT ok(
+ NOT has_column_privilege('authenticated','public.inspect_access_invitations','token_hash','SELECT'),
+ 'Token hash nunca é exposto por SELECT directo'
+);
+SELECT ok(
+ has_function_privilege('authenticated','public.inspect_accept_access_invitation(text)','EXECUTE')
+ AND has_function_privilege('authenticated','public.inspect_has_active_access_grant(uuid,text)','EXECUTE')
+ AND NOT has_function_privilege('anon','public.inspect_accept_access_invitation(text)','EXECUTE'),
+ 'Aceitação e verificação de grant exigem sessão autenticada'
+);
+
+-- A user with a workspace of their own is still external to this organisation.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT lives_ok(
+ $q$SELECT set_config(
+      'test.external_invite_old_response',
+      public.inspect_create_access_invitation(
+        current_setting('test.audit_a')::uuid,
+        'audit-owner-b@example.test',
+        now()+interval '6 days',
+        ARRAY['view_published_summary','view_published_results']::text[]
+      )::text,
+      true
+    )$q$,
+ 'Owner cria convite para utilizador com workspace próprio'
+);
+SELECT set_config('test.external_invite_old',
+ (current_setting('test.external_invite_old_response')::jsonb->>'invitation_id'),true);
+SELECT set_config('test.external_invite_old_token',
+ (current_setting('test.external_invite_old_response')::jsonb->>'token'),true);
+
+SELECT lives_ok(
+ $q$SELECT set_config(
+      'test.external_invite_workspace_response',
+      public.inspect_create_access_invitation(
+        current_setting('test.audit_a')::uuid,
+        ' AUDIT-OWNER-B@EXAMPLE.TEST ',
+        now()+interval '6 days',
+        ARRAY['view_published_summary','view_published_results']::text[]
+      )::text,
+      true
+    )$q$,
+ 'Reenvio normaliza email e cria novo convite'
+);
+SELECT set_config('test.external_invite_workspace',
+ (current_setting('test.external_invite_workspace_response')::jsonb->>'invitation_id'),true);
+SELECT set_config('test.external_invite_workspace_token',
+ (current_setting('test.external_invite_workspace_response')::jsonb->>'token'),true);
+RESET ROLE;
+
+SELECT is(
+ (SELECT status FROM public.inspect_access_invitations
+  WHERE id=current_setting('test.external_invite_old')::uuid),
+ 'revoked','Reenvio invalida o convite/token anterior'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000005',true);
+SELECT throws_ok(
+ $q$SELECT public.inspect_accept_access_invitation(current_setting('test.external_invite_old_token'))$q$,
+ '42501',NULL,'Token anterior não pode ser usado após reenvio'
+);
+SELECT lives_ok(
+ $q$SELECT set_config(
+      'test.external_grant_workspace',
+      public.inspect_accept_access_invitation(current_setting('test.external_invite_workspace_token'))::text,
+      true
+    )$q$,
+ 'Utilizador com workspace próprio aceita convite sem entrar no workspace concedente'
+);
+SELECT ok(
+ public.inspect_has_active_access_grant(
+   current_setting('test.audit_a')::uuid,'view_published_results'
+ ),
+ 'Grant activo é reconhecido sem membership no workspace concedente'
+);
+RESET ROLE;
+
+-- A user without any workspace can accept the same audit-scoped invitation.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT lives_ok(
+ $q$SELECT set_config(
+      'test.external_invite_no_workspace_response',
+      public.inspect_create_access_invitation(
+        current_setting('test.audit_a')::uuid,
+        'external-no-workspace@example.test',
+        now()+interval '6 days',
+        ARRAY['view_published_summary','view_published_results']::text[]
+      )::text,
+      true
+    )$q$,
+ 'Owner cria convite para conta sem workspace'
+);
+SELECT set_config('test.external_invite_no_workspace',
+ (current_setting('test.external_invite_no_workspace_response')::jsonb->>'invitation_id'),true);
+SELECT set_config('test.external_invite_no_workspace_token',
+ (current_setting('test.external_invite_no_workspace_response')::jsonb->>'token'),true);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000006',true);
+SELECT lives_ok(
+ $q$SELECT set_config(
+      'test.external_grant_no_workspace',
+      public.inspect_accept_access_invitation(current_setting('test.external_invite_no_workspace_token'))::text,
+      true
+    )$q$,
+ 'Conta sem workspace próprio aceita convite por email verificado'
+);
+SELECT ok(
+ public.inspect_has_active_access_grant(
+   current_setting('test.audit_a')::uuid,'view_published_summary'
+ ),
+ 'Conta sem workspace recebe apenas permissões expressamente concedidas'
+);
+SELECT ok(
+ public.inspect_has_active_access_grant(
+   current_setting('test.audit_a')::uuid,'view_published_results'
+ ),
+ 'Permissão de resultados é independente e explicitamente concedida'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.workspace_members
+  WHERE user_id='c5200000-0000-4000-8000-000000000006'),
+ 0,'Conta externa continua fora de workspace_members'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audits
+  WHERE id=current_setting('test.audit_a')::uuid),
+ 0,'Grant não abre directamente a tabela interna de auditorias'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_access_grants),
+ 0,'Utilizador externo não enumera concessões'
+);
+SELECT is(
+ (SELECT count(id)::integer FROM public.inspect_access_invitations),
+ 0,'Utilizador externo não enumera convites'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_access_events),
+ 0,'Utilizador externo não consulta eventos de acesso'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_access_grant_permissions),
+ 0,'Utilizador externo não enumera permissões de outras concessões'
+);
+SELECT throws_ok(
+ $q$SELECT public.inspect_accept_access_invitation(current_setting('test.external_invite_no_workspace_token'))$q$,
+ '42501',NULL,'Token aceite não pode ser reutilizado'
+);
+RESET ROLE;
+
+-- Email verification and exact recipient matching are mandatory.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT lives_ok(
+ $q$SELECT set_config(
+      'test.external_invite_unverified_response',
+      public.inspect_create_access_invitation(
+        current_setting('test.audit_a')::uuid,
+        'external-unverified@example.test',
+        now()+interval '6 days',
+        ARRAY['view_published_summary']::text[]
+      )::text,
+      true
+    )$q$,
+ 'Owner cria convite para conta ainda não verificada'
+);
+SELECT set_config('test.external_invite_unverified_token',
+ (current_setting('test.external_invite_unverified_response')::jsonb->>'token'),true);
+SELECT lives_ok(
+ $q$SELECT set_config(
+      'test.external_invite_mismatch_response',
+      public.inspect_create_access_invitation(
+        current_setting('test.audit_a')::uuid,
+        'different-recipient@example.test',
+        now()+interval '6 days',
+        ARRAY['view_published_summary']::text[]
+      )::text,
+      true
+    )$q$,
+ 'Owner cria convite para destinatário específico'
+);
+SELECT set_config('test.external_invite_mismatch_token',
+ (current_setting('test.external_invite_mismatch_response')::jsonb->>'token'),true);
+SELECT lives_ok(
+ $q$SELECT set_config(
+      'test.external_invite_expired_response',
+      public.inspect_create_access_invitation(
+        current_setting('test.audit_a')::uuid,
+        'external-no-workspace@example.test',
+        now()+interval '6 days',
+        ARRAY['view_published_summary']::text[]
+      )::text,
+      true
+    )$q$,
+ 'Owner cria convite que será expirado no fixture'
+);
+SELECT set_config('test.external_invite_expired',
+ (current_setting('test.external_invite_expired_response')::jsonb->>'invitation_id'),true);
+SELECT set_config('test.external_invite_expired_token',
+ (current_setting('test.external_invite_expired_response')::jsonb->>'token'),true);
+SELECT lives_ok(
+ $q$SELECT set_config(
+      'test.external_invite_revoked_response',
+      public.inspect_create_access_invitation(
+        current_setting('test.audit_a')::uuid,
+        'audit-owner-b@example.test',
+        now()+interval '6 days',
+        ARRAY['view_published_summary']::text[]
+      )::text,
+      true
+    )$q$,
+ 'Owner cria convite pendente para revogação explícita'
+);
+SELECT set_config('test.external_invite_revoked',
+ (current_setting('test.external_invite_revoked_response')::jsonb->>'invitation_id'),true);
+SELECT set_config('test.external_invite_revoked_token',
+ (current_setting('test.external_invite_revoked_response')::jsonb->>'token'),true);
+SELECT lives_ok(
+ $q$SELECT public.inspect_revoke_access_invitation(
+      current_setting('test.external_invite_revoked')::uuid,
+      'Convite cancelado pelo gestor'
+    )$q$,
+ 'Owner revoga convite pendente explicitamente'
+);
+RESET ROLE;
+
+SET LOCAL ROLE postgres;
+UPDATE public.inspect_access_invitations
+SET expires_at=now()-interval '1 minute'
+WHERE id=current_setting('test.external_invite_expired')::uuid;
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000007',true);
+SELECT throws_ok(
+ $q$SELECT public.inspect_accept_access_invitation(current_setting('test.external_invite_unverified_token'))$q$,
+ '42501',NULL,'Conta sem email confirmado não pode aceitar convite'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000006',true);
+SELECT throws_ok(
+ $q$SELECT public.inspect_accept_access_invitation(current_setting('test.external_invite_mismatch_token'))$q$,
+ '42501',NULL,'Email confirmado diferente do destinatário é recusado'
+);
+SELECT throws_ok(
+ $q$SELECT public.inspect_accept_access_invitation(current_setting('test.external_invite_expired_token'))$q$,
+ '42501',NULL,'Convite expirado não pode ser aceite'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000005',true);
+SELECT throws_ok(
+ $q$SELECT public.inspect_accept_access_invitation(current_setting('test.external_invite_revoked_token'))$q$,
+ '42501',NULL,'Convite revogado não pode ser aceite'
+);
+RESET ROLE;
+
+-- Permission changes are explicit, reasoned and append-only.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT lives_ok(
+ $q$SELECT public.inspect_update_access_grant_permissions(
+      current_setting('test.external_grant_no_workspace')::uuid,
+      ARRAY['view_published_summary']::text[],
+      'Reduzir o âmbito partilhado'
+    )$q$,
+ 'Owner reduz permissões da concessão com motivo'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000006',true);
+SELECT ok(
+ public.inspect_has_active_access_grant(
+   current_setting('test.audit_a')::uuid,'view_published_summary'
+ ),
+ 'Permissão mantida continua autorizada'
+);
+SELECT ok(
+ NOT public.inspect_has_active_access_grant(
+   current_setting('test.audit_a')::uuid,'view_published_results'
+ ),
+ 'Permissão removida deixa de autorizar'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT lives_ok(
+ $q$SELECT public.inspect_revoke_access_grant(
+      current_setting('test.external_grant_no_workspace')::uuid,
+      'Fim da partilha externa'
+    )$q$,
+ 'Owner revoga concessão externa'
+);
+SELECT lives_ok(
+ $q$SELECT public.inspect_revoke_access_grant(
+      current_setting('test.external_grant_workspace')::uuid,
+      'Fim da partilha externa'
+    )$q$,
+ 'Owner revoga também a concessão do utilizador com workspace próprio'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_access_events
+  WHERE audit_id=current_setting('test.audit_a')::uuid
+    AND event_type IN ('invitation_created','invitation_resent','invitation_accepted','invitation_revoked',
+                       'grant_created','grant_revoked','permission_added','permission_removed')),
+ 20,'Eventos append-only registam convites, aceitação, permissões e revogações'
+);
+RESET ROLE;
 
 SELECT * FROM finish();
 ROLLBACK;
