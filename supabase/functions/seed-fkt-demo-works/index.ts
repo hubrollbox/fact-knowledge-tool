@@ -636,11 +636,11 @@ Deno.serve(async (req: Request) => {
 
     return json({
       module: "obras",
-      phase: 1,
+      phase: 2,
       counts,
       idempotent: true,
-      audit: "Todos os inserts foram executados com sessão autenticada Demo Owner; RLS e triggers de autoria/histórico recebem auth.uid() real. O cliente service_role não escreve registos de negócio Works.",
-      note: "Fase 1 inclui obras, visitas, ocorrências e acções. Orçamentos, medições, anexos e relatórios serão adicionados em fases próprias.",
+      audit: "Os registos de negócio são criados por sessões JWT reais Demo Owner/Admin/Editor, sujeitas a RLS e triggers. O anexo de acção usa a Edge Function existente, que autentica o JWT, valida a pertença ao workspace e regista o actor real. service_role é usado apenas nos fluxos internos autorizados.",
+      note: "Fase 2 acrescenta fotografias sintéticas, documentos privados, anexos e comentários de acção, verificações, análise de ocorrências, causas, relações, planeamento, recepção, formulários e relatório de visita. Orçamentos e medições continuam por seed.",
     }, 200, requestOrigin);
   } catch (error) {
     console.error("FKT Works demo seed failed:", error);
