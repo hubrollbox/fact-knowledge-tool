@@ -190,6 +190,7 @@ Deno.serve(async (req: Request) => {
       return { ...account, id: user.id };
     });
     const owner = demoUsers.find((item) => item.role === "owner")!;
+    const adminAccount = demoUsers.find((item) => item.role === "admin")!;
     const editor = demoUsers.find((item) => item.role === "editor")!;
 
     const { data: workspace, error: workspaceError } = await admin.from("workspaces")
@@ -208,8 +209,10 @@ Deno.serve(async (req: Request) => {
     // client is restricted to account/workspace verification and minting this
     // short-lived magic-link session; it never writes Works business rows.
     const ownerActor = await createDemoActor(admin, url, anonKey, owner.email);
+    const adminActor = await createDemoActor(admin, url, anonKey, adminAccount.email);
+    const editorActor = await createDemoActor(admin, url, anonKey, editor.email);
     const seed = buildWorksDemoSeed(workspaceId, owner.id, editor.id);
-    const counts = {
+    const counts: Record<string, unknown> = {
       obras: await insertMissing(ownerActor, "obras", seed.obras),
       visitas: await insertMissing(ownerActor, "obras_visitas", seed.visitas),
       ocorrencias: await insertMissing(ownerActor, "obras_ocorrencias", seed.ocorrencias),
