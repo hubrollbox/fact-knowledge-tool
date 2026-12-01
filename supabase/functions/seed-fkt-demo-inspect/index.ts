@@ -752,6 +752,27 @@ Deno.serve(async (req: Request) => {
     if (!transformationInput || Number(transformationInput.quantity) !== 2 || transformationInput.unit_code !== "kg") {
       throw new Error("A ligação de transformação entre os lotes Demo não está íntegra.");
     }
+    const openingReference = "DOC-DEMO-OPEN-001";
+    const { data: existingOpening, error: existingOpeningError } = await editorActor.from("inspect_lot_openings")
+      .select("id,opened_quantity,unit_code,basis_type,basis_reference")
+      .eq("lot_id", supplierLotId).eq("basis_reference", openingReference).maybeSingle();
+    if (existingOpeningError) throw existingOpeningError;
+    if (!existingOpening) {
+      const { error: openingError } = await editorActor.rpc("inspect_record_package_opening", {
+        _lot_id: supplierLotId,
+        _opened_at: new Date().toISOString(),
+        _opened_quantity: 1,
+        _unit_code: "kg",
+        _use_by_date: new Date(Date.now() + 3 * 86400_000).toISOString().slice(0, 10),
+        _basis_type: "other_document",
+        _basis_reference: openingReference,
+        _notes: "Abertura inteiramente fictícia. A referência documental não existe e não deve ser usada como prazo ou instrução real.",
+      });
+      if (openingError) throw openingError;
+    } else if (Number(existingOpening.opened_quantity) !== 1 || existingOpening.unit_code !== "kg" || existingOpening.basis_type !== "other_document") {
+      throw new Error("A abertura Demo existente tem dados divergentes; não foi alterada.");
+    }
+    counts.packageOpening = count(1, existingOpening ? 0 : 1);
     counts.receiving = count(1, receipt.overall_status === "pending_review" ? 1 : 0);
     counts.supplierLot = count(1, supplierLot ? 0 : 1);
     counts.transformation = count(1, transformedLot ? 0 : 1);
