@@ -238,13 +238,14 @@ export function hasExpectedDemoRelations(
 ): boolean {
   if (requireAll && actualRows.length !== expectedRows.length) return false;
   if (actualRows.length > expectedRows.length) return false;
-  const actualById = new Map(actualRows.map((row) => [row.id, row]));
-  return expectedRows.every((expected) => {
-    const actual = actualById.get(expected.id);
-    if (!actual || actual.workspace_id !== expected.workspace_id) return false;
+  const expectedById = new Map(expectedRows.map((row) => [row.id, row]));
+  const validActualRows = actualRows.every((actual) => {
+    const expected = expectedById.get(actual.id);
+    if (!expected || actual.workspace_id !== expected.workspace_id) return false;
     return DEMO_RELATION_KEYS.every((key) =>
       !Object.prototype.hasOwnProperty.call(expected, key) ||
       actual[key] === expected[key]
     );
   });
+  return validActualRows && (!requireAll || actualRows.length === expectedRows.length);
 }
