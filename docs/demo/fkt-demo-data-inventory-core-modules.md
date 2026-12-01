@@ -25,6 +25,38 @@ Páginas identificadas:
 
 O catálogo de produção contém ainda 34 tabelas Core/Other partilhadas, não incluídas nas contagens por módulo acima. A tabela base `obras` é contada em Works, embora não tenha o prefixo `obras_`. No total, os cinco módulos têm 112 tabelas e 1.355 colunas físicas; as 34 tabelas Core/Other são partilhadas.
 
+## 1.1 Mapeamento inicial página → hook → tabelas
+
+Mapeamento confirmado pela leitura dos imports das páginas e das queries nos hooks. Não inclui ainda todos os componentes filhos, serviços e RPCs chamados indirectamente; por isso, é um mapa inicial e não a matriz funcional final.
+
+### Works
+- `FilaAcoes` → `useFilaAcoes`: `obras_acoes`, `obras_ocorrencias`, `obras_visitas`, `obras`, `obras_acoes_comentarios`, `obras_acoes_anexos`, `obras_acoes_verificacoes`, `obras_documentos_ligacoes`.
+- `FormTemplates` → `useFormTemplates`: `obras_formularios`, `obras_formularios_versoes`.
+- `ObraDetail` → `useObrasWorkspace`, `useObras`: `workspace_members`, `workspace_modules`, `workspace_invites`, `obras_perfis_profissionais`, `obras`, `obras_visitas`, `obras_ocorrencias`, `obras_formularios`, `obras_documentos`, `obras_recepcoes`, `obras_relatorios_emitidos`, `obras_historico_eventos`.
+- `ObrasDashboard` → `useObras`: resumo de obras, visitas, ocorrências, documentos, recepções e relatórios.
+- `OcorrenciaDetail` → `useAnaliseOcorrencia`, `useFotosObra`: `obras_ocorrencia_analises`, `obras_ocorrencia_factos`, `obras_ocorrencia_causas`, `obras_ocorrencia_referencias`, `obras_ocorrencias_relacoes`, `obras_fotos`.
+- `RelatorioVisita` / `VisitaDetail` → `useRelatoriosEmitidos`, `useFotosObra`, `useObras`: `obras_relatorios_emitidos`, `obras_fotos`, `obras_visitas`.
+- `NovaObra`, `RelatorioDiario` e `RelatorioOrcamento` exigem ainda rastreio dos componentes/API importados; não inferir a tabela apenas pelo nome da página.
+
+### Lex
+- `JuridicoDashboard` → `usePrazos`, `useProcessos`: `juridico_prazos`, `juridico_processos`.
+- `ProcessoDetail` → `usePrazos`, `useProcessos`, componentes de actos e cronologia.
+- `RelatorioFIRAC` → `useActosProcessuais`, `useDocumentos`, `useFIRAC`: `juridico_actos_processuais`, `juridico_actos_processuais_eventos`, `documentos`, `juridico_documentos`, `juridico_aplicacoes`, `juridico_aplicacoes_factos`, `juridico_aplicacoes_fontes`, `juridico_conclusoes`, `juridico_conclusoes_eventos`, `juridico_conclusoes_snapshots`, `juridico_factos`, `juridico_factos_documentos`, `juridico_factos_partes`, `juridico_fontes`, `juridico_partes`, `juridico_questoes`, `juridico_questoes_factos`, `juridico_questoes_fontes`. RPCs: `create_juridico_conclusao_version`, `transition_juridico_conclusao`.
+
+### Vet
+- `AnimalDetail` / `NovoAnimal` → `useAnimais`: `canil_animais`.
+- `AgendaDiaria` / `AnimalDetail` → `useClinico`: `canil_registos_clinicos`.
+- `CanilDashboard` → `useAnimais`, `useNinhadas`, `useReservas`: `canil_animais`, `canil_ninhadas`, `canil_reservas`.
+- `NovaReserva` → `useReservaCreate`: `canil_reservas`.
+
+### Dev
+- `DevDashboard` / `ProjectoDetail` → `useAdrs`, `useIssues`, `useProjectos`: `dev_adrs`, `dev_issues`, `dev_projectos`.
+- `NovoADR` → `useAdrs`: `dev_adrs`.
+- `NovoProjecto` → `useProjectos`: `dev_projectos`.
+
+### Inspect
+Ver o mapeamento página→tabela/RPC em `fkt-demo-data-inventory-inspect.md`.
+
 ## 2. Regras comuns do seed
 
 - Um workspace Demo único; os cinco módulos usam o mesmo workspace.
