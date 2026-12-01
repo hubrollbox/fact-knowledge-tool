@@ -693,11 +693,10 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
  $q$SELECT set_config(
-      'test.external_invite_old',
+      'test.external_invite_old_response',
       public.inspect_create_access_invitation(
         current_setting('test.audit_a')::uuid,
         'audit-owner-b@example.test',
-        encode(extensions.digest(convert_to('token-for-external-workspace-account-001','UTF8'),'sha256'),'hex'),
         now()+interval '6 days',
         ARRAY['view_published_summary','view_published_results']::text[]
       )::text,
@@ -705,13 +704,17 @@ SELECT lives_ok(
     )$q$,
  'Owner cria convite para utilizador com workspace próprio'
 );
+SELECT set_config('test.external_invite_old',
+ (current_setting('test.external_invite_old_response')::jsonb->>'invitation_id'),true);
+SELECT set_config('test.external_invite_old_token',
+ (current_setting('test.external_invite_old_response')::jsonb->>'token'),true);
+
 SELECT lives_ok(
  $q$SELECT set_config(
-      'test.external_invite_workspace',
+      'test.external_invite_workspace_response',
       public.inspect_create_access_invitation(
         current_setting('test.audit_a')::uuid,
         ' AUDIT-OWNER-B@EXAMPLE.TEST ',
-        encode(extensions.digest(convert_to('token-for-external-workspace-account-002','UTF8'),'sha256'),'hex'),
         now()+interval '6 days',
         ARRAY['view_published_summary','view_published_results']::text[]
       )::text,
@@ -719,6 +722,10 @@ SELECT lives_ok(
     )$q$,
  'Reenvio normaliza email e cria novo convite'
 );
+SELECT set_config('test.external_invite_workspace',
+ (current_setting('test.external_invite_workspace_response')::jsonb->>'invitation_id'),true);
+SELECT set_config('test.external_invite_workspace_token',
+ (current_setting('test.external_invite_workspace_response')::jsonb->>'token'),true);
 RESET ROLE;
 
 SELECT is(
@@ -730,13 +737,13 @@ SELECT is(
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000005',true);
 SELECT throws_ok(
- $q$SELECT public.inspect_accept_access_invitation('token-for-external-workspace-account-001')$q$,
+ $q$SELECT public.inspect_accept_access_invitation(current_setting('test.external_invite_old_token'))$q$,
  '42501',NULL,'Token anterior não pode ser usado após reenvio'
 );
 SELECT lives_ok(
  $q$SELECT set_config(
       'test.external_grant_workspace',
-      public.inspect_accept_access_invitation('token-for-external-workspace-account-002')::text,
+      public.inspect_accept_access_invitation(current_setting('test.external_invite_workspace_token'))::text,
       true
     )$q$,
  'Utilizador com workspace próprio aceita convite sem entrar no workspace concedente'
@@ -754,11 +761,10 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
  $q$SELECT set_config(
-      'test.external_invite_no_workspace',
+      'test.external_invite_no_workspace_response',
       public.inspect_create_access_invitation(
         current_setting('test.audit_a')::uuid,
         'external-no-workspace@example.test',
-        encode(extensions.digest(convert_to('token-for-no-workspace-account-0001','UTF8'),'sha256'),'hex'),
         now()+interval '6 days',
         ARRAY['view_published_summary','view_published_results']::text[]
       )::text,
@@ -766,6 +772,10 @@ SELECT lives_ok(
     )$q$,
  'Owner cria convite para conta sem workspace'
 );
+SELECT set_config('test.external_invite_no_workspace',
+ (current_setting('test.external_invite_no_workspace_response')::jsonb->>'invitation_id'),true);
+SELECT set_config('test.external_invite_no_workspace_token',
+ (current_setting('test.external_invite_no_workspace_response')::jsonb->>'token'),true);
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
@@ -773,7 +783,7 @@ SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000006'
 SELECT lives_ok(
  $q$SELECT set_config(
       'test.external_grant_no_workspace',
-      public.inspect_accept_access_invitation('token-for-no-workspace-account-0001')::text,
+      public.inspect_accept_access_invitation(current_setting('test.external_invite_no_workspace_token'))::text,
       true
     )$q$,
  'Conta sem workspace próprio aceita convite por email verificado'
@@ -805,7 +815,7 @@ SELECT is(
  0,'Utilizador externo não enumera concessões'
 );
 SELECT is(
- (SELECT count(*)::integer FROM public.inspect_access_invitations),
+ (SELECT count(id)::integer FROM public.inspect_access_invitations),
  0,'Utilizador externo não enumera convites'
 );
 SELECT is(
@@ -817,7 +827,7 @@ SELECT is(
  0,'Utilizador externo não enumera permissões de outras concessões'
 );
 SELECT throws_ok(
- $q$SELECT public.inspect_accept_access_invitation('token-for-no-workspace-account-0001')$q$,
+ $q$SELECT public.inspect_accept_access_invitation(current_setting('test.external_invite_no_workspace_token'))$q$,
  '42501',NULL,'Token aceite não pode ser reutilizado'
 );
 RESET ROLE;
@@ -827,11 +837,10 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
  $q$SELECT set_config(
-      'test.external_invite_unverified',
+      'test.external_invite_unverified_response',
       public.inspect_create_access_invitation(
         current_setting('test.audit_a')::uuid,
         'external-unverified@example.test',
-        encode(extensions.digest(convert_to('token-for-unverified-account-0001','UTF8'),'sha256'),'hex'),
         now()+interval '6 days',
         ARRAY['view_published_summary']::text[]
       )::text,
@@ -839,13 +848,14 @@ SELECT lives_ok(
     )$q$,
  'Owner cria convite para conta ainda não verificada'
 );
+SELECT set_config('test.external_invite_unverified_token',
+ (current_setting('test.external_invite_unverified_response')::jsonb->>'token'),true);
 SELECT lives_ok(
  $q$SELECT set_config(
-      'test.external_invite_mismatch',
+      'test.external_invite_mismatch_response',
       public.inspect_create_access_invitation(
         current_setting('test.audit_a')::uuid,
         'different-recipient@example.test',
-        encode(extensions.digest(convert_to('token-for-email-mismatch-account-0001','UTF8'),'sha256'),'hex'),
         now()+interval '6 days',
         ARRAY['view_published_summary']::text[]
       )::text,
@@ -853,13 +863,14 @@ SELECT lives_ok(
     )$q$,
  'Owner cria convite para destinatário específico'
 );
+SELECT set_config('test.external_invite_mismatch_token',
+ (current_setting('test.external_invite_mismatch_response')::jsonb->>'token'),true);
 SELECT lives_ok(
  $q$SELECT set_config(
-      'test.external_invite_expired',
+      'test.external_invite_expired_response',
       public.inspect_create_access_invitation(
         current_setting('test.audit_a')::uuid,
         'external-no-workspace@example.test',
-        encode(extensions.digest(convert_to('token-for-expired-account-000001','UTF8'),'sha256'),'hex'),
         now()+interval '6 days',
         ARRAY['view_published_summary']::text[]
       )::text,
@@ -867,6 +878,10 @@ SELECT lives_ok(
     )$q$,
  'Owner cria convite que será expirado no fixture'
 );
+SELECT set_config('test.external_invite_expired',
+ (current_setting('test.external_invite_expired_response')::jsonb->>'invitation_id'),true);
+SELECT set_config('test.external_invite_expired_token',
+ (current_setting('test.external_invite_expired_response')::jsonb->>'token'),true);
 RESET ROLE;
 
 SET LOCAL ROLE postgres;
@@ -878,7 +893,7 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000007',true);
 SELECT throws_ok(
- $q$SELECT public.inspect_accept_access_invitation('token-for-unverified-account-0001')$q$,
+ $q$SELECT public.inspect_accept_access_invitation(current_setting('test.external_invite_unverified_token'))$q$,
  '42501',NULL,'Conta sem email confirmado não pode aceitar convite'
 );
 RESET ROLE;
@@ -886,11 +901,11 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000006',true);
 SELECT throws_ok(
- $q$SELECT public.inspect_accept_access_invitation('token-for-email-mismatch-account-0001')$q$,
+ $q$SELECT public.inspect_accept_access_invitation(current_setting('test.external_invite_mismatch_token'))$q$,
  '42501',NULL,'Email confirmado diferente do destinatário é recusado'
 );
 SELECT throws_ok(
- $q$SELECT public.inspect_accept_access_invitation('token-for-expired-account-000001')$q$,
+ $q$SELECT public.inspect_accept_access_invitation(current_setting('test.external_invite_expired_token'))$q$,
  '42501',NULL,'Convite expirado não pode ser aceite'
 );
 RESET ROLE;
