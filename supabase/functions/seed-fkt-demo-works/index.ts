@@ -219,6 +219,89 @@ Deno.serve(async (req: Request) => {
       acoes: await insertMissing(ownerActor, "obras_acoes", seed.acoes),
     };
 
+
+    const primaryObra = seed.obras[0];
+    const demoVisit = seed.visitas[1];
+    const demoOccurrence = seed.ocorrencias[0];
+    const { data: actualVisit, error: actualVisitError } = await ownerActor.from("obras_visitas")
+      .select("data_visita").eq("id", demoVisit.id).single();
+    if (actualVisitError) throw actualVisitError;
+    const capturedAt = String(actualVisit.data_visita) + "T12:00:00.000Z";
+
+    // A synthetic vector illustration is deliberately labelled as such; it is
+    // not presented as a real site photograph or evidence of completed works.
+    const photoId = "f7140000-0000-4000-8000-000000000001";
+    const photoPath = workspaceId + "/" + photoId + ".svg";
+    const svgPhoto = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><rect width="1200" height="800" fill="#e8eef4"/><rect x="150" y="130" width="900" height="540" rx="8" fill="#cbd5e1" stroke="#64748b" stroke-width="8"/><rect x="220" y="210" width="760" height="390" fill="#f8fafc" stroke="#64748b" stroke-width="5"/><path d="M220 340H980M220 470H980M410 210V600M600 210V600M790 210V600" stroke="#94a3b8" stroke-width="5"/><path d="M120 180V680M1080 180V680M90 180H1110M90 680H1110" stroke="#d97706" stroke-width="10" stroke-dasharray="18 12" fill="none"/><rect x="270" y="710" width="660" height="54" rx="12" fill="#0f172a"/><text x="600" y="746" font-family="Arial,sans-serif" font-size="26" text-anchor="middle" fill="#fff">IMAGEM SINTÉTICA — DEMONSTRAÇÃO FKT</text></svg>';
+    const { data: photoObjects, error: photoListError } = await ownerActor.storage.from("obras-fotos").list(workspaceId);
+    if (photoListError) throw photoListError;
+    if (!(photoObjects ?? []).some((object) => object.name === photoId + ".svg")) {
+      const { error: photoUploadError } = await ownerActor.storage.from("obras-fotos").upload(
+        photoPath, new Blob([svgPhoto], { type: "image/svg+xml" }), { contentType: "image/svg+xml", upsert: false },
+      );
+      if (photoUploadError) throw photoUploadError;
+    }
+    const photoResult = await insertNatural(ownerActor, "obras_fotos", { id: photoId }, {
+      id: photoId, workspace_id: workspaceId, visita_id: demoVisit.id, ocorrencia_id: demoOccurrence.id,
+      storage_path: photoPath, legenda: "Imagem sintética de demonstração — não é fotografia de obra.",
+      capturada_em: capturedAt, latitude: null, longitude: null,
+    }, ["workspace_id","visita_id","ocorrencia_id","storage_path","legenda","latitude","longitude"]);
+    counts.fotografias = { total: 1, added: photoResult.added ? 1 : 0 };
+
+    // Private document storage uses the authenticated owner session and the
+    // workspace/obra/document folder layout enforced by Storage RLS.
+    const documentId = "f7150000-0000-4000-8000-000000000001";
+    const documentTitle = "Nota de visita — demonstração FKT";
+    await insertNatural(ownerActor, "obras_documentos", { id: documentId }, {
+      id: documentId, workspace_id: workspaceId, obra_id: primaryObra.id,
+      titulo: documentTitle, categoria: "outro", entidade_origem: "Equipa Demo",
+      identificador: "DOC-DEMO-001", data_documento: actualVisit.data_visita,
+      notas: "Documento fictício de demonstração; não constitui evidência de obra real.",
+      created_by: owner.id,
+    }, ["workspace_id","obra_id","titulo","categoria","entidade_origem","identificador","data_documento","notas","created_by"]);
+    const documentPath = workspaceId + "/" + primaryObra.id + "/" + documentId + "/v1/nota-visita-demo.txt";
+    const { data: documentVersions, error: documentVersionsError } = await ownerActor.from("obras_documento_versoes")
+      .select("id,numero_versao,storage_path,nome_ficheiro").eq("documento_id", documentId).order("numero_versao", { ascending: true });
+    if (documentVersionsError) throw documentVersionsError;
+    let documentVersionId = "";
+    if (!documentVersions?.length) {
+      const { data: storedObjects, error: storedObjectsError } = await ownerActor.storage.from("obras-documentos")
+        .list(workspaceId + "/" + primaryObra.id + "/" + documentId + "/v1");
+      if (storedObjectsError) throw storedObjectsError;
+      if (!(storedObjects ?? []).some((object) => object.name === "nota-visita-demo.txt")) {
+        const documentText = "FKT WORKS — DOCUMENTO FICTÍCIO DE DEMONSTRAÇÃO\n\nObra: " + primaryObra.nome +
+          "\nVisita: " + actualVisit.data_visita +
+          "\nOcorrência associada: " + demoOccurrence.titulo +
+          "\n\nEste ficheiro serve exclusivamente para demonstrar o arquivo documental, versões e associações. Não é um documento contratual, técnico ou evidência de obra real.\n";
+        const { error: documentUploadError } = await ownerActor.storage.from("obras-documentos").upload(
+          documentPath, new Blob([documentText], { type: "text/plain" }), { contentType: "text/plain", upsert: false },
+        );
+        if (documentUploadError) throw documentUploadError;
+      }
+      const { data: createdVersion, error: createVersionError } = await ownerActor.rpc("create_obras_documento_versao", {
+        _documento_id: documentId, _storage_path: documentPath,
+        _nome_ficheiro: "nota-visita-demo.txt", _mime_type: "text/plain",
+        _tamanho_bytes: new TextEncoder().encode("FKT WORKS — DOCUMENTO FICTÍCIO DE DEMONSTRAÇÃO").length,
+        _notas: "Versão inicial fictícia para demonstração.",
+      });
+      if (createVersionError) throw createVersionError;
+      documentVersionId = String(createdVersion);
+    } else {
+      const firstVersion = documentVersions[0];
+      if (firstVersion.storage_path !== documentPath || firstVersion.nome_ficheiro !== "nota-visita-demo.txt") {
+        throw new Error("A versão documental Demo existente diverge; não foi alterada.");
+      }
+      documentVersionId = String(firstVersion.id);
+    }
+    const documentLink = await insertNatural(ownerActor, "obras_documentos_ligacoes", {
+      documento_id: documentId, visita_id: demoVisit.id, ocorrencia_id: demoOccurrence.id,
+    }, {
+      documento_id: documentId, workspace_id: workspaceId, obra_id: primaryObra.id,
+      visita_id: demoVisit.id, ocorrencia_id: demoOccurrence.id, created_by: owner.id,
+    }, ["workspace_id","obra_id","visita_id","ocorrencia_id","created_by"]);
+    counts.documentos = { total: 1, added: documentVersionId ? 1 : 0 };
+    counts.documentLinks = { total: 1, added: documentLink.added ? 1 : 0 };
+
     return json({
       module: "obras",
       phase: 1,
