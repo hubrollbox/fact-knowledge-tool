@@ -125,6 +125,59 @@ AS $function$
     );
 $function$;
 
+
+CREATE OR REPLACE FUNCTION private.inspect_prepare_audit_template_version()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  _org_id uuid;
+  _template_status text;
+  _next_version integer;
+BEGIN
+  SELECT t.inspect_organisation_id,t.status
+    INTO _org_id,_template_status
+  FROM public.inspect_audit_templates t
+  WHERE t.id = NEW.template_id
+  FOR UPDATE;
+
+  IF _org_id IS NULL THEN
+    RAISE EXCEPTION 'Template de auditoria inexistente'
+      USING ERRCODE = '23503';
+  END IF;
+  IF NOT private.inspect_can_manage_audit_templates(_org_id) THEN
+    RAISE EXCEPTION 'Só owner/admin podem criar versões de modelos'
+      USING ERRCODE = '42501';
+  END IF;
+  IF _template_status <> 'active' THEN
+    RAISE EXCEPTION 'Não é possível criar versões de um modelo arquivado'
+      USING ERRCODE = 'check_violation';
+  END IF;
+
+  NEW.inspect_organisation_id := _org_id;
+  SELECT coalesce(max(v.version_number),0)+1
+    INTO _next_version
+  FROM public.inspect_audit_template_versions v
+  WHERE v.template_id = NEW.template_id;
+
+  NEW.version_number := _next_version;
+  NEW.status := 'draft';
+  NEW.published_at := NULL;
+  NEW.published_by := NULL;
+  NEW.retired_at := NULL;
+  NEW.retired_by := NULL;
+  NEW.content_hash := NULL;
+  NEW.snapshot := '{}'::jsonb;
+  NEW.created_by := auth.uid();
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.inspect_prepare_audit_template_version()
+  FROM PUBLIC,anon,authenticated;
+
 REVOKE ALL ON FUNCTION private.inspect_can_manage_audit_templates(uuid) FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION private.inspect_can_edit_audit_template_version(uuid,uuid) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION private.inspect_can_manage_audit_templates(uuid) TO authenticated;
