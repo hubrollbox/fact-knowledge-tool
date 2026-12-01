@@ -25,7 +25,7 @@ type InspectClientEstablishment = {
 };
 type InspectEstablishmentMembership = {
   id: string; inspect_organisation_id: string; establishment_id: string; user_id: string;
-  role: 'manager' | 'haccp_responsible' | 'staff'; valid_from: string; valid_until: string | null;
+  role: 'manager' | 'haccp_responsible' | 'staff' | 'viewer'; valid_from: string; valid_until: string | null;
   granted_by: string; created_at: string; created_by: string; updated_at: string; updated_by: string | null;
 };
 type InspectArea = {
