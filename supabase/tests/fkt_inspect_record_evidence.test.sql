@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT ok(
   to_regclass('public.inspect_record_evidence') IS NOT NULL,
