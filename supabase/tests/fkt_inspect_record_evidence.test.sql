@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(12);
+SELECT plan(18);
 
 SELECT ok(
   to_regclass('public.inspect_record_evidence') IS NOT NULL,
@@ -64,6 +64,41 @@ SELECT ok(
 SELECT ok(
   EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_record_evidence'::regclass AND conname='inspect_record_evidence_scope_check'),
   'Cada evidência aponta exactamente para um tipo de registo'
+);
+
+SELECT ok(
+  (SELECT count(*) = 4 FROM information_schema.columns
+   WHERE table_schema='public' AND table_name='inspect_record_evidence'
+     AND column_name IN ('monitoring_record_id','cleaning_record_id','receipt_id','receipt_item_id')),
+  'As quatro origens operacionais têm colunas tipadas próprias'
+);
+
+SELECT ok(
+  (SELECT count(*) = 4 FROM pg_constraint
+   WHERE conrelid='public.inspect_record_evidence'::regclass
+     AND conname IN ('inspect_record_evidence_monitoring_fk','inspect_record_evidence_cleaning_fk','inspect_record_evidence_receipt_fk','inspect_record_evidence_receipt_item_fk')),
+  'As quatro origens têm FKs compostas para organização e estabelecimento'
+);
+
+SELECT ok(
+  NOT has_table_privilege('anon','public.inspect_record_evidence','SELECT'),
+  'Utilizadores anónimos não podem consultar metadados'
+);
+
+SELECT ok(
+  NOT has_table_privilege('authenticated','public.inspect_record_evidence','DELETE'),
+  'Utilizadores autenticados não podem apagar metadados'
+);
+
+SELECT ok(
+  (SELECT allowed_mime_types @> ARRAY['application/pdf','image/jpeg','image/png']::text[]
+   FROM storage.buckets WHERE id='inspect-evidencias'),
+  'Bucket aceita apenas os três tipos de ficheiro previstos'
+);
+
+SELECT ok(
+  NOT private.inspect_can_access_record_evidence('unknown',gen_random_uuid()),
+  'Tipo de registo desconhecido é sempre recusado pelo helper de autorização'
 );
 
 SELECT * FROM finish();
