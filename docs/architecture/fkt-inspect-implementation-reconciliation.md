@@ -159,7 +159,7 @@ Validação local/CI:
 - reconstrução integral das migrações: sucesso;
 - CI de aplicação: sucesso;
 - type-check das Edge Functions: sucesso na PR #360;
-- suite pgTAP de auditoria/atribuições/evidências/grants: 101 asserções, sucesso na PR #361.
+- suite pgTAP de auditoria/atribuições/evidências/grants/isolamento por cliente: 103 asserções; base anterior passou na PR #361 e a extensão está em validação na PR #363.
 
 Limites confirmados:
 - nenhuma destas migrações foi aplicada à Supabase remota;
