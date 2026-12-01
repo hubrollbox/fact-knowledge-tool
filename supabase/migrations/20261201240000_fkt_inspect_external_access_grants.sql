@@ -311,11 +311,10 @@ GRANT EXECUTE ON FUNCTION private.inspect_has_active_access_grant(uuid,text) TO 
 CREATE OR REPLACE FUNCTION private.inspect_create_access_invitation(
   _audit_id uuid,
   _email text,
-  _token_hash text,
   _expires_at timestamptz,
   _permissions text[]
 )
-RETURNS uuid
+RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
@@ -326,12 +325,70 @@ DECLARE
   _audit_status text;
   _normalized_email text := lower(btrim(coalesce(_email,'')));
   _invitation_id uuid;
+  _token text;
+  _token_hash text;
   _resent boolean := false;
   _old record;
 BEGIN
   IF _actor IS NULL THEN RAISE EXCEPTION 'Sessão obrigatória' USING ERRCODE='42501'; END IF;
-  IF _normalized_email !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
-    OR _token_hash IS NULL OR _token_hash !~ '^[0-9a-f]{64}$'
+  IF _normalized_email !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+
+    OR _expires_at > now()+interval '7 days'
+    OR NOT private.inspect_valid_external_permissions(_permissions) THEN
+    RAISE EXCEPTION 'Email, token, validade ou permissões do convite inválidos'
+      USING ERRCODE='22023';
+  END IF;
+
+  _token:=encode(extensions.gen_random_bytes(32),'hex');
+  _token_hash:=encode(extensions.digest(convert_to(_token,'UTF8'),'sha256'),'hex');
+
+  SELECT a.inspect_organisation_id,a.status INTO _org_id,_audit_status
+  FROM public.inspect_audits a WHERE a.id=_audit_id FOR UPDATE;
+  IF _org_id IS NULL OR NOT private.inspect_can_manage_audit_templates(_org_id) THEN
+    RAISE EXCEPTION 'Sem permissão para convidar utilizadores para esta auditoria'
+      USING ERRCODE='42501';
+  END IF;
+  IF _audit_status NOT IN ('in_progress','submitted','closed') THEN
+    RAISE EXCEPTION 'Só é possível convidar durante execução ou após submissão'
+      USING ERRCODE='check_violation';
+  END IF;
+
+  FOR _old IN
+    UPDATE public.inspect_access_invitations
+    SET status='revoked',revoked_at=clock_timestamp(),revoked_by=_actor,
+        revoked_reason='Reenvio: token anterior invalidado'
+    WHERE audit_id=_audit_id AND normalized_email=_normalized_email AND status='pending'
+    RETURNING id
+  LOOP
+    _resent:=true;
+    INSERT INTO public.inspect_access_events(
+      inspect_organisation_id,audit_id,invitation_id,event_type,actor_id,
+      normalized_email,reason
+    ) VALUES (
+      _org_id,_audit_id,_old.id,'invitation_revoked',_actor,_normalized_email,
+      'Reenvio: token anterior invalidado'
+    );
+  END LOOP;
+
+  INSERT INTO public.inspect_access_invitations(
+    inspect_organisation_id,audit_id,normalized_email,token_hash,
+    requested_permissions,status,expires_at,created_by
+  ) VALUES (
+    _org_id,_audit_id,_normalized_email,_token_hash,_permissions,'pending',_expires_at,_actor
+  ) RETURNING id INTO _invitation_id;
+
+  INSERT INTO public.inspect_access_events(
+    inspect_organisation_id,audit_id,invitation_id,event_type,actor_id,normalized_email
+  ) VALUES (
+    _org_id,_audit_id,_invitation_id,
+    CASE WHEN _resent THEN 'invitation_resent' ELSE 'invitation_created' END,
+    _actor,_normalized_email
+  );
+
+  RETURN pg_catalog.jsonb_build_object('invitation_id',_invitation_id,'token',_token);
+END;
+$function$;
+
+
     OR _expires_at IS NULL OR _expires_at <= now()
     OR _expires_at > now()+interval '7 days'
     OR NOT private.inspect_valid_external_permissions(_permissions) THEN
@@ -643,7 +700,7 @@ BEGIN
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION private.inspect_create_access_invitation(uuid,text,text,timestamptz,text[])
+REVOKE ALL ON FUNCTION private.inspect_create_access_invitation(uuid,text,timestamptz,text[])
   FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION private.inspect_accept_access_invitation(text)
   FROM PUBLIC,anon;
@@ -651,7 +708,7 @@ REVOKE ALL ON FUNCTION private.inspect_revoke_access_grant(uuid,text)
   FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION private.inspect_update_access_grant_permissions(uuid,text[],text)
   FROM PUBLIC,anon;
-GRANT EXECUTE ON FUNCTION private.inspect_create_access_invitation(uuid,text,text,timestamptz,text[])
+GRANT EXECUTE ON FUNCTION private.inspect_create_access_invitation(uuid,text,timestamptz,text[])
   TO authenticated;
 GRANT EXECUTE ON FUNCTION private.inspect_accept_access_invitation(text)
   TO authenticated;
@@ -661,10 +718,10 @@ GRANT EXECUTE ON FUNCTION private.inspect_update_access_grant_permissions(uuid,t
   TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.inspect_create_access_invitation(
-  _audit_id uuid,_email text,_token_hash text,_expires_at timestamptz,_permissions text[]
+  _audit_id uuid,_email text,_expires_at timestamptz,_permissions text[]
 )
-RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path=''
-AS $function$ SELECT private.inspect_create_access_invitation(_audit_id,_email,_token_hash,_expires_at,_permissions); $function$;
+RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path=''
+AS $function$ SELECT private.inspect_create_access_invitation(_audit_id,_email,_expires_at,_permissions); $function$;
 
 CREATE OR REPLACE FUNCTION public.inspect_accept_access_invitation(_token text)
 RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path=''
@@ -686,7 +743,7 @@ CREATE OR REPLACE FUNCTION public.inspect_has_active_access_grant(
 RETURNS boolean LANGUAGE sql SECURITY INVOKER STABLE SET search_path=''
 AS $function$ SELECT private.inspect_has_active_access_grant(_audit_id,_permission); $function$;
 
-REVOKE ALL ON FUNCTION public.inspect_create_access_invitation(uuid,text,text,timestamptz,text[])
+REVOKE ALL ON FUNCTION public.inspect_create_access_invitation(uuid,text,timestamptz,text[])
   FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION public.inspect_accept_access_invitation(text)
   FROM PUBLIC,anon;
@@ -696,7 +753,7 @@ REVOKE ALL ON FUNCTION public.inspect_update_access_grant_permissions(uuid,text[
   FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION public.inspect_has_active_access_grant(uuid,text)
   FROM PUBLIC,anon;
-GRANT EXECUTE ON FUNCTION public.inspect_create_access_invitation(uuid,text,text,timestamptz,text[])
+GRANT EXECUTE ON FUNCTION public.inspect_create_access_invitation(uuid,text,timestamptz,text[])
   TO authenticated;
 GRANT EXECUTE ON FUNCTION public.inspect_accept_access_invitation(text)
   TO authenticated;
