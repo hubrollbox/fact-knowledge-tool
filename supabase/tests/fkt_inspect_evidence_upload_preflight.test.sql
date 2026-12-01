@@ -22,7 +22,14 @@ SELECT ok(
 );
 
 SELECT ok(
-  NOT has_function_privilege('PUBLIC','public.inspect_can_upload_record_evidence(text,uuid)','EXECUTE'),
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_proc p,
+         LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) acl
+    WHERE p.oid = 'public.inspect_can_upload_record_evidence(text,uuid)'::regprocedure
+      AND acl.grantee = 0
+      AND acl.privilege_type = 'EXECUTE'
+  ),
   'PUBLIC não recebe EXECUTE no preflight'
 );
 
