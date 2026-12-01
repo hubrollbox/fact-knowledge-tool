@@ -526,6 +526,8 @@ Deno.serve(async (req: Request) => {
 
     // Budget demo is conditional on a current, Global-Admin-configured VAT rate.
     // The seed never inserts or edits tax master data and never bypasses its audit policy.
+    let approvedDemoBudgetId: string | null = null;
+    let approvedDemoBudgetVersionId: string | null = null;
     const today = new Date().toISOString().slice(0, 10);
     const { data: currentRates, error: currentRatesError } = await ownerActor.from("obras_taxas_iva")
       .select("id,regiao,taxa,vigente_desde,vigente_ate,activa")
@@ -569,9 +571,9 @@ Deno.serve(async (req: Request) => {
         if (!budgetId) {
           const linePayload = [{
             ordem: 1, referencia: "SERV-DEMO-001", rubrica: "Serviços",
-            descricao: "Acompanhamento técnico e registo de visita — cenário fictício.",
-            tipo_linha: "servico", quantidade: 1, unidade: "serviço",
-            preco_unitario: 1000, valor_global: null,
+            descricao: "Aplicação de revestimento de fachada — cenário fictício.",
+            tipo_linha: "quantidade", quantidade: 100, unidade: "m²",
+            preco_unitario: 35, valor_global: null,
             desconto_tipo: "percentagem", desconto_valor: 0,
             modo_preco: "sem_iva", taxa_iva_id: standardContinentalRate.id,
             custos: [],
@@ -619,6 +621,8 @@ Deno.serve(async (req: Request) => {
         if (finalBudget.approved_version_id !== finalBudget.current_version_id) {
           throw new Error("A versão aprovada do orçamento Demo não corresponde à versão actual.");
         }
+        approvedDemoBudgetId = budgetId;
+        approvedDemoBudgetVersionId = String(finalBudget.approved_version_id);
         counts.budget = { status: "aprovado", added: budgetAdded ? 1 : 0 };
       }
     }
