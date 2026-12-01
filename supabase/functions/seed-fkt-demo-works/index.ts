@@ -523,6 +523,106 @@ Deno.serve(async (req: Request) => {
     counts.reception = { total: 1, added: receptionResult.added ? 1 : 0 };
 
 
+
+    // Budget demo is conditional on a current, Global-Admin-configured VAT rate.
+    // The seed never inserts or edits tax master data and never bypasses its audit policy.
+    const today = new Date().toISOString().slice(0, 10);
+    const { data: currentRates, error: currentRatesError } = await ownerActor.from("obras_taxas_iva")
+      .select("id,regiao,taxa,vigente_desde,vigente_ate,activa")
+      .eq("pais", "PT").eq("regiao", "Continente").eq("taxa", 23).eq("activa", true)
+      .lte("vigente_desde", today);
+    if (currentRatesError) throw currentRatesError;
+    const standardContinentalRate = (currentRates ?? []).find((rate) =>
+      !rate.vigente_ate || String(rate.vigente_ate) >= today
+    );
+    if (!standardContinentalRate) {
+      counts.budget = {
+        status: "skipped",
+        reason: "Não existe taxa normal de IVA do Continente activa e vigente; configuração reservada a Global Admin.",
+      };
+    } else {
+      const { data: currentApprover, error: currentApproverError } = await ownerActor.from("obras_orcamento_aprovadores")
+        .select("user_id").eq("workspace_id", workspaceId).eq("obra_id", primaryObra.id).maybeSingle();
+      if (currentApproverError) throw currentApproverError;
+      let budgetApproverId = currentApprover?.user_id as string | undefined;
+      if (!budgetApproverId) {
+        const approverResult = await insertNatural(ownerActor, "obras_orcamento_aprovadores", {
+          workspace_id: workspaceId, obra_id: primaryObra.id,
+        }, {
+          workspace_id: workspaceId, obra_id: primaryObra.id, user_id: adminAccount.id,
+        }, ["user_id"]);
+        budgetApproverId = String(approverResult.data.user_id);
+      }
+      if (budgetApproverId !== adminAccount.id) {
+        counts.budget = {
+          status: "skipped",
+          reason: "A obra já tem outro aprovador designado; o seed não substitui a decisão de configuração existente.",
+        };
+      } else {
+        const budgetTitle = "Orçamento de acompanhamento técnico — FKT Demo";
+        const { data: existingBudget, error: existingBudgetError } = await ownerActor.from("obras_orcamentos")
+          .select("id,current_version_id,approved_version_id").eq("workspace_id", workspaceId)
+          .eq("obra_id", primaryObra.id).eq("titulo", budgetTitle).maybeSingle();
+        if (existingBudgetError) throw existingBudgetError;
+        let budgetId = existingBudget?.id as string | undefined;
+        let budgetAdded = false;
+        if (!budgetId) {
+          const linePayload = [{
+            ordem: 1, referencia: "SERV-DEMO-001", rubrica: "Serviços",
+            descricao: "Acompanhamento técnico e registo de visita — cenário fictício.",
+            tipo_linha: "servico", quantidade: 1, unidade: "serviço",
+            preco_unitario: 1000, valor_global: null,
+            desconto_tipo: "percentagem", desconto_valor: 0,
+            modo_preco: "sem_iva", taxa_iva_id: standardContinentalRate.id,
+            custos: [],
+          }];
+          const { data: createdBudget, error: createBudgetError } = await ownerActor.rpc("works_create_budget", {
+            p_workspace_id: workspaceId, p_obra_id: primaryObra.id,
+            p_titulo: budgetTitle, p_tipo: "inicial",
+            p_entidade_proponente: "Equipa de fiscalização Demo",
+            p_modo_preco: "sem_iva", p_taxa_iva_predefinida_id: standardContinentalRate.id,
+            p_linhas: linePayload,
+          });
+          if (createBudgetError) throw createBudgetError;
+          budgetId = String(createdBudget);
+          budgetAdded = true;
+        }
+        const { data: budgetRecord, error: budgetRecordError } = await ownerActor.from("obras_orcamentos")
+          .select("id,current_version_id,approved_version_id").eq("id", budgetId).single();
+        if (budgetRecordError) throw budgetRecordError;
+        if (!budgetRecord.current_version_id) throw new Error("O orçamento Demo não tem uma versão actual.");
+        const { data: budgetVersion, error: budgetVersionError } = await ownerActor.from("obras_orcamento_versoes")
+          .select("id,estado").eq("id", budgetRecord.current_version_id).single();
+        if (budgetVersionError) throw budgetVersionError;
+        if (budgetVersion.estado === "rascunho") {
+          const { error: submitBudgetError } = await ownerActor.rpc("works_submit_budget", {
+            p_workspace_id: workspaceId, p_obra_id: primaryObra.id, p_orcamento_id: budgetId,
+          });
+          if (submitBudgetError) throw submitBudgetError;
+        }
+        const { data: refreshedBudgetVersion, error: refreshedBudgetVersionError } = await ownerActor.from("obras_orcamento_versoes")
+          .select("id,estado").eq("id", budgetRecord.current_version_id).single();
+        if (refreshedBudgetVersionError) throw refreshedBudgetVersionError;
+        if (refreshedBudgetVersion.estado === "pendente_aprovacao") {
+          const { error: decideBudgetError } = await adminActor.rpc("works_decide_budget", {
+            p_workspace_id: workspaceId, p_obra_id: primaryObra.id, p_orcamento_id: budgetId,
+            p_decisao: "aprovado",
+            p_observacao: "Aprovação fictícia no cenário FKT Demo; não constitui proposta comercial real.",
+          });
+          if (decideBudgetError) throw decideBudgetError;
+        } else if (refreshedBudgetVersion.estado !== "aprovado") {
+          throw new Error("O orçamento Demo está num estado inesperado e não foi alterado.");
+        }
+        const { data: finalBudget, error: finalBudgetError } = await ownerActor.from("obras_orcamentos")
+          .select("approved_version_id,current_version_id").eq("id", budgetId).single();
+        if (finalBudgetError) throw finalBudgetError;
+        if (finalBudget.approved_version_id !== finalBudget.current_version_id) {
+          throw new Error("A versão aprovada do orçamento Demo não corresponde à versão actual.");
+        }
+        counts.budget = { status: "aprovado", added: budgetAdded ? 1 : 0 };
+      }
+    }
+
     // Publish a reusable visit form through the same RPC as the UI, then create
     // and complete a response as the Demo Editor with every required field set.
     const formDefinition = {
