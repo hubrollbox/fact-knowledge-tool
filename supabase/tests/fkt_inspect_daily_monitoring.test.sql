@@ -469,6 +469,13 @@ SELECT public.inspect_generate_cleaning_tasks(
 SELECT ok((SELECT count(*) FROM public.inspect_cleaning_tasks
  WHERE establishment_id='d7100000-0000-4000-8000-000000000001' AND status='pending')>0,
  'Existe tarefa pendente antes da revogação para testar bloqueio da submissão');
+SELECT set_config(
+ 'test.cleaning_pending_task_id',
+ (SELECT id::text FROM public.inspect_cleaning_tasks
+  WHERE establishment_id='d7100000-0000-4000-8000-000000000001' AND status='pending'
+  ORDER BY scheduled_for LIMIT 1),
+ true
+);
 SELECT lives_ok(
  $q$ UPDATE public.inspect_establishment_memberships
      SET valid_until=clock_timestamp()
@@ -517,9 +524,7 @@ SELECT throws_ok(
 );
 SELECT throws_ok(
  $q$ SELECT public.inspect_submit_cleaning_record(
-   (SELECT id FROM public.inspect_cleaning_tasks
-    WHERE establishment_id='d7100000-0000-4000-8000-000000000001' AND status='pending'
-    ORDER BY scheduled_for LIMIT 1),
+   current_setting('test.cleaning_pending_task_id')::uuid,
    'completed','Produto','Método','Tentativa após revogação',clock_timestamp(),false,NULL
  ) $q$,
  '42501',NULL,'Função terminada bloqueia submissão apesar da atribuição activa'
