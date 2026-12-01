@@ -29,7 +29,7 @@ VALUES
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000003','editor'),
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000004','viewer');
 
-SELECT plan(51);
+SELECT plan(65);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audits'::regclass),
@@ -395,6 +395,46 @@ SET status='active'
 WHERE id=current_setting('test.audit_org_a')::uuid;
 RESET ROLE;
 
+SELECT ok(to_regclass('public.inspect_audit_evidence') IS NOT NULL,'Tabela de evidências de auditoria existe');
+SELECT ok(
+ (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audit_evidence'::regclass),
+ 'RLS activa em evidências de auditoria'
+);
+SELECT ok(
+ NOT has_table_privilege('authenticated','public.inspect_audit_evidence','INSERT')
+ AND NOT has_table_privilege('authenticated','public.inspect_audit_evidence','UPDATE')
+ AND NOT has_table_privilege('authenticated','public.inspect_audit_evidence','DELETE'),
+ 'Metadados de evidência não admitem escrita directa'
+);
+SELECT ok(
+ EXISTS(SELECT 1 FROM storage.buckets WHERE id='inspect-evidencias' AND public=false AND file_size_limit=10485760),
+ 'Evidências de auditoria reutilizam o bucket privado existente de 10 MB'
+);
+SELECT ok(
+ EXISTS(SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects'
+        AND policyname='inspect_evidencias_read_linked' AND cmd='SELECT'),
+ 'Storage tem política de leitura por evidência ligada'
+);
+SELECT ok(
+ NOT EXISTS(SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects'
+            AND cmd='INSERT' AND policyname LIKE 'inspect_evidencias%'),
+ 'Não existe upload directo autenticado para o bucket Inspect'
+);
+SELECT ok(
+ has_function_privilege('authenticated','public.inspect_register_audit_evidence(uuid,text,text,text,bigint)','EXECUTE')
+ AND has_function_privilege('authenticated','public.inspect_can_upload_audit_evidence(uuid)','EXECUTE'),
+ 'RPCs autenticadas de preflight/registo de evidência existem'
+);
+SELECT ok(
+ NOT has_function_privilege('anon','public.inspect_register_audit_evidence(uuid,text,text,text,bigint)','EXECUTE'),
+ 'Anon não pode registar evidências de auditoria'
+);
+
+SELECT ok(
+ NOT private.inspect_can_access_audit_evidence(current_setting('test.audit_a')::uuid),
+ 'Owner/admin sem atribuição não pode descarregar evidência'
+);
+
 SELECT ok(
   NOT has_table_privilege('authenticated','public.inspect_audit_assignments','INSERT')
   AND NOT has_table_privilege('authenticated','public.inspect_audit_assignments','UPDATE')
@@ -425,6 +465,14 @@ SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audits
   WHERE id=current_setting('test.audit_a')::uuid),
  1,'Editor consulta auditoria atribuída'
+);
+SELECT ok(
+ private.inspect_can_access_audit_evidence(current_setting('test.audit_a')::uuid),
+ 'Editor auditor atribuído pode descarregar evidência'
+);
+SELECT ok(
+ NOT public.inspect_can_upload_audit_evidence(current_setting('test.audit_a')::uuid),
+ 'Upload de evidência fica bloqueado enquanto a auditoria está em draft'
 );
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audits
@@ -471,6 +519,10 @@ SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audits
   WHERE id=current_setting('test.audit_a')::uuid),
  1,'Viewer consulta auditoria atribuída em modo read-only'
+);
+SELECT ok(
+ private.inspect_can_access_audit_evidence(current_setting('test.audit_a')::uuid),
+ 'Viewer observer atribuído pode descarregar evidência em leitura'
 );
 WITH changed AS (
  UPDATE public.inspect_audits SET title='Alteração viewer'
@@ -521,6 +573,10 @@ SELECT is(
   WHERE id=current_setting('test.audit_a')::uuid),
  0,'Revogação corta imediatamente o acesso do editor'
 );
+SELECT ok(
+ NOT private.inspect_can_access_audit_evidence(current_setting('test.audit_a')::uuid),
+ 'Revogação corta imediatamente o acesso do editor aos ficheiros'
+);
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audit_assignment_events
   WHERE assignment_id=current_setting('test.audit_assignment_editor')::uuid),
@@ -547,6 +603,10 @@ SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audits
   WHERE id=current_setting('test.audit_a')::uuid),
  0,'Viewer perde acesso operacional quando a organização está suspensa'
+);
+SELECT ok(
+ NOT private.inspect_can_access_audit_evidence(current_setting('test.audit_a')::uuid),
+ 'Suspensão corta também o acesso do viewer aos ficheiros'
 );
 RESET ROLE;
 

@@ -7,7 +7,7 @@ const corsHeaders = {
 };
 const BUCKET = "inspect-evidencias";
 const MAX_SIZE = 10 * 1024 * 1024;
-type Kind = "monitoring" | "cleaning" | "receipt" | "receipt_item";
+type Kind = "monitoring" | "cleaning" | "receipt" | "receipt_item" | "audit";
 
 function response(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -88,15 +88,19 @@ Deno.serve(async (req: Request) => {
     // Authorize the target record before reading or buffering the uploaded bytes.
     const preflightKind = req.headers.get("x-inspect-record-kind");
     const preflightRecordId = req.headers.get("x-inspect-record-id");
-    if ((preflightKind !== "monitoring" && preflightKind !== "cleaning" && preflightKind !== "receipt" && preflightKind !== "receipt_item") ||
+    if ((preflightKind !== "monitoring" && preflightKind !== "cleaning" && preflightKind !== "receipt" && preflightKind !== "receipt_item" && preflightKind !== "audit") ||
         !preflightRecordId ||
         !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(preflightRecordId)) {
       return response({ error: "Registo inválido ou sem autorização." }, 403);
     }
-    const { data: canUpload, error: preflightError } = await userClient.rpc("inspect_can_upload_record_evidence", {
-      _record_kind: preflightKind,
-      _record_id: preflightRecordId,
-    });
+    const { data: canUpload, error: preflightError } = preflightKind === "audit"
+      ? await userClient.rpc("inspect_can_upload_audit_evidence", {
+          _audit_id: preflightRecordId,
+        })
+      : await userClient.rpc("inspect_can_upload_record_evidence", {
+          _record_kind: preflightKind,
+          _record_id: preflightRecordId,
+        });
     if (preflightError) throw preflightError;
     if (canUpload !== true) return response({ error: "Registo inválido ou sem autorização." }, 403);
 
@@ -129,7 +133,7 @@ Deno.serve(async (req: Request) => {
     const kind = form.get("record_kind");
     const recordId = form.get("record_id");
     const file = form.get("file");
-    if ((kind !== "monitoring" && kind !== "cleaning" && kind !== "receipt" && kind !== "receipt_item") ||
+    if ((kind !== "monitoring" && kind !== "cleaning" && kind !== "receipt" && kind !== "receipt_item" && kind !== "audit") ||
         typeof recordId !== "string" ||
         !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(recordId) ||
         !(file instanceof File) || kind !== preflightKind || recordId !== preflightRecordId) {
@@ -142,7 +146,8 @@ Deno.serve(async (req: Request) => {
     const admin = createClient(supabaseUrl, serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const table = kind === "monitoring" ? "inspect_monitoring_records"
+    const table = kind === "audit" ? "inspect_audits"
+      : kind === "monitoring" ? "inspect_monitoring_records"
       : kind === "cleaning" ? "inspect_cleaning_records"
       : kind === "receipt" ? "inspect_receipts" : "inspect_receipt_items";
     const { data: record, error: recordError } = await admin.from(table)
@@ -163,14 +168,22 @@ Deno.serve(async (req: Request) => {
     });
     if (storageError) throw storageError;
 
-    const { data: evidenceId, error: registerError } = await userClient.rpc("inspect_register_record_evidence", {
-      _record_kind: kind as Kind,
-      _record_id: recordId,
-      _storage_path: path,
-      _original_name: file.name,
-      _mime_type: detectedMime,
-      _size_bytes: bytes.byteLength,
-    });
+    const { data: evidenceId, error: registerError } = kind === "audit"
+      ? await userClient.rpc("inspect_register_audit_evidence", {
+          _audit_id: recordId,
+          _storage_path: path,
+          _original_name: file.name,
+          _mime_type: detectedMime,
+          _size_bytes: bytes.byteLength,
+        })
+      : await userClient.rpc("inspect_register_record_evidence", {
+          _record_kind: kind as Exclude<Kind, "audit">,
+          _record_id: recordId,
+          _storage_path: path,
+          _original_name: file.name,
+          _mime_type: detectedMime,
+          _size_bytes: bytes.byteLength,
+        });
     if (registerError) {
       const { error: cleanupError } = await admin.storage.from(BUCKET).remove([path]);
       if (cleanupError) console.error("Inspect evidence cleanup failed", { path, message: cleanupError.message });
