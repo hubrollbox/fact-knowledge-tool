@@ -14,6 +14,9 @@ import { AlertasBadge } from '@/components/AlertasBadge';
 import { Footer } from '@/components/layout/Footer';
 import { GlobalSearch } from '@/components/search/GlobalSearch';
 import { OfflineSyncStatus } from '@/modules/obras/components/OfflineSyncStatus';
+import { modulos } from '@/data/modulos';
+import { isDemoWorkspace } from '@/lib/demoAccess';
+import { ModuloSlug } from '@/types/modulos';
 
 interface NavigationItem {
   label: string;
@@ -64,7 +67,7 @@ function itemIsActive(pathname: string, item: NavigationItem) {
 
 export function AppLayout({ children }: AppLayoutProps) {
   const { user, signOut } = useAuth();
-  const { workspace, workspaceChoices, setWorkspace, moduloSlug, moduloActivo } = useModuloActivo();
+  const { workspace, workspaceChoices, setWorkspace, moduloSlug, moduloActivo, activeModules, setModulo, isChanging } = useModuloActivo();
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -77,6 +80,8 @@ export function AppLayout({ children }: AppLayoutProps) {
     return saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
   });
 
+  const demoWorkspace = isDemoWorkspace(user, workspace?.id);
+  const demoAvailableModules = demoWorkspace ? modulos.filter(item => activeModules.includes(item.slug)) : [];
   const moduleNav = moduloSlug ? moduleNavigation[moduloSlug] : undefined;
   const homeItem: NavigationItem = { label: 'Início', href: '/dashboard', icon: Home, exact: true };
   const moduleItem = moduleNav?.primary;
@@ -143,6 +148,18 @@ export function AppLayout({ children }: AppLayoutProps) {
     document.documentElement.classList.toggle('dark', dark);
     localStorage.setItem('fkt-theme', dark ? 'dark' : 'light');
   }, [dark]);
+
+  const handleDemoModuleChange = async (slug: string) => {
+    if (!demoWorkspace || !activeModules.includes(slug as ModuloSlug)) return;
+    const target = moduleNavigation[slug];
+    if (!target) return;
+    try {
+      await setModulo(slug as ModuloSlug);
+      navigate(target.primary.href);
+    } catch {
+      // useModuloActivo presents the database error.
+    }
+  };
 
   const handleSignOut = async () => {
     await signOut();
@@ -283,6 +300,27 @@ export function AppLayout({ children }: AppLayoutProps) {
               <SelectContent align="end">
                 {workspaceChoices.map((choice) => (
                   <SelectItem key={choice.id} value={choice.id}>{choice.name || 'Workspace sem nome'}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+          {demoWorkspace && (
+            <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-[10px] font-bold tracking-wider text-amber-700">
+              DEMO
+            </span>
+          )}
+          {demoWorkspace && demoAvailableModules.length > 1 && (
+            <Select
+              value={moduloSlug ?? undefined}
+              onValueChange={(value) => { void handleDemoModuleChange(value); }}
+              disabled={isChanging}
+            >
+              <SelectTrigger className="h-9 w-[160px] max-w-[42vw]" aria-label="Módulo activo da demonstração">
+                <SelectValue placeholder="Módulo" />
+              </SelectTrigger>
+              <SelectContent align="end">
+                {demoAvailableModules.map((item) => (
+                  <SelectItem key={item.slug} value={item.slug}>{item.nome}</SelectItem>
                 ))}
               </SelectContent>
             </Select>

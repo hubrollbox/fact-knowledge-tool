@@ -7,7 +7,8 @@ const ACCOUNTS = [
   { email: "demo.viewer@fkt.test", role: "viewer" },
 ] as const;
 const WORKSPACE_NAME = "FKT Demo Workspace";
-const MODULE = "obras";
+const PRIMARY_MODULE = "obras";
+const DEMO_MODULES = ["obras", "juridico", "canil", "dev", "inspect"] as const;
 const ALLOWED_ORIGINS = new Set([
   "https://fact-knowledge-tool.lovable.app",
   "https://v0-fact-knowledge-tool.vercel.app",
@@ -126,7 +127,7 @@ Deno.serve(async (req: Request) => {
         workspaceId = existingWorkspaces[0].id;
       } else {
         const { data: created, error: createError } = await admin.from("workspaces")
-          .insert({ user_id: owner.id, modulo: MODULE, name: WORKSPACE_NAME })
+          .insert({ user_id: owner.id, modulo: PRIMARY_MODULE, name: WORKSPACE_NAME })
           .select("id").single();
         if (createError) throw createError;
         workspaceId = created.id;
@@ -137,13 +138,18 @@ Deno.serve(async (req: Request) => {
       if (metadataError) throw metadataError;
     }
 
-    const { error: moduleError } = await admin.from("workspace_modules").upsert({
-      workspace_id: workspaceId, module_slug: MODULE, is_active: true, activated_by: owner.id,
-    }, { onConflict: "workspace_id,module_slug" });
-    if (moduleError) throw moduleError;
+    for (const moduleSlug of DEMO_MODULES) {
+      const { error: moduleError } = await admin.from("workspace_modules").upsert({
+        workspace_id: workspaceId,
+        module_slug: moduleSlug,
+        is_active: true,
+        activated_by: owner.id,
+      }, { onConflict: "workspace_id,module_slug" });
+      if (moduleError) throw moduleError;
+    }
 
     const { error: onboardingError } = await admin.from("workspace_module_onboarding").upsert({
-      workspace_id: workspaceId, module_slug: MODULE, status: "in_progress",
+      workspace_id: workspaceId, module_slug: PRIMARY_MODULE, status: "in_progress",
       current_step: "first_record", started_at: new Date().toISOString(),
     }, { onConflict: "workspace_id,module_slug", ignoreDuplicates: true });
     if (onboardingError) throw onboardingError;
@@ -157,7 +163,7 @@ Deno.serve(async (req: Request) => {
       }
 
       const { error: preferenceError } = await admin.from("user_workspace_preferences").upsert({
-        workspace_id: workspaceId, user_id: account.id, active_module_slug: MODULE,
+        workspace_id: workspaceId, user_id: account.id, active_module_slug: PRIMARY_MODULE,
       }, { onConflict: "workspace_id,user_id" });
       if (preferenceError) throw preferenceError;
 
@@ -175,7 +181,8 @@ Deno.serve(async (req: Request) => {
     }
 
     return json({
-      workspace: { id: workspaceId, name: WORKSPACE_NAME, module: MODULE },
+      workspace: { id: workspaceId, name: WORKSPACE_NAME, module: PRIMARY_MODULE },
+      modules: DEMO_MODULES,
       credentials: credentials.map(({ email, role, password }) => ({ email, role, password })),
       warning: "As palavras-passe são apresentadas apenas nesta resposta. Guarda-as num gestor de palavras-passe. As contas ficam confirmadas e não recebem mensagens de email.",
     }, 200, requestOrigin);
