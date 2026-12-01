@@ -28,11 +28,27 @@ Os cinco aliases Works identificados são:
 - `works_budget_import_confirm_rpc` ↔ `add_works_budget_import_confirm_rpc`;
 - `works_budget_approval_notifications` ↔ `add_works_budget_approval_notifications`.
 
-As migrações Inspect de recepção, lotes, abertura, timezone e eventos também têm aliases remotos. Exemplos confirmados:
-- `20261130024000_fkt_inspect_package_openings.sql` → `20261201092351 / fkt_inspect_package_openings`;
-- `20261130027000_fkt_inspect_lot_traceability_search.sql` → `20261201092408 / fkt_inspect_lot_traceability_search`;
-- `20261130033000_fkt_inspect_lot_operation_events.sql` → `20261201092420 / fkt_inspect_lot_operation_events`;
-- `20261201020000_fkt_inspect_establishment_timezone_package_openings.sql` → `20261201092427 / fkt_inspect_establishment_timezone_package_openings`.
+As 15 migrações Inspect abaixo têm aliases remotos com o mesmo nome lógico. A comparação da sequência de tokens SQL, preservando literais e ignorando apenas comentários/espaços, deu **igualdade em 15/15**:
+
+| Ficheiro local | Entrada remota | Tokens SQL |
+|---|---|---:|
+| `20261129120000_fkt_inspect_daily_monitoring.sql` | `20261201092231 / fkt_inspect_daily_monitoring` | 5.010 = 5.010 |
+| `20261129130000_fkt_inspect_cleaning_hygiene.sql` | `20261201092244 / fkt_inspect_cleaning_hygiene` | 4.012 = 4.012 |
+| `20261129182000_fkt_inspect_lifecycle_state_authorization.sql` | `20261201092250 / fkt_inspect_lifecycle_state_authorization` | 2.171 = 2.171 |
+| `20261129183000_fkt_inspect_monitoring_role_revocation.sql` | `20261201092255 / fkt_inspect_monitoring_role_revocation` | 325 = 325 |
+| `20261130020000_fkt_inspect_receiving_foundation.sql` | `20261201092313 / fkt_inspect_receiving_foundation` | 2.155 = 2.155 |
+| `20261130021000_fkt_inspect_receipt_finalization.sql` | `20261201092333 / fkt_inspect_receipt_finalization` | 1.232 = 1.232 |
+| `20261130022000_fkt_inspect_lot_traceability.sql` | `20261201092339 / fkt_inspect_lot_traceability` | 2.827 = 2.827 |
+| `20261130023000_fkt_inspect_lot_operations.sql` | `20261201092345 / fkt_inspect_lot_operations` | 1.442 = 1.442 |
+| `20261130024000_fkt_inspect_package_openings.sql` | `20261201092351 / fkt_inspect_package_openings` | 888 = 888 |
+| `20261130025000_fkt_inspect_historical_read_access.sql` | `20261201092356 / fkt_inspect_historical_read_access` | 481 = 481 |
+| `20261130026000_fkt_inspect_lot_transformation_concurrency.sql` | `20261201092402 / fkt_inspect_lot_transformation_concurrency` | 785 = 785 |
+| `20261130027000_fkt_inspect_lot_traceability_search.sql` | `20261201092408 / fkt_inspect_lot_traceability_search` | 1.333 = 1.333 |
+| `20261130033000_fkt_inspect_lot_operation_events.sql` | `20261201092420 / fkt_inspect_lot_operation_events` | 564 = 564 |
+| `20261201020000_fkt_inspect_establishment_timezone_package_openings.sql` | `20261201092427 / fkt_inspect_establishment_timezone_package_openings` | 1.085 = 1.085 |
+| `20261130210000_add_inspect_operational_faq.sql` | `20261201092534 / add_inspect_operational_faq` | 149 = 149 |
+
+As versões locais sem timestamp remoto exacto não são migrações pendentes: os conteúdos foram aplicados no histórico remoto sob os timestamps acima. Não executar novamente nem usar `migration repair` para substituir esta correspondência.
 
 ## 2. Registos remotos sem nome
 
@@ -100,7 +116,7 @@ A existência de tabelas/funções não equivale a validação funcional em brow
 
 ## 6. Reconstrução e testes locais/CI
 
-No commit `3052c943eea15d3674763378d0b49cffcd0629df`, em 01-12-2026:
+No commit `ee1cd49f812f62d25c845688b1df9535e3bbbbe4`, em 01-12-2026:
 - workflow **CI**: `success`;
 - workflow **Supabase Database Tests**: `success`;
 - o workflow de base de dados reconstrói a BD local com `supabase db reset --local` e executa `supabase test db --local`;
@@ -108,7 +124,7 @@ No commit `3052c943eea15d3674763378d0b49cffcd0629df`, em 01-12-2026:
 - execução Supabase Database Tests: [46642284263](https://github.com/hubrollbox/fact-knowledge-tool/actions/runs/46642284263);
 - todos os passos, incluindo rebuild, verificação de migrações repetíveis, teste de concorrência Inspect e pgTAP, terminaram com `success`.
 
-Estes resultados validam a cadeia versionada em `main` no ambiente local/CI. Não provam que a produção tenha exactamente o mesmo esquema: essa diferença está documentada acima.
+A execução de referência para a reconciliação foi validada no commit `3052c943eea15d3674763378d0b49cffcd0629df`; adicionalmente, a suíte completa voltou a passar na PR #310 (CI `46651230906`, Database Tests `46651231030`, head `e1a54635dcc6be9c731a8deff34315163b8fa4fd`). Estes resultados validam a cadeia versionada em `main` no ambiente local/CI. Não provam que a produção tenha exactamente o mesmo esquema: essa diferença está documentada acima.
 
 ## 7. Decisão operacional
 
