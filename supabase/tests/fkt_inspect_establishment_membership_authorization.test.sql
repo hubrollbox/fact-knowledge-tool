@@ -411,16 +411,22 @@ SELECT is((SELECT count(*)::integer FROM public.inspect_areas),0,
  'Colaborador continua sem acesso operacional depois da reactivação da organização');
 RESET ROLE;
 -- The replacement manager assigns a dedicated Inspect viewer to a
--- different workspace member. The viewer has no active operational role.
+-- different workspace member. Cache fixture IDs before switching to the
+-- viewer so the negative INSERT test cannot silently insert zero rows.
+SELECT set_config('test.inspect_org_id',
+  (SELECT id::text FROM public.inspect_organisations
+   WHERE workspace_id='b1000000-0000-4000-8000-000000000001'), true);
+SELECT set_config('test.inspect_establishment_id',
+  (SELECT id::text FROM public.inspect_establishments
+   WHERE inspect_organisation_id=current_setting('test.inspect_org_id')::uuid), true);
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000005',true);
 SELECT lives_ok(
  $q$ INSERT INTO public.inspect_establishment_memberships
       (inspect_organisation_id,establishment_id,user_id,role)
-    SELECT io.id,e.id,'a1000000-0000-4000-8000-000000000006','viewer'
-    FROM public.inspect_organisations io
-    JOIN public.inspect_establishments e ON e.inspect_organisation_id=io.id
-    WHERE io.workspace_id='b1000000-0000-4000-8000-000000000001' $q$,
+    VALUES(current_setting('test.inspect_org_id')::uuid,
+           current_setting('test.inspect_establishment_id')::uuid,
+           'a1000000-0000-4000-8000-000000000006','viewer') $q$,
  'Active manager can assign a dedicated read-only Inspect viewer');
 RESET ROLE;
 
@@ -439,10 +445,9 @@ SELECT ok(NOT private.inspect_has_active_establishment_role(
  'Inspect viewer is not granted the staff operational role');
 SELECT throws_ok(
  $q$ INSERT INTO public.inspect_areas(inspect_organisation_id,establishment_id,code,name)
-    SELECT io.id,e.id,'VIEWER-BLOCKED','Viewer não pode escrever'
-    FROM public.inspect_organisations io
-    JOIN public.inspect_establishments e ON e.inspect_organisation_id=io.id
-    WHERE io.workspace_id='b1000000-0000-4000-8000-000000000001' $q$,
+    VALUES(current_setting('test.inspect_org_id')::uuid,
+           current_setting('test.inspect_establishment_id')::uuid,
+           'VIEWER-BLOCKED','Viewer não pode escrever') $q$,
  '42501',NULL,'Inspect viewer cannot create operational structure');
 RESET ROLE;
 
