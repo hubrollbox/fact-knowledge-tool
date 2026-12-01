@@ -53,13 +53,19 @@ export function InspectRecordEvidenceList({ recordKind, records }: Props) {
         .order('uploaded_at', { ascending: true });
       if (error) throw error;
       const rows = (data ?? []) as EvidenceRow[];
-      const signed = await Promise.all(rows.map(async row => {
-        const { data: signedData, error: signedError } = await db.storage.from(BUCKET).createSignedUrl(row.storage_path, 3600);
-        if (signedError) throw signedError;
-        return [row.id, signedData.signedUrl] as const;
-      }));
+      const objectUrls: Array<readonly [string, string]> = [];
+      try {
+        for (const row of rows) {
+          const { data: file, error: downloadError } = await db.storage.from(BUCKET).download(row.storage_path);
+          if (downloadError) throw downloadError;
+          objectUrls.push([row.id, URL.createObjectURL(file)]);
+        }
+      } catch (downloadError) {
+        objectUrls.forEach(([, url]) => URL.revokeObjectURL(url));
+        throw downloadError;
+      }
       setEvidence(rows);
-      setUrls(Object.fromEntries(signed));
+      setUrls(Object.fromEntries(objectUrls));
     } catch (error) {
       toast({ title: 'Não foi possível carregar as evidências', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
     } finally {
@@ -68,6 +74,9 @@ export function InspectRecordEvidenceList({ recordKind, records }: Props) {
   }, [ids, idsKey, recordKind]);
 
   useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => () => {
+    Object.values(urls).forEach(url => URL.revokeObjectURL(url));
+  }, [urls]);
 
   const upload = async (recordId: string, file?: File) => {
     if (!file) return;
