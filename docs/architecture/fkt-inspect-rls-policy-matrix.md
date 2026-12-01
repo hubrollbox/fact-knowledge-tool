@@ -409,3 +409,28 @@ O contrato detalhado está em `fkt-inspect-audit-template-contract.md`. Esta mat
 - Testes pgTAP devem cobrir papéis Core sem capacidade Inspect, membership Inspect ausente/terminada, organização suspensa/arquivada, versão fora de draft, tentativas de alteração de colunas protegidas e acesso externo directo.
 
 **Gate:** não criar nem aplicar migração até estar aprovada a matriz de papéis/capacidades para gerir modelos e os testes locais cobrirem as regras acima.
+
+
+## 18. Papéis aprovados para gestão de modelos de auditoria — 01/12/2026
+
+Decisão do responsável pelo produto: apenas Core `owner/admin` podem gerir templates e versões. Core `editor` executa auditorias atribuídas, sem gerir modelos. Core `viewer` tem apenas leitura dentro do âmbito autorizado.
+
+| Operação | Core owner | Core admin | Core editor | Core viewer |
+|---|---:|---:|---:|---:|
+| SELECT de templates/versões | Sim, com membership activa | Sim, com membership activa | Sim, com membership activa | Sim, com membership activa |
+| Criar template/versão draft | Sim | Sim | Não | Não |
+| Editar draft | Sim | Sim | Não | Não |
+| Submeter para revisão | Sim | Sim | Não | Não |
+| Devolver a draft com motivo | Sim | Sim | Não | Não |
+| Publicar/retirar | Sim | Sim | Não | Não |
+| Executar auditoria | Só com atribuição activa | Só com atribuição activa | Só com atribuição activa | Não |
+| Ler conteúdo operacional privado | Só com âmbito/atribuição autorizada | Só com âmbito/atribuição autorizada | Só com âmbito/atribuição autorizada | Só leitura no âmbito autorizado |
+| INSERT/UPDATE/DELETE de conteúdo operacional | Conforme atribuição e operação | Conforme atribuição e operação | Conforme atribuição e operação | Nunca |
+
+Condições cumulativas para gestão editorial: `auth.uid()`, membership Core activa no workspace da organização, papel Core em `owner/admin`, membership Inspect activa e organização Inspect `active`. As decisões de papel e estado são calculadas no servidor/BD; não aceitar claims/payload do cliente como autoridade.
+
+A atribuição de auditoria nunca concede gestão do catálogo. Mesmo owner/admin não recebem acesso automático às notas, medições ou evidências privadas de uma auditoria concreta: o conteúdo operacional continua sujeito a atribuição explícita. Viewer não executa auditorias nem chama RPCs de escrita.
+
+As transições editoriais são transaccionais e auditadas. Não há UPDATE directo de estado, metadados de publicação/hash, nem DELETE. O conteúdo só é editável em `draft`; publicação congela a versão e exige snapshot/hash, actor/data e evento append-only. A organização suspensa/arquivada bloqueia todas as escritas editoriais.
+
+Testes pgTAP devem provar owner/admin autorizados, editor/viewer recusados em gestão de modelos, editor limitado à auditoria atribuída, viewer read-only, owner/admin sem atribuição sem acesso a conteúdo privado e bloqueio por membership/organização inactiva.
