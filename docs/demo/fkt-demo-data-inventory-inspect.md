@@ -828,3 +828,34 @@ Os contadores acima são exactos para as dez tabelas consultadas, não uma afirm
 5. Validar o percurso com as quatro contas e confirmar que nenhuma operação dispara email ou notificação externa.
 
 **Estado:** inventário físico e mapeamento inicial de páginas Inspect registados; seed não implementado nem executado.
+
+
+## 9. Contratos RPC para a construção do seed — verificação de produção, 01-12-2026
+
+As assinaturas e propriedades seguintes foram obtidas do catálogo PostgreSQL de produção. Todas as 16 RPCs têm `search_path = ''`, EXECUTE para `authenticated` e `service_role`, e não têm EXECUTE para `anon`. A coluna de segurança distingue o modo de execução; os grants não provam, por si só, que uma chamada com service role satisfaça as verificações de actor e de função que existem no corpo de cada RPC.
+
+| RPC | Argumentos exactos | Modo | search_path | authenticated | service_role | anon |
+|---|---|---|---|---:|---:|---:|
+| `inspect_approve_publish_haccp_version` | `_version_id uuid` | SECURITY INVOKER | vazio | Sim | Sim | Não |
+| `inspect_correct_cleaning_record` | `_record_id uuid, _result_status text, _products_used text, _dilution_or_method text, _comment text, _reason text` | SECURITY DEFINER | vazio | Sim | Sim | Não |
+| `inspect_correct_monitoring_record` | `_record_id uuid, _observed_value numeric, _observed_text text, _comment text, _reason text` | SECURITY DEFINER | vazio | Sim | Sim | Não |
+| `inspect_create_haccp_plan` | `_organisation_id uuid, _establishment_id uuid, _plan_code text, _title text, _scope_description text` | SECURITY INVOKER | vazio | Sim | Sim | Não |
+| `inspect_create_haccp_version` | `_plan_id uuid, _version_note text` | SECURITY INVOKER | vazio | Sim | Sim | Não |
+| `inspect_finalize_receipt` | `_receipt_id uuid` | SECURITY DEFINER | vazio | Sim | Sim | Não |
+| `inspect_generate_cleaning_tasks` | `_establishment_id uuid, _from timestamp with time zone, _through timestamp with time zone` | SECURITY DEFINER | vazio | Sim | Sim | Não |
+| `inspect_generate_monitoring_tasks` | `_establishment_id uuid, _from timestamp with time zone, _through timestamp with time zone` | SECURITY DEFINER | vazio | Sim | Sim | Não |
+| `inspect_get_lot_traceability` | `_lot_id uuid` | SECURITY DEFINER | vazio | Sim | Sim | Não |
+| `inspect_record_lot_operation` | `_lot_id uuid, _event_type text, _reason text, _quantity numeric, _unit_code text, _reference text` | SECURITY DEFINER | vazio | Sim | Sim | Não |
+| `inspect_record_lot_transformation` | `_output_internal_lot_code text, _output_food_product_id uuid, _performed_at timestamp with time zone, _description text, _inputs jsonb, _output_expiry_date date, _output_quantity numeric, _output_unit_code text, _procedure_reference text, _procedure_version text` | SECURITY DEFINER | vazio | Sim | Sim | Não |
+| `inspect_record_package_opening` | `_lot_id uuid, _opened_at timestamp with time zone, _opened_quantity numeric, _unit_code text, _use_by_date date, _basis_type text, _basis_reference text, _notes text` | SECURITY DEFINER | vazio | Sim | Sim | Não |
+| `inspect_register_supplier_lot` | `_receipt_item_id uuid, _internal_lot_code text, _supplier_lot_code text, _expiry_date date, _quantity numeric, _unit_code text, _notes text` | SECURITY DEFINER | vazio | Sim | Sim | Não |
+| `inspect_submit_cleaning_record` | `_task_id uuid, _result_status text, _products_used text, _dilution_or_method text, _comment text, _performed_at timestamp with time zone, _is_retroactive boolean, _retroactive_reason text` | SECURITY DEFINER | vazio | Sim | Sim | Não |
+| `inspect_submit_haccp_version` | `_version_id uuid` | SECURITY INVOKER | vazio | Sim | Sim | Não |
+| `inspect_submit_monitoring_record` | `_task_id uuid, _observed_value numeric, _observed_text text, _result_override text, _comment text, _observed_at timestamp with time zone, _is_retroactive boolean, _retroactive_reason text` | SECURITY DEFINER | vazio | Sim | Sim | Não |
+
+### Implicações para o seed
+
+- O seed não deve assumir que EXECUTE por `service_role` substitui a identidade do actor exigida pela lógica interna das RPCs.
+- As quatro contas Demo têm de ser provisionadas antes de executar os fluxos que dependem de `auth.uid()` e dos papéis Inspect.
+- Para cada RPC, ainda é necessário testar o fluxo com a conta Demo e o papel adequado; esta tabela não substitui os testes comportamentais.
+- Não executar RPCs nem criar dados na produção durante esta fase de inventário.
