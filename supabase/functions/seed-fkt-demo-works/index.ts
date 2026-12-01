@@ -441,7 +441,7 @@ Deno.serve(async (req: Request) => {
     };
     const activityDefinitions = [
       {
-        title: "Inspecção inicial da frente de fachada — Demo",
+        titulo: "Inspecção inicial da frente de fachada — Demo",
         descricao: "Registo fictício de preparação e levantamento inicial.",
         data_inicio_prevista: dateOffset(-4), data_fim_prevista: dateOffset(-3), duracao_dias: 2,
         responsavel: "Encarregado Demo", responsavel_user_id: editor.id, estado: "concluida",
@@ -449,7 +449,7 @@ Deno.serve(async (req: Request) => {
         acao_id: null, ocorrencia_id: demoOccurrence.id,
       },
       {
-        title: "Reparação da zona afectada — Demo",
+        titulo: "Reparação da zona afectada — Demo",
         descricao: "Actividade de demonstração associada à acção de reparação da fissura.",
         data_inicio_prevista: dateOffset(-2), data_fim_prevista: dateOffset(2), duracao_dias: 5,
         responsavel: "Equipa de fachadas", responsavel_user_id: editor.id, estado: "em_curso",
@@ -457,7 +457,7 @@ Deno.serve(async (req: Request) => {
         acao_id: seed.acoes[0].id, ocorrencia_id: demoOccurrence.id,
       },
       {
-        title: "Verificação final da fachada — Demo",
+        titulo: "Verificação final da fachada — Demo",
         descricao: "Actividade planeada para demonstrar dependências e encerramento.",
         data_inicio_prevista: dateOffset(3), data_fim_prevista: dateOffset(4), duracao_dias: 2,
         responsavel: "Fiscalização Demo", responsavel_user_id: editor.id, estado: "planeada",
@@ -469,10 +469,10 @@ Deno.serve(async (req: Request) => {
     let activitiesAdded = 0;
     for (const activity of activityDefinitions) {
       const result = await insertNatural(ownerActor, "obras_actividades", {
-        workspace_id: workspaceId, obra_id: primaryObra.id, titulo: activity.title,
+        workspace_id: workspaceId, obra_id: primaryObra.id, titulo: activity.titulo,
       }, {
         ...activity, workspace_id: workspaceId, obra_id: primaryObra.id, created_by: owner.id,
-      }, ["descricao","duracao_dias","responsavel","responsavel_user_id","estado","motivo_desvio","acao_id","ocorrencia_id","created_by"]);
+      }, ["titulo","descricao","duracao_dias","responsavel","responsavel_user_id","estado","motivo_desvio","acao_id","ocorrencia_id","created_by"]);
       activityRows.push({ id: String(result.data.id) });
       if (result.added) activitiesAdded++;
     }
