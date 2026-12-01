@@ -142,16 +142,25 @@ function CleaningWorkspace() {
       return data as Row[];
     },
   });
-  const tasksQuery = useQuery({
-    queryKey: ['inspect-cleaning-tasks', establishmentId, user?.id],
-    enabled: !!organisationId && roles.length > 0,
+  const taskGenerationQuery = useQuery({
+    queryKey: ['inspect-cleaning-task-generation', establishmentId],
+    enabled: !!organisationId && canManage,
     queryFn: async () => {
       const from = new Date();
       const through = new Date(from.getTime() + 7 * 86400000);
-      const { error: generateError } = await db.rpc('inspect_generate_cleaning_tasks', {
+      const { data, error } = await db.rpc('inspect_generate_cleaning_tasks', {
         _establishment_id: establishmentId, _from: from.toISOString(), _through: through.toISOString(),
       });
-      if (generateError) throw generateError;
+      if (error) throw error;
+      return data;
+    },
+    refetchInterval: 60000,
+  });
+  const tasksQuery = useQuery({
+    queryKey: ['inspect-cleaning-tasks', establishmentId, user?.id],
+    enabled: !!organisationId && roles.length > 0 && (!canManage || taskGenerationQuery.isSuccess),
+    queryFn: async () => {
+      const through = new Date(Date.now() + 7 * 86400000);
       const { data, error } = await db.from('inspect_cleaning_tasks').select('*')
         .eq('establishment_id', establishmentId)
         .gte('scheduled_for', new Date(Date.now() - 86400000).toISOString())
