@@ -416,20 +416,33 @@ DECLARE
   _version_status text;
   _version_id uuid;
 BEGIN
-  _version_id := CASE WHEN TG_OP = 'DELETE' THEN OLD.template_version_id ELSE NEW.template_version_id END;
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'Secções e critérios não podem ser eliminados directamente'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF TG_OP = 'UPDATE' AND (
+    NEW.id IS DISTINCT FROM OLD.id
+    OR NEW.inspect_organisation_id IS DISTINCT FROM OLD.inspect_organisation_id
+    OR NEW.template_version_id IS DISTINCT FROM OLD.template_version_id
+    OR NEW.created_at IS DISTINCT FROM OLD.created_at
+    OR NEW.created_by IS DISTINCT FROM OLD.created_by
+  ) THEN
+    RAISE EXCEPTION 'A identidade e a versão-pai do conteúdo são imutáveis'
+      USING ERRCODE = 'check_violation';
+  END IF;
+
+  _version_id := NEW.template_version_id;
   SELECT v.status INTO _version_status
   FROM public.inspect_audit_template_versions v
   WHERE v.id = _version_id
-    AND v.inspect_organisation_id = CASE WHEN TG_OP = 'DELETE' THEN OLD.inspect_organisation_id ELSE NEW.inspect_organisation_id END;
+    AND v.inspect_organisation_id = NEW.inspect_organisation_id;
 
   IF _version_status IS DISTINCT FROM 'draft' THEN
     RAISE EXCEPTION 'Só é possível alterar secções e critérios de uma versão em rascunho'
       USING ERRCODE = 'check_violation';
   END IF;
 
-  IF TG_OP = 'DELETE' THEN
-    RETURN OLD;
-  END IF;
   RETURN NEW;
 END;
 $function$;
@@ -554,6 +567,14 @@ BEGIN
   IF _version.status <> 'draft' THEN
     RAISE EXCEPTION 'Só é possível submeter uma versão em rascunho' USING ERRCODE = 'check_violation';
   END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.inspect_audit_templates t
+    WHERE t.id = _version.template_id
+      AND t.inspect_organisation_id = _version.inspect_organisation_id
+      AND t.status = 'active'
+  ) THEN
+    RAISE EXCEPTION 'O modelo está arquivado e não pode ser submetido' USING ERRCODE = 'check_violation';
+  END IF;
   IF NOT EXISTS (SELECT 1 FROM public.inspect_audit_sections s WHERE s.template_version_id = _version_id) THEN
     RAISE EXCEPTION 'A versão tem de conter pelo menos uma secção' USING ERRCODE = 'check_violation';
   END IF;
@@ -659,6 +680,14 @@ BEGIN
   END IF;
   IF _version.status <> 'in_review' THEN
     RAISE EXCEPTION 'Só é possível publicar uma versão em revisão' USING ERRCODE = 'check_violation';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.inspect_audit_templates t
+    WHERE t.id = _version.template_id
+      AND t.inspect_organisation_id = _version.inspect_organisation_id
+      AND t.status = 'active'
+  ) THEN
+    RAISE EXCEPTION 'O modelo está arquivado e não pode ser publicado' USING ERRCODE = 'check_violation';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM public.inspect_audit_sections s WHERE s.template_version_id = _version_id)
     OR NOT EXISTS (SELECT 1 FROM public.inspect_audit_criteria c WHERE c.template_version_id = _version_id) THEN
