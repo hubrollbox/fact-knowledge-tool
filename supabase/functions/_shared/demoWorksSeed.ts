@@ -221,18 +221,31 @@ export function buildWorksDemoSeed(
 }
 
 
+export type DemoRelationRow = {
+  id: string;
+  workspace_id: string;
+  obra_id?: string | null;
+  visita_id?: string | null;
+  ocorrencia_id?: string | null;
+};
+
+const DEMO_RELATION_KEYS = ["obra_id", "visita_id", "ocorrencia_id"] as const;
+
 export function hasExpectedDemoRelations(
-  expectedRows: Array<{ id: string; workspace_id: string; obra_id?: string }>,
-  actualRows: Array<{ id: string; workspace_id: string; obra_id?: string }>,
+  expectedRows: DemoRelationRow[],
+  actualRows: DemoRelationRow[],
+  requireAll = true,
 ): boolean {
-  if (actualRows.length !== expectedRows.length) return false;
-  const actualById = new Map(actualRows.map((row) => [row.id, row]));
-  return expectedRows.every((expected) => {
-    const actual = actualById.get(expected.id);
-    return Boolean(
-      actual &&
-      actual.workspace_id === expected.workspace_id &&
-      (!expected.obra_id || actual.obra_id === expected.obra_id)
+  if (requireAll && actualRows.length !== expectedRows.length) return false;
+  if (actualRows.length > expectedRows.length) return false;
+  const expectedById = new Map(expectedRows.map((row) => [row.id, row]));
+  const validActualRows = actualRows.every((actual) => {
+    const expected = expectedById.get(actual.id);
+    if (!expected || actual.workspace_id !== expected.workspace_id) return false;
+    return DEMO_RELATION_KEYS.every((key) =>
+      !Object.prototype.hasOwnProperty.call(expected, key) ||
+      actual[key] === expected[key]
     );
   });
+  return validActualRows && (!requireAll || actualRows.length === expectedRows.length);
 }
