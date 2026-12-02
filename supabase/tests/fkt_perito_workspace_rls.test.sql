@@ -1,4 +1,4 @@
--- FKT Perito phase 4: workspace-scoped API access and role isolation.
+-- FKT Perito phase 4: workspace-scoped read access and deny-by-default writes.
 -- Run with: supabase test db --local
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
@@ -7,7 +7,8 @@ BEGIN;
 SELECT plan(15);
 
 SELECT ok(
-  (SELECT bool_and(relrowsecurity) FROM pg_class
+  (SELECT count(*) = 11 AND bool_and(relrowsecurity)
+   FROM pg_class
    WHERE oid IN (
      'public.perito_cases'::regclass,
      'public.perito_properties'::regclass,
@@ -21,38 +22,32 @@ SELECT ok(
      'public.perito_reports'::regclass,
      'public.perito_report_versions'::regclass
    )),
-  'RLS remains enabled on all eleven Perito tables'
+  'RLS is enabled on all eleven Perito tables'
 );
 
-SELECT ok(
-  NOT EXISTS (
-    SELECT 1 FROM unnest(ARRAY[
-      'perito_cases','perito_properties','perito_case_properties','perito_inspections',
-      'perito_inspection_areas','perito_observations','perito_evidence','perito_measurements',
-      'perito_analysis_entries','perito_reports','perito_report_versions'
-    ]) AS t(name)
-    WHERE has_table_privilege('anon', format('public.%I', name), 'SELECT')
-       OR has_table_privilege('anon', format('public.%I', name), 'INSERT')
-       OR has_table_privilege('anon', format('public.%I', name), 'UPDATE')
-       OR has_table_privilege('anon', format('public.%I', name), 'DELETE')
-  ),
-  'anon has no privileges on Perito tables'
-);
+SELECT ok(NOT EXISTS (
+  SELECT 1 FROM unnest(ARRAY[
+    'perito_cases','perito_properties','perito_case_properties','perito_inspections',
+    'perito_inspection_areas','perito_observations','perito_evidence','perito_measurements',
+    'perito_analysis_entries','perito_reports','perito_report_versions'
+  ]) AS t(name)
+  WHERE has_table_privilege('anon', format('public.%I', name), 'SELECT')
+     OR has_table_privilege('anon', format('public.%I', name), 'INSERT')
+     OR has_table_privilege('anon', format('public.%I', name), 'UPDATE')
+     OR has_table_privilege('anon', format('public.%I', name), 'DELETE')
+), 'anon has no Perito table privileges');
 
-SELECT ok(
-  NOT EXISTS (
-    SELECT 1 FROM unnest(ARRAY[
-      'perito_cases','perito_properties','perito_case_properties','perito_inspections',
-      'perito_inspection_areas','perito_observations','perito_evidence','perito_measurements',
-      'perito_analysis_entries','perito_reports','perito_report_versions'
-    ]) AS t(name)
-    WHERE NOT has_table_privilege('authenticated', format('public.%I', name), 'SELECT')
-       OR NOT has_table_privilege('authenticated', format('public.%I', name), 'INSERT')
-       OR NOT has_table_privilege('authenticated', format('public.%I', name), 'UPDATE')
-       OR has_table_privilege('authenticated', format('public.%I', name), 'DELETE')
-  ),
-  'authenticated has SELECT/INSERT/UPDATE but no DELETE on all Perito tables'
-);
+SELECT ok(NOT EXISTS (
+  SELECT 1 FROM unnest(ARRAY[
+    'perito_cases','perito_properties','perito_case_properties','perito_inspections',
+    'perito_inspection_areas','perito_observations','perito_evidence','perito_measurements',
+    'perito_analysis_entries','perito_reports','perito_report_versions'
+  ]) AS t(name)
+  WHERE NOT has_table_privilege('authenticated', format('public.%I', name), 'SELECT')
+     OR has_table_privilege('authenticated', format('public.%I', name), 'INSERT')
+     OR has_table_privilege('authenticated', format('public.%I', name), 'UPDATE')
+     OR has_table_privilege('authenticated', format('public.%I', name), 'DELETE')
+), 'authenticated has SELECT only on all Perito tables');
 
 SELECT is(
   (SELECT count(*)::integer FROM pg_policies
@@ -62,19 +57,18 @@ SELECT is(
        'perito_inspection_areas','perito_observations','perito_evidence','perito_measurements',
        'perito_analysis_entries','perito_reports','perito_report_versions'
      )
-     AND policyname LIKE '%_workspace_%'),
-  33,
-  'Each Perito table has SELECT, INSERT and UPDATE workspace policies'
+     AND policyname LIKE '%_workspace_select'),
+  11,
+  'Each Perito table has one workspace SELECT policy'
 );
 
-SELECT ok(
-  NOT EXISTS (
-    SELECT 1 FROM pg_policies
-    WHERE schemaname='public'
-      AND tablename LIKE 'perito_%'
-      AND cmd='DELETE'
-  ),
-  'No Perito table exposes a DELETE policy'
+SELECT is(
+  (SELECT count(*)::integer FROM pg_policies
+   WHERE schemaname='public'
+     AND tablename LIKE 'perito_%'
+     AND cmd IN ('INSERT','UPDATE','DELETE')),
+  0,
+  'No Perito write or delete policies exist'
 );
 
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
@@ -96,72 +90,61 @@ VALUES
  ('b6400000-0000-4000-8000-000000000001','a6400000-0000-4000-8000-000000000004','editor'),
  ('b6400000-0000-4000-8000-000000000001','a6400000-0000-4000-8000-000000000005','viewer');
 
+-- Seed as the migration-test owner; API roles below are read-only.
+INSERT INTO public.perito_cases (workspace_id,reference,title,created_by)
+VALUES
+ ('b6400000-0000-4000-8000-000000000001','A-001','Processo A','a6400000-0000-4000-8000-000000000001'),
+ ('b6400000-0000-4000-8000-000000000002','B-001','Processo B','a6400000-0000-4000-8000-000000000002');
+
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a6400000-0000-4000-8000-000000000001',true);
-SELECT lives_ok(
- $test$INSERT INTO public.perito_cases (workspace_id,reference,title)
- VALUES ('b6400000-0000-4000-8000-000000000001','A-001','Processo A')$test$,
- 'Owner creates a case in own workspace'
-);
+SELECT is((SELECT count(*)::integer FROM public.perito_cases WHERE reference='A-001'),1,
+ 'Owner reads own workspace case');
 
-RESET ROLE;
-SELECT set_config('test.perito_case_a',
- (SELECT id::text FROM public.perito_cases WHERE reference='A-001'), true);
-SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a6400000-0000-4000-8000-000000000002',true);
-SELECT lives_ok(
- $test$INSERT INTO public.perito_cases (workspace_id,reference,title)
- VALUES ('b6400000-0000-4000-8000-000000000002','B-001','Processo B')$test$,
- 'Owner B creates a case in own workspace'
-);
-SELECT is(
- (SELECT count(*)::integer FROM public.perito_cases WHERE reference='A-001'),
- 0,
- 'Owner B cannot read workspace A case'
-);
+SELECT is((SELECT count(*)::integer FROM public.perito_cases WHERE reference='A-001'),0,
+ 'Owner B cannot read workspace A case');
+
+SELECT set_config('request.jwt.claim.sub','a6400000-0000-4000-8000-000000000003',true);
+SELECT is((SELECT count(*)::integer FROM public.perito_cases WHERE reference='A-001'),1,
+ 'Workspace admin reads case');
+
+SELECT set_config('request.jwt.claim.sub','a6400000-0000-4000-8000-000000000004',true);
+SELECT is((SELECT count(*)::integer FROM public.perito_cases WHERE reference='A-001'),1,
+ 'Workspace editor reads case');
+
+SELECT set_config('request.jwt.claim.sub','a6400000-0000-4000-8000-000000000005',true);
+SELECT is((SELECT count(*)::integer FROM public.perito_cases WHERE reference='A-001'),1,
+ 'Workspace viewer reads case');
+
 SELECT throws_ok(
  $test$INSERT INTO public.perito_cases (workspace_id,reference,title)
- VALUES ('b6400000-0000-4000-8000-000000000001','B-002','Tentativa cruzada')$test$,
- '42501', NULL,
- 'Owner B cannot insert into workspace A'
+ VALUES ('b6400000-0000-4000-8000-000000000001','V-001','Tentativa viewer')$test$,
+ '42501', NULL, 'Viewer cannot insert a Perito case'
+);
+
+SELECT throws_ok(
+ $test$UPDATE public.perito_cases SET title='Alteração indevida' WHERE reference='A-001'$test$,
+ '42501', NULL, 'Viewer cannot update a Perito case'
 );
 
 SELECT set_config('request.jwt.claim.sub','a6400000-0000-4000-8000-000000000003',true);
-SELECT is(
- (SELECT count(*)::integer FROM public.perito_cases WHERE reference='A-001'),
- 1,
- 'Workspace admin can read case'
+SELECT throws_ok(
+ $test$INSERT INTO public.perito_cases (workspace_id,reference,title)
+ VALUES ('b6400000-0000-4000-8000-000000000001','ADM-001','Tentativa admin')$test$,
+ '42501', NULL, 'Admin cannot bypass the closed write path'
 );
 
 SELECT set_config('request.jwt.claim.sub','a6400000-0000-4000-8000-000000000004',true);
-SELECT lives_ok(
- $test$INSERT INTO public.perito_cases (workspace_id,reference,title)
- VALUES ('b6400000-0000-4000-8000-000000000001','A-002','Processo do editor')$test$,
- 'Editor can create a case'
-);
-UPDATE public.perito_cases SET title='Processo A revisto' WHERE reference='A-001';
-SELECT is(
- (SELECT title FROM public.perito_cases WHERE reference='A-001'),
- 'Processo A revisto',
- 'Editor can update a case in own workspace'
+SELECT throws_ok(
+ $test$UPDATE public.perito_cases SET title='Alteração editor' WHERE reference='A-001'$test$,
+ '42501', NULL, 'Editor cannot bypass the closed write path'
 );
 
-SELECT set_config('request.jwt.claim.sub','a6400000-0000-4000-8000-000000000005',true);
-SELECT is(
- (SELECT count(*)::integer FROM public.perito_cases WHERE reference='A-001'),
- 1,
- 'Viewer can read cases in own workspace'
-);
-WITH changed AS (
- UPDATE public.perito_cases SET title='Alteração indevida' WHERE reference='A-001'
- RETURNING id
-)
-SELECT is((SELECT count(*)::integer FROM changed),0,'Viewer cannot update cases');
+SELECT set_config('request.jwt.claim.sub','a6400000-0000-4000-8000-000000000001',true);
 SELECT throws_ok(
- $test$INSERT INTO public.perito_cases (workspace_id,reference,title)
- VALUES ('b6400000-0000-4000-8000-000000000001','A-003','Caso proibido')$test$,
- '42501', NULL,
- 'Viewer cannot create cases'
+ $test$UPDATE public.perito_cases SET created_by='a6400000-0000-4000-8000-000000000002' WHERE reference='A-001'$test$,
+ '42501', NULL, 'Owner cannot spoof authorship through direct table update'
 );
 
 SELECT * FROM finish();
