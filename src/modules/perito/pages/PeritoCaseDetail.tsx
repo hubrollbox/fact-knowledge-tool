@@ -9,12 +9,17 @@ import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { QueryState } from '@/components/common/QueryState';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 
 type CaseRecord = { id: string; reference: string; title: string; status: string; scope: string | null; received_at: string | null; due_at: string | null; created_at: string };
 type Inspection = { id: string; status: string; scheduled_at: string | null; performed_at: string | null; methodology: string | null; limitations: string | null; created_at: string };
+type PropertyRecord = { id: string; address: string; locality: string | null; postal_code: string | null; property_type: string };
+type CaseProperty = { id: string; property_id: string; is_primary: boolean };
+type Participant = { id: string; display_name: string; participant_role: string; organisation: string | null; email: string | null; phone: string | null; notes: string | null; created_at: string };
 
 const inspectionLabels: Record<string, string> = { planned: 'Planeada', in_progress: 'Em curso', completed: 'Concluída', cancelled: 'Cancelada' };
 
@@ -26,6 +31,17 @@ export function PeritoCaseDetail() {
   const [showNewInspection, setShowNewInspection] = useState(false);
   const [methodology, setMethodology] = useState('');
   const [limitations, setLimitations] = useState('');
+  const [propertyAddress, setPropertyAddress] = useState('');
+  const [propertyPostalCode, setPropertyPostalCode] = useState('');
+  const [propertyLocality, setPropertyLocality] = useState('');
+  const [propertyType, setPropertyType] = useState('unknown');
+  const [selectedPropertyId, setSelectedPropertyId] = useState('');
+  const [participantName, setParticipantName] = useState('');
+  const [participantRole, setParticipantRole] = useState('');
+  const [participantOrganisation, setParticipantOrganisation] = useState('');
+  const [participantEmail, setParticipantEmail] = useState('');
+  const [participantPhone, setParticipantPhone] = useState('');
+  const [participantNotes, setParticipantNotes] = useState('');
 
   const caseQuery = useQuery({
     queryKey: ['perito-case', workspace?.id, id],
@@ -37,6 +53,63 @@ export function PeritoCaseDetail() {
       if (error) throw error;
       return data as CaseRecord | null;
     },
+  });
+
+  const propertiesQuery = useQuery({
+    queryKey: ['perito-properties', workspace?.id],
+    enabled: !!workspace?.id,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from('perito_properties').select('id, address, locality, postal_code, property_type').eq('workspace_id', workspace!.id).order('address');
+      if (error) throw error;
+      return (data ?? []) as PropertyRecord[];
+    },
+  });
+  const casePropertiesQuery = useQuery({
+    queryKey: ['perito-case-properties', workspace?.id, id],
+    enabled: !!workspace?.id && !!id,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from('perito_case_properties').select('id, property_id, is_primary').eq('workspace_id', workspace!.id).eq('case_id', id!);
+      if (error) throw error;
+      return (data ?? []) as CaseProperty[];
+    },
+  });
+  const participantsQuery = useQuery({
+    queryKey: ['perito-case-participants', workspace?.id, id],
+    enabled: !!workspace?.id && !!id,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from('perito_case_participants').select('id, display_name, participant_role, organisation, email, phone, notes, created_at').eq('workspace_id', workspace!.id).eq('case_id', id!).order('created_at');
+      if (error) throw error;
+      return (data ?? []) as Participant[];
+    },
+  });
+  const linkProperty = useMutation({
+    mutationFn: async () => {
+      if (!workspace?.id || !id || !selectedPropertyId) throw new Error('Seleccione um imóvel.');
+      const { error } = await (supabase as any).rpc('perito_link_case_property', { _workspace_id: workspace.id, _case_id: id, _property_id: selectedPropertyId, _is_primary: (casePropertiesQuery.data?.length ?? 0) === 0 });
+      if (error) throw error;
+    },
+    onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: ['perito-case-properties', workspace?.id, id] }); setSelectedPropertyId(''); toast.success('Imóvel associado ao processo.'); },
+    onError: (error: Error) => toast.error(error.message || 'Não foi possível associar o imóvel.'),
+  });
+  const createAndLinkProperty = useMutation({
+    mutationFn: async () => {
+      if (!workspace?.id || !id) throw new Error('Processo ou workspace não seleccionado.');
+      const { data: propertyId, error: createError } = await (supabase as any).rpc('perito_create_property', { _workspace_id: workspace.id, _address: propertyAddress.trim(), _postal_code: propertyPostalCode.trim() || null, _locality: propertyLocality.trim() || null, _property_type: propertyType, _description: null });
+      if (createError) throw createError;
+      const { error: linkError } = await (supabase as any).rpc('perito_link_case_property', { _workspace_id: workspace.id, _case_id: id, _property_id: propertyId, _is_primary: (casePropertiesQuery.data?.length ?? 0) === 0 });
+      if (linkError) throw new Error(`O imóvel foi criado, mas não ficou associado ao processo: ${linkError.message}`);
+    },
+    onSuccess: async () => { await Promise.all([queryClient.invalidateQueries({ queryKey: ['perito-properties', workspace?.id] }), queryClient.invalidateQueries({ queryKey: ['perito-case-properties', workspace?.id, id] })]); setPropertyAddress(''); setPropertyPostalCode(''); setPropertyLocality(''); setPropertyType('unknown'); toast.success('Imóvel criado e associado ao processo.'); },
+    onError: (error: Error) => toast.error(error.message || 'Não foi possível criar e associar o imóvel.'),
+  });
+  const addParticipant = useMutation({
+    mutationFn: async () => {
+      if (!workspace?.id || !id) throw new Error('Processo ou workspace não seleccionado.');
+      const { error } = await (supabase as any).rpc('perito_add_case_participant', { _workspace_id: workspace.id, _case_id: id, _display_name: participantName.trim(), _participant_role: participantRole.trim(), _organisation: participantOrganisation.trim() || null, _email: participantEmail.trim() || null, _phone: participantPhone.trim() || null, _notes: participantNotes.trim() || null });
+      if (error) throw error;
+    },
+    onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: ['perito-case-participants', workspace?.id, id] }); setParticipantName(''); setParticipantRole(''); setParticipantOrganisation(''); setParticipantEmail(''); setParticipantPhone(''); setParticipantNotes(''); toast.success('Interveniente registado.'); },
+    onError: (error: Error) => toast.error(error.message || 'Não foi possível registar o interveniente.'),
   });
 
   const inspectionsQuery = useQuery({
@@ -97,6 +170,19 @@ export function PeritoCaseDetail() {
           <div className="sm:col-span-2"><p className="text-xs text-muted-foreground">Âmbito</p><p className="whitespace-pre-wrap text-sm">{record.scope || 'Não especificado.'}</p></div>
         </CardContent>
       </Card>
+
+      <section className="space-y-3">
+        <div><h2 className="text-lg font-semibold">Imóveis associados</h2><p className="text-sm text-muted-foreground">Identifique os imóveis abrangidos por este processo.</p></div>
+        {casePropertiesQuery.isLoading ? <QueryState loading skeletonRows={1}>{null}</QueryState> : casePropertiesQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os imóveis associados.</p> : <div className="space-y-2">{(casePropertiesQuery.data ?? []).map((link) => { const property = (propertiesQuery.data ?? []).find((item) => item.id === link.property_id); return <Card key={link.id}><CardContent className="flex flex-wrap items-center justify-between gap-2 py-3"><div><p className="font-medium">{property?.address ?? 'Imóvel sem dados disponíveis'}</p><p className="text-xs text-muted-foreground">{[property?.postal_code, property?.locality, property?.property_type].filter(Boolean).join(' · ')}</p></div>{link.is_primary && <Badge variant="secondary">Principal</Badge>}</CardContent></Card>; })}{!casePropertiesQuery.data?.length && <p className="text-sm text-muted-foreground">Ainda não há imóveis associados.</p>}</div>}
+        {canWrite && <Card><CardHeader><CardTitle className="text-base">Associar imóvel existente</CardTitle></CardHeader><CardContent className="flex flex-wrap gap-2"><Select value={selectedPropertyId} onValueChange={setSelectedPropertyId}><SelectTrigger className="min-w-[220px] flex-1"><SelectValue placeholder="Seleccionar imóvel" /></SelectTrigger><SelectContent>{(propertiesQuery.data ?? []).filter((property) => !(casePropertiesQuery.data ?? []).some((link) => link.property_id === property.id)).map((property) => <SelectItem key={property.id} value={property.id}>{property.address}{property.locality ? ` — ${property.locality}` : ''}</SelectItem>)}</SelectContent></Select><Button onClick={() => linkProperty.mutate()} disabled={linkProperty.isPending || !selectedPropertyId}>{linkProperty.isPending ? 'A associar…' : 'Associar'}</Button></CardContent></Card>}
+        {canWrite && <Card><CardHeader><CardTitle className="text-base">Registar novo imóvel neste processo</CardTitle></CardHeader><CardContent className="grid gap-3 sm:grid-cols-2"><Input aria-label="Morada do imóvel" placeholder="Morada completa" value={propertyAddress} onChange={(e) => setPropertyAddress(e.target.value)} maxLength={300} /><Input aria-label="Localidade do imóvel" placeholder="Localidade" value={propertyLocality} onChange={(e) => setPropertyLocality(e.target.value)} maxLength={160} /><Input aria-label="Código postal do imóvel" placeholder="Código postal" value={propertyPostalCode} onChange={(e) => setPropertyPostalCode(e.target.value)} maxLength={20} /><Select value={propertyType} onValueChange={setPropertyType}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="unknown">Por classificar</SelectItem><SelectItem value="residential">Residencial</SelectItem><SelectItem value="commercial">Comercial</SelectItem><SelectItem value="industrial">Industrial</SelectItem><SelectItem value="mixed">Misto</SelectItem><SelectItem value="land">Terreno</SelectItem><SelectItem value="other">Outro</SelectItem></SelectContent></Select><div className="sm:col-span-2"><Button onClick={() => createAndLinkProperty.mutate()} disabled={createAndLinkProperty.isPending || propertyAddress.trim().length < 3}>{createAndLinkProperty.isPending ? 'A criar…' : 'Criar e associar imóvel'}</Button></div></CardContent></Card>}
+      </section>
+
+      <section className="space-y-3">
+        <div><h2 className="text-lg font-semibold">Intervenientes</h2><p className="text-sm text-muted-foreground">Pessoas e entidades relacionadas com o processo. Estes registos não concedem acesso à plataforma.</p></div>
+        {participantsQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> : participantsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os intervenientes.</p> : !participantsQuery.data?.length ? <p className="text-sm text-muted-foreground">Ainda não existem intervenientes registados.</p> : <div className="grid gap-2 sm:grid-cols-2">{participantsQuery.data.map((person) => <Card key={person.id}><CardContent className="space-y-1 py-3"><p className="font-medium">{person.display_name}</p><Badge variant="outline">{person.participant_role}</Badge>{person.organisation && <p className="text-sm">{person.organisation}</p>}{person.email && <p className="text-sm text-muted-foreground">{person.email}</p>}{person.phone && <p className="text-sm text-muted-foreground">{person.phone}</p>}{person.notes && <p className="whitespace-pre-wrap pt-1 text-xs text-muted-foreground">{person.notes}</p>}</CardContent></Card>)}</div>}
+        {canWrite && <Card><CardHeader><CardTitle className="text-base">Adicionar interveniente</CardTitle></CardHeader><CardContent className="grid gap-3 sm:grid-cols-2"><Input aria-label="Nome do interveniente" placeholder="Nome / denominação" value={participantName} onChange={(e) => setParticipantName(e.target.value)} maxLength={200} /><Input aria-label="Qualidade no processo" placeholder="Qualidade (ex.: perito, cliente, proprietário)" value={participantRole} onChange={(e) => setParticipantRole(e.target.value)} maxLength={100} /><Input aria-label="Organização" placeholder="Organização (opcional)" value={participantOrganisation} onChange={(e) => setParticipantOrganisation(e.target.value)} maxLength={200} /><Input aria-label="Email" placeholder="Email (opcional)" type="email" value={participantEmail} onChange={(e) => setParticipantEmail(e.target.value)} maxLength={254} /><Input aria-label="Telefone" placeholder="Telefone (opcional)" value={participantPhone} onChange={(e) => setParticipantPhone(e.target.value)} maxLength={40} /><Input aria-label="Notas" placeholder="Notas (opcional)" value={participantNotes} onChange={(e) => setParticipantNotes(e.target.value)} maxLength={3000} /><div className="sm:col-span-2"><Button onClick={() => addParticipant.mutate()} disabled={addParticipant.isPending || participantName.trim().length < 2 || participantRole.trim().length < 2}>{addParticipant.isPending ? 'A guardar…' : 'Registar interveniente'}</Button></div></CardContent></Card>}
+      </section>
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
