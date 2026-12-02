@@ -22,9 +22,12 @@ SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.perito_report_v
 
 SELECT ok(
   NOT has_table_privilege('anon', 'public.perito_observations', 'SELECT')
-  AND NOT has_table_privilege('authenticated', 'public.perito_observations', 'SELECT')
+  AND has_table_privilege('authenticated', 'public.perito_observations', 'SELECT')
+  AND NOT has_table_privilege('authenticated', 'public.perito_observations', 'INSERT')
+  AND NOT has_table_privilege('authenticated', 'public.perito_observations', 'UPDATE')
+  AND NOT has_table_privilege('authenticated', 'public.perito_observations', 'DELETE')
   AND NOT has_table_privilege('authenticated', 'public.perito_report_versions', 'INSERT'),
-  'API roles have no access before the permission phase'
+  'Authenticated users have read-only observation access and anon has no access'
 );
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='public.perito_observations'::regclass
