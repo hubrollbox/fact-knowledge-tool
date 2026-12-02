@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(10);
+SELECT plan(11);
 
 SELECT ok(
   EXISTS (
@@ -77,9 +77,9 @@ SELECT lives_ok(
 );
 
 SELECT is(
- (SELECT count(*)::integer FROM public.workspace_modules
+ (SELECT count(*)::integer FROM public.fkt_global_admin_perito_workspaces()
   WHERE workspace_id='b6600000-0000-4000-8000-000000000001'
-    AND module_slug='perito' AND is_active),
+    AND perito_active),
  1,
  'Activation creates exactly one active workspace module'
 );
