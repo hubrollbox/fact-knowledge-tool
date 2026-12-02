@@ -316,3 +316,26 @@ A interface da vistoria permite consultar e criar medições e registos de anál
 **Limitações:** não há catálogo normalizado de parâmetros/unidades, calibração de instrumentos, validação de intervalos de referência, edição/remoção ou assinatura técnica. A aplicação não valida se o método ou instrumento é adequado ao ensaio. Hipóteses e conclusões continuam a ser declarações do técnico, não inferências automáticas do sistema.
 
 **Validação pendente:** teste pgTAP criado para existência das RPCs, privilégios, SECURITY DEFINER/INVOKER, search_path e restrições de escrita directa. Testes não executados; build/lint/browser tests também pendentes. Sem migração remota, deploy ou activação.
+
+
+## 20. Imóveis e intervenientes do processo — Fase 12 (02/12/2026)
+
+A página de detalhe do processo passa a apresentar os imóveis associados e os intervenientes identificados.
+
+**Imóveis**
+- Reutiliza `perito_properties` e `perito_case_properties` da fundação.
+- Permite associar um imóvel já registado no workspace.
+- Permite criar um imóvel e associá-lo ao processo numa única RPC/transacção.
+- O primeiro imóvel associado é marcado como principal quando ainda não existe outro principal.
+- As relações mantêm chaves compostas com `workspace_id`.
+
+**Intervenientes**
+- Nova tabela `perito_case_participants`, ligada ao processo e ao workspace.
+- Guarda nome/denominação, qualidade no processo, organização, email, telefone e notas opcionais.
+- Os intervenientes são registos de contexto do processo; não são utilizadores, membros nem permissões de acesso à plataforma.
+- SELECT limitado a membros do workspace; sem INSERT/UPDATE/DELETE directos.
+- Criação por RPC controlada, com verificação de sessão, escrita no workspace, módulo activo e processo no mesmo workspace. A autoria é definida no servidor.
+
+**Minimização de dados:** email e telefone são opcionais. Não devem ser recolhidos dados pessoais que não sejam necessários ao processo. A fase ainda não define prazos de conservação, direitos de acesso/correcção ou eliminação; esses aspectos exigem política de retenção e auditoria antes de produção.
+
+**Validação pendente:** teste pgTAP cobre RLS, privilégios, policy workspace, RPC de intervenientes e RPC atómica de imóvel. Não executado. Build, lint e testes de browser também pendentes. Sem migração remota, deploy ou activação.
