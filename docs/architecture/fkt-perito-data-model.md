@@ -291,3 +291,28 @@ A Fase 10 prepara armazenamento privado de fotografias e documentos associados a
 **Limites e riscos residuais:** o MIME é validado pelo valor declarado no upload e pelas regras do bucket; não existe ainda análise do conteúdo binário/antimalware. Se o upload terminar mas o registo RPC falhar, pode ficar um objecto órfão privado, sem ligação visível na aplicação; é necessária rotina administrativa de reconciliação/limpeza antes de produção. Não existe eliminação, substituição ou rotação de evidências.
 
 **Validação pendente:** teste pgTAP criado para bucket, MIME, limite, grants, RPC, políticas Storage e estrutura do caminho. Ainda não foi executado; build/lint/browser tests também pendentes. A migração não foi aplicada à base remota e o módulo não foi activado.
+
+
+## 19. Medições e análise técnica — Fase 11 (02/12/2026)
+
+A Fase 11 acrescenta registos técnicos ligados a uma observação concreta.
+
+**Medições**
+- Parâmetro medido, valor numérico e unidade.
+- Método e instrumento opcionais.
+- Data/hora da medição.
+- Autoria definida no servidor.
+
+**Análise técnica**
+- Tipos separados: hipótese, análise, conclusão e recomendação.
+- Conteúdo obrigatório, fundamento e limitações opcionais.
+- Autoria definida no servidor.
+- Cada registo fica ligado à observação no mesmo workspace.
+
+As operações são realizadas por RPCs públicas `SECURITY INVOKER` e funções privadas `SECURITY DEFINER`, com `search_path` vazio, validação de escrita no workspace, módulo activo e pertença da observação. Não há INSERT directo para authenticated.
+
+A interface da vistoria permite consultar e criar medições e registos de análise por observação.
+
+**Limitações:** não há catálogo normalizado de parâmetros/unidades, calibração de instrumentos, validação de intervalos de referência, edição/remoção ou assinatura técnica. A aplicação não valida se o método ou instrumento é adequado ao ensaio. Hipóteses e conclusões continuam a ser declarações do técnico, não inferências automáticas do sistema.
+
+**Validação pendente:** teste pgTAP criado para existência das RPCs, privilégios, SECURITY DEFINER/INVOKER, search_path e restrições de escrita directa. Testes não executados; build/lint/browser tests também pendentes. Sem migração remota, deploy ou activação.
