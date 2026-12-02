@@ -90,6 +90,12 @@ RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
 AS $function$
 BEGIN
  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Sessão obrigatória' USING ERRCODE='42501'; END IF;
+ IF TG_OP='UPDATE'
+   AND NEW.result_status IS NOT DISTINCT FROM OLD.result_status
+   AND NEW.observation IS NOT DISTINCT FROM OLD.observation
+   AND NEW.justification IS NOT DISTINCT FROM OLD.justification THEN
+   RETURN NEW;
+ END IF;
  INSERT INTO public.inspect_audit_result_events(inspect_organisation_id,audit_id,result_id,event_type,
   from_status,to_status,from_observation,to_observation,from_justification,to_justification,actor_id)
  VALUES(NEW.inspect_organisation_id,NEW.audit_id,NEW.id,CASE WHEN TG_OP='INSERT' THEN 'created' ELSE 'updated' END,
