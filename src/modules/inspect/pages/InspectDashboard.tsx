@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/hooks/use-toast';
-import { Loader2, Plus, Building2, Users, Link2, XCircle, Search } from 'lucide-react';
+import { Loader2, Plus, Building2, Users, Link2, XCircle, Search, ClipboardCheck } from 'lucide-react';
 
 function InspectPortfolio() {
   const { workspace, moduloSlug, isLoading: workspaceLoading } = useModuloActivo();
@@ -184,7 +184,7 @@ function InspectPortfolio() {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm font-medium text-muted-foreground">FKT Inspect</p><PageHeader title="Carteira de clientes e estabelecimentos" description={`${organisation.display_name} · gestão de relações e histórico`} /></div><div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link to="/inspect/recepcao"><Plus className="mr-2 h-4 w-4" />Recepção alimentar</Link></Button><Button asChild variant="outline"><Link to="/inspect/rastreabilidade"><Search className="mr-2 h-4 w-4" />Rastreabilidade de lotes</Link></Button><Button asChild variant="outline"><Link to="/inspect/transformacao">Preparação e transformação</Link></Button></div></div>
+      <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm font-medium text-muted-foreground">FKT Inspect</p><PageHeader title="Carteira de clientes e estabelecimentos" description={`${organisation.display_name} · gestão de relações e histórico`} /></div><div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link to="/inspect/auditorias"><ClipboardCheck className="mr-2 h-4 w-4" />Auditorias</Link></Button><Button asChild variant="outline"><Link to="/inspect/recepcao"><Plus className="mr-2 h-4 w-4" />Recepção alimentar</Link></Button><Button asChild variant="outline"><Link to="/inspect/rastreabilidade"><Search className="mr-2 h-4 w-4" />Rastreabilidade de lotes</Link></Button><Button asChild variant="outline"><Link to="/inspect/transformacao">Preparação e transformação</Link></Button></div></div>
       {!canWrite && <div role="status" className="rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">Acesso de consulta: não tens permissões para criar, editar ou terminar associações nesta carteira.</div>}
       {loading ? <div className="flex justify-center p-8"><Loader2 className="h-6 w-6 animate-spin" /></div> : (
         <>
