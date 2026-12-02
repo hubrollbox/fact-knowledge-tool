@@ -116,7 +116,7 @@ Deno.serve(async (req) => {
           if (claims.email_verified !== true) return redirectError("email_not_verified");
         } else {
           const tenantId = typeof untrusted.tid === "string" ? untrusted.tid : "";
-          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(tenantId)) {
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId)) {
             return redirectError("invalid_identity_tenant");
           }
           const verified = await jwtVerify(tokenData.id_token, MICROSOFT_JWKS, {
@@ -144,21 +144,30 @@ Deno.serve(async (req) => {
         }
       }
     } else if (serviceEmail) {
-      const emailRes = await fetch("https://api.github.com/user/emails", {
-        headers: {
-          Authorization: `Bearer ${tokenData.access_token}`,
-          Accept: "application/vnd.github+json",
-          "X-GitHub-Api-Version": "2022-11-28",
-        },
-      });
-      if (!emailRes.ok) return redirectError("github_email_verification_failed");
-      const emails = await emailRes.json();
-      const primaryVerified = Array.isArray(emails) && emails.some((entry) =>
-        entry && entry.primary === true && entry.verified === true &&
-        typeof entry.email === "string" &&
-        entry.email.trim().toLowerCase() === serviceEmail.trim().toLowerCase()
-      );
-      if (!primaryVerified) return redirectError("email_mismatch");
+      const headers = {
+        Authorization: `Bearer ${tokenData.access_token}`,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+      };
+      if (serviceEmail.includes("@")) {
+        const emailRes = await fetch("https://api.github.com/user/emails", { headers });
+        if (!emailRes.ok) return redirectError("github_email_verification_failed");
+        const emails = await emailRes.json();
+        const primaryVerified = Array.isArray(emails) && emails.some((entry) =>
+          entry && entry.primary === true && entry.verified === true &&
+          typeof entry.email === "string" &&
+          entry.email.trim().toLowerCase() === serviceEmail.trim().toLowerCase()
+        );
+        if (!primaryVerified) return redirectError("email_mismatch");
+      } else {
+        const userRes = await fetch("https://api.github.com/user", { headers });
+        if (!userRes.ok) return redirectError("github_identity_verification_failed");
+        const githubUser = await userRes.json();
+        if (typeof githubUser.login !== "string" ||
+            githubUser.login.toLowerCase() !== serviceEmail.trim().replace(/^@/, "").toLowerCase()) {
+          return redirectError("username_mismatch");
+        }
+      }
     }
 
     const expiresAt = tokenData.expires_in
