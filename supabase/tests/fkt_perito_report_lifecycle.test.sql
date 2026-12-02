@@ -104,11 +104,11 @@ SELECT lives_ok(
  'Draft report can be submitted for review'
 );
 SELECT throws_ok(
- $SELECT public.perito_create_report_draft_version(
+ $test$SELECT public.perito_create_report_draft_version(
   'b6700000-0000-4000-8000-000000000001',
   (SELECT id FROM public.perito_reports WHERE title='Relatório técnico' AND workspace_id='b6700000-0000-4000-8000-000000000001'),
   '1'
- )$,
+ )$test$,
  '55000','Não é possível criar uma nova versão enquanto o relatório está em revisão',
  'A report under review cannot be silently replaced by a new draft'
 );
