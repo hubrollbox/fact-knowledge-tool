@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT ok(
   to_regprocedure('public.perito_create_case(uuid,text,text,text,timestamptz,timestamptz)') IS NOT NULL
@@ -52,6 +52,11 @@ SELECT ok(
   AND NOT has_function_privilege('anon','private.perito_create_property(uuid,text,text,text,text,text)','EXECUTE')
   AND NOT has_function_privilege('anon','private.perito_link_case_property(uuid,uuid,uuid,boolean)','EXECUTE'),
   'Anonymous users cannot execute private operations'
+);
+
+SELECT ok(
+  NOT has_function_privilege('authenticated','private.perito_assert_workspace_write(uuid)','EXECUTE'),
+  'The internal workspace authorization helper is not directly executable by authenticated users'
 );
 
 SELECT ok(
