@@ -126,3 +126,24 @@ Inclui unicidade da referência por workspace, chaves estrangeiras compostas com
 **Limitações conhecidas:** ainda não há tabelas de zonas, observações, evidências, medições ou relatórios. A autoria e os campos de actualização ainda carecem de triggers server-side. O tipo TypeScript gerado do Supabase só deve ser actualizado depois da migração ser validada contra a base de dados local.
 
 **Validação pendente:** executar `supabase db reset` e `supabase test db` num checkout local com Supabase CLI; confirmar constraints, RLS e ausência de privilégios; rever o comportamento de eliminação do workspace e a política de retenção antes de abrir permissões. Nenhuma migração foi aplicada remotamente.
+
+
+## 10. Implementação — Fase 2 (02/12/2026)
+
+Ficheiros adicionais na PR #388:
+- `supabase/migrations/20261202140000_fkt_perito_foundation_phase2.sql`
+- `supabase/tests/fkt_perito_foundation_phase2.test.sql`
+
+A segunda migração acrescenta:
+- zonas/elementos da vistoria (`perito_inspection_areas`);
+- observações factuais (`perito_observations`);
+- metadados de evidência (`perito_evidence`);
+- medições (`perito_measurements`);
+- hipóteses/análise/conclusões/recomendações (`perito_analysis_entries`);
+- relatórios e versões (`perito_reports`, `perito_report_versions`).
+
+As FKs compostas mantêm zonas e observações na mesma vistoria e impedem cruzamentos entre workspaces. Os registos de evidência guardam apenas bucket/caminho e metadados; não foi criado bucket nem política Storage. O estado de emissão exige data e autor, mas a imutabilidade transaccional das versões ainda não está implementada.
+
+Tal como na Fase 1, todas as tabelas novas têm RLS activa e privilégios revogados para `PUBLIC`, `anon` e `authenticated`. Não há policies nem acesso pela API.
+
+**Validação pendente:** migrações e pgTAP ainda não executados. Antes de abrir acesso, implementar triggers server-side de autoria/actualização, imutabilidade de versões emitidas, políticas RLS e GRANT mínimos, Storage privado e testes de dois workspaces. A migração não foi aplicada remotamente.
