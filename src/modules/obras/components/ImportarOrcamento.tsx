@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
 import { extractXlsxPreview, type XlsxPreview } from '../utils/extractXlsxPreview';
+import { extractPdfPreview, type PdfPreview } from '../utils/extractPdfPreview';
 import { validateImportedBudgetRows } from '../utils/validateImportedBudgetRows';
 
 const db = supabase as any;
@@ -38,7 +39,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
 }) {
   const queryClient = useQueryClient();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<XlsxPreview | null>(null);
+  const [preview, setPreview] = useState<(XlsxPreview | PdfPreview) | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
   const [headerRow, setHeaderRow] = useState(0);
@@ -76,12 +77,14 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
     setPreviewError(null);
     setHeaderRow(0);
     setColumnMap({});
-    if (!file || !file.name.toLowerCase().endsWith('.xlsx')) return;
+    if (!file || (!file.name.toLowerCase().endsWith('.xlsx') && !file.name.toLowerCase().endsWith('.pdf'))) return;
     setReading(true);
     try {
-      setPreview(await extractXlsxPreview(file));
+      setPreview(file.name.toLowerCase().endsWith('.pdf')
+        ? await extractPdfPreview(file)
+        : await extractXlsxPreview(file));
     } catch (error) {
-      setPreviewError(error instanceof Error ? error.message : 'Não foi possível ler o XLSX.');
+      setPreviewError(error instanceof Error ? error.message : 'Não foi possível ler o ficheiro.');
     } finally {
       setReading(false);
     }
@@ -262,21 +265,23 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
           {upload.isPending ? 'A arquivar…' : importId ? 'Original arquivado' : 'Arquivar original'}
         </Button>
       </form>
-      {reading && <p className="text-xs text-muted-foreground">A ler a primeira folha do Excel localmente…</p>}
+      {reading && <p className="text-xs text-muted-foreground">A ler o ficheiro localmente…</p>}
       {previewError && <p role="alert" className="text-xs text-destructive">{previewError}</p>}
       {preview && (
         <div className="space-y-3 rounded-md border p-3">
           <div className="space-y-1">
-            <h4 className="text-sm font-semibold">Mapeamento manual de colunas</h4>
-            <p className="text-xs text-muted-foreground">Escolha a linha que contém os cabeçalhos e associe cada campo à coluna correspondente. Nenhuma taxa de IVA será inferida. O mapeamento e a validação ainda não gravam linhas no orçamento.</p>
+            <h4 className="text-sm font-semibold">{selectedFile?.name.toLowerCase().endsWith('.pdf') ? 'Texto extraído do PDF' : 'Mapeamento manual de colunas'}</h4>
+            <p className="text-xs text-muted-foreground">{selectedFile?.name.toLowerCase().endsWith('.pdf')
+              ? 'O texto seleccionável foi extraído localmente e apresentado para revisão. O sistema não interpreta tabelas PDF nem executa OCR.'
+              : 'Escolha a linha que contém os cabeçalhos e associe cada campo à coluna correspondente. Nenhuma taxa de IVA será inferida. O mapeamento e a validação ainda não gravam linhas no orçamento.'}</p>
           </div>
-          <div className="max-w-xs space-y-1">
+          {!selectedFile?.name.toLowerCase().endsWith('.pdf') && <div className="max-w-xs space-y-1">
             <Label htmlFor="budget-import-header-row">Linha dos cabeçalhos</Label>
             <select id="budget-import-header-row" className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" value={headerRow} onChange={(event) => setHeaderRow(Number(event.target.value))}>
               {preview.rows.slice(0, 20).map((_, index) => <option key={index} value={index}>Linha {index + 1}</option>)}
             </select>
-          </div>
-          <div className="grid gap-2 sm:grid-cols-2">
+          </div>}
+          {!selectedFile?.name.toLowerCase().endsWith('.pdf') && <div className="grid gap-2 sm:grid-cols-2">
             {IMPORT_FIELDS.map((field) => {
               const header = preview.rows[headerRow] ?? [];
               return (
@@ -296,8 +301,8 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
                 </div>
               );
             })}
-          </div>
-          {(() => {
+          </div>}
+          {!selectedFile?.name.toLowerCase().endsWith('.pdf') && (() => {
             const mapped = Object.entries(columnMap).filter(([, value]) => value !== undefined).map(([key, value]) => ({ key, value }));
             const duplicates = mapped.filter((item, index) => mapped.some((other, otherIndex) => other.value === item.value && otherIndex !== index));
             const descriptionMapped = Boolean(columnMap.descricao);
@@ -332,7 +337,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
           })()}
         </div>
       )}
-      {importId && preview && (
+      {importId && preview && !selectedFile?.name.toLowerCase().endsWith('.pdf') && (
         <div className="space-y-3 rounded-md border border-primary/30 p-3">
           <h4 className="text-sm font-semibold">Confirmar criação do orçamento</h4>
           <p className="text-xs text-muted-foreground">O original já está arquivado. A confirmação cria um orçamento em rascunho, recalculado no servidor e ligado ao documento original. A operação é atómica: se qualquer validação falhar, nada é confirmado.</p>
@@ -384,7 +389,9 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
       {preview && (
         <div className="space-y-2">
           <p className="text-xs font-medium">Pré-visualização: {preview.sheetName} · {preview.rows.length} linhas</p>
-          <p className="text-xs text-muted-foreground">Apenas a primeira folha é apresentada. Confirme manualmente os dados; ainda não são convertidos em linhas de orçamento.</p>
+          <p className="text-xs text-muted-foreground">{selectedFile?.name.toLowerCase().endsWith('.pdf')
+            ? 'O texto foi extraído por página e linha para revisão manual. A criação automática de linhas e o OCR continuam fora deste passo.'
+            : 'Apenas a primeira folha é apresentada. Confirme manualmente os dados; ainda não são convertidos em linhas de orçamento.'}</p>
           {preview.truncated && <p className="text-xs text-amber-600">A pré-visualização foi limitada às primeiras 5 000 linhas.</p>}
           <div className="max-h-64 overflow-auto rounded border">
             <table className="w-full text-xs">
@@ -398,7 +405,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
           </div>
         </div>
       )}
-      {selectedFile?.name.toLowerCase().endsWith('.pdf') && <p className="text-xs text-muted-foreground">A pré-visualização e extracção de texto PDF ainda não estão implementadas. O PDF será apenas arquivado.</p>}
+      {selectedFile?.name.toLowerCase().endsWith('.pdf') && <p className="text-xs text-muted-foreground">O PDF pode ser arquivado e o texto seleccionável é mostrado para revisão. A interpretação de tabelas e o OCR serão tratados numa etapa posterior.</p>}
     </section>
   );
 }
