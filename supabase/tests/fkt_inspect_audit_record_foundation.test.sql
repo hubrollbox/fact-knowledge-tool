@@ -1081,6 +1081,24 @@ SELECT set_config(
  true
 );
 RESET ROLE;
+
+-- The suspension lifecycle test revoked the original observer assignment as well.
+-- Restore it after reactivating the organisation and establishment for this result-read test.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT set_config(
+ 'test.audit_assignment_observer_results',
+ public.inspect_assign_audit_role(
+  current_setting('test.audit_a')::uuid,
+  'c5200000-0000-4000-8000-000000000004',
+  'observer',
+  now(),
+  NULL,
+  'Atribuição de ensaio para validar leitura de resultados'
+ )::text,
+ true
+);
+RESET ROLE;
 SELECT set_config('test.audit_criterion',
  (SELECT id::text FROM public.inspect_audit_criteria
   WHERE template_version_id=current_setting('test.audit_version')::uuid AND code='C1'),true);
