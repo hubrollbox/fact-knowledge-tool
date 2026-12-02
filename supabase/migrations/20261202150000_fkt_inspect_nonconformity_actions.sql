@@ -268,7 +268,7 @@ BEGIN
     WHERE id=NEW.nonconformity_id
       AND inspect_organisation_id=NEW.inspect_organisation_id
       AND establishment_id=NEW.establishment_id
-      AND status IN ('open','contained','reopened');
+      AND status IN ('open','contained','reopened','awaiting_verification');
   ELSIF NEW.status='completed' AND OLD.status IS DISTINCT FROM NEW.status THEN
     UPDATE public.inspect_nonconformities
     SET status='awaiting_verification'
@@ -389,7 +389,7 @@ BEGIN
   IF _actor IS NULL THEN
     RAISE EXCEPTION 'Sessão obrigatória' USING ERRCODE='42501';
   END IF;
-  IF _outcome NOT IN ('effective','partially_effective','ineffective')
+  IF _outcome IS NULL OR _outcome NOT IN ('effective','partially_effective','ineffective')
     OR length(btrim(coalesce(_justification,''))) NOT BETWEEN 3 AND 3000 THEN
     RAISE EXCEPTION 'Resultado e justificação de eficácia inválidos'
       USING ERRCODE='check_violation';
@@ -426,7 +426,7 @@ BEGIN
     _outcome,_justification,_actor
   ) RETURNING id INTO _verification_id;
 
-  IF _outcome='ineffective' THEN
+  IF _outcome IN ('ineffective','partially_effective') THEN
     UPDATE public.inspect_nonconformities
     SET status='reopened',closed_at=NULL,closure_reason=NULL
     WHERE id=_action.nonconformity_id
@@ -479,7 +479,7 @@ BEGIN
     event_type,from_status,to_status,payload,actor_id
   ) VALUES(
     NEW.inspect_organisation_id,NEW.establishment_id,NEW.nonconformity_id,
-    CASE WHEN NEW.outcome='ineffective' THEN 'effectiveness_failed' ELSE 'effectiveness_verified' END,
+    CASE WHEN NEW.outcome IN ('ineffective','partially_effective') THEN 'effectiveness_failed' ELSE 'effectiveness_verified' END,
     NULL,
     (SELECT n.status FROM public.inspect_nonconformities n
       WHERE n.id=NEW.nonconformity_id
