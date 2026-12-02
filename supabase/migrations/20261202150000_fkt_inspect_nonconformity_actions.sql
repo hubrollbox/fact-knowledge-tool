@@ -102,7 +102,7 @@ SET search_path = ''
 AS $function$
 DECLARE
   _nc_status text;
-  _actor uuid := (SELECT (SELECT auth.uid()));
+  _actor uuid := (SELECT auth.uid());
 BEGIN
   IF _actor IS NULL THEN
     RAISE EXCEPTION 'Sessão obrigatória' USING ERRCODE='42501';
@@ -239,7 +239,7 @@ BEGIN
       'responsible_user_id',NEW.responsible_user_id,'due_at',NEW.due_at,
       'status',NEW.status,'completion_note',NEW.completion_note
     ),
-    (SELECT (SELECT auth.uid()))
+    (SELECT auth.uid())
   );
   RETURN NEW;
 END;
@@ -332,7 +332,7 @@ CREATE POLICY inspect_nonconformity_actions_insert
 CREATE POLICY inspect_nonconformity_actions_update
   ON public.inspect_nonconformity_actions FOR UPDATE TO authenticated
   USING(
-    responsible_user_id=(SELECT (SELECT auth.uid()))
+    responsible_user_id=(SELECT auth.uid())
     AND private.inspect_has_active_establishment_role(
       inspect_organisation_id,establishment_id,ARRAY['staff','manager','haccp_responsible']::text[]
     )
@@ -341,7 +341,7 @@ CREATE POLICY inspect_nonconformity_actions_update
     )
   )
   WITH CHECK(
-    responsible_user_id=(SELECT (SELECT auth.uid()))
+    responsible_user_id=(SELECT auth.uid())
     AND private.inspect_has_active_establishment_role(
       inspect_organisation_id,establishment_id,ARRAY['staff','manager','haccp_responsible']::text[]
     )
@@ -358,11 +358,11 @@ CREATE POLICY inspect_nonconformity_verifications_select
     )
     OR EXISTS(
       SELECT 1 FROM public.inspect_nonconformity_actions a
-      WHERE a.id=action_id
-        AND a.nonconformity_id=nonconformity_id
-        AND a.inspect_organisation_id=inspect_organisation_id
-        AND a.establishment_id=establishment_id
-        AND a.responsible_user_id=(SELECT (SELECT auth.uid()))
+      WHERE a.id=inspect_nonconformity_verifications.action_id
+        AND a.nonconformity_id=inspect_nonconformity_verifications.nonconformity_id
+        AND a.inspect_organisation_id=inspect_nonconformity_verifications.inspect_organisation_id
+        AND a.establishment_id=inspect_nonconformity_verifications.establishment_id
+        AND a.responsible_user_id=(SELECT auth.uid())
     )
   );
 
@@ -377,7 +377,7 @@ SECURITY DEFINER
 SET search_path = ''
 AS $function$
 DECLARE
-  _actor uuid := (SELECT (SELECT auth.uid()));
+  _actor uuid := (SELECT auth.uid());
   _action public.inspect_nonconformity_actions%ROWTYPE;
   _verification_id uuid;
 BEGIN
@@ -527,7 +527,7 @@ BEGIN
     ) VALUES(
       NEW.inspect_organisation_id,NEW.establishment_id,NEW.id,
       CASE WHEN NEW.status='reopened' THEN 'reopened' ELSE 'status_changed' END,
-      OLD.status,NEW.status,'{}'::jsonb,(SELECT (SELECT auth.uid()))
+      OLD.status,NEW.status,'{}'::jsonb,(SELECT auth.uid())
     );
   END IF;
   RETURN NEW;
