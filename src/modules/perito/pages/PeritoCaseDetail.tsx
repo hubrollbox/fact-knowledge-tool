@@ -94,14 +94,17 @@ export function PeritoCaseDetail() {
   const createAndLinkProperty = useMutation({
     mutationFn: async () => {
       if (!workspace?.id || !id) throw new Error('Processo ou workspace não seleccionado.');
-      const { data: propertyId, error: createError } = await (supabase as any).rpc('perito_create_property', { _workspace_id: workspace.id, _address: propertyAddress.trim(), _postal_code: propertyPostalCode.trim() || null, _locality: propertyLocality.trim() || null, _property_type: propertyType, _description: null });
-      if (createError) throw createError;
-      const { error: linkError } = await (supabase as any).rpc('perito_link_case_property', { _workspace_id: workspace.id, _case_id: id, _property_id: propertyId, _is_primary: (casePropertiesQuery.data?.length ?? 0) === 0 });
-      if (linkError) throw new Error(`O imóvel foi criado, mas não ficou associado ao processo: ${linkError.message}`);
+      const { error } = await (supabase as any).rpc('perito_create_case_property', {
+        _workspace_id: workspace.id, _case_id: id, _address: propertyAddress.trim(),
+        _postal_code: propertyPostalCode.trim() || null, _locality: propertyLocality.trim() || null,
+        _property_type: propertyType, _description: null,
+      });
+      if (error) throw error;
     },
     onSuccess: async () => { await Promise.all([queryClient.invalidateQueries({ queryKey: ['perito-properties', workspace?.id] }), queryClient.invalidateQueries({ queryKey: ['perito-case-properties', workspace?.id, id] })]); setPropertyAddress(''); setPropertyPostalCode(''); setPropertyLocality(''); setPropertyType('unknown'); toast.success('Imóvel criado e associado ao processo.'); },
     onError: (error: Error) => toast.error(error.message || 'Não foi possível criar e associar o imóvel.'),
   });
+
   const addParticipant = useMutation({
     mutationFn: async () => {
       if (!workspace?.id || !id) throw new Error('Processo ou workspace não seleccionado.');
