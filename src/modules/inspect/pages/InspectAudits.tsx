@@ -216,33 +216,30 @@ function AuditWorkspace() {
     const allowed=['application/pdf','image/jpeg','image/png'];
     if(!allowed.includes(file.type)) throw new Error('Formato não permitido. Usa PDF, JPEG ou PNG.');
     if(file.size<1 || file.size>10*1024*1024) throw new Error('O ficheiro deve ter até 10 MB.');
-    const safeName=file.name.normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-zA-Z0-9._-]+/g,'-').replace(/^-+|-+$/g,'').slice(-120) || 'evidencia';
-    const storagePath=[user.id,audit.inspect_organisation_id,audit.establishment_id,'audit',audit.id,`${crypto.randomUUID()}-${safeName}`].join('/');
-    const {error:uploadError}=await supabase.storage.from('inspect-evidencias').upload(storagePath,file,{contentType:file.type,upsert:false});
-    if(uploadError) throw uploadError;
-    const {error:registerError}=await db.rpc('inspect_register_audit_evidence',{
-      _audit_id:audit.id,_storage_path:storagePath,_original_name:file.name,_mime_type:file.type,_size_bytes:file.size,
+    const form=new FormData();
+    form.append('record_kind','audit');
+    form.append('record_id',audit.id);
+    form.append('file',file,file.name);
+    const {error:uploadError}=await db.functions.invoke('upload-inspect-record-evidence',{
+      body:form,
+      headers:{'x-inspect-record-kind':'audit','x-inspect-record-id':audit.id},
     });
-    if(registerError){
-      const {error:cleanupError}=await supabase.storage.from('inspect-evidencias').remove([storagePath]);
-      if(cleanupError) throw new Error(`O registo da evidência falhou (${registerError.message}) e a limpeza do ficheiro também falhou (${cleanupError.message}).`);
-      throw registerError;
-    }
+    if(uploadError) throw uploadError;
     setEvidenceFile(null);
     const input=document.getElementById('inspect-audit-evidence-file') as HTMLInputElement|null;
     if(input) input.value='';
   },'Evidência anexada'); };
-  const openEvidence = async (storagePath:string) => {
-    const popup=window.open('about:blank','_blank');
-    if(!popup){toast({title:'Abertura bloqueada',description:'Permite janelas de contexto para abrir a evidência.',variant:'destructive'});return;}
-    popup.opener=null;
+  const openEvidence = async (item:Row) => {
     try {
-      const {data,error}=await supabase.storage.from('inspect-evidencias').createSignedUrl(storagePath,60);
+      const {data,error}=await supabase.storage.from('inspect-evidencias').download(item.storage_path);
       if(error) throw error;
-      popup.location.href=data.signedUrl;
+      const objectUrl=URL.createObjectURL(data);
+      const link=document.createElement('a');
+      link.href=objectUrl;link.download=item.original_name;
+      document.body.appendChild(link);link.click();link.remove();
+      window.setTimeout(()=>URL.revokeObjectURL(objectUrl),1000);
     } catch(error) {
-      popup.close();
-      toast({title:'Não foi possível abrir a evidência',description:error instanceof Error?error.message:'Erro inesperado',variant:'destructive'});
+      toast({title:'Não foi possível descarregar a evidência',description:error instanceof Error?error.message:'Erro inesperado',variant:'destructive'});
     }
   };
   const addNote = (event:FormEvent) => {event.preventDefault();void run(async()=>{
@@ -313,7 +310,7 @@ function AuditWorkspace() {
         <p className="text-xs text-muted-foreground">O ficheiro fica num bucket privado. O registo é associado à auditoria através de uma função autorizada no servidor.</p>
         <Button type="submit" disabled={busy||!evidenceFile}><Paperclip className="mr-2 h-4 w-4"/>Anexar evidência</Button>
       </form>}
-      {evidenceQuery.isLoading?<Loader2 className="h-5 w-5 animate-spin"/>:(evidenceQuery.data??[]).map((e:Row)=><div key={e.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3"><div className="flex min-w-0 items-center gap-2"><FileText className="h-4 w-4 shrink-0 text-muted-foreground"/><div className="min-w-0"><p className="truncate text-sm font-medium">{e.original_name}</p><p className="text-xs text-muted-foreground">{e.evidence_kind==='document'?'Documento':'Imagem'} · {(e.size_bytes/1024/1024).toFixed(2)} MB · {new Date(e.uploaded_at).toLocaleString('pt-PT')}</p></div></div><Button size="sm" variant="outline" onClick={()=>void openEvidence(e.storage_path)}><Download className="mr-2 h-4 w-4"/>Abrir</Button></div>))}
+      {evidenceQuery.isLoading?<Loader2 className="h-5 w-5 animate-spin"/>:(evidenceQuery.data??[]).map((e:Row)=><div key={e.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3"><div className="flex min-w-0 items-center gap-2"><FileText className="h-4 w-4 shrink-0 text-muted-foreground"/><div className="min-w-0"><p className="truncate text-sm font-medium">{e.original_name}</p><p className="text-xs text-muted-foreground">{e.evidence_kind==='document'?'Documento':'Imagem'} · {(e.size_bytes/1024/1024).toFixed(2)} MB · {new Date(e.uploaded_at).toLocaleString('pt-PT')}</p></div></div><Button size="sm" variant="outline" onClick={()=>void openEvidence(e)}><Download className="mr-2 h-4 w-4"/>Abrir</Button></div>))}
       {evidenceQuery.isError&&<p className="text-sm text-destructive">Não foi possível carregar as evidências.</p>}
       {(evidenceQuery.data??[]).length===0&&!evidenceQuery.isLoading&&!evidenceQuery.isError&&<p className="text-sm text-muted-foreground">Ainda não existem evidências anexadas.</p>}
     </CardContent></Card>
