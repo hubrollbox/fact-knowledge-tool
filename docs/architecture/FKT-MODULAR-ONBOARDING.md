@@ -12,7 +12,7 @@ Auditoria do código em `main` e leitura da base Supabase de produção.
 - `useModuloActivo` lê e altera `workspaces.modulo`.
 - `workspaces.modulo` funciona actualmente como módulo activo e como única indicação de módulo associado ao workspace.
 - A base de dados não contém tabelas `profiles`, `workspace_modules`, `workspace_module_settings` ou `onboarding_progress`.
-- A constraint actual de `workspaces.modulo` permite `juridico`, `canil`, `dev`, `obras` e `inspect`; o tipo TypeScript não inclui `inspect`.
+- A constraint actual de `workspaces.modulo` permite `juridico`, `canil`, `dev` (legado), `perito`, `obras` e `inspect`; o tipo TypeScript não inclui `inspect`.
 - A base consultada contém 2 contas Auth, 1 workspace, 1 membro e 1 workspace com `modulo = obras`.
 - A tabela `workspaces` tem índice único em `user_id`, coerente com a regra actual de um workspace principal por proprietário.
 - As políticas RLS existentes de `workspaces` e `workspace_members` usam funções de autorização no schema privado.
@@ -75,7 +75,7 @@ Os passos exactos devem ser definidos com base nas tabelas e fluxos reais de cad
 
 - Works: identificar os dados mínimos exigidos para criar a primeira obra e associar o workspace.
 - Inspect: aproveitar a configuração já existente de organização, perfil (consultant/operator/hybrid), clientes e estabelecimentos; evitar duplicar esses registos no onboarding Core.
-- Lex, Vet e Dev: definir o onboarding quando os respectivos fluxos funcionais e modelos de dados estiverem prontos. Não apresentar funcionalidades em preparação como disponíveis.
+- Lex, Vet e Perito: definir o onboarding quando os respectivos fluxos funcionais e modelos de dados estiverem prontos. Não apresentar funcionalidades em preparação como disponíveis.
 
 ## Critérios de aceitação
 
@@ -118,3 +118,8 @@ O código da branch já lê módulos activos e preferências individuais, usa as
 **Limites ainda por fechar:** Works é o único módulo actualmente disponível para nova activação; o onboarding operacional ainda não é acompanhado até à criação do primeiro registo; o fluxo de confirmação de email e a allowlist de URLs ainda precisam de teste funcional; a coluna legada `workspaces.modulo` continua em uso por compatibilidade. O workflow CI de aplicação concluiu com sucesso (instalação limpa, build e testes). A bateria pgTAP identificou falta de privilégio de INSERT na coluna `id` de `inspect_establishments`; a migração aditiva `allow_inspect_establishment_id_insert` foi aplicada na base existente. Na execução seguinte, o teste de monitorização falhou porque o controlo referenciava o UUID do estabelecimento em vez do UUID da área. A fixture foi corrigida para criar a área com ID explícito e referenciar esse ID. A repetição da bateria SQL está pendente. O check Vercel falhou por limite de builds da conta, não por um erro de compilação identificado.
 
 Esta implementação está numa pull request Draft e não foi integrada em `main`.
+
+
+## FKT Perito — estado de preparação
+
+O slug funcional previsto é `perito`. O módulo começa pelas vistorias e inspeções técnicas imobiliárias. O slug `dev` e as tabelas `dev_*` são legados e devem permanecer preservados até existir uma estratégia explícita de arquivo. Não reativar o fluxo antigo de projetos/ADRs como se fosse o FKT Perito. O onboarding específico só deve ser fechado depois de existir o modelo de dados e os fluxos operacionais de processos, imóveis, vistorias, anomalias, evidências e relatórios.
