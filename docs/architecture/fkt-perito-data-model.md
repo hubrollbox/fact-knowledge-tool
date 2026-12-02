@@ -274,3 +274,20 @@ As escritas usam exclusivamente as RPCs `perito_create_inspection_area` e `perit
 **Limitações:** não há ainda edição/remoção, hierarquia de zonas na interface, anexos/fotografias, medições, análise técnica, transições de estado da vistoria ou relatório. Os registos são apresentados como factos introduzidos pelo utilizador, não como conclusões periciais.
 
 **Validação pendente:** build, lint, testes pgTAP e testes de browser não executados. Não houve migração remota nem activação do módulo.
+
+
+## 18. Evidências privadas — Fase 10 (02/12/2026)
+
+A Fase 10 prepara armazenamento privado de fotografias e documentos associados a observações.
+
+- Bucket `fkt-perito-evidence`, privado, limite de 10 MiB e MIME declarados permitidos: JPEG, PNG, WebP e PDF.
+- Caminho obrigatório: `workspace_id/observation_id/nome-unico.ext`.
+- Upload permitido apenas a membros com escrita no workspace, com módulo Perito activo e observação pertencente ao mesmo workspace.
+- Leitura Storage limitada a membros do workspace e a objectos já registados em `perito_evidence`.
+- Sem políticas de UPDATE ou DELETE dos objectos; não há substituição nem eliminação de evidência nesta fase.
+- Registo de metadados exclusivamente por `perito_register_evidence`, que confirma a existência do objecto, a observação, o workspace, o bucket e o tipo declarado. A autoria é obtida no servidor.
+- A interface permite carregar JPEG/PNG/WebP/PDF até 10 MiB, calcula SHA-256 no cliente, regista metadados e disponibiliza ligações assinadas de curta duração.
+
+**Limites e riscos residuais:** o MIME é validado pelo valor declarado no upload e pelas regras do bucket; não existe ainda análise do conteúdo binário/antimalware. Se o upload terminar mas o registo RPC falhar, pode ficar um objecto órfão privado, sem ligação visível na aplicação; é necessária rotina administrativa de reconciliação/limpeza antes de produção. Não existe eliminação, substituição ou rotação de evidências.
+
+**Validação pendente:** teste pgTAP criado para bucket, MIME, limite, grants, RPC, políticas Storage e estrutura do caminho. Ainda não foi executado; build/lint/browser tests também pendentes. A migração não foi aplicada à base remota e o módulo não foi activado.
