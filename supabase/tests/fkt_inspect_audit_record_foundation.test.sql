@@ -34,7 +34,7 @@ VALUES
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000003','editor'),
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000004','viewer');
 
-SELECT plan(144);
+SELECT plan(150);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audits'::regclass),
@@ -1404,6 +1404,50 @@ SELECT throws_ok(
 SELECT throws_ok(
  $q$SELECT public.inspect_submit_audit(current_setting('test.audit_a')::uuid)$q$,
  '23514',NULL,'Auditoria já submetida não pode ser novamente submetida'
+);
+RESET ROLE;
+
+-- Owner/admin retain metadata and state visibility, but not snapshot contents
+-- unless they hold an active audit assignment.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audit_submissions
+  WHERE audit_id=current_setting('test.audit_a')::uuid),
+ 0,'Owner sem atribuição não lê o snapshot integral'
+);
+SELECT is(
+ (SELECT count(*)::integer
+  FROM public.inspect_get_audit_submission_metadata(current_setting('test.audit_a')::uuid)),
+ 1,'Owner sem atribuição consulta apenas os metadados da submissão'
+);
+SELECT is(
+ (SELECT audit_status
+  FROM public.inspect_get_audit_submission_metadata(current_setting('test.audit_a')::uuid)),
+ 'submitted','A projecção de gestão devolve o estado actual da auditoria'
+);
+SELECT lives_ok(
+ $q$SELECT public.inspect_revoke_audit_assignment(
+   (SELECT id FROM public.inspect_audit_assignments
+    WHERE audit_id=current_setting('test.audit_a')::uuid
+      AND user_id='c5200000-0000-4000-8000-000000000002'),
+   'Teste de autorização: remover atribuição após aprovação'
+ )$q$,
+ 'Owner pode revogar a atribuição do reviewer após a submissão'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000002',true);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audit_submissions
+  WHERE audit_id=current_setting('test.audit_a')::uuid),
+ 0,'Admin sem atribuição não lê o snapshot integral'
+);
+SELECT is(
+ (SELECT count(*)::integer
+  FROM public.inspect_get_audit_submission_metadata(current_setting('test.audit_a')::uuid)),
+ 1,'Admin sem atribuição consulta apenas os metadados da submissão'
 );
 RESET ROLE;
 
