@@ -28,8 +28,11 @@ SELECT ok(
 
 SELECT ok(
   NOT has_table_privilege('anon', 'public.perito_cases', 'SELECT')
-  AND NOT has_table_privilege('authenticated', 'public.perito_cases', 'SELECT'),
-  'API roles cannot read the new case table before the permission phase'
+  AND has_table_privilege('authenticated', 'public.perito_cases', 'SELECT')
+  AND NOT has_table_privilege('authenticated', 'public.perito_cases', 'INSERT')
+  AND NOT has_table_privilege('authenticated', 'public.perito_cases', 'UPDATE')
+  AND NOT has_table_privilege('authenticated', 'public.perito_cases', 'DELETE'),
+  'Authenticated users have read-only case access and anon has no access'
 );
 SELECT ok(
   NOT has_table_privilege('authenticated', 'public.perito_inspections', 'INSERT')
