@@ -200,31 +200,44 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
       if (!humanConfirmed) throw new Error('É necessária confirmação humana explícita.');
       if (!budgetTitle.trim()) throw new Error('Indique o título do orçamento.');
       if (!vatRateId) throw new Error('Seleccione uma taxa de IVA vigente.');
-      if (invalidRows.length) throw new Error('Corrija os erros de todas as linhas antes de confirmar.');
-      const mappedColumns = Object.values(columnMap).filter((value) => value !== undefined);
-      if (new Set(mappedColumns).size !== mappedColumns.length) throw new Error('A mesma coluna está associada a vários campos. Corrija o mapeamento.');
-      const lines = validatedRows.map((row) => {
-        const quantityLine = row.quantidade !== undefined && row.precoUnitario !== undefined && Boolean(row.unidade);
-        const globalLine = !quantityLine && row.subtotal !== undefined;
-        if (!quantityLine && !globalLine) throw new Error('A linha ' + row.sourceRow + ' não pode ser convertida num tipo de linha suportado.');
-        const sourceVatMode = row.modoIva ?? (row.subtotal !== undefined ? manualSubtotalMode : undefined);
-        const linePriceMode = sourceVatMode ?? budgetMode;
-        if (row.subtotal !== undefined && !sourceVatMode) throw new Error('Indique se o subtotal da linha ' + row.sourceRow + ' inclui ou exclui IVA.');
-        return {
-          descricao: row.descricao,
-          rubrica: row.rubrica ?? null,
-          tipo_linha: quantityLine ? 'quantidade' : 'verba_global',
-          quantidade: quantityLine ? row.quantidade : null,
-          unidade: quantityLine ? row.unidade : null,
-          preco_unitario: quantityLine ? row.precoUnitario : null,
-          valor_global: globalLine ? row.subtotal : null,
-          taxa_iva_id: vatRateId,
-          modo_preco: linePriceMode,
-          subtotal_origem: row.subtotal ?? null,
-          modo_iva_origem: sourceVatMode ?? null,
-          taxa_iva_origem: row.taxaIvaPercent ?? null,
-        };
-      });
+      let lines;
+      if (isPdfSelected) {
+        if (pdfPreparation.errors.length) throw new Error('Corrija os bloqueios da preparação PDF antes de confirmar.');
+        if (!pdfPreparation.lines.length) throw new Error('Seleccione pelo menos uma linha PDF válida.');
+        lines = pdfPreparation.lines.map(({ source_row: _sourceRow, ...line }) => line);
+      } else {
+        if (invalidRows.length) throw new Error('Corrija os erros de todas as linhas antes de confirmar.');
+        const mappedColumns = Object.values(columnMap).filter((value) => value !== undefined);
+        if (new Set(mappedColumns).size !== mappedColumns.length) throw new Error('A mesma coluna está associada a vários campos. Corrija o mapeamento.');
+        lines = validatedRows.map((row) => {
+          const quantityLine = row.quantidade !== undefined && row.precoUnitario !== undefined && Boolean(row.unidade);
+          const globalLine = !quantityLine && row.subtotal !== undefined;
+          if (!quantityLine && !globalLine) throw new Error('A linha ' + row.sourceRow + ' não pode ser convertida num tipo de linha suportado.');
+          const sourceVatMode = row.modoIva ?? (row.subtotal !== undefined ? manualSubtotalMode : undefined);
+          const linePriceMode = sourceVatMode ?? budgetMode;
+          if (row.subtotal !== undefined && !sourceVatMode) throw new Error('Indique se o subtotal da linha ' + row.sourceRow + ' inclui ou exclui IVA.');
+          return {
+            descricao: row.descricao,
+            rubrica: row.rubrica ?? null,
+            tipo_linha: quantityLine ? 'quantidade' : 'verba_global',
+            quantidade: quantityLine ? row.quantidade : null,
+            unidade: quantityLine ? row.unidade : null,
+            preco_unitario: quantityLine ? row.precoUnitario : null,
+            valor_global: globalLine ? row.subtotal : null,
+            taxa_iva_id: vatRateId,
+            modo_preco: linePriceMode,
+            subtotal_origem: row.subtotal ?? null,
+            modo_iva_origem: sourceVatMode ?? null,
+            taxa_iva_origem: row.taxaIvaPercent ?? null,
+          };
+        });
+      }
+      const extractedData = isPdfSelected
+        ? { format: 'pdf', page_count: preview && 'pageCount' in preview ? preview.pageCount : null, rows: preview?.rows.length ?? 0, candidates: pdfCandidates, source_total: pdfPreparation.sourceTotal }
+        : { sheet: preview?.sheetName, header_row: headerRow, rows: preview?.rows.length ?? 0, column_map: columnMap };
+      const validationReport = isPdfSelected
+        ? { errors: pdfPreparation.errors.length, warnings: pdfPreparation.warnings.length, source_rows: pdfPreparation.includedCount, source_total: pdfPreparation.sourceTotal }
+        : { errors: invalidRows.length, warnings: warningCount, source_rows: validatedRows.length };
       const { data, error } = await db.rpc('works_confirm_budget_import', {
         p_workspace_id: workspaceId,
         p_obra_id: obraId,
@@ -236,8 +249,8 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
         p_modo_preco: budgetMode,
         p_taxa_iva_predefinida_id: vatRateId,
         p_linhas: lines,
-        p_dados_extraidos: { sheet: preview?.sheetName, header_row: headerRow, rows: preview?.rows.length ?? 0, column_map: columnMap },
-        p_relatorio_validacao: { errors: invalidRows.length, warnings: warningCount, source_rows: validatedRows.length },
+        p_dados_extraidos: extractedData,
+        p_relatorio_validacao: validationReport,
       });
       if (error) throw error;
       return data as string;
@@ -401,10 +414,11 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
           )}
         </div>
       )}
-      {importId && preview && !isPdfSelected && (
+      {importId && preview && (
         <div className="space-y-3 rounded-md border border-primary/30 p-3">
           <h4 className="text-sm font-semibold">Confirmar criação do orçamento</h4>
           <p className="text-xs text-muted-foreground">O original já está arquivado. A confirmação cria um orçamento em rascunho, recalculado no servidor e ligado ao documento original. A operação é atómica: se qualquer validação falhar, nada é confirmado.</p>
+          {isPdfSelected && <p className="text-xs text-amber-600">PDF: a RPC volta a reconciliar cada subtotal com os cálculos do servidor. Esta confirmação exige que reveja as linhas seleccionadas, o modo de IVA e a taxa vigente.</p>}
           <div className="grid gap-2 sm:grid-cols-2">
             <div className="space-y-1">
               <Label htmlFor="import-budget-title">Título do orçamento</Label>
@@ -444,7 +458,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
             <input type="checkbox" checked={humanConfirmed} onChange={(event) => setHumanConfirmed(event.target.checked)} />
             <span>Confirmo que revi as linhas, as divergências, o modo de IVA e a taxa seleccionada. Autorizo a criação do orçamento em rascunho.</span>
           </label>
-          <Button type="button" size="sm" disabled={confirmImport.isPending || !humanConfirmed || !budgetTitle.trim() || !vatRateId || invalidRows.length > 0 || validatedRows.length === 0 || vatRatesQuery.isError} onClick={() => confirmImport.mutate()}>
+          <Button type="button" size="sm" disabled={confirmImport.isPending || !humanConfirmed || !budgetTitle.trim() || !vatRateId || (isPdfSelected ? pdfPreparation.errors.length > 0 : invalidRows.length > 0) || (isPdfSelected ? pdfPreparation.lines.length === 0 : validatedRows.length === 0) || vatRatesQuery.isError} onClick={() => confirmImport.mutate()}>
             {confirmImport.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {confirmImport.isPending ? 'A confirmar…' : 'Confirmar e criar orçamento'}
           </Button>

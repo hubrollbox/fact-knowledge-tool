@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(8);
+SELECT plan(10);
 
 SELECT has_function(
   'public', 'works_confirm_budget_import',
@@ -57,6 +57,21 @@ SELECT ok(
     'private.works_confirm_budget_import(uuid,uuid,uuid,boolean,text,text,text,text,uuid,jsonb,jsonb,jsonb)'::regprocedure
   )) > 0,
   'Source subtotal and VAT rate are reconciled against server-calculated values'
+);
+SELECT ok(
+  position('PDF permanece arquivado' IN pg_get_functiondef(
+    'private.works_confirm_budget_import(uuid,uuid,uuid,boolean,text,text,text,text,uuid,jsonb,jsonb,jsonb)'::regprocedure
+  )) = 0,
+  'PDF imports are eligible for the same transactional confirmation boundary'
+);
+SELECT ok(
+  position('v_source_total' IN pg_get_functiondef(
+    'private.works_confirm_budget_import(uuid,uuid,uuid,boolean,text,text,text,text,uuid,jsonb,jsonb,jsonb)'::regprocedure
+  )) > 0
+  AND position('Total da importação divergente' IN pg_get_functiondef(
+    'private.works_confirm_budget_import(uuid,uuid,uuid,boolean,text,text,text,text,uuid,jsonb,jsonb,jsonb)'::regprocedure
+  )) > 0,
+  'Source and server totals are reconciled after all imported lines'
 );
 
 SELECT * FROM finish();
