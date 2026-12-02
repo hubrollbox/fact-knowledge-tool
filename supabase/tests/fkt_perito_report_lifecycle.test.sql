@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(15);
+SELECT plan(16);
 
 SELECT ok(
   to_regprocedure('public.perito_create_report(uuid,uuid,text)') IS NOT NULL
@@ -74,8 +74,9 @@ SELECT set_config('request.jwt.claim.sub','a6700000-0000-4000-8000-000000000002'
 SELECT set_config('request.jwt.claims','{"sub":"a6700000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 
 SELECT lives_ok(
- $$INSERT INTO public.perito_cases(id,workspace_id,reference,title,created_by)
-   VALUES('c6700000-0000-4000-8000-000000000001','b6700000-0000-4000-8000-000000000001','REPORT-001','Processo para relatório','a6700000-0000-4000-8000-000000000002')$$,
+ $SELECT public.perito_create_case(
+   'b6700000-0000-4000-8000-000000000001','REPORT-001','Processo para relatório'
+ )$,
  'Test case fixture is visible to workspace owner'
 );
 SELECT is(
