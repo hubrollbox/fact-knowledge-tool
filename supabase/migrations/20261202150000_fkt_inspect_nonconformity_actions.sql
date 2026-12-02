@@ -65,7 +65,7 @@ CREATE TABLE public.inspect_nonconformity_actions (
   completed_at timestamptz NULL,
   completed_by uuid NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
-  created_by uuid NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE RESTRICT,
+  created_by uuid NOT NULL DEFAULT (SELECT auth.uid()) REFERENCES auth.users(id) ON DELETE RESTRICT,
   updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   updated_by uuid NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
 
@@ -97,12 +97,12 @@ CREATE INDEX inspect_nonconformity_actions_responsible_idx
 CREATE OR REPLACE FUNCTION private.inspect_guard_nonconformity_action()
 RETURNS trigger
 LANGUAGE plpgsql
-SECURITY INVOKER
-SET search_path = pg_catalog, auth, public, private
+SECURITY DEFINER
+SET search_path = ''
 AS $function$
 DECLARE
   _nc_status text;
-  _actor uuid := (SELECT auth.uid());
+  _actor uuid := (SELECT (SELECT auth.uid()));
 BEGIN
   IF _actor IS NULL THEN
     RAISE EXCEPTION 'Sessão obrigatória' USING ERRCODE='42501';
@@ -231,13 +231,15 @@ BEGIN
     event_type,from_status,to_status,payload,actor_id
   ) VALUES (
     NEW.inspect_organisation_id,NEW.establishment_id,NEW.nonconformity_id,
-    _event_type,NULL,NULL,
+    _event_type,
+    CASE WHEN TG_OP='INSERT' THEN NULL ELSE OLD.status END,
+    NEW.status,
     jsonb_build_object(
       'action_id',NEW.id,'action_type',NEW.action_type,'title',NEW.title,
       'responsible_user_id',NEW.responsible_user_id,'due_at',NEW.due_at,
       'status',NEW.status,'completion_note',NEW.completion_note
     ),
-    (SELECT auth.uid())
+    (SELECT (SELECT auth.uid()))
   );
   RETURN NEW;
 END;
@@ -330,7 +332,7 @@ CREATE POLICY inspect_nonconformity_actions_insert
 CREATE POLICY inspect_nonconformity_actions_update
   ON public.inspect_nonconformity_actions FOR UPDATE TO authenticated
   USING(
-    responsible_user_id=(SELECT auth.uid())
+    responsible_user_id=(SELECT (SELECT auth.uid()))
     AND private.inspect_has_active_establishment_role(
       inspect_organisation_id,establishment_id,ARRAY['staff','manager','haccp_responsible']::text[]
     )
@@ -339,7 +341,7 @@ CREATE POLICY inspect_nonconformity_actions_update
     )
   )
   WITH CHECK(
-    responsible_user_id=(SELECT auth.uid())
+    responsible_user_id=(SELECT (SELECT auth.uid()))
     AND private.inspect_has_active_establishment_role(
       inspect_organisation_id,establishment_id,ARRAY['staff','manager','haccp_responsible']::text[]
     )
@@ -360,7 +362,7 @@ CREATE POLICY inspect_nonconformity_verifications_select
         AND a.nonconformity_id=nonconformity_id
         AND a.inspect_organisation_id=inspect_organisation_id
         AND a.establishment_id=establishment_id
-        AND a.responsible_user_id=(SELECT auth.uid())
+        AND a.responsible_user_id=(SELECT (SELECT auth.uid()))
     )
   );
 
@@ -375,7 +377,7 @@ SECURITY DEFINER
 SET search_path = ''
 AS $function$
 DECLARE
-  _actor uuid := (SELECT auth.uid());
+  _actor uuid := (SELECT (SELECT auth.uid()));
   _action public.inspect_nonconformity_actions%ROWTYPE;
   _verification_id uuid;
 BEGIN
@@ -473,7 +475,11 @@ BEGIN
   ) VALUES(
     NEW.inspect_organisation_id,NEW.establishment_id,NEW.nonconformity_id,
     CASE WHEN NEW.outcome='ineffective' THEN 'effectiveness_failed' ELSE 'effectiveness_verified' END,
-    NULL,NULL,
+    NULL,
+    (SELECT n.status FROM public.inspect_nonconformities n
+      WHERE n.id=NEW.nonconformity_id
+        AND n.inspect_organisation_id=NEW.inspect_organisation_id
+        AND n.establishment_id=NEW.establishment_id),
     jsonb_build_object(
       'verification_id',NEW.id,'action_id',NEW.action_id,
       'outcome',NEW.outcome,'justification',NEW.justification,
@@ -521,7 +527,7 @@ BEGIN
     ) VALUES(
       NEW.inspect_organisation_id,NEW.establishment_id,NEW.id,
       CASE WHEN NEW.status='reopened' THEN 'reopened' ELSE 'status_changed' END,
-      OLD.status,NEW.status,'{}'::jsonb,(SELECT auth.uid())
+      OLD.status,NEW.status,'{}'::jsonb,(SELECT (SELECT auth.uid()))
     );
   END IF;
   RETURN NEW;
