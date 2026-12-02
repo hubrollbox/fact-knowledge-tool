@@ -34,7 +34,7 @@ VALUES
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000003','editor'),
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000004','viewer');
 
-SELECT plan(125);
+SELECT plan(136);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audits'::regclass),
@@ -1271,6 +1271,99 @@ SELECT throws_ok(
     SET note='Texto alterado'
     WHERE id=current_setting('test.audit_internal_note')::uuid$q$,
  '42501',NULL,'Nota interna existente não pode ser alterada'
+);
+RESET ROLE;
+
+
+-- Controlled state transitions: reviewer approval, reasons and immutable history.
+SELECT ok(
+  (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audit_state_events'::regclass),
+  'RLS activa no histórico de transições'
+);
+SELECT ok(
+  NOT has_table_privilege('authenticated','public.inspect_audit_state_events','INSERT')
+  AND NOT has_table_privilege('authenticated','public.inspect_audit_state_events','UPDATE')
+  AND NOT has_table_privilege('authenticated','public.inspect_audit_state_events','DELETE'),
+  'Histórico de transições sem escrita directa'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000004',true);
+SELECT throws_ok(
+ $q$SELECT public.inspect_transition_audit(
+   current_setting('test.audit_a')::uuid,'in_review',NULL
+ )$q$,
+ '42501',NULL,'Observer não pode submeter auditoria para revisão'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000003',true);
+SELECT lives_ok(
+ $q$SELECT public.inspect_transition_audit(
+   current_setting('test.audit_a')::uuid,'in_review',NULL
+ )$q$,
+ 'Auditor atribuído envia auditoria completa para revisão'
+);
+RESET ROLE;
+SELECT is(
+ (SELECT status FROM public.inspect_audits WHERE id=current_setting('test.audit_a')::uuid),
+ 'in_review','Transição para in_review actualiza estado'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audit_state_events
+  WHERE audit_id=current_setting('test.audit_a')::uuid),
+ 1,'Transição gera evento histórico'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000003',true);
+SELECT throws_ok(
+ $q$SELECT public.inspect_transition_audit(
+   current_setting('test.audit_a')::uuid,'approved',NULL
+ )$q$,
+ '42501',NULL,'Auditor não pode aprovar a própria auditoria'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT lives_ok(
+ $q$SELECT public.inspect_assign_audit_role(
+   current_setting('test.audit_a')::uuid,
+   'c5200000-0000-4000-8000-000000000002',
+   'reviewer',now(),NULL,NULL
+ )$q$,
+ 'Owner atribui reviewer antes da decisão'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000002',true);
+SELECT lives_ok(
+ $q$SELECT public.inspect_transition_audit(
+   current_setting('test.audit_a')::uuid,'approved',NULL
+ )$q$,
+ 'Reviewer atribuído aprova auditoria em revisão'
+);
+RESET ROLE;
+SELECT is(
+ (SELECT status FROM public.inspect_audits WHERE id=current_setting('test.audit_a')::uuid),
+ 'approved','Auditoria fica aprovada após decisão do reviewer'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audit_state_events
+  WHERE audit_id=current_setting('test.audit_a')::uuid),
+ 2,'Histórico contém ambas as transições'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000002',true);
+SELECT throws_ok(
+ $q$SELECT public.inspect_transition_audit(
+   current_setting('test.audit_a')::uuid,'submitted',NULL
+ )$q$,
+ '22023',NULL,'Submissão externa bloqueada enquanto não existir snapshot imutável'
 );
 RESET ROLE;
 
