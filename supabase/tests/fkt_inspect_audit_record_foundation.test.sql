@@ -1358,13 +1358,12 @@ SELECT is(
 );
 
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000002',true);
-RESET ROLE;
-
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
  $q$SELECT public.inspect_submit_audit(current_setting('test.audit_a')::uuid)$q$,
  'Owner emite submissão imutável após aprovação'
 );
+RESET ROLE;
 SELECT is(
  (SELECT status FROM public.inspect_audits WHERE id=current_setting('test.audit_a')::uuid),
  'submitted','Emissão da submissão altera o estado para submitted'
