@@ -28,13 +28,16 @@ CREATE OR REPLACE FUNCTION private.perito_create_report_draft_version(
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
 AS $function$
 DECLARE
-  _actor uuid; _case_id uuid; _version_id uuid; _next integer; _snapshot jsonb;
+  _actor uuid; _case_id uuid; _report_status text; _version_id uuid; _next integer; _snapshot jsonb;
 BEGIN
   _actor := private.perito_assert_workspace_write(_workspace_id);
-  SELECT r.case_id INTO _case_id FROM public.perito_reports r
+  SELECT r.case_id, r.status INTO _case_id, _report_status FROM public.perito_reports r
   WHERE r.id=_report_id AND r.workspace_id=_workspace_id
   FOR UPDATE;
   IF _case_id IS NULL THEN RAISE EXCEPTION 'Relatório inexistente neste workspace' USING ERRCODE='23503'; END IF;
+  IF _report_status = 'in_review' THEN
+    RAISE EXCEPTION 'Não é possível criar uma nova versão enquanto o relatório está em revisão' USING ERRCODE='55000';
+  END IF;
 
   SELECT coalesce(max(v.version_number),0)+1 INTO _next
   FROM public.perito_report_versions v WHERE v.report_id=_report_id;
