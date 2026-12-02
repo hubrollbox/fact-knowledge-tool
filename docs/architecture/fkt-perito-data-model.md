@@ -162,21 +162,23 @@ A Fase 3 instala um trigger `BEFORE UPDATE OR DELETE` em `perito_report_versions
 **Limites:** o trigger protege versões já emitidas; não substitui uma política completa de auditoria, assinatura digital, retenção legal ou controlo da emissão. A emissão continua sem RPC transaccional própria. O teste pgTAP verifica a existência da função, o evento `BEFORE ROW` para `UPDATE` e `DELETE`, a ausência de `SECURITY DEFINER`, a revogação de execução para `anon`/`authenticated` e o `search_path` fixo. Ainda não prova o bloqueio com uma versão emitida real. Migrações e testes não executados.
 
 
-## 12. Implementação — Fase 4: acesso por workspace (02/12/2026)
+## 12. Implementação — Fase 4: leitura por workspace (02/12/2026)
 
-Ficheiros propostos na branch `feat/fkt-perito-workspace-rls`:
+Ficheiros na branch `feat/fkt-perito-workspace-rls`:
 - `supabase/migrations/20261202160000_fkt_perito_workspace_rls.sql`
 - `supabase/tests/fkt_perito_workspace_rls.test.sql`
 
-A migração reutiliza os helpers privados já existentes no Core (`private.workspace_can_read` e `private.workspace_can_write`) em vez de criar um segundo sistema de autorização.
+A primeira proposta desta fase concedia INSERT e UPDATE directamente às tabelas a owner/admin/editor. A revisão identificou que os predicados de workspace, por si só, não impediam a alteração de campos de autoria nem garantiam transições de estado seguras. Essa concessão foi retirada.
 
-- SELECT: qualquer membro autenticado do workspace, incluindo viewer.
-- INSERT e UPDATE: owner, admin e editor, de acordo com o helper Core existente.
-- DELETE: não concedido; não existe policy de eliminação física.
+**Contrato actual da fase:**
+- SELECT: qualquer membro autenticado do workspace, incluindo viewer, através de `private.workspace_can_read(workspace_id)`.
+- INSERT/UPDATE/DELETE: sem privilégios para `authenticated` e sem policies correspondentes.
 - anon: sem privilégios.
-- RLS: mantida activa nas onze tabelas.
-- As permissões de `service_role` concedidas nas migrações de fundação não são alteradas.
+- RLS: activa nas onze tabelas.
+- service_role: os privilégios existentes das migrações de fundação não são alterados.
 
-O teste cobre a presença de RLS, grants e policies nas onze tabelas e um cenário funcional com dois workspaces, owner, admin, editor e viewer, incluindo tentativas de acesso cruzado.
+A escrita só será aberta através de operações server-side específicas, depois de definidas as regras de autoria, validação de campos, transições de estado e emissão transaccional de relatórios. Esta fase é deliberadamente de leitura.
 
-**Limites desta fase:** ainda não implementa autorização de Storage, atribuição individual de peritos, emissão transaccional de relatórios, validação server-side de campos de autoria nem arquivo lógico. Não aplicar esta migração antes de executar a suite pgTAP completa numa base local limpa e rever estes pontos.
+O teste pgTAP foi refeito para verificar os grants mínimos, as onze policies SELECT, ausência de policies de escrita, isolamento entre dois workspaces e bloqueio de INSERT/UPDATE para owner, admin, editor e viewer.
+
+**Validação pendente:** executar a suite completa numa base local limpa com Supabase CLI. Esta PR não foi aplicada à base remota e não activa o módulo Perito.
