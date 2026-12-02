@@ -26,7 +26,7 @@ export default function ModuloDetalhe() {
 
   if (!modulo) return <Navigate to="/modulos" replace />;
 
-  const themeClass = ({ obras: 'fkt-works-theme', juridico: 'fkt-lex-theme', canil: 'fkt-vet-theme', dev: 'fkt-dev-theme', inspect: 'fkt-inspect-theme' } as const)[modulo.slug as 'obras' | 'juridico' | 'canil' | 'dev' | 'inspect'];
+  const themeClass = ({ obras: 'fkt-works-theme', juridico: 'fkt-lex-theme', canil: 'fkt-vet-theme', perito: 'fkt-perito-theme', inspect: 'fkt-inspect-theme' } as const)[modulo.slug as 'obras' | 'juridico' | 'canil' | 'perito' | 'inspect'];
 
   const jsonLd = {
     '@context': 'https://schema.org',
