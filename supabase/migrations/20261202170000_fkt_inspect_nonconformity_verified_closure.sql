@@ -160,5 +160,33 @@ REVOKE ALL ON FUNCTION public.inspect_close_nonconformity(uuid,text)
 GRANT EXECUTE ON FUNCTION public.inspect_close_nonconformity(uuid,text)
   TO authenticated;
 
+CREATE OR REPLACE FUNCTION private.inspect_guard_nonconformity_status_event()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF NEW.status IS DISTINCT FROM OLD.status THEN
+    INSERT INTO public.inspect_nonconformity_events(
+      inspect_organisation_id,establishment_id,nonconformity_id,
+      event_type,from_status,to_status,payload,actor_id
+    ) VALUES(
+      NEW.inspect_organisation_id,NEW.establishment_id,NEW.id,
+      CASE WHEN NEW.status='reopened' THEN 'reopened' ELSE 'status_changed' END,
+      OLD.status,NEW.status,
+      jsonb_build_object(
+        'closure_reason',NEW.closure_reason,
+        'closed_at',NEW.closed_at
+      ),
+      (SELECT auth.uid())
+    );
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+REVOKE ALL ON FUNCTION private.inspect_guard_nonconformity_status_event()
+  FROM PUBLIC,anon,authenticated;
+
 COMMENT ON FUNCTION public.inspect_close_nonconformity(uuid,text) IS
   'Encerra uma NC apenas com origem/evidência ligadas, acção correctiva/preventiva concluída e eficácia mais recente verificada como efectiva.';
