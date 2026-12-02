@@ -61,7 +61,7 @@ VALUES
 INSERT INTO public.fkt_global_admins(user_id,created_by,note)
 VALUES('a6700000-0000-4000-8000-000000000001','a6700000-0000-4000-8000-000000000001','report lifecycle test');
 INSERT INTO public.workspaces(id,user_id,modulo,name)
-VALUES('b6700000-0000-4000-8000-000000000001','a6700000-0000-4000-8000-000000000002','inspect','Perito report lifecycle test');
+VALUES('b6700000-0000-4000-8000-000000000001','a6700000-0000-4000-8000-000000000001','inspect','Perito report lifecycle test');
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a6700000-0000-4000-8000-000000000001',true);
@@ -70,9 +70,6 @@ SELECT lives_ok(
  $$SELECT public.fkt_global_admin_activate_perito('b6700000-0000-4000-8000-000000000001','fixture')$$,
  'Global Admin activates Perito for test workspace'
 );
-SELECT set_config('request.jwt.claim.sub','a6700000-0000-4000-8000-000000000002',true);
-SELECT set_config('request.jwt.claims','{"sub":"a6700000-0000-4000-8000-000000000002","role":"authenticated"}',true);
-
 SELECT lives_ok(
  $$SELECT public.perito_create_case(
    'b6700000-0000-4000-8000-000000000001','REPORT-001','Processo para relatório'
@@ -113,7 +110,7 @@ SELECT throws_ok(
  'A report under review cannot be silently replaced by a new draft'
 );
 SELECT lives_ok(
- $SELECT public.perito_issue_report_version(
+ $$SELECT public.perito_issue_report_version(
   'b6700000-0000-4000-8000-000000000001',
   (SELECT id FROM public.perito_reports WHERE title='Relatório técnico' AND workspace_id='b6700000-0000-4000-8000-000000000001'),
   (SELECT id FROM public.perito_report_versions WHERE version_number=1 AND report_id=(SELECT id FROM public.perito_reports WHERE title='Relatório técnico' AND workspace_id='b6700000-0000-4000-8000-000000000001'))
