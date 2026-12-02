@@ -1,0 +1,274 @@
+import { FormEvent, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { AppLayout } from '@/components/layout/AppLayout';
+import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
+import { inspectDb } from '../types';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
+import { useAuth } from '@/contexts/AuthContext';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
+import { toast } from '@/hooks/use-toast';
+import { ArrowLeft, ClipboardCheck, Loader2, Plus, RefreshCw, Save } from 'lucide-react';
+
+const db = inspectDb as any;
+type Row = Record<string, any>;
+const statusLabel: Record<string,string> = {
+  draft: 'Rascunho', in_progress: 'Em execução', in_review: 'Em revisão',
+  changes_requested: 'Devolvida para alterações', approved: 'Aprovada',
+  submitted: 'Submetida', closed: 'Fechada', cancelled: 'Cancelada',
+};
+const resultLabel: Record<string,string> = {
+  compliant: 'Conforme', non_compliant: 'Não conforme',
+  not_applicable: 'Não aplicável', not_verified: 'Não verificado',
+};
+
+function AuditWorkspace() {
+  const { auditId } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { workspace, moduloSlug, isLoading: workspaceLoading } = useModuloActivo();
+  const { role, isLoading: roleLoading } = useWorkspaceRole();
+  const queryClient = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const [title, setTitle] = useState('');
+  const [scope, setScope] = useState('');
+  const [plannedAt, setPlannedAt] = useState('');
+  const [templateVersionId, setTemplateVersionId] = useState('');
+  const [establishmentId, setEstablishmentId] = useState('');
+  const [clientRelationId, setClientRelationId] = useState('');
+  const [operatorReason, setOperatorReason] = useState('Identificação do operador alimentar pendente de confirmação no início da auditoria.');
+  const [assignmentUser, setAssignmentUser] = useState('');
+  const [reason, setReason] = useState('');
+  const [editing, setEditing] = useState<Record<string,{status:string;observation:string;justification:string}>>({});
+  const [measurement, setMeasurement] = useState({resultId:'',name:'',value:'',unit:'',measuredAt:'',equipment:'',location:'',limit:'',reference:''});
+  const [note, setNote] = useState('');
+
+  const orgQuery = useQuery({
+    queryKey: ['inspect-audit-org-context', workspace?.id],
+    enabled: !!workspace && moduloSlug === 'inspect',
+    queryFn: async () => {
+      const { data: org, error } = await db.from('inspect_organisations')
+        .select('*').eq('workspace_id', workspace!.id).maybeSingle();
+      if (error) throw error;
+      return { workspaceId: workspace!.id, org, role };
+    },
+  });
+  const org = orgQuery.data?.org as Row | null | undefined;
+  const canManage = role === 'owner' || role === 'admin';
+  const establishmentsQuery = useQuery({
+    queryKey: ['inspect-audit-establishments',org?.id],
+    enabled: !!org,
+    queryFn: async () => { const {data,error}=await db.from('inspect_establishments').select('id,display_name,status').eq('inspect_organisation_id',org!.id).eq('status','active').order('display_name'); if(error) throw error; return data as Row[]; },
+  });
+  const relationsQuery = useQuery({
+    queryKey: ['inspect-audit-client-relations',org?.id],
+    enabled: !!org,
+    queryFn: async () => { const {data,error}=await db.from('inspect_client_establishments').select('id,client_id,establishment_id,inspect_clients(display_name)').eq('inspect_organisation_id',org!.id).is('valid_until',null); if(error) throw error; return data as Row[]; },
+  });
+  const templatesQuery = useQuery({
+    queryKey: ['inspect-audit-published-templates',org?.id],
+    enabled: !!org && !auditId,
+    queryFn: async () => { const {data,error}=await db.from('inspect_audit_template_versions').select('id,template_id,version_number,inspect_organisation_id,inspect_audit_templates(name,code)').eq('inspect_organisation_id',org!.id).eq('status','published').order('version_number',{ascending:false}); if(error) throw error; return data as Row[]; },
+  });
+  const auditsQuery = useQuery({
+    queryKey: ['inspect-audits',org?.id],
+    enabled: !!org && !auditId,
+    queryFn: async () => { const {data,error}=await db.from('inspect_audits').select('id,title,status,planned_at,created_at,establishment_id,template_version_id,inspect_establishments(display_name)').eq('inspect_organisation_id',org!.id).order('created_at',{ascending:false}); if(error) throw error; return data as Row[]; },
+  });
+  const auditQuery = useQuery({
+    queryKey: ['inspect-audit-detail',auditId],
+    enabled: !!auditId,
+    queryFn: async () => { const {data,error}=await db.from('inspect_audits').select('*,inspect_establishments(display_name),inspect_audit_template_versions(version_number,template_id,inspect_audit_templates(name,code))').eq('id',auditId).single(); if(error) throw error; return data as Row; },
+  });
+  const audit = auditQuery.data as Row | undefined;
+  const criteriaQuery = useQuery({
+    queryKey: ['inspect-audit-criteria',audit?.template_version_id],
+    enabled: !!audit,
+    queryFn: async () => { const {data,error}=await db.from('inspect_audit_criteria').select('id,code,title,guidance,is_mandatory,response_type,reference_source,reference_locator,reference_version,section_id,inspect_audit_sections(title,sort_order)').eq('template_version_id',audit!.template_version_id).order('code'); if(error) throw error; return data as Row[]; },
+  });
+  const resultsQuery = useQuery({
+    queryKey: ['inspect-audit-results',auditId],
+    enabled: !!auditId,
+    queryFn: async () => { const {data,error}=await db.from('inspect_audit_results').select('*').eq('audit_id',auditId); if(error) throw error; return data as Row[]; },
+  });
+  const assignmentsQuery = useQuery({
+    queryKey: ['inspect-audit-assignments',auditId],
+    enabled: !!auditId,
+    queryFn: async () => { const {data,error}=await db.from('inspect_audit_assignments').select('*').eq('audit_id',auditId); if(error) throw error; return data as Row[]; },
+  });
+  const membersQuery = useQuery({
+    queryKey: ['inspect-audit-members',workspace?.id],
+    enabled: !!workspace?.id && !!auditId && canManage,
+    queryFn: async () => {
+      const {data,error}=await db.from('workspace_members').select('user_id,role').eq('workspace_id',workspace!.id);
+      if(error) throw error;
+      const owner = workspace?.user_id ? [{user_id:workspace.user_id,role:'owner'}] : [];
+      return [...owner,...(data??[]).filter((m:Row)=>m.user_id!==workspace?.user_id)] as Row[];
+    },
+  });
+  const measurementsQuery = useQuery({
+    queryKey: ['inspect-audit-measurements',auditId],
+    enabled: !!auditId,
+    queryFn: async () => { const {data,error}=await db.from('inspect_audit_measurements').select('*').eq('audit_id',auditId).order('measured_at',{ascending:false}); if(error) throw error; return data as Row[]; },
+  });
+  const notesQuery = useQuery({
+    queryKey: ['inspect-audit-notes',auditId],
+    enabled: !!auditId,
+    queryFn: async () => { const {data,error}=await db.from('inspect_audit_internal_notes').select('*').eq('audit_id',auditId).order('created_at',{ascending:false}); if(error) throw error; return data as Row[]; },
+  });
+
+  const refresh = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({queryKey:['inspect-audits',org?.id]}),
+      queryClient.invalidateQueries({queryKey:['inspect-audit-detail',auditId]}),
+      queryClient.invalidateQueries({queryKey:['inspect-audit-criteria',audit?.template_version_id]}),
+      queryClient.invalidateQueries({queryKey:['inspect-audit-results',auditId]}),
+      queryClient.invalidateQueries({queryKey:['inspect-audit-assignments',auditId]}),
+      queryClient.invalidateQueries({queryKey:['inspect-audit-measurements',auditId]}),
+      queryClient.invalidateQueries({queryKey:['inspect-audit-notes',auditId]}),
+    ]);
+  };
+  const run = async (action:()=>Promise<void>, success='Registo guardado') => {
+    setBusy(true);
+    try { await action(); await refresh(); toast({title:success}); }
+    catch(error) { toast({title:'Não foi possível concluir',description:error instanceof Error?error.message:'Erro inesperado',variant:'destructive'}); }
+    finally { setBusy(false); }
+  };
+
+  const createAudit = (event:FormEvent) => {
+    event.preventDefault();
+    if(!org || !establishmentId || !templateVersionId || !user?.id) { toast({title:'Dados em falta',description:'Confirma a sessão, o estabelecimento e o modelo publicado.',variant:'destructive'}); return; }
+    void run(async()=>{
+      const relation = clientRelationId ? (relationsQuery.data??[]).find((r:Row)=>r.id===clientRelationId) : null;
+      const {data,error}=await db.from('inspect_audits').insert({
+        inspect_organisation_id:org.id,establishment_id:establishmentId,
+        contract_client_id:relation?.client_id??null,client_establishment_id:relation?.id??null,
+        template_version_id:templateVersionId,title:title.trim(),scope_description:scope.trim()||null,
+        planned_at:plannedAt?new Date(plannedAt).toISOString():null,
+        operator_identity_pending_reason:operatorReason.trim(),
+      }).select('id').single();
+      if(error) throw error;
+      const {error:assignError}=await db.rpc('inspect_assign_audit_role',{
+        _audit_id:data.id,_user_id:user?.id,_assignment_role:'auditor',
+        _valid_from:new Date().toISOString(),_valid_until:null,_reason:null,
+      });
+      if(assignError) throw new Error('A auditoria foi criada, mas a atribuição automática falhou: '+assignError.message);
+      navigate('/inspect/auditorias/'+data.id);
+    },'Auditoria criada');
+  };
+  const saveResult = (criterion:Row) => {
+    const value=editing[criterion.id];
+    if(!value) return;
+    void run(async()=>{
+      const existing=(resultsQuery.data??[]).find((r:Row)=>r.criterion_id===criterion.id);
+      const payload={result_status:value.status,observation:value.observation.trim()||null,justification:value.justification.trim()||null};
+      if(existing){const {error}=await db.from('inspect_audit_results').update(payload).eq('id',existing.id);if(error)throw error;}
+      else {const {error}=await db.from('inspect_audit_results').insert({...payload,inspect_organisation_id:audit!.inspect_organisation_id,audit_id:audit!.id,template_version_id:audit!.template_version_id,criterion_id:criterion.id});if(error)throw error;}
+      setEditing(prev=>{const next={...prev};delete next[criterion.id];return next;});
+    });
+  };
+  const transition = (target:string) => void run(async()=>{
+    const {error}=await db.rpc('inspect_transition_audit',{_audit_id:auditId,_target_status:target,_reason:reason.trim()||null});
+    if(error)throw error;
+    setReason('');
+  },'Estado da auditoria actualizado');
+  const submitAudit = () => void run(async()=>{
+    const {error}=await db.rpc('inspect_submit_audit',{_audit_id:auditId});
+    if(error)throw error;
+  },'Snapshot imutável emitido');
+  const assign = (role:'auditor'|'reviewer'|'observer') => void run(async()=>{
+    if(!assignmentUser) throw new Error('Selecciona um membro da equipa.');
+    const {error}=await db.rpc('inspect_assign_audit_role',{_audit_id:auditId,_user_id:assignmentUser,_assignment_role:role,_valid_from:new Date().toISOString(),_valid_until:null,_reason:null});
+    if(error)throw error;
+    setAssignmentUser('');
+  },'Atribuição registada');
+  const addMeasurement = (event:FormEvent) => { event.preventDefault(); void run(async()=>{
+    const result=(resultsQuery.data??[]).find((r:Row)=>r.id===measurement.resultId);
+    if(!result)throw new Error('Selecciona um resultado da auditoria.');
+    const {error}=await db.from('inspect_audit_measurements').insert({
+      inspect_organisation_id:audit!.inspect_organisation_id,audit_id:audit!.id,audit_result_id:result.id,
+      parameter_name:measurement.name.trim(),numeric_value:Number(measurement.value),unit_code:measurement.unit.trim(),
+      measured_at:new Date(measurement.measuredAt).toISOString(),equipment_label:measurement.equipment.trim()||null,
+      location_label:measurement.location.trim()||null,applicable_limit:measurement.limit.trim()||null,
+      rule_reference:measurement.reference.trim()||null,
+    });
+    if(error)throw error;
+    setMeasurement({resultId:'',name:'',value:'',unit:'',measuredAt:'',equipment:'',location:'',limit:'',reference:''});
+  },'Medição registada'); };
+  const addNote = (event:FormEvent) => {event.preventDefault();void run(async()=>{
+    const {error}=await db.from('inspect_audit_internal_notes').insert({inspect_organisation_id:audit!.inspect_organisation_id,audit_id:audit!.id,note:note.trim()});
+    if(error)throw error;setNote('');
+  },'Nota interna registada');};
+
+  if(workspaceLoading || roleLoading || orgQuery.isLoading || !orgQuery.isFetched) return <div className="flex min-h-[40vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin"/></div>;
+  if(moduloSlug !== 'inspect') return <div className="p-8 text-destructive">O workspace activo não tem o módulo Inspect seleccionado.</div>;
+  if(orgQuery.isError || !org) return <div className="p-8 text-destructive">Não foi possível carregar a organização Inspect. Confirma a activação do módulo e as permissões.</div>;
+
+  if(!auditId) {
+    const establishments=establishmentsQuery.data??[];
+    const relations=relationsQuery.data??[];
+    const templates=templatesQuery.data??[];
+    const audits=auditsQuery.data??[];
+    return <div className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-6">
+      <div className="flex items-center justify-between gap-3"><div><p className="text-sm text-muted-foreground">FKT Inspect</p><h1 className="text-2xl font-semibold">Auditorias</h1><p className="text-sm text-muted-foreground">Execução por versão publicada do modelo, com atribuição e histórico.</p></div><Button asChild variant="outline"><Link to="/inspect"><ArrowLeft className="mr-2 h-4 w-4"/>Carteira</Link></Button></div>
+      {canManage && <Card><CardHeader><CardTitle className="flex items-center gap-2"><Plus className="h-5 w-5"/>Criar auditoria</CardTitle></CardHeader><CardContent>
+        <form onSubmit={createAudit} className="grid gap-3 md:grid-cols-2">
+          <div className="space-y-1 md:col-span-2"><Label>Título</Label><Input value={title} onChange={e=>setTitle(e.target.value)} minLength={2} maxLength={180} required placeholder="Ex.: Auditoria de segurança alimentar"/></div>
+          <div className="space-y-1"><Label>Estabelecimento</Label><Select value={establishmentId} onValueChange={setEstablishmentId}><SelectTrigger><SelectValue placeholder="Seleccionar estabelecimento"/></SelectTrigger><SelectContent>{establishments.map((e:Row)=><SelectItem key={e.id} value={e.id}>{e.display_name}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-1"><Label>Modelo e versão publicada</Label><Select value={templateVersionId} onValueChange={setTemplateVersionId}><SelectTrigger><SelectValue placeholder="Seleccionar modelo"/></SelectTrigger><SelectContent>{templates.map((v:Row)=><SelectItem key={v.id} value={v.id}>{v.inspect_audit_templates?.code} · {v.inspect_audit_templates?.name} · v{v.version_number}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-1"><Label>Cliente contratual (opcional)</Label><Select value={clientRelationId} onValueChange={setClientRelationId}><SelectTrigger><SelectValue placeholder="Sem cliente associado"/></SelectTrigger><SelectContent>{relations.filter((r:Row)=>!establishmentId||r.establishment_id===establishmentId).map((r:Row)=><SelectItem key={r.id} value={r.id}>{r.inspect_clients?.display_name}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-1"><Label>Data prevista (opcional)</Label><Input type="datetime-local" value={plannedAt} onChange={e=>setPlannedAt(e.target.value)}/></div>
+          <div className="space-y-1 md:col-span-2"><Label>Âmbito (opcional)</Label><Textarea value={scope} onChange={e=>setScope(e.target.value)} maxLength={4000}/></div>
+          <div className="space-y-1 md:col-span-2"><Label>Identificação do operador pendente — motivo</Label><Textarea value={operatorReason} onChange={e=>setOperatorReason(e.target.value)} minLength={3} maxLength={1000} required/><p className="text-xs text-muted-foreground">A identidade do operador fica explicitamente pendente; não é inventada nem inferida.</p></div>
+          <div className="md:col-span-2"><Button type="submit" disabled={busy||!title.trim()||!establishmentId||!templateVersionId||operatorReason.trim().length<3}><Plus className="mr-2 h-4 w-4"/>Criar e atribuir-me como auditor</Button></div>
+        </form>
+        {templates.length===0 && <p className="mt-3 text-sm text-amber-700">Não existem versões publicadas disponíveis. Cria e publica um modelo antes de iniciar uma auditoria.</p>}
+      </CardContent></Card>}
+      <Card><CardHeader><CardTitle className="flex items-center gap-2"><ClipboardCheck className="h-5 w-5"/>Registo de auditorias</CardTitle></CardHeader><CardContent className="space-y-3">
+        {auditsQuery.isLoading?<Loader2 className="h-5 w-5 animate-spin"/>:audits.map((a:Row)=><Link key={a.id} to={'/inspect/auditorias/'+a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3 hover:bg-muted/40"><div><p className="font-medium">{a.title}</p><p className="text-xs text-muted-foreground">{a.inspect_establishments?.display_name??'Estabelecimento'} · {a.planned_at?new Date(a.planned_at).toLocaleString('pt-PT'):'Sem data prevista'}</p></div><Badge variant={a.status==='approved'||a.status==='submitted'?'default':'secondary'}>{statusLabel[a.status]??a.status}</Badge></Link>)}
+        {audits.length===0&&!auditsQuery.isLoading&&<p className="text-sm text-muted-foreground">Ainda não existem auditorias acessíveis nesta organização.</p>}
+        {auditsQuery.isError&&<p className="text-sm text-destructive">Não foi possível carregar as auditorias.</p>}
+      </CardContent></Card>
+    </div>;
+  }
+
+  if(auditQuery.isLoading || !audit) return <div className="flex min-h-[40vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin"/></div>;
+  if(auditQuery.isError) return <div className="p-8 text-destructive">Não foi possível carregar esta auditoria. Confirma a atribuição e as permissões.</div>;
+  const criteria=criteriaQuery.data??[];
+  const results=resultsQuery.data??[];
+  const assignments=assignmentsQuery.data??[];
+  const myAssignments=assignments.filter((a:Row)=>a.user_id===user?.id&&a.status==='active');
+  const isAuditor=myAssignments.some((a:Row)=>a.assignment_role==='auditor');
+  const isReviewer=myAssignments.some((a:Row)=>a.assignment_role==='reviewer');
+  const canEdit=isAuditor&&['in_progress','changes_requested'].includes(audit.status);
+  const groups=criteria.reduce((acc:Record<string,Row[]>,c:Row)=>{const key=c.inspect_audit_sections?.title??'Critérios';(acc[key]??=[]).push(c);return acc;},{});
+  return <div className="mx-auto w-full max-w-5xl space-y-5 p-4 md:p-6">
+    <div className="flex flex-wrap items-center justify-between gap-3"><div><Button asChild variant="ghost" size="sm"><Link to="/inspect/auditorias"><ArrowLeft className="mr-2 h-4 w-4"/>Auditorias</Link></Button><h1 className="mt-2 text-2xl font-semibold">{audit.title}</h1><p className="text-sm text-muted-foreground">{audit.inspect_establishments?.display_name} · {audit.inspect_audit_template_versions?.inspect_audit_templates?.name} v{audit.inspect_audit_template_versions?.version_number}</p></div><Badge>{statusLabel[audit.status]??audit.status}</Badge></div>
+    <Card><CardHeader><CardTitle>Âmbito e estado</CardTitle></CardHeader><CardContent className="space-y-2"><p className="whitespace-pre-wrap text-sm">{audit.scope_description||'Sem descrição de âmbito.'}</p><p className="text-xs text-muted-foreground">Criada em {new Date(audit.created_at).toLocaleString('pt-PT')} · Operador: {audit.operator_name_snapshot??'Identificação pendente'}</p>
+      <div className="flex flex-wrap gap-2">{audit.status==='draft'&&isAuditor&&<Button disabled={busy} onClick={()=>transition('in_progress')}>Iniciar execução</Button>}{canEdit&&<Button disabled={busy||criteria.some((c:Row)=>c.is_mandatory&&!results.some((r:Row)=>r.criterion_id===c.id))} onClick={()=>transition('in_review')}>Enviar para revisão</Button>}{audit.status==='approved'&&canManage&&<Button disabled={busy} onClick={submitAudit}>Emitir submissão imutável</Button>}{audit.status==='in_review'&&isReviewer&&<><Button disabled={busy} onClick={()=>transition('approved')}>Aprovar</Button><Button variant="outline" disabled={busy||reason.trim().length<3} onClick={()=>transition('changes_requested')}>Devolver para alterações</Button></>}{canManage&&!['submitted','closed','cancelled'].includes(audit.status)&&<Button variant="destructive" disabled={busy||reason.trim().length<3} onClick={()=>transition('cancelled')}>Cancelar auditoria</Button>}</div>
+      {((audit.status==='in_review'&&isReviewer)||canManage)&&<div className="space-y-1"><Label>Motivo da decisão / cancelamento (obrigatório para devolver ou cancelar)</Label><Input value={reason} onChange={e=>setReason(e.target.value)} minLength={3}/></div>}
+    </CardContent></Card>
+    {canManage&&<Card><CardHeader><CardTitle>Atribuições</CardTitle></CardHeader><CardContent className="space-y-3"><div className="space-y-1"><Label>Membro do workspace</Label><Select value={assignmentUser} onValueChange={setAssignmentUser}><SelectTrigger><SelectValue placeholder="Seleccionar membro"/></SelectTrigger><SelectContent>{(membersQuery.data??[]).map((m:Row)=><SelectItem key={m.user_id} value={m.user_id}>{m.user_id} · {m.role}</SelectItem>)}</SelectContent></Select></div><div className="flex flex-wrap gap-2"><Button size="sm" disabled={busy||!assignmentUser} onClick={()=>assign('auditor')}>Atribuir auditor</Button><Button size="sm" variant="outline" disabled={busy||!assignmentUser} onClick={()=>assign('reviewer')}>Atribuir revisor</Button><Button size="sm" variant="outline" disabled={busy||!assignmentUser} onClick={()=>assign('observer')}>Atribuir observador</Button></div><div className="divide-y">{assignments.map((a:Row)=><p key={a.id} className="py-2 text-sm">{a.user_id} · {a.assignment_role} · {a.status}</p>)}</div></CardContent></Card>}
+    <Card><CardHeader><CardTitle>Critérios de auditoria</CardTitle></CardHeader><CardContent className="space-y-4">
+      {criteriaQuery.isLoading?<Loader2 className="h-5 w-5 animate-spin"/>:Object.entries(groups).map(([section,items])=><section key={section} className="space-y-3"><h2 className="font-semibold">{section}</h2>{items.map((criterion:Row)=>{const existing=results.find((r:Row)=>r.criterion_id===criterion.id);const value=editing[criterion.id]??{status:existing?.result_status??'not_verified',observation:existing?.observation??'',justification:existing?.justification??''};return <div key={criterion.id} className="space-y-2 rounded-md border p-3"><div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-medium">{criterion.code} · {criterion.title}{criterion.is_mandatory?' *':''}</p>{criterion.guidance&&<p className="mt-1 text-sm text-muted-foreground">{criterion.guidance}</p>}{criterion.reference_source&&<p className="mt-1 text-xs text-muted-foreground">Referência indicada: {criterion.reference_source} {criterion.reference_locator??''} {criterion.reference_version??''}</p>}</div>{existing&&<Badge variant={existing.result_status==='non_compliant'?'destructive':'secondary'}>{resultLabel[existing.result_status]}</Badge>}</div>
+        {canEdit&&<div className="space-y-2"><Select value={value.status} onValueChange={v=>setEditing(p=>({...p,[criterion.id]:{...value,status:v}}))}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent><SelectItem value="compliant">Conforme</SelectItem><SelectItem value="non_compliant">Não conforme</SelectItem><SelectItem value="not_applicable">Não aplicável</SelectItem><SelectItem value="not_verified">Não verificado</SelectItem></SelectContent></Select><Textarea placeholder="Observação factual" value={value.observation} onChange={e=>setEditing(p=>({...p,[criterion.id]:{...value,observation:e.target.value}}))}/>{['not_applicable','not_verified'].includes(value.status)&&<Textarea placeholder="Justificação obrigatória" value={value.justification} onChange={e=>setEditing(p=>({...p,[criterion.id]:{...value,justification:e.target.value}}))} required/>}<Button size="sm" disabled={busy||(['not_applicable','not_verified'].includes(value.status)&&value.justification.trim().length<3)} onClick={()=>saveResult(criterion)}><Save className="mr-2 h-4 w-4"/>Guardar resultado</Button></div>}
+        {existing?.observation&&<p className="text-sm">Observação: {existing.observation}</p>}{existing?.justification&&<p className="text-sm text-muted-foreground">Justificação: {existing.justification}</p>}</div>;})}</section>)}
+      {criteria.length===0&&!criteriaQuery.isLoading&&<p className="text-sm text-muted-foreground">A versão publicada não contém critérios.</p>}
+      {resultsQuery.isError&&<p className="text-sm text-destructive">Não foi possível carregar os resultados.</p>}
+    </CardContent></Card>
+    {canEdit&&<Card><CardHeader><CardTitle>Medições</CardTitle></CardHeader><CardContent className="space-y-3"><form onSubmit={addMeasurement} className="grid gap-2 md:grid-cols-2"><div className="space-y-1 md:col-span-2"><Label>Critério associado</Label><Select value={measurement.resultId} onValueChange={v=>setMeasurement(p=>({...p,resultId:v}))}><SelectTrigger><SelectValue placeholder="Seleccionar resultado"/></SelectTrigger><SelectContent>{results.map((r:Row)=>{const c=criteria.find((x:Row)=>x.id===r.criterion_id);return <SelectItem key={r.id} value={r.id}>{c?.code} · {c?.title}</SelectItem>;})}</SelectContent></Select></div><Input placeholder="Parâmetro" value={measurement.name} onChange={e=>setMeasurement(p=>({...p,name:e.target.value}))} required/><Input type="number" step="any" placeholder="Valor" value={measurement.value} onChange={e=>setMeasurement(p=>({...p,value:e.target.value}))} required/><Input placeholder="Unidade" value={measurement.unit} onChange={e=>setMeasurement(p=>({...p,unit:e.target.value}))} required/><Input type="datetime-local" value={measurement.measuredAt} onChange={e=>setMeasurement(p=>({...p,measuredAt:e.target.value}))} required/><Input placeholder="Equipamento (opcional)" value={measurement.equipment} onChange={e=>setMeasurement(p=>({...p,equipment:e.target.value}))}/><Input placeholder="Local (opcional)" value={measurement.location} onChange={e=>setMeasurement(p=>({...p,location:e.target.value}))}/><Input placeholder="Limite aplicável (opcional)" value={measurement.limit} onChange={e=>setMeasurement(p=>({...p,limit:e.target.value}))}/><Input placeholder="Referência da regra (opcional)" value={measurement.reference} onChange={e=>setMeasurement(p=>({...p,reference:e.target.value}))}/><Button className="md:col-span-2" type="submit" disabled={busy||!measurement.resultId||!measurement.name.trim()||!measurement.value||!measurement.unit.trim()||!measurement.measuredAt}>Registar medição</Button></form><div className="divide-y">{(measurementsQuery.data??[]).map((m:Row)=><p key={m.id} className="py-2 text-sm">{m.parameter_name}: {m.numeric_value} {m.unit_code} · {new Date(m.measured_at).toLocaleString('pt-PT')}</p>)}</div></CardContent></Card>}
+    {(isAuditor||isReviewer)&&<Card><CardHeader><CardTitle>Notas internas</CardTitle></CardHeader><CardContent className="space-y-3"><form onSubmit={addNote} className="space-y-2"><Textarea value={note} onChange={e=>setNote(e.target.value)} minLength={3} maxLength={10000} placeholder="Nota interna — não incluída na submissão externa" required/><Button type="submit" disabled={busy||note.trim().length<3}>Guardar nota interna</Button></form><div className="divide-y">{(notesQuery.data??[]).map((n:Row)=><p key={n.id} className="whitespace-pre-wrap py-2 text-sm">{n.note}<span className="block text-xs text-muted-foreground">{new Date(n.created_at).toLocaleString('pt-PT')}</span></p>)}</div></CardContent></Card>}
+    <div className="flex items-center gap-2 text-xs text-muted-foreground"><RefreshCw className="h-3 w-3"/>As alterações são gravadas no servidor. Esta interface não promete funcionamento offline.</div>
+  </div>;
+}
+
+export default function InspectAudits() {
+  return <ProtectedRoute><AppLayout><AuditWorkspace/></AppLayout></ProtectedRoute>;
+}
