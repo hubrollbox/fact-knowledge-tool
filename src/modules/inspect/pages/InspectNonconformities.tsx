@@ -45,7 +45,8 @@ function NonconformityWorkspace() {
   const [description, setDescription] = useState('');
   const [severity, setSeverity] = useState('');
   const [dueAt, setDueAt] = useState('');
-  const [sourceResultId, setSourceResultId] = useState('');
+  const [sourceKind, setSourceKind] = useState('audit_result');
+  const [sourceRecordId, setSourceRecordId] = useState('');
   const [evidenceId, setEvidenceId] = useState('');
   const [actionType, setActionType] = useState('corrective');
   const [actionTitle, setActionTitle] = useState('');
@@ -102,6 +103,26 @@ function NonconformityWorkspace() {
       return data as Row[];
     },
   });
+  const monitoringQuery = useQuery({
+    queryKey: ['inspect-nc-monitoring-options',org?.id,establishmentId],
+    enabled: !!org && !!establishmentId && sourceKind==='monitoring_record',
+    queryFn: async () => { const {data,error}=await db.from('inspect_monitoring_records').select('id,observed_at,result_status,observed_text,observed_value,unit_code').eq('inspect_organisation_id',org!.id).eq('establishment_id',establishmentId).order('observed_at',{ascending:false}).limit(100); if(error) throw error; return data as Row[]; },
+  });
+  const cleaningQuery = useQuery({
+    queryKey: ['inspect-nc-cleaning-options',org?.id,establishmentId],
+    enabled: !!org && !!establishmentId && sourceKind==='cleaning_record',
+    queryFn: async () => { const {data,error}=await db.from('inspect_cleaning_records').select('id,performed_at,result_status,products_used,comment').eq('inspect_organisation_id',org!.id).eq('establishment_id',establishmentId).order('performed_at',{ascending:false}).limit(100); if(error) throw error; return data as Row[]; },
+  });
+  const receiptQuery = useQuery({
+    queryKey: ['inspect-nc-receipt-options',org?.id,establishmentId],
+    enabled: !!org && !!establishmentId && sourceKind==='receipt_item',
+    queryFn: async () => { const {data,error}=await db.from('inspect_receipt_items').select('id,created_at,condition_status,temperature_value,temperature_unit,rejection_reason,notes').eq('inspect_organisation_id',org!.id).eq('establishment_id',establishmentId).order('created_at',{ascending:false}).limit(100); if(error) throw error; return data as Row[]; },
+  });
+  const lotEventQuery = useQuery({
+    queryKey: ['inspect-nc-lot-event-options',org?.id,establishmentId],
+    enabled: !!org && !!establishmentId && sourceKind==='lot_event',
+    queryFn: async () => { const {data,error}=await db.from('inspect_lot_events').select('id,event_at,event_type,payload').eq('inspect_organisation_id',org!.id).eq('establishment_id',establishmentId).order('event_at',{ascending:false}).limit(100); if(error) throw error; return data as Row[]; },
+  });
   const selected = (ncQuery.data ?? []).find((item:Row) => item.id === selectedId) ?? null;
   const selectedEstablishment = selected?.establishment_id;
   const sourcesQuery = useQuery({
@@ -149,6 +170,14 @@ function NonconformityWorkspace() {
       return data as Row[];
     },
   });
+  const recordEvidenceQuery = useQuery({
+    queryKey: ['inspect-nc-record-evidence-options',org?.id,selectedEstablishment],
+    enabled: !!org && !!selectedEstablishment,
+    queryFn: async () => {
+      const {data,error}=await db.from('inspect_record_evidence').select('id,record_kind,monitoring_record_id,cleaning_record_id,receipt_id,receipt_item_id,uploaded_at').eq('inspect_organisation_id',org!.id).eq('establishment_id',selectedEstablishment).order('uploaded_at',{ascending:false}).limit(100);
+      if(error) throw error; return data as Row[];
+    },
+  });
   const evidenceQuery = useQuery({
     queryKey: ['inspect-nc-evidence-options',org?.id,selectedEstablishment],
     enabled: !!org && !!selectedEstablishment,
@@ -191,8 +220,9 @@ function NonconformityWorkspace() {
     event.preventDefault();
     void run(async()=>{
       if (!org || !establishmentId) throw new Error('Selecciona um estabelecimento.');
-      const result=(auditResultsQuery.data??[]).find((row:Row)=>row.id===sourceResultId);
-      if (!result || result.inspect_audits?.establishment_id!==establishmentId) throw new Error('Selecciona um resultado não conforme da mesma unidade.');
+      const sourceRow = sourceKind==='audit_result' ? (auditResultsQuery.data??[]).find((row:Row)=>row.id===sourceRecordId) : sourceKind==='monitoring_record' ? (monitoringQuery.data??[]).find((row:Row)=>row.id===sourceRecordId) : sourceKind==='cleaning_record' ? (cleaningQuery.data??[]).find((row:Row)=>row.id===sourceRecordId) : sourceKind==='receipt_item' ? (receiptQuery.data??[]).find((row:Row)=>row.id===sourceRecordId) : (lotEventQuery.data??[]).find((row:Row)=>row.id===sourceRecordId);
+      if (!sourceRow) throw new Error('Selecciona um registo de origem válido para este estabelecimento.');
+      if (sourceKind==='audit_result' && sourceRow.inspect_audits?.establishment_id!==establishmentId) throw new Error('O resultado pertence a outro estabelecimento.');
       const {data,error}=await db.from('inspect_nonconformities').insert({
         inspect_organisation_id:org.id,establishment_id:establishmentId,
         reference_code:referenceCode.trim(),title:title.trim(),description:description.trim(),
@@ -201,19 +231,28 @@ function NonconformityWorkspace() {
       if(error) throw error;
       const {error:sourceError}=await db.from('inspect_nonconformity_sources').insert({
         inspect_organisation_id:org.id,establishment_id:establishmentId,
-        nonconformity_id:data.id,source_kind:'audit_result',
-        source_audit_id:result.audit_id,source_audit_result_id:result.id,
+        nonconformity_id:data.id,source_kind:sourceKind,
+        source_audit_id:sourceKind==='audit_result'?sourceRow.audit_id:null,
+        source_audit_result_id:sourceKind==='audit_result'?sourceRow.id:null,
+        source_monitoring_record_id:sourceKind==='monitoring_record'?sourceRow.id:null,
+        source_cleaning_record_id:sourceKind==='cleaning_record'?sourceRow.id:null,
+        source_receipt_item_id:sourceKind==='receipt_item'?sourceRow.id:null,
+        source_lot_event_id:sourceKind==='lot_event'?sourceRow.id:null,
       });
       setSelectedId(data.id);
-      setReferenceCode('');setTitle('');setDescription('');setSeverity('');setDueAt('');setSourceResultId('');
+      setReferenceCode('');setTitle('');setDescription('');setSeverity('');setDueAt('');setSourceRecordId('');
       if(sourceError) throw new Error('A NC foi criada, mas a ligação à origem falhou: '+sourceError.message);
     },'Não conformidade criada e ligada à auditoria');
   };
   const linkEvidence = () => void run(async()=>{
     if(!selected || !org || !evidenceId) throw new Error('Selecciona uma evidência.');
+    const [evidenceKind,id]=evidenceId.split(':');
     const {error}=await db.from('inspect_nonconformity_evidence').insert({
       inspect_organisation_id:org.id,establishment_id:selected.establishment_id,
-      nonconformity_id:selected.id,source_kind:'audit_evidence',audit_evidence_id:evidenceId,
+      nonconformity_id:selected.id,
+      source_kind:evidenceKind==='audit'?'audit_evidence':'operational_evidence',
+      audit_evidence_id:evidenceKind==='audit'?id:null,
+      record_evidence_id:evidenceKind==='operational'?id:null,
     });
     if(error) throw error;
     setEvidenceId('');
@@ -259,7 +298,13 @@ function NonconformityWorkspace() {
   const selectedActions = actionsQuery.data ?? [];
   const selectedVerifications = verificationsQuery.data ?? [];
   const allLoading = workspaceLoading || orgQuery.isLoading;
-  const eligibleResults = useMemo(()=> (auditResultsQuery.data??[]).filter((row:Row)=>!establishmentId || row.inspect_audits?.establishment_id===establishmentId),[auditResultsQuery.data,establishmentId]);
+  const sourceOptions = useMemo(()=>{
+    if(sourceKind==='audit_result') return (auditResultsQuery.data??[]).filter((row:Row)=>!establishmentId||row.inspect_audits?.establishment_id===establishmentId).map((r:Row)=>({id:r.id,label:(r.inspect_audits?.title??'Auditoria')+' · '+String(r.observation??'Sem observação').slice(0,80)}));
+    if(sourceKind==='monitoring_record') return (monitoringQuery.data??[]).map((r:Row)=>({id:r.id,label:new Date(r.observed_at).toLocaleString('pt-PT')+' · '+(r.result_status??'')+' · '+(r.observed_text??[r.observed_value,r.unit_code].filter(Boolean).join(' '))}));
+    if(sourceKind==='cleaning_record') return (cleaningQuery.data??[]).map((r:Row)=>({id:r.id,label:new Date(r.performed_at).toLocaleString('pt-PT')+' · '+(r.result_status??'')+' · '+(r.products_used??r.comment??'Registo de higienização')}));
+    if(sourceKind==='receipt_item') return (receiptQuery.data??[]).map((r:Row)=>({id:r.id,label:new Date(r.created_at).toLocaleString('pt-PT')+' · '+(r.condition_status??'')+' · '+(r.rejection_reason??r.notes??'Artigo recebido')}));
+    return (lotEventQuery.data??[]).map((r:Row)=>({id:r.id,label:new Date(r.event_at).toLocaleString('pt-PT')+' · '+r.event_type}));
+  },[sourceKind,establishmentId,auditResultsQuery.data,monitoringQuery.data,cleaningQuery.data,receiptQuery.data,lotEventQuery.data]);
 
   if(allLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
   if(!workspace || moduloSlug!=='inspect') return <div className="p-8">O FKT Inspect tem de estar activo neste workspace.</div>;
@@ -287,12 +332,13 @@ function NonconformityWorkspace() {
               <h3 className="mb-3 font-semibold">Criar a partir de auditoria</h3>
               <form onSubmit={createNc} className="space-y-3">
                 <div className="space-y-1"><Label>Estabelecimento</Label><Select value={establishmentId} onValueChange={v=>{setEstablishmentId(v);setSourceResultId('');}}><SelectTrigger><SelectValue placeholder="Seleccionar estabelecimento" /></SelectTrigger><SelectContent>{(establishmentsQuery.data??[]).map((e:Row)=><SelectItem key={e.id} value={e.id}>{e.display_name}</SelectItem>)}</SelectContent></Select></div>
-                <div className="space-y-1"><Label>Resultado não conforme</Label><Select value={sourceResultId} onValueChange={setSourceResultId}><SelectTrigger><SelectValue placeholder="Seleccionar resultado de auditoria" /></SelectTrigger><SelectContent>{eligibleResults.map((r:Row)=><SelectItem key={r.id} value={r.id}>{r.inspect_audits?.title??'Auditoria'} · {String(r.observation??'Sem observação').slice(0,80)}</SelectItem>)}</SelectContent></Select></div>
+                <div className="space-y-1"><Label>Tipo de origem</Label><Select value={sourceKind} onValueChange={v=>{setSourceKind(v);setSourceRecordId('');}}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="audit_result">Resultado de auditoria</SelectItem><SelectItem value="monitoring_record">Monitorização</SelectItem><SelectItem value="cleaning_record">Higienização</SelectItem><SelectItem value="receipt_item">Recepção alimentar</SelectItem><SelectItem value="lot_event">Evento de lote</SelectItem></SelectContent></Select></div>
+                <div className="space-y-1"><Label>Registo de origem</Label><Select value={sourceRecordId} onValueChange={setSourceRecordId}><SelectTrigger><SelectValue placeholder="Seleccionar registo que documenta o desvio" /></SelectTrigger><SelectContent>{sourceOptions.map((r:{id:string;label:string})=><SelectItem key={r.id} value={r.id}>{r.label}</SelectItem>)}</SelectContent></Select></div>
                 <div className="grid gap-2 sm:grid-cols-2"><div className="space-y-1"><Label>Referência</Label><Input value={referenceCode} onChange={e=>setReferenceCode(e.target.value)} maxLength={80} required /></div><div className="space-y-1"><Label>Classificação interna</Label><Input value={severity} onChange={e=>setSeverity(e.target.value)} maxLength={50} placeholder="Opcional" /></div></div>
                 <div className="space-y-1"><Label>Título</Label><Input value={title} onChange={e=>setTitle(e.target.value)} minLength={3} maxLength={240} required /></div>
                 <div className="space-y-1"><Label>Descrição factual</Label><Textarea value={description} onChange={e=>setDescription(e.target.value)} minLength={3} maxLength={10000} required /></div>
                 <div className="space-y-1"><Label>Prazo (opcional)</Label><Input type="date" value={dueAt} onChange={e=>setDueAt(e.target.value)} /></div>
-                <Button type="submit" disabled={busy || !establishmentId || !sourceResultId || referenceCode.trim().length<1 || title.trim().length<3 || description.trim().length<3}><Plus className="mr-2 h-4 w-4" />Criar não conformidade</Button>
+                <Button type="submit" disabled={busy || !establishmentId || !sourceRecordId || referenceCode.trim().length<1 || title.trim().length<3 || description.trim().length<3}><Plus className="mr-2 h-4 w-4" />Criar não conformidade</Button>
               </form>
             </div>
           </CardContent>
@@ -304,7 +350,7 @@ function NonconformityWorkspace() {
               <CardContent className="space-y-3">
                 <p className="whitespace-pre-wrap text-sm">{selected.description}</p>
                 <div className="space-y-2"><h3 className="font-semibold">Origem tipada</h3>{selectedSources.map((source:Row)=><div key={source.id} className="rounded-md border p-3 text-sm">{kindLabels[source.source_kind]??source.source_kind} · {source.source_audit_result_id??source.source_monitoring_record_id??source.source_cleaning_record_id??source.source_receipt_item_id??source.source_lot_event_id}</div>)}{selectedSources.length===0&&<p className="text-sm text-muted-foreground">Sem origem ligada.</p>}</div>
-                <div className="space-y-2"><h3 className="font-semibold">Evidência privada</h3>{(linkedEvidenceQuery.data??[]).map((e:Row)=><div key={e.id} className="rounded-md border p-2 text-sm">{e.source_kind==='audit_evidence'?'Evidência de auditoria':'Evidência operacional'} · {e.audit_evidence_id??e.record_evidence_id}</div>)}<div className="flex flex-wrap gap-2"><Select value={evidenceId} onValueChange={setEvidenceId}><SelectTrigger className="min-w-[220px] flex-1"><SelectValue placeholder="Seleccionar evidência da auditoria" /></SelectTrigger><SelectContent>{(evidenceQuery.data??[]).map((e:Row)=><SelectItem key={e.id} value={e.id}>{new Date(e.uploaded_at).toLocaleString('pt-PT')} · {e.id.slice(0,8)}</SelectItem>)}</SelectContent></Select><Button type="button" variant="outline" onClick={linkEvidence} disabled={busy||!evidenceId}>Ligar evidência</Button></div></div>
+                <div className="space-y-2"><h3 className="font-semibold">Evidência privada</h3>{(linkedEvidenceQuery.data??[]).map((e:Row)=><div key={e.id} className="rounded-md border p-2 text-sm">{e.source_kind==='audit_evidence'?'Evidência de auditoria':'Evidência operacional'} · {e.audit_evidence_id??e.record_evidence_id}</div>)}<div className="flex flex-wrap gap-2"><Select value={evidenceId} onValueChange={setEvidenceId}><SelectTrigger className="min-w-[220px] flex-1"><SelectValue placeholder="Seleccionar evidência privada" /></SelectTrigger><SelectContent>{(evidenceQuery.data??[]).map((e:Row)=><SelectItem key={'audit:'+e.id} value={'audit:'+e.id}>Auditoria · {new Date(e.uploaded_at).toLocaleString('pt-PT')}</SelectItem>)}{(recordEvidenceQuery.data??[]).map((e:Row)=><SelectItem key={'operational:'+e.id} value={'operational:'+e.id}>Operacional · {new Date(e.uploaded_at).toLocaleString('pt-PT')}</SelectItem>)}</SelectContent></Select><Button type="button" variant="outline" onClick={linkEvidence} disabled={busy||!evidenceId}>Ligar evidência</Button></div></div>
               </CardContent>
             </Card>
             <Card>
