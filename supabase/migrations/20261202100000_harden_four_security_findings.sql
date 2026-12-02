@@ -88,6 +88,11 @@ BEGIN
 END;
 $function$;
 
+REVOKE ALL ON FUNCTION public.create_application_with_factos(uuid, uuid, uuid, text, text, uuid[])
+  FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.create_application_with_factos(uuid, uuid, uuid, text, text, uuid[])
+  TO authenticated;
+
 -- VAT definitions are global reference data (no workspace_id column).
 -- A reader must be a global administrator or a member of at least one
 -- workspace whose canonical module selector is 'obras'.
