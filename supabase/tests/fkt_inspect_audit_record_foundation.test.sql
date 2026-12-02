@@ -34,7 +34,7 @@ VALUES
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000003','editor'),
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000004','viewer');
 
-SELECT plan(103);
+SELECT plan(115);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audits'::regclass),
@@ -1023,6 +1023,123 @@ SELECT is(
     AND event_type IN ('invitation_created','invitation_resent','invitation_accepted','invitation_revoked',
                        'grant_created','grant_revoked','permission_added','permission_removed')),
  20,'Eventos append-only registam convites, aceitação, permissões e revogações'
+);
+RESET ROLE;
+
+
+-- Criterion-level execution results: assigned auditor writes, reviewer/observer read only.
+SELECT ok(
+ (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audit_results'::regclass)
+ AND (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audit_result_events'::regclass),
+ 'RLS activa em resultados e histórico'
+);
+SELECT ok(
+ NOT has_table_privilege('anon','public.inspect_audit_results','SELECT')
+ AND NOT has_table_privilege('authenticated','public.inspect_audit_results','DELETE')
+ AND NOT has_table_privilege('authenticated','public.inspect_audit_result_events','INSERT')
+ AND NOT has_table_privilege('authenticated','public.inspect_audit_result_events','UPDATE'),
+ 'Sem acesso anon, DELETE de resultados ou escrita directa no histórico'
+);
+SELECT ok(
+ EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_audit_results'::regclass
+  AND conname='inspect_audit_results_audit_version_org_fk')
+ AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='public.inspect_audit_results'::regclass
+  AND conname='inspect_audit_results_criterion_version_org_fk'),
+ 'Resultado liga auditoria e critério à mesma versão e organização'
+);
+SELECT ok(
+ has_function_privilege('authenticated','private.inspect_can_edit_audit_results(uuid)','EXECUTE')
+ AND NOT has_function_privilege('anon','private.inspect_can_edit_audit_results(uuid)','EXECUTE'),
+ 'Helper de edição apenas disponível a sessões autenticadas'
+);
+
+SET LOCAL ROLE postgres;
+UPDATE public.inspect_organisations SET status='active'
+WHERE id=current_setting('test.audit_org_a')::uuid;
+UPDATE public.inspect_establishments SET status='active'
+WHERE id='c5600000-0000-4000-8000-000000000001';
+ALTER TABLE public.inspect_audits DISABLE TRIGGER inspect_audits_identity_guard;
+UPDATE public.inspect_audits SET status='in_progress',started_at=clock_timestamp()
+WHERE id=current_setting('test.audit_a')::uuid;
+ALTER TABLE public.inspect_audits ENABLE TRIGGER inspect_audits_identity_guard;
+SELECT set_config('test.audit_criterion',
+ (SELECT id::text FROM public.inspect_audit_criteria
+  WHERE template_version_id=current_setting('test.audit_version')::uuid AND code='C1'),true);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000003',true);
+SELECT lives_ok(
+ $q$INSERT INTO public.inspect_audit_results(
+   inspect_organisation_id,audit_id,template_version_id,criterion_id,result_status,observation
+ ) VALUES (
+   current_setting('test.audit_org_a')::uuid,current_setting('test.audit_a')::uuid,
+   current_setting('test.audit_version')::uuid,current_setting('test.audit_criterion')::uuid,
+   'compliant','Observação factual de ensaio'
+ )$q$,
+ 'Auditor atribuído regista resultado do critério'
+);
+RESET ROLE;
+SELECT set_config('test.audit_result',
+ (SELECT id::text FROM public.inspect_audit_results
+  WHERE audit_id=current_setting('test.audit_a')::uuid),true);
+SELECT is(
+ (SELECT created_by::text FROM public.inspect_audit_results
+  WHERE id=current_setting('test.audit_result')::uuid),
+ 'c5200000-0000-4000-8000-000000000003',
+ 'Autoria do resultado é derivada da sessão autenticada'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000003',true);
+SELECT throws_ok(
+ $q$INSERT INTO public.inspect_audit_results(
+   inspect_organisation_id,audit_id,template_version_id,criterion_id,result_status
+ ) VALUES (
+   current_setting('test.audit_org_a')::uuid,current_setting('test.audit_a')::uuid,
+   current_setting('test.audit_version')::uuid,current_setting('test.audit_criterion')::uuid,
+   'not_applicable'
+ )$q$,
+ '23514',NULL,'Não aplicável exige justificação'
+);
+SELECT throws_ok(
+ $q$INSERT INTO public.inspect_audit_results(
+   inspect_organisation_id,audit_id,template_version_id,criterion_id,result_status
+ ) VALUES (
+   current_setting('test.audit_org_a')::uuid,current_setting('test.audit_a')::uuid,
+   current_setting('test.audit_version')::uuid,current_setting('test.audit_criterion')::uuid,
+   'not_verified'
+ )$q$,
+ '23514',NULL,'Não verificado exige justificação'
+);
+SELECT lives_ok(
+ $q$UPDATE public.inspect_audit_results
+    SET result_status='non_compliant',observation='Desvio observado'
+    WHERE id=current_setting('test.audit_result')::uuid$q$,
+ 'Auditor atribuído pode actualizar resultado durante a execução'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audit_result_events
+  WHERE result_id=current_setting('test.audit_result')::uuid),
+ 2,'Criação e alteração do resultado geram histórico automático'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audit_results
+  WHERE id=current_setting('test.audit_result')::uuid),
+ 0,'Owner sem atribuição não lê resultados operacionais'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000004',true);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audit_results
+  WHERE id=current_setting('test.audit_result')::uuid),
+ 1,'Observer atribuído pode consultar resultados sem os alterar'
 );
 RESET ROLE;
 
