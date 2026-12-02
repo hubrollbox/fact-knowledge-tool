@@ -49,7 +49,24 @@ Cada tabela de ligação:
 
 A especificação anterior mencionava `finding_id`; esse objecto ainda não existe no esquema remoto. Nesta fase, a origem de auditoria é o resultado de critério (`inspect_audit_results`). Se for necessário um conceito separado de finding, terá de ser justificado como entidade distinta, não como segundo motor de NC.
 
-Antes do DDL, confirmar as constraints UNIQUE compostas exactas das tabelas de origem e usar FKs que existam realmente. Não inferir FKs apenas a partir de nomes/colunas.
+### Constraints físicas verificadas na Supabase (02/12/2026)
+
+As seguintes chaves compostas existem efectivamente no catálogo remoto:
+
+- Monitorização: `inspect_monitoring_records_id_scope_unique` — UNIQUE `(id, inspect_organisation_id, establishment_id)`.
+- Higienização: `inspect_cleaning_records_id_scope_unique` — UNIQUE `(id, inspect_organisation_id, establishment_id)`.
+- Linhas de recepção: `inspect_receipt_items_id_inspect_organisation_id_establishm_key` — UNIQUE `(id, inspect_organisation_id, establishment_id)`.
+- Resultados de auditoria: `inspect_audit_results_id_audit_org_unique` — UNIQUE `(id, audit_id, inspect_organisation_id)`.
+- Auditorias: `inspect_audits_id_org_establishment_unique` — UNIQUE `(id, inspect_organisation_id, establishment_id)`.
+- Estabelecimentos: `inspect_establishments_id_org_unique` — UNIQUE `(id, inspect_organisation_id)`.
+
+**Excepção identificada:** `inspect_lot_events` tem PK apenas em `id`; não tem UNIQUE `(id, inspect_organisation_id, establishment_id)`. Para a ligação tipada manter integridade composta, a migração terá de acrescentar essa chave candidata (sem alterar os dados de negócio; o id já é PK) ou usar outra relação que prove a correspondência evento/lote/escopo sem trigger frágil. A opção proposta é acrescentar a UNIQUE composta e testar a migração.
+
+Para a origem de auditoria, a tabela de ligação deve guardar `audit_id`, `establishment_id`, `inspect_organisation_id` e `audit_result_id`; aplicar FK a `inspect_audit_results(id,audit_id,inspect_organisation_id)` e FK a `inspect_audits(id,inspect_organisation_id,establishment_id)`. Isto impede associar um resultado de outra auditoria ou estabelecimento.
+
+Para monitorização, higienização e linhas de recepção, a ligação guarda o id da origem, organização e estabelecimento e usa a UNIQUE composta da origem correspondente. Para eventos de lote, a migração tem primeiro de criar e validar a chave UNIQUE composta indicada acima.
+
+Não inferir FKs apenas a partir de nomes/colunas. A migração local deve ainda confirmar todas as colunas, NULLability, índices e policies antes de executar pgTAP.
 
 ### 1.3 Acções e verificações
 
