@@ -1,7 +1,7 @@
 # FKT — Arquitectura de navegação mobile first
 
 Estado: implementação integrada na PR #264; validação automatizada concluída; revisão visual em dispositivos reais pendente.
-Âmbito: FKT Core, Works, Lex, Vet, Dev e Inspect.
+Âmbito: FKT Core, Works, Lex, Vet, Perito e Inspect.
 Princípio: simplificar a navegação sem remover funcionalidades nem alterar permissões ou regras de negócio.
 
 ## 1. Objectivos
@@ -50,7 +50,7 @@ O painel fecha ao seleccionar um destino, tocar fora ou premir Escape. O foco en
 | Works | `/obras` | `/obras/acoes` |
 | Lex | `/juridico` | Nenhum |
 | Vet | `/canil` | `/canil/agenda` |
-| Dev | `/dev` | Nenhum |
+| Perito | `/perito` | Nenhum (módulo em preparação) |
 | Inspect | `/inspect` | Nenhum |
 
 Formulários Works fica em «Mais». Não são promovidas a destinos permanentes páginas de detalhe, criação ou relatórios.
@@ -71,7 +71,7 @@ O `AppLayout` autenticado é o contentor comum. As páginas que já são apresen
 
 ## 6. Critérios de aceitação
 
-1. A mesma arquitectura de navegação em Core, Works, Lex, Vet, Dev e Inspect.
+1. A mesma arquitectura de navegação em Core, Works, Lex, Vet, Perito e Inspect.
 2. Em mobile, no máximo quatro destinos inferiores, sem duplicação de barras.
 3. Em desktop, uma única navegação lateral coerente.
 4. Todas as funcionalidades e rotas existentes continuam acessíveis.
