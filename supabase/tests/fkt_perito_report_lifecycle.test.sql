@@ -74,9 +74,9 @@ SELECT set_config('request.jwt.claim.sub','a6700000-0000-4000-8000-000000000002'
 SELECT set_config('request.jwt.claims','{"sub":"a6700000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 
 SELECT lives_ok(
- $SELECT public.perito_create_case(
+ $$SELECT public.perito_create_case(
    'b6700000-0000-4000-8000-000000000001','REPORT-001','Processo para relatório'
- )$,
+ )$$,
  'Test case fixture is visible to workspace owner'
 );
 SELECT is(
@@ -123,7 +123,7 @@ SELECT is(
 );
 RESET ROLE;
 SELECT throws_ok(
- $UPDATE public.perito_report_versions SET content_snapshot='{"alterado":true}'::jsonb
+ $$UPDATE public.perito_report_versions SET content_snapshot='{"alterado":true}'::jsonb
    WHERE version_number=1 AND report_id=(SELECT id FROM public.perito_reports WHERE title='Relatório técnico' AND workspace_id='b6700000-0000-4000-8000-000000000001')$$,
  '55000','Issued Perito report versions are immutable',
  'Issued snapshot cannot be edited'
