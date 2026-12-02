@@ -99,7 +99,7 @@ O FKT desenvolve-se através de módulos verticais. O estado indicado na aplica�
 | **FKT Works** | Visitas, ocorrências, fotografias, ações, decisões técnicas e relatórios de fiscalização. | Piloto fechado; primeiro módulo escolhido para validação comercial. |
 | **FKT Lex** | Organização de processos, factos, documentos, referências e análise jurídica estruturada. | Em preparação. O FIRAC é aplicável neste módulo quando adequado. |
 | **FKT Vet** | Animais, registos sanitários, ninhadas, agenda e reservas de alojamento. | Em preparação. |
-| **FKT Dev** | Projetos, issues, decisões técnicas e documentação. | Em preparação. |
+| **FKT Perito** | Processos de vistoria imobiliária, imóveis, anomalias, evidências, medições, análise e relatórios técnicos. | Em preparação; âmbito inicial limitado à inspecção e vistoria técnica imobiliária. |
 | **FKT Inspect** | Carteira de clientes/estabelecimentos e fundação de dados para planos HACCP versionados; domínio inicial de segurança alimentar e higiene na restauração. | Fundação relacional aplicada na Supabase de produção; carteira e configuração de estabelecimentos na aplicação. Interface HACCP e fluxos operacionais ainda por implementar. |
 
 Esta lista representa o âmbito e os estados identificados no código do produto. Não constitui uma certificação de conclusão, validação funcional ou disponibilidade em produção.
