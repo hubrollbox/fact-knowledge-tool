@@ -202,3 +202,21 @@ As funções públicas são wrappers `SECURITY INVOKER`. A lógica interna fica 
 O teste pgTAP verifica a existência das RPCs, o modelo de privilégios, o `search_path`, a recusa de utilizadores fora do workspace e a recusa de criação/associação enquanto o módulo está inactivo.
 
 **Validação pendente:** executar as migrações e a suite completa em Supabase local. Não foram executadas nem aplicadas remotamente.
+
+
+## 14. Implementação — Fase 6: activação exclusiva pelo Administrador Global (02/12/2026)
+
+Ficheiros adicionais:
+- `supabase/migrations/20261202180000_fkt_perito_global_admin_activation.sql`
+- `supabase/tests/fkt_perito_global_admin_activation.test.sql`
+- actualização de `src/pages/admin/GlobalAdminConsole.tsx`
+
+A constraint de `workspace_modules.module_slug` passa a aceitar `perito`. Isto **não** dá capacidade de activação aos proprietários, administradores ou editores dos workspaces: as políticas existentes de activação comum continuam restritas aos módulos já autorizados.
+
+A activação é feita apenas por `public.fkt_global_admin_activate_perito(workspace_id, note)`. O wrapper é `SECURITY INVOKER`; a operação privada verifica `auth.uid()` e `private.is_fkt_global_admin()`, regista o utilizador que activou, cria o registo de onboarding e escreve um evento numa tabela de auditoria própria. Uma segunda activação é recusada.
+
+A Consola de Administração Global passa a apresentar os workspaces, o estado de activação e o botão de activação, com confirmação explícita. A lista e a operação são servidas por RPCs exclusivas do Administrador Global; não dependem de o administrador ser membro dos workspaces.
+
+O teste pgTAP cobre a constraint, os privilégios, a recusa de utilizador normal, a activação por Administrador Global, o registo de auditoria e a rejeição de activação duplicada.
+
+**Limite importante:** activar o módulo no workspace não significa que o FKT Perito esteja funcional ou pronto para clientes. A experiência continua em preparação, sem rotas operacionais nem emissão de relatórios. Migrações e testes ainda não foram executados; não foi alterada a base remota.
