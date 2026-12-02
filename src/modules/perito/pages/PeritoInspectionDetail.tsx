@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, MapPin, Plus, ClipboardList } from 'lucide-react';
+import { ArrowLeft, MapPin, Plus, ClipboardList, Paperclip, FileText, Image as ImageIcon } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 type Area = { id: string; name: string; area_type: string; description: string | null; sort_order: number; parent_area_id: string | null };
 type Observation = { id: string; area_id: string | null; title: string; description: string; anomaly_type: string | null; severity: string; observed_at: string; created_at: string };
 type Inspection = { id: string; case_id: string; status: string; scheduled_at: string | null; performed_at: string | null; methodology: string | null; limitations: string | null; created_at: string };
+type Evidence = { id: string; observation_id: string; storage_path: string; media_type: string; caption: string | null; created_at: string; signedUrl: string };
 
 const areaLabels: Record<string, string> = { interior: 'Interior', exterior: 'Exterior', room: 'Divisão', system: 'Sistema', element: 'Elemento', common_area: 'Área comum', other: 'Outra' };
 const severityLabels: Record<string, string> = { not_assessed: 'Por avaliar', low: 'Baixa', moderate: 'Moderada', high: 'Elevada', critical: 'Crítica' };
@@ -35,6 +36,7 @@ export function PeritoInspectionDetail() {
   const [observationArea, setObservationArea] = useState('none');
   const [anomalyType, setAnomalyType] = useState('');
   const [severity, setSeverity] = useState('not_assessed');
+  const [uploadingObservationId, setUploadingObservationId] = useState<string | null>(null);
 
   const inspectionQuery = useQuery({
     queryKey: ['perito-inspection', workspace?.id, caseId, inspectionId],
@@ -73,6 +75,66 @@ export function PeritoInspectionDetail() {
       return (data ?? []) as Observation[];
     },
   });
+
+  const evidenceQuery = useQuery({
+    queryKey: ['perito-evidence', workspace?.id, inspectionId, observationsQuery.data?.map((item) => item.id).join(',')],
+    enabled: !!workspace?.id && !!inspectionId && !!observationsQuery.data,
+    queryFn: async () => {
+      const observationIds = (observationsQuery.data ?? []).map((item) => item.id);
+      if (!observationIds.length) return [] as Evidence[];
+      const { data, error } = await (supabase as any).from('perito_evidence')
+        .select('id, observation_id, storage_path, media_type, caption, created_at')
+        .eq('workspace_id', workspace!.id).in('observation_id', observationIds)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      const records = data ?? [];
+      return Promise.all(records.map(async (record: Omit<Evidence, 'signedUrl'>) => {
+        const { data: signed, error: signedError } = await supabase.storage
+          .from('fkt-perito-evidence').createSignedUrl(record.storage_path, 300);
+        if (signedError) throw signedError;
+        return { ...record, signedUrl: signed.signedUrl } as Evidence;
+      }));
+    },
+  });
+
+  const uploadEvidence = async (observationId: string, file?: File) => {
+    if (!file || !workspace?.id) return;
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Formato não permitido. Utilize JPEG, PNG, WebP ou PDF.');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('O ficheiro excede o limite de 10 MiB.');
+      return;
+    }
+    setUploadingObservationId(observationId);
+    try {
+      const extension = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
+      const storagePath = `${workspace.id}/${observationId}/${crypto.randomUUID()}.${extension}`;
+      const checksumBuffer = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+      const checksum = Array.from(new Uint8Array(checksumBuffer)).map((byte) => byte.toString(16).padStart(2, '0')).join('');
+      const { error: uploadError } = await supabase.storage.from('fkt-perito-evidence')
+        .upload(storagePath, file, { contentType: file.type, upsert: false });
+      if (uploadError) throw uploadError;
+      const { error: registerError } = await (supabase as any).rpc('perito_register_evidence', {
+        _workspace_id: workspace.id,
+        _observation_id: observationId,
+        _storage_path: storagePath,
+        _media_type: file.type,
+        _caption: file.name,
+        _captured_at: null,
+        _checksum_sha256: checksum,
+      });
+      if (registerError) throw registerError;
+      await queryClient.invalidateQueries({ queryKey: ['perito-evidence', workspace.id, inspectionId] });
+      toast.success('Evidência carregada e associada à observação.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível carregar a evidência.');
+    } finally {
+      setUploadingObservationId(null);
+    }
+  };
 
   const refresh = async () => {
     await Promise.all([
@@ -157,7 +219,14 @@ export function PeritoInspectionDetail() {
           <Button onClick={() => createObservation.mutate()} disabled={createObservation.isPending || observationTitle.trim().length < 2 || observationDescription.trim().length < 2}>{createObservation.isPending ? 'A registar…' : 'Registar observação'}</Button>
         </CardContent></Card>}
         {observationsQuery.isLoading ? <QueryState loading skeletonRows={3}>{null}</QueryState> : observationsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as observações.</p> : !observationsQuery.data?.length ? <Card><CardContent className="py-7 text-center text-sm text-muted-foreground"><ClipboardList className="mx-auto mb-2 h-7 w-7" />Ainda não existem observações.</CardContent></Card> :
-          <div className="space-y-3">{observationsQuery.data.map((item) => <Card key={item.id}><CardHeader className="pb-2"><div className="flex flex-wrap items-start justify-between gap-3"><div><CardTitle className="text-base">{item.title}</CardTitle><p className="mt-1 text-xs text-muted-foreground">{item.area_id ? areaNameById.get(item.area_id) ?? 'Zona' : 'Sem zona'} · {new Date(item.observed_at).toLocaleString('pt-PT')}</p></div><Badge variant="outline">{severityLabels[item.severity] ?? item.severity}</Badge></div></CardHeader><CardContent className="space-y-2"><p className="whitespace-pre-wrap text-sm">{item.description}</p>{item.anomaly_type && <p className="text-xs text-muted-foreground">Tipo registado: {item.anomaly_type}</p>}</CardContent></Card>)}</div>}
+          <div className="space-y-3">{observationsQuery.data.map((item) => <Card key={item.id}><CardHeader className="pb-2"><div className="flex flex-wrap items-start justify-between gap-3"><div><CardTitle className="text-base">{item.title}</CardTitle><p className="mt-1 text-xs text-muted-foreground">{item.area_id ? areaNameById.get(item.area_id) ?? 'Zona' : 'Sem zona'} · {new Date(item.observed_at).toLocaleString('pt-PT')}</p></div><Badge variant="outline">{severityLabels[item.severity] ?? item.severity}</Badge></div></CardHeader><CardContent className="space-y-3"><p className="whitespace-pre-wrap text-sm">{item.description}</p>{item.anomaly_type && <p className="text-xs text-muted-foreground">Tipo registado: {item.anomaly_type}</p>}
+            <div className="space-y-2 border-t pt-3">
+              <div className="flex items-center gap-2 text-sm font-medium"><Paperclip className="h-4 w-4" />Evidências</div>
+              {(evidenceQuery.data ?? []).filter((evidence) => evidence.observation_id === item.id).map((evidence) => <a key={evidence.id} href={evidence.signedUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm text-primary underline-offset-4 hover:underline">{evidence.media_type === 'application/pdf' ? <FileText className="h-4 w-4" /> : <ImageIcon className="h-4 w-4" />}{evidence.caption || 'Abrir ficheiro'}<span className="text-xs text-muted-foreground">({evidence.media_type})</span></a>)}
+              {evidenceQuery.isError && <p className="text-xs text-destructive">Não foi possível carregar as evidências.</p>}
+              {canWrite && <div><label className="inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm hover:bg-muted"><Paperclip className="h-4 w-4" />{uploadingObservationId === item.id ? 'A carregar…' : 'Adicionar fotografia ou PDF'}<input type="file" className="sr-only" accept="image/jpeg,image/png,image/webp,application/pdf" disabled={uploadingObservationId !== null} onChange={(event) => { const file = event.target.files?.[0]; void uploadEvidence(item.id, file); event.currentTarget.value = ''; }} /></label><p className="mt-1 text-xs text-muted-foreground">JPEG, PNG, WebP ou PDF · máximo 10 MiB</p></div>}
+            </div>
+          </CardContent></Card>)}</div>}
       </section>
     </div>
   );
