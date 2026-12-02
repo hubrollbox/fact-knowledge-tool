@@ -240,3 +240,18 @@ A fase não permite ainda carregar fotografias/documentos, registar medições, 
 Foram acrescentados testes pgTAP para a existência das RPCs, SECURITY INVOKER/DEFINER, privilégios, search_path, ausência de escrita directa e bloqueio enquanto o módulo está inactivo.
 
 **Validação pendente:** os testes ainda não foram executados numa base local limpa. Nenhuma migração foi aplicada à base remota.
+
+
+## 16. Interface inicial — Fase 8 (02/12/2026)
+
+Foram acrescentadas as primeiras páginas operacionais, ainda dependentes da aplicação prévia das migrações e da activação autorizada do módulo no workspace:
+- `/perito`: lista de processos, pesquisa por referência/título/âmbito e criação através de `perito_create_case`;
+- `/perito/processo/:id`: detalhe do processo e listagem de vistorias, com criação através de `perito_create_inspection`;
+- navegação principal do FKT Perito no `AppLayout`;
+- identidade cromática inicial do módulo.
+
+As páginas estão protegidas por `ProtectedRoute module="perito"`, consultam apenas o workspace seleccionado e usam as RPCs de escrita controlada. A interface não permite escrita directa nas tabelas.
+
+**Limitações desta fase:** ainda não há edição do processo, associação de imóvel, gestão de intervenientes, detalhe de vistoria, zonas, observações, fotografias, medições ou relatórios. As vistorias aparecem como registos sem navegação para detalhe. O módulo mantém-se em preparação.
+
+**Validação pendente:** não foi possível executar build, lint ou testes de browser neste ambiente. A existência dos ficheiros e das rotas foi confirmada na branch; não equivale a validação de compilação. Nenhuma migração remota ou activação foi efectuada.
