@@ -195,5 +195,22 @@ CREATE TRIGGER inspect_nonconformity_sources_event
   AFTER INSERT ON public.inspect_nonconformity_sources
   FOR EACH ROW EXECUTE FUNCTION private.inspect_record_nonconformity_source_link();
 
+CREATE OR REPLACE FUNCTION private.inspect_guard_nonconformity_source_immutable()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = pg_catalog
+AS $function$
+BEGIN
+  RAISE EXCEPTION 'A origem ligada a uma não conformidade é imutável'
+    USING ERRCODE = 'check_violation';
+END;
+$function$;
+REVOKE ALL ON FUNCTION private.inspect_guard_nonconformity_source_immutable()
+  FROM PUBLIC, anon, authenticated;
+CREATE TRIGGER inspect_nonconformity_sources_immutable
+  BEFORE UPDATE OR DELETE ON public.inspect_nonconformity_sources
+  FOR EACH ROW EXECUTE FUNCTION private.inspect_guard_nonconformity_source_immutable();
+
 COMMENT ON TABLE public.inspect_nonconformity_sources IS
   'Ligações tipadas e tenant-safe entre NC e resultados de auditoria, monitorização, higienização, recepção ou eventos de lote.';
