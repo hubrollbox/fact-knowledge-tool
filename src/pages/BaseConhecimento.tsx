@@ -7,7 +7,7 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
 
-type ModuleKey = 'core' | 'works' | 'lex' | 'vet' | 'dev' | 'inspect';
+type ModuleKey = 'core' | 'works' | 'lex' | 'vet' | 'dev' | 'perito' | 'inspect';
 type FAQ = {
   id: string;
   module: ModuleKey;
@@ -25,7 +25,7 @@ const modules: { value: ModuleKey; label: string; description: string }[] = [
   { value: 'works', label: 'FKT Works', description: 'Âmbito: fiscalização de obra, diário, visitas, ocorrências, evidências e acompanhamento de ações.' },
   { value: 'lex', label: 'FKT Lex', description: 'Âmbito: organização de processos jurídicos, partes, factos, documentos, fontes, análise FIRAC e prazos.' },
   { value: 'vet', label: 'FKT Vet', description: 'Âmbito: fichas de animais, identificação, histórico sanitário, ninhadas, agenda e alojamento.' },
-  { value: 'dev', label: 'FKT Dev', description: 'Âmbito: projetos, tarefas técnicas, documentação e decisões de arquitetura.' },
+  { value: 'perito', label: 'FKT Perito', description: 'Âmbito em preparação: vistorias técnicas imobiliárias, imóveis, zonas, anomalias, evidências, medições e relatórios.' },
   { value: 'inspect', label: 'FKT Inspect', description: 'Âmbito: gestão diária do HACCP em restauração, incluindo planos, controlos, higienização, receção, rastreabilidade e ações corretivas.' },
 ];
 
@@ -35,6 +35,7 @@ const moduleStyles: Record<ModuleKey, string> = {
   lex: 'border-rose-800 bg-rose-50 dark:bg-rose-950/30',
   vet: 'border-amber-700 bg-amber-50 dark:bg-amber-950/30',
   dev: 'border-slate-600 bg-slate-100 dark:bg-slate-800/50',
+  perito: 'border-teal-700 bg-teal-50 dark:bg-teal-950/30',
   inspect: 'border-lime-800 bg-lime-50 dark:bg-lime-950/30',
 };
 
