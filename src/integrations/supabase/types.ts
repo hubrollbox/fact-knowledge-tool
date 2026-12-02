@@ -24,6 +24,7 @@ export type Database = {
           titulo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           data?: string | null
@@ -67,6 +68,7 @@ export type Database = {
           user_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           data_alerta?: string | null
@@ -103,6 +105,7 @@ export type Database = {
           facto_id: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           application_id: string
           facto_id: string
@@ -141,6 +144,7 @@ export type Database = {
           tipo: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           argumento: string
           created_at?: string | null
@@ -202,6 +206,7 @@ export type Database = {
           sexo: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           created_at?: string
@@ -251,6 +256,7 @@ export type Database = {
           sexo: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           animal_id?: string | null
           comprador_contacto?: string | null
@@ -309,6 +315,7 @@ export type Database = {
           pai_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           data_cobertura?: string | null
@@ -364,6 +371,7 @@ export type Database = {
           veterinario: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           animal_id: string
           created_at?: string
@@ -416,6 +424,7 @@ export type Database = {
           total: number | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           animal_id: string
           box?: string | null
@@ -467,6 +476,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           email?: string | null
@@ -499,6 +509,7 @@ export type Database = {
           resultado: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           grau_confianca?: string
@@ -542,6 +553,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -584,16 +596,17 @@ export type Database = {
         Row: {
           created_at: string | null
           id: string
-          settings: Json
+          settings: NonNullable<Json>
           target_date: string
           title: string
           updated_at: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
-          settings?: Json
+          settings?: NonNullable<Json>
           target_date: string
           title: string
           updated_at?: string | null
@@ -602,7 +615,7 @@ export type Database = {
         Update: {
           created_at?: string | null
           id?: string
-          settings?: Json
+          settings?: NonNullable<Json>
           target_date?: string
           title?: string
           updated_at?: string | null
@@ -634,6 +647,7 @@ export type Database = {
           titulo: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           alternativas?: string | null
           analise?: string | null
@@ -695,6 +709,7 @@ export type Database = {
           titulo: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           assignee?: string | null
           created_at?: string
@@ -745,6 +760,7 @@ export type Database = {
           versao_actual: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deploy_url?: string | null
@@ -779,6 +795,7 @@ export type Database = {
           dossier_id: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           disciplina_id: string
           dossier_id: string
@@ -821,6 +838,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           descricao?: string | null
@@ -865,6 +883,7 @@ export type Database = {
           titulo: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           data_documento?: string | null
@@ -914,6 +933,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cliente_id?: string | null
           created_at?: string | null
@@ -960,6 +980,7 @@ export type Database = {
           observacoes: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           data_facto?: string | null
@@ -992,6 +1013,37 @@ export type Database = {
           },
         ]
       }
+      fkt_global_admin_audit: {
+        Row: {
+          action: string
+          actor_user_id: string
+          created_at: string
+          id: string
+          note: string | null
+          target_email: string
+          target_user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_user_id: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          target_email: string
+          target_user_id: string
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          target_email?: string
+          target_user_id?: string
+        }
+        Relationships: []
+      }
       fkt_global_admins: {
         Row: {
           created_at: string
@@ -999,6 +1051,7 @@ export type Database = {
           note: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -1024,6 +1077,7 @@ export type Database = {
           ticket_id: string
           uploaded_by: string
         }
+        ComputedFields: never
         Insert: {
           content_type?: string | null
           created_at?: string
@@ -1069,6 +1123,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           answer: string
           category: string
@@ -1107,6 +1162,7 @@ export type Database = {
           id: string
           ticket_id: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -1141,6 +1197,7 @@ export type Database = {
           old_status: string | null
           ticket_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           created_at?: string
@@ -1182,6 +1239,7 @@ export type Database = {
           subject: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -1222,6 +1280,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -1258,6 +1317,423 @@ export type Database = {
           },
         ]
       }
+      inspect_cleaning_assignments: {
+        Row: {
+          assigned_by: string
+          cleaning_plan_id: string
+          created_at: string
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          user_id: string
+          valid_from: string
+          valid_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_by?: string
+          cleaning_plan_id: string
+          created_at?: string
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          user_id: string
+          valid_from?: string
+          valid_until?: string | null
+        }
+        Update: {
+          assigned_by?: string
+          cleaning_plan_id?: string
+          created_at?: string
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          user_id?: string
+          valid_from?: string
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_cleaning_assignments_plan_fk"
+            columns: [
+              "cleaning_plan_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_cleaning_plans"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_cleaning_plans: {
+        Row: {
+          area_id: string | null
+          code: string
+          created_at: string
+          created_by: string
+          due_window_minutes: number | null
+          equipment_id: string | null
+          establishment_id: string
+          first_due_at: string
+          frequency_unit: string
+          frequency_value: number
+          id: string
+          inspect_organisation_id: string
+          is_active: boolean
+          method: string
+          name: string
+          plan_id: string
+          plan_version_id: string
+          products_description: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          area_id?: string | null
+          code: string
+          created_at?: string
+          created_by?: string
+          due_window_minutes?: number | null
+          equipment_id?: string | null
+          establishment_id: string
+          first_due_at: string
+          frequency_unit: string
+          frequency_value: number
+          id?: string
+          inspect_organisation_id: string
+          is_active?: boolean
+          method: string
+          name: string
+          plan_id: string
+          plan_version_id: string
+          products_description?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          area_id?: string | null
+          code?: string
+          created_at?: string
+          created_by?: string
+          due_window_minutes?: number | null
+          equipment_id?: string | null
+          establishment_id?: string
+          first_due_at?: string
+          frequency_unit?: string
+          frequency_value?: number
+          id?: string
+          inspect_organisation_id?: string
+          is_active?: boolean
+          method?: string
+          name?: string
+          plan_id?: string
+          plan_version_id?: string
+          products_description?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_cleaning_plans_area_fk"
+            columns: ["area_id", "inspect_organisation_id", "establishment_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_areas"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_cleaning_plans_equipment_fk"
+            columns: [
+              "equipment_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_equipment"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_cleaning_plans_version_fk"
+            columns: [
+              "plan_version_id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "plan_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_food_safety_plan_versions"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "plan_id",
+            ]
+          },
+        ]
+      }
+      inspect_cleaning_record_events: {
+        Row: {
+          actor_id: string
+          cleaning_record_id: string
+          created_at: string
+          establishment_id: string
+          event_type: string
+          id: string
+          inspect_organisation_id: string
+          new_value: Json | null
+          occurred_at: string
+          previous_value: Json | null
+          reason: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          cleaning_record_id: string
+          created_at?: string
+          establishment_id: string
+          event_type: string
+          id?: string
+          inspect_organisation_id: string
+          new_value?: Json | null
+          occurred_at?: string
+          previous_value?: Json | null
+          reason: string
+        }
+        Update: {
+          actor_id?: string
+          cleaning_record_id?: string
+          created_at?: string
+          establishment_id?: string
+          event_type?: string
+          id?: string
+          inspect_organisation_id?: string
+          new_value?: Json | null
+          occurred_at?: string
+          previous_value?: Json | null
+          reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_cleaning_record_events_record_fk"
+            columns: [
+              "cleaning_record_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_cleaning_records"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_cleaning_records: {
+        Row: {
+          cleaning_plan_id: string
+          comment: string | null
+          dilution_or_method: string | null
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          instruction_snapshot: NonNullable<Json>
+          is_retroactive: boolean
+          performed_at: string
+          performed_by: string
+          products_used: string | null
+          recorded_at: string
+          result_status: string
+          retroactive_reason: string | null
+          submitted_at: string
+          task_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cleaning_plan_id: string
+          comment?: string | null
+          dilution_or_method?: string | null
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          instruction_snapshot: NonNullable<Json>
+          is_retroactive?: boolean
+          performed_at: string
+          performed_by: string
+          products_used?: string | null
+          recorded_at?: string
+          result_status: string
+          retroactive_reason?: string | null
+          submitted_at?: string
+          task_id: string
+        }
+        Update: {
+          cleaning_plan_id?: string
+          comment?: string | null
+          dilution_or_method?: string | null
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          instruction_snapshot?: NonNullable<Json>
+          is_retroactive?: boolean
+          performed_at?: string
+          performed_by?: string
+          products_used?: string | null
+          recorded_at?: string
+          result_status?: string
+          retroactive_reason?: string | null
+          submitted_at?: string
+          task_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_cleaning_records_plan_fk"
+            columns: [
+              "cleaning_plan_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_cleaning_plans"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_cleaning_records_task_fk"
+            columns: [
+              "task_id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "cleaning_plan_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_cleaning_tasks"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "cleaning_plan_id",
+            ]
+          },
+        ]
+      }
+      inspect_cleaning_schedule_cursors: {
+        Row: {
+          cleaning_plan_id: string
+          establishment_id: string
+          generated_through: string
+          inspect_organisation_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cleaning_plan_id: string
+          establishment_id: string
+          generated_through: string
+          inspect_organisation_id: string
+          updated_at?: string
+        }
+        Update: {
+          cleaning_plan_id?: string
+          establishment_id?: string
+          generated_through?: string
+          inspect_organisation_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_cleaning_schedule_cursors_plan_fk"
+            columns: [
+              "cleaning_plan_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_cleaning_plans"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_cleaning_tasks: {
+        Row: {
+          cleaning_plan_id: string
+          completed_at: string | null
+          due_until: string | null
+          establishment_id: string
+          generated_at: string
+          id: string
+          inspect_organisation_id: string
+          instruction_snapshot: NonNullable<Json>
+          scheduled_for: string
+          status: string
+          waiver_reason: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cleaning_plan_id: string
+          completed_at?: string | null
+          due_until?: string | null
+          establishment_id: string
+          generated_at?: string
+          id?: string
+          inspect_organisation_id: string
+          instruction_snapshot: NonNullable<Json>
+          scheduled_for: string
+          status?: string
+          waiver_reason?: string | null
+        }
+        Update: {
+          cleaning_plan_id?: string
+          completed_at?: string | null
+          due_until?: string | null
+          establishment_id?: string
+          generated_at?: string
+          id?: string
+          inspect_organisation_id?: string
+          instruction_snapshot?: NonNullable<Json>
+          scheduled_for?: string
+          status?: string
+          waiver_reason?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_cleaning_tasks_plan_fk"
+            columns: [
+              "cleaning_plan_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_cleaning_plans"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
       inspect_client_establishments: {
         Row: {
           client_id: string
@@ -1271,6 +1747,7 @@ export type Database = {
           valid_from: string
           valid_until: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -1326,6 +1803,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -1387,6 +1865,7 @@ export type Database = {
           updated_by: string | null
           verification_method: string | null
         }
+        ComputedFields: never
         Insert: {
           corrective_reference?: string | null
           created_at?: string
@@ -1469,6 +1948,7 @@ export type Database = {
           updated_by: string | null
           upper_value: number | null
         }
+        ComputedFields: never
         Insert: {
           applicability?: string | null
           comparison_operator: string
@@ -1561,6 +2041,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           code: string
@@ -1635,6 +2116,7 @@ export type Database = {
           valid_from: string
           valid_until: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -1690,9 +2172,11 @@ export type Database = {
           operator_verified_by: string | null
           postal_code: string | null
           status: string
+          time_zone: string | null
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           activity_description?: string | null
           address_line?: string | null
@@ -1709,6 +2193,7 @@ export type Database = {
           operator_verified_by?: string | null
           postal_code?: string | null
           status?: string
+          time_zone?: string | null
           updated_at?: string
           updated_by?: string | null
         }
@@ -1728,6 +2213,7 @@ export type Database = {
           operator_verified_by?: string | null
           postal_code?: string | null
           status?: string
+          time_zone?: string | null
           updated_at?: string
           updated_by?: string | null
         }
@@ -1748,6 +2234,66 @@ export type Database = {
           },
         ]
       }
+      inspect_food_products: {
+        Row: {
+          allergen_information: string | null
+          category: string | null
+          created_at: string
+          created_by: string
+          description: string | null
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          name: string
+          product_code: string | null
+          status: string
+          storage_condition_text: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          allergen_information?: string | null
+          category?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          name: string
+          product_code?: string | null
+          status?: string
+          storage_condition_text?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          allergen_information?: string | null
+          category?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          name?: string
+          product_code?: string | null
+          status?: string
+          storage_condition_text?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_food_products_establishment_id_inspect_organisatio_fkey"
+            columns: ["establishment_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_establishments"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+        ]
+      }
       inspect_food_safety_plan_versions: {
         Row: {
           approved_at: string | null
@@ -1762,7 +2308,7 @@ export type Database = {
           inspect_organisation_id: string
           plan_id: string
           prepared_by: string
-          snapshot: Json
+          snapshot: NonNullable<Json>
           status: string
           submitted_at: string | null
           submitted_by: string | null
@@ -1771,6 +2317,7 @@ export type Database = {
           version_note: string | null
           version_number: number
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
@@ -1784,7 +2331,7 @@ export type Database = {
           inspect_organisation_id: string
           plan_id: string
           prepared_by?: string
-          snapshot?: Json
+          snapshot?: NonNullable<Json>
           status?: string
           submitted_at?: string | null
           submitted_by?: string | null
@@ -1806,7 +2353,7 @@ export type Database = {
           inspect_organisation_id?: string
           plan_id?: string
           prepared_by?: string
-          snapshot?: Json
+          snapshot?: NonNullable<Json>
           status?: string
           submitted_at?: string | null
           submitted_by?: string | null
@@ -1843,6 +2390,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -1894,6 +2442,7 @@ export type Database = {
           snapshot_hash: string | null
           to_status: string
         }
+        ComputedFields: never
         Insert: {
           actor_id: string
           created_at?: string
@@ -1963,6 +2512,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           cause?: string | null
           created_at?: string
@@ -2025,6 +2575,892 @@ export type Database = {
           },
         ]
       }
+      inspect_lot_events: {
+        Row: {
+          actor_id: string
+          establishment_id: string
+          event_at: string
+          event_type: string
+          id: string
+          inspect_organisation_id: string
+          lot_id: string
+          payload: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          establishment_id: string
+          event_at?: string
+          event_type: string
+          id?: string
+          inspect_organisation_id: string
+          lot_id: string
+          payload?: NonNullable<Json>
+        }
+        Update: {
+          actor_id?: string
+          establishment_id?: string
+          event_at?: string
+          event_type?: string
+          id?: string
+          inspect_organisation_id?: string
+          lot_id?: string
+          payload?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_lot_events_lot_id_inspect_organisation_id_establis_fkey"
+            columns: ["lot_id", "inspect_organisation_id", "establishment_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_lots"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_lot_openings: {
+        Row: {
+          basis_reference: string
+          basis_type: string
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          lot_id: string
+          notes: string | null
+          opened_at: string
+          opened_quantity: number
+          recorded_at: string
+          recorded_by: string
+          unit_code: string
+          use_by_date: string
+        }
+        ComputedFields: never
+        Insert: {
+          basis_reference: string
+          basis_type: string
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          lot_id: string
+          notes?: string | null
+          opened_at: string
+          opened_quantity: number
+          recorded_at?: string
+          recorded_by?: string
+          unit_code: string
+          use_by_date: string
+        }
+        Update: {
+          basis_reference?: string
+          basis_type?: string
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          lot_id?: string
+          notes?: string | null
+          opened_at?: string
+          opened_quantity?: number
+          recorded_at?: string
+          recorded_by?: string
+          unit_code?: string
+          use_by_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_lot_openings_lot_id_inspect_organisation_id_establ_fkey"
+            columns: ["lot_id", "inspect_organisation_id", "establishment_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_lots"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_lot_receipt_items: {
+        Row: {
+          created_at: string
+          created_by: string
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          lot_id: string
+          quantity: number | null
+          receipt_item_id: string
+          unit_code: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          lot_id: string
+          quantity?: number | null
+          receipt_item_id: string
+          unit_code?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          lot_id?: string
+          quantity?: number | null
+          receipt_item_id?: string
+          unit_code?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_lot_receipt_items_lot_id_inspect_organisation_id_e_fkey"
+            columns: ["lot_id", "inspect_organisation_id", "establishment_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_lots"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_lot_receipt_items_receipt_item_id_inspect_organisa_fkey"
+            columns: [
+              "receipt_item_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_receipt_items"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_lot_transformation_inputs: {
+        Row: {
+          created_at: string
+          created_by: string
+          establishment_id: string
+          id: string
+          input_lot_id: string
+          inspect_organisation_id: string
+          quantity: number | null
+          transformation_id: string
+          unit_code: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          establishment_id: string
+          id?: string
+          input_lot_id: string
+          inspect_organisation_id: string
+          quantity?: number | null
+          transformation_id: string
+          unit_code?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          establishment_id?: string
+          id?: string
+          input_lot_id?: string
+          inspect_organisation_id?: string
+          quantity?: number | null
+          transformation_id?: string
+          unit_code?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_lot_transformation_in_input_lot_id_inspect_organis_fkey"
+            columns: [
+              "input_lot_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_lots"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_lot_transformation_in_transformation_id_inspect_or_fkey"
+            columns: [
+              "transformation_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_lot_transformations"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_lot_transformations: {
+        Row: {
+          created_at: string
+          created_by: string
+          description: string
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          output_lot_id: string
+          performed_at: string
+          performed_by: string
+          procedure_reference: string | null
+          procedure_version: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          description: string
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          output_lot_id: string
+          performed_at: string
+          performed_by?: string
+          procedure_reference?: string | null
+          procedure_version?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          description?: string
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          output_lot_id?: string
+          performed_at?: string
+          performed_by?: string
+          procedure_reference?: string | null
+          procedure_version?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_lot_transformations_output_lot_id_inspect_organisa_fkey"
+            columns: [
+              "output_lot_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_lots"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_lots: {
+        Row: {
+          created_at: string
+          created_by: string
+          establishment_id: string
+          expiry_date: string | null
+          food_product_id: string
+          id: string
+          inspect_organisation_id: string
+          internal_lot_code: string
+          notes: string | null
+          origin_type: string
+          prepared_at: string | null
+          quantity: number | null
+          received_on: string | null
+          status: string
+          supplier_id: string | null
+          supplier_lot_code: string | null
+          unit_code: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          establishment_id: string
+          expiry_date?: string | null
+          food_product_id: string
+          id?: string
+          inspect_organisation_id: string
+          internal_lot_code: string
+          notes?: string | null
+          origin_type: string
+          prepared_at?: string | null
+          quantity?: number | null
+          received_on?: string | null
+          status?: string
+          supplier_id?: string | null
+          supplier_lot_code?: string | null
+          unit_code?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          establishment_id?: string
+          expiry_date?: string | null
+          food_product_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          internal_lot_code?: string
+          notes?: string | null
+          origin_type?: string
+          prepared_at?: string | null
+          quantity?: number | null
+          received_on?: string | null
+          status?: string
+          supplier_id?: string | null
+          supplier_lot_code?: string | null
+          unit_code?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_lots_establishment_id_inspect_organisation_id_fkey"
+            columns: ["establishment_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_establishments"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+          {
+            foreignKeyName: "inspect_lots_food_product_id_inspect_organisation_id_estab_fkey"
+            columns: [
+              "food_product_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_food_products"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_lots_supplier_id_inspect_organisation_id_establish_fkey"
+            columns: [
+              "supplier_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_suppliers"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_monitoring_assignments: {
+        Row: {
+          assigned_by: string
+          created_at: string
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          monitoring_control_id: string
+          user_id: string
+          valid_from: string
+          valid_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_by?: string
+          created_at?: string
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          monitoring_control_id: string
+          user_id: string
+          valid_from?: string
+          valid_until?: string | null
+        }
+        Update: {
+          assigned_by?: string
+          created_at?: string
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          monitoring_control_id?: string
+          user_id?: string
+          valid_from?: string
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_monitoring_assignments_control_fk"
+            columns: [
+              "monitoring_control_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_monitoring_controls"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_monitoring_controls: {
+        Row: {
+          area_id: string | null
+          control_code: string
+          control_measure_id: string
+          control_parameter_id: string
+          created_at: string
+          created_by: string
+          due_window_minutes: number | null
+          equipment_id: string | null
+          establishment_id: string
+          first_due_at: string | null
+          frequency_unit: string
+          frequency_value: number | null
+          id: string
+          inspect_organisation_id: string
+          is_active: boolean
+          method: string
+          plan_id: string
+          plan_version_id: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          area_id?: string | null
+          control_code: string
+          control_measure_id: string
+          control_parameter_id: string
+          created_at?: string
+          created_by?: string
+          due_window_minutes?: number | null
+          equipment_id?: string | null
+          establishment_id: string
+          first_due_at?: string | null
+          frequency_unit: string
+          frequency_value?: number | null
+          id?: string
+          inspect_organisation_id: string
+          is_active?: boolean
+          method: string
+          plan_id: string
+          plan_version_id: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          area_id?: string | null
+          control_code?: string
+          control_measure_id?: string
+          control_parameter_id?: string
+          created_at?: string
+          created_by?: string
+          due_window_minutes?: number | null
+          equipment_id?: string | null
+          establishment_id?: string
+          first_due_at?: string | null
+          frequency_unit?: string
+          frequency_value?: number | null
+          id?: string
+          inspect_organisation_id?: string
+          is_active?: boolean
+          method?: string
+          plan_id?: string
+          plan_version_id?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_monitoring_controls_area_fk"
+            columns: ["area_id", "inspect_organisation_id", "establishment_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_areas"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_monitoring_controls_equipment_fk"
+            columns: [
+              "equipment_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_equipment"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_monitoring_controls_parameter_fk"
+            columns: [
+              "control_parameter_id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "plan_id",
+              "plan_version_id",
+              "control_measure_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_control_parameters"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "plan_id",
+              "plan_version_id",
+              "control_measure_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_monitoring_controls_plan_measure_fk"
+            columns: [
+              "control_measure_id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "plan_id",
+              "plan_version_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_control_measures"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "plan_id",
+              "plan_version_id",
+            ]
+          },
+        ]
+      }
+      inspect_monitoring_record_events: {
+        Row: {
+          actor_id: string
+          created_at: string
+          establishment_id: string
+          event_type: string
+          id: string
+          inspect_organisation_id: string
+          monitoring_record_id: string
+          new_value: Json | null
+          occurred_at: string
+          previous_value: Json | null
+          reason: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          created_at?: string
+          establishment_id: string
+          event_type: string
+          id?: string
+          inspect_organisation_id: string
+          monitoring_record_id: string
+          new_value?: Json | null
+          occurred_at?: string
+          previous_value?: Json | null
+          reason: string
+        }
+        Update: {
+          actor_id?: string
+          created_at?: string
+          establishment_id?: string
+          event_type?: string
+          id?: string
+          inspect_organisation_id?: string
+          monitoring_record_id?: string
+          new_value?: Json | null
+          occurred_at?: string
+          previous_value?: Json | null
+          reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_monitoring_record_events_record_fk"
+            columns: [
+              "monitoring_record_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_monitoring_records"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_monitoring_records: {
+        Row: {
+          comment: string | null
+          control_measure_id: string
+          control_parameter_id: string
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          is_retroactive: boolean
+          monitoring_control_id: string
+          observed_at: string
+          observed_text: string | null
+          observed_value: number | null
+          parameter_snapshot: NonNullable<Json>
+          plan_id: string
+          plan_version_id: string
+          recorded_at: string
+          recorded_by: string
+          result_status: string
+          retroactive_reason: string | null
+          submitted_at: string
+          task_id: string
+          unit_code: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          comment?: string | null
+          control_measure_id: string
+          control_parameter_id: string
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          is_retroactive?: boolean
+          monitoring_control_id: string
+          observed_at: string
+          observed_text?: string | null
+          observed_value?: number | null
+          parameter_snapshot: NonNullable<Json>
+          plan_id: string
+          plan_version_id: string
+          recorded_at?: string
+          recorded_by: string
+          result_status: string
+          retroactive_reason?: string | null
+          submitted_at?: string
+          task_id: string
+          unit_code?: string | null
+        }
+        Update: {
+          comment?: string | null
+          control_measure_id?: string
+          control_parameter_id?: string
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          is_retroactive?: boolean
+          monitoring_control_id?: string
+          observed_at?: string
+          observed_text?: string | null
+          observed_value?: number | null
+          parameter_snapshot?: NonNullable<Json>
+          plan_id?: string
+          plan_version_id?: string
+          recorded_at?: string
+          recorded_by?: string
+          result_status?: string
+          retroactive_reason?: string | null
+          submitted_at?: string
+          task_id?: string
+          unit_code?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_monitoring_records_control_fk"
+            columns: [
+              "monitoring_control_id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "plan_id",
+              "plan_version_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_monitoring_controls"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "plan_id",
+              "plan_version_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_monitoring_records_parameter_fk"
+            columns: [
+              "control_parameter_id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "plan_id",
+              "plan_version_id",
+              "control_measure_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_control_parameters"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "plan_id",
+              "plan_version_id",
+              "control_measure_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_monitoring_records_task_fk"
+            columns: [
+              "task_id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "monitoring_control_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_monitoring_tasks"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+              "monitoring_control_id",
+            ]
+          },
+        ]
+      }
+      inspect_monitoring_schedule_cursors: {
+        Row: {
+          establishment_id: string
+          generated_through: string
+          inspect_organisation_id: string
+          monitoring_control_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          establishment_id: string
+          generated_through: string
+          inspect_organisation_id: string
+          monitoring_control_id: string
+          updated_at?: string
+        }
+        Update: {
+          establishment_id?: string
+          generated_through?: string
+          inspect_organisation_id?: string
+          monitoring_control_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_monitoring_schedule_cursors_control_fk"
+            columns: [
+              "monitoring_control_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_monitoring_controls"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_monitoring_tasks: {
+        Row: {
+          completed_at: string | null
+          due_until: string | null
+          establishment_id: string
+          generated_at: string
+          id: string
+          inspect_organisation_id: string
+          instruction_snapshot: NonNullable<Json>
+          monitoring_control_id: string
+          scheduled_for: string
+          status: string
+          waiver_reason: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          due_until?: string | null
+          establishment_id: string
+          generated_at?: string
+          id?: string
+          inspect_organisation_id: string
+          instruction_snapshot: NonNullable<Json>
+          monitoring_control_id: string
+          scheduled_for: string
+          status?: string
+          waiver_reason?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          due_until?: string | null
+          establishment_id?: string
+          generated_at?: string
+          id?: string
+          inspect_organisation_id?: string
+          instruction_snapshot?: NonNullable<Json>
+          monitoring_control_id?: string
+          scheduled_for?: string
+          status?: string
+          waiver_reason?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_monitoring_tasks_control_fk"
+            columns: [
+              "monitoring_control_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_monitoring_controls"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
       inspect_organisations: {
         Row: {
           created_at: string
@@ -2037,6 +3473,7 @@ export type Database = {
           updated_by: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -2084,6 +3521,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -2139,6 +3577,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -2210,6 +3649,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -2262,6 +3702,403 @@ export type Database = {
           },
         ]
       }
+      inspect_receipt_events: {
+        Row: {
+          actor_id: string
+          establishment_id: string
+          event_at: string
+          event_type: string
+          id: string
+          inspect_organisation_id: string
+          payload: NonNullable<Json>
+          receipt_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          establishment_id: string
+          event_at?: string
+          event_type: string
+          id?: string
+          inspect_organisation_id: string
+          payload?: NonNullable<Json>
+          receipt_id: string
+        }
+        Update: {
+          actor_id?: string
+          establishment_id?: string
+          event_at?: string
+          event_type?: string
+          id?: string
+          inspect_organisation_id?: string
+          payload?: NonNullable<Json>
+          receipt_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_receipt_events_receipt_id_inspect_organisation_id__fkey"
+            columns: [
+              "receipt_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_receipts"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_receipt_items: {
+        Row: {
+          condition_status: string
+          created_at: string
+          created_by: string
+          establishment_id: string
+          evidence_reference: string | null
+          food_product_id: string
+          id: string
+          inspect_organisation_id: string
+          notes: string | null
+          quantity: number | null
+          receipt_id: string
+          rejection_reason: string | null
+          temperature_unit: string | null
+          temperature_value: number | null
+          unit_code: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          condition_status?: string
+          created_at?: string
+          created_by?: string
+          establishment_id: string
+          evidence_reference?: string | null
+          food_product_id: string
+          id?: string
+          inspect_organisation_id: string
+          notes?: string | null
+          quantity?: number | null
+          receipt_id: string
+          rejection_reason?: string | null
+          temperature_unit?: string | null
+          temperature_value?: number | null
+          unit_code?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          condition_status?: string
+          created_at?: string
+          created_by?: string
+          establishment_id?: string
+          evidence_reference?: string | null
+          food_product_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          notes?: string | null
+          quantity?: number | null
+          receipt_id?: string
+          rejection_reason?: string | null
+          temperature_unit?: string | null
+          temperature_value?: number | null
+          unit_code?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_receipt_items_food_product_id_inspect_organisation_fkey"
+            columns: [
+              "food_product_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_food_products"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_receipt_items_receipt_id_inspect_organisation_id_e_fkey"
+            columns: [
+              "receipt_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_receipts"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_receipts: {
+        Row: {
+          created_at: string
+          created_by: string
+          delivery_reference: string | null
+          establishment_id: string
+          finalized_at: string | null
+          finalized_by: string | null
+          id: string
+          inspect_organisation_id: string
+          notes: string | null
+          overall_status: string
+          received_at: string
+          received_by: string
+          recorded_at: string
+          supplier_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          delivery_reference?: string | null
+          establishment_id: string
+          finalized_at?: string | null
+          finalized_by?: string | null
+          id?: string
+          inspect_organisation_id: string
+          notes?: string | null
+          overall_status?: string
+          received_at: string
+          received_by?: string
+          recorded_at?: string
+          supplier_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          delivery_reference?: string | null
+          establishment_id?: string
+          finalized_at?: string | null
+          finalized_by?: string | null
+          id?: string
+          inspect_organisation_id?: string
+          notes?: string | null
+          overall_status?: string
+          received_at?: string
+          received_by?: string
+          recorded_at?: string
+          supplier_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_receipts_establishment_id_inspect_organisation_id_fkey"
+            columns: ["establishment_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_establishments"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+          {
+            foreignKeyName: "inspect_receipts_supplier_id_inspect_organisation_id_estab_fkey"
+            columns: [
+              "supplier_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_suppliers"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_record_evidence: {
+        Row: {
+          cleaning_record_id: string | null
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          mime_type: string
+          monitoring_record_id: string | null
+          original_name: string
+          receipt_id: string | null
+          receipt_item_id: string | null
+          record_kind: string
+          size_bytes: number
+          storage_path: string
+          uploaded_at: string
+          uploaded_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          cleaning_record_id?: string | null
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          mime_type: string
+          monitoring_record_id?: string | null
+          original_name: string
+          receipt_id?: string | null
+          receipt_item_id?: string | null
+          record_kind: string
+          size_bytes: number
+          storage_path: string
+          uploaded_at?: string
+          uploaded_by: string
+        }
+        Update: {
+          cleaning_record_id?: string | null
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          mime_type?: string
+          monitoring_record_id?: string | null
+          original_name?: string
+          receipt_id?: string | null
+          receipt_item_id?: string | null
+          record_kind?: string
+          size_bytes?: number
+          storage_path?: string
+          uploaded_at?: string
+          uploaded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_record_evidence_cleaning_fk"
+            columns: [
+              "cleaning_record_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_cleaning_records"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_record_evidence_monitoring_fk"
+            columns: [
+              "monitoring_record_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_monitoring_records"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_record_evidence_receipt_fk"
+            columns: [
+              "receipt_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_receipts"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_record_evidence_receipt_item_fk"
+            columns: [
+              "receipt_item_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_receipt_items"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_suppliers: {
+        Row: {
+          created_at: string
+          created_by: string
+          display_name: string
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          notes: string | null
+          party_id: string | null
+          status: string
+          supplier_reference: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          display_name: string
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          notes?: string | null
+          party_id?: string | null
+          status?: string
+          supplier_reference?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          display_name?: string
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          notes?: string | null
+          party_id?: string | null
+          status?: string
+          supplier_reference?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_suppliers_establishment_id_inspect_organisation_id_fkey"
+            columns: ["establishment_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_establishments"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+          {
+            foreignKeyName: "inspect_suppliers_party_id_inspect_organisation_id_fkey"
+            columns: ["party_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_parties"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+        ]
+      }
       issues: {
         Row: {
           created_at: string | null
@@ -2272,6 +4109,7 @@ export type Database = {
           prioridade: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           descricao: string
@@ -2318,6 +4156,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -2395,18 +4234,19 @@ export type Database = {
           acto_id: string | null
           actor_id: string | null
           created_at: string
-          dados_anteriores: Json
+          dados_anteriores: NonNullable<Json>
           dados_novos: Json | null
           id: string
           operacao: string
           processo_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           acto_id?: string | null
           actor_id?: string | null
           created_at?: string
-          dados_anteriores: Json
+          dados_anteriores: NonNullable<Json>
           dados_novos?: Json | null
           id?: string
           operacao: string
@@ -2417,7 +4257,7 @@ export type Database = {
           acto_id?: string | null
           actor_id?: string | null
           created_at?: string
-          dados_anteriores?: Json
+          dados_anteriores?: NonNullable<Json>
           dados_novos?: Json | null
           id?: string
           operacao?: string
@@ -2450,6 +4290,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           argumentos_contrarios?: string | null
           argumentos_favoraveis?: string | null
@@ -2507,6 +4348,7 @@ export type Database = {
           questao_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           aplicacao_id: string
           created_at?: string
@@ -2575,6 +4417,7 @@ export type Database = {
           segmento_aplicavel: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           aplicacao_id: string
           created_at?: string
@@ -2647,6 +4490,7 @@ export type Database = {
           versao: number
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           aplicacao_id?: string | null
           autor_id?: string | null
@@ -2718,6 +4562,7 @@ export type Database = {
           processo_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id: string
           conclusao_id: string
@@ -2759,25 +4604,26 @@ export type Database = {
           captured_at: string
           captured_by: string | null
           conclusao_id: string
-          factos_aplicacao: Json
-          factos_questao: Json
-          fontes_aplicacao: Json
-          fontes_questao: Json
+          factos_aplicacao: NonNullable<Json>
+          factos_questao: NonNullable<Json>
+          fontes_aplicacao: NonNullable<Json>
+          fontes_questao: NonNullable<Json>
           id: string
           processo_id: string
           questao_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           aplicacao?: Json | null
           aplicacao_id?: string | null
           captured_at?: string
           captured_by?: string | null
           conclusao_id: string
-          factos_aplicacao?: Json
-          factos_questao?: Json
-          fontes_aplicacao?: Json
-          fontes_questao?: Json
+          factos_aplicacao?: NonNullable<Json>
+          factos_questao?: NonNullable<Json>
+          fontes_aplicacao?: NonNullable<Json>
+          fontes_questao?: NonNullable<Json>
           id?: string
           processo_id: string
           questao_id?: string | null
@@ -2789,10 +4635,10 @@ export type Database = {
           captured_at?: string
           captured_by?: string | null
           conclusao_id?: string
-          factos_aplicacao?: Json
-          factos_questao?: Json
-          fontes_aplicacao?: Json
-          fontes_questao?: Json
+          factos_aplicacao?: NonNullable<Json>
+          factos_questao?: NonNullable<Json>
+          fontes_aplicacao?: NonNullable<Json>
+          fontes_questao?: NonNullable<Json>
           id?: string
           processo_id?: string
           questao_id?: string | null
@@ -2860,6 +4706,7 @@ export type Database = {
           versao: number
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           categoria?: string | null
           created_at?: string
@@ -2917,6 +4764,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -2962,6 +4810,7 @@ export type Database = {
           processo_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           documento_id: string
@@ -3005,6 +4854,7 @@ export type Database = {
           processo_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           facto_id: string
@@ -3059,6 +4909,7 @@ export type Database = {
           versao: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -3126,6 +4977,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           contacto?: string | null
           created_at?: string
@@ -3192,6 +5044,7 @@ export type Database = {
           validado_por: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           antecedencia_alerta?: number
           created_at?: string
@@ -3271,6 +5124,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           analise?: string | null
           conclusao?: string | null
@@ -3329,6 +5183,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -3373,6 +5228,7 @@ export type Database = {
           questao_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           facto_id: string
@@ -3413,6 +5269,7 @@ export type Database = {
           segmento_aplicavel: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           fonte_id: string
@@ -3457,6 +5314,7 @@ export type Database = {
           user_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           data?: string
@@ -3490,6 +5348,7 @@ export type Database = {
           service_email: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string
@@ -3524,6 +5383,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           access_token: string
           created_at?: string
@@ -3562,6 +5422,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           codigo?: string | null
           created_at?: string
@@ -3615,6 +5476,7 @@ export type Database = {
           visita_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           concluida_em?: string | null
           created_at?: string
@@ -3688,6 +5550,7 @@ export type Database = {
           obra_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           acao_id: string
           created_at?: string
@@ -3733,6 +5596,7 @@ export type Database = {
           obra_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           acao_id: string
           autor_id?: string
@@ -3775,6 +5639,7 @@ export type Database = {
           verificado_por: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           acao_id: string
           created_at?: string
@@ -3847,6 +5712,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           acao_id?: string | null
           created_at?: string
@@ -3930,6 +5796,7 @@ export type Database = {
           obra_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actividade_id: string
           created_at?: string
@@ -3994,6 +5861,7 @@ export type Database = {
           uploaded_by: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           documento_id: string
@@ -4047,6 +5915,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           categoria?: string
           created_at?: string
@@ -4103,6 +5972,7 @@ export type Database = {
           visita_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -4160,6 +6030,7 @@ export type Database = {
           tipo_evento: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string
           dados_anteriores?: Json | null
@@ -4215,6 +6086,7 @@ export type Database = {
           versao_contratual_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           confirmada_em?: string | null
           confirmada_por?: string | null
@@ -4284,6 +6156,7 @@ export type Database = {
           unidade_snapshot: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -4342,6 +6215,7 @@ export type Database = {
           updated_by: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -4393,31 +6267,32 @@ export type Database = {
           completed_by: string | null
           created_at: string
           created_by: string
-          definicao_snapshot: Json
+          definicao_snapshot: NonNullable<Json>
           estado: string
           formulario_id: string
           id: string
           obra_id: string
           ocorrencia_id: string | null
-          respostas: Json
+          respostas: NonNullable<Json>
           updated_at: string
           updated_by: string
           versao_id: string
           visita_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           completed_by?: string | null
           created_at?: string
           created_by: string
-          definicao_snapshot: Json
+          definicao_snapshot: NonNullable<Json>
           estado?: string
           formulario_id: string
           id?: string
           obra_id: string
           ocorrencia_id?: string | null
-          respostas?: Json
+          respostas?: NonNullable<Json>
           updated_at?: string
           updated_by: string
           versao_id: string
@@ -4429,13 +6304,13 @@ export type Database = {
           completed_by?: string | null
           created_at?: string
           created_by?: string
-          definicao_snapshot?: Json
+          definicao_snapshot?: NonNullable<Json>
           estado?: string
           formulario_id?: string
           id?: string
           obra_id?: string
           ocorrencia_id?: string | null
-          respostas?: Json
+          respostas?: NonNullable<Json>
           updated_at?: string
           updated_by?: string
           versao_id?: string
@@ -4477,16 +6352,17 @@ export type Database = {
         Row: {
           created_at: string
           criado_por: string
-          definicao: Json
+          definicao: NonNullable<Json>
           formulario_id: string
           id: string
           numero_versao: number
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           criado_por?: string
-          definicao: Json
+          definicao: NonNullable<Json>
           formulario_id: string
           id?: string
           numero_versao: number
@@ -4495,7 +6371,7 @@ export type Database = {
         Update: {
           created_at?: string
           criado_por?: string
-          definicao?: Json
+          definicao?: NonNullable<Json>
           formulario_id?: string
           id?: string
           numero_versao?: number
@@ -4524,6 +6400,7 @@ export type Database = {
           visita_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           capturada_em?: string | null
           created_at?: string
@@ -4586,6 +6463,7 @@ export type Database = {
           operacao: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           dados_anteriores?: Json | null
@@ -4635,6 +6513,7 @@ export type Database = {
           tipo_evento: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string
           dados_anteriores?: Json | null
@@ -4682,6 +6561,7 @@ export type Database = {
           visita_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           acao_id?: string | null
           created_at?: string
@@ -4765,6 +6645,7 @@ export type Database = {
           versao_contratual_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -4834,6 +6715,7 @@ export type Database = {
           unidade_snapshot: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -4891,6 +6773,7 @@ export type Database = {
           updated_by: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           conclusao?: string | null
           created_at?: string
@@ -4948,6 +6831,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           confirmado_em?: string | null
           confirmado_por?: string | null
@@ -5006,6 +6890,7 @@ export type Database = {
           updated_by: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           analise_id: string
           created_at?: string
@@ -5084,6 +6969,7 @@ export type Database = {
           reaberta_por: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           motivo: string
@@ -5137,6 +7023,7 @@ export type Database = {
           versao: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           analise_id: string
           created_at?: string
@@ -5215,6 +7102,7 @@ export type Database = {
           visita_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           descricao?: string | null
@@ -5278,6 +7166,7 @@ export type Database = {
           ocorrencia_relacionada_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           criado_por?: string
@@ -5334,6 +7223,7 @@ export type Database = {
           versao_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -5403,6 +7293,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           assigned_at?: string
           assigned_by?: string
@@ -5450,6 +7341,7 @@ export type Database = {
           unidade: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           categoria: string
           created_at?: string
@@ -5504,6 +7396,7 @@ export type Database = {
           versao_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string
           dados_anteriores?: Json | null
@@ -5550,7 +7443,7 @@ export type Database = {
       obras_orcamento_importacoes: {
         Row: {
           confirmed_at: string | null
-          dados_extraidos: Json
+          dados_extraidos: NonNullable<Json>
           documento_versao_id: string
           estado: string
           formato_origem: string
@@ -5560,12 +7453,13 @@ export type Database = {
           obra_id: string
           orcamento_id: string | null
           orcamento_versao_id: string | null
-          relatorio_validacao: Json
+          relatorio_validacao: NonNullable<Json>
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           confirmed_at?: string | null
-          dados_extraidos?: Json
+          dados_extraidos?: NonNullable<Json>
           documento_versao_id: string
           estado?: string
           formato_origem: string
@@ -5575,12 +7469,12 @@ export type Database = {
           obra_id: string
           orcamento_id?: string | null
           orcamento_versao_id?: string | null
-          relatorio_validacao?: Json
+          relatorio_validacao?: NonNullable<Json>
           workspace_id: string
         }
         Update: {
           confirmed_at?: string | null
-          dados_extraidos?: Json
+          dados_extraidos?: NonNullable<Json>
           documento_versao_id?: string
           estado?: string
           formato_origem?: string
@@ -5590,7 +7484,7 @@ export type Database = {
           obra_id?: string
           orcamento_id?: string | null
           orcamento_versao_id?: string | null
-          relatorio_validacao?: Json
+          relatorio_validacao?: NonNullable<Json>
           workspace_id?: string
         }
         Relationships: [
@@ -5650,6 +7544,7 @@ export type Database = {
           valor_iva: number
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           base_tributavel?: number
           created_at?: string
@@ -5736,6 +7631,7 @@ export type Database = {
           versao_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -5784,6 +7680,7 @@ export type Database = {
           variacao_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -5832,6 +7729,7 @@ export type Database = {
           versao_orcamento_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -5910,6 +7808,7 @@ export type Database = {
           versao_anterior_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           aprovacao_herdada_de_versao_id?: string | null
           base_tributavel?: number
@@ -6015,6 +7914,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           approved_version_id?: string | null
           codigo?: string | null
@@ -6080,6 +7980,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           assigned_by?: string
           created_at?: string
@@ -6126,13 +8027,14 @@ export type Database = {
           id: string
           notas: string | null
           obra_id: string
-          pendencias: Json
+          pendencias: NonNullable<Json>
           recebido_em: string | null
           recebido_por: string | null
           reservas: string | null
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -6141,7 +8043,7 @@ export type Database = {
           id?: string
           notas?: string | null
           obra_id: string
-          pendencias?: Json
+          pendencias?: NonNullable<Json>
           recebido_em?: string | null
           recebido_por?: string | null
           reservas?: string | null
@@ -6156,7 +8058,7 @@ export type Database = {
           id?: string
           notas?: string | null
           obra_id?: string
-          pendencias?: Json
+          pendencias?: NonNullable<Json>
           recebido_em?: string | null
           recebido_por?: string | null
           reservas?: string | null
@@ -6190,10 +8092,11 @@ export type Database = {
           numero_versao: number
           obra_id: string
           relatorio_anterior_id: string | null
-          snapshot: Json
+          snapshot: NonNullable<Json>
           visita_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           emitido_em?: string
@@ -6203,7 +8106,7 @@ export type Database = {
           numero_versao: number
           obra_id: string
           relatorio_anterior_id?: string | null
-          snapshot: Json
+          snapshot: NonNullable<Json>
           visita_id: string
           workspace_id: string
         }
@@ -6216,7 +8119,7 @@ export type Database = {
           numero_versao?: number
           obra_id?: string
           relatorio_anterior_id?: string | null
-          snapshot?: Json
+          snapshot?: NonNullable<Json>
           visita_id?: string
           workspace_id?: string
         }
@@ -6272,6 +8175,7 @@ export type Database = {
           vigente_ate: string | null
           vigente_desde: string
         }
+        ComputedFields: never
         Insert: {
           activa?: boolean
           codigo: string
@@ -6300,6 +8204,48 @@ export type Database = {
         }
         Relationships: []
       }
+      obras_taxas_iva_audit: {
+        Row: {
+          action: string
+          actor_email: string
+          actor_user_id: string | null
+          created_at: string
+          id: string
+          new_data: Json | null
+          previous_data: Json | null
+          taxa_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_email: string
+          actor_user_id?: string | null
+          created_at?: string
+          id?: string
+          new_data?: Json | null
+          previous_data?: Json | null
+          taxa_id: string
+        }
+        Update: {
+          action?: string
+          actor_email?: string
+          actor_user_id?: string | null
+          created_at?: string
+          id?: string
+          new_data?: Json | null
+          previous_data?: Json | null
+          taxa_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_taxas_iva_audit_taxa_id_fkey"
+            columns: ["taxa_id"]
+            isOneToOne: false
+            referencedRelation: "obras_taxas_iva"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       obras_visitas: {
         Row: {
           atrasos: string | null
@@ -6323,6 +8269,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           atrasos?: string | null
           condicionantes?: string | null
@@ -6396,6 +8343,7 @@ export type Database = {
           status: string
           works_count: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -6432,6 +8380,7 @@ export type Database = {
           vigencia_fim: string | null
           vigencia_inicio: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           dossier_id: string
@@ -6474,6 +8423,7 @@ export type Database = {
           referencias: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           conteudo?: string | null
           created_at?: string | null
@@ -6512,6 +8462,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           client_secret: string
@@ -6538,17 +8489,18 @@ export type Database = {
           connected_at: string | null
           created_at: string
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           service: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           connected?: boolean
           connected_at?: string | null
           created_at?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           service: string
           updated_at?: string
           user_id: string
@@ -6558,7 +8510,7 @@ export type Database = {
           connected_at?: string | null
           created_at?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           service?: string
           updated_at?: string
           user_id?: string
@@ -6573,6 +8525,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           active_module_slug?: string | null
           created_at?: string
@@ -6613,6 +8566,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -6649,6 +8603,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           current_step?: string | null
@@ -6688,6 +8643,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           activated_at?: string
           activated_by?: string | null
@@ -6727,6 +8683,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -6757,6 +8714,7 @@ export type Database = {
           updated_at: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           client_secret?: never
@@ -6786,13 +8744,13 @@ export type Database = {
           completed_by: string | null
           created_at: string
           created_by: string
-          definicao_snapshot: Json
+          definicao_snapshot: NonNullable<Json>
           estado: string
           formulario_id: string
           id: string
           obra_id: string
           ocorrencia_id: string | null
-          respostas: Json
+          respostas: NonNullable<Json>
           updated_at: string
           updated_by: string
           versao_id: string
@@ -6868,13 +8826,13 @@ export type Database = {
           completed_by: string | null
           created_at: string
           created_by: string
-          definicao_snapshot: Json
+          definicao_snapshot: NonNullable<Json>
           estado: string
           formulario_id: string
           id: string
           obra_id: string
           ocorrencia_id: string | null
-          respostas: Json
+          respostas: NonNullable<Json>
           updated_at: string
           updated_by: string
           versao_id: string
@@ -6904,7 +8862,7 @@ export type Database = {
               numero_versao: number
               obra_id: string
               relatorio_anterior_id: string | null
-              snapshot: Json
+              snapshot: NonNullable<Json>
               visita_id: string
               workspace_id: string
             }
@@ -6926,7 +8884,7 @@ export type Database = {
               numero_versao: number
               obra_id: string
               relatorio_anterior_id: string | null
-              snapshot: Json
+              snapshot: NonNullable<Json>
               visita_id: string
               workspace_id: string
             }
@@ -6937,6 +8895,39 @@ export type Database = {
               isSetofReturn: false
             }
           }
+      fkt_global_admin_add: {
+        Args: { _email: string; _note?: string }
+        Returns: string
+      }
+      fkt_global_admin_audit_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          action: string
+          actor_email: string
+          created_at: string
+          id: string
+          note: string
+          target_email: string
+        }[]
+      }
+      fkt_global_admin_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          created_by: string
+          email: string
+          note: string
+          user_id: string
+        }[]
+      }
+      fkt_global_admin_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fkt_global_admin_remove: {
+        Args: { _email: string; _note?: string }
+        Returns: string
+      }
       fkt_global_search: {
         Args: {
           p_date_from?: string
@@ -6975,6 +8966,31 @@ export type Database = {
         Args: { _version_id: string }
         Returns: string
       }
+      inspect_can_upload_record_evidence: {
+        Args: { _record_id: string; _record_kind: string }
+        Returns: boolean
+      }
+      inspect_correct_cleaning_record: {
+        Args: {
+          _comment?: string
+          _dilution_or_method?: string
+          _products_used?: string
+          _reason?: string
+          _record_id: string
+          _result_status: string
+        }
+        Returns: string
+      }
+      inspect_correct_monitoring_record: {
+        Args: {
+          _comment?: string
+          _observed_text?: string
+          _observed_value?: number
+          _reason?: string
+          _record_id: string
+        }
+        Returns: string
+      }
       inspect_create_haccp_plan: {
         Args: {
           _establishment_id: string
@@ -6989,17 +9005,121 @@ export type Database = {
         Args: { _plan_id: string; _version_note?: string }
         Returns: string
       }
+      inspect_finalize_receipt: {
+        Args: { _receipt_id: string }
+        Returns: string
+      }
+      inspect_generate_cleaning_tasks: {
+        Args: { _establishment_id: string; _from: string; _through: string }
+        Returns: number
+      }
+      inspect_generate_monitoring_tasks: {
+        Args: { _establishment_id: string; _from: string; _through: string }
+        Returns: number
+      }
+      inspect_get_lot_traceability: { Args: { _lot_id: string }; Returns: Json }
+      inspect_record_lot_operation: {
+        Args: {
+          _event_type: string
+          _lot_id: string
+          _quantity?: number
+          _reason: string
+          _reference?: string
+          _unit_code?: string
+        }
+        Returns: string
+      }
+      inspect_record_lot_transformation: {
+        Args: {
+          _description: string
+          _inputs: Json
+          _output_expiry_date?: string
+          _output_food_product_id: string
+          _output_internal_lot_code: string
+          _output_quantity?: number
+          _output_unit_code?: string
+          _performed_at: string
+          _procedure_reference?: string
+          _procedure_version?: string
+        }
+        Returns: string
+      }
+      inspect_record_package_opening: {
+        Args: {
+          _basis_reference: string
+          _basis_type: string
+          _lot_id: string
+          _notes?: string
+          _opened_at: string
+          _opened_quantity: number
+          _unit_code: string
+          _use_by_date: string
+        }
+        Returns: string
+      }
+      inspect_register_record_evidence: {
+        Args: {
+          _mime_type: string
+          _original_name: string
+          _record_id: string
+          _record_kind: string
+          _size_bytes: number
+          _storage_path: string
+        }
+        Returns: string
+      }
+      inspect_register_supplier_lot: {
+        Args: {
+          _expiry_date: string
+          _internal_lot_code: string
+          _notes?: string
+          _quantity: number
+          _receipt_item_id: string
+          _supplier_lot_code: string
+          _unit_code: string
+        }
+        Returns: string
+      }
+      inspect_submit_cleaning_record: {
+        Args: {
+          _comment?: string
+          _dilution_or_method?: string
+          _is_retroactive?: boolean
+          _performed_at?: string
+          _products_used?: string
+          _result_status: string
+          _retroactive_reason?: string
+          _task_id: string
+        }
+        Returns: string
+      }
       inspect_submit_haccp_version: {
         Args: { _version_id: string }
         Returns: string
       }
-      is_fkt_global_admin: { Args: never; Returns: boolean }
+      inspect_submit_monitoring_record: {
+        Args: {
+          _comment?: string
+          _is_retroactive?: boolean
+          _observed_at?: string
+          _observed_text?: string
+          _observed_value?: number
+          _result_override?: string
+          _retroactive_reason?: string
+          _task_id: string
+        }
+        Returns: string
+      }
+      is_fkt_global_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       publicar_obras_formulario: {
         Args: { p_formulario_id: string }
         Returns: {
           created_at: string
           criado_por: string
-          definicao: Json
+          definicao: NonNullable<Json>
           formulario_id: string
           id: string
           numero_versao: number
@@ -7020,9 +9140,18 @@ export type Database = {
         Args: { _module_slug: string; _workspace_id: string }
         Returns: undefined
       }
-      sincronizar_alertas_obras_acoes: { Args: never; Returns: number }
-      sincronizar_alertas_inspect: { Args: never; Returns: number }
-      sincronizar_alertas_prazos_juridicos: { Args: never; Returns: number }
+      sincronizar_alertas_inspect: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      sincronizar_alertas_obras_acoes: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      sincronizar_alertas_prazos_juridicos: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       transition_juridico_conclusao: {
         Args: { _conclusao_id: string; _notas?: string; _novo_estado: string }
         Returns: string
@@ -7057,12 +9186,61 @@ export type Database = {
         }
         Returns: string
       }
+      works_create_execution: {
+        Args: {
+          p_data_execucao: string
+          p_linhas: Json
+          p_obra_id: string
+          p_observacao: string
+          p_orcamento_id: string
+          p_periodo_fim: string
+          p_periodo_inicio: string
+          p_versao_contratual_id: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
+      works_create_measurement: {
+        Args: {
+          p_data_medicao: string
+          p_linhas: Json
+          p_obra_id: string
+          p_observacao: string
+          p_orcamento_id: string
+          p_periodo_fim: string
+          p_periodo_inicio: string
+          p_referencias: Json
+          p_versao_contratual_id: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
       works_decide_budget: {
         Args: {
           p_decisao: string
           p_obra_id: string
           p_observacao?: string
           p_orcamento_id: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
+      works_decide_execution: {
+        Args: {
+          p_decisao: string
+          p_execucao_id: string
+          p_obra_id: string
+          p_observacao?: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
+      works_decide_measurement: {
+        Args: {
+          p_decisao: string
+          p_medicao_id: string
+          p_obra_id: string
+          p_observacao?: string
           p_workspace_id: string
         }
         Returns: string
@@ -7088,6 +9266,22 @@ export type Database = {
         Args: {
           p_obra_id: string
           p_orcamento_id: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
+      works_submit_execution: {
+        Args: {
+          p_execucao_id: string
+          p_obra_id: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
+      works_submit_measurement: {
+        Args: {
+          p_medicao_id: string
+          p_obra_id: string
           p_workspace_id: string
         }
         Returns: string
