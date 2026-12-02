@@ -3,7 +3,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LogOut, Menu, X, Layers, Scale, Sun, Moon, UserCircle,
   Dog, Code, Calendar, BarChart3, HardHat, LifeBuoy, ListChecks, ClipboardCheck,
-  MoreHorizontal, Home, FolderOpen, BookOpen, Settings
+  MoreHorizontal, Home, FolderOpen, BookOpen, Settings, ClipboardList
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -192,7 +192,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       moduloSlug === 'canil' && 'fkt-vet-theme',
       moduloSlug === 'dev' && 'fkt-dev-theme',
       location.pathname.startsWith('/juridico') && 'fkt-lex-theme',
-      location.pathname.startsWith('/inspect') && 'fkt-inspect-theme'
+      location.pathname.startsWith('/inspect') && 'fkt-inspect-theme',\n      location.pathname.startsWith('/perito') && 'fkt-perito-theme'
     )}>
       <aside className={cn(
         'hidden md:flex shrink-0 flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-200',
