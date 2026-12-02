@@ -242,7 +242,7 @@ function NonconformityWorkspace() {
       setSelectedId(data.id);
       setReferenceCode('');setTitle('');setDescription('');setSeverity('');setDueAt('');setSourceRecordId('');
       if(sourceError) throw new Error('A NC foi criada, mas a ligação à origem falhou: '+sourceError.message);
-    },'Não conformidade criada e ligada à auditoria');
+    },'Não conformidade criada e ligada ao registo de origem');
   };
   const linkEvidence = () => void run(async()=>{
     if(!selected || !org || !evidenceId) throw new Error('Selecciona uma evidência.');
@@ -295,6 +295,14 @@ function NonconformityWorkspace() {
     setClosureReason('');
   },'Não conformidade encerrada');
   const selectedSources = sourcesQuery.data ?? [];
+  const primarySource = selectedSources[0] ?? null;
+  const matchingAuditEvidence = (evidenceQuery.data??[]).filter((e:Row)=>primarySource?.source_kind==='audit_result' && e.audit_id===primarySource.source_audit_id);
+  const matchingOperationalEvidence = (recordEvidenceQuery.data??[]).filter((e:Row)=>{
+    if(primarySource?.source_kind==='monitoring_record') return e.monitoring_record_id===primarySource.source_monitoring_record_id;
+    if(primarySource?.source_kind==='cleaning_record') return e.cleaning_record_id===primarySource.source_cleaning_record_id;
+    if(primarySource?.source_kind==='receipt_item') return e.receipt_item_id===primarySource.source_receipt_item_id;
+    return false;
+  });
   const selectedActions = actionsQuery.data ?? [];
   const selectedVerifications = verificationsQuery.data ?? [];
   const allLoading = workspaceLoading || orgQuery.isLoading;
@@ -329,9 +337,9 @@ function NonconformityWorkspace() {
               {ncQuery.data?.length===0 && <p className="py-4 text-sm text-muted-foreground">Ainda não existem não conformidades.</p>}
             </div>
             <div className="border-t pt-4">
-              <h3 className="mb-3 font-semibold">Criar a partir de auditoria</h3>
+              <h3 className="mb-3 font-semibold">Criar a partir de registo operacional ou auditoria</h3>
               <form onSubmit={createNc} className="space-y-3">
-                <div className="space-y-1"><Label>Estabelecimento</Label><Select value={establishmentId} onValueChange={v=>{setEstablishmentId(v);setSourceResultId('');}}><SelectTrigger><SelectValue placeholder="Seleccionar estabelecimento" /></SelectTrigger><SelectContent>{(establishmentsQuery.data??[]).map((e:Row)=><SelectItem key={e.id} value={e.id}>{e.display_name}</SelectItem>)}</SelectContent></Select></div>
+                <div className="space-y-1"><Label>Estabelecimento</Label><Select value={establishmentId} onValueChange={v=>{setEstablishmentId(v);setSourceRecordId('');}}><SelectTrigger><SelectValue placeholder="Seleccionar estabelecimento" /></SelectTrigger><SelectContent>{(establishmentsQuery.data??[]).map((e:Row)=><SelectItem key={e.id} value={e.id}>{e.display_name}</SelectItem>)}</SelectContent></Select></div>
                 <div className="space-y-1"><Label>Tipo de origem</Label><Select value={sourceKind} onValueChange={v=>{setSourceKind(v);setSourceRecordId('');}}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="audit_result">Resultado de auditoria</SelectItem><SelectItem value="monitoring_record">Monitorização</SelectItem><SelectItem value="cleaning_record">Higienização</SelectItem><SelectItem value="receipt_item">Recepção alimentar</SelectItem><SelectItem value="lot_event">Evento de lote</SelectItem></SelectContent></Select></div>
                 <div className="space-y-1"><Label>Registo de origem</Label><Select value={sourceRecordId} onValueChange={setSourceRecordId}><SelectTrigger><SelectValue placeholder="Seleccionar registo que documenta o desvio" /></SelectTrigger><SelectContent>{sourceOptions.map((r:{id:string;label:string})=><SelectItem key={r.id} value={r.id}>{r.label}</SelectItem>)}</SelectContent></Select></div>
                 <div className="grid gap-2 sm:grid-cols-2"><div className="space-y-1"><Label>Referência</Label><Input value={referenceCode} onChange={e=>setReferenceCode(e.target.value)} maxLength={80} required /></div><div className="space-y-1"><Label>Classificação interna</Label><Input value={severity} onChange={e=>setSeverity(e.target.value)} maxLength={50} placeholder="Opcional" /></div></div>
@@ -350,7 +358,7 @@ function NonconformityWorkspace() {
               <CardContent className="space-y-3">
                 <p className="whitespace-pre-wrap text-sm">{selected.description}</p>
                 <div className="space-y-2"><h3 className="font-semibold">Origem tipada</h3>{selectedSources.map((source:Row)=><div key={source.id} className="rounded-md border p-3 text-sm">{kindLabels[source.source_kind]??source.source_kind} · {source.source_audit_result_id??source.source_monitoring_record_id??source.source_cleaning_record_id??source.source_receipt_item_id??source.source_lot_event_id}</div>)}{selectedSources.length===0&&<p className="text-sm text-muted-foreground">Sem origem ligada.</p>}</div>
-                <div className="space-y-2"><h3 className="font-semibold">Evidência privada</h3>{(linkedEvidenceQuery.data??[]).map((e:Row)=><div key={e.id} className="rounded-md border p-2 text-sm">{e.source_kind==='audit_evidence'?'Evidência de auditoria':'Evidência operacional'} · {e.audit_evidence_id??e.record_evidence_id}</div>)}<div className="flex flex-wrap gap-2"><Select value={evidenceId} onValueChange={setEvidenceId}><SelectTrigger className="min-w-[220px] flex-1"><SelectValue placeholder="Seleccionar evidência privada" /></SelectTrigger><SelectContent>{(evidenceQuery.data??[]).map((e:Row)=><SelectItem key={'audit:'+e.id} value={'audit:'+e.id}>Auditoria · {new Date(e.uploaded_at).toLocaleString('pt-PT')}</SelectItem>)}{(recordEvidenceQuery.data??[]).map((e:Row)=><SelectItem key={'operational:'+e.id} value={'operational:'+e.id}>Operacional · {new Date(e.uploaded_at).toLocaleString('pt-PT')}</SelectItem>)}</SelectContent></Select><Button type="button" variant="outline" onClick={linkEvidence} disabled={busy||!evidenceId}>Ligar evidência</Button></div></div>
+                <div className="space-y-2"><h3 className="font-semibold">Evidência privada</h3>{(linkedEvidenceQuery.data??[]).map((e:Row)=><div key={e.id} className="rounded-md border p-2 text-sm">{e.source_kind==='audit_evidence'?'Evidência de auditoria':'Evidência operacional'} · {e.audit_evidence_id??e.record_evidence_id}</div>)}<div className="flex flex-wrap gap-2"><Select value={evidenceId} onValueChange={setEvidenceId}><SelectTrigger className="min-w-[220px] flex-1"><SelectValue placeholder="Seleccionar evidência privada" /></SelectTrigger><SelectContent>{matchingAuditEvidence.map((e:Row)=><SelectItem key={'audit:'+e.id} value={'audit:'+e.id}>Auditoria · {new Date(e.uploaded_at).toLocaleString('pt-PT')}</SelectItem>)}{matchingOperationalEvidence.map((e:Row)=><SelectItem key={'operational:'+e.id} value={'operational:'+e.id}>Operacional · {new Date(e.uploaded_at).toLocaleString('pt-PT')}</SelectItem>)}</SelectContent></Select><Button type="button" variant="outline" onClick={linkEvidence} disabled={busy||!evidenceId}>Ligar evidência</Button></div></div>
               </CardContent>
             </Card>
             <Card>
