@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(10);
+SELECT plan(12);
 
 SELECT has_table('public','perito_case_participants','Participants table exists');
 SELECT ok(
@@ -40,5 +40,14 @@ SELECT ok(
   (SELECT proconfig @> ARRAY['search_path=""'] FROM pg_proc
    WHERE oid='private.perito_add_case_participant(uuid,uuid,text,text,text,text,text,text)'::regprocedure),
   'Private participant RPC fixes search_path');
+SELECT ok(
+  to_regprocedure('public.perito_create_case_property(uuid,uuid,text,text,text,text,text)') IS NOT NULL,
+  'Atomic create-and-link property RPC exists');
+SELECT ok(
+  NOT (SELECT prosecdef FROM pg_proc WHERE oid='public.perito_create_case_property(uuid,uuid,text,text,text,text,text)'::regprocedure)
+  AND (SELECT prosecdef FROM pg_proc WHERE oid='private.perito_create_case_property(uuid,uuid,text,text,text,text,text)'::regprocedure)
+  AND has_function_privilege('authenticated','public.perito_create_case_property(uuid,uuid,text,text,text,text,text)','EXECUTE')
+  AND NOT has_function_privilege('anon','public.perito_create_case_property(uuid,uuid,text,text,text,text,text)','EXECUTE'),
+  'Atomic property RPC uses invoker wrapper and authenticated-only execution');
 SELECT * FROM finish();
 ROLLBACK;
