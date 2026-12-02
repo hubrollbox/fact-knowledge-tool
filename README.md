@@ -35,7 +35,7 @@ Os módulos são áreas funcionais independentes que partilham a fundação do F
 | **FKT Works** | Apoiar a fiscalização e o acompanhamento de obras: visitas, ocorrências, fotografias, evidências, decisões, ações, responsáveis, prazos e relatórios. |
 | **FKT Lex** | Organizar trabalho jurídico: processos, factos, documentos, fontes, prazos, análise e fundamentação, incluindo metodologias estruturadas como FIRAC. |
 | **FKT Vet** | Organizar informação e operações relacionadas com animais: identificação, historial, registos, reprodução, ninhadas, agenda e alojamento. |
-| **FKT Dev** | Estruturar projetos técnicos, issues, decisões, tarefas, alterações e documentação de desenvolvimento. |
+| **FKT Perito** | Organizar processos de vistoria e inspecção técnica imobiliária, imóveis, zonas, anomalias, evidências, medições, análise e relatórios técnicos. |
 | **FKT Inspect** | Apoiar a gestão operacional da segurança alimentar e higiene, incluindo planos HACCP, controlos, registos diários, higienização, fornecedores, receções, lotes, rastreabilidade, desvios, ações corretivas e auditorias. |
 
 Cada módulo deve utilizar a linguagem e os procedimentos próprios da atividade a que se destina. A partilha do Core não significa misturar dados de domínios diferentes nem tornar os módulos dependentes das tabelas específicas uns dos outros.
