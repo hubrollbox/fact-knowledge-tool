@@ -664,7 +664,7 @@ A implementação nas PRs #358–#361 materializa uma parte do modelo de auditor
 
 O bucket privado existente `inspect-evidencias` é reutilizado. O upload de evidência de auditoria exige atribuição `auditor` activa e auditoria em execução/correcção; o preflight e o registo final revalidam a autorização. A leitura dos bytes exige atribuição activa; owner/admin sem atribuição só vê metadados.
 
-A Edge Function `upload-inspect-record-evidence` aceita agora `record_kind=audit`. Não existe política de INSERT directo em `storage.objects`; o upload passa pela Edge Function com preflight autenticado e finalização via RPC autenticada. A Edge Function ainda não foi publicada na Supabase remota.
+A Edge Function `upload-inspect-record-evidence` aceita `record_kind=audit`. Não existe política de INSERT directo em `storage.objects`; o upload passa pela Edge Function com preflight autenticado e finalização via RPC autenticada. **Reconciliação de 02/12/2026:** a função está ACTIVE na Supabase remota, versão 11, e o conteúdo implantado coincide exactamente com `main`. A UI de auditorias também já invoca esta função após a integração da PR #376. A afirmação anterior de que a função não estava publicada fica revogada.
 
 ### 25.3. Grants externos
 
