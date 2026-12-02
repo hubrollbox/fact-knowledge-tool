@@ -34,7 +34,7 @@ VALUES
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000003','editor'),
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000004','viewer');
 
-SELECT plan(101);
+SELECT plan(103);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audits'::regclass),
@@ -117,7 +117,11 @@ INSERT INTO public.inspect_establishments(
  ('c5600000-0000-4000-8000-000000000002',current_setting('test.audit_org_b')::uuid,
   'Estabelecimento B','active','PT','c5400000-0000-4000-8000-000000000002',
   'identified',now(),'c5200000-0000-4000-8000-000000000005',
-  'c5200000-0000-4000-8000-000000000005','c5200000-0000-4000-8000-000000000005');
+  'c5200000-0000-4000-8000-000000000005','c5200000-0000-4000-8000-000000000005'),
+ ('c5600000-0000-4000-8000-000000000003',current_setting('test.audit_org_a')::uuid,
+  'Estabelecimento A2','active','PT','c5400000-0000-4000-8000-000000000001',
+  'identified',now(),'c5200000-0000-4000-8000-000000000001',
+  'c5200000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000001');
 
 INSERT INTO public.inspect_client_establishments(
  id,inspect_organisation_id,client_id,establishment_id,valid_from,created_by,updated_by
@@ -127,7 +131,10 @@ INSERT INTO public.inspect_client_establishments(
   now()-interval '1 day','c5200000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000001'),
  ('c5700000-0000-4000-8000-000000000002',current_setting('test.audit_org_b')::uuid,
   'c5500000-0000-4000-8000-000000000003','c5600000-0000-4000-8000-000000000002',
-  now()-interval '1 day','c5200000-0000-4000-8000-000000000005','c5200000-0000-4000-8000-000000000005');
+  now()-interval '1 day','c5200000-0000-4000-8000-000000000005','c5200000-0000-4000-8000-000000000005'),
+ ('c5700000-0000-4000-8000-000000000003',current_setting('test.audit_org_a')::uuid,
+  'c5500000-0000-4000-8000-000000000002','c5600000-0000-4000-8000-000000000003',
+  now()-interval '1 day','c5200000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000001');
 RESET ROLE;
 
 -- Publish a template version in organisation A for the audit FK.
@@ -201,6 +208,24 @@ SELECT lives_ok(
 RESET ROLE;
 SELECT set_config('test.audit_a',
  (SELECT id::text FROM public.inspect_audits WHERE title='Auditoria A1'),true);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT lives_ok(
+ $q$INSERT INTO public.inspect_audits(
+      inspect_organisation_id,establishment_id,contract_client_id,client_establishment_id,
+      operator_party_id,template_version_id,title
+    ) VALUES (
+      current_setting('test.audit_org_a')::uuid,'c5600000-0000-4000-8000-000000000003',
+      'c5500000-0000-4000-8000-000000000002','c5700000-0000-4000-8000-000000000003',
+      'c5400000-0000-4000-8000-000000000001',current_setting('test.audit_version')::uuid,
+      'Auditoria Cliente A2'
+    )$q$,
+ 'Owner cria auditoria separada para o segundo cliente da mesma consultora'
+);
+RESET ROLE;
+SELECT set_config('test.audit_a2',
+ (SELECT id::text FROM public.inspect_audits WHERE title='Auditoria Cliente A2'),true);
 
 SELECT ok(
  (SELECT operator_name_snapshot='Operador A'
@@ -331,7 +356,7 @@ SELECT lives_ok(
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audits
   WHERE inspect_organisation_id=current_setting('test.audit_org_a')::uuid),
- 3,'Owner/admin consultam metadados das auditorias da sua organização'
+ 4,'Owner/admin consultam metadados das auditorias da sua organização'
 );
 SELECT throws_ok(
  $q$UPDATE public.inspect_audits SET status='in_progress'
@@ -483,6 +508,11 @@ SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audits
   WHERE title='Auditoria criada por admin'),
  0,'Editor não consulta outra auditoria sem atribuição'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audits
+  WHERE id=current_setting('test.audit_a2')::uuid),
+ 0,'Editor atribuído ao Cliente A1 não consulta auditoria do Cliente A2'
 );
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audit_assignments

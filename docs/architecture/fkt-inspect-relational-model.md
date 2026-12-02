@@ -637,3 +637,41 @@ Decisão aprovada: Core `owner/admin` são os únicos papéis autorizados a geri
 A gestão de modelos exige membership Core efectiva, papel Core `owner/admin` e organização Inspect `active`; não exige membership Inspect por estabelecimento, porque os templates são organizacionais e o esquema actual só define memberships Inspect por estabelecimento. A autorização é derivada no servidor/BD. Atribuições de auditoria não conferem gestão do catálogo. Owner/admin não têm acesso automático a conteúdo operacional privado de auditorias sem atribuição explícita. Viewer não tem acesso de escrita nem a RPCs de mutação.
 
 As transições de estado são transaccionais, com actor `auth.uid()`, motivo quando aplicável e eventos append-only. Não existe DELETE directo; versões publicadas/retiradas são imutáveis. Ver contrato físico e matriz RLS para operações e testes pgTAP. Esta decisão não autoriza migração remota.
+
+
+
+## 25. Fundação de atribuições, evidências e grants externos — 01/12/2026
+
+A implementação nas PRs #358–#361 materializa uma parte do modelo de auditoria e acesso externo:
+
+- `inspect_audit_assignments`: uma atribuição actual por par auditoria/utilizador, com papel `auditor`, `reviewer` ou `observer`, vigência e estado.
+- `inspect_audit_assignment_events`: histórico append-only das atribuições, alterações, reativações e revogações.
+- `inspect_audit_evidence`: metadados tipados por auditoria, organização e estabelecimento; FK composta para impedir ligações cruzadas.
+- `inspect_access_invitations`: convite por email normalizado, token aleatório de 256 bits gerado no servidor e armazenado apenas como SHA-256, validade máxima de 7 dias e aceitação de uso único.
+- `inspect_access_grants`: concessão por auditoria/utilizador; não cria membership Core.
+- `inspect_access_grant_permissions`: permissões granulares normalizadas por concessão.
+- `inspect_access_events`: histórico append-only de convites, aceitação, alteração de permissões e revogação.
+
+### 25.1. Autorizações internas
+
+- Owner/admin gerem modelos, atribuições e grants.
+- Editor só consulta/executa auditorias com atribuição activa `auditor` ou `reviewer`.
+- Viewer só recebe `observer`, com leitura sem escrita.
+- O papel Core actual é reavaliado em cada pedido; downgrade para viewer retira acesso de auditor/reviewer.
+- Organização ou estabelecimento inactivo suspendem o acesso operacional; owner/admin mantêm consulta histórica e podem revogar/offboard.
+
+### 25.2. Evidências
+
+O bucket privado existente `inspect-evidencias` é reutilizado. O upload de evidência de auditoria exige atribuição `auditor` activa e auditoria em execução/correcção; o preflight e o registo final revalidam a autorização. A leitura dos bytes exige atribuição activa; owner/admin sem atribuição só vê metadados.
+
+A Edge Function `upload-inspect-record-evidence` aceita agora `record_kind=audit`. Não existe política de INSERT directo em `storage.objects`; o upload passa pela Edge Function com preflight autenticado e finalização via RPC autenticada. A Edge Function ainda não foi publicada na Supabase remota.
+
+### 25.3. Grants externos
+
+O convite é endereçado por email; a aceitação exige sessão autenticada, `auth.users.email_confirmed_at` e correspondência exacta do email normalizado. O `user_id` é sempre derivado de `auth.uid()`. O token claro é devolvido uma única vez ao owner/admin; não é guardado nem exposto por SELECT. Reenvio invalida convites pendentes anteriores; convite e grant podem ser revogados explicitamente.
+
+O helper `inspect_has_active_access_grant` só confirma entitlement para auditorias submetidas/fechadas, com organização, estabelecimento e módulo activos. **Não comprova que um recurso concreto foi publicado.** Qualquer rota externa tem ainda de exigir uma publicação/submissão concreta e permissões do recurso. A entrega automática por email e as rotas «Partilhado comigo» continuam fora desta fundação.
+
+### 25.4. Limites
+
+As migrações estão no repositório e passaram a reconstrução local/CI; não foram aplicadas à BD remota. A fundação não implementa ainda resultados por critério, submissões/snapshots, publicações, relatórios, NC/acções correctivas nem a experiência externa completa.
