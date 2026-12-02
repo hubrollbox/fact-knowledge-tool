@@ -53,12 +53,12 @@ const modules = [
     href: '/modulos/canil',
   },
   {
-    name: 'FKT Dev',
-    description: 'Organiza projetos, tarefas técnicas, documentação e decisões de arquitetura (ADRs), mantendo o contexto e as razões das opções tomadas.',
-    problem: 'Evita que decisões técnicas fiquem isoladas de tarefas, mensagens e documentação.',
-    icon: Code,
-    themeClass: 'fkt-dev-theme',
-    href: '/modulos/dev',
+    name: 'FKT Perito',
+    description: 'Organiza vistorias e inspeções técnicas imobiliárias, relacionando imóveis, zonas, anomalias, evidências, medições e relatórios.',
+    problem: 'Mantém observações, evidências e conclusões técnicas ligadas ao respetivo imóvel e processo.',
+    icon: ClipboardSearch,
+    themeClass: 'fkt-perito-theme',
+    href: '/modulos/perito',
   },
   {
     name: 'FKT Inspect',
