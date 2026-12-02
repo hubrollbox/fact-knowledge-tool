@@ -89,6 +89,10 @@ AS $function$
 DECLARE _actor uuid;
 BEGIN
   _actor := private.perito_assert_workspace_write(_workspace_id);
+  PERFORM 1 FROM public.perito_reports r
+  WHERE r.id=_report_id AND r.workspace_id=_workspace_id
+  FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Relatório inexistente neste workspace' USING ERRCODE='23503'; END IF;
   IF NOT EXISTS (SELECT 1 FROM public.perito_report_versions v
     WHERE v.id=_version_id AND v.report_id=_report_id AND v.workspace_id=_workspace_id AND v.status='draft' AND v.version_number=(SELECT max(latest.version_number) FROM public.perito_report_versions latest WHERE latest.report_id=_report_id)) THEN
     RAISE EXCEPTION 'Versão de rascunho não encontrada neste relatório' USING ERRCODE='23503';
