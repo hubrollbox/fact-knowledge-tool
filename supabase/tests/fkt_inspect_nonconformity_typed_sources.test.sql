@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions,public;
 
 BEGIN;
-SELECT plan(25);
+SELECT plan(26);
 
 SELECT has_table('public','inspect_nonconformity_sources','Tabela de origens tipadas existe');
 
@@ -87,6 +87,9 @@ SELECT ok((SELECT prosecdef FROM pg_proc WHERE oid='private.inspect_record_nonco
  AND NOT has_function_privilege('anon','private.inspect_record_nonconformity_source_link()','EXECUTE')
  AND NOT has_function_privilege('authenticated','private.inspect_record_nonconformity_source_link()','EXECUTE'),
  'trigger privilegiado tem search_path vazio e não é invocável pelo cliente');
+
+SELECT ok(EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid='public.inspect_nonconformity_sources'::regclass AND tgname='inspect_nonconformity_sources_immutable' AND NOT tgisinternal),
+ 'origens ligadas são imutáveis mesmo fora das operações normais da API');
 
 SELECT * FROM finish();
 ROLLBACK;
