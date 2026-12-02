@@ -182,3 +182,23 @@ A escrita só será aberta através de operações server-side específicas, dep
 O teste pgTAP foi refeito para verificar os grants mínimos, as onze policies SELECT, ausência de policies de escrita, isolamento entre dois workspaces e bloqueio de INSERT/UPDATE para owner, admin, editor e viewer.
 
 **Validação pendente:** executar a suite completa numa base local limpa com Supabase CLI. Esta PR não foi aplicada à base remota e não activa o módulo Perito.
+
+
+## 13. Implementação — Fase 5: RPCs de criação controlada (02/12/2026)
+
+Ficheiros adicionais na PR #389:
+- `supabase/migrations/20261202170000_fkt_perito_creation_rpcs.sql`
+- `supabase/tests/fkt_perito_creation_rpcs.test.sql`
+
+Foram preparadas três operações:
+- `public.perito_create_case`: cria um processo em estado `draft`;
+- `public.perito_create_property`: cria um imóvel;
+- `public.perito_link_case_property`: associa um imóvel a um processo no mesmo workspace.
+
+As funções públicas são wrappers `SECURITY INVOKER`. A lógica interna fica no schema `private`, com `SECURITY DEFINER`, `search_path` vazio e validação explícita de `auth.uid()`, `private.workspace_can_write(workspace_id)` e módulo `perito` activo. Os campos de autoria e timestamps são sempre definidos no servidor. Os utilizadores autenticados continuam sem privilégios directos de INSERT nas tabelas.
+
+**Bloqueio intencional:** a migração actual do Core ainda não aceita o slug `perito` em `workspace_modules`, e a política de activação não o disponibiliza. Por isso, as RPCs existem mas recusam todas as operações até o módulo ser activado por um mecanismo autorizado. Esta fase não altera a constraint nem abre a activação.
+
+O teste pgTAP verifica a existência das RPCs, o modelo de privilégios, o `search_path`, a recusa de utilizadores fora do workspace e a recusa de criação/associação enquanto o módulo está inactivo.
+
+**Validação pendente:** executar as migrações e a suite completa em Supabase local. Não foram executadas nem aplicadas remotamente.
