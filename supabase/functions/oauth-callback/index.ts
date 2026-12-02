@@ -111,6 +111,7 @@ Deno.serve(async (req) => {
             audience: creds.client_id,
             issuer: ["https://accounts.google.com", "accounts.google.com"],
             algorithms: ["RS256"],
+            requiredClaims: ["exp", "iat", "sub"],
           });
           claims = verified.payload as Record<string, unknown>;
           if (claims.email_verified !== true) return redirectError("email_not_verified");
@@ -134,6 +135,11 @@ Deno.serve(async (req) => {
         return redirectError("invalid_identity_token");
       }
 
+      const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+      if (audiences.length > 1 && claims.azp !== creds.client_id) {
+        return redirectError("invalid_authorized_party");
+      }
+      if (typeof claims.sub !== "string" || !claims.sub) return redirectError("missing_subject");
       if (claims.nonce !== state.nonce) return redirectError("nonce_mismatch");
       // Google exposes an explicit email_verified claim. Microsoft does not
       // guarantee a verified email claim in every tenant/account type, so the
