@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import { inspectDb } from '../types';
+import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { useAuth } from '@/contexts/AuthContext';
@@ -15,7 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
-import { ArrowLeft, ClipboardCheck, Loader2, Plus, RefreshCw, Save } from 'lucide-react';
+import { ArrowLeft, ClipboardCheck, Loader2, Plus, RefreshCw, Save, Paperclip, Download, FileText } from 'lucide-react';
 
 const db = inspectDb as any;
 type Row = Record<string, any>;
@@ -49,6 +50,7 @@ function AuditWorkspace() {
   const [editing, setEditing] = useState<Record<string,{status:string;observation:string;justification:string}>>({});
   const [measurement, setMeasurement] = useState({resultId:'',name:'',value:'',unit:'',measuredAt:'',equipment:'',location:'',limit:'',reference:''});
   const [note, setNote] = useState('');
+  const [evidenceFile, setEvidenceFile] = useState<File | null>(null);
 
   const orgQuery = useQuery({
     queryKey: ['inspect-audit-org-context', workspace?.id],
@@ -118,6 +120,11 @@ function AuditWorkspace() {
     enabled: !!auditId,
     queryFn: async () => { const {data,error}=await db.from('inspect_audit_measurements').select('*').eq('audit_id',auditId).order('measured_at',{ascending:false}); if(error) throw error; return data as Row[]; },
   });
+  const evidenceQuery = useQuery({
+    queryKey: ['inspect-audit-evidence',auditId],
+    enabled: !!auditId,
+    queryFn: async () => { const {data,error}=await db.from('inspect_audit_evidence').select('id,evidence_kind,storage_path,original_name,mime_type,size_bytes,uploaded_by,uploaded_at').eq('audit_id',auditId).order('uploaded_at',{ascending:false}); if(error) throw error; return data as Row[]; },
+  });
   const notesQuery = useQuery({
     queryKey: ['inspect-audit-notes',auditId],
     enabled: !!auditId,
@@ -133,6 +140,7 @@ function AuditWorkspace() {
       queryClient.invalidateQueries({queryKey:['inspect-audit-assignments',auditId]}),
       queryClient.invalidateQueries({queryKey:['inspect-audit-measurements',auditId]}),
       queryClient.invalidateQueries({queryKey:['inspect-audit-notes',auditId]}),
+      queryClient.invalidateQueries({queryKey:['inspect-audit-evidence',auditId]}),
     ]);
   };
   const run = async (action:()=>Promise<void>, success='Registo guardado') => {
@@ -202,6 +210,38 @@ function AuditWorkspace() {
     if(error)throw error;
     setMeasurement({resultId:'',name:'',value:'',unit:'',measuredAt:'',equipment:'',location:'',limit:'',reference:''});
   },'Medição registada'); };
+  const uploadEvidence = (event:FormEvent) => { event.preventDefault(); void run(async()=>{
+    const file=evidenceFile;
+    if(!file || !audit || !user?.id) throw new Error('Selecciona um ficheiro e confirma a sessão.');
+    const allowed=['application/pdf','image/jpeg','image/png'];
+    if(!allowed.includes(file.type)) throw new Error('Formato não permitido. Usa PDF, JPEG ou PNG.');
+    if(file.size<1 || file.size>10*1024*1024) throw new Error('O ficheiro deve ter até 10 MB.');
+    const form=new FormData();
+    form.append('record_kind','audit');
+    form.append('record_id',audit.id);
+    form.append('file',file,file.name);
+    const {error:uploadError}=await db.functions.invoke('upload-inspect-record-evidence',{
+      body:form,
+      headers:{'x-inspect-record-kind':'audit','x-inspect-record-id':audit.id},
+    });
+    if(uploadError) throw uploadError;
+    setEvidenceFile(null);
+    const input=document.getElementById('inspect-audit-evidence-file') as HTMLInputElement|null;
+    if(input) input.value='';
+  },'Evidência anexada'); };
+  const openEvidence = async (item:Row) => {
+    try {
+      const {data,error}=await supabase.storage.from('inspect-evidencias').download(item.storage_path);
+      if(error) throw error;
+      const objectUrl=URL.createObjectURL(data);
+      const link=document.createElement('a');
+      link.href=objectUrl;link.download=item.original_name;
+      document.body.appendChild(link);link.click();link.remove();
+      window.setTimeout(()=>URL.revokeObjectURL(objectUrl),1000);
+    } catch(error) {
+      toast({title:'Não foi possível descarregar a evidência',description:error instanceof Error?error.message:'Erro inesperado',variant:'destructive'});
+    }
+  };
   const addNote = (event:FormEvent) => {event.preventDefault();void run(async()=>{
     const {error}=await db.from('inspect_audit_internal_notes').insert({inspect_organisation_id:audit!.inspect_organisation_id,audit_id:audit!.id,note:note.trim()});
     if(error)throw error;setNote('');
@@ -247,6 +287,7 @@ function AuditWorkspace() {
   const myAssignments=assignments.filter((a:Row)=>a.user_id===user?.id&&a.status==='active');
   const isAuditor=myAssignments.some((a:Row)=>a.assignment_role==='auditor');
   const isReviewer=myAssignments.some((a:Row)=>a.assignment_role==='reviewer');
+  const canReadEvidence=myAssignments.some((a:Row)=>['auditor','reviewer','observer'].includes(a.assignment_role));
   const canEdit=isAuditor&&['in_progress','changes_requested'].includes(audit.status);
   const groups=criteria.reduce((acc:Record<string,Row[]>,c:Row)=>{const key=c.inspect_audit_sections?.title??'Critérios';(acc[key]??=[]).push(c);return acc;},{});
   return <div className="mx-auto w-full max-w-5xl space-y-5 p-4 md:p-6">
@@ -264,6 +305,16 @@ function AuditWorkspace() {
       {resultsQuery.isError&&<p className="text-sm text-destructive">Não foi possível carregar os resultados.</p>}
     </CardContent></Card>
     {canEdit&&<Card><CardHeader><CardTitle>Medições</CardTitle></CardHeader><CardContent className="space-y-3"><form onSubmit={addMeasurement} className="grid gap-2 md:grid-cols-2"><div className="space-y-1 md:col-span-2"><Label>Critério associado</Label><Select value={measurement.resultId} onValueChange={v=>setMeasurement(p=>({...p,resultId:v}))}><SelectTrigger><SelectValue placeholder="Seleccionar resultado"/></SelectTrigger><SelectContent>{results.map((r:Row)=>{const c=criteria.find((x:Row)=>x.id===r.criterion_id);return <SelectItem key={r.id} value={r.id}>{c?.code} · {c?.title}</SelectItem>;})}</SelectContent></Select></div><Input placeholder="Parâmetro" value={measurement.name} onChange={e=>setMeasurement(p=>({...p,name:e.target.value}))} required/><Input type="number" step="any" placeholder="Valor" value={measurement.value} onChange={e=>setMeasurement(p=>({...p,value:e.target.value}))} required/><Input placeholder="Unidade" value={measurement.unit} onChange={e=>setMeasurement(p=>({...p,unit:e.target.value}))} required/><Input type="datetime-local" value={measurement.measuredAt} onChange={e=>setMeasurement(p=>({...p,measuredAt:e.target.value}))} required/><Input placeholder="Equipamento (opcional)" value={measurement.equipment} onChange={e=>setMeasurement(p=>({...p,equipment:e.target.value}))}/><Input placeholder="Local (opcional)" value={measurement.location} onChange={e=>setMeasurement(p=>({...p,location:e.target.value}))}/><Input placeholder="Limite aplicável (opcional)" value={measurement.limit} onChange={e=>setMeasurement(p=>({...p,limit:e.target.value}))}/><Input placeholder="Referência da regra (opcional)" value={measurement.reference} onChange={e=>setMeasurement(p=>({...p,reference:e.target.value}))}/><Button className="md:col-span-2" type="submit" disabled={busy||!measurement.resultId||!measurement.name.trim()||!measurement.value||!measurement.unit.trim()||!measurement.measuredAt}>Registar medição</Button></form><div className="divide-y">{(measurementsQuery.data??[]).map((m:Row)=><p key={m.id} className="py-2 text-sm">{m.parameter_name}: {m.numeric_value} {m.unit_code} · {new Date(m.measured_at).toLocaleString('pt-PT')}</p>)}</div></CardContent></Card>}
+    <Card><CardHeader><CardTitle className="flex items-center gap-2"><Paperclip className="h-5 w-5"/>Evidências da auditoria</CardTitle></CardHeader><CardContent className="space-y-3">
+      {canEdit&&<form onSubmit={uploadEvidence} className="space-y-2 rounded-md border p-3">
+        <div className="space-y-1"><Label htmlFor="inspect-audit-evidence-file">Ficheiro (PDF, JPEG ou PNG; máximo 10 MB)</Label><Input id="inspect-audit-evidence-file" type="file" accept="application/pdf,image/jpeg,image/png" onChange={e=>setEvidenceFile(e.target.files?.[0]??null)} /></div>
+        <p className="text-xs text-muted-foreground">O ficheiro fica num bucket privado. O registo é associado à auditoria através de uma função autorizada no servidor.</p>
+        <Button type="submit" disabled={busy||!evidenceFile}><Paperclip className="mr-2 h-4 w-4"/>Anexar evidência</Button>
+      </form>}
+      {evidenceQuery.isLoading?<Loader2 className="h-5 w-5 animate-spin"/>:(evidenceQuery.data??[]).map((e:Row)=><div key={e.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3"><div className="flex min-w-0 items-center gap-2"><FileText className="h-4 w-4 shrink-0 text-muted-foreground"/><div className="min-w-0"><p className="truncate text-sm font-medium">{e.original_name}</p><p className="text-xs text-muted-foreground">{e.evidence_kind==='document'?'Documento':'Imagem'} · {(e.size_bytes/1024/1024).toFixed(2)} MB · {new Date(e.uploaded_at).toLocaleString('pt-PT')}</p></div></div>{canReadEvidence?<Button size="sm" variant="outline" onClick={()=>void openEvidence(e)}><Download className="mr-2 h-4 w-4"/>Descarregar</Button>:<span className="text-xs text-muted-foreground">Metadados apenas</span>}</div>))}
+      {evidenceQuery.isError&&<p className="text-sm text-destructive">Não foi possível carregar as evidências.</p>}
+      {(evidenceQuery.data??[]).length===0&&!evidenceQuery.isLoading&&!evidenceQuery.isError&&<p className="text-sm text-muted-foreground">Ainda não existem evidências anexadas.</p>}
+    </CardContent></Card>
     {(isAuditor||isReviewer)&&<Card><CardHeader><CardTitle>Notas internas</CardTitle></CardHeader><CardContent className="space-y-3"><form onSubmit={addNote} className="space-y-2"><Textarea value={note} onChange={e=>setNote(e.target.value)} minLength={3} maxLength={10000} placeholder="Nota interna — não incluída na submissão externa" required/><Button type="submit" disabled={busy||note.trim().length<3}>Guardar nota interna</Button></form><div className="divide-y">{(notesQuery.data??[]).map((n:Row)=><p key={n.id} className="whitespace-pre-wrap py-2 text-sm">{n.note}<span className="block text-xs text-muted-foreground">{new Date(n.created_at).toLocaleString('pt-PT')}</span></p>)}</div></CardContent></Card>}
     <div className="flex items-center gap-2 text-xs text-muted-foreground"><RefreshCw className="h-3 w-3"/>As alterações são gravadas no servidor. Esta interface não promete funcionamento offline.</div>
   </div>;
