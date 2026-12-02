@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(16);
+SELECT plan(15);
 
 SELECT ok(
   to_regprocedure('public.perito_create_report(uuid,uuid,text)') IS NOT NULL
