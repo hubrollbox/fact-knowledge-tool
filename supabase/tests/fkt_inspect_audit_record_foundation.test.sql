@@ -34,7 +34,7 @@ VALUES
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000003','editor'),
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000004','viewer');
 
-SELECT plan(137);
+SELECT plan(145);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audits'::regclass),
@@ -1359,11 +1359,52 @@ SELECT is(
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000002',true);
+RESET ROLE;
+
+SELECT lives_ok(
+ $q$SELECT public.inspect_submit_audit(current_setting('test.audit_a')::uuid)$q$,
+ 'Owner emite submissão imutável após aprovação'
+);
+SELECT is(
+ (SELECT status FROM public.inspect_audits WHERE id=current_setting('test.audit_a')::uuid),
+ 'submitted','Emissão da submissão altera o estado para submitted'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audit_submissions
+  WHERE audit_id=current_setting('test.audit_a')::uuid),
+ 1,'É criada exactamente uma submissão para a auditoria'
+);
+SELECT ok(
+ (SELECT snapshot_hash=encode(
+    extensions.digest(convert_to(snapshot::text,'UTF8'),'sha256'),'hex')
+  FROM public.inspect_audit_submissions
+  WHERE audit_id=current_setting('test.audit_a')::uuid),
+ 'Hash SHA-256 corresponde ao snapshot persistido'
+);
+SELECT ok(
+ (SELECT snapshot #>> '{results,0,result,status}'='non_compliant'
+  FROM public.inspect_audit_submissions
+  WHERE audit_id=current_setting('test.audit_a')::uuid),
+ 'Snapshot preserva o resultado aprovado por critério'
+);
+SELECT ok(
+ (SELECT NOT (snapshot ? 'internal_notes')
+         AND NOT (snapshot::text ILIKE '%Confirmar calibração%')
+         AND NOT (snapshot::text ILIKE '%storage_path%')
+  FROM public.inspect_audit_submissions
+  WHERE audit_id=current_setting('test.audit_a')::uuid),
+ 'Snapshot não expõe notas internas nem paths privados'
+);
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
 SELECT throws_ok(
- $q$SELECT public.inspect_transition_audit(
-   current_setting('test.audit_a')::uuid,'submitted',NULL
- )$q$,
- '22023',NULL,'Submissão externa bloqueada enquanto não existir snapshot imutável'
+ $q$UPDATE public.inspect_audit_submissions SET snapshot='{}'::jsonb
+    WHERE audit_id=current_setting('test.audit_a')::uuid$q$,
+ '42501',NULL,'Submissão não pode ser alterada directamente'
+);
+SELECT throws_ok(
+ $q$SELECT public.inspect_submit_audit(current_setting('test.audit_a')::uuid)$q$,
+ '23505',NULL,'Não é permitida uma segunda submissão inicial'
 );
 RESET ROLE;
 
