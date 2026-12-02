@@ -65,7 +65,7 @@ CREATE TABLE public.inspect_nonconformity_actions (
   completed_at timestamptz NULL,
   completed_by uuid NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
-  created_by uuid NOT NULL DEFAULT (SELECT auth.uid()) REFERENCES auth.users(id) ON DELETE RESTRICT,
+  created_by uuid NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE RESTRICT,
   updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   updated_by uuid NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
 
