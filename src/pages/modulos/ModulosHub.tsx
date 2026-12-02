@@ -11,7 +11,7 @@ const moduleThemeClasses: Record<string, string> = {
   obras: 'fkt-works-theme',
   juridico: 'fkt-lex-theme',
   canil: 'fkt-vet-theme',
-  dev: 'fkt-dev-theme',
+  perito: 'fkt-perito-theme',
   inspect: 'fkt-inspect-theme',
 };
 
@@ -19,7 +19,7 @@ export default function ModulosHub() {
   useEffect(() => {
     document.title = 'Módulos — FKT';
     const meta = document.querySelector('meta[name="description"]');
-    if (meta) meta.setAttribute('content', 'Conhece os módulos FKT: Works, Lex, Vet, Dev e Inspect, as suas áreas de aplicação e principais funcionalidades.');
+    if (meta) meta.setAttribute('content', 'Conhece os módulos FKT: Works, Lex, Vet, Perito e Inspect, as suas áreas de aplicação e principais funcionalidades.');
   }, []);
 
   return (
