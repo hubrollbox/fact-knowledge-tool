@@ -96,13 +96,14 @@ SELECT throws_ok(
  'Observation creation is blocked while Perito is inactive'
 );
 
+RESET ROLE;
 INSERT INTO public.fkt_global_admins (user_id,created_by,note)
 VALUES (
  'a6700000-0000-4000-8000-000000000001',
  'a6700000-0000-4000-8000-000000000001',
  'fixture phase 7'
 );
-
+SET LOCAL ROLE authenticated;
 SELECT lives_ok(
  $test$SELECT public.fkt_global_admin_activate_perito(
   'b6700000-0000-4000-8000-000000000001',
