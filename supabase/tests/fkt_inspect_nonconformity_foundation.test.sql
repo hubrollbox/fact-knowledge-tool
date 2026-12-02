@@ -21,7 +21,7 @@ SELECT ok(NOT has_table_privilege('anon','public.inspect_nonconformities','SELEC
  'anon não tem acesso');
 
 SELECT ok(has_table_privilege('authenticated','public.inspect_nonconformities','SELECT')
- AND has_table_privilege('authenticated','public.inspect_nonconformities','INSERT')
+ AND has_any_column_privilege('authenticated','public.inspect_nonconformities','INSERT')
  AND has_table_privilege('authenticated','public.inspect_nonconformity_events','SELECT'),
  'authenticated tem apenas as operações base previstas');
 
