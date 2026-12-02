@@ -15,6 +15,7 @@ CREATE TABLE public.inspect_audit_results (
  updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  updated_by uuid NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE RESTRICT,
  CONSTRAINT inspect_audit_results_id_audit_org_version_unique UNIQUE(id,audit_id,inspect_organisation_id,template_version_id),
+ CONSTRAINT inspect_audit_results_id_audit_org_unique UNIQUE(id,audit_id,inspect_organisation_id),
  CONSTRAINT inspect_audit_results_audit_criterion_unique UNIQUE(audit_id,criterion_id),
  CONSTRAINT inspect_audit_results_audit_version_org_fk FOREIGN KEY(audit_id,inspect_organisation_id,template_version_id)
   REFERENCES public.inspect_audits(id,inspect_organisation_id,template_version_id) ON DELETE RESTRICT,
