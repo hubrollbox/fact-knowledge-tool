@@ -94,7 +94,7 @@ Sequência recomendada:
 **Sem alterações à Supabase remota.** Não foram executados testes com JWTs reais nesta sessão, nem foi verificada a lista de Exposed schemas no Dashboard.
 
 
-## 5.1. Ambiguidade de privilégio — leitura de snapshots por owner/admin
+## 7. Ambiguidade de privilégio — leitura de snapshots por owner/admin
 
 A policy remota `inspect_audit_submissions_select_internal` permite SELECT quando:
 - `private.inspect_is_audit_workspace_manager(audit_id)` é verdadeiro; ou
