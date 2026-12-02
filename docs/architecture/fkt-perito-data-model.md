@@ -1,0 +1,107 @@
+# FKT Perito — modelo de dados lógico e contrato de segurança
+
+**Estado:** proposta técnica para implementação e revisão; não é migração SQL aplicada.  
+**Âmbito:** vistoria e inspecção técnica imobiliária.
+
+## 1. Unidade central e relações
+
+A unidade central é o **processo pericial**. Um processo identifica o encargo, o cliente, o imóvel e o objecto do trabalho. Um imóvel pode surgir em vários processos; um processo pode conter várias vistorias; cada vistoria organiza observações por zonas e elementos.
+
+```text
+Workspace
+  └── Processo
+       ├── Cliente / intervenientes
+       ├── Imóvel
+       ├── Vistorias
+       │    └── Zonas / elementos
+       │         └── Observações
+       │              ├── Evidências
+       │              ├── Medições
+       │              └── Entradas de análise
+       └── Relatórios
+            └── Versões emitidas
+```
+
+## 2. Entidades propostas
+
+| Entidade | Responsabilidade | Campos essenciais (proposta) |
+|---|---|---|
+| perito_cases | Processo/encargo | id, workspace_id, reference, title, status, scope, received_at, due_at, created_by |
+| perito_parties | Clientes e intervenientes | id, workspace_id, party_type, display_name, legal_name, email, phone |
+| perito_case_parties | Relação e papel no processo | workspace_id, case_id, party_id, role |
+| perito_properties | Imóvel inspeccionado | id, workspace_id, address, postal_code, locality, property_type, description |
+| perito_case_properties | Relação processo/imóvel | workspace_id, case_id, property_id, is_primary |
+| perito_inspections | Sessão de vistoria | id, workspace_id, case_id, scheduled_at, performed_at, lead_technician_id, status, methodology, limitations |
+| perito_inspection_areas | Divisão, zona ou elemento | id, workspace_id, inspection_id, parent_area_id, name, area_type, description |
+| perito_observations | Observação factual | id, workspace_id, inspection_id, area_id, title, description, anomaly_type, severity, observed_at, created_by |
+| perito_evidence | Fotografia/documento | id, workspace_id, observation_id, storage_bucket, storage_path, media_type, caption, captured_at, uploaded_by, checksum |
+| perito_measurements | Medição contextualizada | id, workspace_id, observation_id, metric, value, unit, method, instrument, measured_at, recorded_by |
+| perito_analysis_entries | Hipóteses, análise, conclusões e recomendações | id, workspace_id, observation_id, entry_type, content, rationale, limitations, author_id, created_at |
+| perito_reports | Documento lógico do relatório | id, workspace_id, case_id, title, status, current_version_id |
+| perito_report_versions | Snapshot imutável | id, workspace_id, report_id, version_number, content_snapshot, storage_path, issued_at, issued_by, checksum |
+
+Os nomes e campos são uma proposta. Antes do DDL, comparar com os tipos comuns já existentes no FKT para evitar duplicação de utilizadores, membros, ficheiros e auditoria.
+
+## 3. Regras de integridade
+
+1. Todas as tabelas operacionais incluem workspace_id NOT NULL.
+2. Relações usam chaves estrangeiras compostas que incluem workspace_id, impedindo referências cruzadas entre workspaces.
+3. reference é única dentro do workspace.
+4. Um processo pode ter vários imóveis; a interface identifica o imóvel principal.
+5. Observações pertencem a uma vistoria e, opcionalmente, a uma zona/elemento dessa vistoria.
+6. Evidências e medições pertencem à observação; não são anexos sem contexto.
+7. entry_type fica limitado a hypothesis, analysis, conclusion e recommendation. A observação factual reside em perito_observations.
+8. Versões emitidas não são actualizadas nem eliminadas; nova emissão cria nova versão.
+9. Eliminações de processos com relatórios emitidos ou evidências são restringidas; preferir arquivo/estado.
+10. Estados e tipos são controlados por constraints e transições validadas no servidor.
+
+## 4. Evidência e armazenamento
+
+- Definir bucket privado próprio ou política equivalente; não assumir que um bucket genérico permite acesso.
+- A autorização de Storage valida pertença ao workspace e ligação do objecto à entidade autorizada.
+- Guardar metadados mínimos e checksum; o nome original não é identificador.
+- Bloquear a remoção de evidência referenciada por relatório emitido ou registar evento auditável.
+- Fotografias podem conter dados pessoais, moradas e bens; acesso limitado a intervenientes autorizados.
+
+## 5. RLS e autorização
+
+| Operação | Owner/Admin do workspace | Editor | Viewer |
+|---|---:|---:|---:|
+| Consultar processos e relatórios | Sim | Sim | Sim |
+| Criar/editar processos e vistorias | Sim | Sim | Não |
+| Adicionar observações, evidências e medições | Sim | Sim | Não |
+| Rever e preparar relatório | Sim | Sim, se autorizado | Não |
+| Emitir/fechar relatório | Sim | Por permissão explícita | Não |
+| Gerir membros e permissões | Regras Core existentes | Não | Não |
+
+A matriz é inicial e deve ser confrontada com os papéis reais do FKT. Reutilizar helpers privados de autorização existentes quando adequados.
+
+- RLS activa em todas as tabelas expostas.
+- Políticas para authenticated com predicado de workspace e papel; autenticação não é autorização.
+- INSERT valida workspace_id; UPDATE inclui USING e WITH CHECK.
+- Não usar user_metadata para autorizar.
+- Não criar funções SECURITY DEFINER públicas para contornar RLS.
+- Testar acesso entre dois workspaces e utilizadores owner/admin/editor/viewer.
+
+## 6. Auditoria e integridade documental
+
+Antes de escolher entre log próprio e auditoria comum do Core, verificar a cobertura e imutabilidade do mecanismo existente. O relatório emitido guarda um snapshot exacto dos dados apresentados e a versão do template utilizada. Alterações posteriores nos dados de origem não modificam retroactivamente o documento emitido.
+
+## 7. MVP recomendado
+
+**Fase 1:** processos, imóveis, vistorias, zonas, observações, evidências e relatório versionado simples.
+
+**Fase 2:** medições estruturadas, entradas de análise, revisão por segundo utilizador e recomendações.
+
+**Fase 3:** modelos configuráveis, assinatura/integração externa e trabalho offline, após validação do piloto.
+
+Não começar por IA, videoperitagem, despacho automático ou avaliação de valor de mercado. Primeiro provar que o fluxo básico produz relatórios melhores e rastreáveis.
+
+## 8. Critérios técnicos antes de piloto
+
+- Migrações aditivas; não alterar tabelas Dev legadas para lhes dar significado pericial.
+- Testes pgTAP para constraints, chaves compostas, RLS, Storage e transições.
+- Testes de UI para criar processo, imóvel, vistoria, observação, evidência e versão de relatório.
+- Teste negativo: utilizador do workspace A não lê nem altera registos ou ficheiros do workspace B.
+- Teste de imutabilidade: nova versão preserva a versão anteriormente emitida.
+- Seed de demonstração separado por workspace, sem dados pessoais reais.
