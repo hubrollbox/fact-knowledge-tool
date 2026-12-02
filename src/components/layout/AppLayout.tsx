@@ -50,6 +50,9 @@ const moduleNavigation: Record<string, { primary: NavigationItem; shortcut?: Nav
     primary: { label: 'Animais', href: '/canil', icon: Dog, exact: true },
     shortcut: { label: 'Agenda', href: '/canil/agenda', icon: Calendar },
   },
+  perito: {
+    primary: { label: 'Processos', href: '/perito', icon: ClipboardList, exact: true },
+  },
   dev: {
     primary: { label: 'Projectos', href: '/dev', icon: Code, exact: true },
   },
