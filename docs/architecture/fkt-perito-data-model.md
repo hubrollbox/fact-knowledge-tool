@@ -1,6 +1,6 @@
 # FKT Perito — modelo de dados lógico e contrato de segurança
 
-**Estado:** proposta técnica para implementação e revisão; não é migração SQL aplicada.  
+**Estado:** Fase 1 SQL criada na PR #388; ainda não executada nem validada por Supabase CLI/pgTAP. Não aplicada à base de dados remota.  
 **Âmbito:** vistoria e inspecção técnica imobiliária.
 
 ## 1. Unidade central e relações
@@ -105,3 +105,24 @@ Não começar por IA, videoperitagem, despacho automático ou avaliação de val
 - Teste negativo: utilizador do workspace A não lê nem altera registos ou ficheiros do workspace B.
 - Teste de imutabilidade: nova versão preserva a versão anteriormente emitida.
 - Seed de demonstração separado por workspace, sem dados pessoais reais.
+
+
+## 9. Implementação — Fase 1 (02/12/2026)
+
+Ficheiros criados na PR #388:
+- `supabase/migrations/20261202130000_fkt_perito_foundation_phase1.sql`
+- `supabase/tests/fkt_perito_foundation_phase1.test.sql`
+
+A primeira migração cria apenas:
+- processos (`perito_cases`);
+- imóveis (`perito_properties`);
+- relação processo/imóvel (`perito_case_properties`);
+- vistorias (`perito_inspections`).
+
+Inclui unicidade da referência por workspace, chaves estrangeiras compostas com `workspace_id`, estados controlados, índices e limite a um imóvel principal por processo.
+
+**Segurança nesta fase:** RLS activa e privilégios revogados para `PUBLIC`, `anon` e `authenticated`. Não existem policies nem acesso pela API. `service_role` mantém privilégios para operações administrativas controladas. Não foi criado bucket Storage, não foi aberta a activação do módulo e não foram alteradas RPCs Core.
+
+**Limitações conhecidas:** ainda não há tabelas de zonas, observações, evidências, medições ou relatórios. A autoria e os campos de actualização ainda carecem de triggers server-side. O tipo TypeScript gerado do Supabase só deve ser actualizado depois da migração ser validada contra a base de dados local.
+
+**Validação pendente:** executar `supabase db reset` e `supabase test db` num checkout local com Supabase CLI; confirmar constraints, RLS e ausência de privilégios; rever o comportamento de eliminação do workspace e a política de retenção antes de abrir permissões. Nenhuma migração foi aplicada remotamente.
