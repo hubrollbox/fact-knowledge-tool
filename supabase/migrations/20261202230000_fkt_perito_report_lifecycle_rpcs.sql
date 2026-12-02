@@ -90,7 +90,7 @@ DECLARE _actor uuid;
 BEGIN
   _actor := private.perito_assert_workspace_write(_workspace_id);
   IF NOT EXISTS (SELECT 1 FROM public.perito_report_versions v
-    WHERE v.id=_version_id AND v.report_id=_report_id AND v.workspace_id=_workspace_id AND v.status='draft') THEN
+    WHERE v.id=_version_id AND v.report_id=_report_id AND v.workspace_id=_workspace_id AND v.status='draft' AND v.version_number=(SELECT max(latest.version_number) FROM public.perito_report_versions latest WHERE latest.report_id=_report_id)) THEN
     RAISE EXCEPTION 'Versão de rascunho não encontrada neste relatório' USING ERRCODE='23503';
   END IF;
   UPDATE public.perito_reports SET status='in_review',updated_at=clock_timestamp()
@@ -115,7 +115,7 @@ BEGIN
   END IF;
   UPDATE public.perito_report_versions
   SET status='issued',issued_at=clock_timestamp(),issued_by=_actor
-  WHERE id=_version_id AND report_id=_report_id AND workspace_id=_workspace_id AND status='draft';
+  WHERE id=_version_id AND report_id=_report_id AND workspace_id=_workspace_id AND status='draft' AND version_number=(SELECT max(latest.version_number) FROM public.perito_report_versions latest WHERE latest.report_id=_report_id);
   IF NOT FOUND THEN RAISE EXCEPTION 'Versão de rascunho não encontrada' USING ERRCODE='55000'; END IF;
   UPDATE public.perito_reports SET status='issued',updated_at=clock_timestamp()
   WHERE id=_report_id AND workspace_id=_workspace_id;
