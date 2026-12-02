@@ -25,7 +25,7 @@ const MODULES = [
   { value: 'works', label: 'FKT Works' },
   { value: 'lex', label: 'FKT Lex' },
   { value: 'vet', label: 'FKT Vet' },
-  { value: 'dev', label: 'FKT Dev' },
+  { value: 'perito', label: 'FKT Perito' },
   { value: 'core', label: 'Conhecimento e dossiers' },
 ];
 
@@ -42,7 +42,12 @@ const TYPES = [
   { value: 'fonte', label: 'Fontes' },
   { value: 'animal', label: 'Animais' },
   { value: 'registo_clinico', label: 'Registos clínicos' },
-  { value: 'projecto', label: 'Projectos' },
+  { value: 'projecto', label: 'Projectos (legado)' },
+  { value: 'imovel', label: 'Imóveis' },
+  { value: 'vistoria', label: 'Vistorias' },
+  { value: 'anomalia', label: 'Anomalias' },
+  { value: 'evidencia', label: 'Evidências' },
+  { value: 'relatorio_tecnico', label: 'Relatórios técnicos' },
   { value: 'issue', label: 'Issues' },
   { value: 'disciplina', label: 'Disciplinas' },
   { value: 'topico', label: 'Tópicos' },
@@ -50,7 +55,7 @@ const TYPES = [
 ];
 
 const MODULE_LABELS: Record<string, string> = {
-  works: 'FKT Works', lex: 'FKT Lex', vet: 'FKT Vet', dev: 'FKT Dev', core: 'Core',
+  works: 'FKT Works', lex: 'FKT Lex', vet: 'FKT Vet', perito: 'FKT Perito', dev: 'FKT Dev (legado)', core: 'Core',
 };
 
 export function GlobalSearch() {
@@ -167,7 +172,7 @@ export function GlobalSearch() {
               {MODULES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
             </select>
             <select aria-label="Tipo de registo" className="h-9 rounded-md border bg-background px-2 text-sm" value={recordType} onChange={(e) => setRecordType(e.target.value)}>
-              {TYPES.filter((item) => !module || item.value === '' || (module === 'works' && ['obra','visita','ocorrencia','documento','analise'].includes(item.value)) || (module === 'lex' && ['processo','facto','questao','fonte','documento','analise'].includes(item.value)) || (module === 'vet' && ['animal','registo_clinico'].includes(item.value)) || (module === 'dev' && ['projecto','issue'].includes(item.value)) || (module === 'core' && ['disciplina','topico','dossier','documento','facto'].includes(item.value))).map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+              {TYPES.filter((item) => !module || item.value === '' || (module === 'works' && ['obra','visita','ocorrencia','documento','analise'].includes(item.value)) || (module === 'lex' && ['processo','facto','questao','fonte','documento','analise'].includes(item.value)) || (module === 'vet' && ['animal','registo_clinico'].includes(item.value)) || (module === 'dev' && ['projecto','issue'].includes(item.value)) || (module === 'perito' && ['imovel','vistoria','anomalia','evidencia','relatorio_tecnico','documento','analise'].includes(item.value)) || (module === 'core' && ['disciplina','topico','dossier','documento','facto'].includes(item.value))).map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
             </select>
             <select aria-label="Espaço de trabalho" className="h-9 rounded-md border bg-background px-2 text-sm" value={workspaceId} onChange={(e) => { setWorkspaceId(e.target.value); setObraId(''); }}>
               <option value="">Todos os workspaces</option>
