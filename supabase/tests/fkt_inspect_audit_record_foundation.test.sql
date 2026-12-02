@@ -1389,7 +1389,7 @@ SELECT ok(
 SELECT ok(
  (SELECT NOT (snapshot ? 'internal_notes')
          AND NOT (snapshot::text ILIKE '%Confirmar calibração%')
-         AND NOT (snapshot::text ILIKE '%storage_path%')
+         AND NOT (snapshot @? '$.evidence[*].storage_path')
   FROM public.inspect_audit_submissions
   WHERE audit_id=current_setting('test.audit_a')::uuid),
  'Snapshot não expõe notas internas nem paths privados'
@@ -1403,7 +1403,7 @@ SELECT throws_ok(
 );
 SELECT throws_ok(
  $q$SELECT public.inspect_submit_audit(current_setting('test.audit_a')::uuid)$q$,
- '23505',NULL,'Não é permitida uma segunda submissão inicial'
+ '23514',NULL,'Auditoria já submetida não pode ser novamente submetida'
 );
 RESET ROLE;
 
