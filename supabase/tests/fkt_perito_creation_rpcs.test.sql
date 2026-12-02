@@ -48,6 +48,13 @@ SELECT ok(
 );
 
 SELECT ok(
+  NOT has_function_privilege('anon','private.perito_create_case(uuid,text,text,text,timestamptz,timestamptz)','EXECUTE')
+  AND NOT has_function_privilege('anon','private.perito_create_property(uuid,text,text,text,text,text)','EXECUTE')
+  AND NOT has_function_privilege('anon','private.perito_link_case_property(uuid,uuid,uuid,boolean)','EXECUTE'),
+  'Anonymous users cannot execute private operations'
+);
+
+SELECT ok(
   (SELECT proconfig @> ARRAY['search_path=""'] FROM pg_proc
    WHERE oid='private.perito_create_case(uuid,text,text,text,timestamptz,timestamptz)'::regprocedure)
   AND (SELECT proconfig @> ARRAY['search_path=""'] FROM pg_proc
@@ -84,6 +91,17 @@ SELECT throws_ok(
  )$test$,
  '55000', NULL,
  'Property creation is blocked while Perito is inactive'
+);
+
+SELECT throws_ok(
+ $test$SELECT public.perito_link_case_property(
+   'b6500000-0000-4000-8000-000000000001',
+   'c6500000-0000-4000-8000-000000000001',
+   'd6500000-0000-4000-8000-000000000001',
+   false
+ )$test$,
+ '55000', NULL,
+ 'Property linking is blocked while Perito is inactive'
 );
 
 SELECT set_config('request.jwt.claim.sub','a6500000-0000-4000-8000-000000000002',true);
