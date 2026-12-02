@@ -1152,6 +1152,29 @@ SELECT is(
 );
 RESET ROLE;
 
+-- Earlier lifecycle coverage suspended the organisation and revoked the observer.
+-- Restore active operational state and grant a fresh observer assignment for result RLS.
+SET LOCAL ROLE postgres;
+UPDATE public.inspect_organisations
+SET status='active'
+WHERE id=current_setting('test.audit_org_a')::uuid;
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT lives_ok(
+ $q$SELECT public.inspect_assign_audit_role(
+      current_setting('test.audit_a')::uuid,
+      'c5200000-0000-4000-8000-000000000004',
+      'observer',
+      now(),
+      NULL,
+      'Atribuição de ensaio para validar leitura de resultados'
+    )$q$,
+ 'Owner reactiva observer para teste de leitura de resultados'
+);
+RESET ROLE;
+
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000004',true);
 SELECT is(
