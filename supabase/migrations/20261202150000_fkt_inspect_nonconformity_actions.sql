@@ -217,6 +217,7 @@ SET search_path = ''
 AS $function$
 DECLARE
   _event_type text;
+  _nc_status text;
 BEGIN
   IF TG_OP='INSERT' THEN
     _event_type:='action_created';
@@ -226,14 +227,18 @@ BEGIN
     _event_type:='action_updated';
   END IF;
 
+  SELECT n.status INTO _nc_status
+  FROM public.inspect_nonconformities n
+  WHERE n.id=NEW.nonconformity_id
+    AND n.inspect_organisation_id=NEW.inspect_organisation_id
+    AND n.establishment_id=NEW.establishment_id;
+
   INSERT INTO public.inspect_nonconformity_events(
     inspect_organisation_id,establishment_id,nonconformity_id,
     event_type,from_status,to_status,payload,actor_id
   ) VALUES (
     NEW.inspect_organisation_id,NEW.establishment_id,NEW.nonconformity_id,
-    _event_type,
-    CASE WHEN TG_OP='INSERT' THEN NULL ELSE OLD.status END,
-    NEW.status,
+    _event_type,_nc_status,_nc_status,
     jsonb_build_object(
       'action_id',NEW.id,'action_type',NEW.action_type,'title',NEW.title,
       'responsible_user_id',NEW.responsible_user_id,'due_at',NEW.due_at,
