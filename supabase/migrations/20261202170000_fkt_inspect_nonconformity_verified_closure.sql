@@ -140,9 +140,7 @@ BEGIN
 END;
 $function$;
 REVOKE ALL ON FUNCTION private.inspect_close_nonconformity(uuid,text)
-  FROM PUBLIC,anon;
-GRANT EXECUTE ON FUNCTION private.inspect_close_nonconformity(uuid,text)
-  TO authenticated;
+  FROM PUBLIC,anon,authenticated;
 
 CREATE OR REPLACE FUNCTION public.inspect_close_nonconformity(
   _nonconformity_id uuid,
@@ -150,7 +148,7 @@ CREATE OR REPLACE FUNCTION public.inspect_close_nonconformity(
 )
 RETURNS uuid
 LANGUAGE sql
-SECURITY INVOKER
+SECURITY DEFINER
 SET search_path = ''
 AS $function$
   SELECT private.inspect_close_nonconformity(_nonconformity_id,_closure_reason);
