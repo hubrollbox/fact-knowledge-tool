@@ -339,3 +339,22 @@ A página de detalhe do processo passa a apresentar os imóveis associados e os 
 **Minimização de dados:** email e telefone são opcionais. Não devem ser recolhidos dados pessoais que não sejam necessários ao processo. A fase ainda não define prazos de conservação, direitos de acesso/correcção ou eliminação; esses aspectos exigem política de retenção e auditoria antes de produção.
 
 **Validação pendente:** teste pgTAP cobre RLS, privilégios, policy workspace, RPC de intervenientes e RPC atómica de imóvel. Não executado. Build, lint e testes de browser também pendentes. Sem migração remota, deploy ou activação.
+
+
+## 21. Ciclo de vida dos relatórios — Fase 13
+
+Migração: `supabase/migrations/20261202230000_fkt_perito_report_lifecycle_rpcs.sql`.
+
+Operações públicas controladas:
+- `perito_create_report`: cria o registo lógico de relatório associado a um processo;
+- `perito_create_report_draft_version`: gera no servidor um snapshot JSON dos dados do processo, imóveis, intervenientes, vistorias, zonas, observações, evidências, medições e análise;
+- `perito_submit_report_for_review`: coloca o relatório em revisão, apenas para a versão de rascunho mais recente;
+- `perito_issue_report_version`: emite a versão mais recente que esteja em revisão, atribuindo data e autor no servidor.
+
+Os wrappers públicos usam `SECURITY INVOKER`; as operações privadas usam `SECURITY DEFINER`, `search_path=''` e `private.perito_assert_workspace_write`. Não são concedidos privilégios directos de escrita nas tabelas a `authenticated`.
+
+A emissão actualiza a versão de rascunho para `issued` e o relatório para o estado `issued` na mesma transacção. O trigger existente impede alterações ou eliminação da versão emitida. Uma versão posterior é criada como novo registo, preservando o snapshot anterior.
+
+**Limites deliberados:** o snapshot é uma representação estruturada dos dados existentes; ainda não é um PDF paginado, não tem assinatura electrónica, selo temporal qualificado, validação por segundo perito nem certificação legal. O conteúdo é capturado no momento da geração do rascunho e não se actualiza automaticamente. A revisão é um estado do fluxo, não uma aprovação por utilizador distinto. O interface de gestão de relatórios ainda não foi acrescentado.
+
+**Validação pendente:** teste pgTAP criado em `supabase/tests/fkt_perito_report_lifecycle.test.sql`, ainda não executado. Build, lint e testes de browser continuam pendentes. Não houve migração remota, deploy nem activação de módulo.
