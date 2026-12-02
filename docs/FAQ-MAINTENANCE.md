@@ -7,7 +7,7 @@ As FAQ são documentação funcional da plataforma. Não devem ser atualizadas a
 As páginas públicas e a área Ajuda e Suporte devem usar a mesma descrição do produto e os mesmos estados de disponibilidade.
 
 - **FKT Works:** apresentar como piloto fechado; não sugerir inscrição ou acesso automático.
-- **FKT Lex, FKT Vet e FKT Dev:** apresentar como módulos em preparação enquanto não houver validação e disponibilização confirmadas.
+- **FKT Lex, FKT Vet e FKT Perito:** apresentar como módulos em preparação enquanto não houver validação e disponibilização confirmadas.
 - **FKT Inspect:** apresentar como próximo MVP e indisponível para utilização em produção até conclusão dos fluxos, permissões, migrações e ativação.
 - **FKT Core:** explicar a estrutura comum sem lhe atribuir funcionalidades específicas que só existam num módulo.
 
@@ -33,7 +33,7 @@ Se a alteração não afectar a experiência do utilizador, registar «Sem impac
 No primeiro dia útil de cada mês, o responsável pelo produto deve percorrer a área Ajuda e Suporte e:
 
 - testar as instruções de acesso, conta, workspaces, módulos e permissões;
-- verificar os percursos principais de FKT Works, Lex, Vet, Dev e Inspect;
+- verificar os percursos principais de FKT Works, Lex, Vet, Perito e Inspect;
 - pesquisar respostas duplicadas, contraditórias ou sem percurso de navegação;
 - confirmar que as limitações conhecidas continuam actuais;
 - rever a data de revisão apenas depois de validar o conteúdo;
@@ -134,3 +134,13 @@ O manual do Works deve usar os nomes e percursos que existem na interface:
 - A verificação da eficácia de uma acção só é permitida depois de a acção estar concluída e se estiver associada a uma ocorrência.
 - Os anexos de acções aceitam PDF, DOCX, XLSX, PPTX, TXT, JPG, JPEG e PNG até 25 MB.
 - A fila offline cobre entidades visita, ocorrência e fotografia; documentos, acções, planeamento e formulários não devem ser apresentados como operações offline.
+
+
+## Regra específica do FKT Perito
+
+- O âmbito inicial é a inspecção e vistoria técnica imobiliária: identificação do imóvel, zonas/divisões, elementos construtivos, anomalias observadas, evidências, medições, análise, recomendações e relatórios técnicos.
+- Distinguir observação factual, hipótese de causa, análise técnica e conclusão. Não apresentar hipóteses como factos confirmados.
+- Não apresentar o FKT Perito como plataforma de avaliação formal do valor de mercado, peritagem médico-legal ou regulação integral de sinistros.
+- Não prometer certificação, validade legal automática ou habilitação profissional. A plataforma organiza o trabalho; a competência e responsabilidade técnica pertencem ao profissional que assina o relatório.
+- Não documentar fluxos como disponíveis antes de existirem e serem testados na aplicação. Enquanto o módulo estiver em preparação, a FAQ pública limita-se ao âmbito e estado reais.
+- O slug funcional previsto é `perito`. O slug legado `dev`, as tabelas `dev_*` e os respectivos dados devem ser preservados até existir migração de dados e retirada controlada do código antigo.
