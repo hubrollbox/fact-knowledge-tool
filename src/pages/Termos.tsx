@@ -19,7 +19,7 @@ export default function Termos() {
           <h2 className="text-lg font-semibold">2. O que é o FKT</h2>
           <p>O FKT é uma plataforma digital modular destinada a estruturar, registar, organizar e acompanhar informação, evidências, análises e decisões em diferentes áreas de atividade.</p>
           <p>O FKT Works é o primeiro módulo em fase de piloto fechado. Destina-se a apoiar o registo do Diário da obra, ocorrências, fotografias, análises, decisões e ações associadas a trabalhos de fiscalização de obras.</p>
-          <p>Os módulos FKT Lex, FKT Vet e FKT Dev estão em preparação. O FKT Inspect é o próximo MVP prioritário e também se encontra em desenvolvimento. A apresentação destes módulos na plataforma descreve o respetivo âmbito, não significa que estejam disponíveis para utilização nem constitui compromisso de disponibilização numa data determinada.</p>
+          <p>Os módulos FKT Lex, FKT Vet e FKT Perito estão em preparação. O FKT Perito tem como âmbito inicial as vistorias e inspeções técnicas imobiliárias. O FKT Inspect encontra-se também em desenvolvimento. A apresentação destes módulos na plataforma descreve o respetivo âmbito, não significa que estejam disponíveis para utilização nem constitui compromisso de disponibilização numa data determinada.</p>
           <p>O FKT é uma ferramenta de apoio à organização e ao acompanhamento da informação. Não substitui o juízo profissional, a validação técnica, a consulta jurídica, a contabilidade, nem outros serviços profissionais que possam ser necessários em cada situação. O utilizador mantém a responsabilidade pela verificação dos dados, documentos, análises e decisões que regista ou utiliza.</p>
 
           <h2 className="text-lg font-semibold">3. Registo e conta de utilizador</h2>
