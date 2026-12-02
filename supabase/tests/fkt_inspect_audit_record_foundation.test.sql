@@ -34,7 +34,7 @@ VALUES
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000003','editor'),
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000004','viewer');
 
-SELECT plan(116);
+SELECT plan(125);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audits'::regclass),
@@ -1181,6 +1181,96 @@ SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audit_results
   WHERE id=current_setting('test.audit_result')::uuid),
  1,'Observer atribuído pode consultar resultados sem os alterar'
+);
+RESET ROLE;
+
+
+-- Measurements and internal notes: distinct data surfaces and role-scoped access.
+SELECT ok(
+  (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audit_measurements'::regclass)
+  AND (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audit_internal_notes'::regclass),
+  'RLS activa em medições e notas internas'
+);
+SELECT ok(
+  NOT has_table_privilege('anon','public.inspect_audit_measurements','SELECT')
+  AND NOT has_table_privilege('anon','public.inspect_audit_internal_notes','SELECT')
+  AND NOT has_table_privilege('authenticated','public.inspect_audit_measurements','DELETE')
+  AND NOT has_table_privilege('authenticated','public.inspect_audit_internal_notes','UPDATE'),
+  'Sem acesso anon, DELETE de medições ou UPDATE de notas'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000003',true);
+SELECT lives_ok(
+ $q$INSERT INTO public.inspect_audit_measurements(
+   inspect_organisation_id,audit_id,audit_result_id,parameter_name,numeric_value,
+   unit_code,measured_at,rule_reference
+ ) VALUES (
+   current_setting('test.audit_org_a')::uuid,
+   current_setting('test.audit_a')::uuid,
+   current_setting('test.audit_result')::uuid,
+   'Temperatura observada',4.2,'°C',clock_timestamp(),'Procedimento validado do estabelecimento'
+ )$q$,
+ 'Auditor atribuído regista medição com valor e unidade'
+);
+SELECT lives_ok(
+ $q$INSERT INTO public.inspect_audit_internal_notes(
+   inspect_organisation_id,audit_id,note,classification
+ ) VALUES (
+   current_setting('test.audit_org_a')::uuid,
+   current_setting('test.audit_a')::uuid,
+   'Confirmar calibração do equipamento antes da próxima visita',
+   'follow_up'
+ )$q$,
+ 'Auditor atribuído regista nota interna'
+);
+RESET ROLE;
+
+SELECT set_config('test.audit_measurement',
+ (SELECT id::text FROM public.inspect_audit_measurements
+  WHERE audit_id=current_setting('test.audit_a')::uuid LIMIT 1),true);
+SELECT set_config('test.audit_internal_note',
+ (SELECT id::text FROM public.inspect_audit_internal_notes
+  WHERE audit_id=current_setting('test.audit_a')::uuid LIMIT 1),true);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000004',true);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audit_measurements
+  WHERE id=current_setting('test.audit_measurement')::uuid),
+ 1,'Observer atribuído pode ler medições'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audit_internal_notes
+  WHERE id=current_setting('test.audit_internal_note')::uuid),
+ 0,'Observer não pode ler notas internas'
+);
+SELECT throws_ok(
+ $q$INSERT INTO public.inspect_audit_measurements(
+   inspect_organisation_id,audit_id,audit_result_id,parameter_name,numeric_value,unit_code,measured_at
+ ) VALUES (
+   current_setting('test.audit_org_a')::uuid,
+   current_setting('test.audit_a')::uuid,
+   current_setting('test.audit_result')::uuid,
+   'Tentativa observer',1,'unidade',clock_timestamp()
+ )$q$,
+ '42501',NULL,'Observer não pode criar medições'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000003',true);
+SELECT throws_ok(
+ $q$UPDATE public.inspect_audit_measurements
+    SET numeric_value=99
+    WHERE id=current_setting('test.audit_measurement')::uuid$q$,
+ 'P0001',NULL,'Medição existente não pode ser alterada'
+);
+SELECT throws_ok(
+ $q$UPDATE public.inspect_audit_internal_notes
+    SET note='Texto alterado'
+    WHERE id=current_setting('test.audit_internal_note')::uuid$q$,
+ 'P0001',NULL,'Nota interna existente não pode ser alterada'
 );
 RESET ROLE;
 
