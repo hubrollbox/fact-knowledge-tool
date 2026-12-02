@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
 import { extractXlsxPreview, type XlsxPreview } from '../utils/extractXlsxPreview';
 import { extractPdfPreview, type PdfPreview } from '../utils/extractPdfPreview';
+import { parsePdfBudgetRows, type PdfBudgetCandidate } from '../utils/parsePdfBudgetRows';
 import { validateImportedBudgetRows } from '../utils/validateImportedBudgetRows';
 
 const db = supabase as any;
@@ -51,6 +52,8 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
   const [vatRateId, setVatRateId] = useState('');
   const [manualSubtotalMode, setManualSubtotalMode] = useState<'com_iva' | 'sem_iva' | ''>('');
   const [humanConfirmed, setHumanConfirmed] = useState(false);
+  const [pdfReview, setPdfReview] = useState<Record<number, { included: boolean; descricao: string }>>({});
+  const isPdfSelected = selectedFile?.name.toLowerCase().endsWith('.pdf') ?? false;
   const today = new Date().toISOString().slice(0, 10);
   const vatRatesQuery = useQuery({
     queryKey: ['works-import-vat-rates', workspaceId, today],
@@ -70,6 +73,10 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
   );
   const invalidRows = validatedRows.filter((row) => row.errors.length > 0);
   const warningCount = validatedRows.reduce((total, row) => total + row.warnings.length, 0);
+  const pdfCandidates = useMemo<PdfBudgetCandidate[]>(
+    () => isPdfSelected && preview ? parsePdfBudgetRows(preview.rows) : [],
+    [isPdfSelected, preview],
+  );
 
   const handleFileChange = async (file?: File) => {
     setSelectedFile(file ?? null);
@@ -77,6 +84,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
     setPreviewError(null);
     setHeaderRow(0);
     setColumnMap({});
+    setPdfReview({});
     if (!file || (!file.name.toLowerCase().endsWith('.xlsx') && !file.name.toLowerCase().endsWith('.pdf'))) return;
     setReading(true);
     try {
@@ -302,7 +310,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
               );
             })}
           </div>}
-          {!selectedFile?.name.toLowerCase().endsWith('.pdf') && (() => {
+          {!isPdfSelected && (() => {
             const mapped = Object.entries(columnMap).filter(([, value]) => value !== undefined).map(([key, value]) => ({ key, value }));
             const duplicates = mapped.filter((item, index) => mapped.some((other, otherIndex) => other.value === item.value && otherIndex !== index));
             const descriptionMapped = Boolean(columnMap.descricao);
@@ -335,9 +343,53 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
               </div>
             );
           })()}
+          {isPdfSelected && (
+            <div className="space-y-2 rounded border p-2">
+              <div>
+                <p className="text-xs font-medium">Candidatos a linhas de orçamento</p>
+                <p className="text-xs text-muted-foreground">Seleccione as linhas que pretende levar para a próxima etapa e corrija a descrição quando necessário. Linhas com divergências ficam sempre marcadas para revisão.</p>
+              </div>
+              {pdfCandidates.map((candidate) => {
+                const review = pdfReview[candidate.sourceRow];
+                const included = review?.included ?? (candidate.quantidade !== undefined || candidate.subtotal !== undefined);
+                return (
+                  <div key={candidate.sourceRow} className="space-y-1 border-t pt-2 text-xs">
+                    <div className="flex items-start gap-2">
+                      <input
+                        type="checkbox"
+                        aria-label={`Incluir linha PDF ${candidate.sourceRow}`}
+                        checked={included}
+                        onChange={(event) => setPdfReview((current) => ({
+                          ...current,
+                          [candidate.sourceRow]: { included: event.target.checked, descricao: review?.descricao ?? candidate.descricao },
+                        }))}
+                      />
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <Label htmlFor={`pdf-candidate-${candidate.sourceRow}`}>Linha PDF {candidate.sourceRow}</Label>
+                        <Input
+                          id={`pdf-candidate-${candidate.sourceRow}`}
+                          value={review?.descricao ?? candidate.descricao}
+                          onChange={(event) => setPdfReview((current) => ({
+                            ...current,
+                            [candidate.sourceRow]: { included, descricao: event.target.value },
+                          }))}
+                        />
+                        <p className="text-muted-foreground">Origem: {candidate.rawText}</p>
+                        <p className={candidate.confidence === 'alta' ? 'text-emerald-600' : 'text-amber-600'}>
+                          {candidate.confidence === 'alta' ? 'Estrutura provável' : 'Revisão necessária'}
+                          {candidate.reasons.length > 0 ? ` — ${candidate.reasons.join(' ')}` : ''}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+              <p className="text-xs text-muted-foreground">A selecção fica apenas em memória. A criação de linhas a partir de PDF e a confirmação do orçamento permanecem bloqueadas até a validação das colunas, IVA e totais.</p>
+            </div>
+          )}
         </div>
       )}
-      {importId && preview && !selectedFile?.name.toLowerCase().endsWith('.pdf') && (
+      {importId && preview && !isPdfSelected && (
         <div className="space-y-3 rounded-md border border-primary/30 p-3">
           <h4 className="text-sm font-semibold">Confirmar criação do orçamento</h4>
           <p className="text-xs text-muted-foreground">O original já está arquivado. A confirmação cria um orçamento em rascunho, recalculado no servidor e ligado ao documento original. A operação é atómica: se qualquer validação falhar, nada é confirmado.</p>
