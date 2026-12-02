@@ -25,6 +25,10 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Type-check OAuth initialization function
+        run: deno check --node-modules-dir=auto supabase/functions/oauth-init/index.ts
+      - name: Type-check OAuth callback function
+        run: deno check --node-modules-dir=auto supabase/functions/oauth-callback/index.ts
       - name: Type-check demo provisioning function
         run: deno check --node-modules-dir=auto supabase/functions/provision-fkt-demo-users/index.ts
       - name: Type-check Works demo seed function

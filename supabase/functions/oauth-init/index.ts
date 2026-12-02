@@ -15,7 +15,7 @@ const SERVICE_SCOPES: Record<string, string[]> = {
   gmail: ["https://www.googleapis.com/auth/gmail.readonly"],
   google_calendar: ["https://www.googleapis.com/auth/calendar.readonly"],
   onedrive: ["Files.Read.All", "offline_access"],
-  github: ["repo", "read:user"],
+  github: ["repo", "read:user", "user:email"],
 };
 
 const PROVIDER_AUTH_URLS: Record<string, string> = {
@@ -55,8 +55,10 @@ Deno.serve(async (req) => {
 
     const userId = claimsData.claims.sub as string;
 
-    const { service, provider, serviceEmail } = await req.json();
-    if (!service || !SERVICE_SCOPES[service]) {
+    const { service, provider: requestedProvider, serviceEmail } = await req.json();
+    const provider = requestedProvider || "google";
+    const expectedProvider = service === "onedrive" ? "microsoft" : service === "github" ? "github" : "google";
+    if (!service || !SERVICE_SCOPES[service] || provider !== expectedProvider || !PROVIDER_AUTH_URLS[provider]) {
       return new Response(
         JSON.stringify({ error: "Invalid service" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -112,11 +114,13 @@ Deno.serve(async (req) => {
     });
 
     if (provider === "google") {
+      params.set("nonce", nonce);
       params.set("scope", ["openid", "email", ...scopes].join(" "));
       params.set("access_type", "offline");
       params.set("prompt", "consent select_account");
       if (normalizedEmail) params.set("login_hint", normalizedEmail);
     } else if (provider === "microsoft") {
+      params.set("nonce", nonce);
       params.set("scope", ["openid", "email", "profile", ...scopes].join(" "));
       params.set("prompt", "select_account");
       if (normalizedEmail) params.set("login_hint", normalizedEmail);

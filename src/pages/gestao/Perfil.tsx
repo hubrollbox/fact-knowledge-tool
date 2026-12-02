@@ -551,13 +551,13 @@ export default function Perfil() {
             <DialogTitle>Conectar serviço</DialogTitle>
           </DialogHeader>
           <div className="space-y-2">
-            <Label htmlFor="service-email">Email ou Utilizador do serviço</Label>
+            <Label htmlFor="service-email">Identificador da conta (email; GitHub também aceita utilizador)</Label>
             <Input
               id="service-email"
               type="text"
               value={serviceEmail}
               onChange={(e) => setServiceEmail(e.target.value)}
-              placeholder="email@exemplo.pt ou username"
+              placeholder="email@exemplo.pt ou utilizador GitHub"
             />
             <p className="text-xs text-muted-foreground">
               Vamos abrir a autenticação do fornecedor e pedir seleção explícita de conta.
