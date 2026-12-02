@@ -91,8 +91,8 @@ SELECT is(
  'Report is created inside the authorised workspace'
 );
 
-INSERT INTO perito_report_test_ids(version_id)
-SELECT public.perito_create_report_draft_version(
+UPDATE perito_report_test_ids
+SET version_id = public.perito_create_report_draft_version(
  'b6700000-0000-4000-8000-000000000001',
  (SELECT report_id FROM perito_report_test_ids),
  '1'
