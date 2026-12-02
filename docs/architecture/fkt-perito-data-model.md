@@ -1,6 +1,6 @@
 # FKT Perito — modelo de dados lógico e contrato de segurança
 
-**Estado:** Fase 1 SQL criada na PR #388; ainda não executada nem validada por Supabase CLI/pgTAP. Não aplicada à base de dados remota.  
+**Estado:** Fases 1–3 SQL criadas na PR #388; ainda não executadas nem validadas por Supabase CLI/pgTAP. Não aplicadas à base de dados remota.  
 **Âmbito:** vistoria e inspecção técnica imobiliária.
 
 ## 1. Unidade central e relações
@@ -142,8 +142,21 @@ A segunda migração acrescenta:
 - hipóteses/análise/conclusões/recomendações (`perito_analysis_entries`);
 - relatórios e versões (`perito_reports`, `perito_report_versions`).
 
-As FKs compostas mantêm zonas e observações na mesma vistoria e impedem cruzamentos entre workspaces. Os registos de evidência guardam apenas bucket/caminho e metadados; não foi criado bucket nem política Storage. O estado de emissão exige data e autor, mas a imutabilidade transaccional das versões ainda não está implementada.
+As FKs compostas mantêm zonas e observações na mesma vistoria e impedem cruzamentos entre workspaces. Os registos de evidência guardam apenas bucket/caminho e metadados; não foi criado bucket nem política Storage. O estado de emissão exige data e autor. A Fase 3 acrescenta um trigger que bloqueia UPDATE e DELETE de versões já emitidas; a validação efectiva continua pendente.
 
 Tal como na Fase 1, todas as tabelas novas têm RLS activa e privilégios revogados para `PUBLIC`, `anon` e `authenticated`. Não há policies nem acesso pela API.
 
 **Validação pendente:** migrações e pgTAP ainda não executados. Antes de abrir acesso, implementar triggers server-side de autoria/actualização, imutabilidade de versões emitidas, políticas RLS e GRANT mínimos, Storage privado e testes de dois workspaces. A migração não foi aplicada remotamente.
+
+
+## 11. Implementação — Fase 3 (02/12/2026)
+
+Ficheiros adicionais na PR #388:
+- `supabase/migrations/20261202150000_fkt_perito_report_immutability.sql`
+- `supabase/tests/fkt_perito_report_immutability.test.sql`
+
+A Fase 3 instala um trigger `BEFORE UPDATE OR DELETE` em `perito_report_versions`. Uma versão cujo estado anterior seja `issued` não pode ser alterada nem eliminada. A função não usa privilégios de definidor.
+
+**Consequência intencional:** a eliminação em cascata de um workspace que contenha versões emitidas também será bloqueada. A retenção deve ser tratada por arquivo/desactivação e por um procedimento administrativo controlado, não por eliminação física automática.
+
+**Limites:** o trigger protege versões já emitidas; não substitui uma política completa de auditoria, assinatura digital, retenção legal ou controlo da emissão. A emissão continua sem RPC transaccional própria. O teste verifica a existência e configuração do trigger, mas ainda não prova o comportamento com dados reais. Migrações e testes não executados.
