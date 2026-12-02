@@ -174,7 +174,6 @@ REVOKE ALL ON FUNCTION private.perito_create_case(uuid,text,text,text,timestampt
 REVOKE ALL ON FUNCTION private.perito_create_property(uuid,text,text,text,text,text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION private.perito_link_case_property(uuid,uuid,uuid,boolean) FROM PUBLIC, anon;
 
-GRANT EXECUTE ON FUNCTION private.perito_assert_workspace_write(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.perito_create_case(uuid,text,text,text,timestamptz,timestamptz) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.perito_create_property(uuid,text,text,text,text,text) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.perito_link_case_property(uuid,uuid,uuid,boolean) TO authenticated;
