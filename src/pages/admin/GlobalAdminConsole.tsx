@@ -12,7 +12,8 @@ import { Loader2, ShieldCheck, Users, History, LogOut } from 'lucide-react';
 type GlobalAdmin = { user_id: string; email: string; created_at: string; created_by: string | null; note: string | null };
 type AuditEntry = { id: string; actor_email: string; action: string; target_email: string; note: string | null; created_at: string };
 type VatRate = { id: string; pais: string; regiao: string; codigo: string; designacao: string; taxa: number; vigente_desde: string; vigente_ate: string | null; activa: boolean; created_at: string };
-type VatRateAudit = { id: string; taxa_id: string; actor_user_id: string | null; actor_email: string; action: 'created' | 'activated' | 'deactivated'; previous_data: unknown; new_data: unknown; created_at: string };\ntype PeritoWorkspace = { workspace_id: string; workspace_name: string | null; owner_email: string | null; perito_active: boolean; activated_at: string | null; activated_by_email: string | null };
+type VatRateAudit = { id: string; taxa_id: string; actor_user_id: string | null; actor_email: string; action: 'created' | 'activated' | 'deactivated'; previous_data: unknown; new_data: unknown; created_at: string };
+type PeritoWorkspace = { workspace_id: string; workspace_name: string | null; owner_email: string | null; perito_active: boolean; activated_at: string | null; activated_by_email: string | null };
 
 export default function GlobalAdminConsole() {
   const { user, loading: authLoading, signOut } = useAuth();
