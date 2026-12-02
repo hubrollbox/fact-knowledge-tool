@@ -1,9 +1,12 @@
 import { FormEvent, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import { inspectDb } from '../types';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
+import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -28,6 +31,10 @@ const resultLabel: Record<string,string> = {
 
 function AuditWorkspace() {
   const { auditId } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { workspace, moduloSlug, isLoading: workspaceLoading } = useModuloActivo();
+  const { role, isLoading: roleLoading } = useWorkspaceRole();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [title, setTitle] = useState('');
@@ -43,28 +50,18 @@ function AuditWorkspace() {
   const [measurement, setMeasurement] = useState({resultId:'',name:'',value:'',unit:'',measuredAt:'',equipment:'',location:'',limit:'',reference:''});
   const [note, setNote] = useState('');
 
-  const { data: user } = useQuery({
-    queryKey: ['inspect-audit-current-user'],
-    queryFn: async () => { const { data, error } = await db.auth.getUser(); if (error) throw error; return data.user; },
-  });
   const orgQuery = useQuery({
-    queryKey: ['inspect-audit-org-context'],
+    queryKey: ['inspect-audit-org-context', workspace?.id],
+    enabled: !!workspace && moduloSlug === 'inspect',
     queryFn: async () => {
-      const { data: { user: current }, error: authError } = await db.auth.getUser();
-      if (authError || !current) throw authError || new Error('Sessão não encontrada');
-      const { data: member, error } = await db.from('workspace_members').select('workspace_id,role').eq('user_id',current.id).limit(1).maybeSingle();
+      const { data: org, error } = await db.from('inspect_organisations')
+        .select('*').eq('workspace_id', workspace!.id).maybeSingle();
       if (error) throw error;
-      const { data: owned, error: ownerError } = await db.from('workspaces').select('id').eq('user_id',current.id).limit(1).maybeSingle();
-      if (ownerError) throw ownerError;
-      const workspaceId = member?.workspace_id ?? owned?.id;
-      if (!workspaceId) throw new Error('Não existe workspace associado.');
-      const { data: org, error: orgError } = await db.from('inspect_organisations').select('*').eq('workspace_id',workspaceId).maybeSingle();
-      if (orgError) throw orgError;
-      return { workspaceId, org, role: member?.role ?? (owned ? 'owner' : 'viewer') };
+      return { workspaceId: workspace!.id, org, role };
     },
   });
   const org = orgQuery.data?.org as Row | null | undefined;
-  const canManage = ['owner','admin'].includes(orgQuery.data?.role ?? '');
+  const canManage = role === 'owner' || role === 'admin';
   const establishmentsQuery = useQuery({
     queryKey: ['inspect-audit-establishments',org?.id],
     enabled: !!org,
@@ -107,9 +104,14 @@ function AuditWorkspace() {
     queryFn: async () => { const {data,error}=await db.from('inspect_audit_assignments').select('*').eq('audit_id',auditId); if(error) throw error; return data as Row[]; },
   });
   const membersQuery = useQuery({
-    queryKey: ['inspect-audit-members',orgQuery.data?.workspaceId],
-    enabled: !!orgQuery.data?.workspaceId && !!auditId && canManage,
-    queryFn: async () => { const {data,error}=await db.from('workspace_members').select('user_id,role').eq('workspace_id',orgQuery.data!.workspaceId); if(error) throw error; return data as Row[]; },
+    queryKey: ['inspect-audit-members',workspace?.id],
+    enabled: !!workspace?.id && !!auditId && canManage,
+    queryFn: async () => {
+      const {data,error}=await db.from('workspace_members').select('user_id,role').eq('workspace_id',workspace!.id);
+      if(error) throw error;
+      const owner = workspace?.user_id ? [{user_id:workspace.user_id,role:'owner'}] : [];
+      return [...owner,...(data??[]).filter((m:Row)=>m.user_id!==workspace?.user_id)] as Row[];
+    },
   });
   const measurementsQuery = useQuery({
     queryKey: ['inspect-audit-measurements',auditId],
@@ -158,7 +160,7 @@ function AuditWorkspace() {
         _valid_from:new Date().toISOString(),_valid_until:null,_reason:null,
       });
       if(assignError) throw new Error('A auditoria foi criada, mas a atribuição automática falhou: '+assignError.message);
-      window.location.assign('/inspect/auditorias/'+data.id);
+      navigate('/inspect/auditorias/'+data.id);
     },'Auditoria criada');
   };
   const saveResult = (criterion:Row) => {
@@ -201,7 +203,8 @@ function AuditWorkspace() {
     if(error)throw error;setNote('');
   },'Nota interna registada');};
 
-  if(orgQuery.isLoading || !orgQuery.isFetched) return <div className="flex min-h-[40vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin"/></div>;
+  if(workspaceLoading || roleLoading || orgQuery.isLoading || !orgQuery.isFetched) return <div className="flex min-h-[40vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin"/></div>;
+  if(moduloSlug !== 'inspect') return <div className="p-8 text-destructive">O workspace activo não tem o módulo Inspect seleccionado.</div>;
   if(orgQuery.isError || !org) return <div className="p-8 text-destructive">Não foi possível carregar a organização Inspect. Confirma a activação do módulo e as permissões.</div>;
 
   if(!auditId) {
