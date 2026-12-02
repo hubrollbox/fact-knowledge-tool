@@ -144,7 +144,7 @@ function AuditWorkspace() {
 
   const createAudit = (event:FormEvent) => {
     event.preventDefault();
-    if(!org || !establishmentId || !templateVersionId) return;
+    if(!org || !establishmentId || !templateVersionId || !user?.id) { toast({title:'Dados em falta',description:'Confirma a sessão, o estabelecimento e o modelo publicado.',variant:'destructive'}); return; }
     void run(async()=>{
       const relation = clientRelationId ? (relationsQuery.data??[]).find((r:Row)=>r.id===clientRelationId) : null;
       const {data,error}=await db.from('inspect_audits').insert({
