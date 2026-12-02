@@ -220,3 +220,23 @@ A Consola de Administração Global passa a apresentar os workspaces, o estado d
 O teste pgTAP cobre a constraint, os privilégios, a recusa de utilizador normal, a activação por Administrador Global, o registo de auditoria e a rejeição de activação duplicada.
 
 **Limite importante:** activar o módulo no workspace não significa que o FKT Perito esteja funcional ou pronto para clientes. A experiência continua em preparação, sem rotas operacionais nem emissão de relatórios. Migrações e testes ainda não foram executados; não foi alterada a base remota.
+
+
+## 15. Implementação — Fase 7: fluxo de vistoria, zonas e observações (02/12/2026)
+
+Ficheiros adicionais:
+- `supabase/migrations/20261202190000_fkt_perito_inspection_workflow_rpcs.sql`
+- `supabase/tests/fkt_perito_inspection_workflow_rpcs.test.sql`
+
+Foram preparadas três operações de escrita controlada:
+- `public.perito_create_inspection`: abre uma vistoria num processo do mesmo workspace;
+- `public.perito_create_inspection_area`: regista uma zona, divisão ou elemento dentro da vistoria, admitindo hierarquia de áreas;
+- `public.perito_create_observation`: regista uma observação factual, com título, descrição, tipo de anomalia, gravidade e data de observação.
+
+Todas as operações verificam a sessão, a permissão de escrita no workspace e a activação do FKT Perito. Validam também que processo, vistoria e zona pertencem ao mesmo workspace e, quando aplicável, à mesma vistoria. A autoria e as datas de criação são definidas no servidor.
+
+A fase não permite ainda carregar fotografias/documentos, registar medições, editar ou apagar observações, concluir vistorias ou emitir relatórios. Essas operações exigem regras próprias de Storage, integridade e histórico.
+
+Foram acrescentados testes pgTAP para a existência das RPCs, SECURITY INVOKER/DEFINER, privilégios, search_path, ausência de escrita directa e bloqueio enquanto o módulo está inactivo.
+
+**Validação pendente:** os testes ainda não foram executados numa base local limpa. Nenhuma migração foi aplicada à base remota.
