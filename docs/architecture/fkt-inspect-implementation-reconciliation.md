@@ -219,3 +219,62 @@ As PRs #366 e #367 foram integradas na `main`.
 - Projecção de conteúdo publicado e experiência externa «Partilhado comigo».
 
 **Próximo corte recomendado:** fechar primeiro o contrato das medições e notas internas, distinguindo dados estruturados de observações livres; em paralelo, especificar a máquina de estados e as RPCs de transição sem permitir UPDATE directo do estado. Não criar valores, unidades, limites ou critérios legais universais. A migração remota continua sujeita a revisão e autorização explícita.
+
+
+## 11. Reconciliação final da fundação de auditorias — 02/12/2026
+
+Esta secção prevalece sobre as notas históricas das secções 9 e 10 quando estas indiquem que as migrações de auditoria ainda não estão aplicadas remotamente.
+
+### Estado remoto confirmado
+
+Consulta read-only ao histórico `supabase_migrations.schema_migrations` da única Supabase `gllrqrqonwuacjxbtgnp` confirma as seguintes migrações:
+
+- `20261202114912_fkt_inspect_audit_template_schema`
+- `20261202114935_fkt_inspect_audit_template_owner_admin_lifecycle`
+- `20261202115104_fkt_inspect_audit_record_foundation`
+- `20261202115425_fkt_inspect_audit_assignment_foundation`
+- `20261202115442_fkt_inspect_audit_evidence_storage`
+- `20261202115517_fkt_inspect_external_access_grants`
+- `20261202115559_fkt_inspect_audit_results`
+- `20261202115652_fkt_inspect_audit_measurements_internal_notes`
+- `20261202120653_fkt_inspect_audit_state_transitions`
+- `20261202120714_fkt_inspect_audit_submission_snapshots`
+
+A mesma consulta confirmou a migração de hardening `20261202114124_harden_four_security_findings`.
+
+O catálogo remoto consultado apresenta 59 tabelas-base `public.inspect_*` e 120 policies RLS associadas a tabelas Inspect. O bucket `inspect-evidencias` existe e é privado, com limite 10 MB e MIME PDF/JPEG/PNG. Estes números não substituem a revisão semântica de cada policy.
+
+### Edge Function e UI de evidências
+
+- `upload-inspect-record-evidence`: ACTIVE, versão 11 na Supabase.
+- O conteúdo implantado foi comparado com `supabase/functions/upload-inspect-record-evidence/index.ts` em `main` e coincide exactamente.
+- A função valida a sessão no servidor, faz preflight de autorização, valida o conteúdo real PDF/JPEG/PNG, carrega no bucket privado e regista os metadados por RPC autenticada. Aceita `record_kind=audit`.
+- PR #376 integrada no commit `ad577ceaf5b5b079df2b23a2bbb775bbbb76ece2`: a página de auditoria lista metadados, chama a Edge Function para upload e permite download conforme atribuição activa.
+- A função está configurada com `verify_jwt=false` no gateway, mas valida explicitamente o Bearer token com `auth.getUser(token)` antes de qualquer operação. A validação de segurança deve incluir pedidos sem token, token inválido e token de utilizador sem atribuição.
+- Não foi executado upload/download de teste com sessões reais nesta reconciliação.
+
+A afirmação histórica «a Edge Function ainda não foi publicada» na secção 25.2 do modelo relacional está ultrapassada: a função está publicada e ACTIVE na versão 11.
+
+### Não conformidades e desvios
+
+- PR #377 integrada no commit `f1d674ad60effda653db88bba2523a337aaefa87`.
+- O contrato `fkt-inspect-nc-canonical-contract.md` fixa um único motor `inspect_nonconformities` para desvios operacionais e NC de auditoria, com origens tipadas, acções e verificação independente.
+- A consulta remota confirma que o motor NC ainda não existe: não existem tabelas `inspect_nonconformities`, `inspect_corrective_actions`, ligações `inspect_nc_*` ou funções correspondentes.
+- As tabelas de origem operacional e `inspect_audit_results` já existem. As constraints compostas confirmadas permitem definir FKs tipadas para monitorização, higienização, recepção, eventos de lote e resultados de auditoria; o DDL deve ainda validar a constraint única exacta de cada origem e o caminho composto de auditoria→estabelecimento.
+
+### Estado de integração e publicação
+
+- PRs #376 e #377 estão integradas na `main`.
+- A PR #377 teve preview Vercel Ready; o deployment do commit de merge na branch principal continua com falha `build-rate-limit`. Não declarar o site principal actualizado por causa do merge.
+- A Edge Function ACTIVE e as migrações remotas confirmam a publicação do backend correspondente; a validação da UI em runtime continua pendente.
+- Não foram aplicadas migrações nesta reconciliação; apenas foram consultados metadados e catálogo remoto.
+
+### Pendências prioritárias
+
+1. Testar upload, listagem e download com auditor/reviewer/observer e utilizador sem atribuição, incluindo revogação e isolamento entre estabelecimentos.
+2. Rever todas as policies RLS/Storage e as funções `SECURITY DEFINER` abrangidas pela migração de hardening; confirmar GRANT e `search_path`, não apenas contagens.
+3. Preparar e testar localmente o motor NC por migrações pequenas e pgTAP, usando o contrato canónico; não aplicar remotamente sem autorização.
+4. Implementar relatórios PDF/adendas, publicação/projecção externa e portal «Partilhado comigo».
+5. Manter a validação profissional dos critérios HACCP pendente; não afirmar conformidade legal automática.
+
+**Estado:** a fundação estrutural de auditorias, resultados, medições, transições, snapshots e evidências está aplicada na Supabase remota e a função de upload está ACTIVE. O motor NC e os fluxos de relatório/publicação externa ainda não existem. A experiência de evidências aguarda testes por actor e validação de runtime da aplicação.
