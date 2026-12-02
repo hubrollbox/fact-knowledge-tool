@@ -6,7 +6,6 @@ import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { inspectDb } from '../types';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
-import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -15,7 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
-import { AlertTriangle, CheckCircle2, ClipboardList, Loader2, Plus, RefreshCw, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, ClipboardList, Loader2, Plus, RefreshCw, ShieldCheck } from 'lucide-react';
 
 const db = inspectDb as any;
 type Row = Record<string, any>;
@@ -37,7 +36,6 @@ const outcomeLabels: Record<string,string> = {
 
 function NonconformityWorkspace() {
   const { workspace, moduloSlug, isLoading: workspaceLoading } = useModuloActivo();
-  const { role, isLoading: roleLoading } = useWorkspaceRole();
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState('');
   const [busy, setBusy] = useState(false);
@@ -260,7 +258,7 @@ function NonconformityWorkspace() {
   const selectedSources = sourcesQuery.data ?? [];
   const selectedActions = actionsQuery.data ?? [];
   const selectedVerifications = verificationsQuery.data ?? [];
-  const allLoading = workspaceLoading || roleLoading || orgQuery.isLoading;
+  const allLoading = workspaceLoading || orgQuery.isLoading;
   const eligibleResults = useMemo(()=> (auditResultsQuery.data??[]).filter((row:Row)=>!establishmentId || row.inspect_audits?.establishment_id===establishmentId),[auditResultsQuery.data,establishmentId]);
 
   if(allLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
