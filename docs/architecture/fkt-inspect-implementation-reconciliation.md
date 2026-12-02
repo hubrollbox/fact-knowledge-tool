@@ -260,7 +260,7 @@ A afirmação histórica «a Edge Function ainda não foi publicada» na secçã
 - PR #377 integrada no commit `f1d674ad60effda653db88bba2523a337aaefa87`.
 - O contrato `fkt-inspect-nc-canonical-contract.md` fixa um único motor `inspect_nonconformities` para desvios operacionais e NC de auditoria, com origens tipadas, acções e verificação independente.
 - A consulta remota confirma que o motor NC ainda não existe: não existem tabelas `inspect_nonconformities`, `inspect_corrective_actions`, ligações `inspect_nc_*` ou funções correspondentes.
-- As tabelas de origem operacional e `inspect_audit_results` já existem. As constraints compostas confirmadas permitem definir FKs tipadas para monitorização, higienização, recepção, eventos de lote e resultados de auditoria; o DDL deve ainda validar a constraint única exacta de cada origem e o caminho composto de auditoria→estabelecimento.
+- As tabelas de origem operacional e `inspect_audit_results` já existem. As constraints compostas confirmadas permitem definir FKs tipadas para monitorização, higienização, linhas de recepção e resultados de auditoria. Excepção: `inspect_lot_events` só tem PK em `id` e ainda precisa de uma chave UNIQUE composta `(id, inspect_organisation_id, establishment_id)` antes de poder ser referenciada dessa forma. O DDL deve confirmar o caminho composto de auditoria→estabelecimento.
 
 ### Estado de integração e publicação
 
