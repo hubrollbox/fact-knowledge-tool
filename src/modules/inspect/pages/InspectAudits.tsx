@@ -233,11 +233,17 @@ function AuditWorkspace() {
     if(input) input.value='';
   },'Evidência anexada'); };
   const openEvidence = async (storagePath:string) => {
+    const popup=window.open('about:blank','_blank');
+    if(!popup){toast({title:'Abertura bloqueada',description:'Permite janelas de contexto para abrir a evidência.',variant:'destructive'});return;}
+    popup.opener=null;
     try {
       const {data,error}=await supabase.storage.from('inspect-evidencias').createSignedUrl(storagePath,60);
       if(error) throw error;
-      window.open(data.signedUrl,'_blank','noopener,noreferrer');
-    } catch(error) { toast({title:'Não foi possível abrir a evidência',description:error instanceof Error?error.message:'Erro inesperado',variant:'destructive'}); }
+      popup.location.href=data.signedUrl;
+    } catch(error) {
+      popup.close();
+      toast({title:'Não foi possível abrir a evidência',description:error instanceof Error?error.message:'Erro inesperado',variant:'destructive'});
+    }
   };
   const addNote = (event:FormEvent) => {event.preventDefault();void run(async()=>{
     const {error}=await db.from('inspect_audit_internal_notes').insert({inspect_organisation_id:audit!.inspect_organisation_id,audit_id:audit!.id,note:note.trim()});
