@@ -64,7 +64,7 @@ As seguintes chaves compostas existem efectivamente no catálogo remoto:
 
 Para a origem de auditoria, a tabela de ligação deve guardar `audit_id`, `establishment_id`, `inspect_organisation_id` e `audit_result_id`; aplicar FK a `inspect_audit_results(id,audit_id,inspect_organisation_id)` e FK a `inspect_audits(id,inspect_organisation_id,establishment_id)`. Isto impede associar um resultado de outra auditoria ou estabelecimento.
 
-Para monitorização, higienização, recepção e eventos de lote, a ligação guarda o id da origem, organização e estabelecimento e usa a UNIQUE composta da origem correspondente.
+Para monitorização, higienização e linhas de recepção, a ligação guarda o id da origem, organização e estabelecimento e usa a UNIQUE composta da origem correspondente. Para eventos de lote, a migração tem primeiro de criar e validar a chave UNIQUE composta indicada acima.
 
 Não inferir FKs apenas a partir de nomes/colunas. A migração local deve ainda confirmar todas as colunas, NULLability, índices e policies antes de executar pgTAP.
 
