@@ -63,6 +63,9 @@ VALUES('a6700000-0000-4000-8000-000000000001','a6700000-0000-4000-8000-000000000
 INSERT INTO public.workspaces(id,user_id,modulo,name)
 VALUES('b6700000-0000-4000-8000-000000000001','a6700000-0000-4000-8000-000000000001','inspect','Perito report lifecycle test');
 
+CREATE TEMP TABLE perito_report_test_ids (report_id uuid, version_id uuid);
+GRANT SELECT, INSERT, UPDATE ON perito_report_test_ids TO authenticated;
+
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a6700000-0000-4000-8000-000000000001',true);
 SELECT set_config('request.jwt.claims','{"sub":"a6700000-0000-4000-8000-000000000001","role":"authenticated"}',true);
@@ -76,19 +79,27 @@ SELECT lives_ok(
  )$$,
  'Test case fixture is visible to workspace owner'
 );
+INSERT INTO perito_report_test_ids(report_id)
+SELECT public.perito_create_report(
+ 'b6700000-0000-4000-8000-000000000001',
+ (SELECT id FROM public.perito_cases WHERE reference='REPORT-001' AND workspace_id='b6700000-0000-4000-8000-000000000001'),
+ 'Relatório técnico'
+);
 SELECT is(
- public.perito_create_report('b6700000-0000-4000-8000-000000000001',(SELECT id FROM public.perito_cases WHERE reference='REPORT-001' AND workspace_id='b6700000-0000-4000-8000-000000000001'),'Relatório técnico'),
+ (SELECT report_id FROM perito_report_test_ids),
  (SELECT id FROM public.perito_reports WHERE title='Relatório técnico' AND workspace_id='b6700000-0000-4000-8000-000000000001'),
  'Report is created inside the authorised workspace'
 );
 
+INSERT INTO perito_report_test_ids(version_id)
+SELECT public.perito_create_report_draft_version(
+ 'b6700000-0000-4000-8000-000000000001',
+ (SELECT report_id FROM perito_report_test_ids),
+ '1'
+);
 SELECT is(
- public.perito_create_report_draft_version(
-  'b6700000-0000-4000-8000-000000000001',
-  (SELECT id FROM public.perito_reports WHERE title='Relatório técnico' AND workspace_id='b6700000-0000-4000-8000-000000000001'),
-  '1'
- ),
- (SELECT id FROM public.perito_report_versions WHERE report_id=(SELECT id FROM public.perito_reports WHERE title='Relatório técnico' AND workspace_id='b6700000-0000-4000-8000-000000000001') AND version_number=1),
+ (SELECT version_id FROM perito_report_test_ids),
+ (SELECT id FROM public.perito_report_versions WHERE report_id=(SELECT report_id FROM perito_report_test_ids) AND version_number=1),
  'Server creates first snapshot version'
 );
 
