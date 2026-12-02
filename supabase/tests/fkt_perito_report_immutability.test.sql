@@ -6,41 +6,41 @@ BEGIN;
 
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
 VALUES (
-  'a20261202-1500-4000-8000-000000000001',
+  '20261202-1500-4000-8000-000000000001',
   'authenticated','authenticated','perito-immutability@example.test','{}'::jsonb,now(),now()
 );
 
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES (
-  'b20261202-1500-4000-8000-000000000001',
-  'a20261202-1500-4000-8000-000000000001',
+  '20261202-1500-4000-8000-000000000002',
+  '20261202-1500-4000-8000-000000000001',
   'obras','Perito immutability test'
 );
 
 INSERT INTO public.perito_cases (id,workspace_id,reference,title,created_by)
 VALUES (
-  'c20261202-1500-4000-8000-000000000001',
-  'b20261202-1500-4000-8000-000000000001',
-  'TEST-IMMUTABILITY','Processo de teste','a20261202-1500-4000-8000-000000000001'
+  '20261202-1500-4000-8000-000000000003',
+  '20261202-1500-4000-8000-000000000002',
+  'TEST-IMMUTABILITY','Processo de teste','20261202-1500-4000-8000-000000000001'
 );
 
 INSERT INTO public.perito_reports (id,workspace_id,case_id,title,created_by)
 VALUES (
-  'd20261202-1500-4000-8000-000000000001',
-  'b20261202-1500-4000-8000-000000000001',
-  'c20261202-1500-4000-8000-000000000001',
-  'Relatório de teste','a20261202-1500-4000-8000-000000000001'
+  '20261202-1500-4000-8000-000000000004',
+  '20261202-1500-4000-8000-000000000002',
+  '20261202-1500-4000-8000-000000000003',
+  'Relatório de teste','20261202-1500-4000-8000-000000000001'
 );
 
 INSERT INTO public.perito_report_versions (
   id,workspace_id,report_id,version_number,status,content_snapshot,created_by
 )
 VALUES (
-  'e20261202-1500-4000-8000-000000000001',
-  'b20261202-1500-4000-8000-000000000001',
-  'd20261202-1500-4000-8000-000000000001',
+  '20261202-1500-4000-8000-000000000005',
+  '20261202-1500-4000-8000-000000000002',
+  '20261202-1500-4000-8000-000000000004',
   1,'draft','{"title":"Versão inicial"}'::jsonb,
-  'a20261202-1500-4000-8000-000000000001'
+  '20261202-1500-4000-8000-000000000001'
 );
 
 SELECT plan(8);
@@ -90,15 +90,15 @@ SELECT ok(
 SELECT lives_ok(
   $$UPDATE public.perito_report_versions
     SET status='issued', issued_at=now(),
-        issued_by='a20261202-1500-4000-8000-000000000001'
-    WHERE id='e20261202-1500-4000-8000-000000000001'$$,
+        issued_by='20261202-1500-4000-8000-000000000001'
+    WHERE id='20261202-1500-4000-8000-000000000005'$$,
   'draft report version can be issued'
 );
 
 SELECT throws_ok(
   $$UPDATE public.perito_report_versions
     SET content_snapshot='{"title":"Alterado"}'::jsonb
-    WHERE id='e20261202-1500-4000-8000-000000000001'$$,
+    WHERE id='20261202-1500-4000-8000-000000000005'$$,
   '55000',
   'Issued Perito report versions are immutable',
   'issued report version cannot be updated'
@@ -106,7 +106,7 @@ SELECT throws_ok(
 
 SELECT throws_ok(
   $$DELETE FROM public.perito_report_versions
-    WHERE id='e20261202-1500-4000-8000-000000000001'$$,
+    WHERE id='20261202-1500-4000-8000-000000000005'$$,
   '55000',
   'Issued Perito report versions are immutable',
   'issued report version cannot be deleted'
