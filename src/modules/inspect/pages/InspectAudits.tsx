@@ -16,7 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
-import { ArrowLeft, ClipboardCheck, Loader2, Plus, RefreshCw, Save, Paperclip, Download, FileText } from 'lucide-react';
+import { ArrowLeft, ClipboardCheck, Loader2, Plus, RefreshCw, Paperclip, Download, FileText } from 'lucide-react';
 
 const db = inspectDb as any;
 type Row = Record<string, any>;
