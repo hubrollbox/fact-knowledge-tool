@@ -92,3 +92,24 @@ Sequência recomendada:
 7. Actualizar a reconciliação e só então pedir aprovação final de #158.
 
 **Sem alterações à Supabase remota.** Não foram executados testes com JWTs reais nesta sessão, nem foi verificada a lista de Exposed schemas no Dashboard.
+
+
+## 5.1. Ambiguidade de privilégio — leitura de snapshots por owner/admin
+
+A policy remota `inspect_audit_submissions_select_internal` permite SELECT quando:
+- `private.inspect_is_audit_workspace_manager(audit_id)` é verdadeiro; ou
+- existe atribuição activa `auditor/reviewer/observer`.
+
+O helper de gestão considera owner/admin do workspace. O snapshot contém resultados, medições e metadados de evidência (embora exclua notas internas e paths privados). Assim, owner/admin sem atribuição pode ler o conteúdo integral do snapshot.
+
+Há duas formulações documentais que precisam de decisão explícita:
+- §24 do modelo relacional: owner/admin não têm acesso automático a conteúdo operacional privado sem atribuição;
+- §25.1: owner/admin mantêm consulta histórica e podem revogar/offboard.
+
+A leitura do snapshot submetido pode ser considerada consulta histórica autorizada ou acesso a conteúdo operacional reservado. A documentação actual não resolve essa fronteira. **Não alterei a policy nem a tratei como vulnerabilidade confirmada.**
+
+Acção necessária:
+1. decidir se owner/admin sem atribuição pode ler o snapshot integral após submissão;
+2. se sim, documentar essa excepção como acesso histórico explícito e testar auditoria de acesso;
+3. se não, limitar SELECT do snapshot a atribuições activas e fornecer a owner/admin apenas metadados/estado através de projecção própria;
+4. acrescentar teste pgTAP negativo/positivo específico para owner/admin sem atribuição, sem depender de interpretação implícita.
