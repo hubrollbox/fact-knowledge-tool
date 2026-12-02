@@ -185,3 +185,37 @@ A consulta read-only à Supabase confirma que estas seis versões não estão re
 - A validação profissional do catálogo de critérios continua dependente de #159; não publicar critérios como legalmente validados antes dessa revisão.
 
 **Estado:** a fundação estrutural de templates, identidade, atribuições, evidências e grants está preparada e testada em CI, mas a aprovação final do modelo transversal, os domínios funcionais dependentes e a publicação remota permanecem pendentes. Não foi feita qualquer escrita na Supabase nesta reconciliação.
+
+
+## 10. Resultados por critério — 02/12/2026
+
+As PRs #366 e #367 foram integradas na `main`.
+
+### Implementado no repositório e validado em CI
+
+- `inspect_audit_results`: um resultado actual por critério, ligado por FKs compostas à auditoria, à versão exacta do modelo e à organização.
+- Estados: `compliant`, `non_compliant`, `not_applicable` e `not_verified`; os dois últimos exigem justificação.
+- Escrita limitada ao auditor com atribuição activa, enquanto a auditoria está em execução ou devolvida para alterações.
+- Reviewer e observer com leitura no âmbito da atribuição; owner/admin sem atribuição não lêem conteúdo operacional.
+- `inspect_audit_result_events`: histórico append-only com actor e instante do servidor; alterações sem mudança de conteúdo não criam eventos redundantes.
+- Sem escrita directa no histórico, DELETE ou acesso anon.
+
+### Validação
+
+- PR #366: integrada; implementa os resultados por critério.
+- PR #367: integrada; corrige o fixture de teste do observer e alinha o plano pgTAP com as 116 asserções efectivamente executadas.
+- CI: sucesso.
+- Supabase Database Tests: sucesso.
+- Vercel: sucesso.
+- Nenhuma migração foi aplicada à Supabase remota.
+
+### Lacunas funcionais que permanecem
+
+- Medições estruturadas associadas a critérios, quando o critério exigir valor/unidade/referência; não assumir que todos os critérios são quantitativos.
+- Notas internas separadas das observações/resultados e nunca incluídas na projecção externa.
+- Transições controladas da auditoria, com autoria, motivo quando aplicável e histórico append-only.
+- Submissões imutáveis/snapshots e relatórios/adendas.
+- Findings, não conformidades e acções correctivas.
+- Projecção de conteúdo publicado e experiência externa «Partilhado comigo».
+
+**Próximo corte recomendado:** fechar primeiro o contrato das medições e notas internas, distinguindo dados estruturados de observações livres; em paralelo, especificar a máquina de estados e as RPCs de transição sem permitir UPDATE directo do estado. Não criar valores, unidades, limites ou critérios legais universais. A migração remota continua sujeita a revisão e autorização explícita.
