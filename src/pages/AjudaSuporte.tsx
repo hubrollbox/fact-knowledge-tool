@@ -14,7 +14,7 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
 
-type ModuleKey = 'core' | 'works' | 'lex' | 'vet' | 'dev' | 'inspect';
+type ModuleKey = 'core' | 'works' | 'lex' | 'vet' | 'dev' | 'inspect' | 'perito';
 type TicketStatus = 'open' | 'in_progress' | 'waiting_user' | 'resolved';
 type FAQ = {
   id: string; module: ModuleKey; category: string; question: string; answer: string;
@@ -34,7 +34,8 @@ const modules: { value: ModuleKey; label: string; description: string; status: s
   { value: 'works', label: 'FKT Works', description: 'Diário da obra, ocorrências, fotografias, decisões e ações de fiscalização.', status: 'Piloto fechado' },
   { value: 'lex', label: 'FKT Lex', description: 'Processos, factos, documentos, análise jurídica e prazos.', status: 'Em preparação' },
   { value: 'vet', label: 'FKT Vet', description: 'Fichas de animais, histórico sanitário, ninhadas e alojamento.', status: 'Em preparação' },
-  { value: 'dev', label: 'FKT Dev', description: 'Projetos, tarefas técnicas, documentação e decisões de arquitetura.', status: 'Em preparação' },
+  { value: 'dev', label: 'FKT Dev (legado)', description: 'Registos históricos de projetos e documentação técnica.', status: 'Legado' },
+  { value: 'perito', label: 'FKT Perito', description: 'Vistorias imobiliárias, observações, evidências e relatórios técnicos.', status: 'Em preparação · ainda indisponível' },
   { value: 'inspect', label: 'FKT Inspect', description: 'Âmbito previsto de HACCP diário em restauração: temperaturas, higienização, receção, rastreabilidade, validades e ações corretivas.', status: 'Próximo MVP · ainda indisponível' },
 ];
 const statusLabels: Record<TicketStatus, string> = {
@@ -55,6 +56,7 @@ function moduleToneClass(key: ModuleKey) {
     works: 'border-l-blue-900 bg-blue-50 text-blue-950 dark:border-l-blue-400 dark:bg-blue-950/40 dark:text-blue-100',
     vet: 'border-l-amber-800 bg-amber-50 text-amber-950 dark:border-l-amber-400 dark:bg-amber-950/40 dark:text-amber-100',
     dev: 'border-l-slate-700 bg-slate-100 text-slate-900 dark:border-l-slate-400 dark:bg-slate-800/60 dark:text-slate-100',
+    perito: 'border-l-cyan-800 bg-cyan-50 text-cyan-950 dark:border-l-cyan-400 dark:bg-cyan-950/40 dark:text-cyan-100',
     inspect: 'border-l-[hsl(96_18%_25%)] bg-[hsl(90_14%_93%)] text-[hsl(96_18%_22%)] dark:border-l-[hsl(96_20%_48%)] dark:bg-[hsl(96_14%_17%)] dark:text-[hsl(90_18%_88%)]',
     lex: 'border-l-rose-950 bg-rose-50 text-rose-950 dark:border-l-rose-400 dark:bg-rose-950/40 dark:text-rose-100',
   };
