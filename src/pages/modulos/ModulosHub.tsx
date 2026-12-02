@@ -42,6 +42,11 @@ export default function ModulosHub() {
                 <CardHeader className="space-y-3">
                   <div className="flex items-center justify-between">
                     <ModuloIcon name={mod.icone} className="h-8 w-8 text-primary" />
+                    {mod.emPreparacao && (
+                      <span className="rounded-full border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                        Em preparação
+                      </span>
+                    )}
                   </div>
                   <CardTitle className="flex items-center justify-between">
                     {mod.nome}
@@ -51,7 +56,7 @@ export default function ModulosHub() {
                 </CardHeader>
                 <CardContent className="text-sm text-muted-foreground">
                   {mod.problemas?.[0] && <p className="mb-3 leading-relaxed">{mod.problemas[0]}</p>}
-                  {mod.funcionalidades?.length ? <p className="mb-2 text-xs font-medium uppercase tracking-wide">Áreas funcionais</p> : null}
+                  {mod.funcionalidades?.length ? <p className="mb-2 text-xs font-medium uppercase tracking-wide">Áreas funcionais previstas</p> : null}
                   {mod.funcionalidades?.slice(0, 3).map((f) => (
                     <div key={f.titulo} className="flex items-center gap-2 py-1">
                       <span className="h-1 w-1 rounded-full bg-muted-foreground/60" />
