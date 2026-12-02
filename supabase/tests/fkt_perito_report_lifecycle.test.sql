@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(15);
+SELECT plan(16);
 
 SELECT ok(
   to_regprocedure('public.perito_create_report(uuid,uuid,text)') IS NOT NULL
@@ -103,8 +103,17 @@ SELECT lives_ok(
  )$$,
  'Draft report can be submitted for review'
 );
+SELECT throws_ok(
+ $SELECT public.perito_create_report_draft_version(
+  'b6700000-0000-4000-8000-000000000001',
+  (SELECT id FROM public.perito_reports WHERE title='Relatório técnico' AND workspace_id='b6700000-0000-4000-8000-000000000001'),
+  '1'
+ )$,
+ '55000','Não é possível criar uma nova versão enquanto o relatório está em revisão',
+ 'A report under review cannot be silently replaced by a new draft'
+);
 SELECT lives_ok(
- $$SELECT public.perito_issue_report_version(
+ $SELECT public.perito_issue_report_version(
   'b6700000-0000-4000-8000-000000000001',
   (SELECT id FROM public.perito_reports WHERE title='Relatório técnico' AND workspace_id='b6700000-0000-4000-8000-000000000001'),
   (SELECT id FROM public.perito_report_versions WHERE version_number=1 AND report_id=(SELECT id FROM public.perito_reports WHERE title='Relatório técnico' AND workspace_id='b6700000-0000-4000-8000-000000000001'))
