@@ -51,7 +51,6 @@ function AuditWorkspace() {
   const [measurement, setMeasurement] = useState({resultId:'',name:'',value:'',unit:'',measuredAt:'',equipment:'',location:'',limit:'',reference:''});
   const [note, setNote] = useState('');
   const [evidenceFile, setEvidenceFile] = useState<File | null>(null);
-  const [evidenceDescription, setEvidenceDescription] = useState('');
 
   const orgQuery = useQuery({
     queryKey: ['inspect-audit-org-context', workspace?.id],
@@ -229,7 +228,7 @@ function AuditWorkspace() {
       if(cleanupError) throw new Error(`O registo da evidência falhou (${registerError.message}) e a limpeza do ficheiro também falhou (${cleanupError.message}).`);
       throw registerError;
     }
-    setEvidenceFile(null);setEvidenceDescription('');
+    setEvidenceFile(null);
     const input=document.getElementById('inspect-audit-evidence-file') as HTMLInputElement|null;
     if(input) input.value='';
   },'Evidência anexada'); };
