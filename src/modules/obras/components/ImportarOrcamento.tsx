@@ -9,6 +9,7 @@ import { toast } from '@/hooks/use-toast';
 import { extractXlsxPreview, type XlsxPreview } from '../utils/extractXlsxPreview';
 import { extractPdfPreview, type PdfPreview } from '../utils/extractPdfPreview';
 import { parsePdfBudgetRows, type PdfBudgetCandidate } from '../utils/parsePdfBudgetRows';
+import { preparePdfBudgetLines } from '../utils/preparePdfBudgetLines';
 import { validateImportedBudgetRows } from '../utils/validateImportedBudgetRows';
 
 const db = supabase as any;
@@ -76,6 +77,10 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
   const pdfCandidates = useMemo<PdfBudgetCandidate[]>(
     () => isPdfSelected && preview ? parsePdfBudgetRows(preview.rows) : [],
     [isPdfSelected, preview],
+  );
+  const pdfPreparation = useMemo(
+    () => preparePdfBudgetLines(pdfCandidates, pdfReview, vatRateId, budgetMode, manualSubtotalMode),
+    [pdfCandidates, pdfReview, vatRateId, budgetMode, manualSubtotalMode],
   );
 
   const handleFileChange = async (file?: File) => {
@@ -384,6 +389,13 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
                   </div>
                 );
               })}
+              <div className="space-y-1 border-t pt-2">
+                <p className="font-medium">Preparação da importação</p>
+                <p>{pdfPreparation.includedCount} linhas seleccionadas · total de origem {pdfPreparation.sourceTotal.toFixed(2)} · {pdfPreparation.lines.length} linhas preparadas</p>
+                {pdfPreparation.errors.map((message) => <p key={message} role="alert" className="text-destructive">Erro: {message}</p>)}
+                {pdfPreparation.warnings.map((message) => <p key={message} className="text-amber-600">Aviso: {message}</p>)}
+                {pdfPreparation.errors.length === 0 && <p className="text-emerald-600">As linhas seleccionadas têm estrutura suficiente para uma próxima etapa de confirmação, ainda não activada para PDF.</p>}
+              </div>
               <p className="text-xs text-muted-foreground">A selecção fica apenas em memória. A criação de linhas a partir de PDF e a confirmação do orçamento permanecem bloqueadas até a validação das colunas, IVA e totais.</p>
             </div>
           )}
