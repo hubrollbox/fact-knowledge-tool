@@ -46,6 +46,9 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
   const { data, isLoading, isError } = useQuery({
     queryKey: ['obras-documentos', obraId],
     enabled: !!obraId,
+    staleTime: 3 * 60 * 1000,
+    refetchInterval: 3 * 60 * 1000,
+    refetchOnWindowFocus: true,
     queryFn: async () => {
       const [docs, versions, links] = await Promise.all([
         supabase.from('obras_documentos').select('*').eq('obra_id', obraId).order('created_at', { ascending: false }),
@@ -57,7 +60,7 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
       if (links.error) throw links.error;
       const paths = (versions.data ?? []).map((v) => v.storage_path);
       const signed = paths.length
-        ? await supabase.storage.from(BUCKET).createSignedUrls(paths, 900)
+        ? await supabase.storage.from(BUCKET).createSignedUrls(paths, 300)
         : { data: [], error: null };
       if (signed.error) throw signed.error;
       const urls = new Map((signed.data ?? []).map((item) => [item.path, item.signedUrl]));
