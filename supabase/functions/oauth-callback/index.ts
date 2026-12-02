@@ -135,10 +135,12 @@ Deno.serve(async (req) => {
       }
 
       if (claims.nonce !== state.nonce) return redirectError("nonce_mismatch");
-      if (serviceEmail) {
-        const verifiedEmail = provider === "google"
-          ? (typeof claims.email === "string" ? claims.email : "")
-          : (typeof claims.email === "string" ? claims.email : typeof claims.preferred_username === "string" ? claims.preferred_username : "");
+      // Google exposes an explicit email_verified claim. Microsoft does not
+      // guarantee a verified email claim in every tenant/account type, so the
+      // supplied address is only a login hint there; OIDC signature, issuer,
+      // audience, expiry and nonce bind the authenticated Microsoft identity.
+      if (provider === "google" && serviceEmail) {
+        const verifiedEmail = typeof claims.email === "string" ? claims.email : "";
         if (!verifiedEmail || verifiedEmail.trim().toLowerCase() !== serviceEmail.trim().toLowerCase()) {
           return redirectError("email_mismatch");
         }
