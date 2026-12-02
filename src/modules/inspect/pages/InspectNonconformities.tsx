@@ -154,8 +154,8 @@ function NonconformityWorkspace() {
     enabled: !!org && !!selectedEstablishment,
     queryFn: async () => {
       const { data, error } = await db.from('inspect_audit_evidence')
-        .select('id,audit_id,created_at').eq('inspect_organisation_id',org!.id)
-        .eq('establishment_id',selectedEstablishment).order('created_at',{ascending:false}).limit(100);
+        .select('id,audit_id,uploaded_at').eq('inspect_organisation_id',org!.id)
+        .eq('establishment_id',selectedEstablishment).order('uploaded_at',{ascending:false}).limit(100);
       if (error) throw error;
       return data as Row[];
     },
@@ -304,7 +304,7 @@ function NonconformityWorkspace() {
               <CardContent className="space-y-3">
                 <p className="whitespace-pre-wrap text-sm">{selected.description}</p>
                 <div className="space-y-2"><h3 className="font-semibold">Origem tipada</h3>{selectedSources.map((source:Row)=><div key={source.id} className="rounded-md border p-3 text-sm">{kindLabels[source.source_kind]??source.source_kind} · {source.source_audit_result_id??source.source_monitoring_record_id??source.source_cleaning_record_id??source.source_receipt_item_id??source.source_lot_event_id}</div>)}{selectedSources.length===0&&<p className="text-sm text-muted-foreground">Sem origem ligada.</p>}</div>
-                <div className="space-y-2"><h3 className="font-semibold">Evidência privada</h3>{(linkedEvidenceQuery.data??[]).map((e:Row)=><div key={e.id} className="rounded-md border p-2 text-sm">{e.source_kind==='audit_evidence'?'Evidência de auditoria':'Evidência operacional'} · {e.audit_evidence_id??e.record_evidence_id}</div>)}<div className="flex flex-wrap gap-2"><Select value={evidenceId} onValueChange={setEvidenceId}><SelectTrigger className="min-w-[220px] flex-1"><SelectValue placeholder="Seleccionar evidência da auditoria" /></SelectTrigger><SelectContent>{(evidenceQuery.data??[]).map((e:Row)=><SelectItem key={e.id} value={e.id}>{new Date(e.created_at).toLocaleString('pt-PT')} · {e.id.slice(0,8)}</SelectItem>)}</SelectContent></Select><Button type="button" variant="outline" onClick={linkEvidence} disabled={busy||!evidenceId}>Ligar evidência</Button></div></div>
+                <div className="space-y-2"><h3 className="font-semibold">Evidência privada</h3>{(linkedEvidenceQuery.data??[]).map((e:Row)=><div key={e.id} className="rounded-md border p-2 text-sm">{e.source_kind==='audit_evidence'?'Evidência de auditoria':'Evidência operacional'} · {e.audit_evidence_id??e.record_evidence_id}</div>)}<div className="flex flex-wrap gap-2"><Select value={evidenceId} onValueChange={setEvidenceId}><SelectTrigger className="min-w-[220px] flex-1"><SelectValue placeholder="Seleccionar evidência da auditoria" /></SelectTrigger><SelectContent>{(evidenceQuery.data??[]).map((e:Row)=><SelectItem key={e.id} value={e.id}>{new Date(e.uploaded_at).toLocaleString('pt-PT')} · {e.id.slice(0,8)}</SelectItem>)}</SelectContent></Select><Button type="button" variant="outline" onClick={linkEvidence} disabled={busy||!evidenceId}>Ligar evidência</Button></div></div>
               </CardContent>
             </Card>
             <Card>
