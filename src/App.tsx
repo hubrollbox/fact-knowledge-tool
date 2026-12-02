@@ -67,6 +67,7 @@ import { OcorrenciaDetail } from "./modules/obras/pages/OcorrenciaDetail";
 import { FilaAcoes } from "./modules/obras/pages/FilaAcoes";
 import InspectDashboard from "./modules/inspect/pages/InspectDashboard";
 import InspectAudits from "./modules/inspect/pages/InspectAudits";
+import InspectNonconformities from "./modules/inspect/pages/InspectNonconformities";
 import InspectEstablishmentSetup from "./modules/inspect/pages/InspectEstablishmentSetup";
 import InspectHaccpPlanEditor from "./modules/inspect/pages/InspectHaccpPlanEditor";
 import InspectMonitoring from "./modules/inspect/pages/InspectMonitoring";
@@ -131,6 +132,7 @@ const App = () => (
             <Route path="/obras" element={<ProtectedRoute module="obras"><AppLayout><ObrasDashboard /></AppLayout></ProtectedRoute>} />
             <Route path="/inspect" element={<ProtectedRoute module="inspect"><InspectDashboard /></ProtectedRoute>} />
             <Route path="/inspect/auditorias" element={<ProtectedRoute module="inspect"><InspectAudits /></ProtectedRoute>} />
+            <Route path="/inspect/nao-conformidades" element={<ProtectedRoute module="inspect"><InspectNonconformities /></ProtectedRoute>} />
             <Route path="/inspect/auditorias/:auditId" element={<ProtectedRoute module="inspect"><InspectAudits /></ProtectedRoute>} />
             <Route path="/inspect/rastreabilidade" element={<ProtectedRoute module="inspect"><InspectTraceability /></ProtectedRoute>} />
             <Route path="/inspect/recepcao" element={<ProtectedRoute module="inspect"><InspectReceiving /></ProtectedRoute>} />
