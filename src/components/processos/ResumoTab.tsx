@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { FileText, FileText, BookOpen, ArrowRightLeft, CheckCircle2, Clock, User, AlignLeft } from 'lucide-react';
+import { FileText, BookOpen, ArrowRightLeft, CheckCircle2, Clock, User, AlignLeft } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';

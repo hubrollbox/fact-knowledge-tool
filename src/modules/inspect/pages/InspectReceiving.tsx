@@ -327,7 +327,7 @@ function InspectReceivingWorkspace() {
             </CardContent></Card>
 
             <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><ClipboardCheck className="h-5 w-5" />Artigos e decisão</CardTitle></CardHeader><CardContent className="space-y-4">
-              {selectedReceipt && <InspectRecordEvidenceList recordKind="receipt" records={receipts.filter(receipt => receipt.id === selectedReceipt).map(receipt => ({ ...receipt, date: receipt.received_at }))} />}
+              {selectedReceipt && <InspectRecordEvidenceList recordKind="receipt" records={receipts.filter(receipt => receipt.id === selectedReceipt).map(receipt => ({ id: receipt.id, date: receipt.received_at }))} />}
               {!selectedReceipt && <p className="text-sm text-muted-foreground">Seleccione uma recepção ou crie uma nova para registar os artigos entregues.</p>}
               {selectedReceipt && currentReceipt?.overall_status === 'pending_review' && canReceive && (
                 <form onSubmit={addReceiptItem} className="space-y-3 rounded-md border p-3">
@@ -374,7 +374,7 @@ function InspectReceivingWorkspace() {
                   {item.condition_status === 'accepted' && currentReceipt && ['accepted', 'partially_accepted'].includes(currentReceipt.overall_status) && (!item.quantity || !item.unit_code) && <p className="text-xs text-muted-foreground">Para registar lotes, esta linha necessita de quantidade e unidade definidas na recepção.</p>}
                 </div>;
               })}{items.length === 0 && <p className="py-3 text-sm text-muted-foreground">Ainda não foram registados artigos.</p>}</div>}
-              {selectedReceipt && <InspectRecordEvidenceList recordKind="receipt_item" records={items.map(item => ({ ...item, date: item.created_at }))} />}
+              {selectedReceipt && <InspectRecordEvidenceList recordKind="receipt_item" records={items.map(item => ({ id: item.id, date: item.created_at }))} />}
               {selectedReceipt && currentReceipt?.overall_status === 'pending_review' && canReceive && <div className="border-t pt-4"><p className="mb-2 text-xs text-muted-foreground">A finalização é definitiva. Confirme que todos os artigos estão classificados.</p><Button onClick={finalizeReceipt} disabled={busy || !canFinalize}>Finalizar recepção</Button></div>}
               {selectedReceipt && currentReceipt && currentReceipt.overall_status !== 'pending_review' && <div className="rounded-md border bg-muted/30 p-3"><p className="font-medium">Recepção finalizada</p><p className="text-sm text-muted-foreground">{statusLabel[currentReceipt.overall_status]}. O registo é imutável; a decisão ficou guardada no histórico.</p></div>}
               {lotLinksQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os lotes associados às linhas.</p>}

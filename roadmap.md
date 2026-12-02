@@ -4,10 +4,11 @@
 - [x] Aplicar cabeçalhos comuns às páginas dos módulos e às páginas de gestão, preservando os relatórios de impressão.
 - [x] Uniformizar navegação pública e identidade neutra; preservar os novos acessos à Gestão e aos atalhos Works.
 - [x] Consolidar avisos em Sonner e substituir controlos isolados na Ajuda e Suporte.
-- [x] Executar os testes existentes e os testes de compatibilidade dos avisos (58 testes passaram).
+- [x] Executar os testes existentes e os testes de compatibilidade dos avisos (83 testes passaram na última verificação).
 - [x] Verificar Privacidade → Início → Entrar em computador e telemóvel, sem erros de execução ou transbordo horizontal.
-- [ ] Corrigir a importação duplicada no Resumo do núcleo — aguarda autorização explícita para a exceção à imutabilidade.
-- [ ] Resolver os erros anteriores da consola global — as operações não existem no Supabase ligado e exigem implantação das migrações, fora desta alteração de apresentação.
+- [x] Corrigir apenas a importação duplicada no Resumo do núcleo — exceção autorizada pelo utilizador, sem outras alterações ao núcleo.
+- [x] Confirmar que os erros anteriores da consola global já não aparecem na última verificação automática.
+- [x] Corrigir incompatibilidades de apresentação dos anexos Inspect identificadas na última verificação.
 - [ ] Verificar páginas autenticadas com dados reais — indisponível nesta sessão devido à ligação Supabase externa não gerida.
 
 # FKT Works — Orçamentação e controlo financeiro
