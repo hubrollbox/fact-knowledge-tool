@@ -1,0 +1,341 @@
+import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft, MapPin, Plus, ClipboardList, Paperclip, FileText, Image as ImageIcon } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
+import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { QueryState } from '@/components/common/QueryState';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { toast } from 'sonner';
+
+type Area = { id: string; name: string; area_type: string; description: string | null; sort_order: number; parent_area_id: string | null };
+type Observation = { id: string; area_id: string | null; title: string; description: string; anomaly_type: string | null; severity: string; observed_at: string; created_at: string };
+type Inspection = { id: string; case_id: string; status: string; scheduled_at: string | null; performed_at: string | null; methodology: string | null; limitations: string | null; created_at: string };
+type Evidence = { id: string; observation_id: string; storage_path: string; media_type: string; caption: string | null; created_at: string; signedUrl: string };
+type Measurement = { id: string; observation_id: string; metric: string; measured_value: number; unit: string; method: string | null; instrument: string | null; measured_at: string };
+type AnalysisEntry = { id: string; observation_id: string; entry_type: string; content: string; rationale: string | null; limitations: string | null; created_at: string };
+
+const areaLabels: Record<string, string> = { interior: 'Interior', exterior: 'Exterior', room: 'Divisão', system: 'Sistema', element: 'Elemento', common_area: 'Área comum', other: 'Outra' };
+const severityLabels: Record<string, string> = { not_assessed: 'Por avaliar', low: 'Baixa', moderate: 'Moderada', high: 'Elevada', critical: 'Crítica' };
+const analysisLabels: Record<string, string> = { hypothesis: 'Hipótese', analysis: 'Análise', conclusion: 'Conclusão', recommendation: 'Recomendação' };
+
+export function PeritoInspectionDetail() {
+  const { id: caseId, inspectionId } = useParams<{ id: string; inspectionId: string }>();
+  const { workspace } = useModuloActivo();
+  const { canWrite } = useWorkspaceRole();
+  const queryClient = useQueryClient();
+  const [areaName, setAreaName] = useState('');
+  const [areaType, setAreaType] = useState('room');
+  const [areaDescription, setAreaDescription] = useState('');
+  const [observationTitle, setObservationTitle] = useState('');
+  const [observationDescription, setObservationDescription] = useState('');
+  const [observationArea, setObservationArea] = useState('none');
+  const [anomalyType, setAnomalyType] = useState('');
+  const [severity, setSeverity] = useState('not_assessed');
+  const [uploadingObservationId, setUploadingObservationId] = useState<string | null>(null);
+  const [measurementObservationId, setMeasurementObservationId] = useState<string | null>(null);
+  const [metric, setMetric] = useState('');
+  const [measuredValue, setMeasuredValue] = useState('');
+  const [measurementUnit, setMeasurementUnit] = useState('');
+  const [measurementMethod, setMeasurementMethod] = useState('');
+  const [measurementInstrument, setMeasurementInstrument] = useState('');
+  const [analysisObservationId, setAnalysisObservationId] = useState<string | null>(null);
+  const [analysisType, setAnalysisType] = useState('hypothesis');
+  const [analysisContent, setAnalysisContent] = useState('');
+  const [analysisRationale, setAnalysisRationale] = useState('');
+  const [analysisLimitations, setAnalysisLimitations] = useState('');
+
+  const inspectionQuery = useQuery({
+    queryKey: ['perito-inspection', workspace?.id, caseId, inspectionId],
+    enabled: !!workspace?.id && !!caseId && !!inspectionId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from('perito_inspections')
+        .select('id, case_id, status, scheduled_at, performed_at, methodology, limitations, created_at')
+        .eq('workspace_id', workspace!.id).eq('case_id', caseId!).eq('id', inspectionId!).maybeSingle();
+      if (error) throw error;
+      return data as Inspection | null;
+    },
+  });
+
+  const areasQuery = useQuery({
+    queryKey: ['perito-inspection-areas', workspace?.id, inspectionId],
+    enabled: !!workspace?.id && !!inspectionId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from('perito_inspection_areas')
+        .select('id, name, area_type, description, sort_order, parent_area_id')
+        .eq('workspace_id', workspace!.id).eq('inspection_id', inspectionId!)
+        .order('sort_order').order('created_at');
+      if (error) throw error;
+      return (data ?? []) as Area[];
+    },
+  });
+
+  const observationsQuery = useQuery({
+    queryKey: ['perito-observations', workspace?.id, inspectionId],
+    enabled: !!workspace?.id && !!inspectionId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from('perito_observations')
+        .select('id, area_id, title, description, anomaly_type, severity, observed_at, created_at')
+        .eq('workspace_id', workspace!.id).eq('inspection_id', inspectionId!)
+        .order('observed_at', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as Observation[];
+    },
+  });
+
+  const evidenceQuery = useQuery({
+    queryKey: ['perito-evidence', workspace?.id, inspectionId, observationsQuery.data?.map((item) => item.id).join(',')],
+    enabled: !!workspace?.id && !!inspectionId && !!observationsQuery.data,
+    queryFn: async () => {
+      const observationIds = (observationsQuery.data ?? []).map((item) => item.id);
+      if (!observationIds.length) return [] as Evidence[];
+      const { data, error } = await (supabase as any).from('perito_evidence')
+        .select('id, observation_id, storage_path, media_type, caption, created_at')
+        .eq('workspace_id', workspace!.id).in('observation_id', observationIds)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      const records = data ?? [];
+      return Promise.all(records.map(async (record: Omit<Evidence, 'signedUrl'>) => {
+        const { data: signed, error: signedError } = await supabase.storage
+          .from('fkt-perito-evidence').createSignedUrl(record.storage_path, 300);
+        if (signedError) throw signedError;
+        return { ...record, signedUrl: signed.signedUrl } as Evidence;
+      }));
+    },
+  });
+
+  const measurementsQuery = useQuery({
+    queryKey: ['perito-measurements', workspace?.id, inspectionId, observationsQuery.data?.map((item) => item.id).join(',')],
+    enabled: !!workspace?.id && !!inspectionId && !!observationsQuery.data,
+    queryFn: async () => {
+      const ids = (observationsQuery.data ?? []).map((item) => item.id);
+      if (!ids.length) return [] as Measurement[];
+      const { data, error } = await (supabase as any).from('perito_measurements')
+        .select('id, observation_id, metric, measured_value, unit, method, instrument, measured_at')
+        .eq('workspace_id', workspace!.id).in('observation_id', ids).order('measured_at', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as Measurement[];
+    },
+  });
+
+  const analysisQuery = useQuery({
+    queryKey: ['perito-analysis-entries', workspace?.id, inspectionId, observationsQuery.data?.map((item) => item.id).join(',')],
+    enabled: !!workspace?.id && !!inspectionId && !!observationsQuery.data,
+    queryFn: async () => {
+      const ids = (observationsQuery.data ?? []).map((item) => item.id);
+      if (!ids.length) return [] as AnalysisEntry[];
+      const { data, error } = await (supabase as any).from('perito_analysis_entries')
+        .select('id, observation_id, entry_type, content, rationale, limitations, created_at')
+        .eq('workspace_id', workspace!.id).in('observation_id', ids).order('created_at', { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as AnalysisEntry[];
+    },
+  });
+
+  const createMeasurement = useMutation({
+    mutationFn: async () => {
+      if (!workspace?.id || !measurementObservationId) throw new Error('Seleccione uma observação.');
+      const value = Number(measuredValue.replace(',', '.'));
+      if (!Number.isFinite(value)) throw new Error('O valor medido não é válido.');
+      const { error } = await (supabase as any).rpc('perito_create_measurement', {
+        _workspace_id: workspace.id, _observation_id: measurementObservationId,
+        _metric: metric.trim(), _measured_value: value, _unit: measurementUnit.trim(),
+        _method: measurementMethod.trim() || null, _instrument: measurementInstrument.trim() || null,
+        _measured_at: new Date().toISOString(),
+      });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['perito-measurements', workspace?.id, inspectionId] });
+      setMeasurementObservationId(null); setMetric(''); setMeasuredValue(''); setMeasurementUnit(''); setMeasurementMethod(''); setMeasurementInstrument('');
+      toast.success('Medição registada.');
+    },
+    onError: (error: Error) => toast.error(error.message || 'Não foi possível registar a medição.'),
+  });
+
+  const createAnalysisEntry = useMutation({
+    mutationFn: async () => {
+      if (!workspace?.id || !analysisObservationId) throw new Error('Seleccione uma observação.');
+      const { error } = await (supabase as any).rpc('perito_create_analysis_entry', {
+        _workspace_id: workspace.id, _observation_id: analysisObservationId,
+        _entry_type: analysisType, _content: analysisContent.trim(),
+        _rationale: analysisRationale.trim() || null, _limitations: analysisLimitations.trim() || null,
+      });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['perito-analysis-entries', workspace?.id, inspectionId] });
+      setAnalysisObservationId(null); setAnalysisType('hypothesis'); setAnalysisContent(''); setAnalysisRationale(''); setAnalysisLimitations('');
+      toast.success('Registo técnico guardado.');
+    },
+    onError: (error: Error) => toast.error(error.message || 'Não foi possível guardar a análise.'),
+  });
+
+  const uploadEvidence = async (observationId: string, file?: File) => {
+    if (!file || !workspace?.id) return;
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Formato não permitido. Utilize JPEG, PNG, WebP ou PDF.');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('O ficheiro excede o limite de 10 MiB.');
+      return;
+    }
+    setUploadingObservationId(observationId);
+    try {
+      const extension = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
+      const storagePath = `${workspace.id}/${observationId}/${crypto.randomUUID()}.${extension}`;
+      const checksumBuffer = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+      const checksum = Array.from(new Uint8Array(checksumBuffer)).map((byte) => byte.toString(16).padStart(2, '0')).join('');
+      const { error: uploadError } = await supabase.storage.from('fkt-perito-evidence')
+        .upload(storagePath, file, { contentType: file.type, upsert: false });
+      if (uploadError) throw uploadError;
+      const { error: registerError } = await (supabase as any).rpc('perito_register_evidence', {
+        _workspace_id: workspace.id,
+        _observation_id: observationId,
+        _storage_path: storagePath,
+        _media_type: file.type,
+        _caption: file.name,
+        _captured_at: null,
+        _checksum_sha256: checksum,
+      });
+      if (registerError) throw registerError;
+      await queryClient.invalidateQueries({ queryKey: ['perito-evidence', workspace.id, inspectionId] });
+      toast.success('Evidência carregada e associada à observação.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível carregar a evidência.');
+    } finally {
+      setUploadingObservationId(null);
+    }
+  };
+
+  const refresh = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['perito-inspection-areas', workspace?.id, inspectionId] }),
+      queryClient.invalidateQueries({ queryKey: ['perito-observations', workspace?.id, inspectionId] }),
+    ]);
+  };
+
+  const createArea = useMutation({
+    mutationFn: async () => {
+      if (!workspace?.id || !inspectionId) throw new Error('Workspace ou vistoria não seleccionados.');
+      const { data, error } = await (supabase as any).rpc('perito_create_inspection_area', {
+        _workspace_id: workspace.id, _inspection_id: inspectionId,
+        _name: areaName.trim(), _area_type: areaType,
+        _description: areaDescription.trim() || null, _parent_area_id: null,
+        _sort_order: (areasQuery.data?.length ?? 0),
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: async () => { await refresh(); setAreaName(''); setAreaDescription(''); toast.success('Zona registada.'); },
+    onError: (error: Error) => toast.error(error.message || 'Não foi possível criar a zona.'),
+  });
+
+  const createObservation = useMutation({
+    mutationFn: async () => {
+      if (!workspace?.id || !inspectionId) throw new Error('Workspace ou vistoria não seleccionados.');
+      const { data, error } = await (supabase as any).rpc('perito_create_observation', {
+        _workspace_id: workspace.id, _inspection_id: inspectionId,
+        _title: observationTitle.trim(), _description: observationDescription.trim(),
+        _area_id: observationArea === 'none' ? null : observationArea,
+        _anomaly_type: anomalyType.trim() || null, _severity: severity,
+        _observed_at: new Date().toISOString(),
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: async () => {
+      await refresh();
+      setObservationTitle(''); setObservationDescription(''); setObservationArea('none'); setAnomalyType(''); setSeverity('not_assessed');
+      toast.success('Observação registada.');
+    },
+    onError: (error: Error) => toast.error(error.message || 'Não foi possível registar a observação.'),
+  });
+
+  if (inspectionQuery.isLoading) return <QueryState loading skeletonRows={3}>{null}</QueryState>;
+  if (inspectionQuery.isError) return <p className="text-sm text-destructive">Não foi possível carregar a vistoria.</p>;
+  if (!inspectionQuery.data) return <div className="space-y-4"><p className="text-sm text-muted-foreground">Vistoria não encontrada neste processo e workspace.</p><Button asChild variant="outline"><Link to={`/perito/processo/${caseId}`}><ArrowLeft className="mr-2 h-4 w-4" />Voltar ao processo</Link></Button></div>;
+
+  const inspection = inspectionQuery.data;
+  const areaNameById = new Map((areasQuery.data ?? []).map((area) => [area.id, area.name]));
+
+  return (
+    <div className="space-y-6">
+      <Button asChild variant="ghost" size="sm" className="-ml-2"><Link to={`/perito/processo/${caseId}`}><ArrowLeft className="mr-2 h-4 w-4" />Processo</Link></Button>
+      <PageHeader title="Vistoria" description={inspection.scheduled_at ? `Agendada para ${new Date(inspection.scheduled_at).toLocaleString('pt-PT')}` : 'Registo de observação no local'} />
+      <div className="flex flex-wrap gap-2"><Badge variant="outline">{inspection.status}</Badge>{inspection.performed_at && <Badge variant="secondary">Realizada: {new Date(inspection.performed_at).toLocaleDateString('pt-PT')}</Badge>}</div>
+      {(inspection.methodology || inspection.limitations) && <Card><CardContent className="grid gap-3 py-4 sm:grid-cols-2">{inspection.methodology && <div><p className="text-xs text-muted-foreground">Metodologia</p><p className="text-sm">{inspection.methodology}</p></div>}{inspection.limitations && <div><p className="text-xs text-muted-foreground">Limitações</p><p className="text-sm">{inspection.limitations}</p></div>}</CardContent></Card>}
+
+      <section className="space-y-3">
+        <div className="flex items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">Zonas e divisões</h2><p className="text-sm text-muted-foreground">Organize a vistoria por espaços ou elementos observados.</p></div><Badge variant="outline">{areasQuery.data?.length ?? 0}</Badge></div>
+        {canWrite && <Card><CardHeader><CardTitle className="text-base">Adicionar zona</CardTitle></CardHeader><CardContent className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1"><label htmlFor="perito-area-name" className="text-sm font-medium">Nome</label><Input id="perito-area-name" value={areaName} onChange={(e) => setAreaName(e.target.value)} maxLength={160} placeholder="Ex.: Sala, fachada norte…" /></div>
+          <div className="space-y-1"><label className="text-sm font-medium">Tipo</label><Select value={areaType} onValueChange={setAreaType}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(areaLabels).map(([value,label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-1 sm:col-span-2"><label htmlFor="perito-area-description" className="text-sm font-medium">Descrição (opcional)</label><Textarea id="perito-area-description" value={areaDescription} onChange={(e) => setAreaDescription(e.target.value)} maxLength={3000} /></div>
+          <div className="sm:col-span-2"><Button onClick={() => createArea.mutate()} disabled={createArea.isPending || areaName.trim().length < 1}><Plus className="mr-2 h-4 w-4" />{createArea.isPending ? 'A guardar…' : 'Registar zona'}</Button></div>
+        </CardContent></Card>}
+        {areasQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> : areasQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as zonas.</p> : !areasQuery.data?.length ? <Card><CardContent className="py-7 text-center text-sm text-muted-foreground"><MapPin className="mx-auto mb-2 h-7 w-7" />Ainda não existem zonas registadas.</CardContent></Card> :
+          <div className="grid gap-2 sm:grid-cols-2">{areasQuery.data.map((area) => <Card key={area.id}><CardContent className="flex items-start gap-3 py-4"><MapPin className="mt-0.5 h-4 w-4 text-muted-foreground" /><div className="min-w-0"><p className="font-medium">{area.name}</p><p className="text-xs text-muted-foreground">{areaLabels[area.area_type] ?? area.area_type}</p>{area.description && <p className="mt-1 text-sm text-muted-foreground">{area.description}</p>}</div></CardContent></Card>)}</div>}
+      </section>
+
+      <section className="space-y-3">
+        <div className="flex items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">Observações</h2><p className="text-sm text-muted-foreground">Registe factos observáveis, sem confundir observação com hipótese ou conclusão.</p></div><Badge variant="outline">{observationsQuery.data?.length ?? 0}</Badge></div>
+        {canWrite && <Card><CardHeader><CardTitle className="text-base">Nova observação factual</CardTitle></CardHeader><CardContent className="space-y-3">
+          <div className="space-y-1"><label htmlFor="perito-observation-title" className="text-sm font-medium">Título</label><Input id="perito-observation-title" value={observationTitle} onChange={(e) => setObservationTitle(e.target.value)} maxLength={200} placeholder="Ex.: Mancha de humidade na parede" /></div>
+          <div className="space-y-1"><label htmlFor="perito-observation-description" className="text-sm font-medium">Descrição factual</label><Textarea id="perito-observation-description" value={observationDescription} onChange={(e) => setObservationDescription(e.target.value)} maxLength={5000} placeholder="Descreva apenas o que foi observado: localização, dimensão aparente, aspecto e condições." /></div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="space-y-1"><label className="text-sm font-medium">Zona</label><Select value={observationArea} onValueChange={setObservationArea}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Sem zona específica</SelectItem>{(areasQuery.data ?? []).map((area) => <SelectItem key={area.id} value={area.id}>{area.name}</SelectItem>)}</SelectContent></Select></div>
+            <div className="space-y-1"><label className="text-sm font-medium">Gravidade</label><Select value={severity} onValueChange={setSeverity}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(severityLabels).map(([value,label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select></div>
+            <div className="space-y-1"><label htmlFor="perito-anomaly-type" className="text-sm font-medium">Tipo (opcional)</label><Input id="perito-anomaly-type" value={anomalyType} onChange={(e) => setAnomalyType(e.target.value)} maxLength={120} placeholder="Ex.: Humidade" /></div>
+          </div>
+          <Button onClick={() => createObservation.mutate()} disabled={createObservation.isPending || observationTitle.trim().length < 2 || observationDescription.trim().length < 2}>{createObservation.isPending ? 'A registar…' : 'Registar observação'}</Button>
+        </CardContent></Card>}
+        {observationsQuery.isLoading ? <QueryState loading skeletonRows={3}>{null}</QueryState> : observationsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as observações.</p> : !observationsQuery.data?.length ? <Card><CardContent className="py-7 text-center text-sm text-muted-foreground"><ClipboardList className="mx-auto mb-2 h-7 w-7" />Ainda não existem observações.</CardContent></Card> :
+          <div className="space-y-3">{observationsQuery.data.map((item) => <Card key={item.id}><CardHeader className="pb-2"><div className="flex flex-wrap items-start justify-between gap-3"><div><CardTitle className="text-base">{item.title}</CardTitle><p className="mt-1 text-xs text-muted-foreground">{item.area_id ? areaNameById.get(item.area_id) ?? 'Zona' : 'Sem zona'} · {new Date(item.observed_at).toLocaleString('pt-PT')}</p></div><Badge variant="outline">{severityLabels[item.severity] ?? item.severity}</Badge></div></CardHeader><CardContent className="space-y-3"><p className="whitespace-pre-wrap text-sm">{item.description}</p>{item.anomaly_type && <p className="text-xs text-muted-foreground">Tipo registado: {item.anomaly_type}</p>}
+            <div className="space-y-2 border-t pt-3">
+              <div className="flex items-center gap-2 text-sm font-medium"><Paperclip className="h-4 w-4" />Evidências</div>
+              {(evidenceQuery.data ?? []).filter((evidence) => evidence.observation_id === item.id).map((evidence) => <a key={evidence.id} href={evidence.signedUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm text-primary underline-offset-4 hover:underline">{evidence.media_type === 'application/pdf' ? <FileText className="h-4 w-4" /> : <ImageIcon className="h-4 w-4" />}{evidence.caption || 'Abrir ficheiro'}<span className="text-xs text-muted-foreground">({evidence.media_type})</span></a>)}
+              <div className="space-y-2 border-t pt-3">
+                <p className="text-sm font-medium">Medições</p>
+                {(measurementsQuery.data ?? []).filter((entry) => entry.observation_id === item.id).map((entry) => <div key={entry.id} className="rounded-md bg-muted/50 p-2 text-sm"><p className="font-medium">{entry.metric}: {entry.measured_value} {entry.unit}</p><p className="text-xs text-muted-foreground">{[entry.method, entry.instrument && `Instrumento: ${entry.instrument}`, new Date(entry.measured_at).toLocaleString('pt-PT')].filter(Boolean).join(' · ')}</p></div>)}
+                {canWrite && <div className="space-y-2 rounded-md border p-3">
+                  <p className="text-xs font-medium">Adicionar medição</p>
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    <Input aria-label="Parâmetro medido" placeholder="Parâmetro (ex.: humidade)" value={measurementObservationId === item.id ? metric : ''} onChange={(e) => { setMeasurementObservationId(item.id); setMetric(e.target.value); }} />
+                    <Input aria-label="Valor medido" placeholder="Valor" inputMode="decimal" value={measurementObservationId === item.id ? measuredValue : ''} onChange={(e) => { setMeasurementObservationId(item.id); setMeasuredValue(e.target.value); }} />
+                    <Input aria-label="Unidade de medida" placeholder="Unidade (%, °C, mm…)" value={measurementObservationId === item.id ? measurementUnit : ''} onChange={(e) => { setMeasurementObservationId(item.id); setMeasurementUnit(e.target.value); }} />
+                    <Input aria-label="Método de medição" placeholder="Método (opcional)" value={measurementObservationId === item.id ? measurementMethod : ''} onChange={(e) => { setMeasurementObservationId(item.id); setMeasurementMethod(e.target.value); }} />
+                    <Input aria-label="Instrumento de medição" placeholder="Instrumento (opcional)" value={measurementObservationId === item.id ? measurementInstrument : ''} onChange={(e) => { setMeasurementObservationId(item.id); setMeasurementInstrument(e.target.value); }} />
+                    <Button size="sm" onClick={() => createMeasurement.mutate()} disabled={createMeasurement.isPending || measurementObservationId !== item.id || !metric.trim() || !measuredValue.trim() || !measurementUnit.trim()}>{createMeasurement.isPending ? 'A guardar…' : 'Registar medição'}</Button>
+                  </div>
+                </div>}
+              </div>
+              <div className="space-y-2 border-t pt-3">
+                <p className="text-sm font-medium">Análise técnica</p>
+                {(analysisQuery.data ?? []).filter((entry) => entry.observation_id === item.id).map((entry) => <div key={entry.id} className="rounded-md border p-3"><Badge variant="outline">{analysisLabels[entry.entry_type] ?? entry.entry_type}</Badge><p className="mt-2 whitespace-pre-wrap text-sm">{entry.content}</p>{entry.rationale && <p className="mt-2 text-xs text-muted-foreground">Fundamento: {entry.rationale}</p>}{entry.limitations && <p className="mt-1 text-xs text-muted-foreground">Limitações: {entry.limitations}</p>}</div>)}
+                {canWrite && <div className="space-y-2 rounded-md border p-3">
+                  <p className="text-xs font-medium">Adicionar registo técnico</p>
+                  <Select value={analysisObservationId === item.id ? analysisType : 'hypothesis'} onValueChange={(value) => { setAnalysisObservationId(item.id); setAnalysisType(value); }}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(analysisLabels).map(([value,label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select>
+                  <Textarea aria-label="Conteúdo técnico" placeholder="Registe a hipótese, análise, conclusão ou recomendação…" value={analysisObservationId === item.id ? analysisContent : ''} onChange={(e) => { setAnalysisObservationId(item.id); setAnalysisContent(e.target.value); }} maxLength={10000} />
+                  <Input aria-label="Fundamento" placeholder="Fundamento (opcional)" value={analysisObservationId === item.id ? analysisRationale : ''} onChange={(e) => { setAnalysisObservationId(item.id); setAnalysisRationale(e.target.value); }} maxLength={5000} />
+                  <Input aria-label="Limitações" placeholder="Limitações (opcional)" value={analysisObservationId === item.id ? analysisLimitations : ''} onChange={(e) => { setAnalysisObservationId(item.id); setAnalysisLimitations(e.target.value); }} maxLength={5000} />
+                  <Button size="sm" onClick={() => createAnalysisEntry.mutate()} disabled={createAnalysisEntry.isPending || analysisObservationId !== item.id || analysisContent.trim().length < 2}>{createAnalysisEntry.isPending ? 'A guardar…' : 'Guardar registo técnico'}</Button>
+                </div>}
+              </div>
+              {evidenceQuery.isError && <p className="text-xs text-destructive">Não foi possível carregar as evidências.</p>}
+              {canWrite && <div><label className="inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm hover:bg-muted"><Paperclip className="h-4 w-4" />{uploadingObservationId === item.id ? 'A carregar…' : 'Adicionar fotografia ou PDF'}<input type="file" className="sr-only" accept="image/jpeg,image/png,image/webp,application/pdf" disabled={uploadingObservationId !== null} onChange={(event) => { const file = event.target.files?.[0]; void uploadEvidence(item.id, file); event.currentTarget.value = ''; }} /></label><p className="mt-1 text-xs text-muted-foreground">JPEG, PNG, WebP ou PDF · máximo 10 MiB</p></div>}
+            </div>
+          </CardContent></Card>)}</div>}
+      </section>
+    </div>
+  );
+}

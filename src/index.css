@@ -264,3 +264,34 @@ All colors MUST be HSL.
   --sidebar-ring: 215 7% 62%;
 }
 
+
+/* Identidade visual inicial do FKT Perito — azul ardósia técnico. */
+.fkt-perito-theme {
+  --primary: 211 32% 32%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 22% 94%;
+  --secondary-foreground: 211 32% 25%;
+  --accent: 210 22% 94%;
+  --accent-foreground: 211 32% 25%;
+  --ring: 211 32% 32%;
+  --sidebar-primary: 211 32% 32%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 210 22% 89%;
+  --sidebar-accent-foreground: 211 32% 25%;
+  --sidebar-ring: 211 32% 32%;
+}
+
+.dark .fkt-perito-theme {
+  --primary: 211 32% 62%;
+  --primary-foreground: 211 35% 12%;
+  --secondary: 211 20% 19%;
+  --secondary-foreground: 210 22% 90%;
+  --accent: 211 20% 19%;
+  --accent-foreground: 210 22% 90%;
+  --ring: 211 32% 62%;
+  --sidebar-primary: 211 32% 62%;
+  --sidebar-primary-foreground: 211 35% 12%;
+  --sidebar-accent: 211 20% 23%;
+  --sidebar-accent-foreground: 210 22% 90%;
+  --sidebar-ring: 211 32% 62%;
+}

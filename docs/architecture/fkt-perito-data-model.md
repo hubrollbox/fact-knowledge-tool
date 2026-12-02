@@ -160,3 +160,182 @@ A Fase 3 instala um trigger `BEFORE UPDATE OR DELETE` em `perito_report_versions
 **Consequência intencional:** a eliminação em cascata de um workspace que contenha versões emitidas também será bloqueada. A retenção deve ser tratada por arquivo/desactivação e por um procedimento administrativo controlado, não por eliminação física automática.
 
 **Limites:** o trigger protege versões já emitidas; não substitui uma política completa de auditoria, assinatura digital, retenção legal ou controlo da emissão. A emissão continua sem RPC transaccional própria. O teste pgTAP verifica a existência da função, o evento `BEFORE ROW` para `UPDATE` e `DELETE`, a ausência de `SECURITY DEFINER`, a revogação de execução para `anon`/`authenticated` e o `search_path` fixo. Ainda não prova o bloqueio com uma versão emitida real. Migrações e testes não executados.
+
+
+## 12. Implementação — Fase 4: leitura por workspace (02/12/2026)
+
+Ficheiros na branch `feat/fkt-perito-workspace-rls`:
+- `supabase/migrations/20261202160000_fkt_perito_workspace_rls.sql`
+- `supabase/tests/fkt_perito_workspace_rls.test.sql`
+
+A primeira proposta desta fase concedia INSERT e UPDATE directamente às tabelas a owner/admin/editor. A revisão identificou que os predicados de workspace, por si só, não impediam a alteração de campos de autoria nem garantiam transições de estado seguras. Essa concessão foi retirada.
+
+**Contrato actual da fase:**
+- SELECT: qualquer membro autenticado do workspace, incluindo viewer, através de `private.workspace_can_read(workspace_id)`.
+- INSERT/UPDATE/DELETE: sem privilégios para `authenticated` e sem policies correspondentes.
+- anon: sem privilégios.
+- RLS: activa nas onze tabelas.
+- service_role: os privilégios existentes das migrações de fundação não são alterados.
+
+A escrita só será aberta através de operações server-side específicas, depois de definidas as regras de autoria, validação de campos, transições de estado e emissão transaccional de relatórios. Esta fase é deliberadamente de leitura.
+
+O teste pgTAP foi refeito para verificar os grants mínimos, as onze policies SELECT, ausência de policies de escrita, isolamento entre dois workspaces e bloqueio de INSERT/UPDATE para owner, admin, editor e viewer.
+
+**Validação pendente:** executar a suite completa numa base local limpa com Supabase CLI. Esta PR não foi aplicada à base remota e não activa o módulo Perito.
+
+
+## 13. Implementação — Fase 5: RPCs de criação controlada (02/12/2026)
+
+Ficheiros adicionais na PR #389:
+- `supabase/migrations/20261202170000_fkt_perito_creation_rpcs.sql`
+- `supabase/tests/fkt_perito_creation_rpcs.test.sql`
+
+Foram preparadas três operações:
+- `public.perito_create_case`: cria um processo em estado `draft`;
+- `public.perito_create_property`: cria um imóvel;
+- `public.perito_link_case_property`: associa um imóvel a um processo no mesmo workspace.
+
+As funções públicas são wrappers `SECURITY INVOKER`. A lógica interna fica no schema `private`, com `SECURITY DEFINER`, `search_path` vazio e validação explícita de `auth.uid()`, `private.workspace_can_write(workspace_id)` e módulo `perito` activo. Os campos de autoria e timestamps são sempre definidos no servidor. Os utilizadores autenticados continuam sem privilégios directos de INSERT nas tabelas.
+
+**Bloqueio intencional:** a migração actual do Core ainda não aceita o slug `perito` em `workspace_modules`, e a política de activação não o disponibiliza. Por isso, as RPCs existem mas recusam todas as operações até o módulo ser activado por um mecanismo autorizado. Esta fase não altera a constraint nem abre a activação.
+
+O teste pgTAP verifica a existência das RPCs, o modelo de privilégios, o `search_path`, a recusa de utilizadores fora do workspace e a recusa de criação/associação enquanto o módulo está inactivo.
+
+**Validação pendente:** executar as migrações e a suite completa em Supabase local. Não foram executadas nem aplicadas remotamente.
+
+
+## 14. Implementação — Fase 6: activação exclusiva pelo Administrador Global (02/12/2026)
+
+Ficheiros adicionais:
+- `supabase/migrations/20261202180000_fkt_perito_global_admin_activation.sql`
+- `supabase/tests/fkt_perito_global_admin_activation.test.sql`
+- actualização de `src/pages/admin/GlobalAdminConsole.tsx`
+
+A constraint de `workspace_modules.module_slug` passa a aceitar `perito`. Isto **não** dá capacidade de activação aos proprietários, administradores ou editores dos workspaces: as políticas existentes de activação comum continuam restritas aos módulos já autorizados.
+
+A activação é feita apenas por `public.fkt_global_admin_activate_perito(workspace_id, note)`. O wrapper é `SECURITY INVOKER`; a operação privada verifica `auth.uid()` e `private.is_fkt_global_admin()`, regista o utilizador que activou, cria o registo de onboarding e escreve um evento numa tabela de auditoria própria. Uma segunda activação é recusada.
+
+A Consola de Administração Global passa a apresentar os workspaces, o estado de activação e o botão de activação, com confirmação explícita. A lista e a operação são servidas por RPCs exclusivas do Administrador Global; não dependem de o administrador ser membro dos workspaces.
+
+O teste pgTAP cobre a constraint, os privilégios, a recusa de utilizador normal, a activação por Administrador Global, o registo de auditoria e a rejeição de activação duplicada.
+
+**Limite importante:** activar o módulo no workspace não significa que o FKT Perito esteja funcional ou pronto para clientes. A experiência continua em preparação, sem rotas operacionais nem emissão de relatórios. Migrações e testes ainda não foram executados; não foi alterada a base remota.
+
+
+## 15. Implementação — Fase 7: fluxo de vistoria, zonas e observações (02/12/2026)
+
+Ficheiros adicionais:
+- `supabase/migrations/20261202190000_fkt_perito_inspection_workflow_rpcs.sql`
+- `supabase/tests/fkt_perito_inspection_workflow_rpcs.test.sql`
+
+Foram preparadas três operações de escrita controlada:
+- `public.perito_create_inspection`: abre uma vistoria num processo do mesmo workspace;
+- `public.perito_create_inspection_area`: regista uma zona, divisão ou elemento dentro da vistoria, admitindo hierarquia de áreas;
+- `public.perito_create_observation`: regista uma observação factual, com título, descrição, tipo de anomalia, gravidade e data de observação.
+
+Todas as operações verificam a sessão, a permissão de escrita no workspace e a activação do FKT Perito. Validam também que processo, vistoria e zona pertencem ao mesmo workspace e, quando aplicável, à mesma vistoria. A autoria e as datas de criação são definidas no servidor.
+
+A fase não permite ainda carregar fotografias/documentos, registar medições, editar ou apagar observações, concluir vistorias ou emitir relatórios. Essas operações exigem regras próprias de Storage, integridade e histórico.
+
+Foram acrescentados testes pgTAP para a existência das RPCs, SECURITY INVOKER/DEFINER, privilégios, search_path, ausência de escrita directa e bloqueio enquanto o módulo está inactivo.
+
+**Validação pendente:** os testes ainda não foram executados numa base local limpa. Nenhuma migração foi aplicada à base remota.
+
+
+## 16. Interface inicial — Fase 8 (02/12/2026)
+
+Foram acrescentadas as primeiras páginas operacionais, ainda dependentes da aplicação prévia das migrações e da activação autorizada do módulo no workspace:
+- `/perito`: lista de processos, pesquisa por referência/título/âmbito e criação através de `perito_create_case`;
+- `/perito/processo/:id`: detalhe do processo e listagem de vistorias, com criação através de `perito_create_inspection`;
+- navegação principal do FKT Perito no `AppLayout`;
+- identidade cromática inicial do módulo.
+
+As páginas estão protegidas por `ProtectedRoute module="perito"`, consultam apenas o workspace seleccionado e usam as RPCs de escrita controlada. A interface não permite escrita directa nas tabelas.
+
+**Limitações desta fase:** ainda não há edição do processo, associação de imóvel, gestão de intervenientes, detalhe de vistoria, zonas, observações, fotografias, medições ou relatórios. As vistorias aparecem como registos sem navegação para detalhe. O módulo mantém-se em preparação.
+
+**Validação pendente:** não foi possível executar build, lint ou testes de browser neste ambiente. A existência dos ficheiros e das rotas foi confirmada na branch; não equivale a validação de compilação. Nenhuma migração remota ou activação foi efectuada.
+
+
+## 17. Interface de vistoria — Fase 9 (02/12/2026)
+
+Foi acrescentada a página `/perito/processo/:id/vistoria/:inspectionId`, protegida pelo módulo Perito e limitada ao workspace activo. A partir do detalhe do processo, cada vistoria abre esta página.
+
+Capacidades incluídas:
+- consulta dos dados da vistoria;
+- listagem e registo de zonas/divisões/elementos;
+- listagem e registo de observações factuais;
+- associação opcional da observação a uma zona da mesma vistoria;
+- classificação da gravidade e registo opcional do tipo de anomalia;
+- separação explícita entre observação factual e análise/conclusão.
+
+As escritas usam exclusivamente as RPCs `perito_create_inspection_area` e `perito_create_observation`; a leitura usa as policies SELECT por workspace. Não foram criadas permissões directas de escrita nas tabelas.
+
+**Limitações:** não há ainda edição/remoção, hierarquia de zonas na interface, anexos/fotografias, medições, análise técnica, transições de estado da vistoria ou relatório. Os registos são apresentados como factos introduzidos pelo utilizador, não como conclusões periciais.
+
+**Validação pendente:** build, lint, testes pgTAP e testes de browser não executados. Não houve migração remota nem activação do módulo.
+
+
+## 18. Evidências privadas — Fase 10 (02/12/2026)
+
+A Fase 10 prepara armazenamento privado de fotografias e documentos associados a observações.
+
+- Bucket `fkt-perito-evidence`, privado, limite de 10 MiB e MIME declarados permitidos: JPEG, PNG, WebP e PDF.
+- Caminho obrigatório: `workspace_id/observation_id/nome-unico.ext`.
+- Upload permitido apenas a membros com escrita no workspace, com módulo Perito activo e observação pertencente ao mesmo workspace.
+- Leitura Storage limitada a membros do workspace e a objectos já registados em `perito_evidence`.
+- Sem políticas de UPDATE ou DELETE dos objectos; não há substituição nem eliminação de evidência nesta fase.
+- Registo de metadados exclusivamente por `perito_register_evidence`, que confirma a existência do objecto, a observação, o workspace, o bucket e o tipo declarado. A autoria é obtida no servidor.
+- A interface permite carregar JPEG/PNG/WebP/PDF até 10 MiB, calcula SHA-256 no cliente, regista metadados e disponibiliza ligações assinadas de curta duração.
+
+**Limites e riscos residuais:** o MIME é validado pelo valor declarado no upload e pelas regras do bucket; não existe ainda análise do conteúdo binário/antimalware. Se o upload terminar mas o registo RPC falhar, pode ficar um objecto órfão privado, sem ligação visível na aplicação; é necessária rotina administrativa de reconciliação/limpeza antes de produção. Não existe eliminação, substituição ou rotação de evidências.
+
+**Validação pendente:** teste pgTAP criado para bucket, MIME, limite, grants, RPC, políticas Storage e estrutura do caminho. Ainda não foi executado; build/lint/browser tests também pendentes. A migração não foi aplicada à base remota e o módulo não foi activado.
+
+
+## 19. Medições e análise técnica — Fase 11 (02/12/2026)
+
+A Fase 11 acrescenta registos técnicos ligados a uma observação concreta.
+
+**Medições**
+- Parâmetro medido, valor numérico e unidade.
+- Método e instrumento opcionais.
+- Data/hora da medição.
+- Autoria definida no servidor.
+
+**Análise técnica**
+- Tipos separados: hipótese, análise, conclusão e recomendação.
+- Conteúdo obrigatório, fundamento e limitações opcionais.
+- Autoria definida no servidor.
+- Cada registo fica ligado à observação no mesmo workspace.
+
+As operações são realizadas por RPCs públicas `SECURITY INVOKER` e funções privadas `SECURITY DEFINER`, com `search_path` vazio, validação de escrita no workspace, módulo activo e pertença da observação. Não há INSERT directo para authenticated.
+
+A interface da vistoria permite consultar e criar medições e registos de análise por observação.
+
+**Limitações:** não há catálogo normalizado de parâmetros/unidades, calibração de instrumentos, validação de intervalos de referência, edição/remoção ou assinatura técnica. A aplicação não valida se o método ou instrumento é adequado ao ensaio. Hipóteses e conclusões continuam a ser declarações do técnico, não inferências automáticas do sistema.
+
+**Validação pendente:** teste pgTAP criado para existência das RPCs, privilégios, SECURITY DEFINER/INVOKER, search_path e restrições de escrita directa. Testes não executados; build/lint/browser tests também pendentes. Sem migração remota, deploy ou activação.
+
+
+## 20. Imóveis e intervenientes do processo — Fase 12 (02/12/2026)
+
+A página de detalhe do processo passa a apresentar os imóveis associados e os intervenientes identificados.
+
+**Imóveis**
+- Reutiliza `perito_properties` e `perito_case_properties` da fundação.
+- Permite associar um imóvel já registado no workspace.
+- Permite criar um imóvel e associá-lo ao processo numa única RPC/transacção.
+- O primeiro imóvel associado é marcado como principal quando ainda não existe outro principal.
+- As relações mantêm chaves compostas com `workspace_id`.
+
+**Intervenientes**
+- Nova tabela `perito_case_participants`, ligada ao processo e ao workspace.
+- Guarda nome/denominação, qualidade no processo, organização, email, telefone e notas opcionais.
+- Os intervenientes são registos de contexto do processo; não são utilizadores, membros nem permissões de acesso à plataforma.
+- SELECT limitado a membros do workspace; sem INSERT/UPDATE/DELETE directos.
+- Criação por RPC controlada, com verificação de sessão, escrita no workspace, módulo activo e processo no mesmo workspace. A autoria é definida no servidor.
+
+**Minimização de dados:** email e telefone são opcionais. Não devem ser recolhidos dados pessoais que não sejam necessários ao processo. A fase ainda não define prazos de conservação, direitos de acesso/correcção ou eliminação; esses aspectos exigem política de retenção e auditoria antes de produção.
+
+**Validação pendente:** teste pgTAP cobre RLS, privilégios, policy workspace, RPC de intervenientes e RPC atómica de imóvel. Não executado. Build, lint e testes de browser também pendentes. Sem migração remota, deploy ou activação.

@@ -76,6 +76,9 @@ import InspectTraceability from "./modules/inspect/pages/InspectTraceability";
 import InspectReceiving from "./modules/inspect/pages/InspectReceiving";
 import InspectLotTransformation from "./modules/inspect/pages/InspectLotTransformation";
 import { FormTemplatesPage, FormTemplatesListPage } from "./modules/obras/pages/FormTemplates";
+import { PeritoDashboard } from "./modules/perito/pages/PeritoDashboard";
+import { PeritoCaseDetail } from "./modules/perito/pages/PeritoCaseDetail";
+import { PeritoInspectionDetail } from "./modules/perito/pages/PeritoInspectionDetail";
 
 const queryClient = new QueryClient();
 
@@ -125,6 +128,9 @@ const App = () => (
             <Route path="/canil/animal/novo" element={<ProtectedRoute module="canil"><AppLayout><NovoAnimal /></AppLayout></ProtectedRoute>} />
             <Route path="/canil/animal/:id" element={<ProtectedRoute module="canil"><AppLayout><AnimalDetail /></AppLayout></ProtectedRoute>} />
             <Route path="/canil/reserva/nova" element={<ProtectedRoute module="canil"><AppLayout><NovaReserva /></AppLayout></ProtectedRoute>} />
+            <Route path="/perito" element={<ProtectedRoute module="perito"><AppLayout><PeritoDashboard /></AppLayout></ProtectedRoute>} />
+            <Route path="/perito/processo/:id" element={<ProtectedRoute module="perito"><AppLayout><PeritoCaseDetail /></AppLayout></ProtectedRoute>} />
+            <Route path="/perito/processo/:id/vistoria/:inspectionId" element={<ProtectedRoute module="perito"><AppLayout><PeritoInspectionDetail /></AppLayout></ProtectedRoute>} />
             <Route path="/dev" element={<ProtectedRoute module="dev"><AppLayout><DevDashboard /></AppLayout></ProtectedRoute>} />
             <Route path="/dev/projecto/novo" element={<ProtectedRoute module="dev"><AppLayout><NovoProjecto /></AppLayout></ProtectedRoute>} />
             <Route path="/dev/projecto/:id" element={<ProtectedRoute module="dev"><AppLayout><ProjectoDetail /></AppLayout></ProtectedRoute>} />
