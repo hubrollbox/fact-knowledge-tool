@@ -1264,13 +1264,13 @@ SELECT throws_ok(
  $q$UPDATE public.inspect_audit_measurements
     SET numeric_value=99
     WHERE id=current_setting('test.audit_measurement')::uuid$q$,
- 'P0001',NULL,'Medição existente não pode ser alterada'
+ '42501',NULL,'Medição existente não pode ser alterada'
 );
 SELECT throws_ok(
  $q$UPDATE public.inspect_audit_internal_notes
     SET note='Texto alterado'
     WHERE id=current_setting('test.audit_internal_note')::uuid$q$,
- 'P0001',NULL,'Nota interna existente não pode ser alterada'
+ '42501',NULL,'Nota interna existente não pode ser alterada'
 );
 RESET ROLE;
 
