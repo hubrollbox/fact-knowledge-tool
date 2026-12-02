@@ -1063,10 +1063,24 @@ UPDATE public.inspect_audits
 SET status='in_progress',started_at=clock_timestamp(),completed_at=NULL,submitted_at=NULL,closed_at=NULL
 WHERE id=current_setting('test.audit_a')::uuid;
 ALTER TABLE public.inspect_audits ENABLE TRIGGER inspect_audits_identity_guard;
+-- The earlier assignment lifecycle tests revoke the original auditor assignment.
+-- Reassign the editor after the audit enters execution so this fixture tests an active assignment.
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT set_config(
+ 'test.audit_assignment_results',
+ public.inspect_assign_audit_role(
+  current_setting('test.audit_a')::uuid,
+  'c5200000-0000-4000-8000-000000000003',
+  'auditor'
+ )::text,
+ true
+);
+RESET ROLE;
 SELECT set_config('test.audit_criterion',
  (SELECT id::text FROM public.inspect_audit_criteria
   WHERE template_version_id=current_setting('test.audit_version')::uuid AND code='C1'),true);
-RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000003',true);
