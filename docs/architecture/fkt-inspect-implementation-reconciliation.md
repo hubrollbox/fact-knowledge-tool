@@ -146,24 +146,42 @@ Por isso, a frase anterior «não existe bucket Inspect» fica substituída: o b
 
 
 
-## 9. Atribuições, evidências e grants externos — 01/12/2026
+## 9. Fundação de auditorias, evidências e grants externos — 02/12/2026
 
-Estado do repositório após integração das PRs #358–#361:
+Estado do repositório após integração das PRs #358–#361 e da correcção de testes #364:
 
-- #358: identidade da auditoria e integridade referencial.
+- #358: modelos versionados, identidade da auditoria e integridade referencial.
 - #359: atribuições internas, papéis auditor/reviewer/observer e histórico.
-- #360: evidências de auditoria e política de objecto no bucket privado existente.
+- #360: evidências de auditoria, metadados e política de objecto no bucket privado existente.
 - #361: convites externos, grants por auditoria, permissões e eventos.
+- #364: corrige a fixture do segundo cliente; a expectativa de visibilidade owner/admin passou de 3 para 4.
 
-Validação local/CI:
-- reconstrução integral das migrações: sucesso;
-- CI de aplicação: sucesso;
-- type-check das Edge Functions: sucesso na PR #360;
-- suite pgTAP de auditoria/atribuições/evidências/grants/isolamento por cliente: 103 asserções; base anterior passou na PR #361 e a extensão está em validação na PR #363.
+Validação em `main`:
+- reconstrução integral das migrações e CI: sucesso;
+- Supabase Database Tests: sucesso;
+- suite pgTAP de auditoria/atribuições/evidências/grants/isolamento por cliente: 103 asserções aprovadas;
+- PR #363 encerrada sem merge por estar desfasada; a sua documentação/teste já estavam reconciliados na `main`.
 
-Limites confirmados:
-- nenhuma destas migrações foi aplicada à Supabase remota;
-- a Edge Function de upload foi alterada no repositório, mas não foi publicada;
-- o token de convite é gerado no servidor e devolvido uma vez; não existe ainda envio automático de email;
-- o helper de grants não substitui a validação de publicação do recurso;
-- resultados, submissões/snapshots, relatórios, NC/acções correctivas e rotas externas permanecem nas issues funcionais dependentes.
+### Migrações preparadas, mas ainda não aplicadas na Supabase remota
+
+As seis migrações abaixo existem na `main`, foram testadas em CI, mas não constam do histórico remoto:
+
+- `20261201190000_fkt_inspect_audit_template_schema.sql`
+- `20261201213000_fkt_inspect_audit_template_owner_admin_lifecycle.sql`
+- `20261201223000_fkt_inspect_audit_record_foundation.sql`
+- `20261201230000_fkt_inspect_audit_assignment_foundation.sql`
+- `20261201233000_fkt_inspect_audit_evidence_storage.sql`
+- `20261201235900_fkt_inspect_external_access_grants.sql`
+
+A consulta read-only à Supabase confirma que estas seis versões não estão registadas e que não existem ainda as tabelas de auditoria, atribuições, evidências de auditoria ou grants. O bucket privado `inspect-evidencias` já existe, mas só está ligado aos registos operacionais através de `inspect_record_evidence`. A migração de evidências de auditoria reutiliza esse bucket; não cria um segundo bucket.
+
+### Limites que permanecem
+
+- A implementação das seis migrações é código local/CI; não equivale a publicação em produção.
+- O serviço operacional de evidências está publicado; o domínio de evidências de auditoria ainda não.
+- Os grants são apenas o mecanismo de autorização. Não substituem a projecção de dados publicados nem a rota externa «Partilhado comigo».
+- Resultados/medições da auditoria, notas internas, submissões/snapshots, relatórios/adendas, findings, acções correctivas, respostas externas e verificações de eficácia ainda não estão implementados nas migrações.
+- Não foi demonstrado upload/download de evidências de auditoria com sessões reais.
+- A validação profissional do catálogo de critérios continua dependente de #159; não publicar critérios como legalmente validados antes dessa revisão.
+
+**Estado:** a fundação estrutural de templates, identidade, atribuições, evidências e grants está preparada e testada em CI, mas a aprovação final do modelo transversal, os domínios funcionais dependentes e a publicação remota permanecem pendentes. Não foi feita qualquer escrita na Supabase nesta reconciliação.
