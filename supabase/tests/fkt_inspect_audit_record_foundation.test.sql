@@ -1073,7 +1073,10 @@ SELECT set_config(
  public.inspect_assign_audit_role(
   current_setting('test.audit_a')::uuid,
   'c5200000-0000-4000-8000-000000000003',
-  'auditor'
+  'auditor',
+  now(),
+  NULL,
+  'Atribuição de ensaio para validar resultados por critério'
  )::text,
  true
 );
