@@ -287,6 +287,7 @@ function AuditWorkspace() {
   const myAssignments=assignments.filter((a:Row)=>a.user_id===user?.id&&a.status==='active');
   const isAuditor=myAssignments.some((a:Row)=>a.assignment_role==='auditor');
   const isReviewer=myAssignments.some((a:Row)=>a.assignment_role==='reviewer');
+  const canReadEvidence=myAssignments.some((a:Row)=>['auditor','reviewer','observer'].includes(a.assignment_role));
   const canEdit=isAuditor&&['in_progress','changes_requested'].includes(audit.status);
   const groups=criteria.reduce((acc:Record<string,Row[]>,c:Row)=>{const key=c.inspect_audit_sections?.title??'Critérios';(acc[key]??=[]).push(c);return acc;},{});
   return <div className="mx-auto w-full max-w-5xl space-y-5 p-4 md:p-6">
@@ -310,7 +311,7 @@ function AuditWorkspace() {
         <p className="text-xs text-muted-foreground">O ficheiro fica num bucket privado. O registo é associado à auditoria através de uma função autorizada no servidor.</p>
         <Button type="submit" disabled={busy||!evidenceFile}><Paperclip className="mr-2 h-4 w-4"/>Anexar evidência</Button>
       </form>}
-      {evidenceQuery.isLoading?<Loader2 className="h-5 w-5 animate-spin"/>:(evidenceQuery.data??[]).map((e:Row)=><div key={e.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3"><div className="flex min-w-0 items-center gap-2"><FileText className="h-4 w-4 shrink-0 text-muted-foreground"/><div className="min-w-0"><p className="truncate text-sm font-medium">{e.original_name}</p><p className="text-xs text-muted-foreground">{e.evidence_kind==='document'?'Documento':'Imagem'} · {(e.size_bytes/1024/1024).toFixed(2)} MB · {new Date(e.uploaded_at).toLocaleString('pt-PT')}</p></div></div><Button size="sm" variant="outline" onClick={()=>void openEvidence(e)}><Download className="mr-2 h-4 w-4"/>Abrir</Button></div>))}
+      {evidenceQuery.isLoading?<Loader2 className="h-5 w-5 animate-spin"/>:(evidenceQuery.data??[]).map((e:Row)=><div key={e.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3"><div className="flex min-w-0 items-center gap-2"><FileText className="h-4 w-4 shrink-0 text-muted-foreground"/><div className="min-w-0"><p className="truncate text-sm font-medium">{e.original_name}</p><p className="text-xs text-muted-foreground">{e.evidence_kind==='document'?'Documento':'Imagem'} · {(e.size_bytes/1024/1024).toFixed(2)} MB · {new Date(e.uploaded_at).toLocaleString('pt-PT')}</p></div></div>{canReadEvidence?<Button size="sm" variant="outline" onClick={()=>void openEvidence(e)}><Download className="mr-2 h-4 w-4"/>Descarregar</Button>:<span className="text-xs text-muted-foreground">Metadados apenas</span>}</div>))}
       {evidenceQuery.isError&&<p className="text-sm text-destructive">Não foi possível carregar as evidências.</p>}
       {(evidenceQuery.data??[]).length===0&&!evidenceQuery.isLoading&&!evidenceQuery.isError&&<p className="text-sm text-muted-foreground">Ainda não existem evidências anexadas.</p>}
     </CardContent></Card>
