@@ -80,7 +80,7 @@ SELECT lives_ok(
  'Test case fixture is visible to workspace owner'
 );
 SELECT is(
- public.perito_create_report('b6700000-0000-4000-8000-000000000001','c6700000-0000-4000-8000-000000000001','Relatório técnico'),
+ public.perito_create_report('b6700000-0000-4000-8000-000000000001',(SELECT id FROM public.perito_cases WHERE reference='REPORT-001' AND workspace_id='b6700000-0000-4000-8000-000000000001'),'Relatório técnico'),
  (SELECT id FROM public.perito_reports WHERE title='Relatório técnico' AND workspace_id='b6700000-0000-4000-8000-000000000001'),
  'Report is created inside the authorised workspace'
 );
@@ -121,8 +121,9 @@ SELECT is(
  'issued',
  'Report status follows issued version'
 );
+RESET ROLE;
 SELECT throws_ok(
- $$UPDATE public.perito_report_versions SET content_snapshot='{"alterado":true}'::jsonb
+ $UPDATE public.perito_report_versions SET content_snapshot='{"alterado":true}'::jsonb
    WHERE version_number=1 AND report_id=(SELECT id FROM public.perito_reports WHERE title='Relatório técnico' AND workspace_id='b6700000-0000-4000-8000-000000000001')$$,
  '55000','Issued Perito report versions are immutable',
  'Issued snapshot cannot be edited'
