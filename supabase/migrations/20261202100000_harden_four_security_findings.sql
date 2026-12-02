@@ -103,7 +103,7 @@ AS $function$
       SELECT 1
       FROM public.workspaces w
       WHERE w.modulo = 'obras'
-        AND public.workspace_can_read(w.id, auth.uid())
+        AND private.workspace_can_read(w.id)
     );
 $function$;
 
