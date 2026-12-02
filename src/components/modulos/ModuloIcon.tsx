@@ -1,5 +1,5 @@
 import {
-  Scale, Dog, Code, FolderKanban, Clock, FileText, GitBranch, Users, Printer,
+  Scale, Dog, Code, FolderKanban, Clock, FileText, GitBranch, Users, Printer, ClipboardSearch, ClipboardSearch,
   CalendarDays, Heart, BedDouble, Syringe, FolderGit2, GitPullRequest,
   BookOpen, ListChecks, BarChart3, HardHat, Building2, ClipboardList, Camera,
   ClipboardCheck, ShieldCheck, Thermometer, SprayCan, PackageCheck, CalendarClock,
