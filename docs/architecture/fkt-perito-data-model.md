@@ -255,3 +255,22 @@ As páginas estão protegidas por `ProtectedRoute module="perito"`, consultam ap
 **Limitações desta fase:** ainda não há edição do processo, associação de imóvel, gestão de intervenientes, detalhe de vistoria, zonas, observações, fotografias, medições ou relatórios. As vistorias aparecem como registos sem navegação para detalhe. O módulo mantém-se em preparação.
 
 **Validação pendente:** não foi possível executar build, lint ou testes de browser neste ambiente. A existência dos ficheiros e das rotas foi confirmada na branch; não equivale a validação de compilação. Nenhuma migração remota ou activação foi efectuada.
+
+
+## 17. Interface de vistoria — Fase 9 (02/12/2026)
+
+Foi acrescentada a página `/perito/processo/:id/vistoria/:inspectionId`, protegida pelo módulo Perito e limitada ao workspace activo. A partir do detalhe do processo, cada vistoria abre esta página.
+
+Capacidades incluídas:
+- consulta dos dados da vistoria;
+- listagem e registo de zonas/divisões/elementos;
+- listagem e registo de observações factuais;
+- associação opcional da observação a uma zona da mesma vistoria;
+- classificação da gravidade e registo opcional do tipo de anomalia;
+- separação explícita entre observação factual e análise/conclusão.
+
+As escritas usam exclusivamente as RPCs `perito_create_inspection_area` e `perito_create_observation`; a leitura usa as policies SELECT por workspace. Não foram criadas permissões directas de escrita nas tabelas.
+
+**Limitações:** não há ainda edição/remoção, hierarquia de zonas na interface, anexos/fotografias, medições, análise técnica, transições de estado da vistoria ou relatório. Os registos são apresentados como factos introduzidos pelo utilizador, não como conclusões periciais.
+
+**Validação pendente:** build, lint, testes pgTAP e testes de browser não executados. Não houve migração remota nem activação do módulo.
