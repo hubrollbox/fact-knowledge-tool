@@ -1059,7 +1059,8 @@ WHERE id=current_setting('test.audit_org_a')::uuid;
 UPDATE public.inspect_establishments SET status='active'
 WHERE id='c5600000-0000-4000-8000-000000000001';
 ALTER TABLE public.inspect_audits DISABLE TRIGGER inspect_audits_identity_guard;
-UPDATE public.inspect_audits SET status='in_progress',started_at=clock_timestamp()
+UPDATE public.inspect_audits
+SET status='in_progress',started_at=clock_timestamp(),completed_at=NULL,submitted_at=NULL,closed_at=NULL
 WHERE id=current_setting('test.audit_a')::uuid;
 ALTER TABLE public.inspect_audits ENABLE TRIGGER inspect_audits_identity_guard;
 SELECT set_config('test.audit_criterion',
