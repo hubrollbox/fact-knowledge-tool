@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useRef, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppLayout } from '@/components/layout/AppLayout';
@@ -176,7 +176,7 @@ function AuditWorkspace() {
       navigate('/inspect/auditorias/'+data.id);
     },'Auditoria criada');
   };
-  const persistResult = async (criterion:Row) => {
+  const persistResult = useCallback(async (criterion:Row) => {
     const value=editingRef.current[criterion.id];
     if(!value || savingResultsRef.current.has(criterion.id)) return;
     savingResultsRef.current.add(criterion.id);
@@ -201,7 +201,7 @@ function AuditWorkspace() {
     } finally {
       savingResultsRef.current.delete(criterion.id);
     }
-  };
+  },[resultsQuery.data,queryClient,auditId,audit?.id,audit?.inspect_organisation_id,audit?.template_version_id]);
   useEffect(() => {
     const ids=Object.keys(dirtyResults);
     if(ids.length===0 || !audit) return;
@@ -209,7 +209,7 @@ function AuditWorkspace() {
       ids.forEach(id=>{const criterion=(criteriaQuery.data??[]).find((item:Row)=>item.id===id);if(criterion) void persistResult(criterion);});
     },700);
     return ()=>window.clearTimeout(timer);
-  },[dirtyResults,editing,criteriaQuery.data,audit?.id]);
+  },[dirtyResults,editing,criteriaQuery.data,audit?.id,persistResult]);
   const transition = (target:string) => void run(async()=>{
     const {error}=await db.rpc('inspect_transition_audit',{_audit_id:auditId,_target_status:target,_reason:reason.trim()||null});
     if(error)throw error;
