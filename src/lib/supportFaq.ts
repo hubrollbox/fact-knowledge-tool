@@ -23,7 +23,7 @@ export function filterKnowledgeFaqs<T extends KnowledgeFaqRecord>(
     module?: string | 'all';
     category?: string | 'all';
     query?: string;
-    moduleLabel?: (module: string) => string;
+    moduleLabel?: (module: T['module']) => string;
   } = {},
 ): T[] {
   const { module = 'all', category = 'all', query = '', moduleLabel = (value) => value } = options;
