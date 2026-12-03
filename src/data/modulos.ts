@@ -181,9 +181,9 @@ export const modulos: Modulo[] = [
       { icone: 'ClipboardList', titulo: 'Auditorias estruturadas', descricao: 'Preparação e execução de auditorias com âmbito, estabelecimento e responsável identificados.' },
       { icone: 'ListChecks', titulo: 'Critérios e resultados', descricao: 'Avaliação por critério, com estados justificados e distinção entre observação e conclusão.' },
       { icone: 'Camera', titulo: 'Evidências', descricao: 'Associação de fotografias, documentos, observações e medições aos critérios avaliados.' },
-      { icone: 'ShieldAlert', titulo: 'Não conformidades', descricao: 'Registo de situações identificadas e ligação às evidências e decisões correspondentes.' },
+      { icone: 'AlertTriangle', titulo: 'Não conformidades', descricao: 'Registo de situações identificadas e ligação às evidências e decisões correspondentes.' },
       { icone: 'ClipboardCheck', titulo: 'Acções correctivas', descricao: 'Atribuição de responsáveis e prazos, submissão de medidas e verificação posterior.' },
-      { icone: 'History', titulo: 'Relatórios e histórico', descricao: 'Preservação do percurso da auditoria, das evidências e das decisões.' },
+      { icone: 'Clock', titulo: 'Relatórios e histórico', descricao: 'Preservação do percurso da auditoria, das evidências e das decisões.' },
     ],
     fluxo: [
       { titulo: 'Prepara a auditoria', descricao: 'Define o cliente, o estabelecimento, o âmbito e o responsável pela avaliação.' },
