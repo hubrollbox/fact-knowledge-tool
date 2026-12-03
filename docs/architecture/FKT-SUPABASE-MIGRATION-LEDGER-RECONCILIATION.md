@@ -86,3 +86,104 @@ A fundação F1 continua a exigir:
 - testes pgTAP para isolamento, permissões, Storage e integridade referencial.
 
 **Estado:** bloqueio de processo identificado; produção intacta. Esta auditoria não prova que todas as migrações remotas e locais são equivalentes. É necessária reconciliação baseada em conteúdo antes de retomar DDL.
+
+## Matriz integral — nomes lógicos coincidentes com versão divergente
+
+A tabela seguinte lista os pares obtidos por coincidência exacta do nome lógico do ficheiro com o campo `name` do histórico Supabase. É uma correspondência nominal para investigação, não prova de igualdade do SQL aplicado.
+
+| Ficheiro no GitHub | Versão remota | Nome lógico |
+|---|---|---|
+| `20261128133000_fkt_lex_conclusion_lifecycle_faq.sql` | `20261201092446` | `fkt_lex_conclusion_lifecycle_faq` |
+| `20261128192138_fkt_inspect_haccp_support_faq_refresh.sql` | `20261128192322` | `fkt_inspect_haccp_support_faq_refresh` |
+| `20261129011103_countdown_events_workspace_scope.sql` | `20261130191017` | `countdown_events_workspace_scope` |
+| `20261129020000_fkt_global_admin_console.sql` | `20261201092206` | `fkt_global_admin_console` |
+| `20261129030000_fkt_global_admin_read_only_overview.sql` | `20261201092220` | `fkt_global_admin_read_only_overview` |
+| `20261129120000_fkt_inspect_daily_monitoring.sql` | `20261201092231` | `fkt_inspect_daily_monitoring` |
+| `20261129130000_fkt_inspect_cleaning_hygiene.sql` | `20261201092244` | `fkt_inspect_cleaning_hygiene` |
+| `20261129135500_sync_workspace_owner_membership.sql` | `20261130191001` | `sync_workspace_owner_membership` |
+| `20261129140000_create_works_budgeting_foundation.sql` | `20261130191036` | `create_works_budgeting_foundation` |
+| `20261129182000_fkt_inspect_lifecycle_state_authorization.sql` | `20261201092250` | `fkt_inspect_lifecycle_state_authorization` |
+| `20261129183000_fkt_inspect_monitoring_role_revocation.sql` | `20261201092255` | `fkt_inspect_monitoring_role_revocation` |
+| `20261130020000_fkt_inspect_receiving_foundation.sql` | `20261201092313` | `fkt_inspect_receiving_foundation` |
+| `20261130021000_fkt_inspect_receipt_finalization.sql` | `20261201092333` | `fkt_inspect_receipt_finalization` |
+| `20261130022000_fkt_inspect_lot_traceability.sql` | `20261201092339` | `fkt_inspect_lot_traceability` |
+| `20261130023000_fkt_inspect_lot_operations.sql` | `20261201092345` | `fkt_inspect_lot_operations` |
+| `20261130024000_fkt_inspect_package_openings.sql` | `20261201092351` | `fkt_inspect_package_openings` |
+| `20261130025000_fkt_inspect_historical_read_access.sql` | `20261201092356` | `fkt_inspect_historical_read_access` |
+| `20261130026000_fkt_inspect_lot_transformation_concurrency.sql` | `20261201092402` | `fkt_inspect_lot_transformation_concurrency` |
+| `20261130027000_fkt_inspect_lot_traceability_search.sql` | `20261201092408` | `fkt_inspect_lot_traceability_search` |
+| `20261130031000_fix_application_type_enum_cast.sql` | `20261201092414` | `fix_application_type_enum_cast` |
+| `20261130033000_fkt_inspect_lot_operation_events.sql` | `20261201092420` | `fkt_inspect_lot_operation_events` |
+| `20261130130000_works_budget_approval_rpcs.sql` | `20261130191620` | `works_budget_approval_rpcs` |
+| `20261130150000_works_budget_import_foundation.sql` | `20261130191153` | `works_budget_import_foundation` |
+| `20261130170000_add_fkt_support_navigation_faq.sql` | `20261201092459` | `add_fkt_support_navigation_faq` |
+| `20261130173000_works_measurements_execution_variations_foundation.sql` | `20261130191155` | `works_measurements_execution_variations_foundation` |
+| `20261130180000_add_works_budget_faq.sql` | `20261201092505` | `add_works_budget_faq` |
+| `20261130190000_add_vet_animal_record_faq.sql` | `20261201092510` | `add_vet_animal_record_faq` |
+| `20261130191000_add_works_budget_version_pdf_faq_drafts.sql` | `20261201092516` | `add_works_budget_version_pdf_faq_drafts` |
+| `20261130200000_add_lex_firac_workflow_faq.sql` | `20261201092522` | `add_lex_firac_workflow_faq` |
+| `20261130203000_works_budget_internal_costs.sql` | `20261130191636` | `works_budget_internal_costs` |
+| `20261130204000_refresh_works_internal_costs_faq.sql` | `20261201092528` | `refresh_works_internal_costs_faq` |
+| `20261130210000_add_inspect_operational_faq.sql` | `20261201092534` | `add_inspect_operational_faq` |
+| `20261130220000_add_core_account_workspace_faq.sql` | `20261201092539` | `add_core_account_workspace_faq` |
+| `20261130230000_add_dev_project_adr_faq.sql` | `20261201092546` | `add_dev_project_adr_faq` |
+| `20261130233000_add_works_visit_report_version_faq.sql` | `20261201092552` | `add_works_visit_report_version_faq` |
+| `20261201000000_audit_works_vat_rate_changes.sql` | `20261201092434` | `audit_works_vat_rate_changes` |
+| `20261201010000_works_measurement_execution_rpcs.sql` | `20261201092440` | `works_measurement_execution_rpcs` |
+| `20261201020000_fkt_inspect_establishment_timezone_package_openings.sql` | `20261201092427` | `fkt_inspect_establishment_timezone_package_openings` |
+| `20261201093000_split_works_vat_admin_write_policies.sql` | `20261201100311` | `split_works_vat_admin_write_policies` |
+| `20261201103000_restrict_prepared_module_activation.sql` | `20261201140105` | `restrict_prepared_module_activation` |
+| `20261201143000_inspect_organisation_respects_module_activation.sql` | `20261201151904` | `inspect_organisation_respects_module_activation` |
+| `20261201170000_inspect_readonly_viewer_role.sql` | `20261201191344` | `inspect_readonly_viewer_role` |
+| `20261201180000_fkt_inspect_assigned_task_alerts.sql` | `20261201172644` | `fkt_inspect_assigned_task_alerts` |
+| `20261201190000_fkt_inspect_audit_template_schema.sql` | `20261202114912` | `fkt_inspect_audit_template_schema` |
+| `20261201200000_inspect_evidence_upload_preflight.sql` | `20261201195025` | `inspect_evidence_upload_preflight` |
+| `20261201203000_grant_works_demo_form_insert.sql` | `20261201202239` | `grant_works_demo_form_insert` |
+| `20261201210000_inspect_task_generation_manager_only.sql` | `20261201200759` | `inspect_task_generation_manager_only` |
+| `20261201213000_fkt_inspect_audit_template_owner_admin_lifecycle.sql` | `20261202114935` | `fkt_inspect_audit_template_owner_admin_lifecycle` |
+| `20261201223000_fkt_inspect_audit_record_foundation.sql` | `20261202115104` | `fkt_inspect_audit_record_foundation` |
+| `20261201230000_fkt_inspect_audit_assignment_foundation.sql` | `20261202115425` | `fkt_inspect_audit_assignment_foundation` |
+| `20261201233000_fkt_inspect_audit_evidence_storage.sql` | `20261202115442` | `fkt_inspect_audit_evidence_storage` |
+| `20261201235900_fkt_inspect_external_access_grants.sql` | `20261202115517` | `fkt_inspect_external_access_grants` |
+| `20261202090000_fkt_inspect_audit_results.sql` | `20261202115559` | `fkt_inspect_audit_results` |
+| `20261202100000_fkt_inspect_audit_measurements_internal_notes.sql` | `20261202115652` | `fkt_inspect_audit_measurements_internal_notes` |
+| `20261202110000_fkt_inspect_audit_state_transitions.sql` | `20261202120653` | `fkt_inspect_audit_state_transitions` |
+| `20261202120000_fkt_inspect_audit_submission_snapshots.sql` | `20261202120714` | `fkt_inspect_audit_submission_snapshots` |
+| `20261202130000_harden_four_security_findings.sql` | `20261202114124` | `harden_four_security_findings` |
+| `20261202131000_fkt_inspect_nonconformity_foundation.sql` | `20261202153552` | `fkt_inspect_nonconformity_foundation` |
+| `20261202140000_fkt_inspect_nonconformity_typed_sources.sql` | `20261202153716` | `fkt_inspect_nonconformity_typed_sources` |
+| `20261202150000_fkt_inspect_nonconformity_actions.sql` | `20261202153753` | `fkt_inspect_nonconformity_actions` |
+| `20261202154400_fkt_perito_support_module.sql` | `20261203121438` | `fkt_perito_support_module` |
+| `20261202160000_fkt_inspect_nonconformity_evidence_links.sql` | `20261202153824` | `fkt_inspect_nonconformity_evidence_links` |
+| `20261202170000_fkt_inspect_nonconformity_verified_closure.sql` | `20261202154338` | `fkt_inspect_nonconformity_verified_closure` |
+| `20261202180000_fkt_inspect_submission_metadata_minimum_privilege.sql` | `20261203101010` | `fkt_inspect_submission_metadata_minimum_privilege` |
+| `20261203000100_fkt_perito_support_module.sql` | `20261203121438` | `fkt_perito_support_module` |
+| `20261203000200_fkt_perito_foundation_phase1.sql` | `20261203121444` | `fkt_perito_foundation_phase1` |
+| `20261203000300_fkt_perito_foundation_phase2.sql` | `20261203121459` | `fkt_perito_foundation_phase2` |
+| `20261203000400_fkt_perito_report_immutability.sql` | `20261203121518` | `fkt_perito_report_immutability` |
+| `20261203000500_fkt_perito_workspace_rls.sql` | `20261203121746` | `fkt_perito_workspace_rls` |
+| `20261203000600_fkt_perito_creation_rpcs.sql` | `20261203121807` | `fkt_perito_creation_rpcs` |
+| `20261203000700_fkt_perito_global_admin_activation.sql` | `20261203121819` | `fkt_perito_global_admin_activation` |
+| `20261203000800_fkt_perito_inspection_workflow_rpcs.sql` | `20261203121831` | `fkt_perito_inspection_workflow_rpcs` |
+| `20261203000900_fkt_perito_private_evidence_storage.sql` | `20261203121842` | `fkt_perito_private_evidence_storage` |
+| `20261203001000_fkt_perito_measurements_analysis_rpcs.sql` | `20261203121859` | `fkt_perito_measurements_analysis_rpcs` |
+| `20261203001100_fkt_perito_case_participants.sql` | `20261203121910` | `fkt_perito_case_participants` |
+| `20261203001200_fkt_perito_create_case_property_rpc.sql` | `20261203121913` | `fkt_perito_create_case_property_rpc` |
+| `20261203001300_fkt_perito_report_lifecycle_rpcs.sql` | `20261203122103` | `fkt_perito_report_lifecycle_rpcs` |
+| `20261203001400_retire_dev_support_public_content.sql` | `20261203124237` | `retire_dev_support_public_content` |
+| `20261203001600_fkt_perito_orphan_evidence_cleanup.sql` | `20261203122138` | `fkt_perito_orphan_evidence_cleanup` |
+| `20261203001700_works_retry_rejected_measurement_execution_periods.sql` | `20261203122404` | `works_retry_rejected_measurement_execution_periods` |
+| `20261203001800_works_budget_variation_registration_rpc.sql` | `20261203122919` | `works_budget_variation_registration_rpc` |
+| `20261203001900_works_create_budget_variation_rpc.sql` | `20261203122948` | `works_create_budget_variation_rpc` |
+| `20261203002000_works_edit_measurement_execution_drafts.sql` | `20261203123031` | `works_edit_measurement_execution_drafts` |
+| `20261203002100_fkt_inspect_assignment_role_separation.sql` | `20261203123340` | `fkt_inspect_assignment_role_separation` |
+| `20261203002200_fkt_inspect_immutable_audit_amendments.sql` | `20261203123619` | `fkt_inspect_immutable_audit_amendments` |
+| `20261203002300_fkt_inspect_amendment_chain_metadata.sql` | `20261203124051` | `fkt_inspect_amendment_chain_metadata` |
+| `20261203120000_harden_support_replies_and_attachments.sql` | `20261203124216` | `harden_support_replies_and_attachments` |
+| `20261203130000_fkt_inspect_empty_search_path.sql` | `20261203113344` | `fkt_inspect_empty_search_path` |
+| `20261203171500_fkt_compliance_support_module.sql` | `20261203171518` | `fkt_compliance_support_module` |
+| `20261203235958_fkt_perito_record_amendments.sql` | `20261203122146` | `fkt_perito_record_amendments` |
+| `20261203235959_seed_fkt_perito_faq_drafts.sql` | `20261203122226` | `seed_fkt_perito_faq_drafts` |
+| `20261204000100_vet_clinical_followup_state.sql` | `20261203123259` | `vet_clinical_followup_state` |
+| `20261204000200_seed_fkt_vet_clinical_faq_drafts.sql` | `20261203123302` | `seed_fkt_vet_clinical_faq_drafts` |
+| `20261204000300_refresh_fkt_perito_faq_drafts.sql` | `20261203124148` | `refresh_fkt_perito_faq_drafts` |
