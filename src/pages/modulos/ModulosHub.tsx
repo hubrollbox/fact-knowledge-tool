@@ -43,7 +43,6 @@ export default function ModulosHub() {
                 <CardHeader className="space-y-3">
                   <div className="flex items-center justify-between">
                     <ModuloIcon name={mod.icone} className="h-8 w-8 text-primary" />
-                    <span className="text-xs font-medium text-muted-foreground">{mod.nome}</span>
                   </div>
                   <CardTitle className="flex items-center justify-between">
                     {mod.nome}
