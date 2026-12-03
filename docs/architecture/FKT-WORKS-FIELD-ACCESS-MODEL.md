@@ -410,3 +410,15 @@ Consequências para implementação:
 - testar revogação, acesso cruzado entre workspaces, tentativa de substituição/eliminação por Campo e remoção sem motivo/permissão.
 
 Esta decisão funcional não aprova, por si só, implementação, alteração de Storage/RLS, migrações ou deployment.
+
+## 16. Recomendação técnica pendente — remoção física de fotografias
+
+**Estado: recomendação para decisão; não aprovada como política de retenção.**
+
+Recomenda-se que a remoção administrativa seja inicialmente uma **remoção lógica**, com acesso normal à fotografia imediatamente bloqueado, mantendo o objecto em quarentena privada até existir uma política de retenção aprovada. A eliminação física só deverá ocorrer por processo controlado, após validação de obrigações legais, contratuais, litígios/averiguações e necessidade de conservação da evidência.
+
+A quarentena não deve ser confundida com acesso corrente: a fotografia removida deixa de aparecer nas vistas normais e só fica acessível a funções administrativas/auditoria estritamente autorizadas. O registo de auditoria deve conservar actor, instante, motivo, identificador do objecto e resultado da operação, sem expor o ficheiro a utilizadores não autorizados.
+
+Não fixar um prazo de retenção por suposição. O prazo e os critérios de eliminação física têm de ser definidos por política do produto e validados para os contextos legais aplicáveis. Até essa decisão, não executar purge automático.
+
+Esta recomendação não altera a decisão aprovada na secção 15 nem autoriza qualquer operação real de remoção, alteração de Storage, migração ou deployment.
