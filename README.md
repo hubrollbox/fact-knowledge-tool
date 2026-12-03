@@ -6,7 +6,7 @@ Transforma informação dispersa — documentos, fotografias, mensagens, mediç�
 
 O FKT não é um ERP nem uma aplicação fechada num único sector. Tem uma fundação comum, o **FKT Core**, e módulos especializados que aplicam essa fundação a diferentes actividades profissionais.
 
-> **Estado do produto:** o FKT Works é o módulo prioritário para validação em piloto. FKT Lex, FKT Vet, FKT Inspect e FKT Perito encontram-se em preparação e não devem ser considerados disponíveis para utilização geral. A existência de código, páginas ou tabelas não equivale a um módulo concluído, activável ou validado em produção.
+> **Estado do produto:** o FKT Works é o módulo prioritário para validação em piloto. FKT Lex, FKT Vet, FKT Inspect, FKT Perito e FKT Compliance encontram-se em preparação e não devem ser considerados disponíveis para utilização geral. A existência de código, páginas ou tabelas não equivale a um módulo concluído, activável ou validado em produção.
 
 ## O produto
 
@@ -35,6 +35,7 @@ O Core não força todos os sectores a utilizar os mesmos processos. Uma ocorrê
 | **FKT Vet** | Informação e operações relacionadas com animais: identificação, histórico, registos, reprodução, ninhadas, agenda e alojamento. | Em preparação; não activável para utilização geral. |
 | **FKT Inspect** | Segurança alimentar e higiene na restauração: estabelecimentos, planos HACCP, monitorização, higienização, recepção, lotes, rastreabilidade, desvios e acções correctivas. | Em preparação; não apresentar como solução HACCP operacional ou garantia de conformidade. |
 | **FKT Perito** | Vistorias e inspecções técnicas imobiliárias: processos, imóveis, zonas, observações, evidências, medições, análise e relatórios. | Em preparação; não activável para utilização geral. |
+| **FKT Compliance** | Organização de obrigações, controlos, evidências, avaliações e acções correctivas; âmbito inicial RGPD e Lei n.º 58/2019 para PME portuguesas. | Em preparação; definição de produto; não activável para utilização geral. |
 
 O **FKT Dev** deixou de fazer parte do catálogo activo. O código e os dados históricos Dev são legado e devem ser preservados até existir uma decisão própria de descontinuação. A sua presença no repositório não significa que seja um módulo comercial ou funcional activo.
 
@@ -233,6 +234,7 @@ A divergência histórica da migração Fase 3 do Inspect foi reconciliada e doc
 ### Produto
 - [Visão do produto](docs/Visao.md)
 - [Definição do FKT Perito](docs/product/FKT-PERITO-PRODUCT-BRIEF.md)
+- [Definição do FKT Compliance](docs/product/FKT-COMPLIANCE-PRODUCT-BRIEF.md)
 - [Manutenção das FAQ](docs/FAQ-MAINTENANCE.md)
 
 ### Arquitectura e módulos
