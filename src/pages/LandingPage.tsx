@@ -4,7 +4,7 @@ import { ArrowRight, Boxes, FolderKanban, ShieldCheck, Network, FileText, HardHa
 import { Button } from '@/components/ui/button';
 import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
-import { modulos } from '@/data/modulos';
+import { modulosPublicos } from '@/data/catalogoPublico';
 
 const icons: Record<string, ComponentType<{ className?: string }>> = {
   HardHat, Scale, Dog, ClipboardCheck, ClipboardSearch: ClipboardList, ShieldCheck,
@@ -16,12 +16,6 @@ const corePillars = [
   { icon: Network, title: 'Informação relacionada', description: 'Registos, documentos, evidências, decisões e acções mantêm o respectivo contexto.' },
   { icon: Boxes, title: 'Módulos especializados', description: 'Cada área tem linguagem, estrutura e processos próprios, assentes na mesma fundação.' },
 ];
-
-function moduleStatus(mod: typeof modulos[number]) {
-  if (mod.slug === 'obras') return 'Piloto prioritário · acesso sujeito a confirmação';
-  if (mod.slug === 'inspect') return 'Próximo MVP · em preparação';
-  return 'Em preparação · ainda não disponível';
-}
 
 export default function LandingPage() {
   useEffect(() => {
@@ -106,13 +100,12 @@ export default function LandingPage() {
               <p className="leading-relaxed text-muted-foreground">Conheça os módulos FKT e a forma como cada um procura organizar o trabalho no seu sector. As áreas previstas não significam, por si só, que o módulo esteja disponível para utilização.</p>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {modulos.map((mod) => {
+              {modulosPublicos.map((mod) => {
                 const Icon = icons[mod.icone] ?? FileText;
                 return (
                   <article key={mod.slug} className="flex flex-col rounded-lg border border-border bg-card p-6">
                     <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-md bg-primary text-primary-foreground"><Icon className="h-5 w-5" /></div>
                     <h3 className="font-semibold">{mod.nome}</h3>
-                    <p className="mt-1 text-xs font-medium text-muted-foreground">{moduleStatus(mod)}</p>
                     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{mod.tagline ?? mod.descricao}</p>
                     {mod.problemas?.[0] && <p className="mt-3 flex-1 text-xs leading-relaxed text-muted-foreground">{mod.problemas[0]}</p>}
                     <Button asChild variant="outline" className="mt-5 w-full"><Link to={`/modulos/${mod.slug}`}>Conhecer {mod.nome} <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
