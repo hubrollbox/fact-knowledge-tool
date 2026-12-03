@@ -216,10 +216,14 @@ export function PeritoInspectionDetail() {
       toast.success('Evidência carregada e associada à observação.');
     } catch (error) {
       if (uploadedPath && !metadataRegistered) {
-        const { error: cleanupError } = await supabase.storage
-          .from('fkt-perito-evidence').remove([uploadedPath]);
-        if (cleanupError) {
-          toast.error('O registo da evidência falhou e o ficheiro temporário não pôde ser removido. Contacte o suporte.');
+        try {
+          const { error: cleanupError } = await supabase.storage
+            .from('fkt-perito-evidence').remove([uploadedPath]);
+          if (cleanupError) {
+            toast.error('O registo da evidência falhou e o ficheiro temporário não pôde ser removido. Contacte o suporte.');
+          }
+        } catch {
+          toast.error('O registo da evidência falhou e a limpeza do ficheiro não foi confirmada. Contacte o suporte.');
         }
       }
       toast.error(error instanceof Error ? error.message : 'Não foi possível carregar a evidência.');
