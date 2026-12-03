@@ -20,3 +20,8 @@ const modulosPorSlug = new Map<ModuloSlug, Modulo>(modulos.map((modulo): [Modulo
 export const modulosPublicos: Modulo[] = ordemCatalogoPublico
   .map((slug) => modulosPorSlug.get(slug))
   .filter((modulo): modulo is Modulo => Boolean(modulo));
+
+/** Resolve apenas módulos que pertencem ao catálogo público. */
+export function getModuloPublico(slug: string): Modulo | undefined {
+  return modulosPublicos.find((modulo) => modulo.slug === slug);
+}
