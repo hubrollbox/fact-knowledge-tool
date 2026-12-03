@@ -6,7 +6,7 @@ Transforma informação dispersa — documentos, fotografias, mensagens, mediç�
 
 O FKT não é um ERP nem uma aplicação fechada num único sector. Tem uma fundação comum, o **FKT Core**, e módulos especializados que aplicam essa fundação a diferentes actividades profissionais.
 
-> **Estado do produto:** o FKT Works é o módulo prioritário para validação em piloto. FKT Lex, FKT Vet, FKT Inspect, FKT Perito e FKT Compliance encontram-se em preparação e não devem ser considerados disponíveis para utilização geral. A existência de código, páginas ou tabelas não equivale a um módulo concluído, activável ou validado em produção.
+> **Disponibilidade:** o catálogo comercial contém seis módulos — Works, Inspect, Perito, Lex, Vet e Compliance. O FKT Works permite manifestar interesse através de inscrição; o envio não garante admissão. Nos restantes módulos, o acesso ainda não está aberto. A existência de código, páginas ou tabelas não equivale a disponibilidade operacional.
 
 ## O produto
 
@@ -28,30 +28,31 @@ O Core não força todos os sectores a utilizar os mesmos processos. Uma ocorrê
 
 ### Módulos
 
-| Módulo | Finalidade | Estado |
+| Módulo | Finalidade | Acesso |
 |---|---|---|
-| **FKT Works** | Fiscalização e acompanhamento de obras: visitas, diário, ocorrências, fotografias, análise, decisões, acções, orçamentos, medições e relatórios. | **Piloto prioritário**; implementação em evolução e validação operacional pendente. |
-| **FKT Lex** | Organização de processos jurídicos, factos, intervenientes, documentos, fontes, prazos e análise estruturada, incluindo FIRAC. | Em preparação; não activável para utilização geral. |
-| **FKT Vet** | Informação e operações relacionadas com animais: identificação, histórico, registos, reprodução, ninhadas, agenda e alojamento. | Em preparação; não activável para utilização geral. |
-| **FKT Inspect** | Segurança alimentar e higiene na restauração: estabelecimentos, planos HACCP, monitorização, higienização, recepção, lotes, rastreabilidade, desvios e acções correctivas. | Em preparação; não apresentar como solução HACCP operacional ou garantia de conformidade. |
-| **FKT Perito** | Vistorias e inspecções técnicas imobiliárias: processos, imóveis, zonas, observações, evidências, medições, análise e relatórios. | Em preparação; não activável para utilização geral. |
-| **FKT Compliance** | Organização de obrigações, controlos, evidências, avaliações e acções correctivas; âmbito inicial RGPD e Lei n.º 58/2019 para PME portuguesas. | Em preparação; definição de produto; não activável para utilização geral. |
+| **FKT Works** | Fiscalização e acompanhamento de obras: visitas, diário, ocorrências, fotografias, análise, decisões, acções e relatórios. | Inscrição disponível; acesso sujeito a confirmação. |
+| **FKT Inspect** | Segurança alimentar na restauração: plano HACCP, monitorização, higienização, recepção, lotes, rastreabilidade, desvios e acções correctivas. | Acesso ainda não aberto. |
+| **FKT Perito** | Vistorias e inspecções técnicas imobiliárias: processos, imóveis, zonas, observações, evidências, medições, análise e relatórios. | Acesso ainda não aberto. |
+| **FKT Lex** | Organização de processos jurídicos, factos, intervenientes, documentos, fontes, prazos e análise estruturada, incluindo FIRAC. | Acesso ainda não aberto. |
+| **FKT Vet** | Informação e operações relacionadas com animais: identificação, histórico, registos, reprodução, ninhadas, agenda e alojamento. | Acesso ainda não aberto. |
+| **FKT Compliance** | Organização de obrigações, controlos, evidências, avaliações e acções correctivas; âmbito RGPD e Lei n.º 58/2019 para PME portuguesas. | Acesso ainda não aberto. |
 
-O **FKT Dev** deixou de fazer parte do catálogo activo. O código e os dados históricos Dev são legado e devem ser preservados até existir uma decisão própria de descontinuação. A sua presença no repositório não significa que seja um módulo comercial ou funcional activo.
+O **FKT Dev** fica fora do catálogo comercial, da landing page e da navegação pública dos módulos. O código e os dados históricos Dev são legado e devem ser preservados até existir uma decisão própria de descontinuação. A sua presença no repositório não significa que seja um módulo comercial ou funcional activo.
 
 ### FKT Works — acompanhamento de obras
 
-O FKT Works é o primeiro módulo escolhido para validação comercial. Destina-se sobretudo a fiscais de obra independentes e pequenas equipas técnicas que precisam de ligar o trabalho no terreno ao acompanhamento no escritório.
+O FKT Works destina-se sobretudo a fiscais de obra independentes e pequenas equipas técnicas que precisam de ligar o trabalho no terreno ao acompanhamento no escritório.
 
-O fluxo funcional inclui:
+A organização do trabalho abrange:
 
 1. **Obra e contexto** — identificação da obra, cliente, intervenientes e informação de referência.
 2. **Visitas e diário** — registo do que aconteceu, notas e elementos relevantes.
 3. **Ocorrências** — descrição, classificação, fotografias, documentos e histórico.
 4. **Análise e decisão** — contextualização, referências, análise técnica e decisão registada.
 5. **Acções** — responsáveis, prazos, comentários, evidências e acompanhamento.
-6. **Orçamentação e controlo** — orçamentos, versões, importação sujeita a revisão, medições, execução reportada e controlo de desvios, conforme os fluxos já integrados e os respectivos critérios de validação.
-7. **Relatórios** — consulta e preparação de relatórios de visita, medição e execução reportada.
+6. **Relatórios** — consulta e preparação de relatórios de visita.
+
+Orçamentação, medições e execução reportada não são apresentadas aqui como funcionalidades comercialmente disponíveis enquanto os respectivos fluxos não estiverem validados na aplicação publicada.
 
 O produto distingue uma quantidade reportada pelo Empreiteiro de uma medição aprovada pelo Fiscal. Um registo de execução não equivale, por si só, a certificação, factura ou pagamento.
 
@@ -59,7 +60,7 @@ O FKT Works não pretende substituir um ERP, o planeamento global da empreitada 
 
 ### FKT Perito — vistorias técnicas imobiliárias
 
-O FKT Perito está a ser preparado para profissionais independentes e pequenas empresas que realizam vistorias e inspecções técnicas imobiliárias.
+O FKT Perito destina-se a profissionais independentes e pequenas empresas que realizam vistorias e inspecções técnicas imobiliárias.
 
 O modelo procura manter uma cadeia rastreável:
 
@@ -75,13 +76,13 @@ O modelo procura manter uma cadeia rastreável:
 
 O âmbito inicial não inclui avaliação formal ou certificada do valor de mercado, peritagem médico-legal ou forense, regulação integral de sinistros, certificação automática ou diagnóstico por IA apresentado como conclusão técnica. O FKT não substitui a competência nem a responsabilidade do profissional.
 
-**Estado:** existem fundação de dados e fluxos em desenvolvimento no repositório, mas o módulo permanece em preparação. Não deve ser anunciado como produto disponível nem utilizado como substituto de uma ferramenta profissional validada.
+**Acesso:** ainda não está aberto. A descrição do âmbito não significa que todas as áreas estejam disponíveis para utilização.
 
 A definição do produto e do seu âmbito está em [FKT Perito — definição de produto](docs/product/FKT-PERITO-PRODUCT-BRIEF.md).
 
-### FKT Lex, FKT Vet e FKT Inspect
+### FKT Inspect, FKT Lex e FKT Vet
 
-Estes módulos pertencem à visão modular do FKT, mas continuam em preparação. A documentação funcional e técnica descreve o âmbito pretendido; não constitui prova de que todos os fluxos estejam implementados, testados com utilizadores ou disponíveis em produção.
+Estes módulos integram o catálogo comercial FKT. As descrições seguintes identificam as áreas de trabalho a que cada módulo se destina; não constituem prova de que todos os fluxos estejam disponíveis para utilização. O acesso ainda não está aberto.
 
 - **Lex:** estruturação de processos, factos, questões jurídicas, fontes, aplicação e conclusões. FIRAC é uma metodologia de organização da análise, não aconselhamento jurídico automático.
 - **Vet:** organização de fichas de animais e dos respectivos registos e operações. A informação registada não substitui actos clínicos nem a responsabilidade médico-veterinária.

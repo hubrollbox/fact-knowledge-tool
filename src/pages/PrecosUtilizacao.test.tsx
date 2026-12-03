@@ -9,36 +9,32 @@ vi.mock('@/contexts/AuthContext', () => ({
 import PrecosUtilizacao from './PrecosUtilizacao';
 
 describe('Preços e utilização — FKT', () => {
-  it('apresenta os três preços de referência sem os tratar como oferta contratual', () => {
+  it('explica o modelo de subscrição sem publicar valores não confirmados', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
 
-    expect(screen.getByRole('heading', { name: /Preços por módulo/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'FKT Works' })).toBeInTheDocument();
-    expect(screen.getByText('29 €')).toBeInTheDocument();
-    expect(screen.getByText('79 €')).toBeInTheDocument();
-    expect(screen.getByText('149 €')).toBeInTheDocument();
-    expect(screen.getByText(/não uma oferta vinculativa/i)).toBeInTheDocument();
-    expect(screen.getByText(/Os preços dos restantes módulos serão comunicados/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Um modelo claro para cada espaço de trabalho/i })).toBeInTheDocument();
+    expect(screen.getByText(/O FKT reúne módulos especializados numa única plataforma/i)).toBeInTheDocument();
+    expect(screen.getByText(/Não publicamos valores indicativos como se fossem uma oferta comercial definitiva/i)).toBeInTheDocument();
+    expect(screen.queryByText('29 €')).not.toBeInTheDocument();
+    expect(screen.queryByText('79 €')).not.toBeInTheDocument();
+    expect(screen.queryByText('149 €')).not.toBeInTheDocument();
   });
 
-  it('não publica preços de módulos ainda em preparação', () => {
+  it('explica que os preços e limites serão apresentados antes da contratação', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
 
-    expect(screen.getByRole('heading', { name: /Preços transparentes, quando os produtos estiverem prontos/i })).toBeInTheDocument();
-    expect(screen.getByText(/FKT Lex, Vet, Inspect, Perito e Compliance encontram-se em preparação/i)).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'FKT Inspect' })).not.toBeInTheDocument();
-    expect(screen.queryByText('49 €')).not.toBeInTheDocument();
-    expect(screen.queryByText('129 €')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Perguntas frequentes' })).toBeInTheDocument();
+    expect(screen.getByText('Os preços já estão disponíveis?')).toBeInTheDocument();
+    expect(screen.getByText(/Serão apresentados antes de qualquer adesão paga/i)).toBeInTheDocument();
+    expect(screen.getByText(/o preço, a periodicidade, o IVA aplicável e os limites concretos do plano/i)).toBeInTheDocument();
+    expect(screen.getByText(/regras de membros, armazenamento, funcionalidades incluídas/i)).toBeInTheDocument();
   });
 
-  it('explica o modelo por workspace, desconto anual, piloto e condições ainda em definição', () => {
+  it('mantém ligações para privacidade, suporte e catálogo', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
 
-    expect(screen.getByText('Porque é que o preço é por workspace?')).toBeInTheDocument();
-    expect(screen.getByText('Existe desconto anual?')).toBeInTheDocument();
-    expect(screen.getByText('Como posso participar no piloto?')).toBeInTheDocument();
-    expect(screen.getByText('Como funciona o cancelamento?')).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Política de Privacidade' }).some(link => link.getAttribute('href') === '/privacidade')).toBe(true);
     expect(screen.getAllByRole('link', { name: 'Ajuda e Suporte' }).some(link => link.getAttribute('href') === '/ajuda-suporte')).toBe(true);
+    expect(screen.getByRole('link', { name: /Conhecer os seis módulos FKT/i })).toHaveAttribute('href', '/modulos');
   });
 });

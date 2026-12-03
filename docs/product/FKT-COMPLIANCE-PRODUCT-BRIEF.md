@@ -285,3 +285,10 @@ Auditoria read-only ao código e às migrações presentes na `main`, após a in
 - F5 — revisão do conteúdo normativo por profissional qualificado e piloto com PME; só depois considerar disponibilidade comercial.
 
 A auditoria é ao repositório e às migrações versionadas. Não prova o estado de produção, não substitui testes autenticados e não autoriza migrações remotas, activação ou deploy.
+
+
+## 14. Decisões F0 aprovadas — 03/12/2026
+
+O responsável do produto aprovou as decisões técnicas D1–D7 registadas em [decisões de arquitectura F0](../architecture/fkt-compliance-f0-decisions-and-test-matrix.md): workspace como fronteira de segurança; perfil organizacional principal 1:1; capacidade de avaliador atribuída explicitamente e nunca inferida do papel; evidências em armazenamento privado próprio do módulo; histórico append-only com snapshots; sem eliminação automática nem prazos universais definidos nesta fase; catálogo normativo separado da validação jurídica profissional.
+
+A aprovação permite avançar para F1 em ambiente local/CI. Não autoriza alterações à Supabase remota, deploy, activação ou publicação do catálogo jurídico. Antes de recolher dados reais ou iniciar piloto continuam obrigatórias a política de retenção por categoria, auditoria do pipeline de ficheiros, revisão profissional do conteúdo normativo e validação de segurança com sessões e Storage reais. A ausência de prazos definidos não significa conservação ilimitada nem dispensa as obrigações legais aplicáveis.

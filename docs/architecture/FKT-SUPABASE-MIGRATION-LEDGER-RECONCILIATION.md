@@ -53,6 +53,11 @@ A auditoria encontrou estes 12 ficheiros sem correspondência exacta por versão
 
 Não se conclui que estes ficheiros estejam por aplicar: alguns podem estar representados por outras migrações ou por alterações feitas fora do fluxo versionado. É necessária comparação do SQL e dos objectos existentes.
 
+
+## Migração de conteúdo público preparada após a auditoria
+
+Foi acrescentado o ficheiro `20261204000400_align_public_faq_with_module_availability.sql` e o teste `supabase/tests/fkt_public_faq_availability.test.sql`. A migração é apenas uma proposta versionada para alinhar FAQ Core, Lex e Vet com o estado de acesso. **Não consta do histórico remoto e não foi aplicada.** Não executar `db push` nem assumir que o prefixo temporal permite aplicação segura: primeiro reconciliar o conteúdo SQL e os registos de versão já divergentes. A execução deve ocorrer apenas depois dessa reconciliação, seguida de consulta de verificação à Base de Conhecimento.
+
 ## Risco
 
 Não é seguro criar e aplicar já novas migrações de F1 através de um fluxo normal de `db push` sem reconciliar primeiro o histórico.
@@ -187,3 +192,262 @@ A tabela seguinte lista os pares obtidos por coincidência exacta do nome lógic
 | `20261204000100_vet_clinical_followup_state.sql` | `20261203123259` | `vet_clinical_followup_state` |
 | `20261204000200_seed_fkt_vet_clinical_faq_drafts.sql` | `20261203123302` | `seed_fkt_vet_clinical_faq_drafts` |
 | `20261204000300_refresh_fkt_perito_faq_drafts.sql` | `20261203124148` | `refresh_fkt_perito_faq_drafts` |
+
+
+## Revalidação de leitura — 03/12/2026
+
+A consulta directa de leitura ao projecto `gllrqrqonwuacjxbtgnp` confirmou novamente o desfasamento relevante para Compliance: o ficheiro `20261203171500_fkt_compliance_support_module.sql` corresponde, por nome lógico, ao registo remoto `20261203171518`. A tabela de suporte aceita o módulo, mas isso não significa que exista domínio operacional: a consulta de catálogo confirmou zero tabelas `compliance_*` nos schemas `public` e `private`.
+
+A mesma consulta confirmou que `workspace_modules.module_slug` ainda não aceita `compliance`. Não foi feita qualquer tentativa de alterar esta constraint ou as RPCs de selecção/activação.
+
+O Core disponibiliza helpers de autorização por workspace. `core_tasks` tem RLS e privilégios de coluna para SELECT/INSERT/UPDATE e privilégio de tabela DELETE, mas as políticas verificadas não condicionam o acesso ao módulo Compliance activo. Assim, a tabela não pode ser considerada mecanismo de autorização suficiente para acções Compliance.
+
+O bucket `fkt-perito-evidence` é privado e tem configuração específica para Perito; não existe bucket Compliance. Não se copiou a configuração nem se criou qualquer objecto Storage.
+
+**Decisão operacional mantida:** congelar novas migrações de esquema até concluir a reconciliação conteúdo-a-conteúdo. Esta revalidação não altera a matriz anterior nem autoriza `migration repair`, `apply_migration`, `db push`, DDL remoto, deploy ou activação.
+
+
+## Segunda passagem — verificação de objectos resultantes (03/12/2026)
+
+Foi feita uma segunda passagem read-only sobre os ficheiros sem correspondência nominal/temporal e sobre os objectos que deveriam produzir. Esta passagem **não compara ainda integralmente o corpo de cada função SQL** e, por isso, não classifica uma migração como equivalente apenas porque encontrou objectos com o mesmo nome.
+
+### Evidência observada no esquema remoto
+
+- A migração legada `20260222000000_restore_initial_core_schema.sql` cria o modelo antigo com `public.processos`; no esquema actual, `public.processos` não existe e `public.dossiers` existe. É evidência de evolução/substituição do modelo, não fundamento para reaplicar o ficheiro.
+- As migrações Works sem correspondência nominal incluem funções e estruturas cujo efeito está parcialmente presente: `obras_orcamentos`, `obras_orcamento_importacoes`, `obras_orcamento_notificacoes`, versões/linhas/eventos e as funções públicas/privadas de criação, edição de versões e confirmação de importações foram encontradas. Isto permite classificar esses objectos como existentes, mas **não prova equivalência integral do SQL** nem que cada ficheiro isolado foi aplicado.
+- A migração `20261203171000_fkt_inspect_immutable_audit_pdf_reports.sql` não tem correspondência no ledger por versão ou nome. O seu objecto central, `public.inspect_reports`, não existe no esquema remoto; também não foi encontrado no inventário de tabelas um nome alternativo de relatório Inspect. Esta migração fica classificada como **não demonstrada como aplicada e provavelmente pendente**, exigindo revisão do bucket, tabela, funções, políticas e triggers antes de qualquer decisão.
+- A tabela `public.fkt_support_faq` existe. A sua existência, por si só, não demonstra que as três migrações de correcção FAQ sem correspondência nominal tenham sido aplicadas; é necessário comparar os registos concretos e o conteúdo esperado.
+- A migração `20261203002400_seed_works_measurement_faq_drafts.sql` tem como efeito esperado inserir rascunhos na FAQ. A existência da tabela não confirma a inserção nem a ausência de duplicados.
+
+### Estado da reconciliação após esta passagem
+
+| Grupo | Evidência actual | Classificação provisória |
+|---|---|---|
+| Modelo Core legado | `processos` ausente; `dossiers` presente | Substituído/evoluído; não reaplicar |
+| Works — orçamento/importação/notificações | Tabelas e RPCs correspondentes encontradas | Efeito presente parcialmente; equivalência SQL por provar |
+| Inspect — relatórios PDF imutáveis | `inspect_reports` ausente | Aplicação não demonstrada; provável pendente |
+| FAQ | Tabela presente; conteúdo específico ainda não comparado | Indeterminado |
+
+A matriz não está fechada. A próxima passagem deve comparar, função a função, o resultado de `pg_get_functiondef` com as definições versionadas e verificar constraints, índices, triggers, policies, grants e registos FAQ. Até essa comparação estar concluída, mantêm-se congeladas novas migrações e todas as operações de escrita remota.
+
+
+### Divergência funcional confirmada — importação PDF no Works
+
+A comparação directa da função remota `private.works_confirm_budget_import` com a versão em `20261202240000_allow_pdf_budget_import_confirmation.sql` revelou uma divergência material:
+
+- O ficheiro versionado remove a restrição que impedia a confirmação de importações cujo formato de origem não fosse XLSX e acrescenta reconciliação do total global da importação.
+- A função remota ainda contém a condição `IF v_import.formato_origem <> 'xlsx' THEN ...`, rejeitando formatos diferentes de XLSX, e não contém a reconciliação do total global acrescentada no ficheiro versionado.
+
+**Classificação:** `20261202240000_allow_pdf_budget_import_confirmation.sql` não está reflectida na definição remota consultada. Não é uma migração a considerar aplicada só porque a RPC e as tabelas-base existem. O fluxo PDF não deve ser anunciado nem considerado operacional com base no código versionado enquanto a divergência não for resolvida e validada.
+
+Esta constatação é baseada na definição SQL remota obtida por `pg_get_functiondef` e na função completa do ficheiro versionado. Não foi feita qualquer escrita na base de dados.
+
+
+### Terceira passagem — FAQ e contrato de relatórios Inspect (03/12/2026)
+
+#### FAQ: alterações versionadas não reflectidas
+
+Consultas directas aos registos da FAQ remota revelaram:
+
+- A FAQ Core `Como mudo o módulo activo do meu workspace?` continua com a resposta antiga, que encaminha para «Configuração inicial». O ficheiro versionado `20261203150000_correct_core_module_activation_faq.sql` altera essa resposta para a navegação actual por «Módulos» e detalhe do módulo. A alteração não está reflectida remotamente.
+- A segunda FAQ Core (`Como escolho ou altero o módulo activo?`) também não corresponde integralmente à versão proposta no ficheiro; a resposta remota ainda descreve activação num botão do cartão, enquanto o texto versionado coloca a activação na página de detalhe.
+- As cinco FAQ de medições/execução que `20261203002400_seed_works_measurement_faq_drafts.sql` deveria inserir não foram encontradas na tabela remota. Não há evidência de que este seed tenha sido aplicado.
+
+**Classificação:** as duas alterações FAQ Core e o seed Works estão pendentes ou foram substituídos por outra alteração ainda não identificada. Não executar os ficheiros isoladamente antes de confirmar o ledger completo e as versões actuais dos registos.
+
+#### Inspect: migração de relatórios PDF não está pronta para aplicação
+
+A migração `20261203171000_fkt_inspect_immutable_audit_pdf_reports.sql` foi revista para além da tabela principal. A consulta remota confirmou que:
+
+- O bucket `inspect-relatorios` não existe; apenas foi encontrado `fkt-perito-evidence`, privado e configurado para Perito.
+- Não existem políticas de Storage para `inspect-relatorios`.
+- A migração cria o bucket privado, mas não cria políticas de INSERT/SELECT no `storage.objects` que permitam ao utilizador autorizado carregar e consultar o PDF. A RPC de registo exige que o objecto já exista. Sem um fluxo de upload autorizado e testado, o percurso fica incompleto.
+- A função de registo valida o formato do SHA-256, o tamanho declarado e a existência do objecto, mas a versão analisada não demonstra que o hash e o tamanho declarados correspondem aos bytes realmente armazenados. A integridade do artefacto exige validação efectiva do conteúdo no serviço que gera/carrega o PDF, e um contrato que impeça confiança cega em metadados fornecidos pelo cliente.
+- O caminho Storage é validado estruturalmente, mas o modelo de autorização de upload/leitura e a ligação entre caminho, submissão e metadados têm de ser especificados em conjunto.
+
+**Classificação:** migração não demonstrada como aplicada e, além disso, incompleta como contrato operacional de Storage. Não a aplicar tal como está. Antes de a considerar pronta, definir e testar upload, leitura, verificação do hash real, correspondência do tamanho/MIME, isolamento por auditoria/organização e impossibilidade de substituição ou remoção do PDF.
+
+### Estado actualizado
+
+| Área | Constatação | Consequência |
+|---|---|---|
+| FAQ Core | Duas respostas remotas continuam desactualizadas | Correcção não reflectida |
+| FAQ Works | Cinco rascunhos esperados ausentes | Seed não demonstrado |
+| Inspect Storage | Bucket e policies específicos ausentes | Fluxo PDF incompleto |
+| Inspect integridade | Hash/tamanho recebidos como metadados não comprovam bytes | Exige contrato e validação adicional |
+
+A reconciliação continua aberta. Mantêm-se congeladas todas as escritas remotas e a criação/aplicação de novas migrações até a matriz conteúdo-a-conteúdo estar fechada.
+
+
+## Quarta passagem — comparação com o SQL guardado no ledger remoto (03/12/2026)
+
+A tabela `supabase_migrations.schema_migrations` contém as colunas `version`, `statements`, `name`, `created_by`, `idempotency_key` e `rollback`. A coluna `statements` permite comparar o SQL registado como aplicado com os ficheiros versionados. Esta é uma evidência mais forte do que comparar apenas nomes ou objectos resultantes.
+
+### Migrações Works confirmadas por comparação do SQL
+
+Foram comparados os ficheiros completos com o único statement guardado no ledger. Depois de normalizar apenas BOM, finais de linha e espaços finais, o conteúdo coincide:
+
+| Ficheiro local | Registo remoto | Resultado |
+|---|---|---|
+| `20261129225000_add_works_budget_create_rpc.sql` | `20261130191608 / works_budget_create_rpc` | Coincidente |
+| `20261130153000_add_works_budget_version_edit_rpc.sql` | `20261130191625 / works_budget_version_edit_rpc` | Coincidente |
+| `20261130160000_add_works_budget_import_confirm_rpc.sql` | `20261130191641 / works_budget_import_confirm_rpc` | Coincidente |
+| `20261130171000_add_works_budget_approval_notifications.sql` | `20261130191646 / works_budget_approval_notifications` | Coincidente |
+| `20261130172000_classify_works_budget_material_changes.sql` | `20261130191631 / works_budget_materiality_classification` | Coincidente |
+| `20261203171500_fkt_compliance_support_module.sql` | `20261203171518 / fkt_compliance_support_module` | Coincidente |
+
+Isto corrige a classificação provisória anterior: estas cinco migrações Works não estão apenas representadas por objectos com nomes coincidentes; o SQL integral guardado no ledger coincide com os respectivos ficheiros locais. A migração de confirmação de importação coincidente continua a ser a versão **XLSX-only**.
+
+### Migrações repetidas no ledger
+
+Foram encontrados dois nomes com duas entradas remotas cujo SQL coincide integralmente com o mesmo ficheiro local:
+
+- `retire_dev_support_public_content`: versões `20261203102123` e `20261203124237`.
+- `fkt_inspect_assignment_role_separation`: versões `20261203123122` e `20261203123340`.
+
+As duas entradas de cada par contêm o mesmo SQL. Não foi feita reparação do ledger. É necessário perceber a origem das duplicações e avaliar a sua relação com o processo de migrações antes de qualquer operação de manutenção.
+
+### Ficheiros sem correspondência SQL demonstrada
+
+A comparação por conteúdo e as pesquisas no histórico confirmam que não foi encontrada entrada de migração que contenha o SQL das seguintes alterações locais:
+
+- `20261202240000_allow_pdf_budget_import_confirmation.sql` — a entrada remota `works_budget_import_confirm_rpc` coincide com a versão XLSX-only anterior, não com esta alteração.
+- `20261203002400_seed_works_measurement_faq_drafts.sql` — as perguntas previstas não aparecem nos registos FAQ remotos e não foi encontrada entrada de ledger com o respectivo SQL.
+- `20261203150000_correct_core_module_activation_faq.sql` — a resposta Core remota permanece antiga; a entrada original `add_core_account_workspace_faq` não é esta correcção.
+- `20261203160000_correct_works_detail_faq_tabs.sql`.
+- `20261203170000_correct_perito_amendments_faq.sql`.
+- `20261203171000_fkt_inspect_immutable_audit_pdf_reports.sql` — sem entrada com o SQL e sem tabela/bucket/policies esperados.
+- `20261204000400_align_public_faq_with_module_availability.sql` — ficheiro preparado, posterior à data desta auditoria; não aplicado.
+
+A ausência de correspondência no ledger não autoriza concluir que cada alteração é segura para aplicação isolada. Antes é necessário verificar se houve execução manual, alteração posterior dos mesmos registos ou substituição por outra migração.
+
+### Contagem e interpretação
+
+No branch auditado foram encontrados 232 ficheiros SQL locais e 227 entradas remotas. A comparação por nome lógico identificou 202 ficheiros com nome correspondente no ledger, embora várias versões locais tenham timestamps diferentes dos registos remotos. Existem ainda ficheiros locais antigos com nomes UUID sem correspondência nominal directa, migrações históricas substituídas e os ficheiros recentes listados acima sem correspondência.
+
+**A contagem não é uma prova de sincronização.** A reconciliação exige comparação de SQL para cada migração relevante, análise das duplicações e validação dos efeitos/estado actual. Não executar `migration repair`, `db push`, DDL, grants, policies ou qualquer escrita remota nesta fase.
+
+
+### Quinta passagem — bloco Perito e migrações Inspect próximas (03/12/2026)
+
+A comparação do SQL local com `schema_migrations.statements` foi alargada ao bloco Perito e às migrações Inspect próximas.
+
+**Coincidência integral confirmada** para as migrações locais Perito:
+- `fkt_perito_support_module`
+- `fkt_perito_foundation_phase1`
+- `fkt_perito_foundation_phase2`
+- `fkt_perito_report_immutability`
+- `fkt_perito_workspace_rls`
+- `fkt_perito_creation_rpcs`
+- `fkt_perito_global_admin_activation`
+- `fkt_perito_inspection_workflow_rpcs`
+- `fkt_perito_private_evidence_storage`
+- `fkt_perito_measurements_analysis_rpcs`
+- `fkt_perito_case_participants`
+- `fkt_perito_create_case_property_rpc`
+- `fkt_perito_report_lifecycle_rpcs`
+- `fkt_perito_orphan_evidence_cleanup`
+- `fkt_perito_record_amendments`
+- `seed_fkt_perito_faq_drafts`
+
+As migrações Works de variações e edição de medições também coincidem integralmente:
+- `works_retry_rejected_measurement_execution_periods`
+- `works_budget_variation_registration_rpc`
+- `works_create_budget_variation_rpc`
+- `works_edit_measurement_execution_drafts`
+
+A migração `harden_support_replies_and_attachments` e a migração `fkt_compliance_support_module` coincidem integralmente com o SQL guardado no ledger.
+
+**Diferenças apenas em comentários SQL**, sem diferença no SQL executável depois de remover comentários de linha e normalizar espaços:
+- `fkt_inspect_empty_search_path`
+- `fkt_inspect_record_evidence`
+- `fkt_inspect_assigned_task_alerts`
+
+Nestes três casos, a diferença entre ficheiro e ledger é documental/comentários, não uma divergência executável identificada. A comparação foi feita sobre o texto completo, não apenas sobre o nome.
+
+### Duplicação adicional confirmada
+
+O ficheiro `fkt_perito_report_lifecycle_rpcs` coincide com duas entradas remotas: `20261203122028` e `20261203122103`. Ambas contêm o mesmo SQL. Assim, há agora três nomes lógicos com entradas duplicadas de SQL idêntico no ledger:
+- `retire_dev_support_public_content`
+- `fkt_inspect_assignment_role_separation`
+- `fkt_perito_report_lifecycle_rpcs`
+
+Não foi feita reparação. A duplicação deve ser investigada como questão de histórico/execução, sem remover registos por tentativa.
+
+### Conclusão desta passagem
+
+O bloco recente Perito e várias migrações Works/Inspect têm correspondência SQL comprovada no ledger. As divergências materiais que continuam abertas concentram-se nas alterações PDF do Works, nas correcções/seeds FAQ, no relatório PDF Inspect e na reconciliação de migrações históricas sem correspondência nominal directa. A reconciliação global continua incompleta; não executar operações de escrita remota.
+
+
+## Sexta passagem — migrações históricas UUID e baseline Core (03/12/2026)
+
+Foi feita comparação do conteúdo integral dos ficheiros históricos com prefixo temporal UUID (e um ficheiro OAuth com nome explícito) contra a coluna `statements` de `supabase_migrations.schema_migrations`. A comparação normalizou apenas BOM, finais de linha e espaços finais.
+
+### Correspondência integral confirmada
+
+| Ficheiro local | Versão remota | Resultado |
+|---|---|---|
+| `20260223104557_b02b5848-da23-4c5d-909f-466f9ebe45ea.sql` | `20260223104557` | Coincidente |
+| `20260224004438_c7bb96f9-8b0a-4bab-a22c-558283a3a50b.sql` | `20260224004438` | Coincidente |
+| `20260301165039_aa3ebb30-f871-4010-a0ce-c0646d155a69.sql` | `20260301165039` | Coincidente |
+| `20260301165200_09ca1fc1-bd45-44aa-847a-dc64e8a5ded3.sql` | `20260301165200` | Coincidente |
+| `20260301170107_f919465a-15ae-4b50-b0ec-760a799440ac.sql` | `20260301170107` | Coincidente |
+| `20260304182938_user_oauth_credentials.sql` | `20260304182938` | Coincidente |
+| `20260403061609_ba10a4e5-4003-49bc-bd9e-50dd78ed5c86.sql` | `20260403061609` | Coincidente |
+| `20260404074820_a0edbf25-9ce8-4133-b570-21ff60532d6e.sql` | `20260404074820` | Coincidente |
+| `20260405005736_4a95c829-8b01-439d-a8ed-9a93697fde6b.sql` | `20260405005736` | Coincidente |
+| `20260405115122_16953e7b-0c2c-4a94-8fbc-26a8ee7493ab.sql` | `20260405115122` | Coincidente |
+| `20260406063141_c8aa3359-1b8e-4364-bdfc-399a1d87efb4.sql` | `20260406063141` | Coincidente |
+| `20260406063904_86d2d9ce-4fb5-468d-8570-8126afda39b2.sql` | `20260406063904` | Coincidente |
+| `20260505200158_14298897-dc64-471a-8873-d0a3cffaf307.sql` | `20260505200158` | Coincidente |
+| `20260506211233_5fd64c28-8498-46f8-a56b-e90876c0f6e4.sql` | `20260506211233` | Coincidente |
+| `20260508063133_d1d1b8b8-d97c-4684-b12a-2d5347b4dc77.sql` | `20260508063133` | Coincidente |
+| `20260508080201_31f3c96b-d585-42d0-be78-4cdbf824f9e8.sql` | `20260508080201` | **Divergente — ver abaixo** |
+| `20260508080237_50a0ca40-9a1d-450e-b205-c3036bbc6d1f.sql` | `20260508080237` | Coincidente |
+
+Resultado: 16 dos 17 ficheiros coincidem integralmente com o SQL guardado no ledger, após a normalização indicada. Os nomes UUID não são, por si, sinal de migração ausente; todos estes 17 prefixos têm entrada remota correspondente.
+
+### Divergência material — `20260508080201`
+
+O ficheiro local contém o comentário de que `public.rls_auto_enable()` não é criado por migração versionada e omite a revogação de EXECUTE sobre essa função. O SQL guardado no ledger remoto contém, em vez disso:
+
+```sql
+REVOKE EXECUTE ON FUNCTION public.rls_auto_enable() FROM anon, authenticated, public;
+```
+
+A diferença não é apenas comentário: existe uma instrução SQL executável no ledger que falta no ficheiro local. A migração local não reproduz exactamente o estado histórico aplicado. Não alterar automaticamente o ficheiro nem o ledger; primeiro verificar a existência e definição actual da função, a origem da alteração e o impacto de segurança.
+
+### Migração inicial Core — `20260222000000_restore_initial_core_schema.sql`
+
+Não existe entrada com a versão `20260222000000` no ledger remoto. O ficheiro cria o modelo inicial baseado em `public.processos`; no esquema actual, `public.processos` não existe e `public.dossiers` existe. A evidência é compatível com um baseline inicial aplicado fora do histórico actual ou com uma sequência histórica posteriormente substituída, mas não permite escolher entre essas hipóteses.
+
+**Classificação:** baseline histórico sem registo remoto demonstrado; não reaplicar e não marcar como pendente sem reconstruir a origem do esquema inicial. A sua ausência deve permanecer explícita na matriz.
+
+### Consequência para a reconciliação
+
+- 16 migrações históricas com prefixo UUID/nome antigo ficam confirmadas por conteúdo.
+- Uma migração histórica apresenta divergência SQL executável e requer investigação específica.
+- A migração inicial Core permanece sem prova de registo/aplicação no ledger.
+- Não foi executada qualquer escrita na Supabase. Mantêm-se bloqueados `migration repair`, `apply_migration`, `db push`, DDL, grants, policies e alterações Storage.
+
+
+### Seguimento da divergência `rls_auto_enable()` — estado remoto (03/12/2026)
+
+Consulta read-only confirmou que `public.rls_auto_enable()` existe actualmente e é uma função `SECURITY DEFINER`, propriedade de `postgres`, com `search_path = pg_catalog`. O ACL actual contém apenas `postgres=X/postgres` e `service_role=X/postgres`; não concede EXECUTE a `anon`, `authenticated` ou `PUBLIC`.
+
+Assim, a restrição de execução está efectiva no estado actual da produção. A divergência permanece no plano de reconstrução: o SQL remoto registado na versão `20260508080201` contém a revogação que o ficheiro local omite. Não foi feita qualquer alteração. Antes de corrigir o histórico versionado, verificar no repositório se a criação do event trigger e da função está representada noutro ficheiro e definir um ficheiro/migração de baseline fiel sem duplicar nem reexecutar a revogação de forma cega.
+
+
+### Reavaliação das três duplicações do ledger — metadados (03/12/2026)
+
+Consulta read-only aos campos `created_by`, `idempotency_key`, `rollback` e ao conteúdo de `statements` apurou:
+
+| Nome lógico | Versões | Comparação do SQL | Metadados observados |
+|---|---|---|---|
+| `fkt_inspect_assignment_role_separation` | `20261203123122`, `20261203123340` | MD5 igual; 1665 caracteres | Mesmo `created_by`; idempotency_key e rollback nulos |
+| `fkt_perito_report_lifecycle_rpcs` | `20261203122028`, `20261203122103` | MD5 igual; 9781 caracteres | Mesmo `created_by`; idempotency_key e rollback nulos |
+| `retire_dev_support_public_content` | `20261203102123`, `20261203124237` | Diferença apenas de newline final; 269/270 caracteres | Mesmo `created_by`; idempotency_key e rollback nulos |
+
+As três entradas foram criadas por `brandadministration@gmail.com`. A comparação confirma que o SQL das duas primeiras é byte-a-byte igual na representação concatenada; a terceira difere apenas por newline final. Isto não revela se houve repetição manual, retry ou execução duplicada por outro mecanismo. Não permite concluir que a duplicação seja inofensiva em todos os casos nem justifica remover registos.
+
+**Decisão:** manter as seis entradas intactas. A investigação da origem exige cruzar os horários com logs/auditoria do serviço e histórico de execução disponível; sem essa evidência, a causa fica indeterminada.

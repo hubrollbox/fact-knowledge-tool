@@ -1,6 +1,6 @@
 # FKT Compliance — decisões de arquitectura F0 e matriz de testes
 
-**Estado:** proposta para revisão; não constitui aprovação de DDL, alteração de produção ou activação.  
+**Estado:** decisões técnicas F0 aprovadas pelo responsável do produto em 03/12/2026; F1 pode avançar em ambiente local/CI. Não constitui aprovação de DDL remoto, deploy, publicação jurídica ou activação.  
 **Data:** 03/12/2026  
 **Relaciona-se com:** [issue #433](https://github.com/hubrollbox/fact-knowledge-tool/issues/433) e [modelo de dados](fkt-compliance-data-model.md).
 
@@ -23,11 +23,13 @@ A auditoria física read-only de 03/12/2026 encontrou `core_tasks` com SELECT e 
 
 O documento de produto deve manter a distinção entre capacidade conceptual do Core e operação efectivamente autorizada no ambiente auditado.
 
-## 3. Decisões propostas
+## 3. Decisões aprovadas
+
+As decisões D1–D7 abaixo ficam aprovadas como orientação técnica do MVP. Onde a decisão depende de revisão jurídica, política organizacional ou validação de segurança, essa dependência mantém-se como porta de saída antes de dados reais/piloto. A aprovação não transforma hipóteses em requisitos legais.
 
 ### D1 — fronteira e identidade
 
-**Decisão proposta:** um workspace continua a ser a fronteira de segurança e colaboração. Reutilizar `workspaces`, `workspace_members` e os helpers de autorização existentes apenas através de operações server-side verificadas.
+**Decisão aprovada:** um workspace continua a ser a fronteira de segurança e colaboração. Reutilizar `workspaces`, `workspace_members` e os helpers de autorização existentes apenas através de operações server-side verificadas.
 
 - Todas as tabelas operacionais Compliance incluem `workspace_id`.
 - As relações privadas usam FKs compostas que incluem `workspace_id`.
@@ -38,7 +40,7 @@ O documento de produto deve manter a distinção entre capacidade conceptual do 
 
 ### D2 — papel funcional de avaliador
 
-**Decisão proposta:** não criar um novo papel global do Core nesta fase. Separar:
+**Decisão aprovada:** não criar um novo papel global do Core nesta fase. Separar:
 1. papel de acesso ao workspace (owner/admin/editor/viewer);
 2. capacidade funcional de avaliar/validar decisões Compliance.
 
@@ -51,11 +53,11 @@ Matriz inicial recomendada:
 
 A capacidade de avaliador deve ser explícita, atribuída a membros do workspace por utilizador autorizado e verificada no servidor. A atribuição, revogação e utilização dessa capacidade devem gerar eventos auditáveis. Não inferir que o cargo profissional de EPD/DPO equivale automaticamente a uma permissão técnica.
 
-**Pendente de decisão de produto:** se o owner é sempre avaliador por defeito ou se todas as avaliações exigem atribuição explícita. A recomendação é atribuição explícita para admin/editor e owner como gestor, sem assumir competência profissional.
+**Decisão aprovada:** nenhum papel de workspace recebe capacidade de avaliador implicitamente. Owner, admin ou editor só pode validar quando a capacidade funcional lhe for atribuída explicitamente. A atribuição não certifica competência profissional; essa qualificação é uma responsabilidade organizacional.
 
 ### D3 — perfil organizacional e cardinalidade
 
-**Decisão proposta para o MVP:** um perfil organizacional principal por workspace (1:1), com papel no tratamento e campos institucionais mínimos. Esta escolha corresponde ao público PME com uma organização por workspace e evita introduzir já uma estrutura multi-entidade semelhante a um portal de consultoria.
+**Decisão aprovada para o MVP:** um perfil organizacional principal por workspace (1:1), com papel no tratamento e campos institucionais mínimos. Esta escolha corresponde ao público PME com uma organização por workspace e evita introduzir já uma estrutura multi-entidade semelhante a um portal de consultoria.
 
 - Não usar o nome do utilizador como nome da entidade.
 - Distinguir responsável pelo tratamento, subcontratante e outros papéis apenas quando o modelo funcional e a revisão jurídica os suportarem.
@@ -66,7 +68,7 @@ A capacidade de avaliador deve ser explícita, atribuída a membros do workspace
 
 ### D4 — evidências e Storage
 
-**Decisão proposta:** no primeiro MVP, manter metadados e autorização de evidências no domínio Compliance e usar armazenamento privado próprio do módulo, sem reutilizar buckets legados de outros módulos. Isto é uma decisão de contenção de risco, não uma decisão de abandonar o Core comum.
+**Decisão aprovada:** no primeiro MVP, manter metadados e autorização de evidências no domínio Compliance e usar armazenamento privado próprio do módulo, sem reutilizar buckets legados de outros módulos. Isto é uma decisão de contenção de risco, não uma decisão de abandonar o Core comum.
 
 Contrato mínimo:
 - metadados incluem workspace, entidade de domínio associada, autor, data, tipo, nome apresentado, tamanho, MIME validado, checksum e estado;
@@ -80,7 +82,7 @@ Não criar ainda um serviço genérico de anexos Core. A futura camada comum dev
 
 ### D5 — histórico e imutabilidade
 
-**Decisão proposta:** manter estado actual para consulta rápida e eventos append-only para decisões e transições relevantes. Snapshots/versionamentos preservam o conteúdo que fundamentou cada avaliação.
+**Decisão aprovada:** manter estado actual para consulta rápida e eventos append-only para decisões e transições relevantes. Snapshots/versionamentos preservam o conteúdo que fundamentou cada avaliação.
 
 Cada evento deve registar, no mínimo:
 - workspace e entidade afectada;
@@ -97,7 +99,7 @@ O histórico não deve guardar cópias desnecessárias de dados pessoais ou cont
 
 ### D6 — retenção, arquivo e eliminação
 
-**Decisão proposta:** não fixar prazos universais nesta fase. Separar políticas para:
+**Decisão aprovada:** não fixar prazos universais nesta fase. Separar políticas para:
 1. dados operacionais e perfis;
 2. evidências/documentos;
 3. eventos de auditoria e snapshots;
@@ -108,11 +110,11 @@ Antes do DDL, definir por categoria: finalidade, responsável, evento inicial do
 
 Não prometer eliminação imediata de backups nem apagar eventos que tenham de permanecer para demonstrar a própria operação de eliminação. A solução deve documentar os limites técnicos de retenção de backups e o procedimento de expiração.
 
-**Bloqueio:** sem política aprovada, não implementar um botão de eliminação definitiva nem anunciar prazos de conservação padrão.
+**Decisão aprovada:** não definir prazos universais nem executar eliminação automática no MVP inicial. Não disponibilizar eliminação definitiva de evidências, snapshots ou eventos. Antes de recolher dados reais ou iniciar piloto, aprovar uma política por categoria, finalidade e base jurídica, incluindo retenção de backups. A ausência de prazo definido não autoriza conservação ilimitada; é uma dependência de conformidade que permanece aberta.
 
 ### D7 — catálogo normativo e revisão
 
-**Decisão proposta:** separar a gestão técnica global da validação jurídica.
+**Decisão aprovada:** separar a gestão técnica global da validação jurídica.
 
 Cada versão de fonte/requisito deve identificar:
 - fonte oficial e URL;
@@ -175,14 +177,14 @@ Os testes abaixo são critérios de aceitação para F1/F2. Devem existir como t
 
 F0 só pode ser considerada fechada quando existirem evidências documentadas para todos os pontos:
 
-- [ ] D1–D7 revistos e decisões de produto pendentes resolvidas.
+- [x] D1–D7 aprovados como decisões técnicas do MVP; dependências legais e de operação permanecem registadas.
 - [ ] Modelo ERD com cardinalidades, chaves e relações tipadas.
-- [ ] Contrato de evidências e Storage aprovado.
+- [x] Contrato de evidências e Storage aprovado como arquitectura de referência; detalhes de pipeline, limites e segurança dependem de auditoria antes de implementação.
 - [ ] Política de retenção por categoria aprovada.
-- [ ] Matriz final de permissões e capacidade de avaliador aprovada.
+- [x] Matriz de permissões e capacidade de avaliador aprovada.
 - [ ] Catálogo inicial de requisitos preparado com fontes oficiais e revisão profissional identificada.
 - [ ] Matriz SEC-01 a SEC-26 mapeada para testes automatizados/manuais e critérios de CI.
-- [ ] Diferenças entre Product Brief, modelo de dados, grants reais e código reconciliadas.
+- [x] Diferenças conhecidas entre Product Brief, modelo de dados, grants reais e código reconciliadas; cada grant/helper continua sujeito a confirmação no ambiente de teste.
 - [ ] Plano de migração aditiva e rollback revisto; ainda sem execução remota.
 
 ## 6. Sequência após F0
@@ -195,4 +197,9 @@ F0 só pode ser considerada fechada quando existirem evidências documentadas pa
 6. Só depois de aprovação específica, planear publicação na única Supabase autorizada.
 7. Activação continua reservada ao Administrador Global e separada da publicação de código.
 
-**Estado final:** F0 permanece em curso. Este documento é uma proposta técnica; não aprova DDL, deploy, alterações Supabase, catálogo jurídico publicado ou activação do FKT Compliance.
+**Estado final — 03/12/2026:** F0 de arquitectura está aprovado para avançar para F1 local/CI. Não se considera concluída a validação jurídica do catálogo, a política de retenção para dados reais, a auditoria final do pipeline de ficheiros nem a execução dos testes de integração com sessões/Storage reais. Estes pontos são portas obrigatórias antes do piloto. Continuam proibidos, sem autorização específica, DDL/migrações na Supabase remota, deploy, publicação do catálogo normativo e activação do módulo.
+
+
+## 7. Registo de autorização — 03/12/2026
+
+O responsável do produto autorizou expressamente a adopção das decisões técnicas D1–D7 descritas nesta versão e o avanço para implementação F1 em ambiente local/CI, mantendo bloqueadas as operações na Supabase remota até reconciliação do histórico de migrações e autorização específica. Esta autorização não inclui merge da PR #455, deploy, activação de Compliance, publicação de conteúdo jurídico nem utilização de dados reais.

@@ -16,6 +16,9 @@ export interface ModuloFAQ {
   a: string;
 }
 
+export type ModuloAvailability = 'open' | 'signup' | 'invite' | 'waitlist' | 'info';
+export type ModuloActivationStatus = 'enabled' | 'disabled';
+
 export interface Modulo {
   slug: ModuloSlug;
   nome: string;
@@ -29,8 +32,8 @@ export interface Modulo {
   fluxo?: ModuloFluxoPasso[];
   faq?: ModuloFAQ[];
   rotaPrincipal?: string;
-  /** Destaque comercial ou estado público (ex.: 'Piloto fechado', 'Planeado'). */
-  destaque?: string;
-  /** Ainda não pode ser activado num workspace. */
-  emPreparacao?: boolean;
+  /** Estado de acesso apresentado ao público; não concede permissões técnicas. */
+  availability: ModuloAvailability;
+  /** Estado técnico que determina se o módulo pode ser activado num workspace. */
+  activationStatus: ModuloActivationStatus;
 }
