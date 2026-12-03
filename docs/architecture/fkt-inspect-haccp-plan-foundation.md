@@ -1,6 +1,6 @@
 # FKT Inspect — fundação do plano HACCP versionado
 
-**Estado:** integrada em `main` e aplicada à Supabase de produção em 29/11/2026. A interface HACCP ainda não está implementada.  
+**Estado da entrega original (29/11/2026):** a fundação física foi integrada em `main` e aplicada à Supabase de produção. Naquele momento, a interface HACCP e a publicação transaccional ainda não estavam implementadas. **Estado actualizado (02/12/2026):** a interface e o ciclo de revisão/publicação foram integrados pela PR #206 e estão cobertos pela reconciliação de implementação em [`fkt-inspect-implementation-reconciliation.md`](fkt-inspect-implementation-reconciliation.md), secção 11. Para o estado actual, prevalece essa reconciliação; as descrições seguintes sobre trabalho pendente são históricas.
 **PR:** #199 — merge `68878d6e779332b74f97907a1b03a8a907a0ed99`.  
 **Migração:** `20261129010000_fkt_inspect_haccp_plan_foundation.sql`  
 **Teste:** `fkt_inspect_haccp_plan_foundation.test.sql`
@@ -35,7 +35,9 @@ Todas as relações operacionais incluem organização e estabelecimento e usam 
 - A migração não define perigos, limites, frequências, temperaturas ou prazos universais.
 - Os parâmetros guardam unidade, operador, classe do limite e referência/fonte. Os valores concretos dependem do plano do estabelecimento e de validação competente.
 
-## O que não está nesta entrega
+## O que não estava na entrega original
+
+**Nota histórica:** a lista seguinte descreve apenas o âmbito da fundação inicial de 29/11/2026. Não representa o estado actual do módulo; consultar a reconciliação de implementação, secção 11.
 
 - Interface para criar/editar planos e versões.
 - Publicação e aprovação formal.
@@ -54,4 +56,4 @@ Todas as relações operacionais incluem organização e estabelecimento e usam 
 - Foram confirmadas 34 FKs validadas, 10 PK e 13 restrições UNIQUE nas tabelas verificadas.
 - Os advisors continuam a apresentar avisos preexistentes noutras áreas; a sua existência não prova uma falha desta migração.
 
-A aplicação remota da estrutura de dados não significa que o fluxo HACCP esteja disponível na interface. Continuam por implementar a interface para criar/editar planos e versões, a publicação/aprovação transaccional e os fluxos operacionais enumerados abaixo. A validação por profissional HACCP e restaurante piloto continua obrigatória antes de apresentar parâmetros concretos como adequados ao estabelecimento.
+Na data desta entrega inicial, a aplicação remota da estrutura de dados ainda não disponibilizava o fluxo HACCP na interface. Esta nota é histórica: a interface e o ciclo de revisão/publicação foram integrados posteriormente, e os fluxos operacionais evoluíram nas fases seguintes. Consultar `fkt-inspect-implementation-reconciliation.md` para o inventário actualizado. A validação por profissional HACCP e restaurante piloto continua obrigatória antes de apresentar parâmetros concretos como adequados ao estabelecimento.
