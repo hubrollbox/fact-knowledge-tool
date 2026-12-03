@@ -6,7 +6,7 @@ export const modulos: Modulo[] = [
     nome: 'FKT Works',
     descricao: 'Fiscalização de obra, diário de obra, ocorrências e ações',
     icone: 'HardHat',
-    tagline: 'Organiza o acompanhamento da obra, desde as visitas e observações no terreno até à análise das ocorrências, às decisões e ao seguimento das ações.',
+    tagline: 'Do terreno ao escritório: visitas, diário, ocorrências, evidências, análise e acções de fiscalização reunidos no contexto de cada obra.',
     problemas: [
       'Visitas, fotografias e observações dispersas por cadernos, mensagens, folhas de cálculo e pastas.',
       'Ocorrências sem ligação clara à análise técnica, à decisão tomada, ao responsável e ao prazo de resolução.',
@@ -45,7 +45,7 @@ export const modulos: Modulo[] = [
     descricao: 'Processos, documentos e prazos',
     icone: 'Scale',
     emPreparacao: true,
-    tagline: 'Organiza processos, prazos e documentos com rigor.',
+    tagline: 'Transforma processos jurídicos dispersos em dossiers estruturados, relacionando factos, documentos, fontes, prazos e análise FIRAC.',
     problemas: [
       'Factos, documentos, fontes e prazos distribuídos por emails, pastas e apontamentos sem uma relação comum.',
       'Dificuldade em reconstruir o percurso entre os factos do processo, a questão jurídica, as fontes consultadas e a conclusão.',
@@ -83,7 +83,7 @@ export const modulos: Modulo[] = [
     descricao: 'Animais, ninhadas e alojamento',
     icone: 'Dog',
     emPreparacao: true,
-    tagline: 'Gere animais, ninhadas e reservas de alojamento.',
+    tagline: 'Uma visão organizada de cada animal: identificação, histórico sanitário, documentos, ninhadas, agenda e alojamento.',
     problemas: [
       'Identificação, documentos e histórico de saúde repartidos por suportes e aplicações diferentes.',
       'Dificuldade em consultar a sequência de vacinas, desparasitações, tratamentos, exames e ocorrências de cada animal.',
@@ -120,7 +120,7 @@ export const modulos: Modulo[] = [
     descricao: 'Vistorias e inspeções técnicas imobiliárias',
     icone: 'ClipboardSearch',
     emPreparacao: true,
-    tagline: 'Liga o que é observado no imóvel à evidência, à análise técnica e ao relatório.',
+    tagline: 'Da vistoria ao relatório: observações por zona, fotografias, medições e análise técnica ligadas ao imóvel e ao processo.',
     problemas: [
       'Fotografias, medições e notas de vistoria dispersas por telemóveis, documentos e folhas de cálculo.',
       'Anomalias descritas sem ligação consistente à divisão, ao elemento construtivo e à evidência recolhida.',
@@ -161,9 +161,9 @@ export const modulos: Modulo[] = [
     nome: 'FKT Inspect',
     descricao: 'Organização e acompanhamento dos processos HACCP em restauração',
     icone: 'ClipboardCheck',
-    destaque: '',
+    destaque: 'Próximo MVP · em preparação',
     emPreparacao: true,
-    tagline: 'Relaciona o plano HACCP com os registos operacionais, a equipa, os equipamentos, os desvios e as ações corretivas de cada estabelecimento.',
+    tagline: 'Segurança alimentar organizada no dia-a-dia: plano HACCP, temperaturas, higienização, recepção, rastreabilidade, desvios e acções correctivas por estabelecimento.',
     problemas: [
       'Registos HACCP diários distribuídos por papel, folhas de cálculo e aplicações diferentes.',
       'Dificuldade em acompanhar temperaturas, higienização, receção de mercadorias e validades num histórico coerente.',
@@ -203,6 +203,50 @@ export const modulos: Modulo[] = [
     ],
   }
 
+  {
+    slug: 'compliance',
+    nome: 'FKT Compliance',
+    descricao: 'Organização de obrigações, controlos e evidências RGPD',
+    icone: 'ShieldCheck',
+    emPreparacao: true,
+    destaque: 'Em preparação · âmbito inicial RGPD',
+    tagline: 'Liga obrigações de privacidade, requisitos, controlos, evidências e acções num percurso rastreável, com avaliação humana.',
+    problemas: [
+      'Inventários de tratamentos, políticas, contratos e evidências dispersos por documentos, folhas de cálculo e correio electrónico.',
+      'Dificuldade em relacionar uma obrigação aplicável com o controlo adoptado, a evidência disponível e a avaliação realizada.',
+      'Lacunas identificadas sem um seguimento estruturado de responsáveis, prazos, decisões e verificações.',
+    ],
+    descricaoLonga: [
+      'O FKT Compliance está em preparação para apoiar micro e pequenas empresas portuguesas na organização da informação relacionada com privacidade e protecção de dados. O âmbito inicial definido é o RGPD e a Lei n.º 58/2019, começando pelo inventário das actividades de tratamento e pela organização dos requisitos, controlos, evidências, avaliações e acções.',
+      'A proposta de valor é manter a ligação entre a fonte normativa considerada, o requisito operacional, a prática adoptada, a evidência disponível, a avaliação humana e o seguimento das lacunas. O objectivo é tornar o trabalho mais organizado e rastreável — não declarar automaticamente que uma organização cumpre a lei.',
+      'O módulo não substitui aconselhamento jurídico, consultoria especializada ou as funções do Encarregado de Protecção de Dados. A aplicabilidade e as avaliações são decisões humanas fundamentadas. O âmbito inicial não inclui monitorização legislativa automática, certificação ou parecer jurídico automático.',
+    ],
+    funcionalidades: [
+      { icone: 'ClipboardList', titulo: 'Inventário de tratamentos', descricao: 'Organização das actividades de tratamento e da informação necessária ao registo previsto no artigo 30.º do RGPD.' },
+      { icone: 'BookOpen', titulo: 'Fontes e requisitos', descricao: 'Ligação a fontes oficiais, artigos e versões normativas identificadas.' },
+      { icone: 'ListChecks', titulo: 'Controlos e práticas', descricao: 'Tradução de requisitos em controlos verificáveis, separados do texto legal.' },
+      { icone: 'FileCheck', titulo: 'Evidências e proveniência', descricao: 'Documentos e registos associados ao controlo, com origem, autoria e data.' },
+      { icone: 'Scale', titulo: 'Avaliação humana', descricao: 'Registo do estado, fundamento, responsável e data da avaliação.' },
+      { icone: 'ClipboardCheck', titulo: 'Lacunas e acções', descricao: 'Acompanhamento de medidas, responsáveis, prazos e verificação posterior.' },
+      { icone: 'History', titulo: 'Histórico e dossiê', descricao: 'Preservação das decisões e preparação de exportações com âmbito e limitações identificados.' },
+    ],
+    fluxo: [
+      { titulo: 'Define a organização e o âmbito', descricao: 'Identifica o contexto e o papel da organização no tratamento de dados.' },
+      { titulo: 'Inventaria os tratamentos', descricao: 'Organiza finalidades, categorias de dados, titulares, destinatários, conservação e medidas.' },
+      { titulo: 'Relaciona fontes e requisitos', descricao: 'Identifica a fonte normativa e os requisitos a avaliar, sem presumir aplicabilidade.' },
+      { titulo: 'Associa controlos e evidências', descricao: 'Regista práticas adoptadas e os elementos que as documentam.' },
+      { titulo: 'Avalia e acompanha', descricao: 'Uma pessoa autorizada fundamenta a avaliação e acompanha as lacunas e acções.' },
+      { titulo: 'Consulta e exporta', descricao: 'Prepara um dossiê com data, fontes, âmbito, estado e limitações.' },
+    ],
+    faq: [
+      { q: 'Que legislação integra o âmbito inicial?', a: 'A preparação inicial está limitada ao RGPD (Regulamento (UE) 2016/679) e à Lei n.º 58/2019. A inclusão de outros regimes não faz parte deste âmbito inicial.' },
+      { q: 'O FKT Compliance garante conformidade com o RGPD?', a: 'Não. O módulo pretende organizar requisitos, controlos, evidências, avaliações humanas e acções. Não certifica, não emite selos e não garante que uma organização cumpre a lei.' },
+      { q: 'O preenchimento do registo de actividades prova conformidade?', a: 'Não. O registo de actividades é um instrumento documental relevante, mas o seu preenchimento, isoladamente, não demonstra conformidade com todas as obrigações aplicáveis.' },
+      { q: 'O sistema decide automaticamente o que se aplica à empresa?', a: 'Não. A aplicabilidade, as excepções e as avaliações devem ser decididas por pessoa autorizada, com fundamento e registo. A ausência de evidência não deve ser interpretada como conformidade.' },
+      { q: 'Substitui um advogado ou um Encarregado de Protecção de Dados?', a: 'Não. É uma ferramenta de organização e acompanhamento. Não substitui aconselhamento jurídico, consultoria especializada ou as funções legalmente atribuídas ao Encarregado de Protecção de Dados.' },
+      { q: 'Já está disponível?', a: 'Não. O FKT Compliance está em preparação. A definição do produto está aprovada, mas o módulo ainda não foi implementado nem disponibilizado para utilização geral.' },
+    ],
+  },
 ];
 
 export function getModulo(slug: string) {
