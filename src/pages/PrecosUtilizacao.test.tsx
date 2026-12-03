@@ -23,10 +23,11 @@ describe('Preços e utilização — FKT', () => {
   it('explica que os preços e limites serão apresentados antes da contratação', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
 
-    expect(screen.getByRole('heading', { name: 'Informação prática' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Perguntas frequentes' })).toBeInTheDocument();
     expect(screen.getByText('Os preços já estão disponíveis?')).toBeInTheDocument();
     expect(screen.getByText(/Serão apresentados antes de qualquer adesão paga/i)).toBeInTheDocument();
-    expect(screen.getByText(/Preço, periodicidade, IVA, número e tipo de membros/i)).toBeInTheDocument();
+    expect(screen.getByText(/o preço, a periodicidade, o IVA aplicável e os limites concretos do plano/i)).toBeInTheDocument();
+    expect(screen.getByText(/regras de membros, armazenamento, funcionalidades incluídas/i)).toBeInTheDocument();
   });
 
   it('mantém ligações para privacidade, suporte e catálogo', () => {
