@@ -30,6 +30,8 @@ const modules: { value: ModuleKey; label: string; description: string }[] = [
   { value: 'inspect', label: 'FKT Inspect', description: 'Âmbito: gestão diária do HACCP em restauração, incluindo planos, controlos, higienização, receção, rastreabilidade e ações corretivas.' },
 ];
 
+const moduleName = (key: ModuleKey) => modules.find(item => item.value === key)?.label ?? key;
+
 const moduleStyles: Record<ModuleKey, string> = {
   core: 'border-slate-300 bg-muted/40',
   works: 'border-blue-800 bg-blue-50 dark:bg-blue-950/30',
@@ -73,7 +75,6 @@ export default function BaseConhecimento() {
     return () => { active = false; };
   }, []);
 
-  const moduleName = (key: ModuleKey) => modules.find(item => item.value === key)?.label ?? key;
   const latestReview = useMemo(() => {
     const dates = faqs.map(faq => faq.reviewed_at).filter((value): value is string => !!value).map(value => new Date(value).getTime()).filter(Number.isFinite);
     return dates.length ? new Date(Math.max(...dates)) : null;
