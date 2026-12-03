@@ -209,8 +209,6 @@ erDiagram
   WORKSPACES ||--o{ COMPLIANCE_CONTROLS : owns
   COMPLIANCE_TREATMENTS ||--o{ COMPLIANCE_TREATMENT_CONTROLS : maps
   COMPLIANCE_CONTROLS ||--o{ COMPLIANCE_TREATMENT_CONTROLS : maps
-  COMPLIANCE_TREATMENTS ||--o{ COMPLIANCE_TREATMENT_CONTROLS : maps
-  COMPLIANCE_CONTROLS ||--o{ COMPLIANCE_TREATMENT_CONTROLS : maps
 
   COMPLIANCE_NORMATIVE_SOURCES ||--o{ COMPLIANCE_SOURCE_VERSIONS : versions
   COMPLIANCE_SOURCE_VERSIONS ||--o{ COMPLIANCE_OBLIGATIONS : contains
@@ -221,7 +219,8 @@ erDiagram
   COMPLIANCE_CONTROLS ||--o{ COMPLIANCE_REQUIREMENT_CONTROLS : maps
   COMPLIANCE_REQUIREMENT_CONTROLS ||--o{ COMPLIANCE_ASSESSMENTS : assessed
   COMPLIANCE_ASSESSMENTS ||--o{ COMPLIANCE_ASSESSMENT_EVENTS : history
-  COMPLIANCE_WORKSPACES ||--o{ COMPLIANCE_EVALUATOR_ASSIGNMENTS : grants
+  WORKSPACES ||--o{ COMPLIANCE_EVALUATOR_ASSIGNMENTS : grants
+  WORKSPACE_MEMBERS ||--o{ COMPLIANCE_EVALUATOR_ASSIGNMENTS : member
   COMPLIANCE_EVALUATOR_ASSIGNMENTS ||--o{ COMPLIANCE_EVALUATOR_EVENTS : history
   COMPLIANCE_ASSESSMENTS ||--o{ COMPLIANCE_GAPS : identifies
   COMPLIANCE_GAPS ||--o{ COMPLIANCE_ACTIONS : addressed_by
@@ -237,7 +236,7 @@ erDiagram
   WORKSPACES ||--o{ COMPLIANCE_EXPORTS : owns
 ```
 
-O diagrama representa relações conceptuais. `COMPLIANCE_WORKSPACES` representa a atribuição funcional ao workspace, não uma tabela física com esse nome; a entidade de ligação final referencia um membro real do workspace. O manifesto de cada exportação guarda um snapshot imutável dos itens incluídos, sem introduzir uma referência polimórfica sem integridade.
+O diagrama representa relações conceptuais. `compliance_evaluator_assignments` liga um workspace a um membro existente em `workspace_members`; a FK composta exacta depende da chave/constraint real dessa tabela, a confirmar na auditoria do Core. O manifesto de cada exportação guarda um snapshot imutável dos itens incluídos, sem introduzir uma referência polimórfica sem integridade.
 
 ### 11.2 Cardinalidades propostas
 
