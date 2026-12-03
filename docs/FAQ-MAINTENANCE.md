@@ -149,3 +149,13 @@ O manual do Works deve usar os nomes e percursos que existem na interface:
 - A decisão aprovada é suportar rectificação e adenda sem alterar o registo original: rectificação com referência e motivo; adenda como informação adicional sem invalidar a anterior. Até à implementação e validação, esta decisão só pode ser descrita como planeada.
 - Quando forem implementadas alterações em processos, imóveis, vistorias, observações, evidências, medições, análise ou relatórios, rever simultaneamente a FAQ pública do módulo, a Base de Conhecimento e este rascunho.
 - Não anunciar PDF paginado, assinatura electrónica, certificação ou avaliação formal de mercado sem implementação e validação específicas.
+
+
+## Regra específica do FKT Works — medições e execução reportada
+
+- O código actual contém criação, edição de rascunhos, submissão e decisão de medições físicas e de execução reportada; a edição está limitada ao autor/Empreiteiro designado e ao estado rascunho.
+- As edições de rascunho registam snapshots anteriores e novos em eventos. Não apresentar este mecanismo como edição de registos já submetidos, aprovados ou confirmados.
+- Existe relatório individual de execução reportada com impressão/Guardar PDF. Distinguir sempre execução reportada pelo Empreiteiro de execução confirmada pelo Fiscal e de medição física aprovada.
+- A comparação de desvios considera apenas medições aprovadas e execução confirmada da mesma versão contratual. Valores apresentados são indicativos, não facturação, certificação ou pagamento.
+- A migração `20261203002000_works_edit_measurement_execution_drafts.sql` existe em main, mas não consta do histórico remoto consultado em 03-12-2026. Não anunciar edição de rascunhos como disponível na produção até aplicação e validação.
+- As FAQ correspondentes devem permanecer como rascunho até a migração estar aplicada e os percursos autenticados confirmados. Rever também as respostas sobre medições, relatórios e desvios após cada alteração deste domínio.
