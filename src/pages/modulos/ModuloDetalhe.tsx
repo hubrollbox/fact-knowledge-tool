@@ -26,7 +26,7 @@ export default function ModuloDetalhe() {
 
   if (!modulo) return <Navigate to="/modulos" replace />;
 
-  const themeClass = ({ obras: 'fkt-works-theme', juridico: 'fkt-lex-theme', canil: 'fkt-vet-theme', dev: 'fkt-dev-theme', inspect: 'fkt-inspect-theme', perito: 'fkt-perito-theme' } as const)[modulo.slug as 'obras' | 'juridico' | 'canil' | 'dev' | 'inspect' | 'perito'];
+  const themeClass = ({ obras: 'fkt-works-theme', juridico: 'fkt-lex-theme', canil: 'fkt-vet-theme', dev: 'fkt-dev-theme', inspect: 'fkt-inspect-theme', perito: 'fkt-perito-theme', compliance: 'fkt-compliance-theme' } as const)[modulo.slug as 'obras' | 'juridico' | 'canil' | 'dev' | 'inspect' | 'perito'];
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -57,9 +57,10 @@ export default function ModuloDetalhe() {
           {modulo.tagline && (
             <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">{modulo.tagline}</p>
           )}
-          <div className="flex justify-center pt-2">
-            <ModuloCTA modulo={modulo} />
-          </div>
+          {modulo.destaque && <p className="text-xs font-medium text-muted-foreground">{modulo.destaque}</p>}
+          <div className="flex justify-center pt-2"><ModuloCTA modulo={modulo} /></div>
+          {modulo.emPreparacao && <p className="mx-auto max-w-xl text-sm text-muted-foreground">Este módulo está em preparação e ainda não está disponível para utilização geral. As áreas descritas nesta página representam o âmbito previsto, não uma declaração de funcionalidades já disponíveis.</p>}
+          {modulo.slug === 'obras' && <p className="mx-auto max-w-xl text-sm text-muted-foreground">O FKT Works é o módulo prioritário em validação. O pedido de acesso permite avaliar a adequação ao piloto; não garante admissão nem cria uma conta.</p>}
         </section>
 
         {/* DESCRIÇÃO */}
@@ -91,7 +92,8 @@ export default function ModuloDetalhe() {
         {modulo.funcionalidades && (
           <section id="funcionalidades" className="bg-secondary/30 border-t border-border">
             <div className="max-w-5xl mx-auto px-6 py-16">
-              <h2 className="text-2xl font-bold mb-8 text-center">Áreas funcionais</h2>
+              <h2 className="text-2xl font-bold mb-3 text-center">{modulo.emPreparacao ? 'Âmbito funcional previsto' : 'O que pode organizar'}</h2>
+              {modulo.emPreparacao && <p className="mx-auto mb-8 max-w-2xl text-center text-sm text-muted-foreground">Estas são as áreas definidas para o produto. A implementação e a validação de cada fluxo são necessárias antes da sua disponibilização.</p>}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {modulo.funcionalidades.map((f) => (
                   <Card key={f.titulo}>
@@ -110,7 +112,8 @@ export default function ModuloDetalhe() {
         {/* FLUXO */}
         {modulo.fluxo && (
           <section className="max-w-3xl mx-auto px-6 py-16 border-t border-border">
-            <h2 className="text-2xl font-bold mb-8 text-center">Como funciona</h2>
+            <h2 className="text-2xl font-bold mb-3 text-center">Percurso de trabalho</h2>
+            {modulo.emPreparacao && <p className="mx-auto mb-8 max-w-2xl text-center text-sm text-muted-foreground">Fluxo conceptual previsto para o módulo, sujeito à implementação e validação.</p>}
             <ol className="space-y-4">
               {modulo.fluxo.map((p, i) => (
                 <li key={p.titulo} className="flex gap-4">
@@ -166,9 +169,9 @@ export default function ModuloDetalhe() {
             </>
           ) : (
             <>
-              <h2 className="text-3xl font-bold tracking-tight">Explore as áreas funcionais</h2>
-              <p className="text-muted-foreground">Consulte as funcionalidades e o fluxo de trabalho descritos nesta página.</p>
-              <div className="flex justify-center"><Link to="#funcionalidades" className="text-sm font-medium underline underline-offset-4">Ver áreas funcionais</Link></div>
+              <h2 className="text-3xl font-bold tracking-tight">{modulo.nome} está em preparação</h2>
+              <p className="text-muted-foreground">Estamos a consolidar o produto e a validar os fluxos antes de o disponibilizar. Consulte os restantes módulos FKT enquanto este trabalho decorre.</p>
+              <div className="flex justify-center"><Link to="/modulos" className="text-sm font-medium underline underline-offset-4">Conhecer os módulos FKT</Link></div>
             </>
           )}
         </section>
