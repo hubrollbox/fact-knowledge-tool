@@ -6,7 +6,8 @@ export const modulos: Modulo[] = [
     nome: 'FKT Works',
     descricao: 'Fiscalização de obra, diário de obra, ocorrências e ações',
     icone: 'HardHat',
-    destaque: 'Piloto prioritário · acesso sujeito a confirmação',
+    availability: 'signup',
+    activationStatus: 'enabled',
     tagline: 'Do terreno ao escritório: visitas, diário, ocorrências, evidências, análise e acções de fiscalização reunidos no contexto de cada obra.',
     problemas: [
       'Visitas, fotografias e observações dispersas por cadernos, mensagens, folhas de cálculo e pastas.',
@@ -45,7 +46,8 @@ export const modulos: Modulo[] = [
     nome: 'FKT Lex',
     descricao: 'Processos, documentos e prazos',
     icone: 'Scale',
-    emPreparacao: true,
+    availability: 'waitlist',
+    activationStatus: 'disabled',
     tagline: 'Transforma processos jurídicos dispersos em dossiers estruturados, relacionando factos, documentos, fontes, prazos e análise FIRAC.',
     problemas: [
       'Factos, documentos, fontes e prazos distribuídos por emails, pastas e apontamentos sem uma relação comum.',
@@ -83,7 +85,8 @@ export const modulos: Modulo[] = [
     nome: 'FKT Vet',
     descricao: 'Animais, ninhadas e alojamento',
     icone: 'Dog',
-    emPreparacao: true,
+    availability: 'waitlist',
+    activationStatus: 'disabled',
     tagline: 'Uma visão organizada de cada animal: identificação, histórico sanitário, documentos, ninhadas, agenda e alojamento.',
     problemas: [
       'Identificação, documentos e histórico de saúde repartidos por suportes e aplicações diferentes.',
@@ -162,8 +165,8 @@ export const modulos: Modulo[] = [
     nome: 'FKT Inspect',
     descricao: 'Organização e acompanhamento dos processos HACCP em restauração',
     icone: 'ClipboardCheck',
-    destaque: 'Próximo MVP · em preparação',
-    emPreparacao: true,
+    availability: 'invite',
+    activationStatus: 'disabled',
     tagline: 'Segurança alimentar organizada no dia-a-dia: plano HACCP, temperaturas, higienização, recepção, rastreabilidade, desvios e acções correctivas por estabelecimento.',
     problemas: [
       'Registos HACCP diários distribuídos por papel, folhas de cálculo e aplicações diferentes.',
