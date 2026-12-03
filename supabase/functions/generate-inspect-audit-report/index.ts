@@ -167,6 +167,10 @@ async function renderReport(payload: Json): Promise<Uint8Array> {
   paragraph(cleanText(audit.title ?? "Auditoria"), { size: 14, bold: true, gap: 8 });
   field("Submissão", `n.º ${payload.submission_number} · ${isAmendment ? "Adenda" : "Original"}`);
   field("Emitida em", datePt(payload.submitted_at));
+  field("Emitida por", payload.submitted_by);
+  field("Data planeada", datePt(audit.planned_at));
+  field("Início da auditoria", datePt(audit.started_at));
+  field("Conclusão da auditoria", datePt(audit.completed_at));
   field("Identificador da auditoria", payload.audit_id);
   field("Identificador da submissão", payload.submission_id);
   field("Hash SHA-256 do snapshot", payload.snapshot_hash);
@@ -201,7 +205,7 @@ async function renderReport(payload: Json): Promise<Uint8Array> {
     for (const item of items) {
       const criterion = item.criterion ?? {};
       const result = item.result ?? {};
-      paragraph(`${criterion.code ? criterion.code + " · " : ""}${criterion.title ?? "Critério sem título"} — ${statusPt(result.status)}`, { bold: true, indent: 8, gap: 1 });
+      paragraph(`${criterion.code ? criterion.code + " · " : ""}${criterion.title ?? "Critério sem título"} — ${result.status ? statusPt(result.status) : "Sem resultado"}`, { bold: true, indent: 8, gap: 1 });
       if (result.observation) paragraph(`Observação: ${result.observation}`, { indent: 16, gap: 1 });
       if (result.justification) paragraph(`Justificação: ${result.justification}`, { indent: 16, gap: 1 });
       if (criterion.reference_source || criterion.reference_locator || criterion.reference_version) {
