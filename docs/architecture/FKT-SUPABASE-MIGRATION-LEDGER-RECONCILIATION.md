@@ -241,3 +241,39 @@ A comparação directa da função remota `private.works_confirm_budget_import` 
 **Classificação:** `20261202240000_allow_pdf_budget_import_confirmation.sql` não está reflectida na definição remota consultada. Não é uma migração a considerar aplicada só porque a RPC e as tabelas-base existem. O fluxo PDF não deve ser anunciado nem considerado operacional com base no código versionado enquanto a divergência não for resolvida e validada.
 
 Esta constatação é baseada na definição SQL remota obtida por `pg_get_functiondef` e na função completa do ficheiro versionado. Não foi feita qualquer escrita na base de dados.
+
+
+### Terceira passagem — FAQ e contrato de relatórios Inspect (03/12/2026)
+
+#### FAQ: alterações versionadas não reflectidas
+
+Consultas directas aos registos da FAQ remota revelaram:
+
+- A FAQ Core `Como mudo o módulo activo do meu workspace?` continua com a resposta antiga, que encaminha para «Configuração inicial». O ficheiro versionado `20261203150000_correct_core_module_activation_faq.sql` altera essa resposta para a navegação actual por «Módulos» e detalhe do módulo. A alteração não está reflectida remotamente.
+- A segunda FAQ Core (`Como escolho ou altero o módulo activo?`) também não corresponde integralmente à versão proposta no ficheiro; a resposta remota ainda descreve activação num botão do cartão, enquanto o texto versionado coloca a activação na página de detalhe.
+- As cinco FAQ de medições/execução que `20261203002400_seed_works_measurement_faq_drafts.sql` deveria inserir não foram encontradas na tabela remota. Não há evidência de que este seed tenha sido aplicado.
+
+**Classificação:** as duas alterações FAQ Core e o seed Works estão pendentes ou foram substituídos por outra alteração ainda não identificada. Não executar os ficheiros isoladamente antes de confirmar o ledger completo e as versões actuais dos registos.
+
+#### Inspect: migração de relatórios PDF não está pronta para aplicação
+
+A migração `20261203171000_fkt_inspect_immutable_audit_pdf_reports.sql` foi revista para além da tabela principal. A consulta remota confirmou que:
+
+- O bucket `inspect-relatorios` não existe; apenas foi encontrado `fkt-perito-evidence`, privado e configurado para Perito.
+- Não existem políticas de Storage para `inspect-relatorios`.
+- A migração cria o bucket privado, mas não cria políticas de INSERT/SELECT no `storage.objects` que permitam ao utilizador autorizado carregar e consultar o PDF. A RPC de registo exige que o objecto já exista. Sem um fluxo de upload autorizado e testado, o percurso fica incompleto.
+- A função de registo valida o formato do SHA-256, o tamanho declarado e a existência do objecto, mas a versão analisada não demonstra que o hash e o tamanho declarados correspondem aos bytes realmente armazenados. A integridade do artefacto exige validação efectiva do conteúdo no serviço que gera/carrega o PDF, e um contrato que impeça confiança cega em metadados fornecidos pelo cliente.
+- O caminho Storage é validado estruturalmente, mas o modelo de autorização de upload/leitura e a ligação entre caminho, submissão e metadados têm de ser especificados em conjunto.
+
+**Classificação:** migração não demonstrada como aplicada e, além disso, incompleta como contrato operacional de Storage. Não a aplicar tal como está. Antes de a considerar pronta, definir e testar upload, leitura, verificação do hash real, correspondência do tamanho/MIME, isolamento por auditoria/organização e impossibilidade de substituição ou remoção do PDF.
+
+### Estado actualizado
+
+| Área | Constatação | Consequência |
+|---|---|---|
+| FAQ Core | Duas respostas remotas continuam desactualizadas | Correcção não reflectida |
+| FAQ Works | Cinco rascunhos esperados ausentes | Seed não demonstrado |
+| Inspect Storage | Bucket e policies específicos ausentes | Fluxo PDF incompleto |
+| Inspect integridade | Hash/tamanho recebidos como metadados não comprovam bytes | Exige contrato e validação adicional |
+
+A reconciliação continua aberta. Mantêm-se congeladas todas as escritas remotas e a criação/aplicação de novas migrações até a matriz conteúdo-a-conteúdo estar fechada.
