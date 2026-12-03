@@ -429,3 +429,10 @@ Não existe entrada com a versão `20260222000000` no ledger remoto. O ficheiro 
 - Uma migração histórica apresenta divergência SQL executável e requer investigação específica.
 - A migração inicial Core permanece sem prova de registo/aplicação no ledger.
 - Não foi executada qualquer escrita na Supabase. Mantêm-se bloqueados `migration repair`, `apply_migration`, `db push`, DDL, grants, policies e alterações Storage.
+
+
+### Seguimento da divergência `rls_auto_enable()` — estado remoto (03/12/2026)
+
+Consulta read-only confirmou que `public.rls_auto_enable()` existe actualmente e é uma função `SECURITY DEFINER`, propriedade de `postgres`, com `search_path = pg_catalog`. O ACL actual contém apenas `postgres=X/postgres` e `service_role=X/postgres`; não concede EXECUTE a `anon`, `authenticated` ou `PUBLIC`.
+
+Assim, a restrição de execução está efectiva no estado actual da produção. A divergência permanece no plano de reconstrução: o SQL remoto registado na versão `20260508080201` contém a revogação que o ficheiro local omite. Não foi feita qualquer alteração. Antes de corrigir o histórico versionado, verificar no repositório se a criação do event trigger e da função está representada noutro ficheiro e definir um ficheiro/migração de baseline fiel sem duplicar nem reexecutar a revogação de forma cega.
