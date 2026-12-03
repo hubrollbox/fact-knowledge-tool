@@ -179,3 +179,20 @@ Esta proposta não é migração SQL e não foi aplicada. Antes de escrever migr
 - reconciliar ledger de migrações local/remoto.
 
 Nenhuma alteração de BD, RLS, Storage, Edge Function, código ou deployment foi feita por este documento.
+
+
+## 9. Dependência de segurança global identificada em 03-12-2026
+
+A consulta read-only ao catálogo remoto confirmou que os grants estruturais excessivos identificados na issue #461 continuam presentes na instância consultada:
+- `anon` mantém grants directos amplos em relações públicas;
+- `authenticated` mantém `TRUNCATE`, `REFERENCES` e `TRIGGER` em tabelas públicas, incluindo tabelas Works e `workspace_members`.
+
+**Não foi demonstrada leitura anónima de linhas privadas via RLS/PostgREST.** O risco confirmado é a divergência entre os privilégios directos e o princípio de privilégio mínimo; `TRUNCATE` não é filtrado por RLS.
+
+Já existe trabalho registado:
+- issue [#461 — revisão de privilégios excessivos](https://github.com/hubrollbox/fact-knowledge-tool/issues/461);
+- PR [#462 — redução de privilégios directos](https://github.com/hubrollbox/fact-knowledge-tool/pull/462).
+
+A PR #462 contém uma migração e teste pgTAP para a allowlist anónima e remoção de privilégios estruturais. No estado consultado, ainda carece de execução pgTAP local/CI e não foi aplicada à Supabase remota.
+
+**Bloqueio:** não criar uma nova migração de permissões Campo nem alargar grants Works até a #462 estar validada, revista e reconciliada com o ledger remoto. Depois disso, a implementação Campo deve acrescentar apenas RPCs/grants mínimos, sem reintroduzir DML directo.
