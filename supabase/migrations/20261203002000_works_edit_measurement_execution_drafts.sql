@@ -1,5 +1,20 @@
 -- Draft-only editing for physical measurements and reported execution.
 -- Original submissions/decisions remain immutable; every draft edit appends a snapshot event.
+ALTER TABLE public.obras_medicao_eventos
+  DROP CONSTRAINT IF EXISTS obras_medicao_eventos_tipo_evento_check;
+ALTER TABLE public.obras_medicao_eventos
+  ADD CONSTRAINT obras_medicao_eventos_tipo_evento_check CHECK (tipo_evento IN (
+    'criada','submetida','aprovada','rejeitada','cancelada',
+    'linha_adicionada','linha_alterada','linha_removida','rascunho_editado'
+  ));
+ALTER TABLE public.obras_execucao_eventos
+  DROP CONSTRAINT IF EXISTS obras_execucao_eventos_tipo_evento_check;
+ALTER TABLE public.obras_execucao_eventos
+  ADD CONSTRAINT obras_execucao_eventos_tipo_evento_check CHECK (tipo_evento IN (
+    'criada','submetida','confirmada','rejeitada','cancelada',
+    'linha_adicionada','linha_alterada','linha_removida','rascunho_editado'
+  ));
+
 CREATE OR REPLACE FUNCTION private.works_update_measurement_draft(
   p_workspace_id uuid, p_obra_id uuid, p_medicao_id uuid,
   p_periodo_inicio date, p_periodo_fim date, p_data_medicao date,
