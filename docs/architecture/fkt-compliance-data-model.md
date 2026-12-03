@@ -24,13 +24,13 @@ Os nomes são identificadores de desenho; a aprovação final depende da revisã
 
 | Entidade proposta | Conteúdo e responsabilidade |
 |---|---|
-| `compliance_profiles` | Contexto institucional da organização e papel no tratamento, contactos institucionais, representante e contacto do EPD quando aplicável. Proposta F0: um perfil principal por workspace (1:1), com `UNIQUE (workspace_id)`; a cardinalidade fica sujeita a validação do produto antes do DDL. |
+| `compliance_profiles` | Contexto institucional da organização e papel no tratamento, contactos institucionais, representante e contacto do EPD quando aplicável. Decisão F0 aprovada: um perfil organizacional principal por workspace (1:1), com `UNIQUE (workspace_id)`. A hipótese multi-entidade fica fora do MVP e exige nova decisão se o piloto a justificar. |
 | `compliance_treatments` | Registo de cada actividade de tratamento: designação, finalidade, categorias de titulares e dados, destinatários, transferências, conservação e descrição geral das medidas de segurança. |
 | `compliance_treatment_revisions` | Snapshot imutável de cada versão do registo de tratamento, com autor, data e motivo da alteração. |
 | `compliance_controls` | Medidas e práticas definidas pela organização, com responsável e estado operacional. Não confundir com texto legal. |
 | `compliance_requirement_controls` | Relação entre uma versão de requisito do catálogo global e um controlo do workspace. Permite vários controlos por requisito e reutilização de um controlo em vários requisitos, sem copiar o texto normativo. |
 | `compliance_assessments` | Avaliação humana de uma relação requisito–controlo, com referência à versão exacta do requisito, âmbito, avaliador, data e fundamento. |
-| `compliance_evidence` | Metadados de documentos/registos de suporte, ligação ao controlo ou avaliação, autoria, data, tipo e referência privada ao objecto. O contrato de Storage e autorização tem de ser validado antes do DDL. |
+| `compliance_evidence` | Metadados de documentos/registos de suporte, ligação tipada ao controlo, avaliação ou acção, autoria, data, tipo e referência privada ao objecto. Decisão F0 aprovada: armazenamento privado dedicado ao Compliance no MVP, sem reutilizar buckets legados. O nome físico, caminhos, limites, MIME types e pipeline ficam para F1 após auditoria de segurança. |
 | `compliance_gaps` | Lacuna identificada numa avaliação, com descrição e prioridade fundamentada. |
 | `compliance_actions` | Acção de tratamento da lacuna, responsável, prazo, estado e evidência de resolução. |
 | `compliance_action_events` | Histórico append-only de atribuições, alterações de estado, conclusão e verificação. |
@@ -130,8 +130,9 @@ A capacidade de avaliador é sempre uma atribuição funcional explícita, indep
 ## 6. Evidências, tarefas e histórico
 
 - `core_tasks` já é uma tabela transversal com workspace, prazo, prioridade, estado e referência opcional a registo de módulo. Pode ser reutilizada para tarefas simples, mas não substitui `compliance_actions` nem o histórico imutável das decisões.
-- Não foi demonstrado um serviço documental transversal com políticas adequadas a entidades Compliance. Antes de criar um serviço próprio do módulo, avaliar se o Core deve receber/estender um contrato comum de evidências utilizável pelos vários módulos. Não duplicar serviços Core sem essa decisão.
-- Até existir contrato comum aprovado, o desenho de evidências deve prever metadados do domínio Compliance e Storage privado, com caminho validado contra workspace e registo.
+- A auditoria não demonstrou um serviço documental transversal com políticas adequadas a entidades Compliance. Decisão F0: o MVP usa armazenamento privado dedicado ao Compliance; não reutilizar buckets legados de outros módulos nem criar uma camada comum sem contrato transversal aprovado.
+- A decisão sobre armazenamento privado está aprovada, mas não existe ainda bucket Compliance. O nome, caminhos, limites, MIME types, verificação de ficheiros, ciclo de vida e policies devem ser fechados em F1 após auditoria do pipeline de ficheiros.
+- O caminho de Storage nunca funciona como autorização; cada operação valida membership, capacidade funcional, módulo activo e associação ao registo.
 - Não guardar URLs públicas ou URLs assinadas permanentes na BD.
 - A leitura do objecto deve revalidar autorização em cada pedido; conhecer o caminho não confere acesso.
 - A exportação deve ser reconstruível a partir de snapshots/versionamentos e guardar checksum, data e âmbito.
@@ -196,7 +197,7 @@ Este desenho é lógico/conceptual. Não define tipos SQL, nomes finais de const
 
 ```mermaid
 erDiagram
-  WORKSPACES ||--|| COMPLIANCE_PROFILES : "perfil principal proposto"
+  WORKSPACES ||--|| COMPLIANCE_PROFILES : "perfil principal MVP"
   WORKSPACES ||--o{ COMPLIANCE_TREATMENTS : owns
   COMPLIANCE_TREATMENTS ||--o{ COMPLIANCE_TREATMENT_REVISIONS : versions
   WORKSPACES ||--o{ COMPLIANCE_CONTROLS : owns
@@ -233,7 +234,7 @@ O diagrama representa relações conceptuais. `COMPLIANCE_EXPORT_ITEMS` é uma t
 
 | Relação | Cardinalidade | Regra |
 |---|---|---|
-| Workspace → perfil | 1:1 no MVP | Um perfil principal por workspace; impor unicidade de `workspace_id`. Rever antes do DDL se o piloto exigir várias pessoas colectivas por workspace. |
+| Workspace → perfil | 1:1 no MVP | Decisão F0 aprovada; impor unicidade de `workspace_id`. Rever apenas se o piloto demonstrar necessidade de várias pessoas colectivas autónomas no mesmo workspace. |
 | Workspace → tratamentos | 1:N | Um workspace pode manter vários registos de tratamento. |
 | Tratamento → revisões | 1:N | Revisões imutáveis; uma revisão actual identificada sem apagar anteriores. |
 | Workspace → controlos | 1:N | Controlos pertencem a um único workspace. |
@@ -310,12 +311,11 @@ A exportação não é uma fotografia viva. Uma emissão anterior mantém o cont
 
 ### 11.7 Dependências e bloqueios antes do DDL
 
-1. Confirmar com o produto o modelo 1:1 de perfil organizacional no MVP.
-2. Fechar os campos exactos do perfil e do registo de tratamentos com base no artigo 30.º e revisão profissional.
+1. Fechar os campos exactos do perfil e do registo de tratamentos com base no artigo 30.º e revisão profissional.
 3. Definir se uma avaliação incide sobre cada par requisito–controlo ou sobre requisito e controlo em separado; este ERD propõe o par como unidade de avaliação.
 4. Definir a política de versionamento quando um requisito global é alterado/retirado.
 5. Fechar retenção, arquivo e eliminação de evidências, snapshots e exportações.
-6. Auditar o pipeline de ficheiros actual antes de definir bucket/pipeline Compliance.
+6. Auditar o pipeline de ficheiros actual e especificar o bucket privado dedicado antes de criar Storage Compliance.
 7. Definir a operação transaccional para criar tratamento, revisão, ligações e eventos sem escrita directa não autorizada.
 8. Mapear todas as relações para testes SEC-01 a SEC-26.
 
@@ -359,7 +359,7 @@ Auditoria de leitura executada no projecto Supabase `gllrqrqonwuacjxbtgnp`. Não
 1. A primeira migração de domínio tem de incluir a extensão controlada da constraint de slugs, mas sem tornar Compliance activável pelo selector comum.
 2. As tabelas privadas devem usar os helpers Core existentes e acrescentar a condição de módulo activo nas operações operacionais; a atribuição de capacidade de avaliador é adicional e explícita.
 3. As acções de Compliance devem manter identidade, estado e histórico próprios. Uma eventual tarefa Core é uma projecção/atalho, não a fonte de verdade nem o mecanismo de autorização.
-4. Não criar ainda bucket nem metadados de evidência com pressupostos de ficheiros. O contrato de evidências fica separado até estarem definidos tipos, limites, upload, leitura, substituição, eliminação e verificação de objectos.
+4. A decisão F0 de bucket privado dedicado está aprovada, mas não existe ainda bucket Compliance. Não criar Storage nem metadados de ficheiros até estarem definidos tipos, limites, upload, leitura, substituição, eliminação, verificação de objectos e policies.
 5. O catálogo normativo global é uma superfície de administração distinta: publicação por Administrador Global, revisão profissional identificada e histórico versionado; não herda automaticamente a permissão de escrita do workspace.
 
 ### 13.3 Portas antes do primeiro DDL Compliance
@@ -368,7 +368,7 @@ Auditoria de leitura executada no projecto Supabase `gllrqrqonwuacjxbtgnp`. Não
 - [ ] Rever as RPCs `create_workspace_with_module` e `select_workspace_module` e provar que Compliance permanece não seleccionável por utilizadores comuns.
 - [ ] Definir campos físicos mínimos do perfil e do registo de tratamento, com validação jurídica do conteúdo e minimização de dados.
 - [ ] Definir se uma tarefa Core será apenas ligação opcional; não conceder à tarefa Core autoridade sobre a acção Compliance.
-- [ ] Fechar contrato de evidências antes de qualquer bucket ou tabela de metadados.
+- [ ] Fechar o contrato físico e o pipeline de segurança das evidências antes de criar o bucket ou a tabela de metadados.
 - [ ] Especificar a atribuição/revogação de avaliadores e testar owner/admin/editor/viewer e não-membro com JWTs distintos.
 
 **Resultado:** a arquitectura conceptual F0 está aprovada. A auditoria F1 confirmou que é possível reutilizar helpers de workspace e que `core_tasks` tem privilégios de escrita, mas não isolamento por activação do módulo. A implementação de domínio e qualquer nova migração continuam bloqueadas pela reconciliação do ledger e pelas decisões físicas acima. Nenhuma operação remota foi executada.
