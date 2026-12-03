@@ -92,7 +92,7 @@ export function AnimalDetail() {
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           {canWrite && <Button variant="outline" size="sm" onClick={iniciarEdicao} disabled={updateAnimal.isPending}><Pencil className="mr-1.5 h-4 w-4" />Editar ficha</Button>}
           {animal && canWrite && (
             <Button
