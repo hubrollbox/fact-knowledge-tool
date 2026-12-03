@@ -36,7 +36,7 @@ export const modulos: Modulo[] = [
       { q: 'Tenho de preencher tudo em obra?', a: 'Não. No terreno basta a fotografia e uma nota; a análise pode ser completada mais tarde.' },
       { q: 'A localização é certificada?', a: 'Não. É um registo de localização e hora, guardado apenas com a sua autorização.' },
       
-      { q: 'O FKT Works já permite criar e importar orçamentos?', a: 'A evolução funcional em estudo para orçamentação contempla criação de orçamentos, importação de ficheiros Excel e PDF com validação antes de gravar, gestão de versões e acompanhamento de medições. Esta área deve ser apresentada como evolução planeada, não como capacidade incluída no fluxo actual.' },
+      { q: 'O FKT Works já permite criar e importar orçamentos?', a: 'A área de orçamentação está em evolução. Já existe implementação no repositório para criação de orçamentos e variações, versões, medições, execução reportada e controlo de desvios, mas a validação operacional e a publicação das migrações mais recentes continuam pendentes. A importação PDF usa extracção heurística, sem OCR universal, e exige revisão humana. Não considerar o fluxo completo validado ou disponível em produção.' },
     ],
   },
   {
@@ -168,7 +168,7 @@ export const modulos: Modulo[] = [
       'Preparação de auditorias exige reunir evidências e registos que estão dispersos.',
     ],
     descricaoLonga: [
-      'O FKT Inspect estrutura a gestão diária da segurança alimentar em restaurantes e estabelecimentos de preparação de alimentos. Liga o plano HACCP à execução dos procedimentos: quem verifica, o que é verificado, em que local ou equipamento, quando é feito o registo e que evidência fica associada.',
+      'O FKT Inspect está em preparação. O âmbito previsto procura estruturar a gestão diária da segurança alimentar em restaurantes e estabelecimentos de preparação de alimentos, ligando o plano HACCP à execução dos procedimentos, aos responsáveis, aos equipamentos, aos registos e à evidência associada.',
       'A organização funcional abrange planos e versões HACCP, identificação de perigos e medidas de controlo, equipamentos, monitorização de temperaturas, higienização, receção de mercadorias, identificação de lotes, conservação e validades, óleos alimentares, desvios, ações corretivas, documentação e consulta do histórico. A rastreabilidade deve permitir relacionar entradas, lotes, operações e destinos, de acordo com os registos mantidos pelo operador.',
       'Cada estabelecimento mantém os seus próprios procedimentos, parâmetros, frequências e responsabilidades. O sistema não impõe limites ou periodicidades universais: estes devem ser definidos com base na avaliação de perigos, nos requisitos aplicáveis e no plano HACCP validado para a actividade.',
       'O FKT Inspect é uma ferramenta de organização, registo e acompanhamento. Não substitui a responsabilidade do operador alimentar nem o trabalho do profissional competente que concebe, implementa, verifica ou revê o sistema HACCP. A utilização da plataforma, por si só, não garante conformidade legal.',
