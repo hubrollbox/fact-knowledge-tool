@@ -53,13 +53,29 @@ SELECT ok(
 );
 
 SELECT ok(
-  EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_medicoes_period_unique')
-  AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_execucoes_period_unique')
+  NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_medicoes_period_unique')
+  AND NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_execucoes_period_unique')
   AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_medicoes_periodo_check')
   AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_execucoes_periodo_check')
   AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_medicoes_submission_shape_check')
-  AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_execucoes_report_shape_check'),
-  'Measurement periods are unique per contract version and date range'
+  AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_execucoes_report_shape_check')
+  AND EXISTS (
+    SELECT 1 FROM pg_index i
+    JOIN pg_class c ON c.oid=i.indexrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname='obras_medicoes_active_period_unique'
+      AND position('rejeitada' IN pg_get_expr(i.indpred, i.indrelid)) > 0
+      AND position('cancelada' IN pg_get_expr(i.indpred, i.indrelid)) > 0
+  )
+  AND EXISTS (
+    SELECT 1 FROM pg_index i
+    JOIN pg_class c ON c.oid=i.indexrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname='obras_execucoes_active_period_unique'
+      AND position('rejeitada' IN pg_get_expr(i.indpred, i.indrelid)) > 0
+      AND position('cancelada' IN pg_get_expr(i.indpred, i.indrelid)) > 0
+  ),
+  'Only active measurement and execution periods are unique; rejected/cancelled records remain in history'
 );
 
 SELECT ok(
