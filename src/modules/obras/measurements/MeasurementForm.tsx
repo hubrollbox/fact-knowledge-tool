@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Save } from 'lucide-react';
-import { accumulatedMeasurements, isQuantitative, quantityFormat, dateFormat } from './calculations';
+import { accumulatedMeasurements, hasActivePeriodDuplicate, isQuantitative, quantityFormat, dateFormat } from './calculations';
 import { useMeasurementActions } from './useMeasurements';
 import type { MeasurementData, ReferenceInput } from './useMeasurements';
 
@@ -26,7 +26,7 @@ export function MeasurementForm({ data, workspaceId, obraId, kind }: { data: Mea
   const lines = data.contractLines.filter(l => l.orcamento_versao_id === versionId);
   const previous = accumulatedMeasurements(data.measurements, data.measurementLines, versionId, start || undefined);
   const existing = kind === 'measurement' ? data.measurements : data.executions;
-  const duplicate = existing.some(m => m.versao_contratual_id === versionId && m.periodo_inicio === start && m.periodo_fim === end);
+  const duplicate = hasActivePeriodDuplicate(existing, versionId, start, end);
   const overlap = existing.some(m => m.versao_contratual_id === versionId && !['rejeitada','cancelada'].includes(m.estado) && start && end && m.periodo_inicio <= end && m.periodo_fim >= start);
   const referenceOptions: (ReferenceInput & { label: string })[] = [
     ...data.visits.map(v => ({ tipo: 'visita' as const, id: v.id, label: 'Diário / visita · ' + dateFormat(v.data_visita) })),
