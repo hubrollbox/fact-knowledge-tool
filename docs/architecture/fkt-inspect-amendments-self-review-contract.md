@@ -1,6 +1,6 @@
 # FKT Inspect — contrato de adendas e auto-revisão
 
-**Estado: desenho técnico proposto para revisão; não é migração, implementação SQL nem autorização de produção.**
+**Estado: contrato técnico aprovado para a cadeia de submissões. O backend de adendas está em revisão na PR #414; UI e relatórios permanecem pendentes. Este documento não autoriza alterações na Supabase remota.**
 
 Este contrato complementa a execução de auditorias da #161 e deve ser revisto em conjunto com #158, com o modelo relacional, a matriz RLS e a migração actual de submissões. A implementação só avança depois de a revisão de segurança de #158 aprovar as políticas, funções privilegiadas e testes por actor. Não alterar a Supabase remota sem autorização explícita.
 
@@ -68,7 +68,7 @@ Criar uma tabela append-only `inspect_audit_submission_amendment_items` para as 
 
 As FKs compostas devem garantir que a submissão, auditoria, organização e critério pertencem ao mesmo âmbito/versão. Não aceitar IDs polimórficos sem FK real. Sem UPDATE/DELETE e sem escrita directa pelo cliente: criação apenas pela RPC de adenda. A RPC valida os tipos de item e os campos permitidos para cada tipo.
 
-O snapshot da adenda deve conter: versão do schema; identidade e âmbito da auditoria; snapshot integral da submissão anterior; lista ordenada de itens de adenda; representação efectiva resultante; referências de evidência autorizadas (metadados, nunca paths privados); actor, instante e motivo global. Excluir notas internas, tokens, paths Storage e dados fora da publicação autorizada.
+O snapshot da adenda deve conter: versão do schema; identidade e âmbito da auditoria; identificador, número e hash da submissão anterior; snapshot efectivo completo da submissão anterior; lista ordenada de itens de adenda; representação efectiva resultante; referências de evidência autorizadas (metadados, nunca paths privados); actor, instante e motivo global. A submissão anterior permanece integralmente consultável como registo separado; não se deve incorporar recursivamente o wrapper de todas as adendas anteriores, para evitar crescimento exponencial. Excluir notas internas, tokens, paths Storage e dados fora da publicação autorizada.
 
 ### 3.3. RPC e transacção
 
