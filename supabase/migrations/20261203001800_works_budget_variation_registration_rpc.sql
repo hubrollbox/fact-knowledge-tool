@@ -3,6 +3,15 @@
 -- Approval state is intentionally NOT copied: it remains derived from the
 -- linked budget version's existing approval workflow.
 
+ALTER TABLE public.obras_orcamento_eventos
+  DROP CONSTRAINT IF EXISTS obras_orcamento_eventos_tipo_evento_check;
+ALTER TABLE public.obras_orcamento_eventos
+  ADD CONSTRAINT obras_orcamento_eventos_tipo_evento_check CHECK (tipo_evento IN (
+    'criado','linha_adicionada','linha_alterada','linha_removida',
+    'submetido','aprovado','rejeitado','alteracao_material',
+    'alteracao_nao_material','importado','nova_versao','variacao_registada'
+  ));
+
 CREATE OR REPLACE FUNCTION private.works_register_budget_variation(
   p_workspace_id uuid,
   p_obra_id uuid,
@@ -21,6 +30,7 @@ DECLARE
   v_actor uuid := auth.uid();
   v_budget_type text;
   v_budget_current_version_id uuid;
+  v_base_budget_id uuid;
   v_variation_id uuid;
   v_document_id uuid;
   v_evidence_count integer;
@@ -58,22 +68,21 @@ BEGIN
     RAISE EXCEPTION 'A variação tem de apontar para a versão actual do orçamento' USING ERRCODE = '23514';
   END IF;
 
-  PERFORM 1
+  SELECT base.id
+    INTO v_base_budget_id
   FROM public.obras_orcamento_versoes v
+  JOIN public.obras_orcamentos base
+    ON base.id = v.orcamento_id
+   AND base.workspace_id = v.workspace_id
+   AND base.obra_id = v.obra_id
   WHERE v.id = p_versao_contratual_base_id
     AND v.workspace_id = p_workspace_id
     AND v.obra_id = p_obra_id
     AND v.estado = 'aprovado'
     AND v.orcamento_id <> p_orcamento_id
-    AND EXISTS (
-      SELECT 1 FROM public.obras_orcamentos base
-      WHERE base.id = v.orcamento_id
-        AND base.workspace_id = p_workspace_id
-        AND base.obra_id = p_obra_id
-        AND base.tipo IN ('inicial', 'revisao')
-        AND base.approved_version_id = v.id
-    )
-  FOR SHARE;
+    AND base.tipo IN ('inicial', 'revisao')
+    AND base.approved_version_id = v.id
+  FOR SHARE OF base, v;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Indique a versão contratual actualmente aprovada da obra' USING ERRCODE = '23514';
   END IF;
@@ -118,6 +127,21 @@ BEGIN
       v_variation_id, p_workspace_id, p_obra_id, v_document_id, v_actor
     );
   END LOOP;
+
+  INSERT INTO public.obras_orcamento_eventos (
+    orcamento_id, versao_id, workspace_id, obra_id,
+    tipo_evento, actor_id, dados_novos, resumo
+  ) VALUES (
+    p_orcamento_id, p_versao_orcamento_id, p_workspace_id, p_obra_id,
+    'variacao_registada', v_actor,
+    jsonb_build_object(
+      'variacao_id', v_variation_id,
+      'tipo_variacao', v_budget_type,
+      'versao_contratual_base_id', p_versao_contratual_base_id,
+      'documentos_evidencia', p_documento_versao_ids
+    ),
+    'Variação contratual registada com justificação e evidência documental'
+  );
 
   RETURN v_variation_id;
 END;
