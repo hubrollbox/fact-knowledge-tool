@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 
-type DemoCredential = { email: string; role: string; password: string | null; passwordStatus: "created" | "preserved" };
+type DemoCredential = { email: string; role: string; password: string | null; passwordStatus: "created" | "reset" };
 type ProvisionResult = { workspace: { id: string; name: string; module: string }; credentials: DemoCredential[]; warning: string };
 type SeedResult = { module: string; phase: number; counts: Record<string, { total: number; added: number; already_present: number }>; idempotent: boolean; note?: string; audit?: string; omitted?: string[] };
 
@@ -54,7 +54,7 @@ export default function DemoUsers() {
 
   const copyCredentials = async () => {
     if (!result) return;
-    const text = result.credentials.map((item) => `${item.role}\t${item.email}\t${item.password ?? "Palavra-passe existente preservada"}`).join("\n");
+    const text = result.credentials.map((item) => `${item.role}\t${item.email}\t${item.password ?? "Palavra-passe não devolvida"}`).join("\n");
     await navigator.clipboard.writeText(text);
   };
 
@@ -127,9 +127,9 @@ export default function DemoUsers() {
                 </div>
               ))}
             </div>
-            <p className="text-sm text-muted-foreground">A operação é idempotente. As palavras-passe existentes nunca são renovadas automaticamente. Só são geradas credenciais para contas novas. O workspace do piloto activa apenas Works e Inspect; outros módulos não são activados.</p>
+            <p className="text-sm text-muted-foreground">A operação é idempotente. Define a palavra-passe comum demo nas quatro contas identificadas como demonstração. Os endereços .test permitem iniciar sessão, mas não recebem emails. O workspace do piloto activa apenas Works e Inspect; outros módulos não são activados.</p>
             <Button onClick={provision} disabled={running} className="w-full sm:w-auto">
-              <Users className="h-4 w-4 mr-2" />{running ? "A verificar contas…" : "Criar / verificar contas demo"}
+              <Users className="h-4 w-4 mr-2" />{running ? "A verificar contas…" : "Aplicar credenciais demo"}
             </Button>
             {errorMessage && <p role="alert" className="text-sm text-destructive">{errorMessage}</p>}
           </CardContent>
@@ -197,7 +197,7 @@ export default function DemoUsers() {
         {result && (
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2"><KeyRound className="h-5 w-5" /> Credenciais geradas</CardTitle>
+              <CardTitle className="flex items-center gap-2"><KeyRound className="h-5 w-5" /> Credenciais de demonstração</CardTitle>
               <CardDescription>{result.workspace.name} · módulos activos: Works + Inspect · ID {result.workspace.id}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -208,7 +208,7 @@ export default function DemoUsers() {
                       <span className="font-medium">{item.role}</span>
                       <span className="text-xs text-muted-foreground">{item.email}</span>
                     </div>
-                    {item.password ? <code className="block break-all select-all text-sm">{item.password}</code> : <p className="text-sm text-muted-foreground">Palavra-passe existente preservada; não foi alterada nem pode ser recuperada por esta operação.</p>}
+                    {item.password ? <code className="block break-all select-all text-sm">{item.password}</code> : <p className="text-sm text-muted-foreground">Palavra-passe não devolvida.</p>}
                   </div>
                 ))}
               </div>
