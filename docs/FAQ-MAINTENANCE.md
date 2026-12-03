@@ -164,6 +164,7 @@ O manual do Works deve usar os nomes e percursos que existem na interface:
 
 - O Product Brief canónico é `docs/product/FKT-COMPLIANCE-PRODUCT-BRIEF.md`; a FAQ editorial de preparação é `docs/support/FKT-COMPLIANCE-FAQ-DRAFT.md`.
 - O FKT Compliance está em preparação documental e técnica. Não apresentar o módulo como implementado, activável ou disponível para utilização geral.
+- O FKT Compliance deve estar disponível como categoria de encaminhamento de pedidos em Ajuda e Suporte, identificado como «Em preparação · ainda indisponível». Esta opção não activa o módulo nem publica a FAQ interna.
 - O âmbito inicial documentado é RGPD (Regulamento (UE) 2016/679) e Lei n.º 58/2019, com foco em PME portuguesas. Não acrescentar frameworks ou obrigações fora do âmbito aprovado sem decisão explícita e revisão do Product Brief.
 - A FAQ de preparação é interna e não deve ser publicada no Centro de Conhecimento enquanto o módulo não estiver disponível e as respostas não forem revistas.
 - Não converter descrições de produto em instruções operacionais: não existem ainda percursos de interface validados para documentar.
