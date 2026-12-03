@@ -312,7 +312,7 @@ BEGIN
       END IF;
       _seen_criteria := array_append(_seen_criteria,_criterion_id);
 
-      SELECT element->'result' INTO _previous_value
+      SELECT x.value->'result' INTO _previous_value
       FROM jsonb_array_elements(_effective_results) AS x(value)
       WHERE x.value->'criterion'->>'id'=_criterion_id::text;
       IF _previous_value IS NULL OR _previous_value='null'::jsonb THEN
