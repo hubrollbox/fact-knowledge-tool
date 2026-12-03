@@ -63,7 +63,6 @@ export async function extractPdfPreview(file: File): Promise<PdfPreview> {
   try {
     loadingTask = getDocument({
       data: new Uint8Array(buffer),
-      disableWorker: true,
       isEvalSupported: false,
       useWorkerFetch: false,
     });
@@ -71,7 +70,7 @@ export async function extractPdfPreview(file: File): Promise<PdfPreview> {
     throw new Error('Não foi possível abrir o PDF.');
   }
 
-  let document: Awaited<ReturnType<typeof loadingTask.promise>>;
+  let document: Awaited<typeof loadingTask.promise>;
   try {
     document = await loadingTask.promise;
   } catch {
@@ -89,7 +88,7 @@ export async function extractPdfPreview(file: File): Promise<PdfPreview> {
     for (let pageNumber = 1; pageNumber <= Math.min(pageCount, MAX_PAGES); pageNumber += 1) {
       const page = await document.getPage(pageNumber);
       const content = await page.getTextContent();
-      const pageRows = rowsFromTextItems(content.items.filter(isTextItem));
+      const pageRows = rowsFromTextItems(content.items.flatMap((item): TextItem[] => isTextItem(item) ? [item] : []));
 
       for (const row of pageRows) {
         if (rows.length >= MAX_ROWS || characterCount + row.length > MAX_CHARACTERS) {

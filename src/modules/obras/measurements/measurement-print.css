@@ -1,0 +1,21 @@
+.works-measurement-report .report-toolbar { flex-wrap: wrap; }
+.works-measurement-report .measurement-table-scroll { overflow-x: auto; }
+.works-measurement-report .report-table { min-width: 640px; }
+.works-measurement-report .report-eyebrow,
+.works-measurement-report .report-grid span,
+.works-measurement-report .report-number span { letter-spacing: 0; }
+@media (max-width: 600px) {
+  .works-measurement-report { padding: 20px 16px; }
+  .works-measurement-report .report-header { flex-wrap: wrap; gap: 12px; }
+  .works-measurement-report .report-number { text-align: left; }
+  .works-measurement-report .report-signatures { grid-template-columns: 1fr; }
+  .works-measurement-report .report-footer { flex-wrap: wrap; }
+}
+@media print {
+  .works-measurement-report .measurement-table-scroll { overflow: visible; }
+  .works-measurement-report .report-table { min-width: 0; width: 100%; table-layout: fixed; }
+  .works-measurement-report .report-table td,
+  .works-measurement-report .report-table th { overflow-wrap: anywhere; padding: 5px 3px; font-size: 8pt; }
+  .works-measurement-report .report-table th:first-child { width: 24%; }
+  .works-measurement-report .report-table thead { display: table-header-group; }
+}

@@ -22,6 +22,7 @@ import { IndicadoresObra } from '../components/IndicadoresObra';
 import { RecepcaoObra } from '../components/RecepcaoObra';
 import { OrcamentosObra } from '../components/OrcamentosObra';
 import { ImportarOrcamento } from '../components/ImportarOrcamento';
+import { MeasurementsPanel } from '../measurements/MeasurementsPanel';
 
 export function ObraDetail() {
   const { id } = useParams();
@@ -82,6 +83,7 @@ export function ObraDetail() {
           <TabsTrigger className="min-h-10 shrink-0 px-3" value="documentos">Documentos</TabsTrigger>
           <TabsTrigger className="min-h-10 shrink-0 px-3" value="recepcao">Recepção</TabsTrigger>
           <TabsTrigger className="min-h-10 shrink-0 px-3" value="orcamentos">Orçamentos</TabsTrigger>
+          <TabsTrigger className="min-h-10 shrink-0 px-3" value="medicoes">Medições e execução</TabsTrigger>
         </TabsList>
 
         <TabsContent value="indicadores" className="space-y-3">
@@ -121,6 +123,10 @@ export function ObraDetail() {
 
         <TabsContent value="documentos" className="space-y-3">
           <DocumentosObra obraId={obra.id} canWrite={canWrite} />
+        </TabsContent>
+
+        <TabsContent value="medicoes" className="space-y-3">
+          <MeasurementsPanel obraId={obra.id} workspaceId={obra.workspace_id} canWrite={canWrite} />
         </TabsContent>
 
         <TabsContent value="acoes" className="space-y-3">

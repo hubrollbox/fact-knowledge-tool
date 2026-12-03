@@ -21,4 +21,11 @@ A sequência aprovada está detalhada em `docs/architecture/fkt-works-budgeting.
 - [ ] #138 Aprovação, estados e histórico imutável.
 - [ ] #139 Medições, trabalhos executados e controlo de desvios.
 
+## Entrega #139
+- [ ] Ligar medições e execução separadamente às operações existentes, com perfis profissionais.
+- [ ] Calcular acumulados aprovados/confirmados por versão contratual e desvios quantitativos.
+- [ ] Disponibilizar auto de medição A4 com estado, proveniência e histórico.
+- [ ] Testar cálculos, submissão e decisão; verificar computador e telemóvel.
+- [ ] Demonstrar com empreiteiro e fiscal reais — depende de sessões autorizadas disponíveis.
+
 A página pública de preços e regras de utilização está acompanhada pela issue #140. Os preços e limites comerciais permanecem por validar; não publicar valores hipotéticos como preços finais.
