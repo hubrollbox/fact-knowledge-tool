@@ -183,8 +183,10 @@ function AuditWorkspace() {
     setResultSaveStates(prev=>({...prev,[criterion.id]:'saving'}));
     const payload={result_status:value.status,observation:value.observation.trim()||null,justification:value.justification.trim()||null};
     try {
-      const existing=(resultsQuery.data??[]).find((r:Row)=>r.criterion_id===criterion.id);
-      if(existing){const {error}=await db.from('inspect_audit_results').update(payload).eq('id',existing.id);if(error)throw error;}
+      const {data:existing,error:lookupError}=await db.from('inspect_audit_results')
+        .select('id').eq('audit_id',audit!.id).eq('criterion_id',criterion.id).maybeSingle();
+      if(lookupError)throw lookupError;
+      if(existing){const {error}=await db.from('inspect_audit_results').update(payload).eq('id',existing.id).eq('audit_id',audit!.id);if(error)throw error;}
       else {const {error}=await db.from('inspect_audit_results').insert({...payload,inspect_organisation_id:audit!.inspect_organisation_id,audit_id:audit!.id,template_version_id:audit!.template_version_id,criterion_id:criterion.id});if(error)throw error;}
       await queryClient.invalidateQueries({queryKey:['inspect-audit-results',auditId]});
       const latest=editingRef.current[criterion.id];
@@ -200,8 +202,14 @@ function AuditWorkspace() {
       toast({title:'Não foi possível guardar o resultado',description:error instanceof Error?error.message:'Erro inesperado',variant:'destructive'});
     } finally {
       savingResultsRef.current.delete(criterion.id);
+      const latest=editingRef.current[criterion.id];
+      if(latest && JSON.stringify(latest)!==JSON.stringify(value)) {
+        // A second edit arrived while the previous request was in flight.
+        // Re-trigger the debounce after releasing the per-criterion lock.
+        setDirtyResults(prev=>({...prev,[criterion.id]:true}));
+      }
     }
-  },[resultsQuery.data,queryClient,auditId,audit?.id,audit?.inspect_organisation_id,audit?.template_version_id]);
+  },[queryClient,auditId,audit?.id,audit?.inspect_organisation_id,audit?.template_version_id]);
   useEffect(() => {
     const ids=Object.keys(dirtyResults);
     if(ids.length===0 || !audit) return;
