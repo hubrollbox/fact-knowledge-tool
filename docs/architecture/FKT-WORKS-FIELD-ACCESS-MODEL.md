@@ -350,3 +350,23 @@ Constraint única em `(actor_id, operacao, idempotency_key)`. A RPC bloqueia/ins
 - operação ainda em execução: serialização/transacção deve impedir criação concorrente duplicada.
 
 A tabela deve ter retenção definida e não guardar fotografias nem cópias integrais dos payloads. O histórico de domínio continua nas tabelas Works existentes. A chave idempotente protege repetição técnica; não substitui auditoria nem autorização.
+
+
+## 13. Decisão funcional aprovada — registos por acção atribuída
+
+**Aprovado pelo utilizador em 03-12-2026.** Esta decisão fecha a cardinalidade e as condições funcionais de criação para a primeira versão Campo:
+
+1. Uma acção atribuída pode originar directamente uma ou várias visitas.
+2. Uma acção atribuída pode originar directamente uma ou várias ocorrências, sem exigir visita prévia.
+3. Uma ocorrência pode, opcionalmente, ficar associada a uma visita.
+4. Várias visitas e ocorrências podem coexistir na mesma acção; nenhum registo anterior é substituído ou sobrescrito.
+5. O utilizador Campo não pode criar visitas nem ocorrências sem uma acção atribuída a si e elegível para execução.
+
+Consequências para implementação:
+- manter a associação múltipla proposta em `obras_acoes_registos`; não usar as colunas singulares legadas como fonte exclusiva para novos registos Campo;
+- permitir a RPC de ocorrência com `p_visita_id = NULL`; quando não nulo, validar que a visita pertence à mesma obra/workspace e está associada à acção;
+- cada submissão cria um registo novo, com chave idempotente própria; a repetição técnica da mesma operação não cria duplicados;
+- a autorização é verificada no servidor no momento da submissão; a existência de uma visita anterior não é pré-condição para criar ocorrência;
+- manter a proibição de criação sem acção atribuída, mesmo que o utilizador tenha uma conta FKT e acesso Campo activo.
+
+Esta decisão funcional não aprova, por si só, a migração, a implementação das RPCs, alterações de RLS/Storage, activação de offline ou deployment. Esses passos continuam sujeitos à sequência de segurança e validação definida neste documento.
