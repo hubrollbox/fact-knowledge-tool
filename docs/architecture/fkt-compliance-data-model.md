@@ -1,6 +1,6 @@
 # FKT Compliance — modelo de dados e contratos do MVP
 
-**Estado:** proposta técnica F0 para revisão; não é DDL aprovado nem conteúdo jurídico validado.  
+**Estado:** arquitectura F0 aprovada para avançar para F1 local/CI; este documento não é DDL aprovado nem conteúdo jurídico validado.  
 **Âmbito:** RGPD e Lei n.º 58/2019, sem activação do módulo.  
 **Issue:** [#433](https://github.com/hubrollbox/fact-knowledge-tool/issues/433).
 
@@ -119,13 +119,13 @@ Matriz candidata a validar com o modelo Core:
 
 | Papel Core | Consultar | Criar/editar rascunhos | Avaliar/decidir | Publicar catálogo global |
 |---|---:|---:|---:|---:|
-| owner | Sim | Sim | Sim | Não |
-| admin | Sim | Sim | Sim, se autorizado no workspace | Não |
-| editor | Sim | Sim | A confirmar na política final | Não |
+| owner | Sim | Sim | Apenas se tiver capacidade de avaliador atribuída explicitamente | Não |
+| admin | Sim | Sim | Apenas se tiver capacidade de avaliador atribuída explicitamente | Não |
+| editor | Sim | Sim | Apenas se tiver capacidade de avaliador atribuída explicitamente | Não |
 | viewer | Sim | Não | Não | Não |
 | Administrador Global | Apenas operações globais de gestão | Não altera dados privados do workspace por defeito | Não decide pelo cliente | Sim, após revisão profissional |
 
-A tabela é proposta, não autorização concedida. O papel Core e o papel funcional de responsável de privacidade/avaliador podem ter de ser separados. A matriz final deve ser testada com JWTs reais.
+A capacidade de avaliador é sempre uma atribuição funcional explícita, independente do papel Core. Owner, admin ou editor não a recebem automaticamente. A atribuição não certifica competência profissional. A implementação e revogação devem ser testadas com JWTs reais.
 
 ## 6. Evidências, tarefas e histórico
 
@@ -175,17 +175,17 @@ Fontes oficiais de partida:
 
 O texto oficial do artigo 30.º do RGPD identifica os elementos do registo de actividades. A selecção de requisitos operacionais, a interpretação da Lei n.º 58/2019, as excepções e os critérios de avaliação carecem de revisão profissional. A publicação de uma fonte oficial não valida automaticamente a interpretação ou o conteúdo derivado.
 
-## 10. Decisões ainda por fechar
+## 10. Decisões F0 aprovadas e questões técnicas F1
 
-- Se owner/admin/editor têm o mesmo poder de avaliação ou se existe papel funcional próprio de responsável de privacidade.
-- Se o primeiro MVP permite um ou vários perfis/entidades jurídicas dentro do mesmo workspace; não fixar cardinalidade 1:1 antes desta decisão.
-- Quais os campos adicionais de contacto e representação a recolher, minimizando dados pessoais.
-- Política de retenção/arquivo/eliminação de evidências e exportações.
-- Se a primeira exportação será PDF, XLSX ou ambos; não escolher biblioteca/formatos antes de verificar a infraestrutura existente.
-- Quem fará a revisão profissional do catálogo e como será registada a competência/revisão.
-- O contrato comum de evidências do Core: reutilizar, estender ou criar o mínimo necessário, sem duplicação prematura.
+- **Aprovado:** perfil organizacional principal 1:1 por workspace no MVP.
+- **Aprovado:** capacidade de avaliador atribuída explicitamente; nunca inferida do papel Core.
+- **Aprovado:** evidências em armazenamento privado dedicado, sem URL pública ou URL assinada persistida.
+- **Aprovado:** histórico append-only e snapshots/versionamento das decisões.
+- **Aprovado:** sem prazos universais nem eliminação automática no MVP inicial; política por categoria obrigatória antes de dados reais/piloto.
+- **Aprovado:** catálogo normativo global separado da revisão jurídica profissional.
+- **F1 por fechar:** campos físicos mínimos do perfil e dos tratamentos, contrato concreto de ficheiros, exportação inicial e implementação/revogação da capacidade de avaliador.
 
-**Estado:** proposta de arquitectura para discussão técnica. Ainda não existe DDL, interface operacional, catálogo normativo validado, testes de domínio ou autorização de activação.
+**Estado:** arquitectura F0 aprovada; ainda não existe DDL, interface operacional, catálogo normativo validado, testes de domínio ou autorização de activação.
 
 
 ## 11. ERD conceptual e contrato de relações — proposta F0
