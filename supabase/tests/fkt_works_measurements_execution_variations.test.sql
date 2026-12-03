@@ -53,13 +53,25 @@ SELECT ok(
 );
 
 SELECT ok(
-  EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_medicoes_period_unique')
-  AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_execucoes_period_unique')
+  NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_medicoes_period_unique')
+  AND NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_execucoes_period_unique')
   AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_medicoes_periodo_check')
   AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_execucoes_periodo_check')
   AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_medicoes_submission_shape_check')
-  AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_execucoes_report_shape_check'),
-  'Measurement periods are unique per contract version and date range'
+  AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_execucoes_report_shape_check')
+  AND EXISTS (
+    SELECT 1 FROM pg_indexes
+    WHERE schemaname='public' AND indexname='obras_medicoes_active_period_unique'
+      AND indexdef ILIKE '%WHERE (estado <> ALL (ARRAY[%' 
+      AND indexdef ILIKE '%rejeitada%' AND indexdef ILIKE '%cancelada%'
+  )
+  AND EXISTS (
+    SELECT 1 FROM pg_indexes
+    WHERE schemaname='public' AND indexname='obras_execucoes_active_period_unique'
+      AND indexdef ILIKE '%WHERE (estado <> ALL (ARRAY[%' 
+      AND indexdef ILIKE '%rejeitada%' AND indexdef ILIKE '%cancelada%'
+  ),
+  'Only active measurement and execution periods are unique; rejected/cancelled records remain in history'
 );
 
 SELECT ok(
