@@ -6,7 +6,7 @@ Transforma informação dispersa — documentos, fotografias, mensagens, mediç�
 
 O FKT não é um ERP nem uma aplicação fechada num único sector. Tem uma fundação comum, o **FKT Core**, e módulos especializados que aplicam essa fundação a diferentes actividades profissionais.
 
-> **Disponibilidade:** o catálogo comercial contém seis módulos — Works, Inspect, Perito, Lex, Vet e Compliance. O Works é o único actualmente marcado como tecnicamente activável e o acesso é feito por inscrição. Nos restantes módulos, o acesso ainda não está aberto. A existência de código, páginas ou tabelas não equivale a disponibilidade operacional.
+> **Disponibilidade:** o catálogo comercial contém seis módulos — Works, Inspect, Perito, Lex, Vet e Compliance. O FKT Works permite manifestar interesse através de inscrição; o envio não garante admissão. Nos restantes módulos, o acesso ainda não está aberto. A existência de código, páginas ou tabelas não equivale a disponibilidade operacional.
 
 ## O produto
 
@@ -30,7 +30,7 @@ O Core não força todos os sectores a utilizar os mesmos processos. Uma ocorrê
 
 | Módulo | Finalidade | Acesso |
 |---|---|---|
-| **FKT Works** | Fiscalização e acompanhamento de obras: visitas, diário, ocorrências, fotografias, análise, decisões, acções e relatórios. | Inscrição disponível; activação técnica permitida. |
+| **FKT Works** | Fiscalização e acompanhamento de obras: visitas, diário, ocorrências, fotografias, análise, decisões, acções e relatórios. | Inscrição disponível; acesso sujeito a confirmação. |
 | **FKT Inspect** | Segurança alimentar na restauração: plano HACCP, monitorização, higienização, recepção, lotes, rastreabilidade, desvios e acções correctivas. | Acesso ainda não aberto. |
 | **FKT Perito** | Vistorias e inspecções técnicas imobiliárias: processos, imóveis, zonas, observações, evidências, medições, análise e relatórios. | Acesso ainda não aberto. |
 | **FKT Lex** | Organização de processos jurídicos, factos, intervenientes, documentos, fontes, prazos e análise estruturada, incluindo FIRAC. | Acesso ainda não aberto. |
