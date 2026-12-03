@@ -21,7 +21,7 @@ A matriz é orientação de produto. Não afirma que as operações estão imple
 | Identidade e sessão | Consulta/estado | Gestão da sessão | Core |
 | Workspace e módulo activo | Consulta/alternância controlada | Selecção e gestão autorizada | Core |
 | Perfil e preferências | Consulta mínima | Edição | Core |
-| Tarefas Core | Ver Hoje, executar, concluir | Criar, atribuir, gerir e acompanhar | Core |
+| Tarefas Core | Consulta das tarefas do workspace; sem atribuição pessoal hoje | Criar, concluir/reabrir e eliminar conforme papel | Core |
 | Actividade/histórico | Consulta resumida | Consulta detalhada autorizada | Core + origem |
 | Notificações | Alertas accionáveis | Gestão/contexto completo | Core + origem |
 | Pesquisa | Contextual limitada | Transversal | Core |
@@ -63,7 +63,7 @@ O Core é um produto funcional, não uma camada neutra.
 | Relatórios PDF | Consulta se publicados | E | Preparação/exportação |
 | Aprovação | C se fluxo autorizar | E | Versão exacta e auditoria |
 
-**Código observado:** rotas Works em src/App.tsx; offline específico em src/modules/obras/offline. O contrato actual declara apenas visita, ocorrencia e foto; inclui criação/actualização de alguns rascunhos, snapshots, cache de fotos e resolução de conflitos. Não assumir que medições, orçamentos, acções ou todos os formulários estão cobertos. A extensão exige inventário.
+**Código observado:** rotas Works em src/App.tsx; offline específico em src/modules/obras/offline. A fila suporta visita, ocorrência e fotografia, incluindo criação e actualização offline optimista de visitas/ocorrências, snapshots e cache de fotos. Acções e actividades de planeamento têm responsável_user_id, mas não entram na fila offline. Não assumir que medições, orçamentos, documentos, recepções, formulários ou todas as operações estão cobertos. O logout não chama a limpeza existente; snapshots e fotos não têm limpeza por utilizador observada.
 
 ## 5. FKT Inspect — slug inspect
 
@@ -79,7 +79,7 @@ O Core é um produto funcional, não uma camada neutra.
 | Plano HACCP/configuração | Consulta | E | Sem edição estrutural no fluxo de Campo |
 | Auditoria/relatórios | Consulta | E | Análise e exportação |
 
-**Código observado:** rotas para auditorias, não conformidades, rastreabilidade, recepção, transformação, HACCP, controlos e higienização em src/App.tsx. A monitorização e higienização já têm tarefas atribuíveis e RPCs específicas de submissão/correcção; os registos e eventos preservam a história. A evidência Inspect usa Edge Function validada e Storage privado, não upload directo genérico do cliente. Não foi encontrado adaptador offline equivalente ao Works. O Campo Inspect deve invocar os fluxos/RPCs existentes, nunca escrever directamente nos registos imutáveis.
+**Código observado no código e esquema remoto:** monitorização e higienização têm tarefas geradas, atribuições por controlo/plano, RLS de leitura e RPCs SECURITY DEFINER para submissão/correcção que revalidam actor, papel, atribuição e estado. Registos originais e eventos são preservados. Evidência usa bucket privado, Edge Function ACTIVE com JWT e RPC de registo; não upload directo genérico. Não foi encontrado adaptador offline. O Campo deve usar as RPCs existentes e respeitar a atribuição activa e regras de registo retroactivo.
 
 ## 6. FKT Perito — slug perito
 
