@@ -186,3 +186,137 @@ O texto oficial do artigo 30.º do RGPD identifica os elementos do registo de ac
 - O contrato comum de evidências do Core: reutilizar, estender ou criar o mínimo necessário, sem duplicação prematura.
 
 **Estado:** proposta de arquitectura para discussão técnica. Ainda não existe DDL, interface operacional, catálogo normativo validado, testes de domínio ou autorização de activação.
+
+
+## 11. ERD conceptual e contrato de relações — proposta F0
+
+Este desenho é lógico/conceptual. Não define tipos SQL, nomes finais de constraints, índices ou migrações. A cardinalidade do perfil principal é uma proposta 1:1 para o MVP e carece de validação do produto antes do DDL.
+
+### 11.1 Diagrama
+
+```mermaid
+erDiagram
+  WORKSPACES ||--|| COMPLIANCE_PROFILES : "perfil principal proposto"
+  WORKSPACES ||--o{ COMPLIANCE_TREATMENTS : owns
+  COMPLIANCE_TREATMENTS ||--o{ COMPLIANCE_TREATMENT_REVISIONS : versions
+  WORKSPACES ||--o{ COMPLIANCE_CONTROLS : owns
+  COMPLIANCE_TREATMENTS ||--o{ COMPLIANCE_TREATMENT_CONTROLS : maps
+  COMPLIANCE_CONTROLS ||--o{ COMPLIANCE_TREATMENT_CONTROLS : maps
+
+  COMPLIANCE_NORMATIVE_SOURCES ||--o{ COMPLIANCE_SOURCE_VERSIONS : versions
+  COMPLIANCE_SOURCE_VERSIONS ||--o{ COMPLIANCE_OBLIGATIONS : contains
+  COMPLIANCE_OBLIGATIONS ||--o{ COMPLIANCE_REQUIREMENTS : operationalizes
+  COMPLIANCE_REQUIREMENTS ||--o{ COMPLIANCE_REQUIREMENT_VERSIONS : versions
+
+  COMPLIANCE_REQUIREMENT_VERSIONS ||--o{ COMPLIANCE_REQUIREMENT_CONTROLS : maps
+  COMPLIANCE_CONTROLS ||--o{ COMPLIANCE_REQUIREMENT_CONTROLS : maps
+  COMPLIANCE_REQUIREMENT_CONTROLS ||--o{ COMPLIANCE_ASSESSMENTS : assessed
+  COMPLIANCE_ASSESSMENTS ||--o{ COMPLIANCE_ASSESSMENT_EVENTS : history
+  COMPLIANCE_ASSESSMENTS ||--o{ COMPLIANCE_GAPS : identifies
+  COMPLIANCE_GAPS ||--o{ COMPLIANCE_ACTIONS : addressed_by
+  COMPLIANCE_ACTIONS ||--o{ COMPLIANCE_ACTION_EVENTS : history
+
+  COMPLIANCE_CONTROLS ||--o{ COMPLIANCE_CONTROL_EVIDENCE : supported_by
+  COMPLIANCE_EVIDENCE ||--o{ COMPLIANCE_CONTROL_EVIDENCE : linked
+  COMPLIANCE_ASSESSMENTS ||--o{ COMPLIANCE_ASSESSMENT_EVIDENCE : supported_by
+  COMPLIANCE_EVIDENCE ||--o{ COMPLIANCE_ASSESSMENT_EVIDENCE : linked
+  COMPLIANCE_ACTIONS ||--o{ COMPLIANCE_ACTION_EVIDENCE : resolved_by
+  COMPLIANCE_EVIDENCE ||--o{ COMPLIANCE_ACTION_EVIDENCE : linked
+
+  WORKSPACES ||--o{ COMPLIANCE_EXPORTS : owns
+  COMPLIANCE_EXPORTS }o--o{ COMPLIANCE_EXPORT_ITEMS : contains
+```
+
+O diagrama representa relações conceptuais. `COMPLIANCE_EXPORT_ITEMS` é uma tabela de composição proposta para enumerar snapshots/versões incluídos na exportação; o tipo de referência final deve ser relacional e tipado, não uma FK polimórfica sem integridade.
+
+### 11.2 Cardinalidades propostas
+
+| Relação | Cardinalidade | Regra |
+|---|---|---|
+| Workspace → perfil | 1:1 no MVP | Um perfil principal por workspace; impor unicidade de `workspace_id`. Rever antes do DDL se o piloto exigir várias pessoas colectivas por workspace. |
+| Workspace → tratamentos | 1:N | Um workspace pode manter vários registos de tratamento. |
+| Tratamento → revisões | 1:N | Revisões imutáveis; uma revisão actual identificada sem apagar anteriores. |
+| Workspace → controlos | 1:N | Controlos pertencem a um único workspace. |
+| Tratamento ↔ controlo | N:M | Associação explícita por tabela de ligação com `workspace_id`. |
+| Fonte → versões | 1:N | Cada versão é identificável e preservada. |
+| Versão da fonte → obrigações | 1:N | A obrigação refere a versão da fonte que a suporta. |
+| Obrigação → requisito | 1:N | Requisitos operacionais mantêm a proveniência da obrigação. |
+| Requisito → versões | 1:N | Cada versão tem estado editorial e revisão próprios. |
+| Versão do requisito ↔ controlo | N:M | Relação privada por workspace; apenas versões globais elegíveis para novas avaliações. |
+| Relação requisito–controlo → avaliações | 1:N | Cada avaliação regista uma decisão temporal; não actualizar a anterior. |
+| Avaliação → eventos | 1:N | Eventos append-only. |
+| Avaliação → lacunas | 1:N | Uma avaliação pode identificar zero ou várias lacunas. |
+| Lacuna → acções | 1:N | Uma lacuna pode originar várias acções. |
+| Acção → eventos | 1:N | Histórico append-only de atribuição, estado e verificação. |
+| Evidência ↔ controlo/avaliação/acção | N:M tipado | Tabelas de ligação separadas; cada ligação inclui workspace e valida autorização. |
+| Workspace → exportações | 1:N | Cada emissão preserva âmbito, data, versões e checksum. |
+
+### 11.3 Chaves e integridade referencial
+
+Para todas as entidades privadas de workspace:
+
+- chave primária estável `id`;
+- `workspace_id` obrigatório;
+- chave candidata `UNIQUE (id, workspace_id)` quando a entidade é referenciada por filhas;
+- FKs compostas `(parent_id, workspace_id)` para impedir relações entre workspaces;
+- `workspace_id` imutável depois da criação;
+- constraints de domínio para estados e transições, complementadas por validação server-side.
+
+Para o catálogo global:
+
+- identificadores globais sem `workspace_id`;
+- versões identificadas separadamente da fonte/requisito lógico;
+- unicidade de referência oficial dentro do âmbito definido;
+- relações sempre para a versão exacta, nunca apenas para o identificador lógico;
+- publicação/retirada controlada e auditada.
+
+Não assumir que uma FK composta pode apontar para uma tabela global e simultaneamente garantir o workspace: a ligação global–privada deve conter a chave global exacta e o `workspace_id` da entidade privada, com FKs independentes adequadas.
+
+### 11.4 Avaliação e aplicabilidade
+
+A avaliação deve separar dois eixos:
+
+1. **Aplicabilidade do requisito** ao contexto do workspace: pendente, aplicável ou não aplicável, com fundamento para decisões finais.
+2. **Estado da avaliação do controlo**: não avaliado, não verificado, conforme, parcialmente conforme ou não conforme.
+
+A avaliação guarda a versão do requisito e o controlo concretamente considerados. A alteração de aplicabilidade, evidência relevante ou estado do controlo cria uma nova avaliação/evento, segundo a política de versionamento; não reescreve a base histórica.
+
+A combinação de estados tem de ser validada no servidor. Não é permitido marcar como conforme um requisito cuja aplicabilidade esteja pendente ou cuja evidência/fundamento exigido esteja ausente.
+
+### 11.5 Evidências: relações tipadas
+
+Não usar uma única coluna `entity_type/entity_id` como substituto de integridade referencial.
+
+A proposta é uma entidade de metadados `compliance_evidence` e tabelas de ligação próprias:
+- `compliance_control_evidence`;
+- `compliance_assessment_evidence`;
+- `compliance_action_evidence`.
+
+Cada tabela de ligação inclui `workspace_id`, FK composta para a evidência e FK composta para o respectivo alvo. Isto permite reutilizar a mesma evidência em mais do que um contexto sem perder integridade relacional. A autorização de leitura do objecto Storage deve confirmar todas as condições de acesso, não apenas a existência da ligação.
+
+A decisão de usar bucket próprio Compliance mantém-se proposta de contenção de risco. O nome do bucket, a convenção de caminhos, limites de tamanho/tipo, antivírus/inspecção e política de eliminação só serão definidos após auditoria do pipeline de ficheiros existente e revisão de segurança.
+
+### 11.6 Exportações reproduzíveis
+
+Uma exportação deve ter:
+- workspace, autor e timestamp do servidor;
+- tipo e âmbito da exportação;
+- versões exactas de tratamentos, requisitos e avaliações incluídas;
+- identificador do template/versão de geração;
+- checksum do artefacto;
+- estado de geração e referência privada ao ficheiro.
+
+A exportação não é uma fotografia viva. Uma emissão anterior mantém o conteúdo e âmbito emitidos mesmo que os dados operacionais mudem posteriormente. O artefacto e os snapshots têm de respeitar a política de retenção aprovada.
+
+### 11.7 Dependências e bloqueios antes do DDL
+
+1. Confirmar com o produto o modelo 1:1 de perfil organizacional no MVP.
+2. Fechar os campos exactos do perfil e do registo de tratamentos com base no artigo 30.º e revisão profissional.
+3. Definir se uma avaliação incide sobre cada par requisito–controlo ou sobre requisito e controlo em separado; este ERD propõe o par como unidade de avaliação.
+4. Definir a política de versionamento quando um requisito global é alterado/retirado.
+5. Fechar retenção, arquivo e eliminação de evidências, snapshots e exportações.
+6. Auditar o pipeline de ficheiros actual antes de definir bucket/pipeline Compliance.
+7. Definir a operação transaccional para criar tratamento, revisão, ligações e eventos sem escrita directa não autorizada.
+8. Mapear todas as relações para testes SEC-01 a SEC-26.
+
+**Estado:** ERD conceptual para revisão. Não é migração, DDL, autorização de escrita remota ou decisão jurídica.
