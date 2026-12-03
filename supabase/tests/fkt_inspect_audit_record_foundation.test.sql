@@ -1459,5 +1459,142 @@ SELECT is(
 );
 RESET ROLE;
 
+-- Immutable amendment chain: preserve original submission and create a new effective snapshot.
+SELECT ok(
+  (SELECT column_name='submission_kind' FROM information_schema.columns
+   WHERE table_schema='public' AND table_name='inspect_audit_submissions' AND column_name='submission_kind')
+  AND to_regclass('public.inspect_audit_submission_amendment_items') IS NOT NULL
+  AND to_regclass('public.inspect_audit_submission_amendment_events') IS NOT NULL
+  AND (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audit_submission_amendment_items'::regclass)
+  AND (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audit_submission_amendment_events'::regclass),
+  'Adendas têm esquema e RLS próprios'
+);
+SELECT ok(
+  has_function_privilege('authenticated','public.inspect_amend_audit_submission(uuid,uuid,text,jsonb)','EXECUTE')
+  AND NOT has_function_privilege('anon','public.inspect_amend_audit_submission(uuid,uuid,text,jsonb)','EXECUTE')
+  AND NOT has_table_privilege('authenticated','public.inspect_audit_submission_amendment_items','INSERT')
+  AND NOT has_table_privilege('authenticated','public.inspect_audit_submission_amendment_items','UPDATE')
+  AND NOT has_table_privilege('authenticated','public.inspect_audit_submission_amendment_events','INSERT'),
+  'Apenas a RPC autenticada pode criar adendas'
+);
+
+SELECT set_config('test.audit_original_submission',
+  (SELECT id::text FROM public.inspect_audit_submissions
+   WHERE audit_id=current_setting('test.audit_a')::uuid AND submission_number=1),true);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT lives_ok(
+ $q$SELECT set_config(
+   'test.audit_amendment_submission',
+   public.inspect_amend_audit_submission(
+     current_setting('test.audit_a')::uuid,
+     current_setting('test.audit_original_submission')::uuid,
+     'Correcção de classificação após emissão do relatório',
+     jsonb_build_array(jsonb_build_object(
+       'item_kind','result_correction',
+       'criterion_id',current_setting('test.audit_criterion'),
+       'amended_value',jsonb_build_object(
+         'status','compliant',
+         'observation','Classificação corrigida após conferência documental',
+         'justification',NULL
+       ),
+       'reason','A classificação anterior resultou de erro de transcrição.'
+     ))
+   )::text,true
+ )$q$,
+ 'Owner cria adenda sem alterar a submissão original'
+);
+RESET ROLE;
+
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audit_submissions
+  WHERE audit_id=current_setting('test.audit_a')::uuid),
+ 2,'A cadeia contém submissão original e adenda'
+);
+SELECT is(
+ (SELECT submission_kind||':'||submission_number::text||':'||amendment_reason
+  FROM public.inspect_audit_submissions
+  WHERE id=current_setting('test.audit_amendment_submission')::uuid),
+ 'amendment:2:Correcção de classificação após emissão do relatório',
+ 'A adenda recebe tipo, número sequencial e motivo'
+);
+SELECT is(
+ (SELECT previous_submission_id FROM public.inspect_audit_submissions
+  WHERE id=current_setting('test.audit_amendment_submission')::uuid),
+ current_setting('test.audit_original_submission')::uuid,
+ 'A adenda aponta para a submissão imediatamente anterior'
+);
+SELECT ok(
+ (SELECT snapshot_hash=encode(
+    extensions.digest(convert_to(snapshot::text,'UTF8'),'sha256'),'hex')
+  FROM public.inspect_audit_submissions
+  WHERE id=current_setting('test.audit_amendment_submission')::uuid),
+ 'Hash SHA-256 corresponde ao snapshot da adenda'
+);
+SELECT is(
+ (SELECT snapshot #>> '{effective_snapshot,results,0,result,status}'
+  FROM public.inspect_audit_submissions
+  WHERE id=current_setting('test.audit_amendment_submission')::uuid),
+ 'compliant','Snapshot efectivo reflecte a correcção do resultado'
+);
+SELECT is(
+ (SELECT snapshot #>> '{results,0,result,status}'
+  FROM public.inspect_audit_submissions
+  WHERE id=current_setting('test.audit_original_submission')::uuid),
+ 'non_compliant','Snapshot original permanece inalterado'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audit_submission_amendment_items
+  WHERE submission_id=current_setting('test.audit_amendment_submission')::uuid),
+ 1,'A adenda regista um item tipado'
+);
+SELECT is(
+ (SELECT (previous_value->>'status')||'>'||(amended_value->>'status')
+  FROM public.inspect_audit_submission_amendment_items
+  WHERE submission_id=current_setting('test.audit_amendment_submission')::uuid),
+ 'non_compliant>compliant','O item preserva o valor anterior e o corrigido'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audit_submission_amendment_events
+  WHERE new_submission_id=current_setting('test.audit_amendment_submission')::uuid),
+ 1,'A adenda cria um evento append-only'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT throws_ok(
+ $q$SELECT public.inspect_amend_audit_submission(
+   current_setting('test.audit_a')::uuid,
+   current_setting('test.audit_original_submission')::uuid,
+   'Tentativa concorrente desactualizada',
+   jsonb_build_array(jsonb_build_object(
+     'item_kind','clarification','amended_value',jsonb_build_object('text','Esclarecimento adicional'),
+     'reason','Teste de predecessor desactualizado'
+   ))
+ )$q$,
+ '40001',NULL,'Predecessor desactualizado é rejeitado'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audit_submissions
+  WHERE audit_id=current_setting('test.audit_a')::uuid),
+ 2,'Conflito não cria submissão parcial'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audit_submissions
+  WHERE id=current_setting('test.audit_amendment_submission')::uuid),
+ 0,'Owner sem atribuição não lê o snapshot da adenda'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_audit_submission_amendment_items
+  WHERE submission_id=current_setting('test.audit_amendment_submission')::uuid),
+ 0,'Owner sem atribuição não lê o conteúdo dos itens de adenda'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.inspect_get_audit_submission_metadata(current_setting('test.audit_a')::uuid)),
+ 2,'Owner consulta metadados das duas submissões'
+);
+RESET ROLE;
+
 SELECT * FROM finish();
 ROLLBACK;
