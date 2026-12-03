@@ -156,3 +156,36 @@ Por isso, a atribuição não deve ser implementada apenas com uma coluna UUID e
 Uma eventual FK composta (`workspace_id`, `assigned_to`) para `workspace_members(workspace_id,user_id)` pode garantir pertença ao workspace, mas **não garante por si só** que o membro tenha um papel elegível. A validação de papel e o comportamento perante remoção/rebaixamento exigem constraints/triggers ou RPC transaccional devidamente testada. Não escolher a implementação física antes de fechar estes casos.
 
 **Estado:** atribuição de tarefas bloqueada por decisão de modelo de membros/privacidade; não há alteração SQL nem de interface nesta fase.
+
+
+## 11. Contrato do painel operacional transversal
+
+A leitura do código confirmou que `src/pages/CoreDashboard.tsx` apresenta actualmente apenas `CountdownWidgetsBoard` e `CorePlanner`. As contagens decrescentes são marcos configuráveis, não tarefas nem pendências operacionais.
+
+### Fontes já existentes
+
+| Módulo | Fonte | Dados operacionais | Limites de autorização / integração |
+|---|---|---|---|
+| Works | `obras_acoes` | responsável, prazo, estado, prioridade | RLS por workspace; histórico e validação de responsável por triggers |
+| Lex | `juridico_prazos` + `juridico_processos` | data limite, estado, responsável, processo | RLS por workspace; estados `pendente`, `cumprido`, `perdido` |
+| Inspect | `inspect_monitoring_tasks` | agendamento, limite, estado, conclusão | membership/role por estabelecimento; staff só vê controlos atribuídos |
+| Inspect | `inspect_nonconformities` | severidade, estado, prazo | leitura limitada a manager e HACCP responsible |
+
+### Efeitos laterais a evitar
+
+- `useFilaAcoes()` chama `sincronizar_alertas_obras_acoes` durante a consulta da fila. Não reutilizar este hook no dashboard Core como adaptador de leitura.
+- A página Inspect Monitoring chama `inspect_generate_monitoring_tasks` para gerar tarefas. O dashboard Core não deve executar este RPC ao carregar.
+- `usePrazosUrgentes()` depende da RLS para limitar o workspace; o adaptador Core deve ainda filtrar explicitamente o workspace activo.
+
+### Regras do painel
+
+1. Read-only sobre as fontes de domínio; sem RPCs de geração, sincronização ou escrita no carregamento.
+2. Consultar apenas módulos activos no workspace actual.
+3. Cada adaptador mantém RLS da fonte; nunca usar SERVICE ROLE nem SECURITY DEFINER para contornar autorização.
+4. Distinguir sem resultados, sem acesso e erro de consulta; não representar falta de acesso como zero pendências.
+5. Preservar os estados de origem. Classificações comuns como atrasado/hoje/próximo são apenas etiquetas derivadas de prazo e estado.
+6. Cada linha contém proveniência, identificador, resumo mínimo e rota autorizada para o registo original.
+7. Não converter acções Works, prazos Lex ou tarefas Inspect em `core_tasks`.
+8. Não mostrar não conformidades Inspect a papéis que não têm acesso na origem.
+
+O contrato e os critérios de teste estão detalhados na issue #459.
