@@ -1697,7 +1697,7 @@ SELECT ok(
   AND jsonb_typeof(payload->'snapshot')='object'
   AND payload->'snapshot' <> '{}'::jsonb,
   'Payload do relatório valida e devolve o snapshot exacto com hash SHA-256'
-)
+);
 SELECT set_config(
   'test.audit_report_path',
   (SELECT inspect_organisation_id::text||'/'||audit_id::text||'/'||id::text||'/'||
