@@ -116,6 +116,8 @@ Na auditoria:
 - CoreDashboard apresenta CountdownWidgetsBoard e CorePlanner.
 - CorePlanner opera sobre core_tasks e permite criar, concluir e eliminar tarefas comuns do workspace.
 - Issues #456, #458 e #459 abordam atribuição/histórico, directório de membros e agregação de pendências.
+- Na migração observada de core_tasks não existe coluna de responsável atribuído; o CorePlanner lista tarefas do workspace e permite criar, concluir e eliminar. Portanto, «tarefas atribuídas a mim» ainda não pode ser tratado como capacidade existente. O ecrã Hoje só pode mostrar atribuições depois de o modelo e a autorização estarem implementados e testados.
+- A migração core_tasks concede INSERT/UPDATE por coluna a authenticated, além de SELECT/DELETE ao nível da tabela, com policies workspace_can_read/workspace_can_write. Não alargar estes grants para resolver atribuição; qualquer extensão deve seguir issue e testes próprios.
 - O Core deve evoluir estas capacidades, não criar outro planner.
 
 O ecrã Hoje deve combinar tarefas Core atribuídas, tarefas/actividades de domínio atribuídas via adaptadores autorizados, itens calendarizados com semântica definida e estado offline. Não apresentar «atribuído a mim» sem atribuição real e validada.
