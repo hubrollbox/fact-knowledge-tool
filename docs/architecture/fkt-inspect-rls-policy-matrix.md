@@ -64,7 +64,7 @@ A distinção owner/admin para operações de administração global deve respei
 | Findings e acções | Auditor/reviewer/observer atribuído conforme operação | Só projecção publicada/atribuída | Auditor atribuído | Auditor/reviewer atribuído; estado via RPC | Negado |
 | Respostas externas | Equipa autorizada | Autor e equipa da auditoria; externo apenas próprias respostas | Externo apenas acção atribuída + permissão + auditoria submetida | Sem update directo; nova resposta/submissão | Negado |
 | Verificações de eficácia | Auditor/reviewer atribuído | Sempre negado | Auditor atribuído com competência para verificar | Append-only; nova verificação | Negado |
-| Submissões e relatórios | Equipa autorizada | Apenas versão publicada e permissão específica | RPC de submissão/emissão | Sem update; nova versão/adenda | Negado |
+| Submissões e relatórios | Snapshot integral: atribuição activa auditor/reviewer/observer; owner/admin sem atribuição: apenas metadados/estado via RPC dedicada | Apenas versão publicada e permissão específica | RPC de submissão/emissão | Sem update; nova versão/adenda | Negado |
 | Convites | Admin/auditor que gere a partilha | Destinatário apenas por fluxo de aceitação, sem enumeração | RPC de convite | RPC de reenvio/revogação | Negado |
 | Grants e permissões | Admin/auditor autorizado | Sem SELECT directo; estado mínimo do próprio via RPC | RPC após aceitação | RPC para alteração/revogação | Negado |
 | Eventos de segurança | Admin/owner autorizado | Negado | Triggers/RPC | Negado | Negado |

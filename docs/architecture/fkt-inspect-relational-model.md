@@ -658,7 +658,9 @@ A implementação nas PRs #358–#361 materializa uma parte do modelo de auditor
 - Editor só consulta/executa auditorias com atribuição activa `auditor` ou `reviewer`.
 - Viewer só recebe `observer`, com leitura sem escrita.
 - O papel Core actual é reavaliado em cada pedido; downgrade para viewer retira acesso de auditor/reviewer.
-- Organização ou estabelecimento inactivo suspendem o acesso operacional; owner/admin mantêm consulta histórica e podem revogar/offboard.
+- Organização ou estabelecimento inactivo suspendem o acesso operacional; owner/admin mantêm consulta dos metadados/estado necessários à gestão histórica e podem revogar/offboard, mas não obtêm acesso automático ao conteúdo operacional nem aos snapshots integrais.
+- Em `inspect_audit_submissions`, o snapshot integral só é legível por utilizadores com atribuição activa `auditor`, `reviewer` ou `observer`. Owner/admin sem atribuição usam a RPC `inspect_get_audit_submission_metadata(uuid)`, que devolve apenas metadados e estado; não devolve snapshot nem hash.
+
 
 ### 25.2. Evidências
 
