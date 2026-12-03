@@ -1740,7 +1740,7 @@ SELECT throws_ok(
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000006',true);
 SELECT throws_ok(
   $q$SELECT public.inspect_get_audit_submission_report_payload(
     current_setting('test.audit_amendment_submission')::uuid
