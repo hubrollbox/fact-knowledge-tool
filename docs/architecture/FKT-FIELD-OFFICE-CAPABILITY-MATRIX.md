@@ -63,7 +63,7 @@ O Core é um produto funcional, não uma camada neutra.
 | Relatórios PDF | Consulta se publicados | E | Preparação/exportação |
 | Aprovação | C se fluxo autorizar | E | Versão exacta e auditoria |
 
-**Código observado:** rotas Works em src/App.tsx; offline específico em src/modules/obras/offline; formulários dinâmicos existentes. A extensão do offline a todos os registos exige inventário.
+**Código observado:** rotas Works em src/App.tsx; offline específico em src/modules/obras/offline. O contrato actual declara apenas visita, ocorrencia e foto; inclui criação/actualização de alguns rascunhos, snapshots, cache de fotos e resolução de conflitos. Não assumir que medições, orçamentos, acções ou todos os formulários estão cobertos. A extensão exige inventário.
 
 ## 5. FKT Inspect — slug inspect
 
@@ -79,7 +79,7 @@ O Core é um produto funcional, não uma camada neutra.
 | Plano HACCP/configuração | Consulta | E | Sem edição estrutural no fluxo de Campo |
 | Auditoria/relatórios | Consulta | E | Análise e exportação |
 
-**Código observado:** rotas para auditorias, não conformidades, rastreabilidade, recepção, transformação, HACCP, controlos e higienização em src/App.tsx. Não foi encontrado adaptador offline equivalente ao Works.
+**Código observado:** rotas para auditorias, não conformidades, rastreabilidade, recepção, transformação, HACCP, controlos e higienização em src/App.tsx. A monitorização e higienização já têm tarefas atribuíveis e RPCs específicas de submissão/correcção; os registos e eventos preservam a história. A evidência Inspect usa Edge Function validada e Storage privado, não upload directo genérico do cliente. Não foi encontrado adaptador offline equivalente ao Works. O Campo Inspect deve invocar os fluxos/RPCs existentes, nunca escrever directamente nos registos imutáveis.
 
 ## 6. FKT Perito — slug perito
 
@@ -94,7 +94,7 @@ O Core é um produto funcional, não uma camada neutra.
 | Relatório pericial | Consulta se publicado | E | Preparação e emissão controladas |
 | Aprovação/assinatura | Apenas se fluxo definir | E | Não presumir validade jurídica de um toque |
 
-**Código observado:** rotas de processos e vistorias em src/App.tsx. Captura offline e modelação de medições carecem de inventário.
+**Código observado:** rotas de processos e vistorias em src/App.tsx. A fundação de dados usa RLS de leitura nas tabelas; as escritas são disponibilizadas por RPCs controladas para criar vistorias, áreas e observações. A captura móvel deve usar essas RPCs, não DML directo. Evidências, medições e operações disponíveis têm de ser cruzadas com as funções e permissões antes de definir offline.
 
 ## 7. FKT Lex — slug técnico juridico
 
@@ -110,7 +110,7 @@ O Core é um produto funcional, não uma camada neutra.
 | Prazos críticos | C | E | Alertas não substituem controlo profissional |
 | Submissão/assinatura | N/A por defeito | E | Não presumir integração oficial |
 
-**Código observado:** rotas Lex e relatório FIRAC. Offline exige avaliação reforçada de confidencialidade e dispositivo partilhado.
+**Código observado:** rotas Lex e relatório FIRAC; useProcessos executa consultas, INSERT e UPDATE online sobre juridico_processos. Não foi encontrado adaptador offline. Offline exige avaliação reforçada de confidencialidade, documentos privados, retenção e dispositivo partilhado.
 
 ## 8. FKT Vet — slug técnico canil
 
@@ -126,7 +126,7 @@ O Core é um produto funcional, não uma camada neutra.
 | Agenda | C | E | Execução de tarefa atribuída |
 | Decisão clínica | N/A por defeito | E | Profissional e fluxo adequados |
 
-**Código observado:** módulo técnico canil, rotas de animais e agenda. O nome de produto é FKT Vet; slug e directório continuam canil.
+**Código observado:** módulo técnico canil, rotas de animais e agenda; AgendaDiaria consulta reservas, alertas de cuidados e registos clínicos do dia. Existem hooks de leitura/escrita clínica. O nome de produto é FKT Vet; slug e directório continuam canil. Não foi encontrado adaptador offline; dados clínicos exigem política local própria.
 
 ## 9. FKT Compliance — slug compliance
 
