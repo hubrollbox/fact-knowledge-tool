@@ -1627,10 +1627,14 @@ SELECT throws_ok(
  )$q$,
  '40001',NULL,'Predecessor desactualizado é rejeitado'
 );
+RESET ROLE;
 SELECT is(
- (SELECT count(*)::integer FROM public.inspect_get_audit_submission_metadata(current_setting('test.audit_a')::uuid)),
+ (SELECT count(*)::integer FROM public.inspect_audit_submissions
+  WHERE audit_id=current_setting('test.audit_a')::uuid),
  2,'Conflito não cria submissão parcial'
 );
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audit_submissions
   WHERE id=current_setting('test.audit_amendment_submission')::uuid),
