@@ -7,6 +7,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
+import { useFktGlobalAdmin } from '@/hooks/useFktGlobalAdmin';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -30,11 +32,6 @@ interface AppLayoutProps {
 }
 
 const secondaryItems: NavigationItem[] = [
-  { label: 'Dossiers', href: '/dossiers', icon: FolderOpen },
-  { label: 'Conhecimento', href: '/conhecimento', icon: BookOpen },
-  { label: 'Gestão', href: '/gestao', icon: Settings },
-  { label: 'Módulos', href: '/modulos', icon: Layers },
-  { label: 'Analytics', href: '/analytics', icon: BarChart3 },
   { label: 'Ajuda e suporte', href: '/ajuda-suporte', icon: LifeBuoy },
 ];
 
@@ -71,6 +68,8 @@ function itemIsActive(pathname: string, item: NavigationItem) {
 export function AppLayout({ children }: AppLayoutProps) {
   const { user, signOut } = useAuth();
   const { workspace, workspaceChoices, setWorkspace, moduloSlug, moduloActivo, activeModules, setModulo, isChanging } = useModuloActivo();
+  const { isAdmin: isWorkspaceAdmin } = useWorkspaceRole();
+  const { isGlobalAdmin } = useFktGlobalAdmin();
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -92,7 +91,18 @@ export function AppLayout({ children }: AppLayoutProps) {
   const contextualItems: NavigationItem[] = moduloSlug === 'obras'
     ? [{ label: 'Formulários', href: '/obras/formularios', icon: ClipboardCheck }]
     : [];
-  const allSecondaryItems = [...contextualItems, ...secondaryItems];
+  const adminItems: NavigationItem[] = isGlobalAdmin
+    ? [
+        { label: 'Dossiers', href: '/dossiers', icon: FolderOpen },
+        { label: 'Conhecimento', href: '/conhecimento', icon: BookOpen },
+        { label: 'Módulos', href: '/modulos', icon: Layers },
+        { label: 'Analytics', href: '/analytics', icon: BarChart3 },
+        { label: 'Administração FKT', href: '/admin', icon: Settings },
+      ]
+    : isWorkspaceAdmin
+      ? [{ label: 'Gestão', href: '/gestao', icon: Settings }]
+      : [];
+  const allSecondaryItems = [...contextualItems, ...adminItems, ...secondaryItems];
   const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item));
 
   useEffect(() => {
