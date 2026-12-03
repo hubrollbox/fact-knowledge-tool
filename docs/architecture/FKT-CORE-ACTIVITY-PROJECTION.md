@@ -134,3 +134,25 @@ A interface de atribuição exige uma decisão de privacidade e apresentação d
 ## 9. Estado
 
 **Auditoria inicial concluída.** A heterogeneidade dos eventos está confirmada; a arquitectura física da projecção ainda não está aprovada. A implementação deve avançar módulo a módulo, começando pelos domínios necessários ao dashboard de lançamento.
+
+## 10. Pré-condições para atribuição de tarefas
+
+A auditoria adicional de 03/12/2026 confirmou:
+
+- `workspace_members` tem chave única (`workspace_id`, `user_id`) e papéis `owner`, `admin`, `editor`, `viewer`;
+- a política SELECT de `workspace_members` permite ao utilizador consultar a própria membership ou ao proprietário gerir/consultar as memberships do workspace; não permite actualmente que qualquer editor/admin consulte a lista completa;
+- `private.workspace_can_write(workspace_id)` considera elegíveis para escrita `owner`, `admin` e `editor`;
+- `private.workspace_can_manage_members(workspace_id)` está limitada ao proprietário;
+- os metadados públicos de utilizador observados em `auth.users.raw_user_meta_data` contêm apenas chaves técnicas e email verificado; não foi encontrado um nome de apresentação fiável.
+
+Por isso, a atribuição não deve ser implementada apenas com uma coluna UUID e um selector improvisado. A solução precisa de resolver explicitamente:
+
+1. quais os papéis autorizados a atribuir tarefas e a que papéis podem atribuir;
+2. como o cliente autorizado obtém a lista de membros sem expor emails ou dados pessoais desnecessários;
+3. como é apresentado cada membro (nome de equipa ou designação definida pelo próprio workspace), sem depender de emails nem de UUIDs visíveis;
+4. o que acontece às tarefas atribuídas quando um membro é removido ou passa a `viewer`;
+5. como a validação é garantida na base de dados, incluindo concorrência com alterações de membership.
+
+Uma eventual FK composta (`workspace_id`, `assigned_to`) para `workspace_members(workspace_id,user_id)` pode garantir pertença ao workspace, mas **não garante por si só** que o membro tenha um papel elegível. A validação de papel e o comportamento perante remoção/rebaixamento exigem constraints/triggers ou RPC transaccional devidamente testada. Não escolher a implementação física antes de fechar estes casos.
+
+**Estado:** atribuição de tarefas bloqueada por decisão de modelo de membros/privacidade; não há alteração SQL nem de interface nesta fase.
