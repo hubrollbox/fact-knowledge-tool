@@ -42,7 +42,6 @@ export function AgendaDiaria() {
   const limiteSeteDias = format(addDays(hoje, 7), 'yyyy-MM-dd');
   const vencidos = (alertas ?? []).filter((a) => !!a.data_proxima && a.data_proxima < hojeStr);
   const proximos = (alertas ?? []).filter((a) => !!a.data_proxima && a.data_proxima >= hojeStr);
-  const urgentes = proximos.filter((a) => !!a.data_proxima && a.data_proxima <= limiteSeteDias);
 
   return (
     <div className="space-y-6">
