@@ -163,7 +163,8 @@ function AuditWorkspace() {
       queryClient.invalidateQueries({queryKey:['inspect-audit-assignments',auditId]}),
       queryClient.invalidateQueries({queryKey:['inspect-audit-measurements',auditId]}),
       queryClient.invalidateQueries({queryKey:['inspect-audit-notes',auditId]}),
-      queryClient.invalidateQueries({queryKey:['inspect-audit-evidence',auditId]}),\n      queryClient.invalidateQueries({queryKey:['inspect-audit-submission-chain',auditId]}),
+      queryClient.invalidateQueries({queryKey:['inspect-audit-evidence',auditId]}),
+      queryClient.invalidateQueries({queryKey:['inspect-audit-submission-chain',auditId]}),
     ]);
   };
   const run = async (action:()=>Promise<void>, success='Registo guardado') => {
