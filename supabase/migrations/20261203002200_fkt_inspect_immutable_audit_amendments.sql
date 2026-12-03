@@ -188,6 +188,7 @@ DECLARE
   _effective_clarifications jsonb;
   _snapshot jsonb;
   _snapshot_hash text;
+  _amended_at timestamptz := clock_timestamp();
   _seen_criteria uuid[] := ARRAY[]::uuid[];
 BEGIN
   IF _actor IS NULL THEN
@@ -311,7 +312,7 @@ BEGIN
           USING ERRCODE='23503';
       END IF;
 
-      _amended_value := _previous_value || _amended_input;
+      _amended_value := _previous_value || _amended_input || jsonb_build_object('updated_at',_amended_at,'updated_by',_actor);
       IF _amended_value->>'status' IS NULL
         OR _amended_value->>'status' NOT IN ('compliant','non_compliant','not_applicable','not_verified') THEN
         RAISE EXCEPTION 'Estado de resultado inválido'
@@ -392,6 +393,9 @@ BEGIN
     'schema_version',2,
     'audit',_effective_snapshot->'audit',
     'template',_effective_snapshot->'template',
+    'submission_number',_submission_number,
+    'amended_at',_amended_at,
+    'amended_by',_actor,
     'previous_submission',jsonb_build_object(
       'id',_previous.id,'submission_number',_previous.submission_number,
       'snapshot_hash',_previous.snapshot_hash
@@ -408,11 +412,11 @@ BEGIN
 
   INSERT INTO public.inspect_audit_submissions(
     inspect_organisation_id,establishment_id,audit_id,submission_number,
-    snapshot_schema_version,snapshot,snapshot_hash,submitted_by,
+    snapshot_schema_version,snapshot,snapshot_hash,submitted_at,submitted_by,
     submission_kind,previous_submission_id,amendment_reason
   ) VALUES (
     _audit.inspect_organisation_id,_audit.establishment_id,_audit.id,_submission_number,
-    2,_snapshot,_snapshot_hash,_actor,
+    2,_snapshot,_snapshot_hash,_amended_at,_actor,
     'amendment',_previous.id,btrim(_reason)
   ) RETURNING id INTO _new_submission_id;
 
