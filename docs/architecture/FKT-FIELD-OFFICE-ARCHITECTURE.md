@@ -120,7 +120,7 @@ Na auditoria:
 - A migração core_tasks concede INSERT/UPDATE por coluna a authenticated, além de SELECT/DELETE ao nível da tabela, com policies workspace_can_read/workspace_can_write. Não alargar estes grants para resolver atribuição; qualquer extensão deve seguir issue e testes próprios.
 - O Core deve evoluir estas capacidades, não criar outro planner.
 
-O ecrã Hoje deve combinar tarefas Core atribuídas, tarefas/actividades de domínio atribuídas via adaptadores autorizados, itens calendarizados com semântica definida e estado offline. Não apresentar «atribuído a mim» sem atribuição real e validada.
+O ecrã Hoje deve combinar tarefas/actividades de domínio atribuídas via adaptadores autorizados e tarefas Core apenas quando existir atribuição individual. No estado auditado, Core não tem coluna de atribuição; Works já tem responsável_user_id em acções e actividades de planeamento; Inspect tem atribuições por controlo/plano e tarefas de monitorização/higienização com RLS/RPCs próprias. Até a atribuição Core existir, apresentar tarefas Core do workspace numa secção distinta, sem as rotular «minhas». Não apresentar «atribuído a mim» sem atribuição real e validada.
 
 ## 11. Implementação faseada
 
