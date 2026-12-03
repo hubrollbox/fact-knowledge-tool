@@ -6,11 +6,11 @@ As FAQ são documentação funcional da plataforma. Não devem ser atualizadas a
 
 As páginas públicas e a área Ajuda e Suporte devem usar a mesma descrição do produto e os mesmos estados de disponibilidade.
 
-- **FKT Works:** apresentar como piloto fechado; não sugerir inscrição ou acesso automático.
-- **FKT Lex e FKT Vet:** apresentar como módulos em preparação enquanto não houver validação e disponibilização confirmadas.
-- **FKT Perito:** apresentar como em preparação; não permitir ativação nem descrever fluxos não implementados como disponíveis.
-- **FKT Dev:** não apresentar como módulo ativo nem como opção de novos pedidos. Preservar os registos históricos; as FAQ Dev devem ficar despublicadas.
-- **FKT Inspect:** apresentar como próximo MVP e indisponível para utilização em produção até conclusão dos fluxos, permissões, migrações e ativação.
+- **FKT Works:** apresentar como módulo prioritário para validação comercial em piloto. A implementação está em evolução e a validação operacional continua pendente; não sugerir inscrição ou acesso automático sem confirmação explícita.
+- **FKT Lex e FKT Vet:** apresentar como módulos em preparação, não disponíveis para utilização geral enquanto não houver validação e disponibilização confirmadas.
+- **FKT Perito:** apresentar como em preparação; a presença de fluxos no repositório não autoriza a sua apresentação como produto disponível nem a activação fora dos critérios definidos.
+- **FKT Dev:** não apresentar como módulo activo nem como opção de novos pedidos. Preservar código e registos históricos; as FAQ Dev devem ficar despublicadas.
+- **FKT Inspect:** apresentar como próximo MVP em preparação, ainda indisponível para utilização geral. Distinguir a fundação relacional e a interface inicial dos fluxos HACCP operacionais, que carecem de implementação e validação.
 - **FKT Core:** explicar a estrutura comum sem lhe atribuir funcionalidades específicas que só existam num módulo.
 
 Em cada revisão pública, confirmar a página inicial, o catálogo de módulos, as páginas individuais, o início de sessão, os preços, a Ajuda e Suporte, os Termos, a Política de Privacidade e a Licença.
