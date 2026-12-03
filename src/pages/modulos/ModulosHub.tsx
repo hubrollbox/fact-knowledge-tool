@@ -45,7 +45,7 @@ export default function ModulosHub() {
                     <ModuloIcon name={mod.icone} className="h-8 w-8 text-primary" />
                     {(mod.emPreparacao || mod.destaque) && (
                       <span className="rounded-full border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                        Em preparação
+                        {mod.destaque ?? 'Em preparação'}
                       </span>
                     )}
                   </div>
