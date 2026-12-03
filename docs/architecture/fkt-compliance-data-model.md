@@ -238,7 +238,7 @@ Não foi observado um bucket genérico de evidências por workspace. As policies
 
 1. Reutilizar identidade, workspace e membership Core; não criar contas ou workspaces paralelos.
 2. Manter tabelas próprias para tratamentos, revisões, avaliações, lacunas, acções e respectivos eventos.
-3. Separar o papel funcional de avaliador da autorização genérica de escrita do workspace, caso a política de produto o exija.
+3. Aplicar a capacidade funcional de avaliador explicitamente atribuída, separada do papel Core e verificada no servidor.
 4. Respeitar os grants por coluna de `core_tasks` confirmados na reconciliação posterior; não os alargar por conveniência.
 5. Usar bucket privado próprio do Compliance no MVP; não usar `documentos` nem buckets específicos de outros módulos.
 6. Manter Compliance fora da constraint e do helper de activação normal até existir o fluxo exclusivo de Administrador Global, com auditoria append-only e testes negativos.
