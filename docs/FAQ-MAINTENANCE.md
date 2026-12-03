@@ -83,6 +83,18 @@ Foram detectadas respostas públicas Core com a expressão «Em preparação» e
 
 Esta auditoria não alterou a base de dados. A alteração dos registos deve ser feita através de migração SQL versionada, com a CLI Supabase disponível, seguida de consulta de verificação. Não actualizar `reviewed_at` sem revisão funcional efectiva.
 
+
+## Correcção proposta das FAQ públicas — 03-12-2026
+
+Foi criada a migração `supabase/migrations/20261204000400_align_public_faq_with_module_availability.sql` e o teste pgTAP correspondente. A migração:
+
+- actualiza cinco respostas Core para substituir estados internos antigos por regras de acesso efectivas;
+- actualiza as respostas públicas de disponibilidade e âmbito do Lex e Vet;
+- retira de publicação seis instruções operacionais Lex e cinco instruções operacionais Vet;
+- mantém públicas as descrições de âmbito e os avisos de limites profissionais.
+
+**Estado: preparada, não aplicada à produção.** A reconciliação do histórico de migrações identificou divergências entre versões locais e remotas. Não executar `db push` nem aplicar esta migração directamente antes de comparar o SQL com o estado remoto e reconciliar o ledger. Após a reconciliação, aplicar de forma controlada e repetir a consulta de verificação. A migração não elimina FAQ nem altera tickets, mensagens ou histórico de suporte.
+
 ## Checklist para cada alteração
 
 - [ ] A alteração afecta algum percurso ou comportamento documentado?
