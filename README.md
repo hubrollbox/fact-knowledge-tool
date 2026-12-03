@@ -1,109 +1,124 @@
 # FKT — Fact Knowledge Tool
 
-O **FKT (Fact Knowledge Tool)** é uma plataforma modular de trabalho orientada à organização da informação, à evidência, à rastreabilidade e ao acompanhamento de decisões e ações.
+**O FKT é uma plataforma modular para organizar informação, evidência, decisões e trabalho.**
 
-O FKT destina-se a profissionais e organizações que precisam de transformar informação dispersa — documentos, mensagens, fotografias, medições, ocorrências e folhas de cálculo — em registos estruturados, relacionados e consultáveis. O objetivo não é apenas guardar ficheiros: é preservar o contexto, identificar as fontes, perceber o que foi decidido, por quem e com base em quê, e acompanhar o que acontece a seguir.
+Transforma informação dispersa — documentos, fotografias, mensagens, medições, ocorrências e folhas de cálculo — em registos estruturados, relacionados e rastreáveis. O objectivo é conseguir perceber o que aconteceu, em que informação se baseou uma decisão, quem foi responsável e o que ficou por fazer.
 
-A plataforma combina um **Core transversal** com módulos especializados. O Core fornece a estrutura comum de utilização e colaboração; cada módulo aplica essa estrutura a um domínio profissional concreto, com os seus próprios conceitos, dados, regras e processos.
+O FKT não é um ERP nem uma aplicação fechada num único sector. Tem uma fundação comum, o **FKT Core**, e módulos especializados que aplicam essa fundação a diferentes actividades profissionais.
 
-## 1. O produto
+> **Estado do produto:** o FKT Works é o módulo prioritário para validação em piloto. FKT Lex, FKT Vet, FKT Inspect e FKT Perito encontram-se em preparação e não devem ser considerados disponíveis para utilização geral. A existência de código, páginas ou tabelas não equivale a um módulo concluído, activável ou validado em produção.
 
-### FKT Core
+## O produto
 
-O FKT Core é a fundação comum da plataforma. Assegura uma experiência coerente sem impor o mesmo modelo de trabalho a atividades diferentes.
+### FKT Core — a fundação comum
 
-As capacidades transversais incluem:
+O Core fornece os elementos transversais sobre os quais os módulos trabalham:
 
-- contas, autenticação e identidade dos utilizadores;
-- workspaces como contexto de organização e colaboração;
+- autenticação e contas de utilizador;
+- workspace principal como contexto de organização e colaboração;
 - membros, papéis e permissões;
-- organização de informação e registos;
+- organização de registos e informação;
 - associação de documentos, fotografias e outras evidências;
 - fontes e referências;
-- tarefas, responsáveis e prazos;
 - histórico, versões e rastreabilidade;
+- tarefas, responsáveis e prazos, quando aplicáveis ao módulo;
 - consulta e exportação de informação, de acordo com as permissões.
 
-O Core não substitui os processos especializados. Uma tarefa geral do workspace, por exemplo, não é a mesma coisa que uma ocorrência de obra, uma ação corretiva HACCP ou uma tarefa jurídica.
+O Core não força todos os sectores a utilizar os mesmos processos. Uma ocorrência de obra, um acto processual, um registo sanitário ou uma não conformidade HACCP são conceitos diferentes e pertencem aos respectivos módulos.
 
-### Módulos especializados
+### Módulos
 
-Os módulos são áreas funcionais independentes que partilham a fundação do FKT, mas mantêm modelos de dados e regras de negócio próprios.
+| Módulo | Finalidade | Estado |
+|---|---|---|
+| **FKT Works** | Fiscalização e acompanhamento de obras: visitas, diário, ocorrências, fotografias, análise, decisões, acções, orçamentos, medições e relatórios. | **Piloto prioritário**; implementação em evolução e validação operacional pendente. |
+| **FKT Lex** | Organização de processos jurídicos, factos, intervenientes, documentos, fontes, prazos e análise estruturada, incluindo FIRAC. | Em preparação; não activável para utilização geral. |
+| **FKT Vet** | Informação e operações relacionadas com animais: identificação, histórico, registos, reprodução, ninhadas, agenda e alojamento. | Em preparação; não activável para utilização geral. |
+| **FKT Inspect** | Segurança alimentar e higiene na restauração: estabelecimentos, planos HACCP, monitorização, higienização, recepção, lotes, rastreabilidade, desvios e acções correctivas. | Em preparação; não apresentar como solução HACCP operacional ou garantia de conformidade. |
+| **FKT Perito** | Vistorias e inspecções técnicas imobiliárias: processos, imóveis, zonas, observações, evidências, medições, análise e relatórios. | Em preparação; não activável para utilização geral. |
 
-| Módulo | Finalidade |
-|---|---|
-| **FKT Works** | Apoiar a fiscalização e o acompanhamento de obras: visitas, ocorrências, fotografias, evidências, decisões, ações, responsáveis, prazos e relatórios. |
-| **FKT Lex** | Organizar trabalho jurídico: processos, factos, documentos, fontes, prazos, análise e fundamentação, incluindo metodologias estruturadas como FIRAC. |
-| **FKT Vet** | Organizar informação e operações relacionadas com animais: identificação, historial, registos, reprodução, ninhadas, agenda e alojamento. |
-| **FKT Dev** | Estruturar projetos técnicos, issues, decisões, tarefas, alterações e documentação de desenvolvimento. |
-| **FKT Inspect** | Apoiar a gestão operacional da segurança alimentar e higiene, incluindo planos HACCP, controlos, registos diários, higienização, fornecedores, receções, lotes, rastreabilidade, desvios, ações corretivas e auditorias. |
+O **FKT Dev** deixou de fazer parte do catálogo activo. O código e os dados históricos Dev são legado e devem ser preservados até existir uma decisão própria de descontinuação. A sua presença no repositório não significa que seja um módulo comercial ou funcional activo.
 
-Cada módulo deve utilizar a linguagem e os procedimentos próprios da atividade a que se destina. A partilha do Core não significa misturar dados de domínios diferentes nem tornar os módulos dependentes das tabelas específicas uns dos outros.
+### FKT Works — acompanhamento de obras
 
-### FKT Inspect — segurança alimentar e HACCP
+O FKT Works é o primeiro módulo escolhido para validação comercial. Destina-se sobretudo a fiscais de obra independentes e pequenas equipas técnicas que precisam de ligar o trabalho no terreno ao acompanhamento no escritório.
 
-O FKT Inspect foi concebido para restaurantes e outros estabelecimentos de preparação e serviço de refeições, bem como para consultores e profissionais que acompanham vários operadores.
+O fluxo funcional inclui:
 
-O seu propósito é apoiar o funcionamento quotidiano do sistema de segurança alimentar, e não limitar-se a preencher checklists ou a realizar auditorias pontuais.
+1. **Obra e contexto** — identificação da obra, cliente, intervenientes e informação de referência.
+2. **Visitas e diário** — registo do que aconteceu, notas e elementos relevantes.
+3. **Ocorrências** — descrição, classificação, fotografias, documentos e histórico.
+4. **Análise e decisão** — contextualização, referências, análise técnica e decisão registada.
+5. **Acções** — responsáveis, prazos, comentários, evidências e acompanhamento.
+6. **Orçamentação e controlo** — orçamentos, versões, importação sujeita a revisão, medições, execução reportada e controlo de desvios, conforme os fluxos já integrados e os respectivos critérios de validação.
+7. **Relatórios** — consulta e preparação de relatórios de visita, medição e execução reportada.
 
-O fluxo de trabalho abrange:
+O produto distingue uma quantidade reportada pelo Empreiteiro de uma medição aprovada pelo Fiscal. Um registo de execução não equivale, por si só, a certificação, factura ou pagamento.
 
-1. **Configurar o estabelecimento** — identificar áreas, equipamentos, responsáveis, produtos e fornecedores relevantes.
-2. **Documentar o sistema** — organizar o plano HACCP, os processos, as etapas, os perigos, as medidas de controlo e os procedimentos aplicáveis.
-3. **Definir controlos** — registar parâmetros, métodos, unidades, frequências e responsáveis de acordo com o plano específico do estabelecimento.
-4. **Executar e registar** — realizar controlos operacionais e tarefas de higienização, guardando resultados, observações e evidências.
-5. **Registar receções e lotes** — relacionar fornecedores, produtos, lotes, validades e movimentos relevantes para a rastreabilidade.
-6. **Tratar desvios** — documentar não conformidades, contenções, causas, ações corretivas, responsáveis e prazos.
-7. **Verificar e acompanhar** — registar a execução das ações e verificar a sua eficácia, preservando o histórico.
-8. **Auditar e demonstrar** — realizar auditorias, consultar registos e produzir informação organizada para análise e consulta.
+O FKT Works não pretende substituir um ERP, o planeamento global da empreitada ou os sistemas de gestão do empreiteiro. O seu foco é a informação de acompanhamento, a evidência, a rastreabilidade e o seguimento das decisões e acções.
 
-O Inspect deve servir tanto o operador alimentar, que gere os seus próprios estabelecimentos e colaboradores, como o consultor/auditor, que acompanha diferentes clientes. O acesso externo é delimitado e não dá acesso automático à carteira ou aos restantes dados de uma organização.
+### FKT Perito — vistorias técnicas imobiliárias
 
-O sistema não determina universalmente limites, frequências, classificações de risco ou prazos. Esses elementos dependem dos processos reais, dos procedimentos aplicáveis e da validação por pessoas competentes. O FKT é uma ferramenta de apoio à gestão e ao registo: não é uma autoridade inspectiva, entidade certificadora nem garantia automática de conformidade legal.
+O FKT Perito está a ser preparado para profissionais independentes e pequenas empresas que realizam vistorias e inspecções técnicas imobiliárias.
 
-### Modelo de utilização
+O modelo procura manter uma cadeia rastreável:
 
-O modelo da plataforma organiza a colaboração em torno de um workspace principal por conta. O workspace é o contexto de membros, permissões e partilha. O utilizador pode trabalhar no contexto de um módulo de cada vez, mantendo separados os dados e os processos de cada domínio.
+**processo → imóvel → vistoria → observação → evidência → análise → conclusão/recomendação → relatório.**
 
-A mudança de módulo altera o contexto funcional, não transforma nem funde os registos de outros módulos. O acesso a informação de outra organização depende de uma autorização explícita e limitada aos recursos concedidos.
+É essencial distinguir:
+- **Observação:** o que o técnico verificou directamente.
+- **Evidência:** fotografia, medição, documento ou outro elemento que suporta a observação.
+- **Hipótese:** explicação possível ainda não confirmada.
+- **Análise:** raciocínio técnico e fundamentos considerados.
+- **Conclusão:** resultado que o técnico assume, com as limitações identificadas.
+- **Recomendação:** acção proposta, distinta da conclusão.
 
-## 2. Princípios do produto
+O âmbito inicial não inclui avaliação formal ou certificada do valor de mercado, peritagem médico-legal ou forense, regulação integral de sinistros, certificação automática ou diagnóstico por IA apresentado como conclusão técnica. O FKT não substitui a competência nem a responsabilidade do profissional.
 
-1. **Estrutura:** a informação relevante deve ter campos, relações e estados explícitos.
-2. **Contexto:** cada registo deve estar ligado ao assunto, organização e domínio a que pertence.
-3. **Evidência:** factos e decisões relevantes devem poder ser relacionados com as respetivas fontes.
-4. **Rastreabilidade:** o histórico deve permitir compreender a origem e a evolução dos registos.
-5. **Responsabilidade:** ações, responsáveis, prazos e resultados devem ser identificáveis.
+**Estado:** existem fundação de dados e fluxos em desenvolvimento no repositório, mas o módulo permanece em preparação. Não deve ser anunciado como produto disponível nem utilizado como substituto de uma ferramenta profissional validada.
+
+A definição do produto e do seu âmbito está em [FKT Perito — definição de produto](docs/product/FKT-PERITO-PRODUCT-BRIEF.md).
+
+### FKT Lex, FKT Vet e FKT Inspect
+
+Estes módulos pertencem à visão modular do FKT, mas continuam em preparação. A documentação funcional e técnica descreve o âmbito pretendido; não constitui prova de que todos os fluxos estejam implementados, testados com utilizadores ou disponíveis em produção.
+
+- **Lex:** estruturação de processos, factos, questões jurídicas, fontes, aplicação e conclusões. FIRAC é uma metodologia de organização da análise, não aconselhamento jurídico automático.
+- **Vet:** organização de fichas de animais e dos respectivos registos e operações. A informação registada não substitui actos clínicos nem a responsabilidade médico-veterinária.
+- **Inspect:** organização de procedimentos e registos de segurança alimentar. Os limites, frequências e medidas de controlo dependem do estabelecimento e do seu plano HACCP. A plataforma não certifica nem garante conformidade legal.
+
+## Modelo de utilização e permissões
+
+O modelo de utilização documentado assenta num workspace principal por conta. O workspace define o contexto de membros, papéis e permissões. O utilizador trabalha no contexto de um módulo de cada vez; a mudança de módulo não funde nem transforma os dados de outros domínios.
+
+A administração distingue:
+- **Administrador Global FKT:** funções transversais de administração da plataforma, conforme as permissões implementadas.
+- **Administrador do workspace:** gestão de membros, papéis e operações do próprio workspace.
+- **Restantes utilizadores:** acesso limitado ao workspace, módulo e recursos autorizados.
+
+As permissões têm de ser impostas no servidor e na base de dados. Ocultar uma opção na interface não substitui autorização server-side, Row Level Security (RLS) ou privilégios SQL. O isolamento entre workspaces é um requisito central, incluindo para documentos e ficheiros.
+
+## Princípios do produto
+
+1. **Estrutura:** informação relevante com campos, relações e estados explícitos.
+2. **Contexto:** cada registo ligado ao assunto, organização e domínio a que pertence.
+3. **Evidência:** factos e decisões relacionados com as respectivas fontes.
+4. **Rastreabilidade:** histórico que permita compreender a origem e a evolução dos registos.
+5. **Responsabilidade:** autoria, responsáveis, prazos e resultados identificáveis.
 6. **Separação de domínios:** cada módulo mantém os seus conceitos e regras de negócio.
-7. **Menor privilégio:** cada utilizador acede apenas à informação necessária à sua função.
-8. **Validação humana:** automatismos e inteligência artificial podem apoiar o trabalho, mas não substituem a apreciação profissional nem a responsabilidade de quem regista e decide.
+7. **Menor privilégio:** cada utilizador acede apenas ao que a sua função exige.
+8. **Validação humana:** automatismos e IA podem apoiar o trabalho, mas não substituem a apreciação profissional nem a responsabilidade de quem regista e decide.
 
-O método de trabalho comum pode resumir-se a organizar, registar, evidenciar, fundamentar, decidir, acompanhar e consultar. A sequência e a profundidade de cada etapa dependem do módulo.
-
-## 3. Administração e controlo de acessos
-
-O modelo de governação distingue a administração da plataforma da administração de cada workspace.
-
-- **Administrador Global FKT:** gere funções transversais da plataforma, dentro dos privilégios administrativos que lhe forem atribuídos.
-- **Administrador do workspace:** gere os membros, papéis, permissões e operações do seu próprio workspace.
-- **Restantes utilizadores:** consultam e alteram apenas a informação autorizada para a sua função e contexto.
-
-A autorização deve ser aplicada no servidor e na base de dados. Ocultar uma ação na interface não substitui a validação do servidor, as políticas RLS ou os privilégios SQL. As operações administrativas relevantes devem deixar um registo de auditoria.
-
-## 4. Arquitetura e tecnologias
+## Arquitectura e tecnologias
 
 ### Aplicação
-
 - React 18 e TypeScript;
-- Vite;
-- React Router;
+- Vite e React Router;
 - TanStack Query;
 - Tailwind CSS;
-- componentes Radix UI e shadcn/ui;
-- Vitest e Testing Library para testes da aplicação.
+- Radix UI e shadcn/ui;
+- Vitest e Testing Library.
 
 ### Serviços e dados
-
 - Supabase Auth para autenticação;
 - PostgreSQL para persistência relacional;
 - Row Level Security (RLS) e privilégios SQL para controlo de acesso;
@@ -112,12 +127,11 @@ A autorização deve ser aplicada no servidor e na base de dados. Ocultar uma a�
 - testes de base de dados, incluindo pgTAP, em `supabase/tests/`.
 
 ### Alojamento e integração contínua
+O projecto utiliza Vercel para alojamento e GitHub Actions para integração contínua. Os workflows verificam a aplicação e podem reconstruir e testar uma instância Supabase local.
 
-O projeto utiliza Vercel para alojamento e GitHub Actions para integração contínua. Os workflows verificam a aplicação e podem reconstruir e testar uma instância Supabase local. A aprovação de workflows não equivale, por si só, a uma validação integral de todos os percursos, permissões ou condições de produção.
+**Um build ou workflow aprovado não equivale à validação funcional de todos os percursos, perfis, permissões ou condições de produção.** A disponibilidade de cada módulo deve ser confirmada separadamente.
 
-As versões exatas das dependências estão definidas em `package.json` e nos ficheiros de lock.
-
-## 5. Requisitos de desenvolvimento
+## Requisitos de desenvolvimento
 
 - Node.js 22;
 - npm;
@@ -125,11 +139,10 @@ As versões exatas das dependências estão definidas em `package.json` e nos fi
 - acesso ao repositório.
 
 Para executar os testes locais da base de dados:
-
 - Supabase CLI;
 - Docker em execução.
 
-## 6. Configuração local
+## Configuração local
 
 1. Clonar o repositório:
 
@@ -147,25 +160,22 @@ Para executar os testes locais da base de dados:
 3. Criar o ficheiro de ambiente local:
 
    macOS/Linux:
-
    ```bash
    cp .env.example .env.local
    ```
 
    Windows PowerShell:
-
    ```powershell
    Copy-Item .env.example .env.local
    ```
 
 4. Preencher em `.env.local` as variáveis públicas necessárias:
-
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_PUBLISHABLE_KEY`
 
-   Confirma os valores no projeto Supabase autorizado antes de executar a aplicação.
+   Confirma os valores no projecto Supabase autorizado antes de executar a aplicação.
 
-   **Nunca coloques no frontend ou em ficheiros versionados chaves `service_role`, chaves secret, passwords ou outros segredos.** Não publiques ficheiros de ambiente com credenciais.
+   **Nunca coloques no frontend ou em ficheiros versionados chaves `service_role`, chaves secret, palavras-passe ou outros segredos.** Não publiques ficheiros de ambiente com credenciais.
 
 5. Iniciar o servidor:
 
@@ -175,7 +185,7 @@ Para executar os testes locais da base de dados:
 
 O Vite está configurado para a porta 8080. Utiliza o endereço indicado no terminal.
 
-## 7. Comandos disponíveis
+## Comandos disponíveis
 
 Os comandos correspondem aos scripts definidos em `package.json`.
 
@@ -189,7 +199,7 @@ Os comandos correspondem aos scripts definidos em `package.json`.
 | `npm test` | Executar os testes Vitest uma vez |
 | `npm run test:watch` | Executar Vitest em modo watch |
 
-## 8. Testes e validação da base de dados
+## Testes e validação da base de dados
 
 O workflow [Supabase Database Tests](.github/workflows/database-tests.yml) inicia uma instância Supabase local, reconstrói a base de dados a partir das migrações versionadas e executa verificações de repetibilidade e testes pgTAP.
 
@@ -202,14 +212,14 @@ supabase test db --local
 supabase stop
 ```
 
-Estes comandos atuam sobre a instância local. `supabase db reset --local` reconstrói a base local e elimina os dados locais existentes. Salvaguarda previamente quaisquer dados locais necessários.
+Estes comandos actuam sobre a instância local. `supabase db reset --local` reconstrói a base local e elimina os dados locais existentes. Salvaguarda previamente quaisquer dados locais necessários.
 
-**Não uses `supabase db push`, `supabase migration repair`, `supabase link` ou comandos dirigidos à produção como parte da configuração inicial.** Qualquer aplicação de migrações remotas exige revisão específica, confirmação do projeto de destino e validação prévia. Não criar projetos ou bases de dados paralelos.
+**Não uses `supabase db push`, `supabase migration repair`, `supabase link` ou comandos dirigidos à produção como parte da configuração inicial.** Qualquer aplicação de migrações remotas exige revisão específica, confirmação do projecto de destino e validação prévia. Não criar projectos ou bases de dados paralelos.
 
-## 9. Migrações e segurança dos dados
+## Migrações e segurança dos dados
 
 - Todas as alterações ao esquema devem ser versionadas em `supabase/migrations/`.
-- As alterações relevantes devem incluir ou atualizar testes em `supabase/tests/`.
+- As alterações relevantes devem incluir ou actualizar testes em `supabase/tests/`.
 - Aplicar RLS e privilégios mínimos; nunca confiar apenas na interface.
 - Testar o isolamento entre workspaces e entre os diferentes domínios.
 - Preservar a integridade referencial, a consistência temporal e o histórico dos registos.
@@ -218,61 +228,47 @@ Estes comandos atuam sobre a instância local. `supabase db reset --local` recon
 
 A divergência histórica da migração Fase 3 do Inspect foi reconciliada e documentada na [issue #192](https://github.com/hubrollbox/fact-knowledge-tool/issues/192). A reconciliação preservou o histórico remoto e foi validada por reconstrução local e CI; não foi feita através de reparação ou alteração SQL na base remota.
 
-## 10. Documentação técnica
+## Documentação do projecto
 
-A documentação detalha decisões e modelos que não devem ser inferidos apenas a partir do README.
-
-### Produto e manutenção
-
+### Produto
 - [Visão do produto](docs/Visao.md)
+- [Definição do FKT Perito](docs/product/FKT-PERITO-PRODUCT-BRIEF.md)
 - [Manutenção das FAQ](docs/FAQ-MAINTENANCE.md)
 
-### FKT Works
+### Arquitectura e módulos
+- [Onboarding modular](docs/architecture/FKT-MODULAR-ONBOARDING.md)
+- [Selecção de workspace](docs/architecture/FKT-MULTI-WORKSPACE-SELECTION.md)
+- [FKT Works — orçamentação e controlo](docs/architecture/fkt-works-budgeting.md)
+- [FKT Works — modelo de dados de orçamentação](docs/architecture/fkt-works-budgeting-data-model.md)
+- [FKT Lex — modelo de dados](docs/architecture/fkt-lex-data-model.md)
+- [FKT Perito — modelo de dados](docs/architecture/fkt-perito-data-model.md)
+- [FKT Inspect — arquitectura funcional](docs/architecture/fkt-inspect-functional-architecture.md)
+- [FKT Inspect — modelo de dados e segurança](docs/architecture/fkt-inspect-data-model-security.md)
+- [FKT Inspect — modelo relacional](docs/architecture/fkt-inspect-relational-model.md)
+- [FKT Inspect — ciclo de vida dos planos HACCP](docs/architecture/fkt-inspect-haccp-plan-lifecycle.md)
+- [FKT Inspect — matriz de permissões RLS e Storage](docs/architecture/fkt-inspect-rls-policy-matrix.md)
 
-- [Orçamentação e controlo financeiro](docs/architecture/fkt-works-budgeting.md)
-
-### FKT Lex
-
-- [Modelo funcional e de dados](docs/architecture/fkt-lex-data-model.md)
-
-### FKT Inspect
-
-- [Arquitetura funcional](docs/architecture/fkt-inspect-functional-architecture.md)
-- [Modelo de dados e segurança](docs/architecture/fkt-inspect-data-model-security.md)
-- [Modelo relacional](docs/architecture/fkt-inspect-relational-model.md)
-- [Plano de migrações físicas](docs/architecture/fkt-inspect-migration-phasing.md)
-- [Desenho de permissões da carteira — Fase 3](docs/architecture/fkt-inspect-phase3-rls-design.md)
-- [Dicionário físico de dados](docs/architecture/fkt-inspect-physical-data-dictionary.md)
-- [Arquitetura operacional HACCP](docs/architecture/fkt-inspect-haccp-operational-architecture.md)
-- [Ciclo de vida dos planos HACCP](docs/architecture/fkt-inspect-haccp-plan-lifecycle.md)
-- [Implementação da higienização](docs/architecture/fkt-inspect-cleaning-hygiene.md)
-- [Modelo inicial de auditoria e segurança alimentar](docs/architecture/fkt-food-safety-audit-model.md)
-- [Matriz de permissões RLS e Storage](docs/architecture/fkt-inspect-rls-policy-matrix.md)
-- [Decisão de arquitetura multi-cliente](docs/architecture/fkt-inspect-multi-client-architecture-decision.md)
-
-### Base de dados
-
+### Base de dados e suporte
 - [Migrações Supabase](supabase/migrations/)
 - [Testes SQL](supabase/tests/)
 - [Configuração Supabase](supabase/config.toml)
+- [Documentação de suporte](docs/support/)
 
-Uma proposta arquitetural descreve o desenho pretendido; a implementação deve ser confirmada no código, nas migrações e nos testes correspondentes.
+Uma proposta arquitectural descreve o desenho pretendido; a implementação e a disponibilidade devem ser confirmadas no código, nas migrações, nos testes e na validação operacional correspondente.
 
-## 11. Contribuição e regras de alteração
+## Contribuição e regras de alteração
 
 Antes de alterar código, dados ou documentação:
 
-1. Consultar as issues abertas e a documentação do módulo afetado.
-2. Confirmar o estado atual de `main` e trabalhar sobre uma versão atualizada.
+1. Consultar as issues abertas e a documentação do módulo afectado.
+2. Confirmar o estado actual de `main` e trabalhar sobre uma versão actualizada.
 3. Delimitar a alteração e evitar efeitos laterais noutros módulos.
 4. Incluir testes para o comportamento alterado e para as permissões relevantes.
 5. Rever a documentação e as FAQ quando os percursos ou funcionalidades mudarem.
 6. Executar as verificações relevantes antes de integrar.
 7. Nunca incluir credenciais, dados pessoais reais ou segredos em commits, testes ou exemplos.
-8. Não criar projetos Supabase, bases de dados ou ambientes paralelos sem decisão explícita do responsável pelo projeto.
+8. Não criar projectos Supabase, bases de dados ou ambientes paralelos sem decisão explícita do responsável pelo projecto.
 
 ## Licença
 
 Todos os direitos reservados. Este repositório não concede uma licença open source.
-
-- `docs/architecture/fkt-inspect-audit-template-contract.md` — contrato físico da primeira fase de modelos de auditoria.
