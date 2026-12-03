@@ -377,3 +377,55 @@ Não foi feita reparação. A duplicação deve ser investigada como questão de
 ### Conclusão desta passagem
 
 O bloco recente Perito e várias migrações Works/Inspect têm correspondência SQL comprovada no ledger. As divergências materiais que continuam abertas concentram-se nas alterações PDF do Works, nas correcções/seeds FAQ, no relatório PDF Inspect e na reconciliação de migrações históricas sem correspondência nominal directa. A reconciliação global continua incompleta; não executar operações de escrita remota.
+
+
+## Sexta passagem — migrações históricas UUID e baseline Core (03/12/2026)
+
+Foi feita comparação do conteúdo integral dos ficheiros históricos com prefixo temporal UUID (e um ficheiro OAuth com nome explícito) contra a coluna `statements` de `supabase_migrations.schema_migrations`. A comparação normalizou apenas BOM, finais de linha e espaços finais.
+
+### Correspondência integral confirmada
+
+| Ficheiro local | Versão remota | Resultado |
+|---|---|---|
+| `20260223104557_b02b5848-da23-4c5d-909f-466f9ebe45ea.sql` | `20260223104557` | Coincidente |
+| `20260224004438_c7bb96f9-8b0a-4bab-a22c-558283a3a50b.sql` | `20260224004438` | Coincidente |
+| `20260301165039_aa3ebb30-f871-4010-a0ce-c0646d155a69.sql` | `20260301165039` | Coincidente |
+| `20260301165200_09ca1fc1-bd45-44aa-847a-dc64e8a5ded3.sql` | `20260301165200` | Coincidente |
+| `20260301170107_f919465a-15ae-4b50-b0ec-760a799440ac.sql` | `20260301170107` | Coincidente |
+| `20260304182938_user_oauth_credentials.sql` | `20260304182938` | Coincidente |
+| `20260403061609_ba10a4e5-4003-49bc-bd9e-50dd78ed5c86.sql` | `20260403061609` | Coincidente |
+| `20260404074820_a0edbf25-9ce8-4133-b570-21ff60532d6e.sql` | `20260404074820` | Coincidente |
+| `20260405005736_4a95c829-8b01-439d-a8ed-9a93697fde6b.sql` | `20260405005736` | Coincidente |
+| `20260405115122_16953e7b-0c2c-4a94-8fbc-26a8ee7493ab.sql` | `20260405115122` | Coincidente |
+| `20260406063141_c8aa3359-1b8e-4364-bdfc-399a1d87efb4.sql` | `20260406063141` | Coincidente |
+| `20260406063904_86d2d9ce-4fb5-468d-8570-8126afda39b2.sql` | `20260406063904` | Coincidente |
+| `20260505200158_14298897-dc64-471a-8873-d0a3cffaf307.sql` | `20260505200158` | Coincidente |
+| `20260506211233_5fd64c28-8498-46f8-a56b-e90876c0f6e4.sql` | `20260506211233` | Coincidente |
+| `20260508063133_d1d1b8b8-d97c-4684-b12a-2d5347b4dc77.sql` | `20260508063133` | Coincidente |
+| `20260508080201_31f3c96b-d585-42d0-be78-4cdbf824f9e8.sql` | `20260508080201` | **Divergente — ver abaixo** |
+| `20260508080237_50a0ca40-9a1d-450e-b205-c3036bbc6d1f.sql` | `20260508080237` | Coincidente |
+
+Resultado: 16 dos 17 ficheiros coincidem integralmente com o SQL guardado no ledger, após a normalização indicada. Os nomes UUID não são, por si, sinal de migração ausente; todos estes 17 prefixos têm entrada remota correspondente.
+
+### Divergência material — `20260508080201`
+
+O ficheiro local contém o comentário de que `public.rls_auto_enable()` não é criado por migração versionada e omite a revogação de EXECUTE sobre essa função. O SQL guardado no ledger remoto contém, em vez disso:
+
+```sql
+REVOKE EXECUTE ON FUNCTION public.rls_auto_enable() FROM anon, authenticated, public;
+```
+
+A diferença não é apenas comentário: existe uma instrução SQL executável no ledger que falta no ficheiro local. A migração local não reproduz exactamente o estado histórico aplicado. Não alterar automaticamente o ficheiro nem o ledger; primeiro verificar a existência e definição actual da função, a origem da alteração e o impacto de segurança.
+
+### Migração inicial Core — `20260222000000_restore_initial_core_schema.sql`
+
+Não existe entrada com a versão `20260222000000` no ledger remoto. O ficheiro cria o modelo inicial baseado em `public.processos`; no esquema actual, `public.processos` não existe e `public.dossiers` existe. A evidência é compatível com um baseline inicial aplicado fora do histórico actual ou com uma sequência histórica posteriormente substituída, mas não permite escolher entre essas hipóteses.
+
+**Classificação:** baseline histórico sem registo remoto demonstrado; não reaplicar e não marcar como pendente sem reconstruir a origem do esquema inicial. A sua ausência deve permanecer explícita na matriz.
+
+### Consequência para a reconciliação
+
+- 16 migrações históricas com prefixo UUID/nome antigo ficam confirmadas por conteúdo.
+- Uma migração histórica apresenta divergência SQL executável e requer investigação específica.
+- A migração inicial Core permanece sem prova de registo/aplicação no ledger.
+- Não foi executada qualquer escrita na Supabase. Mantêm-se bloqueados `migration repair`, `apply_migration`, `db push`, DDL, grants, policies e alterações Storage.
