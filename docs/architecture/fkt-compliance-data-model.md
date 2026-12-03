@@ -186,3 +186,56 @@ O texto oficial do artigo 30.º do RGPD identifica os elementos do registo de ac
 - O contrato comum de evidências do Core: reutilizar, estender ou criar o mínimo necessário, sem duplicação prematura.
 
 **Estado:** proposta de arquitectura para discussão técnica. Ainda não existe DDL, interface operacional, catálogo normativo validado, testes de domínio ou autorização de activação.
+
+
+## 11. Auditoria física do Core — 03/12/2026
+
+**Fonte:** consultas read-only ao catálogo PostgreSQL, policies, constraints, grants, funções privadas e buckets da única Supabase FKT. Esta secção descreve o estado observado nessa data; não é autorização de alteração remota.
+
+### 11.1 Workspaces e membros
+
+- `workspaces` contém `id`, `user_id`, `modulo`, `name` e timestamps.
+- `workspace_members` contém `workspace_id`, `user_id`, `role` e timestamps. A unicidade é `(workspace_id,user_id)`; a constraint de papel aceita `owner`, `admin`, `editor` e `viewer`.
+- Ambas as tabelas têm RLS activa. `private.workspace_can_read(uuid)` considera membro quem tem papel no workspace. `private.workspace_can_write(uuid)` autoriza owner/admin/editor. `private.workspace_can_manage_members(uuid)` delega actualmente em `private.workspace_is_owner(uuid)`.
+- O papel funcional de avaliador de Compliance não existe neste contrato Core observado. A matriz de autorização do módulo não deve ser inferida apenas do papel Core.
+
+### 11.2 Activação
+
+- `workspace_modules` tem RLS activa e policies de escrita condicionadas por `private.can_manage_workspace_module(uuid,text)`.
+- A constraint `workspace_modules_slug_check` aceita `juridico`, `canil`, `dev`, `obras`, `inspect` e `perito`; não aceita `compliance`.
+- A função privada `can_manage_workspace_module` autoriza `obras` directamente e condiciona `juridico`, `canil`, `dev` e `inspect` a claims de Demo/workspace. Não autoriza `compliance`.
+- A função `private.is_fkt_global_admin()` consulta `public.fkt_global_admins` usando `auth.uid()`.
+- Consequência: o slug conhecido no catálogo e a aceitação de `compliance` nos metadados de suporte não significam que o módulo possa ser activado. A activação deve permanecer bloqueada para utilizadores comuns. Uma futura operação do Administrador Global terá de ser concebida e testada separadamente.
+
+### 11.3 Tarefas
+
+- `core_tasks` contém `workspace_id`, título, descrição, prazo, prioridade, estado, autor e referência opcional a módulo/registo.
+- RLS está activa. As policies prevêem leitura por `workspace_can_read`, escrita por `workspace_can_write` e autoria `created_by = auth.uid()` na inserção.
+- A verificação efectiva de privilégios para `authenticated` devolveu: SELECT = permitido; DELETE = permitido; INSERT = negado; UPDATE = negado. A existência de policies INSERT/UPDATE não concede, por si só, o privilégio SQL necessário.
+- Não reutilizar `core_tasks` como histórico de avaliação, decisão ou acção imutável. A eventual reutilização para tarefas operacionais exige primeiro rever o contrato de grants e o fluxo de escrita, sem o alargar automaticamente no âmbito de Compliance.
+
+### 11.4 Documentos e Storage
+
+Buckets privados observados:
+- `documentos`;
+- `fkt-perito-evidence`;
+- `fkt-support-attachments`;
+- `inspect-evidencias`;
+- `obras-acoes-anexos`;
+- `obras-documentos`;
+- `obras-fotos`.
+
+Não foi observado um bucket genérico de evidências por workspace. As policies de `documentos` incluem caminhos legados por utilizador e caminhos Lex associados a `juridico_processos`; os outros buckets estão ligados a entidades e regras específicas de Perito, suporte, Inspect ou Works. Nenhum constitui, sem alterações e testes, um contrato transversal de evidências adequado ao Compliance.
+
+**Decisão em aberto:** antes do DDL, escolher entre (a) criar/estender um contrato comum de evidências do Core, com autorização por registo e workspace, ou (b) implementar o mínimo privado de Compliance, documentando desde logo o contrato para futura generalização. Não reutilizar buckets de outros módulos por conveniência.
+
+### 11.5 Consequências para o modelo Compliance
+
+1. Reutilizar identidade, workspace e membership Core; não criar contas ou workspaces paralelos.
+2. Manter tabelas próprias para tratamentos, revisões, avaliações, lacunas, acções e respectivos eventos.
+3. Separar o papel funcional de avaliador da autorização genérica de escrita do workspace, caso a política de produto o exija.
+4. Não assumir que `core_tasks` permite INSERT/UPDATE directos para `authenticated`; os privilégios observados negam essas operações.
+5. Não usar `documentos` nem buckets específicos de outros módulos como armazenamento de evidências Compliance.
+6. Manter Compliance fora da constraint e do helper de activação normal até existir o fluxo exclusivo de Administrador Global, com auditoria append-only e testes negativos.
+
+**Estado:** auditoria física inicial concluída; as decisões de papel funcional, cardinalidade de perfis, retenção e contrato de evidências permanecem abertas. Não foi criado DDL nem executada qualquer escrita na Supabase.
