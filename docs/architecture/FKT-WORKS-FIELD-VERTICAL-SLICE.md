@@ -180,3 +180,22 @@ A fatia só é aceite se:
 ## 11. Estado
 
 Documento de implementação proposto, não código funcional. Nenhuma rota, componente, migração, policy, configuração remota ou deployment foi alterado por este registo.
+
+
+## 12. Resultado da verificação RLS — condição de entrada
+
+Consulta read-only às policies e funções efectivamente aplicadas no Supabase remoto:
+
+- SELECT em `obras_acoes`, `obras_visitas`, `obras_ocorrencias` e `obras_fotos` usa `private.obras_can_read(workspace_id)`.
+- INSERT/UPDATE/DELETE nestas tabelas usa `private.obras_can_write(workspace_id)`.
+- `private.obras_can_read` aceita qualquer membro com papel no workspace.
+- `private.obras_can_write` aceita apenas `owner`, `admin` e `editor`.
+- A lista de membros usada pelo ecrã actual de atribuição também filtra `owner`, `admin` e `editor`.
+
+**Consequência funcional:** atribuição de uma acção não concede, por si só, autorização de escrita. Com o modelo actual, os utilizadores que podem ser atribuídos já pertencem a papéis com escrita; não existe papel separado de trabalhador de campo com permissão limitada. Não alargar RLS implicitamente para fazer o Campo funcionar.
+
+Antes de implementar F1/F2, decidir se:
+1. o piloto aceita que apenas owner/admin/editor façam capturas; ou
+2. se introduz um papel/capacidade explícita de captura no terreno, com policies e testes negativos próprios, sem dar acesso de editor a gestão de obra, acções, planeamento e dados financeiros.
+
+A segunda opção é a mais coerente para equipas de campo com permissões limitadas, mas exige desenho e alteração controlada do modelo de autorização. Esta fatia não deve avançar para utilizadores com papel viewer até existir essa capacidade.
