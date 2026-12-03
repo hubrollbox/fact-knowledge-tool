@@ -1,5 +1,5 @@
 import { modulos } from '@/data/modulos';
-import { Modulo, ModuloSlug } from '@/types/modulos';
+import type { Modulo, ModuloSlug } from '@/types/modulos';
 
 /**
  * Catálogo comercial público.
@@ -15,7 +15,7 @@ const ordemCatalogoPublico: ModuloSlug[] = [
   'compliance',
 ];
 
-const modulosPorSlug = new Map(modulos.map((modulo) => [modulo.slug, modulo]));
+const modulosPorSlug = new Map<ModuloSlug, Modulo>(modulos.map((modulo): [ModuloSlug, Modulo] => [modulo.slug, modulo]));
 
 export const modulosPublicos: Modulo[] = ordemCatalogoPublico
   .map((slug) => modulosPorSlug.get(slug))
