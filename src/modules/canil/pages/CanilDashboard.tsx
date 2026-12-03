@@ -137,7 +137,7 @@ export function CanilDashboard() {
                 className="pl-9"
               />
             </div>
-            <Select value={estado} onValueChange={(value: EstadoAnimais) => setEstado(value)}>
+            <Select value={estado} onValueChange={(value) => setEstado(value as EstadoAnimais)}>
               <SelectTrigger aria-label="Filtrar animais por estado">
                 <SelectValue />
               </SelectTrigger>
