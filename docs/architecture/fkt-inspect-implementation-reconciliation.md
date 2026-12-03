@@ -354,3 +354,39 @@ Contudo, a revisão de `src/App.tsx` não encontrou rota externa Inspect nem ár
 5. Executar testes ponta a ponta com perfis internos e externos reais, incluindo revogação, isolamento entre organizações e acesso após expiração.
 
 **Conclusão actualizada:** as NC já têm backend e interface; as adendas têm backend mas não interface; relatórios PDF e portal externo não estão demonstrados como implementados. A fundação de grants/convites não equivale à partilha externa funcional.
+
+
+## 13. Actualização de adendas e relatórios — 03/12/2026
+
+### Adendas — interface integrada
+
+A PR #444 introduziu a consulta da cadeia de submissões e a emissão de adendas na página `InspectAudits.tsx`. A PR #445 corrigiu um erro de sintaxe detectado pelo CI; foi integrada por squash no commit `dcdfd1f75bbeaf8c2f7ee0b8649f96dbcd16f3f4`.
+
+A interface apresenta a sequência original/adendas e permite emitir correcção de resultado, esclarecimento ou referência a evidência já anexada. O backend mantém a validação de owner/admin, motivo, predecessor esperado e transacção append-only. A interface de adendas está integrada no repositório; a validação autenticada em runtime continua por executar.
+
+### Relatórios PDF — implementação em revisão
+
+A branch `feat/inspect-immutable-audit-pdf-reports` prepara:
+- migração para tabela `inspect_reports`, FK para a submissão concreta, metadados de integridade e trigger append-only;
+- bucket Storage privado `inspect-relatorios`;
+- RPCs autenticadas para obter o snapshot após validação SHA-256 e registar o artefacto;
+- Edge Function `generate-inspect-audit-report`, que gera PDF A4 no servidor, calcula SHA-256, guarda o ficheiro, verifica novamente o hash e emite URL assinada de cinco minutos;
+- acções na cadeia de submissões para gerar/abrir o PDF;
+- testes pgTAP de autorização, imutabilidade e ligação à submissão exacta;
+- contrato funcional em `fkt-inspect-audit-report-generation-contract.md`.
+
+**Estado:** implementação em PR, ainda não integrada. A migração não foi aplicada na Supabase remota e a Edge Function não foi publicada. Não anunciar relatórios PDF como disponíveis.
+
+### Limites da versão inicial do relatório
+
+O snapshot actualmente emitido não contém nome nem morada do estabelecimento. O PDF identifica a referência UUID e declara a ausência desses dados, sem consultar o estado vivo. Os ficheiros de evidência são listados por metadados, não incorporados. NC/acções que não constem do snapshot, assinatura electrónica e certificação não fazem parte do PDF v1.
+
+### Validação pendente
+
+- CI de build e testes da nova PR;
+- validação da migração por reconstrução local e pgTAP;
+- verificação da compilação da Edge Function;
+- ensaio autenticado por owner/admin, auditor atribuído e utilizador sem atribuição;
+- confirmação do bucket privado, hash do PDF e isolamento entre organizações.
+
+Nenhuma alteração foi aplicada à Supabase remota nesta etapa.
