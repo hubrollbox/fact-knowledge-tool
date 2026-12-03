@@ -16,10 +16,11 @@ export function isQuantitative(line: ContractLine) {
 }
 
 /** Rejected/cancelled records must not block a corrected replacement for the same period. */
-export function hasActivePeriodDuplicate(headers: Measurement[], versionId: string, start: string, end: string) {
+export function hasActivePeriodDuplicate(headers: Measurement[], versionId: string, start: string, end: string, excludeId?: string) {
   return headers.some(record => record.versao_contratual_id === versionId
     && record.periodo_inicio === start
     && record.periodo_fim === end
+    && record.id !== excludeId
     && !['rejeitada', 'cancelada'].includes(record.estado));
 }
 
