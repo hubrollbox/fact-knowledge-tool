@@ -1,27 +1,55 @@
-# FKT Perito — rascunho de FAQ de produto
+# FKT Perito — FAQ de preparação
 
-**Estado:** conteúdo de preparação. Não publicar até o módulo estar disponível e as respostas serem confirmadas pela equipa responsável.
+**Estado:** rascunho interno. Não publicar instruções operacionais enquanto o módulo não estiver disponibilizado e os percursos não forem validados com utilizadores autenticados.
+
+## Estado real do produto
+
+O repositório já contém implementação para processos, imóveis, intervenientes, vistorias, zonas, observações, evidências privadas, medições, entradas de análise e ciclo de vida de relatórios com snapshots e versões. As PRs #388, #389, #390 e #401 foram integradas e os respectivos checks pós-merge foram registados como aprovados.
+
+Isto confirma código integrado e testes automatizados, não a disponibilidade do produto. Na última reconciliação, as migrações ainda não tinham sido aplicadas à única BD Supabase autorizada, não havia validação funcional autenticada ponta a ponta e não existia confirmação de disponibilização geral.
+
+## Perguntas e respostas propostas
 
 ### O que é o FKT Perito?
-É o módulo em preparação para organizar processos de vistoria e inspecção técnica imobiliária, relacionando imóveis, vistorias, observações, evidências, análise e relatórios.
+É o módulo em preparação para organizar processos de vistoria e inspecção técnica imobiliária, relacionando o imóvel, as zonas observadas, as evidências, as medições, a análise e os relatórios.
 
 ### A quem se destina?
 O primeiro público a validar são profissionais independentes e pequenas empresas que realizam vistorias e inspecções técnicas imobiliárias.
 
-### Que tipo de informação permite organizar?
-O âmbito planeado inclui identificação do imóvel, zonas e elementos observados, anomalias, fotografias, documentos, medições, análise, conclusões, recomendações e versões de relatórios. Estas capacidades só devem ser anunciadas como disponíveis depois de implementadas e testadas.
+### Que informação pretende organizar?
+O âmbito inclui processos, imóveis, intervenientes, vistorias por zonas, observações factuais, fotografias, documentos, medições, análise, conclusões, recomendações e versões de relatórios. A presença destas áreas no código não significa que estejam disponíveis para utilização.
 
-### Faz avaliações do valor de mercado?
-Não faz parte do âmbito inicial. A vistoria técnica ao estado de um imóvel não deve ser confundida com avaliação formal do seu valor de mercado.
+### O sistema determina automaticamente a causa de uma anomalia?
+Não. Deve manter separadas a observação factual, a evidência, a hipótese de causa, a análise e a conclusão assumida pelo técnico. Uma hipótese não pode ser apresentada como facto confirmado.
+
+### Como são tratadas rectificações e adendas?
+A decisão de produto é suportar ambas sem alterar o registo original. A rectificação referencia o registo corrigido, exige motivo e mantém o original consultável. A adenda acrescenta informação ao registo anterior sem o invalidar. O novo percurso ainda não está implementado nem validado.
+
+### Permite emitir relatórios PDF ou assinar electronicamente?
+O código integrado contempla a preparação, revisão e emissão de snapshots/versionamentos de relatórios. Não foi confirmado um PDF técnico paginado nem assinatura electrónica. Não anunciar essas capacidades como disponíveis.
+
+### Faz avaliações do valor de mercado dos imóveis?
+Não faz parte do âmbito inicial. A vistoria técnica ao estado de um imóvel é distinta da avaliação formal do seu valor de mercado.
 
 ### Faz peritagens médico-legais ou regula sinistros?
 Não. Estes domínios ficam fora do âmbito inicial.
 
-### O FKT Perito determina automaticamente a causa de uma anomalia?
-Não. O sistema deve distinguir a observação factual, a evidência, a hipótese de causa, a análise e a conclusão assumida pelo técnico. Não deve apresentar uma hipótese como facto confirmado.
-
 ### Substitui o técnico ou certifica relatórios?
-Não. A plataforma organiza informação e evidência. A competência, análise, assinatura e responsabilidade profissional pertencem ao técnico responsável.
+Não. A plataforma organiza informação e evidência. A competência, a análise, as conclusões, a assinatura e a responsabilidade profissional pertencem ao técnico responsável.
 
 ### Já está disponível?
-Não. Encontra-se em preparação. Não existe ainda um fluxo operacional que possa ser prometido como disponível.
+Não. O FKT Perito continua em preparação. Os fluxos existentes no repositório ainda não foram validados integralmente na aplicação publicada nem disponibilizados para utilização geral.
+
+## Condições para publicação
+
+Antes de publicar respostas operacionais, confirmar:
+- migrações aplicadas e verificadas na única BD autorizada;
+- activação reservada ao Administrador Global e bloqueada para workspaces não elegíveis;
+- ensaios autenticados com perfis e workspaces distintos;
+- criação de processo, imóvel, vistoria, zonas, observações, evidências e medições;
+- análise, revisão, emissão e imutabilidade de versões de relatório;
+- rectificações e adendas com histórico preservado;
+- validação da interface em computador e telemóvel;
+- estado real do deployment.
+
+A FAQ pública deve limitar-se, entretanto, ao posicionamento, ao âmbito previsto, às exclusões e ao estado de preparação.

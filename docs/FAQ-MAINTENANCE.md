@@ -139,3 +139,13 @@ O manual do Works deve usar os nomes e percursos que existem na interface:
 - A verificação da eficácia de uma acção só é permitida depois de a acção estar concluída e se estiver associada a uma ocorrência.
 - Os anexos de acções aceitam PDF, DOCX, XLSX, PPTX, TXT, JPG, JPEG e PNG até 25 MB.
 - A fila offline cobre entidades visita, ocorrência e fotografia; documentos, acções, planeamento e formulários não devem ser apresentados como operações offline.
+
+
+## Regra específica do FKT Perito — revisão de FAQ
+
+- O rascunho canónico é `docs/support/FKT-PERITO-FAQ-DRAFT.md`; deve acompanhar o estado real do código, das migrações e da validação funcional.
+- Distinguir sempre código integrado, migração aplicada à BD, deployment e validação autenticada. Nenhum destes estados prova automaticamente os restantes.
+- Não publicar passos operacionais enquanto não existir um percurso utilizável e validado na aplicação publicada.
+- A decisão aprovada é suportar rectificação e adenda sem alterar o registo original: rectificação com referência e motivo; adenda como informação adicional sem invalidar a anterior. Até à implementação e validação, esta decisão só pode ser descrita como planeada.
+- Quando forem implementadas alterações em processos, imóveis, vistorias, observações, evidências, medições, análise ou relatórios, rever simultaneamente a FAQ pública do módulo, a Base de Conhecimento e este rascunho.
+- Não anunciar PDF paginado, assinatura electrónica, certificação ou avaliação formal de mercado sem implementação e validação específicas.

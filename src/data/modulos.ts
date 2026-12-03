@@ -147,10 +147,13 @@ export const modulos: Modulo[] = [
       { titulo: 'Prepara o relatório', descricao: 'Revê o conteúdo e mantém o histórico das versões emitidas.' },
     ],
     faq: [
-      { q: 'O que é o FKT Perito?', a: 'É um módulo em preparação para organizar processos de vistoria e inspecção técnica imobiliária, desde as observações e evidências até à preparação de relatórios.' },
-      { q: 'Faz avaliações do valor de mercado dos imóveis?', a: 'Não faz parte do âmbito inicial definido. A avaliação formal do valor de mercado é distinta da vistoria ao estado de conservação e exige enquadramento e competências próprios.' },
-      { q: 'Substitui o perito ou certifica relatórios?', a: 'Não. A plataforma organiza informação e evidência. A análise, as conclusões, a assinatura e a responsabilidade profissional pertencem ao técnico habilitado.' },
-      { q: 'Já está disponível?', a: 'Não. O FKT Perito encontra-se em preparação e não deve ser apresentado como funcionalidade disponível.' },
+      { q: 'O que é o FKT Perito?', a: 'É o módulo em preparação para organizar processos de vistoria e inspecção técnica imobiliária, relacionando o imóvel, as zonas observadas, as evidências, as medições, a análise e os relatórios.' },
+      { q: 'A quem se destina?', a: 'O primeiro público a validar são profissionais independentes e pequenas empresas que realizam vistorias e inspecções técnicas imobiliárias.' },
+      { q: 'Que informação pretende organizar?', a: 'O âmbito inclui processos, imóveis, intervenientes, vistorias por zonas, observações, fotografias, documentos, medições, análise, conclusões, recomendações e versões de relatórios. A presença destas áreas no código não significa que estejam disponíveis em produção.' },
+      { q: 'Como são tratadas rectificações e adendas?', a: 'A decisão de produto é suportar ambas sem alterar o registo original: a rectificação identifica o registo corrigido e o motivo; a adenda acrescenta informação sem invalidar a anterior. Este percurso ainda está por implementar e validar.' },
+      { q: 'O FKT Perito faz avaliações do valor de mercado?', a: 'Não faz parte do âmbito inicial. A vistoria técnica ao estado de um imóvel não deve ser confundida com uma avaliação formal do seu valor de mercado.' },
+      { q: 'Substitui o técnico ou certifica relatórios?', a: 'Não. A plataforma organiza informação e evidência. A análise, as conclusões, a assinatura e a responsabilidade profissional pertencem ao técnico responsável.' },
+      { q: 'Já está disponível?', a: 'Não. O FKT Perito continua em preparação. Os fluxos existentes no repositório ainda não foram validados integralmente na aplicação publicada nem disponibilizados para utilização geral.' },
     ],
   },
   {
