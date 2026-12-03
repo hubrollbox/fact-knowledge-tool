@@ -191,8 +191,10 @@ A consulta read-only ao catálogo remoto confirmou que os grants estruturais exc
 
 Já existe trabalho registado:
 - issue [#461 — revisão de privilégios excessivos](https://github.com/hubrollbox/fact-knowledge-tool/issues/461);
-- PR [#462 — redução de privilégios directos](https://github.com/hubrollbox/fact-knowledge-tool/pull/462).
+- PR [#462 — redução de privilégios directos](https://github.com/hubrollbox/fact-knowledge-tool/pull/462), **já integrada em main**.
 
-A PR #462 contém uma migração e teste pgTAP para a allowlist anónima e remoção de privilégios estruturais. No estado consultado, ainda carece de execução pgTAP local/CI e não foi aplicada à Supabase remota.
+A PR #462 inclui a migração e o teste pgTAP. Os checks visíveis na PR (`validate` e `FKT Vet database tests (local)`) terminaram com sucesso. Isto não prova, por si só, que o teste pgTAP específico da allowlist foi executado: essa confirmação deve ser feita nos logs do workflow.
 
-**Bloqueio:** não criar uma nova migração de permissões Campo nem alargar grants Works até a #462 estar validada, revista e reconciliada com o ledger remoto. Depois disso, a implementação Campo deve acrescentar apenas RPCs/grants mínimos, sem reintroduzir DML directo.
+A consulta read-only ao ledger remoto, depois da integração, não encontrou a versão `20261203200000`; a última migração remota continua em `20261203171518`. Os grants excessivos continuam, portanto, presentes na BD consultada.
+
+**Bloqueio:** não criar uma nova migração de permissões Campo nem alargar grants Works até a migração #462 ser aplicada de forma controlada e o ACL remoto ser novamente verificado. Depois disso, a implementação Campo deve acrescentar apenas RPCs/grants mínimos, sem reintroduzir DML directo.
