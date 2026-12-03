@@ -2,10 +2,14 @@ import { QueryState } from '@/components/common/QueryState';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Loader2, Plus, Dog, Archive, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Loader2, Plus, Dog, Archive, RotateCcw, Pencil } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { pt } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -34,6 +38,25 @@ export function AnimalDetail() {
   const { data: registos } = useRegistosClinicos(id);
   const { data: ninhadas } = useNinhadasDoAnimal(id);
   const [novoRegisto, setNovoRegisto] = useState(false);
+  const [aEditar, setAEditar] = useState(false);
+  const [form, setForm] = useState({ nome: '', raca: '', sexo: '', data_nascimento: '', numero_chip: '', numero_lop: '', proprietario_nome: '', proprietario_contacto: '', observacoes: '' });
+  const setCampo = (campo: keyof typeof form, valor: string) => setForm((actual) => ({ ...actual, [campo]: valor }));
+  const iniciarEdicao = () => {
+    if (!animal) return;
+    setForm({ nome: animal.nome ?? '', raca: animal.raca ?? '', sexo: animal.sexo ?? '', data_nascimento: animal.data_nascimento ?? '', numero_chip: animal.numero_chip ?? '', numero_lop: animal.numero_lop ?? '', proprietario_nome: animal.proprietario_nome ?? '', proprietario_contacto: animal.proprietario_contacto ?? '', observacoes: animal.observacoes ?? '' });
+    setAEditar(true);
+  };
+  const guardarEdicao = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!animal || !form.nome.trim()) { toast({ title: 'O nome do animal é obrigatório', variant: 'destructive' }); return; }
+    try {
+      await updateAnimal.mutateAsync({ id: animal.id, nome: form.nome.trim(), raca: form.raca.trim() || null, sexo: form.sexo || null, data_nascimento: form.data_nascimento || null, numero_chip: form.numero_chip.trim() || null, numero_lop: form.numero_lop.trim() || null, proprietario_nome: form.proprietario_nome.trim() || null, proprietario_contacto: form.proprietario_contacto.trim() || null, observacoes: form.observacoes.trim() || null });
+      setAEditar(false);
+      toast({ title: 'Ficha do animal actualizada' });
+    } catch (error) {
+      toast({ title: 'Não foi possível actualizar a ficha', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
+    }
+  };
 
   if (isLoading) {
     return (
@@ -70,6 +93,7 @@ export function AnimalDetail() {
           </BreadcrumbList>
         </Breadcrumb>
         <div className="flex items-center gap-2">
+          {canWrite && <Button variant="outline" size="sm" onClick={iniciarEdicao} disabled={updateAnimal.isPending}><Pencil className="mr-1.5 h-4 w-4" />Editar ficha</Button>}
           {animal && canWrite && (
             <Button
               variant="outline"
@@ -120,25 +144,36 @@ export function AnimalDetail() {
 
         <TabsContent value="ficha" className="mt-4">
           <Card>
-            <CardContent className="grid gap-4 p-6 sm:grid-cols-2">
-              <Field label="Nome" value={animal.nome} />
-              <Field label="Raça" value={animal.raca} />
-              <Field label="Sexo" value={animal.sexo} />
-              <Field
-                label="Data de nascimento"
-                value={
-                  animal.data_nascimento
-                    ? format(parseISO(animal.data_nascimento), 'd MMM yyyy', { locale: pt })
-                    : null
-                }
-              />
-              <Field label="Nº Chip" value={animal.numero_chip} />
-              <Field label="Nº LOP" value={animal.numero_lop} />
-              <Field label="Proprietário" value={animal.proprietario_nome} />
-              <Field label="Contacto" value={animal.proprietario_contacto} />
-              {animal.observacoes && (
-                <div className="sm:col-span-2">
-                  <Field label="Observações" value={animal.observacoes} />
+            <CardContent className="p-6">
+              {aEditar ? (
+                <form onSubmit={guardarEdicao} className="grid gap-4 sm:grid-cols-2">
+                  <div className="sm:col-span-2"><Label htmlFor="animal-nome">Nome *</Label><Input id="animal-nome" value={form.nome} onChange={(e) => setCampo('nome', e.target.value)} required maxLength={120} /></div>
+                  <div><Label htmlFor="animal-raca">Raça</Label><Input id="animal-raca" value={form.raca} onChange={(e) => setCampo('raca', e.target.value)} maxLength={120} /></div>
+                  <div>
+                    <Label htmlFor="animal-sexo">Sexo</Label>
+                    <Select value={form.sexo || 'nao_definido'} onValueChange={(v) => setCampo('sexo', v === 'nao_definido' ? '' : v)}>
+                      <SelectTrigger id="animal-sexo"><SelectValue placeholder="Não indicado" /></SelectTrigger>
+                      <SelectContent><SelectItem value="nao_definido">Não indicado</SelectItem><SelectItem value="macho">Macho</SelectItem><SelectItem value="femea">Fêmea</SelectItem></SelectContent>
+                    </Select>
+                  </div>
+                  <div><Label htmlFor="animal-nascimento">Data de nascimento</Label><Input id="animal-nascimento" type="date" value={form.data_nascimento} onChange={(e) => setCampo('data_nascimento', e.target.value)} /></div>
+                  <div><Label htmlFor="animal-chip">N.º de microchip</Label><Input id="animal-chip" value={form.numero_chip} onChange={(e) => setCampo('numero_chip', e.target.value)} maxLength={32} inputMode="numeric" /></div>
+                  <div><Label htmlFor="animal-lop">N.º LOP</Label><Input id="animal-lop" value={form.numero_lop} onChange={(e) => setCampo('numero_lop', e.target.value)} maxLength={64} /></div>
+                  <div><Label htmlFor="animal-proprietario">Proprietário</Label><Input id="animal-proprietario" value={form.proprietario_nome} onChange={(e) => setCampo('proprietario_nome', e.target.value)} maxLength={160} /></div>
+                  <div><Label htmlFor="animal-contacto">Contacto</Label><Input id="animal-contacto" value={form.proprietario_contacto} onChange={(e) => setCampo('proprietario_contacto', e.target.value)} maxLength={80} /></div>
+                  <div className="sm:col-span-2"><Label htmlFor="animal-observacoes">Observações</Label><Textarea id="animal-observacoes" value={form.observacoes} onChange={(e) => setCampo('observacoes', e.target.value)} rows={4} maxLength={4000} /></div>
+                  <div className="sm:col-span-2 flex flex-wrap justify-end gap-2">
+                    <Button type="button" variant="outline" onClick={() => setAEditar(false)} disabled={updateAnimal.isPending}>Cancelar</Button>
+                    <Button type="submit" disabled={updateAnimal.isPending || !form.nome.trim()}>{updateAnimal.isPending && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}Guardar alterações</Button>
+                  </div>
+                </form>
+              ) : (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Nome" value={animal.nome} /><Field label="Raça" value={animal.raca} /><Field label="Sexo" value={animal.sexo} />
+                  <Field label="Data de nascimento" value={animal.data_nascimento ? format(parseISO(animal.data_nascimento), 'd MMM yyyy', { locale: pt }) : null} />
+                  <Field label="N.º de microchip" value={animal.numero_chip} /><Field label="N.º LOP" value={animal.numero_lop} />
+                  <Field label="Proprietário" value={animal.proprietario_nome} /><Field label="Contacto" value={animal.proprietario_contacto} />
+                  <div className="sm:col-span-2"><Field label="Observações" value={animal.observacoes} /></div>
                 </div>
               )}
             </CardContent>
