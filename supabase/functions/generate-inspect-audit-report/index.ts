@@ -23,13 +23,14 @@ function response(body: unknown, status = 200) {
 }
 
 function cleanText(value: unknown): string {
-  return String(value ?? "—")
+  return String(value ?? "-")
     .normalize("NFC")
+    .replace(/[—–]/g, "-")
     .replace(/[\r\n\t]+/g, " ")
     .replace(/[\u0000-\u001f\u007f]/g, "")
     .replace(/[^\x20-\x7e\u00a0-\u00ff\u20ac]/g, " ")
     .replace(/\s{2,}/g, " ")
-    .trim() || "—";
+    .trim() || "-";
 }
 
 function datePt(value: unknown): string {
@@ -87,11 +88,8 @@ async function renderReport(payload: Json): Promise<Uint8Array> {
 
   let page = document.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
   let y = PAGE_HEIGHT - MARGIN;
-  let pageNumber = 1;
-
   const addPage = () => {
     page = document.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
-    pageNumber += 1;
     y = PAGE_HEIGHT - MARGIN;
     page.drawText("FKT INSPECT · RELATÓRIO DE AUDITORIA", {
       x: MARGIN, y, size: 8, font: bold, color: rgb(0.25, 0.31, 0.38),
@@ -171,7 +169,7 @@ async function renderReport(payload: Json): Promise<Uint8Array> {
   field("Identificador da submissão", payload.submission_id);
   field("Hash SHA-256 do snapshot", payload.snapshot_hash);
   field("Modelo", `${templateName} · versão ${templateVersion}`);
-  field("Estado da auditoria", audit.status_before_submission ?? "Submetida");
+  field("Estado imediatamente antes da submissão", audit.status_before_submission === "approved" ? "Aprovada" : audit.status_before_submission);
   field("Âmbito", audit.scope_description);
   field("Operador identificado", audit.operator_name);
   if (audit.operator_tax_identifier) field("Identificação fiscal do operador", audit.operator_tax_identifier);
