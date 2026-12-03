@@ -326,3 +326,54 @@ A ausência de correspondência no ledger não autoriza concluir que cada altera
 No branch auditado foram encontrados 232 ficheiros SQL locais e 227 entradas remotas. A comparação por nome lógico identificou 202 ficheiros com nome correspondente no ledger, embora várias versões locais tenham timestamps diferentes dos registos remotos. Existem ainda ficheiros locais antigos com nomes UUID sem correspondência nominal directa, migrações históricas substituídas e os ficheiros recentes listados acima sem correspondência.
 
 **A contagem não é uma prova de sincronização.** A reconciliação exige comparação de SQL para cada migração relevante, análise das duplicações e validação dos efeitos/estado actual. Não executar `migration repair`, `db push`, DDL, grants, policies ou qualquer escrita remota nesta fase.
+
+
+### Quinta passagem — bloco Perito e migrações Inspect próximas (03/12/2026)
+
+A comparação do SQL local com `schema_migrations.statements` foi alargada ao bloco Perito e às migrações Inspect próximas.
+
+**Coincidência integral confirmada** para as migrações locais Perito:
+- `fkt_perito_support_module`
+- `fkt_perito_foundation_phase1`
+- `fkt_perito_foundation_phase2`
+- `fkt_perito_report_immutability`
+- `fkt_perito_workspace_rls`
+- `fkt_perito_creation_rpcs`
+- `fkt_perito_global_admin_activation`
+- `fkt_perito_inspection_workflow_rpcs`
+- `fkt_perito_private_evidence_storage`
+- `fkt_perito_measurements_analysis_rpcs`
+- `fkt_perito_case_participants`
+- `fkt_perito_create_case_property_rpc`
+- `fkt_perito_report_lifecycle_rpcs`
+- `fkt_perito_orphan_evidence_cleanup`
+- `fkt_perito_record_amendments`
+- `seed_fkt_perito_faq_drafts`
+
+As migrações Works de variações e edição de medições também coincidem integralmente:
+- `works_retry_rejected_measurement_execution_periods`
+- `works_budget_variation_registration_rpc`
+- `works_create_budget_variation_rpc`
+- `works_edit_measurement_execution_drafts`
+
+A migração `harden_support_replies_and_attachments` e a migração `fkt_compliance_support_module` coincidem integralmente com o SQL guardado no ledger.
+
+**Diferenças apenas em comentários SQL**, sem diferença no SQL executável depois de remover comentários de linha e normalizar espaços:
+- `fkt_inspect_empty_search_path`
+- `fkt_inspect_record_evidence`
+- `fkt_inspect_assigned_task_alerts`
+
+Nestes três casos, a diferença entre ficheiro e ledger é documental/comentários, não uma divergência executável identificada. A comparação foi feita sobre o texto completo, não apenas sobre o nome.
+
+### Duplicação adicional confirmada
+
+O ficheiro `fkt_perito_report_lifecycle_rpcs` coincide com duas entradas remotas: `20261203122028` e `20261203122103`. Ambas contêm o mesmo SQL. Assim, há agora três nomes lógicos com entradas duplicadas de SQL idêntico no ledger:
+- `retire_dev_support_public_content`
+- `fkt_inspect_assignment_role_separation`
+- `fkt_perito_report_lifecycle_rpcs`
+
+Não foi feita reparação. A duplicação deve ser investigada como questão de histórico/execução, sem remover registos por tentativa.
+
+### Conclusão desta passagem
+
+O bloco recente Perito e várias migrações Works/Inspect têm correspondência SQL comprovada no ledger. As divergências materiais que continuam abertas concentram-se nas alterações PDF do Works, nas correcções/seeds FAQ, no relatório PDF Inspect e na reconciliação de migrações históricas sem correspondência nominal directa. A reconciliação global continua incompleta; não executar operações de escrita remota.
