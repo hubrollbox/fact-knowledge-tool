@@ -68,7 +68,7 @@ function itemIsActive(pathname: string, item: NavigationItem) {
 export function AppLayout({ children }: AppLayoutProps) {
   const { user, signOut } = useAuth();
   const { workspace, workspaceChoices, setWorkspace, moduloSlug, moduloActivo, activeModules, setModulo, isChanging } = useModuloActivo();
-  const { isAdmin: isWorkspaceAdmin } = useWorkspaceRole();
+  const { isAdmin: isWorkspaceAdmin, canWrite } = useWorkspaceRole();
   const { isGlobalAdmin } = useFktGlobalAdmin();
   const navigate = useNavigate();
   const location = useLocation();
@@ -102,7 +102,13 @@ export function AppLayout({ children }: AppLayoutProps) {
     : isWorkspaceAdmin
       ? [{ label: 'Gestão', href: '/gestao', icon: Settings }]
       : [];
-  const allSecondaryItems = [...contextualItems, ...adminItems, ...secondaryItems];
+  const moduleCatalogItem: NavigationItem = { label: 'Módulos', href: '/modulos', icon: Layers };
+  const allSecondaryItems = [
+    ...contextualItems,
+    ...(canWrite && !isGlobalAdmin ? [moduleCatalogItem] : []),
+    ...adminItems,
+    ...secondaryItems,
+  ];
   const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item));
 
   useEffect(() => {
