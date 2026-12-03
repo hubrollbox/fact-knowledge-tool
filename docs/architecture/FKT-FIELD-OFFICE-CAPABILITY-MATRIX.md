@@ -190,3 +190,13 @@ Exemplo: uma ocorrência pode estar «aberta» no Works e «sincronizada» tecni
 ## 14. Estado
 
 Matriz inicial criada a partir do catálogo, rotas e código consultados. Não equivale a auditoria completa de todas as tabelas, policies RLS ou operações. Deve ser preenchida e validada antes da implementação de cada adaptador.
+
+## 15. Verificação operacional Core / Works / Inspect — 03/12/2026
+
+A consulta ao esquema remoto e ao código confirma:
+- **Core:** `core_tasks` não tem atribuição individual. O Hoje não pode rotular estas tarefas como pessoais.
+- **Works:** `obras_acoes` e `obras_actividades` têm `responsavel_user_id`; a fila offline cobre visitas, ocorrências e fotografias, não acções nem actividades. A fila também permite updates optimistas de visitas/ocorrências existentes.
+- **Inspect:** `inspect_monitoring_tasks` e `inspect_cleaning_tasks` são geradas por RPC; atribuições ligam-se ao controlo/plano, e não directamente à tarefa. As policies e RPCs validam membership e atribuição activa. Registos são append-only e correcções geram eventos.
+- **Evidências Inspect:** bucket privado `inspect-evidencias`, Edge Function `upload-inspect-record-evidence` ACTIVE com JWT e RPC de registo que valida path e objecto Storage. Não há upload directo genérico a partir do cliente.
+
+Esta verificação é mais recente e prevalece sobre notas anteriores da matriz que indiquem que a fundação Inspect ainda não está aplicada na BD remota. Ver também `FKT-FIELD-OFFICE-OPERATIONAL-AUDIT-2026-12-03.md`.
