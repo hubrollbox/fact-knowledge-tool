@@ -59,7 +59,7 @@ export default function ModuloDetalhe() {
           )}
           {modulo.destaque && <p className="text-xs font-medium text-muted-foreground">{modulo.destaque}</p>}
           <div className="flex justify-center pt-2"><ModuloCTA modulo={modulo} /></div>
-          {modulo.emPreparacao && <p className="mx-auto max-w-xl text-sm text-muted-foreground">Este módulo está em preparação e ainda não está disponível para utilização geral. As áreas descritas nesta página representam o âmbito previsto, não uma declaração de funcionalidades já disponíveis.</p>}
+          {modulo.activationStatus !== 'enabled' && <p className="mx-auto max-w-xl text-sm text-muted-foreground">Este módulo está em preparação e ainda não está disponível para utilização geral. As áreas descritas nesta página representam o âmbito previsto, não uma declaração de funcionalidades já disponíveis.</p>}
           {modulo.slug === 'obras' && <p className="mx-auto max-w-xl text-sm text-muted-foreground">O FKT Works é o módulo prioritário em validação. O pedido de acesso permite avaliar a adequação ao piloto; não garante admissão nem cria uma conta.</p>}
         </section>
 
