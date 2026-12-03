@@ -1266,6 +1266,249 @@ export type Database = {
         }
         Relationships: []
       }
+      inspect_access_events: {
+        Row: {
+          actor_id: string
+          audit_id: string
+          created_at: string
+          event_type: string
+          grant_id: string | null
+          id: string
+          inspect_organisation_id: string
+          invitation_id: string | null
+          normalized_email: string | null
+          permission_code: string | null
+          reason: string | null
+          target_user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          audit_id: string
+          created_at?: string
+          event_type: string
+          grant_id?: string | null
+          id?: string
+          inspect_organisation_id: string
+          invitation_id?: string | null
+          normalized_email?: string | null
+          permission_code?: string | null
+          reason?: string | null
+          target_user_id?: string | null
+        }
+        Update: {
+          actor_id?: string
+          audit_id?: string
+          created_at?: string
+          event_type?: string
+          grant_id?: string | null
+          id?: string
+          inspect_organisation_id?: string
+          invitation_id?: string | null
+          normalized_email?: string | null
+          permission_code?: string | null
+          reason?: string | null
+          target_user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_access_events_audit_org_fk"
+            columns: ["audit_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_audits"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+          {
+            foreignKeyName: "inspect_access_events_grant_fk"
+            columns: ["grant_id", "audit_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_access_grants"
+            referencedColumns: ["id", "audit_id", "inspect_organisation_id"]
+          },
+          {
+            foreignKeyName: "inspect_access_events_invitation_fk"
+            columns: ["invitation_id", "audit_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_access_invitations"
+            referencedColumns: ["id", "audit_id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_access_grant_permissions: {
+        Row: {
+          audit_id: string
+          created_at: string
+          created_by: string
+          grant_id: string
+          inspect_organisation_id: string
+          permission_code: string
+        }
+        ComputedFields: never
+        Insert: {
+          audit_id: string
+          created_at?: string
+          created_by: string
+          grant_id: string
+          inspect_organisation_id: string
+          permission_code: string
+        }
+        Update: {
+          audit_id?: string
+          created_at?: string
+          created_by?: string
+          grant_id?: string
+          inspect_organisation_id?: string
+          permission_code?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_access_grant_permissions_grant_fk"
+            columns: ["grant_id", "audit_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_access_grants"
+            referencedColumns: ["id", "audit_id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_access_grants: {
+        Row: {
+          accepted_at: string
+          accepted_by: string
+          audit_id: string
+          created_at: string
+          created_by: string
+          expires_at: string | null
+          id: string
+          inspect_organisation_id: string
+          invitation_id: string
+          revoked_at: string | null
+          revoked_by: string | null
+          revoked_reason: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string
+          accepted_by: string
+          audit_id: string
+          created_at?: string
+          created_by: string
+          expires_at?: string | null
+          id?: string
+          inspect_organisation_id: string
+          invitation_id: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          revoked_reason?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id: string
+        }
+        Update: {
+          accepted_at?: string
+          accepted_by?: string
+          audit_id?: string
+          created_at?: string
+          created_by?: string
+          expires_at?: string | null
+          id?: string
+          inspect_organisation_id?: string
+          invitation_id?: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          revoked_reason?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_access_grants_audit_org_fk"
+            columns: ["audit_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_audits"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+          {
+            foreignKeyName: "inspect_access_grants_invitation_fk"
+            columns: ["invitation_id", "audit_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_access_invitations"
+            referencedColumns: ["id", "audit_id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_access_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          audit_id: string
+          consumed_at: string | null
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          inspect_organisation_id: string
+          normalized_email: string
+          requested_permissions: string[]
+          revoked_at: string | null
+          revoked_by: string | null
+          revoked_reason: string | null
+          status: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          audit_id: string
+          consumed_at?: string | null
+          created_at?: string
+          created_by: string
+          expires_at: string
+          id?: string
+          inspect_organisation_id: string
+          normalized_email: string
+          requested_permissions: string[]
+          revoked_at?: string | null
+          revoked_by?: string | null
+          revoked_reason?: string | null
+          status?: string
+          token_hash: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          audit_id?: string
+          consumed_at?: string | null
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          id?: string
+          inspect_organisation_id?: string
+          normalized_email?: string
+          requested_permissions?: string[]
+          revoked_at?: string | null
+          revoked_by?: string | null
+          revoked_reason?: string | null
+          status?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_access_invitations_audit_org_fk"
+            columns: ["audit_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_audits"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+        ]
+      }
       inspect_areas: {
         Row: {
           code: string
@@ -1313,6 +1556,987 @@ export type Database = {
             columns: ["establishment_id", "inspect_organisation_id"]
             isOneToOne: false
             referencedRelation: "inspect_establishments"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_audit_assignment_events: {
+        Row: {
+          actor_id: string
+          assignment_id: string
+          audit_id: string
+          created_at: string
+          event_type: string
+          from_role: string | null
+          from_status: string | null
+          id: string
+          inspect_organisation_id: string
+          reason: string | null
+          to_role: string
+          to_status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          assignment_id: string
+          audit_id: string
+          created_at?: string
+          event_type: string
+          from_role?: string | null
+          from_status?: string | null
+          id?: string
+          inspect_organisation_id: string
+          reason?: string | null
+          to_role: string
+          to_status: string
+          user_id: string
+        }
+        Update: {
+          actor_id?: string
+          assignment_id?: string
+          audit_id?: string
+          created_at?: string
+          event_type?: string
+          from_role?: string | null
+          from_status?: string | null
+          id?: string
+          inspect_organisation_id?: string
+          reason?: string | null
+          to_role?: string
+          to_status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_audit_assignment_events_assignment_fk"
+            columns: ["assignment_id", "audit_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_audit_assignments"
+            referencedColumns: ["id", "audit_id", "inspect_organisation_id"]
+          },
+          {
+            foreignKeyName: "inspect_audit_assignment_events_audit_org_fk"
+            columns: ["audit_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_audits"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_audit_assignments: {
+        Row: {
+          assigned_by: string
+          assignment_role: string
+          audit_id: string
+          created_at: string
+          created_by: string
+          id: string
+          inspect_organisation_id: string
+          revoke_reason: string | null
+          revoked_at: string | null
+          revoked_by: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+          user_id: string
+          valid_from: string
+          valid_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_by?: string
+          assignment_role: string
+          audit_id: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          inspect_organisation_id: string
+          revoke_reason?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id: string
+          valid_from?: string
+          valid_until?: string | null
+        }
+        Update: {
+          assigned_by?: string
+          assignment_role?: string
+          audit_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          inspect_organisation_id?: string
+          revoke_reason?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id?: string
+          valid_from?: string
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_audit_assignments_audit_org_fk"
+            columns: ["audit_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_audits"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+          {
+            foreignKeyName: "inspect_audit_assignments_inspect_organisation_id_fkey"
+            columns: ["inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_organisations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inspect_audit_criteria: {
+        Row: {
+          applicability_note: string | null
+          applicability_rule: string | null
+          code: string
+          created_at: string
+          created_by: string
+          guidance: string | null
+          id: string
+          inspect_organisation_id: string
+          is_mandatory: boolean
+          reference_locator: string | null
+          reference_source: string | null
+          reference_version: string | null
+          response_type: string
+          section_id: string
+          template_version_id: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          applicability_note?: string | null
+          applicability_rule?: string | null
+          code: string
+          created_at?: string
+          created_by?: string
+          guidance?: string | null
+          id?: string
+          inspect_organisation_id: string
+          is_mandatory?: boolean
+          reference_locator?: string | null
+          reference_source?: string | null
+          reference_version?: string | null
+          response_type: string
+          section_id: string
+          template_version_id: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          applicability_note?: string | null
+          applicability_rule?: string | null
+          code?: string
+          created_at?: string
+          created_by?: string
+          guidance?: string | null
+          id?: string
+          inspect_organisation_id?: string
+          is_mandatory?: boolean
+          reference_locator?: string | null
+          reference_source?: string | null
+          reference_version?: string | null
+          response_type?: string
+          section_id?: string
+          template_version_id?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_audit_criteria_inspect_organisation_id_fkey"
+            columns: ["inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_organisations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inspect_audit_criteria_section_version_org_fk"
+            columns: [
+              "section_id",
+              "template_version_id",
+              "inspect_organisation_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_audit_sections"
+            referencedColumns: [
+              "id",
+              "template_version_id",
+              "inspect_organisation_id",
+            ]
+          },
+        ]
+      }
+      inspect_audit_evidence: {
+        Row: {
+          audit_id: string
+          establishment_id: string
+          evidence_kind: string
+          id: string
+          inspect_organisation_id: string
+          mime_type: string
+          original_name: string
+          size_bytes: number
+          storage_path: string
+          uploaded_at: string
+          uploaded_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          audit_id: string
+          establishment_id: string
+          evidence_kind: string
+          id?: string
+          inspect_organisation_id: string
+          mime_type: string
+          original_name: string
+          size_bytes: number
+          storage_path: string
+          uploaded_at?: string
+          uploaded_by: string
+        }
+        Update: {
+          audit_id?: string
+          establishment_id?: string
+          evidence_kind?: string
+          id?: string
+          inspect_organisation_id?: string
+          mime_type?: string
+          original_name?: string
+          size_bytes?: number
+          storage_path?: string
+          uploaded_at?: string
+          uploaded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_audit_evidence_audit_scope_fk"
+            columns: ["audit_id", "inspect_organisation_id", "establishment_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_audits"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_audit_internal_notes: {
+        Row: {
+          audit_id: string
+          classification: string | null
+          created_at: string
+          created_by: string
+          id: string
+          inspect_organisation_id: string
+          note: string
+        }
+        ComputedFields: never
+        Insert: {
+          audit_id: string
+          classification?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          inspect_organisation_id: string
+          note: string
+        }
+        Update: {
+          audit_id?: string
+          classification?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          inspect_organisation_id?: string
+          note?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_audit_internal_notes_audit_scope_fk"
+            columns: ["audit_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_audits"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_audit_measurements: {
+        Row: {
+          applicable_limit: string | null
+          audit_id: string
+          audit_result_id: string
+          created_by: string
+          equipment_label: string | null
+          id: string
+          inspect_organisation_id: string
+          location_label: string | null
+          measured_at: string
+          numeric_value: number
+          parameter_name: string
+          recorded_at: string
+          rule_reference: string | null
+          rule_version: string | null
+          unit_code: string
+        }
+        ComputedFields: never
+        Insert: {
+          applicable_limit?: string | null
+          audit_id: string
+          audit_result_id: string
+          created_by?: string
+          equipment_label?: string | null
+          id?: string
+          inspect_organisation_id: string
+          location_label?: string | null
+          measured_at: string
+          numeric_value: number
+          parameter_name: string
+          recorded_at?: string
+          rule_reference?: string | null
+          rule_version?: string | null
+          unit_code: string
+        }
+        Update: {
+          applicable_limit?: string | null
+          audit_id?: string
+          audit_result_id?: string
+          created_by?: string
+          equipment_label?: string | null
+          id?: string
+          inspect_organisation_id?: string
+          location_label?: string | null
+          measured_at?: string
+          numeric_value?: number
+          parameter_name?: string
+          recorded_at?: string
+          rule_reference?: string | null
+          rule_version?: string | null
+          unit_code?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_audit_measurements_result_scope_fk"
+            columns: ["audit_result_id", "audit_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_audit_results"
+            referencedColumns: ["id", "audit_id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_audit_result_events: {
+        Row: {
+          actor_id: string
+          audit_id: string
+          created_at: string
+          event_type: string
+          from_justification: string | null
+          from_observation: string | null
+          from_status: string | null
+          id: string
+          inspect_organisation_id: string
+          result_id: string
+          to_justification: string | null
+          to_observation: string | null
+          to_status: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          audit_id: string
+          created_at?: string
+          event_type: string
+          from_justification?: string | null
+          from_observation?: string | null
+          from_status?: string | null
+          id?: string
+          inspect_organisation_id: string
+          result_id: string
+          to_justification?: string | null
+          to_observation?: string | null
+          to_status: string
+        }
+        Update: {
+          actor_id?: string
+          audit_id?: string
+          created_at?: string
+          event_type?: string
+          from_justification?: string | null
+          from_observation?: string | null
+          from_status?: string | null
+          id?: string
+          inspect_organisation_id?: string
+          result_id?: string
+          to_justification?: string | null
+          to_observation?: string | null
+          to_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_audit_result_events_result_fk"
+            columns: ["result_id", "audit_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_audit_results"
+            referencedColumns: ["id", "audit_id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_audit_results: {
+        Row: {
+          audit_id: string
+          created_at: string
+          created_by: string
+          criterion_id: string
+          id: string
+          inspect_organisation_id: string
+          justification: string | null
+          observation: string | null
+          result_status: string
+          template_version_id: string
+          updated_at: string
+          updated_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          audit_id: string
+          created_at?: string
+          created_by?: string
+          criterion_id: string
+          id?: string
+          inspect_organisation_id: string
+          justification?: string | null
+          observation?: string | null
+          result_status: string
+          template_version_id: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Update: {
+          audit_id?: string
+          created_at?: string
+          created_by?: string
+          criterion_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          justification?: string | null
+          observation?: string | null
+          result_status?: string
+          template_version_id?: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_audit_results_audit_version_org_fk"
+            columns: [
+              "audit_id",
+              "inspect_organisation_id",
+              "template_version_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_audits"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "template_version_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_audit_results_criterion_version_org_fk"
+            columns: [
+              "criterion_id",
+              "template_version_id",
+              "inspect_organisation_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_audit_criteria"
+            referencedColumns: [
+              "id",
+              "template_version_id",
+              "inspect_organisation_id",
+            ]
+          },
+        ]
+      }
+      inspect_audit_sections: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          inspect_organisation_id: string
+          sort_order: number
+          template_version_id: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          inspect_organisation_id: string
+          sort_order?: number
+          template_version_id: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          inspect_organisation_id?: string
+          sort_order?: number
+          template_version_id?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_audit_sections_inspect_organisation_id_fkey"
+            columns: ["inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_organisations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inspect_audit_sections_version_org_fk"
+            columns: ["template_version_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_audit_template_versions"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_audit_state_events: {
+        Row: {
+          actor_id: string
+          audit_id: string
+          created_at: string
+          from_status: string
+          id: string
+          inspect_organisation_id: string
+          reason: string | null
+          to_status: string
+          transaction_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          audit_id: string
+          created_at?: string
+          from_status: string
+          id?: string
+          inspect_organisation_id: string
+          reason?: string | null
+          to_status: string
+          transaction_id?: number
+        }
+        Update: {
+          actor_id?: string
+          audit_id?: string
+          created_at?: string
+          from_status?: string
+          id?: string
+          inspect_organisation_id?: string
+          reason?: string | null
+          to_status?: string
+          transaction_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_audit_state_events_audit_scope_fk"
+            columns: ["audit_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_audits"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_audit_submissions: {
+        Row: {
+          audit_id: string
+          created_at: string
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          snapshot: NonNullable<Json>
+          snapshot_hash: string
+          snapshot_schema_version: number
+          submission_number: number
+          submitted_at: string
+          submitted_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          audit_id: string
+          created_at?: string
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          snapshot: NonNullable<Json>
+          snapshot_hash: string
+          snapshot_schema_version?: number
+          submission_number?: number
+          submitted_at?: string
+          submitted_by: string
+        }
+        Update: {
+          audit_id?: string
+          created_at?: string
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          snapshot?: NonNullable<Json>
+          snapshot_hash?: string
+          snapshot_schema_version?: number
+          submission_number?: number
+          submitted_at?: string
+          submitted_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_audit_submissions_audit_scope_fk"
+            columns: ["audit_id", "inspect_organisation_id", "establishment_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_audits"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_audit_template_events: {
+        Row: {
+          actor_id: string
+          content_hash: string | null
+          created_at: string
+          event_type: string
+          from_status: string | null
+          id: string
+          inspect_organisation_id: string
+          note: string | null
+          template_id: string
+          template_version_id: string
+          to_status: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          content_hash?: string | null
+          created_at?: string
+          event_type: string
+          from_status?: string | null
+          id?: string
+          inspect_organisation_id: string
+          note?: string | null
+          template_id: string
+          template_version_id: string
+          to_status: string
+        }
+        Update: {
+          actor_id?: string
+          content_hash?: string | null
+          created_at?: string
+          event_type?: string
+          from_status?: string | null
+          id?: string
+          inspect_organisation_id?: string
+          note?: string | null
+          template_id?: string
+          template_version_id?: string
+          to_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_audit_template_events_template_org_fk"
+            columns: ["template_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_audit_templates"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+          {
+            foreignKeyName: "inspect_audit_template_events_version_fk"
+            columns: ["template_version_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_audit_template_versions"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_audit_template_versions: {
+        Row: {
+          change_summary: string | null
+          content_hash: string | null
+          created_at: string
+          created_by: string
+          id: string
+          inspect_organisation_id: string
+          published_at: string | null
+          published_by: string | null
+          retired_at: string | null
+          retired_by: string | null
+          snapshot: NonNullable<Json>
+          status: string
+          template_id: string
+          updated_at: string
+          updated_by: string | null
+          version_number: number
+        }
+        ComputedFields: never
+        Insert: {
+          change_summary?: string | null
+          content_hash?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          inspect_organisation_id: string
+          published_at?: string | null
+          published_by?: string | null
+          retired_at?: string | null
+          retired_by?: string | null
+          snapshot?: NonNullable<Json>
+          status?: string
+          template_id: string
+          updated_at?: string
+          updated_by?: string | null
+          version_number: number
+        }
+        Update: {
+          change_summary?: string | null
+          content_hash?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          inspect_organisation_id?: string
+          published_at?: string | null
+          published_by?: string | null
+          retired_at?: string | null
+          retired_by?: string | null
+          snapshot?: NonNullable<Json>
+          status?: string
+          template_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_audit_template_versions_inspect_organisation_id_fkey"
+            columns: ["inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_organisations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inspect_audit_template_versions_template_org_fk"
+            columns: ["template_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_audit_templates"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_audit_templates: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          inspect_organisation_id: string
+          name: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          inspect_organisation_id: string
+          name: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          inspect_organisation_id?: string
+          name?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_audit_templates_inspect_organisation_id_fkey"
+            columns: ["inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_organisations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inspect_audits: {
+        Row: {
+          client_establishment_id: string | null
+          closed_at: string | null
+          completed_at: string | null
+          contract_client_id: string | null
+          created_at: string
+          created_by: string
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          operator_identity_pending_reason: string | null
+          operator_name_snapshot: string | null
+          operator_party_id: string | null
+          operator_tax_identifier_snapshot: string | null
+          planned_at: string | null
+          scope_description: string | null
+          started_at: string | null
+          status: string
+          submitted_at: string | null
+          template_version_id: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_establishment_id?: string | null
+          closed_at?: string | null
+          completed_at?: string | null
+          contract_client_id?: string | null
+          created_at?: string
+          created_by?: string
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          operator_identity_pending_reason?: string | null
+          operator_name_snapshot?: string | null
+          operator_party_id?: string | null
+          operator_tax_identifier_snapshot?: string | null
+          planned_at?: string | null
+          scope_description?: string | null
+          started_at?: string | null
+          status?: string
+          submitted_at?: string | null
+          template_version_id: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          client_establishment_id?: string | null
+          closed_at?: string | null
+          completed_at?: string | null
+          contract_client_id?: string | null
+          created_at?: string
+          created_by?: string
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          operator_identity_pending_reason?: string | null
+          operator_name_snapshot?: string | null
+          operator_party_id?: string | null
+          operator_tax_identifier_snapshot?: string | null
+          planned_at?: string | null
+          scope_description?: string | null
+          started_at?: string | null
+          status?: string
+          submitted_at?: string | null
+          template_version_id?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_audits_client_establishment_scope_fk"
+            columns: [
+              "client_establishment_id",
+              "contract_client_id",
+              "establishment_id",
+              "inspect_organisation_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_client_establishments"
+            referencedColumns: [
+              "id",
+              "client_id",
+              "establishment_id",
+              "inspect_organisation_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_audits_contract_client_org_fk"
+            columns: ["contract_client_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_clients"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+          {
+            foreignKeyName: "inspect_audits_establishment_org_fk"
+            columns: ["establishment_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_establishments"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+          {
+            foreignKeyName: "inspect_audits_inspect_organisation_id_fkey"
+            columns: ["inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_organisations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inspect_audits_operator_party_org_fk"
+            columns: ["operator_party_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_parties"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+          {
+            foreignKeyName: "inspect_audits_template_version_org_fk"
+            columns: ["template_version_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_audit_template_versions"
             referencedColumns: ["id", "inspect_organisation_id"]
           },
         ]
@@ -3453,6 +4677,527 @@ export type Database = {
             ]
             isOneToOne: false
             referencedRelation: "inspect_monitoring_controls"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_nonconformities: {
+        Row: {
+          closed_at: string | null
+          closure_reason: string | null
+          created_at: string
+          created_by: string
+          description: string
+          detected_at: string
+          detected_by: string
+          due_at: string | null
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          reference_code: string
+          severity_code: string | null
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          closure_reason?: string | null
+          created_at?: string
+          created_by?: string
+          description: string
+          detected_at?: string
+          detected_by?: string
+          due_at?: string | null
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          reference_code: string
+          severity_code?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          closed_at?: string | null
+          closure_reason?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string
+          detected_at?: string
+          detected_by?: string
+          due_at?: string | null
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          reference_code?: string
+          severity_code?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_nonconformities_establishment_org_fk"
+            columns: ["establishment_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_establishments"
+            referencedColumns: ["id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_nonconformity_actions: {
+        Row: {
+          action_type: string
+          assigned_at: string
+          assigned_by: string
+          completed_at: string | null
+          completed_by: string | null
+          completion_note: string | null
+          created_at: string
+          created_by: string
+          description: string
+          due_at: string | null
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          nonconformity_id: string
+          responsible_user_id: string
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action_type: string
+          assigned_at?: string
+          assigned_by: string
+          completed_at?: string | null
+          completed_by?: string | null
+          completion_note?: string | null
+          created_at?: string
+          created_by?: string
+          description: string
+          due_at?: string | null
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          nonconformity_id: string
+          responsible_user_id: string
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          action_type?: string
+          assigned_at?: string
+          assigned_by?: string
+          completed_at?: string | null
+          completed_by?: string | null
+          completion_note?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string
+          due_at?: string | null
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          nonconformity_id?: string
+          responsible_user_id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_nonconformity_actions_nc_scope_fk"
+            columns: [
+              "nonconformity_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_nonconformities"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_nonconformity_events: {
+        Row: {
+          actor_id: string
+          establishment_id: string
+          event_type: string
+          from_status: string | null
+          id: string
+          inspect_organisation_id: string
+          nonconformity_id: string
+          occurred_at: string
+          payload: NonNullable<Json>
+          to_status: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          establishment_id: string
+          event_type: string
+          from_status?: string | null
+          id?: string
+          inspect_organisation_id: string
+          nonconformity_id: string
+          occurred_at?: string
+          payload?: NonNullable<Json>
+          to_status: string
+        }
+        Update: {
+          actor_id?: string
+          establishment_id?: string
+          event_type?: string
+          from_status?: string | null
+          id?: string
+          inspect_organisation_id?: string
+          nonconformity_id?: string
+          occurred_at?: string
+          payload?: NonNullable<Json>
+          to_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_nonconformity_events_source_fk"
+            columns: [
+              "nonconformity_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_nonconformities"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_nonconformity_evidence: {
+        Row: {
+          audit_evidence_id: string | null
+          created_at: string
+          created_by: string
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          link_note: string | null
+          nonconformity_id: string
+          record_evidence_id: string | null
+          source_kind: string
+        }
+        ComputedFields: never
+        Insert: {
+          audit_evidence_id?: string | null
+          created_at?: string
+          created_by?: string
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          link_note?: string | null
+          nonconformity_id: string
+          record_evidence_id?: string | null
+          source_kind: string
+        }
+        Update: {
+          audit_evidence_id?: string | null
+          created_at?: string
+          created_by?: string
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          link_note?: string | null
+          nonconformity_id?: string
+          record_evidence_id?: string | null
+          source_kind?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_nonconformity_evidence_audit_fk"
+            columns: [
+              "audit_evidence_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_audit_evidence"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_nonconformity_evidence_nc_scope_fk"
+            columns: [
+              "nonconformity_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_nonconformities"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_nonconformity_evidence_operational_fk"
+            columns: [
+              "record_evidence_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_record_evidence"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_nonconformity_sources: {
+        Row: {
+          created_at: string
+          created_by: string
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          link_note: string | null
+          nonconformity_id: string
+          source_audit_id: string | null
+          source_audit_result_id: string | null
+          source_cleaning_record_id: string | null
+          source_kind: string
+          source_lot_event_id: string | null
+          source_monitoring_record_id: string | null
+          source_receipt_item_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          link_note?: string | null
+          nonconformity_id: string
+          source_audit_id?: string | null
+          source_audit_result_id?: string | null
+          source_cleaning_record_id?: string | null
+          source_kind: string
+          source_lot_event_id?: string | null
+          source_monitoring_record_id?: string | null
+          source_receipt_item_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          link_note?: string | null
+          nonconformity_id?: string
+          source_audit_id?: string | null
+          source_audit_result_id?: string | null
+          source_cleaning_record_id?: string | null
+          source_kind?: string
+          source_lot_event_id?: string | null
+          source_monitoring_record_id?: string | null
+          source_receipt_item_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_nonconformity_sources_audit_result_fk"
+            columns: [
+              "source_audit_result_id",
+              "source_audit_id",
+              "inspect_organisation_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_audit_results"
+            referencedColumns: ["id", "audit_id", "inspect_organisation_id"]
+          },
+          {
+            foreignKeyName: "inspect_nonconformity_sources_audit_scope_fk"
+            columns: [
+              "source_audit_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_audits"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_nonconformity_sources_cleaning_fk"
+            columns: [
+              "source_cleaning_record_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_cleaning_records"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_nonconformity_sources_lot_event_fk"
+            columns: [
+              "source_lot_event_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_lot_events"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_nonconformity_sources_monitoring_fk"
+            columns: [
+              "source_monitoring_record_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_monitoring_records"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_nonconformity_sources_nc_scope_fk"
+            columns: [
+              "nonconformity_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_nonconformities"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_nonconformity_sources_receipt_fk"
+            columns: [
+              "source_receipt_item_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_receipt_items"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+        ]
+      }
+      inspect_nonconformity_verifications: {
+        Row: {
+          action_id: string
+          created_at: string
+          establishment_id: string
+          id: string
+          inspect_organisation_id: string
+          justification: string
+          nonconformity_id: string
+          outcome: string
+          verified_at: string
+          verified_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          action_id: string
+          created_at?: string
+          establishment_id: string
+          id?: string
+          inspect_organisation_id: string
+          justification: string
+          nonconformity_id: string
+          outcome: string
+          verified_at?: string
+          verified_by: string
+        }
+        Update: {
+          action_id?: string
+          created_at?: string
+          establishment_id?: string
+          id?: string
+          inspect_organisation_id?: string
+          justification?: string
+          nonconformity_id?: string
+          outcome?: string
+          verified_at?: string
+          verified_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_nonconformity_verifications_action_fk"
+            columns: [
+              "action_id",
+              "nonconformity_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_nonconformity_actions"
+            referencedColumns: [
+              "id",
+              "nonconformity_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_nonconformity_verifications_nc_scope_fk"
+            columns: [
+              "nonconformity_id",
+              "inspect_organisation_id",
+              "establishment_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_nonconformities"
             referencedColumns: [
               "id",
               "inspect_organisation_id",
@@ -8962,13 +10707,36 @@ export type Database = {
         Returns: string
       }
       get_processo_user_id: { Args: { _processo_id: string }; Returns: string }
+      inspect_accept_access_invitation: {
+        Args: { _token: string }
+        Returns: string
+      }
       inspect_approve_publish_haccp_version: {
         Args: { _version_id: string }
         Returns: string
       }
+      inspect_assign_audit_role: {
+        Args: {
+          _assignment_role: string
+          _audit_id: string
+          _reason?: string
+          _user_id: string
+          _valid_from?: string
+          _valid_until?: string
+        }
+        Returns: string
+      }
+      inspect_can_upload_audit_evidence: {
+        Args: { _audit_id: string }
+        Returns: boolean
+      }
       inspect_can_upload_record_evidence: {
         Args: { _record_id: string; _record_kind: string }
         Returns: boolean
+      }
+      inspect_close_nonconformity: {
+        Args: { _closure_reason: string; _nonconformity_id: string }
+        Returns: string
       }
       inspect_correct_cleaning_record: {
         Args: {
@@ -8990,6 +10758,15 @@ export type Database = {
           _record_id: string
         }
         Returns: string
+      }
+      inspect_create_access_invitation: {
+        Args: {
+          _audit_id: string
+          _email: string
+          _expires_at: string
+          _permissions: string[]
+        }
+        Returns: Json
       }
       inspect_create_haccp_plan: {
         Args: {
@@ -9018,6 +10795,14 @@ export type Database = {
         Returns: number
       }
       inspect_get_lot_traceability: { Args: { _lot_id: string }; Returns: Json }
+      inspect_has_active_access_grant: {
+        Args: { _audit_id: string; _permission?: string }
+        Returns: boolean
+      }
+      inspect_publish_audit_template_version: {
+        Args: { _version_id: string }
+        Returns: string
+      }
       inspect_record_lot_operation: {
         Args: {
           _event_type: string
@@ -9057,6 +10842,16 @@ export type Database = {
         }
         Returns: string
       }
+      inspect_register_audit_evidence: {
+        Args: {
+          _audit_id: string
+          _mime_type: string
+          _original_name: string
+          _size_bytes: number
+          _storage_path: string
+        }
+        Returns: string
+      }
       inspect_register_record_evidence: {
         Args: {
           _mime_type: string
@@ -9078,6 +10873,31 @@ export type Database = {
           _supplier_lot_code: string
           _unit_code: string
         }
+        Returns: string
+      }
+      inspect_retire_audit_template_version: {
+        Args: { _version_id: string }
+        Returns: string
+      }
+      inspect_return_audit_template_version: {
+        Args: { _reason: string; _version_id: string }
+        Returns: string
+      }
+      inspect_revoke_access_grant: {
+        Args: { _grant_id: string; _reason: string }
+        Returns: string
+      }
+      inspect_revoke_access_invitation: {
+        Args: { _invitation_id: string; _reason: string }
+        Returns: string
+      }
+      inspect_revoke_audit_assignment: {
+        Args: { _assignment_id: string; _reason: string }
+        Returns: string
+      }
+      inspect_submit_audit: { Args: { _audit_id: string }; Returns: string }
+      inspect_submit_audit_template_version: {
+        Args: { _version_id: string }
         Returns: string
       }
       inspect_submit_cleaning_record: {
@@ -9108,6 +10928,18 @@ export type Database = {
           _retroactive_reason?: string
           _task_id: string
         }
+        Returns: string
+      }
+      inspect_transition_audit: {
+        Args: { _audit_id: string; _reason?: string; _target_status: string }
+        Returns: string
+      }
+      inspect_update_access_grant_permissions: {
+        Args: { _grant_id: string; _permissions: string[]; _reason?: string }
+        Returns: string
+      }
+      inspect_verify_nonconformity_action: {
+        Args: { _action_id: string; _justification: string; _outcome: string }
         Returns: string
       }
       is_fkt_global_admin: {
