@@ -229,3 +229,15 @@ Foi feita uma segunda passagem read-only sobre os ficheiros sem correspondência
 | FAQ | Tabela presente; conteúdo específico ainda não comparado | Indeterminado |
 
 A matriz não está fechada. A próxima passagem deve comparar, função a função, o resultado de `pg_get_functiondef` com as definições versionadas e verificar constraints, índices, triggers, policies, grants e registos FAQ. Até essa comparação estar concluída, mantêm-se congeladas novas migrações e todas as operações de escrita remota.
+
+
+### Divergência funcional confirmada — importação PDF no Works
+
+A comparação directa da função remota `private.works_confirm_budget_import` com a versão em `20261202240000_allow_pdf_budget_import_confirmation.sql` revelou uma divergência material:
+
+- O ficheiro versionado remove a restrição que impedia a confirmação de importações cujo formato de origem não fosse XLSX e acrescenta reconciliação do total global da importação.
+- A função remota ainda contém a condição `IF v_import.formato_origem <> 'xlsx' THEN ...`, rejeitando formatos diferentes de XLSX, e não contém a reconciliação do total global acrescentada no ficheiro versionado.
+
+**Classificação:** `20261202240000_allow_pdf_budget_import_confirmation.sql` não está reflectida na definição remota consultada. Não é uma migração a considerar aplicada só porque a RPC e as tabelas-base existem. O fluxo PDF não deve ser anunciado nem considerado operacional com base no código versionado enquanto a divergência não for resolvida e validada.
+
+Esta constatação é baseada na definição SQL remota obtida por `pg_get_functiondef` e na função completa do ficheiro versionado. Não foi feita qualquer escrita na base de dados.
