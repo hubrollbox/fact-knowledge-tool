@@ -175,6 +175,22 @@ O âmbito inicial não inclui avaliação formal ou certificada do valor de merc
 
 O FKT Perito não deve ser apresentado como produto disponível para utilização geral enquanto não estiverem concluídas a validação funcional, a elegibilidade de activação e a validação operacional do piloto. A definição do produto e dos limites de âmbito encontra-se em [FKT Perito — definição de produto](product/FKT-PERITO-PRODUCT-BRIEF.md).
 
+### 4.4. FKT Compliance
+
+O FKT Compliance está em preparação para apoiar a organização de informação de privacidade e protecção de dados, inicialmente com foco no RGPD (Regulamento (UE) 2016/679) e na Lei n.º 58/2019, para PME portuguesas.
+
+A cadeia funcional proposta é:
+
+**fonte normativa → obrigação/requisito → controlo → evidência → avaliação → decisão → acção → verificação → histórico.**
+
+O âmbito inicial em definição inclui inventário de actividades de tratamento, suporte ao registo referido no artigo 30.º do RGPD, catálogo normativo versionado, ligação entre requisitos e controlos, evidências, avaliações fundamentadas, acções e exportação de informação em português.
+
+A avaliação da aplicabilidade e do estado de cada requisito deve permanecer humana, autorizada, fundamentada e rastreável. O sistema não deve presumir que todas as obrigações se aplicam a todas as organizações; a ausência de evidência não equivale a conformidade; e uma checklist preenchida não constitui prova de cumprimento legal.
+
+O âmbito inicial exclui outras frameworks operacionais como NIS2, DORA, AI Act, ISO 27001, ISO 9001 e ESG, bem como certificação, garantia de conformidade, parecer jurídico automático e monitorização legislativa automática. A gestão de incidentes, pedidos dos titulares e AIPD está prevista para fase posterior, não devendo ser apresentada como parte do MVP inicial.
+
+**Estado:** preparação documental e técnica. O módulo não está implementado como produto utilizável nem disponível para utilização geral. A documentação de produto está em [FKT Compliance — Product Brief](product/FKT-COMPLIANCE-PRODUCT-BRIEF.md); as perguntas e respostas propostas encontram-se em [FKT Compliance — FAQ de preparação](support/FKT-COMPLIANCE-FAQ-DRAFT.md).
+
 ## 5. Princípios fundamentais
 
 - **Estrutura antes da interface** — a informação deve ter organização e contexto.
