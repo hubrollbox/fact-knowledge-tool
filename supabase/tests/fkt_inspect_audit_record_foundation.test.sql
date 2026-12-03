@@ -1588,7 +1588,8 @@ SELECT ok(
  (SELECT amended_value->>'updated_by'='c5200000-0000-4000-8000-000000000001'
          AND amended_value->>'updated_at' IS NOT NULL
   FROM public.inspect_audit_submission_amendment_items
-  WHERE submission_id=current_setting('test.audit_amendment_submission')::uuid),
+  WHERE submission_id=current_setting('test.audit_amendment_submission')::uuid
+    AND item_kind='result_correction'),
  'Snapshot corrigido identifica actor e instante da correcção'
 );
 SELECT is(
