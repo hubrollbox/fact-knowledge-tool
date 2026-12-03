@@ -187,11 +187,12 @@ BEGIN
     RAISE EXCEPTION 'A auditoria não está submetida nem fechada'
       USING ERRCODE='check_violation';
   END IF;
-  IF _storage_path IS NULL OR _storage_path !~ (
-    '^'||_submission.inspect_organisation_id::text||'/'||
-    _submission.audit_id::text||'/'||_submission.id::text||
-    '/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.pdf$'
-  ) THEN
+  IF _storage_path IS NULL
+    OR cardinality(string_to_array(_storage_path,'/')) <> 4
+    OR split_part(_storage_path,'/',1) IS DISTINCT FROM _submission.inspect_organisation_id::text
+    OR split_part(_storage_path,'/',2) IS DISTINCT FROM _submission.audit_id::text
+    OR split_part(_storage_path,'/',3) IS DISTINCT FROM _submission.id::text
+    OR split_part(_storage_path,'/',4) !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.]pdf$' THEN
     RAISE EXCEPTION 'Caminho Storage inválido' USING ERRCODE='22023';
   END IF;
   IF NOT EXISTS (
