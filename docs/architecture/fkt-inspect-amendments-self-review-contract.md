@@ -97,7 +97,7 @@ Cada PDF/relatório emitido referencia uma submissão concreta por FK. O relató
 
 ### 4.1. Política por auditoria
 
-A excepção deve ser configurada por auditoria, não como preferência global silenciosa:
+A eventual excepção deve ser configurada por auditoria, não como preferência global silenciosa:
 
 - `self_review_enabled` boolean NOT NULL DEFAULT false;
 - `self_review_enabled_at`, `self_review_enabled_by` e `self_review_reason` obrigatórios quando activa;
@@ -105,7 +105,9 @@ A excepção deve ser configurada por auditoria, não como preferência global s
 - depois do início da execução, a política fica bloqueada. Não pode ser activada retroactivamente nem alterada para contornar uma aprovação recusada;
 - desactivada por defeito em todas as auditorias existentes.
 
-A alteração não deve ser feita por UPDATE directo. Uma RPC de configuração valida actor/estado, actualiza a configuração e cria evento append-only na mesma transacção. Se a configuração for desactivada antes do início, preservar o evento de activação/desactivação no histórico.
+**Limite do modelo actual:** `inspect_audit_assignments` tem uma restrição única por `(audit_id,user_id)`, pelo que cada pessoa só pode ter uma função na auditoria. O modelo não representa atribuições simultâneas de auditor e reviewer. Sem controlo adicional, a alteração da função de auditor para reviewer depois do início permitiria contornar a separação de funções. A migração `20261203002100_fkt_inspect_assignment_role_separation.sql` impede essa alteração depois de a auditoria sair de `draft`. Até existir um modelo explícito e auditado de excepção, a auto-revisão fica bloqueada no MVP; não há actualmente uma opção de auto-revisão activa.
+
+A futura excepção não deve ser feita por UPDATE directo. Uma RPC de configuração terá de validar actor/estado, actualizar a configuração e criar evento append-only na mesma transacção. Se a configuração for desactivada antes do início, preservar o evento de activação/desactivação no histórico.
 
 ### 4.2. Condição de aprovação
 
