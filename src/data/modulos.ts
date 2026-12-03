@@ -123,7 +123,8 @@ export const modulos: Modulo[] = [
     nome: 'FKT Perito',
     descricao: 'Vistorias e inspeções técnicas imobiliárias',
     icone: 'ClipboardSearch',
-    emPreparacao: true,
+    availability: 'waitlist',
+    activationStatus: 'disabled',
     tagline: 'Da vistoria ao relatório: observações por zona, fotografias, medições e análise técnica ligadas ao imóvel e ao processo.',
     problemas: [
       'Fotografias, medições e notas de vistoria dispersas por telemóveis, documentos e folhas de cálculo.',
@@ -211,8 +212,8 @@ export const modulos: Modulo[] = [
     nome: 'FKT Compliance',
     descricao: 'Organização de obrigações, controlos e evidências RGPD',
     icone: 'ShieldCheck',
-    emPreparacao: true,
-    destaque: 'Em preparação · âmbito inicial RGPD',
+    availability: 'waitlist',
+    activationStatus: 'disabled',
     tagline: 'Liga obrigações de privacidade, requisitos, controlos, evidências e acções num percurso rastreável, com avaliação humana.',
     problemas: [
       'Inventários de tratamentos, políticas, contratos e evidências dispersos por documentos, folhas de cálculo e correio electrónico.',
