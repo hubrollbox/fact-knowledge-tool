@@ -451,3 +451,35 @@ Consulta read-only aos campos `created_by`, `idempotency_key`, `rollback` e ao c
 As três entradas foram criadas por `brandadministration@gmail.com`. A comparação confirma que o SQL das duas primeiras é byte-a-byte igual na representação concatenada; a terceira difere apenas por newline final. Isto não revela se houve repetição manual, retry ou execução duplicada por outro mecanismo. Não permite concluir que a duplicação seja inofensiva em todos os casos nem justifica remover registos.
 
 **Decisão:** manter as seis entradas intactas. A investigação da origem exige cruzar os horários com logs/auditoria do serviço e histórico de execução disponível; sem essa evidência, a causa fica indeterminada.
+
+
+
+## Sétima passagem — aplicação isolada da migração de privilégios (03/12/2026)
+
+Após autorização explícita, foi aplicada isoladamente à produção a migração de segurança que remove privilégios directos excessivos de `anon` e privilégios estruturais de `authenticated`.
+
+- Nome lógico remoto: `restrict_public_client_role_privileges`.
+- Versão efectivamente registada no ledger: `20261203234842`.
+- Ficheiro local alinhado: `supabase/migrations/20261203234842_restrict_public_client_role_privileges.sql`.
+- O SQL guardado em `supabase_migrations.schema_migrations.statements` foi consultado e corresponde ao SQL enviado para aplicação (um statement; 1594 caracteres).
+- O registo remoto foi confirmado por `list_migrations`.
+
+### Verificações pós-aplicação
+
+| Verificação | Resultado |
+|---|---|
+| `anon` SELECT/INSERT em `public.obras_acoes` | Revogado |
+| `anon` SELECT em `public.fkt_support_faq` | Mantido |
+| `anon` INSERT em `public.pilot_access_requests` | Mantido |
+| `authenticated` TRUNCATE em `public.obras_acoes` e `public.workspace_members` | Revogado |
+| `authenticated` REFERENCES e TRIGGER em `public.obras_acoes` | Revogado |
+
+A consulta de verificação devolveu os valores esperados em todos os oito testes de privilégios. A aplicação não alterou políticas RLS nem dados de negócio.
+
+### Reconciliação do ficheiro
+
+O nome original `20261203200000_restrict_public_client_role_privileges.sql` não coincidia com a versão que o serviço registou ao aplicar a migração. O ficheiro foi renomeado no branch de correcção para o prefixo remoto exacto `20261203234842`, sem alterar o SQL. A comparação do statement remoto confirma a correspondência do conteúdo enviado.
+
+Esta correcção é pontual e **não resolve a reconciliação global do histórico**. Não foi executado `db push`, `migration repair` nem qualquer aplicação em lote. As divergências históricas e os defaults de `supabase_admin` permanecem fora do âmbito desta operação.
+
+Os alertas independentes do Security Advisor — incluindo funções `SECURITY DEFINER` executáveis por utilizadores autenticados — continuam a exigir análise individual; não foram alterados nesta passagem.
