@@ -176,7 +176,14 @@ export default function AjudaSuporte() {
         const upload = await db.storage.from('fkt-support-attachments').upload(storagePath, file, { contentType: file.type || 'application/octet-stream', upsert: false });
         if (upload.error) { toast.error('Pedido criado, mas o anexo ' + file.name + ' não foi enviado.'); continue; }
         const record = await db.from('fkt_support_attachments').insert({ ticket_id: data.id, uploaded_by: user.id, file_name: file.name, storage_path: storagePath, content_type: file.type || null, file_size: file.size });
-        if (record.error) toast.error('Pedido criado, mas não foi possível registar o anexo ' + file.name + '.');
+        if (record.error) {
+          const cleanup = await db.storage.from('fkt-support-attachments').remove([storagePath]);
+          if (cleanup.error) {
+            toast.error('Não foi possível registar nem remover o anexo ' + file.name + '. Contacte o suporte para limpeza.');
+          } else {
+            toast.error('Pedido criado; o anexo ' + file.name + ' não foi registado e foi removido.');
+          }
+        }
       }
     }
     setSaving(false);
@@ -200,11 +207,14 @@ export default function AjudaSuporte() {
     setSaving(false);
     if (error) { toast.error(error.message || 'Não foi possível enviar a resposta.'); return; }
     setReply('');
-    if (selectedTicket.status === 'resolved' && !isAdmin) {
-      toast.message('A resposta foi enviada. O pedido ficará visível para análise.');
-    }
-    await openTicket(selectedTicket);
     await loadTickets();
+    const { data: refreshedTicket, error: refreshError } = await db
+      .from('fkt_support_tickets').select('*').eq('id', selectedTicket.id).single();
+    if (refreshError) {
+      toast.error('Resposta enviada, mas não foi possível actualizar o estado apresentado.');
+      return;
+    }
+    await openTicket(refreshedTicket as SupportTicket);
   };
 
   const changeStatus = async (status: TicketStatus) => {
