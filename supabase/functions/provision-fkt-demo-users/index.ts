@@ -14,6 +14,7 @@ const ALLOWED_ORIGINS = new Set([
   "https://fact-knowledge-tool.lovable.app",
   "https://v0-fact-knowledge-tool.vercel.app",
   "http://localhost:5173",
+  "http://localhost:3000",
 ]);
 
 function json(body: unknown, status: number, origin: string): Response {
