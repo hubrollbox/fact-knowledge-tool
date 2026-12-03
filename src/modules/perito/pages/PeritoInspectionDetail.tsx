@@ -21,6 +21,7 @@ type Inspection = { id: string; case_id: string; status: string; scheduled_at: s
 type Evidence = { id: string; observation_id: string; storage_path: string; media_type: string; caption: string | null; created_at: string; signedUrl: string };
 type Measurement = { id: string; observation_id: string; metric: string; measured_value: number; unit: string; method: string | null; instrument: string | null; measured_at: string };
 type AnalysisEntry = { id: string; observation_id: string; entry_type: string; content: string; rationale: string | null; limitations: string | null; created_at: string };
+type RecordChange = { id: string; observation_id: string | null; measurement_id: string | null; analysis_entry_id: string | null; change_type: 'correction' | 'addendum'; reason: string; content: string; created_by: string; created_at: string };
 
 const areaLabels: Record<string, string> = { interior: 'Interior', exterior: 'Exterior', room: 'Divisão', system: 'Sistema', element: 'Elemento', common_area: 'Área comum', other: 'Outra' };
 const severityLabels: Record<string, string> = { not_assessed: 'Por avaliar', low: 'Baixa', moderate: 'Moderada', high: 'Elevada', critical: 'Crítica' };
@@ -51,6 +52,9 @@ export function PeritoInspectionDetail() {
   const [analysisContent, setAnalysisContent] = useState('');
   const [analysisRationale, setAnalysisRationale] = useState('');
   const [analysisLimitations, setAnalysisLimitations] = useState('');
+  const [changeDraft, setChangeDraft] = useState<{ recordType: 'observation' | 'measurement' | 'analysis'; recordId: string; changeType: 'correction' | 'addendum' } | null>(null);
+  const [changeReason, setChangeReason] = useState('');
+  const [changeContent, setChangeContent] = useState('');
 
   const inspectionQuery = useQuery({
     queryKey: ['perito-inspection', workspace?.id, caseId, inspectionId],
@@ -139,6 +143,27 @@ export function PeritoInspectionDetail() {
     },
   });
 
+  const recordChangesQuery = useQuery({
+    queryKey: ['perito-record-amendments', workspace?.id, inspectionId, observationsQuery.data?.map((item) => item.id).join(',')],
+    enabled: !!workspace?.id && !!inspectionId && !!observationsQuery.data,
+    queryFn: async () => {
+      const observationIds = (observationsQuery.data ?? []).map((item) => item.id);
+      const measurementIds = (measurementsQuery.data ?? []).map((item) => item.id);
+      const analysisIds = (analysisQuery.data ?? []).map((item) => item.id);
+      const filters = [
+        observationIds.length ? `observation_id.in.(${observationIds.join(',')})` : '',
+        measurementIds.length ? `measurement_id.in.(${measurementIds.join(',')})` : '',
+        analysisIds.length ? `analysis_entry_id.in.(${analysisIds.join(',')})` : '',
+      ].filter(Boolean);
+      if (!filters.length) return [] as RecordChange[];
+      const { data, error } = await (supabase as any).from('perito_record_amendments')
+        .select('id, observation_id, measurement_id, analysis_entry_id, change_type, reason, content, created_by, created_at')
+        .eq('workspace_id', workspace!.id).or(filters.join(',')).order('created_at', { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as RecordChange[];
+    },
+  });
+
   const createMeasurement = useMutation({
     mutationFn: async () => {
       if (!workspace?.id || !measurementObservationId) throw new Error('Seleccione uma observação.');
@@ -177,6 +202,54 @@ export function PeritoInspectionDetail() {
     },
     onError: (error: Error) => toast.error(error.message || 'Não foi possível guardar a análise.'),
   });
+
+  const createRecordChange = useMutation({
+    mutationFn: async () => {
+      if (!workspace?.id || !changeDraft) throw new Error('Seleccione o registo a alterar.');
+      const { error } = await (supabase as any).rpc('perito_create_record_amendment', {
+        _workspace_id: workspace.id,
+        _record_type: changeDraft.recordType,
+        _record_id: changeDraft.recordId,
+        _change_type: changeDraft.changeType,
+        _reason: changeReason.trim(),
+        _content: changeContent.trim(),
+      });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['perito-record-amendments', workspace?.id, inspectionId] });
+      setChangeDraft(null); setChangeReason(''); setChangeContent('');
+      toast.success('Rectificação/adenda registada. O registo original foi preservado.');
+    },
+    onError: (error: Error) => toast.error(error.message || 'Não foi possível registar a rectificação/adenda.'),
+  });
+
+  const openRecordChange = (recordType: 'observation' | 'measurement' | 'analysis', recordId: string, changeType: 'correction' | 'addendum') => {
+    setChangeDraft({ recordType, recordId, changeType });
+    setChangeReason('');
+    setChangeContent('');
+  };
+
+  const renderRecordChangeEditor = (recordType: 'observation' | 'measurement' | 'analysis', recordId: string) => {
+    if (!changeDraft || changeDraft.recordType !== recordType || changeDraft.recordId !== recordId) return null;
+    return (
+      <div className="mt-3 space-y-2 rounded-md border border-primary/30 bg-muted/30 p-3">
+        <p className="text-sm font-medium">{changeDraft.changeType === 'correction' ? 'Rectificação do registo' : 'Adenda ao registo'}</p>
+        <div className="space-y-1">
+          <label className="text-xs font-medium">Motivo (obrigatório)</label>
+          <Textarea value={changeReason} onChange={(event) => setChangeReason(event.target.value)} maxLength={2000} placeholder="Explique por que razão é necessário corrigir ou complementar o registo." />
+        </div>
+        <div className="space-y-1">
+          <label className="text-xs font-medium">{changeDraft.changeType === 'correction' ? 'Informação corrigida' : 'Informação adicional'} (obrigatório)</label>
+          <Textarea value={changeContent} onChange={(event) => setChangeContent(event.target.value)} maxLength={10000} placeholder={changeDraft.changeType === 'correction' ? 'Registe claramente a informação correcta. O conteúdo original permanece no histórico.' : 'Registe a informação adicional sem invalidar o conteúdo anterior.'} />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" onClick={() => createRecordChange.mutate()} disabled={createRecordChange.isPending || changeReason.trim().length < 3 || changeContent.trim().length < 2}>{createRecordChange.isPending ? 'A guardar…' : 'Guardar registo'}</Button>
+          <Button size="sm" variant="outline" onClick={() => { setChangeDraft(null); setChangeReason(''); setChangeContent(''); }}>Cancelar</Button>
+        </div>
+      </div>
+    );
+  };
 
   const uploadEvidence = async (observationId: string, file?: File) => {
     if (!file || !workspace?.id) return;
@@ -316,12 +389,14 @@ export function PeritoInspectionDetail() {
         </CardContent></Card>}
         {observationsQuery.isLoading ? <QueryState loading skeletonRows={3}>{null}</QueryState> : observationsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as observações.</p> : !observationsQuery.data?.length ? <Card><CardContent className="py-7 text-center text-sm text-muted-foreground"><ClipboardList className="mx-auto mb-2 h-7 w-7" />Ainda não existem observações.</CardContent></Card> :
           <div className="space-y-3">{observationsQuery.data.map((item) => <Card key={item.id}><CardHeader className="pb-2"><div className="flex flex-wrap items-start justify-between gap-3"><div><CardTitle className="text-base">{item.title}</CardTitle><p className="mt-1 text-xs text-muted-foreground">{item.area_id ? areaNameById.get(item.area_id) ?? 'Zona' : 'Sem zona'} · {new Date(item.observed_at).toLocaleString('pt-PT')}</p></div><Badge variant="outline">{severityLabels[item.severity] ?? item.severity}</Badge></div></CardHeader><CardContent className="space-y-3"><p className="whitespace-pre-wrap text-sm">{item.description}</p>{item.anomaly_type && <p className="text-xs text-muted-foreground">Tipo registado: {item.anomaly_type}</p>}
+            {canWrite && <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => openRecordChange('observation', item.id, 'correction')}>Rectificar observação</Button><Button size="sm" variant="outline" onClick={() => openRecordChange('observation', item.id, 'addendum')}>Adicionar adenda</Button></div>}
+            {renderRecordChangeEditor('observation', item.id)}
             <div className="space-y-2 border-t pt-3">
               <div className="flex items-center gap-2 text-sm font-medium"><Paperclip className="h-4 w-4" />Evidências</div>
               {(evidenceQuery.data ?? []).filter((evidence) => evidence.observation_id === item.id).map((evidence) => <a key={evidence.id} href={evidence.signedUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm text-primary underline-offset-4 hover:underline">{evidence.media_type === 'application/pdf' ? <FileText className="h-4 w-4" /> : <ImageIcon className="h-4 w-4" />}{evidence.caption || 'Abrir ficheiro'}<span className="text-xs text-muted-foreground">({evidence.media_type})</span></a>)}
               <div className="space-y-2 border-t pt-3">
                 <p className="text-sm font-medium">Medições</p>
-                {(measurementsQuery.data ?? []).filter((entry) => entry.observation_id === item.id).map((entry) => <div key={entry.id} className="rounded-md bg-muted/50 p-2 text-sm"><p className="font-medium">{entry.metric}: {entry.measured_value} {entry.unit}</p><p className="text-xs text-muted-foreground">{[entry.method, entry.instrument && `Instrumento: ${entry.instrument}`, new Date(entry.measured_at).toLocaleString('pt-PT')].filter(Boolean).join(' · ')}</p></div>)}
+                {(measurementsQuery.data ?? []).filter((entry) => entry.observation_id === item.id).map((entry) => <div key={entry.id} className="rounded-md bg-muted/50 p-2 text-sm"><p className="font-medium">{entry.metric}: {entry.measured_value} {entry.unit}</p><p className="text-xs text-muted-foreground">{[entry.method, entry.instrument && `Instrumento: ${entry.instrument}`, new Date(entry.measured_at).toLocaleString('pt-PT')].filter(Boolean).join(' · ')}</p>{canWrite && <div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => openRecordChange('measurement', entry.id, 'correction')}>Rectificar medição</Button><Button size="sm" variant="outline" onClick={() => openRecordChange('measurement', entry.id, 'addendum')}>Adicionar adenda</Button></div>}{renderRecordChangeEditor('measurement', entry.id)}</div>)}
                 {canWrite && <div className="space-y-2 rounded-md border p-3">
                   <p className="text-xs font-medium">Adicionar medição</p>
                   <div className="grid gap-2 sm:grid-cols-3">
@@ -336,7 +411,7 @@ export function PeritoInspectionDetail() {
               </div>
               <div className="space-y-2 border-t pt-3">
                 <p className="text-sm font-medium">Análise técnica</p>
-                {(analysisQuery.data ?? []).filter((entry) => entry.observation_id === item.id).map((entry) => <div key={entry.id} className="rounded-md border p-3"><Badge variant="outline">{analysisLabels[entry.entry_type] ?? entry.entry_type}</Badge><p className="mt-2 whitespace-pre-wrap text-sm">{entry.content}</p>{entry.rationale && <p className="mt-2 text-xs text-muted-foreground">Fundamento: {entry.rationale}</p>}{entry.limitations && <p className="mt-1 text-xs text-muted-foreground">Limitações: {entry.limitations}</p>}</div>)}
+                {(analysisQuery.data ?? []).filter((entry) => entry.observation_id === item.id).map((entry) => <div key={entry.id} className="rounded-md border p-3"><Badge variant="outline">{analysisLabels[entry.entry_type] ?? entry.entry_type}</Badge><p className="mt-2 whitespace-pre-wrap text-sm">{entry.content}</p>{entry.rationale && <p className="mt-2 text-xs text-muted-foreground">Fundamento: {entry.rationale}</p>}{entry.limitations && <p className="mt-1 text-xs text-muted-foreground">Limitações: {entry.limitations}</p>}{canWrite && <div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => openRecordChange('analysis', entry.id, 'correction')}>Rectificar análise</Button><Button size="sm" variant="outline" onClick={() => openRecordChange('analysis', entry.id, 'addendum')}>Adicionar adenda</Button></div>}{renderRecordChangeEditor('analysis', entry.id)}</div>)}
                 {canWrite && <div className="space-y-2 rounded-md border p-3">
                   <p className="text-xs font-medium">Adicionar registo técnico</p>
                   <Select value={analysisObservationId === item.id ? analysisType : 'hypothesis'} onValueChange={(value) => { setAnalysisObservationId(item.id); setAnalysisType(value); }}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(analysisLabels).map(([value,label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select>
@@ -346,6 +421,8 @@ export function PeritoInspectionDetail() {
                   <Button size="sm" onClick={() => createAnalysisEntry.mutate()} disabled={createAnalysisEntry.isPending || analysisObservationId !== item.id || analysisContent.trim().length < 2}>{createAnalysisEntry.isPending ? 'A guardar…' : 'Guardar registo técnico'}</Button>
                 </div>}
               </div>
+              {recordChangesQuery.isLoading ? <p className="text-xs text-muted-foreground">A carregar rectificações e adendas…</p> : (recordChangesQuery.data ?? []).filter((change) => change.observation_id === item.id || (measurementsQuery.data ?? []).some((entry) => entry.id === change.measurement_id && entry.observation_id === item.id) || (analysisQuery.data ?? []).some((entry) => entry.id === change.analysis_entry_id && entry.observation_id === item.id)).length > 0 && <div className="space-y-2 border-t pt-3"><p className="text-sm font-medium">Histórico de rectificações e adendas</p>{(recordChangesQuery.data ?? []).filter((change) => change.observation_id === item.id || (measurementsQuery.data ?? []).some((entry) => entry.id === change.measurement_id && entry.observation_id === item.id) || (analysisQuery.data ?? []).some((entry) => entry.id === change.analysis_entry_id && entry.observation_id === item.id)).map((change) => <div key={change.id} className="rounded-md border p-3"><div className="flex flex-wrap items-center gap-2"><Badge variant={change.change_type === 'correction' ? 'default' : 'secondary'}>{change.change_type === 'correction' ? 'Rectificação' : 'Adenda'}</Badge><span className="text-xs text-muted-foreground">{new Date(change.created_at).toLocaleString('pt-PT')}</span></div><p className="mt-2 text-xs text-muted-foreground">Motivo: {change.reason}</p><p className="mt-1 whitespace-pre-wrap text-sm">{change.content}</p></div>)}</div>}
+              {recordChangesQuery.isError && <p className="text-xs text-destructive">Não foi possível carregar o histórico de rectificações e adendas.</p>}
               {evidenceQuery.isError && <p className="text-xs text-destructive">Não foi possível carregar as evidências.</p>}
               {canWrite && <div><label className="inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm hover:bg-muted"><Paperclip className="h-4 w-4" />{uploadingObservationId === item.id ? 'A carregar…' : 'Adicionar fotografia ou PDF'}<input type="file" className="sr-only" accept="image/jpeg,image/png,image/webp,application/pdf" disabled={uploadingObservationId !== null} onChange={(event) => { const file = event.target.files?.[0]; void uploadEvidence(item.id, file); event.currentTarget.value = ''; }} /></label><p className="mt-1 text-xs text-muted-foreground">JPEG, PNG, WebP ou PDF · máximo 10 MiB</p></div>}
             </div>
