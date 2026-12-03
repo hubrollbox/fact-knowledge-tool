@@ -27,7 +27,7 @@ import { useNinhadasDoAnimal } from '../hooks/useNinhadas';
 import { RegistoClinicoForm } from '../components/RegistoClinicoForm';
 import { toast } from '@/hooks/use-toast';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
-import type { NinhadaComProgenitores } from '../types/canil';
+import type { NinhadaComProgenitores, RegistoClinico } from '../types/canil';
 
 export function AnimalDetail() {
   const { id } = useParams<{ id: string }>();
@@ -38,6 +38,7 @@ export function AnimalDetail() {
   const { data: registos } = useRegistosClinicos(id);
   const { data: ninhadas } = useNinhadasDoAnimal(id);
   const [novoRegisto, setNovoRegisto] = useState(false);
+  const [registoAEditar, setRegistoAEditar] = useState<RegistoClinico | null>(null);
   const [aEditar, setAEditar] = useState(false);
   const [form, setForm] = useState({ nome: '', raca: '', sexo: '', data_nascimento: '', numero_chip: '', numero_lop: '', proprietario_nome: '', proprietario_contacto: '', observacoes: '' });
   const setCampo = (campo: keyof typeof form, valor: string) => setForm((actual) => ({ ...actual, [campo]: valor }));
@@ -195,13 +196,16 @@ export function AnimalDetail() {
             <div className="space-y-2">
               {registos.map((r) => (
                 <Card key={r.id}>
-                  <CardContent className="flex items-start justify-between gap-3 p-4">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
+                  <CardContent className="flex flex-wrap items-start justify-between gap-3 p-4">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
                         <Badge variant="outline" className="capitalize">{r.tipo}</Badge>
                         <span className="text-sm text-muted-foreground">
                           {format(parseISO(r.data_registo), 'd MMM yyyy', { locale: pt })}
                         </span>
+                        <Badge variant={r.estado_acompanhamento === 'completed' ? 'default' : r.estado_acompanhamento === 'cancelled' ? 'secondary' : 'outline'}>
+                          {r.estado_acompanhamento === 'completed' ? 'Acompanhamento concluído' : r.estado_acompanhamento === 'cancelled' ? 'Acompanhamento cancelado' : 'Acompanhamento pendente'}
+                        </Badge>
                       </div>
                       {r.descricao && <p className="text-sm">{r.descricao}</p>}
                       <div className="text-xs text-muted-foreground">
@@ -209,13 +213,13 @@ export function AnimalDetail() {
                         {r.veterinario && <span>{r.veterinario}</span>}
                       </div>
                     </div>
-                    <div className="text-right text-xs text-muted-foreground">
-                      {r.data_proxima && (
-                        <div>
-                          Próximo: {format(parseISO(r.data_proxima), 'd MMM yyyy', { locale: pt })}
-                        </div>
-                      )}
-                      {r.custo != null && <div className="font-medium">{r.custo}€</div>}
+                    <div className="flex shrink-0 items-center gap-2">
+                      <div className="text-right text-xs text-muted-foreground">
+                        {r.data_proxima && <div>Próximo: {format(parseISO(r.data_proxima), 'd MMM yyyy', { locale: pt })}</div>}
+                        {r.data_conclusao && <div>Concluído: {format(parseISO(r.data_conclusao), 'd MMM yyyy', { locale: pt })}</div>}
+                        {r.custo != null && <div className="font-medium">{r.custo}€</div>}
+                      </div>
+                      {canWrite && <Button variant="ghost" size="icon" aria-label="Editar registo clínico" onClick={() => setRegistoAEditar(r)}><Pencil className="h-4 w-4" /></Button>}
                     </div>
                   </CardContent>
                 </Card>
@@ -225,8 +229,14 @@ export function AnimalDetail() {
           {id && canWrite && (
             <RegistoClinicoForm
               animalId={id}
-              open={novoRegisto}
-              onOpenChange={setNovoRegisto}
+              open={novoRegisto || !!registoAEditar}
+              record={registoAEditar}
+              onOpenChange={(open) => {
+                if (!open) {
+                  setNovoRegisto(false);
+                  setRegistoAEditar(null);
+                }
+              }}
             />
           )}
         </TabsContent>
