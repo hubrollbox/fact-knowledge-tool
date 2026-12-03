@@ -1,6 +1,6 @@
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Boxes, FolderKanban, ShieldCheck, Network, FileText, Dog, Code, HardHat, ClipboardCheck } from 'lucide-react';
+import { ArrowRight, Boxes, FolderKanban, ShieldCheck, Network, FileText, Dog, HardHat, ClipboardCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Footer } from '@/components/layout/Footer';
 
@@ -30,6 +30,7 @@ const principles = [
 const modules = [
   {
     name: 'FKT Works',
+    status: 'Piloto prioritário · validação operacional pendente',
     description: 'Organiza obras, visitas, Diário de obra e ocorrências, ligando fotografias e observações à análise, às decisões e às ações de fiscalização.',
     problem: 'Evita perder o contexto entre o registo no terreno e o seguimento no escritório.',
     icon: HardHat,
@@ -38,6 +39,7 @@ const modules = [
   },
   {
     name: 'FKT Lex',
+    status: 'Em preparação',
     description: 'Estrutura dossiers jurídicos com partes, factos, questões, fontes, documentos, prazos e análise FIRAC, preservando a ligação entre evidência e conclusão.',
     problem: 'Ajuda a perceber em que factos e fontes assenta cada análise e decisão.',
     icon: FileText,
@@ -46,6 +48,7 @@ const modules = [
   },
   {
     name: 'FKT Vet',
+    status: 'Em preparação',
     description: 'Reúne identificação, microchip, documentos e histórico sanitário por animal, articulando ninhadas, agenda, tarefas e alojamento.',
     problem: 'Reduz a fragmentação do historial de cada animal entre registos e documentos.',
     icon: Dog,
@@ -53,20 +56,22 @@ const modules = [
     href: '/modulos/canil',
   },
   {
-    name: 'FKT Dev',
-    description: 'Organiza projetos, tarefas técnicas, documentação e decisões de arquitetura (ADRs), mantendo o contexto e as razões das opções tomadas.',
-    problem: 'Evita que decisões técnicas fiquem isoladas de tarefas, mensagens e documentação.',
-    icon: Code,
-    themeClass: 'fkt-dev-theme',
-    href: '/modulos/dev',
-  },
-  {
     name: 'FKT Inspect',
-    description: 'Relaciona o plano HACCP com temperaturas, higienização, receção de mercadorias, lotes, rastreabilidade, validades, desvios e ações corretivas.',
-    problem: 'Reduz a dispersão dos registos HACCP e facilita o acompanhamento dos desvios e responsáveis.',
+    status: 'Próximo MVP · em preparação',
+    description: 'Âmbito previsto para relacionar o plano HACCP com temperaturas, higienização, receção de mercadorias, lotes, rastreabilidade, validades, desvios e ações corretivas.',
+    problem: 'Procura reduzir a dispersão dos registos HACCP e facilitar o acompanhamento dos desvios e responsáveis.',
     icon: ClipboardCheck,
     themeClass: 'fkt-inspect-theme',
     href: '/modulos/inspect',
+  },
+  {
+    name: 'FKT Perito',
+    status: 'Em preparação',
+    description: 'Prepara a organização de processos e vistorias técnicas imobiliárias, ligando observações, evidências, medições e relatórios.',
+    problem: 'Procura manter o contexto entre o que é observado no imóvel, a evidência recolhida e a análise técnica.',
+    icon: FileText,
+    themeClass: 'fkt-perito-theme',
+    href: '/modulos/perito',
   },
 ];
 
@@ -145,12 +150,13 @@ export default function LandingPage() {
               </p>
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {modules.map(({ name, description, problem, icon: Icon, href, themeClass }) => (
+              {modules.map(({ name, status, description, problem, icon: Icon, href, themeClass }) => (
                 <article key={name} className={`flex flex-col rounded-lg border border-border bg-card p-6 ${themeClass}`}>
                   <div className="inline-flex items-center justify-center h-10 w-10 rounded-md bg-primary text-primary-foreground mb-4">
                     <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="font-semibold">{name}</h3>
+                  <p className="text-xs font-medium text-muted-foreground mt-1">{status}</p>
                   <p className="text-sm text-muted-foreground leading-relaxed mt-2">{description}</p>
                   <p className="text-xs text-muted-foreground leading-relaxed mt-2 flex-1">{problem}</p>
                   <Button asChild variant="outline" className="mt-5 w-full">

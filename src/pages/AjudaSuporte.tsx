@@ -31,7 +31,7 @@ type TicketEvent = { id: string; ticket_id: string; actor_id: string | null; eve
 const db = supabase as any;
 const modules: { value: ModuleKey; label: string; description: string; status: string }[] = [
   { value: 'core', label: 'Geral / Plataforma', description: 'Conta, workspace, equipa, permissões e utilização da plataforma.', status: 'Base comum' },
-  { value: 'works', label: 'FKT Works', description: 'Diário da obra, ocorrências, fotografias, decisões e ações de fiscalização.', status: 'Piloto fechado' },
+  { value: 'works', label: 'FKT Works', description: 'Diário da obra, ocorrências, fotografias, decisões e ações de fiscalização.', status: 'Piloto prioritário · acesso sujeito a confirmação' },
   { value: 'lex', label: 'FKT Lex', description: 'Processos, factos, documentos, análise jurídica e prazos.', status: 'Em preparação' },
   { value: 'vet', label: 'FKT Vet', description: 'Fichas de animais, histórico sanitário, ninhadas e alojamento.', status: 'Em preparação' },
   { value: 'dev', label: 'FKT Dev (histórico)', description: 'Classificação preservada apenas para consultar pedidos e FAQ históricos.', status: 'Histórico · não disponível para novos pedidos' },
