@@ -43,9 +43,8 @@ export default function LandingPage() {
             </p>
             <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
               <Button asChild size="lg"><a href="#modulos">Descobrir os módulos <ArrowRight className="ml-2 h-4 w-4" /></a></Button>
-              <Button asChild size="lg" variant="outline"><Link to="/modulos/obras#pedido-piloto">Conhecer o piloto Works</Link></Button>
+              <Button asChild size="lg" variant="outline"><Link to="/modulos/obras#pedido-piloto">Conhecer o FKT Works</Link></Button>
             </div>
-            <p className="text-xs text-muted-foreground">O FKT Works é o módulo prioritário em validação. Os restantes módulos estão em preparação.</p>
           </div>
         </section>
 
@@ -120,9 +119,9 @@ export default function LandingPage() {
           <div className="mx-auto max-w-3xl space-y-5 text-center">
             <p className="text-xs uppercase tracking-wider text-muted-foreground">Começar pelo essencial</p>
             <h2 className="text-2xl font-bold tracking-tight md:text-3xl">O primeiro passo é perceber se o FKT se adapta ao seu trabalho.</h2>
-            <p className="leading-relaxed text-muted-foreground">Estamos a validar o FKT Works com profissionais de fiscalização e pequenas equipas técnicas. O pedido de acesso permite conhecer o contexto e avaliar a adequação ao piloto; não cria uma conta nem garante admissão.</p>
+            <p className="leading-relaxed text-muted-foreground">O FKT Works organiza visitas, registos, ocorrências, evidências e acções de acompanhamento no contexto de cada obra.</p>
             <div className="flex flex-col justify-center gap-3 sm:flex-row">
-              <Button asChild size="lg"><Link to="/modulos/obras#pedido-piloto">Falar sobre o piloto Works <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+              <Button asChild size="lg"><Link to="/modulos/obras#pedido-piloto">Inscrever-me no FKT Works <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
               <Button asChild size="lg" variant="outline"><Link to="/modulos">Ver todos os módulos</Link></Button>
             </div>
           </div>
