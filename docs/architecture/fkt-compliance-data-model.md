@@ -24,13 +24,13 @@ Os nomes são identificadores de desenho; a aprovação final depende da revisã
 
 | Entidade proposta | Conteúdo e responsabilidade |
 |---|---|
-| `compliance_profiles` | Contexto institucional da organização e papel no tratamento, contactos institucionais, representante e contacto do EPD quando aplicável. A cardinalidade por workspace permanece por decidir; não assumir já uma relação 1:1. |
+| `compliance_profiles` | Contexto institucional da organização e papel no tratamento, contactos institucionais, representante e contacto do EPD quando aplicável. Decisão F0: um perfil organizacional principal por workspace (1:1), com `UNIQUE (workspace_id)`; rever apenas se o piloto demonstrar necessidade de várias pessoas colectivas autónomas no mesmo workspace. |
 | `compliance_treatments` | Registo de cada actividade de tratamento: designação, finalidade, categorias de titulares e dados, destinatários, transferências, conservação e descrição geral das medidas de segurança. |
 | `compliance_treatment_revisions` | Snapshot imutável de cada versão do registo de tratamento, com autor, data e motivo da alteração. |
 | `compliance_controls` | Medidas e práticas definidas pela organização, com responsável e estado operacional. Não confundir com texto legal. |
 | `compliance_requirement_controls` | Relação entre uma versão de requisito do catálogo global e um controlo do workspace. Permite vários controlos por requisito e reutilização de um controlo em vários requisitos, sem copiar o texto normativo. |
 | `compliance_assessments` | Avaliação humana de uma relação requisito–controlo, com referência à versão exacta do requisito, âmbito, avaliador, data e fundamento. |
-| `compliance_evidence` | Metadados de documentos/registos de suporte, ligação ao controlo ou avaliação, autoria, data, tipo e referência privada ao objecto. O contrato de Storage e autorização tem de ser validado antes do DDL. |
+| `compliance_evidence` | Metadados de documentos/registos de suporte, ligação tipada ao controlo ou avaliação, autoria, data, tipo e referência privada ao objecto. Decisão F0: usar armazenamento privado próprio do módulo no MVP, com autorização por workspace e registo; o contrato deve permanecer migrável para futura camada comum. |
 | `compliance_gaps` | Lacuna identificada numa avaliação, com descrição e prioridade fundamentada. |
 | `compliance_actions` | Acção de tratamento da lacuna, responsável, prazo, estado e evidência de resolução. |
 | `compliance_action_events` | Histórico append-only de atribuições, alterações de estado, conclusão e verificação. |
@@ -119,19 +119,19 @@ Matriz candidata a validar com o modelo Core:
 
 | Papel Core | Consultar | Criar/editar rascunhos | Avaliar/decidir | Publicar catálogo global |
 |---|---:|---:|---:|---:|
-| owner | Sim | Sim | Sim | Não |
-| admin | Sim | Sim | Sim, se autorizado no workspace | Não |
-| editor | Sim | Sim | A confirmar na política final | Não |
+| owner | Sim | Sim | Apenas com capacidade funcional de avaliador atribuída explicitamente | Não |
+| admin | Sim | Sim | Apenas com capacidade funcional de avaliador atribuída explicitamente | Não |
+| editor | Sim | Sim | Apenas com capacidade funcional de avaliador atribuída explicitamente | Não |
 | viewer | Sim | Não | Não | Não |
 | Administrador Global | Apenas operações globais de gestão | Não altera dados privados do workspace por defeito | Não decide pelo cliente | Sim, após revisão profissional |
 
-A tabela é proposta, não autorização concedida. O papel Core e o papel funcional de responsável de privacidade/avaliador podem ter de ser separados. A matriz final deve ser testada com JWTs reais.
+Decisão F0: nenhum papel Core recebe capacidade de avaliador implicitamente. A capacidade funcional é atribuída e revogada explicitamente, verificada no servidor e registada em eventos auditáveis. A atribuição técnica não certifica competência profissional. A matriz final deve ser testada com JWTs reais.
 
 ## 6. Evidências, tarefas e histórico
 
-- `core_tasks` já é uma tabela transversal com workspace, prazo, prioridade, estado e referência opcional a registo de módulo. Pode ser reutilizada para tarefas simples, mas não substitui `compliance_actions` nem o histórico imutável das decisões.
-- Não foi demonstrado um serviço documental transversal com políticas adequadas a entidades Compliance. Antes de criar um serviço próprio do módulo, avaliar se o Core deve receber/estender um contrato comum de evidências utilizável pelos vários módulos. Não duplicar serviços Core sem essa decisão.
-- Até existir contrato comum aprovado, o desenho de evidências deve prever metadados do domínio Compliance e Storage privado, com caminho validado contra workspace e registo.
+- `core_tasks` já é uma tabela transversal com workspace, prazo, prioridade, estado e referência opcional a registo de módulo. Pode ser reutilizada para tarefas simples, mas não substitui `compliance_actions` nem o histórico imutável das decisões. A auditoria posterior de 03/12/2026 confirmou privilégios de INSERT/UPDATE por coluna para `authenticated`, além de SELECT e DELETE ao nível da tabela; não alargar os grants sem matriz de impacto.
+- A auditoria não identificou um serviço documental transversal com políticas adequadas a entidades Compliance. Decisão F0: o MVP utiliza bucket privado dedicado ao Compliance, sem reutilizar buckets legados de outros módulos. A futura camada comum de evidências exige contrato, ownership, autorização e migração definidos, após comparação entre módulos.
+- O caminho de Storage nunca funciona como autorização; cada operação valida membership, capacidade funcional, módulo activo e associação ao registo.
 - Não guardar URLs públicas ou URLs assinadas permanentes na BD.
 - A leitura do objecto deve revalidar autorização em cada pedido; conhecer o caminho não confere acesso.
 - A exportação deve ser reconstruível a partir de snapshots/versionamentos e guardar checksum, data e âmbito.
@@ -175,17 +175,22 @@ Fontes oficiais de partida:
 
 O texto oficial do artigo 30.º do RGPD identifica os elementos do registo de actividades. A selecção de requisitos operacionais, a interpretação da Lei n.º 58/2019, as excepções e os critérios de avaliação carecem de revisão profissional. A publicação de uma fonte oficial não valida automaticamente a interpretação ou o conteúdo derivado.
 
-## 10. Decisões ainda por fechar
+## 10. Decisões F0 aprovadas e portas F1
 
-- Se owner/admin/editor têm o mesmo poder de avaliação ou se existe papel funcional próprio de responsável de privacidade.
-- Se o primeiro MVP permite um ou vários perfis/entidades jurídicas dentro do mesmo workspace; não fixar cardinalidade 1:1 antes desta decisão.
-- Quais os campos adicionais de contacto e representação a recolher, minimizando dados pessoais.
-- Política de retenção/arquivo/eliminação de evidências e exportações.
-- Se a primeira exportação será PDF, XLSX ou ambos; não escolher biblioteca/formatos antes de verificar a infraestrutura existente.
-- Quem fará a revisão profissional do catálogo e como será registada a competência/revisão.
-- O contrato comum de evidências do Core: reutilizar, estender ou criar o mínimo necessário, sem duplicação prematura.
+As decisões técnicas F0 foram aprovadas em 03/12/2026 e estão detalhadas em [fkt-compliance-f0-decisions-and-test-matrix.md](fkt-compliance-f0-decisions-and-test-matrix.md). Em síntese:
 
-**Estado:** proposta de arquitectura para discussão técnica. Ainda não existe DDL, interface operacional, catálogo normativo validado, testes de domínio ou autorização de activação.
+- Workspace Core como fronteira de segurança; sem identidade ou autenticação paralelas.
+- Um perfil organizacional principal por workspace no MVP (1:1).
+- Capacidade de avaliador funcional explícita, nunca herdada automaticamente de owner/admin/editor.
+- Bucket privado dedicado ao Compliance no MVP; sem reutilizar buckets legados de outros módulos.
+- Estado actual acompanhado por eventos append-only e snapshots; imutabilidade imposta na base de dados.
+- Sem prazos universais nem eliminação automática no MVP inicial; a política por categoria é condição antes de dados reais/piloto.
+- Catálogo normativo global versionado; publicação apenas após revisão profissional identificada.
+- Sem incidentes, pedidos de titulares, AIPD ou portal multi-cliente na primeira fatia funcional.
+
+Permanecem como portas antes do DDL e do piloto: fechar o ERD e as chaves exactas; definir a política de retenção por categoria; especificar as RPCs e grants mínimos; definir o nome, políticas e testes do bucket privado; validar exportação e formato; identificar o revisor profissional do catálogo; executar testes de isolamento, autorização e Storage em ambiente de teste.
+
+**Estado:** arquitectura F0 aprovada; ainda não existe DDL aprovado, interface operacional, catálogo normativo validado, testes de domínio concluídos ou autorização de activação.
 
 
 ## 11. Auditoria física do Core — 03/12/2026
@@ -211,8 +216,8 @@ O texto oficial do artigo 30.º do RGPD identifica os elementos do registo de ac
 
 - `core_tasks` contém `workspace_id`, título, descrição, prazo, prioridade, estado, autor e referência opcional a módulo/registo.
 - RLS está activa. As policies prevêem leitura por `workspace_can_read`, escrita por `workspace_can_write` e autoria `created_by = auth.uid()` na inserção.
-- A verificação efectiva de privilégios para `authenticated` devolveu: SELECT = permitido; DELETE = permitido; INSERT = negado; UPDATE = negado. A existência de policies INSERT/UPDATE não concede, por si só, o privilégio SQL necessário.
-- Não reutilizar `core_tasks` como histórico de avaliação, decisão ou acção imutável. A eventual reutilização para tarefas operacionais exige primeiro rever o contrato de grants e o fluxo de escrita, sem o alargar automaticamente no âmbito de Compliance.
+- A auditoria inicial documentou SELECT/DELETE ao nível da tabela e ausência de INSERT/UPDATE ao nível da tabela. A reconciliação posterior da issue #456 confirmou privilégios de INSERT/UPDATE por coluna, intencionais e suficientes para o fluxo actual. Não classificar a tabela como incapaz de escrita e não alargar os grants sem matriz de impacto.
+- Não reutilizar `core_tasks` como histórico de avaliação, decisão ou acção imutável. A reutilização para tarefas operacionais não substitui `compliance_actions` nem os eventos append-only do domínio.
 
 ### 11.4 Documentos e Storage
 
@@ -227,15 +232,15 @@ Buckets privados observados:
 
 Não foi observado um bucket genérico de evidências por workspace. As policies de `documentos` incluem caminhos legados por utilizador e caminhos Lex associados a `juridico_processos`; os outros buckets estão ligados a entidades e regras específicas de Perito, suporte, Inspect ou Works. Nenhum constitui, sem alterações e testes, um contrato transversal de evidências adequado ao Compliance.
 
-**Decisão em aberto:** antes do DDL, escolher entre (a) criar/estender um contrato comum de evidências do Core, com autorização por registo e workspace, ou (b) implementar o mínimo privado de Compliance, documentando desde logo o contrato para futura generalização. Não reutilizar buckets de outros módulos por conveniência.
+**Decisão F0 aprovada:** implementar um bucket privado dedicado ao Compliance no MVP, com políticas de acesso por workspace e registo. O nome físico do bucket, a estrutura de caminhos, os limites de ficheiro/MIME e as policies concretas ficam para F1. Não reutilizar buckets de outros módulos. Uma camada comum futura depende de contrato transversal aprovado.
 
 ### 11.5 Consequências para o modelo Compliance
 
 1. Reutilizar identidade, workspace e membership Core; não criar contas ou workspaces paralelos.
 2. Manter tabelas próprias para tratamentos, revisões, avaliações, lacunas, acções e respectivos eventos.
 3. Separar o papel funcional de avaliador da autorização genérica de escrita do workspace, caso a política de produto o exija.
-4. Não assumir que `core_tasks` permite INSERT/UPDATE directos para `authenticated`; os privilégios observados negam essas operações.
-5. Não usar `documentos` nem buckets específicos de outros módulos como armazenamento de evidências Compliance.
+4. Respeitar os grants por coluna de `core_tasks` confirmados na reconciliação posterior; não os alargar por conveniência.
+5. Usar bucket privado próprio do Compliance no MVP; não usar `documentos` nem buckets específicos de outros módulos.
 6. Manter Compliance fora da constraint e do helper de activação normal até existir o fluxo exclusivo de Administrador Global, com auditoria append-only e testes negativos.
 
-**Estado:** auditoria física inicial concluída; as decisões de papel funcional, cardinalidade de perfis, retenção e contrato de evidências permanecem abertas. Não foi criado DDL nem executada qualquer escrita na Supabase.
+**Estado:** auditoria física inicial concluída e reconciliada com as decisões F0 posteriores. Permanecem por especificar os detalhes físicos de F1 (ERD final, RPCs, grants, bucket e policies) e a política de retenção. Não foi criado DDL nem executada qualquer escrita na Supabase.
