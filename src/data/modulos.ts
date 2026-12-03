@@ -45,7 +45,7 @@ export const modulos: Modulo[] = [
     nome: 'FKT Lex',
     descricao: 'Processos, documentos e prazos',
     icone: 'Scale',
-    availability: 'waitlist',
+    availability: 'info',
     activationStatus: 'disabled',
     tagline: 'Transforma processos jurídicos dispersos em dossiers estruturados, relacionando factos, documentos, fontes, prazos e análise FIRAC.',
     problemas: [
@@ -84,7 +84,7 @@ export const modulos: Modulo[] = [
     nome: 'FKT Vet',
     descricao: 'Animais, ninhadas e alojamento',
     icone: 'Dog',
-    availability: 'waitlist',
+    availability: 'info',
     activationStatus: 'disabled',
     tagline: 'Uma visão organizada de cada animal: identificação, histórico sanitário, documentos, ninhadas, agenda e alojamento.',
     problemas: [
@@ -122,7 +122,7 @@ export const modulos: Modulo[] = [
     nome: 'FKT Perito',
     descricao: 'Vistorias e inspeções técnicas imobiliárias',
     icone: 'ClipboardSearch',
-    availability: 'waitlist',
+    availability: 'info',
     activationStatus: 'disabled',
     tagline: 'Da vistoria ao relatório: observações por zona, fotografias, medições e análise técnica ligadas ao imóvel e ao processo.',
     problemas: [
@@ -165,7 +165,7 @@ export const modulos: Modulo[] = [
     nome: 'FKT Inspect',
     descricao: 'Organização e acompanhamento dos processos HACCP em restauração',
     icone: 'ClipboardCheck',
-    availability: 'invite',
+    availability: 'info',
     activationStatus: 'disabled',
     tagline: 'Segurança alimentar organizada no dia-a-dia: plano HACCP, temperaturas, higienização, recepção, rastreabilidade, desvios e acções correctivas por estabelecimento.',
     problemas: [
@@ -211,7 +211,7 @@ export const modulos: Modulo[] = [
     nome: 'FKT Compliance',
     descricao: 'Organização de obrigações, controlos e evidências RGPD',
     icone: 'ShieldCheck',
-    availability: 'waitlist',
+    availability: 'info',
     activationStatus: 'disabled',
     tagline: 'Liga obrigações de privacidade, requisitos, controlos, evidências e acções num percurso rastreável, com avaliação humana.',
     problemas: [
