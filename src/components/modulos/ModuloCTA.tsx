@@ -35,7 +35,7 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
     if (modulo.slug === 'obras') {
       return (
         <Button size={size} onClick={() => navigate('/modulos/obras#pedido-piloto')}>
-          Pedir acesso ao piloto <ArrowRight className="h-4 w-4 ml-2" />
+          Inscrever-me <ArrowRight className="h-4 w-4 ml-2" />
         </Button>
       );
     }
