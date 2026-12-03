@@ -139,7 +139,10 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
   const [decisionNotes, setDecisionNotes] = useState<Record<string, string>>({});
   const [editingBudgetId, setEditingBudgetId] = useState<string | null>(null);
   const [editingSourceState, setEditingSourceState] = useState<string | null>(null);
-  const [tipoOrcamento, setTipoOrcamento] = useState<'inicial' | 'alternativo'>('inicial');
+  const [tipoOrcamento, setTipoOrcamento] = useState<'inicial' | 'alternativo' | 'trabalhos_adicionais' | 'trabalhos_a_menos'>('inicial');
+  const [variationBaseVersionId, setVariationBaseVersionId] = useState('');
+  const [variationJustification, setVariationJustification] = useState('');
+  const [variationDocumentIds, setVariationDocumentIds] = useState<string[]>([]);
 
   const hoje = new Date().toISOString().slice(0, 10);
   const taxasQuery = useQuery({
@@ -216,6 +219,19 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
           aprovacao: latestApprovalByVersion.get(budget.current_version_id) ?? null,
         };
       });
+    },
+  });
+
+  const variationDocumentsQuery = useQuery({
+    queryKey: ['works-variation-evidence-documents', workspaceId, obraId],
+    enabled: !!workspaceId && !!obraId && canWrite,
+    queryFn: async () => {
+      const { data, error } = await db.from('obras_documento_versoes')
+        .select('id,nome_ficheiro,numero_versao,documento_id,created_at')
+        .eq('workspace_id', workspaceId).eq('obra_id', obraId)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data ?? [];
     },
   });
 
@@ -390,6 +406,22 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       if (!titulo.trim()) throw new Error('Indique um título para o orçamento.');
       if (!taxaId) throw new Error('Seleccione uma taxa de IVA predefinida.');
       const payload = buildBudgetLinesPayload(linhas);
+      if (tipoOrcamento === 'trabalhos_adicionais' || tipoOrcamento === 'trabalhos_a_menos') {
+        if (!variationBaseVersionId) throw new Error('Seleccione a versão contratual aprovada que esta variação altera.');
+        if (!variationJustification.trim()) throw new Error('A justificação da variação é obrigatória.');
+        if (!variationDocumentIds.length) throw new Error('Associe pelo menos um documento de evidência.');
+        const { data, error } = await db.rpc('works_create_budget_variation', {
+          p_workspace_id: workspaceId, p_obra_id: obraId,
+          p_titulo: titulo.trim(), p_tipo: tipoOrcamento,
+          p_entidade_proponente: entidade.trim() || null,
+          p_modo_preco: modo, p_taxa_iva_predefinida_id: taxaId,
+          p_linhas: payload, p_versao_contratual_base_id: variationBaseVersionId,
+          p_justificacao: variationJustification.trim(),
+          p_documento_versao_ids: variationDocumentIds,
+        });
+        if (error) throw error;
+        return data as string;
+      }
       const { data, error } = await db.rpc('works_create_budget', {
         p_workspace_id: workspaceId,
         p_obra_id: obraId,
@@ -408,6 +440,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       setTitulo('');
       setEntidade('');
       setTipoOrcamento('inicial');
+      setVariationBaseVersionId(''); setVariationJustification(''); setVariationDocumentIds([]);
       setModo('sem_iva'); setTaxaId('');
       setLinhas([novaLinha()]);
       void qc.invalidateQueries({ queryKey: ['works-budgets', workspaceId, obraId] });
@@ -532,7 +565,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
 
       {canWrite && (
         <Card>
-          <CardHeader><CardTitle className="text-base">{editingBudgetId ? (editingSourceState === 'rascunho' ? 'Editar rascunho' : 'Preparar nova versão') : tipoOrcamento === 'alternativo' ? 'Duplicar como alternativa' : 'Novo orçamento'}</CardTitle>{editingBudgetId && <p className="text-sm text-muted-foreground">{editingSourceState === 'rascunho' ? 'A versão em rascunho será actualizada e o histórico ficará registado.' : 'Será criada uma nova versão em rascunho. A versão aprovada anterior não será alterada e a nova versão terá de ser novamente submetida e aprovada.'}</p>}{!editingBudgetId && tipoOrcamento === 'alternativo' && <p className="text-sm text-muted-foreground">Será criado um orçamento independente, com cópia das linhas actuais. O original e as suas aprovações não serão alterados.</p>}</CardHeader>
+          <CardHeader><CardTitle className="text-base">{editingBudgetId ? (editingSourceState === 'rascunho' ? 'Editar rascunho' : 'Preparar nova versão') : tipoOrcamento === 'alternativo' ? 'Duplicar como alternativa' : tipoOrcamento === 'trabalhos_adicionais' ? 'Trabalhos adicionais' : tipoOrcamento === 'trabalhos_a_menos' ? 'Trabalhos a menos' : 'Novo orçamento'}</CardTitle>{editingBudgetId && <p className="text-sm text-muted-foreground">{editingSourceState === 'rascunho' ? 'A versão em rascunho será actualizada e o histórico ficará registado.' : 'Será criada uma nova versão em rascunho. A versão aprovada anterior não será alterada e a nova versão terá de ser novamente submetida e aprovada.'}</p>}{!editingBudgetId && tipoOrcamento === 'alternativo' && <p className="text-sm text-muted-foreground">Será criado um orçamento independente, com cópia das linhas actuais. O original e as suas aprovações não serão alterados.</p>}</CardHeader>
           <CardContent>
             {!taxas.length ? (
               <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
@@ -549,6 +582,20 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                     <Label htmlFor="budget-entity">Entidade proponente (opcional)</Label>
                     <Input id="budget-entity" value={entidade} onChange={(event) => setEntidade(event.target.value)} maxLength={180} placeholder="Empresa ou profissional" />
                   </div>
+                  {!editingBudgetId && (
+                    <div className="space-y-1.5">
+                      <Label>Tipo de orçamento</Label>
+                      <Select value={tipoOrcamento} onValueChange={(value: 'inicial' | 'alternativo' | 'trabalhos_adicionais' | 'trabalhos_a_menos') => { setTipoOrcamento(value); setVariationBaseVersionId(''); setVariationJustification(''); setVariationDocumentIds([]); }}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="inicial">Orçamento inicial</SelectItem>
+                          <SelectItem value="alternativo">Alternativo</SelectItem>
+                          <SelectItem value="trabalhos_adicionais">Trabalhos adicionais</SelectItem>
+                          <SelectItem value="trabalhos_a_menos">Trabalhos a menos</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
                   <div className="space-y-1.5">
                     <Label>Modo de preço predefinido</Label>
                     <Select value={modo} onValueChange={(value: 'sem_iva' | 'com_iva') => setModo(value)}>
@@ -567,6 +614,46 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                   </div>
                 </div>
 
+                {(tipoOrcamento === 'trabalhos_adicionais' || tipoOrcamento === 'trabalhos_a_menos') && !editingBudgetId && (
+                  <section className="space-y-3 rounded-md border border-primary/30 p-3">
+                    <div>
+                      <h3 className="text-sm font-semibold">Ligação à versão contratual</h3>
+                      <p className="text-xs text-muted-foreground">A variação só afecta o contrato depois da aprovação pelo circuito de orçamentos existente. A versão original não é alterada.</p>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Versão contratual aprovada *</Label>
+                      <Select value={variationBaseVersionId} onValueChange={setVariationBaseVersionId}>
+                        <SelectTrigger><SelectValue placeholder="Seleccione a versão contratual" /></SelectTrigger>
+                        <SelectContent>
+                          {(budgetsQuery.data ?? []).filter((budget: any) => ['inicial','revisao'].includes(budget.tipo) && budget.approved_version_id).flatMap((budget: any) =>
+                            (budget.versoes ?? []).filter((version: any) => version.id === budget.approved_version_id && version.estado === 'aprovado').map((version: any) =>
+                              <SelectItem key={version.id} value={version.id}>{budget.titulo} · v{version.numero_versao} · {money(version.total_com_iva)}</SelectItem>
+                            )
+                          )}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="variation-justification">Justificação *</Label>
+                      <textarea id="variation-justification" value={variationJustification} onChange={(event) => setVariationJustification(event.target.value)} maxLength={4000} required rows={3} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" placeholder="Explique a necessidade e a origem dos trabalhos adicionais/a menos." />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Evidência documental * (seleccione pelo menos um documento)</Label>
+                      {variationDocumentsQuery.isLoading ? <p className="text-xs text-muted-foreground">A carregar documentos…</p> :
+                        variationDocumentsQuery.isError ? <p className="text-xs text-destructive">Não foi possível carregar os documentos da obra.</p> :
+                        !(variationDocumentsQuery.data ?? []).length ? <p className="text-xs text-muted-foreground">Ainda não existem documentos arquivados nesta obra. Arquive primeiro a evidência no separador Documentos.</p> :
+                        <div className="max-h-48 space-y-2 overflow-y-auto rounded-md border p-2">
+                          {(variationDocumentsQuery.data ?? []).map((document: any) => (
+                            <label key={document.id} className="flex items-start gap-2 text-xs">
+                              <input type="checkbox" checked={variationDocumentIds.includes(document.id)} onChange={(event) => setVariationDocumentIds((current) => event.target.checked ? [...current, document.id] : current.filter((id) => id !== document.id))} />
+                              <span>{document.nome_ficheiro} · v{document.numero_versao} · {new Date(document.created_at).toLocaleDateString('pt-PT')}</span>
+                            </label>
+                          ))}
+                        </div>
+                      }
+                    </div>
+                  </section>
+                )}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-sm font-semibold">Linhas do orçamento</h3>
