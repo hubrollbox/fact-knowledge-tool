@@ -36,6 +36,4 @@ export interface Modulo {
   availability: ModuloAvailability;
   /** Estado técnico que determina se o módulo pode ser activado num workspace. */
   activationStatus: ModuloActivationStatus;
-  /** @deprecated Usar activationStatus; mantido temporariamente para compatibilidade. */
-  emPreparacao?: boolean;
 }
