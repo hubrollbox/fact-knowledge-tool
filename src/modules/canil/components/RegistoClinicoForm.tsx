@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -33,7 +34,7 @@ export function RegistoClinicoForm({ animalId, open, onOpenChange, record = null
   const update = useUpdateRegistoClinico();
   const [tipo, setTipo] = useState('vacina');
   const [descricao, setDescricao] = useState('');
-  const [dataRegisto, setDataRegisto] = useState(new Date().toISOString().split('T')[0]);
+  const [dataRegisto, setDataRegisto] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [dataProxima, setDataProxima] = useState('');
   const [produto, setProduto] = useState('');
   const [veterinario, setVeterinario] = useState('');
@@ -45,7 +46,7 @@ export function RegistoClinicoForm({ animalId, open, onOpenChange, record = null
     if (!open) return;
     setTipo(record?.tipo ?? 'vacina');
     setDescricao(record?.descricao ?? '');
-    setDataRegisto(record?.data_registo ?? new Date().toISOString().split('T')[0]);
+    setDataRegisto(record?.data_registo ?? format(new Date(), 'yyyy-MM-dd'));
     setDataProxima(record?.data_proxima ?? '');
     setProduto(record?.produto ?? '');
     setVeterinario(record?.veterinario ?? '');
@@ -57,7 +58,7 @@ export function RegistoClinicoForm({ animalId, open, onOpenChange, record = null
   const reset = () => {
     setTipo('vacina');
     setDescricao('');
-    setDataRegisto(new Date().toISOString().split('T')[0]);
+    setDataRegisto(format(new Date(), 'yyyy-MM-dd'));
     setDataProxima('');
     setProduto('');
     setVeterinario('');
@@ -160,7 +161,7 @@ export function RegistoClinicoForm({ animalId, open, onOpenChange, record = null
 
           <div className="space-y-2">
             <Label>Estado do acompanhamento</Label>
-            <Select value={estadoAcompanhamento} onValueChange={(value) => { setEstadoAcompanhamento(value); if (value !== 'completed') setDataConclusao(''); if (value === 'completed' && !dataConclusao) setDataConclusao(new Date().toISOString().split('T')[0]); }}>
+            <Select value={estadoAcompanhamento} onValueChange={(value) => { setEstadoAcompanhamento(value); if (value !== 'completed') setDataConclusao(''); if (value === 'completed' && !dataConclusao) setDataConclusao(format(new Date(), 'yyyy-MM-dd')); }}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="pending">Pendente</SelectItem>
