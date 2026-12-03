@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAnimais, useAnimaisArquivados } from '../hooks/useAnimais';
 import { useReservasHoje } from '../hooks/useReservas';
-import { useAlertasVacinas } from '../hooks/useClinico';
+import { useAlertasCuidados } from '../hooks/useClinico';
 import { AnimalCard } from '../components/AnimalCard';
 import type { Animal, ReservaComAnimal, RegistoClinicoComAnimal } from '../types/canil';
 
@@ -28,10 +28,10 @@ export function CanilDashboard() {
   const { data: animais, isLoading: loadingA } = useAnimais();
   const { data: animaisArquivados, isLoading: loadingArquivados } = useAnimaisArquivados();
   const { data: reservas } = useReservasHoje();
-  const { data: alertas } = useAlertasVacinas();
+  const { data: alertas } = useAlertasCuidados();
   const [pesquisa, setPesquisa] = useState('');
   const [estado, setEstado] = useState<EstadoAnimais>('todos');
-  const hoje = new Date().toISOString().split('T')[0];
+  const hoje = format(new Date(), 'yyyy-MM-dd');
   const termo = pesquisa.trim().toLocaleLowerCase('pt-PT');
 
   const activosFiltrados = useMemo(
@@ -96,7 +96,7 @@ export function CanilDashboard() {
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
               <Syringe className="h-4 w-4" />
-              Alertas de vacinas (30 dias)
+              Cuidados vencidos e próximos (30 dias)
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -115,7 +115,7 @@ export function CanilDashboard() {
                       {a.tipo}{a.produto && ` · ${a.produto}`}
                     </div>
                   </div>
-                  {a.data_proxima && <Badge variant="destructive">{format(parseISO(a.data_proxima), 'd MMM', { locale: pt })}</Badge>}
+                  {a.data_proxima && <Badge variant={a.data_proxima < hoje ? 'destructive' : 'outline'}>{a.data_proxima < hoje ? 'Vencido · ' : ''}{format(parseISO(a.data_proxima), 'd MMM', { locale: pt })}</Badge>}
                 </div>
               ))
             )}
