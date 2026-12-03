@@ -10,7 +10,6 @@ const ALLOWED_ORIGINS = new Set([
   "http://localhost:5173",
 ]);
 
-type Row = Record<string, unknown>;
 type Count = { total: number; added: number; already_present: number };
 
 function response(body: unknown, status: number, origin: string): Response {
@@ -26,11 +25,6 @@ function response(body: unknown, status: number, origin: string): Response {
       "Cache-Control": "no-store",
     },
   });
-}
-
-function failOnError<T>(label: string, result: { data: T; error: { message: string } | null }): T {
-  if (result.error) throw new Error(`${label}: ${result.error.message}`);
-  return result.data;
 }
 
 async function existingId(
@@ -176,7 +170,7 @@ Deno.serve(async (req: Request) => {
         _address: "Rua de Exemplo, 100",
         _postal_code: "4000-000",
         _locality: "Porto",
-        _property_type: "residential_building",
+        _property_type: "residential",
         _description: "Edifício fictício utilizado exclusivamente para demonstração do FKT Perito.",
       });
       counts.property = count(1);
@@ -185,7 +179,7 @@ Deno.serve(async (req: Request) => {
         .select("postal_code,locality,property_type,description").eq("id", propertyId).single();
       if (error) throw error;
       if (current.postal_code !== "4000-000" || current.locality !== "Porto" ||
-        current.property_type !== "residential_building" ||
+        current.property_type !== "residential" ||
         current.description !== "Edifício fictício utilizado exclusivamente para demonstração do FKT Perito.") {
         throw new Error("O imóvel Demo já existe com conteúdo diferente; não foi alterado.");
       }
@@ -231,7 +225,7 @@ Deno.serve(async (req: Request) => {
     if (!areaId) {
       areaId = await rpcId(ownerActor, "perito_create_inspection_area", {
         _workspace_id: WORKSPACE_ID, _inspection_id: inspectionId,
-        _name: "Fachada principal", _area_type: "facade",
+        _name: "Fachada principal", _area_type: "exterior",
         _description: "Zona fictícia para demonstração do registo de observações.",
         _parent_area_id: null, _sort_order: 1,
       });
@@ -247,7 +241,7 @@ Deno.serve(async (req: Request) => {
         .select("description,severity,anomaly_type").eq("id", observationId).single();
       if (error) throw error;
       if (current.description !== "Observa-se uma fissura superficial diagonal no revestimento, junto ao canto superior do vão. Não foi determinada a causa." ||
-        current.severity !== "medium" || current.anomaly_type !== "cracking") {
+        current.severity !== "moderate" || current.anomaly_type !== "cracking") {
         throw new Error("A observação Demo já existe com conteúdo diferente; não foi alterada.");
       }
       counts.observation = count(0);
@@ -256,7 +250,7 @@ Deno.serve(async (req: Request) => {
         _workspace_id: WORKSPACE_ID, _inspection_id: inspectionId,
         _title: "Fissuração junto ao vão da janela",
         _description: "Observa-se uma fissura superficial diagonal no revestimento, junto ao canto superior do vão. Não foi determinada a causa.",
-        _area_id: areaId, _anomaly_type: "cracking", _severity: "medium",
+        _area_id: areaId, _anomaly_type: "cracking", _severity: "moderate",
         _observed_at: "2026-12-02T10:30:00.000Z",
       });
       counts.observation = count(1);
