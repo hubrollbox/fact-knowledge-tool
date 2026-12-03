@@ -13,9 +13,24 @@ REVOKE ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public FROM anon;
 
 -- Client roles must not be able to truncate tables, create foreign-key references,
 -- or create triggers. Keep normal authenticated DML and any column-level grants.
-REVOKE TRUNCATE, REFERENCES, TRIGGER
-  ON ALL TABLES IN SCHEMA public
-  FROM anon, authenticated;
+DO $$
+DECLARE
+  _table record;
+BEGIN
+  FOR _table IN
+    SELECT n.nspname, c.relname
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public'
+      AND c.relkind IN ('r', 'p')
+  LOOP
+    EXECUTE format(
+      'REVOKE TRUNCATE, REFERENCES, TRIGGER ON TABLE %I.%I FROM anon, authenticated',
+      _table.nspname, _table.relname
+    );
+  END LOOP;
+END
+$$;
 
 -- Prevent the postgres migration role's defaults from reintroducing excess grants.
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
