@@ -2,7 +2,7 @@
 
 > **Estado actualizado — 03/12/2026:** este dicionário contém secções históricas e notas de estado que foram ultrapassadas por integrações posteriores. Para o estado real do repositório e da única Supabase, prevalece [FKT Inspect — reconciliação entre arquitectura e implementação](fkt-inspect-implementation-reconciliation.md), incluindo as actualizações de 02/12/2026. Não usar descrições históricas deste ficheiro como prova de estado actual.
 
-**Estado:** proposta técnica detalhada; a primeira implementação física de monitorização foi integrada na `main` pela PR #208, mas a respectiva migração ainda não foi aplicada à BD remota. A higienização está em revisão na PR #210. O restante dicionário continua candidato e não constitui DDL aprovado.  
+**Estado da proposta original:** a descrição seguinte foi redigida antes das integrações subsequentes e está desactualizada. A monitorização, higienização e restantes domínios indicados na reconciliação foram entretanto implementados; consultar o documento de reconciliação antes de qualquer decisão técnica. Este dicionário continua a ser referência histórica de modelo, não prova autónoma do estado actual nem autorização para aplicar DDL.  
 **Âmbito:** gestão HACCP operacional de um estabelecimento de restauração, com auditorias integradas.  
 **Regra de segurança:** não aplicar propostas à BD remota sem revisão do esquema Core, RLS/GRANT, migrações locais, pgTAP e autorização explícita.
 
