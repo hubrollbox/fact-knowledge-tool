@@ -363,8 +363,12 @@ BEGIN
         RAISE EXCEPTION 'A referência a evidência exige evidence_id'
           USING ERRCODE='22023';
       END IF;
-      IF _evidence_id = ANY(_seen_evidence) THEN
-        RAISE EXCEPTION 'A mesma evidência não pode ser repetida na adenda'
+      IF _evidence_id = ANY(_seen_evidence)
+        OR EXISTS (
+          SELECT 1 FROM jsonb_array_elements(_effective_evidence) AS existing_evidence
+          WHERE existing_evidence->>'id'=_evidence_id::text
+        ) THEN
+        RAISE EXCEPTION 'A evidência já consta da cadeia de submissões'
           USING ERRCODE='22023';
       END IF;
       _seen_evidence := array_append(_seen_evidence,_evidence_id);
