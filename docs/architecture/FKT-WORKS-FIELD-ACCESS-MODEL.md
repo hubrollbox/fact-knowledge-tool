@@ -198,3 +198,39 @@ A PR #462 inclui a migração e o teste pgTAP. Os checks visíveis na PR (`valid
 A consulta read-only ao ledger remoto, depois da integração, não encontrou a versão `20261203200000`; a última migração remota continua em `20261203171518`. Os grants excessivos continuam, portanto, presentes na BD consultada.
 
 **Bloqueio:** não criar uma nova migração de permissões Campo nem alargar grants Works até a migração #462 ser aplicada de forma controlada e o ACL remoto ser novamente verificado. Depois disso, a implementação Campo deve acrescentar apenas RPCs/grants mínimos, sem reintroduzir DML directo.
+
+## 10. Auditoria do modelo de dados existente — 03-12-2026
+
+Leitura dos ficheiros de migração e hooks de `main`; não representa uma consulta nova ao catálogo remoto.
+
+### 10.1 Modelo e integridade já existentes
+
+- `obras_visitas`: registo por obra/workspace, com data/hora, técnico, meteorologia e notas; migrações posteriores acrescentam tipo de registo e campos do diário (trabalhos, equipa, equipamentos, materiais, condicionantes e atrasos).
+- `obras_ocorrencias`: ligada a obra/workspace e opcionalmente a visita; inclui título, descrição, localização, gravidade e estado, com campos de classificação técnica acrescentados posteriormente.
+- `obras_fotos`: ligada a workspace e obrigatoriamente a visita ou ocorrência; guarda caminho Storage, legenda, instante de captura e coordenadas. O bucket `obras-fotos` é privado.
+- `obras_acoes`: ligada a obra/workspace e opcionalmente a ocorrência/visita; tem responsável textual e `responsavel_user_id`, prazo, estado e prioridade.
+- `obras_historico_eventos`: recebe eventos de visitas/ocorrências/acções/fotografias através de triggers existentes; não criar outro histórico paralelo para Campo.
+
+Os triggers de integridade existentes validam a relação obra/workspace e as relações visita/ocorrência/fotografia. A migração de comunicação de tarefas acrescenta validação de `responsavel_user_id`: actualmente aceita o proprietário do workspace ou membros com papel `admin`/ `editor`. **Não aceita ainda uma identidade Campo externa à membership geral.** A alteração futura terá de ser feita neste trigger, mantendo os critérios existentes e acrescentando a validação de acesso Campo activo.
+
+### 10.2 Limitações concretas da implementação actual
+
+- `useCriarVisita` e `useCriarOcorrencia` usam INSERT directo via Supabase; o fluxo Campo externo não pode reutilizá-los sem mudar a fronteira de autorização.
+- `useEditarRegistoOffline` e a fila actual permitem UPDATE de visitas/ocorrências já sincronizadas. A futura UI Campo deve ficar limitada a novos rascunhos/submissões, sem remover a capacidade Office existente.
+- `useUploadFoto` faz upload directo ao Storage e depois INSERT de metadados. São duas operações separadas; o fluxo Campo precisa de endpoint controlado e de recuperação de falha entre objecto e metadados.
+- A fila offline sincroniza por INSERT/UPDATE directo e não revalida um acesso Campo dedicado, porque esse modelo ainda não existe.
+- O hook de atribuição de acções e o selector de responsáveis usam membros do workspace; a UI e o trigger têm de passar a reconhecer elegibilidade Campo sem conceder membership genérica.
+
+### 10.3 Consequência para o desenho
+
+Não criar uma segunda família de tabelas para visitas, ocorrências, fotografias ou histórico. A implementação deve reutilizar as entidades existentes, mas expor ao utilizador Campo apenas RPCs/Edge Functions de capacidade limitada. O contexto mínimo deve ser produzido por consulta ao conjunto de acções atribuídas ao actor; a validação da atribuição, da obra e do workspace deve acontecer dentro da mesma transacção da submissão.
+
+A primeira entrega deve continuar online-first para a nova identidade Campo. O offline só pode ser activado depois de existir validação de autorização no momento da sincronização, política de revogação e política de retenção local. A fila actual não constitui, por si só, uma fronteira de segurança para utilizadores externos.
+
+### 10.4 Decisões ainda por fechar
+
+- Confirmado pelo utilizador: identidade Campo pode ter conta FKT sem membership geral no workspace.
+- Proposta ainda por confirmar: apenas owner/admin gerem concessão e revogação de acessos Campo.
+- A definir antes da migração: campos mínimos exactos expostos pela RPC, se Campo pode criar visita e ocorrência independentemente ou apenas dentro de uma acção atribuída, e se a submissão de Campo pode anexar fotografia em operação única ou em fluxo recuperável.
+- A sincronização offline após revogação mantém-se bloqueada para revisão; não apagar automaticamente operações pendentes.
+
