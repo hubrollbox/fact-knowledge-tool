@@ -449,3 +449,50 @@ Conclusão de desenho:
 - manter o evento de auditoria como complemento, não como substituto do estado actual da fotografia.
 
 Esta secção é uma auditoria e recomendação; não altera o esquema nem autoriza qualquer operação na BD ou Storage.
+
+
+## 18. Modelo proposto — ligação entre fotografia original e correcção
+
+**Estado: proposta técnica para revisão; não implementada nem aprovada como esquema SQL.** Desenvolve a decisão funcional aprovada na secção 15.
+
+### 18.1 Opção preferida
+
+Acrescentar à própria linha de `obras_fotos` uma referência opcional à fotografia original que está a ser corrigida:
+
+- `corrige_foto_id UUID NULL`: nulo numa fotografia original; preenchido numa fotografia que corrige outra;
+- `motivo_correcao TEXT NULL`: obrigatório quando `corrige_foto_id` não é nulo; texto curto a explicar a correcção.
+
+A referência deve ser uma FK para `obras_fotos.id`. A validação no servidor/trigger deve ainda garantir:
+1. original e correcção pertencem ao mesmo workspace;
+2. ambas pertencem ao mesmo registo-pai exacto — mesma visita ou mesma ocorrência, nunca uma visita e uma ocorrência diferentes;
+3. a fotografia apontada é original (tem `corrige_foto_id IS NULL`), evitando cadeias ambíguas de correcções;
+4. a nova fotografia não aponta para si própria;
+5. a fotografia original não é alterada nem eliminada pela criação da correcção.
+
+Não impor unicidade sobre `corrige_foto_id`: pode ser necessário anexar mais do que uma fotografia de correcção à mesma original, sem apagar tentativas anteriores. Cada correcção é um novo registo com o seu próprio ID, caminho Storage, instante, actor e evento de histórico.
+
+### 18.2 Apresentação e consulta
+
+- A fotografia original mantém-se identificada como original.
+- A nova fotografia surge identificada como «correcção de [ID/data da original]».
+- A vista normal apresenta a sequência original + correcções, sem substituir visualmente o original no histórico.
+- A consulta de uma correcção deve permitir navegar para a original e vice-versa, respeitando a autorização Campo/Admin aplicável.
+- O motivo da correcção é visível no contexto do registo e fica incluído no histórico.
+
+### 18.3 Testes obrigatórios
+
+- criar original sem referência de correcção;
+- criar correcção válida para original do mesmo workspace e do mesmo registo-pai;
+- rejeitar referência a fotografia de outro workspace;
+- rejeitar referência a fotografia de outra visita/ocorrência;
+- rejeitar correcção de uma fotografia que já seja correcção;
+- rejeitar motivo em falta ou vazio;
+- permitir várias correcções da mesma original sem alterar qualquer fotografia anterior;
+- confirmar que histórico e consulta apresentam toda a cadeia original/correcções;
+- confirmar que Campo não consegue alterar a referência nem o motivo depois da submissão.
+
+### 18.4 Alternativa não escolhida nesta proposta
+
+Uma tabela autónoma de relações entre fotografias permitiria metadados de relação mais complexos, mas acrescentaria joins, policies e superfície de autorização sem necessidade demonstrada para a regra actual. Reavaliar apenas se surgirem relações muitos-para-muitos ou vários tipos de derivação de evidência.
+
+A decisão sobre o modelo SQL final deve ser validada na revisão técnica e nos testes de integridade antes de qualquer migração. Esta proposta não autoriza alterações à BD, Storage, RLS, código ou deployment.
