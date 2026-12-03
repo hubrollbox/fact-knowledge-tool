@@ -202,7 +202,11 @@ BEGIN
     RAISE EXCEPTION 'O objecto PDF não existe no bucket privado'
       USING ERRCODE='foreign_key_violation';
   END IF;
-  IF _file_sha256 IS NULL OR _file_sha256 !~ '^[0-9a-f]{64}
+  IF _file_sha256 IS NULL OR _file_sha256 !~ '^[0-9a-f]{64}$'
+    OR _size_bytes IS NULL OR _size_bytes NOT BETWEEN 1 AND 20971520
+    OR _generator_version IS DISTINCT FROM 'inspect-audit-pdf-v1' THEN
+    RAISE EXCEPTION 'Metadados do relatório inválidos' USING ERRCODE='22023';
+  END IF;
   IF encode(extensions.digest(convert_to(_submission.snapshot::text,'UTF8'),'sha256'),'hex')
     IS DISTINCT FROM _submission.snapshot_hash THEN
     RAISE EXCEPTION 'O hash do snapshot não corresponde ao conteúdo persistido'
