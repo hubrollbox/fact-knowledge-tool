@@ -1,6 +1,6 @@
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Boxes, FolderKanban, ShieldCheck, Network, FileText, Dog, HardHat, ClipboardCheck, ClipboardSearch } from 'lucide-react';
+import { ArrowRight, Boxes, FolderKanban, ShieldCheck, Network, FileText, Dog, HardHat, ClipboardCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Footer } from '@/components/layout/Footer';
 
@@ -69,7 +69,7 @@ const modules = [
     status: 'Em preparação',
     description: 'Prepara a organização de processos e vistorias técnicas imobiliárias, ligando observações, evidências, medições e relatórios.',
     problem: 'Procura manter o contexto entre o que é observado no imóvel, a evidência recolhida e a análise técnica.',
-    icon: ClipboardSearch,
+    icon: FileText,
     themeClass: 'fkt-perito-theme',
     href: '/modulos/perito',
   },
