@@ -106,7 +106,7 @@ export default function ConfiguracaoInicial() {
           )}
 
           <div className="grid gap-3 sm:grid-cols-2">
-            {modulos.filter(m => !m.emPreparacao).map(item => (
+            {modulos.filter(m => m.activationStatus === 'enabled').map(item => (
               <button key={item.slug} type="button" onClick={() => setModuloEscolhido(item.slug)} className={`rounded-lg border p-4 text-left transition-colors ${modulo === item.slug ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border hover:border-primary/50'}`} aria-pressed={modulo === item.slug}>
                 <div className="flex items-center gap-3">
                   <ModuloIcon name={item.icone} className="h-6 w-6 text-primary" />
