@@ -26,7 +26,7 @@ export function useMeasurements(workspaceId: string | undefined, obraId: string 
     enabled: Boolean(workspaceId && obraId && user),
     queryFn: async () => {
       if (!workspaceId || !obraId) throw new Error('Obra não disponível.');
-      const [versions, contractLines, measurements, measurementLines, executions, executionLines, profiles, approvers, events, references, visits, occurrences, documents] = await Promise.all([
+      const [versions, contractLines, measurements, measurementLines, executions, executionLines, profiles, approvers, events, executionEvents, references, visits, occurrences, documents] = await Promise.all([
         allRows((a,b) => supabase.from('obras_orcamento_versoes').select('*').eq('workspace_id', workspaceId).eq('obra_id', obraId).order('id').range(a,b)),
         allRows((a,b) => supabase.from('obras_orcamento_linhas').select('*').eq('workspace_id', workspaceId).eq('obra_id', obraId).order('ordem').order('id').range(a,b)),
         allRows((a,b) => supabase.from('obras_medicoes').select('*').eq('workspace_id', workspaceId).eq('obra_id', obraId).order('periodo_inicio', { ascending: false }).order('id').range(a,b)),
@@ -36,12 +36,13 @@ export function useMeasurements(workspaceId: string | undefined, obraId: string 
         allRows((a,b) => supabase.from('obras_perfis_profissionais').select('*').eq('workspace_id', workspaceId).eq('obra_id', obraId).order('id').range(a,b)),
         allRows((a,b) => supabase.from('obras_orcamento_aprovadores').select('*').eq('workspace_id', workspaceId).eq('obra_id', obraId).order('user_id').range(a,b)),
         allRows((a,b) => supabase.from('obras_medicao_eventos').select('*').eq('workspace_id', workspaceId).eq('obra_id', obraId).order('ocorrido_em').order('id').range(a,b)),
+        allRows((a,b) => supabase.from('obras_execucao_eventos').select('*').eq('workspace_id', workspaceId).eq('obra_id', obraId).order('ocorrido_em').order('id').range(a,b)),
         allRows((a,b) => supabase.from('obras_medicao_referencias').select('*').eq('workspace_id', workspaceId).eq('obra_id', obraId).order('id').range(a,b)),
         allRows((a,b) => supabase.from('obras_visitas').select('*').eq('workspace_id', workspaceId).eq('obra_id', obraId).order('id').range(a,b)),
         allRows((a,b) => supabase.from('obras_ocorrencias').select('*').eq('workspace_id', workspaceId).eq('obra_id', obraId).order('id').range(a,b)),
         allRows((a,b) => supabase.from('obras_documento_versoes').select('*').eq('workspace_id', workspaceId).eq('obra_id', obraId).order('id').range(a,b)),
       ]);
-      return { versions, contractLines, measurements, measurementLines, executions, executionLines, profiles, approvers, events, references, visits, occurrences, documents };
+      return { versions, contractLines, measurements, measurementLines, executions, executionLines, profiles, approvers, events, executionEvents, references, visits, occurrences, documents };
     },
   });
 }
