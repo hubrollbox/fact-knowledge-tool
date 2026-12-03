@@ -370,3 +370,23 @@ Consequências para implementação:
 - manter a proibição de criação sem acção atribuída, mesmo que o utilizador tenha uma conta FKT e acesso Campo activo.
 
 Esta decisão funcional não aprova, por si só, a migração, a implementação das RPCs, alterações de RLS/Storage, activação de offline ou deployment. Esses passos continuam sujeitos à sequência de segurança e validação definida neste documento.
+
+
+## 14. Decisão funcional aprovada — associação de fotografias
+
+**Aprovado pelo utilizador em 03-12-2026.** Cada fotografia anexada pelo utilizador Campo tem exactamente um registo de origem:
+
+1. Fotografia de visita: fica ligada à visita.
+2. Fotografia de ocorrência: fica ligada à ocorrência.
+3. Quando uma ocorrência está associada a uma visita, as fotografias da ocorrência continuam ligadas à ocorrência; não são duplicadas automaticamente na visita.
+4. Cada visita e cada ocorrência podem ter várias fotografias.
+5. Não são permitidas fotografias soltas directamente associadas à acção, sem visita ou ocorrência.
+
+Consequências para implementação:
+- respeitar a integridade já prevista em `obras_fotos`: cada fotografia referencia uma visita ou uma ocorrência, nunca ambas nem nenhuma;
+- a autorização de upload valida a acção atribuída e o registo de destino (visita/ocorrência), incluindo obra e workspace;
+- a ligação opcional ocorrência-visita fornece contexto sem duplicar ficheiros, metadados ou eventos;
+- a UI deve iniciar o anexo a partir da visita ou ocorrência correspondente e apresentar claramente esse destino;
+- upload e criação de metadados continuam sujeitos a confirmação conjunta; não apresentar sucesso se uma das operações falhar.
+
+Esta decisão funcional não aprova a implementação do upload, alterações de Storage/RLS, migrações ou deployment.
