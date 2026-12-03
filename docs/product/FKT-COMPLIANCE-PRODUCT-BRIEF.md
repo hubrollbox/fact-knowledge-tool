@@ -235,3 +235,34 @@ Antes de incorporar qualquer conteúdo no catálogo, confirmar a versão consoli
 - Que limites de armazenamento e número de actividades justificam os planos comerciais?
 
 Estas decisões devem ser fechadas com auditoria técnica e entrevistas; não devem ser inventadas para acelerar o DDL.
+
+
+## 13. Auditoria inicial do repositório — 03/12/2026
+
+Auditoria documental e de leitura do código em `main`; não foram feitas alterações funcionais nem migrações.
+
+### Estado observado
+- O catálogo em `src/data/modulos.ts` não contém FKT Compliance.
+- O tipo `ModuloSlug` em `src/types/modulos.ts` não inclui `compliance`.
+- `src/App.tsx` não contém rotas nem páginas Compliance.
+- `ProtectedRoute` exige o módulo activo no workspace; a rota futura terá de respeitar este contrato.
+- `ModuleSelector` obtém os módulos do catálogo e impede selecção dos módulos marcados `emPreparacao`; a grelha actual está dimensionada para cinco colunas em ecrãs XL.
+- `GlobalAdminConsole.tsx` contém um fluxo específico de activação global para Perito, mas não existe ainda fluxo de activação de Compliance.
+- A migração `20261201103000_restrict_prepared_module_activation.sql` restringe a activação comum e não inclui Compliance na lista de módulos de demonstração.
+- O Core já tem `core_tasks` com workspace_id e referência opcional a um registo de módulo; existe também arquivo documental específico de Works. Isto não prova a existência de um serviço documental transversal adequado a Compliance.
+- A arquitectura actual tem mecanismos distintos por módulo para documentos, Storage, auditoria e permissões. A reutilização deve ser decidida após auditoria dos contratos, não presumida.
+
+### Consequências para implementação
+1. Não adicionar já `compliance` à lista de slugs permitidos para activação normal.
+2. A activação deve seguir o padrão de Administração Global usado em Perito, com RPC exclusiva, registo de auditoria, idempotência e testes de autorização.
+3. Antes do DDL, identificar o mecanismo Core correcto para anexos, tarefas e auditoria; se não existir contrato transversal suficiente, especificar o mínimo necessário sem acoplar o módulo a tabelas Works/Lex/Inspect.
+4. A primeira alteração de código deve ser apenas a preparação do catálogo e dos contratos de módulo, após aprovação da arquitectura e da política de activação.
+5. Não criar rotas navegáveis nem permitir utilização de utilizadores finais enquanto o módulo estiver em preparação e inactivo.
+
+### Próxima sequência F0
+- Auditar as migrações e políticas actuais de activação de módulos e a RPC global de Perito.
+- Auditar o contrato real de Storage, documentos, auditoria e tarefas.
+- Fechar o dicionário RGPD e os campos de exportação com fontes oficiais.
+- Só depois preparar o modelo relacional e os testes pgTAP.
+
+A auditoria é parcial: ainda não demonstra a totalidade das políticas remotas, dos dados de produção ou do comportamento autenticado no browser.
