@@ -105,4 +105,36 @@ Implementação preparada na migração `20261202180000_fkt_inspect_submission_m
 - a RPC valida `auth.uid()` e `private.inspect_is_audit_workspace_manager(audit_id)` no servidor;
 - os testes pgTAP cobrem owner e admin sem atribuição: leitura integral negada e consulta de metadados permitida.
 
-A alteração está numa branch/PR para revisão. **Não foi aplicada à Supabase remota.** Os testes locais/CI ainda têm de ser executados antes de considerar a lacuna fechada.
+A alteração foi integrada pela PR #421 em `main` (commit `15cbcac91c87db3d5321b7564c721a0adb95636f`). CI e Supabase Database Tests locais passaram, incluindo os nove novos testes pgTAP. **A migração continua por aplicar à Supabase remota**; o catálogo remoto ainda mostra os três helpers sem `search_path = ''`. Não houve escrita remota.
+
+
+## 8. Actualização de segurança — 03/12/2026
+
+### Hardening e regressão
+
+- PR #421 integrada: normaliza para `search_path = ''` os três helpers privados identificados na secção 2. A migração está no repositório, mas não foi aplicada remotamente.
+- PR #422 integrada no commit `9d6644b26b15ccbd74e9777c8402dfb1365abec1`: acrescenta dez verificações pgTAP transversais para RLS, grants, policies, EXECUTE anon, search_path dos `SECURITY DEFINER`, schema privado e Storage.
+- CI e Supabase Database Tests da PR #422 passaram, incluindo reconstrução integral das migrações e pgTAP.
+
+### Catálogo remoto e Security Advisor
+
+- Foram contadas 73 funções `public/private.inspect_*` SECURITY DEFINER: 70 com `search_path = ''` e três sem essa configuração. As três são exactamente os helpers tratados pela PR #421, ainda não aplicada remotamente.
+- Nenhuma função Inspect consultada concede EXECUTE a `anon`.
+- O Security Advisor reporta 22 funções SECURITY DEFINER executáveis por `authenticated` em todo o projecto; 16 pertencem ao Inspect. A revisão dos 16 corpos confirmou verificações de identidade e autorização, directamente ou por delegação em helpers privados. Não se revogou EXECUTE em lote: são RPCs legítimas da aplicação e as revogações indiscriminadas quebrariam fluxos.
+- O Advisor assinala também a protecção contra passwords comprometidas desactivada em Auth. É uma configuração global do projecto, fora do âmbito específico desta revisão RLS.
+
+### Evidências de auditoria
+
+- A policy da tabela `inspect_audit_evidence` permite a owner/admin da organização consultar metadados, ou a utilizadores com atribuição activa consultar metadados.
+- A policy Storage `inspect_evidencias_read_linked` exige atribuição activa auditor/reviewer/observer para ler os bytes. Owner/admin sem atribuição não obtêm acesso aos ficheiros.
+- Não existe policy de escrita directa autenticada no bucket; o upload é encaminhado pela Edge Function com preflight e registo autenticado.
+
+### Pendências
+
+1. Confirmar no Dashboard/API settings que o schema `private` não consta de Exposed schemas; esta configuração não é visível através do catálogo SQL nem da informação de projecto disponibilizada.
+2. Aplicar a migração #421 à Supabase remota apenas após autorização explícita e janela de publicação.
+3. Completar testes com JWTs reais para auditor, reviewer, observer, utilizador sem atribuição e utilizador externo, incluindo upload/download e revogação.
+4. Continuar a revisão semântica integral das policies RLS por tabela/operação e isolamento entre organizações/estabelecimentos.
+5. Decidir separadamente se activar a protecção Auth contra passwords comprometidas.
+
+**Estado:** hardening e testes de regressão integrados no repositório; três funções remotas ainda aguardam a migração #421. Não foi feita qualquer escrita na Supabase remota.
