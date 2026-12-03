@@ -6,36 +6,38 @@
 
 ## 1. Princípios de desenho
 
-1. O workspace é a fronteira de isolamento de todos os registos operacionais de uma organização.
-2. As fontes e versões normativas são conteúdo de referência global, separado dos dados privados de cada workspace.
-3. Uma fonte, requisito ou interpretação só pode ser apresentado como validado quando existir estado, versão, autor/revisor e data de validação documentados.
-4. A avaliação é humana. O sistema guarda a decisão e o fundamento; não decide aplicabilidade, licitude, conformidade ou notificação.
-5. A ausência de evidência nunca equivale a conformidade.
-6. As alterações a avaliações, decisões e emissões relevantes são aditivas e rastreáveis. Não se sobrescreve silenciosamente o histórico.
-7. Nenhum dado pessoal real de titulares deve ser necessário para manter o inventário de tratamentos. O módulo regista categorias e operações, não cópias de processos de titulares.
-8. O MVP não implementa portal multi-cliente de consultoras nem integra evidências de outros módulos.
+1. O workspace é a fronteira de isolamento dos registos operacionais da organização.
+2. O módulo reutiliza a identidade, o workspace, os membros e os papéis do FKT Core; não cria contas, workspaces ou autenticação paralelos.
+3. As fontes, versões normativas, obrigações e requisitos de referência são conteúdo global, separado dos dados privados de cada workspace.
+4. Uma fonte, obrigação, requisito ou interpretação só pode ser apresentado como validado quando existir estado, versão, autor/revisor e data de validação documentados.
+5. A avaliação é humana. O sistema guarda a decisão e o fundamento; não decide aplicabilidade, licitude, conformidade ou notificação.
+6. A ausência de evidência nunca equivale a conformidade.
+7. As alterações a avaliações, decisões e emissões relevantes são aditivas e rastreáveis. Não se sobrescreve silenciosamente o histórico.
+8. Nenhum dado pessoal real de titulares deve ser necessário para manter o inventário de tratamentos. O módulo regista categorias e operações, não cópias de processos de titulares.
+9. O primeiro MVP não implementa portal multi-cliente de consultoras nem integra evidências originadas noutros módulos. A futura partilha de evidências depende de um contrato comum do Core e de autorização explícita na origem.
 
 ## 2. Modelo lógico proposto
 
-Os nomes são identificadores de desenho; a aprovação final depende da revisão do ERD, do Core e dos testes.
+Os nomes são identificadores de desenho; a aprovação final depende da revisão do ERD, do Core e dos testes. O modelo distingue o catálogo normativo global dos registos privados de cada workspace.
 
 ### 2.1 Dados de cada workspace
 
 | Entidade proposta | Conteúdo e responsabilidade |
 |---|---|
-| `compliance_profiles` | Identidade da organização, papel no tratamento, contactos institucionais, representante e contacto do EPD quando aplicável. Um perfil por workspace, sujeito a validação. |
+| `compliance_profiles` | Contexto institucional da organização e papel no tratamento, contactos institucionais, representante e contacto do EPD quando aplicável. A cardinalidade por workspace permanece por decidir; não assumir já uma relação 1:1. |
 | `compliance_treatments` | Registo de cada actividade de tratamento: designação, finalidade, categorias de titulares e dados, destinatários, transferências, conservação e descrição geral das medidas de segurança. |
 | `compliance_treatment_revisions` | Snapshot imutável de cada versão do registo de tratamento, com autor, data e motivo da alteração. |
 | `compliance_controls` | Medidas e práticas definidas pela organização, com responsável e estado operacional. Não confundir com texto legal. |
-| `compliance_assessments` | Avaliação humana de requisito/controlo, com versão normativa considerada, âmbito, avaliador, data e fundamento. |
-| `compliance_evidence` | Metadados de documentos/registos de suporte, ligação ao controlo ou avaliação, autoria, data, tipo e caminho privado no Storage. |
+| `compliance_requirement_controls` | Relação entre uma versão de requisito do catálogo global e um controlo do workspace. Permite vários controlos por requisito e reutilização de um controlo em vários requisitos, sem copiar o texto normativo. |
+| `compliance_assessments` | Avaliação humana de uma relação requisito–controlo, com referência à versão exacta do requisito, âmbito, avaliador, data e fundamento. |
+| `compliance_evidence` | Metadados de documentos/registos de suporte, ligação ao controlo ou avaliação, autoria, data, tipo e referência privada ao objecto. O contrato de Storage e autorização tem de ser validado antes do DDL. |
 | `compliance_gaps` | Lacuna identificada numa avaliação, com descrição e prioridade fundamentada. |
 | `compliance_actions` | Acção de tratamento da lacuna, responsável, prazo, estado e evidência de resolução. |
 | `compliance_action_events` | Histórico append-only de atribuições, alterações de estado, conclusão e verificação. |
 | `compliance_assessment_events` | Histórico append-only das decisões e alterações de avaliação, incluindo valores anteriores e novos, autor, data e motivo. |
 | `compliance_exports` | Registo da exportação emitida: âmbito, data, autor, versão dos registos/fontes incluídos, checksum e referência ao objecto privado. |
 
-Não criar já uma tabela de incidentes, pedidos de titulares ou AIPD: estão fora da primeira fatia funcional definida no Product Brief.
+Não incluir incidentes, pedidos de titulares ou AIPD na primeira fatia funcional do MVP. O Product Brief coloca estes fluxos numa fase posterior (F4); a issue #433 deve usar a mesma delimitação.
 
 ### 2.2 Catálogo normativo global
 
@@ -43,10 +45,23 @@ Não criar já uma tabela de incidentes, pedidos de titulares ou AIPD: estão fo
 |---|---|
 | `compliance_normative_sources` | Identificação da fonte oficial: instrumento, autoridade, jurisdição e URL oficial. |
 | `compliance_source_versions` | Versão temporal da fonte, datas de publicação/entrada em vigor/cessação quando confirmadas, identificador oficial e estado de revisão. |
-| `compliance_requirements` | Requisito operacional ligado a artigo/alínea e fonte; distingue texto legal, orientação, interpretação profissional e política interna. |
+| `compliance_obligations` | Obrigação/dever identificado na fonte e versão exactas, com referência ao artigo/alínea e classificação da natureza da fonte. |
+| `compliance_requirements` | Formulação operacional e verificável que traduz uma obrigação; distingue texto legal, orientação, interpretação profissional e política interna. |
 | `compliance_requirement_versions` | Texto e âmbito temporal de cada versão do requisito, com estado draft/reviewed/retired e registo da revisão competente. |
 
 O catálogo global não recebe conteúdo jurídico inferido automaticamente. A publicação deve ser uma operação controlada pelo Administrador Global, com revisão profissional identificada. Os workspaces apenas consultam versões publicadas; não alteram a biblioteca global.
+
+### 2.3 Relações conceptuais obrigatórias
+
+A cadeia de referência é:
+
+`fonte normativa → versão da fonte → obrigação → requisito versionado`
+
+A cadeia operacional de cada workspace é:
+
+`requisito versionado → relação requisito–controlo → evidência → avaliação/gap → decisão → acção → verificação → histórico`
+
+Uma obrigação pode originar vários requisitos; um requisito pode ser suportado por vários controlos; um controlo pode contribuir para vários requisitos e ter várias evidências. As relações entre catálogo global e dados privados devem ser explícitas, versionadas e protegidas por workspace. A cardinalidade física e as chaves exactas serão fechadas no ERD antes do DDL.
 
 ## 3. Registo de actividades de tratamento — campos a cobrir
 
@@ -86,13 +101,14 @@ A avaliação não pode ser marcada como conforme se a aplicabilidade estiver pe
 
 ## 5. Integridade e isolamento
 
-Todas as tabelas operacionais devem incluir `workspace_id`, mesmo quando a relação possa ser inferida. O desenho físico deverá:
+Todas as tabelas operacionais privadas devem incluir `workspace_id`, mesmo quando a relação possa ser inferida. O catálogo normativo global é a excepção e não deve receber `workspace_id`. O desenho físico deverá:
 
-- criar `UNIQUE (id, workspace_id)` nas entidades-pai;
-- usar FKs compostas `(parent_id, workspace_id)` nas entidades-filhas;
+- criar `UNIQUE (id, workspace_id)` nas entidades-pai privadas;
+- usar FKs compostas `(parent_id, workspace_id)` nas entidades-filhas privadas;
+- garantir que a relação requisito–controlo associa uma versão global publicada a um controlo do mesmo workspace;
 - impedir que uma evidência, avaliação, lacuna ou acção aponte para registos de outro workspace;
 - impedir alteração de `workspace_id` após criação;
-- activar RLS em todas as tabelas do schema exposto;
+- activar RLS em todas as tabelas expostas;
 - revogar privilégios por defeito e conceder apenas operações necessárias;
 - negar escrita directa nas tabelas de histórico e snapshots;
 - usar RPCs transaccionais específicas para transições sensíveis;
@@ -114,7 +130,8 @@ A tabela é proposta, não autorização concedida. O papel Core e o papel funci
 ## 6. Evidências, tarefas e histórico
 
 - `core_tasks` já é uma tabela transversal com workspace, prazo, prioridade, estado e referência opcional a registo de módulo. Pode ser reutilizada para tarefas simples, mas não substitui `compliance_actions` nem o histórico imutável das decisões.
-- Não foi demonstrado um serviço documental transversal com políticas adequadas a entidades Compliance. O MVP deve definir metadados próprios e Storage privado, com caminho validado contra workspace e registo.
+- Não foi demonstrado um serviço documental transversal com políticas adequadas a entidades Compliance. Antes de criar um serviço próprio do módulo, avaliar se o Core deve receber/estender um contrato comum de evidências utilizável pelos vários módulos. Não duplicar serviços Core sem essa decisão.
+- Até existir contrato comum aprovado, o desenho de evidências deve prever metadados do domínio Compliance e Storage privado, com caminho validado contra workspace e registo.
 - Não guardar URLs públicas ou URLs assinadas permanentes na BD.
 - A leitura do objecto deve revalidar autorização em cada pedido; conhecer o caminho não confere acesso.
 - A exportação deve ser reconstruível a partir de snapshots/versionamentos e guardar checksum, data e âmbito.
@@ -161,10 +178,11 @@ O texto oficial do artigo 30.º do RGPD identifica os elementos do registo de ac
 ## 10. Decisões ainda por fechar
 
 - Se owner/admin/editor têm o mesmo poder de avaliação ou se existe papel funcional próprio de responsável de privacidade.
-- Se o primeiro MVP permite múltiplos perfis de organização dentro do mesmo workspace ou apenas um.
+- Se o primeiro MVP permite um ou vários perfis/entidades jurídicas dentro do mesmo workspace; não fixar cardinalidade 1:1 antes desta decisão.
 - Quais os campos adicionais de contacto e representação a recolher, minimizando dados pessoais.
 - Política de retenção/arquivo/eliminação de evidências e exportações.
 - Se a primeira exportação será PDF, XLSX ou ambos; não escolher biblioteca/formatos antes de verificar a infraestrutura existente.
 - Quem fará a revisão profissional do catálogo e como será registada a competência/revisão.
+- O contrato comum de evidências do Core: reutilizar, estender ou criar o mínimo necessário, sem duplicação prematura.
 
 **Estado:** proposta de arquitectura para discussão técnica. Ainda não existe DDL, interface operacional, catálogo normativo validado, testes de domínio ou autorização de activação.
