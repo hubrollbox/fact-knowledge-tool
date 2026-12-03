@@ -107,7 +107,16 @@ async function renderReport(payload: Json): Promise<Uint8Array> {
     const words = cleanText(text).split(" ");
     const lines: string[] = [];
     let line = "";
-    for (const word of words) {
+    for (const originalWord of words) {
+      let word = originalWord;
+      while (font.widthOfTextAtSize(word, size) > maxWidth && word.length > 1) {
+        let split = 1;
+        while (split < word.length && font.widthOfTextAtSize(word.slice(0, split + 1), size) <= maxWidth) split += 1;
+        const chunk = word.slice(0, split);
+        if (line) { lines.push(line); line = ""; }
+        lines.push(chunk);
+        word = word.slice(split);
+      }
       const candidate = line ? line + " " + word : word;
       if (line && font.widthOfTextAtSize(candidate, size) > maxWidth) {
         lines.push(line);
@@ -318,6 +327,8 @@ Deno.serve(async (req: Request) => {
     let reportId = existing.data?.id as string | undefined;
     let bucket = existing.data?.bucket_id as string | undefined;
     let storagePath = existing.data?.storage_path as string | undefined;
+    let fileSha256 = existing.data?.file_sha256 as string | undefined;
+    const reused = Boolean(reportId && bucket && storagePath);
 
     if (!reportId || !bucket || !storagePath) {
       const pdf = await renderReport(payload as Json);
@@ -354,6 +365,7 @@ Deno.serve(async (req: Request) => {
             reportId = raced.data.id;
             bucket = raced.data.bucket_id;
             storagePath = raced.data.storage_path;
+            fileSha256 = raced.data.file_sha256;
           } else {
             return response({ error: "O relatório já está a ser emitido. Actualiza e tenta novamente." }, 409);
           }
@@ -365,6 +377,7 @@ Deno.serve(async (req: Request) => {
         reportId = registeredId as string;
         bucket = BUCKET;
         storagePath = path;
+        fileSha256 = digest;
       }
     }
 
@@ -376,7 +389,8 @@ Deno.serve(async (req: Request) => {
       report_id: reportId,
       submission_id: payload.submission_id,
       submission_number: payload.submission_number,
-      file_sha256: existing.data?.file_sha256 ?? null,
+      file_sha256: fileSha256 ?? null,
+      reused,
       download_url: signed.signedUrl,
       expires_in_seconds: 300,
     });
