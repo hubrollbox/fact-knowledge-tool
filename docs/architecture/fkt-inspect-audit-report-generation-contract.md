@@ -1,0 +1,114 @@
+# FKT Inspect — contrato de geração de relatórios PDF
+
+**Estado:** implementação proposta na PR de relatórios PDF; migração e Edge Function ainda não aplicadas na Supabase remota. Não anunciar como funcionalidade disponível até integração, aplicação controlada da migração, publicação da função e ensaio autenticado.
+
+## 1. Objectivo e unidade documental
+
+O relatório PDF é um artefacto documental de uma submissão concreta de auditoria. A unidade de origem é sempre `inspect_audit_submissions.id`, nunca o estado vivo da auditoria.
+
+- A submissão original gera o relatório da versão original.
+- Cada adenda gera, se solicitado, um novo relatório ligado à submissão dessa adenda.
+- O relatório anterior não é substituído nem reescrito.
+- A emissão do PDF não altera auditoria, resultados, medições, evidências, submissões ou adendas.
+- Uma nova versão do gerador pode emitir um novo artefacto, com versão própria, sem apagar o anterior.
+
+## 2. Conteúdo e fonte
+
+A geração recebe o snapshot através de `inspect_get_audit_submission_report_payload(uuid)`. A RPC:
+
+1. exige sessão autenticada;
+2. valida owner/admin ou atribuição activa à auditoria (auditor, reviewer ou observer);
+3. só permite auditorias submetidas/fechadas;
+4. recalcula SHA-256 no PostgreSQL e compara-o com `snapshot_hash`;
+5. devolve o snapshot exacto e os metadados da submissão.
+
+Para snapshots originais, o conteúdo está na raiz. Para snapshots de adenda, o conteúdo efectivo está em `effective_snapshot`; os metadados e itens da adenda permanecem na raiz.
+
+O gerador não consulta dados operacionais vivos para preencher o relatório. Isto evita que uma alteração posterior reescreva retrospectivamente o documento. O PDF v1 inclui:
+- título, âmbito e identificadores da auditoria/submissão;
+- número e tipo da submissão, data e hash SHA-256;
+- modelo de auditoria e versão disponíveis no snapshot;
+- identificação do operador que esteja efectivamente registada no snapshot;
+- critérios, secções, resultados, observações, justificações e referências;
+- medições e limites/regras registados no snapshot;
+- metadados das evidências;
+- esclarecimentos e, no caso de adenda, motivo global, submissão anterior e itens de alteração;
+- limites de interpretação e aviso de não certificação.
+
+### Limitações explícitas da versão 1
+
+- O snapshot actual não contém nome nem morada do estabelecimento; o relatório apresenta a referência UUID e declara a ausência desses dados, em vez de ir buscar valores actuais.
+- Os ficheiros de evidência não são incorporados no PDF; são listados apenas os metadados existentes no snapshot.
+- Não inclui NC/acções correctivas que não estejam no snapshot da submissão.
+- Não inclui assinatura electrónica, selo temporal qualificado, certificação ou parecer legal.
+- Não declara conformidade HACCP nem substitui operador alimentar, profissional competente ou autoridade.
+
+Estas limitações não devem ser ocultadas por copy comercial.
+
+## 3. Persistência e integridade
+
+A tabela `inspect_reports` regista:
+- organização, estabelecimento e auditoria;
+- FK composta para a submissão concreta;
+- bucket e caminho Storage;
+- SHA-256 do PDF, MIME e tamanho;
+- versão do gerador;
+- actor e instante de emissão.
+
+A unicidade `(submission_id, generator_version)` torna a geração idempotente por submissão/versão. Os registos são append-only: sem UPDATE/DELETE concedidos ao cliente e com trigger de imutabilidade.
+
+O bucket `inspect-relatorios` é privado. O cliente não recebe acesso directo ao objecto Storage. A Edge Function:
+1. autentica o utilizador;
+2. obtém o payload por RPC autenticada;
+3. reutiliza o artefacto existente ou gera o PDF no servidor;
+4. calcula SHA-256 do PDF;
+5. carrega o ficheiro no bucket privado;
+6. regista o artefacto pela RPC autenticada;
+7. volta a descarregar e verificar o hash do objecto antes de emitir URL assinada;
+8. devolve URL assinada com validade de cinco minutos.
+
+A cada pedido de geração/abertura, a autorização e o hash do snapshot são novamente verificados. Uma URL assinada já emitida permanece válida até expirar; não prometer revogação instantânea dessa URL.
+
+## 4. Autorização
+
+A interface inicial apresenta a cadeia e a acção de relatório a owner/admin, de acordo com o acesso actual à cadeia de metadados. O backend aceita owner/admin ou utilizador com atribuição activa à auditoria nos papéis auditor, reviewer ou observer.
+
+A autorização é validada na BD/RPC e na Edge Function, nunca apenas na interface. Não existe acesso anónimo nem bucket público. A leitura da tabela de relatórios é limitada a owner/admin e utilizadores com atribuição activa.
+
+## 5. Versão e apresentação
+
+- Versão inicial do gerador: `inspect-audit-pdf-v1`.
+- Formato: PDF A4, várias páginas, língua portuguesa.
+- Nome de download: `FKT-Inspect-auditoria-{número}.pdf`.
+- O PDF identifica claramente o número da submissão e, nas adendas, a submissão anterior.
+- Os textos longos devem quebrar entre linhas e páginas; não truncar observações ou justificações silenciosamente.
+- Os caracteres portugueses devem ser preservados.
+
+Uma alteração de estrutura, conteúdo ou paginação que mude o artefacto exige nova versão do gerador; não substituir um PDF emitido.
+
+## 6. Testes obrigatórios
+
+1. Só uma submissão submetida/fechada pode gerar relatório.
+2. Snapshot com hash divergente é recusado.
+3. Utilizador sem atribuição nem papel owner/admin não consegue obter payload nem URL.
+4. Auditoria A não permite aceder a relatório da organização B.
+5. O relatório fica ligado à submissão exacta, incluindo adendas.
+6. A geração repetida para a mesma submissão/versão reutiliza o mesmo artefacto.
+7. Não existem INSERT/UPDATE/DELETE directos de `authenticated` na tabela.
+8. O objecto Storage é privado e não pode ser descarregado sem URL assinada.
+9. O hash do ficheiro é verificado antes de devolver URL.
+10. Uma nova adenda não altera o PDF anterior.
+11. Snapshot v1 e v2 são renderizados sem consultar dados vivos.
+12. Testar caracteres portugueses, texto longo e paginação multi-página.
+13. Confirmar que notas internas e paths Storage nunca aparecem no PDF.
+
+## 7. Sequência de publicação
+
+1. Integrar a PR depois de CI aprovado.
+2. Aplicar a migração à Supabase única, apenas com autorização explícita.
+3. Publicar `generate-inspect-audit-report`.
+4. Validar com contas reais owner/admin e auditor/reviewer atribuídos, incluindo utilizador sem atribuição.
+5. Confirmar download, hash, privacidade do bucket e isolamento entre organizações.
+6. Só depois marcar o PDF como funcionalidade disponível.
+
+A presença do código no repositório, por si só, não prova que a migração ou Edge Function estejam aplicadas na Supabase remota.
