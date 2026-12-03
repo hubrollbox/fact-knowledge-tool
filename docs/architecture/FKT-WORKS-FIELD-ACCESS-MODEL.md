@@ -496,3 +496,77 @@ Não impor unicidade sobre `corrige_foto_id`: pode ser necessário anexar mais d
 Uma tabela autónoma de relações entre fotografias permitiria metadados de relação mais complexos, mas acrescentaria joins, policies e superfície de autorização sem necessidade demonstrada para a regra actual. Reavaliar apenas se surgirem relações muitos-para-muitos ou vários tipos de derivação de evidência.
 
 A decisão sobre o modelo SQL final deve ser validada na revisão técnica e nos testes de integridade antes de qualquer migração. Esta proposta não autoriza alterações à BD, Storage, RLS, código ou deployment.
+
+
+## 19. Política proposta — revogação, cache local e sessão
+
+**Estado: proposta de segurança; não aprovada como política final nem implementada.** Esta secção fecha o desenho necessário antes de activar Field offline. A primeira versão Field mantém-se online-first.
+
+### 19.1 Limite técnico essencial
+
+A revogação no servidor impede novas operações autorizadas, mas **não apaga remotamente dados já descarregados para um dispositivo que esteja offline**. Também não é correcto prometer eliminação imediata de cópias locais: o servidor só pode ordenar a limpeza quando o dispositivo voltar a comunicar.
+
+A auditoria identificou IndexedDB com operações, snapshots e blobs de fotografias sem encriptação ao nível da aplicação. Os índices por utilizador/workspace são isolamento lógico, não protecção criptográfica. Por isso, não activar consulta offline de fotografias ou contexto sensível Campo enquanto não existir uma política e implementação de protecção local adequadas.
+
+### 19.2 Comportamento obrigatório quando há revogação
+
+Quando o cliente recebe confirmação de revogação, ou uma RPC/Edge Function devolve falta de autorização:
+1. bloquear imediatamente a navegação e novas consultas Campo;
+2. invalidar o estado de autorização em memória e URLs assinados ainda não utilizados, quando tecnicamente possível;
+3. impedir novos uploads e submissões;
+4. marcar operações pendentes como `blocked_auth`, sem tentar sincronizar;
+5. limpar snapshots e blobs de fotografias Campo em cache;
+6. manter apenas o mínimo de metadados técnicos necessário para diagnóstico, sem conteúdo da captura;
+7. registar localmente que a limpeza ficou concluída ou pendente, para reconciliação.
+
+A UI não deve continuar a mostrar conteúdo em cache como se a autorização permanecesse válida. Se a revogação for detectada enquanto o dispositivo está offline, a aplicação não pode conhecê-la em tempo real; por isso, a versão inicial online-first exige validação no servidor antes de cada leitura protegida e não disponibiliza modo offline para esses dados.
+
+### 19.3 Logout, troca de conta e dispositivo partilhado
+
+- No logout, bloquear a interface privada e revogar o estado de sessão local antes de navegar para o ecrã público.
+- Limpar snapshots e blobs em cache pertencentes à sessão/utilizador, incluindo stores e referências derivadas.
+- Não apagar silenciosamente operações pendentes. Se existirem, bloquear e apresentar que há submissões por resolver; não as expor a outra conta.
+- Na troca de conta, nunca apresentar dados, fotografias ou operações da conta anterior à conta seguinte.
+- Uma operação pendente só pode ser retomada pela mesma identidade autenticada e após revalidação da autorização no servidor.
+- Se o dispositivo for partilhado, o produto deve assumir que logout é obrigatório no fim da utilização; não prometer protecção contra leitura forense do armazenamento do browser.
+
+### 19.4 Política para operações pendentes
+
+Uma operação local não é evidência submetida até o servidor confirmar a gravação. Deve manter estado técnico distinto do estado do domínio.
+
+- `pending_sync`: operação criada localmente, ainda não confirmada pelo servidor;
+- `blocked_auth`: autorização revogada/expirada ou impossível de validar; sem tentativa automática de envio;
+- `conflict`: o servidor rejeitou por conflito de estado ou integridade;
+- `synced`: confirmação inequívoca do servidor.
+
+Na revogação:
+- preservar a operação pendente sem a tornar acessível à nova sessão;
+- não a sincronizar automaticamente se o acesso for posteriormente reactivado; exigir nova validação e decisão explícita do Owner/Admin ou utilizador autorizado;
+- não permitir editar o payload original para contornar a autorização;
+- qualquer descarte definitivo deve ser uma acção explícita e auditável, sujeita à política de retenção aplicável.
+
+Como a implementação actual não oferece encriptação aplicacional do IndexedDB, a preservação de payloads pendentes em dispositivos partilhados tem risco residual. Esse risco reforça a decisão de não activar offline Campo na primeira versão.
+
+### 19.5 Testes de aceitação
+
+- revogação detectada durante uma sessão bloqueia imediatamente novas leituras e escritas;
+- utilizador revogado não obtém novas URLs assinadas nem consegue reutilizar endpoints de upload;
+- logout limpa snapshots/blobs da sessão e não deixa dados visíveis após login de outra conta;
+- troca de conta não expõe operações ou fotografias da conta anterior;
+- operação pendente fica bloqueada e não é apagada nem sincronizada silenciosamente;
+- reactivação de acesso não envia automaticamente operações anteriormente bloqueadas;
+- sessão expirada exige nova autenticação e revalidação de acesso;
+- revogação enquanto dispositivo está offline é descrita como não detectável até reconexão; a UI não apresenta cache protegida como autorização actual;
+- limpeza incompleta é detectável e repetível, sem declarar sucesso prematuro.
+
+### 19.6 Decisão de produto recomendada
+
+Para o primeiro piloto Campo Works:
+- manter captura online-first;
+- não disponibilizar cache offline de fotografias nem de contexto de obra;
+- não permitir submissões offline;
+- limpar snapshots e blobs no logout/troca de conta;
+- bloquear e preservar operações pendentes sem as expor a outra sessão;
+- só reabrir a discussão offline depois de implementar protecção local, reconciliação de revogação e testes de dispositivo partilhado.
+
+Esta recomendação reduz risco e evita transformar a fila offline existente numa fronteira de segurança que ela ainda não garante. Não autoriza alterações ao código, IndexedDB, autenticação, Storage, BD ou deployment.
