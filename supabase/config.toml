@@ -13,3 +13,9 @@ verify_jwt = true
 
 [functions.seed-fkt-demo-works]
 verify_jwt = true
+
+[functions.seed-fkt-demo-inspect]
+verify_jwt = true
+
+[functions.upload-inspect-record-evidence]
+verify_jwt = true
