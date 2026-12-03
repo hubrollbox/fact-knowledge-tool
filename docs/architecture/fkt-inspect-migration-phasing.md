@@ -1,6 +1,6 @@
 # FKT Inspect — plano de migrações físicas por fases
 
-**Estado:** Fases 1 a 5 integradas em `main` e aplicadas no Supabase remoto. A Fase 6 (primeira fatia de monitorização diária) está em revisão na PR #208; a migração ainda não foi integrada nem aplicada remotamente. Higienização, recepção/lotes, rastreabilidade e não conformidades continuam por implementar.  
+**Estado histórico das fases:** este documento foi actualizado fase a fase e contém notas que ficaram ultrapassadas por integrações posteriores. **Estado actualizado (02/12/2026):** prevalece o inventário [`fkt-inspect-implementation-reconciliation.md`](fkt-inspect-implementation-reconciliation.md), em especial a secção 11. A monitorização, higienização, recepção, lotes, rastreabilidade e a fundação de auditorias/resultados/evidências têm implementação confirmada; a reconciliação distingue o que está integrado no repositório, o que foi aplicado na Supabase remota e as lacunas funcionais ainda existentes. Não usar os estados antigos das secções seguintes como estado actual.
 **Data:** 28/11/2026  
 **Projecto Supabase:** `gllrqrqonwuacjxbtgnp` (único projecto FKT).
 
