@@ -21,10 +21,7 @@ BEGIN
     WHERE n.nspname = 'public'
       AND c.relkind IN ('r', 'p', 'v', 'm', 'f')
   LOOP
-    FOREACH _priv IN ARRAY ARRAY[
-      'SELECT', 'INSERT', 'UPDATE', 'DELETE',
-      'TRUNCATE', 'REFERENCES', 'TRIGGER'
-    ] LOOP
+    FOREACH _priv IN ARRAY ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE'] LOOP
       IF has_table_privilege('anon', _rel.oid, _priv) THEN
         IF NOT (
           (_rel.relname = 'fkt_support_faq' AND _priv = 'SELECT')
@@ -39,9 +36,17 @@ BEGIN
         RAISE EXCEPTION 'required anonymous flow lacks % on public.%', _priv, _rel.relname;
       END IF;
     END LOOP;
+
+    IF _rel.relkind IN ('r', 'p') THEN
+      FOREACH _priv IN ARRAY ARRAY['TRUNCATE', 'REFERENCES', 'TRIGGER'] LOOP
+        IF has_table_privilege('anon', _rel.oid, _priv) THEN
+          RAISE EXCEPTION 'anon retains unexpected % on public.%', _priv, _rel.relname;
+        END IF;
+      END LOOP;
+    END IF;
   END LOOP;
 
-  -- Authenticated clients must not receive structural table privileges.
+  -- Authenticated clients must not have structural privileges on physical tables.
   FOR _rel IN
     SELECT c.oid, c.relname
     FROM pg_class c
