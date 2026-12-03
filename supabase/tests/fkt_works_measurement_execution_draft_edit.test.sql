@@ -2,7 +2,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(15);
+SELECT plan(16);
 
 SELECT has_function('public','works_update_measurement_draft',
   ARRAY['uuid','uuid','uuid','date','date','date','text','jsonb','jsonb'],
