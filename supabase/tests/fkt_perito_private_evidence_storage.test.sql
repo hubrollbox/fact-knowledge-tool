@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT ok(
   EXISTS (SELECT 1 FROM storage.buckets WHERE id='fkt-perito-evidence' AND public=false),
@@ -38,8 +38,16 @@ SELECT ok(
   'Storage has dedicated INSERT and SELECT policies'
 );
 SELECT ok(
-  NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname ILIKE 'FKT Perito evidence%' AND cmd IN ('UPDATE','DELETE','ALL')),
-  'Storage has no update or delete policy for evidence'
+  NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname ILIKE 'FKT Perito evidence%' AND cmd IN ('UPDATE','ALL'))
+  AND EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='FKT Perito evidence cleanup' AND cmd='DELETE'),
+  'Storage has no update policy and has a dedicated cleanup-only delete policy'
+);
+SELECT ok(
+  (SELECT qual ILIKE '%workspace_can_write%' AND qual ILIKE '%perito_evidence%'
+   FROM pg_policies
+   WHERE schemaname='storage' AND tablename='objects'
+     AND policyname='FKT Perito evidence cleanup' AND cmd='DELETE'),
+  'Cleanup policy is scoped to writable workspaces and unregistered evidence objects'
 );
 SELECT ok(
   NOT has_table_privilege('authenticated','public.perito_evidence','INSERT')
