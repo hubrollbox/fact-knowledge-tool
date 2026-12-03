@@ -13,7 +13,7 @@ describe('Preços e utilização — FKT', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
 
     expect(screen.getByRole('heading', { name: /Um modelo claro para cada espaço de trabalho/i })).toBeInTheDocument();
-    expect(screen.getByText(/A subscrição é organizada por espaço de trabalho/i)).toBeInTheDocument();
+    expect(screen.getByText(/O FKT reúne módulos especializados numa única plataforma/i)).toBeInTheDocument();
     expect(screen.getByText(/Não publicamos valores indicativos como se fossem uma oferta comercial definitiva/i)).toBeInTheDocument();
     expect(screen.queryByText('29 €')).not.toBeInTheDocument();
     expect(screen.queryByText('79 €')).not.toBeInTheDocument();
