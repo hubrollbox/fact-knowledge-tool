@@ -214,3 +214,10 @@ A auditoria read-only de 03/12/2026 foi alargada a todas as tabelas e vistas do 
 Não fazer um `REVOKE ALL ON ALL TABLES IN SCHEMA public` indiscriminado: existem dois fluxos anónimos intencionais (FAQ publicada e submissão de pedido de piloto) e uma vista de credenciais que exige revisão própria. A correcção deve partir de uma matriz allowlist explícita, preservar apenas os grants públicos necessários, remover privilégios estruturais de papéis de cliente e acrescentar testes globais de regressão. A origem dos ACLs de cada objecto deve ser confirmada antes de gerar a migração.
 
 **Conclusão:** existe excesso de privilégios directos de tabela para `anon`, mas não foi demonstrada exposição de linhas privadas via RLS/PostgREST. A prioridade é reduzir a superfície de privilégios e impedir regressões, sem desactivar fluxos públicos legítimos.
+
+
+### Privilégios estruturais de authenticated e sequências
+
+A mesma contagem de grants mostrou que `authenticated` tem `TRUNCATE` em 54 tabelas e `REFERENCES`/`TRIGGER` em 55. Estes privilégios não são necessários para as operações normais do cliente e devem ser avaliados para remoção, preservando grants DML específicos e grants por coluna.
+
+Foi também encontrado `USAGE`, `SELECT` e `UPDATE` para `anon` na sequência `fkt_support_ticket_ref_seq`. A tabela `fkt_support_tickets` só concede INSERT/SELECT/UPDATE a `authenticated`, e a policy de criação exige `created_by = auth.uid()`; logo, o grant anónimo da sequência não corresponde ao fluxo de criação público observado. Confirmar dependências antes de o revogar.
