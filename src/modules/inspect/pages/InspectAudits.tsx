@@ -16,7 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
-import { ArrowLeft, ClipboardCheck, Loader2, Plus, RefreshCw, Paperclip, Download, FileText } from 'lucide-react';
+import { ArrowLeft, ClipboardCheck, Loader2, Plus, RefreshCw, Paperclip, Download, FileText, History } from 'lucide-react';
 
 const db = inspectDb as any;
 type Row = Record<string, any>;
@@ -56,6 +56,15 @@ function AuditWorkspace() {
   const [measurement, setMeasurement] = useState({resultId:'',name:'',value:'',unit:'',measuredAt:'',equipment:'',location:'',limit:'',reference:''});
   const [note, setNote] = useState('');
   const [evidenceFile, setEvidenceFile] = useState<File | null>(null);
+  const [amendmentReason, setAmendmentReason] = useState('');
+  const [amendmentKind, setAmendmentKind] = useState<'result_correction'|'clarification'|'additional_evidence'>('result_correction');
+  const [amendmentCriterionId, setAmendmentCriterionId] = useState('');
+  const [amendmentEvidenceId, setAmendmentEvidenceId] = useState('');
+  const [amendedStatus, setAmendedStatus] = useState('compliant');
+  const [amendedObservation, setAmendedObservation] = useState('');
+  const [amendedJustification, setAmendedJustification] = useState('');
+  const [amendmentText, setAmendmentText] = useState('');
+  const [amendmentItemReason, setAmendmentItemReason] = useState('');
 
   const orgQuery = useQuery({
     queryKey: ['inspect-audit-org-context', workspace?.id],
@@ -135,6 +144,15 @@ function AuditWorkspace() {
     enabled: !!auditId,
     queryFn: async () => { const {data,error}=await db.from('inspect_audit_internal_notes').select('*').eq('audit_id',auditId).order('created_at',{ascending:false}); if(error) throw error; return data as Row[]; },
   });
+  const submissionChainQuery = useQuery({
+    queryKey: ['inspect-audit-submission-chain',auditId],
+    enabled: !!auditId && canManage && !!audit && ['submitted','closed'].includes(audit.status),
+    queryFn: async () => {
+      const {data,error}=await db.rpc('inspect_get_audit_submission_chain_metadata',{_audit_id:auditId});
+      if(error) throw error;
+      return (data??[]) as Row[];
+    },
+  });
 
   const refresh = async () => {
     await Promise.all([
@@ -145,7 +163,7 @@ function AuditWorkspace() {
       queryClient.invalidateQueries({queryKey:['inspect-audit-assignments',auditId]}),
       queryClient.invalidateQueries({queryKey:['inspect-audit-measurements',auditId]}),
       queryClient.invalidateQueries({queryKey:['inspect-audit-notes',auditId]}),
-      queryClient.invalidateQueries({queryKey:['inspect-audit-evidence',auditId]}),
+      queryClient.invalidateQueries({queryKey:['inspect-audit-evidence',auditId]}),\n      queryClient.invalidateQueries({queryKey:['inspect-audit-submission-chain',auditId]}),
     ]);
   };
   const run = async (action:()=>Promise<void>, success='Registo guardado') => {
@@ -233,6 +251,61 @@ function AuditWorkspace() {
     if(error)throw error;
     setAssignmentUser('');
   },'Atribuição registada');
+  const submitAmendment = (event:FormEvent) => {
+    event.preventDefault();
+    void run(async()=>{
+      const chain=submissionChainQuery.data??[];
+      const latest=chain[chain.length-1];
+      if(!latest?.submission_id) throw new Error('Não existe uma submissão anterior consultável. Actualiza a cadeia.');
+      if(amendmentReason.trim().length<3) throw new Error('O motivo global deve ter pelo menos 3 caracteres.');
+      if(amendmentItemReason.trim().length<3) throw new Error('Cada item exige um motivo com pelo menos 3 caracteres.');
+      let item:Row;
+      if(amendmentKind==='result_correction') {
+        if(!amendmentCriterionId) throw new Error('Selecciona o critério a corrigir.');
+        if(['not_applicable','not_verified'].includes(amendedStatus)&&amendedJustification.trim().length<3) throw new Error('Este estado exige justificação.');
+        item={
+          item_kind:'result_correction',
+          criterion_id:amendmentCriterionId,
+          amended_value:{
+            status:amendedStatus,
+            observation:amendedObservation.trim()||null,
+            justification:amendedJustification.trim()||null,
+          },
+          reason:amendmentItemReason.trim(),
+        };
+      } else if(amendmentKind==='clarification') {
+        if(amendmentText.trim().length<3) throw new Error('O esclarecimento deve ter pelo menos 3 caracteres.');
+        item={
+          item_kind:'clarification',
+          ...(amendmentCriterionId?{criterion_id:amendmentCriterionId}:{}),
+          amended_value:{text:amendmentText.trim()},
+          reason:amendmentItemReason.trim(),
+        };
+      } else {
+        if(!amendmentEvidenceId) throw new Error('Selecciona uma evidência já associada à auditoria.');
+        item={
+          item_kind:'additional_evidence',
+          evidence_id:amendmentEvidenceId,
+          amended_value:{},
+          reason:amendmentItemReason.trim(),
+        };
+      }
+      const {error}=await db.rpc('inspect_amend_audit_submission',{
+        _audit_id:auditId,
+        _expected_previous_submission_id:latest.submission_id,
+        _reason:amendmentReason.trim(),
+        _items:[item],
+      });
+      if(error) throw error;
+      setAmendmentReason('');
+      setAmendmentItemReason('');
+      setAmendmentText('');
+      setAmendedObservation('');
+      setAmendedJustification('');
+      setAmendmentEvidenceId('');
+      setAmendmentCriterionId('');
+    },'Adenda imutável emitida');
+  };
   const addMeasurement = (event:FormEvent) => { event.preventDefault(); void run(async()=>{
     const result=(resultsQuery.data??[]).find((r:Row)=>r.id===measurement.resultId);
     if(!result)throw new Error('Selecciona um resultado da auditoria.');
@@ -333,6 +406,35 @@ function AuditWorkspace() {
       <div className="flex flex-wrap gap-2">{audit.status==='draft'&&isAuditor&&<Button disabled={busy} onClick={()=>transition('in_progress')}>Iniciar execução</Button>}{canEdit&&<Button disabled={busy||hasPendingResults||criteria.some((c:Row)=>c.is_mandatory&&!results.some((r:Row)=>r.criterion_id===c.id))} onClick={()=>transition('in_review')}>Enviar para revisão</Button>}{audit.status==='approved'&&canManage&&<Button disabled={busy} onClick={submitAudit}>Emitir submissão imutável</Button>}{audit.status==='in_review'&&isReviewer&&<><Button disabled={busy} onClick={()=>transition('approved')}>Aprovar</Button><Button variant="outline" disabled={busy||reason.trim().length<3} onClick={()=>transition('changes_requested')}>Devolver para alterações</Button></>}{canManage&&!['submitted','closed','cancelled'].includes(audit.status)&&<Button variant="destructive" disabled={busy||reason.trim().length<3} onClick={()=>transition('cancelled')}>Cancelar auditoria</Button>}</div>
       {((audit.status==='in_review'&&isReviewer)||canManage)&&<div className="space-y-1"><Label>Motivo da decisão / cancelamento (obrigatório para devolver ou cancelar)</Label><Input value={reason} onChange={e=>setReason(e.target.value)} minLength={3}/></div>}
     </CardContent></Card>
+    {canManage&&['submitted','closed'].includes(audit.status)&&<Card>
+      <CardHeader><CardTitle className="flex items-center gap-2"><History className="h-5 w-5"/>Histórico de submissões e adendas</CardTitle></CardHeader>
+      <CardContent className="space-y-4">
+        {submissionChainQuery.isLoading?<Loader2 className="h-5 w-5 animate-spin"/>:submissionChainQuery.isError?<p className="text-sm text-destructive">Não foi possível consultar a cadeia. Confirma as permissões e tenta novamente.</p>:
+          (submissionChainQuery.data??[]).length===0?<p className="text-sm text-muted-foreground">Ainda não existe uma submissão emitida.</p>:
+          <ol className="space-y-2">{(submissionChainQuery.data??[]).map((submission:Row)=><li key={submission.submission_id} className="rounded-md border p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-medium">Submissão n.º {submission.submission_number} · {submission.submission_kind==='amendment'?'Adenda':'Original'}</p><Badge variant="secondary">{submission.audit_status==='closed'?'Fechada':submission.audit_status==='submitted'?'Submetida':submission.audit_status}</Badge></div>
+            <p className="mt-1 text-xs text-muted-foreground">{new Date(submission.submitted_at).toLocaleString('pt-PT')} · Responsável: {submission.submitted_by}</p>
+            {submission.previous_submission_id&&<p className="mt-1 text-xs text-muted-foreground">Predecessora: {submission.previous_submission_id}</p>}
+            {submission.amendment_reason&&<p className="mt-2 whitespace-pre-wrap text-sm">Motivo: {submission.amendment_reason}</p>}
+          </li>)}</ol>}
+        <p className="text-xs text-muted-foreground">São apresentados apenas metadados. O conteúdo e os hashes dos snapshots não são expostos por esta consulta.</p>
+        {['submitted','closed'].includes(audit.status)&&<form onSubmit={submitAmendment} className="space-y-3 rounded-md border p-3">
+          <div><h3 className="font-medium">Emitir nova adenda</h3><p className="text-xs text-muted-foreground">A submissão anterior permanece intacta. A nova adenda fica ligada à versão mais recente da cadeia.</p></div>
+          <div className="space-y-1"><Label>Motivo global da adenda</Label><Textarea value={amendmentReason} onChange={e=>setAmendmentReason(e.target.value)} minLength={3} maxLength={2000} required/></div>
+          <div className="space-y-1"><Label>Tipo de adenda</Label><Select value={amendmentKind} onValueChange={v=>setAmendmentKind(v as typeof amendmentKind)}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent><SelectItem value="result_correction">Correcção de resultado</SelectItem><SelectItem value="clarification">Esclarecimento</SelectItem><SelectItem value="additional_evidence">Evidência adicional</SelectItem></SelectContent></Select></div>
+          {amendmentKind!=='additional_evidence'&&<div className="space-y-1"><Label>Critério (opcional apenas para esclarecimento)</Label><Select value={amendmentCriterionId} onValueChange={setAmendmentCriterionId}><SelectTrigger><SelectValue placeholder="Seleccionar critério"/></SelectTrigger><SelectContent>{criteria.map((criterion:Row)=><SelectItem key={criterion.id} value={criterion.id}>{criterion.code} · {criterion.title}</SelectItem>)}</SelectContent></Select></div>}
+          {amendmentKind==='result_correction'&&<>
+            <div className="space-y-1"><Label>Novo resultado</Label><Select value={amendedStatus} onValueChange={setAmendedStatus}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent><SelectItem value="compliant">Conforme</SelectItem><SelectItem value="non_compliant">Não conforme</SelectItem><SelectItem value="not_applicable">Não aplicável</SelectItem><SelectItem value="not_verified">Não verificado</SelectItem></SelectContent></Select></div>
+            <div className="space-y-1"><Label>Observação corrigida</Label><Textarea value={amendedObservation} onChange={e=>setAmendedObservation(e.target.value)} maxLength={10000}/></div>
+            <div className="space-y-1"><Label>Justificação</Label><Textarea value={amendedJustification} onChange={e=>setAmendedJustification(e.target.value)} maxLength={2000}/></div>
+          </>}
+          {amendmentKind==='clarification'&&<div className="space-y-1"><Label>Texto do esclarecimento</Label><Textarea value={amendmentText} onChange={e=>setAmendmentText(e.target.value)} minLength={3} maxLength={10000} required/></div>}
+          {amendmentKind==='additional_evidence'&&<div className="space-y-1"><Label>Evidência já anexada à auditoria</Label><Select value={amendmentEvidenceId} onValueChange={setAmendmentEvidenceId}><SelectTrigger><SelectValue placeholder="Seleccionar evidência"/></SelectTrigger><SelectContent>{(evidenceQuery.data??[]).map((e:Row)=><SelectItem key={e.id} value={e.id}>{e.original_name}</SelectItem>)}</SelectContent></Select></div>}
+          <div className="space-y-1"><Label>Motivo específico deste item</Label><Textarea value={amendmentItemReason} onChange={e=>setAmendmentItemReason(e.target.value)} minLength={3} maxLength={2000} required/></div>
+          <Button type="submit" disabled={busy||submissionChainQuery.isLoading||!submissionChainQuery.data?.length||amendmentReason.trim().length<3||amendmentItemReason.trim().length<3||(amendmentKind==='result_correction'&&!amendmentCriterionId)||(amendmentKind==='clarification'&&amendmentText.trim().length<3)||(amendmentKind==='additional_evidence'&&!amendmentEvidenceId)||(['not_applicable','not_verified'].includes(amendedStatus)&&amendmentKind==='result_correction'&&amendedJustification.trim().length<3)}>Emitir adenda imutável</Button>
+        </form>}
+      </CardContent>
+    </Card>}
     {canManage&&<Card><CardHeader><CardTitle>Atribuições</CardTitle></CardHeader><CardContent className="space-y-3"><div className="space-y-1"><Label>Membro do workspace</Label><Select value={assignmentUser} onValueChange={setAssignmentUser}><SelectTrigger><SelectValue placeholder="Seleccionar membro"/></SelectTrigger><SelectContent>{(membersQuery.data??[]).map((m:Row)=><SelectItem key={m.user_id} value={m.user_id}>{m.user_id} · {m.role}</SelectItem>)}</SelectContent></Select></div><div className="flex flex-wrap gap-2"><Button size="sm" disabled={busy||!assignmentUser} onClick={()=>assign('auditor')}>Atribuir auditor</Button><Button size="sm" variant="outline" disabled={busy||!assignmentUser} onClick={()=>assign('reviewer')}>Atribuir revisor</Button><Button size="sm" variant="outline" disabled={busy||!assignmentUser} onClick={()=>assign('observer')}>Atribuir observador</Button></div><div className="divide-y">{assignments.map((a:Row)=><p key={a.id} className="py-2 text-sm">{a.user_id} · {a.assignment_role} · {a.status}</p>)}</div></CardContent></Card>}
     <Card><CardHeader><CardTitle>Critérios de auditoria</CardTitle></CardHeader><CardContent className="space-y-4">
       {criteriaQuery.isLoading?<Loader2 className="h-5 w-5 animate-spin"/>:Object.entries(groups).map(([section,items])=><section key={section} className="space-y-3"><h2 className="font-semibold">{section}</h2>{items.map((criterion:Row)=>{const existing=results.find((r:Row)=>r.criterion_id===criterion.id);const value=editing[criterion.id]??{status:existing?.result_status??'not_verified',observation:existing?.observation??'',justification:existing?.justification??''};return <div key={criterion.id} className="space-y-2 rounded-md border p-3"><div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-medium">{criterion.code} · {criterion.title}{criterion.is_mandatory?' *':''}</p>{criterion.guidance&&<p className="mt-1 text-sm text-muted-foreground">{criterion.guidance}</p>}{criterion.reference_source&&<p className="mt-1 text-xs text-muted-foreground">Referência indicada: {criterion.reference_source} {criterion.reference_locator??''} {criterion.reference_version??''}</p>}</div>{existing&&<Badge variant={existing.result_status==='non_compliant'?'destructive':'secondary'}>{resultLabel[existing.result_status]}</Badge>}</div>
