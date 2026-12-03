@@ -26,7 +26,7 @@ function correspondePesquisa(animal: Animal, termo: string) {
 export function CanilDashboard() {
   const navigate = useNavigate();
   const { data: animais, isLoading: loadingA } = useAnimais();
-  const { data: animaisArquivados } = useAnimaisArquivados();
+  const { data: animaisArquivados, isLoading: loadingArquivados } = useAnimaisArquivados();
   const { data: reservas } = useReservasHoje();
   const { data: alertas } = useAlertasVacinas();
   const [pesquisa, setPesquisa] = useState('');
@@ -150,7 +150,7 @@ export function CanilDashboard() {
           </div>
         </div>
 
-        {loadingA ? (
+        {loadingA || loadingArquivados ? (
           <div className="flex items-center justify-center py-12">
             <QueryState loading skeletonRows={3}>{null}</QueryState>
           </div>
