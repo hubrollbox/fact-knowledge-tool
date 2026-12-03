@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import { filterKnowledgeFaqs, getPublicKnowledgeFaqs } from './supportFaq';
+
+const faqs = [
+  { id: '1', module: 'core', category: 'Permissões', question: 'Como altero permissões?', answer: 'Aceda ao workspace.', is_published: true },
+  { id: '2', module: 'works', category: 'Diário', question: 'Como registo uma visita?', answer: 'Abra o Diário de obra.', is_published: true },
+  { id: '3', module: 'dev', category: 'Legado', question: 'FAQ antiga', answer: 'Histórico Dev.', is_published: true },
+  { id: '4', module: 'core', category: 'Conta', question: 'FAQ em rascunho', answer: 'Não publicada.', is_published: false },
+];
+
+describe('support knowledge FAQ helpers', () => {
+  it('excludes unpublished and legacy Dev articles from the public knowledge base', () => {
+    expect(getPublicKnowledgeFaqs(faqs).map((faq) => faq.id)).toEqual(['1', '2']);
+  });
+
+  it('searches all terms across question, answer, category and module label', () => {
+    const results = filterKnowledgeFaqs(faqs, {
+      query: 'permissoes workspace',
+      moduleLabel: (module) => module === 'core' ? 'FKT Core' : module,
+    });
+
+    expect(results.map((faq) => faq.id)).toEqual(['1']);
+  });
+
+  it('matches Portuguese words without requiring diacritics to be typed', () => {
+    expect(filterKnowledgeFaqs(faqs, { query: 'registo visita' }).map((faq) => faq.id)).toEqual(['2']);
+  });
+
+  it('applies module and category filters together with the search', () => {
+    const results = filterKnowledgeFaqs(faqs, {
+      module: 'works',
+      category: 'Diário',
+      query: 'diario obra',
+    });
+
+    expect(results.map((faq) => faq.id)).toEqual(['2']);
+  });
+
+  it('requires every search term to match', () => {
+    expect(filterKnowledgeFaqs(faqs, { query: 'visita inexistente' })).toEqual([]);
+  });
+});

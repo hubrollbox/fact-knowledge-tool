@@ -6,6 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
+import { filterKnowledgeFaqs, getPublicKnowledgeFaqs } from '@/lib/supportFaq';
 
 type ModuleKey = 'core' | 'works' | 'lex' | 'vet' | 'dev' | 'inspect' | 'perito';
 type FAQ = {
@@ -28,6 +29,8 @@ const modules: { value: ModuleKey; label: string; description: string }[] = [
   { value: 'perito', label: 'FKT Perito', description: 'Âmbito previsto: processos de vistoria imobiliária, imóveis, observações, evidências, medições e relatórios técnicos.' },
   { value: 'inspect', label: 'FKT Inspect', description: 'Âmbito: gestão diária do HACCP em restauração, incluindo planos, controlos, higienização, receção, rastreabilidade e ações corretivas.' },
 ];
+
+const moduleName = (key: ModuleKey) => modules.find(item => item.value === key)?.label ?? key;
 
 const moduleStyles: Record<ModuleKey, string> = {
   core: 'border-slate-300 bg-muted/40',
@@ -59,7 +62,7 @@ export default function BaseConhecimento() {
       .then(({ data, error }: { data: FAQ[] | null; error: { message: string } | null }) => {
         if (!active) return;
         if (error) throw error;
-        setFaqs(data ?? []);
+        setFaqs(getPublicKnowledgeFaqs(data ?? []));
       })
       .catch((error: unknown) => {
         if (!active) return;
@@ -72,22 +75,18 @@ export default function BaseConhecimento() {
     return () => { active = false; };
   }, []);
 
-  const moduleName = (key: ModuleKey) => modules.find(item => item.value === key)?.label ?? key;
   const latestReview = useMemo(() => {
     const dates = faqs.map(faq => faq.reviewed_at).filter((value): value is string => !!value).map(value => new Date(value).getTime()).filter(Number.isFinite);
     return dates.length ? new Date(Math.max(...dates)) : null;
   }, [faqs]);
 
-  const moduleFaqs = useMemo(() => faqs.filter(faq => selectedModule === 'all' || faq.module === selectedModule), [faqs, selectedModule]);
+  const moduleFaqs = useMemo(() => filterKnowledgeFaqs(faqs, { module: selectedModule }), [faqs, selectedModule]);
   const categories = useMemo(() => Array.from(new Set(moduleFaqs.map(faq => faq.category))).sort((a, b) => a.localeCompare(b, 'pt-PT')), [moduleFaqs]);
-  const visibleFaqs = useMemo(() => {
-    const terms = query.trim().toLocaleLowerCase('pt-PT').split(/\s+/).filter(Boolean);
-    return moduleFaqs.filter(faq => {
-      const matchesCategory = selectedCategory === 'all' || faq.category === selectedCategory;
-      const haystack = (faq.question + ' ' + faq.answer + ' ' + faq.category + ' ' + moduleName(faq.module)).toLocaleLowerCase('pt-PT');
-      return matchesCategory && terms.every(term => haystack.includes(term));
-    });
-  }, [moduleFaqs, selectedCategory, query]);
+  const visibleFaqs = useMemo(() => filterKnowledgeFaqs(moduleFaqs, {
+    category: selectedCategory,
+    query,
+    moduleLabel: moduleName,
+  }), [moduleFaqs, selectedCategory, query]);
 
   const groupedFaqs = useMemo(() => {
     const groups = new Map<string, { module: ModuleKey; category: string; items: FAQ[] }>();
