@@ -384,3 +384,80 @@ Auditoria de leitura executada no projecto Supabase `gllrqrqonwuacjxbtgnp`. Não
 - [ ] Especificar a tabela/contrato de atribuição e revogação de avaliadores, com eventos append-only, e testar owner/admin/editor/viewer e não-membro com JWTs distintos.
 
 **Resultado:** a arquitectura conceptual F0 está aprovada. A auditoria F1 confirmou que é possível reutilizar helpers de workspace e que `core_tasks` tem privilégios de escrita, mas não isolamento por activação do módulo. A implementação de domínio e qualquer nova migração continuam bloqueadas pela reconciliação do ledger e pelas decisões físicas acima. Nenhuma operação remota foi executada.
+
+
+## 14. F1 — contrato de intervenientes por actividade (proposta)
+
+**Estado:** proposta de detalhamento F1; não é DDL aprovado nem validação jurídica. Esta secção complementa o ERD conceptual existente sem alterar as decisões F0.
+
+### 14.1 Princípio de identidade e isolamento
+
+Os intervenientes externos são registados no âmbito do workspace que mantém o inventário. Não existe deduplicação global entre workspaces: duas PME podem registar a mesma entidade externa em separado. Esta opção evita criar uma base global de contactos/organizações e reduz o risco de exposição cruzada.
+
+A entidade da própria PME não deve ser duplicada em `compliance_parties`: é representada pelo `compliance_profiles` do workspace. O papel da PME na actividade continua em `compliance_treatments.organisation_role`.
+
+### 14.2 Entidades propostas
+
+| Entidade | Responsabilidade | Cardinalidade |
+|---|---|---|
+| `compliance_parties` | Identidade mínima de uma contraparte externa, organização ou pessoa singular | Workspace 1:N |
+| `compliance_treatment_parties` | Relação da contraparte com uma actividade e papel nessa actividade | Tratamento N:M interveniente |
+| `compliance_treatment_designations` | Designações/contactos funcionais associados à actividade, quando necessários, incluindo EPD | Tratamento 1:N |
+
+Campos conceptuais de `compliance_parties`:
+- `id`, `workspace_id`;
+- `party_kind`: `organisation` ou `natural_person`;
+- `display_name`;
+- `country_code`;
+- identificador fiscal opcional, apenas quando necessário e confirmado;
+- contactos institucionais opcionais e estritamente necessários;
+- `created_at`, `updated_at`.
+
+Não usar NIF/NIPC como chave primária nem como identificador obrigatório. Não impor unicidade global. Uma eventual unicidade por workspace só deve ser aplicada depois de definir normalização, validação e tratamento de entidades sem número fiscal.
+
+Campos conceptuais de `compliance_treatment_parties`:
+- `id`, `workspace_id`, `treatment_id`, `party_id`;
+- `relationship_role`;
+- `scope_description`, quando necessário;
+- referência/tipo de contrato ou acordo, sem guardar documentos nesta tabela;
+- datas de início/fim da relação;
+- autoria e timestamps do servidor.
+
+Valores iniciais possíveis para `relationship_role`: `controller`, `joint_controller`, `processor`, `subprocessor`, `recipient`, `representative`. A lista final e a semântica de cada valor carecem de revisão profissional. A mesma contraparte pode ter relações diferentes em actividades diferentes; por isso, o papel pertence à associação, nunca à entidade global do workspace.
+
+Campos conceptuais de `compliance_treatment_designations`:
+- `id`, `workspace_id`, `treatment_id`, `party_id`;
+- `designation_type`, inicialmente `dpo` para contacto do encarregado da protecção de dados;
+- dados de contacto mínimos e período de designação;
+- fundamento/nota de aplicabilidade quando a designação não exista ou não seja exigível, se o fluxo vier a suportar essa decisão.
+
+A representação do representante do artigo 27.º deve usar a relação `representative` em `compliance_treatment_parties`, e não ser confundida com o EPD. A designação de EPD é uma função/contacto; não é um papel de destinatário nem transforma o EPD em subcontratante.
+
+### 14.3 Regras de integridade
+
+1. Todas as três entidades privadas incluem `workspace_id`.
+2. `compliance_treatment_parties` usa FKs compostas para tratamento e interveniente, incluindo `workspace_id`; não pode associar entidades de workspaces diferentes.
+3. `compliance_treatment_designations` usa FKs compostas para tratamento e interveniente, incluindo `workspace_id`.
+4. Impedir alteração de `workspace_id` após criação.
+5. A associação deve ser temporal: não apagar uma relação terminada; fechar a sua vigência e criar evento/histórico.
+6. Evitar duplicados activos da mesma relação com uma constraint adequada ao modelo temporal, a definir no DDL.
+7. Não guardar dados pessoais de titulares nas tabelas de intervenientes. Contactos de pessoas singulares devem limitar-se ao necessário para identificar e contactar o interveniente/designado.
+8. A leitura e edição respeitam membership, papel Core, módulo activo e autorização server-side; o Administrador Global não recebe acesso por defeito.
+
+### 14.4 Regras condicionais do registo
+
+- Se a PME actua como subcontratante, o inventário tem de permitir identificar o(s) responsável(is) por conta de quem trata dados e as categorias de tratamentos efectuados por conta de cada um.
+- Se a PME actua como responsável, deve permitir identificar responsáveis conjuntos, representante e EPD quando aplicáveis, bem como categorias de destinatários.
+- Não obrigar a identificar nominalmente todos os destinatários quando a informação legalmente exigida e a realidade operacional sejam categorias de destinatários.
+- Não inferir que a existência de uma contraparte com papel `processor` prova que existe um contrato conforme ao artigo 28.º. A referência contratual e a evidência do acordo são informação distinta.
+- Não concluir automaticamente que existe obrigação de designar EPD ou representante. A aplicabilidade depende de avaliação contextual e jurídica, registada separadamente.
+
+### 14.5 Decisões ainda por fechar antes do DDL
+
+- [ ] Confirmar com revisão profissional a lista de papéis e a correspondência aos artigos 4.º, 27.º, 28.º e 30.º do RGPD.
+- [ ] Definir se contactos e designações devem ser versionados em conjunto com a revisão do tratamento ou através de histórico próprio.
+- [ ] Definir unicidade por workspace para intervenientes, incluindo entidades sem NIF/NIPC.
+- [ ] Definir os campos mínimos diferentes para responsável e subcontratante no registo do artigo 30.º.
+- [ ] Mapear as novas relações para os testes SEC-01 a SEC-26, incluindo tentativas de FK cruzada entre workspaces.
+
+**Conclusão:** a proposta evita duplicação global de entidades, mantém os papéis jurídicos ao nível de cada actividade e separa o representante do EPD. A aprovação desta estrutura e a revisão profissional continuam pendentes; não criar migração nem alterar a Supabase remota nesta etapa.
