@@ -6,7 +6,7 @@ export const modulos: Modulo[] = [
     nome: 'FKT Works',
     descricao: 'Fiscalização de obra, diário de obra, ocorrências e ações',
     icone: 'HardHat',
-    availability: 'signup',
+    availability: 'invite',
     activationStatus: 'enabled',
     tagline: 'Do terreno ao escritório: visitas, diário, ocorrências, evidências, análise e acções de fiscalização reunidos no contexto de cada obra.',
     problemas: [
