@@ -6,6 +6,7 @@ export const modulos: Modulo[] = [
     nome: 'FKT Works',
     descricao: 'Fiscalização de obra, diário de obra, ocorrências e ações',
     icone: 'HardHat',
+    destaque: 'Piloto prioritário · acesso sujeito a confirmação',
     tagline: 'Do terreno ao escritório: visitas, diário, ocorrências, evidências, análise e acções de fiscalização reunidos no contexto de cada obra.',
     problemas: [
       'Visitas, fotografias e observações dispersas por cadernos, mensagens, folhas de cálculo e pastas.',
@@ -201,8 +202,7 @@ export const modulos: Modulo[] = [
       { q: 'Destina-se apenas a restaurantes?', a: 'A primeira aplicação está orientada para restaurantes e estabelecimentos de preparação de alimentos. A expansão para outros sectores exige análise e validação próprias.' },
       { q: 'Pode organizar vários estabelecimentos?', a: 'A estrutura de dados separa organizações e estabelecimentos, permitindo manter os registos operacionais associados ao local a que dizem respeito. A configuração e as permissões devem respeitar essa separação.' },
     ],
-  }
-
+  },
   {
     slug: 'compliance',
     nome: 'FKT Compliance',
