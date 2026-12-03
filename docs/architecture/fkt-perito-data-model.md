@@ -358,3 +358,34 @@ A emissão actualiza a versão de rascunho para `issued` e o relatório para o e
 **Limites deliberados:** o snapshot é uma representação estruturada dos dados existentes; ainda não é um PDF paginado, não tem assinatura electrónica, selo temporal qualificado, validação por segundo perito nem certificação legal. O conteúdo é capturado no momento da geração do rascunho e não se actualiza automaticamente. A revisão é um estado do fluxo, não uma aprovação por utilizador distinto. A página de detalhe do processo inclui agora criação de relatórios, geração de versões, submissão a revisão, emissão e consulta do histórico.
 
 **Validação pendente:** teste pgTAP criado em `supabase/tests/fkt_perito_report_lifecycle.test.sql`, ainda não executado. Build, lint e testes de browser continuam pendentes. Não houve migração remota, deploy nem activação de módulo.
+
+
+## 14. Rectificações e adendas — registos técnicos append-only
+
+A decisão de produto é suportar rectificações e adendas em três tipos de registo: observações, medições e entradas de análise. Não se actualiza nem elimina o registo de origem.
+
+A tabela `perito_record_amendments` mantém:
+- referência tipada a exactamente um registo de origem (observação, medição ou entrada de análise);
+- tipo `correction` ou `addendum`;
+- motivo obrigatório;
+- conteúdo da rectificação/adenda;
+- autor e instante registados no servidor.
+
+### Semântica
+
+- **Rectificação:** acrescenta uma declaração explícita da informação corrigida, ligada ao registo original. O original continua consultável; a rectificação não altera silenciosamente os campos da origem.
+- **Adenda:** acrescenta informação posterior ou complementar sem invalidar o registo anterior.
+- Ambas são imutáveis após criação e aparecem no histórico da vistoria.
+- O relatório gerado depois da alteração inclui os registos de rectificação/adenda no snapshot. Relatórios anteriormente emitidos permanecem inalterados.
+
+A operação é feita por RPC controlada, com verificação de módulo activo, workspace e permissão de escrita. A tabela não concede escrita directa a `authenticated`; a leitura é limitada ao workspace e as alterações são append-only.
+
+**Limite desta primeira implementação:** o conteúdo da rectificação é uma declaração textual associada ao registo, não uma actualização dos campos estruturados originais. A interface deve deixar isso explícito. Se o piloto exigir que uma medição corrigida passe a alimentar cálculos ou filtros como valor corrente, será necessária uma evolução tipada adicional, sem sobrescrever o valor original.
+
+### Validação obrigatória
+
+- Testar os dois tipos de alteração para observações, medições e análise.
+- Testar referências cruzadas entre workspaces e alvos inexistentes.
+- Confirmar que utilizadores sem escrita não conseguem criar alterações.
+- Confirmar que UPDATE/DELETE são recusados.
+- Confirmar que um snapshot novo inclui as alterações e que um snapshot já emitido não muda.
