@@ -298,7 +298,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
           <div className="space-y-1">
             <h4 className="text-sm font-semibold">{selectedFile?.name.toLowerCase().endsWith('.pdf') ? 'Texto extraído do PDF' : 'Mapeamento manual de colunas'}</h4>
             <p className="text-xs text-muted-foreground">{selectedFile?.name.toLowerCase().endsWith('.pdf')
-              ? 'O texto seleccionável foi extraído localmente e apresentado para revisão. O sistema não interpreta tabelas PDF nem executa OCR.'
+              ? 'O texto seleccionável é extraído localmente. Um parser heurístico identifica candidatos a linhas em formatos limitados; não executa OCR nem interpreta de forma fiável tabelas arbitrárias.'
               : 'Escolha a linha que contém os cabeçalhos e associe cada campo à coluna correspondente. Nenhuma taxa de IVA será inferida. O mapeamento e a validação ainda não gravam linhas no orçamento.'}</p>
           </div>
           {!selectedFile?.name.toLowerCase().endsWith('.pdf') && <div className="max-w-xs space-y-1">
@@ -407,9 +407,9 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
                 <p>{pdfPreparation.includedCount} linhas seleccionadas · total de origem {pdfPreparation.sourceTotal.toFixed(2)} · {pdfPreparation.lines.length} linhas preparadas</p>
                 {pdfPreparation.errors.map((message) => <p key={message} role="alert" className="text-destructive">Erro: {message}</p>)}
                 {pdfPreparation.warnings.map((message) => <p key={message} className="text-amber-600">Aviso: {message}</p>)}
-                {pdfPreparation.errors.length === 0 && <p className="text-emerald-600">As linhas seleccionadas têm estrutura suficiente para uma próxima etapa de confirmação, ainda não activada para PDF.</p>}
+                {pdfPreparation.errors.length === 0 && <p className="text-emerald-600">As linhas seleccionadas estão preparadas para confirmação. Após revisão humana, indicação explícita do modo de IVA e selecção de taxa vigente, a confirmação cria o orçamento em rascunho através da RPC. O parser só reconhece padrões limitados; confirme sempre os valores extraídos.</p>}
               </div>
-              <p className="text-xs text-muted-foreground">A selecção fica apenas em memória. A criação de linhas a partir de PDF e a confirmação do orçamento permanecem bloqueadas até a validação das colunas, IVA e totais.</p>
+              <p className="text-xs text-muted-foreground">A selecção e a revisão ficam em memória até à confirmação. A confirmação envia as linhas preparadas para a RPC, que volta a validar os totais no servidor. Nesta interface só é possível corrigir a descrição; quantidades, preços e subtotais extraídos não são editáveis.</p>
             </div>
           )}
         </div>
@@ -468,7 +468,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
         <div className="space-y-2">
           <p className="text-xs font-medium">Pré-visualização: {preview.sheetName} · {preview.rows.length} linhas</p>
           <p className="text-xs text-muted-foreground">{selectedFile?.name.toLowerCase().endsWith('.pdf')
-            ? 'O texto foi extraído por página e linha para revisão manual. A criação automática de linhas e o OCR continuam fora deste passo.'
+            ? 'O texto é extraído por página e linha; o parser procura padrões limitados de linhas de orçamento. Não existe OCR para PDFs digitalizados nem suporte garantido para layouts tabulares arbitrários.'
             : 'Apenas a primeira folha é apresentada. Confirme manualmente os dados; ainda não são convertidos em linhas de orçamento.'}</p>
           {preview.truncated && <p className="text-xs text-amber-600">A pré-visualização foi limitada às primeiras 5 000 linhas.</p>}
           <div className="max-h-64 overflow-auto rounded border">
@@ -483,7 +483,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
           </div>
         </div>
       )}
-      {selectedFile?.name.toLowerCase().endsWith('.pdf') && <p className="text-xs text-muted-foreground">O PDF pode ser arquivado e o texto seleccionável é mostrado para revisão. A interpretação de tabelas e o OCR serão tratados numa etapa posterior.</p>}
+      {selectedFile?.name.toLowerCase().endsWith('.pdf') && <p className="text-xs text-muted-foreground">O PDF pode ser arquivado e o texto seleccionável é extraído para revisão. A criação de linhas usa heurísticas limitadas; OCR, PDFs digitalizados e interpretação robusta de layouts arbitrários não estão suportados.</p>}
     </section>
   );
 }
