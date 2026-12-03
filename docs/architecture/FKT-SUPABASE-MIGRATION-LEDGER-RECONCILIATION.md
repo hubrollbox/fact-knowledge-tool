@@ -476,3 +476,12 @@ O SQL remoto tem uma instrução adicional de revogação, executada num ambient
 ### Limites da investigação das duplicações
 
 O histórico Git consultado não demonstrou uma causa operacional para as três duplicações do ledger. Foi localizado um commit agregado que inclui várias correcções de colisões/renomeações de versões de migração Perito, mas o seu conteúdo, por si só, não prova que tenha originado as duas entradas remotas de `fkt_perito_report_lifecycle_rpcs`. Não há evidência suficiente para atribuir as duplicações a retries, execução manual ou automação. Mantém-se a classificação de causa indeterminada, sem reparação.
+
+
+### Evidência adicional sobre o bootstrap Core: rename versionado de `processos` para `dossiers`
+
+Foi localizada a migração `20260403061609_ba10a4e5-4003-49bc-bd9e-50dd78ed5c86.sql`, cuja correspondência com o ledger remoto já foi confirmada por comparação integral. O primeiro comando é `ALTER TABLE public.processos RENAME TO dossiers`; a migração também altera policies e helpers dependentes de `processos` e cria `public.actions` com FK para `dossiers`.
+
+Esta migração só pode ter sido executada com uma tabela `public.processos` existente no momento da execução. Como o ledger não contém a migração inicial `20260222000000_restore_initial_core_schema.sql`, mas contém a migração posterior que renomeia a tabela, a hipótese de bootstrap inicial fora do ledger passa a ter **forte suporte indirecto**. Não é prova absoluta de que o ficheiro local exacto foi executado: a tabela poderia ter sido criada por SQL manual equivalente ou por outro artefacto histórico.
+
+A classificação passa a ser: **bootstrap Core pré-ledger, provavelmente aplicado manualmente ou por mecanismo externo, seguido por migrações versionadas**. Não é uma migração pendente. Continua a faltar o artefacto que prove a origem exacta e explique a ausência actual de alguns objectos do bootstrap (quizzes, discussões, progressos e ENUMs). As pesquisas no código versionado não localizaram instruções explícitas `DROP TABLE`/`DROP TYPE` para esses objectos; não se presume que tenham sido apagados por migração sem prova.
