@@ -451,3 +451,28 @@ Consulta read-only aos campos `created_by`, `idempotency_key`, `rollback` e ao c
 As três entradas foram criadas por `brandadministration@gmail.com`. A comparação confirma que o SQL das duas primeiras é byte-a-byte igual na representação concatenada; a terceira difere apenas por newline final. Isto não revela se houve repetição manual, retry ou execução duplicada por outro mecanismo. Não permite concluir que a duplicação seja inofensiva em todos os casos nem justifica remover registos.
 
 **Decisão:** manter as seis entradas intactas. A investigação da origem exige cruzar os horários com logs/auditoria do serviço e histórico de execução disponível; sem essa evidência, a causa fica indeterminada.
+
+
+## Sétima passagem — baseline Core e reavaliação da divergência RLS (03/12/2026)
+
+### Baseline inicial `20260222000000_restore_initial_core_schema.sql`
+
+A migração local define seis tipos ENUM e cria, entre outras, as tabelas `clientes`, `processos`, `factos`, `issues`, `rules`, `applications`, `application_factos`, `conclusoes`, `documentos`, `disciplinas`, `topicos`, `disciplina_processos`, `quizzes`, `discussoes` e `progressos`.
+
+Consulta read-only ao catálogo actual confirmou, entre essas tabelas, a existência de `clientes`, `factos`, `issues`, `rules`, `applications`, `application_factos`, `conclusoes`, `documentos`, `disciplinas`, `topicos` e `disciplina_processos`. `dossiers` também existe, mas não consta desta migração inicial. Não foram encontradas `processos`, `quizzes`, `discussoes` nem `progressos`. Nenhum dos seis ENUMs definidos pelo ficheiro foi encontrado no schema `public` com esses nomes.
+
+Isto confirma que o modelo actual não é uma aplicação literal e integral desta migração inicial: houve evolução/substituição parcial do modelo, mas a consulta ao catálogo não identifica por si só quando, por que migração ou por que operação foram criados os objectos sobreviventes. Sem entrada no ledger para `20260222000000`, a hipótese de baseline aplicado manualmente continua possível, mas não provada. O ficheiro não é reconstruível como migração inicial actual e não deve ser reaplicado.
+
+**Classificação reforçada:** artefacto histórico de bootstrap legado, sem versão no ledger e parcialmente reflectido no esquema actual. Não classificar como migração pendente nem como baseline validado. Para fechar a origem, será necessário localizar export/schema dump histórico ou commit que introduziu o modelo `dossiers` e as tabelas sobreviventes.
+
+### Reavaliação da diferença `20260508080201`
+
+A análise anterior classificou a falta de `REVOKE EXECUTE ON FUNCTION public.rls_auto_enable()` no ficheiro local como divergência de segurança/reconstrução. A revisão do próprio ficheiro esclarece que este contém comentário explícito: `rls_auto_enable()` não é criada por migração versionada e, por isso, o REVOKE não deve ser executado numa base reconstruída de raiz onde a função não existe.
+
+O SQL remoto tem uma instrução adicional de revogação, executada num ambiente onde a função existia. A consulta ao catálogo confirma que a função existe em produção, é `SECURITY DEFINER`, tem `search_path = pg_catalog` e ACL limitado a `postgres` e `service_role`.
+
+**Correcção da classificação:** a diferença é intencional e dependente do estado do ambiente, não uma omissão que deva ser copiada cegamente para o ficheiro local. A migração local privilegia reconstrução limpa; o ledger remoto regista também uma revogação de um objecto preexistente fora da cadeia versionada. A documentação deve preservar esta diferença e assinalar a função/event trigger como dependência externa ao conjunto de migrações versionadas. Não alterar o ficheiro nem a produção.
+
+### Limites da investigação das duplicações
+
+O histórico Git consultado não demonstrou uma causa operacional para as três duplicações do ledger. Foi localizado um commit agregado que inclui várias correcções de colisões/renomeações de versões de migração Perito, mas o seu conteúdo, por si só, não prova que tenha originado as duas entradas remotas de `fkt_perito_report_lifecycle_rpcs`. Não há evidência suficiente para atribuir as duplicações a retries, execução manual ou automação. Mantém-se a classificação de causa indeterminada, sem reparação.
