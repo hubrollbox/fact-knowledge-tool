@@ -34,7 +34,7 @@ VALUES
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000003','editor'),
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000004','viewer');
 
-SELECT plan(168);
+SELECT plan(169);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audits'::regclass),
@@ -1554,6 +1554,13 @@ SELECT is(
   FROM public.inspect_audit_submission_amendment_items
   WHERE submission_id=current_setting('test.audit_amendment_submission')::uuid),
  'non_compliant>compliant','O item preserva o valor anterior e o corrigido'
+);
+SELECT ok(
+ (SELECT amended_value->>'updated_by'='c5200000-0000-4000-8000-000000000001'
+         AND amended_value->>'updated_at' IS NOT NULL
+  FROM public.inspect_audit_submission_amendment_items
+  WHERE submission_id=current_setting('test.audit_amendment_submission')::uuid),
+ 'Snapshot corrigido identifica actor e instante da correcção'
 );
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audit_submission_amendment_events
