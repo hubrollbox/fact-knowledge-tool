@@ -17,11 +17,11 @@ Não aprova:
 
 ## 2. Reconciliação obrigatória: tarefas Core
 
-A auditoria física read-only de 03/12/2026 encontrou `core_tasks` com SELECT e DELETE concedidos a `authenticated`, mas INSERT e UPDATE não concedidos. A presença de policies INSERT/UPDATE não substitui os privilégios SQL necessários.
+A leitura inicial de 03/12/2026 verificou SELECT e DELETE ao nível da tabela, mas não encontrou INSERT/UPDATE ao mesmo nível. A reconciliação posterior documentada na issue [#456](https://github.com/hubrollbox/fact-knowledge-tool/issues/456) confirmou privilégios de INSERT/UPDATE apenas nas colunas operacionais previstas, intencionais e suficientes para o fluxo actual. A ausência de grants ao nível da tabela não é, por si só, um defeito.
 
-**Consequência:** não afirmar que o utilizador consegue criar ou actualizar tarefas directamente nesta tabela. Antes de a reutilizar no Compliance, verificar os grants efectivos, as policies, as RPCs e os fluxos de UI no mesmo commit/ambiente. Se o contrato actual não suportar o caso de uso, não alterar o Core global por conveniência: decidir uma RPC Core transversal ou acções específicas Compliance e documentar o impacto nos restantes módulos.
+**Consequência:** preservar os grants por coluna existentes. Não alargar INSERT/UPDATE nem usar `core_tasks` como fonte de verdade das acções Compliance. A reutilização futura para tarefas simples depende do contrato Core, da autorização por workspace e da validação de módulo activo; o histórico e as transições Compliance permanecem no domínio próprio.
 
-O documento de produto deve manter a distinção entre capacidade conceptual do Core e operação efectivamente autorizada no ambiente auditado.
+A auditoria posterior corrige a interpretação inicial dos privilégios.
 
 ## 3. Decisões aprovadas
 
