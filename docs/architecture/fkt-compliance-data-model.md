@@ -320,3 +320,22 @@ A exportação não é uma fotografia viva. Uma emissão anterior mantém o cont
 8. Mapear todas as relações para testes SEC-01 a SEC-26.
 
 **Estado:** ERD conceptual para revisão. Não é migração, DDL, autorização de escrita remota ou decisão jurídica.
+
+
+## 12. Decisões F0 aprovadas — 03/12/2026
+
+Este registo prevalece sobre formulações anteriores deste documento que identifiquem as mesmas matérias como propostas ou decisões em aberto.
+
+1. **Workspace e identidade:** o workspace é a fronteira de segurança; reutilizar identidade, membership e papéis Core, sempre validados no servidor. Todas as entidades operacionais privadas incluem `workspace_id` e relações privadas usam FKs compostas.
+2. **Perfil organizacional:** um perfil principal por workspace (1:1) no MVP. A hipótese multi-entidade fica fora do MVP e exige revisão antes do DDL se o piloto a demonstrar necessária.
+3. **Avaliador:** não existe herança automática da capacidade de avaliar a partir de owner/admin/editor. A capacidade funcional é atribuída explicitamente a membros e validada no servidor. O papel de Administrador Global não confere acesso por defeito aos dados privados nem poder de decisão pelo cliente.
+4. **Evidências:** metadados e autorização pertencem ao domínio Compliance; armazenamento privado dedicado, sem URL pública ou URL assinada persistida. Bucket, caminhos, limites e pipeline só são fixados após auditoria de segurança do serviço de ficheiros existente.
+5. **Histórico:** decisões, avaliações e transições relevantes são append-only, com actor e timestamp obtidos no servidor e snapshots/versionamento do fundamento. UPDATE/DELETE directos pelos papéis aplicacionais ficam proibidos.
+6. **Retenção:** não são definidos prazos universais nem eliminação automática no MVP inicial. Não implementar eliminação definitiva. A política por categoria é condição obrigatória antes de dados reais/piloto; esta decisão não equivale a autorização para conservar dados indefinidamente.
+7. **Catálogo normativo:** gestão técnica global separada da revisão jurídica. Não publicar requisitos interpretativos nem assinalar revisão concluída sem fonte oficial verificada e revisor profissional identificado.
+
+### Estado de execução
+
+As decisões de arquitectura F0 estão aprovadas e permitem avançar para F1 em ambiente local/CI. O ERD continua conceptual e não constitui DDL. Antes de escrever migrações executáveis, ainda é necessário fechar os campos exactos do perfil e dos tratamentos, a versão física das relações e snapshots, a estratégia de tarefas (não presumir escrita directa em `core_tasks`), o pipeline de ficheiros e o mapeamento SEC-01 a SEC-26. A política de retenção e a revisão jurídica são portas antes de piloto/dados reais.
+
+Não existe autorização para aplicar migrações, alterar grants/policies, escrever dados, activar o módulo ou fazer deploy na Supabase remota. Qualquer futura operação remota exige autorização específica e reconciliação do ledger.
