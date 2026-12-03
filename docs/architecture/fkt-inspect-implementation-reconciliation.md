@@ -278,3 +278,79 @@ A afirmação histórica «a Edge Function ainda não foi publicada» na secçã
 5. Manter a validação profissional dos critérios HACCP pendente; não afirmar conformidade legal automática.
 
 **Estado:** a fundação estrutural de auditorias, resultados, medições, transições, snapshots e evidências está aplicada na Supabase remota e a função de upload está ACTIVE. O motor NC e os fluxos de relatório/publicação externa ainda não existem. A experiência de evidências aguarda testes por actor e validação de runtime da aplicação.
+
+
+## 12. Actualização de implementação — 03/12/2026
+
+Esta secção prevalece sobre as lacunas históricas da secção 11 quando exista evidência posterior na `main` e no histórico da Supabase remota.
+
+### Não conformidades — backend e interface presentes
+
+As cinco migrações seguintes constam do histórico remoto da Supabase FKT:
+
+- `20261202153552_fkt_inspect_nonconformity_foundation`
+- `20261202153716_fkt_inspect_nonconformity_typed_sources`
+- `20261202153753_fkt_inspect_nonconformity_actions`
+- `20261202153824_fkt_inspect_nonconformity_evidence_links`
+- `20261202154338_fkt_inspect_nonconformity_verified_closure`
+
+O catálogo remoto confirma as tabelas `inspect_nonconformities`, `inspect_nonconformity_events`, `inspect_nonconformity_sources`, `inspect_nonconformity_actions`, `inspect_nonconformity_evidence` e `inspect_nonconformity_verifications`. As tabelas verificadas têm RLS activa.
+
+A interface existe em `src/modules/inspect/pages/InspectNonconformities.tsx` e está ligada à rota `/inspect/nao-conformidades`. O código consultado apresenta:
+- criação de NC a partir de resultados de auditoria e de registos operacionais;
+- origens tipadas para monitorização, higienização, recepção e eventos de lote;
+- associação de evidências;
+- criação e atribuição de acções correctivas;
+- registo da execução e verificação independente da eficácia;
+- fecho controlado da NC.
+
+**Limite:** a presença de código e migrações não substitui ensaios autenticados por perfil nem validação operacional em estabelecimento real.
+
+### Submissões e adendas — backend presente, interface incompleta
+
+O histórico remoto contém:
+- `20261203101010_fkt_inspect_submission_metadata_minimum_privilege`
+- `20261203123619_fkt_inspect_immutable_audit_amendments`
+- `20261203124051_fkt_inspect_amendment_chain_metadata`
+
+O catálogo remoto confirma:
+- `inspect_audit_submissions`, com número, tipo, snapshot JSON, hash, autor e data;
+- `inspect_audit_submission_amendment_items`;
+- `inspect_audit_submission_amendment_events`;
+- RPC `inspect_amend_audit_submission`, com predecessor esperado, motivo e itens da adenda.
+
+A função de adenda é transaccional e preserva as submissões anteriores. A documentação técnica do contrato descreve a cadeia de submissões e a protecção contra concorrência.
+
+Na interface consultada (`src/modules/inspect/pages/InspectAudits.tsx`), existe o comando de emissão da submissão imutável através de `inspect_submit_audit`. Não foi encontrado consumo da RPC `inspect_amend_audit_submission`, nem formulário/listagem de adendas. A adenda está, portanto, **implementada no backend, mas não disponível como fluxo completo na interface**.
+
+### Relatórios — não demonstrados como funcionalidade utilizável
+
+A tabela de submissões guarda snapshots e hash, mas o catálogo remoto não apresenta uma entidade de relatório emitido/PDF. A página de auditorias consultada não contém acção de geração, pré-visualização ou download de relatório, e `src/App.tsx` não declara uma rota de relatório Inspect.
+
+Não declarar relatórios PDF ou emissão documental como disponíveis. Falta definir/implementar o artefacto de relatório e o respectivo fluxo de geração, versionamento, consulta e download, sem alterar snapshots já emitidos.
+
+### Partilha externa — fundação de autorização presente, portal ausente
+
+A Supabase remota contém `inspect_access_invitations`, `inspect_access_grants` e `inspect_access_events`, com RLS activa nas tabelas verificadas. Existem RPCs para criar/aceitar/revogar convites, revogar grants e alterar permissões.
+
+Contudo, a revisão de `src/App.tsx` não encontrou rota externa Inspect nem área «Partilhado comigo». A página `InspectAudits.tsx` também não apresenta gestão de convites ou concessões. A matriz de permissões externa continua a identificar como não implementados o envio automático de convite, a rota externa, a projecção de conteúdo publicado e as respostas externas a acções.
+
+**Estado:** a fundação de convites/concessões existe na BD; não está demonstrado um percurso externo ponta a ponta. Não anunciar partilha externa como funcionalidade disponível.
+
+### Verificações efectuadas nesta actualização
+
+- Leitura do código de `src/App.tsx`, `InspectAudits.tsx` e `InspectNonconformities.tsx` na `main`.
+- Consulta read-only ao histórico de migrações da Supabase `gllrqrqonwuacjxbtgnp`.
+- Consulta read-only ao catálogo de tabelas, colunas, funções públicas, RLS e contagem de policies das tabelas relevantes.
+- Não foram executados uploads, submissões, adendas ou convites com sessões reais.
+- Não foram feitas escritas, alterações de esquema ou aplicações de migrações na Supabase remota.
+
+### Próximos trabalhos, por dependência
+
+1. Rever a autorização/RLS e os RPCs das NC, incluindo o fluxo de criação, execução, verificação e fecho.
+2. Implementar a interface de adendas sobre a RPC já existente, com cadeia visível e controlo de concorrência.
+3. Definir e implementar o relatório emitido, ligado ao snapshot exacto e sem mutação de versões anteriores.
+4. Implementar a projecção externa publicada e a área «Partilhado comigo»; só depois ligar convites, respostas e evidências externas.
+5. Executar testes ponta a ponta com perfis internos e externos reais, incluindo revogação, isolamento entre organizações e acesso após expiração.
+
+**Conclusão actualizada:** as NC já têm backend e interface; as adendas têm backend mas não interface; relatórios PDF e portal externo não estão demonstrados como implementados. A fundação de grants/convites não equivale à partilha externa funcional.
