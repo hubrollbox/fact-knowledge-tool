@@ -331,3 +331,21 @@ Não aceitar path arbitrário do cliente. O path é construído no servidor e a 
 ## 12. Confirmação de CI da PR #462
 
 A leitura dos logs do job pgTAP confirmou que `fkt_public_client_privileges.test.sql` foi executado e passou. O conjunto terminou com **100 ficheiros e 1 547 testes aprovados**. A migração `20261203200000` continua, contudo, ausente do ledger remoto consultado; CI verde não equivale a aplicação em produção.
+
+### 11.7 Persistência de idempotência
+
+A chave idempotente não deve depender apenas de memória local ou de um cabeçalho HTTP. Proposta de tabela privada `obras_campo_idempotencia`, sem acesso directo do cliente:
+- `id`;
+- `actor_id`;
+- `operacao` (lista fechada de operações Campo);
+- `idempotency_key` (UUID gerado no cliente);
+- `payload_hash` (hash calculado no servidor sobre payload normalizado);
+- `resultado_tipo`, `resultado_id`;
+- `created_at`.
+
+Constraint única em `(actor_id, operacao, idempotency_key)`. A RPC bloqueia/insere a chave dentro da mesma transacção da criação do registo e associação. Se a chave já existir:
+- mesmo hash: devolver o resultado original;
+- hash diferente: rejeitar conflito;
+- operação ainda em execução: serialização/transacção deve impedir criação concorrente duplicada.
+
+A tabela deve ter retenção definida e não guardar fotografias nem cópias integrais dos payloads. O histórico de domínio continua nas tabelas Works existentes. A chave idempotente protege repetição técnica; não substitui auditoria nem autorização.
