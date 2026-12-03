@@ -277,3 +277,52 @@ A migração `20261203171000_fkt_inspect_immutable_audit_pdf_reports.sql` foi re
 | Inspect integridade | Hash/tamanho recebidos como metadados não comprovam bytes | Exige contrato e validação adicional |
 
 A reconciliação continua aberta. Mantêm-se congeladas todas as escritas remotas e a criação/aplicação de novas migrações até a matriz conteúdo-a-conteúdo estar fechada.
+
+
+## Quarta passagem — comparação com o SQL guardado no ledger remoto (03/12/2026)
+
+A tabela `supabase_migrations.schema_migrations` contém as colunas `version`, `statements`, `name`, `created_by`, `idempotency_key` e `rollback`. A coluna `statements` permite comparar o SQL registado como aplicado com os ficheiros versionados. Esta é uma evidência mais forte do que comparar apenas nomes ou objectos resultantes.
+
+### Migrações Works confirmadas por comparação do SQL
+
+Foram comparados os ficheiros completos com o único statement guardado no ledger. Depois de normalizar apenas BOM, finais de linha e espaços finais, o conteúdo coincide:
+
+| Ficheiro local | Registo remoto | Resultado |
+|---|---|---|
+| `20261129225000_add_works_budget_create_rpc.sql` | `20261130191608 / works_budget_create_rpc` | Coincidente |
+| `20261130153000_add_works_budget_version_edit_rpc.sql` | `20261130191625 / works_budget_version_edit_rpc` | Coincidente |
+| `20261130160000_add_works_budget_import_confirm_rpc.sql` | `20261130191641 / works_budget_import_confirm_rpc` | Coincidente |
+| `20261130171000_add_works_budget_approval_notifications.sql` | `20261130191646 / works_budget_approval_notifications` | Coincidente |
+| `20261130172000_classify_works_budget_material_changes.sql` | `20261130191631 / works_budget_materiality_classification` | Coincidente |
+| `20261203171500_fkt_compliance_support_module.sql` | `20261203171518 / fkt_compliance_support_module` | Coincidente |
+
+Isto corrige a classificação provisória anterior: estas cinco migrações Works não estão apenas representadas por objectos com nomes coincidentes; o SQL integral guardado no ledger coincide com os respectivos ficheiros locais. A migração de confirmação de importação coincidente continua a ser a versão **XLSX-only**.
+
+### Migrações repetidas no ledger
+
+Foram encontrados dois nomes com duas entradas remotas cujo SQL coincide integralmente com o mesmo ficheiro local:
+
+- `retire_dev_support_public_content`: versões `20261203102123` e `20261203124237`.
+- `fkt_inspect_assignment_role_separation`: versões `20261203123122` e `20261203123340`.
+
+As duas entradas de cada par contêm o mesmo SQL. Não foi feita reparação do ledger. É necessário perceber a origem das duplicações e avaliar a sua relação com o processo de migrações antes de qualquer operação de manutenção.
+
+### Ficheiros sem correspondência SQL demonstrada
+
+A comparação por conteúdo e as pesquisas no histórico confirmam que não foi encontrada entrada de migração que contenha o SQL das seguintes alterações locais:
+
+- `20261202240000_allow_pdf_budget_import_confirmation.sql` — a entrada remota `works_budget_import_confirm_rpc` coincide com a versão XLSX-only anterior, não com esta alteração.
+- `20261203002400_seed_works_measurement_faq_drafts.sql` — as perguntas previstas não aparecem nos registos FAQ remotos e não foi encontrada entrada de ledger com o respectivo SQL.
+- `20261203150000_correct_core_module_activation_faq.sql` — a resposta Core remota permanece antiga; a entrada original `add_core_account_workspace_faq` não é esta correcção.
+- `20261203160000_correct_works_detail_faq_tabs.sql`.
+- `20261203170000_correct_perito_amendments_faq.sql`.
+- `20261203171000_fkt_inspect_immutable_audit_pdf_reports.sql` — sem entrada com o SQL e sem tabela/bucket/policies esperados.
+- `20261204000400_align_public_faq_with_module_availability.sql` — ficheiro preparado, posterior à data desta auditoria; não aplicado.
+
+A ausência de correspondência no ledger não autoriza concluir que cada alteração é segura para aplicação isolada. Antes é necessário verificar se houve execução manual, alteração posterior dos mesmos registos ou substituição por outra migração.
+
+### Contagem e interpretação
+
+No branch auditado foram encontrados 232 ficheiros SQL locais e 227 entradas remotas. A comparação por nome lógico identificou 202 ficheiros com nome correspondente no ledger, embora várias versões locais tenham timestamps diferentes dos registos remotos. Existem ainda ficheiros locais antigos com nomes UUID sem correspondência nominal directa, migrações históricas substituídas e os ficheiros recentes listados acima sem correspondência.
+
+**A contagem não é uma prova de sincronização.** A reconciliação exige comparação de SQL para cada migração relevante, análise das duplicações e validação dos efeitos/estado actual. Não executar `migration repair`, `db push`, DDL, grants, policies ou qualquer escrita remota nesta fase.
