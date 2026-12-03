@@ -163,6 +163,7 @@ DECLARE
   _submission public.inspect_audit_submissions%ROWTYPE;
   _audit_status text;
   _report_id uuid;
+  _expected_prefix text;
 BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'Sessão obrigatória' USING ERRCODE='42501';
@@ -187,12 +188,13 @@ BEGIN
     RAISE EXCEPTION 'A auditoria não está submetida nem fechada'
       USING ERRCODE='check_violation';
   END IF;
+  _expected_prefix := _submission.inspect_organisation_id::text||'/'||
+    _submission.audit_id::text||'/'||_submission.id::text||'/';
   IF _storage_path IS NULL
-    OR cardinality(string_to_array(_storage_path,'/')) <> 4
-    OR split_part(_storage_path,'/',1) IS DISTINCT FROM _submission.inspect_organisation_id::text
-    OR split_part(_storage_path,'/',2) IS DISTINCT FROM _submission.audit_id::text
-    OR split_part(_storage_path,'/',3) IS DISTINCT FROM _submission.id::text
-    OR split_part(_storage_path,'/',4) !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.]pdf$' THEN
+    OR left(_storage_path,length(_expected_prefix)) IS DISTINCT FROM _expected_prefix
+    OR length(_storage_path) <> length(_expected_prefix)+40
+    OR right(_storage_path,4) <> '.pdf'
+    OR position('/' in substring(_storage_path from length(_expected_prefix)+1)) > 0 THEN
     RAISE EXCEPTION 'Caminho Storage inválido' USING ERRCODE='22023';
   END IF;
   IF NOT EXISTS (
