@@ -22,6 +22,9 @@ export default function DemoUsers() {
   const [inspectSeedResult, setInspectSeedResult] = useState<SeedResult | null>(null);
   const [inspectSeedErrorMessage, setInspectSeedErrorMessage] = useState("");
   const [seedingInspect, setSeedingInspect] = useState(false);
+  const [peritoSeedResult, setPeritoSeedResult] = useState<SeedResult | null>(null);
+  const [peritoSeedError, setPeritoSeedError] = useState("");
+  const [seedingPerito, setSeedingPerito] = useState(false);
 
   const admin = useQuery({
     queryKey: ["is-fkt-global-admin"],
@@ -74,6 +77,22 @@ export default function DemoUsers() {
       setSeedErrorMessage(error instanceof Error ? error.message : "Não foi possível gerar os dados fictícios Works.");
     } finally {
       setSeeding(false);
+    }
+  };
+
+  const seedPerito = async () => {
+    setSeedingPerito(true);
+    setPeritoSeedError("");
+    setPeritoSeedResult(null);
+    try {
+      const { data, error } = await supabase.functions.invoke("seed-fkt-demo-perito", { body: {} });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setPeritoSeedResult(data as SeedResult);
+    } catch (error) {
+      setPeritoSeedError(error instanceof Error ? error.message : "Não foi possível preparar os dados fictícios Perito.");
+    } finally {
+      setSeedingPerito(false);
     }
   };
 
@@ -132,6 +151,31 @@ export default function DemoUsers() {
               <Users className="h-4 w-4 mr-2" />{running ? "A verificar contas…" : "Aplicar credenciais demo"}
             </Button>
             {errorMessage && <p role="alert" className="text-sm text-destructive">{errorMessage}</p>}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Dados fictícios — FKT Perito</CardTitle>
+            <CardDescription>Prepara um processo, imóvel, vistoria, zona, observação, medição e hipótese técnica no FKT Demo Workspace. A activação é feita apenas neste workspace reservado; os dados são persistentes e a operação é idempotente.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Button variant="outline" onClick={seedPerito} disabled={seedingPerito} className="w-full sm:w-auto">
+              {seedingPerito ? "A preparar cenário Perito…" : "Preparar demonstração Perito"}
+            </Button>
+            {peritoSeedError && <p role="alert" className="text-sm text-destructive">{peritoSeedError}</p>}
+            {peritoSeedResult && (
+              <div className="space-y-3">
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {Object.entries(peritoSeedResult.counts).map(([label, count]) => (
+                    <div key={label} className="rounded-md border p-3 text-sm">
+                      <div className="font-medium capitalize">{label}</div>
+                      <div className="text-muted-foreground">{count.total} disponíveis · {count.added} novos · {count.already_present} já existentes</div>
+                    </div>
+                  ))}
+                </div>
+                {peritoSeedResult.note && <p className="text-sm text-muted-foreground">{peritoSeedResult.note}</p>}
+              </div>
+            )}
           </CardContent>
         </Card>
         {result && (
