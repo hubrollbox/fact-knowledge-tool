@@ -7,8 +7,8 @@ describe('public module catalogue', () => {
 
     expect(inspect).toBeDefined();
     expect(inspect?.nome).toBe('FKT Inspect');
-    expect(inspect?.destaque).toBe('Próximo MVP · em preparação');
-    expect(inspect?.emPreparacao).toBe(true);
+    expect(inspect?.availability).toBe('invite');
+    expect(inspect?.activationStatus).toBe('disabled');
     expect(inspect?.rotaPrincipal).toBeUndefined();
   });
 
@@ -17,14 +17,15 @@ describe('public module catalogue', () => {
 
     expect(compliance).toBeDefined();
     expect(compliance?.nome).toBe('FKT Compliance');
-    expect(compliance?.emPreparacao).toBe(true);
+    expect(compliance?.availability).toBe('waitlist');
+    expect(compliance?.activationStatus).toBe('disabled');
     expect(compliance?.rotaPrincipal).toBeUndefined();
     expect(compliance?.faq?.some((item) => item.q === 'O FKT Compliance garante conformidade com o RGPD?')).toBe(true);
   });
 
   it('does not mark preparation modules as available for activation', () => {
     const availableModules = modulos
-      .filter((modulo) => !modulo.emPreparacao && modulo.slug !== 'inspect')
+      .filter((modulo) => modulo.activationStatus === 'enabled')
       .map((modulo) => modulo.slug);
 
     expect(availableModules).toEqual(['obras']);
