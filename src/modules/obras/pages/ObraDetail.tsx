@@ -18,7 +18,7 @@ import { AcaoDialog } from '../components/AcaoDialog';
 import { DocumentosObra } from '../components/DocumentosObra';
 import { AcaoComentarios } from '../components/AcaoComentarios';
 import { PlaneamentoObra } from '../components/PlaneamentoObra';
-import { IndicadoresObra } from '../components/IndicadoresObra';
+import { IndicadoresObra, type IndicadorDestino } from '../components/IndicadoresObra';
 import { RecepcaoObra } from '../components/RecepcaoObra';
 import { OrcamentosObra } from '../components/OrcamentosObra';
 import { ImportarOrcamento } from '../components/ImportarOrcamento';
@@ -37,6 +37,38 @@ export function ObraDetail() {
   const [tipoRegisto, setTipoRegisto] = useState('todos');
   const [pesquisaDiario, setPesquisaDiario] = useState('');
   const [activeTab, setActiveTab] = useState('visitas');
+  const [indicadorDestino, setIndicadorDestino] = useState<IndicadorDestino | null>(null);
+  const navegarIndicador = (tab: 'ocorrencias' | 'acoes', destino: IndicadorDestino) => {
+    setIndicadorDestino(destino);
+    setActiveTab(tab);
+  };
+  const ocorrenciasIndicador = useMemo(() => (ocorrencias ?? []).filter((o) => {
+    if (!indicadorDestino) return true;
+    const data = String(o.created_at ?? '').slice(0, 10);
+    const categoria = o.especialidade || o.tipo;
+    const base = (!indicadorDestino.desde || data >= indicadorDestino.desde) &&
+      (!indicadorDestino.ate || data <= indicadorDestino.ate) &&
+      (indicadorDestino.estadoOcorrencia === 'todos' || o.estado === indicadorDestino.estadoOcorrencia) &&
+      (indicadorDestino.categoria === 'todos' || categoria === indicadorDestino.categoria);
+    if (!base || !indicadorDestino.indicador.startsWith('ocorrencias_')) return false;
+    if (indicadorDestino.indicador === 'ocorrencias_abertas') return o.estado === 'aberta';
+    if (indicadorDestino.indicador === 'ocorrencias_resolucao') return o.estado === 'em_resolucao';
+    if (indicadorDestino.indicador === 'ocorrencias_resolvidas') return o.estado === 'resolvida';
+    return ['alta', 'critica'].includes(o.gravidade);
+  }), [ocorrencias, indicadorDestino]);
+  const acoesIndicador = useMemo(() => (acoes ?? []).filter((a) => {
+    if (!indicadorDestino) return true;
+    const data = String(a.created_at ?? '').slice(0, 10);
+    const base = (!indicadorDestino.desde || data >= indicadorDestino.desde) &&
+      (!indicadorDestino.ate || data <= indicadorDestino.ate) &&
+      (indicadorDestino.estadoAcao === 'todos' || a.estado === indicadorDestino.estadoAcao) &&
+      (indicadorDestino.responsavel === 'todos' || a.responsavel === indicadorDestino.responsavel);
+    if (!base || !indicadorDestino.indicador.startsWith('acoes_')) return false;
+    if (indicadorDestino.indicador === 'acoes_pendentes') return !['concluida', 'cancelada'].includes(a.estado);
+    if (indicadorDestino.indicador === 'acoes_concluidas') return a.estado === 'concluida';
+    return Boolean(a.prazo) && !['concluida', 'cancelada'].includes(a.estado) &&
+      new Date(a.prazo).getTime() < new Date(new Date().toDateString()).getTime();
+  }), [acoes, indicadorDestino]);
   const visitasFiltradas = useMemo(() => (visitas ?? []).filter((item) => {
     const row = item as any;
     const texto = [row.tecnico, row.condicoes_meteo, row.trabalhos_executados, row.equipa_intervenientes, row.equipamentos, row.materiais, row.condicionantes, row.atrasos, row.notas].filter(Boolean).join(' ').toLocaleLowerCase('pt-PT');
@@ -87,7 +119,7 @@ export function ObraDetail() {
         </TabsList>
 
         <TabsContent value="indicadores" className="space-y-3">
-          <IndicadoresObra ocorrencias={ocorrencias ?? []} acoes={acoes ?? []} onNavigate={setActiveTab} />
+          <IndicadoresObra ocorrencias={ocorrencias ?? []} acoes={acoes ?? []} onNavigate={navegarIndicador} />
         </TabsContent>
 
         <TabsContent value="visitas" className="space-y-3">
@@ -109,7 +141,7 @@ export function ObraDetail() {
 
         <TabsContent value="ocorrencias" className="space-y-3">
           <div className="text-sm font-medium">Ocorrências da obra</div>
-          {!ocorrencias?.length ? <p className="text-sm text-muted-foreground">Ainda não há ocorrências.</p> : ocorrencias.map((o) => <OcorrenciaItem key={o.id} o={o} canWrite={canWrite} />)}
+          {!ocorrenciasIndicador.length ? <p className="text-sm text-muted-foreground">Não existem ocorrências para o indicador e filtros seleccionados.</p> : ocorrenciasIndicador.map((o) => <OcorrenciaItem key={o.id} o={o} canWrite={canWrite} />)}
         </TabsContent>
 
         <TabsContent value="planeamento" className="space-y-3">
@@ -131,7 +163,7 @@ export function ObraDetail() {
 
         <TabsContent value="acoes" className="space-y-3">
           <div className="text-sm font-medium">Acções da obra</div>
-          {!acoes?.length ? <p className="text-sm text-muted-foreground">Ainda não há ações.</p> : acoes.map((a) => {
+          {!acoesIndicador.length ? <p className="text-sm text-muted-foreground">Não existem acções para o indicador e filtros seleccionados.</p> : acoesIndicador.map((a) => {
             const atrasada = a.prazo && !['concluida','cancelada'].includes(a.estado) && new Date(a.prazo) < new Date(new Date().toDateString());
             return (
               <div key={a.id} className="space-y-3 border border-border rounded-md p-3">
