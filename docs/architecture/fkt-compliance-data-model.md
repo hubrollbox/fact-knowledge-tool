@@ -24,7 +24,7 @@ Os nomes são identificadores de desenho; a aprovação final depende da revisã
 
 | Entidade proposta | Conteúdo e responsabilidade |
 |---|---|
-| `compliance_profiles` | Contexto institucional da organização e papel no tratamento, contactos institucionais, representante e contacto do EPD quando aplicável. A cardinalidade por workspace permanece por decidir; não assumir já uma relação 1:1. |
+| `compliance_profiles` | Contexto institucional da organização e papel no tratamento, contactos institucionais, representante e contacto do EPD quando aplicável. Proposta F0: um perfil principal por workspace (1:1), com `UNIQUE (workspace_id)`; a cardinalidade fica sujeita a validação do produto antes do DDL. |
 | `compliance_treatments` | Registo de cada actividade de tratamento: designação, finalidade, categorias de titulares e dados, destinatários, transferências, conservação e descrição geral das medidas de segurança. |
 | `compliance_treatment_revisions` | Snapshot imutável de cada versão do registo de tratamento, com autor, data e motivo da alteração. |
 | `compliance_controls` | Medidas e práticas definidas pela organização, com responsável e estado operacional. Não confundir com texto legal. |
@@ -223,8 +223,10 @@ erDiagram
   COMPLIANCE_ACTIONS ||--o{ COMPLIANCE_ACTION_EVIDENCE : resolved_by
   COMPLIANCE_EVIDENCE ||--o{ COMPLIANCE_ACTION_EVIDENCE : linked
 
+  COMPLIANCE_EXPORTS ||--o{ COMPLIANCE_EXPORT_ITEMS : contains
+
   WORKSPACES ||--o{ COMPLIANCE_EXPORTS : owns
-  COMPLIANCE_EXPORTS }o--o{ COMPLIANCE_EXPORT_ITEMS : contains
+  COMPLIANCE_EXPORTS ||--o{ COMPLIANCE_EXPORT_ITEMS : contains
 ```
 
 O diagrama representa relações conceptuais. `COMPLIANCE_EXPORT_ITEMS` é uma tabela de composição proposta para enumerar snapshots/versões incluídos na exportação; o tipo de referência final deve ser relacional e tipado, não uma FK polimórfica sem integridade.
