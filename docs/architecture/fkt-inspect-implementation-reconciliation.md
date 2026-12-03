@@ -390,3 +390,35 @@ O snapshot actualmente emitido não contém nome nem morada do estabelecimento. 
 - confirmação do bucket privado, hash do PDF e isolamento entre organizações.
 
 Nenhuma alteração foi aplicada à Supabase remota nesta etapa.
+
+
+
+## 14. Reconciliação posterior — adendas e relatórios PDF — 03/12/2026
+
+Esta secção prevalece sobre as afirmações anteriores da secção 12 e actualiza o estado da secção 13, com base na leitura directa do código da `main`, nas PRs integradas e no histórico remoto previamente consultado.
+
+### Adendas — interface presente
+
+- PR #444 introduziu a consulta da cadeia de submissões e a emissão de adendas em `src/modules/inspect/pages/InspectAudits.tsx`.
+- PR #445 corrigiu a sintaxe e foi integrada no commit `dcdfd1f75bbeaf8c2f7ee0b8649f96dbcd16f3f4`.
+- A página consulta `inspect_get_audit_submission_chain_metadata`, apresenta submissões originais/adendas e disponibiliza o formulário «Emitir nova adenda».
+- O formulário suporta correcção de resultado, esclarecimento e referência a evidência já associada, invocando `inspect_amend_audit_submission` com o ID da submissão mais recente como predecessor esperado.
+- A validação autenticada em runtime, os ensaios concorrentes e a validação desktop/mobile continuam pendentes.
+
+### Relatórios PDF — implementação integrada, publicação por concluir
+
+- PR #446 foi integrada na `main` com snapshots imutáveis e geração de relatório PDF.
+- A implementação inclui `inspect_reports`, bucket privado `inspect-relatorios`, RPCs autenticadas para payload/registo do relatório e Edge Function `generate-inspect-audit-report`.
+- A interface apresenta a acção de gerar/abrir PDF para cada submissão concreta e consulta os relatórios já registados.
+- O relatório fica ligado à submissão exacta; a integridade é verificada por SHA-256 e o artefacto é protegido contra alteração/eliminação.
+- **Não está operacional em produção nesta data:** a migração específica da PR #446 não foi aplicada remotamente e a Edge Function não foi publicada. Não executar essas operações sem autorização explícita.
+
+### Segurança e validação pendentes
+
+- Ensaiar a cadeia de adendas com sessões reais e atribuições activas, incluindo predecessor desactualizado/concorrência.
+- Confirmar que owner/admin sem atribuição apenas vê metadados e não o snapshot.
+- Testar geração e download do PDF com utilizadores autorizados e não autorizados, isolamento entre organizações, correspondência do PDF com o snapshot e imutabilidade do artefacto.
+- Validar paginação A4 e utilização em desktop/mobile.
+- Actualizar este documento quando a migração e a Edge Function forem publicadas e os ensaios reais passarem.
+
+**Conclusão:** a interface de adendas e a implementação de relatórios PDF estão presentes na `main`. A ausência de UI descrita na secção 12 está ultrapassada. A PR #446 não equivale a publicação em produção; a migração, a Edge Function e os ensaios runtime continuam pendentes.
