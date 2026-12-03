@@ -17,7 +17,7 @@ Não aprova:
 
 ## 2. Reconciliação obrigatória: tarefas Core
 
-A auditoria física read-only de 03/12/2026 encontrou `core_tasks` com SELECT concedido a `authenticated`, mas INSERT, UPDATE e DELETE não concedidos (a auditoria também identificou DELETE como concedido; validar a combinação exacta de grants antes de qualquer reutilização). A presença de policies não substitui privilégios SQL.
+A auditoria física read-only de 03/12/2026 encontrou `core_tasks` com SELECT e DELETE concedidos a `authenticated`, mas INSERT e UPDATE não concedidos. A presença de policies INSERT/UPDATE não substitui os privilégios SQL necessários.
 
 **Consequência:** não afirmar que o utilizador consegue criar ou actualizar tarefas directamente nesta tabela. Antes de a reutilizar no Compliance, verificar os grants efectivos, as policies, as RPCs e os fluxos de UI no mesmo commit/ambiente. Se o contrato actual não suportar o caso de uso, não alterar o Core global por conveniência: decidir uma RPC Core transversal ou acções específicas Compliance e documentar o impacto nos restantes módulos.
 
