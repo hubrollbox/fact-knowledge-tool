@@ -57,7 +57,23 @@ SET answer = 'O âmbito previsto inclui fichas de animais, identificação, hist
 WHERE module = 'vet'
   AND question = 'Que âmbito está previsto no FKT Vet?';
 
-DO $$
+-- Ensure the public availability and scope entries exist in a clean migration replay.
+-- Earlier production content may have been inserted manually; CI must not depend on that.
+INSERT INTO public.fkt_support_faq
+  (module, category, question, answer, is_published, sort_order, reviewed_at)
+SELECT v.module, v.category, v.question, v.answer, true, v.sort_order, now()
+FROM (VALUES
+  ('lex', 'Estado do módulo', 'O FKT Lex já está disponível?', 'O acesso ao FKT Lex ainda não está aberto. A página pública apresenta o âmbito do módulo; não representa uma oferta de utilização já disponível.', 10),
+  ('lex', 'Âmbito', 'Que âmbito está previsto no FKT Lex?', 'O âmbito previsto inclui a organização de processos jurídicos, factos, questões, fontes, documentos, partes, prazos e análise estruturada segundo o método FIRAC. Estas áreas descrevem o âmbito do FKT Lex e não significam que o módulo esteja disponível para utilização.', 20),
+  ('vet', 'Estado do módulo', 'O FKT Vet já está disponível?', 'O acesso ao FKT Vet ainda não está aberto. A página pública apresenta o âmbito do módulo; não representa uma oferta de utilização já disponível.', 10),
+  ('vet', 'Âmbito', 'Que âmbito está previsto no FKT Vet?', 'O âmbito previsto inclui fichas de animais, identificação, histórico sanitário, ninhadas, agenda, documentos e alojamento. Estas áreas descrevem o âmbito do FKT Vet e não significam que o módulo esteja disponível para utilização.', 20)
+) AS v(module, category, question, answer, sort_order)
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.fkt_support_faq existing
+  WHERE existing.module = v.module AND existing.question = v.question
+);
+
+DO $
 DECLARE
   v_count integer;
 BEGIN
