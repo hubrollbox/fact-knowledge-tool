@@ -1662,7 +1662,7 @@ RESET ROLE;
 SELECT ok(
   to_regclass('public.inspect_reports') IS NOT NULL
   AND (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_reports'::regclass)
-  AND (SELECT NOT public FROM storage.buckets WHERE id='inspect-relatorios'),
+  AND (SELECT NOT "public" FROM storage.buckets WHERE id='inspect-relatorios'),
   'Relatórios têm tabela com RLS e bucket privado'
 );
 SELECT ok(
