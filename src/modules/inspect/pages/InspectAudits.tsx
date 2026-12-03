@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppLayout } from '@/components/layout/AppLayout';
@@ -16,7 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
-import { ArrowLeft, ClipboardCheck, Loader2, Plus, RefreshCw, Save, Paperclip, Download, FileText } from 'lucide-react';
+import { ArrowLeft, ClipboardCheck, Loader2, Plus, RefreshCw, Paperclip, Download, FileText } from 'lucide-react';
 
 const db = inspectDb as any;
 type Row = Record<string, any>;
@@ -48,6 +48,11 @@ function AuditWorkspace() {
   const [assignmentUser, setAssignmentUser] = useState('');
   const [reason, setReason] = useState('');
   const [editing, setEditing] = useState<Record<string,{status:string;observation:string;justification:string}>>({});
+  const [dirtyResults, setDirtyResults] = useState<Record<string,boolean>>({});
+  const [resultSaveStates, setResultSaveStates] = useState<Record<string,'pending'|'saving'|'saved'|'error'>>({});
+  const editingRef = useRef(editing);
+  const savingResultsRef = useRef(new Set<string>());
+  editingRef.current = editing;
   const [measurement, setMeasurement] = useState({resultId:'',name:'',value:'',unit:'',measuredAt:'',equipment:'',location:'',limit:'',reference:''});
   const [note, setNote] = useState('');
   const [evidenceFile, setEvidenceFile] = useState<File | null>(null);
@@ -171,17 +176,40 @@ function AuditWorkspace() {
       navigate('/inspect/auditorias/'+data.id);
     },'Auditoria criada');
   };
-  const saveResult = (criterion:Row) => {
-    const value=editing[criterion.id];
-    if(!value) return;
-    void run(async()=>{
+  const persistResult = useCallback(async (criterion:Row) => {
+    const value=editingRef.current[criterion.id];
+    if(!value || savingResultsRef.current.has(criterion.id)) return;
+    savingResultsRef.current.add(criterion.id);
+    setResultSaveStates(prev=>({...prev,[criterion.id]:'saving'}));
+    const payload={result_status:value.status,observation:value.observation.trim()||null,justification:value.justification.trim()||null};
+    try {
       const existing=(resultsQuery.data??[]).find((r:Row)=>r.criterion_id===criterion.id);
-      const payload={result_status:value.status,observation:value.observation.trim()||null,justification:value.justification.trim()||null};
       if(existing){const {error}=await db.from('inspect_audit_results').update(payload).eq('id',existing.id);if(error)throw error;}
       else {const {error}=await db.from('inspect_audit_results').insert({...payload,inspect_organisation_id:audit!.inspect_organisation_id,audit_id:audit!.id,template_version_id:audit!.template_version_id,criterion_id:criterion.id});if(error)throw error;}
-      setEditing(prev=>{const next={...prev};delete next[criterion.id];return next;});
-    });
-  };
+      await queryClient.invalidateQueries({queryKey:['inspect-audit-results',auditId]});
+      const latest=editingRef.current[criterion.id];
+      if(JSON.stringify(latest)===JSON.stringify(value)) {
+        setDirtyResults(prev=>{const next={...prev};delete next[criterion.id];return next;});
+        setResultSaveStates(prev=>({...prev,[criterion.id]:'saved'}));
+      } else {
+        setDirtyResults(prev=>({...prev,[criterion.id]:true}));
+        setResultSaveStates(prev=>({...prev,[criterion.id]:'pending'}));
+      }
+    } catch(error) {
+      setResultSaveStates(prev=>({...prev,[criterion.id]:'error'}));
+      toast({title:'Não foi possível guardar o resultado',description:error instanceof Error?error.message:'Erro inesperado',variant:'destructive'});
+    } finally {
+      savingResultsRef.current.delete(criterion.id);
+    }
+  },[resultsQuery.data,queryClient,auditId,audit?.id,audit?.inspect_organisation_id,audit?.template_version_id]);
+  useEffect(() => {
+    const ids=Object.keys(dirtyResults);
+    if(ids.length===0 || !audit) return;
+    const timer=window.setTimeout(()=>{
+      ids.forEach(id=>{const criterion=(criteriaQuery.data??[]).find((item:Row)=>item.id===id);if(criterion) void persistResult(criterion);});
+    },700);
+    return ()=>window.clearTimeout(timer);
+  },[dirtyResults,editing,criteriaQuery.data,audit?.id,persistResult]);
   const transition = (target:string) => void run(async()=>{
     const {error}=await db.rpc('inspect_transition_audit',{_audit_id:auditId,_target_status:target,_reason:reason.trim()||null});
     if(error)throw error;
@@ -289,17 +317,18 @@ function AuditWorkspace() {
   const isReviewer=myAssignments.some((a:Row)=>a.assignment_role==='reviewer');
   const canReadEvidence=myAssignments.some((a:Row)=>['auditor','reviewer','observer'].includes(a.assignment_role));
   const canEdit=isAuditor&&['in_progress','changes_requested'].includes(audit.status);
+  const hasPendingResults=Object.keys(dirtyResults).length>0||Object.values(resultSaveStates).some(state=>state==='saving');
   const groups=criteria.reduce((acc:Record<string,Row[]>,c:Row)=>{const key=c.inspect_audit_sections?.title??'Critérios';(acc[key]??=[]).push(c);return acc;},{});
   return <div className="mx-auto w-full max-w-5xl space-y-5 p-4 md:p-6">
     <div className="flex flex-wrap items-center justify-between gap-3"><div><Button asChild variant="ghost" size="sm"><Link to="/inspect/auditorias"><ArrowLeft className="mr-2 h-4 w-4"/>Auditorias</Link></Button><h1 className="mt-2 text-2xl font-semibold">{audit.title}</h1><p className="text-sm text-muted-foreground">{audit.inspect_establishments?.display_name} · {audit.inspect_audit_template_versions?.inspect_audit_templates?.name} v{audit.inspect_audit_template_versions?.version_number}</p></div><Badge>{statusLabel[audit.status]??audit.status}</Badge></div>
     <Card><CardHeader><CardTitle>Âmbito e estado</CardTitle></CardHeader><CardContent className="space-y-2"><p className="whitespace-pre-wrap text-sm">{audit.scope_description||'Sem descrição de âmbito.'}</p><p className="text-xs text-muted-foreground">Criada em {new Date(audit.created_at).toLocaleString('pt-PT')} · Operador: {audit.operator_name_snapshot??'Identificação pendente'}</p>
-      <div className="flex flex-wrap gap-2">{audit.status==='draft'&&isAuditor&&<Button disabled={busy} onClick={()=>transition('in_progress')}>Iniciar execução</Button>}{canEdit&&<Button disabled={busy||criteria.some((c:Row)=>c.is_mandatory&&!results.some((r:Row)=>r.criterion_id===c.id))} onClick={()=>transition('in_review')}>Enviar para revisão</Button>}{audit.status==='approved'&&canManage&&<Button disabled={busy} onClick={submitAudit}>Emitir submissão imutável</Button>}{audit.status==='in_review'&&isReviewer&&<><Button disabled={busy} onClick={()=>transition('approved')}>Aprovar</Button><Button variant="outline" disabled={busy||reason.trim().length<3} onClick={()=>transition('changes_requested')}>Devolver para alterações</Button></>}{canManage&&!['submitted','closed','cancelled'].includes(audit.status)&&<Button variant="destructive" disabled={busy||reason.trim().length<3} onClick={()=>transition('cancelled')}>Cancelar auditoria</Button>}</div>
+      <div className="flex flex-wrap gap-2">{audit.status==='draft'&&isAuditor&&<Button disabled={busy} onClick={()=>transition('in_progress')}>Iniciar execução</Button>}{canEdit&&<Button disabled={busy||hasPendingResults||criteria.some((c:Row)=>c.is_mandatory&&!results.some((r:Row)=>r.criterion_id===c.id))} onClick={()=>transition('in_review')}>Enviar para revisão</Button>}{audit.status==='approved'&&canManage&&<Button disabled={busy} onClick={submitAudit}>Emitir submissão imutável</Button>}{audit.status==='in_review'&&isReviewer&&<><Button disabled={busy} onClick={()=>transition('approved')}>Aprovar</Button><Button variant="outline" disabled={busy||reason.trim().length<3} onClick={()=>transition('changes_requested')}>Devolver para alterações</Button></>}{canManage&&!['submitted','closed','cancelled'].includes(audit.status)&&<Button variant="destructive" disabled={busy||reason.trim().length<3} onClick={()=>transition('cancelled')}>Cancelar auditoria</Button>}</div>
       {((audit.status==='in_review'&&isReviewer)||canManage)&&<div className="space-y-1"><Label>Motivo da decisão / cancelamento (obrigatório para devolver ou cancelar)</Label><Input value={reason} onChange={e=>setReason(e.target.value)} minLength={3}/></div>}
     </CardContent></Card>
     {canManage&&<Card><CardHeader><CardTitle>Atribuições</CardTitle></CardHeader><CardContent className="space-y-3"><div className="space-y-1"><Label>Membro do workspace</Label><Select value={assignmentUser} onValueChange={setAssignmentUser}><SelectTrigger><SelectValue placeholder="Seleccionar membro"/></SelectTrigger><SelectContent>{(membersQuery.data??[]).map((m:Row)=><SelectItem key={m.user_id} value={m.user_id}>{m.user_id} · {m.role}</SelectItem>)}</SelectContent></Select></div><div className="flex flex-wrap gap-2"><Button size="sm" disabled={busy||!assignmentUser} onClick={()=>assign('auditor')}>Atribuir auditor</Button><Button size="sm" variant="outline" disabled={busy||!assignmentUser} onClick={()=>assign('reviewer')}>Atribuir revisor</Button><Button size="sm" variant="outline" disabled={busy||!assignmentUser} onClick={()=>assign('observer')}>Atribuir observador</Button></div><div className="divide-y">{assignments.map((a:Row)=><p key={a.id} className="py-2 text-sm">{a.user_id} · {a.assignment_role} · {a.status}</p>)}</div></CardContent></Card>}
     <Card><CardHeader><CardTitle>Critérios de auditoria</CardTitle></CardHeader><CardContent className="space-y-4">
       {criteriaQuery.isLoading?<Loader2 className="h-5 w-5 animate-spin"/>:Object.entries(groups).map(([section,items])=><section key={section} className="space-y-3"><h2 className="font-semibold">{section}</h2>{items.map((criterion:Row)=>{const existing=results.find((r:Row)=>r.criterion_id===criterion.id);const value=editing[criterion.id]??{status:existing?.result_status??'not_verified',observation:existing?.observation??'',justification:existing?.justification??''};return <div key={criterion.id} className="space-y-2 rounded-md border p-3"><div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-medium">{criterion.code} · {criterion.title}{criterion.is_mandatory?' *':''}</p>{criterion.guidance&&<p className="mt-1 text-sm text-muted-foreground">{criterion.guidance}</p>}{criterion.reference_source&&<p className="mt-1 text-xs text-muted-foreground">Referência indicada: {criterion.reference_source} {criterion.reference_locator??''} {criterion.reference_version??''}</p>}</div>{existing&&<Badge variant={existing.result_status==='non_compliant'?'destructive':'secondary'}>{resultLabel[existing.result_status]}</Badge>}</div>
-        {canEdit&&<div className="space-y-2"><Select value={value.status} onValueChange={v=>setEditing(p=>({...p,[criterion.id]:{...value,status:v}}))}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent><SelectItem value="compliant">Conforme</SelectItem><SelectItem value="non_compliant">Não conforme</SelectItem><SelectItem value="not_applicable">Não aplicável</SelectItem><SelectItem value="not_verified">Não verificado</SelectItem></SelectContent></Select><Textarea placeholder="Observação factual" value={value.observation} onChange={e=>setEditing(p=>({...p,[criterion.id]:{...value,observation:e.target.value}}))}/>{['not_applicable','not_verified'].includes(value.status)&&<Textarea placeholder="Justificação obrigatória" value={value.justification} onChange={e=>setEditing(p=>({...p,[criterion.id]:{...value,justification:e.target.value}}))} required/>}<Button size="sm" disabled={busy||(['not_applicable','not_verified'].includes(value.status)&&value.justification.trim().length<3)} onClick={()=>saveResult(criterion)}><Save className="mr-2 h-4 w-4"/>Guardar resultado</Button></div>}
+        {canEdit&&<div className="space-y-2"><Select value={value.status} onValueChange={v=>{setEditing(p=>({...p,[criterion.id]:{...value,status:v}}));setDirtyResults(p=>({...p,[criterion.id]:true}));setResultSaveStates(p=>({...p,[criterion.id]:'pending'}));}}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent><SelectItem value="compliant">Conforme</SelectItem><SelectItem value="non_compliant">Não conforme</SelectItem><SelectItem value="not_applicable">Não aplicável</SelectItem><SelectItem value="not_verified">Não verificado</SelectItem></SelectContent></Select><Textarea placeholder="Observação factual" value={value.observation} onChange={e=>{setEditing(p=>({...p,[criterion.id]:{...value,observation:e.target.value}}));setDirtyResults(p=>({...p,[criterion.id]:true}));setResultSaveStates(p=>({...p,[criterion.id]:'pending'}));}}/>{['not_applicable','not_verified'].includes(value.status)&&<Textarea placeholder="Justificação obrigatória" value={value.justification} onChange={e=>{setEditing(p=>({...p,[criterion.id]:{...value,justification:e.target.value}}));setDirtyResults(p=>({...p,[criterion.id]:true}));setResultSaveStates(p=>({...p,[criterion.id]:'pending'}));}} required/>}<p className="text-xs text-muted-foreground" aria-live="polite">{resultSaveStates[criterion.id]==='saving'?'A guardar…':resultSaveStates[criterion.id]==='saved'?'Guardado no servidor':resultSaveStates[criterion.id]==='error'?'Erro ao guardar — altera o campo para tentar novamente':dirtyResults[criterion.id]?'Por guardar…':'Alterações guardadas automaticamente'}</p></div>}
         {existing?.observation&&<p className="text-sm">Observação: {existing.observation}</p>}{existing?.justification&&<p className="text-sm text-muted-foreground">Justificação: {existing.justification}</p>}</div>;})}</section>)}
       {criteria.length===0&&!criteriaQuery.isLoading&&<p className="text-sm text-muted-foreground">A versão publicada não contém critérios.</p>}
       {resultsQuery.isError&&<p className="text-sm text-destructive">Não foi possível carregar os resultados.</p>}
