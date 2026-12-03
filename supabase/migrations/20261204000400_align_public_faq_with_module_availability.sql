@@ -73,7 +73,7 @@ WHERE NOT EXISTS (
   WHERE existing.module = v.module AND existing.question = v.question
 );
 
-DO $
+DO $$
 DECLARE
   v_count integer;
 BEGIN
