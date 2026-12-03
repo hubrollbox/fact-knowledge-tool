@@ -82,6 +82,9 @@ CREATE INDEX inspect_audit_submission_amendment_items_submission_idx
 CREATE UNIQUE INDEX inspect_audit_submission_amendment_items_result_once_idx
   ON public.inspect_audit_submission_amendment_items(submission_id,criterion_id)
   WHERE item_kind='result_correction';
+CREATE UNIQUE INDEX inspect_audit_submission_amendment_items_evidence_once_idx
+  ON public.inspect_audit_submission_amendment_items(submission_id,evidence_id)
+  WHERE item_kind='additional_evidence';
 
 CREATE TABLE public.inspect_audit_submission_amendment_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -190,6 +193,7 @@ DECLARE
   _snapshot_hash text;
   _amended_at timestamptz := clock_timestamp();
   _seen_criteria uuid[] := ARRAY[]::uuid[];
+  _seen_evidence uuid[] := ARRAY[]::uuid[];
 BEGIN
   IF _actor IS NULL THEN
     RAISE EXCEPTION 'Sessão obrigatória' USING ERRCODE='42501';
@@ -285,7 +289,8 @@ BEGIN
       END;
     END IF;
 
-    IF length(_item_reason) NOT BETWEEN 3 AND 2000
+    IF jsonb_typeof(_item->'reason') IS DISTINCT FROM 'string'
+      OR length(_item_reason) NOT BETWEEN 3 AND 2000
       OR jsonb_typeof(_amended_input) IS DISTINCT FROM 'object' THEN
       RAISE EXCEPTION 'Cada item exige conteúdo e motivo entre 3 e 2000 caracteres'
         USING ERRCODE='22023';
@@ -343,6 +348,7 @@ BEGIN
     ELSIF _kind='clarification' THEN
       IF _evidence_id IS NOT NULL
         OR (_amended_input - ARRAY['text']) <> '{}'::jsonb
+        OR jsonb_typeof(_amended_input->'text') IS DISTINCT FROM 'string'
         OR length(btrim(coalesce(_amended_input->>'text',''))) NOT BETWEEN 3 AND 10000 THEN
         RAISE EXCEPTION 'Esclarecimento inválido'
           USING ERRCODE='22023';
@@ -357,6 +363,12 @@ BEGIN
         RAISE EXCEPTION 'A referência a evidência exige evidence_id'
           USING ERRCODE='22023';
       END IF;
+      IF _evidence_id = ANY(_seen_evidence) THEN
+        RAISE EXCEPTION 'A mesma evidência não pode ser repetida na adenda'
+          USING ERRCODE='22023';
+      END IF;
+      _seen_evidence := array_append(_seen_evidence,_evidence_id);
+
       SELECT jsonb_build_object(
         'id',e.id,'kind',e.evidence_kind,'original_name',e.original_name,
         'mime_type',e.mime_type,'size_bytes',e.size_bytes,
