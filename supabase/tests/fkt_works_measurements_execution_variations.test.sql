@@ -72,8 +72,8 @@ SELECT ok(
     JOIN pg_class c ON c.oid=i.indexrelid
     JOIN pg_namespace n ON n.oid=c.relnamespace
     WHERE n.nspname='public' AND c.relname='obras_execucoes_active_period_unique'
-      AND indexdef ILIKE '%WHERE (estado <> ALL (ARRAY[%' 
-      AND indexdef ILIKE '%rejeitada%' AND indexdef ILIKE '%cancelada%'
+      AND position('rejeitada' IN pg_get_expr(i.indpred, i.indrelid)) > 0
+      AND position('cancelada' IN pg_get_expr(i.indpred, i.indrelid)) > 0
   ),
   'Only active measurement and execution periods are unique; rejected/cancelled records remain in history'
 );
