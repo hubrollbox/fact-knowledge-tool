@@ -130,7 +130,7 @@ export default function DemoUsers() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><ShieldCheck className="h-5 w-5" /> Ambiente isolado</CardTitle>
-            <CardDescription>Cria quatro contas fixas no domínio reservado .test e um workspace exclusivo FKT Demo Workspace para os módulos Works e Inspect.</CardDescription>
+            <CardDescription>Cria quatro contas fixas no domínio reservado .test e reutiliza o workspace exclusivo FKT Demo Workspace para Works, Inspect e Perito.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-2 text-sm sm:grid-cols-2">
@@ -146,7 +146,7 @@ export default function DemoUsers() {
                 </div>
               ))}
             </div>
-            <p className="text-sm text-muted-foreground">A operação é idempotente. Define a palavra-passe comum demo nas quatro contas identificadas como demonstração. Os endereços .test permitem iniciar sessão, mas não recebem emails. O workspace do piloto activa apenas Works e Inspect; outros módulos não são activados.</p>
+            <p className="text-sm text-muted-foreground">A operação é idempotente. Define a palavra-passe comum demo nas quatro contas identificadas como demonstração. Os endereços .test permitem iniciar sessão, mas não recebem emails. Works e Inspect já estão activos no workspace Demo. O Perito é activado exclusivamente nesse workspace através da preparação do seu cenário fictício; nenhum módulo é activado em workspaces de clientes.</p>
             <Button onClick={provision} disabled={running} className="w-full sm:w-auto">
               <Users className="h-4 w-4 mr-2" />{running ? "A verificar contas…" : "Aplicar credenciais demo"}
             </Button>
@@ -242,7 +242,7 @@ export default function DemoUsers() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><KeyRound className="h-5 w-5" /> Credenciais de demonstração</CardTitle>
-              <CardDescription>{result.workspace.name} · módulos activos: Works + Inspect · ID {result.workspace.id}</CardDescription>
+              <CardDescription>{result.workspace.name} · workspace isolado de demonstração · ID {result.workspace.id}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-3">
