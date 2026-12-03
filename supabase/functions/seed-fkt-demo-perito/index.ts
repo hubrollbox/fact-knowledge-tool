@@ -198,6 +198,7 @@ Deno.serve(async (req: Request) => {
     let inspectionId = await existingId(ownerActor, "perito_inspections", {
       workspace_id: WORKSPACE_ID,
       case_id: caseId,
+      scheduled_at: "2026-12-02T10:00:00.000Z",
     });
     if (inspectionId) {
       const { data: current, error } = await ownerActor.from("perito_inspections")
