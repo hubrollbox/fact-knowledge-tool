@@ -422,3 +422,30 @@ A quarentena não deve ser confundida com acesso corrente: a fotografia removida
 Não fixar um prazo de retenção por suposição. O prazo e os critérios de eliminação física têm de ser definidos por política do produto e validados para os contextos legais aplicáveis. Até essa decisão, não executar purge automático.
 
 Esta recomendação não altera a decisão aprovada na secção 15 nem autoriza qualquer operação real de remoção, alteração de Storage, migração ou deployment.
+
+
+## 17. Auditoria adicional — eliminação de registos e fotografias
+
+Leitura das migrações `20261117175547_...` e `20261120110636_add_obras_history_traceability.sql`, bem como do hook `useFotosObra.ts` em `main`.
+
+Factos confirmados no código:
+- `obras_fotos.visita_id` e `obras_fotos.ocorrencia_id` usam `ON DELETE CASCADE`; apagar uma visita ou ocorrência elimina em cascata os respectivos metadados de fotografia.
+- O bucket `obras-fotos` é Storage separado da tabela PostgreSQL. A FK em `obras_fotos` não elimina automaticamente o objecto armazenado.
+- Existe trigger de histórico `AFTER INSERT OR UPDATE OR DELETE` em `obras_fotos`; a função `private.registar_obras_historico()` guarda snapshots JSONB anterior/novo, incluindo o caminho do objecto no caso de DELETE.
+- O hook actual `useUploadFoto` carrega o objecto e insere os metadados em duas operações separadas; em falha de INSERT não recuperável tenta remover o objecto. Não existe neste hook um fluxo de remoção administrativa auditada.
+- O hook `useFotos` gera URLs assinados e mantém cache local de blobs para uso offline. A política de acesso Campo terá de considerar revogação e limpeza/bloqueio dessa cache.
+
+Riscos e consequências:
+1. Não usar DELETE físico da linha `obras_fotos` como mecanismo normal de remoção: perde-se a linha operacional e o objecto Storage pode ficar órfão, embora o trigger grave um evento histórico.
+2. Não apagar uma visita/ocorrência para remover uma fotografia; o efeito em cascata pode eliminar também outros metadados ligados ao registo.
+3. A remoção lógica proposta precisa de estado explícito e de regras de leitura que excluam fotografias removidas das vistas normais, mantendo acesso administrativo/auditoria restrito.
+4. A quarentena do objecto deve ser uma operação controlada e verificável; mover/apagar o objecto sem actualizar o estado e o histórico pode deixar inconsistência entre Storage e PostgreSQL.
+5. O cache IndexedDB existente é uma cópia adicional: a revogação tem de impedir novas consultas/URLs e definir como bloquear ou limpar cópias locais, sem apagar operações pendentes legítimas silenciosamente.
+
+Conclusão de desenho:
+- preferir manter a linha de metadados e marcar a fotografia como removida/quarentenada, com actor, timestamp e motivo;
+- não efectuar hard delete de fotografia nem de visita/ocorrência como rotina de remoção;
+- definir a operação de quarentena e a reconciliação Storage/BD antes de implementar;
+- manter o evento de auditoria como complemento, não como substituto do estado actual da fotografia.
+
+Esta secção é uma auditoria e recomendação; não altera o esquema nem autoriza qualquer operação na BD ou Storage.
