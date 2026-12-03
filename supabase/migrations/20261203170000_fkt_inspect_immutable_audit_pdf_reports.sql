@@ -84,15 +84,15 @@ BEGIN
     RAISE EXCEPTION 'Sessão obrigatória' USING ERRCODE='42501';
   END IF;
 
-  SELECT s.*,a.status
-  INTO _submission,_audit_status
+  SELECT s.* INTO _submission
   FROM public.inspect_audit_submissions s
-  JOIN public.inspect_audits a ON a.id=s.audit_id
   WHERE s.id=_submission_id;
-
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Submissão inexistente' USING ERRCODE='P0002';
   END IF;
+  SELECT a.status INTO _audit_status
+  FROM public.inspect_audits a
+  WHERE a.id=_submission.audit_id;
   IF NOT private.inspect_is_audit_workspace_manager(_submission.audit_id)
     AND NOT private.inspect_has_active_audit_assignment(
       _submission.audit_id,ARRAY['auditor','reviewer','observer']
@@ -167,14 +167,15 @@ BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'Sessão obrigatória' USING ERRCODE='42501';
   END IF;
-  SELECT s.*,a.status
-  INTO _submission,_audit_status
+  SELECT s.* INTO _submission
   FROM public.inspect_audit_submissions s
-  JOIN public.inspect_audits a ON a.id=s.audit_id
   WHERE s.id=_submission_id;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Submissão inexistente' USING ERRCODE='P0002';
   END IF;
+  SELECT a.status INTO _audit_status
+  FROM public.inspect_audits a
+  WHERE a.id=_submission.audit_id;
   IF NOT private.inspect_is_audit_workspace_manager(_submission.audit_id)
     AND NOT private.inspect_has_active_audit_assignment(
       _submission.audit_id,ARRAY['auditor','reviewer','observer']
