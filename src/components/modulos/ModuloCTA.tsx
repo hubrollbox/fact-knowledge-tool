@@ -30,7 +30,7 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
 
   if (!user) {
     if (modulo.activationStatus !== 'enabled') {
-      return <Button size={size} variant="outline" disabled>Em preparação — ainda não disponível</Button>;
+      return <Button size={size} variant="outline" disabled>Acesso ainda não aberto</Button>;
     }
     if (modulo.slug === 'obras') {
       return (
@@ -41,7 +41,7 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
     }
     return (
       <Button size={size} variant="outline" onClick={() => navigate('/modulos/obras#pedido-piloto')}>
-        Em preparação
+        Acesso ainda não aberto
       </Button>
     );
   }
@@ -51,7 +51,7 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
   const moduleHome = modulo.rotaPrincipal ?? (modulo.slug === 'inspect' ? '/inspect' : '/dashboard');
 
   if (modulo.activationStatus !== 'enabled' && !demoModuleActive) {
-    return <Button size={size} variant="outline" disabled>Em preparação — ainda não disponível</Button>;
+    return <Button size={size} variant="outline" disabled>Acesso ainda não aberto</Button>;
   }
 
   const canEdit = role === 'owner' || role === 'admin' || role === 'editor';
