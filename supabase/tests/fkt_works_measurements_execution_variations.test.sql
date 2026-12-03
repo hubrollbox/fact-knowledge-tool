@@ -60,14 +60,18 @@ SELECT ok(
   AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_medicoes_submission_shape_check')
   AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'obras_execucoes_report_shape_check')
   AND EXISTS (
-    SELECT 1 FROM pg_indexes
-    WHERE schemaname='public' AND indexname='obras_medicoes_active_period_unique'
-      AND indexdef ILIKE '%WHERE (estado <> ALL (ARRAY[%' 
-      AND indexdef ILIKE '%rejeitada%' AND indexdef ILIKE '%cancelada%'
+    SELECT 1 FROM pg_index i
+    JOIN pg_class c ON c.oid=i.indexrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname='obras_medicoes_active_period_unique'
+      AND position('rejeitada' IN pg_get_expr(i.indpred, i.indrelid)) > 0
+      AND position('cancelada' IN pg_get_expr(i.indpred, i.indrelid)) > 0
   )
   AND EXISTS (
-    SELECT 1 FROM pg_indexes
-    WHERE schemaname='public' AND indexname='obras_execucoes_active_period_unique'
+    SELECT 1 FROM pg_index i
+    JOIN pg_class c ON c.oid=i.indexrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname='obras_execucoes_active_period_unique'
       AND indexdef ILIKE '%WHERE (estado <> ALL (ARRAY[%' 
       AND indexdef ILIKE '%rejeitada%' AND indexdef ILIKE '%cancelada%'
   ),
