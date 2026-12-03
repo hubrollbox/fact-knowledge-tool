@@ -570,3 +570,160 @@ Para o primeiro piloto Campo Works:
 - só reabrir a discussão offline depois de implementar protecção local, reconciliação de revogação e testes de dispositivo partilhado.
 
 Esta recomendação reduz risco e evita transformar a fila offline existente numa fronteira de segurança que ela ainda não garante. Não autoriza alterações ao código, IndexedDB, autenticação, Storage, BD ou deployment.
+
+## 20. Plano de implementação e critérios de aceitação — primeiro piloto Campo Works
+
+**Estado: plano proposto, baseado nas decisões funcionais aprovadas e nas auditorias anteriores.** Não autoriza execução de migrações, alterações de código, Storage ou deployment.
+
+### 20.1 Objectivo do piloto
+
+Validar um fluxo limitado, com utilizadores reais de Campo, sem transformar o módulo Works num ERP nem abrir permissões genéricas:
+
+**Owner/Admin autoriza utilizador Campo → Editor atribui acção → Campo consulta apenas essa acção → regista visita ou ocorrência → anexa fotografias → Escritório consulta os mesmos registos e histórico.**
+
+O piloto não pretende validar offline, gestão integral de obra, orçamento, medições, documentos ou todos os fluxos de Works.
+
+### 20.2 Fase 0 — bloqueios de segurança e preparação
+
+**Trabalho**
+- reconciliar migrações locais e remotas por conteúdo, não apenas pelo número da versão;
+- planear aplicação controlada da migração 20261203200000 da PR #462, actualmente ausente do ledger remoto conforme auditoria de 03-12-2026;
+- após aplicação, consultar novamente ACLs e confirmar que os grants excessivos foram removidos;
+- rever políticas RLS e Storage efectivas para as tabelas e bucket Works;
+- confirmar estratégia de teste com contas separadas Owner, Admin, Editor, Campo autorizado, Campo revogado e utilizador externo sem acesso;
+- definir dados de teste não produtivos e procedimento de limpeza.
+
+**Aceitação**
+- ledger local/remoto reconciliado e diferenças explicadas;
+- migração #462 aplicada por procedimento aprovado e ACL remoto verificado;
+- nenhuma permissão directa genérica concedida ao utilizador Campo;
+- testes demonstram que Campo não consulta tabelas Works directamente nem acede a outros módulos;
+- nenhum teste depende de service_role para provar autorização do utilizador final.
+
+**Bloqueio:** não iniciar implementação de acesso Campo antes desta fase estar concluída.
+
+### 20.3 Fase 1 — identidade e gestão de acesso Campo
+
+**Trabalho**
+- criar o registo de acesso Campo separado de workspace_members;
+- implementar concessão/revogação apenas por Owner/Admin;
+- implementar validação de atribuição pelo Editor apenas a utilizadores Campo activos do mesmo workspace;
+- adaptar o trigger de elegibilidade de responsável;
+- auditar concessões, revogações e tentativas recusadas.
+
+**Aceitação**
+- Owner/Admin concede e revoga; Editor não consegue gerir acessos;
+- Editor atribui a acção apenas a Campo activo no mesmo workspace;
+- Campo sem membership geral consegue autenticar-se, mas não recebe acesso Core/workspace/outros módulos;
+- utilizador revogado perde acesso às operações Campo no servidor;
+- atribuição a Campo revogado/inactivo é recusada;
+- UI de Escritório identifica atribuições sem acesso Campo activo;
+- testes negativos cobrem IDs de outros workspaces e alteração de actor no payload.
+
+### 20.4 Fase 2 — leitura mínima e interface Campo
+
+**Trabalho**
+- implementar RPCs de lista e contexto mínimo;
+- criar a entrada explícita Campo/Escritório, sem detecção automática por breakpoint ou papel;
+- criar /m/obras e a lista «As minhas acções»;
+- mostrar apenas acções atribuídas e elegíveis, estado, prazo, prioridade e contexto estritamente necessário;
+- não apresentar dados financeiros, documentos, medições, membros ou outras acções.
+
+**Aceitação**
+- lista contém apenas acções do utilizador autenticado com acesso Campo activo;
+- consulta directa às tabelas continua negada;
+- IDs manipulados não revelam obra, acção ou registo de outro workspace;
+- a interface não confunde estado de sincronização com estado da acção;
+- o utilizador pode abrir Escritório num telefone ou Campo num computador por escolha explícita;
+- ausência de autorização produz estado bloqueado claro, sem mostrar cache anterior.
+
+### 20.5 Fase 3 — criação de visitas e ocorrências
+
+**Trabalho**
+- implementar RPCs transaccionais e idempotentes;
+- criar a associação múltipla obras_acoes_registos, preservando colunas legadas;
+- permitir visita e ocorrência directamente a partir de acção atribuída;
+- permitir ocorrência sem visita e associação opcional a visita elegível;
+- reutilizar histórico existente, sem eventos duplicados;
+- manter os registos submetidos imutáveis para Campo.
+
+**Aceitação**
+- uma acção aceita múltiplas visitas e ocorrências;
+- ocorrência pode ser criada sem visita;
+- ocorrência ligada a visita só aceita visita da mesma obra/workspace e ligada à acção;
+- registo sem acção atribuída é recusado;
+- repetição da mesma chave idempotente devolve o registo original;
+- mesma chave com payload diferente é recusada;
+- falha a meio da transacção não deixa registo parcial nem associação órfã;
+- Escritório apresenta os novos registos e os legados sem duplicação;
+- Campo não consegue alterar ou eliminar registos submetidos.
+
+### 20.6 Fase 4 — fotografias e correcções
+
+**Trabalho**
+- implementar upload autenticado e controlado pelo servidor;
+- validar acção, registo de destino, workspace, MIME, tamanho e path;
+- adicionar relação entre fotografia original e correcção, conforme decisão técnica final;
+- implementar remoção lógica administrativa com motivo obrigatório e auditoria;
+- definir reconciliação de objectos Storage e metadados.
+
+**Aceitação**
+- fotografia fica ligada exclusivamente à visita ou ocorrência de origem;
+- várias fotografias por registo são suportadas;
+- fotografia de ocorrência não é duplicada na visita associada;
+- correcção cria novo registo e preserva original;
+- fotografia de outro workspace/registo não pode ser consultada ou usada como original;
+- Campo não substitui nem elimina fotografias submetidas;
+- remoção administrativa exige Owner/Admin e motivo, desaparece das vistas normais e mantém rasto auditável;
+- upload só é apresentado como concluído depois de objecto e metadados confirmados;
+- falhas entre Storage e BD são recuperáveis e detectáveis.
+
+### 20.7 Fase 5 — validação operacional e piloto controlado
+
+**Trabalho**
+- executar testes automatizados e manuais com os perfis definidos;
+- testar em telemóvel real e computador;
+- testar rede instável, sessão expirada, logout e troca de conta;
+- confirmar acessibilidade básica, legibilidade e mensagens de erro;
+- preparar instruções curtas para Owner/Admin, Editor e Campo;
+- activar apenas num workspace piloto e com utilizadores identificados.
+
+**Aceitação**
+- todos os testes críticos de autorização, isolamento, idempotência, histórico e Storage passam;
+- nenhuma falha crítica ou alta de segurança permanece aberta;
+- um utilizador Campo completa o fluxo sem assistência técnica;
+- Editor consegue atribuir uma acção e consultar o resultado no Escritório;
+- Owner/Admin consegue conceder e revogar acesso e confirmar o efeito;
+- logout/troca de conta não expõe dados da sessão anterior;
+- não existe funcionalidade offline Campo activa;
+- existe procedimento de suporte e recuperação de uploads incompletos.
+
+### 20.8 Métricas do piloto
+
+Medir sem recolher conteúdo desnecessário:
+- número de utilizadores Campo autorizados e activos;
+- acções atribuídas e percentagem com visita/ocorrência submetida;
+- tempo entre atribuição e primeira captura;
+- taxa de submissões concluídas à primeira tentativa;
+- uploads incompletos/recuperados;
+- recusas de autorização e conflitos;
+- utilização efectiva do fluxo Campo e consulta posterior no Escritório.
+
+Não fixar metas numéricas antes de existir baseline e duração de piloto acordada. As metas comerciais globais do FKT Works (3–5 utilizadores activos e pelo menos 2 conversões pagas) são critérios de validação comercial, não substituem os critérios técnicos desta secção.
+
+### 20.9 Fora do primeiro piloto
+
+- sincronização offline e captura sem ligação;
+- cache offline de fotografias ou contexto de obra;
+- edição de visitas/ocorrências já submetidas por Campo;
+- conclusão automática de acções;
+- orçamento, medições, documentos, recepções e gestão integral da obra;
+- extensão do modelo Campo a Inspect ou outros módulos;
+- aplicação nativa;
+- alterações não relacionadas no Core ou nos restantes módulos.
+
+### 20.10 Regra de passagem entre fases
+
+Cada fase só avança depois dos critérios de aceitação da fase anterior estarem demonstrados por testes e evidência verificável. Uma falha de segurança bloqueia a passagem, mesmo que a interface funcione. Qualquer alteração ao âmbito ou às decisões aprovadas deve ficar registada antes de implementação.
+
+O plano não declara nenhuma fase executada. As secções anteriores continuam a distinguir decisões aprovadas, recomendações pendentes e propostas técnicas.
