@@ -362,9 +362,11 @@ export type Database = {
           animal_id: string
           created_at: string
           custo: number | null
+          data_conclusao: string | null
           data_proxima: string | null
           data_registo: string
           descricao: string | null
+          estado_acompanhamento: string
           id: string
           produto: string | null
           tipo: string
@@ -376,9 +378,11 @@ export type Database = {
           animal_id: string
           created_at?: string
           custo?: number | null
+          data_conclusao?: string | null
           data_proxima?: string | null
           data_registo: string
           descricao?: string | null
+          estado_acompanhamento?: string
           id?: string
           produto?: string | null
           tipo: string
@@ -389,9 +393,11 @@ export type Database = {
           animal_id?: string
           created_at?: string
           custo?: number | null
+          data_conclusao?: string | null
           data_proxima?: string | null
           data_registo?: string
           descricao?: string | null
+          estado_acompanhamento?: string
           id?: string
           produto?: string | null
           tipo?: string

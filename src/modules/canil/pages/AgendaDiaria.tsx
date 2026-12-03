@@ -1,12 +1,12 @@
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useNavigate } from 'react-router-dom';
 import { Calendar, LogIn, LogOut, Syringe, Stethoscope } from 'lucide-react';
-import { format, parseISO } from 'date-fns';
+import { addDays, format, parseISO } from 'date-fns';
 import { pt } from 'date-fns/locale';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useReservasHoje } from '../hooks/useReservas';
-import { useAlertasVacinas } from '../hooks/useClinico';
+import { useAlertasCuidados } from '../hooks/useClinico';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useWorkspaceId } from '../hooks/useWorkspaceId';
@@ -18,7 +18,7 @@ function useConsultasHoje() {
   return useQuery({
     queryKey: ['canil_consultas_hoje', workspaceId],
     queryFn: async () => {
-      const hoje = new Date().toISOString().split('T')[0];
+      const hoje = format(new Date(), 'yyyy-MM-dd');
       const { data, error } = await supabase
         .from('canil_registos_clinicos')
         .select('*, animal:canil_animais(id, nome)')
@@ -35,17 +35,13 @@ function useConsultasHoje() {
 export function AgendaDiaria() {
   const navigate = useNavigate();
   const { data: reservas } = useReservasHoje();
-  const { data: alertas } = useAlertasVacinas();
+  const { data: alertas } = useAlertasCuidados();
   const { data: consultas } = useConsultasHoje();
   const hoje = new Date();
-  const hojeStr = hoje.toISOString().split('T')[0];
-
-  const urgentes = (alertas ?? []).filter((a) => {
-    if (!a.data_proxima) return false;
-    const diff =
-      (parseISO(a.data_proxima).getTime() - hoje.getTime()) / (1000 * 60 * 60 * 24);
-    return diff <= 7;
-  });
+  const hojeStr = format(hoje, 'yyyy-MM-dd');
+  const limiteSeteDias = format(addDays(hoje, 7), 'yyyy-MM-dd');
+  const vencidos = (alertas ?? []).filter((a) => !!a.data_proxima && a.data_proxima < hojeStr);
+  const proximos = (alertas ?? []).filter((a) => !!a.data_proxima && a.data_proxima >= hojeStr);
 
   return (
     <div className="space-y-6">
@@ -126,14 +122,14 @@ export function AgendaDiaria() {
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base">
             <Syringe className="h-4 w-4 text-destructive" />
-            Vacinas urgentes (7 dias)
+            Cuidados vencidos
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          {!urgentes.length ? (
-            <p className="text-sm text-muted-foreground">Sem alertas urgentes</p>
+          {!vencidos.length ? (
+            <p className="text-sm text-muted-foreground">Sem cuidados vencidos</p>
           ) : (
-            urgentes.map((a) => (
+            vencidos.map((a) => (
               <div
                 key={a.id}
                 onClick={() => a.animal && navigate(canilAnimalPath(a.animal.id))}
@@ -142,12 +138,44 @@ export function AgendaDiaria() {
                 <div>
                   <div className="font-medium">{a.animal?.nome ?? '—'}</div>
                   <div className="text-xs text-muted-foreground capitalize">
-                    {a.tipo}
-                    {a.produto && ` · ${a.produto}`}
+                    {a.tipo}{a.produto && ` · ${a.produto}`}
                   </div>
                 </div>
                 <Badge variant="destructive">
-                  {format(parseISO(a.data_proxima), 'd MMM', { locale: pt })}
+                  Vencido · {format(parseISO(a.data_proxima), 'd MMM yyyy', { locale: pt })}
+                </Badge>
+              </div>
+            ))
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Syringe className="h-4 w-4" />
+            Cuidados próximos (30 dias)
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {!proximos.length ? (
+            <p className="text-sm text-muted-foreground">Sem cuidados previstos nos próximos 30 dias</p>
+          ) : (
+            proximos.map((a) => (
+              <div
+                key={a.id}
+                onClick={() => a.animal && navigate(canilAnimalPath(a.animal.id))}
+                className="flex cursor-pointer items-center justify-between rounded-md border p-2.5 text-sm hover:bg-accent"
+              >
+                <div>
+                  <div className="font-medium">{a.animal?.nome ?? '—'}</div>
+                  <div className="text-xs text-muted-foreground capitalize">
+                    {a.tipo}{a.produto && ` · ${a.produto}`}
+                  </div>
+                </div>
+                <Badge variant={a.data_proxima && a.data_proxima <= limiteSeteDias ? 'destructive' : 'outline'}>
+                  {a.data_proxima && a.data_proxima <= limiteSeteDias ? 'Até 7 dias · ' : ''}
+                  {a.data_proxima && format(parseISO(a.data_proxima), 'd MMM yyyy', { locale: pt })}
                 </Badge>
               </div>
             ))
