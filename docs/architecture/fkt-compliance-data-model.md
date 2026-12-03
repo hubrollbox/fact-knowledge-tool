@@ -236,7 +236,7 @@ erDiagram
   WORKSPACES ||--o{ COMPLIANCE_EXPORTS : owns
 ```
 
-O diagrama representa relações conceptuais. `compliance_evaluator_assignments` liga um workspace a um membro existente em `workspace_members`; a FK composta exacta depende da chave/constraint real dessa tabela, a confirmar na auditoria do Core. O manifesto de cada exportação guarda um snapshot imutável dos itens incluídos, sem introduzir uma referência polimórfica sem integridade.
+O diagrama representa relações conceptuais. `compliance_evaluator_assignments` liga um workspace a um membro existente em `workspace_members`; a migração de origem define `UNIQUE (workspace_id, user_id)`, permitindo uma FK composta para impedir atribuições a não-membros. A presença dessa constraint e o contrato actual de papéis têm de ser reconfirmados no ledger/ambiente de teste antes do DDL. O manifesto de cada exportação guarda um snapshot imutável dos itens incluídos, sem introduzir uma referência polimórfica sem integridade.
 
 ### 11.2 Cardinalidades propostas
 
@@ -320,7 +320,7 @@ A exportação não é uma fotografia viva. Uma emissão anterior mantém o cont
 ### 11.7 Dependências e bloqueios antes do DDL
 
 1. Fechar o dicionário físico dos campos do perfil e do registo de tratamentos, distinguindo os artigos 30.º, n.º 1 e n.º 2, com minimização e revisão profissional.
-2. Definir a implementação da atribuição/revogação de avaliadores e a relação exacta com `workspace_members`, sem herança automática do papel Core.
+2. Definir a implementação da atribuição/revogação de avaliadores sobre a chave composta `(workspace_id, user_id)` de `workspace_members`, reconfirmando a constraint no ledger e sem herança automática do papel Core.
 3. Confirmar a unidade de avaliação requisito–controlo e as constraints que impedem estados incompatíveis.
 4. Definir a política de versionamento quando um requisito global é alterado ou retirado.
 5. Fechar retenção, arquivo e eliminação de evidências, snapshots e exportações antes de dados reais.
