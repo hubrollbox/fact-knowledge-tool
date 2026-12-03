@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { modulosPublicos } from './catalogoPublico';
+import { getModuloPublico, modulosPublicos } from './catalogoPublico';
 
 describe('public module catalogue', () => {
   it('contains exactly the six commercial modules in the approved order', () => {
@@ -13,7 +13,13 @@ describe('public module catalogue', () => {
     ]);
   });
 
-  it('does not expose the internal Dev module', () => {
+  it('does not expose the internal Dev module in the catalogue or detail resolver', () => {
     expect(modulosPublicos.some((modulo) => modulo.slug === 'dev')).toBe(false);
+    expect(getModuloPublico('dev')).toBeUndefined();
+  });
+
+  it('resolves detail pages for public modules', () => {
+    expect(getModuloPublico('obras')?.nome).toBe('FKT Works');
+    expect(getModuloPublico('compliance')?.nome).toBe('FKT Compliance');
   });
 });
