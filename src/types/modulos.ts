@@ -1,4 +1,4 @@
-export type ModuloSlug = 'juridico' | 'canil' | 'dev' | 'perito' | 'obras' | 'inspect';
+export type ModuloSlug = 'juridico' | 'canil' | 'dev' | 'perito' | 'obras' | 'inspect' | 'compliance';
 
 export interface ModuloFeature {
   icone: string;
