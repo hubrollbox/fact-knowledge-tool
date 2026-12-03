@@ -199,3 +199,19 @@ Antes de implementar F1/F2, decidir se:
 2. se introduz um papel/capacidade explícita de captura no terreno, com policies e testes negativos próprios, sem dar acesso de editor a gestão de obra, acções, planeamento e dados financeiros.
 
 A segunda opção é a mais coerente para equipas de campo com permissões limitadas, mas exige desenho e alteração controlada do modelo de autorização. Esta fatia não deve avançar para utilizadores com papel viewer até existir essa capacidade.
+
+
+## 13. Modelo de acesso Campo — decisão de arquitectura proposta
+
+A auditoria dos testes e helpers confirmou que o papel `viewer` pode consultar as obras do workspace. Portanto, viewer não equivale a leitura mínima por tarefa. Também não se deve adicionar `field_worker` à membership transversal `workspace_members` sem redesenhar todos os consumidores dessa role.
+
+A proposta passou a ser uma identidade operacional Works separada, sem membership geral no workspace:
+- acesso por workspace numa tabela dedicada `obras_acessos_campo`;
+- atribuição de acções aceita membros editoriais actuais ou utilizadores com acesso Campo activo;
+- leitura de tarefas/contexto apenas por RPCs SECURITY DEFINER de projecção mínima;
+- escrita de visitas/ocorrências apenas por RPCs específicas e transaccionais;
+- fotografia por Edge Function/signed upload controlado;
+- sem SELECT/DML directo nas tabelas Works para o utilizador Campo externo;
+- gestão do acesso por owner/admin e revogação imediata no servidor.
+
+A especificação detalhada, incluindo matriz negativa de testes, está em `FKT-WORKS-FIELD-ACCESS-MODEL.md`. Esta substitui a formulação genérica anterior de «capacidade de captura» como mera extensão de papel. Não foi implementada nem aplicada à BD.
