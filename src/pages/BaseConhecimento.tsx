@@ -25,7 +25,6 @@ const modules: { value: ModuleKey; label: string; description: string }[] = [
   { value: 'works', label: 'FKT Works', description: 'Âmbito: fiscalização de obra, diário, visitas, ocorrências, evidências e acompanhamento de ações.' },
   { value: 'lex', label: 'FKT Lex', description: 'Âmbito: organização de processos jurídicos, partes, factos, documentos, fontes, análise FIRAC e prazos.' },
   { value: 'vet', label: 'FKT Vet', description: 'Âmbito: fichas de animais, identificação, histórico sanitário, ninhadas, agenda e alojamento.' },
-  { value: 'dev', label: 'FKT Dev (legado)', description: 'Registos históricos de projetos, tarefas técnicas e decisões de arquitetura.' },
   { value: 'perito', label: 'FKT Perito', description: 'Âmbito previsto: processos de vistoria imobiliária, imóveis, observações, evidências, medições e relatórios técnicos.' },
   { value: 'inspect', label: 'FKT Inspect', description: 'Âmbito: gestão diária do HACCP em restauração, incluindo planos, controlos, higienização, receção, rastreabilidade e ações corretivas.' },
 ];
@@ -54,6 +53,7 @@ export default function BaseConhecimento() {
     db.from('fkt_support_faq')
       .select('id,module,category,question,answer,is_published,sort_order,reviewed_at')
       .eq('is_published', true)
+      .neq('module', 'dev')
       .order('sort_order')
       .order('created_at', { ascending: false })
       .then(({ data, error }: { data: FAQ[] | null; error: { message: string } | null }) => {
