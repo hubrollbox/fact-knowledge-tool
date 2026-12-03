@@ -4,18 +4,18 @@ As FAQ são documentação funcional da plataforma. Não devem ser atualizadas a
 
 ## Revisão editorial das páginas públicas
 
-As páginas públicas e a área Ajuda e Suporte devem usar a mesma descrição do produto e os mesmos estados de disponibilidade.
+As páginas públicas e a área Ajuda e Suporte devem usar a mesma descrição do produto e os mesmos estados de acesso. A disponibilidade comercial e a possibilidade técnica de activar um módulo são conceitos separados.
 
-- **FKT Works:** apresentar como módulo prioritário para validação comercial em piloto. A implementação está em evolução e a validação operacional continua pendente; não sugerir inscrição ou acesso automático sem confirmação explícita.
-- **FKT Lex e FKT Vet:** apresentar como módulos em preparação, não disponíveis para utilização geral enquanto não houver validação e disponibilização confirmadas.
-- **FKT Perito:** apresentar como em preparação; a presença de fluxos no repositório não autoriza a sua apresentação como produto disponível nem a activação fora dos critérios definidos.
-- **FKT Dev:** não apresentar como módulo activo nem como opção de novos pedidos. Preservar código e registos históricos; as FAQ Dev devem ficar despublicadas.
-- **FKT Inspect:** apresentar como próximo MVP em preparação, ainda indisponível para utilização geral. Distinguir a fundação relacional e a interface inicial dos fluxos HACCP operacionais, que carecem de implementação e validação.
+- **FKT Works:** inscrição disponível e activação técnica permitida. O formulário recolhe manifestações de interesse; não cria uma conta nem garante admissão.
+- **FKT Inspect, FKT Perito, FKT Lex, FKT Vet e FKT Compliance:** acesso ainda não aberto. As páginas podem explicar público, problemas e âmbito funcional, mas não devem anunciar subscrição, convite ou lista de espera sem um fluxo real de inscrição e destino de dados.
+- **FKT Dev:** fora do catálogo comercial e da navegação pública dos módulos. Preservar código e registos históricos; as FAQ Dev devem permanecer despublicadas.
 - **FKT Core:** explicar a estrutura comum sem lhe atribuir funcionalidades específicas que só existam num módulo.
+
+A ordem pública do catálogo é: Works, Inspect, Perito, Lex, Vet e Compliance. O catálogo público é uma lista própria; não deve ser inferido da lista interna usada pelos selectors da aplicação.
 
 Em cada revisão pública, confirmar a página inicial, o catálogo de módulos, as páginas individuais, o início de sessão, os preços, a Ajuda e Suporte, os Termos, a Política de Privacidade e a Licença.
 
-Não atualizar datas de revisão de FAQ nem datas de documentos legais sem revisão efetiva. Dados de identificação, contactos, fornecedores, regiões de alojamento, fundamentos jurídicos, prazos de conservação e condições comerciais exigem confirmação documental; não devem ser inferidos a partir do código da interface.
+Não actualizar datas de revisão de FAQ nem datas de documentos legais sem revisão efectiva. Dados de identificação, contactos, fornecedores, regiões de alojamento, fundamentos jurídicos, prazos de conservação e condições comerciais exigem confirmação documental; não devem ser inferidos a partir do código da interface.
 
 ## Regra obrigatória para alterações ao produto
 
@@ -178,10 +178,10 @@ O manual do Works deve usar os nomes e percursos que existem na interface:
 
 ## Regras para a apresentação pública dos módulos
 
-- A página inicial, o catálogo, as páginas individuais, os preços e a Ajuda e Suporte devem usar a mesma descrição e o mesmo estado de disponibilidade.
-- **FKT Works:** apresentar como módulo prioritário em validação/piloto; o pedido de acesso não garante admissão nem cria uma conta.
-- **FKT Lex, FKT Vet, FKT Inspect e FKT Perito:** apresentar as áreas funcionais como âmbito previsto enquanto não houver validação e disponibilização confirmadas. Não usar linguagem que sugira contratação ou utilização geral.
-- **FKT Compliance:** âmbito público inicial limitado ao RGPD e à Lei n.º 58/2019 para PME portuguesas. Apresentar como preparação aprovada, ainda não implementada nem disponível. Não publicar preços hipotéticos, prometer certificação, garantia de conformidade, parecer automático ou monitorização legislativa.
+- A página inicial, o catálogo, as páginas individuais, os preços e a Ajuda e Suporte devem usar a mesma descrição e o mesmo estado de acesso.
+- **FKT Works:** inscrição disponível; não prometer admissão nem criação automática de conta.
+- **FKT Inspect, FKT Perito, FKT Lex, FKT Vet e FKT Compliance:** acesso ainda não aberto. Não anunciar lista de espera, aviso por email, convite ou subscrição enquanto o formulário, o destino e o tratamento de dados não estiverem implementados.
+- **FKT Compliance:** âmbito público inicial limitado ao RGPD e à Lei n.º 58/2019 para PME portuguesas. Não prometer certificação, garantia de conformidade, parecer automático ou monitorização legislativa.
 - **FKT Dev:** manter fora do catálogo e da comunicação comercial pública; preservar o legado.
 - Não publicar preços, condições, integrações, prazos de lançamento, resultados ou capacidades sem decisão e evidência documental. A linguagem comercial pode explicar problemas, público e benefícios pretendidos, mas não converter objectivos em resultados garantidos.
-- Em módulos em preparação, identificar claramente que funcionalidades, fluxos e etapas são previstos e não capacidades já disponíveis.
+- A disponibilidade comercial não altera a activação técnica. Os módulos não activáveis devem continuar bloqueados nos selectors, na configuração inicial e nas mutações de workspace.
