@@ -14,13 +14,14 @@ const moduleThemeClasses: Record<string, string> = {
   dev: 'fkt-dev-theme',
   inspect: 'fkt-inspect-theme',
   perito: 'fkt-perito-theme',
+  compliance: 'fkt-compliance-theme',
 };
 
 export default function ModulosHub() {
   useEffect(() => {
-    document.title = 'Módulos — FKT';
+    document.title = 'Módulos FKT — Soluções por actividade profissional';
     const meta = document.querySelector('meta[name="description"]');
-    if (meta) meta.setAttribute('content', 'Conhece os módulos FKT: Works, Lex, Vet, Perito e Inspect, as suas áreas de aplicação e principais funcionalidades.');
+    if (meta) meta.setAttribute('content', 'Conheça FKT Works, Lex, Vet, Inspect, Perito e Compliance: módulos especializados para organizar informação, evidências, decisões e trabalho.');
   }, []);
 
   return (
@@ -31,7 +32,7 @@ export default function ModulosHub() {
         <div className="text-center space-y-3 mb-12">
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight">Módulos</h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Conheça as áreas de aplicação do FKT, os problemas que cada módulo procura resolver e a forma como organiza o trabalho.
+            Uma plataforma comum para diferentes contextos profissionais. Cada módulo organiza os processos, a informação e o acompanhamento próprios da sua actividade.
           </p>
         </div>
 
@@ -42,7 +43,7 @@ export default function ModulosHub() {
                 <CardHeader className="space-y-3">
                   <div className="flex items-center justify-between">
                     <ModuloIcon name={mod.icone} className="h-8 w-8 text-primary" />
-                    {mod.emPreparacao && (
+                    {(mod.emPreparacao || mod.destaque) && (
                       <span className="rounded-full border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground">
                         Em preparação
                       </span>
@@ -56,7 +57,7 @@ export default function ModulosHub() {
                 </CardHeader>
                 <CardContent className="text-sm text-muted-foreground">
                   {mod.problemas?.[0] && <p className="mb-3 leading-relaxed">{mod.problemas[0]}</p>}
-                  {mod.funcionalidades?.length ? <p className="mb-2 text-xs font-medium uppercase tracking-wide">{mod.emPreparacao ? "Áreas funcionais previstas" : "Áreas funcionais"}</p> : null}
+                  {mod.funcionalidades?.length ? <p className="mb-2 text-xs font-medium uppercase tracking-wide">{mod.emPreparacao ? "Âmbito funcional previsto" : "Áreas funcionais"}</p> : null}
                   {mod.funcionalidades?.slice(0, 3).map((f) => (
                     <div key={f.titulo} className="flex items-center gap-2 py-1">
                       <span className="h-1 w-1 rounded-full bg-muted-foreground/60" />
