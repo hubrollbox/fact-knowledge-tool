@@ -315,6 +315,7 @@ Deno.serve(async (req: Request) => {
 
     return response({
       module: "perito",
+      phase: 1,
       workspace: WORKSPACE_NAME,
       counts,
       idempotent: true,
