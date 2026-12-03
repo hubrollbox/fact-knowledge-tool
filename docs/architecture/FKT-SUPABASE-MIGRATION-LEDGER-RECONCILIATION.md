@@ -192,3 +192,16 @@ A tabela seguinte lista os pares obtidos por coincidência exacta do nome lógic
 | `20261204000100_vet_clinical_followup_state.sql` | `20261203123259` | `vet_clinical_followup_state` |
 | `20261204000200_seed_fkt_vet_clinical_faq_drafts.sql` | `20261203123302` | `seed_fkt_vet_clinical_faq_drafts` |
 | `20261204000300_refresh_fkt_perito_faq_drafts.sql` | `20261203124148` | `refresh_fkt_perito_faq_drafts` |
+
+
+## Revalidação de leitura — 03/12/2026
+
+A consulta directa de leitura ao projecto `gllrqrqonwuacjxbtgnp` confirmou novamente o desfasamento relevante para Compliance: o ficheiro `20261203171500_fkt_compliance_support_module.sql` corresponde, por nome lógico, ao registo remoto `20261203171518`. A tabela de suporte aceita o módulo, mas isso não significa que exista domínio operacional: a consulta de catálogo confirmou zero tabelas `compliance_*` nos schemas `public` e `private`.
+
+A mesma consulta confirmou que `workspace_modules.module_slug` ainda não aceita `compliance`. Não foi feita qualquer tentativa de alterar esta constraint ou as RPCs de selecção/activação.
+
+O Core disponibiliza helpers de autorização por workspace. `core_tasks` tem RLS e privilégios de coluna para SELECT/INSERT/UPDATE e privilégio de tabela DELETE, mas as políticas verificadas não condicionam o acesso ao módulo Compliance activo. Assim, a tabela não pode ser considerada mecanismo de autorização suficiente para acções Compliance.
+
+O bucket `fkt-perito-evidence` é privado e tem configuração específica para Perito; não existe bucket Compliance. Não se copiou a configuração nem se criou qualquer objecto Storage.
+
+**Decisão operacional mantida:** congelar novas migrações de esquema até concluir a reconciliação conteúdo-a-conteúdo. Esta revalidação não altera a matriz anterior nem autoriza `migration repair`, `apply_migration`, `db push`, DDL remoto, deploy ou activação.
