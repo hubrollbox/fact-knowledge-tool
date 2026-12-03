@@ -197,8 +197,11 @@ BEGIN
     RAISE EXCEPTION 'O motivo global da adenda deve ter entre 3 e 2000 caracteres'
       USING ERRCODE='22023';
   END IF;
-  IF jsonb_typeof(_items) IS DISTINCT FROM 'array'
-    OR jsonb_array_length(_items) NOT BETWEEN 1 AND 100 THEN
+  IF jsonb_typeof(_items) IS DISTINCT FROM 'array' THEN
+    RAISE EXCEPTION 'A adenda exige uma lista de itens'
+      USING ERRCODE='22023';
+  END IF;
+  IF jsonb_array_length(_items) NOT BETWEEN 1 AND 100 THEN
     RAISE EXCEPTION 'A adenda exige entre 1 e 100 itens'
       USING ERRCODE='22023';
   END IF;
@@ -309,7 +312,8 @@ BEGIN
       END IF;
 
       _amended_value := _previous_value || _amended_input;
-      IF _amended_value->>'status' NOT IN ('compliant','non_compliant','not_applicable','not_verified') THEN
+      IF _amended_value->>'status' IS NULL
+        OR _amended_value->>'status' NOT IN ('compliant','non_compliant','not_applicable','not_verified') THEN
         RAISE EXCEPTION 'Estado de resultado inválido'
           USING ERRCODE='22023';
       END IF;
@@ -348,7 +352,7 @@ BEGIN
       );
 
     ELSIF _kind='additional_evidence' THEN
-      IF _evidence_id IS NULL THEN
+      IF _evidence_id IS NULL OR _amended_input <> '{}'::jsonb THEN
         RAISE EXCEPTION 'A referência a evidência exige evidence_id'
           USING ERRCODE='22023';
       END IF;
