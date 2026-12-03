@@ -1699,6 +1699,7 @@ SELECT ok(
   'Payload do relatório valida e devolve o snapshot exacto com hash SHA-256'
 )
 FROM report_payload;
+RESET ROLE;
 SELECT set_config(
   'test.audit_report_path',
   (SELECT inspect_organisation_id::text||'/'||audit_id::text||'/'||id::text||'/'||
@@ -1707,7 +1708,6 @@ SELECT set_config(
    WHERE id=current_setting('test.audit_amendment_submission')::uuid),
   true
 );
-RESET ROLE;
 INSERT INTO storage.objects(bucket_id,name,owner_id,metadata)
 VALUES (
   'inspect-relatorios',
