@@ -82,8 +82,14 @@ SELECT ok(position('INSERT INTO public.obras_orcamento_variacoes' IN pg_get_func
 )) > 0
   AND position('INSERT INTO public.obras_orcamento_variacao_documentos' IN pg_get_functiondef(
     'private.works_register_budget_variation(uuid,uuid,uuid,uuid,uuid,text,uuid[])'::regprocedure
-  )) > 0,
-  'Variation and all evidence links are inserted in the same transaction');
+  )) > 0
+  AND position('INSERT INTO public.obras_orcamento_eventos' IN pg_get_functiondef(
+    'private.works_register_budget_variation(uuid,uuid,uuid,uuid,uuid,text,uuid[])'::regprocedure
+  )) > 0
+  AND EXISTS (SELECT 1 FROM pg_constraint
+    WHERE conname = 'obras_orcamento_eventos_tipo_evento_check'
+      AND pg_get_constraintdef(oid) LIKE '%variacao_registada%'),
+  'Variation, evidence links and audit event are committed together');
 
 SELECT * FROM finish();
 ROLLBACK;
