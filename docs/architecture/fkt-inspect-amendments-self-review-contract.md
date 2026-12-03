@@ -1,6 +1,6 @@
 # FKT Inspect — contrato de adendas e auto-revisão
 
-**Estado: contrato técnico aprovado para a cadeia de submissões. O backend de adendas está em revisão na PR #414; UI e relatórios permanecem pendentes. Este documento não autoriza alterações na Supabase remota.**
+**Estado: backend de adendas integrado na PR #414. A RPC de metadados da cadeia está em revisão na PR #415; UI e relatórios permanecem pendentes. Este documento não autoriza alterações na Supabase remota.**
 
 Este contrato complementa a execução de auditorias da #161 e deve ser revisto em conjunto com #158, com o modelo relacional, a matriz RLS e a migração actual de submissões. A implementação só avança depois de a revisão de segurança de #158 aprovar as políticas, funções privilegiadas e testes por actor. Não alterar a Supabase remota sem autorização explícita.
 
@@ -15,7 +15,7 @@ A migração `20261202120000_fkt_inspect_audit_submission_snapshots.sql` já cri
 - SELECT interno condicionado a gestão ou atribuição activa;
 - RPC `private.inspect_submit_audit(uuid)`, que bloqueia a linha da auditoria, só aceita estado `approved`, cria o número 1, regista evento e muda a auditoria para `submitted` na mesma transacção.
 
-A RPC rejeita qualquer segunda submissão e indica «use o fluxo de adenda». Esse fluxo não existe ainda. A tabela actual não contém relação de predecessor, tipo de submissão ou motivo de adenda. Portanto, a imutabilidade da primeira submissão está implementada; adendas não estão.
+A RPC de submissão original continua a rejeitar uma segunda submissão original. A PR #414 acrescentou `submission_kind`, predecessor, motivo, itens tipados e eventos append-only, bem como `inspect_amend_audit_submission(uuid,uuid,text,jsonb)`. A RPC bloqueia a auditoria, compara o predecessor esperado, cria a nova submissão numerada, aplica as alterações ao snapshot efectivo, calcula SHA-256 e grava itens/evento na mesma transacção. As submissões anteriores não são alteradas.
 
 A transição `in_review -> approved` exige atribuição `reviewer`. O fluxo normal separa auditor e reviewer, mas não existe ainda uma configuração de auto-revisão nem um evento próprio para registar a excepção.
 
@@ -72,9 +72,9 @@ O snapshot da adenda deve conter: versão do schema; identidade e âmbito da aud
 
 ### 3.3. RPC e transacção
 
-Criar `inspect_amend_audit_submission` como wrapper público SECURITY INVOKER e implementação privada SECURITY DEFINER apenas se indispensável, com `search_path = ''`, grants mínimos e actor derivado de `auth.uid()`.
+A RPC `inspect_amend_audit_submission` está implementada em `main` como wrapper público SECURITY INVOKER e implementação privada SECURITY DEFINER, com `search_path = ''`, grants mínimos e actor derivado de `auth.uid()`.
 
-A operação deve:
+A operação:
 
 1. Exigir sessão autenticada e motivo global válido.
 2. Bloquear a linha `inspect_audits` com `FOR UPDATE`.

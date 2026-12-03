@@ -34,7 +34,7 @@ VALUES
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000003','editor'),
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000004','viewer');
 
-SELECT plan(169);
+SELECT plan(172);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audits'::regclass),
@@ -1481,6 +1481,20 @@ SELECT ok(
 SELECT set_config('test.audit_original_submission',
   (SELECT id::text FROM public.inspect_audit_submissions
    WHERE audit_id=current_setting('test.audit_a')::uuid AND submission_number=1),true);
+WITH inserted AS (
+  INSERT INTO public.inspect_audit_evidence(
+    inspect_organisation_id,establishment_id,audit_id,evidence_kind,storage_path,
+    original_name,mime_type,size_bytes,uploaded_by
+  )
+  SELECT a.inspect_organisation_id,a.establishment_id,a.id,'document',
+    'test/'||a.id::text||'/amendment-evidence.pdf',
+    'amendment-evidence.pdf','application/pdf',1024,
+    'c5200000-0000-4000-8000-000000000001'::uuid
+  FROM public.inspect_audits a
+  WHERE a.id=current_setting('test.audit_a')::uuid
+  RETURNING id
+)
+SELECT set_config('test.audit_amendment_evidence',(SELECT id::text FROM inserted),true);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
@@ -1491,16 +1505,30 @@ SELECT lives_ok(
      current_setting('test.audit_a')::uuid,
      current_setting('test.audit_original_submission')::uuid,
      'Correcção de classificação após emissão do relatório',
-     jsonb_build_array(jsonb_build_object(
-       'item_kind','result_correction',
-       'criterion_id',current_setting('test.audit_criterion'),
-       'amended_value',jsonb_build_object(
-         'status','compliant',
-         'observation','Classificação corrigida após conferência documental',
-         'justification',NULL
+     jsonb_build_array(
+       jsonb_build_object(
+         'item_kind','result_correction',
+         'criterion_id',current_setting('test.audit_criterion'),
+         'amended_value',jsonb_build_object(
+           'status','compliant',
+           'observation','Classificação corrigida após conferência documental',
+           'justification',NULL
+         ),
+         'reason','A classificação anterior resultou de erro de transcrição.'
        ),
-       'reason','A classificação anterior resultou de erro de transcrição.'
-     ))
+       jsonb_build_object(
+         'item_kind','clarification',
+         'criterion_id',current_setting('test.audit_criterion'),
+         'amended_value',jsonb_build_object('text','Esclarecimento sobre a evidência analisada'),
+         'reason','Clarificação do fundamento da correcção.'
+       ),
+       jsonb_build_object(
+         'item_kind','additional_evidence',
+         'evidence_id',current_setting('test.audit_amendment_evidence'),
+         'amended_value','{}'::jsonb,
+         'reason','Anexo documental adicional associado à adenda.'
+       )
+     )
    )::text,true
  )$q$,
  'Owner cria adenda sem alterar a submissão original'
@@ -1547,20 +1575,37 @@ SELECT is(
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audit_submission_amendment_items
   WHERE submission_id=current_setting('test.audit_amendment_submission')::uuid),
- 1,'A adenda regista um item tipado'
+ 3,'A adenda regista os três tipos de item suportados'
 );
 SELECT is(
  (SELECT (previous_value->>'status')||'>'||(amended_value->>'status')
   FROM public.inspect_audit_submission_amendment_items
-  WHERE submission_id=current_setting('test.audit_amendment_submission')::uuid),
+  WHERE submission_id=current_setting('test.audit_amendment_submission')::uuid
+    AND item_kind='result_correction'),
  'non_compliant>compliant','O item preserva o valor anterior e o corrigido'
 );
 SELECT ok(
  (SELECT amended_value->>'updated_by'='c5200000-0000-4000-8000-000000000001'
          AND amended_value->>'updated_at' IS NOT NULL
   FROM public.inspect_audit_submission_amendment_items
-  WHERE submission_id=current_setting('test.audit_amendment_submission')::uuid),
+  WHERE submission_id=current_setting('test.audit_amendment_submission')::uuid
+    AND item_kind='result_correction'),
  'Snapshot corrigido identifica actor e instante da correcção'
+);
+SELECT is(
+ (SELECT snapshot #>> '{effective_snapshot,clarifications,0,text}'
+  FROM public.inspect_audit_submissions
+  WHERE id=current_setting('test.audit_amendment_submission')::uuid),
+ 'Esclarecimento sobre a evidência analisada',
+ 'Snapshot efectivo inclui esclarecimento associado ao critério'
+);
+SELECT ok(
+ (SELECT snapshot->'effective_snapshot'->'evidence' @>
+    jsonb_build_array(jsonb_build_object('id',current_setting('test.audit_amendment_evidence')))
+    AND NOT (snapshot::text ILIKE '%test/%amendment-evidence.pdf%')
+  FROM public.inspect_audit_submissions
+  WHERE id=current_setting('test.audit_amendment_submission')::uuid),
+ 'Snapshot efectivo inclui metadados de evidência sem caminho Storage'
 );
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audit_submission_amendment_events
@@ -1599,6 +1644,13 @@ SELECT is(
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_get_audit_submission_metadata(current_setting('test.audit_a')::uuid)),
  2,'Owner consulta metadados das duas submissões'
+);
+SELECT is(
+ (SELECT submission_kind||':'||previous_submission_id::text
+  FROM public.inspect_get_audit_submission_chain_metadata(current_setting('test.audit_a')::uuid)
+  WHERE submission_number=2),
+ 'amendment:'||current_setting('test.audit_original_submission'),
+ 'Owner consulta tipo e predecessor sem ler snapshots'
 );
 RESET ROLE;
 
