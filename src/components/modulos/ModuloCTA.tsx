@@ -29,7 +29,7 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
   }
 
   if (!user) {
-    if (modulo.emPreparacao) {
+    if (modulo.activationStatus !== 'enabled') {
       return <Button size={size} variant="outline" disabled>Em preparação — ainda não disponível</Button>;
     }
     if (modulo.slug === 'obras') {
