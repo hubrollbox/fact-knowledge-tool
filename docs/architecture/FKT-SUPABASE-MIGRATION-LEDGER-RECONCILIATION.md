@@ -436,3 +436,18 @@ Não existe entrada com a versão `20260222000000` no ledger remoto. O ficheiro 
 Consulta read-only confirmou que `public.rls_auto_enable()` existe actualmente e é uma função `SECURITY DEFINER`, propriedade de `postgres`, com `search_path = pg_catalog`. O ACL actual contém apenas `postgres=X/postgres` e `service_role=X/postgres`; não concede EXECUTE a `anon`, `authenticated` ou `PUBLIC`.
 
 Assim, a restrição de execução está efectiva no estado actual da produção. A divergência permanece no plano de reconstrução: o SQL remoto registado na versão `20260508080201` contém a revogação que o ficheiro local omite. Não foi feita qualquer alteração. Antes de corrigir o histórico versionado, verificar no repositório se a criação do event trigger e da função está representada noutro ficheiro e definir um ficheiro/migração de baseline fiel sem duplicar nem reexecutar a revogação de forma cega.
+
+
+### Reavaliação das três duplicações do ledger — metadados (03/12/2026)
+
+Consulta read-only aos campos `created_by`, `idempotency_key`, `rollback` e ao conteúdo de `statements` apurou:
+
+| Nome lógico | Versões | Comparação do SQL | Metadados observados |
+|---|---|---|---|
+| `fkt_inspect_assignment_role_separation` | `20261203123122`, `20261203123340` | MD5 igual; 1665 caracteres | Mesmo `created_by`; idempotency_key e rollback nulos |
+| `fkt_perito_report_lifecycle_rpcs` | `20261203122028`, `20261203122103` | MD5 igual; 9781 caracteres | Mesmo `created_by`; idempotency_key e rollback nulos |
+| `retire_dev_support_public_content` | `20261203102123`, `20261203124237` | Diferença apenas de newline final; 269/270 caracteres | Mesmo `created_by`; idempotency_key e rollback nulos |
+
+As três entradas foram criadas por `brandadministration@gmail.com`. A comparação confirma que o SQL das duas primeiras é byte-a-byte igual na representação concatenada; a terceira difere apenas por newline final. Isto não revela se houve repetição manual, retry ou execução duplicada por outro mecanismo. Não permite concluir que a duplicação seja inofensiva em todos os casos nem justifica remover registos.
+
+**Decisão:** manter as seis entradas intactas. A investigação da origem exige cruzar os horários com logs/auditoria do serviço e histórico de execução disponível; sem essa evidência, a causa fica indeterminada.
