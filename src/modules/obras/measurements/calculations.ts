@@ -15,6 +15,14 @@ export function isQuantitative(line: ContractLine) {
   return line.tipo_linha === 'quantidade' && (line.quantidade ?? 0) > 0 && Boolean(line.unidade?.trim());
 }
 
+/** Rejected/cancelled records must not block a corrected replacement for the same period. */
+export function hasActivePeriodDuplicate(headers: Measurement[], versionId: string, start: string, end: string) {
+  return headers.some(record => record.versao_contratual_id === versionId
+    && record.periodo_inicio === start
+    && record.periodo_fim === end
+    && !['rejeitada', 'cancelada'].includes(record.estado));
+}
+
 /** Only accepted records of the same immutable version contribute to totals. */
 export function accumulatedMeasurements(headers: Measurement[], lines: MeasurementLine[], versionId: string, beforePeriod?: string, excludeId?: string) {
   const accepted = new Set(headers.filter(h => h.versao_contratual_id === versionId && h.estado === 'aprovada' && h.id !== excludeId && (!beforePeriod || h.periodo_fim < beforePeriod)).map(h => h.id));

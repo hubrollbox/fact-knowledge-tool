@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { accumulatedMeasurements, accumulatedExecutions, isQuantitative, lineProgress, quantityPayload, validatePeriod, workflowPermissions } from './calculations';
+import { accumulatedMeasurements, accumulatedExecutions, hasActivePeriodDuplicate, isQuantitative, lineProgress, quantityPayload, validatePeriod, workflowPermissions } from './calculations';
 import { contractLine, measurement, measurementLine, execution, executionLine } from './fixtures.test-utils';
 
 describe('Works #139 quantity rules', () => {
+  it('allows a replacement after rejection or cancellation but blocks active duplicates', () => {
+    const active = measurement({ id: 'active' });
+    const rejected = measurement({ id: 'rejected', estado: 'rejeitada' });
+    const cancelled = measurement({ id: 'cancelled', estado: 'cancelada' });
+    expect(hasActivePeriodDuplicate([active], 'version-1', active.periodo_inicio, active.periodo_fim)).toBe(true);
+    expect(hasActivePeriodDuplicate([rejected], 'version-1', rejected.periodo_inicio, rejected.periodo_fim)).toBe(false);
+    expect(hasActivePeriodDuplicate([cancelled], 'version-1', cancelled.periodo_inicio, cancelled.periodo_fim)).toBe(false);
+    expect(hasActivePeriodDuplicate([active], 'version-2', active.periodo_inicio, active.periodo_fim)).toBe(false);
+  });
   it('excludes global allowances from physical quantities', () => {
     expect(isQuantitative(contractLine({ tipo_linha: 'verba_global', quantidade: null, unidade: null }))).toBe(false);
     expect(() => quantityPayload([contractLine({ tipo_linha: 'verba_global' })], { 'line-1': '2' })).toThrow();
