@@ -66,7 +66,9 @@ Os restantes perfis só podem consultar ou alterar informação dentro do âmbit
 
 O privilégio global deve ser reconhecido e aplicado no servidor e nas políticas de acesso à base de dados. A interface não pode ser o único mecanismo de autorização. As operações administrativas devem produzir registos de auditoria que identifiquem, pelo menos, o autor, a data, a operação e o alvo.
 
-**Estado:** a primeira fase da administração global está implementada na branch `feat/global-admin-console-foundation` e em revisão no PR #201. Inclui uma consola autónoma em `/admin`, independente de workspace/módulo, consulta e gestão de Administradores Globais, bloqueio no servidor à remoção do último administrador e histórico append-only das operações de adição/remoção. As RPCs privilegiadas residem no schema privado e são expostas por wrappers `SECURITY INVOKER` com grants explícitos. Foi acrescentada uma vista global apenas de leitura das contas e workspaces, com módulo, responsável, datas e contagens de associações. Ainda não permite alterar utilizadores comuns, workspaces ou subscrições, nem concede acesso transversal a documentos, processos, ocorrências ou outros registos operacionais dos módulos. A validação de CI e pgTAP e os testes comportamentais com contas distintas são condições para aprovação; não foi aplicada qualquer migração à base de dados remota.
+**Estado actual no repositório:** existe uma consola em `/admin`, protegida por verificação de Administrador Global no servidor através de `is_fkt_global_admin`. O código permite consultar e gerir Administradores Globais, consultar uma visão global de utilizadores e workspaces, consultar o histórico administrativo, gerir taxas de IVA do Works e activar o FKT Perito em workspaces elegíveis. A visão global de contas e workspaces é de consulta; não representa acesso transversal aos documentos e registos operacionais dos módulos.
+
+A gestão global não deve ser confundida com a administração de um workspace. A consola e as RPCs têm de manter autorização server-side, privilégios mínimos e auditoria. A existência da interface e das funções no repositório não comprova, por si só, a aplicação de todas as migrações na base remota nem a validação funcional em produção. Permanecem fora do âmbito desta consola a edição geral de contas comuns, a gestão transversal de todos os dados operacionais e a administração irrestrita de workspaces.
 
 ### 3.4. Método de trabalho comum
 
@@ -82,7 +84,7 @@ A plataforma procura assegurar um percurso de trabalho claro:
 
 A sequência concreta e a profundidade de cada etapa dependem do módulo. Não existe uma metodologia setorial única imposta a toda a plataforma.
 
-### 3.4. Inteligência artificial
+### 3.5. Inteligência artificial
 
 A inteligência artificial poderá ser disponibilizada como apoio opcional, quando fizer sentido para o módulo e para o respetivo fluxo de trabalho.
 
@@ -96,46 +98,82 @@ O FKT desenvolve-se através de módulos verticais. O estado indicado na aplica�
 
 | Módulo | Âmbito | Estado indicado no produto |
 |---|---|---|
-| **FKT Works** | Visitas, ocorrências, fotografias, ações, decisões técnicas e relatórios de fiscalização. | Piloto fechado; primeiro módulo escolhido para validação comercial. |
-| **FKT Lex** | Organização de processos, factos, documentos, referências e análise jurídica estruturada. | Em preparação. O FIRAC é aplicável neste módulo quando adequado. |
-| **FKT Vet** | Animais, registos sanitários, ninhadas, agenda e reservas de alojamento. | Em preparação. |
-| **FKT Dev** | Projetos, issues, decisões técnicas e documentação. | Em preparação. |
-| **FKT Inspect** | Carteira de clientes/estabelecimentos e fundação de dados para planos HACCP versionados; domínio inicial de segurança alimentar e higiene na restauração. | Fundação relacional aplicada na Supabase de produção; carteira e configuração de estabelecimentos na aplicação. Interface HACCP e fluxos operacionais ainda por implementar. |
+| **FKT Works** | Acompanhamento e fiscalização de obras: visitas, diário, ocorrências, evidências, análise, decisões, ações, orçamentos, medições, execução reportada e controlo de desvios. | Módulo prioritário; implementação integrada em evolução e validação operacional do piloto ainda necessária. |
+| **FKT Lex** | Organização de processos jurídicos, factos, intervenientes, documentos, fontes, prazos e análise estruturada, incluindo FIRAC. | Em preparação; não disponível para utilização geral. |
+| **FKT Vet** | Organização de fichas de animais e dos respectivos registos e operações, incluindo reprodução, ninhadas e alojamento. | Em preparação; não disponível para utilização geral. |
+| **FKT Inspect** | Segurança alimentar e higiene na restauração: estrutura HACCP, estabelecimentos, monitorização, higienização, recepção, lotes, rastreabilidade, desvios e acções correctivas. | Em preparação; a fundação de dados não equivale a um fluxo HACCP operacional validado. |
+| **FKT Perito** | Processos e vistorias técnicas imobiliárias: imóveis, zonas, observações, evidências, medições, análise e relatórios. | Em preparação; não disponível para utilização geral. |
 
-Esta lista representa o âmbito e os estados identificados no código do produto. Não constitui uma certificação de conclusão, validação funcional ou disponibilidade em produção.
+O FKT Dev deixou de integrar o catálogo activo. O código, as tabelas e os dados históricos Dev são legado e devem ser preservados até existir uma decisão separada de descontinuação. A sua presença no repositório ou em migrações antigas não significa que seja um módulo disponível.
+
+Esta lista distingue o âmbito funcional de cada módulo do seu estado de implementação e validação. Não constitui certificação de conclusão nem garantia de disponibilidade em produção.
 
 ### 4.1. FKT Works
 
-O FKT Works é o primeiro módulo vertical selecionado para validação comercial.
+O FKT Works é o primeiro módulo vertical seleccionado para validação comercial. Destina-se sobretudo a fiscais de obra independentes e pequenas equipas técnicas que precisam de ligar o trabalho no terreno ao acompanhamento no escritório.
 
-Está orientado para profissionais que necessitam de registar e acompanhar a atividade de fiscalização e acompanhamento de obras, incluindo:
+O fluxo implementado em evolução inclui:
+- gestão de obras e intervenientes;
+- visitas, Diário de Obra e registo de ocorrências com evidência;
+- análise estruturada, decisões e acções com responsáveis e prazos;
+- orçamentos, versões, importação sujeita a revisão e aprovação registada;
+- medições físicas e execução reportada, com estados e histórico;
+- trabalhos adicionais e trabalhos a menos associados à versão contratual e a evidência documental;
+- controlo de desvios e relatórios imprimíveis de visita, medição e execução reportada.
 
-- registo de visitas;
-- registo e acompanhamento de ocorrências;
-- recolha e associação de fotografias e documentos;
-- registo de decisões e ações;
-- identificação de responsáveis e prazos;
-- consulta do histórico;
-- preparação de relatórios de acompanhamento.
+A importação de PDF utiliza extracção limitada e heurística; não deve ser apresentada como OCR universal. A informação importada exige revisão humana. As funcionalidades integradas no repositório ainda carecem de validação operacional autenticada, incluindo os diferentes perfis e utilização em computador e telemóvel. A existência de CI e testes de base de dados aprovados não substitui essa validação.
 
-O objetivo é assegurar que a informação recolhida no terreno não fica isolada: deve manter ligação à obra, à visita, à ocorrência, à decisão e à ação correspondente.
+O produto distingue expressamente:
+- execução reportada pelo Empreiteiro;
+- medição física registada e decisão do Fiscal;
+- trabalhos adicionais/a menos;
+- facturação, certificação e pagamento.
 
-A evolução funcional planeada inclui orçamentação para empreiteiros e fiscais de obra, criação e importação de orçamentos, versionamento, aprovação registada, medições e controlo de desvios. Este âmbito está documentado em [FKT Works — Orçamentação e controlo financeiro](architecture/fkt-works-budgeting.md) e não deve ser apresentado como funcionalidade já disponível.
+Estes conceitos não são equivalentes. O FKT não emite facturas, não processa pagamentos e não certifica legalmente a execução.
 
-O FKT Works não deve ser apresentado como substituto de todas as ferramentas de gestão de obra. O seu foco é a organização da informação, a evidência, a rastreabilidade e o acompanhamento.
+O FKT Works não pretende substituir um ERP, o planeamento global da empreitada ou os sistemas de gestão do empreiteiro. O seu foco é a informação de acompanhamento, a evidência, a rastreabilidade e o seguimento das decisões e acções.
 
 ### 4.2. FKT Inspect
 
-O FKT Inspect é o próximo MVP do FKT: módulo de auditoria, recolha de evidências, registo de não conformidades e acompanhamento de acções correctivas. O domínio inicial é segurança alimentar e higiene na restauração, para consultores e operadores.
+O FKT Inspect está em preparação como módulo de segurança alimentar e higiene na restauração. O objectivo funcional é ligar procedimentos e planos HACCP aos registos operacionais, auditorias, evidências, desvios e acções correctivas de cada estabelecimento.
 
-O produto destina-se tanto a consultores/auditores que trabalham com vários clientes como a empresas que executam verificações internas. O modelo deverá permitir acesso externo estritamente limitado aos dados do cliente correspondente, sem criar um workspace por cliente nem expor a carteira de uma consultora.
+O âmbito definido contempla:
+- organização de clientes e estabelecimentos;
+- planos HACCP e respectivas versões;
+- perigos, etapas, medidas de controlo e critérios associados às fontes aplicáveis;
+- monitorização de temperaturas e equipamentos;
+- higienização;
+- recepção de mercadorias, lotes, conservação e rastreabilidade;
+- desvios, acções correctivas e verificação;
+- auditorias, evidências, relatórios e histórico.
 
-O Inspect tem uma interface inicial de carteira de clientes/estabelecimentos e configuração de equipa, áreas e equipamentos. A fundação relacional HACCP (planos, versões, processos, etapas, perigos, medidas de controlo e parâmetros) foi integrada na `main` pela PR #199 e aplicada à Supabase de produção em 29/11/2026. As verificações remotas confirmaram RLS nas tabelas verificadas, ausência de SELECT para `anon`, ausência de DELETE para `authenticated` e integridade das FKs. **Isto não significa que o HACCP esteja funcional na interface:** ainda não existe o fluxo de criação/edição de planos, nem publicação/aprovação transaccional ou registos operacionais diários. O módulo não deve ser apresentado como solução HACCP operacional ou como garantia de conformidade. A prioridade continua a ser concluir e validar o MVP Inspect, preservando os módulos existentes e a única base de dados Supabase configurada. O âmbito, modelo de dados, segurança e catálogo inicial estão descritos em:
-- [Arquitectura funcional do FKT Inspect](architecture/fkt-inspect-functional-architecture.md);
-- [Modelo de dados e segurança do FKT Inspect](architecture/fkt-inspect-data-model-security.md);
-- [Modelo inicial de auditoria FKT Food Safety](architecture/fkt-food-safety-audit-model.md).
+A fundação relacional e parte da estrutura de dados estão no repositório. Isso não significa que exista já um fluxo completo e validado de criação, revisão, aprovação e utilização diária dos planos HACCP, nem que todos os procedimentos estejam disponíveis na interface.
 
-O FKT Inspect não deve ser apresentado como autoridade inspectiva, entidade certificadora ou garantia automática de conformidade legal. Os critérios e referências devem ser validados por profissionais competentes e associados às fontes e versões aplicáveis.
+O Inspect não deve ser apresentado como solução HACCP operacional concluída, autoridade inspectiva, entidade certificadora ou garantia de conformidade legal. Os critérios, limites e frequências dependem do estabelecimento, da avaliação de perigos e das fontes aplicáveis; têm de ser validados por profissional competente.
+
+A prioridade de desenvolvimento e os critérios de aceitação estão coordenados nas issues [#156 — MVP HACCP operacional](https://github.com/hubrollbox/fact-knowledge-tool/issues/156), [#175 — modelo relacional operacional](https://github.com/hubrollbox/fact-knowledge-tool/issues/175) e [#176 — validação com profissional e restaurante piloto](https://github.com/hubrollbox/fact-knowledge-tool/issues/176).
+
+### 4.3. FKT Perito
+
+O FKT Perito está em preparação para profissionais independentes e pequenas empresas que realizam vistorias e inspecções técnicas imobiliárias.
+
+O modelo procura manter uma cadeia rastreável:
+
+**processo → imóvel → vistoria → observação → evidência → análise → conclusão/recomendação → relatório.**
+
+A fundação integrada no repositório inclui processos, imóveis, vistorias, zonas, observações, evidências, medições, entradas de análise e ciclo de vida de relatórios com versões. Existem controlos de acesso e testes de base de dados associados; a validação funcional autenticada, por perfil e workspace, continua necessária.
+
+É essencial distinguir:
+- **Observação:** o que o técnico verificou directamente.
+- **Evidência:** fotografia, medição, documento ou outro elemento que suporta a observação.
+- **Hipótese:** explicação possível ainda não confirmada.
+- **Análise:** raciocínio técnico e fundamentos considerados.
+- **Conclusão:** resultado que o técnico assume, com as limitações identificadas.
+- **Recomendação:** acção proposta, distinta da conclusão.
+
+O âmbito inicial não inclui avaliação formal ou certificada do valor de mercado, peritagem médico-legal ou forense, regulação integral de sinistros, certificação automática ou diagnóstico por IA apresentado como conclusão técnica. O FKT não substitui a competência nem a responsabilidade do profissional.
+
+O FKT Perito não deve ser apresentado como produto disponível para utilização geral enquanto não estiverem concluídas a validação funcional, a elegibilidade de activação e a validação operacional do piloto. A definição do produto e dos limites de âmbito encontra-se em [FKT Perito — definição de produto](product/FKT-PERITO-PRODUCT-BRIEF.md).
 
 ## 5. Princípios fundamentais
 
