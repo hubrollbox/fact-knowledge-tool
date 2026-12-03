@@ -7,7 +7,7 @@ export default function Termos() {
       <PublicHeader />
       <main className="flex-1 max-w-3xl mx-auto px-6 py-12 space-y-6">
         <h1 className="text-2xl font-bold text-foreground">Termos e Condições de Utilização</h1>
-        <p className="text-sm text-muted-foreground">Última atualização: 28 de novembro de 2026</p>
+        <p className="text-sm text-muted-foreground">Última atualização: 3 de dezembro de 2026</p>
 
         <div className="prose prose-sm text-foreground space-y-4">
           <p>Os presentes Termos e Condições regulam o acesso e a utilização da plataforma FKT — Fatual Knowledge Tool. Ao criar uma conta ou utilizar uma área da plataforma sujeita a registo, o utilizador declara que leu e aceita estes termos. Se não concordar, não deverá utilizar essas áreas.</p>
@@ -18,8 +18,8 @@ export default function Termos() {
 
           <h2 className="text-lg font-semibold">2. O que é o FKT</h2>
           <p>O FKT é uma plataforma digital modular destinada a estruturar, registar, organizar e acompanhar informação, evidências, análises e decisões em diferentes áreas de atividade.</p>
-          <p>O FKT Works é o primeiro módulo em fase de piloto fechado. Destina-se a apoiar o registo do Diário da obra, ocorrências, fotografias, análises, decisões e ações associadas a trabalhos de fiscalização de obras.</p>
-          <p>Os módulos FKT Lex, FKT Vet e FKT Dev estão em preparação. O FKT Inspect é o próximo MVP prioritário e também se encontra em desenvolvimento. A apresentação destes módulos na plataforma descreve o respetivo âmbito, não significa que estejam disponíveis para utilização nem constitui compromisso de disponibilização numa data determinada.</p>
+          <p>O FKT Works é o módulo prioritário para validação em piloto. Destina-se a apoiar o acompanhamento e a fiscalização de obras, incluindo o registo do Diário da obra, ocorrências, fotografias, análises, decisões, ações, orçamentos, medições e relatórios. A implementação em desenvolvimento e a existência de funcionalidades no repositório não significam que todos os fluxos estejam validados ou disponíveis em produção. O acesso ao piloto depende de aceitação e disponibilização pelo responsável da plataforma.</p>
+          <p>Os módulos FKT Lex, FKT Vet, FKT Inspect e FKT Perito encontram-se em preparação e não estão disponíveis para utilização geral. O FKT Inspect tem como âmbito previsto a organização de procedimentos e registos de segurança alimentar e higiene, incluindo elementos associados ao HACCP; não constitui certificação nem garantia de conformidade legal. O FKT Dev deixou de integrar o catálogo activo; o código e os dados históricos associados são legado e não representam um módulo disponível. A apresentação dos módulos descreve o respetivo âmbito e não constitui compromisso de disponibilização numa data determinada.</p>
           <p>O FKT é uma ferramenta de apoio à organização e ao acompanhamento da informação. Não substitui o juízo profissional, a validação técnica, a consulta jurídica, a contabilidade, nem outros serviços profissionais que possam ser necessários em cada situação. O utilizador mantém a responsabilidade pela verificação dos dados, documentos, análises e decisões que regista ou utiliza.</p>
 
           <h2 className="text-lg font-semibold">3. Registo e conta de utilizador</h2>
