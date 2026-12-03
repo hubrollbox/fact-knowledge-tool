@@ -1,0 +1,136 @@
+# FKT Core — contrato de actividade transversal
+
+**Estado:** proposta técnica baseada em auditoria read-only de 03/12/2026  
+**Repositório:** `hubrollbox/fact-knowledge-tool`  
+**Supabase:** projecto único FKT  
+**Não constitui:** migração executável, autorização de alteração remota ou declaração de cobertura funcional.
+
+## 1. Objectivo
+
+Disponibilizar no Core uma leitura cronológica transversal de acontecimentos relevantes dos módulos activos, preservando os históricos originais de cada domínio.
+
+A timeline é uma **projecção de leitura**, não uma nova fonte de verdade. Os módulos continuam responsáveis pelos seus registos, regras de negócio, validação, retenção e auditoria especializada.
+
+## 2. Estado físico observado
+
+A auditoria ao catálogo PostgreSQL identificou famílias de eventos/histórico em:
+
+- **Works:** execução, medições, orçamentos e histórico geral;
+- **Inspect:** acessos, atribuições, resultados, estados, alterações de submissões, versões HACCP, lotes, monitorização, higienização, não conformidades e recepções;
+- **Lex:** actos processuais e conclusões;
+- **Core/serviços:** auditoria administrativa global e eventos de tickets de suporte.
+
+Os contratos não são homogéneos. Exemplos de diferenças observadas:
+
+| Conceito | Exemplos existentes |
+|---|---|
+| Actor | `actor_id`, `actor_user_id`, `created_by` |
+| Instante | `occurred_at`, `event_at`, `ocorrido_em`, `created_at` |
+| Alterações | `payload`, `previous_value`, `new_value`, `dados_anteriores`, `dados_novos` |
+| Contexto | `workspace_id`, `inspect_organisation_id` e referências a entidades-pai |
+
+As tabelas de eventos consultadas têm RLS activa e privilégios de leitura autenticada controlados. Os privilégios de tabela não concedem escrita directa a utilizadores autenticados nos registos de eventos consultados. Algumas tabelas têm triggers explícitos de imutabilidade; outras dependem de funções/fluxos controlados e de ausência de privilégios directos de DML. A imutabilidade deve ser confirmada por tabela e não inferida apenas pelo sufixo `_events`.
+
+`countdown_events` é uma entidade operacional editável (inclui operações de INSERT/UPDATE/DELETE) e não deve ser classificada como histórico imutável.
+
+## 3. Princípios obrigatórios
+
+1. **Fonte original preservada:** nenhum evento de domínio é movido, apagado ou substituído pela projecção Core.
+2. **Proveniência:** cada linha apresentada deve permitir identificar módulo, tabela/fonte, identificador do evento original e entidade a que respeita.
+3. **Autorização na origem:** a projecção nunca pode revelar um evento que o utilizador não poderia consultar na origem. A autorização não pode depender apenas da interface.
+4. **Workspace explícito:** toda a leitura é limitada ao workspace activo e validada por RLS; a escolha de workspace não é, por si só, autorização.
+5. **Semântica preservada:** não converter estados específicos de um módulo num estado universal que altere o seu significado.
+6. **Dados mínimos:** não copiar payloads completos, notas privadas, dados pessoais ou conteúdo de evidências quando bastar um resumo e uma referência autorizada.
+7. **Ordenação honesta:** distinguir instante do acontecimento, instante do documento e instante de registo quando a fonte os disponibilizar. Não inventar datas ausentes.
+8. **Cobertura explícita:** cada módulo declara quais os tipos de evento que publica na timeline; ausência de eventos não significa ausência de actividade.
+9. **Idempotência:** a ingestão/projecção deve evitar duplicados e permitir reconciliação com o evento de origem.
+10. **Append-only na projecção:** utilizadores finais não podem editar nem apagar acontecimentos projectados.
+
+## 4. Contrato lógico proposto
+
+Cada acontecimento apresentado deve ter, no mínimo, os seguintes conceitos lógicos:
+
+- workspace de autorização;
+- módulo de origem;
+- tipo de entidade e identificador da entidade;
+- tipo de acontecimento;
+- identificador e tabela do evento de origem;
+- actor, quando conhecido;
+- instante do acontecimento, quando conhecido;
+- resumo curto e não ambíguo;
+- referência de navegação para o registo original;
+- metadados mínimos necessários à apresentação.
+
+Os nomes físicos, tipos, constraints, FKs, estratégia de sincronização e política de retenção ficam por fechar após o mapeamento de cada fonte. Não criar já uma tabela genérica nem triggers em massa.
+
+## 5. Estratégia de integração
+
+### Fase A — inventário por módulo
+
+Para cada fonte, documentar:
+
+- tabela e evento de origem;
+- entidade e workspace associados;
+- actor e timestamp;
+- semântica dos tipos de evento;
+- RLS, grants, triggers e funções que escrevem;
+- rota de navegação para o registo;
+- presença de dados sensíveis;
+- testes de isolamento e de imutabilidade.
+
+### Fase B — adaptadores de leitura
+
+Criar adaptadores explícitos por módulo, com consultas sujeitas às permissões existentes. Normalizar apenas os campos de apresentação. Não usar uma função SECURITY DEFINER para contornar RLS.
+
+### Fase C — projecção Core
+
+Só depois de demonstrada a autorização de cada fonte, decidir se a leitura é feita por vista/RPC segura ou por uma tabela de projecção. A escolha depende da necessidade de ordenação, desempenho, retenção e actualização; não é assumida antecipadamente.
+
+### Fase D — interface
+
+Apresentar filtros por módulo, entidade, actor e período apenas quando esses dados existirem. Cada linha deve abrir o registo de origem e indicar claramente o módulo.
+
+## 6. Relação com tarefas Core
+
+A tabela `core_tasks` é uma entidade operacional transversal, não um histórico.
+
+Auditoria física de 03/12/2026:
+
+- RLS activa com quatro policies por workspace;
+- `authenticated` tem SELECT e DELETE ao nível da tabela e privilégios de INSERT/UPDATE apenas nas colunas previstas;
+- `anon` não tem privilégios;
+- não existe coluna de responsável atribuído;
+- não existe trigger de histórico;
+- `workspace_members` contém `user_id`, papel e timestamps, sem nome público de apresentação;
+- não foi encontrada uma tabela pública de perfis de utilizador.
+
+**Decisão:** manter os grants actuais. A evolução de tarefas deve acrescentar atribuição validada ao mesmo workspace e alimentar o contrato de actividade aprovado, sem criar um histórico de tarefas separado que duplique a timeline universal.
+
+A interface de atribuição exige uma decisão de privacidade e apresentação dos membros. Não expor emails nem inventar nomes a partir de UUIDs.
+
+## 7. Fora de âmbito
+
+- Substituir históricos de Works, Inspect ou Lex;
+- unificar regras de negócio ou estados específicos;
+- indexar conteúdo binário de documentos;
+- dar acesso a entidades de outro workspace;
+- transformar todos os registos de domínio em tarefas Core;
+- activar módulos ou alterar as suas políticas de acesso;
+- aplicar migrações na Supabase de produção nesta fase.
+
+## 8. Critérios para aprovação de implementação
+
+- [ ] Inventário completo e revisto das fontes dos módulos que entram no primeiro lançamento;
+- [ ] Matriz de autorização por fonte e por papel;
+- [ ] Testes negativos de isolamento entre workspaces;
+- [ ] Testes de ausência de acesso a eventos sem permissão na origem;
+- [ ] Proveniência e navegação para cada linha;
+- [ ] Idempotência e reconciliação demonstradas;
+- [ ] Dados pessoais e payloads minimizados;
+- [ ] Contrato físico aprovado antes de criar migrações;
+- [ ] CI verde;
+- [ ] Reconciliação com a única Supabase FKT, sem aplicação remota não autorizada.
+
+## 9. Estado
+
+**Auditoria inicial concluída.** A heterogeneidade dos eventos está confirmada; a arquitectura física da projecção ainda não está aprovada. A implementação deve avançar módulo a módulo, começando pelos domínios necessários ao dashboard de lançamento.
