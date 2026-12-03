@@ -31,11 +31,6 @@ function json(body: unknown, status: number, origin: string): Response {
   });
 }
 
-function generatePassword(): string {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%_-";
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
-  return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join("");
-}
 
 async function listAllUsers(admin: SupabaseClient) {
   const users = [];
