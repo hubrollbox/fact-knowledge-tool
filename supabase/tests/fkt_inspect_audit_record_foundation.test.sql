@@ -1658,5 +1658,87 @@ SELECT is(
 );
 RESET ROLE;
 
+-- Immutable PDF artefacts tied to the exact original/amendment submission.
+SELECT ok(
+  to_regclass('public.inspect_reports') IS NOT NULL
+  AND (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_reports'::regclass)
+  AND (SELECT NOT public FROM storage.buckets WHERE id='inspect-relatorios'),
+  'Relatórios têm tabela com RLS e bucket privado'
+);
+SELECT ok(
+  has_table_privilege('authenticated','public.inspect_reports','SELECT')
+  AND NOT has_table_privilege('authenticated','public.inspect_reports','INSERT')
+  AND NOT has_table_privilege('authenticated','public.inspect_reports','UPDATE')
+  AND NOT has_table_privilege('authenticated','public.inspect_reports','DELETE')
+  AND has_function_privilege('authenticated','public.inspect_get_audit_submission_report_payload(uuid)','EXECUTE')
+  AND has_function_privilege('authenticated','public.inspect_register_audit_report(uuid,text,text,bigint,text)','EXECUTE')
+  AND NOT has_function_privilege('anon','public.inspect_get_audit_submission_report_payload(uuid)','EXECUTE')
+  AND NOT has_function_privilege('anon','public.inspect_register_audit_report(uuid,text,text,bigint,text)','EXECUTE'),
+  'Acesso a relatórios é apenas leitura directa e RPC autenticada'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT is(
+  public.inspect_get_audit_submission_report_payload(
+    current_setting('test.audit_amendment_submission')::uuid
+  )->>'snapshot_hash',
+  (SELECT snapshot_hash FROM public.inspect_audit_submissions
+   WHERE id=current_setting('test.audit_amendment_submission')::uuid),
+  'Payload do relatório valida e devolve o hash da submissão exacta'
+);
+SELECT set_config(
+  'test.audit_report_path',
+  (SELECT inspect_organisation_id::text||'/'||audit_id::text||'/'||id::text||'/'||
+          gen_random_uuid()::text||'.pdf'
+   FROM public.inspect_audit_submissions
+   WHERE id=current_setting('test.audit_amendment_submission')::uuid),
+  true
+);
+SELECT set_config(
+  'test.audit_report_id',
+  public.inspect_register_audit_report(
+    current_setting('test.audit_amendment_submission')::uuid,
+    current_setting('test.audit_report_path'),
+    repeat('a',64),
+    1024,
+    'inspect-audit-pdf-v1'
+  )::text,
+  true
+);
+SELECT is(
+  (SELECT submission_id FROM public.inspect_reports
+   WHERE id=current_setting('test.audit_report_id')::uuid),
+  current_setting('test.audit_amendment_submission')::uuid,
+  'O relatório fica ligado à submissão exacta da adenda'
+);
+SELECT is(
+  (SELECT count(*)::integer FROM public.inspect_reports
+   WHERE audit_id=current_setting('test.audit_a')::uuid),
+  1,
+  'O relatório emitido fica disponível na cadeia da auditoria'
+);
+SELECT throws_ok(
+  $q$UPDATE public.inspect_reports SET file_sha256=repeat('b',64)
+     WHERE id=current_setting('test.audit_report_id')::uuid$q$,
+  '42501',NULL,'O actor não pode alterar um relatório emitido'
+);
+SELECT throws_ok(
+  $q$DELETE FROM public.inspect_reports
+     WHERE id=current_setting('test.audit_report_id')::uuid$q$,
+  '42501',NULL,'O actor não pode apagar um relatório emitido'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000002',true);
+SELECT throws_ok(
+  $q$SELECT public.inspect_get_audit_submission_report_payload(
+    current_setting('test.audit_amendment_submission')::uuid
+  )$q$,
+  '42501',NULL,'Utilizador sem atribuição nem gestão não obtém o snapshot do relatório'
+);
+RESET ROLE;
+
 SELECT * FROM finish();
 ROLLBACK;
