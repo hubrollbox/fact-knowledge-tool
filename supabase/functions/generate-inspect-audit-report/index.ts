@@ -381,6 +381,13 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    const { data: storedPdf, error: storedPdfError } = await admin.storage.from(bucket!).download(storagePath!);
+    if (storedPdfError || !storedPdf) throw storedPdfError ?? new Error("O ficheiro do relatório não está disponível.");
+    const storedDigest = await sha256(new Uint8Array(await storedPdf.arrayBuffer()));
+    if (!fileSha256 || storedDigest !== fileSha256) {
+      throw new Error("A integridade do PDF armazenado não corresponde ao registo.");
+    }
+
     const { data: signed, error: signedError } = await admin.storage
       .from(bucket!)
       .createSignedUrl(storagePath!, 300, { download: `FKT-Inspect-auditoria-${payload.submission_number}.pdf` });
