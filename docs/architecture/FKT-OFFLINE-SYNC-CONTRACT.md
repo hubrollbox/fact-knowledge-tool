@@ -284,4 +284,17 @@ Migrações SQL; alterações remotas à Supabase; SERVICE ROLE no cliente; repl
 
 ## 17. Estado
 
-Contrato lógico criado a partir da implementação Works observada no commit 6483b2c7f8d8e3d1d0cb400fe0fa9695f59434e6. É uma especificação para revisão, não um contrato físico aprovado nem uma declaração de implementação concluída.
+Contrato lógico criado a partir da implementação Works observada no commit 6483b2c7f8d8e3d1d0cb400fe0fa9695f59434e6. É uma especificação para revisão, não um contrato físico aprovado nem uma declaração de implementação concluída. 
+
+## 18. Lacunas confirmadas na implementação Works (03/12/2026)
+
+A auditoria operacional posterior confirmou:
+- `AuthContext.signOut()` não chama limpeza offline.
+- `limparOperacoesOfflineDoUtilizador` existe sem chamador encontrado e elimina apenas `operations`.
+- Não foram encontradas rotinas equivalentes para limpar `snapshots` e `photos` por utilizador.
+- A IndexedDB contém payloads e blobs sem encriptação ao nível da aplicação. Os índices por user/workspace são isolamento lógico, não protecção criptográfica.
+- A fila Works actual suporta create e update offline de visitas/ocorrências; a actualização remota usa comparação de campos e `updated_at` para detectar concorrência.
+
+**Consequência:** não generalizar já o código existente como contrato aprovado. Antes de acrescentar módulos, implementar e testar ciclo de vida de dados locais (logout, troca de conta, revogação, retenção e dispositivo partilhado) e decidir explicitamente se updates offline de registos sincronizados continuam permitidos. Operações pendentes não podem ser apagadas silenciosamente; snapshots e caches sem pendências podem ter política de limpeza mais restritiva.
+
+A implementação Inspect não deve usar esta fila sem um adaptador próprio: a submissão passa por RPCs que validam tarefa pendente, atribuição activa, papel, hora observada e justificação retroactiva. Uma submissão offline pode deixar de ser válida quando regressar a rede.
