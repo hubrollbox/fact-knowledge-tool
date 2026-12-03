@@ -134,3 +134,90 @@ A interface de atribuição exige uma decisão de privacidade e apresentação d
 ## 9. Estado
 
 **Auditoria inicial concluída.** A heterogeneidade dos eventos está confirmada; a arquitectura física da projecção ainda não está aprovada. A implementação deve avançar módulo a módulo, começando pelos domínios necessários ao dashboard de lançamento.
+
+## 10. Pré-condições para atribuição de tarefas
+
+A auditoria adicional de 03/12/2026 confirmou:
+
+- `workspace_members` tem chave única (`workspace_id`, `user_id`) e papéis `owner`, `admin`, `editor`, `viewer`;
+- a política SELECT de `workspace_members` permite ao utilizador consultar a própria membership ou ao proprietário gerir/consultar as memberships do workspace; não permite actualmente que qualquer editor/admin consulte a lista completa;
+- `private.workspace_can_write(workspace_id)` considera elegíveis para escrita `owner`, `admin` e `editor`;
+- `private.workspace_can_manage_members(workspace_id)` está limitada ao proprietário;
+- os metadados públicos de utilizador observados em `auth.users.raw_user_meta_data` contêm apenas chaves técnicas e email verificado; não foi encontrado um nome de apresentação fiável.
+
+Por isso, a atribuição não deve ser implementada apenas com uma coluna UUID e um selector improvisado. A solução precisa de resolver explicitamente:
+
+1. quais os papéis autorizados a atribuir tarefas e a que papéis podem atribuir;
+2. como o cliente autorizado obtém a lista de membros sem expor emails ou dados pessoais desnecessários;
+3. como é apresentado cada membro (nome de equipa ou designação definida pelo próprio workspace), sem depender de emails nem de UUIDs visíveis;
+4. o que acontece às tarefas atribuídas quando um membro é removido ou passa a `viewer`;
+5. como a validação é garantida na base de dados, incluindo concorrência com alterações de membership.
+
+Uma eventual FK composta (`workspace_id`, `assigned_to`) para `workspace_members(workspace_id,user_id)` pode garantir pertença ao workspace, mas **não garante por si só** que o membro tenha um papel elegível. A validação de papel e o comportamento perante remoção/rebaixamento exigem constraints/triggers ou RPC transaccional devidamente testada. Não escolher a implementação física antes de fechar estes casos.
+
+**Estado:** atribuição de tarefas bloqueada por decisão de modelo de membros/privacidade; não há alteração SQL nem de interface nesta fase.
+
+
+## 11. Contrato do painel operacional transversal
+
+A leitura do código confirmou que `src/pages/CoreDashboard.tsx` apresenta actualmente apenas `CountdownWidgetsBoard` e `CorePlanner`. As contagens decrescentes são marcos configuráveis, não tarefas nem pendências operacionais.
+
+### Fontes já existentes
+
+| Módulo | Fonte | Dados operacionais | Limites de autorização / integração |
+|---|---|---|---|
+| Works | `obras_acoes` | responsável, prazo, estado, prioridade | RLS por workspace; histórico e validação de responsável por triggers |
+| Lex | `juridico_prazos` + `juridico_processos` | data limite, estado, responsável, processo | RLS por workspace; estados `pendente`, `cumprido`, `perdido` |
+| Inspect | `inspect_monitoring_tasks` | agendamento, limite, estado, conclusão | membership/role por estabelecimento; staff só vê controlos atribuídos |
+| Inspect | `inspect_nonconformities` | severidade, estado, prazo | leitura limitada a manager e HACCP responsible |
+
+### Efeitos laterais a evitar
+
+- `useFilaAcoes()` chama `sincronizar_alertas_obras_acoes` durante a consulta da fila. Não reutilizar este hook no dashboard Core como adaptador de leitura.
+- A página Inspect Monitoring chama `inspect_generate_monitoring_tasks` para gerar tarefas. O dashboard Core não deve executar este RPC ao carregar.
+- `usePrazosUrgentes()` depende da RLS para limitar o workspace; o adaptador Core deve ainda filtrar explicitamente o workspace activo.
+
+### Regras do painel
+
+1. Read-only sobre as fontes de domínio; sem RPCs de geração, sincronização ou escrita no carregamento.
+2. Consultar apenas módulos activos no workspace actual.
+3. Cada adaptador mantém RLS da fonte; nunca usar SERVICE ROLE nem SECURITY DEFINER para contornar autorização.
+4. Distinguir sem resultados, sem acesso e erro de consulta; não representar falta de acesso como zero pendências.
+5. Preservar os estados de origem. Classificações comuns como atrasado/hoje/próximo são apenas etiquetas derivadas de prazo e estado.
+6. Cada linha contém proveniência, identificador, resumo mínimo e rota autorizada para o registo original.
+7. Não converter acções Works, prazos Lex ou tarefas Inspect em `core_tasks`.
+8. Não mostrar não conformidades Inspect a papéis que não têm acesso na origem.
+
+O contrato e os critérios de teste estão detalhados na issue #459.
+
+## 12. Revisão de privilégios de workspace_members
+
+Consulta read-only à Supabase oficial em 03/12/2026 confirmou que `workspace_members` tem RLS activa e policies destinadas apenas a `authenticated`, mas o ACL efectivo concede a `anon` SELECT, INSERT, UPDATE, DELETE e TRUNCATE; `authenticated` também tem TRUNCATE. A política SELECT existente não inclui `anon`.
+
+As políticas RLS continuam a limitar operações normais de linhas. Não foi demonstrado acesso anónimo a registos através da API, pelo que não se deve declarar que os dados estão publicamente legíveis. Contudo, `TRUNCATE` não é protegido por RLS e o ACL é mais amplo do que o necessário para os fluxos observados.
+
+A issue #461 regista a revisão de least privilege. Antes de qualquer migração, é necessário rever a origem dos grants e os privilégios por omissão, sem alterações globais ao schema. Não executar TRUNCATE nem alterar produção durante esta auditoria.
+
+
+## 13. Âmbito real dos privilégios anónimos — auditoria alargada
+
+A auditoria read-only de 03/12/2026 foi alargada a todas as tabelas e vistas do schema `public`:
+
+- `anon` tem privilégios de escrita (INSERT/UPDATE/DELETE) e privilégios estruturais (REFERENCES/TRIGGER/TRUNCATE) em 43 tabelas; tem SELECT em 44 relações.
+- As 43 tabelas com grants de escrita têm RLS activa. A matriz de políticas não encontrou políticas de escrita para `anon`; as únicas políticas explicitamente destinadas a `anon` no schema são SELECT de FAQ publicada e INSERT de pedidos de acesso ao piloto.
+- A 44.ª relação com SELECT é a vista `user_oauth_credentials_safe`. Está marcada `security_invoker=true`, projecta o segredo como máscara e lê a tabela base `user_oauth_credentials`, cuja RLS só tem políticas para `authenticated` e para o próprio utilizador. Não foi demonstrada leitura de credenciais por `anon`; a vista deve, ainda assim, manter grants mínimos e testes de regressão.
+- A consulta ao catálogo encontrou apenas uma função executável por `anon` no schema público: `fkt_support_set_updated_at()`, função trigger sem parâmetros e não SECURITY DEFINER; não foi encontrado RPC SECURITY DEFINER executável por `anon` na consulta realizada.
+- Os privilégios por omissão de `postgres` no schema public já não concedem privilégios a `anon`/PUBLIC. Os privilégios por omissão de `supabase_admin` continuam amplos (tabelas, sequências e EXECUTE em funções). A sessão de migração observada é `postgres` e não é membro de `supabase_admin`; não se deve presumir que uma migração normal pode alterar os defaults desse papel.
+
+### Decisão de segurança
+
+Não fazer um `REVOKE ALL ON ALL TABLES IN SCHEMA public` indiscriminado: existem dois fluxos anónimos intencionais (FAQ publicada e submissão de pedido de piloto) e uma vista de credenciais que exige revisão própria. A correcção deve partir de uma matriz allowlist explícita, preservar apenas os grants públicos necessários, remover privilégios estruturais de papéis de cliente e acrescentar testes globais de regressão. A origem dos ACLs de cada objecto deve ser confirmada antes de gerar a migração.
+
+**Conclusão:** existe excesso de privilégios directos de tabela para `anon`, mas não foi demonstrada exposição de linhas privadas via RLS/PostgREST. A prioridade é reduzir a superfície de privilégios e impedir regressões, sem desactivar fluxos públicos legítimos.
+
+
+### Privilégios estruturais de authenticated e sequências
+
+A mesma contagem de grants mostrou que `authenticated` tem `TRUNCATE` em 54 tabelas e `REFERENCES`/`TRIGGER` em 55. Estes privilégios não são necessários para as operações normais do cliente e devem ser avaliados para remoção, preservando grants DML específicos e grants por coluna.
+
+Foi também encontrado `USAGE`, `SELECT` e `UPDATE` para `anon` na sequência `fkt_support_ticket_ref_seq`. A tabela `fkt_support_tickets` só concede INSERT/SELECT/UPDATE a `authenticated`, e a policy de criação exige `created_by = auth.uid()`; logo, o grant anónimo da sequência não corresponde ao fluxo de criação público observado. Confirmar dependências antes de o revogar.
