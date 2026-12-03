@@ -70,6 +70,27 @@ export function useMeasurementActions(workspaceId: string, obraId: string) {
     },
     onSuccess: async () => { toast.success('Rascunho guardado.'); await refresh(); }, onError,
   });
+  const update = useMutation({
+    mutationFn: async ({ id, ...input }: CreateInput & { id: string }) => {
+      let quantities;
+      try { validatePeriod(input.start, input.end, input.date); quantities = quantityPayload(input.lines, input.quantities); }
+      catch (error) { throw new InputError(error instanceof Error ? error.message : 'Verifique os dados.'); }
+      const common = { p_workspace_id: workspaceId, p_obra_id: obraId, p_periodo_inicio: input.start, p_periodo_fim: input.end, p_observacao: input.notes.trim() };
+      const result = input.kind === 'measurement'
+        ? await supabase.rpc('works_update_measurement_draft', {
+            ...common, p_medicao_id: id, p_data_medicao: input.date,
+            p_linhas: quantities.map(q => ({ linha_orcamento_id: q.linha_orcamento_id, quantidade_periodo: q.quantidade })),
+            p_referencias: input.references,
+          })
+        : await supabase.rpc('works_update_execution_draft', {
+            ...common, p_execucao_id: id, p_data_execucao: input.date,
+            p_linhas: quantities.map(q => ({ linha_orcamento_id: q.linha_orcamento_id, quantidade_reportada: q.quantidade })),
+          });
+      if (result.error) throw result.error;
+      return result.data;
+    },
+    onSuccess: async () => { toast.success('Rascunho actualizado. O histórico anterior foi preservado.'); await refresh(); }, onError,
+  });
   const submit = useMutation({
     mutationFn: async ({ kind, id }: { kind: 'measurement' | 'execution'; id: string }) => {
       const common = { p_workspace_id: workspaceId, p_obra_id: obraId };
@@ -87,5 +108,5 @@ export function useMeasurementActions(workspaceId: string, obraId: string) {
     },
     onSuccess: async () => { toast.success('Decisão registada.'); await refresh(); }, onError,
   });
-  return { create, submit, decide };
+  return { create, update, submit, decide };
 }
