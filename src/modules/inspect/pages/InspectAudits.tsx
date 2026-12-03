@@ -38,6 +38,7 @@ function AuditWorkspace() {
   const { role, isLoading: roleLoading } = useWorkspaceRole();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
+  const [reportBusyId, setReportBusyId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [scope, setScope] = useState('');
   const [plannedAt, setPlannedAt] = useState('');
@@ -154,6 +155,18 @@ function AuditWorkspace() {
     },
   });
 
+  const reportsQuery = useQuery({
+    queryKey: ['inspect-audit-reports',auditId],
+    enabled: !!auditId && canManage,
+    queryFn: async () => {
+      const {data,error}=await db.from('inspect_reports')
+        .select('id,submission_id,generator_version,file_sha256,size_bytes,generated_at,generated_by')
+        .eq('audit_id',auditId).order('generated_at',{ascending:false});
+      if(error) throw error;
+      return (data??[]) as Row[];
+    },
+  });
+
   const refresh = async () => {
     await Promise.all([
       queryClient.invalidateQueries({queryKey:['inspect-audits',org?.id]}),
@@ -165,6 +178,7 @@ function AuditWorkspace() {
       queryClient.invalidateQueries({queryKey:['inspect-audit-notes',auditId]}),
       queryClient.invalidateQueries({queryKey:['inspect-audit-evidence',auditId]}),
       queryClient.invalidateQueries({queryKey:['inspect-audit-submission-chain',auditId]}),
+      queryClient.invalidateQueries({queryKey:['inspect-audit-reports',auditId]}),
     ]);
   };
   const run = async (action:()=>Promise<void>, success='Registo guardado') => {
@@ -252,6 +266,28 @@ function AuditWorkspace() {
     if(error)throw error;
     setAssignmentUser('');
   },'Atribuição registada');
+  const openAuditReport = async (submissionId:string) => {
+    const popup = window.open('about:blank','_blank');
+    if(popup) popup.opener = null;
+    setReportBusyId(submissionId);
+    try {
+      const {data,error}=await supabase.functions.invoke('generate-inspect-audit-report',{
+        body:{submission_id:submissionId},
+      });
+      if(error) throw error;
+      if(!data?.download_url) throw new Error('O serviço não devolveu uma ligação válida para o PDF.');
+      if(popup) popup.location.href = data.download_url;
+      else window.location.assign(data.download_url);
+      await queryClient.invalidateQueries({queryKey:['inspect-audit-reports',auditId]});
+      toast({title:data.reused?'Relatório aberto':'Relatório PDF emitido',description:'O ficheiro corresponde à submissão seleccionada.'});
+    } catch(error) {
+      popup?.close();
+      toast({title:'Não foi possível gerar o relatório',description:error instanceof Error?error.message:'Erro inesperado',variant:'destructive'});
+    } finally {
+      setReportBusyId(null);
+    }
+  };
+
   const submitAmendment = (event:FormEvent) => {
     event.preventDefault();
     void run(async()=>{
@@ -417,6 +453,16 @@ function AuditWorkspace() {
             <p className="mt-1 text-xs text-muted-foreground">{new Date(submission.submitted_at).toLocaleString('pt-PT')} · Responsável: {submission.submitted_by}</p>
             {submission.previous_submission_id&&<p className="mt-1 text-xs text-muted-foreground">Predecessora: {submission.previous_submission_id}</p>}
             {submission.amendment_reason&&<p className="mt-2 whitespace-pre-wrap text-sm">Motivo: {submission.amendment_reason}</p>}
+            {(() => {
+              const report=(reportsQuery.data??[]).find((item:Row)=>item.submission_id===submission.submission_id&&item.generator_version==='inspect-audit-pdf-v1');
+              return <div className="mt-3 flex flex-wrap items-center gap-2">
+                <Button type="button" size="sm" variant="outline" disabled={reportBusyId!==null||reportsQuery.isLoading} onClick={()=>void openAuditReport(submission.submission_id)}>
+                  {reportBusyId===submission.submission_id?<Loader2 className="mr-2 h-4 w-4 animate-spin"/>:<FileText className="mr-2 h-4 w-4"/>}
+                  {reportBusyId===submission.submission_id?'A preparar PDF':report?'Abrir PDF':'Gerar PDF'}
+                </Button>
+                {report&&<span className="text-xs text-muted-foreground">Emitido em {new Date(report.generated_at).toLocaleString('pt-PT')} · SHA-256 {String(report.file_sha256).slice(0,12)}…</span>}
+              </div>;
+            })()}
           </li>)}</ol>}
         <p className="text-xs text-muted-foreground">São apresentados apenas metadados. O conteúdo e os hashes dos snapshots não são expostos por esta consulta.</p>
         {['submitted','closed'].includes(audit.status)&&<form onSubmit={submitAmendment} className="space-y-3 rounded-md border p-3">

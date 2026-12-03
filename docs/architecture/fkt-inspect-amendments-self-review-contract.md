@@ -1,6 +1,6 @@
 # FKT Inspect — contrato de adendas e auto-revisão
 
-**Estado: backend de adendas integrado na PR #414. A RPC de metadados da cadeia está em revisão na PR #415; UI e relatórios permanecem pendentes. Este documento não autoriza alterações na Supabase remota.**
+**Estado actualizado em 03/12/2026: backend de adendas e interface de cadeia/emissão estão integrados na main (PR #444 e correcção #445). A emissão de relatórios PDF está em implementação separada; consultar `fkt-inspect-audit-report-generation-contract.md`. Este documento não autoriza alterações na Supabase remota.**
 
 Este contrato complementa a execução de auditorias da #161 e deve ser revisto em conjunto com #158, com o modelo relacional, a matriz RLS e a migração actual de submissões. A implementação só avança depois de a revisão de segurança de #158 aprovar as políticas, funções privilegiadas e testes por actor. Não alterar a Supabase remota sem autorização explícita.
 
