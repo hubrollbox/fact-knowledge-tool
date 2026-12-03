@@ -249,9 +249,12 @@ BEGIN
 
   FOR _item IN SELECT value FROM jsonb_array_elements(_items)
   LOOP
-    IF jsonb_typeof(_item) IS DISTINCT FROM 'object'
-      OR (_item - ARRAY['item_kind','criterion_id','evidence_id','amended_value','reason']) <> '{}'::jsonb THEN
+    IF jsonb_typeof(_item) IS DISTINCT FROM 'object' THEN
       RAISE EXCEPTION 'Estrutura de item de adenda inválida'
+        USING ERRCODE='22023';
+    END IF;
+    IF (_item - ARRAY['item_kind','criterion_id','evidence_id','amended_value','reason']) <> '{}'::jsonb THEN
+      RAISE EXCEPTION 'O item contém campos não reconhecidos'
         USING ERRCODE='22023';
     END IF;
 
@@ -310,8 +313,8 @@ BEGIN
       _seen_criteria := array_append(_seen_criteria,_criterion_id);
 
       SELECT element->'result' INTO _previous_value
-      FROM jsonb_array_elements(_effective_results) AS element
-      WHERE element->'criterion'->>'id'=_criterion_id::text;
+      FROM jsonb_array_elements(_effective_results) AS x(value)
+      WHERE x.value->'criterion'->>'id'=_criterion_id::text;
       IF _previous_value IS NULL OR _previous_value='null'::jsonb THEN
         RAISE EXCEPTION 'O critério não consta da submissão anterior'
           USING ERRCODE='23503';
@@ -323,8 +326,10 @@ BEGIN
         RAISE EXCEPTION 'Estado de resultado inválido'
           USING ERRCODE='22023';
       END IF;
-      IF jsonb_typeof(_amended_value->'observation') NOT IN ('string','null')
-        OR jsonb_typeof(_amended_value->'justification') NOT IN ('string','null')
+      IF (jsonb_typeof(_amended_value->'observation') IS DISTINCT FROM 'string'
+          AND jsonb_typeof(_amended_value->'observation') IS DISTINCT FROM 'null')
+        OR (jsonb_typeof(_amended_value->'justification') IS DISTINCT FROM 'string'
+          AND jsonb_typeof(_amended_value->'justification') IS DISTINCT FROM 'null')
         OR length(coalesce(_amended_value->>'observation',''))>10000
         OR length(coalesce(_amended_value->>'justification',''))>2000 THEN
         RAISE EXCEPTION 'Texto do resultado inválido'
@@ -365,8 +370,8 @@ BEGIN
       END IF;
       IF _evidence_id = ANY(_seen_evidence)
         OR EXISTS (
-          SELECT 1 FROM jsonb_array_elements(_effective_evidence) AS existing_evidence
-          WHERE existing_evidence->>'id'=_evidence_id::text
+          SELECT 1 FROM jsonb_array_elements(_effective_evidence) AS x(value)
+          WHERE x.value->>'id'=_evidence_id::text
         ) THEN
         RAISE EXCEPTION 'A evidência já consta da cadeia de submissões'
           USING ERRCODE='22023';
