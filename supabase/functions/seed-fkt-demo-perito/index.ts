@@ -230,7 +230,17 @@ Deno.serve(async (req: Request) => {
         _parent_area_id: null, _sort_order: 1,
       });
       counts.area = count(1);
-    } else counts.area = count(0);
+    } else {
+      const { data: current, error } = await ownerActor.from("perito_inspection_areas")
+        .select("area_type,description,sort_order").eq("id", areaId).single();
+      if (error) throw error;
+      if (current.area_type !== "exterior" ||
+        current.description !== "Zona fictícia para demonstração do registo de observações." ||
+        current.sort_order !== 1) {
+        throw new Error("A zona Demo já existe com conteúdo diferente; não foi alterada.");
+      }
+      counts.area = count(0);
+    }
 
     let observationId = await existingId(ownerActor, "perito_observations", {
       workspace_id: WORKSPACE_ID, inspection_id: inspectionId,
