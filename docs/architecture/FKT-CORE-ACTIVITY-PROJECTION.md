@@ -197,3 +197,20 @@ Consulta read-only à Supabase oficial em 03/12/2026 confirmou que `workspace_me
 As políticas RLS continuam a limitar operações normais de linhas. Não foi demonstrado acesso anónimo a registos através da API, pelo que não se deve declarar que os dados estão publicamente legíveis. Contudo, `TRUNCATE` não é protegido por RLS e o ACL é mais amplo do que o necessário para os fluxos observados.
 
 A issue #461 regista a revisão de least privilege. Antes de qualquer migração, é necessário rever a origem dos grants e os privilégios por omissão, sem alterações globais ao schema. Não executar TRUNCATE nem alterar produção durante esta auditoria.
+
+
+## 13. Âmbito real dos privilégios anónimos — auditoria alargada
+
+A auditoria read-only de 03/12/2026 foi alargada a todas as tabelas e vistas do schema `public`:
+
+- `anon` tem privilégios de escrita (INSERT/UPDATE/DELETE) e privilégios estruturais (REFERENCES/TRIGGER/TRUNCATE) em 43 tabelas; tem SELECT em 44 relações.
+- As 43 tabelas com grants de escrita têm RLS activa. A matriz de políticas não encontrou políticas de escrita para `anon`; as únicas políticas explicitamente destinadas a `anon` no schema são SELECT de FAQ publicada e INSERT de pedidos de acesso ao piloto.
+- A 44.ª relação com SELECT é a vista `user_oauth_credentials_safe`. Está marcada `security_invoker=true`, projecta o segredo como máscara e lê a tabela base `user_oauth_credentials`, cuja RLS só tem políticas para `authenticated` e para o próprio utilizador. Não foi demonstrada leitura de credenciais por `anon`; a vista deve, ainda assim, manter grants mínimos e testes de regressão.
+- A consulta ao catálogo encontrou apenas uma função executável por `anon` no schema público: `fkt_support_set_updated_at()`, função trigger sem parâmetros e não SECURITY DEFINER; não foi encontrado RPC SECURITY DEFINER executável por `anon` na consulta realizada.
+- Os privilégios por omissão de `postgres` no schema public já não concedem privilégios a `anon`/PUBLIC. Os privilégios por omissão de `supabase_admin` continuam amplos (tabelas, sequências e EXECUTE em funções). A sessão de migração observada é `postgres` e não é membro de `supabase_admin`; não se deve presumir que uma migração normal pode alterar os defaults desse papel.
+
+### Decisão de segurança
+
+Não fazer um `REVOKE ALL ON ALL TABLES IN SCHEMA public` indiscriminado: existem dois fluxos anónimos intencionais (FAQ publicada e submissão de pedido de piloto) e uma vista de credenciais que exige revisão própria. A correcção deve partir de uma matriz allowlist explícita, preservar apenas os grants públicos necessários, remover privilégios estruturais de papéis de cliente e acrescentar testes globais de regressão. A origem dos ACLs de cada objecto deve ser confirmada antes de gerar a migração.
+
+**Conclusão:** existe excesso de privilégios directos de tabela para `anon`, mas não foi demonstrada exposição de linhas privadas via RLS/PostgREST. A prioridade é reduzir a superfície de privilégios e impedir regressões, sem desactivar fluxos públicos legítimos.
