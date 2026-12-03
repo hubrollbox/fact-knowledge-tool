@@ -1,0 +1,192 @@
+# FKT — Matriz de capacidades Campo / Escritório
+
+**Estado:** matriz inicial para validação; não declara funcionalidades implementadas  
+**Referência:** auditoria de 03/12/2026 · Issue #468
+
+## 1. Legenda
+
+- **C** — operação candidata a Campo; depende de validação funcional, técnica e de permissões.
+- **E** — operação candidata a Escritório.
+- **C/E** — pode existir nos dois modos com interacção/permissões distintas.
+- **Consulta** — leitura resumida no Campo; detalhe completo no Escritório.
+- **N/A** — não assumir necessidade de Campo sem caso de uso demonstrado.
+- **Por inventariar** — não confirmada no código actual.
+
+A matriz é orientação de produto. Não afirma que as operações estão implementadas, activas ou autorizadas.
+
+## 2. Capacidades transversais do Core
+
+| Capacidade | Campo | Escritório | Responsabilidade |
+|---|---|---|---|
+| Identidade e sessão | Consulta/estado | Gestão da sessão | Core |
+| Workspace e módulo activo | Consulta/alternância controlada | Selecção e gestão autorizada | Core |
+| Perfil e preferências | Consulta mínima | Edição | Core |
+| Tarefas Core | Ver Hoje, executar, concluir | Criar, atribuir, gerir e acompanhar | Core |
+| Actividade/histórico | Consulta resumida | Consulta detalhada autorizada | Core + origem |
+| Notificações | Alertas accionáveis | Gestão/contexto completo | Core + origem |
+| Pesquisa | Contextual limitada | Transversal | Core |
+| Membros/permissões | Consulta mínima | Gestão autorizada | Core |
+| Configuração workspace | N/A por defeito | Gestão | Core |
+| Estado offline | Pendências, erros e retry permitido | Diagnóstico e recuperação | Core |
+| Relatórios/exportações | Consulta se publicados | Preparação e exportação | Domínio + Core |
+| Auditoria | Consulta limitada | Consulta detalhada autorizada | Core + domínio |
+
+## 3. FKT Core
+
+O Core é um produto funcional, não uma camada neutra.
+
+| Operação | Campo | Escritório | Notas |
+|---|---|---|---|
+| Ecrã Hoje | C | E | Junta tarefas/pendências autorizadas sem duplicar fontes |
+| Consultar tarefas atribuídas | C | C/E | Só quando a atribuição existe e é validada |
+| Concluir tarefa operacional | C | C/E | Actor, instante e estado |
+| Criar/editar tarefa Core | Limitado | E | Definir campos e operações rápidas |
+| Atribuir tarefas | N/A | E | Depende de papéis e directório |
+| Actividade transversal | Consulta resumida | E | Projecção de leitura com proveniência |
+| Membros e permissões | Consulta mínima | E | Não expor emails desnecessários |
+| Preferências | Consulta | E | Tema, modo preferido |
+| Gestão de workspace | N/A | E | Operação estrutural |
+| Sincronização | Ver estado/retry | Diagnosticar/resolver | Serviço transversal |
+
+## 4. FKT Works — slug técnico obras
+
+| Operação | Campo | Escritório | Notas |
+|---|---|---|---|
+| Consultar obra atribuída | C | C/E | Resumo e contexto essencial |
+| Visita/diário | C | E | Captura no terreno; revisão no escritório |
+| Ocorrência | C | E | Foto + nota + classificação mínima |
+| Fotografia/evidência | C | E | Upload independente e idempotente |
+| Medição/leitura | C | E | Separar recolha de revisão/validação |
+| Acção atribuída | C | C/E | Execução no campo; gestão completa |
+| Análise técnica | Consulta | E | Fundamentação posterior |
+| Orçamento/importação/versões | N/A | E | Operações estruturais |
+| Relatórios PDF | Consulta se publicados | E | Preparação/exportação |
+| Aprovação | C se fluxo autorizar | E | Versão exacta e auditoria |
+
+**Código observado:** rotas Works em src/App.tsx; offline específico em src/modules/obras/offline; formulários dinâmicos existentes. A extensão do offline a todos os registos exige inventário.
+
+## 5. FKT Inspect — slug inspect
+
+| Operação | Campo | Escritório | Notas |
+|---|---|---|---|
+| Consultar estabelecimento/plano | C | C/E | Parâmetros vigentes e contexto |
+| Temperaturas/monitorização | C | E | Hora, equipamento, responsável e limites aplicáveis |
+| Higienização | C | E | Executar tarefa definida |
+| Recepção de mercadoria | C | E | Lote, fornecedor e verificações |
+| Checklist/controlo | C | E | Versão do modelo e responsável |
+| Desvio/não conformidade | C | E | Captura no campo; avaliação no escritório |
+| Acção correctiva/eficácia | Execução autorizada | E | Verificação pode exigir competência própria |
+| Plano HACCP/configuração | Consulta | E | Sem edição estrutural no fluxo de Campo |
+| Auditoria/relatórios | Consulta | E | Análise e exportação |
+
+**Código observado:** rotas para auditorias, não conformidades, rastreabilidade, recepção, transformação, HACCP, controlos e higienização em src/App.tsx. Não foi encontrado adaptador offline equivalente ao Works.
+
+## 6. FKT Perito — slug perito
+
+| Operação | Campo | Escritório | Notas |
+|---|---|---|---|
+| Consultar processo/vistoria | C | C/E | Acesso autorizado |
+| Observação por zona | C | E | Zona e contexto |
+| Fotografia/evidência | C | E | Origem e ligação à observação |
+| Medição | C | E | Unidade, método e contexto |
+| Análise pericial | Consulta | E | Fundamentação e interpretação |
+| Conclusão/recomendação | N/A | E | Exige contexto e revisão |
+| Relatório pericial | Consulta se publicado | E | Preparação e emissão controladas |
+| Aprovação/assinatura | Apenas se fluxo definir | E | Não presumir validade jurídica de um toque |
+
+**Código observado:** rotas de processos e vistorias em src/App.tsx. Captura offline e modelação de medições carecem de inventário.
+
+## 7. FKT Lex — slug técnico juridico
+
+| Operação | Campo | Escritório | Notas |
+|---|---|---|---|
+| Consultar agenda/prazos | C | C/E | Fonte e fuso horário definidos |
+| Nota de diligência | C | E | Rascunho com autoria e instante |
+| Captura de documento | C se autorizada | E | Confidencialidade e retenção local por avaliar |
+| Registo de diligência | C | E | Distinguir nota informal de acto validado |
+| Análise FIRAC | Consulta | E | Análise estruturada |
+| Minutas/peças | N/A | E | Redacção e revisão |
+| Dossier/partes | Consulta mínima | E | Dados pessoais e segredo profissional |
+| Prazos críticos | C | E | Alertas não substituem controlo profissional |
+| Submissão/assinatura | N/A por defeito | E | Não presumir integração oficial |
+
+**Código observado:** rotas Lex e relatório FIRAC. Offline exige avaliação reforçada de confidencialidade e dispositivo partilhado.
+
+## 8. FKT Vet — slug técnico canil
+
+| Operação | Campo | Escritório | Notas |
+|---|---|---|---|
+| Consultar ficha do animal | C | C/E | Informação necessária |
+| Pesagem | C | E | Data, unidade, autor e contexto |
+| Cuidado executado | C | E | Acto, responsável e instante |
+| Observação/fotografia | C | E | Política de imagem/consentimento quando aplicável |
+| Medicação/tratamento | C apenas se fluxo clínico validado | E | Não simplificar dose/prescrição |
+| Historial clínico | Consulta resumida | E | Acesso controlado |
+| Genealogia/ninhadas | N/A | E | Gestão estrutural |
+| Agenda | C | E | Execução de tarefa atribuída |
+| Decisão clínica | N/A por defeito | E | Profissional e fluxo adequados |
+
+**Código observado:** módulo técnico canil, rotas de animais e agenda. O nome de produto é FKT Vet; slug e directório continuam canil.
+
+## 9. FKT Compliance — slug compliance
+
+| Operação | Campo | Escritório | Notas |
+|---|---|---|---|
+| Consultar controlo atribuído | C | C/E | Requisito, âmbito e versão |
+| Executar controlo | C | E | Resultado e responsável |
+| Anexar evidência | C | E | Proveniência, acesso e retenção |
+| Registar observação/lacuna | C | E | Sem declarar conformidade automática |
+| Inventário de tratamentos | Consulta | E | Estrutura e revisão |
+| Avaliação de aplicabilidade | N/A por defeito | E | Decisão humana fundamentada |
+| Avaliação de conformidade | N/A por defeito | E | Não automatizar conclusão |
+| Plano de acção | Execução atribuída | E | Gestão e verificação |
+| Dossier/relatório | Consulta se publicado | E | Exportação e revisão |
+
+**Código observado:** slug no catálogo/tipos. No inventário de directórios src/modules de 03/12/2026 não foi encontrado src/modules/compliance. A descrição pública não prova implementação funcional.
+
+## 10. FKT Dev — slug dev
+
+| Operação | Campo | Escritório | Notas |
+|---|---|---|---|
+| Consultar projecto/tarefa | Consulta | C/E | Caso de uso de Campo por demonstrar |
+| Nota de execução | C apenas se justificada | E | Não criar por simetria |
+| Evidência de teste/instalação | C se houver contexto real | E | Definir entidade e fluxo |
+| Código, ADR e arquitectura | N/A | E | Actividade predominantemente de escritório |
+| Gestão de projectos | N/A | E | Planeamento e revisão |
+
+**Decisão provisória:** avaliar necessidade real antes de construir superfície Campo. Arquitectura transversal não obriga todos os módulos a terem as mesmas funções.
+
+## 11. Regras para incluir uma operação no Campo
+
+Só incluir quando:
+1. existe caso de uso real no contexto de execução;
+2. a informação pode ser recolhida com qualidade suficiente;
+3. responsável e autorização estão definidos;
+4. não exige análise/contexto indisponível;
+5. existe estratégia online/offline;
+6. o resultado tem significado inequívoco no domínio;
+7. a experiência reduz esforço sem esconder riscos ou campos obrigatórios.
+
+Se algum ponto falhar, manter no Escritório ou apenas permitir consulta no Campo.
+
+## 12. Estados de negócio e sincronização
+
+Estados de sincronização (local, pendente, a sincronizar, sincronizado, bloqueado, conflito e erro) não substituem estados de negócio.
+
+Exemplo: uma ocorrência pode estar «aberta» no Works e «sincronizada» tecnicamente. São dimensões distintas.
+
+## 13. Pendências de inventário
+
+- [ ] Mapear cada rota para operação e componente de domínio.
+- [ ] Mapear tabelas, RPCs, Storage buckets e policies RLS.
+- [ ] Confirmar tarefas atribuídas existentes por módulo.
+- [ ] Confirmar modelos de checklist e versionamento no Inspect.
+- [ ] Mapear evidências, medições e estados do Perito.
+- [ ] Avaliar risco de dados locais no Lex.
+- [ ] Confirmar implementação funcional do Compliance fora do catálogo público.
+- [ ] Decidir se Dev precisa realmente de modo Campo.
+- [ ] Definir retenção e limpeza local por classe de dados.
+
+## 14. Estado
+
+Matriz inicial criada a partir do catálogo, rotas e código consultados. Não equivale a auditoria completa de todas as tabelas, policies RLS ou operações. Deve ser preenchida e validada antes da implementação de cada adaptador.
