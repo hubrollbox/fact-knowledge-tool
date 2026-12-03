@@ -50,7 +50,7 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
   const demoModuleActive = demoWorkspace && activeModules.includes(modulo.slug);
   const moduleHome = modulo.rotaPrincipal ?? (modulo.slug === 'inspect' ? '/inspect' : '/dashboard');
 
-  if (modulo.emPreparacao && !demoModuleActive) {
+  if (modulo.activationStatus !== 'enabled' && !demoModuleActive) {
     return <Button size={size} variant="outline" disabled>Em preparação — ainda não disponível</Button>;
   }
 
