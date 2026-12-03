@@ -189,3 +189,11 @@ A leitura do código confirmou que `src/pages/CoreDashboard.tsx` apresenta actua
 8. Não mostrar não conformidades Inspect a papéis que não têm acesso na origem.
 
 O contrato e os critérios de teste estão detalhados na issue #459.
+
+## 12. Revisão de privilégios de workspace_members
+
+Consulta read-only à Supabase oficial em 03/12/2026 confirmou que `workspace_members` tem RLS activa e policies destinadas apenas a `authenticated`, mas o ACL efectivo concede a `anon` SELECT, INSERT, UPDATE, DELETE e TRUNCATE; `authenticated` também tem TRUNCATE. A política SELECT existente não inclui `anon`.
+
+As políticas RLS continuam a limitar operações normais de linhas. Não foi demonstrado acesso anónimo a registos através da API, pelo que não se deve declarar que os dados estão publicamente legíveis. Contudo, `TRUNCATE` não é protegido por RLS e o ACL é mais amplo do que o necessário para os fluxos observados.
+
+A issue #461 regista a revisão de least privilege. Antes de qualquer migração, é necessário rever a origem dos grants e os privilégios por omissão, sem alterações globais ao schema. Não executar TRUNCATE nem alterar produção durante esta auditoria.
