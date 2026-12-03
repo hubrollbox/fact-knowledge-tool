@@ -1695,6 +1695,7 @@ SELECT set_config(
    WHERE id=current_setting('test.audit_amendment_submission')::uuid),
   true
 );
+RESET ROLE;
 INSERT INTO storage.objects(bucket_id,name,owner_id,metadata)
 VALUES (
   'inspect-relatorios',
@@ -1702,6 +1703,7 @@ VALUES (
   'service_role',
   jsonb_build_object('mimetype','application/pdf','size',1024)
 );
+SET LOCAL ROLE authenticated;
 SELECT set_config(
   'test.audit_report_id',
   public.inspect_register_audit_report(
