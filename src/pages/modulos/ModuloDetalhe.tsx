@@ -1,7 +1,7 @@
 import { Link, useParams, Navigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { getModulo } from '@/data/modulos';
+import { getModuloPublico } from '@/data/catalogoPublico';
 import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { ModuloIcon } from '@/components/modulos/ModuloIcon';
@@ -12,7 +12,7 @@ import { PilotAccessForm } from '@/components/modulos/PilotAccessForm';
 
 export default function ModuloDetalhe() {
   const { slug } = useParams();
-  const modulo = slug ? getModulo(slug) : undefined;
+  const modulo = slug ? getModuloPublico(slug) : undefined;
 
   useEffect(() => {
     if (!modulo) return;
@@ -26,7 +26,7 @@ export default function ModuloDetalhe() {
 
   if (!modulo) return <Navigate to="/modulos" replace />;
 
-  const themeClass = ({ obras: 'fkt-works-theme', juridico: 'fkt-lex-theme', canil: 'fkt-vet-theme', dev: 'fkt-dev-theme', inspect: 'fkt-inspect-theme', perito: 'fkt-perito-theme', compliance: 'fkt-compliance-theme' } as const)[modulo.slug as 'obras' | 'juridico' | 'canil' | 'dev' | 'inspect' | 'perito' | 'compliance'];
+  const themeClass = ({ obras: 'fkt-works-theme', juridico: 'fkt-lex-theme', canil: 'fkt-vet-theme', inspect: 'fkt-inspect-theme', perito: 'fkt-perito-theme', compliance: 'fkt-compliance-theme' } as const)[modulo.slug as 'obras' | 'juridico' | 'canil' | 'inspect' | 'perito' | 'compliance'];
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -48,7 +48,6 @@ export default function ModuloDetalhe() {
           <span className="text-foreground">{modulo.nome}</span>
         </div>
 
-        {/* HERO */}
         <section className="max-w-4xl mx-auto px-6 py-12 text-center space-y-6">
           <div className="inline-flex items-center justify-center h-16 w-16 rounded-2xl bg-secondary">
             <ModuloIcon name={modulo.icone} className="h-8 w-8 text-primary" />
@@ -62,7 +61,6 @@ export default function ModuloDetalhe() {
           {modulo.slug === 'obras' && <p className="mx-auto max-w-xl text-sm text-muted-foreground">O formulário permite manifestar interesse no acesso ao FKT Works. O envio não cria uma conta nem garante admissão.</p>}
         </section>
 
-        {/* DESCRIÇÃO */}
         {modulo.descricaoLonga && (
           <section className="max-w-3xl mx-auto px-6 py-12 border-t border-border">
             <h2 className="text-2xl font-bold mb-6">O que é</h2>
@@ -72,7 +70,6 @@ export default function ModuloDetalhe() {
           </section>
         )}
 
-        {/* PROBLEMAS QUE O MÓDULO PROCURA RESOLVER */}
         {modulo.problemas && modulo.problemas.length > 0 && (
           <section className="max-w-3xl mx-auto px-6 py-12 border-t border-border">
             <h2 className="text-2xl font-bold mb-6">Problemas que procura resolver</h2>
@@ -87,7 +84,6 @@ export default function ModuloDetalhe() {
           </section>
         )}
 
-        {/* FUNCIONALIDADES */}
         {modulo.funcionalidades && (
           <section id="funcionalidades" className="bg-secondary/30 border-t border-border">
             <div className="max-w-5xl mx-auto px-6 py-16">
@@ -108,7 +104,6 @@ export default function ModuloDetalhe() {
           </section>
         )}
 
-        {/* FLUXO */}
         {modulo.fluxo && (
           <section className="max-w-3xl mx-auto px-6 py-16 border-t border-border">
             <h2 className="text-2xl font-bold mb-3 text-center">Percurso de trabalho</h2>
@@ -129,7 +124,6 @@ export default function ModuloDetalhe() {
           </section>
         )}
 
-        {/* FAQ */}
         {modulo.faq && modulo.faq.length > 0 && (
           <section className="bg-secondary/30 border-t border-border">
             <div className="max-w-3xl mx-auto px-6 py-16">
@@ -158,7 +152,6 @@ export default function ModuloDetalhe() {
           </section>
         )}
 
-        {/* CTA FINAL */}
         <section className="max-w-3xl mx-auto px-6 py-20 text-center space-y-6 border-t border-border">
           {modulo.slug === 'obras' ? (
             <>
