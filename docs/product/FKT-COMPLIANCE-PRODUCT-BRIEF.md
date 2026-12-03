@@ -42,8 +42,8 @@ Os preços de 19 €, 39 €, 79 € e 149 € por mês são apenas hipóteses p
 ## 3. Âmbito funcional
 
 ### MVP — RGPD e Lei n.º 58/2019
-1. **Organização e contexto:** workspace, identificação da organização e papel no tratamento (responsável, subcontratante ou outro papel validado).
-2. **Inventário de tratamentos:** finalidades, categorias de titulares e dados, destinatários, transferências, prazos de conservação e medidas de segurança.
+1. **Organização e contexto:** workspace, identificação e contactos institucionais da organização. O perfil não fixa um papel jurídico único para toda a organização.
+2. **Inventário de tratamentos:** cada actividade regista o papel da organização nessa operação (responsável, responsável conjunto, subcontratante ou outro papel validado), além de finalidades, categorias de titulares e dados, destinatários/controladores, transferências, prazos de conservação e medidas de segurança. A mesma organização pode actuar em papéis diferentes consoante a actividade.
 3. **Registo de actividades:** suporte ao artigo 30.º do RGPD, incluindo documentação da análise de aplicabilidade e das excepções quando invocadas.
 4. **Catálogo normativo inicial:** fonte oficial, instrumento, artigo, jurisdição, versão, datas relevantes, estado de validação e notas de interpretação sujeitas a revisão profissional.
 5. **Requisitos e controlos:** tradução operacional de obrigações em requisitos verificáveis, distinguindo texto legal de controlo interno.
@@ -87,8 +87,8 @@ Os nomes abaixo são conceitos, não nomes de tabelas aprovados. A auditoria ao 
 
 | Conceito | Responsabilidade |
 |---|---|
-| Organização / perfil de conformidade | Contexto da entidade e papel no tratamento |
-| Actividade de tratamento | Registo estruturado do tratamento de dados |
+| Organização / perfil de conformidade | Identidade e contexto institucional da organização; não fixa um papel jurídico global |
+| Actividade de tratamento | Registo estruturado da operação e do papel da organização nessa actividade |
 | Fonte normativa | Instrumento, artigo, jurisdição, versão e vigência |
 | Obrigação | Dever ou norma de origem |
 | Requisito | Formulação operacional e verificável da obrigação |
@@ -289,6 +289,6 @@ A auditoria é ao repositório e às migrações versionadas. Não prova o estad
 
 ## 14. Decisões F0 aprovadas — 03/12/2026
 
-O responsável do produto aprovou as decisões técnicas D1–D7 registadas em [decisões de arquitectura F0](../architecture/fkt-compliance-f0-decisions-and-test-matrix.md): workspace como fronteira de segurança; perfil organizacional principal 1:1; capacidade de avaliador atribuída explicitamente e nunca inferida do papel; evidências em armazenamento privado próprio do módulo; histórico append-only com snapshots; sem eliminação automática nem prazos universais definidos nesta fase; catálogo normativo separado da validação jurídica profissional.
+O responsável do produto aprovou as decisões técnicas D1–D7 registadas em [decisões de arquitectura F0](../architecture/fkt-compliance-f0-decisions-and-test-matrix.md): workspace como fronteira de segurança; perfil organizacional principal 1:1 sem papel jurídico global; papel de responsável/subcontratante definido por actividade de tratamento; capacidade de avaliador atribuída explicitamente e nunca inferida do papel Core; evidências em armazenamento privado próprio do módulo; histórico append-only com snapshots; sem eliminação automática nem prazos universais definidos nesta fase; catálogo normativo separado da validação jurídica profissional.
 
 A aprovação permite avançar para F1 em ambiente local/CI. Não autoriza alterações à Supabase remota, deploy, activação ou publicação do catálogo jurídico. Antes de recolher dados reais ou iniciar piloto continuam obrigatórias a política de retenção por categoria, auditoria do pipeline de ficheiros, revisão profissional do conteúdo normativo e validação de segurança com sessões e Storage reais. A ausência de prazos definidos não significa conservação ilimitada nem dispensa as obrigações legais aplicáveis.
