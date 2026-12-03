@@ -34,10 +34,12 @@ const modules: { value: ModuleKey; label: string; description: string; status: s
   { value: 'works', label: 'FKT Works', description: 'Diário da obra, ocorrências, fotografias, decisões e ações de fiscalização.', status: 'Piloto fechado' },
   { value: 'lex', label: 'FKT Lex', description: 'Processos, factos, documentos, análise jurídica e prazos.', status: 'Em preparação' },
   { value: 'vet', label: 'FKT Vet', description: 'Fichas de animais, histórico sanitário, ninhadas e alojamento.', status: 'Em preparação' },
-  { value: 'dev', label: 'FKT Dev (legado)', description: 'Registos históricos de projetos e documentação técnica.', status: 'Legado' },
+  { value: 'dev', label: 'FKT Dev (histórico)', description: 'Classificação preservada apenas para consultar pedidos e FAQ históricos.', status: 'Histórico · não disponível para novos pedidos' },
   { value: 'perito', label: 'FKT Perito', description: 'Vistorias imobiliárias, observações, evidências e relatórios técnicos.', status: 'Em preparação · ainda indisponível' },
   { value: 'inspect', label: 'FKT Inspect', description: 'Âmbito previsto de HACCP diário em restauração: temperaturas, higienização, receção, rastreabilidade, validades e ações corretivas.', status: 'Próximo MVP · ainda indisponível' },
 ];
+const ticketModules = modules.filter(item => item.value !== 'dev');
+
 const statusLabels: Record<TicketStatus, string> = {
   open: 'Aberto', in_progress: 'Em análise', waiting_user: 'A aguardar resposta', resolved: 'Resolvido',
 };
@@ -160,7 +162,7 @@ export default function AjudaSuporte() {
 
   const submitTicket = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!user || !ticketForm.subject.trim() || !ticketForm.description.trim()) return;
+    if (!user || ticketForm.module === 'dev' || !ticketForm.subject.trim() || !ticketForm.description.trim()) return;
     if (selectedFiles.some(file => file.size > 10 * 1024 * 1024)) { toast.error('Cada anexo deve ter no máximo 10 MB.'); return; }
     setSaving(true);
     const { data, error } = await db.from('fkt_support_tickets').insert({
@@ -218,6 +220,7 @@ export default function AjudaSuporte() {
   const saveFaq = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!isAdmin || !user || !faqForm.question.trim() || !faqForm.answer.trim() || !faqForm.category.trim()) return;
+    if (faqForm.module === 'dev' && faqForm.is_published) { toast.error('As FAQ históricas do FKT Dev não podem voltar a ser publicadas.'); return; }
     setSaving(true);
     const payload = {
       module: faqForm.module, category: faqForm.category.trim(), question: faqForm.question.trim(),
@@ -250,7 +253,7 @@ export default function AjudaSuporte() {
   };
 
   const visibleTickets = tickets;
-  const moduleName = (key: ModuleKey) => modules.find(item => item.value === key)?.label ?? key;
+  const moduleName = (key: ModuleKey) => key === 'dev' ? 'FKT Dev (histórico)' : modules.find(item => item.value === key)?.label ?? key;
 
 
 
@@ -303,7 +306,7 @@ export default function AjudaSuporte() {
               {newTicketOpen && <form onSubmit={submitTicket} className="space-y-4 rounded-lg border border-border bg-card p-5">
                 <div className="flex items-center justify-between"><h2 className="font-semibold">Novo pedido de suporte</h2><Button type="button" variant="ghost" className="text-sm text-muted-foreground hover:text-foreground" onClick={() => setNewTicketOpen(false)}>Cancelar</Button></div>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="space-y-1 text-sm">Módulo<select className={inputClass} value={ticketForm.module} onChange={event => setTicketForm({ ...ticketForm, module: event.target.value as ModuleKey })}>{modules.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+                  <label className="space-y-1 text-sm">Módulo<select className={inputClass} value={ticketForm.module} onChange={event => setTicketForm({ ...ticketForm, module: event.target.value as ModuleKey })}>{ticketModules.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
                   <label className="space-y-1 text-sm">Tipo de pedido<select className={inputClass} value={ticketForm.category} onChange={event => setTicketForm({ ...ticketForm, category: event.target.value })}>{['Dúvida', 'Problema técnico', 'Acesso e permissões', 'Sugestão', 'Outro'].map(item => <option key={item}>{item}</option>)}</select></label>
                 </div>
                 <label className="block space-y-1 text-sm">Assunto<Input className={inputClass} value={ticketForm.subject} onChange={event => setTicketForm({ ...ticketForm, subject: event.target.value })} maxLength={160} required /></label>

@@ -7,7 +7,9 @@ As FAQ são documentação funcional da plataforma. Não devem ser atualizadas a
 As páginas públicas e a área Ajuda e Suporte devem usar a mesma descrição do produto e os mesmos estados de disponibilidade.
 
 - **FKT Works:** apresentar como piloto fechado; não sugerir inscrição ou acesso automático.
-- **FKT Lex, FKT Vet e FKT Dev:** apresentar como módulos em preparação enquanto não houver validação e disponibilização confirmadas.
+- **FKT Lex e FKT Vet:** apresentar como módulos em preparação enquanto não houver validação e disponibilização confirmadas.
+- **FKT Perito:** apresentar como em preparação; não permitir ativação nem descrever fluxos não implementados como disponíveis.
+- **FKT Dev:** não apresentar como módulo ativo nem como opção de novos pedidos. Preservar os registos históricos; as FAQ Dev devem ficar despublicadas.
 - **FKT Inspect:** apresentar como próximo MVP e indisponível para utilização em produção até conclusão dos fluxos, permissões, migrações e ativação.
 - **FKT Core:** explicar a estrutura comum sem lhe atribuir funcionalidades específicas que só existam num módulo.
 
@@ -33,7 +35,7 @@ Se a alteração não afectar a experiência do utilizador, registar «Sem impac
 No primeiro dia útil de cada mês, o responsável pelo produto deve percorrer a área Ajuda e Suporte e:
 
 - testar as instruções de acesso, conta, workspaces, módulos e permissões;
-- verificar os percursos principais de FKT Works, Lex, Vet, Dev e Inspect;
+- verificar os percursos principais de FKT Works, Lex, Vet, Inspect e Perito;
 - pesquisar respostas duplicadas, contraditórias ou sem percurso de navegação;
 - confirmar que as limitações conhecidas continuam actuais;
 - rever a data de revisão apenas depois de validar o conteúdo;
@@ -78,7 +80,10 @@ A FAQ não guarda o commit nem a versão exata da aplicação contra a qual foi 
 
 - As migrações `20261128182700_fkt_inspect_support_faq.sql`, `20261128182705_fkt_inspect_client_establishments.sql`, `20261128183315_fkt_inspect_faq_database_sync.sql`, `20261128192138_fkt_inspect_haccp_support_faq_refresh.sql`, `20261128192322_fkt_inspect_haccp_support_faq_refresh.sql`, `20261128192401_fkt_inspect_retire_legacy_faq.sql` e `20261128193443_fkt_inspect_portfolio_permissions.sql` constam do histórico da base de dados de produção consultado em 28-11-2026. Não afirmar que estas migrações estão pendentes.
 - A FAQ pública do módulo é mantida em `src/data/modulos.ts`; a FAQ da área Ajuda e Suporte é publicada por migrações na tabela `public.fkt_support_faq`. As duas superfícies devem manter as mesmas decisões de produto e o mesmo estado de disponibilidade.
-- O tipo de módulo `inspect` na área de suporte deve manter-se alinhado com as constraints de `fkt_support_faq.module` e `fkt_support_tickets.module`.
+- Os tipos `inspect` e `perito` na área de suporte devem manter-se alinhados com as constraints de `fkt_support_faq.module` e `fkt_support_tickets.module`.
+- O slug `dev` mantém-se nas constraints apenas para preservar registos históricos; não deve aparecer no selector de novos pedidos nem na Base de Conhecimento pública.
+- A consulta pública exclui explicitamente `module='dev'`, mesmo antes da migração de despublicação. A área administrativa conserva leitura e capacidade de retirar de publicação FAQ antigas, mas a aplicação bloqueia a sua republicação.
+- A migração `20261203001400_retire_dev_support_public_content.sql` despublica as FAQ Dev existentes sem eliminar FAQ, tickets, mensagens ou eventos. Não remover `dev` das constraints nesta fase.
 - Descrever a carteira de clientes/estabelecimentos como primeira interface no repositório, não como funcionalidade disponível em produção enquanto a migração e a ativação não estiverem concluídas.
 - O âmbito comercial aprovado é HACCP digital completo para restaurantes, incluindo registos diários, temperaturas, higienização, receção, rastreabilidade, validades, não conformidades, ações corretivas, auditorias e relatórios. Até esses fluxos estarem implementados e testados, descrevê-los sempre como âmbito previsto, não como funcionalidades disponíveis.
 - A identidade verde tropa escuro é exclusiva das rotas `/inspect`; não aplicar ao login, dashboard geral ou outros módulos.
