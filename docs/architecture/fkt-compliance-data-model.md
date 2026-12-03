@@ -339,3 +339,36 @@ Este registo prevalece sobre formulações anteriores deste documento que identi
 As decisões de arquitectura F0 estão aprovadas e permitem avançar para F1 em ambiente local/CI. O ERD continua conceptual e não constitui DDL. Antes de escrever migrações executáveis, ainda é necessário fechar os campos exactos do perfil e dos tratamentos, a versão física das relações e snapshots, a estratégia de tarefas (não presumir escrita directa em `core_tasks`), o pipeline de ficheiros e o mapeamento SEC-01 a SEC-26. A política de retenção e a revisão jurídica são portas antes de piloto/dados reais.
 
 Não existe autorização para aplicar migrações, alterar grants/policies, escrever dados, activar o módulo ou fazer deploy na Supabase remota. Qualquer futura operação remota exige autorização específica e reconciliação do ledger.
+
+
+## 13. Auditoria técnica F1 — estado remoto verificado em 03/12/2026
+
+Auditoria de leitura executada no projecto Supabase `gllrqrqonwuacjxbtgnp`. Não foram efectuadas alterações.
+
+### 13.1 Objectos e autorização Core
+
+- Não existem tabelas `public.compliance_*` nem `private.compliance_*`.
+- Os helpers disponíveis são `private.workspace_can_read(uuid)`, `private.workspace_can_write(uuid)` e `private.workspace_role_for_current_user(uuid)`. A autorização de workspace usa a sessão corrente (`auth.uid()`).
+- `workspace_modules.module_slug` tem actualmente uma constraint que aceita `juridico`, `canil`, `dev`, `obras`, `inspect` e `perito`; não aceita `compliance`.
+- As RPCs de selecção/criação de workspace e módulo existem, mas a sua lógica e os testes terão de ser revistos em conjunto com a futura extensão da constraint. Não se pode inferir que adicionar o slug à constraint torne o módulo seleccionável ou activável com segurança.
+- `core_tasks` tem RLS activa e políticas de workspace. Os privilégios de coluna de `authenticated` incluem SELECT, INSERT e UPDATE nos campos operacionais, e DELETE ao nível da tabela. A tabela não tem, contudo, uma política de activação do módulo Compliance: as políticas existentes validam workspace e papel, não `workspace_modules.is_active`. Por isso, não deve ser usada directamente como mecanismo de acções Compliance sem uma camada transaccional que imponha o módulo activo e registe a ligação ao domínio.
+- Existe o bucket privado `fkt-perito-evidence` (10 MiB, JPEG/PNG/WebP/PDF). Não existe bucket Compliance. A configuração Perito não é automaticamente adequada ao Compliance; limites, MIME types, ciclo de vida e autorização têm de ser especificados a partir dos casos de uso antes de criar Storage.
+
+### 13.2 Consequências de desenho
+
+1. A primeira migração de domínio tem de incluir a extensão controlada da constraint de slugs, mas sem tornar Compliance activável pelo selector comum.
+2. As tabelas privadas devem usar os helpers Core existentes e acrescentar a condição de módulo activo nas operações operacionais; a atribuição de capacidade de avaliador é adicional e explícita.
+3. As acções de Compliance devem manter identidade, estado e histórico próprios. Uma eventual tarefa Core é uma projecção/atalho, não a fonte de verdade nem o mecanismo de autorização.
+4. Não criar ainda bucket nem metadados de evidência com pressupostos de ficheiros. O contrato de evidências fica separado até estarem definidos tipos, limites, upload, leitura, substituição, eliminação e verificação de objectos.
+5. O catálogo normativo global é uma superfície de administração distinta: publicação por Administrador Global, revisão profissional identificada e histórico versionado; não herda automaticamente a permissão de escrita do workspace.
+
+### 13.3 Portas antes do primeiro DDL Compliance
+
+- [ ] Reconciliação do ledger local/remoto concluída por comparação de conteúdo SQL, não apenas por nome.
+- [ ] Rever as RPCs `create_workspace_with_module` e `select_workspace_module` e provar que Compliance permanece não seleccionável por utilizadores comuns.
+- [ ] Definir campos físicos mínimos do perfil e do registo de tratamento, com validação jurídica do conteúdo e minimização de dados.
+- [ ] Definir se uma tarefa Core será apenas ligação opcional; não conceder à tarefa Core autoridade sobre a acção Compliance.
+- [ ] Fechar contrato de evidências antes de qualquer bucket ou tabela de metadados.
+- [ ] Especificar a atribuição/revogação de avaliadores e testar owner/admin/editor/viewer e não-membro com JWTs distintos.
+
+**Resultado:** a arquitectura conceptual F0 está aprovada. A auditoria F1 confirmou que é possível reutilizar helpers de workspace e que `core_tasks` tem privilégios de escrita, mas não isolamento por activação do módulo. A implementação de domínio e qualquer nova migração continuam bloqueadas pela reconciliação do ledger e pelas decisões físicas acima. Nenhuma operação remota foi executada.
