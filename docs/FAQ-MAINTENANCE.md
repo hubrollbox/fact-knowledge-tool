@@ -149,3 +149,17 @@ O manual do Works deve usar os nomes e percursos que existem na interface:
 - A decisão aprovada é suportar rectificação e adenda sem alterar o registo original: rectificação com referência e motivo; adenda como informação adicional sem invalidar a anterior. Até à implementação e validação, esta decisão só pode ser descrita como planeada.
 - Quando forem implementadas alterações em processos, imóveis, vistorias, observações, evidências, medições, análise ou relatórios, rever simultaneamente a FAQ pública do módulo, a Base de Conhecimento e este rascunho.
 - Não anunciar PDF paginado, assinatura electrónica, certificação ou avaliação formal de mercado sem implementação e validação específicas.
+
+## Regra específica do FKT Compliance
+
+- O Product Brief canónico é `docs/product/FKT-COMPLIANCE-PRODUCT-BRIEF.md`; a FAQ editorial de preparação é `docs/support/FKT-COMPLIANCE-FAQ-DRAFT.md`.
+- O FKT Compliance está em preparação documental e técnica. Não apresentar o módulo como implementado, activável ou disponível para utilização geral.
+- O âmbito inicial documentado é RGPD (Regulamento (UE) 2016/679) e Lei n.º 58/2019, com foco em PME portuguesas. Não acrescentar frameworks ou obrigações fora do âmbito aprovado sem decisão explícita e revisão do Product Brief.
+- A FAQ de preparação é interna e não deve ser publicada no Centro de Conhecimento enquanto o módulo não estiver disponível e as respostas não forem revistas.
+- Não converter descrições de produto em instruções operacionais: não existem ainda percursos de interface validados para documentar.
+- Distinguir obrigação/requisito, controlo interno, evidência, avaliação humana, decisão e acção. Não afirmar que uma evidência ou checklist preenchida prova conformidade.
+- A aplicabilidade e as avaliações devem ser decisões humanas, autorizadas, fundamentadas e datadas. Não descrever a IA como decisora de aplicabilidade, conformidade, notificação ou licitude.
+- Não anunciar certificação, selo, garantia de conformidade, parecer jurídico automático ou monitorização legislativa automática.
+- Incidentes, pedidos dos titulares e AIPD estão definidos como fase posterior no Product Brief; não os apresentar como funcionalidades do MVP inicial.
+- Antes de publicar conteúdo normativo, confirmar fonte oficial, versão temporal, vigência e alterações, distinguindo texto legal, orientação de autoridade, interpretação profissional e política interna. Exigir revisão por profissional qualificado.
+- As fontes oficiais de partida estão listadas no Product Brief e na FAQ de preparação. A presença de uma ligação não equivale a validação jurídica do conteúdo.
