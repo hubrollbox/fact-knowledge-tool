@@ -1,13 +1,13 @@
 import { useEffect, type ComponentType } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Boxes, FolderKanban, ShieldCheck, Network, FileText, HardHat, ClipboardCheck, Dog, Scale, ClipboardSearch } from 'lucide-react';
+import { ArrowRight, Boxes, FolderKanban, ShieldCheck, Network, FileText, HardHat, ClipboardCheck, ClipboardList, Dog, Scale } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { modulos } from '@/data/modulos';
 
 const icons: Record<string, ComponentType<{ className?: string }>> = {
-  HardHat, Scale, Dog, ClipboardCheck, ClipboardSearch, ShieldCheck,
+  HardHat, Scale, Dog, ClipboardCheck, ClipboardSearch: ClipboardList, ShieldCheck,
 };
 
 const corePillars = [
