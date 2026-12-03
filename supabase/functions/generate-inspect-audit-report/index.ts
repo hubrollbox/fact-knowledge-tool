@@ -332,7 +332,7 @@ Deno.serve(async (req: Request) => {
     let bucket = existing.data?.bucket_id as string | undefined;
     let storagePath = existing.data?.storage_path as string | undefined;
     let fileSha256 = existing.data?.file_sha256 as string | undefined;
-    const reused = Boolean(reportId && bucket && storagePath);
+    let reused = Boolean(reportId && bucket && storagePath);
 
     if (!reportId || !bucket || !storagePath) {
       const pdf = await renderReport(payload as Json);
@@ -370,6 +370,7 @@ Deno.serve(async (req: Request) => {
             bucket = raced.data.bucket_id;
             storagePath = raced.data.storage_path;
             fileSha256 = raced.data.file_sha256;
+            reused = true;
           } else {
             return response({ error: "O relatório já está a ser emitido. Actualiza e tenta novamente." }, 409);
           }
