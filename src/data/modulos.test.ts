@@ -2,6 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { getModulo, modulos } from './modulos';
 
 describe('public module catalogue', () => {
+  it('presents FKT Works as a request-access pilot, not an open signup', () => {
+    const works = getModulo('obras');
+
+    expect(works).toBeDefined();
+    expect(works?.availability).toBe('invite');
+    expect(works?.activationStatus).toBe('enabled');
+  });
+
   it('presents FKT Inspect as planned and not activatable', () => {
     const inspect = getModulo('inspect');
 
