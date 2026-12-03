@@ -21,12 +21,16 @@ SELECT ok(
 );
 
 SELECT ok(
-  position('fkt_support_tickets' in pg_get_expr(polwithcheck, polrelid)) > 0,
-  'A política de upload valida a existência do pedido associado ao caminho'
-)
-FROM pg_policy
-WHERE polrelid = 'storage.objects'::regclass
-  AND polname = 'fkt_support_files_insert';
+  EXISTS (
+    SELECT 1
+    FROM pg_policy
+    WHERE polrelid = 'storage.objects'::regclass
+      AND polname = 'fkt_support_files_insert'
+      AND position('fkt_support_tickets' in pg_get_expr(polwithcheck, polrelid)) > 0
+      AND position('created_by' in pg_get_expr(polwithcheck, polrelid)) > 0
+  ),
+  'A política de upload valida o pedido existente e a sua titularidade'
+);
 
 SELECT * FROM finish();
 ROLLBACK;
