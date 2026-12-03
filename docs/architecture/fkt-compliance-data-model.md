@@ -22,12 +22,13 @@ Os nomes são identificadores de desenho; a aprovação final depende da revisã
 
 ### 2.1 Dados de cada workspace
 
-| Entidade proposta | Conteúdo e responsabilidade |
+| Entidade de desenho | Conteúdo e responsabilidade |
 |---|---|
-| `compliance_profiles` | Contexto institucional da organização e papel no tratamento, contactos institucionais, representante e contacto do EPD quando aplicável. Decisão F0 aprovada: um perfil organizacional principal por workspace (1:1), com `UNIQUE (workspace_id)`. A hipótese multi-entidade fica fora do MVP e exige nova decisão se o piloto a justificar. |
-| `compliance_treatments` | Registo de cada actividade de tratamento: designação, finalidade, categorias de titulares e dados, destinatários, transferências, conservação e descrição geral das medidas de segurança. |
+| `compliance_profiles` | Identidade e contexto institucional da organização, com contactos estritamente necessários. Decisão F0 aprovada: um perfil organizacional principal por workspace (1:1), com `UNIQUE (workspace_id)`. O perfil não fixa um papel jurídico único para toda a organização. |
+| `compliance_treatments` | Registo de cada actividade/operação: designação, finalidade, papel da organização nessa operação (`controller`, `processor` ou outro papel validado), categorias de titulares e dados, destinatários/controladores, transferências, conservação e descrição geral das medidas de segurança. O papel é definido por tratamento, porque a mesma organização pode actuar em papéis diferentes em operações distintas. |
 | `compliance_treatment_revisions` | Snapshot imutável de cada versão do registo de tratamento, com autor, data e motivo da alteração. |
 | `compliance_controls` | Medidas e práticas definidas pela organização, com responsável e estado operacional. Não confundir com texto legal. |
+| `compliance_treatment_controls` | Relação explícita entre actividades de tratamento e controlos aplicados, sempre dentro do mesmo workspace. |
 | `compliance_requirement_controls` | Relação entre uma versão de requisito do catálogo global e um controlo do workspace. Permite vários controlos por requisito e reutilização de um controlo em vários requisitos, sem copiar o texto normativo. |
 | `compliance_assessments` | Avaliação humana de uma relação requisito–controlo, com referência à versão exacta do requisito, âmbito, avaliador, data e fundamento. |
 | `compliance_evidence` | Metadados de documentos/registos de suporte, ligação tipada ao controlo, avaliação ou acção, autoria, data, tipo e referência privada ao objecto. Decisão F0 aprovada: armazenamento privado dedicado ao Compliance no MVP, sem reutilizar buckets legados. O nome físico, caminhos, limites, MIME types e pipeline ficam para F1 após auditoria de segurança. |
@@ -35,7 +36,12 @@ Os nomes são identificadores de desenho; a aprovação final depende da revisã
 | `compliance_actions` | Acção de tratamento da lacuna, responsável, prazo, estado e evidência de resolução. |
 | `compliance_action_events` | Histórico append-only de atribuições, alterações de estado, conclusão e verificação. |
 | `compliance_assessment_events` | Histórico append-only das decisões e alterações de avaliação, incluindo valores anteriores e novos, autor, data e motivo. |
-| `compliance_exports` | Registo da exportação emitida: âmbito, data, autor, versão dos registos/fontes incluídos, checksum e referência ao objecto privado. |
+| `compliance_evaluator_assignments` | Estado actual da atribuição/revogação da capacidade funcional de avaliador a um membro do workspace; não deriva do papel Core. |
+| `compliance_evaluator_events` | Histórico append-only de atribuições, revogações e utilizações relevantes da capacidade de avaliador. |
+| `compliance_control_evidence` | Ligação tipada entre evidências e controlos do mesmo workspace. |
+| `compliance_assessment_evidence` | Ligação tipada entre evidências e avaliações do mesmo workspace. |
+| `compliance_action_evidence` | Ligação tipada entre evidências e acções do mesmo workspace. |
+| `compliance_exports` | Registo da exportação emitida: âmbito, data, autor, snapshot/manifesto versionado, checksum e referência ao objecto privado. O manifesto preserva os itens incluídos sem FK polimórfica. |
 
 Não incluir incidentes, pedidos de titulares ou AIPD na primeira fatia funcional do MVP. O Product Brief coloca estes fluxos numa fase posterior (F4); a issue #433 deve usar a mesma delimitação.
 
@@ -77,7 +83,7 @@ O artigo 30.º, n.º 1, do RGPD identifica, para o registo do responsável pelo 
 
 O artigo 30.º, n.º 2, prevê um registo próprio do subcontratante, incluindo categorias de tratamentos efectuados por conta de cada responsável, transferências e descrição geral das medidas de segurança. O desenho deve suportar ambos os papéis sem presumir que os campos são idênticos.
 
-**Decisão de modelação proposta:** manter o papel da organização explícito e separar campos próprios do responsável e do subcontratante. Listas de categorias e destinatários podem ser normalizadas em tabelas-filhas se a exportação e a pesquisa o justificarem; não guardar estruturas livres sem validação de formato.
+**Decisão de modelação para F1:** o papel da organização é registado em cada actividade de tratamento, não no perfil global. O modelo deve distinguir os elementos do registo do responsável (artigo 30.º, n.º 1) dos elementos do registo do subcontratante (artigo 30.º, n.º 2), com campos condicionais ao papel. A estrutura física de categorias, destinatários, transferências e medidas será fechada no dicionário F1, após revisão profissional; não guardar estruturas livres sem validação.
 
 A análise da excepção do artigo 30.º, n.º 5, deve ser registada com fundamento, autor e data. Não automatizar a excepção por número de trabalhadores.
 
@@ -115,7 +121,7 @@ Todas as tabelas operacionais privadas devem incluir `workspace_id`, mesmo quand
 - validar no servidor a identidade com `auth.uid()`, papel no workspace e módulo activo;
 - não usar `user_metadata` como fonte de autorização.
 
-Matriz candidata a validar com o modelo Core:
+Matriz de autorização funcional aprovada para o desenho F1:
 
 | Papel Core | Consultar | Criar/editar rascunhos | Avaliar/decidir | Publicar catálogo global |
 |---|---:|---:|---:|---:|
@@ -186,12 +192,12 @@ O texto oficial do artigo 30.º do RGPD identifica os elementos do registo de ac
 - **Aprovado:** catálogo normativo global separado da revisão jurídica profissional.
 - **F1 por fechar:** campos físicos mínimos do perfil e dos tratamentos, contrato concreto de ficheiros, exportação inicial e implementação/revogação da capacidade de avaliador.
 
-**Estado:** arquitectura F0 aprovada; ainda não existe DDL, interface operacional, catálogo normativo validado, testes de domínio ou autorização de activação.
+**Estado:** arquitectura F0 aprovada; ainda não existe DDL de domínio, interface operacional, catálogo normativo validado, testes de domínio ou autorização de activação. A migração de suporte FAQ/tickets não constitui implementação do módulo.
 
 
-## 11. ERD conceptual e contrato de relações — proposta F0
+## 11. ERD conceptual e contrato de relações — F0 aprovado para detalhamento F1
 
-Este desenho é lógico/conceptual. Não define tipos SQL, nomes finais de constraints, índices ou migrações. A cardinalidade do perfil principal é uma proposta 1:1 para o MVP e carece de validação do produto antes do DDL.
+Este desenho é lógico/conceptual. Não define tipos SQL, nomes finais de constraints, índices ou migrações. A cardinalidade do perfil principal 1:1 e o armazenamento privado dedicado são decisões F0 aprovadas; o contrato físico e os testes continuam por fechar antes do DDL.
 
 ### 11.1 Diagrama
 
@@ -201,6 +207,8 @@ erDiagram
   WORKSPACES ||--o{ COMPLIANCE_TREATMENTS : owns
   COMPLIANCE_TREATMENTS ||--o{ COMPLIANCE_TREATMENT_REVISIONS : versions
   WORKSPACES ||--o{ COMPLIANCE_CONTROLS : owns
+  COMPLIANCE_TREATMENTS ||--o{ COMPLIANCE_TREATMENT_CONTROLS : maps
+  COMPLIANCE_CONTROLS ||--o{ COMPLIANCE_TREATMENT_CONTROLS : maps
   COMPLIANCE_TREATMENTS ||--o{ COMPLIANCE_TREATMENT_CONTROLS : maps
   COMPLIANCE_CONTROLS ||--o{ COMPLIANCE_TREATMENT_CONTROLS : maps
 
@@ -213,6 +221,8 @@ erDiagram
   COMPLIANCE_CONTROLS ||--o{ COMPLIANCE_REQUIREMENT_CONTROLS : maps
   COMPLIANCE_REQUIREMENT_CONTROLS ||--o{ COMPLIANCE_ASSESSMENTS : assessed
   COMPLIANCE_ASSESSMENTS ||--o{ COMPLIANCE_ASSESSMENT_EVENTS : history
+  COMPLIANCE_WORKSPACES ||--o{ COMPLIANCE_EVALUATOR_ASSIGNMENTS : grants
+  COMPLIANCE_EVALUATOR_ASSIGNMENTS ||--o{ COMPLIANCE_EVALUATOR_EVENTS : history
   COMPLIANCE_ASSESSMENTS ||--o{ COMPLIANCE_GAPS : identifies
   COMPLIANCE_GAPS ||--o{ COMPLIANCE_ACTIONS : addressed_by
   COMPLIANCE_ACTIONS ||--o{ COMPLIANCE_ACTION_EVENTS : history
@@ -225,10 +235,9 @@ erDiagram
   COMPLIANCE_EVIDENCE ||--o{ COMPLIANCE_ACTION_EVIDENCE : linked
 
   WORKSPACES ||--o{ COMPLIANCE_EXPORTS : owns
-  COMPLIANCE_EXPORTS ||--o{ COMPLIANCE_EXPORT_ITEMS : contains
 ```
 
-O diagrama representa relações conceptuais. `COMPLIANCE_EXPORT_ITEMS` é uma tabela de composição proposta para enumerar snapshots/versões incluídos na exportação; o tipo de referência final deve ser relacional e tipado, não uma FK polimórfica sem integridade.
+O diagrama representa relações conceptuais. `COMPLIANCE_WORKSPACES` representa a atribuição funcional ao workspace, não uma tabela física com esse nome; a entidade de ligação final referencia um membro real do workspace. O manifesto de cada exportação guarda um snapshot imutável dos itens incluídos, sem introduzir uma referência polimórfica sem integridade.
 
 ### 11.2 Cardinalidades propostas
 
@@ -288,14 +297,14 @@ A combinação de estados tem de ser validada no servidor. Não é permitido mar
 
 Não usar uma única coluna `entity_type/entity_id` como substituto de integridade referencial.
 
-A proposta é uma entidade de metadados `compliance_evidence` e tabelas de ligação próprias:
+A decisão F0 é uma entidade de metadados `compliance_evidence` e tabelas de ligação próprias:
 - `compliance_control_evidence`;
 - `compliance_assessment_evidence`;
 - `compliance_action_evidence`.
 
 Cada tabela de ligação inclui `workspace_id`, FK composta para a evidência e FK composta para o respectivo alvo. Isto permite reutilizar a mesma evidência em mais do que um contexto sem perder integridade relacional. A autorização de leitura do objecto Storage deve confirmar todas as condições de acesso, não apenas a existência da ligação.
 
-A decisão de usar bucket próprio Compliance mantém-se proposta de contenção de risco. O nome do bucket, a convenção de caminhos, limites de tamanho/tipo, antivírus/inspecção e política de eliminação só serão definidos após auditoria do pipeline de ficheiros existente e revisão de segurança.
+A decisão de usar armazenamento privado dedicado ao Compliance está aprovada. O nome do bucket, a convenção de caminhos, limites de tamanho/tipo, verificação de conteúdo, ciclo de vida e policies continuam por definir após auditoria do pipeline de ficheiros existente e revisão de segurança.
 
 ### 11.6 Exportações reproduzíveis
 
@@ -311,15 +320,16 @@ A exportação não é uma fotografia viva. Uma emissão anterior mantém o cont
 
 ### 11.7 Dependências e bloqueios antes do DDL
 
-1. Fechar os campos exactos do perfil e do registo de tratamentos com base no artigo 30.º e revisão profissional.
-3. Definir se uma avaliação incide sobre cada par requisito–controlo ou sobre requisito e controlo em separado; este ERD propõe o par como unidade de avaliação.
-4. Definir a política de versionamento quando um requisito global é alterado/retirado.
-5. Fechar retenção, arquivo e eliminação de evidências, snapshots e exportações.
-6. Auditar o pipeline de ficheiros actual e especificar o bucket privado dedicado antes de criar Storage Compliance.
-7. Definir a operação transaccional para criar tratamento, revisão, ligações e eventos sem escrita directa não autorizada.
+1. Fechar o dicionário físico dos campos do perfil e do registo de tratamentos, distinguindo os artigos 30.º, n.º 1 e n.º 2, com minimização e revisão profissional.
+2. Definir a implementação da atribuição/revogação de avaliadores e a relação exacta com `workspace_members`, sem herança automática do papel Core.
+3. Confirmar a unidade de avaliação requisito–controlo e as constraints que impedem estados incompatíveis.
+4. Definir a política de versionamento quando um requisito global é alterado ou retirado.
+5. Fechar retenção, arquivo e eliminação de evidências, snapshots e exportações antes de dados reais.
+6. Auditar o pipeline de ficheiros actual e especificar bucket, caminhos, limites, MIME types, verificação de conteúdo e policies antes de criar Storage Compliance.
+7. Definir as operações transaccionais para criar tratamento, revisão, ligações e eventos sem escrita directa não autorizada.
 8. Mapear todas as relações para testes SEC-01 a SEC-26.
 
-**Estado:** ERD conceptual para revisão. Não é migração, DDL, autorização de escrita remota ou decisão jurídica.
+**Estado:** ERD conceptual F0 aprovado para detalhamento F1. Não é migração, DDL, autorização de escrita remota ou decisão jurídica.
 
 
 ## 12. Decisões F0 aprovadas — 03/12/2026
@@ -351,7 +361,7 @@ Auditoria de leitura executada no projecto Supabase `gllrqrqonwuacjxbtgnp`. Não
 - Os helpers disponíveis são `private.workspace_can_read(uuid)`, `private.workspace_can_write(uuid)` e `private.workspace_role_for_current_user(uuid)`. A autorização de workspace usa a sessão corrente (`auth.uid()`).
 - `workspace_modules.module_slug` tem actualmente uma constraint que aceita `juridico`, `canil`, `dev`, `obras`, `inspect` e `perito`; não aceita `compliance`.
 - As RPCs de selecção/criação de workspace e módulo existem, mas a sua lógica e os testes terão de ser revistos em conjunto com a futura extensão da constraint. Não se pode inferir que adicionar o slug à constraint torne o módulo seleccionável ou activável com segurança.
-- `core_tasks` tem RLS activa e políticas de workspace. Os privilégios de coluna de `authenticated` incluem SELECT, INSERT e UPDATE nos campos operacionais, e DELETE ao nível da tabela. A tabela não tem, contudo, uma política de activação do módulo Compliance: as políticas existentes validam workspace e papel, não `workspace_modules.is_active`. Por isso, não deve ser usada directamente como mecanismo de acções Compliance sem uma camada transaccional que imponha o módulo activo e registe a ligação ao domínio.
+- `core_tasks` tem RLS activa e políticas de workspace. A reconciliação documentada na issue [#456](https://github.com/hubrollbox/fact-knowledge-tool/issues/456) confirmou privilégios de INSERT/UPDATE por coluna para os campos operacionais previstos, além de SELECT e DELETE ao nível da tabela. Os grants são intencionais e não devem ser alargados. A tabela não tem política de activação do módulo Compliance: as políticas existentes validam workspace e papel, não `workspace_modules.is_active`. Por isso, não deve ser usada directamente como mecanismo de acções Compliance sem uma camada transaccional que imponha o módulo activo e registe a ligação ao domínio.
 - Existe o bucket privado `fkt-perito-evidence` (10 MiB, JPEG/PNG/WebP/PDF). Não existe bucket Compliance. A configuração Perito não é automaticamente adequada ao Compliance; limites, MIME types, ciclo de vida e autorização têm de ser especificados a partir dos casos de uso antes de criar Storage.
 
 ### 13.2 Consequências de desenho
@@ -366,9 +376,9 @@ Auditoria de leitura executada no projecto Supabase `gllrqrqonwuacjxbtgnp`. Não
 
 - [ ] Reconciliação do ledger local/remoto concluída por comparação de conteúdo SQL, não apenas por nome.
 - [ ] Rever as RPCs `create_workspace_with_module` e `select_workspace_module` e provar que Compliance permanece não seleccionável por utilizadores comuns.
-- [ ] Definir campos físicos mínimos do perfil e do registo de tratamento, com validação jurídica do conteúdo e minimização de dados.
+- [ ] Fechar o dicionário físico do perfil e dos tratamentos, distinguindo responsável/subcontratante por actividade, com revisão profissional e minimização de dados.
 - [ ] Definir se uma tarefa Core será apenas ligação opcional; não conceder à tarefa Core autoridade sobre a acção Compliance.
 - [ ] Fechar o contrato físico e o pipeline de segurança das evidências antes de criar o bucket ou a tabela de metadados.
-- [ ] Especificar a atribuição/revogação de avaliadores e testar owner/admin/editor/viewer e não-membro com JWTs distintos.
+- [ ] Especificar a tabela/contrato de atribuição e revogação de avaliadores, com eventos append-only, e testar owner/admin/editor/viewer e não-membro com JWTs distintos.
 
 **Resultado:** a arquitectura conceptual F0 está aprovada. A auditoria F1 confirmou que é possível reutilizar helpers de workspace e que `core_tasks` tem privilégios de escrita, mas não isolamento por activação do módulo. A implementação de domínio e qualquer nova migração continuam bloqueadas pela reconciliação do ledger e pelas decisões físicas acima. Nenhuma operação remota foi executada.
