@@ -205,3 +205,27 @@ O Core disponibiliza helpers de autorização por workspace. `core_tasks` tem RL
 O bucket `fkt-perito-evidence` é privado e tem configuração específica para Perito; não existe bucket Compliance. Não se copiou a configuração nem se criou qualquer objecto Storage.
 
 **Decisão operacional mantida:** congelar novas migrações de esquema até concluir a reconciliação conteúdo-a-conteúdo. Esta revalidação não altera a matriz anterior nem autoriza `migration repair`, `apply_migration`, `db push`, DDL remoto, deploy ou activação.
+
+
+## Segunda passagem — verificação de objectos resultantes (03/12/2026)
+
+Foi feita uma segunda passagem read-only sobre os ficheiros sem correspondência nominal/temporal e sobre os objectos que deveriam produzir. Esta passagem **não compara ainda integralmente o corpo de cada função SQL** e, por isso, não classifica uma migração como equivalente apenas porque encontrou objectos com o mesmo nome.
+
+### Evidência observada no esquema remoto
+
+- A migração legada `20260222000000_restore_initial_core_schema.sql` cria o modelo antigo com `public.processos`; no esquema actual, `public.processos` não existe e `public.dossiers` existe. É evidência de evolução/substituição do modelo, não fundamento para reaplicar o ficheiro.
+- As migrações Works sem correspondência nominal incluem funções e estruturas cujo efeito está parcialmente presente: `obras_orcamentos`, `obras_orcamento_importacoes`, `obras_orcamento_notificacoes`, versões/linhas/eventos e as funções públicas/privadas de criação, edição de versões e confirmação de importações foram encontradas. Isto permite classificar esses objectos como existentes, mas **não prova equivalência integral do SQL** nem que cada ficheiro isolado foi aplicado.
+- A migração `20261203171000_fkt_inspect_immutable_audit_pdf_reports.sql` não tem correspondência no ledger por versão ou nome. O seu objecto central, `public.inspect_reports`, não existe no esquema remoto; também não foi encontrado no inventário de tabelas um nome alternativo de relatório Inspect. Esta migração fica classificada como **não demonstrada como aplicada e provavelmente pendente**, exigindo revisão do bucket, tabela, funções, políticas e triggers antes de qualquer decisão.
+- A tabela `public.fkt_support_faq` existe. A sua existência, por si só, não demonstra que as três migrações de correcção FAQ sem correspondência nominal tenham sido aplicadas; é necessário comparar os registos concretos e o conteúdo esperado.
+- A migração `20261203002400_seed_works_measurement_faq_drafts.sql` tem como efeito esperado inserir rascunhos na FAQ. A existência da tabela não confirma a inserção nem a ausência de duplicados.
+
+### Estado da reconciliação após esta passagem
+
+| Grupo | Evidência actual | Classificação provisória |
+|---|---|---|
+| Modelo Core legado | `processos` ausente; `dossiers` presente | Substituído/evoluído; não reaplicar |
+| Works — orçamento/importação/notificações | Tabelas e RPCs correspondentes encontradas | Efeito presente parcialmente; equivalência SQL por provar |
+| Inspect — relatórios PDF imutáveis | `inspect_reports` ausente | Aplicação não demonstrada; provável pendente |
+| FAQ | Tabela presente; conteúdo específico ainda não comparado | Indeterminado |
+
+A matriz não está fechada. A próxima passagem deve comparar, função a função, o resultado de `pg_get_functiondef` com as definições versionadas e verificar constraints, índices, triggers, policies, grants e registos FAQ. Até essa comparação estar concluída, mantêm-se congeladas novas migrações e todas as operações de escrita remota.
