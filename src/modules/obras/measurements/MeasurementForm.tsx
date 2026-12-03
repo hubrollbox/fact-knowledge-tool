@@ -29,8 +29,8 @@ export function MeasurementForm({ data, workspaceId, obraId, kind, initialRecord
   const lines = data.contractLines.filter(l => l.orcamento_versao_id === versionId);
   const previous = accumulatedMeasurements(data.measurements, data.measurementLines, versionId, start || undefined);
   const existing = kind === 'measurement' ? data.measurements : data.executions;
-  const duplicate = hasActivePeriodDuplicate(existing, versionId, start, end);
-  const overlap = existing.some(m => m.versao_contratual_id === versionId && !['rejeitada','cancelada'].includes(m.estado) && start && end && m.periodo_inicio <= end && m.periodo_fim >= start);
+  const duplicate = hasActivePeriodDuplicate(existing, versionId, start, end, initialRecord?.id);
+  const overlap = existing.some(m => m.id !== initialRecord?.id && m.versao_contratual_id === versionId && !['rejeitada','cancelada'].includes(m.estado) && start && end && m.periodo_inicio <= end && m.periodo_fim >= start);
   const referenceOptions: (ReferenceInput & { label: string })[] = [
     ...data.visits.map(v => ({ tipo: 'visita' as const, id: v.id, label: 'Diário / visita · ' + dateFormat(v.data_visita) })),
     ...data.occurrences.map(o => ({ tipo: 'ocorrencia' as const, id: o.id, label: 'Ocorrência · ' + o.descricao })),
@@ -52,7 +52,7 @@ export function MeasurementForm({ data, workspaceId, obraId, kind, initialRecord
       <DialogContent className="flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-3xl flex-col gap-0 overflow-hidden p-0">
         <DialogHeader className="border-b p-5"><DialogTitle>{kind === 'measurement' ? 'Nova medição física' : 'Execução reportada'}</DialogTitle></DialogHeader>
         <div className="space-y-5 overflow-y-auto p-5">
-          <div className="space-y-2"><Label htmlFor="measurement-version">Versão contratual aprovada</Label><Select value={versionId} onValueChange={id => { setVersionId(id); setQuantities({}); }}><SelectTrigger id="measurement-version"><SelectValue placeholder="Seleccionar orçamento e versão" /></SelectTrigger><SelectContent>{versions.map(v => <SelectItem key={v.id} value={v.id}>{v.titulo} · v{v.numero_versao}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-2"><Label htmlFor="measurement-version">Versão contratual aprovada</Label><Select value={versionId} disabled={Boolean(initialRecord)} onValueChange={id => { setVersionId(id); setQuantities({}); }}><SelectTrigger id="measurement-version"><SelectValue placeholder="Seleccionar orçamento e versão" /></SelectTrigger><SelectContent>{versions.map(v => <SelectItem key={v.id} value={v.id}>{v.titulo} · v{v.numero_versao}</SelectItem>)}</SelectContent></Select></div>
           <div className="grid gap-3 sm:grid-cols-3">{[['Início do período', start, setStart], ['Fim do período', end, setEnd], [kind === 'measurement' ? 'Data da medição' : 'Data da execução', date, setDate]].map(([label, value, setter], index) => <div className="space-y-2" key={index}><Label htmlFor={'measurement-date-' + index}>{String(label)}</Label><Input id={'measurement-date-' + index} className="min-h-11" type="date" value={String(value)} onChange={e => { if (typeof setter === 'function') setter(e.target.value); }} /></div>)}</div>
           {duplicate && <p role="alert" className="text-sm text-destructive">Já existe um registo para esta versão e este período exacto.</p>}
           {overlap && !duplicate && <p role="status" className="text-sm text-muted-foreground">Há períodos sobrepostos. Verifique que as quantidades não são repetidas; o acumulado anterior exclui períodos sobrepostos.</p>}
