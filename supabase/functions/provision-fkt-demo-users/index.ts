@@ -6,6 +6,7 @@ const ACCOUNTS = [
   { email: "demo.editor@fkt.test", role: "editor" },
   { email: "demo.viewer@fkt.test", role: "viewer" },
 ] as const;
+const DEMO_PASSWORD = "demo";
 const WORKSPACE_NAME = "FKT Demo Workspace";
 const PRIMARY_MODULE = "obras";
 const DEMO_MODULES = ["obras", "inspect"] as const;
@@ -92,17 +93,18 @@ Deno.serve(async (req: Request) => {
       if (existing) existingByEmail.set(account.email, existing);
     }
 
-    const credentials: Array<{ id: string; email: string; role: string; password: string | null; passwordStatus: "created" | "preserved" }> = [];
+    const credentials: Array<{ id: string; email: string; role: string; password: string | null; passwordStatus: "created" | "reset" }> = [];
     for (const account of ACCOUNTS) {
       const existing = existingByEmail.get(account.email);
       if (existing) {
         const { data, error } = await admin.auth.admin.updateUserById(existing.id, {
+          password: DEMO_PASSWORD,
           app_metadata: { ...existing.app_metadata, fkt_demo: true, fkt_demo_role: account.role },
         });
         if (error) throw error;
-        credentials.push({ id: data.user.id, email: account.email, role: account.role, password: null, passwordStatus: "preserved" });
+        credentials.push({ id: data.user.id, email: account.email, role: account.role, password: DEMO_PASSWORD, passwordStatus: "reset" });
       } else {
-        const password = generatePassword();
+        const password = DEMO_PASSWORD;
         const { data, error } = await admin.auth.admin.createUser({
           email: account.email,
           password,
@@ -206,7 +208,7 @@ Deno.serve(async (req: Request) => {
       workspace: { id: workspaceId, name: WORKSPACE_NAME, module: PRIMARY_MODULE },
       modules: DEMO_MODULES,
       credentials: credentials.map(({ email, role, password, passwordStatus }) => ({ email, role, password, passwordStatus })),
-      warning: "As palavras-passe só são mostradas para contas criadas nesta execução. As palavras-passe das contas existentes são preservadas e nunca devolvidas nem renovadas automaticamente. Não são enviados emails.",
+      warning: "As quatro contas de demonstração usam a palavra-passe comum 'demo'. Os endereços .test são identificadores de acesso e não recebem emails. Esta palavra-passe é fraca e destina-se exclusivamente a dados fictícios de demonstração.",
     }, 200, requestOrigin);
   } catch (error) {
     console.error("FKT demo provisioning failed:", error);
