@@ -42,7 +42,7 @@ SELECT is_empty(
   $q$
     SELECT c.relname
     FROM pg_class c
-    JOIN pg_namespace n ON n.oid=n.oid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
     WHERE n.nspname='public'
       AND c.relkind='r'
       AND c.relname LIKE 'inspect\_%' ESCAPE '\'
