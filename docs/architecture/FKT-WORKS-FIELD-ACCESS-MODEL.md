@@ -115,8 +115,9 @@ A capacidade de captura é uma permissão funcional, não um papel genérico de 
 
 ## 4. Gestão e ciclo de vida
 
-- Owner/admin autoriza ou revoga acesso Campo no contexto Works.
-- Editor pode atribuir tarefas apenas a identidades elegíveis, mas não gerir convites/acessos, salvo decisão expressa posterior.
+- **Apenas Owner e Admin** podem conceder ou revogar acessos Campo no contexto Works.
+- **Editor pode atribuir acções**, mas apenas a utilizadores Campo que já tenham acesso activo ao mesmo workspace. O Editor não pode criar, convidar, activar, suspender ou revogar identidades/acessos Campo.
+- A validação desta elegibilidade tem de ocorrer no servidor, tanto na UI como no trigger/RPC de atribuição; esconder opções na interface não é suficiente.
 - Revogação deve produzir efeito no servidor imediatamente; cache local é bloqueada e marcada para tratamento.
 - O acesso expirado/revogado não pode sincronizar operações novas.
 - Operações offline criadas enquanto o acesso era válido necessitam de política explícita: por defeito, revalidar autorização no momento da sincronização e bloquear para revisão se revogada; não aceitar automaticamente nem apagar payload.
@@ -173,7 +174,7 @@ Adicionar pgTAP para RLS/RPC/constraints e testes de integração Edge Function/
 
 Esta proposta não é migração SQL e não foi aplicada. Antes de escrever migrações:
 - validar se o utilizador de Campo pode ser uma conta externa à membership geral;
-- aprovar owner/admin como únicos gestores de acesso;
+- regra aprovada pelo utilizador: apenas Owner/Admin gerem concessão e revogação; Editor atribui acções apenas a utilizadores Campo já autorizados;
 - aprovar os campos mínimos que a RPC expõe;
 - aprovar a política de sincronização após revogação;
 - reconciliar ledger de migrações local/remoto.
@@ -230,7 +231,7 @@ A primeira entrega deve continuar online-first para a nova identidade Campo. O o
 ### 10.4 Decisões ainda por fechar
 
 - Confirmado pelo utilizador: identidade Campo pode ter conta FKT sem membership geral no workspace.
-- Proposta ainda por confirmar: apenas owner/admin gerem concessão e revogação de acessos Campo.
+- Confirmado pelo utilizador: apenas Owner/Admin concedem e revogam acessos Campo; Editor pode atribuir acções apenas a utilizadores Campo já autorizados.
 - A definir antes da migração: campos mínimos exactos expostos pela RPC, se Campo pode criar visita e ocorrência independentemente ou apenas dentro de uma acção atribuída, e se a submissão de Campo pode anexar fotografia em operação única ou em fluxo recuperável.
 - A sincronização offline após revogação mantém-se bloqueada para revisão; não apagar automaticamente operações pendentes.
 
