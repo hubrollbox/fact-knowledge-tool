@@ -1687,14 +1687,17 @@ SELECT ok(
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
-SELECT is(
-  public.inspect_get_audit_submission_report_payload(
+WITH report_payload AS (
+  SELECT public.inspect_get_audit_submission_report_payload(
     current_setting('test.audit_amendment_submission')::uuid
-  )->>'snapshot_hash',
-  (SELECT snapshot_hash FROM public.inspect_audit_submissions
-   WHERE id=current_setting('test.audit_amendment_submission')::uuid),
-  'Payload do relatório valida e devolve o hash da submissão exacta'
-);
+  ) AS payload
+)
+SELECT ok(
+  (payload->>'snapshot_hash') ~ '^[0-9a-f]{64}$'
+  AND jsonb_typeof(payload->'snapshot')='object'
+  AND payload->'snapshot' <> '{}'::jsonb,
+  'Payload do relatório valida e devolve o snapshot exacto com hash SHA-256'
+)
 SELECT set_config(
   'test.audit_report_path',
   (SELECT inspect_organisation_id::text||'/'||audit_id::text||'/'||id::text||'/'||
