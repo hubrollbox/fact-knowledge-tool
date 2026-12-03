@@ -1695,6 +1695,13 @@ SELECT set_config(
    WHERE id=current_setting('test.audit_amendment_submission')::uuid),
   true
 );
+INSERT INTO storage.objects(bucket_id,name,owner_id,metadata)
+VALUES (
+  'inspect-relatorios',
+  current_setting('test.audit_report_path'),
+  'service_role',
+  jsonb_build_object('mimetype','application/pdf','size',1024)
+);
 SELECT set_config(
   'test.audit_report_id',
   public.inspect_register_audit_report(
