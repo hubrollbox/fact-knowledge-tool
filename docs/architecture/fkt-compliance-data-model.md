@@ -142,6 +142,8 @@ A capacidade de avaliador é sempre uma atribuição funcional explícita, indep
 - O caminho de Storage nunca funciona como autorização; cada operação valida membership, capacidade funcional, módulo activo e associação ao registo.
 - Não guardar URLs públicas ou URLs assinadas permanentes na BD.
 - A leitura do objecto deve revalidar autorização em cada pedido; conhecer o caminho não confere acesso.
+- No MVP, o upload deve ser não destrutivo: não usar `upsert` nem permitir UPDATE/DELETE de objectos pelos utilizadores. Uma substituição é um novo objecto/evidência, com nova referência e histórico; qualquer limpeza excepcional é uma operação controlada e auditada.
+- As policies de Storage devem validar bucket, formato do caminho, workspace, membership, módulo activo e existência da relação de metadados; a validação MIME do bucket não substitui verificação do conteúdo do ficheiro.
 - A exportação deve ser reconstruível a partir de snapshots/versionamentos e guardar checksum, data e âmbito.
 - A remoção de uma evidência não deve apagar a existência histórica da referência; deve produzir um evento e respeitar a política de retenção aprovada.
 
@@ -366,10 +368,10 @@ Auditoria de leitura executada no projecto Supabase `gllrqrqonwuacjxbtgnp`. Não
 
 ### 13.2 Consequências de desenho
 
-1. A primeira migração de domínio tem de incluir a extensão controlada da constraint de slugs, mas sem tornar Compliance activável pelo selector comum.
+1. A primeira migração de domínio tem de incluir a extensão controlada da constraint de slugs. Isso, isoladamente, não autoriza activação: não adicionar `compliance` à lista de `private.can_manage_workspace_module` nem às RPCs normais de selecção/criação. A futura activação deve seguir operação própria do Administrador Global, auditada e testada.
 2. As tabelas privadas devem usar os helpers Core existentes e acrescentar a condição de módulo activo nas operações operacionais; a atribuição de capacidade de avaliador é adicional e explícita.
 3. As acções de Compliance devem manter identidade, estado e histórico próprios. Uma eventual tarefa Core é uma projecção/atalho, não a fonte de verdade nem o mecanismo de autorização.
-4. A decisão F0 de bucket privado dedicado está aprovada, mas não existe ainda bucket Compliance. Não criar Storage nem metadados de ficheiros até estarem definidos tipos, limites, upload, leitura, substituição, eliminação, verificação de objectos e policies.
+4. A decisão F0 de bucket privado dedicado está aprovada, mas não existe ainda bucket Compliance. Não criar Storage nem metadados de ficheiros até estarem definidos tipos, limites, upload, leitura, substituição, eliminação, verificação de objectos e policies. O MVP não usa upsert nem concede UPDATE/DELETE de objectos a utilizadores; a substituição gera nova evidência.
 5. O catálogo normativo global é uma superfície de administração distinta: publicação por Administrador Global, revisão profissional identificada e histórico versionado; não herda automaticamente a permissão de escrita do workspace.
 
 ### 13.3 Portas antes do primeiro DDL Compliance
