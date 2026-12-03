@@ -119,6 +119,7 @@ Todas as tabelas operacionais privadas devem incluir `workspace_id`, mesmo quand
 - negar escrita directa nas tabelas de histórico e snapshots;
 - usar RPCs transaccionais específicas para transições sensíveis;
 - validar no servidor a identidade com `auth.uid()`, papel no workspace e módulo activo;
+- ao remover um membro, revogar a capacidade de avaliador e registar o evento antes de terminar a membership; uma nova membership não pode reactivar automaticamente uma atribuição antiga;
 - não usar `user_metadata` como fonte de autorização.
 
 Matriz de autorização funcional aprovada para o desenho F1:
@@ -320,7 +321,7 @@ A exportação não é uma fotografia viva. Uma emissão anterior mantém o cont
 ### 11.7 Dependências e bloqueios antes do DDL
 
 1. Fechar o dicionário físico dos campos do perfil e do registo de tratamentos, distinguindo os artigos 30.º, n.º 1 e n.º 2, com minimização e revisão profissional.
-2. Definir a implementação da atribuição/revogação de avaliadores sobre a chave composta `(workspace_id, user_id)` de `workspace_members`, reconfirmando a constraint no ledger e sem herança automática do papel Core.
+2. Definir a implementação da atribuição/revogação de avaliadores sobre a chave composta `(workspace_id, user_id)` de `workspace_members`, reconfirmando a constraint no ledger, sem herança automática do papel Core e garantindo revogação auditada quando a membership termina.
 3. Confirmar a unidade de avaliação requisito–controlo e as constraints que impedem estados incompatíveis.
 4. Definir a política de versionamento quando um requisito global é alterado ou retirado.
 5. Fechar retenção, arquivo e eliminação de evidências, snapshots e exportações antes de dados reais.
