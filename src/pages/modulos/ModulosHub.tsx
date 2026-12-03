@@ -11,7 +11,6 @@ const moduleThemeClasses: Record<string, string> = {
   obras: 'fkt-works-theme',
   juridico: 'fkt-lex-theme',
   canil: 'fkt-vet-theme',
-  dev: 'fkt-dev-theme',
   inspect: 'fkt-inspect-theme',
   perito: 'fkt-perito-theme',
   compliance: 'fkt-compliance-theme',
