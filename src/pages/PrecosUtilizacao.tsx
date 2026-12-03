@@ -15,7 +15,7 @@ export default function PrecosUtilizacao() {
             <p className="text-xs uppercase tracking-wider text-muted-foreground">FKT · Subscrições</p>
             <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Um modelo claro para cada espaço de trabalho.</h1>
             <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground">
-              O FKT reúne módulos especializados numa única plataforma. A subscrição é organizada por espaço de trabalho, para que a equipa possa trabalhar no mesmo contexto sem multiplicar automaticamente o custo por cada membro.
+              O FKT reúne módulos especializados numa única plataforma. O espaço de trabalho reúne a organização, os processos e os membros autorizados. As condições comerciais de cada módulo serão apresentadas antes da adesão.
             </p>
             <p className="mx-auto max-w-3xl leading-relaxed text-muted-foreground">
               Os preços e os limites de cada plano serão apresentados juntamente com as condições de utilização, antes de qualquer contratação. Não publicamos valores indicativos como se fossem uma oferta comercial definitiva.
@@ -29,9 +29,9 @@ export default function PrecosUtilizacao() {
         <section className="border-y border-border bg-secondary/30 px-6 py-16">
           <div className="mx-auto grid max-w-5xl gap-5 md:grid-cols-2">
             <Card>
-              <CardHeader><CardTitle>Uma subscrição por workspace</CardTitle></CardHeader>
+              <CardHeader><CardTitle>Um espaço de trabalho comum</CardTitle></CardHeader>
               <CardContent className="space-y-3 text-sm leading-6 text-muted-foreground">
-                <p>O espaço de trabalho é a unidade comercial. Os membros autorizados colaboram no mesmo contexto, de acordo com os papéis e as permissões atribuídos.</p>
+                <p>O espaço de trabalho reúne os membros autorizados e os processos da organização. A colaboração respeita os papéis e as permissões atribuídos.</p>
                 <p>Cada módulo mantém os seus processos e dados específicos, assentes na fundação comum FKT Core.</p>
               </CardContent>
             </Card>
@@ -63,8 +63,8 @@ export default function PrecosUtilizacao() {
             </div>
             <div className="divide-y divide-border rounded-lg border border-border">
               <details className="p-4">
-                <summary className="cursor-pointer font-medium">Porque é que a subscrição é por workspace?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Porque o espaço de trabalho reúne a organização, os processos e os membros que colaboram. O modelo não multiplica automaticamente o preço pelo número de utilizadores.</p>
+                <summary className="cursor-pointer font-medium">Como será calculada a subscrição?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">A unidade de contratação e os limites de cada módulo serão indicados na respectiva oferta. Não assumimos uma cobrança por utilizador ou por espaço de trabalho antes de essas condições estarem definidas.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Os preços já estão disponíveis?</summary>
