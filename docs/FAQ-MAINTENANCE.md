@@ -57,6 +57,32 @@ A tabela `public.fkt_support_faq` já possui `reviewed_at`. Ao guardar uma FAQ p
 
 A FAQ não guarda o commit nem a versão exata da aplicação contra a qual foi testada. Não se deve inferir essa informação a partir da data de revisão. As FAQ incluídas em migrações só ficam disponíveis na BD depois de a migração correspondente ser aplicada; a existência do ficheiro no GitHub não comprova a publicação.
 
+## Auditoria da Base de Conhecimento — 03-12-2026
+
+Consulta read-only à base Supabase de produção `gllrqrqonwuacjxbtgnp`:
+
+| Módulo | FAQ publicadas | FAQ em rascunho |
+|---|---:|---:|
+| Core | 26 | 2 |
+| Works | 33 | 12 |
+| Inspect | 7 | 11 |
+| Lex | 9 | 6 |
+| Vet | 7 | 10 |
+| Perito | 0 | 7 |
+| Compliance | 0 | 0 |
+| Dev | 0 | 12 |
+
+Foram detectadas respostas públicas Core com a expressão «Em preparação» e referências ao piloto/validação. Há também respostas públicas Lex e Vet com instruções operacionais, embora ambos estejam actualmente bloqueados para activação. As respostas publicadas do Inspect são sobretudo descritivas e incluem limitações de responsabilidade e conformidade.
+
+**Acções pendentes antes de considerar a Base de Conhecimento conciliada:**
+- Rever e reescrever as respostas Core que ainda usam estados internos antigos.
+- Manter no Lex e no Vet apenas informação descritiva e avisos de acesso; retirar de publicação os passos operacionais até os módulos estarem disponíveis e os fluxos validados.
+- Rever a FAQ Inspect para manter coerência com o estado real do módulo e evitar que a descrição do âmbito seja interpretada como disponibilidade.
+- Manter Perito e Compliance sem FAQ operacionais publicadas.
+- Não publicar FAQ Dev.
+
+Esta auditoria não alterou a base de dados. A alteração dos registos deve ser feita através de migração SQL versionada, com a CLI Supabase disponível, seguida de consulta de verificação. Não actualizar `reviewed_at` sem revisão funcional efectiva.
+
 ## Checklist para cada alteração
 
 - [ ] A alteração afecta algum percurso ou comportamento documentado?
