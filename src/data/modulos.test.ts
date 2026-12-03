@@ -7,9 +7,19 @@ describe('public module catalogue', () => {
 
     expect(inspect).toBeDefined();
     expect(inspect?.nome).toBe('FKT Inspect');
-    expect(inspect?.destaque).toBe('');
+    expect(inspect?.destaque).toBe('Próximo MVP · em preparação');
     expect(inspect?.emPreparacao).toBe(true);
     expect(inspect?.rotaPrincipal).toBeUndefined();
+  });
+
+  it('presents FKT Compliance as preparation scope and not activatable', () => {
+    const compliance = getModulo('compliance');
+
+    expect(compliance).toBeDefined();
+    expect(compliance?.nome).toBe('FKT Compliance');
+    expect(compliance?.emPreparacao).toBe(true);
+    expect(compliance?.rotaPrincipal).toBeUndefined();
+    expect(compliance?.faq?.some((item) => item.q === 'O FKT Compliance garante conformidade com o RGPD?')).toBe(true);
   });
 
   it('does not mark preparation modules as available for activation', () => {

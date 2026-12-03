@@ -173,3 +173,14 @@ O manual do Works deve usar os nomes e percursos que existem na interface:
 - Incidentes, pedidos dos titulares e AIPD estão definidos como fase posterior no Product Brief; não os apresentar como funcionalidades do MVP inicial.
 - Antes de publicar conteúdo normativo, confirmar fonte oficial, versão temporal, vigência e alterações, distinguindo texto legal, orientação de autoridade, interpretação profissional e política interna. Exigir revisão por profissional qualificado.
 - As fontes oficiais de partida estão listadas no Product Brief e na FAQ de preparação. A presença de uma ligação não equivale a validação jurídica do conteúdo.
+
+
+## Regras para a apresentação pública dos módulos
+
+- A página inicial, o catálogo, as páginas individuais, os preços e a Ajuda e Suporte devem usar a mesma descrição e o mesmo estado de disponibilidade.
+- **FKT Works:** apresentar como módulo prioritário em validação/piloto; o pedido de acesso não garante admissão nem cria uma conta.
+- **FKT Lex, FKT Vet, FKT Inspect e FKT Perito:** apresentar as áreas funcionais como âmbito previsto enquanto não houver validação e disponibilização confirmadas. Não usar linguagem que sugira contratação ou utilização geral.
+- **FKT Compliance:** âmbito público inicial limitado ao RGPD e à Lei n.º 58/2019 para PME portuguesas. Apresentar como preparação aprovada, ainda não implementada nem disponível. Não publicar preços hipotéticos, prometer certificação, garantia de conformidade, parecer automático ou monitorização legislativa.
+- **FKT Dev:** manter fora do catálogo e da comunicação comercial pública; preservar o legado.
+- Não publicar preços, condições, integrações, prazos de lançamento, resultados ou capacidades sem decisão e evidência documental. A linguagem comercial pode explicar problemas, público e benefícios pretendidos, mas não converter objectivos em resultados garantidos.
+- Em módulos em preparação, identificar claramente que funcionalidades, fluxos e etapas são previstos e não capacidades já disponíveis.

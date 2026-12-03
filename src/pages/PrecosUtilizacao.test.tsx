@@ -14,28 +14,21 @@ describe('Preços e utilização — FKT', () => {
 
     expect(screen.getByRole('heading', { name: /Preços por módulo/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'FKT Works' })).toBeInTheDocument();
-    expect(screen.getAllByText('29 €')).toHaveLength(2);
+    expect(screen.getByText('29 €')).toBeInTheDocument();
     expect(screen.getByText('79 €')).toBeInTheDocument();
     expect(screen.getByText('149 €')).toBeInTheDocument();
-    expect(screen.getByText(/não constituem, nesta fase, uma oferta comercial vinculativa/i)).toBeInTheDocument();
-    expect(screen.getByText(/limites de utilização.*estão a ser fechados/i)).toBeInTheDocument();
+    expect(screen.getByText(/não uma oferta vinculativa/i)).toBeInTheDocument();
+    expect(screen.getByText(/Os preços dos restantes módulos serão comunicados/i)).toBeInTheDocument();
   });
 
-  it('apresenta o modelo comercial do FKT Inspect sem prometer funcionalidades não validadas', () => {
+  it('não publica preços de módulos ainda em preparação', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
 
-    expect(screen.getByRole('heading', { name: 'FKT Inspect' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Piloto fundador' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Operador' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Multi-site' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Inspect Pro' })).toBeInTheDocument();
-    expect(screen.getByText('39 €')).toBeInTheDocument();
-    expect(screen.getByText(/2–5 locais/)).toBeInTheDocument();
-    expect(screen.getByText('32 €')).toBeInTheDocument();
-    expect(screen.getByText(/6–20 locais/)).toBeInTheDocument();
-    expect(screen.getByText(/15 €\/mês/)).toBeInTheDocument();
-    expect(screen.getByText(/não certifica o estabelecimento/i)).toBeInTheDocument();
-    expect(screen.getByText(/única fase de entrada recomendada neste momento/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Preços transparentes, quando os produtos estiverem prontos/i })).toBeInTheDocument();
+    expect(screen.getByText(/FKT Lex, Vet, Inspect, Perito e Compliance encontram-se em preparação/i)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'FKT Inspect' })).not.toBeInTheDocument();
+    expect(screen.queryByText('49 €')).not.toBeInTheDocument();
+    expect(screen.queryByText('129 €')).not.toBeInTheDocument();
   });
 
   it('explica o modelo por workspace, desconto anual, piloto e condições ainda em definição', () => {
