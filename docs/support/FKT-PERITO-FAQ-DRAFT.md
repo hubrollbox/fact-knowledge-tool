@@ -6,7 +6,7 @@
 
 O repositório já contém implementação para processos, imóveis, intervenientes, vistorias, zonas, observações, evidências privadas, medições, entradas de análise e ciclo de vida de relatórios com snapshots e versões. As PRs #388, #389, #390 e #401 foram integradas e os respectivos checks pós-merge foram registados como aprovados.
 
-Isto confirma código integrado e testes automatizados, não a disponibilidade do produto. Na última reconciliação, as migrações ainda não tinham sido aplicadas à única BD Supabase autorizada, não havia validação funcional autenticada ponta a ponta e não existia confirmação de disponibilização geral.
+Isto confirma código integrado e testes automatizados, não a disponibilidade do produto. As migrações de fundação, segurança, RPCs, armazenamento privado, ciclo de vida de relatórios e rectificações/adendas foram entretanto aplicadas à única BD Supabase autorizada e verificadas. Ainda não há validação funcional autenticada ponta a ponta nem confirmação de disponibilização geral.
 
 ## Perguntas e respostas propostas
 
@@ -23,7 +23,7 @@ O âmbito inclui processos, imóveis, intervenientes, vistorias por zonas, obser
 Não. Deve manter separadas a observação factual, a evidência, a hipótese de causa, a análise e a conclusão assumida pelo técnico. Uma hipótese não pode ser apresentada como facto confirmado.
 
 ### Como são tratadas rectificações e adendas?
-A decisão de produto é suportar ambas sem alterar o registo original. A rectificação referencia o registo corrigido, exige motivo e mantém o original consultável. A adenda acrescenta informação ao registo anterior sem o invalidar. O novo percurso ainda não está implementado nem validado.
+A decisão de produto é suportar ambas sem alterar o registo original. A rectificação referencia o registo corrigido, exige motivo e mantém o original consultável. A adenda acrescenta informação ao registo anterior sem o invalidar. O percurso está implementado na BD: rectificações e adendas podem ser associadas a observações, medições e entradas de análise, com motivo, conteúdo, autoria e data server-side. O registo original mantém-se inalterado. Falta validar o fluxo na aplicação publicada com utilizadores autenticados.
 
 ### Permite emitir relatórios PDF ou assinar electronicamente?
 O código integrado contempla a preparação, revisão e emissão de snapshots/versionamentos de relatórios. Não foi confirmado um PDF técnico paginado nem assinatura electrónica. Não anunciar essas capacidades como disponíveis.
@@ -43,7 +43,7 @@ Não. O FKT Perito continua em preparação. Os fluxos existentes no repositóri
 ## Condições para publicação
 
 Antes de publicar respostas operacionais, confirmar:
-- migrações aplicadas e verificadas na única BD autorizada;
+- migrações aplicadas e verificadas na única BD autorizada (fundação, segurança, RPCs, Storage, relatórios e rectificações/adendas);
 - activação reservada ao Administrador Global e bloqueada para workspaces não elegíveis;
 - ensaios autenticados com perfis e workspaces distintos;
 - criação de processo, imóvel, vistoria, zonas, observações, evidências e medições;
