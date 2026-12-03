@@ -105,7 +105,14 @@ export function ObraDetail() {
         </section>
       )}
 
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
+      <Tabs value={activeTab} onValueChange={(tab) => {
+        setActiveTab(tab);
+        if (!['ocorrencias', 'acoes'].includes(tab) ||
+          (tab === 'ocorrencias' && indicadorDestino && !indicadorDestino.indicador.startsWith('ocorrencias_')) ||
+          (tab === 'acoes' && indicadorDestino && !indicadorDestino.indicador.startsWith('acoes_'))) {
+          setIndicadorDestino(null);
+        }
+      }}>
         <TabsList className="sticky top-0 z-20 flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-lg border bg-background/95 p-1 shadow-sm backdrop-blur md:static md:border-0 md:bg-transparent md:shadow-none md:backdrop-blur-0" aria-label="Secções da obra">
           <TabsTrigger className="min-h-10 shrink-0 px-3" value="indicadores">Indicadores</TabsTrigger>
           <TabsTrigger className="min-h-10 shrink-0 px-3" value="visitas">Diário ({visitas?.length ?? 0})</TabsTrigger>
