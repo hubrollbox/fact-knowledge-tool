@@ -1,0 +1,237 @@
+# FKT Compliance — definição de produto e preparação do MVP
+
+**Estado:** preparação aprovada; produto ainda não implementado nem disponível para utilização geral.  
+**Slug previsto:** `compliance`.  
+**Domínio inicial:** RGPD e Lei n.º 58/2019, com foco em PME portuguesas.  
+**Issue de acompanhamento:** [#433](https://github.com/hubrollbox/fact-knowledge-tool/issues/433).
+
+## 1. Posicionamento
+
+O FKT Compliance organiza obrigações de conformidade, controlos, evidências, avaliações humanas, decisões e acções correctivas, mantendo a proveniência e o histórico.
+
+A promessa do produto não é certificar uma organização nem garantir que cumpre a lei. É permitir que a organização mantenha informação estruturada e consiga demonstrar o trabalho realizado, os fundamentos considerados, as evidências disponíveis, as lacunas identificadas e as decisões tomadas.
+
+**Cadeia central:**
+
+`fonte normativa → obrigação → requisito aplicável → controlo → evidência → avaliação/gap → decisão → acção → verificação → histórico`
+
+## 2. Público-alvo e hipótese comercial
+
+### Público inicial
+- Micro e pequenas empresas portuguesas sem equipa interna de privacidade.
+- PME que precisam de organizar o seu registo de tratamentos, documentação e evidências.
+- Profissionais independentes de privacidade que apoiam uma organização de cada vez.
+
+### Problemas a validar
+- Informação RGPD dispersa por Word, Excel, email e pastas.
+- Dificuldade em manter o registo de actividades de tratamento actualizado.
+- Falta de ligação entre requisitos, documentos, práticas e responsáveis.
+- Dificuldade em identificar lacunas, atribuir acções e provar o seu seguimento.
+- Dependência de consultoria pontual sem um sistema contínuo de acompanhamento.
+
+### Hipótese de diferenciação
+A diferenciação não pode assentar apenas em checklists, dashboards ou numa cadeia de evidências — funcionalidades que já existem no mercado. Deve ser demonstrada através de:
+- experiência simples para PME portuguesas;
+- ligação rastreável entre fonte normativa, requisito, evidência, avaliação e acção;
+- documentação e exportações em português;
+- integração com o FKT Core e, futuramente, com evidências autorizadas de outros módulos;
+- controlo humano explícito e histórico que não é sobrescrito.
+
+Os preços de 19 €, 39 €, 79 € e 149 € por mês são apenas hipóteses para entrevistas e testes comerciais. Não são preços aprovados nem devem ser publicados.
+
+## 3. Âmbito funcional
+
+### MVP — RGPD e Lei n.º 58/2019
+1. **Organização e contexto:** workspace, identificação da organização e papel no tratamento (responsável, subcontratante ou outro papel validado).
+2. **Inventário de tratamentos:** finalidades, categorias de titulares e dados, destinatários, transferências, prazos de conservação e medidas de segurança.
+3. **Registo de actividades:** suporte ao artigo 30.º do RGPD, incluindo documentação da análise de aplicabilidade e das excepções quando invocadas.
+4. **Catálogo normativo inicial:** fonte oficial, instrumento, artigo, jurisdição, versão, datas relevantes, estado de validação e notas de interpretação sujeitas a revisão profissional.
+5. **Requisitos e controlos:** tradução operacional de obrigações em requisitos verificáveis, distinguindo texto legal de controlo interno.
+6. **Evidências:** documentos, registos e referências associados ao requisito e ao controlo, com proveniência, autoria e data.
+7. **Avaliação:** por avaliar, aplicável, não aplicável (com fundamento), conforme, parcialmente conforme, não conforme ou não verificado.
+8. **Lacunas e acções:** descrição, prioridade, responsável, prazo, estado, evidência de resolução e verificação.
+9. **Dossiê e exportação:** registo de tratamentos e relatório de acompanhamento em português, com data de geração, fontes, âmbito, estado, limitações e proveniência.
+10. **Auditoria:** histórico de alterações e decisões relevantes, sem substituição silenciosa de avaliações anteriores.
+
+### Fase posterior
+- Gestão de incidentes de dados pessoais, com cronologia, avaliação e registo das decisões sobre notificações.
+- Pedidos dos titulares e acompanhamento dos prazos.
+- Avaliações de impacto sobre a protecção de dados (AIPD).
+- Revisão por segundo utilizador e apoio a consultores.
+- Importação assistida de inventários existentes.
+
+### Fora do âmbito inicial
+- NIS2, DORA, AI Act, ISO 27001, ISO 9001 e ESG como frameworks operacionais.
+- Canal de denúncias.
+- Monitorização legislativa automática ou interpretação legal autónoma.
+- Certificação, selo de conformidade ou garantia de cumprimento.
+- Parecer jurídico automático.
+- Portal multi-cliente completo para consultoras antes de validar separação de clientes, permissões e procura.
+- Recolha automática de evidências por centenas de integrações.
+
+## 4. Regras jurídicas e de conteúdo
+
+1. O sistema não presume que todas as obrigações se aplicam a todas as organizações.
+2. A aplicabilidade é uma decisão registada por pessoa autorizada, com fundamento e data.
+3. A derrogação do artigo 30.º, n.º 5, do RGPD não pode ser aplicada automaticamente com base apenas no número de trabalhadores.
+4. O conteúdo normativo deve identificar a fonte oficial e a versão temporal utilizada.
+5. Uma alteração legislativa não deve alterar retroactivamente o fundamento de uma avaliação anterior.
+6. Distinguir texto legal, orientação de autoridade, interpretação profissional e política interna.
+7. As avaliações devem permitir estado desconhecido/não verificado; ausência de evidência não equivale a conformidade.
+8. A IA pode ajudar a resumir, classificar ou sugerir relações, mas não decide aplicabilidade, conformidade, notificação ou licitude.
+9. O conteúdo jurídico deve ser revisto por profissional qualificado antes de ser disponibilizado como biblioteca normativa do produto.
+
+## 5. Modelo funcional e de informação — proposta lógica
+
+Os nomes abaixo são conceitos, não nomes de tabelas aprovados. A auditoria ao Core deve preceder qualquer DDL.
+
+| Conceito | Responsabilidade |
+|---|---|
+| Organização / perfil de conformidade | Contexto da entidade e papel no tratamento |
+| Actividade de tratamento | Registo estruturado do tratamento de dados |
+| Fonte normativa | Instrumento, artigo, jurisdição, versão e vigência |
+| Obrigação | Dever ou norma de origem |
+| Requisito | Formulação operacional e verificável da obrigação |
+| Controlo | Medida, procedimento ou prática adoptada pela organização |
+| Avaliação | Estado, fundamento, avaliador e data |
+| Evidência | Documento ou registo que suporta um controlo/avaliação |
+| Lacuna | Diferença entre requisito e situação demonstrada |
+| Acção | Medida correctiva, responsável, prazo e estado |
+| Revisão | Histórico de avaliação e decisão |
+| Evento de auditoria | Registo de autoria e alteração relevante |
+
+### Relações essenciais
+- Uma fonte normativa pode originar várias obrigações.
+- Uma obrigação pode ser operacionalizada em vários requisitos.
+- Um requisito pode ser satisfeito por vários controlos.
+- Um controlo pode ter várias evidências.
+- Uma avaliação refere o requisito, o controlo, o âmbito e a versão normativa considerados.
+- Uma lacuna pode originar várias acções.
+- A avaliação e a acção mantêm histórico próprio; não se apagam ao actualizar o estado actual.
+
+### Reutilização do FKT Core
+Antes de criar tabelas próprias, verificar os contratos existentes de:
+- workspaces, membros, papéis e autorização;
+- documentos e Storage;
+- tarefas, responsáveis e prazos;
+- auditoria e histórico;
+- referências e fontes;
+- exportação e geração de relatórios.
+
+Não duplicar identidade, membros, permissões, tarefas, armazenamento ou auditoria sem prova de que o Core não suporta o requisito. Não assumir que um componente existente é seguro ou adequado sem verificar implementação, RLS, grants e testes.
+
+## 6. Segurança, permissões e integridade
+
+- Todas as entidades operacionais devem estar isoladas por workspace.
+- Relações entre entidades devem impedir referências cruzadas entre workspaces, preferencialmente com FKs compostas.
+- RLS activa e privilégios mínimos em todas as tabelas expostas.
+- Escrita através de operações server-side específicas, com validação de papel, workspace, módulo activo e transições permitidas.
+- Não confiar em `user_metadata` nem em controlos de interface para autorização.
+- Storage privado, com políticas que validem o workspace e a ligação do ficheiro ao registo autorizado.
+- Registar autoria, timestamps e proveniência no servidor.
+- Preservar versões de fontes normativas, avaliações e exportações relevantes.
+- Testes negativos entre workspaces e por perfil: owner, admin, editor e viewer, ajustados aos papéis reais do Core.
+- Não abrir activação a utilizadores finais antes de testes, revisão e validação funcional; activação apenas pelo Administrador Global, segundo o modelo do FKT.
+
+## 7. Integração modular
+
+O FKT Compliance deve ser um módulo do catálogo FKT e utilizar o workspace principal e a arquitectura de módulos existente.
+
+No futuro, poderá referenciar evidências originadas noutros módulos, desde que:
+- o utilizador tenha autorização no módulo de origem;
+- a evidência seja partilhada por referência e não duplicada;
+- a origem, o contexto e as permissões sejam preservados;
+- a remoção ou alteração da origem não destrua o histórico de uma avaliação já emitida.
+
+Não implementar integrações Works, Perito ou Inspect no primeiro MVP. Primeiro estabilizar o contrato comum de evidências e as permissões.
+
+## 8. Fases de implementação
+
+### F0 — Auditoria e especificação
+- Auditar o Core real: documentos, fontes, tarefas, auditoria, Storage, permissões e activação de módulos.
+- Auditar o catálogo/selector de módulos e os slugs aceites.
+- Definir o dicionário de dados e o modelo temporal de fontes normativas.
+- Fechar o conjunto inicial de requisitos RGPD com fontes oficiais e revisão profissional.
+- Confirmar o conteúdo e os campos de exportação do registo de tratamentos.
+
+**Saída:** especificação técnica e funcional aprovada; sem migrações.
+
+### F1 — Fundação de dados
+- Migrações aditivas.
+- Constraints e chaves compostas por workspace.
+- RLS, grants mínimos e Storage privado, quando necessário.
+- Testes pgTAP para isolamento, papéis, integridade e imutabilidade.
+- Sem escrita directa por utilizadores autenticados nas tabelas sensíveis.
+
+### F2 — Operações server-side
+- RPCs transaccionais para criar e actualizar tratamentos, controlos, avaliações e acções.
+- Validação de autoria, papéis, módulo activo e transições.
+- Histórico de avaliações e versões normativas.
+- Testes de autorização positiva e negativa.
+
+### F3 — Interface MVP
+- Dashboard de conformidade sem percentagens enganosas.
+- Inventário e detalhe de actividades de tratamento.
+- Catálogo de requisitos e controlos.
+- Associação de evidências.
+- Avaliação, lacunas e plano de acções.
+- Exportação do registo de tratamentos e dossiê de evidências.
+- Experiência responsiva e acessível.
+
+### F4 — Operações complementares
+- Incidentes, direitos dos titulares e AIPD.
+- Revisão por segundo utilizador.
+- Importação assistida de dados.
+- Só avançar após validação do MVP.
+
+### F5 — Piloto e validação comercial
+- 3–5 PME e/ou profissionais de privacidade.
+- Medir tempo de configuração, esforço de manutenção, utilidade das exportações e frequência de utilização.
+- Testar disposição real para pagar.
+- Não usar preços hipotéticos como prova de mercado.
+
+## 9. Critérios de aceitação do MVP
+
+- Criar, editar, consultar e exportar um registo de actividade de tratamento.
+- Registar a fonte e a versão normativa exactas consideradas.
+- Relacionar requisitos, controlos, evidências, avaliações, lacunas e acções.
+- Exigir fundamento e autoria para decisões de aplicabilidade e avaliação.
+- Distinguir não verificado de conforme.
+- Preservar o histórico de avaliações e versões.
+- Gerar documentos em português com âmbito, data, fontes, limitações e proveniência.
+- Demonstrar isolamento entre workspaces em tabelas, RPCs e Storage.
+- Demonstrar permissões por papel e recusa de operações não autorizadas.
+- Não apresentar certificação, selo ou garantia de conformidade.
+- Validar os fluxos com utilizadores do público-alvo antes de activar o módulo.
+
+## 10. Métricas do piloto
+
+- Tempo necessário para configurar a primeira actividade de tratamento.
+- Percentagem de requisitos com responsável e evidência identificados.
+- Número de lacunas convertidas em acções com responsável e prazo.
+- Tempo necessário para produzir o dossiê/exportação.
+- Frequência de actualização após a configuração inicial.
+- Utilidade percebida por quem mantém os registos e por quem os revê.
+- Conversão de piloto para utilização paga.
+
+Não utilizar uma percentagem agregada de conformidade como indicador principal: pode ocultar requisitos não avaliados ou não aplicáveis mal fundamentados.
+
+## 11. Fontes oficiais de partida
+
+- [Regulamento (UE) 2016/679 — RGPD, EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj)
+- [Lei n.º 58/2019, Diário da República](https://diariodarepublica.pt/dr/detalhe/lei/58-2019-123815982)
+- [Comissão Nacional de Protecção de Dados](https://www.cnpd.pt/)
+- [European Data Protection Board](https://www.edpb.europa.eu/)
+
+Antes de incorporar qualquer conteúdo no catálogo, confirmar a versão consolidada, vigência, eventuais alterações e orientações aplicáveis. A existência de uma ligação não equivale a validação jurídica do conteúdo.
+
+## 12. Decisões em aberto
+
+- O primeiro utilizador pagador será a própria PME ou o consultor que a acompanha?
+- Incidentes e pedidos dos titulares entram no piloto inicial ou na fase seguinte?
+- Que campos adicionais são necessários para além do conteúdo mínimo do artigo 30.º?
+- Que política de arquivo, retenção e eliminação se aplica a evidências e relatórios?
+- Qual o modelo de revisão profissional do catálogo normativo?
+- Que limites de armazenamento e número de actividades justificam os planos comerciais?
+
+Estas decisões devem ser fechadas com auditoria técnica e entrevistas; não devem ser inventadas para acelerar o DDL.
