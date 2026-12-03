@@ -34,7 +34,7 @@ VALUES
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000003','editor'),
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000004','viewer');
 
-SELECT plan(169);
+SELECT plan(170);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audits'::regclass),
@@ -1599,6 +1599,13 @@ SELECT is(
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_get_audit_submission_metadata(current_setting('test.audit_a')::uuid)),
  2,'Owner consulta metadados das duas submissões'
+);
+SELECT is(
+ (SELECT submission_kind||':'||previous_submission_id::text
+  FROM public.inspect_get_audit_submission_chain_metadata(current_setting('test.audit_a')::uuid)
+  WHERE submission_number=2),
+ 'amendment:'||current_setting('test.audit_original_submission'),
+ 'Owner consulta tipo e predecessor sem ler snapshots'
 );
 RESET ROLE;
 
