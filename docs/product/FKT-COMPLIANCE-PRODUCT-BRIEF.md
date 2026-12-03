@@ -237,32 +237,51 @@ Antes de incorporar qualquer conteúdo no catálogo, confirmar a versão consoli
 Estas decisões devem ser fechadas com auditoria técnica e entrevistas; não devem ser inventadas para acelerar o DDL.
 
 
-## 13. Auditoria inicial do repositório — 03/12/2026
+## 13. Auditoria técnica reconciliada — 03/12/2026
 
-Auditoria documental e de leitura do código em `main`; não foram feitas alterações funcionais nem migrações.
+Auditoria read-only ao código e às migrações presentes na `main`, após a integração da PR #449. Não foram feitas alterações funcionais nem escritas na Supabase remota.
 
-### Estado observado
-- O catálogo em `src/data/modulos.ts` não contém FKT Compliance.
-- O tipo `ModuloSlug` em `src/types/modulos.ts` não inclui `compliance`.
-- `src/App.tsx` não contém rotas nem páginas Compliance.
-- `ProtectedRoute` exige o módulo activo no workspace; a rota futura terá de respeitar este contrato.
-- `ModuleSelector` obtém os módulos do catálogo e impede selecção dos módulos marcados `emPreparacao`; a grelha actual está dimensionada para cinco colunas em ecrãs XL.
-- `GlobalAdminConsole.tsx` contém um fluxo específico de activação global para Perito, mas não existe ainda fluxo de activação de Compliance.
-- A migração `20261201103000_restrict_prepared_module_activation.sql` restringe a activação comum e não inclui Compliance na lista de módulos de demonstração.
-- O Core já tem `core_tasks` com workspace_id e referência opcional a um registo de módulo; existe também arquivo documental específico de Works. Isto não prova a existência de um serviço documental transversal adequado a Compliance.
-- A arquitectura actual tem mecanismos distintos por módulo para documentos, Storage, auditoria e permissões. A reutilização deve ser decidida após auditoria dos contratos, não presumida.
+### Estado real do módulo
 
-### Consequências para implementação
-1. Não adicionar já `compliance` à lista de slugs permitidos para activação normal.
-2. A activação deve seguir o padrão de Administração Global usado em Perito, com RPC exclusiva, registo de auditoria, idempotência e testes de autorização.
-3. Antes do DDL, identificar o mecanismo Core correcto para anexos, tarefas e auditoria; se não existir contrato transversal suficiente, especificar o mínimo necessário sem acoplar o módulo a tabelas Works/Lex/Inspect.
-4. A primeira alteração de código deve ser apenas a preparação do catálogo e dos contratos de módulo, após aprovação da arquitectura e da política de activação.
-5. Não criar rotas navegáveis nem permitir utilização de utilizadores finais enquanto o módulo estiver em preparação e inactivo.
+- O tipo `ModuloSlug` já inclui `compliance`.
+- `src/data/modulos.ts` já contém a ficha pública do FKT Compliance e apresenta-o como módulo em preparação.
+- A página pública de detalhe e a landing page incluem o módulo; a FAQ de preparação continua interna e não publicada.
+- `src/App.tsx` não contém páginas, rotas ou fluxo operacional próprio do Compliance.
+- Não foram encontrados módulos/páginas operacionais, hooks de domínio, migrações de dados, RPCs ou testes funcionais do domínio RGPD. A migração existente `20261203171500_fkt_compliance_support_module.sql` apenas permite referenciar Compliance nos metadados de suporte; não cria o produto.
+- A issue #433 e o Product Brief continuam a ser preparação de produto, não uma implementação funcional.
 
-### Próxima sequência F0
-- Auditar as migrações e políticas actuais de activação de módulos e a RPC global de Perito.
-- Auditar o contrato real de Storage, documentos, auditoria e tarefas.
-- Fechar o dicionário RGPD e os campos de exportação com fontes oficiais.
-- Só depois preparar o modelo relacional e os testes pgTAP.
+### Catálogo e activação
 
-A auditoria é parcial: ainda não demonstra a totalidade das políticas remotas, dos dados de produção ou do comportamento autenticado no browser.
+- O catálogo já conhece o slug `compliance`, mas isso não significa que esteja activável.
+- A migração `20261203000700_fkt_perito_global_admin_activation.sql` restringe actualmente `workspace_modules.module_slug` a `juridico`, `canil`, `dev`, `obras`, `inspect` e `perito`; Compliance não está incluído.
+- A consola `GlobalAdminConsole.tsx` tem RPCs e interface de activação global específicas para Perito. Não existe fluxo equivalente para Compliance.
+- A activação normal continua limitada pelas RPCs e políticas de preparação. Não alargar a lista nem permitir activação de utilizadores finais nesta fase.
+
+### Contratos Core efectivamente encontrados
+
+- **Workspaces e papéis:** o Core usa `workspaces`, `workspace_members` e helpers privados como `private.workspace_can_read` e `private.workspace_can_write`. Os papéis existentes incluem owner, admin, editor e viewer.
+- **Tarefas:** `core_tasks` é transversal e contém `workspace_id`, título, descrição, prazo, prioridade, estado e referência opcional a um registo de módulo. A migração concede escrita directa a utilizadores autenticados autorizados pelo workspace; não constitui, por si só, um histórico imutável de decisões ou avaliações.
+- **Documentos e Storage:** foram encontrados contratos específicos, incluindo o bucket `documentos` legado e o armazenamento privado do FKT Lex, com caminhos e políticas próprias. Não foi demonstrado um serviço documental transversal com autorização por entidade Compliance.
+- **Auditoria:** existem históricos e eventos específicos por domínio/módulo. Não foi demonstrado um contrato Core único que possa ser reutilizado para preservar versões de fontes normativas, avaliações e decisões Compliance.
+- **Conclusão de reutilização:** é possível reutilizar identidade, workspace, papéis e tarefas Core onde os contratos se adequarem. Não presumir que documentos, evidências ou auditoria podem ser reutilizados sem adaptação e testes específicos.
+
+### Consequências técnicas
+
+1. Manter Compliance fora da activação normal e fora da demo enquanto não existir MVP validado.
+2. Criar activação exclusiva do Administrador Global, com RPC server-side, auditoria append-only, idempotência e testes positivos/negativos — seguindo o padrão Perito, mas sem copiar cegamente a sua implementação.
+3. Definir tabelas de domínio próprias para tratamentos, fontes/versões normativas, requisitos, controlos, avaliações e acções, com isolamento por workspace e FKs compostas. Não usar tabelas de outros módulos como substituto.
+4. Usar `core_tasks` apenas para tarefas operacionais comuns, se o fluxo justificar; preservar separadamente o histórico de avaliações e decisões Compliance.
+5. Definir o contrato de evidências e Storage antes de anexar documentos. Não gravar URLs públicos nem conceder acesso apenas por conhecer um caminho.
+6. Implementar primeiro o núcleo do registo de actividades de tratamento (art. 30.º), fontes/versionamento, requisitos/controlo, avaliações fundamentadas e acções. Incidentes, direitos dos titulares, AIPD e importação assistida ficam para fase posterior, conforme o âmbito aprovado.
+7. Não preencher o catálogo jurídico com interpretações não revistas. As fontes oficiais e a revisão por profissional qualificado são uma porta de validação, não uma tarefa que o código possa declarar concluída.
+
+### Próxima sequência de execução
+
+- F0 — fechar o dicionário físico e o contrato de evidências/histórico, com testes de segurança definidos antes do DDL.
+- F1 — implementar migrações aditivas, RLS, grants mínimos, FKs compostas e testes pgTAP.
+- F2 — implementar RPCs transaccionais e histórico imutável de avaliações/decisões.
+- F3 — implementar a interface vertical do registo de tratamentos, avaliações, acções e exportação.
+- F4 — integrar activação exclusiva pelo Administrador Global e executar testes de sessão real por papel/workspace.
+- F5 — revisão do conteúdo normativo por profissional qualificado e piloto com PME; só depois considerar disponibilidade comercial.
+
+A auditoria é ao repositório e às migrações versionadas. Não prova o estado de produção, não substitui testes autenticados e não autoriza migrações remotas, activação ou deploy.
