@@ -59,7 +59,9 @@ function hex(bytes: Uint8Array): string {
 }
 
 async function sha256(bytes: Uint8Array): Promise<string> {
-  return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)));
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", copy.buffer)));
 }
 
 async function renderReport(payload: Json): Promise<Uint8Array> {
