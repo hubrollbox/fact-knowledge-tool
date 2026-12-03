@@ -225,10 +225,10 @@ export const modulos: Modulo[] = [
       { icone: 'ClipboardList', titulo: 'Inventário de tratamentos', descricao: 'Organização das actividades de tratamento e da informação necessária ao registo previsto no artigo 30.º do RGPD.' },
       { icone: 'BookOpen', titulo: 'Fontes e requisitos', descricao: 'Ligação a fontes oficiais, artigos e versões normativas identificadas.' },
       { icone: 'ListChecks', titulo: 'Controlos e práticas', descricao: 'Tradução de requisitos em controlos verificáveis, separados do texto legal.' },
-      { icone: 'FileCheck', titulo: 'Evidências e proveniência', descricao: 'Documentos e registos associados ao controlo, com origem, autoria e data.' },
+      { icone: 'FileText', titulo: 'Evidências e proveniência', descricao: 'Documentos e registos associados ao controlo, com origem, autoria e data.' },
       { icone: 'Scale', titulo: 'Avaliação humana', descricao: 'Registo do estado, fundamento, responsável e data da avaliação.' },
       { icone: 'ClipboardCheck', titulo: 'Lacunas e acções', descricao: 'Acompanhamento de medidas, responsáveis, prazos e verificação posterior.' },
-      { icone: 'History', titulo: 'Histórico e dossiê', descricao: 'Preservação das decisões e preparação de exportações com âmbito e limitações identificados.' },
+      { icone: 'Clock', titulo: 'Histórico e dossiê', descricao: 'Preservação das decisões e preparação de exportações com âmbito e limitações identificados.' },
     ],
     fluxo: [
       { titulo: 'Define a organização e o âmbito', descricao: 'Identifica o contexto e o papel da organização no tratamento de dados.' },
