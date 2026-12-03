@@ -1583,8 +1583,7 @@ SELECT throws_ok(
  '40001',NULL,'Predecessor desactualizado é rejeitado'
 );
 SELECT is(
- (SELECT count(*)::integer FROM public.inspect_audit_submissions
-  WHERE audit_id=current_setting('test.audit_a')::uuid),
+ (SELECT count(*)::integer FROM public.inspect_get_audit_submission_metadata(current_setting('test.audit_a')::uuid)),
  2,'Conflito não cria submissão parcial'
 );
 SELECT is(
