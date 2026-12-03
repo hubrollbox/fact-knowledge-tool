@@ -193,7 +193,7 @@ Já existe trabalho registado:
 - issue [#461 — revisão de privilégios excessivos](https://github.com/hubrollbox/fact-knowledge-tool/issues/461);
 - PR [#462 — redução de privilégios directos](https://github.com/hubrollbox/fact-knowledge-tool/pull/462), **já integrada em main**.
 
-A PR #462 inclui a migração e o teste pgTAP. Os checks visíveis na PR (`validate` e `FKT Vet database tests (local)`) terminaram com sucesso. Isto não prova, por si só, que o teste pgTAP específico da allowlist foi executado: essa confirmação deve ser feita nos logs do workflow.
+A PR #462 inclui a migração e o teste pgTAP. Os checks visíveis na PR (`validate` e `FKT Vet database tests (local)`) terminaram com sucesso. A leitura dos logs confirmou que o teste pgTAP específico `fkt_public_client_privileges.test.sql` foi executado e passou.
 
 A consulta read-only ao ledger remoto, depois da integração, não encontrou a versão `20261203200000`; a última migração remota continua em `20261203171518`. Os grants excessivos continuam, portanto, presentes na BD consultada.
 
@@ -234,3 +234,100 @@ A primeira entrega deve continuar online-first para a nova identidade Campo. O o
 - A definir antes da migração: campos mínimos exactos expostos pela RPC, se Campo pode criar visita e ocorrência independentemente ou apenas dentro de uma acção atribuída, e se a submissão de Campo pode anexar fotografia em operação única ou em fluxo recuperável.
 - A sincronização offline após revogação mantém-se bloqueada para revisão; não apagar automaticamente operações pendentes.
 
+## 11. Contrato de relações e operações Campo — proposta para implementação
+
+### 11.1 Cardinalidade: decisão de desenho
+
+A estrutura actual contém relações singulares:
+- `obras_ocorrencias.visita_id`: uma ocorrência pode estar associada a uma visita;
+- `obras_acoes.visita_id` e `obras_acoes.ocorrencia_id`: uma acção pode apontar directamente para uma visita e uma ocorrência.
+
+Isto não representa bem o cenário em que uma acção gera várias visitas, várias ocorrências ou capturas sucessivas. Não se deve sobrescrever o identificador anterior nem criar uma nova visita para cada fotografia.
+
+**Proposta:** adicionar uma tabela de associação, sem substituir nem apagar as colunas legadas:
+
+`obras_acoes_registos`
+- `id` UUID;
+- `workspace_id`, `obra_id`, `acao_id`;
+- `visita_id` nullable;
+- `ocorrencia_id` nullable;
+- `criado_por`, `created_at`;
+- CHECK que exige exactamente um dos campos `visita_id` ou `ocorrencia_id`;
+- FK composta para acção, visita ou ocorrência, incluindo workspace e obra;
+- índices únicos parciais para impedir duplicação da mesma associação acção/visita e acção/ocorrência.
+
+Uma visita pode assim ser ligada a várias acções quando isso for legítimo, e uma acção pode acumular várias visitas/ocorrências. A ocorrência continua ligada à sua visita através de `obras_ocorrencias.visita_id`; a associação à acção é explícita e independente.
+
+As colunas singulares existentes mantêm-se por compatibilidade com Office e dados antigos. Não serão copiadas automaticamente para a nova tabela nesta fase. As leituras que precisem de histórico completo devem projectar a união das relações legadas com a nova tabela, eliminando duplicados. Novos registos Campo usam exclusivamente a tabela de associação. Uma migração de dados legados só será proposta após medir cardinalidades e validar todos os consumidores existentes.
+
+### 11.2 Contrato de leitura
+
+`obras_campo_minhas_acoes()`
+- actor sempre `auth.uid()`;
+- apenas acessos Campo activos e acções atribuídas ao actor;
+- excluir acções canceladas/concluídas da lista de trabalho, mas permitir consulta mínima de estado para capturas já submetidas;
+- devolver identificador da acção, descrição operacional, prazo, prioridade, estado e nome/código da obra;
+- não devolver dados financeiros, documentos, membros, outras acções ou dossiers completos.
+
+`obras_campo_contexto_acao(p_acao_id)`
+- validar acesso activo e atribuição exacta;
+- devolver contexto estritamente necessário à captura e apenas registos ligados à acção;
+- não aceitar workspace, obra ou actor como parâmetros de autorização;
+- não usar `SECURITY DEFINER` sem `search_path = ''`, ACL explícita e testes de execução como utilizador autenticado.
+
+### 11.3 Contrato de escrita
+
+A proposta é usar uma operação por registo, com chave idempotente gerada no cliente antes de qualquer tentativa de envio:
+
+- `obras_campo_registar_visita(p_acao_id, p_idempotency_key, p_payload)`;
+- `obras_campo_registar_ocorrencia(p_acao_id, p_visita_id, p_idempotency_key, p_payload)`.
+
+O servidor:
+1. deriva actor de `auth.uid()`;
+2. confirma acesso Campo activo e atribuição da acção;
+3. valida estado executável da acção;
+4. deriva workspace e obra da própria acção;
+5. valida estritamente as chaves/tipos/tamanhos do payload;
+6. cria o registo e a associação em `obras_acoes_registos` na mesma transacção;
+7. deixa os triggers existentes produzir o histórico, sem inserir um segundo evento manual;
+8. devolve o mesmo resultado se a mesma chave idempotente for repetida pelo mesmo actor/operação.
+
+A chave idempotente deve ter unicidade por actor e operação. A sua persistência e o hash do payload têm de impedir que a mesma chave seja reutilizada com conteúdo diferente. Não aceitar `created_by`, `workspace_id`, `obra_id`, `actor_id` ou `responsavel_user_id` fornecidos como autoridade pelo cliente.
+
+A ocorrência submetida por Campo deve pertencer à obra da acção. Se tiver `p_visita_id`, essa visita tem de pertencer à mesma obra/workspace e estar ligada à acção. Não permitir associar a acção a ocorrência de outra obra nem reatribuir ocorrências existentes.
+
+### 11.4 Fotografias
+
+A fotografia é carregada através de Edge Function autenticada, com uma autorização curta e específica para a acção e captura. O servidor valida JWT, acesso activo, atribuição, MIME, tamanho e path. Depois do upload, grava metadados em `obras_fotos` com workspace/visita/ocorrência derivados dos registos validados.
+
+Storage e PostgreSQL não partilham uma transacção. O fluxo tem, portanto, de prever compensação:
+- se o upload falhar, não criar metadados;
+- se o upload terminar e a gravação de metadados falhar, apagar o objecto ou marcá-lo para limpeza/reconciliação;
+- só devolver sucesso final depois de objecto e metadados estarem confirmados;
+- repetição com a mesma chave não cria fotografia duplicada.
+
+Não aceitar path arbitrário do cliente. O path é construído no servidor e a leitura deve passar por verificação da mesma autorização/captura.
+
+### 11.5 Histórico, estados e limites
+
+- O histórico existente continua a ser a fonte de auditoria.
+- O estado de sincronização local (pendente, enviado, bloqueado) não é o estado da acção nem da ocorrência.
+- Campo cria registos; não altera nem elimina registos submetidos.
+- A acção não é concluída automaticamente quando Campo envia uma visita ou ocorrência.
+- A aprovação/rejeição de uma captura, se necessária, é um estado separado do estado da acção e exige decisão funcional antes da implementação.
+- Primeira versão online-first; não incluir offline neste contrato inicial.
+
+### 11.6 Testes de aceitação adicionais
+
+- uma acção aceita duas ou mais visitas sem perder as anteriores;
+- uma acção aceita várias ocorrências e mantém cada ocorrência ligada à visita correcta;
+- repetição da chave idempotente não duplica visita, ocorrência, associação ou fotografia;
+- mesma chave com payload diferente é rejeitada;
+- associação de registos de outra obra/workspace é rejeitada por FK e validação RPC;
+- registo legado continua visível e não é duplicado na projecção;
+- revogação entre upload e finalização bloqueia a finalização e activa compensação/limpeza;
+- falha de metadados nunca é apresentada como upload concluído.
+
+## 12. Confirmação de CI da PR #462
+
+A leitura dos logs do job pgTAP confirmou que `fkt_public_client_privileges.test.sql` foi executado e passou. O conjunto terminou com **100 ficheiros e 1 547 testes aprovados**. A migração `20261203200000` continua, contudo, ausente do ledger remoto consultado; CI verde não equivale a aplicação em produção.
