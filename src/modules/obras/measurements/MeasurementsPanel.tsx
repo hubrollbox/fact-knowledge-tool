@@ -9,9 +9,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { QueryState } from '@/components/common/QueryState';
-import { Check, X, Send, Printer } from 'lucide-react';
+import { Check, X, Send, Printer, Pencil } from 'lucide-react';
 import { useMeasurements, useMeasurementActions } from './useMeasurements';
 import type { MeasurementData } from './useMeasurements';
+import type { Measurement, Execution } from './calculations';
 import { MeasurementForm } from './MeasurementForm';
 import { accumulatedMeasurements, accumulatedExecutions, isQuantitative, lineProgress, quantityFormat, moneyFormat, dateFormat, stateLabels, workflowPermissions } from './calculations';
 
@@ -19,11 +20,12 @@ function Records({ kind, data, workspaceId, obraId, canWrite }: { kind: 'measure
   const { user } = useAuth();
   const actions = useMeasurementActions(workspaceId, obraId);
   const [decision, setDecision] = useState<{ id: string; accepted: boolean } | null>(null);
+  const [editing, setEditing] = useState<Measurement | Execution | null>(null);
   const [notes, setNotes] = useState('');
   const profile = data.profiles.find(p => p.user_id === user?.id)?.perfil;
   const isApprover = data.approvers.some(a => a.user_id === user?.id);
   const records = kind === 'measurement' ? data.measurements : data.executions;
-  const pending = actions.submit.isPending || actions.decide.isPending;
+  const pending = actions.submit.isPending || actions.decide.isPending || actions.update.isPending;
   return <div className="space-y-4">
     {workflowPermissions(profile, canWrite, isApprover, user?.id).create && <MeasurementForm data={data} workspaceId={workspaceId} obraId={obraId} kind={kind} />}
     {!data.versions.some(v => v.estado === 'aprovado') && <p className="text-sm text-muted-foreground">É necessária uma versão de orçamento aprovada para registar quantidades.</p>}
@@ -42,6 +44,7 @@ function Records({ kind, data, workspaceId, obraId, canWrite }: { kind: 'measure
           {record.observacao && <p className="whitespace-pre-wrap break-words text-sm">{record.observacao}</p>}
           {observation && <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">Decisão: {observation}</p>}
           <div className="flex flex-wrap gap-2">
+            {canWrite && profile === 'empreiteiro' && record.created_by === user?.id && record.estado === 'rascunho' && <Button variant="outline" className="min-h-11" size="sm" onClick={() => setEditing(record as Measurement | Execution)}><Pencil className="mr-2 h-4 w-4" />Editar rascunho</Button>}
             {kind === 'measurement' && <Button asChild variant="outline" className="min-h-11" size="sm"><Link to={`/obras/${obraId}/medicoes/${record.id}/relatorio`}><Printer className="mr-2 h-4 w-4" />Auto / PDF</Link></Button>}
             {permissions.submit && <Button className="min-h-11" size="sm" disabled={pending} onClick={() => actions.submit.mutate({ kind, id: record.id })}><Send className="mr-2 h-4 w-4" />Submeter ao fiscal</Button>}
             {permissions.decide && <><Button className="min-h-11" size="sm" disabled={pending} onClick={() => { setNotes(''); setDecision({ id: record.id, accepted: true }); }}><Check className="mr-2 h-4 w-4" />{kind === 'measurement' ? 'Aprovar' : 'Confirmar execução'}</Button><Button className="min-h-11" variant="outline" size="sm" disabled={pending} onClick={() => { setNotes(''); setDecision({ id: record.id, accepted: false }); }}><X className="mr-2 h-4 w-4" />Rejeitar</Button></>}
@@ -49,6 +52,7 @@ function Records({ kind, data, workspaceId, obraId, canWrite }: { kind: 'measure
         </article>;
       })}
     </QueryState>
+    {editing && <MeasurementForm data={data} workspaceId={workspaceId} obraId={obraId} kind={kind} initialRecord={editing} onClose={() => setEditing(null)} />}
     <Dialog open={Boolean(decision)} onOpenChange={open => { if (!open && !pending) setDecision(null); }}><DialogContent><DialogHeader><DialogTitle>{decision?.accepted ? (kind === 'measurement' ? 'Aprovar medição' : 'Confirmar execução') : 'Rejeitar registo'}</DialogTitle></DialogHeader><Label htmlFor="measurement-decision">{decision?.accepted ? 'Observações (opcional)' : 'Justificação da rejeição'}</Label><Textarea id="measurement-decision" value={notes} onChange={e => setNotes(e.target.value)} /><DialogFooter><Button variant="outline" disabled={pending} onClick={() => setDecision(null)}>Cancelar</Button><Button disabled={pending || (!decision?.accepted && !notes.trim())} onClick={async () => { if (!decision) return; try { await actions.decide.mutateAsync({ kind, ...decision, notes }); setDecision(null); } catch { /* Preserve decision text on failure. */ } }}>Confirmar decisão</Button></DialogFooter></DialogContent></Dialog>
   </div>;
 }
