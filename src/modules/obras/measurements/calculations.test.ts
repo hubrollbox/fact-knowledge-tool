@@ -10,6 +10,8 @@ describe('Works #139 quantity rules', () => {
     expect(hasActivePeriodDuplicate([active], 'version-1', active.periodo_inicio, active.periodo_fim)).toBe(true);
     expect(hasActivePeriodDuplicate([rejected], 'version-1', rejected.periodo_inicio, rejected.periodo_fim)).toBe(false);
     expect(hasActivePeriodDuplicate([cancelled], 'version-1', cancelled.periodo_inicio, cancelled.periodo_fim)).toBe(false);
+    expect(hasActivePeriodDuplicate([active], 'version-1', active.periodo_inicio, active.periodo_fim, 'active')).toBe(false);
+    expect(hasActivePeriodDuplicate([active], 'version-1', active.periodo_inicio, active.periodo_fim, 'another-id')).toBe(true);
     expect(hasActivePeriodDuplicate([active], 'version-2', active.periodo_inicio, active.periodo_fim)).toBe(false);
   });
   it('excludes global allowances from physical quantities', () => {
