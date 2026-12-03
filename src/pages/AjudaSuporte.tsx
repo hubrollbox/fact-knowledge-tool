@@ -14,7 +14,7 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
 
-type ModuleKey = 'core' | 'works' | 'lex' | 'vet' | 'dev' | 'inspect' | 'perito';
+type ModuleKey = 'core' | 'works' | 'lex' | 'vet' | 'dev' | 'inspect' | 'perito' | 'compliance';
 type TicketStatus = 'open' | 'in_progress' | 'waiting_user' | 'resolved';
 type FAQ = {
   id: string; module: ModuleKey; category: string; question: string; answer: string;
@@ -37,6 +37,7 @@ const modules: { value: ModuleKey; label: string; description: string; status: s
   { value: 'dev', label: 'FKT Dev (histórico)', description: 'Classificação preservada apenas para consultar pedidos e FAQ históricos.', status: 'Histórico · não disponível para novos pedidos' },
   { value: 'perito', label: 'FKT Perito', description: 'Vistorias imobiliárias, observações, evidências e relatórios técnicos.', status: 'Em preparação · ainda indisponível' },
   { value: 'inspect', label: 'FKT Inspect', description: 'Âmbito previsto de HACCP diário em restauração: temperaturas, higienização, receção, rastreabilidade, validades e ações corretivas.', status: 'Próximo MVP · ainda indisponível' },
+  { value: 'compliance', label: 'FKT Compliance', description: 'Organização de obrigações, controlos, evidências e avaliações humanas no âmbito RGPD e Lei n.º 58/2019.', status: 'Em preparação · ainda indisponível' },
 ];
 const ticketModules = modules.filter(item => item.value !== 'dev');
 
@@ -61,6 +62,7 @@ function moduleToneClass(key: ModuleKey) {
     perito: 'border-l-cyan-800 bg-cyan-50 text-cyan-950 dark:border-l-cyan-400 dark:bg-cyan-950/40 dark:text-cyan-100',
     inspect: 'border-l-[hsl(96_18%_25%)] bg-[hsl(90_14%_93%)] text-[hsl(96_18%_22%)] dark:border-l-[hsl(96_20%_48%)] dark:bg-[hsl(96_14%_17%)] dark:text-[hsl(90_18%_88%)]',
     lex: 'border-l-rose-950 bg-rose-50 text-rose-950 dark:border-l-rose-400 dark:bg-rose-950/40 dark:text-rose-100',
+    compliance: 'border-l-violet-800 bg-violet-50 text-violet-950 dark:border-l-violet-400 dark:bg-violet-950/40 dark:text-violet-100',
   };
   return tones[key];
 }
