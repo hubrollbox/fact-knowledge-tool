@@ -93,10 +93,10 @@ BEGIN
   SELECT a.status INTO _audit_status
   FROM public.inspect_audits a
   WHERE a.id=_submission.audit_id;
-  IF NOT private.inspect_is_audit_workspace_manager(_submission.audit_id)
-    AND NOT private.inspect_has_active_audit_assignment(
+  IF private.inspect_is_audit_workspace_manager(_submission.audit_id) IS NOT TRUE
+    AND private.inspect_has_active_audit_assignment(
       _submission.audit_id,ARRAY['auditor','reviewer','observer']
-    ) THEN
+    ) IS NOT TRUE THEN
     RAISE EXCEPTION 'Sem permissão para gerar relatório desta submissão'
       USING ERRCODE='42501';
   END IF;
@@ -176,10 +176,10 @@ BEGIN
   SELECT a.status INTO _audit_status
   FROM public.inspect_audits a
   WHERE a.id=_submission.audit_id;
-  IF NOT private.inspect_is_audit_workspace_manager(_submission.audit_id)
-    AND NOT private.inspect_has_active_audit_assignment(
+  IF private.inspect_is_audit_workspace_manager(_submission.audit_id) IS NOT TRUE
+    AND private.inspect_has_active_audit_assignment(
       _submission.audit_id,ARRAY['auditor','reviewer','observer']
-    ) THEN
+    ) IS NOT TRUE THEN
     RAISE EXCEPTION 'Sem permissão para registar relatório desta submissão'
       USING ERRCODE='42501';
   END IF;
