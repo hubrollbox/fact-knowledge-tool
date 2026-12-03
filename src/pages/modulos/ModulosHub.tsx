@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { modulos } from '@/data/modulos';
+import { modulosPublicos } from '@/data/catalogoPublico';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
@@ -11,7 +11,6 @@ const moduleThemeClasses: Record<string, string> = {
   obras: 'fkt-works-theme',
   juridico: 'fkt-lex-theme',
   canil: 'fkt-vet-theme',
-  dev: 'fkt-dev-theme',
   inspect: 'fkt-inspect-theme',
   perito: 'fkt-perito-theme',
   compliance: 'fkt-compliance-theme',
@@ -37,17 +36,12 @@ export default function ModulosHub() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {modulos.map((mod) => (
+          {modulosPublicos.map((mod) => (
             <Link key={mod.slug} to={`/modulos/${mod.slug}`} className="group">
               <Card className={`h-full transition-all group-hover:shadow-md group-hover:border-primary/40 ${moduleThemeClasses[mod.slug] ?? ''}`}>
                 <CardHeader className="space-y-3">
                   <div className="flex items-center justify-between">
                     <ModuloIcon name={mod.icone} className="h-8 w-8 text-primary" />
-                    {(mod.emPreparacao || mod.destaque) && (
-                      <span className="rounded-full border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                        {mod.destaque ?? 'Em preparação'}
-                      </span>
-                    )}
                   </div>
                   <CardTitle className="flex items-center justify-between">
                     {mod.nome}
@@ -57,7 +51,7 @@ export default function ModulosHub() {
                 </CardHeader>
                 <CardContent className="text-sm text-muted-foreground">
                   {mod.problemas?.[0] && <p className="mb-3 leading-relaxed">{mod.problemas[0]}</p>}
-                  {mod.funcionalidades?.length ? <p className="mb-2 text-xs font-medium uppercase tracking-wide">{mod.emPreparacao ? "Âmbito funcional previsto" : "Áreas funcionais"}</p> : null}
+                  {mod.funcionalidades?.length ? <p className="mb-2 text-xs font-medium uppercase tracking-wide">Áreas do módulo</p> : null}
                   {mod.funcionalidades?.slice(0, 3).map((f) => (
                     <div key={f.titulo} className="flex items-center gap-2 py-1">
                       <span className="h-1 w-1 rounded-full bg-muted-foreground/60" />

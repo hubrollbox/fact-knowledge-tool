@@ -53,6 +53,11 @@ A auditoria encontrou estes 12 ficheiros sem correspondência exacta por versão
 
 Não se conclui que estes ficheiros estejam por aplicar: alguns podem estar representados por outras migrações ou por alterações feitas fora do fluxo versionado. É necessária comparação do SQL e dos objectos existentes.
 
+
+## Migração de conteúdo público preparada após a auditoria
+
+Foi acrescentado o ficheiro `20261204000400_align_public_faq_with_module_availability.sql` e o teste `supabase/tests/fkt_public_faq_availability.test.sql`. A migração é apenas uma proposta versionada para alinhar FAQ Core, Lex e Vet com o estado de acesso. **Não consta do histórico remoto e não foi aplicada.** Não executar `db push` nem assumir que o prefixo temporal permite aplicação segura: primeiro reconciliar o conteúdo SQL e os registos de versão já divergentes. A execução deve ocorrer apenas depois dessa reconciliação, seguida de consulta de verificação à Base de Conhecimento.
+
 ## Risco
 
 Não é seguro criar e aplicar já novas migrações de F1 através de um fluxo normal de `db push` sem reconciliar primeiro o histórico.

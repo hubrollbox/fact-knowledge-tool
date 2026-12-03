@@ -6,7 +6,8 @@ export const modulos: Modulo[] = [
     nome: 'FKT Works',
     descricao: 'Fiscalização de obra, diário de obra, ocorrências e ações',
     icone: 'HardHat',
-    destaque: 'Piloto prioritário · acesso sujeito a confirmação',
+    availability: 'signup',
+    activationStatus: 'enabled',
     tagline: 'Do terreno ao escritório: visitas, diário, ocorrências, evidências, análise e acções de fiscalização reunidos no contexto de cada obra.',
     problemas: [
       'Visitas, fotografias e observações dispersas por cadernos, mensagens, folhas de cálculo e pastas.',
@@ -37,7 +38,6 @@ export const modulos: Modulo[] = [
       { q: 'Tenho de preencher tudo em obra?', a: 'Não. No terreno basta a fotografia e uma nota; a análise pode ser completada mais tarde.' },
       { q: 'A localização é certificada?', a: 'Não. É um registo de localização e hora, guardado apenas com a sua autorização.' },
       
-      { q: 'O FKT Works já permite criar e importar orçamentos?', a: 'A área de orçamentação está em evolução. Já existe implementação no repositório para criação de orçamentos e variações, versões, medições, execução reportada e controlo de desvios, mas a validação operacional e a publicação das migrações mais recentes continuam pendentes. A importação PDF usa extracção heurística, sem OCR universal, e exige revisão humana. Não considerar o fluxo completo validado ou disponível em produção.' },
     ],
   },
   {
@@ -45,7 +45,8 @@ export const modulos: Modulo[] = [
     nome: 'FKT Lex',
     descricao: 'Processos, documentos e prazos',
     icone: 'Scale',
-    emPreparacao: true,
+    availability: 'info',
+    activationStatus: 'disabled',
     tagline: 'Transforma processos jurídicos dispersos em dossiers estruturados, relacionando factos, documentos, fontes, prazos e análise FIRAC.',
     problemas: [
       'Factos, documentos, fontes e prazos distribuídos por emails, pastas e apontamentos sem uma relação comum.',
@@ -83,7 +84,8 @@ export const modulos: Modulo[] = [
     nome: 'FKT Vet',
     descricao: 'Animais, ninhadas e alojamento',
     icone: 'Dog',
-    emPreparacao: true,
+    availability: 'info',
+    activationStatus: 'disabled',
     tagline: 'Uma visão organizada de cada animal: identificação, histórico sanitário, documentos, ninhadas, agenda e alojamento.',
     problemas: [
       'Identificação, documentos e histórico de saúde repartidos por suportes e aplicações diferentes.',
@@ -120,7 +122,8 @@ export const modulos: Modulo[] = [
     nome: 'FKT Perito',
     descricao: 'Vistorias e inspeções técnicas imobiliárias',
     icone: 'ClipboardSearch',
-    emPreparacao: true,
+    availability: 'info',
+    activationStatus: 'disabled',
     tagline: 'Da vistoria ao relatório: observações por zona, fotografias, medições e análise técnica ligadas ao imóvel e ao processo.',
     problemas: [
       'Fotografias, medições e notas de vistoria dispersas por telemóveis, documentos e folhas de cálculo.',
@@ -129,7 +132,7 @@ export const modulos: Modulo[] = [
     ],
     rotaPrincipal: '/perito',
     descricaoLonga: [
-      'O FKT Perito está a ser preparado para organizar processos de vistoria e inspecção técnica imobiliária. O âmbito inicial contempla a identificação do imóvel e dos intervenientes, o registo por zonas e elementos construtivos, a documentação de anomalias, fotografias, medições e observações, bem como a preparação e revisão de relatórios técnicos.',
+      'O FKT Perito organiza processos de vistoria e inspecção técnica imobiliária. A sua estrutura contempla a identificação do imóvel e dos intervenientes, o registo por zonas e elementos construtivos, a documentação de anomalias, fotografias, medições e observações, bem como a preparação e revisão de relatórios técnicos.',
       'A prioridade é manter uma ligação rastreável entre o que foi observado, a evidência recolhida, a análise realizada e as conclusões e recomendações apresentadas. A plataforma não substitui a competência, a independência nem a responsabilidade do profissional que realiza e assina o trabalho.',
     ],
     funcionalidades: [
@@ -148,13 +151,13 @@ export const modulos: Modulo[] = [
       { titulo: 'Prepara o relatório', descricao: 'Revê o conteúdo e mantém o histórico das versões emitidas.' },
     ],
     faq: [
-      { q: 'O que é o FKT Perito?', a: 'É o módulo em preparação para organizar processos de vistoria e inspecção técnica imobiliária, relacionando o imóvel, as zonas observadas, as evidências, as medições, a análise e os relatórios.' },
-      { q: 'A quem se destina?', a: 'O primeiro público a validar são profissionais independentes e pequenas empresas que realizam vistorias e inspecções técnicas imobiliárias.' },
+      { q: 'O que é o FKT Perito?', a: 'Organiza processos de vistoria e inspecção técnica imobiliária, relacionando o imóvel, as zonas observadas, as evidências, as medições, a análise e os relatórios.' },
+      { q: 'A quem se destina?', a: 'Destina-se a profissionais independentes e pequenas empresas que realizam vistorias e inspecções técnicas imobiliárias.' },
       { q: 'Que informação pretende organizar?', a: 'O âmbito inclui processos, imóveis, intervenientes, vistorias por zonas, observações, fotografias, documentos, medições, análise, conclusões, recomendações e versões de relatórios. A presença destas áreas no código não significa que estejam disponíveis em produção.' },
-      { q: 'Como são tratadas rectificações e adendas?', a: 'O módulo permite registar rectificações e adendas a observações, medições e entradas de análise, sem alterar o registo original. A rectificação identifica o registo corrigido e exige motivo; a adenda acrescenta informação sem invalidar a anterior. Ambas ficam associadas ao autor e à data registada pelo servidor. A funcionalidade está implementada na BD, mas ainda carece de validação autenticada na aplicação publicada.' },
+      { q: 'Como são tratadas rectificações e adendas?', a: 'As rectificações e adendas devem preservar o registo original e identificar o autor, a data e o motivo da alteração. A aplicação destas regras depende da configuração e dos controlos efectivamente disponíveis no módulo.' },
       { q: 'O FKT Perito faz avaliações do valor de mercado?', a: 'Não faz parte do âmbito inicial. A vistoria técnica ao estado de um imóvel não deve ser confundida com uma avaliação formal do seu valor de mercado.' },
       { q: 'Substitui o técnico ou certifica relatórios?', a: 'Não. A plataforma organiza informação e evidência. A análise, as conclusões, a assinatura e a responsabilidade profissional pertencem ao técnico responsável.' },
-      { q: 'Já está disponível?', a: 'Não. O FKT Perito continua em preparação. Os fluxos existentes no repositório ainda não foram validados integralmente na aplicação publicada nem disponibilizados para utilização geral.' },
+      { q: 'Já está disponível?', a: 'O acesso ainda não está aberto. A página descreve o âmbito funcional do módulo, não uma declaração de disponibilidade operacional.' },
     ],
   },
   {
@@ -162,8 +165,8 @@ export const modulos: Modulo[] = [
     nome: 'FKT Inspect',
     descricao: 'Organização e acompanhamento dos processos HACCP em restauração',
     icone: 'ClipboardCheck',
-    destaque: 'Próximo MVP · em preparação',
-    emPreparacao: true,
+    availability: 'info',
+    activationStatus: 'disabled',
     tagline: 'Segurança alimentar organizada no dia-a-dia: plano HACCP, temperaturas, higienização, recepção, rastreabilidade, desvios e acções correctivas por estabelecimento.',
     problemas: [
       'Registos HACCP diários distribuídos por papel, folhas de cálculo e aplicações diferentes.',
@@ -172,7 +175,7 @@ export const modulos: Modulo[] = [
       'Preparação de auditorias exige reunir evidências e registos que estão dispersos.',
     ],
     descricaoLonga: [
-      'O FKT Inspect está em preparação. O âmbito previsto procura estruturar a gestão diária da segurança alimentar em restaurantes e estabelecimentos de preparação de alimentos, ligando o plano HACCP à execução dos procedimentos, aos responsáveis, aos equipamentos, aos registos e à evidência associada.',
+      'O FKT Inspect organiza a gestão diária da segurança alimentar em restaurantes e estabelecimentos de preparação de alimentos, ligando o plano HACCP à execução dos procedimentos, aos responsáveis, aos equipamentos, aos registos e à evidência associada.',
       'A organização funcional abrange planos e versões HACCP, identificação de perigos e medidas de controlo, equipamentos, monitorização de temperaturas, higienização, receção de mercadorias, identificação de lotes, conservação e validades, óleos alimentares, desvios, ações corretivas, documentação e consulta do histórico. A rastreabilidade deve permitir relacionar entradas, lotes, operações e destinos, de acordo com os registos mantidos pelo operador.',
       'Cada estabelecimento mantém os seus próprios procedimentos, parâmetros, frequências e responsabilidades. O sistema não impõe limites ou periodicidades universais: estes devem ser definidos com base na avaliação de perigos, nos requisitos aplicáveis e no plano HACCP validado para a actividade.',
       'O FKT Inspect é uma ferramenta de organização, registo e acompanhamento. Não substitui a responsabilidade do operador alimentar nem o trabalho do profissional competente que concebe, implementa, verifica ou revê o sistema HACCP. A utilização da plataforma, por si só, não garante conformidade legal.',
@@ -208,8 +211,8 @@ export const modulos: Modulo[] = [
     nome: 'FKT Compliance',
     descricao: 'Organização de obrigações, controlos e evidências RGPD',
     icone: 'ShieldCheck',
-    emPreparacao: true,
-    destaque: 'Em preparação · âmbito inicial RGPD',
+    availability: 'info',
+    activationStatus: 'disabled',
     tagline: 'Liga obrigações de privacidade, requisitos, controlos, evidências e acções num percurso rastreável, com avaliação humana.',
     problemas: [
       'Inventários de tratamentos, políticas, contratos e evidências dispersos por documentos, folhas de cálculo e correio electrónico.',
@@ -217,7 +220,7 @@ export const modulos: Modulo[] = [
       'Lacunas identificadas sem um seguimento estruturado de responsáveis, prazos, decisões e verificações.',
     ],
     descricaoLonga: [
-      'O FKT Compliance está em preparação para apoiar micro e pequenas empresas portuguesas na organização da informação relacionada com privacidade e protecção de dados. O âmbito inicial definido é o RGPD e a Lei n.º 58/2019, começando pelo inventário das actividades de tratamento e pela organização dos requisitos, controlos, evidências, avaliações e acções.',
+      'O FKT Compliance apoia micro e pequenas empresas portuguesas na organização da informação relacionada com privacidade e protecção de dados. O âmbito inicial definido é o RGPD e a Lei n.º 58/2019, começando pelo inventário das actividades de tratamento e pela organização dos requisitos, controlos, evidências, avaliações e acções.',
       'A proposta de valor é manter a ligação entre a fonte normativa considerada, o requisito operacional, a prática adoptada, a evidência disponível, a avaliação humana e o seguimento das lacunas. O objectivo é tornar o trabalho mais organizado e rastreável — não declarar automaticamente que uma organização cumpre a lei.',
       'O módulo não substitui aconselhamento jurídico, consultoria especializada ou as funções do Encarregado de Protecção de Dados. A aplicabilidade e as avaliações são decisões humanas fundamentadas. O âmbito inicial não inclui monitorização legislativa automática, certificação ou parecer jurídico automático.',
     ],
@@ -239,12 +242,12 @@ export const modulos: Modulo[] = [
       { titulo: 'Consulta e exporta', descricao: 'Prepara um dossiê com data, fontes, âmbito, estado e limitações.' },
     ],
     faq: [
-      { q: 'Que legislação integra o âmbito inicial?', a: 'A preparação inicial está limitada ao RGPD (Regulamento (UE) 2016/679) e à Lei n.º 58/2019. A inclusão de outros regimes não faz parte deste âmbito inicial.' },
+      { q: 'Que legislação integra o âmbito inicial?', a: 'O âmbito inicial está limitado ao RGPD (Regulamento (UE) 2016/679) e à Lei n.º 58/2019. A inclusão de outros regimes não faz parte deste âmbito inicial.' },
       { q: 'O FKT Compliance garante conformidade com o RGPD?', a: 'Não. O módulo pretende organizar requisitos, controlos, evidências, avaliações humanas e acções. Não certifica, não emite selos e não garante que uma organização cumpre a lei.' },
       { q: 'O preenchimento do registo de actividades prova conformidade?', a: 'Não. O registo de actividades é um instrumento documental relevante, mas o seu preenchimento, isoladamente, não demonstra conformidade com todas as obrigações aplicáveis.' },
       { q: 'O sistema decide automaticamente o que se aplica à empresa?', a: 'Não. A aplicabilidade, as excepções e as avaliações devem ser decididas por pessoa autorizada, com fundamento e registo. A ausência de evidência não deve ser interpretada como conformidade.' },
       { q: 'Substitui um advogado ou um Encarregado de Protecção de Dados?', a: 'Não. É uma ferramenta de organização e acompanhamento. Não substitui aconselhamento jurídico, consultoria especializada ou as funções legalmente atribuídas ao Encarregado de Protecção de Dados.' },
-      { q: 'Já está disponível?', a: 'Não. O FKT Compliance está em preparação. A definição do produto está aprovada, mas o módulo ainda não foi implementado nem disponibilizado para utilização geral.' },
+      { q: 'Já está disponível?', a: 'O acesso ainda não está aberto. A página descreve o âmbito funcional do módulo, não uma declaração de disponibilidade operacional.' },
     ],
   },
 ];

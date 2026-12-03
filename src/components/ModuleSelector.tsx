@@ -34,9 +34,9 @@ export default function ModuleSelector({ onSelect, activeSlug }: ModuleSelectorP
           return (
             <Card
               key={mod.slug}
-              onClick={() => !mod.emPreparacao && mod.slug !== 'inspect' && onSelect(mod.slug)}
-              aria-disabled={Boolean(mod.emPreparacao)}
-              className={`transition-all ${mod.emPreparacao ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer hover:shadow-md hover:border-primary/50'} ${
+              onClick={() => mod.activationStatus === 'enabled' && mod.slug !== 'inspect' && onSelect(mod.slug)}
+              aria-disabled={mod.activationStatus !== 'enabled'}
+              className={`transition-all ${mod.activationStatus !== 'enabled' ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer hover:shadow-md hover:border-primary/50'} ${
                 isActive ? 'border-primary ring-2 ring-primary/20' : ''
               }`}
             >

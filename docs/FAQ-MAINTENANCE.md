@@ -4,18 +4,18 @@ As FAQ são documentação funcional da plataforma. Não devem ser atualizadas a
 
 ## Revisão editorial das páginas públicas
 
-As páginas públicas e a área Ajuda e Suporte devem usar a mesma descrição do produto e os mesmos estados de disponibilidade.
+As páginas públicas e a área Ajuda e Suporte devem usar a mesma descrição do produto e os mesmos estados de acesso. A disponibilidade comercial e a possibilidade técnica de activar um módulo são conceitos separados.
 
-- **FKT Works:** apresentar como módulo prioritário para validação comercial em piloto. A implementação está em evolução e a validação operacional continua pendente; não sugerir inscrição ou acesso automático sem confirmação explícita.
-- **FKT Lex e FKT Vet:** apresentar como módulos em preparação, não disponíveis para utilização geral enquanto não houver validação e disponibilização confirmadas.
-- **FKT Perito:** apresentar como em preparação; a presença de fluxos no repositório não autoriza a sua apresentação como produto disponível nem a activação fora dos critérios definidos.
-- **FKT Dev:** não apresentar como módulo activo nem como opção de novos pedidos. Preservar código e registos históricos; as FAQ Dev devem ficar despublicadas.
-- **FKT Inspect:** apresentar como próximo MVP em preparação, ainda indisponível para utilização geral. Distinguir a fundação relacional e a interface inicial dos fluxos HACCP operacionais, que carecem de implementação e validação.
+- **FKT Works:** inscrição disponível e activação técnica permitida. O formulário recolhe manifestações de interesse; não cria uma conta nem garante admissão.
+- **FKT Inspect, FKT Perito, FKT Lex, FKT Vet e FKT Compliance:** acesso ainda não aberto. As páginas podem explicar público, problemas e âmbito funcional, mas não devem anunciar subscrição, convite ou lista de espera sem um fluxo real de inscrição e destino de dados.
+- **FKT Dev:** fora do catálogo comercial e da navegação pública dos módulos. Preservar código e registos históricos; as FAQ Dev devem permanecer despublicadas.
 - **FKT Core:** explicar a estrutura comum sem lhe atribuir funcionalidades específicas que só existam num módulo.
+
+A ordem pública do catálogo é: Works, Inspect, Perito, Lex, Vet e Compliance. O catálogo público é uma lista própria; não deve ser inferido da lista interna usada pelos selectors da aplicação.
 
 Em cada revisão pública, confirmar a página inicial, o catálogo de módulos, as páginas individuais, o início de sessão, os preços, a Ajuda e Suporte, os Termos, a Política de Privacidade e a Licença.
 
-Não atualizar datas de revisão de FAQ nem datas de documentos legais sem revisão efetiva. Dados de identificação, contactos, fornecedores, regiões de alojamento, fundamentos jurídicos, prazos de conservação e condições comerciais exigem confirmação documental; não devem ser inferidos a partir do código da interface.
+Não actualizar datas de revisão de FAQ nem datas de documentos legais sem revisão efectiva. Dados de identificação, contactos, fornecedores, regiões de alojamento, fundamentos jurídicos, prazos de conservação e condições comerciais exigem confirmação documental; não devem ser inferidos a partir do código da interface.
 
 ## Regra obrigatória para alterações ao produto
 
@@ -56,6 +56,44 @@ A revisão mensal é uma rede de segurança. Não substitui a revisão feita jun
 A tabela `public.fkt_support_faq` já possui `reviewed_at`. Ao guardar uma FAQ publicada pela área de Administração, a aplicação atualiza esta data. A data só deve ser renovada depois de uma verificação real.
 
 A FAQ não guarda o commit nem a versão exata da aplicação contra a qual foi testada. Não se deve inferir essa informação a partir da data de revisão. As FAQ incluídas em migrações só ficam disponíveis na BD depois de a migração correspondente ser aplicada; a existência do ficheiro no GitHub não comprova a publicação.
+
+## Auditoria da Base de Conhecimento — 03-12-2026
+
+Consulta read-only à base Supabase de produção `gllrqrqonwuacjxbtgnp`:
+
+| Módulo | FAQ publicadas | FAQ em rascunho |
+|---|---:|---:|
+| Core | 26 | 2 |
+| Works | 33 | 12 |
+| Inspect | 7 | 11 |
+| Lex | 9 | 6 |
+| Vet | 7 | 10 |
+| Perito | 0 | 7 |
+| Compliance | 0 | 0 |
+| Dev | 0 | 12 |
+
+Foram detectadas respostas públicas Core com a expressão «Em preparação» e referências ao piloto/validação. Há também respostas públicas Lex e Vet com instruções operacionais, embora ambos estejam actualmente bloqueados para activação. As respostas publicadas do Inspect são sobretudo descritivas e incluem limitações de responsabilidade e conformidade.
+
+**Acções pendentes antes de considerar a Base de Conhecimento conciliada:**
+- Rever e reescrever as respostas Core que ainda usam estados internos antigos.
+- Manter no Lex e no Vet apenas informação descritiva e avisos de acesso; retirar de publicação os passos operacionais até os módulos estarem disponíveis e os fluxos validados.
+- Rever a FAQ Inspect para manter coerência com o estado real do módulo e evitar que a descrição do âmbito seja interpretada como disponibilidade.
+- Manter Perito e Compliance sem FAQ operacionais publicadas.
+- Não publicar FAQ Dev.
+
+Esta auditoria não alterou a base de dados. A alteração dos registos deve ser feita através de migração SQL versionada, com a CLI Supabase disponível, seguida de consulta de verificação. Não actualizar `reviewed_at` sem revisão funcional efectiva.
+
+
+## Correcção proposta das FAQ públicas — 03-12-2026
+
+Foi criada a migração `supabase/migrations/20261204000400_align_public_faq_with_module_availability.sql` e o teste pgTAP correspondente. A migração:
+
+- actualiza cinco respostas Core para substituir estados internos antigos por regras de acesso efectivas;
+- actualiza as respostas públicas de disponibilidade e âmbito do Lex e Vet;
+- retira de publicação seis instruções operacionais Lex e cinco instruções operacionais Vet;
+- mantém públicas as descrições de âmbito e os avisos de limites profissionais.
+
+**Estado: preparada, não aplicada à produção.** A reconciliação do histórico de migrações identificou divergências entre versões locais e remotas. Não executar `db push` nem aplicar esta migração directamente antes de comparar o SQL com o estado remoto e reconciliar o ledger. Após a reconciliação, aplicar de forma controlada e repetir a consulta de verificação. A migração não elimina FAQ nem altera tickets, mensagens ou histórico de suporte.
 
 ## Checklist para cada alteração
 
@@ -178,10 +216,10 @@ O manual do Works deve usar os nomes e percursos que existem na interface:
 
 ## Regras para a apresentação pública dos módulos
 
-- A página inicial, o catálogo, as páginas individuais, os preços e a Ajuda e Suporte devem usar a mesma descrição e o mesmo estado de disponibilidade.
-- **FKT Works:** apresentar como módulo prioritário em validação/piloto; o pedido de acesso não garante admissão nem cria uma conta.
-- **FKT Lex, FKT Vet, FKT Inspect e FKT Perito:** apresentar as áreas funcionais como âmbito previsto enquanto não houver validação e disponibilização confirmadas. Não usar linguagem que sugira contratação ou utilização geral.
-- **FKT Compliance:** âmbito público inicial limitado ao RGPD e à Lei n.º 58/2019 para PME portuguesas. Apresentar como preparação aprovada, ainda não implementada nem disponível. Não publicar preços hipotéticos, prometer certificação, garantia de conformidade, parecer automático ou monitorização legislativa.
+- A página inicial, o catálogo, as páginas individuais, os preços e a Ajuda e Suporte devem usar a mesma descrição e o mesmo estado de acesso.
+- **FKT Works:** inscrição disponível; não prometer admissão nem criação automática de conta.
+- **FKT Inspect, FKT Perito, FKT Lex, FKT Vet e FKT Compliance:** acesso ainda não aberto. Não anunciar lista de espera, aviso por email, convite ou subscrição enquanto o formulário, o destino e o tratamento de dados não estiverem implementados.
+- **FKT Compliance:** âmbito público inicial limitado ao RGPD e à Lei n.º 58/2019 para PME portuguesas. Não prometer certificação, garantia de conformidade, parecer automático ou monitorização legislativa.
 - **FKT Dev:** manter fora do catálogo e da comunicação comercial pública; preservar o legado.
 - Não publicar preços, condições, integrações, prazos de lançamento, resultados ou capacidades sem decisão e evidência documental. A linguagem comercial pode explicar problemas, público e benefícios pretendidos, mas não converter objectivos em resultados garantidos.
-- Em módulos em preparação, identificar claramente que funcionalidades, fluxos e etapas são previstos e não capacidades já disponíveis.
+- A disponibilidade comercial não altera a activação técnica. Os módulos não activáveis devem continuar bloqueados nos selectors, na configuração inicial e nas mutações de workspace.
