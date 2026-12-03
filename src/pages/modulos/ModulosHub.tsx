@@ -20,7 +20,7 @@ export default function ModulosHub() {
   useEffect(() => {
     document.title = 'Módulos FKT — Soluções por actividade profissional';
     const meta = document.querySelector('meta[name="description"]');
-    if (meta) meta.setAttribute('content', 'Conheça FKT Works, Lex, Vet, Inspect, Perito e Compliance: módulos especializados para organizar informação, evidências, decisões e trabalho.');
+    if (meta) meta.setAttribute('content', 'Conheça FKT Works, Inspect, Perito, Lex, Vet e Compliance: módulos especializados para organizar informação, evidências, decisões e trabalho.');
   }, []);
 
   return (
