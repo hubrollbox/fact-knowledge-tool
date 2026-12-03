@@ -34,7 +34,7 @@ VALUES
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000003','editor'),
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000004','viewer');
 
-SELECT plan(150);
+SELECT plan(151);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audits'::regclass),
@@ -1328,13 +1328,21 @@ RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT throws_ok(
+ $q$SELECT public.inspect_assign_audit_role(
+   current_setting('test.audit_a')::uuid,
+   'c5200000-0000-4000-8000-000000000003',
+   'reviewer',now(),NULL,'Tentativa de converter o auditor em reviewer depois do início'
+ )$q$,
+ '23514',NULL,'Owner não pode converter auditor em reviewer depois do início'
+);
 SELECT lives_ok(
  $q$SELECT public.inspect_assign_audit_role(
    current_setting('test.audit_a')::uuid,
    'c5200000-0000-4000-8000-000000000002',
    'reviewer',now(),NULL,NULL
  )$q$,
- 'Owner atribui reviewer antes da decisão'
+ 'Owner atribui reviewer distinto antes da decisão'
 );
 RESET ROLE;
 
