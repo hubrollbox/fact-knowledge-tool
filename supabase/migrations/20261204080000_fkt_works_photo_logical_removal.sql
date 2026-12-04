@@ -39,8 +39,12 @@ ALTER TABLE public.obras_ocorrencias
 -- submitted photo metadata. The security-definer RPC below is the sole removal path.
 DROP POLICY IF EXISTS obras_fotos_update ON public.obras_fotos;
 DROP POLICY IF EXISTS obras_fotos_delete ON public.obras_fotos;
-REVOKE UPDATE, DELETE ON public.obras_fotos FROM authenticated;
-GRANT SELECT, INSERT ON public.obras_fotos TO authenticated;
+REVOKE UPDATE, DELETE, INSERT ON public.obras_fotos FROM authenticated;
+GRANT SELECT ON public.obras_fotos TO authenticated;
+GRANT INSERT (
+  id, workspace_id, visita_id, ocorrencia_id, storage_path,
+  legenda, capturada_em, latitude, longitude
+) ON public.obras_fotos TO authenticated;
 
 -- A removed photo remains in the private bucket but is no longer readable through
 -- normal authenticated Storage access. Existing signed URLs may live until expiry.
