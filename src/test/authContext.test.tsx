@@ -9,7 +9,9 @@ const authState = vi.hoisted(() => ({
   onAuthStateChange: vi.fn(),
 }));
 const clearPersistedAuthSession = vi.hoisted(() => vi.fn());
-const limparDadosOfflineDoUtilizador = vi.hoisted(() => vi.fn());
+const contarOperacoesPendentesDoUtilizador = vi.hoisted(() => vi.fn());
+const limparCacheOfflineDoUtilizador = vi.hoisted(() => vi.fn());
+const toast = vi.hoisted(() => vi.fn());
 const authListener = vi.hoisted(() => ({ current: null as null | ((event: any, session: any) => void) }));
 
 vi.mock('@/integrations/supabase/client', () => ({
@@ -17,7 +19,8 @@ vi.mock('@/integrations/supabase/client', () => ({
   clearPersistedAuthSession,
 }));
 
-vi.mock('@/modules/obras/offline/offlineLifecycle', () => ({ limparDadosOfflineDoUtilizador }));
+vi.mock('@/modules/obras/offline/offlineLifecycle', () => ({ contarOperacoesPendentesDoUtilizador, limparCacheOfflineDoUtilizador }));
+vi.mock('@/hooks/use-toast', () => ({ toast }));
 
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 
@@ -40,7 +43,8 @@ const session = {
 describe('AuthContext logout', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    limparDadosOfflineDoUtilizador.mockResolvedValue(undefined);
+    contarOperacoesPendentesDoUtilizador.mockResolvedValue(0);
+    limparCacheOfflineDoUtilizador.mockResolvedValue(undefined);
     authState.getSession.mockResolvedValue({ data: { session }, error: null });
     authListener.current = null;
     authState.onAuthStateChange.mockImplementation((callback: (event: string, session: any) => void) => {
@@ -59,7 +63,7 @@ describe('AuthContext logout', () => {
 
     await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('anonymous'));
     expect(authState.signOut).toHaveBeenCalledWith({ scope: 'local' });
-    expect(limparDadosOfflineDoUtilizador).toHaveBeenCalledWith('admin-id');
+    expect(limparCacheOfflineDoUtilizador).toHaveBeenCalledWith('admin-id');
     expect(clearPersistedAuthSession).not.toHaveBeenCalled();
   });
 
@@ -81,6 +85,21 @@ describe('AuthContext logout', () => {
     await waitFor(() => expect(authState.updateUser).toHaveBeenCalledWith({ password: 'New-password-123' }));
   });
 
+  it('blocks explicit logout while unsynchronized Works operations exist', async () => {
+    contarOperacoesPendentesDoUtilizador.mockResolvedValue(2);
+
+    render(<AuthProvider><AuthProbe /></AuthProvider>);
+    await screen.findByText('brandadministration@gmail.com');
+    fireEvent.click(screen.getByRole('button', { name: 'logout' }));
+
+    await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.objectContaining({
+      title: 'Existem alterações por sincronizar',
+    })));
+    expect(authState.signOut).not.toHaveBeenCalled();
+    expect(limparCacheOfflineDoUtilizador).not.toHaveBeenCalled();
+    expect(screen.getByTestId('status')).toHaveTextContent('brandadministration@gmail.com');
+  });
+
   it('clears persisted storage when the auth API returns an error', async () => {
     authState.signOut.mockResolvedValue({ error: new Error('network') });
 
@@ -90,12 +109,13 @@ describe('AuthContext logout', () => {
 
     await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('anonymous'));
     expect(clearPersistedAuthSession).toHaveBeenCalledOnce();
-    expect(limparDadosOfflineDoUtilizador).toHaveBeenCalledWith('admin-id');
+    expect(limparCacheOfflineDoUtilizador).toHaveBeenCalledWith('admin-id');
   });
 
   it('clears the previous account offline data when the active account changes', async () => {
     authState.signOut.mockResolvedValue({ error: null });
-    limparDadosOfflineDoUtilizador.mockResolvedValue(undefined);
+    contarOperacoesPendentesDoUtilizador.mockResolvedValue(2);
+    limparCacheOfflineDoUtilizador.mockResolvedValue(undefined);
 
     render(<AuthProvider><AuthProbe /></AuthProvider>);
     await screen.findByText('brandadministration@gmail.com');
@@ -105,7 +125,7 @@ describe('AuthContext logout', () => {
     } as never);
 
     await waitFor(() => {
-      expect(limparDadosOfflineDoUtilizador).toHaveBeenCalledWith('admin-id');
+      expect(limparCacheOfflineDoUtilizador).toHaveBeenCalledWith('admin-id');
       expect(screen.getByTestId('status')).toHaveTextContent('second@example.test');
     });
   });
@@ -116,6 +136,7 @@ describe('AuthContext logout', () => {
 
     authListener.current?.('TOKEN_REFRESHED', session);
 
-    expect(limparDadosOfflineDoUtilizador).not.toHaveBeenCalled();
+    expect(contarOperacoesPendentesDoUtilizador).not.toHaveBeenCalled();
+    expect(limparCacheOfflineDoUtilizador).not.toHaveBeenCalled();
   });
 });
