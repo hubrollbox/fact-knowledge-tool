@@ -301,6 +301,34 @@ export async function guardarFotoCacheOffline(input: Omit<WorksOfflineCachedPhot
   } finally { db.close(); }
 }
 
+export async function removerFotosCacheOffline(
+  userId: string,
+  workspaceId: string,
+  photoIds: string[],
+): Promise<void> {
+  if (!photoIds.length) return;
+  const ids = new Set(photoIds);
+  const db = await openDatabase();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(PHOTOS, 'readwrite');
+      const request = tx.objectStore(PHOTOS).index('scope')
+        .openCursor(IDBKeyRange.only([userId, workspaceId]));
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) return;
+        if (ids.has((cursor.value as WorksOfflineCachedPhoto).id)) cursor.delete();
+        cursor.continue();
+      };
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error ?? new Error('Não foi possível sincronizar a cache de fotografias.'));
+      tx.onabort = () => reject(tx.error ?? new Error('Sincronização da cache de fotografias cancelada.'));
+    });
+  } finally {
+    db.close();
+  }
+}
+
 export async function listarFotosCacheOffline(userId: string, workspaceId: string): Promise<WorksOfflineCachedPhoto[]> {
   const db = await openDatabase();
   try {
