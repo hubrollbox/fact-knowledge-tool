@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import {
   actualizarOperacaoOffline,
   compararCamposOffline,
+  limparOperacoesOfflineDoWorkspace,
   listarOperacoesOffline,
   removerOperacaoOffline,
   type WorksOfflineOperation,
@@ -195,6 +196,30 @@ export function useWorksOfflineQueue(workspaceId: string | null) {
     }
   }, [user?.id, workspaceId, refresh, queryClient]);
 
+  const discard = useCallback(async (confirm: (pending: WorksOfflineOperation[]) => boolean): Promise<boolean> => {
+    if (!user?.id || !workspaceId || running.current) return false;
+
+    // Share the same mutex as sync(): never delete an operation while its
+    // remote request may still be in flight.
+    running.current = true;
+    setSyncing(true);
+    try {
+      const pending = await listarOperacoesOffline(user.id, workspaceId);
+      if (pending.length === 0 || !confirm(pending)) return false;
+
+      await limparOperacoesOfflineDoWorkspace(
+        user.id,
+        workspaceId,
+        pending.map((operation) => operation.id),
+      );
+      return true;
+    } finally {
+      running.current = false;
+      setSyncing(false);
+      await refresh();
+    }
+  }, [user?.id, workspaceId, refresh]);
+
   useEffect(() => { void refresh(); if (navigator.onLine) void sync(); }, [refresh, sync]);
   useEffect(() => {
     const onOnline = () => { void sync(); };
@@ -212,5 +237,5 @@ export function useWorksOfflineQueue(workspaceId: string | null) {
     };
   }, [sync, refresh]);
 
-  return { operations, pendingCount: operations.length, syncing, queueLoaded, storageError, refresh, sync };
+  return { operations, pendingCount: operations.length, syncing, queueLoaded, storageError, refresh, sync, discard };
 }
