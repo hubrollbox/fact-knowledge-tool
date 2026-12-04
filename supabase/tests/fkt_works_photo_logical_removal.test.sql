@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(23);
+SELECT plan(24);
 
 SELECT ok(
   EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='obras_fotos' AND column_name='removed_at'),
@@ -57,6 +57,10 @@ SELECT ok(
 SELECT ok(
   (SELECT COALESCE(proconfig, ARRAY[]::text[]) @> ARRAY['search_path=""'] FROM pg_proc WHERE oid='private.obras_remover_foto_privileged(uuid,text)'::regprocedure),
   'private logical-removal function pins an empty search_path'
+);
+SELECT ok(
+  NOT has_function_privilege('authenticated', 'private.obras_remover_foto_privileged(uuid,text)', 'EXECUTE'),
+  'authenticated cannot call the private privileged implementation directly'
 );
 SELECT ok(
   has_function_privilege('authenticated', 'public.works_remove_photo(uuid,text)', 'EXECUTE'),
