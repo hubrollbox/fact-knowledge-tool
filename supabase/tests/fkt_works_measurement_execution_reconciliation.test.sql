@@ -288,7 +288,8 @@ SELECT is(
 RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1500000-0000-4000-8000-000000000001',true);
-(
+SELECT is(
+ (SELECT quantidade_medida FROM public.works_get_contract_line_reconciliation_summary(
   'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001'
   ) WHERE linha_orcamento_id='f1500000-0000-4000-8000-000000000001'),
  16::numeric,'Summary follows approved measurement rows'
