@@ -4,10 +4,9 @@ import { AlertCircle, CheckCircle2, CloudUpload, Loader2, Wifi, WifiOff, GitComp
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { limparOperacoesOfflineDoWorkspace, listarOperacoesOffline, resolverConflitoOffline, type WorksOfflineOperation } from '../offline/offlineStore';
+import { resolverConflitoOffline, type WorksOfflineOperation } from '../offline/offlineStore';
 import { useObrasWorkspace } from '../hooks/useObrasWorkspace';
 import { useWorksOfflineQueue } from '../offline/useWorksOfflineQueue';
-import { useAuth } from '@/contexts/AuthContext';
 
 const labels: Record<string, string> = {
   titulo: 'Título', descricao: 'Descrição', localizacao: 'Localização', tipo: 'Tipo',
@@ -24,9 +23,8 @@ function display(value: unknown) {
 
 export function OfflineSyncStatus() {
   const queryClient = useQueryClient();
-  const { user } = useAuth();
   const workspaceId = useObrasWorkspace();
-  const { operations, pendingCount, syncing, queueLoaded, storageError, sync, refresh } = useWorksOfflineQueue(workspaceId);
+  const { operations, pendingCount, syncing, queueLoaded, storageError, sync, refresh, discard } = useWorksOfflineQueue(workspaceId);
   const [online, setOnline] = useState(navigator.onLine);
   const [selected, setSelected] = useState<WorksOfflineOperation | null>(null);
   const [resolving, setResolving] = useState(false);
@@ -83,24 +81,14 @@ export function OfflineSyncStatus() {
   };
 
   const discardPending = async () => {
-    if (!user?.id || !workspaceId || discarding || syncing || pendingCount === 0) return;
+    if (discarding || syncing || pendingCount === 0) return;
 
     setDiscarding(true);
     setDiscardError(null);
     try {
-      const currentPending = await listarOperacoesOffline(user.id, workspaceId);
-      if (currentPending.length === 0) {
-        await refresh();
-        return;
-      }
-
-      const confirmed = window.confirm(
-        `Vai eliminar definitivamente ${currentPending.length} operação(ões) Works ainda não sincronizadas deste workspace, incluindo registos e fotografias. Esta acção não pode ser anulada. Confirma o descarte?`,
-      );
-      if (!confirmed) return;
-
-      await limparOperacoesOfflineDoWorkspace(user.id, workspaceId, currentPending.map((operation) => operation.id));
-      await refresh();
+      await discard((pending) => window.confirm(
+        `Vai eliminar definitivamente ${pending.length} operação(ões) Works ainda não sincronizadas deste workspace, incluindo registos e fotografias. Esta acção não pode ser anulada. Confirma o descarte?`,
+      ));
     } catch (error) {
       setDiscardError(error instanceof Error ? error.message : 'Não foi possível descartar as operações pendentes.');
     } finally {
