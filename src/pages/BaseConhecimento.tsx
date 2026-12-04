@@ -23,12 +23,12 @@ type FAQ = {
 const db = supabase as any;
 const modules: { value: ModuleKey; label: string; description: string }[] = [
   { value: 'core', label: 'FKT Core', description: 'Âmbito transversal: conta, espaço de trabalho, organização, pesquisa e informação.' },
-  { value: 'works', label: 'FKT Works', description: 'Âmbito: fiscalização de obra, diário, visitas, ocorrências, evidências e acompanhamento de ações.' },
-  { value: 'lex', label: 'FKT Lex', description: 'Âmbito: organização de processos jurídicos, partes, factos, documentos, fontes, análise FIRAC e prazos.' },
-  { value: 'vet', label: 'FKT Vet', description: 'Âmbito: fichas de animais, identificação, histórico sanitário, ninhadas, agenda e alojamento.' },
-  { value: 'perito', label: 'FKT Perito', description: 'Âmbito previsto: processos de vistoria imobiliária, imóveis, observações, evidências, medições e relatórios técnicos.' },
-  { value: 'inspect', label: 'FKT Inspect', description: 'Âmbito: gestão diária do HACCP em restauração, incluindo planos, controlos, higienização, receção, rastreabilidade e ações corretivas.' },
-  { value: 'compliance', label: 'FKT Compliance', description: 'Âmbito inicial: organização de informação, requisitos, controlos, evidências e avaliações humanas no contexto do RGPD e da Lei n.º 58/2019.' },
+  { value: 'works', label: 'FKT Works', description: 'Fiscalização de obra, Diário, visitas, ocorrências, formulários, acções e relatórios. Acesso sujeito a confirmação.' },
+  { value: 'lex', label: 'FKT Lex', description: 'Âmbito previsto: organização de processos jurídicos, factos, fontes, documentos, prazos e análise FIRAC. Acesso ainda não aberto.' },
+  { value: 'vet', label: 'FKT Vet', description: 'Âmbito previsto: fichas de animais e organização de registos relacionados com a actividade. Acesso ainda não aberto.' },
+  { value: 'perito', label: 'FKT Perito', description: 'Âmbito previsto: processos, imóveis, vistorias, observações, evidências, medições e relatórios técnicos. Acesso ainda não aberto.' },
+  { value: 'inspect', label: 'FKT Inspect', description: 'Âmbito previsto: segurança alimentar e HACCP, controlos, monitorização, rastreabilidade e acções correctivas. Acesso ainda não aberto.' },
+  { value: 'compliance', label: 'FKT Compliance', description: 'Âmbito inicial previsto: RGPD e Lei n.º 58/2019 para PME. Informação de âmbito apenas; acesso ainda não aberto.' },
 ];
 
 const moduleName = (key: ModuleKey) => modules.find(item => item.value === key)?.label ?? key;
@@ -133,13 +133,12 @@ export default function BaseConhecimento() {
           <div className="flex items-center gap-2"><Layers className="h-5 w-5 text-muted-foreground" /><h2 className="text-lg font-semibold">Explorar por área</h2></div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {modules.map(item => {
-              const count = faqs.filter(faq => faq.module === item.value).length;
               return <button key={item.value} onClick={() => selectModule(item.value)} className={'flex min-h-36 flex-col items-start justify-between gap-4 rounded-lg border-l-4 border border-border p-4 text-left transition-colors hover:bg-accent/60 ' + moduleStyles[item.value]}>
                 <span className="space-y-2">
                   <span className="block font-semibold">{item.label}</span>
                   <span className="block text-sm leading-6 text-muted-foreground">{item.description}</span>
                 </span>
-                <span className="flex w-full items-center justify-end gap-2 text-xs text-muted-foreground"><span>{count} {count === 1 ? 'artigo' : 'artigos'} <ArrowRight className="ml-1 inline h-3 w-3" /></span></span>
+                <span className="flex w-full items-center justify-end gap-2 text-xs text-muted-foreground"><ArrowRight className="h-3 w-3" /></span>
               </button>;
             })}
           </div>
