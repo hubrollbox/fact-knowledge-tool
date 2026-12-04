@@ -283,12 +283,12 @@ BEGIN
     FROM public.obras_medicao_execucao_reconciliacoes r
     WHERE r.id=p_reconciliacao_origem_id
       AND r.workspace_id=p_workspace_id AND r.obra_id=p_obra_id
-      AND r.tipo_registo='sobreposicao'
+      AND r.tipo_registo IN ('sobreposicao','sem_sobreposicao')
     FOR SHARE;
     IF NOT FOUND OR v_origin.medicao_linha_id <> p_medicao_linha_id
        OR v_origin.execucao_linha_id <> p_execucao_linha_id
        OR private.works_reconciliation_state(v_origin.id) <> 'aprovada' THEN
-      RAISE EXCEPTION 'O ajuste tem de referenciar uma sobreposição aprovada das mesmas linhas' USING ERRCODE = '23514';
+      RAISE EXCEPTION 'O ajuste tem de referenciar uma declaração aprovada das mesmas linhas' USING ERRCODE = '23514';
     END IF;
     INSERT INTO public.obras_medicao_execucao_reconciliacoes (
       workspace_id,obra_id,medicao_linha_id,execucao_linha_id,tipo_registo,
