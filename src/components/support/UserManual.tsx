@@ -69,11 +69,18 @@ function renderMarkdown(content: string) {
   });
 }
 
-export function UserManual() {
+export function UserManual({ query = '' }: { query?: string }) {
   const [selectedChapter, setSelectedChapter] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(true);
 
-  const visibleChapters = useMemo(() => chapters, []);
+  const visibleChapters = useMemo(() => {
+    const terms = normalizeFaqSearchText(query.trim()).split(/\s+/).filter(Boolean);
+    if (!terms.length) return chapters;
+    return chapters.filter((chapter) => {
+      const searchable = normalizeFaqSearchText(chapter.title + ' ' + chapter.content);
+      return terms.every((term) => searchable.includes(term));
+    });
+  }, [query]);
   const selected = visibleChapters.find((chapter) => chapter.id === selectedChapter);
 
   return (
@@ -83,6 +90,7 @@ export function UserManual() {
           <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><BookOpen className="h-4 w-4" /> Manual oficial</div>
           <h2 className="mt-1 text-xl font-semibold tracking-tight">Manual de Utilizador FKT</h2>
           <p className="mt-1 text-sm leading-6 text-muted-foreground">Consulte os capítulos do manual versionado no repositório. As instruções operacionais estão limitadas aos percursos documentados e os restantes módulos são apresentados apenas quanto ao seu âmbito.</p>
+          {query.trim() && <p className="mt-2 text-xs text-muted-foreground">{visibleChapters.length} {visibleChapters.length === 1 ? 'capítulo encontrado' : 'capítulos encontrados'} no manual.</p>}
         </div>
         <button type="button" onClick={() => setExpanded((value) => !value)} className="inline-flex min-h-9 items-center gap-2 self-start rounded-md border border-input px-3 py-2 text-sm hover:bg-accent">
           {expanded ? 'Ocultar capítulos' : 'Mostrar capítulos'}
@@ -92,29 +100,33 @@ export function UserManual() {
 
       {expanded && (
         <>
-          <nav aria-label="Capítulos do manual" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleChapters.map((chapter, index) => (
-              <button
-                type="button"
-                key={chapter.id}
-                onClick={() => setSelectedChapter((current) => current === chapter.id ? null : chapter.id)}
-                aria-pressed={selectedChapter === chapter.id}
-                className={`flex min-h-12 items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left text-sm transition-colors hover:bg-accent ${selectedChapter === chapter.id ? 'border-primary bg-accent' : 'border-border'}`}
-              >
-                <span><span className="mr-2 text-muted-foreground">{index + 1}.</span>{chapter.title}</span>
-                {selectedChapter === chapter.id ? <ChevronDown className="h-4 w-4 shrink-0" /> : <ChevronRight className="h-4 w-4 shrink-0" />}
-              </button>
-            ))}
-          </nav>
+          {visibleChapters.length ? (
+            <nav aria-label="Capítulos do manual" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {visibleChapters.map((chapter, index) => (
+                <button
+                  type="button"
+                  key={chapter.id}
+                  onClick={() => setSelectedChapter((current) => current === chapter.id ? null : chapter.id)}
+                  aria-pressed={selectedChapter === chapter.id}
+                  className={`flex min-h-12 items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left text-sm transition-colors hover:bg-accent ${selectedChapter === chapter.id ? 'border-primary bg-accent' : 'border-border'}`}
+                >
+                  <span><span className="mr-2 text-muted-foreground">{index + 1}.</span>{chapter.title}</span>
+                  {selectedChapter === chapter.id ? <ChevronDown className="h-4 w-4 shrink-0" /> : <ChevronRight className="h-4 w-4 shrink-0" />}
+                </button>
+              ))}
+            </nav>
+          ) : (
+            <p className="rounded-lg border border-dashed border-border p-5 text-sm text-muted-foreground">Não encontrámos capítulos do manual com esses termos. Experimente outra expressão.</p>
+          )}
 
           {selected ? (
             <article className="space-y-4 border-t border-border pt-5">
               <h3 className="text-lg font-semibold">{selected.title}</h3>
               <div className="space-y-3 text-sm">{renderMarkdown(selected.content)}</div>
             </article>
-          ) : (
+          ) : visibleChapters.length > 0 ? (
             <p className="border-t border-border pt-4 text-sm text-muted-foreground">Seleccione um capítulo para consultar os passos, os resultados esperados e as limitações correspondentes.</p>
-          )}
+          ) : null}
         </>
       )}
     </section>
