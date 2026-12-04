@@ -110,6 +110,9 @@ export function ReconciliationPanel({ data, workspaceId, obraId, canWrite }: {
           if (origin) {
             setMeasurementLineId(origin.medicao_linha_id);
             setExecutionLineId(origin.execucao_linha_id);
+          } else {
+            setMeasurementLineId('');
+            setExecutionLineId('');
           }
         }}>
           <SelectTrigger id="reconciliation-origin"><SelectValue placeholder="Nova sobreposição" /></SelectTrigger>
