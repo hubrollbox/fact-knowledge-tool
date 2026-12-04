@@ -104,10 +104,12 @@ export function useOcorrencia(obraId?: string, ocorrenciaId?: string) {
     queryKey: ['obras_ocorrencia', ws, obraId, ocorrenciaId],
     enabled: !!obraId && !!ocorrenciaId && !!ws,
     queryFn: async () => {
+      let onlineReadSucceeded = false;
       if (navigator.onLine) {
         try {
           const { data, error } = await supabase.from('obras_ocorrencias').select('*').eq('workspace_id', ws!).eq('obra_id', obraId!).eq('id', ocorrenciaId!).maybeSingle();
           if (error) throw error;
+          onlineReadSucceeded = true;
           if (data) {
             if (user?.id && ws) {
               const rows = await obterSnapshotOffline<any[]>(user.id, ws, obraId!, 'ocorrencias') ?? [];
@@ -123,6 +125,8 @@ export function useOcorrencia(obraId?: string, ocorrenciaId?: string) {
       const pending = await listarOperacoesOffline(user.id, ws);
       const item = pending.find((op) => op.entity === 'ocorrencia' && op.payload.id === ocorrenciaId);
       if (item) return item.payload as any;
+      // A successful online "not found" is authoritative; never resurrect a cached row.
+      if (onlineReadSucceeded) return null;
       const cached = await obterSnapshotOffline<any[]>(user.id, ws, obraId!, 'ocorrencias');
       return cached?.find((row) => row.id === ocorrenciaId) ?? null;
     },
@@ -152,10 +156,12 @@ export function useVisita(id?: string) {
     queryKey: ['obras_visita', ws, id],
     enabled: !!id && !!ws,
     queryFn: async () => {
+      let onlineReadSucceeded = false;
       if (navigator.onLine) {
         try {
           const { data, error } = await supabase.from('obras_visitas').select('*').eq('workspace_id', ws!).eq('id', id!).maybeSingle();
           if (error) throw error;
+          onlineReadSucceeded = true;
           if (data) {
             if (user?.id && ws) {
               const rows = await obterSnapshotOffline<any[]>(user.id, ws, data.obra_id, 'visitas') ?? [];
@@ -171,6 +177,8 @@ export function useVisita(id?: string) {
       const pending = await listarOperacoesOffline(user.id, ws);
       const item = pending.find((op) => op.entity === 'visita' && op.payload.id === id);
       if (item) return item.payload as any;
+      // A successful online "not found" is authoritative; never resurrect a cached row.
+      if (onlineReadSucceeded) return null;
       const snapshots = await listarSnapshotsOffline(user.id, ws);
       for (const snapshot of snapshots.filter((item) => item.entity === 'visitas')) {
         const row = (snapshot.data as any[])?.find((entry) => entry.id === id);
