@@ -173,6 +173,10 @@ export function ObraDetail() {
           <Suspense fallback={<TabLoading />}><DocumentosObra obraId={obra.id} canWrite={canWrite} /></Suspense>
         </TabsContent>
 
+        <TabsContent value="recepcao" className="space-y-3">
+          <Suspense fallback={<TabLoading />}><RecepcaoObra obraId={obra.id} workspaceId={obra.workspace_id} canWrite={canWrite} /></Suspense>
+        </TabsContent>
+
         <TabsContent value="medicoes" className="space-y-3">
           <Suspense fallback={<TabLoading />}><MeasurementsPanel obraId={obra.id} workspaceId={obra.workspace_id} canWrite={canWrite} /></Suspense>
         </TabsContent>
