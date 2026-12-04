@@ -131,6 +131,107 @@ jobs:
           DELETE FROM auth.users WHERE id='a6300000-0000-4000-8000-000000000001';
           SQL
 
+      - name: Verify Works reconciliation reservation under concurrent submissions
+        env:
+          DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: |
+          set -euo pipefail
+          psql "$DB_URL" --set ON_ERROR_STOP=1 <<'SQL'
+          INSERT INTO auth.users (id,aud,role,email,created_at,updated_at)
+          VALUES ('a6400000-0000-4000-8000-000000000001','authenticated','authenticated','works-reconciliation-concurrency@example.test',now(),now());
+          INSERT INTO public.workspaces (id,user_id,modulo,name)
+          VALUES ('b6400000-0000-4000-8000-000000000001','a6400000-0000-4000-8000-000000000001','obras','Works reconciliation concurrency');
+          INSERT INTO public.workspace_members (workspace_id,user_id,role)
+          VALUES ('b6400000-0000-4000-8000-000000000001','a6400000-0000-4000-8000-000000000001','owner');
+          INSERT INTO public.obras (id,workspace_id,nome)
+          VALUES ('c6400000-0000-4000-8000-000000000001','b6400000-0000-4000-8000-000000000001','Obra concorrência reconciliação');
+          INSERT INTO public.obras_perfis_profissionais (workspace_id,obra_id,user_id,perfil,assigned_by)
+          VALUES ('b6400000-0000-4000-8000-000000000001','c6400000-0000-4000-8000-000000000001','a6400000-0000-4000-8000-000000000001','empreiteiro','a6400000-0000-4000-8000-000000000001');
+          INSERT INTO public.obras_orcamentos (id,workspace_id,obra_id,titulo,tipo,created_by)
+          VALUES ('d6400000-0000-4000-8000-000000000001','b6400000-0000-4000-8000-000000000001','c6400000-0000-4000-8000-000000000001','Contrato concorrência','inicial','a6400000-0000-4000-8000-000000000001');
+          INSERT INTO public.obras_orcamento_versoes
+            (id,orcamento_id,workspace_id,obra_id,numero_versao,estado,titulo,created_by)
+          VALUES ('e6400000-0000-4000-8000-000000000001','d6400000-0000-4000-8000-000000000001','b6400000-0000-4000-8000-000000000001','c6400000-0000-4000-8000-000000000001',1,'aprovado','Contrato concorrência','a6400000-0000-4000-8000-000000000001');
+          UPDATE public.obras_orcamentos
+          SET current_version_id='e6400000-0000-4000-8000-000000000001',
+              approved_version_id='e6400000-0000-4000-8000-000000000001'
+          WHERE id='d6400000-0000-4000-8000-000000000001';
+          INSERT INTO public.obras_orcamento_linhas
+            (id,orcamento_versao_id,workspace_id,obra_id,ordem,descricao,tipo_linha,quantidade,unidade,preco_unitario,created_by)
+          VALUES ('f6400000-0000-4000-8000-000000000001','e6400000-0000-4000-8000-000000000001','b6400000-0000-4000-8000-000000000001','c6400000-0000-4000-8000-000000000001',1,'Trabalho físico','quantidade',100,'m2',10,'a6400000-0000-4000-8000-000000000001');
+          INSERT INTO public.obras_documentos (id,workspace_id,obra_id,titulo,created_by)
+          VALUES ('d7400000-0000-4000-8000-000000000001','b6400000-0000-4000-8000-000000000001','c6400000-0000-4000-8000-000000000001','Evidência concorrência','a6400000-0000-4000-8000-000000000001');
+          INSERT INTO public.obras_documento_versoes
+            (id,documento_id,workspace_id,obra_id,numero_versao,storage_path,nome_ficheiro,mime_type,tamanho_bytes,uploaded_by)
+          VALUES ('d8400000-0000-4000-8000-000000000001','d7400000-0000-4000-8000-000000000001','b6400000-0000-4000-8000-000000000001','c6400000-0000-4000-8000-000000000001',1,'b6400000-0000-4000-8000-000000000001/c6400000-0000-4000-8000-000000000001/reconciliation-concurrency.pdf','reconciliation-concurrency.pdf','application/pdf',100,'a6400000-0000-4000-8000-000000000001');
+          INSERT INTO public.obras_medicoes
+            (id,workspace_id,obra_id,orcamento_id,versao_contratual_id,periodo_inicio,periodo_fim,data_medicao,estado,submetida_por,submetida_em,decidida_por,decidida_em,created_by)
+          VALUES ('a9400000-0000-4000-8000-000000000001','b6400000-0000-4000-8000-000000000001','c6400000-0000-4000-8000-000000000001','d6400000-0000-4000-8000-000000000001','e6400000-0000-4000-8000-000000000001','2026-10-01','2026-10-31','2026-10-31','aprovada','a6400000-0000-4000-8000-000000000001',now(),'a6400000-0000-4000-8000-000000000001',now(),'a6400000-0000-4000-8000-000000000001');
+          INSERT INTO public.obras_medicoes_linhas
+            (id,medicao_id,workspace_id,obra_id,linha_orcamento_id,quantidade_periodo,unidade_snapshot,descricao_snapshot,created_by)
+          VALUES ('aa400000-0000-4000-8000-000000000001','a9400000-0000-4000-8000-000000000001','b6400000-0000-4000-8000-000000000001','c6400000-0000-4000-8000-000000000001','f6400000-0000-4000-8000-000000000001',10,'m2','Trabalho físico','a6400000-0000-4000-8000-000000000001');
+          INSERT INTO public.obras_execucoes
+            (id,workspace_id,obra_id,orcamento_id,versao_contratual_id,periodo_inicio,periodo_fim,data_execucao,estado,reportada_por,reportada_em,confirmada_por,confirmada_em,created_by)
+          VALUES
+            ('ab400000-0000-4000-8000-000000000001','b6400000-0000-4000-8000-000000000001','c6400000-0000-4000-8000-000000000001','d6400000-0000-4000-8000-000000000001','e6400000-0000-4000-8000-000000000001','2026-10-01','2026-10-31','2026-10-31','confirmada','a6400000-0000-4000-8000-000000000001',now(),'a6400000-0000-4000-8000-000000000001',now(),'a6400000-0000-4000-8000-000000000001'),
+            ('ac400000-0000-4000-8000-000000000001','b6400000-0000-4000-8000-000000000001','c6400000-0000-4000-8000-000000000001','d6400000-0000-4000-8000-000000000001','e6400000-0000-4000-8000-000000000001','2026-11-01','2026-11-30','2026-11-30','confirmada','a6400000-0000-4000-8000-000000000001',now(),'a6400000-0000-4000-8000-000000000001',now(),'a6400000-0000-4000-8000-000000000001');
+          INSERT INTO public.obras_execucoes_linhas
+            (id,execucao_id,workspace_id,obra_id,linha_orcamento_id,quantidade_reportada,unidade_snapshot,descricao_snapshot,created_by)
+          VALUES
+            ('ad400000-0000-4000-8000-000000000001','ab400000-0000-4000-8000-000000000001','b6400000-0000-4000-8000-000000000001','c6400000-0000-4000-8000-000000000001','f6400000-0000-4000-8000-000000000001',8,'m2','Trabalho físico','a6400000-0000-4000-8000-000000000001'),
+            ('ae400000-0000-4000-8000-000000000001','ac400000-0000-4000-8000-000000000001','b6400000-0000-4000-8000-000000000001','c6400000-0000-4000-8000-000000000001','f6400000-0000-4000-8000-000000000001',8,'m2','Trabalho físico','a6400000-0000-4000-8000-000000000001');
+          INSERT INTO public.obras_medicao_execucao_reconciliacoes
+            (id,workspace_id,obra_id,medicao_linha_id,execucao_linha_id,tipo_registo,quantidade_delta,unidade_snapshot,justificacao,documento_versao_id,created_by)
+          VALUES
+            ('af400000-0000-4000-8000-000000000001','b6400000-0000-4000-8000-000000000001','c6400000-0000-4000-8000-000000000001','aa400000-0000-4000-8000-000000000001','ad400000-0000-4000-8000-000000000001','sobreposicao',6,'m2','Primeira proposta concorrente','d8400000-0000-4000-8000-000000000001','a6400000-0000-4000-8000-000000000001'),
+            ('b0400000-0000-4000-8000-000000000001','b6400000-0000-4000-8000-000000000001','c6400000-0000-4000-8000-000000000001','aa400000-0000-4000-8000-000000000001','ae400000-0000-4000-8000-000000000001','sobreposicao',6,'m2','Segunda proposta concorrente','d8400000-0000-4000-8000-000000000001','a6400000-0000-4000-8000-000000000001');
+          INSERT INTO public.obras_medicao_execucao_reconciliacao_eventos
+            (reconciliacao_id,workspace_id,obra_id,tipo_evento,actor_id)
+          VALUES
+            ('af400000-0000-4000-8000-000000000001','b6400000-0000-4000-8000-000000000001','c6400000-0000-4000-8000-000000000001','criada','a6400000-0000-4000-8000-000000000001'),
+            ('b0400000-0000-4000-8000-000000000001','b6400000-0000-4000-8000-000000000001','c6400000-0000-4000-8000-000000000001','criada','a6400000-0000-4000-8000-000000000001');
+          SQL
+
+          (
+            psql "$DB_URL" --set ON_ERROR_STOP=1 <<'SQL'
+          BEGIN;
+          SET ROLE authenticated;
+          SELECT set_config('request.jwt.claim.sub','a6400000-0000-4000-8000-000000000001',true);
+          SELECT public.works_submit_measurement_execution_reconciliation(
+            'b6400000-0000-4000-8000-000000000001','c6400000-0000-4000-8000-000000000001',
+            'af400000-0000-4000-8000-000000000001'
+          );
+          SELECT pg_sleep(3);
+          COMMIT;
+          SQL
+          ) >/tmp/works-reconciliation-first.log 2>&1 &
+          FIRST_PID=$!
+          sleep 0.5
+
+          set +e
+          psql "$DB_URL" --set ON_ERROR_STOP=1 <<'SQL' >/tmp/works-reconciliation-second.log 2>&1
+          \set VERBOSITY verbose
+          SET ROLE authenticated;
+          SELECT set_config('request.jwt.claim.sub','a6400000-0000-4000-8000-000000000001',false);
+          SELECT public.works_submit_measurement_execution_reconciliation(
+            'b6400000-0000-4000-8000-000000000001','c6400000-0000-4000-8000-000000000001',
+            'b0400000-0000-4000-8000-000000000001'
+          );
+          SQL
+          SECOND_STATUS=$?
+          set -e
+          wait "$FIRST_PID"
+
+          if [ "$SECOND_STATUS" -eq 0 ]; then
+            echo "Second concurrent reconciliation submission unexpectedly succeeded."
+            exit 1
+          fi
+          if ! grep -q '23514' /tmp/works-reconciliation-second.log; then
+            cat /tmp/works-reconciliation-second.log
+            echo "Second submission failed for a reason other than the quantity reservation check."
+            exit 1
+          fi
+
       - name: Run pgTAP database tests
         run: supabase test db --local
 
