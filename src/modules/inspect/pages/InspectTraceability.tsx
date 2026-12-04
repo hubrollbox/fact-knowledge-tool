@@ -1,4 +1,5 @@
 import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { useAuth } from '@/contexts/AuthContext';
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -52,6 +53,7 @@ function downloadCsv(filename: string, rows: unknown[][]) {
 
 function TraceabilityWorkspace() {
   const { moduloSlug, workspace } = useModuloActivo();
+  const { user } = useAuth();
   const [establishmentId, setEstablishmentId] = useState('');
   const [lotCode, setLotCode] = useState('');
   const [submittedCode, setSubmittedCode] = useState('');
@@ -107,6 +109,16 @@ function TraceabilityWorkspace() {
     },
   });
 
+  const capabilitiesQuery = useQuery({
+    queryKey: ['inspect-lot-capabilities', user?.id, selectedLotId],
+    enabled: !!selectedLotId && moduloSlug === 'inspect',
+    queryFn: async () => {
+      const { data, error } = await db.rpc('inspect_get_lot_capabilities', { _lot_id: selectedLotId });
+      if (error) throw error;
+      return data as Row;
+    },
+  });
+
 
   const establishments = establishmentsQuery.data ?? [];
   const result = traceQuery.data;
@@ -115,6 +127,14 @@ function TraceabilityWorkspace() {
   const events = (result?.events ?? []) as Row[];
   const receipts = (result?.receipts ?? []) as Row[];
   const transformations = (result?.transformations ?? []) as Row[];
+  const capabilities = capabilitiesQuery.data as Row | undefined;
+  const canRecordUsed = capabilities?.can_record_used === true;
+  const canRecordReturned = capabilities?.can_record_returned === true;
+  const canRecordDiscarded = capabilities?.can_record_discarded === true;
+  const canRecordSelectedOperation =
+    (operationType === 'used' && canRecordUsed)
+    || (operationType === 'returned' && canRecordReturned)
+    || (operationType === 'discarded' && canRecordDiscarded);
 
   const timeline = useMemo(() => {
     const rows: Row[] = [];
@@ -249,7 +269,13 @@ function TraceabilityWorkspace() {
             {transformations.map(item => <div key={item.id} className="space-y-2 py-3"><p className="font-medium">{item.description}</p><p className="text-xs text-muted-foreground">{new Date(item.performed_at).toLocaleString('pt-PT')} · {item.procedure_reference ?? 'Sem referência de procedimento'} {item.procedure_version ? '· v' + item.procedure_version : ''}</p><p className="text-sm">Entradas: {(item.inputs ?? []).map((input: Row) => input.lot_code + ' (' + (input.quantity ?? '—') + ' ' + (input.unit_code ?? '') + ')').join('; ')}</p></div>)}
           </CardContent></Card>
 
-          {root.status === 'active' && (
+          {root.status === 'active' && capabilitiesQuery.isLoading && (
+            <p className="text-sm text-muted-foreground">A confirmar as permissões para operações deste lote…</p>
+          )}
+          {root.status === 'active' && capabilitiesQuery.isError && (
+            <p role="alert" className="text-sm text-destructive">Não foi possível confirmar as permissões. As operações de escrita ficam indisponíveis.</p>
+          )}
+          {root.status === 'active' && capabilities && (canRecordUsed || canRecordReturned || canRecordDiscarded) && (
             <Card>
               <CardHeader><CardTitle>Registar operação</CardTitle><p className="text-sm text-muted-foreground">Acrescenta um registo ao histórico. Não altera quantidades, saldos ou estado do lote.</p></CardHeader>
               <CardContent>
@@ -259,9 +285,9 @@ function TraceabilityWorkspace() {
                     <Select value={operationType} onValueChange={setOperationType}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="used">Utilização / consumo</SelectItem>
-                        {root.origin_type === 'supplier' && <SelectItem value="returned">Devolução ao fornecedor</SelectItem>}
-                        <SelectItem value="discarded">Eliminação / desperdício</SelectItem>
+                        {canRecordUsed && <SelectItem value="used">Utilização / consumo</SelectItem>}
+                        {canRecordReturned && <SelectItem value="returned">Devolução ao fornecedor</SelectItem>}
+                        {canRecordDiscarded && <SelectItem value="discarded">Eliminação / desperdício</SelectItem>}
                       </SelectContent>
                     </Select>
                   </div>
@@ -274,10 +300,10 @@ function TraceabilityWorkspace() {
                     <div className="space-y-2"><Label htmlFor="inspect-lot-operation-unit">Unidade (com quantidade)</Label><Input id="inspect-lot-operation-unit" value={operationUnit} onChange={event => setOperationUnit(event.target.value)} maxLength={20} placeholder="kg, un, l…" /></div>
                     <div className="space-y-2"><Label htmlFor="inspect-lot-operation-reference">Referência (opcional)</Label><Input id="inspect-lot-operation-reference" value={operationReference} onChange={event => setOperationReference(event.target.value)} maxLength={200} placeholder="Documento / registo" /></div>
                   </div>
-                  <Button type="submit" disabled={operationBusy || operationReason.trim().length < 3 || ((operationQuantity.trim() === '') !== (operationUnit.trim() === '')) || (operationQuantity.trim() !== '' && Number(operationQuantity) <= 0)}>
+                  <Button type="submit" disabled={!canRecordSelectedOperation || operationBusy || operationReason.trim().length < 3 || ((operationQuantity.trim() === '') !== (operationUnit.trim() === '')) || (operationQuantity.trim() !== '' && Number(operationQuantity) <= 0)}>
                     {operationBusy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Registar no histórico
                   </Button>
-                  <p className="text-xs text-muted-foreground">Utilização disponível para staff, gestor e responsável HACCP. Devoluções e eliminações exigem gestor ou responsável HACCP. A autorização é validada no servidor.</p>
+                  <p className="text-xs text-muted-foreground">As operações disponíveis dependem do perfil e da origem do lote. A autorização final é sempre validada no servidor.</p>
                 </form>
               </CardContent>
             </Card>
