@@ -56,15 +56,13 @@ INSERT INTO public.obras_medicoes
  (id,workspace_id,obra_id,orcamento_id,versao_contratual_id,periodo_inicio,periodo_fim,data_medicao,estado,submetida_por,submetida_em,decidida_por,decidida_em,created_by)
 VALUES
  ('a4500000-0000-4000-8000-000000000001','b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','d1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001','2026-10-01','2026-10-31','2026-10-31','aprovada','a1500000-0000-4000-8000-000000000001',now(),'a1500000-0000-4000-8000-000000000002',now(),'a1500000-0000-4000-8000-000000000001'),
- ('a4500000-0000-4000-8000-000000000002','b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','d1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001','2026-11-01','2026-11-30','2026-11-30','aprovada','a1500000-0000-4000-8000-000000000001',now(),'a1500000-0000-4000-8000-000000000002',now(),'a1500000-0000-4000-8000-000000000001'),
- ('a4500000-0000-4000-8000-000000000003','b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','d1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001','2026-12-01','2026-12-31','2026-12-31','aprovada','a1500000-0000-4000-8000-000000000001',now(),'a1500000-0000-4000-8000-000000000002',now(),'a1500000-0000-4000-8000-000000000001');
+ ('a4500000-0000-4000-8000-000000000002','b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','d1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001','2026-11-01','2026-11-30','2026-11-30','aprovada','a1500000-0000-4000-8000-000000000001',now(),'a1500000-0000-4000-8000-000000000002',now(),'a1500000-0000-4000-8000-000000000001');
 
 INSERT INTO public.obras_medicoes_linhas
  (id,medicao_id,workspace_id,obra_id,linha_orcamento_id,quantidade_periodo,unidade_snapshot,descricao_snapshot,created_by)
 VALUES
  ('a5500000-0000-4000-8000-000000000001','a4500000-0000-4000-8000-000000000001','b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','f1500000-0000-4000-8000-000000000001',10,'m2','Aplicação de revestimento','a1500000-0000-4000-8000-000000000001'),
- ('a5500000-0000-4000-8000-000000000002','a4500000-0000-4000-8000-000000000002','b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','f1500000-0000-4000-8000-000000000001',6,'m2','Aplicação de revestimento','a1500000-0000-4000-8000-000000000001'),
- ('a5500000-0000-4000-8000-000000000003','a4500000-0000-4000-8000-000000000003','b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','f1500000-0000-4000-8000-000000000001',4,'m2','Aplicação de revestimento','a1500000-0000-4000-8000-000000000001');
+ ('a5500000-0000-4000-8000-000000000002','a4500000-0000-4000-8000-000000000002','b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','f1500000-0000-4000-8000-000000000001',6,'m2','Aplicação de revestimento','a1500000-0000-4000-8000-000000000001');
 
 INSERT INTO public.obras_execucoes
  (id,workspace_id,obra_id,orcamento_id,versao_contratual_id,periodo_inicio,periodo_fim,data_execucao,estado,reportada_por,reportada_em,confirmada_por,confirmada_em,created_by)
@@ -78,7 +76,7 @@ VALUES
  ('a7500000-0000-4000-8000-000000000001','a6500000-0000-4000-8000-000000000001','b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','f1500000-0000-4000-8000-000000000001',8,'m2','Aplicação de revestimento','a1500000-0000-4000-8000-000000000001'),
  ('a7500000-0000-4000-8000-000000000002','a6500000-0000-4000-8000-000000000002','b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','f1500000-0000-4000-8000-000000000001',5,'m2','Aplicação de revestimento','a1500000-0000-4000-8000-000000000001');
 
-SELECT plan(36);
+SELECT plan(44);
 SELECT has_table('public','obras_medicao_execucao_reconciliacoes','Reconciliation facts table exists');
 SELECT has_table('public','obras_medicao_execucao_reconciliacao_eventos','Append-only reconciliation events table exists');
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.obras_medicao_execucao_reconciliacoes'::regclass),'Reconciliation facts enforce RLS');
@@ -86,6 +84,7 @@ SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.obras_medicao_e
 SELECT has_function('public','works_create_measurement_execution_reconciliation',ARRAY['uuid','uuid','uuid','uuid','numeric','text','uuid','uuid']);
 SELECT has_function('public','works_submit_measurement_execution_reconciliation',ARRAY['uuid','uuid','uuid']);
 SELECT has_function('public','works_decide_measurement_execution_reconciliation',ARRAY['uuid','uuid','uuid','text','text']);
+SELECT has_function('public','works_get_contract_line_reconciliation_summary',ARRAY['uuid','uuid','uuid']);
 SELECT ok((SELECT prosecdef AND proconfig @> ARRAY['search_path=""'] FROM pg_proc WHERE oid='private.works_decide_measurement_execution_reconciliation(uuid,uuid,uuid,text,text)'::regprocedure),'Decision RPC is SECURITY DEFINER with an empty search_path');
 SELECT ok((SELECT count(*)=2 FROM pg_trigger WHERE tgname IN ('obras_medicao_execucao_reconciliacoes_immutable','obras_medicao_execucao_reconciliacao_eventos_immutable') AND NOT tgisinternal),'Both reconciliation tables have immutable triggers');
 SELECT ok(NOT has_table_privilege('authenticated','public.obras_medicao_execucao_reconciliacoes','INSERT'),'Authenticated clients cannot insert reconciliation facts directly');
@@ -233,8 +232,62 @@ SELECT is(
 RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1500000-0000-4000-8000-000000000001',true);
+SELECT is(
+ (SELECT quantidade_medida FROM public.works_get_contract_line_reconciliation_summary(
+  'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001'
+  ) WHERE linha_orcamento_id='f1500000-0000-4000-8000-000000000001'),
+ 16::numeric,'Summary follows approved measurement rows'
+);
+SELECT is(
+ (SELECT quantidade_executada FROM public.works_get_contract_line_reconciliation_summary(
+  'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001'
+  ) WHERE linha_orcamento_id='f1500000-0000-4000-8000-000000000001'),
+ 13::numeric,'Summary follows confirmed execution rows'
+);
+SELECT is(
+ (SELECT quantidade_sobreposta FROM public.works_get_contract_line_reconciliation_summary(
+  'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001'
+  ) WHERE linha_orcamento_id='f1500000-0000-4000-8000-000000000001'),
+ 5::numeric,'Summary nets approved overlap and approved adjustments'
+);
+SELECT is(
+ (SELECT quantidade_fisica_total FROM public.works_get_contract_line_reconciliation_summary(
+  'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001'
+  ) WHERE linha_orcamento_id='f1500000-0000-4000-8000-000000000001'),
+ 24::numeric,'Summary returns physical union only after all pairs are classified'
+);
+SELECT is(
+ (SELECT reconciliacao_completa FROM public.works_get_contract_line_reconciliation_summary(
+  'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001'
+  ) WHERE linha_orcamento_id='f1500000-0000-4000-8000-000000000001'),
+ true,'All measurement/execution pairs have an approved decision'
+);
+SELECT is(
+ (SELECT pares_pendentes FROM public.works_get_contract_line_reconciliation_summary(
+  'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001'
+  ) WHERE linha_orcamento_id='f1500000-0000-4000-8000-000000000001'),
+ 0,'Complete pair matrix has no pending pairs'
+);
+SELECT is(
+ (SELECT fontes_sem_linhagem FROM public.works_get_contract_line_reconciliation_summary(
+  'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001'
+  ) WHERE linha_orcamento_id='f1500000-0000-4000-8000-000000000001'),
+ 0,'All source lines map to the target contract version'
+);
+
+RESET ROLE;
+INSERT INTO public.obras_medicoes
+ (id,workspace_id,obra_id,orcamento_id,versao_contratual_id,periodo_inicio,periodo_fim,data_medicao,estado,submetida_por,submetida_em,decidida_por,decidida_em,created_by)
+VALUES ('a4500000-0000-4000-8000-000000000003','b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','d1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001','2026-12-01','2026-12-31','2026-12-31','aprovada','a1500000-0000-4000-8000-000000000001',now(),'a1500000-0000-4000-8000-000000000002',now(),'a1500000-0000-4000-8000-000000000001');
+INSERT INTO public.obras_medicoes_linhas
+ (id,medicao_id,workspace_id,obra_id,linha_orcamento_id,quantidade_periodo,unidade_snapshot,descricao_snapshot,created_by)
+VALUES ('a5500000-0000-4000-8000-000000000003','a4500000-0000-4000-8000-000000000003','b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','f1500000-0000-4000-8000-000000000001',4,'m2','Aplicação de revestimento','a1500000-0000-4000-8000-000000000001');
+
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1500000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
- $$ SELECT set_config('test.over_limit',public.works_create_measurement_execution_reconciliation(
+ $ SELECT set_config('test.over_limit',public.works_create_measurement_execution_reconciliation(
    'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
    'a5500000-0000-4000-8000-000000000003','a7500000-0000-4000-8000-000000000002',
    7,'Proposta acima da quantidade disponível','d3500000-0000-4000-8000-000000000001',NULL
