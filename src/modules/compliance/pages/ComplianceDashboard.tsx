@@ -35,7 +35,14 @@ const emptyProfile: Profile = {
   legal_name: '', trading_name: null, country_code: 'PT', tax_id: null,
   registered_address: null, contact_email: null, contact_phone: null,
 };
-type TreatmentForm = {\n  reference: string; name: string; description: string; organisation_role: 'controller' | 'processor';\n  purposes: string; data_subject_categories: string; personal_data_categories: string; recipient_categories: string;\n  third_country_transfers: boolean; transfer_destinations: string; transfer_safeguards: string;\n  retention_period: string; security_measures: string; article_30_exception_claimed: boolean;\n  article_30_exception_reason: string; status: 'draft' | 'active' | 'archived';\n};\nconst emptyTreatment: TreatmentForm = {
+type TreatmentForm = {
+  reference: string; name: string; description: string; organisation_role: 'controller' | 'processor';
+  purposes: string; data_subject_categories: string; personal_data_categories: string; recipient_categories: string;
+  third_country_transfers: boolean; transfer_destinations: string; transfer_safeguards: string;
+  retention_period: string; security_measures: string; article_30_exception_claimed: boolean;
+  article_30_exception_reason: string; status: 'draft' | 'active' | 'archived';
+};
+const emptyTreatment: TreatmentForm = {
   reference: '', name: '', description: '', organisation_role: 'controller' as const,
   purposes: '', data_subject_categories: '', personal_data_categories: '',
   recipient_categories: '', third_country_transfers: false, transfer_destinations: '',
