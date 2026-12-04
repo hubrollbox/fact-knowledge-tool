@@ -1,4 +1,8 @@
 import { lazy, Suspense } from "react";
+
+const PedidosPiloto = lazy(() => import("@/pages/gestao/PedidosPiloto"));
+const DemoUsers = lazy(() => import("@/pages/gestao/DemoUsers"));
+const GlobalAdminConsole = lazy(() => import("@/pages/admin/GlobalAdminConsole"));
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
