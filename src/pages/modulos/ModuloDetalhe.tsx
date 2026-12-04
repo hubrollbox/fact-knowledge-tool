@@ -87,8 +87,8 @@ export default function ModuloDetalhe() {
         {modulo.funcionalidades && (
           <section id="funcionalidades" className="bg-secondary/30 border-t border-border">
             <div className="max-w-5xl mx-auto px-6 py-16">
-              <h2 className="text-2xl font-bold mb-3 text-center">{modulo.activationStatus !== 'enabled' ? 'Áreas funcionais' : 'O que pode organizar'}</h2>
-              {modulo.activationStatus !== 'enabled' && <p className="mx-auto mb-8 max-w-2xl text-center text-sm text-muted-foreground">Conheça as áreas de trabalho abrangidas pelo módulo.</p>}
+              <h2 className="text-2xl font-bold mb-3 text-center">{modulo.activationStatus !== 'enabled' ? 'Âmbito funcional previsto' : 'O que pode organizar'}</h2>
+              {modulo.activationStatus !== 'enabled' && <p className="mx-auto mb-8 max-w-2xl text-center text-sm text-muted-foreground">As áreas seguintes representam o âmbito previsto e não funcionalidades disponíveis para utilização.</p>}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {modulo.funcionalidades.map((f) => (
                   <Card key={f.titulo}>
@@ -107,7 +107,7 @@ export default function ModuloDetalhe() {
         {modulo.fluxo && (
           <section className="max-w-3xl mx-auto px-6 py-16 border-t border-border">
             <h2 className="text-2xl font-bold mb-3 text-center">Percurso de trabalho</h2>
-            {modulo.activationStatus !== 'enabled' && <p className="mx-auto mb-8 max-w-2xl text-center text-sm text-muted-foreground">Conheça o percurso de trabalho definido para este módulo.</p>}
+            {modulo.activationStatus !== 'enabled' && <p className="mx-auto mb-8 max-w-2xl text-center text-sm text-muted-foreground">O percurso seguinte representa uma proposta de organização do trabalho, ainda não disponível para utilização.</p>}
             <ol className="space-y-4">
               {modulo.fluxo.map((p, i) => (
                 <li key={p.titulo} className="flex gap-4">
