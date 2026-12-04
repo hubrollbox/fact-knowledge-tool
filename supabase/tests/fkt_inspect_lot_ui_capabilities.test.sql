@@ -36,7 +36,7 @@ WHERE workspace_id='c2000000-0000-4000-8000-000000000001';
 SELECT set_config('test.cap.org',(SELECT id::text FROM public.inspect_organisations WHERE workspace_id='c2000000-0000-4000-8000-000000000001'),true);
 SELECT set_config('test.cap.est',(SELECT id::text FROM public.inspect_establishments WHERE inspect_organisation_id=current_setting('test.cap.org')::uuid),true);
 
-SELECT plan(21);
+SELECT plan(19);
 
 SELECT has_function('public','inspect_get_lot_capabilities',ARRAY['uuid'],'RPC de capacidades de lote');
 SELECT ok(has_function_privilege('authenticated','public.inspect_get_lot_capabilities(uuid)','EXECUTE'),'authenticated pode consultar capacidades');
