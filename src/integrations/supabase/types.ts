@@ -8591,6 +8591,129 @@ export type Database = {
           },
         ]
       }
+      obras_medicao_execucao_reconciliacao_eventos: {
+        Row: {
+          actor_id: string
+          evento_numero: number
+          id: string
+          ocorrido_em: string
+          obra_id: string
+          observacao: string | null
+          reconciliacao_id: string
+          tipo_evento: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string
+          evento_numero?: never
+          id?: string
+          ocorrido_em?: string
+          obra_id: string
+          observacao?: string | null
+          reconciliacao_id: string
+          tipo_evento: string
+          workspace_id: string
+        }
+        Update: {
+          actor_id?: string
+          evento_numero?: never
+          id?: string
+          ocorrido_em?: string
+          obra_id?: string
+          observacao?: string | null
+          reconciliacao_id?: string
+          tipo_evento?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_medicao_execucao_reconciliacao_eventos_reconciliacao_fkey"
+            columns: ["reconciliacao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_medicao_execucao_reconciliacoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
+      obras_medicao_execucao_reconciliacoes: {
+        Row: {
+          created_at: string
+          created_by: string
+          documento_versao_id: string
+          execucao_linha_id: string
+          id: string
+          justificacao: string
+          medicao_linha_id: string
+          obra_id: string
+          quantidade_delta: number
+          reconciliacao_origem_id: string | null
+          tipo_registo: string
+          unidade_snapshot: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          documento_versao_id: string
+          execucao_linha_id: string
+          id?: string
+          justificacao: string
+          medicao_linha_id: string
+          obra_id: string
+          quantidade_delta: number
+          reconciliacao_origem_id?: string | null
+          tipo_registo: string
+          unidade_snapshot: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          documento_versao_id?: string
+          execucao_linha_id?: string
+          id?: string
+          justificacao?: string
+          medicao_linha_id?: string
+          obra_id?: string
+          quantidade_delta?: number
+          reconciliacao_origem_id?: string | null
+          tipo_registo?: string
+          unidade_snapshot?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_medicao_execucao_reconciliacoes_documento_fkey"
+            columns: ["documento_versao_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_documento_versoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_medicao_execucao_reconciliacoes_execucao_fkey"
+            columns: ["execucao_linha_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_execucoes_linhas"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_medicao_execucao_reconciliacoes_medicao_fkey"
+            columns: ["medicao_linha_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_medicoes_linhas"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obras_medicao_execucao_reconciliacoes_origem_fkey"
+            columns: ["reconciliacao_origem_id", "workspace_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_medicao_execucao_reconciliacoes"
+            referencedColumns: ["id", "workspace_id", "obra_id"]
+          },
+        ]
+      }
       obras_medicoes: {
         Row: {
           created_at: string
@@ -12215,6 +12338,19 @@ export type Database = {
         }
         Returns: string
       }
+      works_create_measurement_execution_reconciliation: {
+        Args: {
+          p_documento_versao_id: string
+          p_execucao_linha_id: string
+          p_justificacao: string
+          p_medicao_linha_id: string
+          p_obra_id: string
+          p_quantidade_delta: number
+          p_reconciliacao_origem_id?: string | null
+          p_workspace_id: string
+        }
+        Returns: string
+      }
       works_create_measurement: {
         Args: {
           p_data_medicao: string
@@ -12246,6 +12382,16 @@ export type Database = {
           p_execucao_id: string
           p_obra_id: string
           p_observacao?: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
+      works_decide_measurement_execution_reconciliation: {
+        Args: {
+          p_decisao: string
+          p_obra_id: string
+          p_observacao?: string
+          p_reconciliacao_id: string
           p_workspace_id: string
         }
         Returns: string
@@ -12301,6 +12447,14 @@ export type Database = {
         Args: {
           p_execucao_id: string
           p_obra_id: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
+      works_submit_measurement_execution_reconciliation: {
+        Args: {
+          p_obra_id: string
+          p_reconciliacao_id: string
           p_workspace_id: string
         }
         Returns: string
