@@ -79,3 +79,41 @@ As quantidades aprovadas em medições e confirmadas em execução reportada sã
 ## 7. Estado de segurança
 
 Esta especificação não aplica migrações, não altera dados remotos e não declara a funcionalidade concluída.
+
+
+## 8. Modelo proposto para reconciliação entre medição e execução
+
+A reconciliação deve representar uma sobreposição física reconhecida entre **uma linha de medição aprovada** e **uma linha de execução confirmada**. Não deve ser um campo booleano no cabeçalho nem uma nota livre.
+
+### Registo de reconciliação
+
+Proposta de tabela append-only `obras_medicao_execucao_reconciliacoes`, com:
+
+- `id`, `workspace_id`, `obra_id`;
+- `medicao_linha_id` e `execucao_linha_id`;
+- `quantidade_sobreposta` na unidade comum das duas linhas;
+- `estado`: `rascunho`, `submetida`, `aprovada`, `rejeitada`;
+- `justificacao` obrigatória;
+- `documento_versao_id` obrigatório como evidência;
+- `created_by`, `created_at`, `submetida_por`, `submetida_em`, `decidida_por`, `decidida_em`, `observacao_decisao`.
+
+### Invariantes
+
+1. As duas linhas têm de pertencer à mesma obra e workspace.
+2. Ambas têm de estar em cabeçalhos finais: medição `aprovada` e execução `confirmada`.
+3. As linhas têm de representar a mesma unidade e a mesma identidade física de trabalho. Se pertencem a versões contratuais diferentes, a equivalência tem de ser demonstrada pela linhagem contratual transitiva; não basta comparar descrições.
+4. A quantidade sobreposta é positiva e não pode exceder a quantidade ainda não reconciliada de nenhuma das duas linhas.
+5. A soma de reconciliações aprovadas para uma linha não pode exceder a quantidade dessa linha. A validação tem de bloquear as linhas em ordem determinística para evitar sobreposição concorrente.
+6. Só uma pessoa com autoridade de decisão na obra pode aprovar/rejeitar; o autor não pode aprovar a própria reconciliação se o modelo de perfis da obra o impedir.
+7. Registos aprovados/rejeitados não são editados nem apagados. Correcções são novos registos de ajuste, ligados ao registo original, com motivo e evidência.
+8. O documento de evidência tem de pertencer à mesma obra/workspace e respeitar o acesso privado já usado pelo módulo.
+9. O acumulado reconciliado não é uma terceira fonte de quantidade: serve apenas para calcular a união das duas fontes sem dupla contagem. O total físico combinado é `medição + execução − sobreposição aprovada`.
+10. Na ausência de reconciliação aprovada suficiente, a consolidação contratual bloqueia; nunca presume sobreposição zero.
+
+### Questões que exigem decisão funcional antes de DDL
+
+- Confirmar se a aprovação deve exigir sempre um fiscal/aprovador distinto do autor, segundo os perfis configurados na obra.
+- Confirmar se uma reconciliação pode ser parcial entre várias linhas ou se o MVP exige correspondência um-para-um. A proposta acima permite várias relações parciais, com limites acumulados por linha.
+- Definir como são registados ajustes/correcções sem reescrever decisões históricas.
+
+Até estas decisões estarem fechadas, não criar a tabela nem permitir que a RPC aceite reconciliações.
