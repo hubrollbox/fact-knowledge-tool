@@ -42,3 +42,7 @@ jobs:
         run: deno check --node-modules-dir=auto supabase/functions/generate-inspect-audit-report/index.ts
       - name: Type-check Perito demo seed function
         run: deno check --node-modules-dir=auto supabase/functions/seed-fkt-demo-perito/index.ts
+      - name: Type-check Stripe checkout function
+        run: deno check --node-modules-dir=auto supabase/functions/create-module-checkout/index.ts
+      - name: Type-check Stripe webhook function
+        run: deno check --node-modules-dir=auto supabase/functions/stripe-webhook/index.ts
