@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 
-type DemoCredential = { email: string; role: string; password: string | null; passwordStatus: "created" | "reset" };
+type DemoCredential = { email: string; role: string; password: string | null; passwordStatus: "created" | "existing" };
 type ProvisionResult = { workspace: { id: string; name: string; module: string }; credentials: DemoCredential[]; warning: string };
 type SeedResult = { module: string; phase: number; counts: Record<string, { total: number; added: number; already_present: number }>; idempotent: boolean; note?: string; audit?: string; omitted?: string[] };
 
@@ -54,7 +54,7 @@ export default function DemoUsers() {
 
   const copyCredentials = async () => {
     if (!result) return;
-    const text = result.credentials.map((item) => `${item.role}\t${item.email}\t${item.password ?? "Palavra-passe não devolvida"}`).join("\n");
+    const text = result.credentials.map((item) => `${item.role}\t${item.email}\t${item.password ?? "Palavra-passe existente mantida; não devolvida"}`).join("\n");
     await navigator.clipboard.writeText(text);
   };
 
@@ -127,7 +127,7 @@ export default function DemoUsers() {
                 </div>
               ))}
             </div>
-            <p className="text-sm text-muted-foreground">A operação é idempotente. Define a palavra-passe comum demo nas quatro contas identificadas como demonstração. Os endereços .test permitem iniciar sessão, mas não recebem emails. Works e Inspect estão activos no workspace Demo; esta operação não activa módulos em workspaces de clientes.</p>
+            <p className="text-sm text-muted-foreground">A operação é idempotente. Preserva as palavras-passe das contas Demo existentes; apenas as contas novas recebem uma palavra-passe aleatória, apresentada uma única vez. Os endereços .test não recebem emails. Works e Inspect ficam activos apenas no workspace Demo.</p>
             <Button onClick={provision} disabled={running} className="w-full sm:w-auto">
               <Users className="h-4 w-4 mr-2" />{running ? "A verificar contas…" : "Aplicar credenciais demo"}
             </Button>
@@ -208,7 +208,7 @@ export default function DemoUsers() {
                       <span className="font-medium">{item.role}</span>
                       <span className="text-xs text-muted-foreground">{item.email}</span>
                     </div>
-                    {item.password ? <code className="block break-all select-all text-sm">{item.password}</code> : <p className="text-sm text-muted-foreground">Palavra-passe não devolvida.</p>}
+                    {item.password ? <code className="block break-all select-all text-sm">{item.password}</code> : <p className="text-sm text-muted-foreground">Palavra-passe existente preservada; não foi alterada nem devolvida.</p>}
                   </div>
                 ))}
               </div>
