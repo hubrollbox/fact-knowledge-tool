@@ -110,7 +110,7 @@ export function UserManual({ query = '' }: { query?: string }) {
                   aria-pressed={selectedChapter === chapter.id}
                   className={`flex min-h-12 items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left text-sm transition-colors hover:bg-accent ${selectedChapter === chapter.id ? 'border-primary bg-accent' : 'border-border'}`}
                 >
-                  <span><span className="mr-2 text-muted-foreground">{index + 1}.</span>{chapter.title}</span>
+                  <span>{chapter.title}</span>
                   {selectedChapter === chapter.id ? <ChevronDown className="h-4 w-4 shrink-0" /> : <ChevronRight className="h-4 w-4 shrink-0" />}
                 </button>
               ))}
