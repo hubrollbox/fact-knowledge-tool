@@ -2,6 +2,8 @@ import { createContext, useContext, useEffect, useState, ReactNode } from 'react
 import { User, Session } from '@supabase/supabase-js';
 import { clearPersistedAuthSession, supabase } from '@/integrations/supabase/client';
 import { getEmailConfirmationRedirect } from '@/contexts/authRedirect';
+import { limparDadosOfflineDoUtilizador } from '@/modules/obras/offline/offlineLifecycle';
+import { toast } from '@/hooks/use-toast';
 
 interface AuthContextType {
   user: User | null;
@@ -91,6 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
+    const userIdAtLogout = user?.id;
     try {
       const { error } = await supabase.auth.signOut({ scope: 'local' });
 
@@ -104,6 +107,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.warn('Logout remoto lançou um erro; a sessão local será removida.', error);
       await clearPersistedAuthSession();
     } finally {
+      if (userIdAtLogout) {
+        try {
+          await limparDadosOfflineDoUtilizador(userIdAtLogout);
+        } catch (cleanupError) {
+          console.error('Não foi possível limpar todos os dados offline deste utilizador.', cleanupError);
+          toast({
+            title: 'Sessão terminada; limpeza local incompleta',
+            description: 'Alguns dados offline podem continuar guardados neste dispositivo. Não inicie sessão com outra conta neste navegador até a limpeza ser verificada.',
+            variant: 'destructive',
+          });
+        }
+      }
+
       // Keep the UI correct even if the storage event is delayed by a Preview
       // auth broker or is not delivered after a failed request.
       setSession(null);
