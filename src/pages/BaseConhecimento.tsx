@@ -6,6 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
+import { UserManual } from '@/components/support/UserManual';
 import { filterKnowledgeFaqs, getPublicKnowledgeFaqs } from '@/lib/supportFaq';
 
 type ModuleKey = 'core' | 'works' | 'lex' | 'vet' | 'dev' | 'inspect' | 'perito' | 'compliance';
@@ -128,6 +129,8 @@ export default function BaseConhecimento() {
         </div>
       </header>
 
+      <UserManual query={query} />
+
       {!query.trim() && selectedModule === 'all' && (
         <section className="space-y-4">
           <div className="flex items-center gap-2"><Layers className="h-5 w-5 text-muted-foreground" /><h2 className="text-lg font-semibold">Explorar por área</h2></div>
@@ -148,8 +151,8 @@ export default function BaseConhecimento() {
       <section className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
-            <h2 className="text-lg font-semibold">{query.trim() ? 'Resultados da pesquisa' : selectedModule === 'all' ? 'Todos os assuntos' : moduleName(selectedModule)}</h2>
-            <p className="text-sm text-muted-foreground">{hasContext ? `${visibleFaqs.length} ${visibleFaqs.length === 1 ? 'artigo encontrado' : 'artigos encontrados'}` : 'Pesquise uma dúvida ou escolha uma área para consultar o respetivo manual.'}</p>
+            <h2 className="text-lg font-semibold">{query.trim() ? 'Resultados da pesquisa nas FAQ' : selectedModule === 'all' ? 'Todos os assuntos' : moduleName(selectedModule)}</h2>
+            <p className="text-sm text-muted-foreground">{hasContext ? `${visibleFaqs.length} ${visibleFaqs.length === 1 ? 'artigo encontrado' : 'artigos encontrados'}` : 'As FAQ complementam o manual com respostas a dúvidas específicas.'}</p>
           </div>
           {(selectedModule !== 'all' || selectedCategory !== 'all' || query.trim()) && <button className="inline-flex min-h-9 items-center gap-2 self-start rounded-md border border-input px-3 py-2 text-sm hover:bg-accent" onClick={() => { selectModule('all'); setQuery(''); }}><ArrowLeft className="h-4 w-4" /> Ver toda a base</button>}
         </div>
@@ -168,7 +171,7 @@ export default function BaseConhecimento() {
           <div className="rounded-lg border border-dashed border-border p-8 text-center">
             <Search className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
             <p className="font-medium">O que pretende saber?</p>
-            <p className="mt-1 text-sm text-muted-foreground">Escreva uma pergunta ou escolha uma área acima. Mostraremos apenas os artigos relacionados com a sua pesquisa ou seleção.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Escreva uma pergunta ou escolha uma área para consultar os artigos relacionados.</p>
           </div>
         ) : visibleFaqs.length ? (
           <div className="space-y-3">
@@ -195,8 +198,8 @@ export default function BaseConhecimento() {
         ) : (
           <div className="rounded-lg border border-dashed border-border p-8 text-center">
             <CircleHelp className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
-            <p className="font-medium">Não encontrámos artigos para esta pesquisa.</p>
-            <p className="mt-1 text-sm text-muted-foreground">Experimente outros termos ou contacte o suporte se precisar de ajuda.</p>
+            <p className="font-medium">Não encontrámos FAQ para esta pesquisa.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Experimente outros termos ou consulte os capítulos do manual acima.</p>
             <Link to={user ? '/suporte' : '/login'} className="mt-4 inline-flex items-center gap-2 rounded-md border border-input px-3 py-2 text-sm hover:bg-accent">Contactar o suporte <ArrowRight className="h-4 w-4" /></Link>
           </div>
         )}
