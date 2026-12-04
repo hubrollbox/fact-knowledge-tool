@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { useObrasWorkspace } from './useObrasWorkspace';
 import { useAuth } from '@/contexts/AuthContext';
-import { criarOperacaoOffline, guardarOperacaoOffline, isFalhaDeLigacao, listarOperacoesOffline, limparFotosCacheOffline } from '../offline/offlineStore';
+import { criarOperacaoOffline, guardarOperacaoOffline, isFalhaDeLigacao, listarOperacoesOffline, limparFotosCacheOffline, filtrarFotosDisponiveisSemLigacao } from '../offline/offlineStore';
 
 const MAX = 20 * 1024 * 1024;
 
@@ -91,7 +91,7 @@ export function useFotos(filtro: { visitaId?: string; ocorrenciaId?: string; oco
   // lost. Hide submitted photos immediately; only unsent captures remain local.
   return {
     ...query,
-    data: isOnline ? query.data : query.data?.filter((photo) => photo.pending),
+    data: isOnline ? query.data : query.data ? filtrarFotosDisponiveisSemLigacao(query.data) : query.data,
   };
 }
 
