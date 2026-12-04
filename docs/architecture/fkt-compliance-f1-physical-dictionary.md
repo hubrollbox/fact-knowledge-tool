@@ -260,7 +260,7 @@ Consultas read-only executadas directamente na base de dados:
 - [x] A última migração registada é `20261204152816 publish_fkt_user_manual_faq`.
 - [x] `workspace_modules_slug_check` aceita `juridico`, `canil`, `dev`, `obras`, `inspect` e `perito`; não aceita `compliance`.
 - [x] `workspaces_modulo_check` aceita apenas `juridico`, `canil`, `dev`, `obras` e `inspect`; não aceita `compliance`.
-- [x] Os helpers de autorização Core consultados são SECURITY INVOKER? **Não**: os helpers `private.workspace_can_read`, `private.workspace_can_write` e `private.is_fkt_global_admin` são SECURITY DEFINER, de acordo com o dicionário existente; a sua execução deve continuar fora do alcance de `anon`.
+- [x] Os helpers `private.workspace_can_read(uuid)`, `private.workspace_can_write(uuid)` e `private.is_fkt_global_admin()` são SECURITY DEFINER; `anon` não tem EXECUTE e `authenticated` tem EXECUTE. `is_fkt_global_admin` usa `search_path = ''`; os outros dois usam `search_path = pg_catalog, public, auth`. Esta diferença fica registada para revisão de hardening antes de expor novas RPCs.
 - [x] As policies existentes de `workspaces` e `workspace_members` aplicam helpers privados de autorização e restringem operações a membros/papéis autorizados.
 
 **Consequência:** Compliance continua a ser apenas uma entrada de suporte/documentação. Não há fundação de dados, RPCs nem activação. A primeira migração de domínio ainda não foi criada nem aplicada.
