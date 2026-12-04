@@ -181,8 +181,8 @@ export function AppLayout({ children }: AppLayoutProps) {
   };
 
   const handleSignOut = async () => {
-    await signOut();
-    navigate('/');
+    const signedOut = await signOut();
+    if (signedOut) navigate('/');
   };
 
   const linkClass = (item: NavigationItem, compact = false) => ({ isActive }: { isActive: boolean }) =>
