@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { clearPersistedAuthSession, supabase } from '@/integrations/supabase/client';
 import { getEmailConfirmationRedirect } from '@/contexts/authRedirect';
@@ -24,7 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const offlineCleanupPromises = useRef(new Map<string, Promise<void>>());
 
-  const limparOfflineDoUtilizador = (userId: string): Promise<void> => {
+  const limparOfflineDoUtilizador = useCallback((userId: string): Promise<void> => {
     const existing = offlineCleanupPromises.current.get(userId);
     if (existing) return existing;
 
@@ -44,7 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     offlineCleanupPromises.current.set(userId, cleanup);
     return cleanup;
-  };
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -97,7 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isMounted = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [limparOfflineDoUtilizador]);
 
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
