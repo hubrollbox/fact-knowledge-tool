@@ -76,7 +76,7 @@ VALUES
  ('a7500000-0000-4000-8000-000000000001','a6500000-0000-4000-8000-000000000001','b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','f1500000-0000-4000-8000-000000000001',8,'m2','Aplicação de revestimento','a1500000-0000-4000-8000-000000000001'),
  ('a7500000-0000-4000-8000-000000000002','a6500000-0000-4000-8000-000000000002','b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','f1500000-0000-4000-8000-000000000001',5,'m2','Aplicação de revestimento','a1500000-0000-4000-8000-000000000001');
 
-SELECT plan(44);
+SELECT plan(47);
 SELECT has_table('public','obras_medicao_execucao_reconciliacoes','Reconciliation facts table exists');
 SELECT has_table('public','obras_medicao_execucao_reconciliacao_eventos','Append-only reconciliation events table exists');
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.obras_medicao_execucao_reconciliacoes'::regclass),'Reconciliation facts enforce RLS');
@@ -295,11 +295,29 @@ SELECT lives_ok(
  'A draft can be recorded before quantitative validation at submission'
 );
 SELECT throws_ok(
- $$ SELECT public.works_submit_measurement_execution_reconciliation(
+ $ SELECT public.works_submit_measurement_execution_reconciliation(
    'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
    current_setting('test.over_limit')::uuid
- ) $$,
+ ) $,
  '23514',NULL,'Submission blocks overlap above the execution line quantity'
+);
+SELECT ok(
+ (SELECT NOT reconciliacao_completa FROM public.works_get_contract_line_reconciliation_summary(
+  'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001'
+  ) WHERE linha_orcamento_id='f1500000-0000-4000-8000-000000000001'),
+ 'An unclassified source pair blocks the physical total'
+);
+SELECT ok(
+ (SELECT quantidade_fisica_total IS NULL FROM public.works_get_contract_line_reconciliation_summary(
+  'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001'
+  ) WHERE linha_orcamento_id='f1500000-0000-4000-8000-000000000001'),
+ 'Physical total is not returned when a source pair is unresolved'
+);
+SELECT is(
+ (SELECT pares_pendentes FROM public.works_get_contract_line_reconciliation_summary(
+  'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001'
+  ) WHERE linha_orcamento_id='f1500000-0000-4000-8000-000000000001'),
+ 2,'Both new source pairs remain pending until explicitly classified'
 );
 
 RESET ROLE;
