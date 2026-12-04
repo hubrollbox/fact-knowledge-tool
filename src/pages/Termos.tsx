@@ -7,25 +7,25 @@ export default function Termos() {
       <PublicHeader />
       <main className="flex-1 max-w-3xl mx-auto px-6 py-12 space-y-6">
         <h1 className="text-2xl font-bold text-foreground">Termos e Condições de Utilização</h1>
-        <p className="text-sm text-muted-foreground">Última atualização: 3 de dezembro de 2026</p>
+        <p className="text-sm text-muted-foreground">Última atualização: 4 de dezembro de 2026</p>
 
         <div className="prose prose-sm text-foreground space-y-4">
           <p>Os presentes Termos e Condições regulam o acesso e a utilização da plataforma FKT — Fatual Knowledge Tool. Ao criar uma conta ou utilizar uma área da plataforma sujeita a registo, o utilizador declara que leu e aceita estes termos. Se não concordar, não deverá utilizar essas áreas.</p>
 
           <h2 className="text-lg font-semibold">1. Identificação do responsável</h2>
-          <p>A plataforma FKT é desenvolvida e explorada em nome individual por <strong>Bruno Miguel Pinto</strong>, com morada em Rua Brito Capelo, Edifício Diplomata, 4450-075 Matosinhos, Portugal.</p>
+          <p>A plataforma FKT é explorada por <strong>Obtainssuccess, Lda.</strong>, pessoa colectiva com o NIF <strong>515811165</strong> e sede na Rua Brito Capelo, Edifício Diplomata, n.º 663, 4450-075 Matosinhos, Portugal.</p>
           <p>Para questões relacionadas com a plataforma e com estes termos, pode ser utilizado o endereço de correio eletrónico <a href="mailto:brunomiguelpinto@icloud.com">brunomiguelpinto@icloud.com</a>. Para assuntos relativos a dados pessoais, deve também ser consultada a <a href="/privacidade">Política de Privacidade</a>.</p>
 
           <h2 className="text-lg font-semibold">2. O que é o FKT</h2>
           <p>O FKT é uma plataforma digital modular destinada a estruturar, registar, organizar e acompanhar informação, evidências, análises e decisões em diferentes áreas de atividade.</p>
-          <p>O FKT Works é o módulo prioritário para validação em piloto. Destina-se a apoiar o acompanhamento e a fiscalização de obras, incluindo o registo do Diário da obra, ocorrências, fotografias, análises, decisões, ações, orçamentos, medições e relatórios. A implementação em desenvolvimento e a existência de funcionalidades no repositório não significam que todos os fluxos estejam validados ou disponíveis em produção. O acesso ao piloto depende de aceitação e disponibilização pelo responsável da plataforma.</p>
-          <p>Os módulos FKT Lex, FKT Vet, FKT Inspect e FKT Perito encontram-se em preparação e não estão disponíveis para utilização geral. O FKT Inspect tem como âmbito previsto a organização de procedimentos e registos de segurança alimentar e higiene, incluindo elementos associados ao HACCP; não constitui certificação nem garantia de conformidade legal. O FKT Dev deixou de integrar o catálogo activo; o código e os dados históricos associados são legado e não representam um módulo disponível. A apresentação dos módulos descreve o respetivo âmbito e não constitui compromisso de disponibilização numa data determinada.</p>
+          <p>O FKT Core constitui a área base gratuita da plataforma. O FKT Works destina-se ao acompanhamento e à fiscalização de obras, incluindo Diário de obra, visitas, ocorrências, fotografias, análises, decisões, acções e relatórios. Na data desta versão, o acesso ao Works encontra-se limitado a convite. A existência de código ou de funcionalidades no repositório não significa que todos os fluxos estejam validados ou disponíveis em produção.</p>
+          <p>O FKT Inspect e o FKT Compliance integram o âmbito de desenvolvimento da plataforma, mas permanecem desactivados e não estão disponíveis para utilização geral. Os módulos FKT Lex, FKT Vet e FKT Perito também não estão disponíveis para utilização geral. O FKT Dev deixou de integrar o catálogo activo; o código e os dados históricos associados são legado. A descrição de um módulo não constitui compromisso de disponibilização numa data determinada. O FKT não certifica, por si só, a conformidade legal de uma organização.</p>
           <p>O FKT é uma ferramenta de apoio à organização e ao acompanhamento da informação. Não substitui o juízo profissional, a validação técnica, a consulta jurídica, a contabilidade, nem outros serviços profissionais que possam ser necessários em cada situação. O utilizador mantém a responsabilidade pela verificação dos dados, documentos, análises e decisões que regista ou utiliza.</p>
 
           <h2 className="text-lg font-semibold">3. Registo e conta de utilizador</h2>
           <p>O acesso às áreas reservadas requer uma conta, criada através dos meios de registo disponibilizados na plataforma. O utilizador compromete-se a fornecer informação verdadeira e atualizada e a manter a confidencialidade das suas credenciais.</p>
           <p>O utilizador é responsável pelas atividades realizadas através da sua conta e deve comunicar, logo que possível, qualquer utilização não autorizada ou suspeita de comprometimento das credenciais.</p>
-          <p>O registo ou o pedido de acesso a um piloto não confere, por si só, um direito automático de acesso a todos os módulos ou funcionalidades. O acesso ao piloto FKT Works depende de aceitação e disponibilização pelo responsável da plataforma. O envio do formulário de pedido não cria uma conta nem garante a admissão no piloto.</p>
+          <p>O registo não confere acesso automático a módulos que estejam desactivados ou sujeitos a convite. O FKT Core é gratuito. A utilização de módulos pagos depende de contratação e pagamento confirmados, salvo activação excepcional pelo Administrador Global para demonstrações, pilotos ou testes, devidamente registada. A activação excepcional não equivale a pagamento nem a uma subscrição comercial.</p>
 
           <h2 className="text-lg font-semibold">4. Planos, preços e pagamentos</h2>
           <p>O modelo comercial previsto para o FKT é o de um serviço digital por subscrição, organizado por planos e espaços de trabalho (workspaces), podendo incluir módulos ou funcionalidades adicionais.</p>
