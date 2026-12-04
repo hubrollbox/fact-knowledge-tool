@@ -110,7 +110,7 @@ Deno.serve(async (req: Request) => {
           activated_by: null,
         }, { onConflict: "workspace_id,module_slug" });
         if (activateError) throw activateError;
-      } else if (["canceled", "unpaid", "incomplete_expired", "paused"].includes(subscription.status)) {
+      } else {
         const { error: deactivateError } = await admin.from("workspace_modules")
           .update({ is_active: false, updated_at: new Date().toISOString() })
           .eq("workspace_id", metadata.workspaceId)
