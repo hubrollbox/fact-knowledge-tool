@@ -37,6 +37,9 @@ import Tesouraria from "./pages/gestao/Tesouraria";
 import Termos from "./pages/Termos";
 import Privacidade from "./pages/Privacidade";
 import Licenca from "./pages/Licenca";
+import Seguranca from "./pages/Seguranca";
+import Certificacoes from "./pages/Certificacoes";
+import Conformidade from "./pages/Conformidade";
 import Analytics from "./pages/Analytics";
 import ModulosHub from "./pages/modulos/ModulosHub";
 import ModuloDetalhe from "./pages/modulos/ModuloDetalhe";
@@ -167,6 +170,9 @@ const App = () => (
             <Route path="/termos" element={<Termos />} />
             <Route path="/privacidade" element={<Privacidade />} />
             <Route path="/licenca" element={<Licenca />} />
+            <Route path="/seguranca" element={<Seguranca />} />
+            <Route path="/certificacoes" element={<Certificacoes />} />
+            <Route path="/conformidade" element={<Conformidade />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
