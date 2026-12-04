@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(13);
+SELECT plan(14);
 
 SELECT has_table('public', 'compliance_profiles', 'organisation profile table exists');
 SELECT has_table('public', 'compliance_treatments', 'treatment register table exists');
