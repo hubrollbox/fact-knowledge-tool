@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(8);
+SELECT plan(9);
 
 SELECT ok(
   NOT EXISTS (
@@ -95,6 +95,19 @@ SELECT ok(
      AND question = 'Que âmbito está previsto no FKT Vet?'
      AND answer NOT ILIKE '%em preparação%'),
   'Vet scope description remains public without internal status wording'
+);
+
+SELECT ok(
+  (SELECT count(*) = 5 FROM public.fkt_support_faq
+   WHERE module = 'compliance' AND is_published
+     AND question IN (
+       'O que é o FKT Compliance?',
+       'A quem se destina o FKT Compliance?',
+       'Que legislação está no âmbito inicial do FKT Compliance?',
+       'O FKT Compliance garante que uma organização cumpre o RGPD?',
+       'O FKT Compliance já está disponível?'
+     )),
+  'five non-operational Compliance scope and availability FAQ remain public'
 );
 
 SELECT * FROM finish();
