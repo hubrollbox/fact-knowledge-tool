@@ -361,7 +361,7 @@ SELECT lives_ok(
  $$ SELECT public.works_decide_measurement_execution_reconciliation(
    'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
    current_setting('test.adjustment')::uuid,'aprovada','Ajuste aceite'
- ) $,
+ ) $$,
  'Fiscal can approve the correction as a separate immutable record'
 );
 SELECT is(
