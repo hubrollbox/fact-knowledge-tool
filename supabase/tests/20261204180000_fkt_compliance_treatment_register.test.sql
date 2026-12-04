@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(14);
+SELECT plan(16);
 
 SELECT has_table('public', 'compliance_profiles', 'organisation profile table exists');
 SELECT has_table('public', 'compliance_treatments', 'treatment register table exists');
@@ -33,6 +33,18 @@ SELECT ok(
 SELECT ok(
   to_regprocedure('public.compliance_save_profile(uuid,text,text,text,text,text,text,text)') IS NOT NULL,
   'Organisation profile save RPC exists'
+);
+
+SELECT ok(
+  NOT (SELECT prosecdef FROM pg_proc WHERE oid='public.compliance_save_profile(uuid,text,text,text,text,text,text,text)'::regprocedure)
+  AND (SELECT prosecdef FROM pg_proc WHERE oid='private.compliance_save_profile(uuid,text,text,text,text,text,text,text)'::regprocedure),
+  'Profile public wrapper is SECURITY INVOKER and private operation is SECURITY DEFINER'
+);
+
+SELECT ok(
+  has_function_privilege('authenticated','public.compliance_save_profile(uuid,text,text,text,text,text,text,text)','EXECUTE')
+  AND NOT has_function_privilege('anon','public.compliance_save_profile(uuid,text,text,text,text,text,text,text)','EXECUTE'),
+  'Only authenticated users can invoke the guarded profile RPC'
 );
 
 SELECT ok(
