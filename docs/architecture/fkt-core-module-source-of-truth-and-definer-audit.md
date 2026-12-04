@@ -111,3 +111,58 @@ Foram lidas as definições efectivas no catálogo PostgreSQL para sete RPCs pú
 - A classificação final das 23 RPCs continua pendente; estas sete são uma amostra aprofundada, não uma auditoria integral.
 
 Nenhuma destas consultas alterou dados ou definições na Supabase.
+
+
+## 6. Revisão aprofundada complementar — 04/12/2026
+
+Foram lidas as restantes definições privilegiadas e consultadas as FKs compostas relevantes. A análise continua read-only; não foram executados testes com JWTs nem alterada a base de dados.
+
+### 6.1 Lex — integridade relacional
+
+- create_juridico_conclusao_version valida sessão, permissão de escrita no workspace, texto e estado inicial rascunho; usa advisory lock para sequenciar versões.
+- A função não verifica explicitamente, no corpo PL/pgSQL, se processo, questão e aplicação pertencem ao workspace indicado.
+- O catálogo confirmou FKs compostas em juridico_conclusoes: processo/workspace; questão/processo/workspace; aplicação/processo/workspace/questão. Estas relações impedem combinações cruzadas, desde que as constraints permaneçam activas e validadas.
+- create_application_with_factos valida que dossier, issue, rule e factos pertencem ao dossier indicado e restringe tipo a pro ou contra. A autorização observada é ownership do dossier (dossiers.user_id = auth.uid()), não o modelo genérico de workspace. Confirmar se este legado Lex é intencional e coberto por RLS/constraints.
+
+**Conclusão:** não foi demonstrado bypass de workspace no versionamento de conclusões; a integridade é complementada pelas FKs compostas. Falta teste negativo com IDs válidos de outro workspace.
+
+### 6.2 Inspect — lotes e operações
+
+- inspect_record_lot_operation bloqueia o lote, valida estado activo, tipo de evento, motivo e papel. used permite staff; returned e discarded exigem manager/HACCP. Regista evento, mas não altera directamente a quantidade do lote.
+- inspect_record_lot_transformation resolve organização/estabelecimento pelo primeiro lote de entrada, valida papel, bloqueia todos os lotes por UUID, exige que todos pertençam ao mesmo estabelecimento e estejam activos, e grava transformação + relações de entrada/saída.
+- As FKs compostas confirmadas em inspect_lot_transformations e inspect_lot_transformation_inputs prendem lotes e transformação à mesma organização/estabelecimento.
+- A função de transformação não altera directamente estado nem quantidade dos lotes de entrada. Isto pode estar correcto se o modelo representar rastreabilidade sem gestão de stock; não deve ser apresentado como consumo automático de inventário sem confirmar o contrato funcional.
+- inspect_register_supplier_lot bloqueia a linha da recepção, valida recepção finalizada/linha aceite e papel, soma quantidades já alocadas e impede exceder a quantidade recebida. O lock da linha serializa registos concorrentes para essa linha.
+- inspect_record_package_opening bloqueia o lote e valida estado, papel, quantidade positiva, unidade, data, base documental e limite da validade original. Não vi na função validação explícita de que a quantidade aberta não excede a quantidade total do lote, nem limite temporal para opened_at. Verificar se constraints ou regras de domínio tratam estes casos.
+
+**Ponto de validação:** decidir/documentar se o Inspect mantém stock quantitativo ou apenas rastreabilidade de lotes. Se mantém stock, falta confirmar o ledger de movimentos e as invariantes de saldo; não assumir que os RPCs acima o implementam.
+
+### 6.3 Inspect — tarefas, evidências e papéis
+
+- inspect_generate_cleaning_tasks e inspect_generate_monitoring_tasks exigem actor, estabelecimento activo, papel manager/HACCP, janela temporal limitada a 14 dias, cursores bloqueados e limite de 5.000 tarefas por execução. Usam planos publicados e ON CONFLICT DO NOTHING para idempotência.
+- inspect_submit_cleaning_record e inspect_submit_monitoring_record bloqueiam a tarefa pendente, validam papel ou atribuição activa, exigem justificação retroactiva e criam registo/evento com actor e snapshot das instruções/parâmetros.
+- inspect_register_audit_evidence exige atribuição activa de auditor e auditoria num estado permitido; valida allowlist PDF/JPEG/PNG, limite 10 MiB, path por actor/organização/estabelecimento/auditoria e objecto no bucket privado com metadados coincidentes.
+- private.inspect_has_active_establishment_role verifica membership activa, organização/estabelecimento activos, papel, validade temporal e associação do utilizador ao workspace (owner ou membro).
+- private.inspect_can_access_record_evidence limita os tipos de registo permitidos e autoriza o autor com membership activa ou manager/HACCP.
+- A validação de metadados do Storage não prova que o conteúdo real corresponda ao MIME declarado nem que tenha sido inspeccionado contra malware. O contrato de upload deve manter esta distinção.
+
+### 6.4 Alertas
+
+- sincronizar_alertas_inspect exige sessão e cria alertas apenas para o utilizador autenticado, com atribuição activa ao controlo/plano e papel activo no estabelecimento. Usa chave de conflito para evitar duplicados.
+- sincronizar_alertas_obras_acoes exige sessão, filtra acções cujo responsável é o actor e valida private.obras_can_read(workspace_id). Também cria alertas apenas para o actor.
+- As duas funções não verificam explicitamente, no corpo, se o módulo está activo no workspace. Confirmar se a política do produto exige bloquear alertas de módulos entretanto desactivados ou se se trata de sincronização histórica/operacional permitida.
+- A sincronização é invocável pelo cliente autenticado, pelo que deve ser testada quanto a custo, repetição e volume, mesmo com ON CONFLICT.
+
+### 6.5 Estado da revisão
+
+**Sem vulnerabilidade confirmada nesta etapa.** Foram identificados pontos que exigem decisão funcional ou testes:
+
+1. Teste de integridade Lex com IDs de processo/questão/aplicação de workspaces diferentes.
+2. Confirmar semântica de stock vs rastreabilidade no Inspect.
+3. Testar quantidade aberta de embalagem superior ao saldo do lote e datas de abertura.
+4. Testar acesso a alertas após desactivação do módulo.
+5. Testar concorrência de alocação de lotes e geração de tarefas.
+6. Verificar conteúdo real dos ficheiros, não apenas metadados MIME/tamanho.
+7. Testes negativos com JWTs de owner, manager, staff, membro removido e utilizador de outro workspace.
+
+A implementação Compliance continua bloqueada: esta revisão de RPCs do Core não substitui migração F1, testes pgTAP executáveis, nem aprovação das decisões de evidências e retenção.
