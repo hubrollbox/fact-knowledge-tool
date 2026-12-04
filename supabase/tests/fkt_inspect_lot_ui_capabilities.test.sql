@@ -23,7 +23,8 @@ VALUES
  ('c2000000-0000-4000-8000-000000000001','c1000000-0000-4000-8000-000000000003','viewer'),
  ('c2000000-0000-4000-8000-000000000001','c1000000-0000-4000-8000-000000000004','viewer'),
  ('c2000000-0000-4000-8000-000000000001','c1000000-0000-4000-8000-000000000005','viewer'),
- ('c2000000-0000-4000-8000-000000000001','c1000000-0000-4000-8000-000000000006','viewer');
+ ('c2000000-0000-4000-8000-000000000001','c1000000-0000-4000-8000-000000000006','viewer'),
+ ('c2000000-0000-4000-8000-000000000001','c1000000-0000-4000-8000-000000000007','viewer');
 
 SELECT set_config('request.jwt.claim.sub','c1000000-0000-4000-8000-000000000001',true);
 INSERT INTO public.inspect_organisations(workspace_id,organisation_type,display_name)
@@ -111,7 +112,7 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','c1000000-0000-4000-8000-000000000007',true);
 SELECT throws_ok(
   format('SELECT public.inspect_get_lot_capabilities(%L::uuid)',current_setting('test.cap.supplier_lot')),
-  '42501',NULL,'outsider cannot query capabilities'
+  '42501',NULL,'Core workspace viewer without Inspect membership cannot query capabilities'
 );
 RESET ROLE;
 
