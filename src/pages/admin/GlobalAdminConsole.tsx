@@ -105,7 +105,6 @@ export default function GlobalAdminConsole() {
     queryKey: ['global-admin-perito-workspaces'],
     enabled: access.data === true,
     queryFn: async () => {
-      // @ts-expect-error Perito RPC awaits the external database's generated contract.
       const { data, error } = await supabase.rpc('fkt_global_admin_perito_workspaces');
       if (error) throw error;
       return (data ?? []) as PeritoWorkspace[];
@@ -114,7 +113,6 @@ export default function GlobalAdminConsole() {
 
   const activatePerito = useMutation({
     mutationFn: async (workspaceId: string) => {
-      // @ts-expect-error Perito RPC awaits the external database's generated contract.
       const { error } = await supabase.rpc('fkt_global_admin_activate_perito', {
         _workspace_id: workspaceId,
         _note: 'Activação pela Consola de Administração Global',

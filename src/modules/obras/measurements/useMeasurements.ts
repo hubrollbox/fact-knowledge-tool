@@ -48,7 +48,7 @@ export function useMeasurements(workspaceId: string | undefined, obraId: string 
 }
 
 export type MeasurementData = NonNullable<ReturnType<typeof useMeasurements>['data']>;
-export type ReferenceInput = { tipo: 'visita' | 'ocorrencia' | 'documento_versao'; id: string };
+export type ReferenceInput = { tipo: 'visita' | 'ocorrencia' | 'acao' | 'documento_versao'; id: string };
 export type CreateInput = { kind: 'measurement' | 'execution'; version: Tables<'obras_orcamento_versoes'>; start: string; end: string; date: string; notes: string; lines: ContractLine[]; quantities: Record<string, string>; references: ReferenceInput[] };
 
 class InputError extends Error {}

@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Works Field access is independent of general workspace membership and must use dedicated controlled RPCs; start online-first and do not attach Field capture to the existing update-capable offline queue, to preserve isolation and submitted-record immutability.
+
 - Keep the neutral analysis Core in `src/components/processos/` immutable; new cross-cutting presentation features live in `src/modules/experience/` to isolate changes from domain logic.
 - AppLayout owns authenticated page width and outer spacing; route pages own only their internal content spacing to avoid doubled gutters.
 - Use PageHeader for operational page titles, breadcrumbs and actions; print reports retain their dedicated print layout.

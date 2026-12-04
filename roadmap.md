@@ -1,5 +1,10 @@
 # Harmonização da experiência FKT
 
+## Fase 1 — estabilização após alterações recentes
+- [x] Confirmar os erros na main disponível: seis diagnósticos em quatro ficheiros, reproduzidos pela verificação automática.
+- [x] Corrigir exclusivamente as incompatibilidades de compilação: 120 testes aprovados; medições novamente verificadas (13 testes); compilação automática `build OK` em 04-12-2026 às 00:09:32 UTC.
+- [ ] Integrar por PR — depende de acesso ao fluxo de PR do repositório.
+
 - [x] Uniformizar contentores e espaços no layout autenticado, sem alterar o núcleo.
 - [x] Aplicar cabeçalhos comuns às páginas dos módulos e às páginas de gestão, preservando os relatórios de impressão.
 - [x] Uniformizar navegação pública e identidade neutra; preservar os novos acessos à Gestão e aos atalhos Works.

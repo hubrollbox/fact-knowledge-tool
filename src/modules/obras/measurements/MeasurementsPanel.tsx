@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { QueryState } from '@/components/common/QueryState';
-import { Check, X, Send, Printer, Pencil } from 'lucide-react';
+import { Check, X, Send, Printer, Pencil, FileText } from 'lucide-react';
 import { useMeasurements, useMeasurementActions } from './useMeasurements';
 import type { MeasurementData } from './useMeasurements';
 import type { Measurement, Execution } from './calculations';
