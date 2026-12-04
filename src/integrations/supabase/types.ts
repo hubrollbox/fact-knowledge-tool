@@ -1050,6 +1050,45 @@ export type Database = {
         }
         Relationships: []
       }
+      fkt_global_admin_module_audit: {
+        Row: {
+          action: string
+          actor_user_id: string
+          created_at: string
+          id: string
+          module_slug: string
+          note: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_user_id: string
+          created_at?: string
+          id?: string
+          module_slug: string
+          note?: string | null
+          workspace_id: string
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string
+          created_at?: string
+          id?: string
+          module_slug?: string
+          note?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fkt_global_admin_module_audit_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fkt_global_admins: {
         Row: {
           created_at: string
@@ -2184,43 +2223,206 @@ export type Database = {
           },
         ]
       }
+      inspect_audit_submission_amendment_events: {
+        Row: {
+          actor_id: string
+          audit_id: string
+          created_at: string
+          id: string
+          inspect_organisation_id: string
+          new_submission_id: string
+          previous_submission_id: string
+          reason: string
+          transaction_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          audit_id: string
+          created_at?: string
+          id?: string
+          inspect_organisation_id: string
+          new_submission_id: string
+          previous_submission_id: string
+          reason: string
+          transaction_id?: number
+        }
+        Update: {
+          actor_id?: string
+          audit_id?: string
+          created_at?: string
+          id?: string
+          inspect_organisation_id?: string
+          new_submission_id?: string
+          previous_submission_id?: string
+          reason?: string
+          transaction_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_audit_submission_amendment_events_new_fk"
+            columns: [
+              "new_submission_id",
+              "audit_id",
+              "inspect_organisation_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_audit_submissions"
+            referencedColumns: ["id", "audit_id", "inspect_organisation_id"]
+          },
+          {
+            foreignKeyName: "inspect_audit_submission_amendment_events_previous_fk"
+            columns: [
+              "previous_submission_id",
+              "audit_id",
+              "inspect_organisation_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_audit_submissions"
+            referencedColumns: ["id", "audit_id", "inspect_organisation_id"]
+          },
+        ]
+      }
+      inspect_audit_submission_amendment_items: {
+        Row: {
+          amended_value: NonNullable<Json>
+          audit_id: string
+          created_at: string
+          created_by: string
+          criterion_id: string | null
+          evidence_id: string | null
+          id: string
+          inspect_organisation_id: string
+          item_kind: string
+          previous_value: NonNullable<Json>
+          reason: string
+          submission_id: string
+          template_version_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amended_value: NonNullable<Json>
+          audit_id: string
+          created_at?: string
+          created_by: string
+          criterion_id?: string | null
+          evidence_id?: string | null
+          id?: string
+          inspect_organisation_id: string
+          item_kind: string
+          previous_value?: NonNullable<Json>
+          reason: string
+          submission_id: string
+          template_version_id: string
+        }
+        Update: {
+          amended_value?: NonNullable<Json>
+          audit_id?: string
+          created_at?: string
+          created_by?: string
+          criterion_id?: string | null
+          evidence_id?: string | null
+          id?: string
+          inspect_organisation_id?: string
+          item_kind?: string
+          previous_value?: NonNullable<Json>
+          reason?: string
+          submission_id?: string
+          template_version_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_audit_submission_amendment_items_audit_fk"
+            columns: [
+              "audit_id",
+              "inspect_organisation_id",
+              "template_version_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_audits"
+            referencedColumns: [
+              "id",
+              "inspect_organisation_id",
+              "template_version_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_audit_submission_amendment_items_criterion_fk"
+            columns: [
+              "criterion_id",
+              "template_version_id",
+              "inspect_organisation_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_audit_criteria"
+            referencedColumns: [
+              "id",
+              "template_version_id",
+              "inspect_organisation_id",
+            ]
+          },
+          {
+            foreignKeyName: "inspect_audit_submission_amendment_items_evidence_fk"
+            columns: ["evidence_id", "audit_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_audit_evidence"
+            referencedColumns: ["id", "audit_id", "inspect_organisation_id"]
+          },
+          {
+            foreignKeyName: "inspect_audit_submission_amendment_items_submission_fk"
+            columns: ["submission_id", "audit_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_audit_submissions"
+            referencedColumns: ["id", "audit_id", "inspect_organisation_id"]
+          },
+        ]
+      }
       inspect_audit_submissions: {
         Row: {
+          amendment_reason: string | null
           audit_id: string
           created_at: string
           establishment_id: string
           id: string
           inspect_organisation_id: string
+          previous_submission_id: string | null
           snapshot: NonNullable<Json>
           snapshot_hash: string
           snapshot_schema_version: number
+          submission_kind: string
           submission_number: number
           submitted_at: string
           submitted_by: string
         }
         ComputedFields: never
         Insert: {
+          amendment_reason?: string | null
           audit_id: string
           created_at?: string
           establishment_id: string
           id?: string
           inspect_organisation_id: string
+          previous_submission_id?: string | null
           snapshot: NonNullable<Json>
           snapshot_hash: string
           snapshot_schema_version?: number
+          submission_kind?: string
           submission_number?: number
           submitted_at?: string
           submitted_by: string
         }
         Update: {
+          amendment_reason?: string | null
           audit_id?: string
           created_at?: string
           establishment_id?: string
           id?: string
           inspect_organisation_id?: string
+          previous_submission_id?: string | null
           snapshot?: NonNullable<Json>
           snapshot_hash?: string
           snapshot_schema_version?: number
+          submission_kind?: string
           submission_number?: number
           submitted_at?: string
           submitted_by?: string
@@ -2236,6 +2438,17 @@ export type Database = {
               "inspect_organisation_id",
               "establishment_id",
             ]
+          },
+          {
+            foreignKeyName: "inspect_audit_submissions_previous_scope_fk"
+            columns: [
+              "previous_submission_id",
+              "audit_id",
+              "inspect_organisation_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "inspect_audit_submissions"
+            referencedColumns: ["id", "audit_id", "inspect_organisation_id"]
           },
         ]
       }
@@ -10082,6 +10295,760 @@ export type Database = {
           },
         ]
       }
+      perito_analysis_entries: {
+        Row: {
+          author_id: string
+          content: string
+          created_at: string
+          entry_type: string
+          id: string
+          limitations: string | null
+          observation_id: string
+          rationale: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string
+          content: string
+          created_at?: string
+          entry_type: string
+          id?: string
+          limitations?: string | null
+          observation_id: string
+          rationale?: string | null
+          workspace_id: string
+        }
+        Update: {
+          author_id?: string
+          content?: string
+          created_at?: string
+          entry_type?: string
+          id?: string
+          limitations?: string | null
+          observation_id?: string
+          rationale?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perito_analysis_entries_observation_workspace_fk"
+            columns: ["observation_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "perito_observations"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "perito_analysis_entries_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      perito_case_participants: {
+        Row: {
+          case_id: string
+          created_at: string
+          created_by: string
+          display_name: string
+          email: string | null
+          id: string
+          notes: string | null
+          organisation: string | null
+          participant_role: string
+          phone: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          case_id: string
+          created_at?: string
+          created_by: string
+          display_name: string
+          email?: string | null
+          id?: string
+          notes?: string | null
+          organisation?: string | null
+          participant_role: string
+          phone?: string | null
+          workspace_id: string
+        }
+        Update: {
+          case_id?: string
+          created_at?: string
+          created_by?: string
+          display_name?: string
+          email?: string | null
+          id?: string
+          notes?: string | null
+          organisation?: string | null
+          participant_role?: string
+          phone?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perito_case_participants_case_workspace_fk"
+            columns: ["case_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "perito_cases"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "perito_case_participants_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      perito_case_properties: {
+        Row: {
+          case_id: string
+          created_at: string
+          id: string
+          is_primary: boolean
+          property_id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          case_id: string
+          created_at?: string
+          id?: string
+          is_primary?: boolean
+          property_id: string
+          workspace_id: string
+        }
+        Update: {
+          case_id?: string
+          created_at?: string
+          id?: string
+          is_primary?: boolean
+          property_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perito_case_properties_case_workspace_fk"
+            columns: ["case_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "perito_cases"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "perito_case_properties_property_workspace_fk"
+            columns: ["property_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "perito_properties"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "perito_case_properties_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      perito_cases: {
+        Row: {
+          created_at: string
+          created_by: string
+          due_at: string | null
+          id: string
+          received_at: string | null
+          reference: string
+          scope: string | null
+          status: string
+          title: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          due_at?: string | null
+          id?: string
+          received_at?: string | null
+          reference: string
+          scope?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          due_at?: string | null
+          id?: string
+          received_at?: string | null
+          reference?: string
+          scope?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perito_cases_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      perito_evidence: {
+        Row: {
+          caption: string | null
+          captured_at: string | null
+          checksum_sha256: string | null
+          created_at: string
+          id: string
+          media_type: string
+          observation_id: string
+          storage_bucket: string
+          storage_path: string
+          uploaded_by: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          caption?: string | null
+          captured_at?: string | null
+          checksum_sha256?: string | null
+          created_at?: string
+          id?: string
+          media_type: string
+          observation_id: string
+          storage_bucket: string
+          storage_path: string
+          uploaded_by?: string
+          workspace_id: string
+        }
+        Update: {
+          caption?: string | null
+          captured_at?: string | null
+          checksum_sha256?: string | null
+          created_at?: string
+          id?: string
+          media_type?: string
+          observation_id?: string
+          storage_bucket?: string
+          storage_path?: string
+          uploaded_by?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perito_evidence_observation_workspace_fk"
+            columns: ["observation_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "perito_observations"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "perito_evidence_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      perito_inspection_areas: {
+        Row: {
+          area_type: string
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          inspection_id: string
+          name: string
+          parent_area_id: string | null
+          sort_order: number
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          area_type?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          inspection_id: string
+          name: string
+          parent_area_id?: string | null
+          sort_order?: number
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          area_type?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          inspection_id?: string
+          name?: string
+          parent_area_id?: string | null
+          sort_order?: number
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perito_inspection_areas_inspection_workspace_fk"
+            columns: ["inspection_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "perito_inspections"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "perito_inspection_areas_parent_same_inspection_fk"
+            columns: ["parent_area_id", "workspace_id", "inspection_id"]
+            isOneToOne: false
+            referencedRelation: "perito_inspection_areas"
+            referencedColumns: ["id", "workspace_id", "inspection_id"]
+          },
+          {
+            foreignKeyName: "perito_inspection_areas_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      perito_inspections: {
+        Row: {
+          case_id: string
+          created_at: string
+          created_by: string
+          id: string
+          lead_technician_id: string | null
+          limitations: string | null
+          methodology: string | null
+          performed_at: string | null
+          scheduled_at: string | null
+          status: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          case_id: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          lead_technician_id?: string | null
+          limitations?: string | null
+          methodology?: string | null
+          performed_at?: string | null
+          scheduled_at?: string | null
+          status?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          case_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          lead_technician_id?: string | null
+          limitations?: string | null
+          methodology?: string | null
+          performed_at?: string | null
+          scheduled_at?: string | null
+          status?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perito_inspections_case_workspace_fk"
+            columns: ["case_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "perito_cases"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "perito_inspections_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      perito_measurements: {
+        Row: {
+          created_at: string
+          id: string
+          instrument: string | null
+          measured_at: string
+          measured_value: number
+          method: string | null
+          metric: string
+          observation_id: string
+          recorded_by: string
+          unit: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          instrument?: string | null
+          measured_at?: string
+          measured_value: number
+          method?: string | null
+          metric: string
+          observation_id: string
+          recorded_by?: string
+          unit: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          instrument?: string | null
+          measured_at?: string
+          measured_value?: number
+          method?: string | null
+          metric?: string
+          observation_id?: string
+          recorded_by?: string
+          unit?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perito_measurements_observation_workspace_fk"
+            columns: ["observation_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "perito_observations"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "perito_measurements_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      perito_observations: {
+        Row: {
+          anomaly_type: string | null
+          area_id: string | null
+          created_at: string
+          created_by: string
+          description: string
+          id: string
+          inspection_id: string
+          observed_at: string
+          severity: string
+          title: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          anomaly_type?: string | null
+          area_id?: string | null
+          created_at?: string
+          created_by?: string
+          description: string
+          id?: string
+          inspection_id: string
+          observed_at?: string
+          severity?: string
+          title: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          anomaly_type?: string | null
+          area_id?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string
+          id?: string
+          inspection_id?: string
+          observed_at?: string
+          severity?: string
+          title?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perito_observations_area_same_inspection_fk"
+            columns: ["area_id", "workspace_id", "inspection_id"]
+            isOneToOne: false
+            referencedRelation: "perito_inspection_areas"
+            referencedColumns: ["id", "workspace_id", "inspection_id"]
+          },
+          {
+            foreignKeyName: "perito_observations_inspection_workspace_fk"
+            columns: ["inspection_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "perito_inspections"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "perito_observations_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      perito_properties: {
+        Row: {
+          address: string
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          locality: string | null
+          postal_code: string | null
+          property_type: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          locality?: string | null
+          postal_code?: string | null
+          property_type?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          locality?: string | null
+          postal_code?: string | null
+          property_type?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perito_properties_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      perito_record_amendments: {
+        Row: {
+          analysis_entry_id: string | null
+          change_type: string
+          content: string
+          created_at: string
+          created_by: string
+          id: string
+          measurement_id: string | null
+          observation_id: string | null
+          reason: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          analysis_entry_id?: string | null
+          change_type: string
+          content: string
+          created_at?: string
+          created_by: string
+          id?: string
+          measurement_id?: string | null
+          observation_id?: string | null
+          reason: string
+          workspace_id: string
+        }
+        Update: {
+          analysis_entry_id?: string | null
+          change_type?: string
+          content?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          measurement_id?: string | null
+          observation_id?: string | null
+          reason?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perito_record_amendments_analysis_fk"
+            columns: ["analysis_entry_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "perito_analysis_entries"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "perito_record_amendments_measurement_fk"
+            columns: ["measurement_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "perito_measurements"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "perito_record_amendments_observation_fk"
+            columns: ["observation_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "perito_observations"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "perito_record_amendments_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      perito_report_versions: {
+        Row: {
+          checksum_sha256: string | null
+          content_snapshot: NonNullable<Json>
+          created_at: string
+          created_by: string
+          id: string
+          issued_at: string | null
+          issued_by: string | null
+          report_id: string
+          status: string
+          storage_bucket: string | null
+          storage_path: string | null
+          template_version: string | null
+          version_number: number
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          checksum_sha256?: string | null
+          content_snapshot: NonNullable<Json>
+          created_at?: string
+          created_by?: string
+          id?: string
+          issued_at?: string | null
+          issued_by?: string | null
+          report_id: string
+          status?: string
+          storage_bucket?: string | null
+          storage_path?: string | null
+          template_version?: string | null
+          version_number: number
+          workspace_id: string
+        }
+        Update: {
+          checksum_sha256?: string | null
+          content_snapshot?: NonNullable<Json>
+          created_at?: string
+          created_by?: string
+          id?: string
+          issued_at?: string | null
+          issued_by?: string | null
+          report_id?: string
+          status?: string
+          storage_bucket?: string | null
+          storage_path?: string | null
+          template_version?: string | null
+          version_number?: number
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perito_report_versions_report_workspace_fk"
+            columns: ["report_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "perito_reports"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "perito_report_versions_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      perito_reports: {
+        Row: {
+          case_id: string
+          created_at: string
+          created_by: string
+          id: string
+          status: string
+          title: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          case_id: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          status?: string
+          title: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          case_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perito_reports_case_workspace_fk"
+            columns: ["case_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "perito_cases"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "perito_reports_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pilot_access_requests: {
         Row: {
           created_at: string
@@ -10646,6 +11613,10 @@ export type Database = {
               isSetofReturn: false
             }
           }
+      fkt_global_admin_activate_perito: {
+        Args: { _note?: string; _workspace_id: string }
+        Returns: undefined
+      }
       fkt_global_admin_add: {
         Args: { _email: string; _note?: string }
         Returns: string
@@ -10674,6 +11645,17 @@ export type Database = {
       fkt_global_admin_overview: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      fkt_global_admin_perito_workspaces: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          activated_at: string
+          activated_by_email: string
+          owner_email: string
+          perito_active: boolean
+          workspace_id: string
+          workspace_name: string
+        }[]
       }
       fkt_global_admin_remove: {
         Args: { _email: string; _note?: string }
@@ -10715,6 +11697,15 @@ export type Database = {
       get_processo_user_id: { Args: { _processo_id: string }; Returns: string }
       inspect_accept_access_invitation: {
         Args: { _token: string }
+        Returns: string
+      }
+      inspect_amend_audit_submission: {
+        Args: {
+          _audit_id: string
+          _expected_previous_submission_id: string
+          _items: Json
+          _reason: string
+        }
         Returns: string
       }
       inspect_approve_publish_haccp_version: {
@@ -10799,6 +11790,35 @@ export type Database = {
       inspect_generate_monitoring_tasks: {
         Args: { _establishment_id: string; _from: string; _through: string }
         Returns: number
+      }
+      inspect_get_audit_submission_chain_metadata: {
+        Args: { _audit_id: string }
+        Returns: {
+          amendment_reason: string
+          audit_id: string
+          audit_status: string
+          created_at: string
+          previous_submission_id: string
+          snapshot_schema_version: number
+          submission_id: string
+          submission_kind: string
+          submission_number: number
+          submitted_at: string
+          submitted_by: string
+        }[]
+      }
+      inspect_get_audit_submission_metadata: {
+        Args: { _audit_id: string }
+        Returns: {
+          audit_id: string
+          audit_status: string
+          created_at: string
+          snapshot_schema_version: number
+          submission_id: string
+          submission_number: number
+          submitted_at: string
+          submitted_by: string
+        }[]
       }
       inspect_get_lot_traceability: { Args: { _lot_id: string }; Returns: Json }
       inspect_has_active_access_grant: {
@@ -10952,6 +11972,144 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      perito_add_case_participant: {
+        Args: {
+          _case_id: string
+          _display_name: string
+          _email?: string
+          _notes?: string
+          _organisation?: string
+          _participant_role: string
+          _phone?: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      perito_create_analysis_entry: {
+        Args: {
+          _content: string
+          _entry_type: string
+          _limitations?: string
+          _observation_id: string
+          _rationale?: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      perito_create_case: {
+        Args: {
+          _due_at?: string
+          _received_at?: string
+          _reference: string
+          _scope?: string
+          _title: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      perito_create_case_property: {
+        Args: {
+          _address: string
+          _case_id: string
+          _description?: string
+          _locality?: string
+          _postal_code?: string
+          _property_type?: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      perito_create_inspection: {
+        Args: {
+          _case_id: string
+          _limitations?: string
+          _methodology?: string
+          _scheduled_at?: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      perito_create_inspection_area: {
+        Args: {
+          _area_type?: string
+          _description?: string
+          _inspection_id: string
+          _name: string
+          _parent_area_id?: string
+          _sort_order?: number
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      perito_create_measurement: {
+        Args: {
+          _instrument?: string
+          _measured_at?: string
+          _measured_value: number
+          _method?: string
+          _metric: string
+          _observation_id: string
+          _unit: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      perito_create_observation: {
+        Args: {
+          _anomaly_type?: string
+          _area_id?: string
+          _description: string
+          _inspection_id: string
+          _observed_at?: string
+          _severity?: string
+          _title: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      perito_create_property: {
+        Args: {
+          _address: string
+          _description?: string
+          _locality?: string
+          _postal_code?: string
+          _property_type?: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      perito_create_record_amendment: {
+        Args: {
+          _change_type: string
+          _content: string
+          _reason: string
+          _record_id: string
+          _record_type: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      perito_link_case_property: {
+        Args: {
+          _case_id: string
+          _is_primary?: boolean
+          _property_id: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
+      perito_register_evidence: {
+        Args: {
+          _caption?: string
+          _captured_at?: string
+          _checksum_sha256?: string
+          _media_type: string
+          _observation_id: string
+          _storage_path: string
+          _workspace_id: string
+        }
+        Returns: string
+      }
       publicar_obras_formulario: {
         Args: { p_formulario_id: string }
         Returns: {
@@ -11024,6 +12182,22 @@ export type Database = {
         }
         Returns: string
       }
+      works_create_budget_variation: {
+        Args: {
+          p_documento_versao_ids: string[]
+          p_entidade_proponente: string
+          p_justificacao: string
+          p_linhas: Json
+          p_modo_preco: string
+          p_obra_id: string
+          p_taxa_iva_predefinida_id: string
+          p_tipo: string
+          p_titulo: string
+          p_versao_contratual_base_id: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
       works_create_execution: {
         Args: {
           p_data_execucao: string
@@ -11087,6 +12261,18 @@ export type Database = {
         Args: { p_notification_id: string }
         Returns: string
       }
+      works_register_budget_variation: {
+        Args: {
+          p_documento_versao_ids: string[]
+          p_justificacao: string
+          p_obra_id: string
+          p_orcamento_id: string
+          p_versao_contratual_base_id: string
+          p_versao_orcamento_id: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
       works_save_budget_version: {
         Args: {
           p_entidade_proponente: string
@@ -11120,6 +12306,33 @@ export type Database = {
         Args: {
           p_medicao_id: string
           p_obra_id: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
+      works_update_execution_draft: {
+        Args: {
+          p_data_execucao: string
+          p_execucao_id: string
+          p_linhas: Json
+          p_obra_id: string
+          p_observacao: string
+          p_periodo_fim: string
+          p_periodo_inicio: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
+      works_update_measurement_draft: {
+        Args: {
+          p_data_medicao: string
+          p_linhas: Json
+          p_medicao_id: string
+          p_obra_id: string
+          p_observacao: string
+          p_periodo_fim: string
+          p_periodo_inicio: string
+          p_referencias: Json
           p_workspace_id: string
         }
         Returns: string
