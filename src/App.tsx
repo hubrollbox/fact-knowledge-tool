@@ -1,6 +1,8 @@
-import PedidosPiloto from "@/pages/gestao/PedidosPiloto";
-import DemoUsers from "@/pages/gestao/DemoUsers";
-import GlobalAdminConsole from "@/pages/admin/GlobalAdminConsole";
+import { lazy, Suspense } from "react";
+
+const PedidosPiloto = lazy(() => import("@/pages/gestao/PedidosPiloto"));
+const DemoUsers = lazy(() => import("@/pages/gestao/DemoUsers"));
+const GlobalAdminConsole = lazy(() => import("@/pages/admin/GlobalAdminConsole"));
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -9,81 +11,82 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
 import { AppLayout } from "@/components/layout/AppLayout";
 
-import LandingPage from "./pages/LandingPage";
-import PrecosUtilizacao from "./pages/PrecosUtilizacao";
-import Login from "./pages/Login";
-import RedefinirPalavraPasse from "./pages/RedefinirPalavraPasse";
-import CoreDashboard from "./pages/CoreDashboard";
-import ConfiguracaoInicial from "./pages/ConfiguracaoInicial";
-import NotFound from "./pages/NotFound";
-import AjudaSuporte from "./pages/AjudaSuporte";
-import BaseConhecimento from "./pages/BaseConhecimento";
+const LandingPage = lazy(() => import("./pages/LandingPage"));
+const PrecosUtilizacao = lazy(() => import("./pages/PrecosUtilizacao"));
+const Login = lazy(() => import("./pages/Login"));
+const RedefinirPalavraPasse = lazy(() => import("./pages/RedefinirPalavraPasse"));
+const CoreDashboard = lazy(() => import("./pages/CoreDashboard"));
+const ConfiguracaoInicial = lazy(() => import("./pages/ConfiguracaoInicial"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const AjudaSuporte = lazy(() => import("./pages/AjudaSuporte"));
+const BaseConhecimento = lazy(() => import("./pages/BaseConhecimento"));
 
-import DossiersList from "./pages/dossiers/DossiersList";
-import DossierNovo from "./pages/dossiers/DossierNovo";
-import DossierDetalhe from "./pages/dossiers/DossierDetalhe";
-import Cronologia from "./pages/dossiers/Cronologia";
+const DossiersList = lazy(() => import("./pages/dossiers/DossiersList"));
+const DossierNovo = lazy(() => import("./pages/dossiers/DossierNovo"));
+const DossierDetalhe = lazy(() => import("./pages/dossiers/DossierDetalhe"));
+const Cronologia = lazy(() => import("./pages/dossiers/Cronologia"));
 
-import Conhecimento from "./pages/conhecimento/Conhecimento";
-import DisciplinaDetalhe from "./pages/conhecimento/DisciplinaDetalhe";
+const Conhecimento = lazy(() => import("./pages/conhecimento/Conhecimento"));
+const DisciplinaDetalhe = lazy(() => import("./pages/conhecimento/DisciplinaDetalhe"));
 
-import Gestao from "./pages/gestao/Gestao";
-import Clientes from "./pages/gestao/Clientes";
-import Arquivo from "./pages/gestao/Arquivo";
-import Relatorios from "./pages/gestao/Relatorios";
-import Perfil from "./pages/gestao/Perfil";
-import Tesouraria from "./pages/gestao/Tesouraria";
+const Gestao = lazy(() => import("./pages/gestao/Gestao"));
+const Clientes = lazy(() => import("./pages/gestao/Clientes"));
+const Arquivo = lazy(() => import("./pages/gestao/Arquivo"));
+const Relatorios = lazy(() => import("./pages/gestao/Relatorios"));
+const Perfil = lazy(() => import("./pages/gestao/Perfil"));
+const Tesouraria = lazy(() => import("./pages/gestao/Tesouraria"));
 
-import Termos from "./pages/Termos";
-import Privacidade from "./pages/Privacidade";
-import Licenca from "./pages/Licenca";
-import Seguranca from "./pages/Seguranca";
-import Certificacoes from "./pages/Certificacoes";
-import Conformidade from "./pages/Conformidade";
-import Analytics from "./pages/Analytics";
-import ModulosHub from "./pages/modulos/ModulosHub";
-import ModuloDetalhe from "./pages/modulos/ModuloDetalhe";
+const Termos = lazy(() => import("./pages/Termos"));
+const Privacidade = lazy(() => import("./pages/Privacidade"));
+const Licenca = lazy(() => import("./pages/Licenca"));
+const Seguranca = lazy(() => import("./pages/Seguranca"));
+const Certificacoes = lazy(() => import("./pages/Certificacoes"));
+const Conformidade = lazy(() => import("./pages/Conformidade"));
+const Analytics = lazy(() => import("./pages/Analytics"));
+const ModulosHub = lazy(() => import("./pages/modulos/ModulosHub"));
+const ModuloDetalhe = lazy(() => import("./pages/modulos/ModuloDetalhe"));
 
-import { JuridicoDashboard } from "./modules/juridico/pages/JuridicoDashboard";
-import { ProcessoDetail } from "./modules/juridico/pages/ProcessoDetail";
-import { RelatorioFIRAC } from "./modules/juridico/pages/RelatorioFIRAC";
+const JuridicoDashboard = lazy(() => import("./modules/juridico/pages/JuridicoDashboard").then((module) => ({ default: module.JuridicoDashboard })));
+const ProcessoDetail = lazy(() => import("./modules/juridico/pages/ProcessoDetail").then((module) => ({ default: module.ProcessoDetail })));
+const RelatorioFIRAC = lazy(() => import("./modules/juridico/pages/RelatorioFIRAC").then((module) => ({ default: module.RelatorioFIRAC })));
 
-import { CanilDashboard } from "./modules/canil/pages/CanilDashboard";
-import { AnimalDetail } from "./modules/canil/pages/AnimalDetail";
-import { AgendaDiaria } from "./modules/canil/pages/AgendaDiaria";
-import { NovoAnimal } from "./modules/canil/pages/NovoAnimal";
-import { NovaReserva } from "./modules/canil/pages/NovaReserva";
+const CanilDashboard = lazy(() => import("./modules/canil/pages/CanilDashboard").then((module) => ({ default: module.CanilDashboard })));
+const AnimalDetail = lazy(() => import("./modules/canil/pages/AnimalDetail").then((module) => ({ default: module.AnimalDetail })));
+const AgendaDiaria = lazy(() => import("./modules/canil/pages/AgendaDiaria").then((module) => ({ default: module.AgendaDiaria })));
+const NovoAnimal = lazy(() => import("./modules/canil/pages/NovoAnimal").then((module) => ({ default: module.NovoAnimal })));
+const NovaReserva = lazy(() => import("./modules/canil/pages/NovaReserva").then((module) => ({ default: module.NovaReserva })));
 
-import { DevDashboard } from "./modules/dev/pages/DevDashboard";
-import { ProjectoDetail } from "./modules/dev/pages/ProjectoDetail";
-import { NovoProjecto } from "./modules/dev/pages/NovoProjecto";
-import { NovoADR } from "./modules/dev/pages/NovoADR";
+const DevDashboard = lazy(() => import("./modules/dev/pages/DevDashboard").then((module) => ({ default: module.DevDashboard })));
+const ProjectoDetail = lazy(() => import("./modules/dev/pages/ProjectoDetail").then((module) => ({ default: module.ProjectoDetail })));
+const NovoProjecto = lazy(() => import("./modules/dev/pages/NovoProjecto").then((module) => ({ default: module.NovoProjecto })));
+const NovoADR = lazy(() => import("./modules/dev/pages/NovoADR").then((module) => ({ default: module.NovoADR })));
 
-import { ObrasDashboard } from "./modules/obras/pages/ObrasDashboard";
-import { NovaObra } from "./modules/obras/pages/NovaObra";
-import { ObraDetail } from "./modules/obras/pages/ObraDetail";
-import { VisitaDetail } from "./modules/obras/pages/VisitaDetail";
-import { RelatorioVisita } from "./modules/obras/pages/RelatorioVisita";
-import { RelatorioDiario } from "./modules/obras/pages/RelatorioDiario";
-import { RelatorioOrcamento } from "./modules/obras/pages/RelatorioOrcamento";
-import { MeasurementReport } from "./modules/obras/measurements/MeasurementReport";
-import { ExecutionReport } from "./modules/obras/measurements/ExecutionReport";
-import { OcorrenciaDetail } from "./modules/obras/pages/OcorrenciaDetail";
-import { FilaAcoes } from "./modules/obras/pages/FilaAcoes";
-import InspectDashboard from "./modules/inspect/pages/InspectDashboard";
-import InspectAudits from "./modules/inspect/pages/InspectAudits";
-import InspectNonconformities from "./modules/inspect/pages/InspectNonconformities";
-import InspectEstablishmentSetup from "./modules/inspect/pages/InspectEstablishmentSetup";
-import InspectHaccpPlanEditor from "./modules/inspect/pages/InspectHaccpPlanEditor";
-import InspectMonitoring from "./modules/inspect/pages/InspectMonitoring";
-import InspectCleaning from "./modules/inspect/pages/InspectCleaning";
-import InspectTraceability from "./modules/inspect/pages/InspectTraceability";
-import InspectReceiving from "./modules/inspect/pages/InspectReceiving";
-import InspectLotTransformation from "./modules/inspect/pages/InspectLotTransformation";
-import { FormTemplatesPage, FormTemplatesListPage } from "./modules/obras/pages/FormTemplates";
-import { PeritoDashboard } from "./modules/perito/pages/PeritoDashboard";
-import { PeritoCaseDetail } from "./modules/perito/pages/PeritoCaseDetail";
-import { PeritoInspectionDetail } from "./modules/perito/pages/PeritoInspectionDetail";
+const ObrasDashboard = lazy(() => import("./modules/obras/pages/ObrasDashboard").then((module) => ({ default: module.ObrasDashboard })));
+const NovaObra = lazy(() => import("./modules/obras/pages/NovaObra").then((module) => ({ default: module.NovaObra })));
+const ObraDetail = lazy(() => import("./modules/obras/pages/ObraDetail").then((module) => ({ default: module.ObraDetail })));
+const VisitaDetail = lazy(() => import("./modules/obras/pages/VisitaDetail").then((module) => ({ default: module.VisitaDetail })));
+const RelatorioVisita = lazy(() => import("./modules/obras/pages/RelatorioVisita").then((module) => ({ default: module.RelatorioVisita })));
+const RelatorioDiario = lazy(() => import("./modules/obras/pages/RelatorioDiario").then((module) => ({ default: module.RelatorioDiario })));
+const RelatorioOrcamento = lazy(() => import("./modules/obras/pages/RelatorioOrcamento").then((module) => ({ default: module.RelatorioOrcamento })));
+const MeasurementReport = lazy(() => import("./modules/obras/measurements/MeasurementReport").then((module) => ({ default: module.MeasurementReport })));
+const ExecutionReport = lazy(() => import("./modules/obras/measurements/ExecutionReport").then((module) => ({ default: module.ExecutionReport })));
+const OcorrenciaDetail = lazy(() => import("./modules/obras/pages/OcorrenciaDetail").then((module) => ({ default: module.OcorrenciaDetail })));
+const FilaAcoes = lazy(() => import("./modules/obras/pages/FilaAcoes").then((module) => ({ default: module.FilaAcoes })));
+const InspectDashboard = lazy(() => import("./modules/inspect/pages/InspectDashboard"));
+const InspectAudits = lazy(() => import("./modules/inspect/pages/InspectAudits"));
+const InspectNonconformities = lazy(() => import("./modules/inspect/pages/InspectNonconformities"));
+const InspectEstablishmentSetup = lazy(() => import("./modules/inspect/pages/InspectEstablishmentSetup"));
+const InspectHaccpPlanEditor = lazy(() => import("./modules/inspect/pages/InspectHaccpPlanEditor"));
+const InspectMonitoring = lazy(() => import("./modules/inspect/pages/InspectMonitoring"));
+const InspectCleaning = lazy(() => import("./modules/inspect/pages/InspectCleaning"));
+const InspectTraceability = lazy(() => import("./modules/inspect/pages/InspectTraceability"));
+const InspectReceiving = lazy(() => import("./modules/inspect/pages/InspectReceiving"));
+const InspectLotTransformation = lazy(() => import("./modules/inspect/pages/InspectLotTransformation"));
+const FormTemplatesPage = lazy(() => import("./modules/obras/pages/FormTemplates").then((module) => ({ default: module.FormTemplatesPage })));
+const FormTemplatesListPage = lazy(() => import("./modules/obras/pages/FormTemplates").then((module) => ({ default: module.FormTemplatesListPage })));
+const PeritoDashboard = lazy(() => import("./modules/perito/pages/PeritoDashboard").then((module) => ({ default: module.PeritoDashboard })));
+const PeritoCaseDetail = lazy(() => import("./modules/perito/pages/PeritoCaseDetail").then((module) => ({ default: module.PeritoCaseDetail })));
+const PeritoInspectionDetail = lazy(() => import("./modules/perito/pages/PeritoInspectionDetail").then((module) => ({ default: module.PeritoInspectionDetail })));
 
 const queryClient = new QueryClient();
 
@@ -100,6 +103,7 @@ const App = () => (
       <BrowserRouter>
         <AuthProvider>
           <Sonner />
+          <Suspense fallback={<div role="status" aria-live="polite" className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">A carregar…</div>}>
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<Login />} />
@@ -175,6 +179,7 @@ const App = () => (
             <Route path="/conformidade" element={<Conformidade />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
