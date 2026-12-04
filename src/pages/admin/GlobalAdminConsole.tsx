@@ -13,13 +13,16 @@ type GlobalAdmin = { user_id: string; email: string; created_at: string; created
 type AuditEntry = { id: string; actor_email: string; action: string; target_email: string; note: string | null; created_at: string };
 type VatRate = { id: string; pais: string; regiao: string; codigo: string; designacao: string; taxa: number; vigente_desde: string; vigente_ate: string | null; activa: boolean; created_at: string };
 type VatRateAudit = { id: string; taxa_id: string; actor_user_id: string | null; actor_email: string; action: 'created' | 'activated' | 'deactivated'; previous_data: unknown; new_data: unknown; created_at: string };
-type PeritoWorkspace = { workspace_id: string; workspace_name: string | null; owner_email: string | null; perito_active: boolean; activated_at: string | null; activated_by_email: string | null };
+type AdminModuleSlug = 'juridico' | 'canil' | 'obras' | 'inspect' | 'perito';
+type AdminModuleWorkspace = { workspace_id: string; workspace_name: string | null; owner_email: string | null; module_active: boolean; activated_at: string | null; activated_by_email: string | null };
 
 export default function GlobalAdminConsole() {
   const { user, loading: authLoading, signOut } = useAuth();
   const qc = useQueryClient();
   const [email, setEmail] = useState('');
   const [note, setNote] = useState('');
+  const [adminModule, setAdminModule] = useState<AdminModuleSlug>('obras');
+  const [activationNote, setActivationNote] = useState('');
   const [vatPais, setVatPais] = useState('PT');
   const [vatRegiao, setVatRegiao] = useState('');
   const [vatCodigo, setVatCodigo] = useState('');
@@ -101,32 +104,37 @@ export default function GlobalAdminConsole() {
     },
   });
 
-  const peritoWorkspaces = useQuery({
-    queryKey: ['global-admin-perito-workspaces'],
+  const moduleWorkspaces = useQuery({
+    queryKey: ['global-admin-module-workspaces', adminModule],
     enabled: access.data === true,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('fkt_global_admin_perito_workspaces');
+      const { data, error } = await supabase.rpc('fkt_global_admin_module_workspaces', {
+        _module_slug: adminModule,
+      });
       if (error) throw error;
-      return (data ?? []) as PeritoWorkspace[];
+      return (data ?? []) as AdminModuleWorkspace[];
     },
   });
 
-  const activatePerito = useMutation({
+  const activateModule = useMutation({
     mutationFn: async (workspaceId: string) => {
-      const { error } = await supabase.rpc('fkt_global_admin_activate_perito', {
+      const { error } = await supabase.rpc('fkt_global_admin_activate_module', {
         _workspace_id: workspaceId,
-        _note: 'Activação pela Consola de Administração Global',
+        _module_slug: adminModule,
+        _note: activationNote.trim() || 'Activação manual pela Administração Global',
       });
       if (error) throw error;
     },
     onSuccess: async () => {
-      toast.success('FKT Perito activado no workspace.');
+      toast.success('Módulo activado no workspace.');
+      setActivationNote('');
       await Promise.all([
-        qc.invalidateQueries({ queryKey: ['global-admin-perito-workspaces'] }),
+        qc.invalidateQueries({ queryKey: ['global-admin-module-workspaces'] }),
         qc.invalidateQueries({ queryKey: ['global-admin-overview'] }),
+        qc.invalidateQueries({ queryKey: ['workspace-modules'] }),
       ]);
     },
-    onError: (error: Error) => toast.error(error.message || 'Não foi possível activar o FKT Perito.'),
+    onError: (error: Error) => toast.error(error.message || 'Não foi possível activar o módulo.'),
   });
 
   const refresh = async () => {
@@ -244,23 +252,39 @@ export default function GlobalAdminConsole() {
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle>Activação do FKT Perito</CardTitle></CardHeader>
-          <CardContent className="space-y-3">
-            <p className="text-sm text-muted-foreground">A activação é exclusiva do Administrador Global. Os proprietários e editores dos workspaces não podem activar este módulo por iniciativa própria.</p>
-            {peritoWorkspaces.isLoading ? <p className="text-sm text-muted-foreground">A carregar workspaces…</p> : peritoWorkspaces.error ? <p className="text-sm text-destructive">Não foi possível carregar o estado do FKT Perito.</p> : (peritoWorkspaces.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Não existem workspaces.</p> : (
+          <CardHeader><CardTitle>Activação manual de módulos</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground">Use esta área para demonstrações, pilotos e testes. A activação normal dos módulos pagos deverá ser automática após confirmação do pagamento. Cada activação manual fica registada.</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <label htmlFor="admin-module" className="text-sm font-medium">Módulo</label>
+                <select id="admin-module" value={adminModule} onChange={e => setAdminModule(e.target.value as AdminModuleSlug)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+                  <option value="obras">FKT Works</option>
+                  <option value="inspect">FKT Inspect</option>
+                  <option value="perito">FKT Perito</option>
+                  <option value="juridico">FKT Lex</option>
+                  <option value="canil">FKT Vet</option>
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label htmlFor="admin-module-note" className="text-sm font-medium">Motivo (opcional)</label>
+                <Input id="admin-module-note" maxLength={500} value={activationNote} onChange={e => setActivationNote(e.target.value)} placeholder="Demonstração, piloto ou teste" />
+              </div>
+            </div>
+            {moduleWorkspaces.isLoading ? <p className="text-sm text-muted-foreground">A carregar workspaces…</p> : moduleWorkspaces.error ? <p className="text-sm text-destructive">Não foi possível carregar os workspaces.</p> : (moduleWorkspaces.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Não existem workspaces.</p> : (
               <div className="divide-y rounded-md border">
-                {peritoWorkspaces.data?.map(workspace => (
+                {moduleWorkspaces.data?.map(workspace => (
                   <div key={workspace.workspace_id} className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <p className="font-medium">{workspace.workspace_name || 'Workspace sem nome'}</p>
                       <p className="text-xs text-muted-foreground">Responsável: {workspace.owner_email || 'Conta indisponível'}</p>
-                      <p className="text-xs text-muted-foreground">{workspace.perito_active ? `Activo desde ${new Date(workspace.activated_at!).toLocaleString('pt-PT')} · por ${workspace.activated_by_email || 'Administrador Global'}` : 'Ainda não activado'}</p>
+                      <p className="text-xs text-muted-foreground">{workspace.module_active ? `Activo desde ${workspace.activated_at ? new Date(workspace.activated_at).toLocaleString('pt-PT') : 'data indisponível'} · por ${workspace.activated_by_email || 'Administração Global'}` : 'Não activo'}</p>
                     </div>
-                    <Button size="sm" disabled={workspace.perito_active || activatePerito.isPending} onClick={() => {
-                      if (window.confirm(`Activar o FKT Perito no workspace "${workspace.workspace_name || workspace.workspace_id}"? Esta operação ficará registada no histórico administrativo.`)) {
-                        activatePerito.mutate(workspace.workspace_id);
+                    <Button size="sm" disabled={workspace.module_active || activateModule.isPending} onClick={() => {
+                      if (window.confirm(`Activar FKT ${adminModule} no workspace "${workspace.workspace_name || workspace.workspace_id}"? A operação ficará registada.`)) {
+                        activateModule.mutate(workspace.workspace_id);
                       }
-                    }}>{workspace.perito_active ? 'Já activo' : activatePerito.isPending ? 'A activar…' : 'Activar FKT Perito'}</Button>
+                    }}>{workspace.module_active ? 'Já activo' : activateModule.isPending ? 'A activar…' : 'Activar módulo'}</Button>
                   </div>
                 ))}
               </div>
