@@ -24,7 +24,7 @@ type FotoVisivel = {
 
 export function FotosGaleria({ visitaId, ocorrenciaId, canWrite }: Props) {
   const ref = useRef<HTMLInputElement>(null);
-  const { data: fotos, isLoading } = useFotos({ visitaId, ocorrenciaId });
+  const { data: fotos, isLoading, isOnline } = useFotos({ visitaId, ocorrenciaId });
   const upload = useUploadFoto();
   const { isAdmin } = useWorkspaceRole();
   const queryClient = useQueryClient();
@@ -108,8 +108,9 @@ export function FotosGaleria({ visitaId, ocorrenciaId, canWrite }: Props) {
       )}
       {uploadResumo && <p role="status" className="text-xs text-muted-foreground">{uploadResumo}</p>}
       {uploadErros.length > 0 && <div role="alert" className="rounded-md border border-destructive/40 p-2 text-xs text-destructive">Não foi possível guardar: {uploadErros.join(', ')}. Pode voltar a seleccionar estas fotografias para tentar novamente.</div>}
+      {!isOnline && <p className="text-xs text-muted-foreground">Sem ligação: as fotografias já submetidas não são apresentadas. As novas capturas pendentes continuam disponíveis neste dispositivo até serem enviadas.</p>}
       {isLoading ? <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /> : !fotos?.length ? (
-        <p className="text-sm text-muted-foreground">Ainda não há fotos.</p>
+        <p className="text-sm text-muted-foreground">{isOnline ? 'Ainda não há fotos.' : 'Não existem capturas pendentes neste dispositivo.'}</p>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
           {fotos.map((f) => (
