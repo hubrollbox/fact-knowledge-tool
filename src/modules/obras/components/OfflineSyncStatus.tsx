@@ -7,6 +7,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { resolverConflitoOffline, type WorksOfflineOperation } from '../offline/offlineStore';
 import { useObrasWorkspace } from '../hooks/useObrasWorkspace';
 import { useWorksOfflineQueue } from '../offline/useWorksOfflineQueue';
+import { useAuth } from '@/contexts/AuthContext';
+import { limparOperacoesOfflineDoWorkspace } from '../offline/offlineStore';
 
 const labels: Record<string, string> = {
   titulo: 'Título', descricao: 'Descrição', localizacao: 'Localização', tipo: 'Tipo',
@@ -23,11 +25,14 @@ function display(value: unknown) {
 
 export function OfflineSyncStatus() {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
   const workspaceId = useObrasWorkspace();
   const { operations, pendingCount, syncing, queueLoaded, storageError, sync, refresh } = useWorksOfflineQueue(workspaceId);
   const [online, setOnline] = useState(navigator.onLine);
   const [selected, setSelected] = useState<WorksOfflineOperation | null>(null);
   const [resolving, setResolving] = useState(false);
+  const [discarding, setDiscarding] = useState(false);
+  const [discardError, setDiscardError] = useState<string | null>(null);
 
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
@@ -78,6 +83,25 @@ export function OfflineSyncStatus() {
     }
   };
 
+  const discardPending = async () => {
+    if (!user?.id || !workspaceId || discarding || pendingCount === 0) return;
+    const confirmed = window.confirm(
+      `Vai eliminar definitivamente ${pendingCount} operação(ões) Works ainda não sincronizadas deste workspace, incluindo registos e fotografias. Esta acção não pode ser anulada. Confirma o descarte?`,
+    );
+    if (!confirmed) return;
+
+    setDiscarding(true);
+    setDiscardError(null);
+    try {
+      await limparOperacoesOfflineDoWorkspace(user.id, workspaceId);
+      await refresh();
+    } catch (error) {
+      setDiscardError(error instanceof Error ? error.message : 'Não foi possível descartar as operações pendentes.');
+    } finally {
+      setDiscarding(false);
+    }
+  };
+
   const changedFields = selected
     ? (selected.changedFields ?? Object.keys(selected.payload).filter((key) => !['id', 'workspace_id', 'created_at', 'updated_at'].includes(key)))
     : [];
@@ -123,9 +147,15 @@ export function OfflineSyncStatus() {
             {pendingCount > 0 && !storageError && <Button type="button" size="sm" variant="outline" disabled={!online || syncing || conflicts.length > 0} onClick={() => void sync()}>
               <CloudUpload className="mr-2 h-4 w-4" />{syncing ? 'A sincronizar…' : 'Sincronizar agora'}
             </Button>}
+            {pendingCount > 0 && !storageError && (!!failed || !online || conflicts.length > 0) && (
+              <Button type="button" size="sm" variant="destructive" disabled={discarding || syncing} onClick={() => void discardPending()}>
+                {discarding ? 'A descartar…' : 'Descartar pendentes'}
+              </Button>
+            )}
           </div>
         </AlertDescription>
       </Alert>}
+      {discardError && <p role="alert" className="text-sm text-destructive">{discardError}</p>}
 
       <Dialog open={!!selected} onOpenChange={(open) => !resolving && !open && setSelected(null)}>
         <DialogContent className="max-h-[90dvh] max-w-3xl overflow-y-auto">
