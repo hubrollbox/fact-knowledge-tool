@@ -117,6 +117,7 @@ export function useWorksOfflineQueue(workspaceId: string | null) {
   const [storageError, setStorageError] = useState<string | null>(null);
   const [queueLoaded, setQueueLoaded] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [queueBusy, setQueueBusy] = useState(false);
   const running = useRef(false);
 
   const refresh = useCallback(async () => {
@@ -137,6 +138,7 @@ export function useWorksOfflineQueue(workspaceId: string | null) {
     if (!user?.id || !workspaceId || !navigator.onLine || running.current) return;
     running.current = true;
     setSyncing(true);
+    setQueueBusy(true);
     let synchronized = false;
     try {
       const pending = await listarOperacoesOffline(user.id, workspaceId);
@@ -182,6 +184,7 @@ export function useWorksOfflineQueue(workspaceId: string | null) {
     } finally {
       running.current = false;
       setSyncing(false);
+      setQueueBusy(false);
       if (synchronized) {
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: ['obras_visitas'] }),
@@ -202,7 +205,7 @@ export function useWorksOfflineQueue(workspaceId: string | null) {
     // Share the same mutex as sync(): never delete an operation while its
     // remote request may still be in flight.
     running.current = true;
-    setSyncing(true);
+    setQueueBusy(true);
     try {
       const pending = await listarOperacoesOffline(user.id, workspaceId);
       if (pending.length === 0 || !confirm(pending)) return false;
@@ -215,7 +218,7 @@ export function useWorksOfflineQueue(workspaceId: string | null) {
       return true;
     } finally {
       running.current = false;
-      setSyncing(false);
+      setQueueBusy(false);
       await refresh();
     }
   }, [user?.id, workspaceId, refresh]);
@@ -237,5 +240,5 @@ export function useWorksOfflineQueue(workspaceId: string | null) {
     };
   }, [sync, refresh]);
 
-  return { operations, pendingCount: operations.length, syncing, queueLoaded, storageError, refresh, sync, discard };
+  return { operations, pendingCount: operations.length, syncing, queueBusy, queueLoaded, storageError, refresh, sync, discard };
 }
