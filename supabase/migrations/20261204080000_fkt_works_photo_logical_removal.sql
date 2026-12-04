@@ -132,9 +132,9 @@ RETURNS uuid
 LANGUAGE sql
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $fn$
   SELECT private.obras_remover_foto_privileged(p_foto_id, p_motivo);
-$$;
+$fn$;
 
 REVOKE ALL ON FUNCTION public.works_remove_photo(uuid, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.works_remove_photo(uuid, text) TO authenticated;
