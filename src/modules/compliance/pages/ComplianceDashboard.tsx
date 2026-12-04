@@ -49,12 +49,12 @@ const emptyTreatment: TreatmentForm = {
   transfer_safeguards: '', retention_period: '', security_measures: '',
   article_30_exception_claimed: false, article_30_exception_reason: '', status: 'draft' as const,
 };
-const splitList = (value: string) => value.split(/[;,\\n]/).map((part) => part.trim()).filter(Boolean);
+const splitList = (value: string) => value.split(/[;,\n]/).map((part) => part.trim()).filter(Boolean);
 const joinList = (value: string[] | null | undefined) => (value ?? []).join('; ');
 
 const csvCell = (value: unknown) => {
   const raw = value == null ? '' : Array.isArray(value) ? value.join(', ') : String(value);
-  const safe = /^[\\s\\u0000-\\u001F]*[=+@-]/.test(raw) ? `'${raw}` : raw;
+  const safe = /^[\s\u0000-\u001F]*[=+@-]/.test(raw) ? `'${raw}` : raw;
   return `"${safe.replace(/"/g, '""')}"`;
 };
 const exportTreatments = (items: Treatment[]) => {
