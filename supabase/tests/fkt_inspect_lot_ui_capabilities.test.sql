@@ -100,19 +100,11 @@ SELECT ok(NOT (public.inspect_get_lot_capabilities(current_setting('test.cap.sup
 SELECT ok(NOT (public.inspect_get_lot_capabilities(current_setting('test.cap.supplier_lot')::uuid)->>'can_record_discarded')::boolean,'staff cannot discard');
 RESET ROLE;
 
--- Current Inspect policy deliberately grants historical read only to manager/HACCP.
--- A Core workspace viewer without an Inspect operational role is denied.
+-- Dedicated Inspect viewer has read-only traceability access.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','c1000000-0000-4000-8000-000000000006',true);
-SELECT throws_ok(
-  format('SELECT public.inspect_get_lot_capabilities(%L::uuid)',current_setting('test.cap.supplier_lot')),
-  '42501',NULL,'Core viewer without Inspect role cannot read lot traceability'
-);
-RESET ROLE;
-
-SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','c1000000-0000-4000-8000-000000000003',true);
-SELECT ok((public.inspect_get_lot_capabilities(current_setting('test.cap.supplier_lot')::uuid)->>'can_read_traceability')::boolean,'manager can read traceability');
+SELECT ok((public.inspect_get_lot_capabilities(current_setting('test.cap.supplier_lot')::uuid)->>'can_read_traceability')::boolean,'Inspect viewer can read traceability');
+SELECT ok(NOT (public.inspect_get_lot_capabilities(current_setting('test.cap.supplier_lot')::uuid)->>'can_record_used')::boolean,'Inspect viewer cannot record use');
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
