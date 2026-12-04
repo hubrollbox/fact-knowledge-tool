@@ -51,20 +51,21 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data: previous, error: previousError } = await admin
-    .from("fkt_stripe_webhook_events").select("processing_status")
-    .eq("event_id", event.id).maybeSingle();
-  if (previousError) return response({ error: "Não foi possível verificar o evento." }, 500);
-  if (previous?.processing_status === "processed") return response({ received: true, duplicate: true });
-
-  const { error: eventError } = await admin.from("fkt_stripe_webhook_events").upsert({
-    event_id: event.id,
-    event_type: event.type,
-    processing_status: "processing",
-    last_error: null,
-    processed_at: null,
-  }, { onConflict: "event_id" });
-  if (eventError) return response({ error: "Não foi possível registar o evento." }, 500);
+  const { data: claimed, error: claimError } = await admin.rpc("fkt_stripe_claim_event", {
+    _event_id: event.id,
+    _event_type: event.type,
+  });
+  if (claimError) return response({ error: "Não foi possível registar o evento." }, 500);
+  if (claimed !== true) {
+    const { data: existing, error: existingError } = await admin
+      .from("fkt_stripe_webhook_events").select("processing_status")
+      .eq("event_id", event.id).maybeSingle();
+    if (existingError) return response({ error: "Não foi possível verificar o evento." }, 500);
+    if (existing?.processing_status === "processed") {
+      return response({ received: true, duplicate: true });
+    }
+    return response({ error: "Este evento já está a ser processado." }, 409);
+  }
 
   try {
     let subscription: Stripe.Subscription | null = null;
