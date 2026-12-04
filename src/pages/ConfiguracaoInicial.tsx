@@ -6,7 +6,6 @@ import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { modulos } from '@/data/modulos';
 import { ModuloSlug } from '@/types/modulos';
-import { ModuloIcon } from '@/components/modulos/ModuloIcon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -122,7 +121,7 @@ export default function ConfiguracaoInicial() {
             </div>
           )}
 
-          <Button type="submit" className="w-full" size="lg" disabled={!modulo || isCreatingWorkspace || isChanging || (workspace && !canWrite)}>
+          <Button type="submit" className="w-full" size="lg" disabled={!modulo || isCreatingWorkspace || isChanging || (workspace && (!canWrite || !moduloSlug))}>
             {(isCreatingWorkspace || isChanging) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {workspace ? 'Continuar' : 'Criar espaço gratuito'} <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
