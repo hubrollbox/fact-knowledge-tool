@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { criarOperacaoOffline, isFalhaDeLigacao, compararCamposOffline, combinarEdicaoOffline, selecionarFotosParaEviccao, prepararOperacaoParaManterLocal, filtrarFotosDisponiveisSemLigacao } from './offlineStore';
+import { criarOperacaoOffline, isFalhaDeLigacao, compararCamposOffline, combinarEdicaoOffline, prepararOperacaoParaManterLocal, filtrarFotosDisponiveisSemLigacao } from './offlineStore';
 
 describe('offlineStore', () => {
   it('cria operações pendentes com tentativas a zero e sem erro', () => {
