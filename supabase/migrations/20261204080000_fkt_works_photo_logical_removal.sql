@@ -5,7 +5,7 @@ BEGIN;
 
 ALTER TABLE public.obras_fotos
   ADD COLUMN removed_at timestamptz,
-  ADD COLUMN removed_by uuid REFERENCES auth.users(id) ON DELETE RESTRICT,
+  ADD COLUMN removed_by uuid,
   ADD COLUMN removal_reason text;
 
 ALTER TABLE public.obras_fotos
