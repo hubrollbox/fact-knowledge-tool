@@ -105,12 +105,29 @@ As ligações são múltiplas e tipadas, usando `compliance_control_evidence`, `
 - [ ] Aprovar formalmente a proposta inicial de PDF, JPEG e PNG até 10 MiB por ficheiro; validar no servidor a assinatura/MIME e confirmar que o limite é aplicado no bucket e no fluxo de upload.
 - [ ] Definir quota por workspace e número máximo de ficheiros.
 - [x] Relações múltiplas: usar as tabelas de ligação tipadas já previstas no modelo F0 (`compliance_control_evidence`, `compliance_assessment_evidence`, `compliance_action_evidence`); não usar associação polimórfica.
-- [ ] Política de retenção por classe documental, suspensão por litígio/obrigação, arquivo e eliminação verificável; bloqueia dados reais/piloto.
+- [ ] Política de retenção versionada por categoria documental e finalidade, com critério/prazo aprovado, evento inicial, responsável e data de aprovação; não fixar prazos universais.
+- [ ] Suspensão de eliminação (`legal_hold`) com motivo, actor, início e levantamento; revisão periódica com decisão e fundamento.
+- [ ] Definir arquivo, anonimização quando aplicável, eliminação física idempotente e ciclo de vida dos backups; bloqueia dados reais/piloto.
 - [ ] Processo confiável de checksum e inspecção. Não existe evidência de antimalware integrado nos fluxos existentes; não afirmar que existe.
 - [ ] Quem pode retirar evidências e em que estados; preservar eventos e referências históricas.
 - [ ] Regras de exportação e inclusão de ficheiros no dossiê F1c.
 
-## 8. Testes obrigatórios antes de piloto
+## 8. Contrato de retenção (sem prazos universais)
+
+O RGPD exige limitação da conservação ao período necessário e que o responsável informe o prazo ou, quando não seja possível, os critérios usados para o determinar (artigos 5.º, n.º 1, alínea e), e 13.º, n.º 2, alínea a)). O direito ao apagamento tem condições e excepções (artigo 17.º). Fonte oficial: https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=pt.
+
+O produto não deve impor um número de dias/anos comum a todas as evidências. Antes de dados reais/piloto, cada workspace tem de ter uma política aprovada por categoria documental e finalidade, com:
+- `retention_category` e `retention_policy_version_id` aplicados à evidência;
+- prazo ou critério de conservação documentado, fundamento e responsável pela aprovação;
+- `retention_trigger_type` e `retention_trigger_at` (evento/data que inicia a contagem); o vencimento só é calculado quando o evento existir e a regra for determinável;
+- estado de revisão e próxima data de revisão, quando aplicável;
+- suspensão (`legal_hold`) com motivo, actor, início e levantamento; enquanto activa, bloqueia eliminação automática;
+- decisão de destino: manter, arquivar, anonimizar quando tecnicamente e juridicamente aplicável, ou eliminar, com motivo, actor e timestamp;
+- regra de eliminação dos objectos e prazo/ciclo de expiração das cópias de backup.
+
+A política deve ser versionada e alterações não podem reescrever retroactivamente a política aplicada a evidências existentes sem evento e justificação. O MVP inicial limita-se a arquivo/indisponibilização lógica auditável. Não disponibilizar eliminação definitiva nem rotina automática até a política, as excepções e os backups estarem implementados e validados.
+
+## 9. Testes obrigatórios antes de piloto
 
 - Utilizador anónimo não lê nem escreve.
 - Membro de workspace A não lê, substitui, elimina nem regista objecto de workspace B.
@@ -125,7 +142,7 @@ As ligações são múltiplas e tipadas, usando `compliance_control_evidence`, `
 - Falha entre upload e registo é recuperável sem expor ficheiro órfão.
 - Eventos de retirada são append-only e preservam actor, motivo e timestamp.
 
-## 9. Fora de âmbito
+## 10. Fora de âmbito
 
 - Criar bucket ou tabela na Supabase remota.
 - Activar Compliance, selector, rota ou UI.
