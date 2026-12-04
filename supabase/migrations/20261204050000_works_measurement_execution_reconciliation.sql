@@ -221,8 +221,6 @@ BEGIN
     RAISE EXCEPTION 'A linhagem contratual não demonstra que as linhas representam o mesmo trabalho físico' USING ERRCODE = '23514';
   END IF;
 
-  quantidade_medida := quantidade_medida;
-  quantidade_executada := quantidade_executada;
   unidade := v_measurement_unit;
   RETURN NEXT;
 END;
