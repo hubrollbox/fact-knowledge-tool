@@ -1,0 +1,210 @@
+# FKT Compliance — dicionário físico F1
+
+**Estado:** proposta técnica para revisão; não é migração aprovada nem autorização de publicação.  
+**Base:** decisões F0 aprovadas em #433; modelo lógico `fkt-compliance-data-model.md`.  
+**Âmbito F1:** fundação relacional RGPD/Lei n.º 58/2019. Sem activação, UI, catálogo jurídico pré-carregado ou escrita na Supabase remota.
+
+## 1. Contratos que não podem ser violados
+
+- `workspace_id` é obrigatório em todas as tabelas operacionais privadas.
+- FKs compostas `(id, workspace_id)` ligam entidades privadas; IDs isolados não são autorização.
+- O catálogo normativo é global e não contém `workspace_id`.
+- RLS activa em todas as tabelas expostas. `authenticated` recebe apenas SELECT; nenhuma escrita directa nesta fase.
+- A escrita futura será feita por RPCs transaccionais com `SECURITY DEFINER`, `SET search_path = ''`, actor derivado de `auth.uid()`, papel Core, módulo activo e capacidade funcional verificados no servidor.
+- Wrappers públicos serão `SECURITY INVOKER`; execução revogada a `PUBLIC` e `anon`.
+- Histórico, revisões e eventos são append-only. Não permitir UPDATE/DELETE a utilizadores nem por RPC de edição corrente.
+- Compliance não é acrescentado à constraint de módulos nem ao selector nesta fase. O módulo permanece inactivo.
+- Não usar `core_tasks` como fonte de verdade de avaliações/acções.
+- Nenhuma tabela de evidências nem bucket é criada nesta primeira migração: o pipeline de ficheiros, caminhos, limites, MIME e policies carece de especificação própria F1b.
+
+## 2. Tipos e convenções
+
+- PK: `id uuid primary key default gen_random_uuid()`.
+- Datas de evento: `created_at timestamptz not null default clock_timestamp()`; actor: `created_by uuid not null references auth.users(id)`.
+- Identificadores globais de catálogo não são expostos para escrita por workspaces.
+- Texto livre é limitado por validação de comprimento na RPC; estados usam CHECK constraints.
+- Não guardar nomes, emails, moradas ou identificadores de titulares dos dados tratados. O inventário descreve categorias, não registos individuais.
+
+## 3. Tabelas operacionais privadas — proposta de colunas
+
+### `compliance_profiles` (1:1 por workspace)
+
+- `workspace_id uuid primary key references public.workspaces(id) on delete restrict`
+- `legal_name text not null`, `trading_name text null`
+- `country_code char(2) not null default 'PT'`
+- `tax_id text null` (identificador da pessoa colectiva/actividade, não obrigatório no F1)
+- `registered_address text null`
+- `contact_email text null`, `contact_phone text null`
+- `created_by uuid not null references auth.users(id)`, `created_at`, `updated_at`
+- CHECK de país ISO-3166-1 alpha-2 e limites de comprimento; unicidade de `workspace_id` já assegura 1:1.
+
+O perfil não guarda um papel RGPD global. O papel é definido por actividade.
+
+### `compliance_treatments`
+
+- `id uuid`, `workspace_id uuid not null`
+- `reference text not null`, `name text not null`, `description text null`
+- `organisation_role text not null`: `controller | joint_controller | processor`
+- `purposes text[] not null`
+- `data_subject_categories text[] not null`
+- `personal_data_categories text[] not null`
+- `recipient_categories text[] not null default '{}'`
+- `third_country_transfers boolean not null default false`
+- `transfer_destinations text[] not null default '{}'`
+- `transfer_safeguards text null`
+- `retention_period text null` (descrição documentada; não converter em prazo universal)
+- `security_measures text null`
+- `controller_details text null`, `joint_controller_details text null`, `representative_details text null`, `dpo_contact text null`
+- `article_30_exception_claimed boolean not null default false`
+- `article_30_exception_reason text null`
+- `status text not null default 'draft'`: `draft | active | archived`
+- `created_by uuid`, `created_at`, `updated_at`
+- UNIQUE `(id, workspace_id)`, UNIQUE `(workspace_id, reference)`.
+- CHECK: se `third_country_transfers=false`, destinos e garantias vazios/nulos; se excepção art. 30.º invocada, fundamento obrigatório. A RPC valida arrays não vazios para categorias essenciais e coerência de papel/campos.
+
+### `compliance_treatment_revisions`
+
+- `id uuid`, `workspace_id uuid not null`, `treatment_id uuid not null`
+- `revision_number integer not null check (revision_number > 0)`
+- `snapshot jsonb not null` (representação integral e validada dos campos da actividade, não dados pessoais individuais)
+- `change_reason text not null`
+- `created_by uuid not null`, `created_at timestamptz not null default clock_timestamp()`
+- UNIQUE `(treatment_id, revision_number)`, UNIQUE `(id, workspace_id)`
+- FK composta `(treatment_id, workspace_id)` → `compliance_treatments(id, workspace_id)`.
+- Sem UPDATE/DELETE; uma revisão é criada na mesma transacção que altera a actividade.
+
+### `compliance_controls`
+
+- `id uuid`, `workspace_id uuid not null`
+- `reference text not null`, `name text not null`, `description text null`
+- `control_type text not null`: `technical | organisational | contractual | physical | other`
+- `owner_member_id uuid null` (membership do mesmo workspace; validar por FK composta após confirmar chave única Core)
+- `status text not null default 'planned'`: `planned | implemented | not_operating | retired`
+- `created_by uuid`, `created_at`, `updated_at`
+- UNIQUE `(id, workspace_id)`, UNIQUE `(workspace_id, reference)`.
+
+### `compliance_treatment_controls`
+
+- `id uuid`, `workspace_id uuid not null`, `treatment_id uuid not null`, `control_id uuid not null`
+- `created_by uuid`, `created_at`
+- UNIQUE `(treatment_id, control_id)`; FK compostas para tratamento e controlo.
+
+### Catálogo normativo global
+
+#### `compliance_normative_sources`
+- `id uuid`, `jurisdiction text not null`, `instrument_type text not null`
+- `official_title text not null`, `official_identifier text null`, `official_url text not null`
+- `created_at`; sem escrita por clientes.
+
+#### `compliance_source_versions`
+- `id uuid`, `source_id uuid not null`, `version_label text not null`
+- `published_at date null`, `effective_from date null`, `effective_until date null`
+- `review_status text not null`: `draft | reviewed | retired`
+- `reviewed_by text null`, `reviewed_at timestamptz null`, `review_note text null`
+- UNIQUE `(source_id, version_label)`; CHECK coerência temporal e revisão completa quando reviewed.
+
+#### `compliance_obligations`
+- `id uuid`, `source_version_id uuid not null`, `article_reference text not null`
+- `source_excerpt text null`, `obligation_summary text not null`, `nature text not null`
+- `created_at`; FK para versão da fonte.
+
+#### `compliance_requirements`
+- `id uuid`, `obligation_id uuid not null`, `requirement_code text not null unique`
+- `requirement_kind text not null`: `legal_text | authority_guidance | professional_interpretation | internal_policy`
+- `created_at`.
+
+#### `compliance_requirement_versions`
+- `id uuid`, `requirement_id uuid not null`, `version_number integer not null`
+- `title text not null`, `requirement_text text not null`, `scope_note text null`
+- `status text not null`: `draft | reviewed | published | retired`
+- `reviewed_by text null`, `reviewed_at timestamptz null`, `created_at`
+- UNIQUE `(requirement_id, version_number)`; CHECK que published exige revisão identificada.
+- Clientes só consultam versões publicadas; a publicação é reservada ao Administrador Global após revisão profissional.
+
+### Relação, avaliação e acções
+
+#### `compliance_requirement_controls`
+- `id uuid`, `workspace_id uuid not null`, `requirement_version_id uuid not null`, `control_id uuid not null`
+- `applicability text not null default 'pending'`: `pending | applicable | not_applicable`
+- `applicability_reason text null`, `decided_by uuid null`, `decided_at timestamptz null`
+- UNIQUE `(id, workspace_id)`, UNIQUE `(workspace_id, requirement_version_id, control_id)`
+- FK composta para controlo; FK global para versão publicada verificada pela RPC.
+
+#### `compliance_assessments`
+- `id uuid`, `workspace_id uuid not null`, `requirement_control_id uuid not null`
+- `assessment_status text not null`: `not_assessed | not_verified | conformant | partially_conformant | non_conformant`
+- `assessment_reason text not null`, `scope_note text null`
+- `assessed_by uuid not null`, `assessed_at timestamptz not null`
+- `created_at`; FK composta para relação requisito–controlo.
+- Cada decisão é nova linha; não actualizar avaliações anteriores.
+
+#### `compliance_assessment_events`
+- `id uuid`, `workspace_id uuid not null`, `assessment_id uuid not null`
+- `event_type text not null`, `previous_state jsonb null`, `new_state jsonb not null`
+- `reason text not null`, `actor_id uuid not null`, `created_at`
+- FK composta; sem UPDATE/DELETE.
+
+#### `compliance_gaps`
+- `id uuid`, `workspace_id uuid not null`, `assessment_id uuid not null`
+- `description text not null`, `priority text not null`: `low | medium | high | critical`
+- `status text not null default 'open'`: `open | in_progress | resolved | accepted`
+- `created_by uuid`, `created_at`, `updated_at`; FK composta para avaliação.
+
+#### `compliance_actions`
+- `id uuid`, `workspace_id uuid not null`, `gap_id uuid not null`
+- `title text not null`, `description text null`, `responsible_member_id uuid null`
+- `due_at date null`, `status text not null default 'open'`: `open | in_progress | completed | cancelled`
+- `created_by uuid`, `created_at`, `updated_at`; FK composta para lacuna.
+
+#### `compliance_action_events`
+- `id uuid`, `workspace_id uuid not null`, `action_id uuid not null`
+- `event_type text not null`, `previous_state jsonb null`, `new_state jsonb not null`
+- `reason text not null`, `actor_id uuid not null`, `created_at`
+- FK composta; sem UPDATE/DELETE.
+
+## 4. Capacidade de avaliador
+
+A atribuição é independente do papel Core. Owner/admin/editor/viewer não são avaliadores por defeito.
+
+- `compliance_evaluator_assignments`: `id`, `workspace_id`, `member_id`, `granted_by`, `granted_at`, `revoked_at`, `revoked_by`, `reason`; uma única atribuição activa por membro/workspace.
+- `compliance_evaluator_events`: eventos append-only de concessão/revogação/utilização, com actor, membro, tipo, motivo e timestamp.
+- A FK para membership tem de ser composta por workspace; confirmar a constraint única em `workspace_members` antes de gerar DDL. Revogar atribuição antes de eliminar membership.
+- A operação de avaliação verifica membership actual, atribuição activa e workspace em cada chamada.
+
+## 5. Estados e regras de coerência
+
+- `not_applicable` exige fundamento e autor/data.
+- `applicable` exige fundamento e autor/data.
+- `conformant` não pode coexistir com aplicabilidade `pending` ou `not_applicable`.
+- `partially_conformant` e `non_conformant` exigem lacuna aberta ou justificação de resolução.
+- Ausência de evidência não produz `conformant`.
+- Revisões e eventos são criados na mesma transacção da alteração corrente.
+- `article_30_exception_claimed` não é inferido pelo número de trabalhadores.
+
+## 6. Itens deliberadamente fora desta migração
+
+1. Bucket e tabela `compliance_evidence`: especificação F1b de Storage e validação de ficheiros ainda por fechar.
+2. Exportações: snapshot/manifesto e checksum exigem contrato documental privado F1c.
+3. Activação global, selector, rota, UI e dados de demonstração.
+4. Catálogo jurídico publicado ou requisitos sem revisão profissional.
+5. Incidentes, direitos dos titulares, AIPD/DPIA, NIS2, DORA e AI Act como workflows.
+
+## 7. Portas antes do DDL
+
+- [ ] Confirmar chave única `workspace_members(id, workspace_id)` e contrato de remoção de membership.
+- [ ] Confirmar estrutura e grants do esquema `private` e helper `private.is_fkt_global_admin()`.
+- [ ] Definir política de retenção por categoria antes de dados reais/piloto; não assumir retenção ilimitada.
+- [ ] Fechar validação de arrays/campos Art. 30.º com profissional de privacidade.
+- [ ] Implementar testes pgTAP positivos/negativos para isolamento, viewer, membro sem atribuição, avaliador revogado, módulo inactivo e histórico imutável.
+- [ ] Executar apenas em CI/local; sem aplicação remota.
+
+## 8. Resultado da auditoria read-only — 04/12/2026
+
+Na Supabase única, foram confirmadas as colunas base:
+- `workspaces(id, user_id, modulo, created_at, updated_at, name)`;
+- `workspace_members(id, workspace_id, user_id, role, created_at, updated_at)`;
+- `workspace_modules(id, workspace_id, module_slug, is_active, activated_at, activated_by, created_at, updated_at)`.
+
+A consulta de grants confirma privilégios directos de `authenticated` em tabelas Core, mas não permite concluir a unicidade composta de `workspace_members` nem a política efectiva de remoção. Esses pontos ficam por verificar via constraints/triggers antes do DDL.
+
+Nenhuma escrita foi executada na Supabase remota.
