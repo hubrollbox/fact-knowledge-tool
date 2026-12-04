@@ -59,7 +59,12 @@ class InputError extends Error {}
 
 export function useMeasurementActions(workspaceId: string, obraId: string) {
   const qc = useQueryClient();
-  const refresh = () => qc.invalidateQueries({ queryKey: ['works-measurements', workspaceId, obraId] });
+  const refresh = async () => {
+    await Promise.all([
+      qc.invalidateQueries({ queryKey: ['works-measurements', workspaceId, obraId] }),
+      qc.invalidateQueries({ queryKey: ['works-reconciliation-summary', workspaceId, obraId] }),
+    ]);
+  };
   const onError = (error: unknown) => toast.error(error instanceof InputError ? error.message : formatDatabaseError(error));
   const create = useMutation({
     mutationFn: async (input: CreateInput) => {
