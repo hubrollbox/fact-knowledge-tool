@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -19,14 +21,29 @@ const stateLabels: Record<string, string> = {
   rejeitada: 'Rejeitada',
 };
 
-export function ReconciliationPanel({ data, workspaceId, obraId, canWrite }: {
+export function ReconciliationPanel({ data, workspaceId, obraId, canWrite, versionId }: {
   data: MeasurementData;
   workspaceId: string;
   obraId: string;
   canWrite: boolean;
+  versionId?: string;
 }) {
   const { user } = useAuth();
   const actions = useMeasurementActions(workspaceId, obraId);
+  const summaryQuery = useQuery({
+    queryKey: ['works-reconciliation-summary', workspaceId, obraId, versionId],
+    enabled: Boolean(workspaceId && obraId && versionId),
+    queryFn: async () => {
+      if (!versionId) return [];
+      const { data: summary, error } = await supabase.rpc('works_get_contract_line_reconciliation_summary', {
+        p_workspace_id: workspaceId,
+        p_obra_id: obraId,
+        p_versao_contratual_id: versionId,
+      });
+      if (error) throw error;
+      return summary ?? [];
+    },
+  });
   const [originId, setOriginId] = useState('none');
   const [noOverlap, setNoOverlap] = useState(false);
   const [measurementLineId, setMeasurementLineId] = useState('');
@@ -198,6 +215,30 @@ export function ReconciliationPanel({ data, workspaceId, obraId, canWrite }: {
 
     {profile === 'empreiteiro' && (!eligibleMeasurements.length || !eligibleExecutions.length) && <p className="text-sm text-muted-foreground">São necessárias linhas de medições aprovadas e execuções confirmadas para propor uma reconciliação.</p>}
     {profile === 'empreiteiro' && !data.documents.length && <p className="text-sm text-muted-foreground">Associe primeiro um documento de evidência à obra.</p>}
+
+    <section className="space-y-3">
+      <h3 className="text-sm font-semibold">Resumo físico reconciliado</h3>
+      {!versionId && <p className="text-sm text-muted-foreground">Seleccione uma versão contratual aprovada no controlo de desvios para consultar o total físico.</p>}
+      {summaryQuery.isLoading && <p className="text-sm text-muted-foreground">A calcular quantidades reconciliadas…</p>}
+      {summaryQuery.isError && <p className="text-sm text-destructive">Não foi possível calcular o resumo físico reconciliado.</p>}
+      {summaryQuery.data?.map(item => {
+        const line = data.contractLines.find(candidate => candidate.id === item.linha_orcamento_id);
+        return <article key={item.linha_orcamento_id} className="space-y-2 rounded-md border p-3">
+          <h4 className="text-sm font-semibold">{line?.referencia ? line.referencia + ' · ' : ''}{line?.descricao ?? 'Linha contratual'}</h4>
+          <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+            <div><dt className="text-xs text-muted-foreground">Medição aprovada</dt><dd>{quantityFormat(item.quantidade_medida)} {line?.unidade}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">Execução confirmada</dt><dd>{quantityFormat(item.quantidade_executada)} {line?.unidade}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">Sobreposição aprovada</dt><dd>{quantityFormat(item.quantidade_sobreposta)} {line?.unidade}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">Total físico</dt><dd className="font-semibold">{item.reconciliacao_completa && item.quantidade_fisica_total !== null ? quantityFormat(item.quantidade_fisica_total) + ' ' + (line?.unidade ?? '') : 'Por reconciliar'}</dd></div>
+          </dl>
+          {!item.reconciliacao_completa && <p className="text-xs text-destructive">
+            {item.pares_pendentes > 0 ? `${item.pares_pendentes} par(es) sem decisão aprovada. ` : ''}
+            {item.fontes_sem_linhagem > 0 ? `${item.fontes_sem_linhagem} fonte(s) sem linhagem contratual verificável. ` : ''}
+            O total físico não é calculado enquanto faltar validação.
+          </p>}
+        </article>;
+      })}
+    </section>
 
     <section className="space-y-3">
       <h3 className="text-sm font-semibold">Histórico de reconciliações</h3>
