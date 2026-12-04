@@ -100,6 +100,21 @@ describe('AuthContext logout', () => {
     expect(screen.getByTestId('status')).toHaveTextContent('brandadministration@gmail.com');
   });
 
+  it('blocks logout when the offline queue cannot be checked', async () => {
+    contarOperacoesPendentesDoUtilizador.mockRejectedValue(new Error('IndexedDB unavailable'));
+
+    render(<AuthProvider><AuthProbe /></AuthProvider>);
+    await screen.findByText('brandadministration@gmail.com');
+    fireEvent.click(screen.getByRole('button', { name: 'logout' }));
+
+    await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.objectContaining({
+      title: 'Logout bloqueado por segurança',
+    })));
+    expect(authState.signOut).not.toHaveBeenCalled();
+    expect(limparCacheOfflineDoUtilizador).not.toHaveBeenCalled();
+    expect(screen.getByTestId('status')).toHaveTextContent('brandadministration@gmail.com');
+  });
+
   it('clears persisted storage when the auth API returns an error', async () => {
     authState.signOut.mockResolvedValue({ error: new Error('network') });
 
@@ -125,7 +140,11 @@ describe('AuthContext logout', () => {
     } as never);
 
     await waitFor(() => {
+      expect(contarOperacoesPendentesDoUtilizador).toHaveBeenCalledWith('admin-id');
       expect(limparCacheOfflineDoUtilizador).toHaveBeenCalledWith('admin-id');
+      expect(toast).toHaveBeenCalledWith(expect.objectContaining({
+        title: 'Alterações offline preservadas',
+      }));
       expect(screen.getByTestId('status')).toHaveTextContent('second@example.test');
     });
   });
