@@ -827,6 +827,7 @@ BEGIN
 END;
 $function$;
 REVOKE ALL ON FUNCTION private.works_get_contract_line_reconciliation_summary(uuid,uuid,uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION private.works_get_contract_line_reconciliation_summary(uuid,uuid,uuid) TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.works_get_contract_line_reconciliation_summary(
   p_workspace_id uuid,p_obra_id uuid,p_versao_contratual_id uuid
