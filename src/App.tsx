@@ -87,6 +87,7 @@ const FormTemplatesListPage = lazy(() => import("./modules/obras/pages/FormTempl
 const PeritoDashboard = lazy(() => import("./modules/perito/pages/PeritoDashboard").then((module) => ({ default: module.PeritoDashboard })));
 const PeritoCaseDetail = lazy(() => import("./modules/perito/pages/PeritoCaseDetail").then((module) => ({ default: module.PeritoCaseDetail })));
 const PeritoInspectionDetail = lazy(() => import("./modules/perito/pages/PeritoInspectionDetail").then((module) => ({ default: module.PeritoInspectionDetail })));
+const ComplianceDashboard = lazy(() => import("./modules/compliance/pages/ComplianceDashboard"));
 
 const queryClient = new QueryClient();
 
@@ -138,6 +139,7 @@ const App = () => (
             <Route path="/canil/animal/:id" element={<ProtectedRoute module="canil"><AppLayout><AnimalDetail /></AppLayout></ProtectedRoute>} />
             <Route path="/canil/reserva/nova" element={<ProtectedRoute module="canil"><AppLayout><NovaReserva /></AppLayout></ProtectedRoute>} />
             <Route path="/perito" element={<ProtectedRoute module="perito"><AppLayout><PeritoDashboard /></AppLayout></ProtectedRoute>} />
+            <Route path="/compliance" element={<ProtectedRoute module="compliance"><AppLayout><ComplianceDashboard /></AppLayout></ProtectedRoute>} />
             <Route path="/perito/processo/:id" element={<ProtectedRoute module="perito"><AppLayout><PeritoCaseDetail /></AppLayout></ProtectedRoute>} />
             <Route path="/perito/processo/:id/vistoria/:inspectionId" element={<ProtectedRoute module="perito"><AppLayout><PeritoInspectionDetail /></AppLayout></ProtectedRoute>} />
             <Route path="/dev" element={<ProtectedRoute module="dev"><AppLayout><DevDashboard /></AppLayout></ProtectedRoute>} />

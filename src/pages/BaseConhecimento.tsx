@@ -29,7 +29,7 @@ const modules: { value: ModuleKey; label: string; description: string }[] = [
   { value: 'vet', label: 'FKT Vet', description: 'Âmbito previsto: fichas de animais e organização de registos relacionados com a actividade. Acesso ainda não aberto.' },
   { value: 'perito', label: 'FKT Perito', description: 'Âmbito previsto: processos, imóveis, vistorias, observações, evidências, medições e relatórios técnicos. Acesso ainda não aberto.' },
   { value: 'inspect', label: 'FKT Inspect', description: 'Âmbito previsto: segurança alimentar e HACCP, controlos, monitorização, rastreabilidade e acções correctivas. Acesso ainda não aberto.' },
-  { value: 'compliance', label: 'FKT Compliance', description: 'Âmbito inicial previsto: RGPD e Lei n.º 58/2019 para PME. Informação de âmbito apenas; acesso ainda não aberto.' },
+  { value: 'compliance', label: 'FKT Compliance', description: 'Registo inicial de actividades de tratamento, perfil organizacional e histórico de revisões. Acesso condicionado à activação e publicação da F1.' },
 ];
 
 const moduleName = (key: ModuleKey) => modules.find(item => item.value === key)?.label ?? key;
