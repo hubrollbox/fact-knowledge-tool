@@ -1,0 +1,86 @@
+-- FKT Compliance F1 treatment register: schema, RLS, grants and RPC contract.
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
+SET search_path TO extensions, public;
+
+BEGIN;
+SELECT plan(12);
+
+SELECT has_table('public', 'compliance_profiles', 'organisation profile table exists');
+SELECT has_table('public', 'compliance_treatments', 'treatment register table exists');
+SELECT has_table('public', 'compliance_treatment_revisions', 'immutable revision table exists');
+
+SELECT ok(
+  (SELECT relrowsecurity FROM pg_class WHERE oid='public.compliance_profiles'::regclass)
+  AND (SELECT relrowsecurity FROM pg_class WHERE oid='public.compliance_treatments'::regclass)
+  AND (SELECT relrowsecurity FROM pg_class WHERE oid='public.compliance_treatment_revisions'::regclass),
+  'RLS is enabled on all F1 operational tables'
+);
+
+SELECT ok(
+  has_table_privilege('authenticated','public.compliance_treatments','SELECT')
+  AND NOT has_table_privilege('authenticated','public.compliance_treatments','INSERT')
+  AND NOT has_table_privilege('authenticated','public.compliance_treatments','UPDATE')
+  AND NOT has_table_privilege('authenticated','public.compliance_treatments','DELETE'),
+  'Authenticated users have read-only table privileges'
+);
+
+SELECT ok(
+  NOT has_table_privilege('anon','public.compliance_treatments','SELECT')
+  AND NOT has_table_privilege('anon','public.compliance_treatments','INSERT'),
+  'Anonymous users have no treatment table privileges'
+);
+
+SELECT ok(
+  to_regprocedure('public.compliance_save_treatment(uuid,uuid,text,text,text,text,text[],text[],text[],text[],boolean,text[],text,text,text,boolean,text,text,text)') IS NOT NULL,
+  'Treatment save RPC exists with explicit typed arguments'
+);
+
+SELECT ok(
+  NOT (SELECT prosecdef FROM pg_proc WHERE oid='public.compliance_save_treatment(uuid,uuid,text,text,text,text,text[],text[],text[],text[],boolean,text[],text,text,text,boolean,text,text,text)'::regprocedure)
+  AND (SELECT prosecdef FROM pg_proc WHERE oid='private.compliance_save_treatment(uuid,uuid,text,text,text,text,text[],text[],text[],text[],boolean,text[],text,text,text,boolean,text,text,text)'::regprocedure),
+  'Public wrapper is SECURITY INVOKER and private operation is SECURITY DEFINER'
+);
+
+SELECT ok(
+  has_function_privilege('authenticated','public.compliance_save_treatment(uuid,uuid,text,text,text,text,text[],text[],text[],text[],boolean,text[],text,text,text,boolean,text,text,text)','EXECUTE')
+  AND NOT has_function_privilege('anon','public.compliance_save_treatment(uuid,uuid,text,text,text,text,text[],text[],text[],text[],boolean,text[],text,text,text,boolean,text,text,text)','EXECUTE'),
+  'Only authenticated users can invoke the guarded RPC'
+);
+
+SELECT ok(
+  NOT has_table_privilege('authenticated','public.compliance_treatment_revisions','UPDATE')
+  AND NOT has_table_privilege('authenticated','public.compliance_treatment_revisions','DELETE'),
+  'Treatment revisions cannot be directly changed or deleted'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid='public.compliance_treatments'::regclass
+      AND conname='compliance_treatments_reference_unique'
+  ),
+  'Treatment reference is unique inside each workspace'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid='public.compliance_treatment_revisions'::regclass
+      AND contype='f'
+      AND pg_get_constraintdef(oid) ILIKE '%treatment_id, workspace_id%'
+  ),
+  'Revision references its treatment and workspace together'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid='public.workspace_modules'::regclass
+      AND conname='workspace_modules_slug_check'
+      AND pg_get_constraintdef(oid) ILIKE '%compliance%'
+  ),
+  'F1 does not activate or enable the Compliance module'
+);
+
+SELECT * FROM finish();
+ROLLBACK;
