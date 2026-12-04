@@ -95,7 +95,7 @@ export function ReconciliationPanel({ data, workspaceId, obraId, canWrite, versi
   const create = async () => {
     const parsed = Number(quantity.trim().replace(',', '.'));
     if (!measurementLineId || !executionLineId || !justification.trim() || !documentVersionId) return;
-    if (!noOverlap && (!Number.isFinite(parsed) || parsed === 0 || (!selectedOrigin && parsed <= 0))) return;
+    if (!noOverlap && (!Number.isFinite(parsed) || parsed === 0 || (!selectedOrigin && parsed <= 0) || (selectedOrigin?.tipo_registo === 'sem_sobreposicao' && parsed < 0))) return;
     try {
       if (noOverlap) {
         await actions.createNoOverlapReconciliation.mutateAsync({
@@ -188,7 +188,7 @@ export function ReconciliationPanel({ data, workspaceId, obraId, canWrite, versi
       <div className="grid gap-3 sm:grid-cols-2">
         {!noOverlap && <div className="space-y-2">
           <Label htmlFor="reconciliation-quantity">{selectedOrigin ? 'Ajuste de quantidade (+ / −)' : 'Quantidade sobreposta'}</Label>
-          <Input id="reconciliation-quantity" inputMode="decimal" type="text" value={quantity} onChange={event => setQuantity(event.target.value)} placeholder={selectedOrigin ? '-0,5' : '0,5'} />
+          <Input id="reconciliation-quantity" inputMode="decimal" type="text" value={quantity} onChange={event => setQuantity(event.target.value)} placeholder={selectedOrigin?.tipo_registo === 'sem_sobreposicao' ? '+0,5' : selectedOrigin ? '-0,5' : '0,5'} />
         </div>}
         <div className="space-y-2">
           <Label htmlFor="reconciliation-document">Documento de evidência</Label>
