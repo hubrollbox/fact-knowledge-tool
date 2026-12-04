@@ -137,6 +137,17 @@ A política funcional acima está aprovada. Permanecem decisões técnicas e ope
 - procedimento e prazo de resposta a pedidos de remoção por parte do titular/cliente;
 - duração máxima das URLs assinadas.
 
-## 7. Limites
+## 7. Cache local e limite de revogação
+
+O FKT Works mantém actualmente cópias locais de fotografias em IndexedDB para consulta offline. Um dispositivo que esteja totalmente desligado da rede não consegue receber uma remoção lógica efectuada noutro dispositivo.
+
+A primeira implementação deve:
+- purgar a cópia local quando uma consulta online bem-sucedida confirmar que a fotografia já não está activa;
+- limpar os dados locais do utilizador no logout, conforme a PR #476, sujeita a teste manual em browser;
+- não apresentar a revogação como instantânea em dispositivos offline.
+
+**Limite residual:** até voltar a sincronizar ou terminar sessão com limpeza local bem-sucedida, uma cópia previamente descarregada pode continuar acessível nesse dispositivo. A revogação imediata exigiria desactivar a cache offline de fotografias ou adoptar um mecanismo criptográfico de chaves revogáveis; nenhuma destas opções está aprovada nesta fase.
+
+## 8. Limites
 
 Este documento regista uma decisão de produto e propõe um desenho técnico. Não é uma opinião jurídica, não declara conformidade GDPR e não substitui a validação de segurança. Não foram aplicadas alterações à base de dados, policies, Storage, produção ou utilizadores.
