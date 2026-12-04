@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { revalidarAcessoWorksWorkspace } from './offlineAuthorization';
 import {
   actualizarOperacaoOffline,
   compararCamposOffline,
@@ -115,10 +116,13 @@ export function useWorksOfflineQueue(workspaceId: string | null) {
   const queryClient = useQueryClient();
   const [operations, setOperations] = useState<WorksOfflineOperation[]>([]);
   const [storageError, setStorageError] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
   const [queueLoaded, setQueueLoaded] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [queueBusy, setQueueBusy] = useState(false);
   const running = useRef(false);
+  const activeWorkspaceId = useRef(workspaceId);
+  activeWorkspaceId.current = workspaceId;
 
   const refresh = useCallback(async () => {
     if (!user?.id || !workspaceId) { setOperations([]); setQueueLoaded(false); setStorageError(null); return; }
@@ -141,8 +145,11 @@ export function useWorksOfflineQueue(workspaceId: string | null) {
     setQueueBusy(true);
     let synchronized = false;
     try {
+      await revalidarAcessoWorksWorkspace(supabase, user.id, workspaceId, () => navigator.onLine);
+      setSyncError(null);
       const pending = await listarOperacoesOffline(user.id, workspaceId);
       for (const operation of pending) {
+        if (activeWorkspaceId.current !== workspaceId) break;
         if (operation.userId !== user.id || operation.workspaceId !== workspaceId) continue;
         try {
           if (operation.entity === 'visita' || operation.entity === 'ocorrencia') {
@@ -157,6 +164,7 @@ export function useWorksOfflineQueue(workspaceId: string | null) {
           }
           await removerOperacaoOffline(operation.id);
           synchronized = true;
+          if (activeWorkspaceId.current !== workspaceId) break;
         } catch (error) {
           let conflictRemote: Record<string, unknown> | null = null;
           const isRecordConflict = error instanceof Error && (
@@ -181,6 +189,8 @@ export function useWorksOfflineQueue(workspaceId: string | null) {
           break;
         }
       }
+    } catch (error) {
+      setSyncError(error instanceof Error ? error.message : 'Não foi possível validar o acesso antes da sincronização.');
     } finally {
       running.current = false;
       setSyncing(false);
@@ -240,5 +250,5 @@ export function useWorksOfflineQueue(workspaceId: string | null) {
     };
   }, [sync, refresh]);
 
-  return { operations, pendingCount: operations.length, syncing, queueBusy, queueLoaded, storageError, refresh, sync, discard };
+  return { operations, pendingCount: operations.length, syncing, queueBusy, queueLoaded, storageError, syncError, refresh, sync, discard };
 }
