@@ -1,0 +1,91 @@
+# FKT — reconciliação do ledger Supabase (auditoria de 04-12-2026)
+
+**Project ref:** `gllrqrqonwuacjxbtgnp`  
+**Fontes:** `supabase/migrations/` em `main`; histórico devolvido por `supabase_migrations.list_migrations`; consultas SQL exclusivamente de leitura ao catálogo e a objectos funcionais.  
+**Estado:** reconciliação parcial; sem alterações remotas.
+
+## 1. Contagem actual
+
+| Indicador | Resultado |
+|---|---:|
+| Ficheiros locais em `main` | 241 |
+| Registos no histórico remoto | 235 |
+| Prefixos de versão com correspondência exacta | 132 |
+| Nomes lógicos coincidentes com versão diferente | 95 |
+| Ficheiros locais sem correspondência por versão ou nome | 14 |
+| Nomes remotos sem ficheiro com o mesmo prefixo ou nome | 5 |
+| Nomes lógicos repetidos no ledger remoto | 5 |
+
+Os grupos sobrepõem-se e não devem ser somados. Os números anteriores da auditoria de 03-12-2026 (231/227) ficaram desactualizados com a evolução de `main` e do histórico remoto.
+
+## 2. Correspondências prováveis — Works
+
+Os cinco ficheiros locais sem correspondência directa de nome têm nomes semelhantes a cinco registos remotos:
+
+| Ficheiro local | Registo remoto | Evidência funcional lida |
+|---|---|---|
+| `20261129225000_add_works_budget_create_rpc.sql` | `20261130191608 works_budget_create_rpc` | Funções `private/public.works_create_budget` e `private.works_calculate_budget_line` existem |
+| `20261130153000_add_works_budget_version_edit_rpc.sql` | `20261130191625 works_budget_version_edit_rpc` | Funções `private/public.works_save_budget_version` existem |
+| `20261130160000_add_works_budget_import_confirm_rpc.sql` | `20261130191641 works_budget_import_confirm_rpc` | Funções `private/public.works_confirm_budget_import` existem |
+| `20261130171000_add_works_budget_approval_notifications.sql` | `20261130191646 works_budget_approval_notifications` | Tabela `public.obras_orcamento_notificacoes` e funções de notificação existem |
+| `20261130172000_classify_works_budget_material_changes.sql` | `20261130191631 works_budget_materiality_classification` | Função `private.works_budget_change_is_material` existe |
+
+**Classificação:** correspondência funcional provável, não equivalência de conteúdo provada. A presença de funções/tabelas não demonstra que o SQL remoto seja byte-a-byte ou semanticamente igual ao ficheiro local. É necessário comparar `pg_get_functiondef`, definições de tabela, constraints, triggers, policies e grants antes de marcar como reconciliado.
+
+## 3. Ficheiros sem correspondência directa — verificação por objecto
+
+| Ficheiro local | Resultado da leitura remota | Classificação actual |
+|---|---|---|
+| `20260222000000_restore_initial_core_schema.sql` | Parte das tabelas legadas ainda existe, mas várias entidades centrais do ficheiro (`processos`, entre outras) não aparecem no esquema actual | Legado/supersessão provável; não aplicar. Requer decisão documental sobre obsolescência |
+| `20261202240000_allow_pdf_budget_import_confirmation.sql` | `private.works_confirm_budget_import` existe, mas a definição remota ainda rejeita `formato_origem <> 'xlsx'` e declara que PDF permanece arquivado para análise manual | **Pendente**; efeito PDF não está aplicado |
+| `20261203002400_seed_works_measurement_faq_drafts.sql` | As cinco perguntas desta migração não existem em `public.fkt_support_faq` | **Pendente** |
+| `20261203150000_correct_core_module_activation_faq.sql` | As respostas remotas para as duas perguntas de activação continuam diferentes do texto desta migração | **Pendente** |
+| `20261203160000_correct_works_detail_faq_tabs.sql` | A resposta remota sobre o detalhe de obra ainda não inclui os separadores Orçamentos e Medições e execução | **Pendente** |
+| `20261203170000_correct_perito_amendments_faq.sql` | A resposta remota sobre rectificações/adendas continua com texto anterior; registo continua em rascunho | **Pendente** |
+| `20261203171000_fkt_inspect_immutable_audit_pdf_reports.sql` | `public.inspect_reports` e as RPCs de relatório não existem | **Pendente** |
+| `20261204100000_fkt_inspect_atomic_nonconformity_source_creation.sql` | `public.inspect_create_nonconformity_from_source` não existe | **Pendente** |
+| `20261204100100_fkt_core_user_display_profiles.sql` | `public.user_profiles` não existe | **Pendente** |
+
+Os outros cinco ficheiros da lista de 14 são os cinco casos Works da secção 2 e têm correspondência funcional provável.
+
+## 4. Nomes repetidos no histórico remoto
+
+Existem cinco nomes lógicos com mais de uma versão remota:
+
+- `fkt_inspect_haccp_support_faq_refresh`
+- `fkt_lex_conclusion_lifecycle_faq`
+- `fkt_perito_report_lifecycle_rpcs`
+- `fkt_inspect_assignment_role_separation`
+- `retire_dev_support_public_content`
+
+Não assumir que são duplicados inofensivos. Para cada par, comparar o SQL disponível, o estado final dos objectos e se a segunda entrada foi uma correcção intencional ou reaplicação. Não apagar nem reparar entradas nesta fase.
+
+## 5. Estado das FAQs observado
+
+A tabela `public.fkt_support_faq` existe. A consulta de contagem devolveu:
+
+| Módulo | Total | Publicadas | Rascunhos |
+|---|---:|---:|---:|
+| Compliance | 5 | 5 | 0 |
+| Core | 35 | 33 | 2 |
+| Works | 55 | 43 | 12 |
+| Inspect | 19 | 8 | 11 |
+| Perito | 8 | 1 | 7 |
+| Vet | 18 | 3 | 15 |
+| Lex | 16 | 4 | 12 |
+| Dev | 12 | 0 | 12 |
+
+Esta contagem confirma que existem cinco FAQs Compliance publicadas na base remota. Não valida a exactidão jurídica ou funcional do seu conteúdo.
+
+## 6. Próximas verificações necessárias
+
+1. Comparar as definições remotas das cinco famílias Works com os ficheiros candidatos, incluindo grants, triggers, policies e constraints.
+2. Tratar os nove casos pendentes da secção 3; não executar os três DDLs ausentes até revisão, testes e autorização própria.
+3. Rever os cinco nomes duplicados no histórico remoto, sem `migration repair` automático.
+4. Identificar migrações remotas sem ficheiro local e recuperar a origem SQL a partir de histórico Git/artefactos de CI ou backups autorizados.
+5. Obter dump integral e seguro do esquema remoto e construir a matriz final por SQL, objectos, permissões e estado.
+6. Só depois de aprovação explícita decidir se é necessária reparação do ledger. `migration repair`, `db push` e `apply_migration` permanecem proibidos nesta auditoria.
+
+## 7. Decisão
+
+**O ledger ainda não está reconciliado.** A auditoria já distingue correspondências funcionais prováveis de migrações comprovadamente pendentes. Não aplicar migrações em produção, não alterar o histórico remoto e não avançar para DDL do Compliance F1 até concluir a matriz e obter autorização separada.
