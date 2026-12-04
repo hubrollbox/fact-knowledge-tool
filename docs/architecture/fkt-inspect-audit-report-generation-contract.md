@@ -1,6 +1,6 @@
 # FKT Inspect — contrato de geração de relatórios PDF
 
-**Estado:** implementação proposta na PR de relatórios PDF; migração e Edge Function ainda não aplicadas na Supabase remota. Não anunciar como funcionalidade disponível até integração, aplicação controlada da migração, publicação da função e ensaio autenticado.
+**Estado em 04/12/2026:** PR #446 integrada na main. CI, Supabase Database Tests e type-check da Edge Function passaram. A Edge Function `generate-inspect-audit-report` está ACTIVE (versão 1, JWT obrigatório) na Supabase única; a migração `20261203171000_fkt_inspect_immutable_audit_pdf_reports` ainda não consta do histórico remoto. Não anunciar como funcionalidade operacional até aplicação controlada da migração e ensaios autenticados.
 
 ## 1. Objectivo e unidade documental
 
@@ -104,9 +104,9 @@ Uma alteração de estrutura, conteúdo ou paginação que mude o artefacto exig
 
 ## 7. Sequência de publicação
 
-1. Integrar a PR depois de CI aprovado.
+1. PR #446 integrada na main; CI, Database Tests e type-check Deno passaram.
 2. Aplicar a migração à Supabase única, apenas com autorização explícita.
-3. Publicar `generate-inspect-audit-report`.
+3. A Edge Function já consta como ACTIVE, versão 1 e JWT obrigatório; confirmar correspondência do código publicado com a main antes de a considerar validada.
 4. Validar com contas reais owner/admin e auditor/reviewer atribuídos, incluindo utilizador sem atribuição.
 5. Confirmar download, hash, privacidade do bucket e isolamento entre organizações.
 6. Só depois marcar o PDF como funcionalidade disponível.
