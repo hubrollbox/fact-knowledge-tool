@@ -67,8 +67,8 @@ const exportTreatments = (items: Treatment[]) => {
     item.article_30_exception_claimed ? 'Sim' : 'Não', item.article_30_exception_reason,
     item.status, item.updated_at,
   ]);
-  const csv = [headers, ...rows].map((row) => row.map(csvCell).join(';')).join('\\r\\n');
-  const blob = new Blob(['\\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
+  const csv = [headers, ...rows].map((row) => row.map(csvCell).join(';')).join('\r\n');
+  const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
