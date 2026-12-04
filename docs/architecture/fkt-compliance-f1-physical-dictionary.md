@@ -192,7 +192,7 @@ A atribuição é independente do papel Core. Owner/admin/editor/viewer não sã
 ## 7. Portas antes do DDL
 
 - [ ] Confirmar chave única `workspace_members(id, workspace_id)` e contrato de remoção de membership.
-- [ ] Confirmar estrutura e grants do esquema `private` e helper `private.is_fkt_global_admin()`.
+- [x] Confirmar helpers `private.workspace_can_read(uuid)`, `private.workspace_can_write(uuid)` e `private.is_fkt_global_admin()`; os três são `SECURITY DEFINER`, executáveis por `authenticated` e não por `anon`.
 - [ ] Definir política de retenção por categoria antes de dados reais/piloto; não assumir retenção ilimitada.
 - [ ] Fechar validação de arrays/campos Art. 30.º com profissional de privacidade.
 - [ ] Implementar testes pgTAP positivos/negativos para isolamento, viewer, membro sem atribuição, avaliador revogado, módulo inactivo e histórico imutável.
