@@ -6,6 +6,8 @@ const OWNER_EMAIL = "demo.owner@fkt.test";
 const ALLOWED_ORIGINS = new Set([
   "https://fact-knowledge-tool.lovable.app",
   "https://v0-fact-knowledge-tool.vercel.app",
+  "https://fkt-fact-knowledge-tool-git-main-rollbox.vercel.app",
+  "https://fkt-fact-knowledge-tool-rollbox.vercel.app",
   "http://localhost:3000",
   "http://localhost:5173",
 ]);
