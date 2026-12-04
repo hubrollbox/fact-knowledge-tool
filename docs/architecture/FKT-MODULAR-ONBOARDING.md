@@ -10,17 +10,20 @@
 - A selecção/preferência de módulo não pode, por si só, conceder acesso a um módulo que não esteja activo.
 - Não existe aprovação manual como etapa normal de cada subscrição nem aprovação global da conta.
 
-### Estado técnico confirmado em main
+### Estado técnico confirmado em main — revisão de 04-12-2026
 
-A fundação actual não implementa ainda este modelo comercial completo:
+A implementação evoluiu desde o registo histórico abaixo:
 
-1. A RPC create_workspace_with_module cria o workspace e activa directamente obras; não cria um espaço Core sem módulo.
-2. A RPC select_workspace_module permite seleccionar módulos já activos e activar obras; os restantes módulos dependem de caminhos privilegiados.
-3. Existe uma função administrativa específica para activar Perito, mas não um mecanismo administrativo genérico para gerir activaçōes de todos os módulos.
-4. A pesquisa do código de main por Stripe, checkout, billing e pagamentos não identificou integração de pagamentos/subscrições ligada à activação modular.
-5. O modelo actual de ProtectedRoute exige workspace e módulo activo. A entrada gratuita no Core precisa, por isso, de ser representada explicitamente no percurso e na autorização, sem conceder acesso implícito a módulos pagos.
+1. A criação inicial do workspace Core gratuito está implementada; não exige subscrição nem activa automaticamente um módulo pago.
+2. A preferência de módulo não concede acesso. O acesso depende de existir uma activação válida em `workspace_modules`.
+3. Existe activação administrativa manual com registo de auditoria para demonstrações, pilotos e testes. Não substitui um pagamento.
+4. Existe código de checkout e webhook Stripe para módulos já previstos no mapa de preços, mas a presença do código não comprova configuração operacional em produção.
+5. O checkout/webhook ainda não inclui Compliance. A configuração de secrets, Price IDs e webhook em produção não está comprovada.
+6. No catálogo consultado, Works está activo mas limitado a convite; Inspect e Compliance permanecem desactivados. A presença de páginas ou código não significa que um módulo esteja pronto para utilização comercial.
+7. O percurso de configuração inicial cria o Core e recolhe o nome do workspace. Ainda não recolhe contexto profissional, tipo de organização, relação do utilizador com a organização ou autorizações específicas.
+8. O registo/login ainda não regista aceitação expressa e versionada dos Termos.
 
-**Consequência:** não simular pagamentos, não activar módulos pagos por simples selecção e não criar um fornecedor de pagamentos ou preços por suposição. A implementação deve reutilizar o fornecedor de pagamento que venha a ser escolhido/configurado e manter a activação administrativa excepcional auditável. Até existir confirmação de pagamento, o módulo pago permanece inactivo; o Core continua acessível.
+**Regra de implementação da versão 1:** manter o Core gratuito e utilizável; disponibilizar apenas módulos que tenham implementação funcional, autorização server-side, documentação e condições comerciais efectivamente operacionais. A activação paga depende de confirmação fiável do pagamento. A activação administrativa excepcional exige actor, workspace, módulo, motivo e data. Não activar Compliance nem Inspect apenas para fazer o catálogo parecer completo.
 
 ---
 ## Estado actual confirmado em main — 04-12-2026
