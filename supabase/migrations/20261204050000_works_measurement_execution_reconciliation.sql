@@ -672,7 +672,7 @@ BEGIN
 
   RETURN QUERY
   WITH RECURSIVE measurement_sources AS (
-    SELECT 'medicao'::text AS source_kind,ml.id AS source_line_id,
+    SELECT 'medicao'::text AS source_kind,ml.id AS source_record_id,ml.linha_orcamento_id AS source_contract_line_id,
       m.versao_contratual_id AS source_version_id,ml.quantidade_periodo AS quantity,
       ml.unidade_snapshot AS unit
     FROM public.obras_medicoes_linhas ml
@@ -682,7 +682,7 @@ BEGIN
       AND m.orcamento_id=v_orcamento_id AND m.estado='aprovada'
   ),
   execution_sources AS (
-    SELECT 'execucao'::text AS source_kind,el.id AS source_line_id,
+    SELECT 'execucao'::text AS source_kind,el.id AS source_record_id,el.linha_orcamento_id AS source_contract_line_id,
       e.versao_contratual_id AS source_version_id,el.quantidade_reportada AS quantity,
       el.unidade_snapshot AS unit
     FROM public.obras_execucoes_linhas el
@@ -692,18 +692,18 @@ BEGIN
       AND e.orcamento_id=v_orcamento_id AND e.estado='confirmada'
   ),
   source_lines AS (
-    SELECT source_kind,source_line_id,source_version_id FROM measurement_sources
+    SELECT source_kind,source_contract_line_id,source_version_id FROM measurement_sources
     UNION
-    SELECT source_kind,source_line_id,source_version_id FROM execution_sources
+    SELECT source_kind,source_contract_line_id,source_version_id FROM execution_sources
   ),
-  lineage_map(source_kind,source_line_id,source_version_id,current_line_id,current_version_id) AS (
-    SELECT s.source_kind,s.source_line_id,s.source_version_id,s.source_line_id,s.source_version_id
+  lineage_map(source_kind,source_contract_line_id,source_version_id,current_contract_line_id,current_version_id) AS (
+    SELECT s.source_kind,s.source_contract_line_id,s.source_version_id,s.source_contract_line_id,s.source_version_id
     FROM source_lines s
     UNION
-    SELECT lm.source_kind,lm.source_line_id,lm.source_version_id,l.linha_destino_id,l.versao_destino_id
+    SELECT lm.source_kind,lm.source_contract_line_id,lm.source_version_id,l.linha_destino_id,l.versao_destino_id
     FROM lineage_map lm
     JOIN public.obras_orcamento_linhas_linhagem l
-      ON l.linha_origem_id=lm.current_line_id
+      ON l.linha_origem_id=lm.current_contract_line_id
      AND l.versao_origem_id=lm.current_version_id
      AND l.workspace_id=p_workspace_id AND l.obra_id=p_obra_id
     WHERE l.linha_destino_id IS NOT NULL
@@ -717,20 +717,20 @@ BEGIN
       AND l.tipo_linha='quantidade'
   ),
   mapped_measurements AS (
-    SELECT ms.source_line_id,lm.current_line_id AS target_line_id,ms.quantity,ms.unit
+    SELECT ms.source_record_id,lm.current_contract_line_id AS target_line_id,ms.quantity,ms.unit
     FROM measurement_sources ms
     JOIN lineage_map lm
       ON lm.source_kind='medicao'
-     AND lm.source_line_id=ms.source_line_id
+     AND lm.source_contract_line_id=ms.source_contract_line_id
      AND lm.source_version_id=ms.source_version_id
      AND lm.current_version_id=p_versao_contratual_id
   ),
   mapped_executions AS (
-    SELECT es.source_line_id,lm.current_line_id AS target_line_id,es.quantity,es.unit
+    SELECT es.source_record_id,lm.current_contract_line_id AS target_line_id,es.quantity,es.unit
     FROM execution_sources es
     JOIN lineage_map lm
       ON lm.source_kind='execucao'
-     AND lm.source_line_id=es.source_line_id
+     AND lm.source_contract_line_id=es.source_contract_line_id
      AND lm.source_version_id=es.source_version_id
      AND lm.current_version_id=p_versao_contratual_id
   ),
@@ -743,8 +743,8 @@ BEGIN
     FROM mapped_executions GROUP BY target_line_id
   ),
   candidate_pairs AS (
-    SELECT m.target_line_id,m.source_line_id AS medicao_linha_id,
-      e.source_line_id AS execucao_linha_id
+    SELECT m.target_line_id,m.source_record_id AS medicao_linha_id,
+      e.source_record_id AS execucao_linha_id
     FROM mapped_measurements m
     JOIN mapped_executions e ON e.target_line_id=m.target_line_id
   ),
@@ -793,7 +793,7 @@ BEGIN
       AND NOT EXISTS (
         SELECT 1 FROM lineage_map lm
         WHERE lm.source_kind=s.source_kind
-          AND lm.source_line_id=s.source_line_id
+          AND lm.source_contract_line_id=s.source_contract_line_id
           AND lm.source_version_id=s.source_version_id
           AND lm.current_version_id=p_versao_contratual_id
       )
