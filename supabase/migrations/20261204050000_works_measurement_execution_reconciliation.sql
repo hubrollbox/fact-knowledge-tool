@@ -323,6 +323,7 @@ DECLARE
   v_execution_reserved numeric;
   v_measurement_approved numeric;
   v_execution_approved numeric;
+  v_origin_net numeric;
 BEGIN
   IF v_actor IS NULL OR NOT private.obras_can_write(p_workspace_id) THEN
     RAISE EXCEPTION 'Autenticação e permissão de escrita na obra são obrigatórias' USING ERRCODE = '42501';
@@ -393,6 +394,19 @@ BEGIN
      AND (v_measurement_approved + v_row.quantidade_delta < 0
        OR v_execution_approved + v_row.quantidade_delta < 0) THEN
     RAISE EXCEPTION 'O ajuste negativo excede a sobreposição aprovada disponível' USING ERRCODE = '23514';
+  END IF;
+  IF v_row.tipo_registo = 'ajuste' AND v_row.quantidade_delta < 0 THEN
+    SELECT COALESCE(sum(r.quantidade_delta),0)
+      INTO v_origin_net
+    FROM public.obras_medicao_execucao_reconciliacoes r
+    WHERE (r.id=v_row.reconciliacao_origem_id OR r.reconciliacao_origem_id=v_row.reconciliacao_origem_id)
+      AND (
+        private.works_reconciliation_state(r.id)='aprovada'
+        OR (private.works_reconciliation_state(r.id)='submetida' AND r.quantidade_delta < 0)
+      );
+    IF v_origin_net + v_row.quantidade_delta < 0 THEN
+      RAISE EXCEPTION 'O ajuste negativo excede o saldo da sobreposição original' USING ERRCODE = '23514';
+    END IF;
   END IF;
 
   INSERT INTO public.obras_medicao_execucao_reconciliacao_eventos (
@@ -490,6 +504,19 @@ BEGIN
        OR v_measurement_total > v_measurement_qty
        OR v_execution_total > v_execution_qty THEN
       RAISE EXCEPTION 'A decisão excederia os limites quantitativos de uma das linhas' USING ERRCODE = '23514';
+    END IF;
+    IF v_row.tipo_registo = 'ajuste' AND v_row.quantidade_delta < 0 THEN
+      SELECT COALESCE(sum(r.quantidade_delta),0)
+        INTO v_measurement_total
+      FROM public.obras_medicao_execucao_reconciliacoes r
+      WHERE (r.id=v_row.reconciliacao_origem_id OR r.reconciliacao_origem_id=v_row.reconciliacao_origem_id)
+        AND (
+          private.works_reconciliation_state(r.id)='aprovada'
+          OR (private.works_reconciliation_state(r.id)='submetida' AND r.quantidade_delta < 0)
+        );
+      IF v_measurement_total < 0 THEN
+        RAISE EXCEPTION 'A decisão excederia o saldo da sobreposição original' USING ERRCODE = '23514';
+      END IF;
     END IF;
   END IF;
 
