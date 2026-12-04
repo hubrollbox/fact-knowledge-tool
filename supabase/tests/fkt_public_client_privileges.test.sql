@@ -61,6 +61,19 @@ BEGIN
     END LOOP;
   END LOOP;
 
+  -- Anonymous clients must not execute public SECURITY DEFINER functions.
+  -- has_function_privilege also detects EXECUTE inherited through PUBLIC.
+  IF EXISTS (
+    SELECT 1
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public'
+      AND p.prosecdef
+      AND has_function_privilege('anon', p.oid, 'EXECUTE')
+  ) THEN
+    RAISE EXCEPTION 'anon can execute a SECURITY DEFINER function in public schema';
+  END IF;
+
   -- Anonymous role must not retain sequence access.
   IF EXISTS (
     SELECT 1
