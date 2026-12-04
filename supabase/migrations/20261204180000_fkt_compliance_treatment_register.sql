@@ -379,7 +379,7 @@ BEGIN
   END IF;
 
   IF nullif(btrim(_legal_name), '') IS NULL OR char_length(_legal_name) > 200
-     OR coalesce(_country_code, '') !~ '^[A-Z]{2}     OR (_trading_name IS NOT NULL AND char_length(_trading_name) > 200)
+     OR coalesce(_country_code, '') !~ '^[A-Z]{2}$'
      OR (_tax_id IS NOT NULL AND char_length(_tax_id) > 40)
      OR (_registered_address IS NOT NULL AND char_length(_registered_address) > 500)
      OR (_contact_email IS NOT NULL AND char_length(_contact_email) > 254)
