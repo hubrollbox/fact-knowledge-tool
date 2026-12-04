@@ -639,6 +639,217 @@ GRANT EXECUTE ON FUNCTION public.works_create_measurement_execution_reconciliati
 GRANT EXECUTE ON FUNCTION public.works_submit_measurement_execution_reconciliation(uuid,uuid,uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.works_decide_measurement_execution_reconciliation(uuid,uuid,uuid,text,text) TO authenticated;
 
+
+CREATE OR REPLACE FUNCTION private.works_get_contract_line_reconciliation_summary(
+  p_workspace_id uuid,p_obra_id uuid,p_versao_contratual_id uuid
+)
+RETURNS TABLE (
+  linha_orcamento_id uuid,
+  quantidade_medida numeric,
+  quantidade_executada numeric,
+  quantidade_sobreposta numeric,
+  quantidade_fisica_total numeric,
+  reconciliacao_completa boolean,
+  pares_pendentes integer,
+  fontes_sem_linhagem integer
+)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+AS $function$
+DECLARE
+  v_orcamento_id uuid;
+BEGIN
+  IF auth.uid() IS NULL OR NOT private.obras_can_read(p_workspace_id) THEN
+    RAISE EXCEPTION 'Autenticação e permissão de leitura na obra são obrigatórias' USING ERRCODE = '42501';
+  END IF;
+  SELECT v.orcamento_id INTO v_orcamento_id
+  FROM public.obras_orcamento_versoes v
+  WHERE v.id=p_versao_contratual_id
+    AND v.workspace_id=p_workspace_id AND v.obra_id=p_obra_id
+    AND v.estado='aprovado';
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'A versão de referência tem de estar aprovada e pertencer à obra' USING ERRCODE = '23514';
+  END IF;
+
+  RETURN QUERY
+  WITH RECURSIVE measurement_sources AS (
+    SELECT 'medicao'::text AS source_kind,ml.id AS source_line_id,
+      m.versao_contratual_id AS source_version_id,ml.quantidade_periodo AS quantity,
+      ml.unidade_snapshot AS unit
+    FROM public.obras_medicoes_linhas ml
+    JOIN public.obras_medicoes m
+      ON m.id=ml.medicao_id AND m.workspace_id=ml.workspace_id AND m.obra_id=ml.obra_id
+    WHERE ml.workspace_id=p_workspace_id AND ml.obra_id=p_obra_id
+      AND m.orcamento_id=v_orcamento_id AND m.estado='aprovada'
+  ),
+  execution_sources AS (
+    SELECT 'execucao'::text AS source_kind,el.id AS source_line_id,
+      e.versao_contratual_id AS source_version_id,el.quantidade_reportada AS quantity,
+      el.unidade_snapshot AS unit
+    FROM public.obras_execucoes_linhas el
+    JOIN public.obras_execucoes e
+      ON e.id=el.execucao_id AND e.workspace_id=el.workspace_id AND e.obra_id=el.obra_id
+    WHERE el.workspace_id=p_workspace_id AND el.obra_id=p_obra_id
+      AND e.orcamento_id=v_orcamento_id AND e.estado='confirmada'
+  ),
+  source_lines AS (
+    SELECT source_kind,source_line_id,source_version_id FROM measurement_sources
+    UNION
+    SELECT source_kind,source_line_id,source_version_id FROM execution_sources
+  ),
+  lineage_map(source_kind,source_line_id,source_version_id,current_line_id,current_version_id) AS (
+    SELECT s.source_kind,s.source_line_id,s.source_version_id,s.source_line_id,s.source_version_id
+    FROM source_lines s
+    UNION
+    SELECT lm.source_kind,lm.source_line_id,lm.source_version_id,l.linha_destino_id,l.versao_destino_id
+    FROM lineage_map lm
+    JOIN public.obras_orcamento_linhas_linhagem l
+      ON l.linha_origem_id=lm.current_line_id
+     AND l.versao_origem_id=lm.current_version_id
+     AND l.workspace_id=p_workspace_id AND l.obra_id=p_obra_id
+    WHERE l.linha_destino_id IS NOT NULL
+      AND l.tipo_relacao IN ('mantida','reduzida','redefinida')
+  ),
+  target_lines AS (
+    SELECT l.id,l.unidade
+    FROM public.obras_orcamento_linhas l
+    WHERE l.workspace_id=p_workspace_id AND l.obra_id=p_obra_id
+      AND l.orcamento_versao_id=p_versao_contratual_id
+      AND l.tipo_linha='quantidade'
+  ),
+  mapped_measurements AS (
+    SELECT ms.source_line_id,lm.current_line_id AS target_line_id,ms.quantity,ms.unit
+    FROM measurement_sources ms
+    JOIN lineage_map lm
+      ON lm.source_kind='medicao'
+     AND lm.source_line_id=ms.source_line_id
+     AND lm.source_version_id=ms.source_version_id
+     AND lm.current_version_id=p_versao_contratual_id
+  ),
+  mapped_executions AS (
+    SELECT es.source_line_id,lm.current_line_id AS target_line_id,es.quantity,es.unit
+    FROM execution_sources es
+    JOIN lineage_map lm
+      ON lm.source_kind='execucao'
+     AND lm.source_line_id=es.source_line_id
+     AND lm.source_version_id=es.source_version_id
+     AND lm.current_version_id=p_versao_contratual_id
+  ),
+  measurement_totals AS (
+    SELECT target_line_id,sum(quantity)::numeric AS total
+    FROM mapped_measurements GROUP BY target_line_id
+  ),
+  execution_totals AS (
+    SELECT target_line_id,sum(quantity)::numeric AS total
+    FROM mapped_executions GROUP BY target_line_id
+  ),
+  candidate_pairs AS (
+    SELECT m.target_line_id,m.source_line_id AS medicao_linha_id,
+      e.source_line_id AS execucao_linha_id
+    FROM mapped_measurements m
+    JOIN mapped_executions e ON e.target_line_id=m.target_line_id
+  ),
+  classified_pairs AS (
+    SELECT p.target_line_id,
+      CASE WHEN base.id IS NOT NULL AND NOT EXISTS (
+        SELECT 1 FROM public.obras_medicao_execucao_reconciliacoes pending
+        WHERE pending.reconciliacao_origem_id=base.id
+          AND private.works_reconciliation_state(pending.id)='submetida'
+      ) THEN base.id END AS classified_base_id,
+      CASE WHEN base.id IS NULL THEN 0::numeric ELSE COALESCE((
+        SELECT sum(r.quantidade_delta)::numeric
+        FROM public.obras_medicao_execucao_reconciliacoes r
+        WHERE (r.id=base.id OR r.reconciliacao_origem_id=base.id)
+          AND private.works_reconciliation_state(r.id)='aprovada'
+      ),0::numeric) END AS overlap
+    FROM candidate_pairs p
+    LEFT JOIN public.obras_medicao_execucao_reconciliacoes base
+      ON base.workspace_id=p_workspace_id AND base.obra_id=p_obra_id
+     AND base.medicao_linha_id=p.medicao_linha_id
+     AND base.execucao_linha_id=p.execucao_linha_id
+     AND base.tipo_registo IN ('sobreposicao','sem_sobreposicao')
+     AND private.works_reconciliation_state(base.id)='aprovada'
+  ),
+  pair_stats AS (
+    SELECT target_line_id,count(*)::integer AS pair_count,
+      count(classified_base_id)::integer AS classified_count,
+      COALESCE(sum(overlap),0::numeric) AS overlap_total
+    FROM classified_pairs GROUP BY target_line_id
+  ),
+  unit_checks AS (
+    SELECT t.id AS target_line_id,
+      NOT EXISTS (
+        SELECT 1 FROM mapped_measurements m
+        WHERE m.target_line_id=t.id AND lower(btrim(m.unit))<>lower(btrim(t.unidade))
+      ) AND NOT EXISTS (
+        SELECT 1 FROM mapped_executions e
+        WHERE e.target_line_id=t.id AND lower(btrim(e.unit))<>lower(btrim(t.unidade))
+      ) AS units_ok
+    FROM target_lines t
+  ),
+  unmapped_sources AS (
+    SELECT count(*)::integer AS total
+    FROM source_lines s
+    WHERE s.source_version_id<>p_versao_contratual_id
+      AND NOT EXISTS (
+        SELECT 1 FROM lineage_map lm
+        WHERE lm.source_kind=s.source_kind
+          AND lm.source_line_id=s.source_line_id
+          AND lm.source_version_id=s.source_version_id
+          AND lm.current_version_id=p_versao_contratual_id
+      )
+  ),
+  line_totals AS (
+    SELECT t.id AS line_id,
+      COALESCE(mt.total,0::numeric) AS measured,
+      COALESCE(et.total,0::numeric) AS executed,
+      COALESCE(ps.overlap_total,0::numeric) AS overlap,
+      COALESCE(ps.pair_count,0)::integer AS pair_count,
+      COALESCE(ps.classified_count,0)::integer AS classified_count,
+      uc.units_ok,
+      us.total AS unmapped
+    FROM target_lines t
+    LEFT JOIN measurement_totals mt ON mt.target_line_id=t.id
+    LEFT JOIN execution_totals et ON et.target_line_id=t.id
+    LEFT JOIN pair_stats ps ON ps.target_line_id=t.id
+    JOIN unit_checks uc ON uc.target_line_id=t.id
+    CROSS JOIN unmapped_sources us
+  )
+  SELECT lt.line_id,lt.measured,lt.executed,lt.overlap,
+    CASE WHEN lt.units_ok AND lt.unmapped=0
+      AND (lt.measured=0 OR lt.executed=0 OR lt.pair_count=lt.classified_count)
+      THEN lt.measured+lt.executed-lt.overlap ELSE NULL END,
+    (lt.units_ok AND lt.unmapped=0
+      AND (lt.measured=0 OR lt.executed=0 OR lt.pair_count=lt.classified_count)),
+    GREATEST(lt.pair_count-lt.classified_count,0)::integer,
+    lt.unmapped
+  FROM line_totals lt
+  ORDER BY lt.line_id;
+END;
+$function$;
+REVOKE ALL ON FUNCTION private.works_get_contract_line_reconciliation_summary(uuid,uuid,uuid) FROM PUBLIC, anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.works_get_contract_line_reconciliation_summary(
+  p_workspace_id uuid,p_obra_id uuid,p_versao_contratual_id uuid
+)
+RETURNS TABLE (
+  linha_orcamento_id uuid,
+  quantidade_medida numeric,
+  quantidade_executada numeric,
+  quantidade_sobreposta numeric,
+  quantidade_fisica_total numeric,
+  reconciliacao_completa boolean,
+  pares_pendentes integer,
+  fontes_sem_linhagem integer
+)
+LANGUAGE sql SECURITY INVOKER SET search_path = ''
+AS $function$
+  SELECT * FROM private.works_get_contract_line_reconciliation_summary(
+    p_workspace_id,p_obra_id,p_versao_contratual_id
+  );
+$function$;
+REVOKE ALL ON FUNCTION public.works_get_contract_line_reconciliation_summary(uuid,uuid,uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.works_get_contract_line_reconciliation_summary(uuid,uuid,uuid) TO authenticated;
+
 COMMENT ON TABLE public.obras_medicao_execucao_reconciliacoes IS
   'Sobreposições físicas entre linhas de medição aprovada e execução confirmada; ajustes são deltas imutáveis ligados à sobreposição original.';
 COMMENT ON TABLE public.obras_medicao_execucao_reconciliacao_eventos IS
