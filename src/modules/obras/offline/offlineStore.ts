@@ -127,10 +127,12 @@ export async function removerOperacaoOffline(id: string): Promise<void> {
   await withStore<undefined>('readwrite', (store) => store.delete(id));
 }
 
-export async function limparOperacoesOfflineDoWorkspace(userId: string, workspaceId: string): Promise<void> {
+export async function limparOperacoesOfflineDoWorkspace(userId: string, workspaceId: string, operationIds: string[]): Promise<void> {
   if (!userId.trim() || !workspaceId.trim()) {
     throw new Error('É necessário identificar o utilizador e o workspace para descartar operações offline.');
   }
+  if (!Array.isArray(operationIds) || operationIds.length === 0) return;
+  const confirmedIds = new Set(operationIds);
 
   const db = await openDatabase();
   try {
@@ -142,7 +144,7 @@ export async function limparOperacoesOfflineDoWorkspace(userId: string, workspac
       request.onsuccess = () => {
         const cursor = request.result;
         if (!cursor) return;
-        cursor.delete();
+        if (confirmedIds.has((cursor.value as WorksOfflineOperation).id)) cursor.delete();
         cursor.continue();
       };
       request.onerror = () => {
