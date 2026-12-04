@@ -14,6 +14,7 @@ import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 
+
 interface Props { visitaId?: string; ocorrenciaId?: string; canWrite: boolean }
 
 type FotoVisivel = {
@@ -45,7 +46,7 @@ export function FotosGaleria({ visitaId, ocorrenciaId, canWrite }: Props) {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['obras_fotos'] });
-      toast({ title: 'Fotografia marcada como removida', description: 'O ficheiro foi preservado; deixou de estar disponível na galeria.' });
+      toast({ title: 'Fotografia marcada como removida', description: 'O ficheiro foi preservado e deixou de estar disponível para novos acessos na aplicação.' });
       setFotoParaRemover(null);
       setMotivoRemocao('');
     },
@@ -156,7 +157,7 @@ export function FotosGaleria({ visitaId, ocorrenciaId, canWrite }: Props) {
           <DialogHeader>
             <DialogTitle>Remoção excepcional de fotografia</DialogTitle>
             <DialogDescription>
-              A fotografia será marcada como removida e deixará de estar acessível na galeria. O ficheiro original será preservado e a operação ficará registada no histórico.
+              A fotografia será marcada como removida e deixará de estar disponível para novos acessos na aplicação. O ficheiro original será preservado e a operação ficará registada no histórico. Um endereço de acesso já emitido pode continuar válido até expirar, no máximo durante cinco minutos.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">

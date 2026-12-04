@@ -1,153 +1,72 @@
 # FKT Works — remoção excepcional e preservação de fotografias
 
-**Estado:** política funcional aprovada e regra de indisponibilidade offline de fotografias submetidas aprovada em 2026-12-04; implementação em validação.  
-**Aprovação do produto:** 2026-12-04, confirmação explícita do utilizador.  
-**Relacionada com:** #475, #473, #476
+**Estado:** implementação de base de dados aplicada em produção em 2026-12-04; integração frontend existente; validação funcional em browser/Storage ainda pendente.  
+**Aprovação do produto:** 2026-12-04.  
+**Migrações de produção:** `20261204090657`, `20261204090712`, `20261204090746`, `20261204090833`.  
+**Reconciliação Git:** PR #481 integrada em `main` (commit `53c10cc363de923158e0cb5995136c6c4b80b778`).  
+**Relacionada com:** #475, #473, #476, #478, #479, #480, #481.
 
-## 1. Política funcional aprovada
+## 1. Política aprovada
 
-As seguintes regras estão aprovadas para o FKT Works:
+1. A remoção é lógica; não apaga fisicamente o objecto Storage.
+2. Apenas Owner/Admin podem remover, com motivo obrigatório.
+3. A operação regista actor, instante e motivo através do histórico existente.
+4. Uma fotografia removida deixa de poder ser consultada por qualquer papel, incluindo Owner/Admin.
+5. O binário permanece no bucket privado; não existe recuperação visual nesta fase.
+6. Fotografias submetidas não ficam disponíveis offline. Capturas ainda não submetidas podem permanecer pendentes no dispositivo.
+7. A purga física está fora do âmbito até existir política de conservação aprovada.
 
-1. **Remoção lógica:** a aplicação não apaga fisicamente fotografias submetidas.
-2. **Autorização excepcional:** apenas Owner/Admin podem iniciar a remoção, com motivo obrigatório.
-3. **Auditoria:** cada remoção regista, no mínimo, actor, instante, motivo, fotografia e resultado da operação. O motivo original não pode ser substituído por nova tentativa.
-4. **Acesso:** uma fotografia marcada como removida deixa de estar acessível aos utilizadores normais, mesmo que o ficheiro continue no bucket privado.
-5. **Preservação das relações:** visitas e ocorrências com fotografias associadas não podem ser apagadas fisicamente, nem a eliminação de uma obra pode destruir a cadeia documental das fotografias.
-6. **Correcção:** uma fotografia incorrecta é corrigida através de uma nova fotografia relacionada com a anterior; o ficheiro original não é substituído nem apagado.
-7. **Purga física:** fica fora do âmbito desta implementação. Só poderá ser considerada depois de aprovada uma política de conservação e validada a necessidade jurídica/contratual.
+## 2. Implementação confirmada em produção
 
-A aprovação é de produto e não significa que a funcionalidade já esteja implementada ou que a segurança esteja validada.
+- `obras_fotos` tem `removed_at`, `removed_by` e `removal_reason`, com constraint para exigir os três campos em conjunto.
+- A RPC pública `works_remove_photo(uuid,text)` chama uma função privilegiada privada.
+- A função valida sessão, motivo, estado da fotografia e papel Owner/Admin. A ausência de papel é explicitamente rejeitada.
+- `authenticated` não tem UPDATE nem DELETE directo em `obras_fotos`; o INSERT está limitado às colunas de submissão.
+- A policy SELECT de `obras_fotos` exclui linhas removidas.
+- A policy SELECT do bucket `obras-fotos` exige uma linha de metadados activa e autorização no workspace.
+- Não existe policy de DELETE autenticado para o bucket.
+- As FKs das fotografias para visita, ocorrência e workspace, e da ocorrência para visita, usam RESTRICT para preservar as relações.
+- O trigger `obras_fotos_historico` continua ligado à tabela.
+- A galeria apresenta a acção apenas a Owner/Admin e exige motivo.
 
-## 2. Factos confirmados no estado actual
+As duas fotografias que já existiam na base de dados foram preservadas; na verificação efectuada, ambas permaneciam activas.
 
-- `obras_fotos` tem políticas RLS de SELECT, INSERT, UPDATE e DELETE para `authenticated`, baseadas em permissões de escrita no workspace.
-- O helper de escrita aceita Owner/Admin/Editor. Logo, Editor consegue actualmente alterar e apagar metadados.
-- O bucket privado `obras-fotos` tem políticas SELECT, INSERT e DELETE; a policy DELETE também aceita quem tenha escrita no workspace.
-- `obras_fotos.visita_id` e `ocorrencia_id` usam `ON DELETE CASCADE`. Apagar a visita/ocorrência pode eliminar os metadados das fotografias sem acção explícita sobre cada fotografia.
-- Existe trigger de histórico `AFTER INSERT OR UPDATE OR DELETE` que regista snapshots. Isto não impede a eliminação.
-- O ficheiro no Storage não é eliminado automaticamente por uma cascata PostgreSQL. Pode ficar órfão.
-- O upload actual executa Storage upload e INSERT PostgreSQL em duas operações. A aplicação tenta remover o objecto se o INSERT falhar, mas não existe transacção atómica entre Storage e PostgreSQL.
+## 3. Limite de URLs assinadas
 
-## 3. Desenho técnico a validar
+O frontend gera URLs assinadas com validade de **300 segundos (cinco minutos)**.
 
-### 3.1 Metadados e estado lógico
+Uma URL emitida antes da remoção pode continuar válida até expirar. A remoção bloqueia novas consultas e novas emissões através das políticas de acesso, mas não revoga instantaneamente um URL já emitido. A interface deve comunicar este limite sem prometer bloqueio imediato.
 
-Adicionar estado de remoção lógica à fotografia, em vez de executar DELETE físico na tabela. Campos candidatos:
+Cópias exportadas ou capturas de ecrã fora da aplicação não são revogáveis por esta funcionalidade.
 
-- `removed_at timestamptz NULL`
-- `removed_by uuid NULL`
-- `removal_reason text NULL`
+## 4. Cache e utilização offline
 
-Restrições candidatas:
-- os três campos têm de estar todos preenchidos ou todos nulos;
-- motivo não vazio, com limite definido;
-- actor tem de ser um utilizador autenticado existente;
-- o cliente não pode alterar directamente estes campos.
+- A consulta de fotografias submetidas exige ligação à Internet.
+- A cache local antiga é limpa pelo hook quando a funcionalidade é inicializada e nos eventos de conectividade.
+- Capturas ainda não submetidas continuam na fila offline até poderem ser enviadas.
+- A PR #476 limpa dados offline Works no logout, filtrando por utilizador e preservando dados de outras contas; falta ainda teste manual em browser com duas contas.
+- Um dispositivo desligado não recebe uma alteração feita noutro dispositivo. Nesta implementação, fotografias submetidas não devem permanecer disponíveis como cache offline.
 
-A aplicação normal consulta apenas fotografias sem `removed_at`. O mecanismo de auditoria deve preservar o motivo e o actor, sem permitir alteração posterior pelo cliente. Antes de escolher entre trigger histórico existente e tabela de eventos dedicada, confirmar exactamente o que o trigger grava e se a sua política de leitura satisfaz a necessidade.
+## 5. Testes e evidência
 
-### 3.2 Operação autorizada
+- Testes pgTAP estruturais: 24 verificações sobre colunas, privilégios, RPC, policies, FKs e trigger de histórico.
+- Testes pgTAP comportamentais: 22 verificações com Owner, Admin, Editor, Viewer e utilizador externo; verificam que só Owner/Admin removem e que todos deixam de consultar metadados/objectos depois da remoção.
+- CI e testes Supabase Database da PR #481 passaram.
+- As migrações foram aplicadas em produção e o esquema/policies foram consultados após a aplicação.
 
-Criar RPC/Edge Function específica para remoção excepcional:
-- valida sessão;
-- valida Owner/Admin no workspace no momento da operação, de acordo com o modelo real de papéis;
-- valida ID da fotografia e workspace;
-- exige motivo após trim;
-- executa a transição lógica uma única vez;
-- regista actor, timestamp e motivo;
-- não aceita caminho Storage arbitrário fornecido pelo cliente;
-- não permite repetição que sobrescreva o motivo original.
+**Ainda não foi executado um teste real em browser e Storage com sessões autenticadas.** Os testes pgTAP não substituem esse teste. Não declarar a funcionalidade integralmente validada até confirmar:
+1. Owner/Admin conseguem executar a operação na aplicação.
+2. Editor, Viewer e utilizador externo são rejeitados pelo servidor.
+3. A listagem e o acesso directo ao objecto deixam de funcionar após a remoção.
+4. Uma URL previamente emitida deixa de funcionar depois dos cinco minutos.
+5. O histórico conserva os metadados de auditoria sem expor o binário.
 
-Não expor UPDATE/DELETE directo de `obras_fotos` a `authenticated`. Não expor DELETE directo de `storage.objects` no bucket `obras-fotos` a utilizadores da aplicação.
+## 6. Limites e trabalho fora de âmbito
 
-### 3.3 Acesso ao objecto Storage
+- Não foi feita purga física dos objectos removidos.
+- Não foi definida política de conservação ou prazo de retenção.
+- Não foi implementada uma relação formal entre fotografia original e fotografia de correcção.
+- O histórico existente grava snapshots JSON dos registos. O campo `storage_path` pode constar desses snapshots; é um caminho interno, não o binário nem uma URL assinada. A exposição e retenção desses metadados devem ser revistas na política de auditoria.
+- A validação jurídica/contratual da conservação de fotografias não está incluída nesta implementação.
 
-A policy SELECT do bucket deve confirmar a existência de metadado de fotografia activo associado ao caminho e workspace, além da autorização do utilizador.
-
-Após remoção lógica, o ficheiro deixa de ser legível por utilizadores normais, embora permaneça privado no Storage para conservação pendente de política própria.
-
-Testes obrigatórios:
-- URL assinada anteriormente à remoção;
-- URL assinada depois da remoção;
-- acesso directo ao objecto com sessão válida;
-- utilizador sem workspace;
-- Owner/Admin e Editor;
-- objecto sem metadados (órfão).
-
-As URLs assinadas já emitidas podem continuar válidas até expirarem; usar duração curta e não prometer revogação instantânea de URLs já emitidas.
-
-### 3.4 Integridade de visitas, ocorrências e obras
-
-A política aprovada é preservar as fotografias e as respectivas relações. A implementação deve impedir que DELETE físico de visita, ocorrência ou obra destrua os metadados/ligação documental.
-
-A solução concreta (bloqueio de DELETE com FK RESTRICT/NO ACTION, ou arquivo lógico dos registos-pai) deve ser escolhida após inventário das FKs, fluxos de eliminação e histórico existentes. Não converter automaticamente FKs para SET NULL sem preservar a relação original.
-
-### 3.5 Fotografias de correcção
-
-A regra funcional está aprovada: corrigir significa criar uma nova fotografia relacionada com a anterior, mantendo a original.
-
-O esquema ainda requer validação:
-- relação auto-referencial `corrige_foto_id uuid NULL` e motivo; ou
-- tabela própria de relações/versões.
-
-A implementação deve garantir:
-- ambas as fotografias pertencem ao mesmo workspace e à mesma entidade;
-- não existem ciclos;
-- a original não é alterada nem apagada;
-- uma cadeia de correcções permanece consultável.
-
-## 4. Sequência de implementação
-
-1. Testes de caracterização de policies, cascatas, trigger de histórico, caminhos Storage e fluxos de eliminação de obra/visita/ocorrência.
-2. Escolha do modelo de auditoria e esquema após leitura integral das migrações e código.
-3. Migration aditiva para estado lógico, constraints e relações de correcção, se necessárias.
-4. RPC de remoção com autorização Owner/Admin, motivo obrigatório e auditoria imutável.
-5. Revogar UPDATE/DELETE directo da tabela para `authenticated`; preservar apenas operações necessárias e seguras de INSERT.
-6. Revogar DELETE directo no bucket e reforçar SELECT para apenas fotografias activas.
-7. Proteger visitas/ocorrências/obras contra cascatas destrutivas.
-8. Actualizar UI para não mostrar acções de alteração/remoção a Editor/Field; UI nunca substitui RLS.
-9. Testes negativos, concorrência, Storage, URLs assinadas e migração com dados legados.
-10. Só depois de política de conservação aprovada poderá existir proposta separada de purga física.
-
-## 5. Testes mínimos
-
-- Editor não consegue UPDATE nem DELETE metadados.
-- Editor não consegue DELETE objecto Storage.
-- Field não consegue UPDATE/DELETE nem chamar RPC administrativa.
-- Owner/Admin sem motivo não consegue remover.
-- Owner/Admin com motivo consegue marcar remoção lógica uma única vez.
-- Motivo e actor ficam auditáveis e não podem ser alterados pelo cliente.
-- Fotografia removida deixa de ser listada e descarregável para utilizador normal.
-- URL assinada prévia expira conforme TTL; URL nova não é emitida para foto removida.
-- Apagar visita/ocorrência/obra com fotos não elimina metadados nem relações documentais.
-- Histórico da foto permanece consultável para os papéis autorizados.
-- Falha entre upload e INSERT é reconciliada sem apagar evidência válida.
-- Objectos órfãos são detectáveis sem eliminação automática.
-- Migrations são repetíveis no pipeline e funcionam com dados legados.
-
-## 6. Decisões ainda em aberto
-
-A política funcional acima está aprovada. Permanecem decisões técnicas e operacionais que não devem ser inventadas:
-
-- confirmação exacta dos papéis Owner/Admin e do helper de autorização no modelo Works;
-- escolha entre trigger histórico existente e tabela dedicada para o evento de remoção;
-- escolha entre FK restrictiva e arquivo lógico de visitas/ocorrências/obras;
-- modelo técnico da relação de correcção;
-- prazo de conservação e acesso excepcional a fotografias removidas;
-- procedimento e prazo de resposta a pedidos de remoção por parte do titular/cliente;
-- duração máxima das URLs assinadas.
-
-## 7. Cache local e limite de revogação
-
-O FKT Works mantém actualmente cópias locais de fotografias em IndexedDB para consulta offline. Um dispositivo que esteja totalmente desligado da rede não consegue receber uma remoção lógica efectuada noutro dispositivo.
-
-A primeira implementação deve:
-- purgar a cópia local quando uma consulta online bem-sucedida confirmar que a fotografia já não está activa;
-- limpar os dados locais do utilizador no logout, conforme a PR #476, sujeita a teste manual em browser;
-- não apresentar a revogação como instantânea em dispositivos offline.
-
-**Limite residual:** até voltar a sincronizar ou terminar sessão com limpeza local bem-sucedida, uma cópia previamente descarregada pode continuar acessível nesse dispositivo. A revogação imediata exigiria desactivar a cache offline de fotografias ou adoptar um mecanismo criptográfico de chaves revogáveis; nenhuma destas opções está aprovada nesta fase.
-
-## 8. Limites
-
-Este documento regista uma decisão de produto e propõe um desenho técnico. Não é uma opinião jurídica, não declara conformidade GDPR e não substitui a validação de segurança. Não foram aplicadas alterações à base de dados, policies, Storage, produção ou utilizadores.
+Este documento descreve o estado técnico observado; não constitui parecer jurídico nem declaração de conformidade RGPD.
