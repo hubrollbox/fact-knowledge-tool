@@ -12,9 +12,9 @@ CREATE TABLE public.obras_medicao_execucao_reconciliacoes (
   obra_id uuid NOT NULL,
   medicao_linha_id uuid NOT NULL,
   execucao_linha_id uuid NOT NULL,
-  tipo_registo text NOT NULL CHECK (tipo_registo IN ('sobreposicao','ajuste')),
+  tipo_registo text NOT NULL CHECK (tipo_registo IN ('sobreposicao','sem_sobreposicao','ajuste')),
   reconciliacao_origem_id uuid,
-  quantidade_delta numeric(14,4) NOT NULL CHECK (quantidade_delta <> 0),
+  quantidade_delta numeric(14,4) NOT NULL,
   unidade_snapshot text NOT NULL CHECK (length(btrim(unidade_snapshot)) > 0),
   justificacao text NOT NULL CHECK (length(btrim(justificacao)) BETWEEN 1 AND 4000),
   documento_versao_id uuid NOT NULL,
@@ -22,7 +22,8 @@ CREATE TABLE public.obras_medicao_execucao_reconciliacoes (
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   CONSTRAINT obras_medicao_execucao_reconciliacoes_shape CHECK (
     (tipo_registo = 'sobreposicao' AND reconciliacao_origem_id IS NULL AND quantidade_delta > 0)
-    OR (tipo_registo = 'ajuste' AND reconciliacao_origem_id IS NOT NULL)
+    OR (tipo_registo = 'sem_sobreposicao' AND reconciliacao_origem_id IS NULL AND quantidade_delta = 0)
+    OR (tipo_registo = 'ajuste' AND reconciliacao_origem_id IS NOT NULL AND quantidade_delta <> 0)
   ),
   CONSTRAINT obras_medicao_execucao_reconciliacoes_medicao_fkey
     FOREIGN KEY (medicao_linha_id, workspace_id, obra_id)
@@ -40,7 +41,7 @@ CREATE TABLE public.obras_medicao_execucao_reconciliacoes (
 );
 CREATE UNIQUE INDEX obras_medicao_execucao_reconciliacoes_pair_unique
   ON public.obras_medicao_execucao_reconciliacoes(medicao_linha_id, execucao_linha_id)
-  WHERE tipo_registo = 'sobreposicao';
+  WHERE tipo_registo IN ('sobreposicao','sem_sobreposicao');
 CREATE INDEX obras_medicao_execucao_reconciliacoes_medicao_idx
   ON public.obras_medicao_execucao_reconciliacoes(workspace_id, obra_id, medicao_linha_id);
 CREATE INDEX obras_medicao_execucao_reconciliacoes_execucao_idx
@@ -307,6 +308,53 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.works_create_no_overlap_measurement_execution_reconciliation(
+  p_workspace_id uuid,p_obra_id uuid,
+  p_medicao_linha_id uuid,p_execucao_linha_id uuid,
+  p_justificacao text,p_documento_versao_id uuid
+)
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $function$
+DECLARE
+  v_actor uuid := auth.uid();
+  v_id uuid;
+  v_unit text;
+  v_measurement_qty numeric;
+  v_execution_qty numeric;
+BEGIN
+  IF v_actor IS NULL OR NOT private.obras_can_write(p_workspace_id) THEN
+    RAISE EXCEPTION 'Autenticação e permissão de escrita na obra são obrigatórias' USING ERRCODE = '42501';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.obras_perfis_profissionais p
+    WHERE p.workspace_id=p_workspace_id AND p.obra_id=p_obra_id
+      AND p.user_id=v_actor AND p.perfil='empreiteiro'
+  ) THEN
+    RAISE EXCEPTION 'Só o Empreiteiro designado pode declarar ausência de sobreposição' USING ERRCODE = '42501';
+  END IF;
+  IF p_justificacao IS NULL OR length(btrim(p_justificacao)) NOT BETWEEN 1 AND 4000
+     OR p_documento_versao_id IS NULL THEN
+    RAISE EXCEPTION 'Justificação e evidência documental são obrigatórias' USING ERRCODE = '22023';
+  END IF;
+  SELECT quantidade_medida,quantidade_executada,unidade
+    INTO v_measurement_qty,v_execution_qty,v_unit
+  FROM private.works_validate_reconciliation_pair(
+    p_workspace_id,p_obra_id,p_medicao_linha_id,p_execucao_linha_id
+  );
+  INSERT INTO public.obras_medicao_execucao_reconciliacoes (
+    workspace_id,obra_id,medicao_linha_id,execucao_linha_id,tipo_registo,
+    quantidade_delta,unidade_snapshot,justificacao,documento_versao_id,created_by
+  ) VALUES (
+    p_workspace_id,p_obra_id,p_medicao_linha_id,p_execucao_linha_id,'sem_sobreposicao',
+    0,v_unit,btrim(p_justificacao),p_documento_versao_id,v_actor
+  ) RETURNING id INTO v_id;
+  INSERT INTO public.obras_medicao_execucao_reconciliacao_eventos (
+    reconciliacao_id,workspace_id,obra_id,tipo_evento,actor_id
+  ) VALUES (v_id,p_workspace_id,p_obra_id,'criada',v_actor);
+  RETURN v_id;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.works_submit_measurement_execution_reconciliation(
   p_workspace_id uuid,p_obra_id uuid,p_reconciliacao_id uuid
 )
@@ -530,6 +578,8 @@ BEGIN
 END;
 $function$;
 
+REVOKE ALL ON FUNCTION private.works_create_no_overlap_measurement_execution_reconciliation(uuid,uuid,uuid,uuid,text,uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.works_create_no_overlap_measurement_execution_reconciliation(uuid,uuid,uuid,uuid,text,uuid) TO authenticated;
 REVOKE ALL ON FUNCTION private.works_create_measurement_execution_reconciliation(uuid,uuid,uuid,uuid,numeric,text,uuid,uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION private.works_submit_measurement_execution_reconciliation(uuid,uuid,uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION private.works_decide_measurement_execution_reconciliation(uuid,uuid,uuid,text,text) FROM PUBLIC, anon;
@@ -549,6 +599,19 @@ AS $function$
     p_quantidade_delta,p_justificacao,p_documento_versao_id,p_reconciliacao_origem_id
   );
 $function$;
+CREATE OR REPLACE FUNCTION public.works_create_no_overlap_measurement_execution_reconciliation(
+  p_workspace_id uuid,p_obra_id uuid,p_medicao_linha_id uuid,p_execucao_linha_id uuid,
+  p_justificacao text,p_documento_versao_id uuid
+)
+RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path = ''
+AS $function$
+  SELECT private.works_create_no_overlap_measurement_execution_reconciliation(
+    p_workspace_id,p_obra_id,p_medicao_linha_id,p_execucao_linha_id,p_justificacao,p_documento_versao_id
+  );
+$function$;
+REVOKE ALL ON FUNCTION public.works_create_no_overlap_measurement_execution_reconciliation(uuid,uuid,uuid,uuid,text,uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.works_create_no_overlap_measurement_execution_reconciliation(uuid,uuid,uuid,uuid,text,uuid) TO authenticated;
+
 CREATE OR REPLACE FUNCTION public.works_submit_measurement_execution_reconciliation(
   p_workspace_id uuid,p_obra_id uuid,p_reconciliacao_id uuid
 )
