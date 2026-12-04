@@ -351,6 +351,10 @@ export async function limparFotosCacheOffline(userId: string, workspaceId: strin
   }
 }
 
+export function filtrarFotosDisponiveisSemLigacao<T extends { pending?: boolean }>(photos: T[]): T[] {
+  return photos.filter((photo) => photo.pending === true);
+}
+
 export async function listarFotosCacheOffline(userId: string, workspaceId: string): Promise<WorksOfflineCachedPhoto[]> {
   const db = await openDatabase();
   try {
