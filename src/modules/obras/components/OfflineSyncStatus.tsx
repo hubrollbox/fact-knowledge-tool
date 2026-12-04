@@ -24,7 +24,7 @@ function display(value: unknown) {
 export function OfflineSyncStatus() {
   const queryClient = useQueryClient();
   const workspaceId = useObrasWorkspace();
-  const { operations, pendingCount, syncing, queueBusy, queueLoaded, storageError, sync, refresh, discard } = useWorksOfflineQueue(workspaceId);
+  const { operations, pendingCount, syncing, queueBusy, queueLoaded, storageError, syncError, sync, refresh, discard } = useWorksOfflineQueue(workspaceId);
   const [online, setOnline] = useState(navigator.onLine);
   const [selected, setSelected] = useState<WorksOfflineOperation | null>(null);
   const [resolving, setResolving] = useState(false);
@@ -55,6 +55,8 @@ export function OfflineSyncStatus() {
       ? 'A verificar sincronização'
       : storageError
         ? 'Armazenamento offline indisponível'
+        : syncError
+          ? 'Sincronização bloqueada até validar o acesso'
         : syncing
           ? 'A sincronizar alterações'
           : !online
@@ -113,13 +115,15 @@ export function OfflineSyncStatus() {
         <span className="font-medium">{statusLabel}</span>
         {online && !syncing && <Wifi className="ml-auto h-4 w-4 text-muted-foreground" aria-label="Ligação disponível" />}
       </div>
-      {(!online || pendingCount > 0 || !!storageError) && <Alert className={conflicts.length ? 'border-destructive/40' : failed ? 'border-destructive/40' : 'border-amber-500/40'}>
+      {(!online || pendingCount > 0 || !!storageError || !!syncError) && <Alert className={conflicts.length ? 'border-destructive/40' : failed ? 'border-destructive/40' : 'border-amber-500/40'}>
         {conflicts.length || failed ? <AlertCircle className="h-4 w-4" /> : <WifiOff className="h-4 w-4" />}
-        <AlertTitle>{storageError ? 'Não foi possível consultar os dados pendentes' : !online ? 'Sem ligação à Internet' : conflicts.length ? 'Existem conflitos por resolver' : pendingLabel}</AlertTitle>
+        <AlertTitle>{storageError ? 'Não foi possível consultar os dados pendentes' : syncError ? 'Acesso por validar' : !online ? 'Sem ligação à Internet' : conflicts.length ? 'Existem conflitos por resolver' : pendingLabel}</AlertTitle>
         <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
           <span>
             {storageError
               ? storageError + ' Não considere os dados sincronizados até recuperar o armazenamento local.'
+              : syncError
+                ? syncError + ' As operações pendentes permanecem neste dispositivo e não foram enviadas.'
               : conflicts.length
               ? 'Alguns registos foram alterados no servidor. Compare as versões antes de continuar a sincronização.'
               : failed?.lastError
