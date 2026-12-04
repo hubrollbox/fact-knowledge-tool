@@ -122,8 +122,7 @@ $$;
 
 REVOKE ALL ON FUNCTION private.obras_remover_foto_privileged(uuid, text)
   FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION private.obras_remover_foto_privileged(uuid, text)
-  TO authenticated;
+-- The private implementation is reachable only through the public, validated wrapper.
 
 CREATE OR REPLACE FUNCTION public.works_remove_photo(
   p_foto_id uuid,
@@ -131,9 +130,9 @@ CREATE OR REPLACE FUNCTION public.works_remove_photo(
 )
 RETURNS uuid
 LANGUAGE sql
-SECURITY INVOKER
+SECURITY DEFINER
 SET search_path = ''
-AS $$
+AS $
   SELECT private.obras_remover_foto_privileged(p_foto_id, p_motivo);
 $$;
 
