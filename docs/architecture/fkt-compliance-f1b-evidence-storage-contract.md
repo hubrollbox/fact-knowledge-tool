@@ -58,14 +58,15 @@ A criação só ocorre numa migração local/CI depois da aprovação do contrat
 
 ## 4. Contrato de caminho
 
-Proposta de caminho:
+Formato canónico acordado:
 
-`{workspace_uuid}/{evidence_uuid}/{opaque_filename}`
+`{workspace_uuid}/{evidence_uuid}`
 
-- UUIDs em formato canónico.
-- Nome opaco gerado pelo servidor; não incluir nomes de pessoas, NIF, email, nome de cliente ou título de tratamento.
+- UUIDs em formato canónico, gerados/validados no servidor.
+- Não incluir nome original, nome opaco adicional, nomes de pessoas, NIF, email, nome de cliente ou título de tratamento.
 - Bucket fixo na RPC; o cliente não escolhe o bucket.
-- A autorização confirma sempre o workspace e a ligação relacional, não apenas o prefixo do caminho.
+- A autorização confirma sempre o workspace e a ligação relacional tipada, não apenas o prefixo do caminho.
+- Sem overwrite: substituir um documento cria nova evidência com novo UUID; a anterior é retirada por evento auditável.
 
 ## 5. Metadados mínimos propostos
 
@@ -74,17 +75,18 @@ Tabela `compliance_evidence`:
 - `workspace_id uuid not null`
 - `storage_bucket text not null` com CHECK para o bucket dedicado
 - `storage_path text not null` com unicidade por bucket
-- `original_name text not null` (metadado privado; comprimento limitado)
-- `mime_type text not null`
-- `size_bytes bigint not null check (size_bytes > 0)`
-- `checksum_sha256 text not null` (formato hexadecimal validado; origem do checksum explicitada)
+- `original_name text null` (metadado privado opcional, comprimento limitado; nunca usado no caminho)
+- `mime_type text not null` (detectado no servidor)
+- `size_bytes bigint not null check (size_bytes > 0)` (tamanho real medido no servidor)
+- `checksum_sha256 text not null` (calculado/verificado por processo confiável; nunca aceite apenas a declaração do cliente)
+- estado de validação/inspecção e estado documental, com transições auditáveis
 - `caption text null` (sem dados pessoais desnecessários)
 - `evidence_date date null` (data documental, distinta da data de upload)
 - `created_by uuid not null`
 - `created_at timestamptz not null`
 - `withdrawn_at timestamptz null`, `withdrawn_by uuid null`, `withdrawal_reason text null`
 
-As ligações a tratamentos, controlos, avaliações e acções devem usar FKs compostas por workspace. Não usar uma coluna polimórfica `entity_type/entity_id` sem integridade referencial. A decisão entre uma evidência ligada a uma única entidade ou várias relações tipadas fica pendente de validação do modelo F1.
+As ligações são múltiplas e tipadas, usando `compliance_control_evidence`, `compliance_assessment_evidence` e `compliance_action_evidence`, com FKs compostas por workspace, conforme o modelo lógico F0. Não usar uma coluna polimórfica `entity_type/entity_id`. Uma evidência pode estar ligada a vários alvos no mesmo workspace. As entidades externas e relações com actividades são modeladas separadamente por `compliance_parties`, `compliance_treatment_parties` e `compliance_treatment_designations`; não criar tabelas paralelas.
 
 ## 6. Regras de integridade e segurança
 
@@ -100,11 +102,11 @@ As ligações a tratamentos, controlos, avaliações e acções devem usar FKs c
 
 ## 7. Decisões ainda necessárias
 
-- [ ] Tipos de ficheiro aceites no MVP (PDF, JPEG, PNG, WebP e outros apenas se justificados).
-- [ ] Limite máximo por ficheiro e limite por workspace.
-- [ ] Evidência pode estar ligada a múltiplos alvos? Se sim, aprovar tabelas de ligação tipadas.
-- [ ] Política de retenção por classe documental, suspensão por litígio/obrigação e eliminação verificável.
-- [ ] Processo de validação de checksum e eventual inspecção antimalware.
+- [ ] Aprovar formalmente a proposta inicial de PDF, JPEG e PNG até 10 MiB por ficheiro; validar no servidor a assinatura/MIME e confirmar que o limite é aplicado no bucket e no fluxo de upload.
+- [ ] Definir quota por workspace e número máximo de ficheiros.
+- [x] Relações múltiplas: usar as tabelas de ligação tipadas já previstas no modelo F0 (`compliance_control_evidence`, `compliance_assessment_evidence`, `compliance_action_evidence`); não usar associação polimórfica.
+- [ ] Política de retenção por classe documental, suspensão por litígio/obrigação, arquivo e eliminação verificável; bloqueia dados reais/piloto.
+- [ ] Processo confiável de checksum e inspecção. Não existe evidência de antimalware integrado nos fluxos existentes; não afirmar que existe.
 - [ ] Quem pode retirar evidências e em que estados; preservar eventos e referências históricas.
 - [ ] Regras de exportação e inclusão de ficheiros no dossiê F1c.
 
@@ -115,7 +117,7 @@ As ligações a tratamentos, controlos, avaliações e acções devem usar FKs c
 - Viewer não carrega, retira nem altera evidências.
 - Editor sem capacidade de avaliação não altera decisões nem eventos.
 - Membro removido perde acesso mesmo com URL antiga após expiração.
-- Módulo inactivo bloqueia upload e registo; leitura histórica segue a política aprovada.
+- Módulo inactivo bloqueia novos uploads e registos. A leitura de evidências históricas exige membership actual, autorização relacional e estado documental permitido; não deve ser revogada automaticamente apenas por desactivação do módulo, salvo decisão de acesso documentada.
 - Caminho com workspace correcto e entidade de outro workspace é rejeitado.
 - MIME, extensão, tamanho e checksum inconsistentes são rejeitados.
 - Upload sem linha de metadados não fica acessível como evidência.
@@ -130,4 +132,4 @@ As ligações a tratamentos, controlos, avaliações e acções devem usar FKs c
 - Upload de documentos reais em ambiente de demonstração.
 - Prometer antivírus, certificação, conformidade ou retenção legal automática.
 
-**Conclusão:** F1b estabelece os controlos necessários, mas não fecha a implementação. O DDL só deve ser escrito depois de aprovadas as decisões de tipo/tamanho, relações tipadas, retenção e tratamento de ficheiros.
+**Conclusão:** F1b estabelece os controlos necessários, mas não fecha a implementação. O caminho é `{workspace_uuid}/{evidence_uuid}`; as relações são múltiplas e tipadas; a proposta inicial é PDF/JPEG/PNG até 10 MiB. Não há antimalware comprovado. O DDL só deve ser escrito depois de aprovadas a política de retenção, quota, validação efectiva dos ficheiros e estratégia de inspecção/quarentena.
