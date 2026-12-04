@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { useObrasWorkspace } from './useObrasWorkspace';
 import { useAuth } from '@/contexts/AuthContext';
-import { criarOperacaoOffline, guardarOperacaoOffline, isFalhaDeLigacao, guardarFotoCacheOffline, listarFotosCacheOffline, listarOperacoesOffline, MAX_OFFLINE_PHOTO_CACHE_COUNT } from '../offline/offlineStore';
+import { criarOperacaoOffline, guardarOperacaoOffline, isFalhaDeLigacao, guardarFotoCacheOffline, listarFotosCacheOffline, listarOperacoesOffline, MAX_OFFLINE_PHOTO_CACHE_COUNT, removerFotosCacheOffline } from '../offline/offlineStore';
 
 const MAX = 20 * 1024 * 1024;
 
@@ -56,6 +56,18 @@ export function useFotos(filtro: { visitaId?: string; ocorrenciaId?: string; oco
         else return [];
         const { data, error } = await q;
         if (error) throw error;
+
+        // A successful online read is authoritative for this visit/occurrence.
+        // Purge cached blobs that are no longer visible (including logically
+        // removed photos) so they cannot reappear on a later offline session.
+        const activePhotoIds = new Set((data ?? []).map((photo) => photo.id));
+        const staleCachedIds = cachedForFilter
+          .filter((photo) => !activePhotoIds.has(photo.id))
+          .map((photo) => photo.id);
+        await removerFotosCacheOffline(user.id, ws, staleCachedIds).catch((cacheError) => {
+          console.warn('Não foi possível purgar fotografias já não activas da cache local.', cacheError);
+        });
+
         if (!data.length) return pendingPhotos;
         const paths = data.map((photo) => photo.storage_path);
         const { data: signed } = await supabase.storage.from('obras-fotos').createSignedUrls(paths, 300);
