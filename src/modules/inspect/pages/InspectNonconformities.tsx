@@ -220,28 +220,25 @@ function NonconformityWorkspace() {
     event.preventDefault();
     void run(async()=>{
       if (!org || !establishmentId) throw new Error('Selecciona um estabelecimento.');
-      const sourceRow = sourceKind==='audit_result' ? (auditResultsQuery.data??[]).find((row:Row)=>row.id===sourceRecordId) : sourceKind==='monitoring_record' ? (monitoringQuery.data??[]).find((row:Row)=>row.id===sourceRecordId) : sourceKind==='cleaning_record' ? (cleaningQuery.data??[]).find((row:Row)=>row.id===sourceRecordId) : sourceKind==='receipt_item' ? (receiptQuery.data??[]).find((row:Row)=>row.id===sourceRecordId) : (lotEventQuery.data??[]).find((row:Row)=>row.id===sourceRecordId);
-      if (!sourceRow) throw new Error('Selecciona um registo de origem válido para este estabelecimento.');
-      if (sourceKind==='audit_result' && sourceRow.inspect_audits?.establishment_id!==establishmentId) throw new Error('O resultado pertence a outro estabelecimento.');
-      const {data,error}=await db.from('inspect_nonconformities').insert({
-        inspect_organisation_id:org.id,establishment_id:establishmentId,
-        reference_code:referenceCode.trim(),title:title.trim(),description:description.trim(),
-        severity_code:severity.trim()||null,due_at:dueAt?new Date(dueAt).toISOString():null,
-      }).select('id').single();
-      if(error) throw error;
-      const {error:sourceError}=await db.from('inspect_nonconformity_sources').insert({
-        inspect_organisation_id:org.id,establishment_id:establishmentId,
-        nonconformity_id:data.id,source_kind:sourceKind,
-        source_audit_id:sourceKind==='audit_result'?sourceRow.audit_id:null,
-        source_audit_result_id:sourceKind==='audit_result'?sourceRow.id:null,
-        source_monitoring_record_id:sourceKind==='monitoring_record'?sourceRow.id:null,
-        source_cleaning_record_id:sourceKind==='cleaning_record'?sourceRow.id:null,
-        source_receipt_item_id:sourceKind==='receipt_item'?sourceRow.id:null,
-        source_lot_event_id:sourceKind==='lot_event'?sourceRow.id:null,
+      if (!sourceRecordId) throw new Error('Selecciona um registo de origem válido para este estabelecimento.');
+
+      const {data,error}=await db.rpc('inspect_create_nonconformity_from_source',{
+        _inspect_organisation_id:org.id,
+        _establishment_id:establishmentId,
+        _reference_code:referenceCode.trim(),
+        _title:title.trim(),
+        _description:description.trim(),
+        _severity_code:severity.trim()||null,
+        _due_at:dueAt?new Date(dueAt).toISOString():null,
+        _source_kind:sourceKind,
+        _source_record_id:sourceRecordId,
+        _link_note:null,
       });
-      setSelectedId(data.id);
+      if(error) throw error;
+      if(typeof data!=='string' || !data) throw new Error('A operação foi concluída sem devolver o identificador da não conformidade.');
+
+      setSelectedId(data);
       setReferenceCode('');setTitle('');setDescription('');setSeverity('');setDueAt('');setSourceRecordId('');
-      if(sourceError) throw new Error('A NC foi criada, mas a ligação à origem falhou: '+sourceError.message);
     },'Não conformidade criada e ligada ao registo de origem');
   };
   const linkEvidence = () => void run(async()=>{

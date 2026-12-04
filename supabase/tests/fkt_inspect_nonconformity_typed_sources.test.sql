@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions,public;
 
 BEGIN;
-SELECT plan(26);
+SELECT plan(31);
 
 SELECT has_table('public','inspect_nonconformity_sources','Tabela de origens tipadas existe');
 
@@ -90,6 +90,48 @@ SELECT ok((SELECT prosecdef FROM pg_proc WHERE oid='private.inspect_record_nonco
 
 SELECT ok(EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid='public.inspect_nonconformity_sources'::regclass AND tgname='inspect_nonconformity_sources_immutable' AND NOT tgisinternal),
  'origens ligadas são imutáveis mesmo fora das operações normais da API');
+
+
+SELECT has_function(
+  'public',
+  'inspect_create_nonconformity_from_source',
+  ARRAY['uuid','uuid','text','text','text','text','timestamp with time zone','text','uuid','text'],
+  'RPC transaccional de criação de NC e origem existe'
+);
+
+SELECT ok(
+  NOT (SELECT prosecdef FROM pg_proc WHERE oid =
+    'public.inspect_create_nonconformity_from_source(uuid,uuid,text,text,text,text,timestamp with time zone,text,uuid,text)'::regprocedure),
+  'RPC usa SECURITY INVOKER'
+);
+
+SELECT ok(
+  (SELECT proconfig @> ARRAY['search_path=""'] FROM pg_proc WHERE oid =
+    'public.inspect_create_nonconformity_from_source(uuid,uuid,text,text,text,text,timestamp with time zone,text,uuid,text)'::regprocedure),
+  'RPC usa search_path vazio'
+);
+
+SELECT ok(
+  has_function_privilege('authenticated',
+    'public.inspect_create_nonconformity_from_source(uuid,uuid,text,text,text,text,timestamp with time zone,text,uuid,text)',
+    'EXECUTE')
+  AND NOT has_function_privilege('anon',
+    'public.inspect_create_nonconformity_from_source(uuid,uuid,text,text,text,text,timestamp with time zone,text,uuid,text)',
+    'EXECUTE'),
+  'RPC executável apenas por authenticated e não por anon'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_proc p
+    CROSS JOIN LATERAL aclexplode(coalesce(p.proacl, acldefault('f',p.proowner))) a
+    WHERE p.oid = 'public.inspect_create_nonconformity_from_source(uuid,uuid,text,text,text,text,timestamp with time zone,text,uuid,text)'::regprocedure
+      AND a.grantee = 0
+      AND a.privilege_type = 'EXECUTE'
+  ),
+  'PUBLIC não tem EXECUTE na RPC'
+);
 
 SELECT * FROM finish();
 ROLLBACK;
