@@ -39,7 +39,7 @@ Consulta ao catálogo da Supabase: 23 funções no schema `public` são `SECURIT
 |---|---|---|
 | `create_application_with_factos` | Lex | workspace/processo, ownership dos factos e permissões de escrita |
 | `create_juridico_conclusao_version` | Lex | workspace/processo, autoria e versionamento |
-| `emitir_relatorio_visita` | Vet | autorização sobre visita/animal e emissão idempotente |
+| `emitir_relatorio_visita` | Works | autorização sobre visita/obra, snapshot consistente e emissão versionada |
 | `inspect_can_upload_record_evidence` | Inspect | workspace, tipo de registo e módulo activo |
 | `inspect_close_nonconformity` | Inspect | papel, estado da NC e transição válida |
 | `inspect_correct_cleaning_record` | Inspect | papel, autoria, motivo e imutabilidade do original |
@@ -85,3 +85,29 @@ Consulta ao catálogo da Supabase: 23 funções no schema `public` são `SECURIT
 - Não foram executados testes com JWTs de utilizadores de workspaces diferentes.
 - Não foi alterada nenhuma função, grant, constraint, bucket ou configuração Auth.
 - O alerta do Security Advisor sobre protecção de palavras-passe comprometidas continua por decidir; a activação deve ser tratada como alteração de configuração Auth separada, com avaliação de impacto no login e recuperação de conta.
+
+
+## 5. Revisão aprofundada de sete funções — consulta read-only
+
+Foram lidas as definições efectivas no catálogo PostgreSQL para sete RPCs públicas e três helpers privados relacionados.
+
+### Controlos observados no código actual
+
+- `emitir_relatorio_visita(uuid)` (Works): deriva actor de `auth.uid()`; valida `private.obras_can_write(workspace_id)`; relê a visita sob lock; constrói snapshot a partir de uma única consulta; usa advisory lock por visita e gera versão sequencial. Não aceita o conteúdo do relatório do cliente.
+- `inspect_close_nonconformity(uuid,text)`: exige sessão e justificação; bloqueia a NC; valida papel manager/HACCP; exige origem tipada, evidência, acção correctiva/preventiva com eficácia verificada e ausência de acções pendentes antes de fechar.
+- `inspect_correct_cleaning_record(...)`: exige actor e motivo; bloqueia o registo; valida papel manager/HACCP; cria evento de correcção com valores anterior/novo, actor e motivo.
+- `inspect_correct_monitoring_record(...)`: valida actor, motivo, papel e parâmetros; recalcula o resultado a partir do snapshot do parâmetro; cria evento de correcção com actor e valores anterior/novo.
+- `inspect_register_record_evidence(...)`: valida actor, tipo e id de registo, permissão através de helper, MIME allowlist, limite de 10 MiB, caminho com actor/organização/estabelecimento/tipo/registo e existência do objecto no bucket privado com metadados coincidentes.
+- `transition_juridico_conclusao(...)`: exige actor, bloqueia a conclusão, valida `workspace_can_write`, verifica transições permitidas e acrescenta evento com actor e estados.
+- `works_remove_photo(...)`: delega num helper privado que exige sessão, motivo, bloqueia fotografia, valida papel owner/admin e faz remoção lógica com actor e timestamp.
+
+### Limites que ainda impedem aprovação
+
+- A leitura de definições não substitui testes com utilizadores reais de workspaces diferentes.
+- Para Inspect, confirmar por teste que os helpers de papel estão sempre ligados ao workspace/organização e que o módulo activo é exigido em todas as mutações.
+- Para Works, testar a concorrência da emissão e a impossibilidade de associar fotografia/visita a outro workspace através de IDs manipulados.
+- Para Lex, validar que a função pública e os seus helpers não permitem transições sem permissão de escrita no workspace e que todas as versões preservam histórico.
+- Para Storage Inspect, testar objecto órfão, metadados manipulados, path reutilizado e remoção de membro.
+- A classificação final das 23 RPCs continua pendente; estas sete são uma amostra aprofundada, não uma auditoria integral.
+
+Nenhuma destas consultas alterou dados ou definições na Supabase.
