@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { modulosPublicos } from '@/data/catalogoPublico';
+import { ModuloEstadoPublico } from '@/components/modulos/ModuloEstadoPublico';
 
 const icons: Record<string, ComponentType<{ className?: string }>> = {
   HardHat, Scale, Dog, ClipboardCheck, ClipboardSearch: ClipboardList, ShieldCheck,
@@ -43,7 +44,7 @@ export default function LandingPage() {
             </p>
             <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
               <Button asChild size="lg"><a href="#modulos">Descobrir os módulos <ArrowRight className="ml-2 h-4 w-4" /></a></Button>
-              <Button asChild size="lg" variant="outline"><Link to="/modulos/obras#pedido-piloto">Conhecer o FKT Works</Link></Button>
+              <Button asChild size="lg" variant="outline"><Link to="/modulos/obras#pedido-piloto">Pedir acesso ao piloto Works</Link></Button>
             </div>
           </div>
         </section>
@@ -104,7 +105,7 @@ export default function LandingPage() {
                 return (
                   <article key={mod.slug} className="flex flex-col rounded-lg border border-border bg-card p-6">
                     <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-md bg-primary text-primary-foreground"><Icon className="h-5 w-5" /></div>
-                    <h3 className="font-semibold">{mod.nome}</h3>
+                    <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">{mod.nome}</h3><ModuloEstadoPublico modulo={mod} /></div>
                     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{mod.tagline ?? mod.descricao}</p>
                     {mod.problemas?.[0] && <p className="mt-3 flex-1 text-xs leading-relaxed text-muted-foreground">{mod.problemas[0]}</p>}
                     <Button asChild variant="outline" className="mt-5 w-full"><Link to={`/modulos/${mod.slug}`}>Conhecer {mod.nome} <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
@@ -121,7 +122,7 @@ export default function LandingPage() {
             <h2 className="text-2xl font-bold tracking-tight md:text-3xl">O primeiro passo é perceber se o FKT se adapta ao seu trabalho.</h2>
             <p className="leading-relaxed text-muted-foreground">O FKT Works organiza visitas, registos, ocorrências, evidências e acções de acompanhamento no contexto de cada obra.</p>
             <div className="flex flex-col justify-center gap-3 sm:flex-row">
-              <Button asChild size="lg"><Link to="/modulos/obras#pedido-piloto">Inscrever-me no FKT Works <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+              <Button asChild size="lg"><Link to="/modulos/obras#pedido-piloto">Pedir acesso ao piloto Works <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
               <Button asChild size="lg" variant="outline"><Link to="/modulos">Ver todos os módulos</Link></Button>
             </div>
           </div>
