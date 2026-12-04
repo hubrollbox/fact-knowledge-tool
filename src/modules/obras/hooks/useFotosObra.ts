@@ -15,11 +15,22 @@ export function useFotos(filtro: { visitaId?: string; ocorrenciaId?: string; oco
   const queryClient = useQueryClient();
   const [isOnline, setIsOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine);
   useEffect(() => {
+    const purgeLocalPhotoBlobs = () => {
+      if (!user?.id || !ws) return;
+      void limparFotosCacheOffline(user.id, ws).catch((cacheError) => {
+        console.warn('Não foi possível limpar a cache antiga de fotografias.', cacheError);
+      });
+    };
+    purgeLocalPhotoBlobs();
     const handleOnline = () => {
       setIsOnline(true);
+      purgeLocalPhotoBlobs();
       void queryClient.invalidateQueries({ queryKey: ['obras_fotos', user?.id, ws, key] });
     };
-    const handleOffline = () => setIsOnline(false);
+    const handleOffline = () => {
+      setIsOnline(false);
+      purgeLocalPhotoBlobs();
+    };
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
     return () => {
@@ -91,6 +102,7 @@ export function useFotos(filtro: { visitaId?: string; ocorrenciaId?: string; oco
   // lost. Hide submitted photos immediately; only unsent captures remain local.
   return {
     ...query,
+    isOnline,
     data: isOnline ? query.data : query.data ? filtrarFotosDisponiveisSemLigacao(query.data) : query.data,
   };
 }
