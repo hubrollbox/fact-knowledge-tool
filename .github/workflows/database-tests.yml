@@ -233,22 +233,6 @@ jobs:
             exit 1
           fi
 
-          psql "$DB_URL" --set ON_ERROR_STOP=1 <<'SQL'
-          BEGIN;
-          ALTER TABLE public.obras_medicao_execucao_reconciliacao_eventos DISABLE TRIGGER USER;
-          ALTER TABLE public.obras_medicao_execucao_reconciliacoes DISABLE TRIGGER USER;
-          DELETE FROM public.obras_medicao_execucao_reconciliacao_eventos
-          WHERE workspace_id='99000001-0000-4000-8000-000000000001';
-          DELETE FROM public.obras_medicao_execucao_reconciliacoes
-          WHERE workspace_id='99000001-0000-4000-8000-000000000001';
-          ALTER TABLE public.obras_medicao_execucao_reconciliacoes ENABLE TRIGGER USER;
-          ALTER TABLE public.obras_medicao_execucao_reconciliacao_eventos ENABLE TRIGGER USER;
-          DELETE FROM public.obras WHERE id='99000002-0000-4000-8000-000000000001';
-          DELETE FROM public.workspaces WHERE id='99000001-0000-4000-8000-000000000001';
-          DELETE FROM auth.users WHERE id='99000000-0000-4000-8000-000000000001';
-          COMMIT;
-          SQL
-
       - name: Run pgTAP database tests
         run: supabase test db --local
 
