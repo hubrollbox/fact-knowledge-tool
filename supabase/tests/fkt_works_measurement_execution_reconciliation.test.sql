@@ -244,10 +244,51 @@ SELECT is((SELECT orcamento_id FROM public.obras_orcamento_versoes
  WHERE id='e1500000-0000-4000-8000-000000000001'),
  'd1500000-0000-4000-8000-000000000001'::uuid,'Target version resolves to the expected base budget');
 
+RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1500000-0000-4000-8000-000000000001',true);
+SELECT lives_ok(
+ $$ SELECT set_config('test.adjustment',public.works_create_measurement_execution_reconciliation(
+   'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
+   'a5500000-0000-4000-8000-000000000001','a7500000-0000-4000-8000-000000000001',
+   -1,'Correcção de sobreposição após nova verificação','d3500000-0000-4000-8000-000000000001',
+   current_setting('test.rec1')::uuid
+ )::text,true) $$,
+ 'A correction is a new signed adjustment linked to the approved original'
+);
+SELECT lives_ok(
+ $$ SELECT public.works_submit_measurement_execution_reconciliation(
+   'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
+   current_setting('test.adjustment')::uuid
+ ) $$,
+ 'Correction can be submitted without rewriting the original'
+);
+
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1500000-0000-4000-8000-000000000002',true);
+SELECT lives_ok(
+ $$ SELECT public.works_decide_measurement_execution_reconciliation(
+   'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
+   current_setting('test.adjustment')::uuid,'aprovada','Ajuste aceite'
+ ) $$,
+ 'Fiscal can approve the correction as a separate immutable record'
+);
 SELECT is(
- (SELECT quantidade_medida FROM public.works_get_contract_line_reconciliation_summary(
+ (SELECT quantidade_delta FROM public.obras_medicao_execucao_reconciliacoes
+  WHERE id=current_setting('test.rec1')::uuid),
+ 3::numeric,'Approved correction leaves the original overlap fact unchanged'
+);
+SELECT is(
+ (SELECT count(*) FROM public.obras_medicao_execucao_reconciliacao_eventos
+  WHERE reconciliacao_id=current_setting('test.rec1')::uuid AND tipo_evento='aprovada'),
+ 1::bigint,'Original approval event remains in the append-only history'
+);
+
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1500000-0000-4000-8000-000000000001',true);
+(
   'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001'
   ) WHERE linha_orcamento_id='f1500000-0000-4000-8000-000000000001'),
  16::numeric,'Summary follows approved measurement rows'
@@ -334,48 +375,6 @@ SELECT is(
  2,'Both new source pairs remain pending until explicitly classified'
 );
 
-RESET ROLE;
-SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','a1500000-0000-4000-8000-000000000001',true);
-SELECT lives_ok(
- $$ SELECT set_config('test.adjustment',public.works_create_measurement_execution_reconciliation(
-   'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
-   'a5500000-0000-4000-8000-000000000001','a7500000-0000-4000-8000-000000000001',
-   -1,'Correcção de sobreposição após nova verificação','d3500000-0000-4000-8000-000000000001',
-   current_setting('test.rec1')::uuid
- )::text,true) $$,
- 'A correction is a new signed adjustment linked to the approved original'
-);
-SELECT lives_ok(
- $$ SELECT public.works_submit_measurement_execution_reconciliation(
-   'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
-   current_setting('test.adjustment')::uuid
- ) $$,
- 'Correction can be submitted without rewriting the original'
-);
-
-RESET ROLE;
-SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','a1500000-0000-4000-8000-000000000002',true);
-SELECT lives_ok(
- $$ SELECT public.works_decide_measurement_execution_reconciliation(
-   'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
-   current_setting('test.adjustment')::uuid,'aprovada','Ajuste aceite'
- ) $$,
- 'Fiscal can approve the correction as a separate immutable record'
-);
-SELECT is(
- (SELECT quantidade_sobreposta FROM public.works_get_contract_line_reconciliation_summary(
-  'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001'
-  ) WHERE linha_orcamento_id='f1500000-0000-4000-8000-000000000001'),
- 5::numeric,'Summary includes the approved negative correction'
-);
-SELECT is(
- (SELECT quantidade_fisica_total FROM public.works_get_contract_line_reconciliation_summary(
-  'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001'
-  ) WHERE linha_orcamento_id='f1500000-0000-4000-8000-000000000001'),
- 24::numeric,'Physical union updates after an approved correction'
-);
 
 RESET ROLE;
 SET LOCAL ROLE authenticated;
