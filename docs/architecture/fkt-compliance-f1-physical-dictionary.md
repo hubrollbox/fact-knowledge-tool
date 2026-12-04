@@ -44,7 +44,7 @@ O perfil não guarda um papel RGPD global. O papel é definido por actividade.
 
 - `id uuid`, `workspace_id uuid not null`
 - `reference text not null`, `name text not null`, `description text null`
-- `organisation_role text not null`: `controller | joint_controller | processor`
+- `organisation_role text not null`: `controller | processor` (não fixar outros papéis da organização sem revisão profissional; relações com terceiros são modeladas nas tabelas de intervenientes)
 - `purposes text[] not null`
 - `data_subject_categories text[] not null`
 - `personal_data_categories text[] not null`
@@ -54,13 +54,45 @@ O perfil não guarda um papel RGPD global. O papel é definido por actividade.
 - `transfer_safeguards text null`
 - `retention_period text null` (descrição documentada; não converter em prazo universal)
 - `security_measures text null`
-- `controller_details text null`, `joint_controller_details text null`, `representative_details text null`, `dpo_contact text null`
 - `article_30_exception_claimed boolean not null default false`
 - `article_30_exception_reason text null`
 - `status text not null default 'draft'`: `draft | active | archived`
 - `created_by uuid`, `created_at`, `updated_at`
 - UNIQUE `(id, workspace_id)`, UNIQUE `(workspace_id, reference)`.
-- CHECK: se `third_country_transfers=false`, destinos e garantias vazios/nulos; se excepção art. 30.º invocada, fundamento obrigatório. A RPC valida arrays não vazios para categorias essenciais e coerência de papel/campos.
+- CHECK: se `third_country_transfers=false`, destinos e garantias vazios/nulos; se excepção art. 30.º invocada, fundamento obrigatório. A RPC valida arrays não vazios para categorias essenciais e coerência de papel/campos. Os responsáveis conjuntos, representantes, destinatários e responsáveis por conta de quem a PME trata dados são relações com `compliance_parties`, não campos de texto repetidos.
+
+
+### Intervenientes externos por workspace
+
+O modelo lógico F0 inclui três entidades privadas adicionais. Não são contactos globais partilhados entre clientes.
+
+#### `compliance_parties`
+- `id uuid`, `workspace_id uuid not null`
+- `party_kind text not null`: `organisation | natural_person`
+- `display_name text not null`, `country_code char(2) null`
+- `tax_identifier text null` (opcional; nunca chave primária nem obrigatório)
+- `institutional_email text null`, `institutional_phone text null`
+- `created_by uuid`, `created_at`, `updated_at`
+- UNIQUE `(id, workspace_id)`; sem unicidade global ou deduplicação entre workspaces.
+- Contactos de pessoas singulares limitados ao estritamente necessário; não registar titulares dos dados tratados.
+
+#### `compliance_treatment_parties`
+- `id uuid`, `workspace_id uuid not null`, `treatment_id uuid not null`, `party_id uuid not null`
+- `relationship_role text not null`: `controller | joint_controller | processor | subprocessor | recipient | representative` (lista sujeita a revisão profissional antes do DDL)
+- `scope_description text null`, `agreement_reference text null`
+- `starts_on date null`, `ends_on date null`
+- `created_by uuid`, `created_at`, `updated_at`
+- UNIQUE `(id, workspace_id)`; FKs compostas para tratamento e interveniente.
+- Relações terminadas são fechadas temporalmente, não apagadas. Impedir duplicados activos da mesma relação no DDL.
+
+#### `compliance_treatment_designations`
+- `id uuid`, `workspace_id uuid not null`, `treatment_id uuid not null`, `party_id uuid not null`
+- `designation_type text not null` (valor inicial `dpo`; extensões dependem de revisão)
+- `contact_email text null`, `contact_phone text null`
+- `starts_on date null`, `ends_on date null`, `designation_note text null`
+- `created_by uuid`, `created_at`, `updated_at`
+- UNIQUE `(id, workspace_id)`; FKs compostas para tratamento e interveniente.
+- O representante do artigo 27.º é uma relação `representative` em `compliance_treatment_parties`, não uma designação EPD.
 
 ### `compliance_treatment_revisions`
 
@@ -78,7 +110,7 @@ O perfil não guarda um papel RGPD global. O papel é definido por actividade.
 - `id uuid`, `workspace_id uuid not null`
 - `reference text not null`, `name text not null`, `description text null`
 - `control_type text not null`: `technical | organisational | contractual | physical | other`
-- `owner_member_id uuid null` (membership do mesmo workspace; validar por FK composta após confirmar chave única Core)
+- `owner_user_id uuid null` (UUID histórico; RPC valida membership actual antes de atribuir)
 - `status text not null default 'planned'`: `planned | implemented | not_operating | retired`
 - `created_by uuid`, `created_at`, `updated_at`
 - UNIQUE `(id, workspace_id)`, UNIQUE `(workspace_id, reference)`.
@@ -152,7 +184,7 @@ O perfil não guarda um papel RGPD global. O papel é definido por actividade.
 
 #### `compliance_actions`
 - `id uuid`, `workspace_id uuid not null`, `gap_id uuid not null`
-- `title text not null`, `description text null`, `responsible_member_id uuid null`
+- `title text not null`, `description text null`, `responsible_user_id uuid null` (UUID histórico; RPC valida membership actual antes de atribuir)
 - `due_at date null`, `status text not null default 'open'`: `open | in_progress | completed | cancelled`
 - `created_by uuid`, `created_at`, `updated_at`; FK composta para lacuna.
 
@@ -166,9 +198,9 @@ O perfil não guarda um papel RGPD global. O papel é definido por actividade.
 
 A atribuição é independente do papel Core. Owner/admin/editor/viewer não são avaliadores por defeito.
 
-- `compliance_evaluator_assignments`: `id`, `workspace_id`, `member_id`, `granted_by`, `granted_at`, `revoked_at`, `revoked_by`, `reason`; uma única atribuição activa por membro/workspace.
+- `compliance_evaluator_assignments`: `id`, `workspace_id`, `member_user_id`, `granted_by`, `granted_at`, `revoked_at`, `revoked_by`, `reason`; uma única atribuição activa por membro/workspace.
 - `compliance_evaluator_events`: eventos append-only de concessão/revogação/utilização, com actor, membro, tipo, motivo e timestamp.
-- A FK para membership tem de ser composta por workspace; confirmar a constraint única em `workspace_members` antes de gerar DDL. Revogar atribuição antes de eliminar membership.
+- Não criar FK que impeça remover para sempre uma membership. A RPC só concede capacidade se existir membership actual no workspace; ao remover membro, revogar atribuições activas e emitir evento antes da eliminação. O UUID histórico permanece nos eventos.
 - A operação de avaliação verifica membership actual, atribuição activa e workspace em cada chamada.
 
 ## 5. Estados e regras de coerência
@@ -191,8 +223,9 @@ A atribuição é independente do papel Core. Owner/admin/editor/viewer não sã
 
 ## 7. Portas antes do DDL
 
-- [ ] Confirmar chave única `workspace_members(id, workspace_id)` e contrato de remoção de membership.
+- [x] Confirmar chave `UNIQUE (workspace_id, user_id)` em `workspace_members`; os campos históricos de responsável/avaliador não bloqueiam remoção de membership.
 - [x] Confirmar helpers `private.workspace_can_read(uuid)`, `private.workspace_can_write(uuid)` e `private.is_fkt_global_admin()`; os três são `SECURITY DEFINER`, executáveis por `authenticated` e não por `anon`.
+- [x] Confirmar constraint actual de slugs: `compliance` ainda não é aceite; esta PR não altera activação.
 - [ ] Definir política de retenção por categoria antes de dados reais/piloto; não assumir retenção ilimitada.
 - [ ] Fechar validação de arrays/campos Art. 30.º com profissional de privacidade.
 - [ ] Implementar testes pgTAP positivos/negativos para isolamento, viewer, membro sem atribuição, avaliador revogado, módulo inactivo e histórico imutável.
@@ -205,6 +238,6 @@ Na Supabase única, foram confirmadas as colunas base:
 - `workspace_members(id, workspace_id, user_id, role, created_at, updated_at)`;
 - `workspace_modules(id, workspace_id, module_slug, is_active, activated_at, activated_by, created_at, updated_at)`.
 
-A consulta de grants confirma privilégios directos de `authenticated` em tabelas Core, mas não permite concluir a unicidade composta de `workspace_members` nem a política efectiva de remoção. Esses pontos ficam por verificar via constraints/triggers antes do DDL.
+A consulta de constraints confirmou `UNIQUE (workspace_id, user_id)`, `PRIMARY KEY (id)`, FK para `workspaces` com `ON DELETE CASCADE` e CHECK de papéis owner/admin/editor/viewer. Não existe `UNIQUE (id, workspace_id)`. O contrato de remoção de membership terá de revogar atribuições activas e registar o evento antes de remover o membro.
 
 Nenhuma escrita foi executada na Supabase remota.
