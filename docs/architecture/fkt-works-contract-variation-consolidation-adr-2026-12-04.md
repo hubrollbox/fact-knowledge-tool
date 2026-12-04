@@ -154,3 +154,22 @@ A leitura das migrações existentes confirmou os seguintes elementos concretos:
 8. Testar duas consolidações concorrentes, duas variações concorrentes sobre a mesma versão-base, repetição idempotente, redução agregada de várias linhas, unidade divergente, fontes físicas sem linhagem e pares de reconciliação pendentes.
 
 **Estado:** a ordem de bloqueios e os modelos de mapeamento/linhagem estão identificados e parcialmente implementados na branch. A RPC de consolidação e a sua suite de testes continuam por implementar e validar. Nenhuma alteração foi aplicada à Supabase remota.
+
+## 11. Cópia de linhas, custos internos e cálculo — auditoria complementar
+
+A implementação existente confirma que os custos internos são dados privados ligados à linha por `obras_orcamento_custos.linha_id`; cada registo contém categoria, descrição, quantidade, unidade, custo unitário, custo total e ordem. O caminho normal de criação usa `private.works_insert_budget_line_costs`, que valida o perfil de empreiteiro designado e calcula `custo_total` como quantidade (ou 1 quando nula) vezes custo unitário.
+
+A consolidação contratual não deve chamar esse helper para copiar custos históricos: isso voltaria a validar a autorização do actor que executa a consolidação e poderia recalcular valores históricos em vez de os preservar. A RPC de consolidação, em `SECURITY DEFINER`, deve copiar directamente os campos de cada custo da linha de origem para a linha de destino, atribuindo novo ID e `created_by` ao actor da consolidação, preservando categoria, descrição, quantidade, unidade, custo unitário, custo total e ordem. A leitura/escrita continua protegida pela função privada e pelas permissões da tabela; não conceder INSERT directo a authenticated.
+
+Para as linhas comerciais, usar `private.works_calculate_budget_line` com os valores da linha-base e a quantidade final (ou valor global original para verba global), em vez de copiar os totais calculados. Recalcular totais da nova versão a partir das linhas efectivamente criadas. A redução quantitativa altera apenas quantidade; unidade, preço unitário, desconto, modo de preço e taxa de IVA permanecem iguais. A verba global não é alvo de redução física e deve ser copiada sem alteração.
+
+**Bloqueio de implementação:** `private.works_save_budget_version` não é um mecanismo reutilizável para consolidação: a sua lógica edita rascunhos/cria versões com payload do cliente e tem ramificações de aprovação próprias. A consolidação precisa de uma RPC específica, sem payload comercial livre, que derive todas as linhas a partir da versão aprovada e dos mapeamentos aprovados da variação. Não reutilizar o editor através de chamadas encadeadas.
+
+### Testes específicos de preservação
+
+- Uma linha reduzida mantém condições comerciais e copia todos os custos internos sem os alterar.
+- Uma linha mantida preserva exactamente todos os campos comerciais e custos internos.
+- Uma linha eliminada não deixa linha nem custos órfãos na versão nova; os registos antigos permanecem ligados à versão histórica.
+- Linhas de verba global são preservadas, sem linhagem quantitativa, conforme o modelo actual.
+- O total de custos internos copiado não altera base tributável, IVA ou total comercial do orçamento.
+- Actor sem perfil de empreiteiro não pode consultar custos por via da RPC nem obter custos de outro workspace; a consolidação só copia custos no contexto da obra e do orçamento bloqueados.
