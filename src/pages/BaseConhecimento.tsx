@@ -8,7 +8,7 @@ import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
 import { filterKnowledgeFaqs, getPublicKnowledgeFaqs } from '@/lib/supportFaq';
 
-type ModuleKey = 'core' | 'works' | 'lex' | 'vet' | 'dev' | 'inspect' | 'perito';
+type ModuleKey = 'core' | 'works' | 'lex' | 'vet' | 'dev' | 'inspect' | 'perito' | 'compliance';
 type FAQ = {
   id: string;
   module: ModuleKey;
@@ -28,6 +28,7 @@ const modules: { value: ModuleKey; label: string; description: string }[] = [
   { value: 'vet', label: 'FKT Vet', description: 'Âmbito: fichas de animais, identificação, histórico sanitário, ninhadas, agenda e alojamento.' },
   { value: 'perito', label: 'FKT Perito', description: 'Âmbito previsto: processos de vistoria imobiliária, imóveis, observações, evidências, medições e relatórios técnicos.' },
   { value: 'inspect', label: 'FKT Inspect', description: 'Âmbito: gestão diária do HACCP em restauração, incluindo planos, controlos, higienização, receção, rastreabilidade e ações corretivas.' },
+  { value: 'compliance', label: 'FKT Compliance', description: 'Âmbito inicial: organização de informação, requisitos, controlos, evidências e avaliações humanas no contexto do RGPD e da Lei n.º 58/2019.' },
 ];
 
 const moduleName = (key: ModuleKey) => modules.find(item => item.value === key)?.label ?? key;
@@ -40,6 +41,7 @@ const moduleStyles: Record<ModuleKey, string> = {
   dev: 'border-slate-600 bg-slate-100 dark:bg-slate-800/50',
   perito: 'border-cyan-800 bg-cyan-50 dark:bg-cyan-950/30',
   inspect: 'border-lime-800 bg-lime-50 dark:bg-lime-950/30',
+  compliance: 'border-violet-800 bg-violet-50 dark:bg-violet-950/30',
 };
 
 export default function BaseConhecimento() {

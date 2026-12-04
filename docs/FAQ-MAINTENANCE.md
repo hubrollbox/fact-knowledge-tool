@@ -78,7 +78,7 @@ Foram detectadas respostas públicas Core com a expressão «Em preparação» e
 - Rever e reescrever as respostas Core que ainda usam estados internos antigos.
 - Manter no Lex e no Vet apenas informação descritiva e avisos de acesso; retirar de publicação os passos operacionais até os módulos estarem disponíveis e os fluxos validados.
 - Rever a FAQ Inspect para manter coerência com o estado real do módulo e evitar que a descrição do âmbito seja interpretada como disponibilidade.
-- Manter Perito e Compliance sem FAQ operacionais publicadas.
+- Manter Perito sem FAQ públicas até existir conteúdo de âmbito revisto. Em Compliance, permitir apenas a selecção pública não operacional descrita na regra específica; manter todas as instruções operacionais em rascunho.
 - Não publicar FAQ Dev.
 
 Esta auditoria não alterou a base de dados. A alteração dos registos deve ser feita através de migração SQL versionada, com a CLI Supabase disponível, seguida de consulta de verificação. Não actualizar `reviewed_at` sem revisão funcional efectiva.
@@ -204,8 +204,10 @@ O manual do Works deve usar os nomes e percursos que existem na interface:
 - O FKT Compliance está em preparação documental e técnica. Não apresentar o módulo como implementado, activável ou disponível para utilização geral.
 - O FKT Compliance deve estar disponível como categoria de encaminhamento de pedidos em Ajuda e Suporte, identificado como «Em preparação · ainda indisponível». Esta opção não activa o módulo nem publica a FAQ interna.
 - O âmbito inicial documentado é RGPD (Regulamento (UE) 2016/679) e Lei n.º 58/2019, com foco em PME portuguesas. Não acrescentar frameworks ou obrigações fora do âmbito aprovado sem decisão explícita e revisão do Product Brief.
-- A FAQ de preparação é interna e não deve ser publicada no Centro de Conhecimento enquanto o módulo não estiver disponível e as respostas não forem revistas.
+- O rascunho editorial completo continua interno. Pode ser publicada uma selecção curta de FAQ exclusivamente informativas sobre público-alvo, âmbito aprovado, estado de disponibilidade e limites do produto, desde que não contenha instruções operacionais nem interpretação jurídica.
+- As FAQ públicas de Compliance não podem sugerir que o módulo está implementado, activável ou disponível. Devem declarar expressamente que o acesso ainda não está aberto.
 - Não converter descrições de produto em instruções operacionais: não existem ainda percursos de interface validados para documentar.
+- Conteúdo que interprete obrigações legais, recomende medidas para casos concretos ou descreva requisitos normativos exige revisão por profissional qualificado antes de publicação.
 - Distinguir obrigação/requisito, controlo interno, evidência, avaliação humana, decisão e acção. Não afirmar que uma evidência ou checklist preenchida prova conformidade.
 - A aplicabilidade e as avaliações devem ser decisões humanas, autorizadas, fundamentadas e datadas. Não descrever a IA como decisora de aplicabilidade, conformidade, notificação ou licitude.
 - Não anunciar certificação, selo, garantia de conformidade, parecer jurídico automático ou monitorização legislativa automática.
