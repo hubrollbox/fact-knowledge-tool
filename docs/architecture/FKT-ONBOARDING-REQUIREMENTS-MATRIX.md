@@ -340,3 +340,34 @@ A classificação por prefixo não é uma avaliação de segurança nem uma list
 7. **Storage:** uma URL assinada já emitida pode continuar utilizável até expirar. A política de aprovação deve limitar emissão/acesso futuro e a duração das URLs; não presumir revogação retroactiva automática.
 
 **Estado:** consulta nominal das policies Core, Lex, Vet e suporte efectuada; inventário de nomes e assinaturas das 114 funções obtido; revisão completa do corpo e dependências das 114 funções, das policies Inspect/Perito/Works restantes e das 20 policies Storage ainda pendente. Não foi feita qualquer alteração à base de dados.
+
+
+## 14. Revisão dirigida dos corpos RPC — Perito, Works e Inspect
+
+### 14.1. Perito — helper central de escrita confirmado
+
+As 16 RPCs privadas `perito_*` delegam em `private.perito_assert_workspace_write(_workspace_id)`, que obtém o actor por `auth.uid()`, exige `private.workspace_can_write(_workspace_id)`, exige o módulo Perito activo em `workspace_modules` e devolve o actor. As RPCs verificam ainda a pertença dos registos relacionados ao mesmo workspace. A triagem anterior por pesquisa textual classificou-as erradamente como sem âncora de autorização; a revisão dos corpos resolveu esse falso positivo.
+
+**Limite:** o helper não verifica aprovação global da conta porque esse estado ainda não existe. É um ponto central adequado para integrar a futura condição, preservando papel e módulo.
+
+### 14.2. Works — delegação e validação por operação
+
+`private.works_create_budget` valida actor autenticado, `private.obras_can_write(p_workspace_id)`, existência da obra no workspace e taxa de IVA activa/vigente. `private.works_create_budget_variation` delega em `works_create_budget` e `works_register_budget_variation`; não deve ser avaliada isoladamente por não repetir o actor no próprio corpo.
+
+**Limite:** o gate global não existe no helper Works/Core. As restantes RPCs Works devem ser revistas uma a uma, incluindo as funções chamadas.
+
+### 14.3. Inspect — convites e operações
+
+- `private.inspect_accept_access_invitation` verifica actor, email confirmado, token, destinatário, validade, estado da auditoria, organização activa e módulo activo. Depois cria/reactiva uma concessão e aplica permissões. Não verifica aprovação global da conta. Recomendação técnica: não perder o convite, mas não activar uma concessão operacional utilizável até aprovação.
+- `private.inspect_submit_audit` exige auditoria em estado aprovado e papel de gestor da organização para emitir submissão.
+- `private.inspect_transition_audit` aplica transições por papel/atribuição activa (auditor, reviewer ou gestor) e estado actual.
+- `private.inspect_close_nonconformity` exige papel activo manager/responsável HACCP, origem tipada, evidência, acção correctiva/preventiva eficazmente verificada e ausência de acções por concluir.
+- `private.inspect_is_audit_module_active` consulta o estado da organização/módulo; não é uma função de autorização do actor nem prova de aprovação global.
+
+As verificações de domínio Inspect são específicas e têm de ser preservadas; não substituem o futuro gate global.
+
+### 14.4. Triagem por pesquisa textual — interpretação correcta
+
+A ausência de texto `auth.uid()` não prova ausência de autorização: várias RPCs delegam num helper (ex.: Perito) ou noutra função. A presença de `auth.uid()` também não prova autorização suficiente. A unidade de revisão é o grafo de chamadas completo, incluindo funções privadas chamadas, policies RLS, grants e efeitos laterais.
+
+**Estado:** corpos representativos de Perito, Works e Inspect revistos. A revisão integral das 114 funções e do grafo de chamadas permanece pendente; não foram alteradas funções nem dados.
