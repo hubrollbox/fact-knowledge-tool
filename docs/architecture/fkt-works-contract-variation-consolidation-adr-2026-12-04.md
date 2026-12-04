@@ -102,7 +102,7 @@ A reconciliação representa uma sobreposição física reconhecida entre linhas
 7. Registos factuais e eventos são append-only. Correcções são novos ajustes ligados ao registo corrigido, com motivo e evidência; decisões históricas mantêm-se consultáveis.
 8. A evidência documental tem de pertencer à mesma obra/workspace e respeitar o acesso privado do módulo.
 9. A reconciliação não é uma terceira fonte de quantidade: o total físico combinado é `medição aprovada + execução confirmada − sobreposição líquida aprovada`.
-10. Sem reconciliação aprovada suficiente, quando existam ambas as fontes para o mesmo trabalho, a consolidação contratual bloqueia. Nunca se presume sobreposição zero.
+10. Cada par de linhas elegível tem de ter uma decisão aprovada: sobreposição positiva ou declaração explícita de ausência de sobreposição. Se faltar uma decisão, a consolidação contratual bloqueia; nunca se presume sobreposição zero.
 
 ### Critérios para DDL e testes
 
@@ -118,11 +118,11 @@ As decisões funcionais da secção 8 estão fechadas e a fundação de reconcil
 - Migração `20261204050000_works_measurement_execution_reconciliation.sql`.
 - Factos em `obras_medicao_execucao_reconciliacoes` e eventos em `obras_medicao_execucao_reconciliacao_eventos`; ambos protegidos contra UPDATE/DELETE.
 - Workflow por RPCs públicas de criação, submissão e decisão. O estado é derivado do último evento append-only.
-- Relações parciais muitos-para-muitos; ajustes assinados ligados à sobreposição original, sem permitir saldo negativo dessa sobreposição.
+- Relações parciais muitos-para-muitos; declarações explícitas de ausência de sobreposição; ajustes assinados ligados à declaração original, sem permitir saldo negativo.
 - Aprovação por Fiscal com autoridade de decisão, sempre diferente do autor.
 - Validação de estados finais, workspace/obra, unidade, evidência documental e linhagem contratual transitiva.
 - Bloqueio das linhas de medição e execução durante submissão/decisão; ordem fixa medição → execução.
-- Testes: 32 asserções pgTAP e teste de integração CI com duas submissões concorrentes sobre a mesma linha física.
+- Testes: 36 asserções pgTAP e teste de integração CI com duas submissões concorrentes sobre a mesma linha física.
 
 **Validação no commit `d16240569f0cc5a998895e70c65ba3d2abeea1b8`:** CI passou; reconstrução local da base passou; teste concorrente passou; 111 ficheiros / 1693 testes pgTAP passaram. O check de preview Vercel continua limitado pela quota de builds.
 
