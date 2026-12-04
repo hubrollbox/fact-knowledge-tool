@@ -7,12 +7,27 @@ BEGIN;
 -- Remove operational instructions for modules that are not open to general use.
 UPDATE public.fkt_support_faq
 SET is_published = false
-WHERE module IN ('lex', 'vet', 'dev');
+WHERE module = 'dev'
+   OR (module = 'lex' AND question IN (
+     'Como organizo os factos de um processo?',
+     'Como crio um processo no FKT Lex?',
+     'Como estruturo as questões jurídicas e ligo fontes?',
+     'Como guardo e revejo uma conclusão FIRAC?',
+     'Como obtenho um relatório FIRAC em PDF?',
+     'Como funciona o versionamento das conclusões?'
+   ))
+   OR (module = 'vet' AND question IN (
+     'Como crio a ficha de um animal?',
+     'Que dados posso guardar na ficha de um animal?',
+     'Como consulto ou acrescento informação clínica?',
+     'Como arquivo ou restauro a ficha de um animal?',
+     'Onde consulto as ninhadas em que um animal participou?'
+   ));
 
 -- Core: account, workspace, navigation, permissions, search and support.
 INSERT INTO public.fkt_support_faq
   (module, category, question, answer, is_published, sort_order, reviewed_at)
-SELECT v.module, v.category, v.question, v.answer, true, v.sort_order, now()
+SELECT v.module, v.category, v.question, v.answer, true, v.sort_order, NULL
 FROM (VALUES
   ('core','Começar','Como está organizada a plataforma FKT?','O FKT é uma plataforma modular. O FKT Core reúne a conta, o espaço de trabalho, os membros, os papéis, as permissões e os elementos transversais. Cada módulo mantém os seus processos e dados próprios. O utilizador trabalha no contexto do espaço de trabalho seleccionado e num módulo de cada vez.',600),
   ('core','Espaço de trabalho','O que é o espaço de trabalho e porque devo confirmá-lo?','O espaço de trabalho é o contexto de organização e colaboração. Os membros, papéis, permissões e registos estão associados a esse contexto. Antes de criar ou consultar informação, confirme o espaço de trabalho activo. Se não encontrar um registo, verifique se está no espaço correcto e se o seu papel permite consultá-lo.',610),
