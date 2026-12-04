@@ -9,11 +9,14 @@ const authState = vi.hoisted(() => ({
   onAuthStateChange: vi.fn(),
 }));
 const clearPersistedAuthSession = vi.hoisted(() => vi.fn());
+const limparDadosOfflineDoUtilizador = vi.hoisted(() => vi.fn());
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: { auth: authState },
   clearPersistedAuthSession,
 }));
+
+vi.mock('@/modules/obras/offline/offlineLifecycle', () => ({ limparDadosOfflineDoUtilizador }));
 
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 
@@ -36,6 +39,7 @@ const session = {
 describe('AuthContext logout', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    limparDadosOfflineDoUtilizador.mockResolvedValue(undefined);
     authState.getSession.mockResolvedValue({ data: { session }, error: null });
     authState.onAuthStateChange.mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } });
   });
@@ -50,6 +54,7 @@ describe('AuthContext logout', () => {
 
     await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('anonymous'));
     expect(authState.signOut).toHaveBeenCalledWith({ scope: 'local' });
+    expect(limparDadosOfflineDoUtilizador).toHaveBeenCalledWith('admin-id');
     expect(clearPersistedAuthSession).not.toHaveBeenCalled();
   });
 
