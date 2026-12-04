@@ -200,18 +200,18 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1500000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
- $ SELECT set_config('test.no_overlap',public.works_create_no_overlap_measurement_execution_reconciliation(
+ $$ SELECT set_config('test.no_overlap',public.works_create_no_overlap_measurement_execution_reconciliation(
    'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
    'a5500000-0000-4000-8000-000000000002','a7500000-0000-4000-8000-000000000002',
    'As quantidades correspondem a períodos físicos distintos, sem sobreposição','d3500000-0000-4000-8000-000000000001'
- )::text,true) $,
+ )::text,true) $$,
  'Contractor can explicitly declare that a source pair has no overlap'
 );
 SELECT lives_ok(
- $ SELECT public.works_submit_measurement_execution_reconciliation(
+ $$ SELECT public.works_submit_measurement_execution_reconciliation(
    'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
    current_setting('test.no_overlap')::uuid
- ) $,
+ ) $$,
  'No-overlap declaration can be submitted'
 );
 
@@ -219,10 +219,10 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1500000-0000-4000-8000-000000000002',true);
 SELECT lives_ok(
- $ SELECT public.works_decide_measurement_execution_reconciliation(
+ $$ SELECT public.works_decide_measurement_execution_reconciliation(
    'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
    current_setting('test.no_overlap')::uuid,'aprovada','Ausência de sobreposição confirmada'
- ) $,
+ ) $$,
  'Fiscal can approve an explicit no-overlap declaration'
 );
 SELECT is(
@@ -234,7 +234,7 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1500000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
- $ SELECT set_config('test.over_limit',public.works_create_measurement_execution_reconciliation(
+ $$ SELECT set_config('test.over_limit',public.works_create_measurement_execution_reconciliation(
    'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
    'a5500000-0000-4000-8000-000000000003','a7500000-0000-4000-8000-000000000002',
    7,'Proposta acima da quantidade disponível','d3500000-0000-4000-8000-000000000001',NULL
