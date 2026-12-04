@@ -49,11 +49,17 @@ Proposta inicial para o MVP: PDF, JPEG e PNG, até 10 MiB por ficheiro. É uma p
 - Testar leitura, upload, overwrite, move e delete cruzando dois workspaces.
 
 ## 7. Retenção, arquivo e eliminação
-Decisão F0 D6: não definir prazos universais nem disponibilizar eliminação definitiva no MVP inicial. A ausência de prazo aprovado não autoriza conservação ilimitada; é uma dependência bloqueante antes de dados reais/piloto.
-- Antes de dados reais, aprovar retenção por categoria documental, finalidade, fundamento, evento inicial, suspensão, revisão e responsável.
+Decisão F0 D6: não definir prazos universais. O RGPD exige conservação limitada ao necessário e informação sobre o prazo ou critérios usados para o determinar (artigos 5.º, n.º 1, alínea e), e 13.º, n.º 2, alínea a)); o apagamento tem excepções e não é uma operação automática em todos os casos (artigo 17.º). Fonte: https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=pt. A ausência de prazo aprovado não autoriza conservação ilimitada; é uma dependência bloqueante antes de dados reais/piloto.
+
+Contrato mínimo de retenção a suportar, sem presumir valores:
+- Política versionada por categoria documental e finalidade, com fundamento/critério, responsável pela aprovação, data de aprovação e estado.
+- Em cada evidência: categoria, versão da política aplicada e evento de início da contagem; guardar prazo ou critério de cálculo, nunca um número universal imposto pelo produto.
+- Se o critério depender de evento futuro, guardar o evento e a data em que ocorreu; não calcular vencimento antes de existir esse facto.
+- Suspensão (`legal_hold`) com motivo, actor, data de início e fim/levantamento; a suspensão impede eliminação automática.
+- Revisão periódica com decisão registada: manter, arquivar, anonimizar quando aplicável ou eliminar, sempre com fundamento e actor.
 - No MVP inicial, suportar apenas arquivo/indisponibilização lógica com evento auditável; não disponibilizar eliminação definitiva por utilizadores nem rotina automática.
-- Uma futura eliminação física exige política aprovada, operação privilegiada idempotente, verificação de obrigações/litígios, registo de resultado e tratamento de backups.
-- Não declarar eliminação completa sem conhecer os ciclos reais de backup.
+- Uma futura eliminação física exige política aprovada, operação privilegiada idempotente, verificação de obrigações/litígios, registo do resultado e tratamento de backups.
+- Não declarar eliminação completa sem conhecer os ciclos reais de backup e o prazo de expiração das cópias.
 
 ## 8. Testes obrigatórios
 - Workspace A não lê, lista, substitui, move ou elimina objectos de B.
@@ -70,7 +76,7 @@ Decisão F0 D6: não definir prazos universais nem disponibilizar eliminação d
 - [ ] Inventariar upload/download e policies Storage existentes.
 - [ ] Decidir e comprovar serviço de inspecção/antimalware; até lá, documentar explicitamente a ausência e manter fail-closed quando a inspecção for requisito.
 - [ ] Aprovar a proposta inicial PDF/JPEG/PNG até 10 MiB e validar allowlist MIME/magic bytes e limites no pipeline real.
-- [ ] Aprovar retenção por categoria, backups, arquivo e eliminação.
+- [ ] Aprovar políticas versionadas por categoria/finalidade, critérios e eventos de início, suspensão legal, revisão, arquivo, eliminação e ciclo de vida de backups.
 - [ ] Definir ligações permitidas e permissões.
 - [ ] Mapear testes Storage para SEC-01 a SEC-26 e acrescentar casos em falta.
 - [ ] Obter revisão profissional antes de dados reais/piloto.
