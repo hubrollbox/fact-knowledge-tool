@@ -1,4 +1,4 @@
--- FKT Works #139: append-only contract lineage contract.
+-- FKT Works #139: append-only contract lineage.
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
@@ -17,13 +17,14 @@ SELECT has_trigger(
   'Lineage rows reject updates and deletes'
 );
 SELECT ok(
-  position('BEFORE UPDATE OR DELETE' IN (
-    SELECT pg_get_triggerdef(t.oid)
+  (
+    SELECT (t.tgtype & 8) <> 0 AND (t.tgtype & 16) <> 0
     FROM pg_trigger t
     WHERE t.tgrelid = 'public.obras_orcamento_linhas_linhagem'::regclass
       AND t.tgname = 'obras_orcamento_linhas_linhagem_immutable'
-  )) > 0,
-  'The immutability trigger covers both update and delete'
+      AND NOT t.tgisinternal
+  ),
+  'The immutability trigger covers both DELETE and UPDATE events'
 );
 
 SELECT * FROM finish();
