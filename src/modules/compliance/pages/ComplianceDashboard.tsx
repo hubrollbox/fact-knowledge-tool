@@ -52,6 +52,7 @@ export default function ComplianceDashboard() {
   const [profile, setProfile] = useState<Profile>(emptyProfile);
   const [form, setForm] = useState(emptyTreatment);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
   const [changeReason, setChangeReason] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -139,7 +140,7 @@ export default function ComplianceDashboard() {
       return data as string;
     },
     onSuccess: async (id) => {
-      setSelectedId(id); setEditingId(null); setForm(emptyTreatment); setChangeReason('');
+      setSelectedId(id); setEditingId(null); setFormOpen(false); setForm(emptyTreatment); setChangeReason('');
       await refresh(); toast.success('Actividade de tratamento guardada.');
     },
     onError: (error: Error) => toast.error(error.message || 'Não foi possível guardar a actividade.'),
@@ -147,6 +148,7 @@ export default function ComplianceDashboard() {
 
   const startEdit = (item: Treatment) => {
     setEditingId(item.id);
+    setFormOpen(true);
     setSelectedId(item.id);
     setForm({
       reference: item.reference, name: item.name, description: item.description ?? '',
@@ -199,7 +201,7 @@ export default function ComplianceDashboard() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-3"><CardTitle className="flex items-center gap-2 text-lg"><FileText className="h-5 w-5" /> Actividades de tratamento</CardTitle><Badge variant="outline">{treatments.length}</Badge></CardHeader>
           <CardContent className="space-y-4">
-            {canWrite && <Button onClick={() => { setEditingId(null); setForm(emptyTreatment); setChangeReason(''); }}><Plus className="mr-2 h-4 w-4" />Nova actividade</Button>}
+            {canWrite && <Button onClick={() => { setEditingId(null); setFormOpen(true); setForm(emptyTreatment); setChangeReason(''); }}><Plus className="mr-2 h-4 w-4" />Nova actividade</Button>}
             {treatments.length === 0 ? <p className="py-6 text-sm text-muted-foreground">Ainda não existem actividades registadas.</p> : (
               <div className="divide-y">
                 {treatments.map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -234,7 +236,7 @@ export default function ComplianceDashboard() {
         </Card>
       </div>
 
-      {(editingId !== null || form.reference || form.name) && (
+      {formOpen && (
         <Card>
           <CardHeader><CardTitle>{editingId ? 'Editar actividade de tratamento' : 'Nova actividade de tratamento'}</CardTitle></CardHeader>
           <CardContent>
@@ -264,7 +266,7 @@ export default function ComplianceDashboard() {
               <div className="flex items-center gap-2"><input id="article-30-exception" type="checkbox" checked={form.article_30_exception_claimed} onChange={(e) => setForm({ ...form, article_30_exception_claimed: e.target.checked })} disabled={!canWrite} /><Label htmlFor="article-30-exception">A organização invoca uma excepção ao registo do artigo 30.º</Label></div>
               {form.article_30_exception_claimed && <div className="space-y-2"><Label htmlFor="article-30-reason">Fundamento invocado</Label><Textarea id="article-30-reason" value={form.article_30_exception_reason} onChange={(e) => setForm({ ...form, article_30_exception_reason: e.target.value })} disabled={!canWrite} required /></div>}
               <div className="space-y-2"><Label htmlFor="change-reason">Motivo desta revisão</Label><Input id="change-reason" value={changeReason} onChange={(e) => setChangeReason(e.target.value)} maxLength={1000} required disabled={!canWrite} /></div>
-              {canWrite && <div className="flex flex-wrap gap-2"><Button type="submit" disabled={saveTreatment.isPending || !form.reference.trim() || !form.name.trim() || !changeReason.trim()}>{saveTreatment.isPending ? 'A guardar…' : 'Guardar actividade'}</Button><Button type="button" variant="outline" onClick={() => { setEditingId(null); setForm(emptyTreatment); setChangeReason(''); }}>Cancelar</Button></div>}
+              {canWrite && <div className="flex flex-wrap gap-2"><Button type="submit" disabled={saveTreatment.isPending || !form.reference.trim() || !form.name.trim() || !changeReason.trim()}>{saveTreatment.isPending ? 'A guardar…' : 'Guardar actividade'}</Button><Button type="button" variant="outline" onClick={() => { setEditingId(null); setFormOpen(false); setForm(emptyTreatment); setChangeReason(''); }}>Cancelar</Button></div>}
             </form>
           </CardContent>
         </Card>
