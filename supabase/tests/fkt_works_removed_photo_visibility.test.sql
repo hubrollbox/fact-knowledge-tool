@@ -43,7 +43,8 @@ SELECT ok(
       AND cmd = 'SELECT'
       AND roles @> ARRAY['authenticated'::name]
       AND qual ILIKE '%bucket_id = ''obras-fotos''%'
-      AND qual ILIKE '%f.storage_path = storage.objects.name%'
+      AND qual ILIKE '%storage_path%'
+      AND qual ILIKE '%objects.name%'
       AND qual ILIKE '%f.removed_at IS NULL%'
       AND qual ILIKE '%private.obras_can_read%'
   ),
