@@ -20,7 +20,6 @@ DECLARE
   v_actor uuid := auth.uid();
   v_budget_type text;
   v_budget_current_version_id uuid;
-  v_base_budget_id uuid;
   v_variation_id uuid;
   v_document_id uuid;
   v_evidence_count integer;
@@ -42,8 +41,7 @@ BEGIN
   END IF;
 
   -- Lock order invariant: contract/base budget before variation budget.
-  SELECT base.id
-    INTO v_base_budget_id
+  PERFORM 1
   FROM public.obras_orcamento_versoes v
   JOIN public.obras_orcamentos base
     ON base.id = v.orcamento_id
