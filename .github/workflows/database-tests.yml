@@ -143,6 +143,7 @@ jobs:
           VALUES ('b6400000-0000-4000-8000-000000000001','a6400000-0000-4000-8000-000000000001','obras','Works reconciliation concurrency');
           INSERT INTO public.workspace_members (workspace_id,user_id,role)
           VALUES ('b6400000-0000-4000-8000-000000000001','a6400000-0000-4000-8000-000000000001','owner');
+          ON CONFLICT (workspace_id,user_id) DO NOTHING;
           INSERT INTO public.obras (id,workspace_id,nome)
           VALUES ('c6400000-0000-4000-8000-000000000001','b6400000-0000-4000-8000-000000000001','Obra concorrência reconciliação');
           INSERT INTO public.obras_perfis_profissionais (workspace_id,obra_id,user_id,perfil,assigned_by)
