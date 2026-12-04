@@ -1,0 +1,245 @@
+# FKT Works — Matriz de tratamento de dados e minuta de acordo de subcontratação
+
+**Estado:** documento de trabalho interno — não aprovado para assinatura nem publicação  
+**Data:** 2026-12-04  
+**Âmbito:** FKT Works / piloto empresarial  
+**Natureza:** matriz técnica e minuta-base sujeitas a validação jurídica, operacional e contratual
+
+> Este documento não declara conformidade com o RGPD. Distingue factos observados no código/esquema, hipóteses de tratamento e decisões ainda por tomar. Os campos livres, formulários configuráveis, fotografias e anexos podem conter dados que não são previsíveis apenas pelo esquema.
+
+## 1. Princípios de utilização
+
+1. A empresa cliente define, em regra, as finalidades e os meios essenciais do tratamento dos dados operacionais que introduz no Works. Nessa relação, o cliente será normalmente responsável pelo tratamento e o operador do FKT poderá ser subcontratante, desde que os factos e instruções confirmem essa configuração.
+2. O operador do FKT pode ser responsável autónomo por tratamentos próprios, como gestão da relação contratual, gestão de contas próprias, segurança da plataforma e prevenção de abuso. A qualificação deve ser feita por finalidade.
+3. A designação contratual não substitui a análise funcional dos papéis. Se o operador do FKT determinar finalidades e meios de um tratamento concreto, não deve ser tratado como mero subcontratante nesse tratamento.
+4. O cliente deve limitar a introdução de dados pessoais ao estritamente necessário para a gestão da obra e informar os titulares quando tal lhe competir.
+5. O FKT não deve ser promovido como sistema de gestão documental legal, diário de obra oficial, sistema de recursos humanos ou ferramenta de vigilância de trabalhadores.
+
+## 2. Matriz de tratamentos — FKT Works
+
+| Tratamento / finalidade | Dados e fontes possíveis | Titulares possíveis | Papel provável do cliente | Papel provável do operador FKT | Estado / observações |
+|---|---|---|---|---|---|
+| Conta e autenticação | Identificador de conta, email, credenciais geridas pelo fornecedor de autenticação, sessões | Utilizadores | Responsável pelos dados que decide fornecer/gerir no seu workspace | A determinar por finalidade: pode ser responsável autónomo pela segurança e gestão da conta; pode existir tratamento por conta do cliente para administração de utilizadores | Esquema de Auth e política completa de logs não foram integralmente auditados nesta passagem |
+| Workspace e permissões | IDs de utilizador, workspace, papel, estado de acesso, atribuições | Utilizadores e trabalhadores | Responsável pela gestão de acessos da sua organização | Subcontratante para permissões definidas pelo cliente; responsável autónomo para segurança global da plataforma, conforme finalidade | Esquema e código confirmam IDs e papéis |
+| Registo da obra | Nome, morada, dono da obra, equipa, técnico, responsável, intervenientes, datas e notas | Trabalhadores, técnicos, representantes do dono da obra e contactos | Responsável | Subcontratante | Campos identificados no modelo Works |
+| Acções e comentários | Descrição, responsável, autor, mensagens, datas, estado, verificações | Utilizadores e pessoas mencionadas | Responsável | Subcontratante | Texto livre pode conter dados excessivos |
+| Visitas | Data/hora, autor, notas, observações e ligações a registos | Técnicos, trabalhadores e pessoas mencionadas | Responsável | Subcontratante | Registos podem documentar presença/actividade profissional |
+| Ocorrências e análises | Factos, causas, interpretação, conclusão, recomendações, evidências e autores | Trabalhadores, terceiros mencionados e utilizadores | Responsável | Subcontratante | Evitar dados de saúde, disciplinares ou outras categorias especiais sem necessidade e avaliação próprias |
+| Fotografias | Imagem, legenda, timestamp, latitude/longitude quando a permissão de geolocalização é concedida | Pessoas fotografadas ou identificáveis pelo contexto/localização | Responsável | Subcontratante | O código tenta obter geolocalização no upload; deve ser tornada opcional e transparente antes do piloto |
+| Documentos e versões | Nome do ficheiro, MIME, tamanho, notas, caminho de armazenamento, autor e conteúdo do ficheiro | Pessoas identificadas nos documentos | Responsável | Subcontratante | O conteúdo pode incluir dados não previstos; estabelecer regras de utilização |
+| Formulários e respostas | Definição e respostas JSONB configuráveis, autores, datas e snapshots | Depende dos campos configurados | Responsável | Subcontratante | Não é possível enumerar previamente os dados; restringir campos e instruir clientes |
+| Histórico e auditoria funcional | Actor, operação, datas, dados anteriores/novos em JSONB | Utilizadores e pessoas presentes nos registos alterados | Responsável | Subcontratante para histórico operacional; possível finalidade autónoma limitada para segurança/integridade da plataforma, a documentar | Snapshots podem perpetuar dados pessoais após alteração do registo |
+| Relatórios emitidos | Snapshot, versão, autor, data, ligações à obra/visita | Utilizadores e pessoas mencionadas no conteúdo | Responsável | Subcontratante | Retenção e imutabilidade devem ser definidas por contrato e finalidade |
+| Suporte e pedidos de piloto | Nome, email, função/empresa, dimensão da operação, comunicações | Contactos empresariais | Não aplicável ao workspace do cliente | Em regra responsável autónomo pela relação comercial e gestão do pedido | A tabela pilot_access_requests tem campos identificados; a política e prazo carecem de decisão |
+| Cache local / funcionamento offline | Fotografias, blobs, snapshots, operações pendentes e IDs | Os mesmos titulares dos registos em cache | Responsável pelos dados operacionais | Subcontratante, com obrigações de segurança e instruções; operador também define aspectos técnicos | Código confirma IndexedDB e fila offline; logout/limpeza e revogação carecem de validação antes de activar Field |
+
+### 2.1 Categorias de dados a desencorajar ou proibir no piloto
+
+Salvo necessidade demonstrada, base jurídica própria, informação aos titulares e avaliação específica, o cliente não deve introduzir:
+- dados de saúde ou deficiência;
+- dados biométricos;
+- origem racial ou étnica, convicções religiosas ou filosóficas, opiniões políticas, filiação sindical, vida sexual ou orientação sexual;
+- dados relativos a condenações penais ou infracções;
+- números completos de documentos de identificação, dados bancários ou informação privada sem relação necessária com a obra.
+
+Esta lista é uma regra de minimização proposta para o piloto, não uma afirmação de que o software detecta ou bloqueia esses conteúdos.
+
+## 3. Papéis e responsabilidades por finalidade
+
+| Finalidade | Papel inicial proposto | Condição / decisão |
+|---|---|---|
+| Gestão operacional da obra pelo cliente | Cliente: responsável; FKT: subcontratante | Confirmar instruções, contrato e funcionamento real |
+| Administração de utilizadores por conta do cliente | Cliente: responsável; FKT: subcontratante | Delimitar quais os dados e operações executados por instrução |
+| Segurança, prevenção de abuso e defesa da plataforma | FKT: possível responsável autónomo | Definir finalidades, dados, base jurídica, prazos, acessos e fornecedores |
+| Gestão comercial, pedidos de piloto e contrato | FKT: provável responsável autónomo | Confirmar entidade jurídica, contacto, base jurídica e retenção |
+| Facturação e obrigações legais próprias | FKT: responsável autónomo, se aplicável | Confirmar entidade contratante e sistema de facturação |
+| Integrações Google, Microsoft e GitHub | Fora do âmbito do piloto até decisão expressa | Não anunciar nem activar como fluxo operacional do piloto |
+
+Não usar uma única cláusula genérica para todos estes tratamentos. A matriz deve ser revista sempre que seja acrescentada uma finalidade, integração ou módulo.
+
+## 4. Minuta-base — acordo de tratamento de dados pessoais (artigo 28.º RGPD)
+
+**Atenção:** preencher todos os campos entre parênteses rectos e validar a minuta com advogado/consultor de protecção de dados antes de assinatura. Não constitui contrato pronto a usar.
+
+### 4.1 Partes
+
+Entre:
+
+**Responsável pelo tratamento:** [denominação social completa do cliente], [NIPC], com sede em [morada], representada por [nome e qualidade], adiante «Responsável»;
+
+e
+
+**Subcontratante:** [denominação social/identificação jurídica do operador FKT], [NIPC/NIF], com sede em [morada], representada por [nome e qualidade], adiante «Subcontratante».
+
+As partes celebram o presente acordo como anexo ao contrato de subscrição/serviços FKT Works.
+
+### 4.2 Objecto, duração, natureza e finalidade
+
+1. O Subcontratante trata dados pessoais por conta do Responsável exclusivamente para disponibilizar e prestar o serviço FKT Works, incluindo alojamento lógico dos registos, consulta, organização, edição, associação de fotografias e documentos, histórico funcional, emissão de relatórios e suporte técnico estritamente necessário.
+2. O tratamento tem a duração do contrato principal e dos períodos técnicos de transição, conservação ou eliminação que venham a ser expressamente definidos no Anexo A.
+3. A natureza das operações inclui recolha através da aplicação, registo, estruturação, conservação, consulta, utilização, associação, alteração, exportação, limitação e apagamento, de acordo com as funcionalidades efectivamente disponibilizadas e instruções documentadas do Responsável.
+4. O Subcontratante não utiliza os dados operacionais do Responsável para publicidade, venda de dados, treino de modelos ou finalidades próprias incompatíveis.
+
+### 4.3 Tipos de dados e categorias de titulares
+
+1. Os tipos de dados e categorias de titulares são os constantes do Anexo A.
+2. O Responsável não deve introduzir categorias especiais de dados nem dados relativos a condenações penais, salvo se existir necessidade legítima documentada, fundamento jurídico aplicável e acordo escrito prévio sobre medidas adicionais.
+3. O Responsável deve evitar dados pessoais em campos livres, fotografias e anexos quando não sejam necessários à finalidade operacional.
+
+### 4.4 Instruções documentadas
+
+1. O Subcontratante trata os dados apenas segundo instruções documentadas do Responsável, incluindo quanto a transferências internacionais, salvo obrigação legal aplicável.
+2. O contrato principal, este acordo, as configurações do workspace e as instruções escritas de administradores autorizados constituem instruções documentadas, dentro dos limites funcionais do serviço.
+3. Se uma instrução violar, na opinião fundamentada do Subcontratante, o RGPD ou outra disposição aplicável, o Subcontratante informa o Responsável sem demora injustificada.
+4. O Subcontratante não decide a finalidade empresarial dos registos de obra nem a legitimidade da recolha efectuada pelo Responsável.
+
+### 4.5 Confidencialidade e pessoas autorizadas
+
+1. O Subcontratante assegura que as pessoas autorizadas a tratar dados estão sujeitas a dever adequado de confidencialidade e recebem instruções proporcionais às suas funções.
+2. O acesso deve obedecer ao princípio do menor privilégio e ser limitado ao necessário para prestação, manutenção, segurança e suporte autorizado.
+3. O Responsável gere as contas e permissões dos seus utilizadores, sem prejuízo dos controlos de segurança da plataforma.
+
+### 4.6 Segurança
+
+1. Cada parte aplica medidas técnicas e organizativas adequadas ao risco, nos termos do artigo 32.º do RGPD.
+2. As medidas efectivamente implementadas pelo Subcontratante serão descritas no Anexo B, sem alegar funcionalidades ainda não implementadas ou testadas.
+3. O Subcontratante informa o Responsável de alterações materiais às medidas que afectem o serviço.
+4. O Responsável protege os dispositivos, credenciais, contas de email e terminais que utiliza para aceder ao FKT.
+
+### 4.7 Subcontratação ulterior
+
+1. O Responsável autoriza apenas os subcontratantes ulteriores identificados no Anexo C, para as operações e localizações aí descritas.
+2. Qualquer adição ou substituição deve ser comunicada com antecedência razoável, concedendo ao Responsável oportunidade de se opor por motivos fundamentados relacionados com a protecção de dados.
+3. O Subcontratante impõe ao subcontratante ulterior obrigações de protecção de dados não menos exigentes do que as previstas neste acordo e mantém responsabilidade perante o Responsável pelo cumprimento das obrigações do subcontratante ulterior, nos termos legais.
+4. Nenhum fornecedor deve ser incluído no Anexo C sem confirmação da utilização efectiva, entidade contratante, serviço, localização relevante, condições contratuais e mecanismo de transferência aplicável.
+
+### 4.8 Assistência ao Responsável
+
+Tendo em conta a natureza do tratamento e a informação disponível, o Subcontratante presta assistência razoável para:
+- responder a pedidos de exercício de direitos dos titulares;
+- cumprir obrigações de segurança e avaliação de impacto, quando aplicável;
+- investigar e documentar violações de dados pessoais;
+- demonstrar cumprimento das obrigações do artigo 28.º.
+
+A assistência, prazos, custos e canais de contacto devem ser concretizados no contrato principal ou no Anexo D.
+
+### 4.9 Violação de dados pessoais
+
+1. O Subcontratante notifica o Responsável sem demora injustificada após tomar conhecimento de uma violação de dados pessoais que afecte dados tratados por conta do Responsável.
+2. A comunicação inclui, na medida da informação disponível, natureza do incidente, categorias e número aproximado de titulares/registos, consequências prováveis, medidas adoptadas e ponto de contacto.
+3. O Subcontratante coopera na investigação e mitigação. A decisão de notificar a autoridade de controlo e os titulares cabe ao Responsável, salvo obrigação legal própria do Subcontratante.
+4. O canal de incidente e o prazo operacional interno devem ser definidos no Anexo D. Não se promete um prazo contratual ainda não suportado por processo de resposta testado.
+
+### 4.10 Destino dos dados no termo do serviço
+
+1. No termo do serviço, o Responsável escolhe entre exportação e apagamento dos dados pessoais tratados por sua conta, salvo conservação exigida por lei.
+2. O método, formato, prazo de disponibilização, custo, eliminação de cópias activas e ciclo de expiração de cópias de segurança devem ser definidos no Anexo E antes da assinatura.
+3. O Subcontratante emite confirmação de execução quando o processo estiver concluído.
+4. Não se promete eliminação imediata de backups, logs de segurança ou registos sujeitos a obrigação legal sem existir política técnica e jurídica validada.
+
+### 4.11 Auditoria e demonstração de cumprimento
+
+1. O Subcontratante disponibiliza informação razoavelmente necessária para demonstrar o cumprimento deste acordo e permite auditorias proporcionais, com aviso prévio, confidencialidade, protecção de outros clientes e sem acesso injustificado a dados de terceiros.
+2. O âmbito, frequência, custos e condições das auditorias são definidos no contrato principal.
+3. Certificações ou relatórios de auditoria só podem ser referidos se existirem e forem aplicáveis ao serviço concreto.
+
+### 4.12 Transferências internacionais
+
+Nenhuma transferência para país terceiro ou organização internacional é autorizada apenas por este texto. As localizações, destinatários, mecanismo do Capítulo V do RGPD, avaliação de transferência e medidas suplementares aplicáveis devem constar do Anexo C e ser confirmados antes da entrada em produção.
+
+### 4.13 Prevalência e alterações
+
+Este acordo complementa o contrato principal. Em matéria de tratamento de dados pessoais por conta do Responsável, prevalece em caso de conflito. Qualquer alteração material às finalidades, categorias, subcontratantes, transferências ou medidas de segurança exige revisão documentada.
+
+## 5. Anexos obrigatórios a completar antes de assinatura
+
+### Anexo A — Descrição do tratamento
+
+- Objecto: disponibilização do FKT Works.
+- Duração: [preencher com período contratual e transição].
+- Natureza e finalidades: as descritas na secção 4.2, ajustadas ao plano e funcionalidades contratadas.
+- Categorias de titulares: utilizadores, trabalhadores, técnicos, fiscais, empreiteiros, subempreiteiros, representantes de clientes/fornecedores e pessoas incidentalmente identificadas em anexos.
+- Categorias de dados: identificação e contacto profissional, identificadores de conta, funções, registos operacionais, imagem, localização associada a fotografias quando activada, conteúdo documental, comentários, histórico e metadados.
+- Dados especiais: não previstos para o piloto; qualquer excepção exige avaliação e acordo prévios.
+- Operações: recolha, registo, armazenamento, consulta, associação, alteração, emissão de relatórios, exportação e eliminação, conforme funcionalidades activas.
+
+### Anexo B — Medidas técnicas e organizativas
+
+**Factos observados, sujeitos a validação contínua:**
+- Supabase em região eu-west-1 para a base de dados do projecto.
+- Buckets de Storage identificados como privados.
+- RLS e permissões por workspace presentes em várias áreas do produto.
+- Controlo de acesso e histórico funcional existentes em partes do Works.
+
+**Lacunas que impedem uma declaração completa de segurança:**
+- Política de cache local, logout, revogação e eliminação não validada de ponta a ponta.
+- Geolocalização automática no fluxo de upload carece de opção e informação explícitas.
+- Não foi concluída auditoria individual das 21 políticas de Storage observadas.
+- Não foram confirmadas todas as configurações de backup, logging, suporte e acessos administrativos.
+- Não existe evidência nesta auditoria de testes independentes de intrusão ou certificação aplicável.
+
+O Anexo B só pode ser fechado depois de cada medida ser confirmada por evidência técnica e operacional.
+
+### Anexo C — Subcontratantes ulteriores e transferências
+
+| Fornecedor | Serviço potencialmente relevante | Estado de confirmação | Acção antes da assinatura |
+|---|---|---|---|
+| Supabase | Base de dados, autenticação, Storage, Edge Functions | Utilização técnica confirmada; DPA/termos aplicáveis à conta não confirmados | Confirmar entidade contratante, DPA aceite, subcontratantes, localizações e transferências |
+| Vercel | Alojamento/deployment web | Plano Free indicado pelo operador; condições contratuais/DPA aplicável não confirmadas | Confirmar dados tratados, logs, localizações e condições contratuais do plano |
+| Google | OAuth/Gmail/Drive/Calendar | Integrações existentes no código; utilização no piloto adiada e ligações observadas desligadas | Excluir do piloto até decisão e análise |
+| Microsoft | OAuth/OneDrive | Integração existente no código; utilização no piloto adiada e ligação observada desligada | Excluir do piloto até decisão e análise |
+| GitHub | OAuth/repositórios | Integração existente no código; utilização no piloto adiada e ligação observada desligada | Excluir do piloto até decisão e análise |
+| Email transaccional, analytics, monitorização e suporte externo | Não confirmado | Não identificado como fluxo activo nesta passagem | Inventariar configurações externas antes de fechar a lista |
+
+A região da base de dados não prova que todos os metadados, logs, suporte ou subprocessadores permaneçam no EEE. Não preencher localização ou mecanismo de transferência por inferência.
+
+### Anexo D — Contactos e incidentes
+
+- Contacto de privacidade do operador FKT: [confirmar endereço oficial].
+- Contacto do Responsável: [preencher].
+- Canal de incidentes: [preencher e testar].
+- Prazo operacional de comunicação pelo Subcontratante: [definir e validar].
+- Contactos de emergência e escalonamento: [preencher].
+
+### Anexo E — Conservação, exportação e eliminação
+
+| Classe | Regra proposta | Estado |
+|---|---|---|
+| Pedidos de acesso ao piloto | Prazo actualmente indicado na política pública: 12 meses após último contacto | Confirmar necessidade, base, revisão e processo de eliminação |
+| Dados de conta | Enquanto a conta estiver activa e pelo período necessário para obrigações/defesa de direitos | Definir prazos por categoria |
+| Dados operacionais de obra | Conforme instruções do cliente e contrato; não assumir prazo único | Decisão pendente |
+| Fotografias e anexos | Associados aos registos; exportação/eliminação e versões a definir | Decisão pendente |
+| Histórico e snapshots | Preservação limitada à finalidade de integridade/defesa; definir prazo e minimização | Decisão pendente |
+| Backups | Ciclo real de retenção e expiração por confirmar | Não prometer prazo |
+| Cache local e fila offline | Limpeza em logout, revogação, expiração e mudança de workspace por implementar/validar | Bloqueador para abertura de Field/offline |
+
+## 6. Condições de bloqueio antes do piloto empresarial
+
+- [ ] Identificar a entidade jurídica que presta o FKT e o seu contacto oficial de privacidade.
+- [ ] Confirmar DPA e condições aplicáveis do Supabase e Vercel.
+- [ ] Fechar inventário de subprocessadores e transferências.
+- [ ] Definir política de retenção por classe, incluindo backups e histórico.
+- [ ] Implementar e testar exportação e eliminação no termo do serviço.
+- [ ] Auditar as políticas de Storage e acessos administrativos.
+- [ ] Resolver e testar logout, revogação e limpeza de cache local.
+- [ ] Tornar a geolocalização opcional e visível ao utilizador.
+- [ ] Definir processo de incidentes e canal de contacto.
+- [ ] Validar a minuta e os anexos com profissional jurídico/privacidade.
+
+## 7. Referências normativas e orientação
+
+- Regulamento (UE) 2016/679, em especial artigos 4.º, 5.º, 6.º, 9.º, 13.º, 24.º, 28.º, 29.º, 30.º, 32.º, 33.º e Capítulo V: https://eur-lex.europa.eu/eli/reg/2016/679/pt
+- EDPB, Orientações 07/2020 sobre os conceitos de responsável pelo tratamento e subcontratante: https://www.edpb.europa.eu/public-consultations/guidelines-072020-on-the-concepts-of-controller-and-processor-in-the-gdpr_pt
+
+## 8. Decisões ainda necessárias do operador FKT
+
+1. Qual é a entidade jurídica que será parte no contrato e responsável pelo serviço?
+2. Qual é o endereço oficial para privacidade e incidentes? O endereço do rodapé e o endereço usado na política pública divergem.
+3. Qual o prazo de retenção por categoria e quem executa/revê a eliminação?
+4. O piloto inclui fotografias com geolocalização? A proposta é desactivar por defeito e permitir activação consciente.
+5. Qual o prazo interno de comunicação de incidentes que a equipa consegue realmente cumprir?
+6. O piloto permite formulários configuráveis ou apenas formulários predefinidos e controlados?
+
+---
+
+**Regra de governação:** este documento é uma base de trabalho. Não deve ser publicado como prova de conformidade, apresentado como DPA aceite ou assinado enquanto os campos, fornecedores, medidas técnicas e prazos não forem confirmados.
