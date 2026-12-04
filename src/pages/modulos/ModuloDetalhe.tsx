@@ -5,6 +5,7 @@ import { getModuloPublico } from '@/data/catalogoPublico';
 import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { ModuloIcon } from '@/components/modulos/ModuloIcon';
+import { ModuloEstadoPublico } from '@/components/modulos/ModuloEstadoPublico';
 import { ModuloCTA } from '@/components/modulos/ModuloCTA';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -57,8 +58,7 @@ export default function ModuloDetalhe() {
             <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">{modulo.tagline}</p>
           )}
           <div className="flex justify-center pt-2"><ModuloCTA modulo={modulo} /></div>
-          {modulo.activationStatus !== 'enabled' && <p className="mx-auto max-w-xl text-sm text-muted-foreground">O acesso a este módulo ainda não está aberto. Esta página descreve o seu âmbito funcional e não significa que todas as áreas estejam disponíveis para utilização.</p>}
-          {modulo.slug === 'obras' && <p className="mx-auto max-w-xl text-sm text-muted-foreground">O formulário permite manifestar interesse no acesso ao FKT Works. O envio não cria uma conta nem garante admissão.</p>}
+          <ModuloEstadoPublico modulo={modulo} variant="notice" />
         </section>
 
         {modulo.descricaoLonga && (
