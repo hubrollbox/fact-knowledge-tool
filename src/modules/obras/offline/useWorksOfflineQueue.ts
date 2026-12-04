@@ -121,6 +121,8 @@ export function useWorksOfflineQueue(workspaceId: string | null) {
   const [syncing, setSyncing] = useState(false);
   const [queueBusy, setQueueBusy] = useState(false);
   const running = useRef(false);
+  const activeWorkspaceId = useRef(workspaceId);
+  activeWorkspaceId.current = workspaceId;
 
   const refresh = useCallback(async () => {
     if (!user?.id || !workspaceId) { setOperations([]); setQueueLoaded(false); setStorageError(null); return; }
@@ -147,6 +149,7 @@ export function useWorksOfflineQueue(workspaceId: string | null) {
       setSyncError(null);
       const pending = await listarOperacoesOffline(user.id, workspaceId);
       for (const operation of pending) {
+        if (activeWorkspaceId.current !== workspaceId) break;
         if (operation.userId !== user.id || operation.workspaceId !== workspaceId) continue;
         try {
           if (operation.entity === 'visita' || operation.entity === 'ocorrencia') {
@@ -161,6 +164,7 @@ export function useWorksOfflineQueue(workspaceId: string | null) {
           }
           await removerOperacaoOffline(operation.id);
           synchronized = true;
+          if (activeWorkspaceId.current !== workspaceId) break;
         } catch (error) {
           let conflictRemote: Record<string, unknown> | null = null;
           const isRecordConflict = error instanceof Error && (
