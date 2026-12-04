@@ -183,6 +183,20 @@ export interface WorksOfflineSnapshot {
   savedAt: string;
 }
 
+/** Maximum age of protected Works read snapshots while the device is offline. */
+export const WORKS_OFFLINE_SNAPSHOT_TTL_MS = 24 * 60 * 60 * 1000;
+
+export function isWorksOfflineSnapshotFresh(
+  snapshot: Pick<WorksOfflineSnapshot, 'savedAt'>,
+  now = Date.now(),
+): boolean {
+  const savedAt = Date.parse(snapshot.savedAt);
+  if (!Number.isFinite(savedAt) || !Number.isFinite(now)) return false;
+  const age = now - savedAt;
+  // A future timestamp is invalid (e.g. device clock moved backwards).
+  return age >= 0 && age <= WORKS_OFFLINE_SNAPSHOT_TTL_MS;
+}
+
 function snapshotId(userId: string, workspaceId: string, obraId: string, entity: WorksOfflineSnapshotEntity) {
   return [userId, workspaceId, obraId, entity].join(':');
 }
@@ -216,7 +230,10 @@ export async function obterSnapshotOffline<T>(
     return await new Promise<T | null>((resolve, reject) => {
       const tx = db.transaction(SNAPSHOTS, 'readonly');
       const request = tx.objectStore(SNAPSHOTS).get(snapshotId(userId, workspaceId, obraId, entity));
-      request.onsuccess = () => resolve((request.result?.data as T | undefined) ?? null);
+      request.onsuccess = () => {
+        const snapshot = request.result as WorksOfflineSnapshot | undefined;
+        resolve(snapshot && isWorksOfflineSnapshotFresh(snapshot) ? (snapshot.data as T) : null);
+      };
       request.onerror = () => reject(request.error ?? new Error('Não foi possível ler a cache offline.'));
     });
   } finally { db.close(); }
@@ -231,7 +248,9 @@ export async function listarSnapshotsOffline(
     return await new Promise<WorksOfflineSnapshot[]>((resolve, reject) => {
       const tx = db.transaction(SNAPSHOTS, 'readonly');
       const request = tx.objectStore(SNAPSHOTS).index('scope').getAll(IDBKeyRange.only([userId, workspaceId]));
-      request.onsuccess = () => resolve((request.result ?? []) as WorksOfflineSnapshot[]);
+      request.onsuccess = () => resolve(
+        ((request.result ?? []) as WorksOfflineSnapshot[]).filter(isWorksOfflineSnapshotFresh),
+      );
       request.onerror = () => reject(request.error ?? new Error('Não foi possível consultar a cache offline.'));
     });
   } finally { db.close(); }
