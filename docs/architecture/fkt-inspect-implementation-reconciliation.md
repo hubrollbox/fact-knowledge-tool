@@ -421,4 +421,4 @@ Esta secção prevalece sobre as afirmações anteriores da secção 12 e actual
 - Validar paginação A4 e utilização em desktop/mobile.
 - Actualizar este documento quando a migração e a Edge Function forem publicadas e os ensaios reais passarem.
 
-**Conclusão:** a interface de adendas e a implementação de relatórios PDF estão presentes na `main`. A ausência de UI descrita na secção 12 está ultrapassada. A PR #446 não equivale a publicação em produção; a migração, a Edge Function e os ensaios runtime continuam pendentes.
+**Conclusão actualizada em 04/12/2026:** a interface de adendas e a implementação de relatórios PDF estão presentes na `main`. A PR #446 foi integrada no commit `909cae9e385fe64f0749e04b649b8db8b33802bd`; CI, Supabase Database Tests e type-check da Edge Function passaram. A Edge Function `generate-inspect-audit-report` consta como ACTIVE, versão 1, JWT obrigatório. A migração `20261203171000_fkt_inspect_immutable_audit_pdf_reports` ainda não consta do histórico remoto; por isso, o fluxo não está operacional de ponta a ponta. A validação autenticada/visual continua pendente. Não foram aplicadas migrações nesta reconciliação.
