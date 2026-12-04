@@ -162,7 +162,7 @@ O manual do Works deve usar os nomes e percursos que existem na interface:
 - A acção exige descrição; responsável, prazo, prioridade, visita e ocorrência associadas são opcionais.
 - Modelos de formulário: nome, pelo menos uma secção e campos com rótulos; tipos suportados Texto, Número, Data, Escolha, Confirmação, Anexo e Fotografia. Escolha exige opções. Guardar rascunho ou publicar versão.
 - Relatórios do Diário: filtrar o período e usar «Relatório do período»; a página usa impressão do dispositivo para guardar PDF.
-- Offline: não prometer funcionamento integral. A fila suporta operações de Diário/visitas, ocorrências e fotografias; dados consultados podem existir em cache. Documentos, acções, planeamento e formulários não devem ser descritos como offline sem validação específica.
+- Offline: não prometer funcionamento integral. A fila suporta operações de Diário/visitas, ocorrências e novas fotografias pendentes de envio. Fotografias já submetidas exigem ligação à Internet e não ficam disponíveis em cache offline. Documentos, acções, planeamento e formulários não devem ser descritos como offline sem validação específica.
 - Conflitos: comparar versão local e servidor; manter servidor descarta as alterações locais em conflito; manter local exige ligação para sincronizar.
 
 ## Validação adicional do FKT Works
