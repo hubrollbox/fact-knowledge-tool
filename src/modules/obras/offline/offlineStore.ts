@@ -160,25 +160,6 @@ export async function limparOperacoesOfflineDoWorkspace(userId: string, workspac
   }
 }
 
-export async function limparOperacoesOfflineDoUtilizador(userId: string): Promise<void> {
-  const db = await openDatabase();
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const transaction = db.transaction(STORE, 'readwrite');
-      const request = transaction.objectStore(STORE).index('scope').openCursor();
-      request.onsuccess = () => {
-        const cursor = request.result;
-        if (!cursor) return;
-        if ((cursor.value as WorksOfflineOperation).userId === userId) cursor.delete();
-        cursor.continue();
-      };
-      transaction.oncomplete = () => resolve();
-      transaction.onerror = () => reject(transaction.error ?? new Error('Não foi possível limpar os dados offline.'));
-      transaction.onabort = () => reject(transaction.error ?? new Error('Limpeza offline cancelada.'));
-    });
-  } finally { db.close(); }
-}
-
 export function criarOperacaoOffline(input: Omit<WorksOfflineOperation, 'createdAt' | 'attempts' | 'lastError'>): WorksOfflineOperation {
   return { ...input, createdAt: new Date().toISOString(), attempts: 0, lastError: null };
 }
