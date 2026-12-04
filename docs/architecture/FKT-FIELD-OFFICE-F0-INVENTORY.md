@@ -10,7 +10,7 @@ Este documento separa capacidades observadas no código de especificações e de
 
 ## 2. Inventário por módulo
 
-| Módulo | Superfícies/oper ações observadas no código | Evidência de Campo e limites |
+| Módulo | Superfícies/operações observadas no código | Evidência de Campo e limites |
 |---|---|---|
 | **Works** (`obras`) | Rotas de obras, detalhe, visitas, ocorrências, acções, medições, orçamento e relatórios. `VisitaDialog` cria visitas; `OcorrenciaDialog` cria ocorrências e pode carregar fotografias. | IndexedDB/fila offline próprias para `visita`, `ocorrencia` e `foto`; snapshots de obra, visitas, ocorrências e acções. Sincronização ao recuperar rede/foco/visibilidade. Não é offline transversal. Política de logout/troca de conta/retensão e autorização mínima de Campo continuam bloqueios. |
 | **Inspect** | Rotas de auditorias, NC, rastreabilidade, recepção, transformação, HACCP, controlos e higienização. Páginas consultam e escrevem entidades `inspect_*`; auditorias guardam resultados, medições, evidências e submissões/adendas. | Operações de registo online observadas em auditorias, recepção, monitorização e higienização. Não foi identificada fila offline equivalente à Works. Não assumir captura offline. |
@@ -23,7 +23,7 @@ Este documento separa capacidades observadas no código de especificações e de
 ## 3. Core transversal
 
 - `/dashboard` apresenta `CountdownWidgetsBoard` e `CorePlanner`.
-- Não foi encontrada rota `/m/*), selector persistente Campo/Escritório ou shell mobile semântico.
+- Não foi encontrada rota `/m/*`, selector persistente Campo/Escritório ou shell mobile semântico.
 - Responsividade/breakpoint não equivale a modo operacional.
 - As dependências #456, #458 e #459 devem ser reconciliadas antes de agregar tarefas/actividade. Não duplicar tarefas dos módulos em `core_tasks`.
 
