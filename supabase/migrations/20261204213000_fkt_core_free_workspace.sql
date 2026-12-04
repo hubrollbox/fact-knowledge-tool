@@ -15,13 +15,63 @@ ALTER TABLE public.workspace_modules
   ADD CONSTRAINT workspace_modules_slug_check
   CHECK (module_slug IN ('core', 'juridico', 'canil', 'dev', 'obras', 'inspect', 'perito'));
 
+-- Keep the established policy names and helper contract so existing demo
+-- workspace behaviour remains compatible. Core is the only new direct insert.
+CREATE OR REPLACE FUNCTION private.can_manage_workspace_module(
+  _workspace_id uuid,
+  _module_slug text
+)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY INVOKER
+SET search_path = ''
+AS $function$
+  SELECT
+    _module_slug = 'obras'
+    OR (
+      _module_slug = 'core'
+      AND private.workspace_can_write(_workspace_id)
+    )
+    OR (
+      _module_slug IN ('juridico', 'canil', 'dev', 'inspect')
+      AND COALESCE(auth.jwt() -> 'app_metadata' ->> 'fkt_demo', 'false') = 'true'
+      AND auth.jwt() -> 'app_metadata' ->> 'fkt_demo_workspace_id' = _workspace_id::text
+    );
+$function$;
+
+REVOKE ALL ON FUNCTION private.can_manage_workspace_module(uuid, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.can_manage_workspace_module(uuid, text) TO authenticated;
+
 REVOKE UPDATE, DELETE ON public.workspace_modules FROM authenticated;
-DROP POLICY IF EXISTS workspace_modules_update_owner ON public.workspace_modules;
-DROP POLICY IF EXISTS workspace_modules_delete_owner ON public.workspace_modules;
+
 DROP POLICY IF EXISTS workspace_modules_insert_owner ON public.workspace_modules;
-CREATE POLICY workspace_modules_insert_core_owner
+CREATE POLICY workspace_modules_insert_owner
   ON public.workspace_modules FOR INSERT TO authenticated
-  WITH CHECK (module_slug = 'core' AND private.workspace_is_owner(workspace_id));
+  WITH CHECK (
+    private.workspace_can_write(workspace_id)
+    AND private.can_manage_workspace_module(workspace_id, module_slug)
+  );
+
+DROP POLICY IF EXISTS workspace_modules_update_owner ON public.workspace_modules;
+CREATE POLICY workspace_modules_update_owner
+  ON public.workspace_modules FOR UPDATE TO authenticated
+  USING (
+    private.workspace_can_write(workspace_id)
+    AND private.can_manage_workspace_module(workspace_id, module_slug)
+  )
+  WITH CHECK (
+    private.workspace_can_write(workspace_id)
+    AND private.can_manage_workspace_module(workspace_id, module_slug)
+  );
+
+DROP POLICY IF EXISTS workspace_modules_delete_owner ON public.workspace_modules;
+CREATE POLICY workspace_modules_delete_owner
+  ON public.workspace_modules FOR DELETE TO authenticated
+  USING (
+    private.workspace_is_owner(workspace_id)
+    AND private.can_manage_workspace_module(workspace_id, module_slug)
+  );
 
 CREATE OR REPLACE FUNCTION public.create_workspace_with_module(_name text, _module_slug text)
 RETURNS uuid
