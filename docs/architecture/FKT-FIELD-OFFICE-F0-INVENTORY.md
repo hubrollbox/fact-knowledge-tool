@@ -70,7 +70,34 @@ Este documento separa capacidades observadas no código de especificações e de
 | F0-10 | Core: tarefas e actividade read-only | Alta | Reconciliar #456, #458, #459 sem duplicar fonte de verdade |
 | F0-11 | Exposição de snapshots Works após revogação offline | Crítica | Definir TTL, revalidação online, minimização de dados, comportamento sem ligação e UX de pendências rejeitadas por RLS; testar janela de exposição |
 
-## 7. Próxima sequência
+## 7. Política inicial de cache offline Works
+
+**Estado:** proposta documental para o piloto; não implementada nem validada em dispositivos reais. O limite de 24 horas é uma decisão operacional inicial a validar, não um prazo imposto por lei.
+
+### 7.1. Princípio
+
+A recuperação da ligação deve desencadear automaticamente a revalidação e a sincronização, sem exigir que o utilizador reinicie manualmente o trabalho. A ligação não deve ser tratada como autorização: só a confirmação do servidor valida a sessão, a membership, o workspace e as permissões.
+
+### 7.2. Comportamento
+
+1. **Durante a falta de ligação:** permitir consulta dos snapshots Works apenas enquanto estiverem dentro da janela máxima de 24 horas desde a última confirmação online bem-sucedida. A interface deve indicar que os dados são locais e podem estar desactualizados.
+2. **Janela ultrapassada:** não apresentar os snapshots expirados; informar que é necessária ligação para revalidar o acesso. Não apagar automaticamente operações ainda pendentes.
+3. **Ligação recuperada:** iniciar revalidação automática da sessão, membership, workspace e permissões antes de renovar ou voltar a disponibilizar dados protegidos.
+4. **Revalidação autorizada:** actualizar os dados de referência e retomar a sincronização da fila pendente, respeitando idempotência, RLS e regras de conflito do domínio.
+5. **Acesso revogado ou workspace inválido:** bloquear novas leituras protegidas e impedir a sincronização não autorizada. Preservar operações locais pendentes, assinalá-las como bloqueadas/rejeitadas e encaminhá-las para resolução explícita; nunca descartá-las silenciosamente.
+6. **Falha técnica na revalidação:** não interpretar timeout, erro de rede ou indisponibilidade do servidor como autorização. Manter a distinção entre falta de ligação e rejeição explícita de autorização.
+7. **Logout ou mudança de conta:** manter as protecções existentes; limpar cache de leitura da identidade anterior segundo o ciclo de vida autenticado, sem eliminar operações pendentes.
+
+### 7.3. Requisitos de implementação e teste
+
+- Guardar o instante da última confirmação online bem-sucedida por identidade/workspace e validar a idade dos snapshots no momento de leitura, não apenas na gravação.
+- Revalidar também quando a aplicação regressa ao primeiro plano ou recupera conectividade; não depender de sincronização em background garantida pelo browser.
+- Não expor conteúdo protegido enquanto a revalidação necessária estiver em curso após recuperação da ligação.
+- Testar relógio alterado no dispositivo, sessão expirada, membership revogada, mudança de workspace, indisponibilidade do servidor, fila pendente, conflito, duplicação, upload interrompido e reinício da aplicação.
+- Não tratar uma operação pendente como sincronizada até existir confirmação verificável do servidor.
+- Definir UX clara para operações pendentes que sejam rejeitadas por RLS ou por regras de negócio, preservando o payload para recuperação autorizada.
+
+## 8. Próxima sequência
 
 1. Fechar F0-01 para Works, Inspect, Perito e Vet com inventário de operações e ficheiros.
 2. Auditar policies/grants e testes por JWT para operações candidatas.
@@ -79,6 +106,6 @@ Este documento separa capacidades observadas no código de especificações e de
 5. Só então decidir o vertical slice online-first do Works Campo e reutilização da fila.
 6. Não iniciar modo Campo Inspect/Perito/Vet, nem migrações ou alterações Supabase remotas nesta fase.
 
-## 8. Limitações
+## 9. Limitações
 
 Leitura estática de ficheiros em `main`; não foram executadas consultas remotas, testes JWT, testes em dispositivos reais nem E2E. A matriz é preliminar, não uma auditoria exaustiva de cada controlo da interface. A ausência de fila identificada não prova impossibilidade técnica, apenas que não foi observada.
