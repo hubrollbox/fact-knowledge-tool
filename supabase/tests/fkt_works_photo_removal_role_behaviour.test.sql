@@ -32,6 +32,12 @@ VALUES
  ('c8290000-0000-4000-8000-000000000001','b8290000-0000-4000-8000-000000000001','d8290000-0000-4000-8000-000000000001','b8290000-0000-4000-8000-000000000001/c8290000-0000-4000-8000-000000000001.jpg','Owner removal'),
  ('c8290000-0000-4000-8000-000000000002','b8290000-0000-4000-8000-000000000001','d8290000-0000-4000-8000-000000000001','b8290000-0000-4000-8000-000000000001/c8290000-0000-4000-8000-000000000002.jpg','Admin removal');
 
+-- The local migration reset does not provision application Storage buckets.
+-- Create the private test bucket inside this transaction; ROLLBACK removes it.
+INSERT INTO storage.buckets (id,name,public)
+VALUES ('obras-fotos','obras-fotos',false)
+ON CONFLICT (id) DO NOTHING;
+
 INSERT INTO storage.objects (bucket_id,name)
 VALUES
  ('obras-fotos','b8290000-0000-4000-8000-000000000001/c8290000-0000-4000-8000-000000000001.jpg'),
