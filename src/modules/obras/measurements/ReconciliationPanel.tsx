@@ -146,7 +146,7 @@ export function ReconciliationPanel({ data, workspaceId, obraId, canWrite, versi
           <SelectContent>
             <SelectItem value="none">Nova sobreposição</SelectItem>
             {approvedOriginals.map(record => <SelectItem key={record.id} value={record.id}>
-              {quantityFormat(record.quantidade_delta)} {record.unidade_snapshot} · {record.id.slice(0, 8)}
+              {record.tipo_registo === 'sem_sobreposicao' ? 'Sem sobreposição' : 'Sobreposição'} · {quantityFormat(record.quantidade_delta)} {record.unidade_snapshot} · {record.id.slice(0, 8)}
             </SelectItem>)}
           </SelectContent>
         </Select>
