@@ -243,6 +243,28 @@ A F1 não inclui ainda gestão de intervenientes, catálogo de controlos, recolh
 
 O módulo não garante conformidade, não certifica e não substitui aconselhamento jurídico ou profissionais de privacidade. A aplicabilidade e a avaliação de requisitos são decisões humanas. O âmbito inicial documentado está limitado ao RGPD (Regulamento (UE) 2016/679) e à Lei n.º 58/2019; NIS2, DORA, AI Act e outras frameworks não fazem parte desta F1.
 
+**Perguntas frequentes**
+
+**Preencher o registo significa que a organização cumpre o RGPD?**
+
+Não. O registo é um instrumento de organização documental. Não certifica conformidade, não substitui uma análise jurídica e não confirma, por si só, que todas as obrigações aplicáveis foram cumpridas.
+
+**Posso registar os subcontratantes e outros intervenientes nesta versão?**
+
+Não como entidades relacionadas com a actividade. A F1 permite indicar categorias de destinatários, mas ainda não inclui um registo próprio de intervenientes nem a gestão de contratos ou instruções dirigidas a subcontratantes.
+
+**O módulo já permite gerir controlos, riscos e evidências?**
+
+Não. A F1 ainda não inclui catálogo de controlos, avaliação de risco, recolha de evidências ou plano de acções. Estes elementos não devem ser simulados através de campos livres como se existisse uma gestão estruturada.
+
+**O FKT Compliance cobre NIS2, DORA ou o AI Act?**
+
+Não nesta F1. O âmbito documentado está limitado ao RGPD e à Lei n.º 58/2019. Não utilize o registo como prova de cumprimento de outros regimes.
+
+**O CSV exportado é um registo oficial ou uma declaração para a CNPD?**
+
+Não. É uma exportação de trabalho dos dados guardados no FKT. Deve ser revisto pela organização e não deve ser apresentado como formulário oficial ou declaração validada para uma autoridade.
+
 ## 4. Ajuda e suporte
 
 1. Consulte primeiro a Base de Conhecimento e pesquise por palavra, expressão ou módulo.
