@@ -379,7 +379,69 @@ BEGIN
   END IF;
 
   IF nullif(btrim(_legal_name), '') IS NULL OR char_length(_legal_name) > 200
-     OR coalesce(_country_code, '') !~ '^[A-Z]{2}
+     OR coalesce(_country_code, '') !~ '^[A-Z]{2}     OR (_trading_name IS NOT NULL AND char_length(_trading_name) > 200)
+     OR (_tax_id IS NOT NULL AND char_length(_tax_id) > 40)
+     OR (_registered_address IS NOT NULL AND char_length(_registered_address) > 500)
+     OR (_contact_email IS NOT NULL AND char_length(_contact_email) > 254)
+     OR (_contact_phone IS NOT NULL AND char_length(_contact_phone) > 40) THEN
+    RAISE EXCEPTION 'Invalid organisation profile data' USING ERRCODE = '22023';
+  END IF;
+
+  INSERT INTO public.compliance_profiles (
+    workspace_id, legal_name, trading_name, country_code, tax_id,
+    registered_address, contact_email, contact_phone, created_by
+  ) VALUES (
+    _workspace_id, btrim(_legal_name), nullif(btrim(_trading_name), ''),
+    _country_code, nullif(btrim(_tax_id), ''),
+    nullif(btrim(_registered_address), ''),
+    nullif(btrim(_contact_email), ''), nullif(btrim(_contact_phone), ''),
+    _actor
+  )
+  ON CONFLICT (workspace_id) DO UPDATE SET
+    legal_name = EXCLUDED.legal_name,
+    trading_name = EXCLUDED.trading_name,
+    country_code = EXCLUDED.country_code,
+    tax_id = EXCLUDED.tax_id,
+    registered_address = EXCLUDED.registered_address,
+    contact_email = EXCLUDED.contact_email,
+    contact_phone = EXCLUDED.contact_phone,
+    updated_at = clock_timestamp();
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.compliance_save_profile(uuid, text, text, text, text, text, text, text)
+  FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.compliance_save_profile(uuid, text, text, text, text, text, text, text)
+  TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.compliance_save_profile(
+  _workspace_id uuid,
+  _legal_name text,
+  _trading_name text,
+  _country_code text,
+  _tax_id text,
+  _registered_address text,
+  _contact_email text,
+  _contact_phone text
+)
+RETURNS void
+LANGUAGE sql
+SECURITY INVOKER
+SET search_path = ''
+AS $function$
+  SELECT private.compliance_save_profile(
+    _workspace_id, _legal_name, _trading_name, _country_code, _tax_id,
+    _registered_address, _contact_email, _contact_phone
+  );
+$function$;
+
+REVOKE ALL ON FUNCTION public.compliance_save_profile(uuid, text, text, text, text, text, text, text)
+  FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.compliance_save_profile(uuid, text, text, text, text, text, text, text)
+  TO authenticated;
+
+COMMIT;
+
      OR (_trading_name IS NOT NULL AND char_length(_trading_name) > 200)
      OR (_tax_id IS NOT NULL AND char_length(_tax_id) > 40)
      OR (_registered_address IS NOT NULL AND char_length(_registered_address) > 500)
