@@ -295,3 +295,48 @@ A matriz só fica fechada quando:
 5. O resultado for validado em CI/pgTAP e em sessão autenticada antes de propor qualquer migração de produção.
 
 **Estado desta secção:** plano de cobertura e testes definido; inventário nominal integral de policies/RPCs e execução dos testes continuam pendentes. Não constitui autorização para DDL remoto.
+
+
+## 13. Resultados da inspecção nominal — policies e funções privilegiadas
+
+**Fonte:** consultas read-only ao catálogo PostgreSQL de produção em 04-12-2026. Não foram executadas alterações.
+
+### 13.1. Correcção da leitura das policies Lex e Vet
+
+A consulta das expressões `USING` e `WITH CHECK` permite precisar a secção 12.2:
+
+- **Lex:** as policies consultadas em `juridico_*` usam `workspace_can_read(workspace_id, auth.uid())` e `workspace_can_write(workspace_id, auth.uid())`. Não se confirmou, nessas tabelas, uma policy simples de acesso directo apenas por `auth.uid()`. O controlo depende da implementação efectiva dos helpers públicos/privados e da revisão de Storage/legado.
+- **Vet:** as cinco famílias `canil_*` consultadas usam subconsultas directas a `workspaces.user_id` e `workspace_members`. Leitura: proprietário ou membro. Escrita: proprietário ou membro com papel `editor`/`admin`. Estas policies não chamam os helpers Core/Works; precisam de gate explícito próprio ou de helper comum comprovadamente aplicado.
+- **Core:** `workspaces_select_authorized` usa `private.workspace_can_read(id)`; `workspace_members_select_authorized` permite ao membro ler a própria linha ou ao actor que pode gerir membros; `workspace_modules_select_member` usa `private.workspace_can_read(workspace_id)`. Estes caminhos são relevantes para bloquear contas pendentes sem retirar a possibilidade de consultar o pedido de aprovação, que ainda não tem estrutura própria.
+- **Suporte:** `fkt_support_tickets_create_own` permite criar ticket com `created_by = auth.uid()` e estado inicial aberto; leitura limita-se ao criador ou Administrador Global. Mensagens e anexos verificam a titularidade do ticket. `fkt_support_faq_public_read` permite leitura de FAQs publicadas sem exigir conta. São excepções funcionais a preservar, mas ainda carecem de testes autenticados para conta pendente.
+
+### 13.2. Contagem confirmada de funções SECURITY DEFINER executáveis
+
+O catálogo confirma 114 funções (91 em `private`, 23 em `public`) executáveis por `authenticated`. A distribuição por prefixo é indicativa e sobrepõe-se a outras classificações:
+
+| Schema | Total | Administração global | Inspect | Perito | Works | Lex |
+|---|---:|---:|---:|---:|---:|---:|
+| private | 91 | 8 | 40 | 16 | 25 | 0 |
+| public | 23 | 0 | 16 | 0 | 1 | 2 |
+
+A classificação por prefixo não é uma avaliação de segurança nem uma lista completa de funções de negócio: existem helpers transversais, funções de alertas e outras operações. A contagem anterior de 114 mantém-se; a divisão por módulo foi agora acrescentada para orientar a revisão.
+
+### 13.3. Exemplos de contratos privilegiados confirmados
+
+- Administração global: `fkt_global_admin_add`, `fkt_global_admin_remove`, `fkt_global_admin_list`, `fkt_global_admin_audit_list`, `fkt_global_admin_overview` e `fkt_global_admin_activate_perito` verificam `private.is_fkt_global_admin()` no corpo consultado. A função de overview devolve informação global de contas e workspaces, pelo que o seu uso deve permanecer restrito ao Administrador Global e auditado.
+- Inspect: `inspect_approve_publish_haccp_version` verifica papel activo no estabelecimento e separa preparador/submissor de aprovador. `inspect_register_audit_evidence` valida a permissão de anexação e a correspondência do caminho Storage ao actor, organização, estabelecimento e auditoria. `inspect_submit_monitoring_record` e `inspect_submit_cleaning_record` verificam atribuição e papel activo. Estes controlos de domínio têm de ser preservados, acrescentando a condição global de aprovação sem os substituir.
+- Perito: existem RPCs privilegiadas de criação/edição de processos, propriedades, vistorias, observações, medições, relatórios e evidências. A revisão deve confirmar em cada corpo a validação do actor, workspace e papel de escrita, bem como módulo activo. A mera existência de policies de leitura `perito_*_workspace_select` não protege, por si só, estas RPCs de escrita.
+- Works: as RPCs de orçamento, execução, medição e decisão são privilegiadas e devem continuar a validar workspace, papel e estado do registo. `works_remove_photo` delega para uma função privada, pelo que a validação efectiva deve ser verificada no destino.
+- Lex: `transition_juridico_conclusao` consulta `auth.uid()` e valida `workspace_can_write` antes de transitar a conclusão. Outras funções públicas de criação de conclusões/aplicações continuam a exigir leitura individual do corpo.
+
+### 13.4. Pontos de revisão prioritária
+
+1. **Gate global ainda ausente:** nenhum mecanismo de aprovação de conta foi identificado na base de dados. Os helpers Core e as policies Vet/Lex/Inspect/Perito descritos acima não podem, por definição, verificar um estado que não existe.
+2. **Funções privilegiadas:** a presença de `SECURITY DEFINER` torna insuficiente esconder botões ou proteger apenas rotas. Cada RPC executável por `authenticated` deve validar aprovação, ou delegar num helper de autorização central que a valide, sem quebrar os fluxos públicos e administrativos expressamente permitidos.
+3. **Inspect:** não substituir verificações de organização/estabelecimento, papel, atribuição, validade, estado de auditoria e separação de funções.
+4. **Perito:** validar as RPCs de escrita, não apenas as policies de leitura.
+5. **Alertas:** `sincronizar_alertas_inspect` e `sincronizar_alertas_obras_acoes` são funções privilegiadas executáveis por `authenticated`; confirmar se o actor só consegue gerar alertas a partir de registos a que tem acesso e se não há efeitos colaterais indevidos.
+6. **Convites Inspect:** `inspect_accept_access_invitation` verifica autenticação, email confirmado, token e validade; a decisão de aprovação global ainda não existe no corpo observado. O comportamento de convite deverá ser especificado para permitir recuperação/aceitação sem conceder acesso operacional a conta pendente.
+7. **Storage:** uma URL assinada já emitida pode continuar utilizável até expirar. A política de aprovação deve limitar emissão/acesso futuro e a duração das URLs; não presumir revogação retroactiva automática.
+
+**Estado:** consulta nominal das policies Core, Lex, Vet e suporte efectuada; inventário de nomes e assinaturas das 114 funções obtido; revisão completa do corpo e dependências das 114 funções, das policies Inspect/Perito/Works restantes e das 20 policies Storage ainda pendente. Não foi feita qualquer alteração à base de dados.
