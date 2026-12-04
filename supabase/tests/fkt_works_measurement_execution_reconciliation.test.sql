@@ -76,7 +76,7 @@ VALUES
  ('a7500000-0000-4000-8000-000000000001','a6500000-0000-4000-8000-000000000001','b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','f1500000-0000-4000-8000-000000000001',8,'m2','Aplicação de revestimento','a1500000-0000-4000-8000-000000000001'),
  ('a7500000-0000-4000-8000-000000000002','a6500000-0000-4000-8000-000000000002','b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','f1500000-0000-4000-8000-000000000001',5,'m2','Aplicação de revestimento','a1500000-0000-4000-8000-000000000001');
 
-SELECT plan(50);
+SELECT plan(52);
 SELECT has_table('public','obras_medicao_execucao_reconciliacoes','Reconciliation facts table exists');
 SELECT has_table('public','obras_medicao_execucao_reconciliacao_eventos','Append-only reconciliation events table exists');
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.obras_medicao_execucao_reconciliacoes'::regclass),'Reconciliation facts enforce RLS');
@@ -262,13 +262,13 @@ SELECT is(
  (SELECT quantidade_sobreposta FROM public.works_get_contract_line_reconciliation_summary(
   'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001'
   ) WHERE linha_orcamento_id='f1500000-0000-4000-8000-000000000001'),
- 5::numeric,'Summary nets approved overlap and approved adjustments'
+ 6::numeric,'Summary nets the approved overlap declarations before the later correction'
 );
 SELECT is(
  (SELECT quantidade_fisica_total FROM public.works_get_contract_line_reconciliation_summary(
   'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001'
   ) WHERE linha_orcamento_id='f1500000-0000-4000-8000-000000000001'),
- 24::numeric,'Summary returns physical union only after all pairs are classified'
+ 23::numeric,'Summary returns physical union only after all pairs are classified'
 );
 SELECT is(
  (SELECT reconciliacao_completa FROM public.works_get_contract_line_reconciliation_summary(
@@ -358,11 +358,23 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1500000-0000-4000-8000-000000000002',true);
 SELECT lives_ok(
- $$ SELECT public.works_decide_measurement_execution_reconciliation(
+ $ SELECT public.works_decide_measurement_execution_reconciliation(
    'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
    current_setting('test.adjustment')::uuid,'aprovada','Ajuste aceite'
- ) $$,
+ ) $,
  'Fiscal can approve the correction as a separate immutable record'
+);
+SELECT is(
+ (SELECT quantidade_sobreposta FROM public.works_get_contract_line_reconciliation_summary(
+  'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001'
+  ) WHERE linha_orcamento_id='f1500000-0000-4000-8000-000000000001'),
+ 5::numeric,'Summary includes the approved negative correction'
+);
+SELECT is(
+ (SELECT quantidade_fisica_total FROM public.works_get_contract_line_reconciliation_summary(
+  'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001'
+  ) WHERE linha_orcamento_id='f1500000-0000-4000-8000-000000000001'),
+ 24::numeric,'Physical union updates after an approved correction'
 );
 
 RESET ROLE;
