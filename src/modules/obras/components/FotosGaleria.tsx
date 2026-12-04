@@ -14,7 +14,6 @@ import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 
-const SIGNED_PHOTO_URL_TTL_SECONDS = 300;
 
 interface Props { visitaId?: string; ocorrenciaId?: string; canWrite: boolean }
 
