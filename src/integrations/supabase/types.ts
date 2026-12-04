@@ -12338,6 +12338,17 @@ export type Database = {
         }
         Returns: string
       }
+      works_create_no_overlap_measurement_execution_reconciliation: {
+        Args: {
+          p_documento_versao_id: string
+          p_execucao_linha_id: string
+          p_justificacao: string
+          p_medicao_linha_id: string
+          p_obra_id: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
       works_create_measurement_execution_reconciliation: {
         Args: {
           p_documento_versao_id: string
