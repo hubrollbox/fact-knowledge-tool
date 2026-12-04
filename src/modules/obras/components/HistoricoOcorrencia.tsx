@@ -56,7 +56,7 @@ function resumo(antes: Record<string, unknown> | null, depois: Record<string, un
   const a = antes ?? {};
   const d = depois ?? {};
   const keys = [...new Set([...Object.keys(a), ...Object.keys(d)])]
-    .filter((key) => !['id', 'workspace_id', 'created_at', 'updated_at', 'created_by', 'updated_by'].includes(key))
+    .filter((key) => !['id', 'workspace_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'storage_path', 'removed_by', 'signed_url', 'signedUrl'].includes(key))
     .filter((key) => JSON.stringify(a[key]) !== JSON.stringify(d[key]));
   return keys.slice(0, 5).map((key) => ({
     label: CAMPOS[key] ?? key.replace(/_/g, ' '),
