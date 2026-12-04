@@ -14,6 +14,7 @@ import { useMeasurements, useMeasurementActions } from './useMeasurements';
 import type { MeasurementData } from './useMeasurements';
 import type { Measurement, Execution } from './calculations';
 import { MeasurementForm } from './MeasurementForm';
+import { ReconciliationPanel } from './ReconciliationPanel';
 import { accumulatedMeasurements, accumulatedExecutions, isQuantitative, lineProgress, quantityFormat, moneyFormat, dateFormat, stateLabels, workflowPermissions } from './calculations';
 
 function Records({ kind, data, workspaceId, obraId, canWrite }: { kind: 'measurement' | 'execution'; data: MeasurementData; workspaceId: string; obraId: string; canWrite: boolean }) {
@@ -73,9 +74,10 @@ export function MeasurementsPanel({ workspaceId, obraId, canWrite }: { workspace
       <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold">Medições e execução</h2><Badge variant="outline">{profile === 'empreiteiro' ? 'Empreiteiro' : profile === 'fiscal' ? 'Fiscal' : 'Consulta'}</Badge></div>
       <p className="text-sm text-muted-foreground">Medição física e execução reportada são registos distintos; não representam facturação, certificação ou pagamento.</p>
       {profile === 'fiscal' && !data.approvers.some(a => a.user_id === user?.id) && <p className="text-sm text-muted-foreground">A decisão requer também a designação como aprovador da obra, no separador Orçamentos.</p>}
-      <Tabs defaultValue="medicoes"><TabsList className="flex h-auto flex-wrap justify-start"><TabsTrigger className="min-h-11" value="medicoes">Medições / Autos</TabsTrigger><TabsTrigger className="min-h-11" value="execucao">Execução reportada</TabsTrigger><TabsTrigger className="min-h-11" value="desvios">Controlo de desvios</TabsTrigger></TabsList>
+      <Tabs defaultValue="medicoes"><TabsList className="flex h-auto flex-wrap justify-start"><TabsTrigger className="min-h-11" value="medicoes">Medições / Autos</TabsTrigger><TabsTrigger className="min-h-11" value="execucao">Execução reportada</TabsTrigger><TabsTrigger className="min-h-11" value="reconciliacao">Reconciliação</TabsTrigger><TabsTrigger className="min-h-11" value="desvios">Controlo de desvios</TabsTrigger></TabsList>
         <TabsContent value="medicoes"><Records kind="measurement" data={data} workspaceId={workspaceId} obraId={obraId} canWrite={canWrite} /></TabsContent>
         <TabsContent value="execucao"><Records kind="execution" data={data} workspaceId={workspaceId} obraId={obraId} canWrite={canWrite} /></TabsContent>
+        <TabsContent value="reconciliacao"><ReconciliationPanel data={data} workspaceId={workspaceId} obraId={obraId} canWrite={canWrite} versionId={version?.id} /></TabsContent>
         <TabsContent value="desvios" className="space-y-4">
           <Label htmlFor="progress-version">Versão contratual de referência</Label><Select value={version?.id ?? ''} onValueChange={setVersionId}><SelectTrigger id="progress-version"><SelectValue placeholder="Seleccionar versão" /></SelectTrigger><SelectContent>{data.versions.filter(v => v.estado === 'aprovado' || data.measurements.some(m => m.versao_contratual_id === v.id) || data.executions.some(e => e.versao_contratual_id === v.id)).map(v => <SelectItem key={v.id} value={v.id}>{v.titulo} · v{v.numero_versao}</SelectItem>)}</SelectContent></Select>
           <p className="text-xs text-muted-foreground">Apenas medições aprovadas e execução confirmada desta versão. Verbas globais excluídas. Valores indicativos líquidos, proporcionais à base contratual após descontos, sem IVA.</p>

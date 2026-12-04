@@ -26,7 +26,7 @@ export function useMeasurements(workspaceId: string | undefined, obraId: string 
     enabled: Boolean(workspaceId && obraId && user),
     queryFn: async () => {
       if (!workspaceId || !obraId) throw new Error('Obra não disponível.');
-      const [versions, contractLines, measurements, measurementLines, executions, executionLines, profiles, approvers, events, executionEvents, references, visits, occurrences, documents] = await Promise.all([
+      const [versions, contractLines, measurements, measurementLines, executions, executionLines, profiles, approvers, events, executionEvents, references, visits, occurrences, documents, reconciliations, reconciliationEvents] = await Promise.all([
         allRows((a,b) => supabase.from('obras_orcamento_versoes').select('*').eq('workspace_id', workspaceId).eq('obra_id', obraId).order('id').range(a,b)),
         allRows((a,b) => supabase.from('obras_orcamento_linhas').select('*').eq('workspace_id', workspaceId).eq('obra_id', obraId).order('ordem').order('id').range(a,b)),
         allRows((a,b) => supabase.from('obras_medicoes').select('*').eq('workspace_id', workspaceId).eq('obra_id', obraId).order('periodo_inicio', { ascending: false }).order('id').range(a,b)),
@@ -41,21 +41,30 @@ export function useMeasurements(workspaceId: string | undefined, obraId: string 
         allRows((a,b) => supabase.from('obras_visitas').select('*').eq('workspace_id', workspaceId).eq('obra_id', obraId).order('id').range(a,b)),
         allRows((a,b) => supabase.from('obras_ocorrencias').select('*').eq('workspace_id', workspaceId).eq('obra_id', obraId).order('id').range(a,b)),
         allRows((a,b) => supabase.from('obras_documento_versoes').select('*').eq('workspace_id', workspaceId).eq('obra_id', obraId).order('id').range(a,b)),
+        allRows((a,b) => supabase.from('obras_medicao_execucao_reconciliacoes').select('*').eq('workspace_id', workspaceId).eq('obra_id', obraId).order('created_at', { ascending: false }).order('id').range(a,b)),
+        allRows((a,b) => supabase.from('obras_medicao_execucao_reconciliacao_eventos').select('*').eq('workspace_id', workspaceId).eq('obra_id', obraId).order('evento_numero').range(a,b)),
       ]);
-      return { versions, contractLines, measurements, measurementLines, executions, executionLines, profiles, approvers, events, executionEvents, references, visits, occurrences, documents };
+      return { versions, contractLines, measurements, measurementLines, executions, executionLines, profiles, approvers, events, executionEvents, references, visits, occurrences, documents, reconciliations, reconciliationEvents };
     },
   });
 }
 
 export type MeasurementData = NonNullable<ReturnType<typeof useMeasurements>['data']>;
 export type ReferenceInput = { tipo: 'visita' | 'ocorrencia' | 'acao' | 'documento_versao'; id: string };
+export type Reconciliation = Tables<'obras_medicao_execucao_reconciliacoes'>;
+export type ReconciliationCreateInput = { measurementLineId: string; executionLineId: string; quantityDelta: number; justification: string; documentVersionId: string; originId?: string | null };
 export type CreateInput = { kind: 'measurement' | 'execution'; version: Tables<'obras_orcamento_versoes'>; start: string; end: string; date: string; notes: string; lines: ContractLine[]; quantities: Record<string, string>; references: ReferenceInput[] };
 
 class InputError extends Error {}
 
 export function useMeasurementActions(workspaceId: string, obraId: string) {
   const qc = useQueryClient();
-  const refresh = () => qc.invalidateQueries({ queryKey: ['works-measurements', workspaceId, obraId] });
+  const refresh = async () => {
+    await Promise.all([
+      qc.invalidateQueries({ queryKey: ['works-measurements', workspaceId, obraId] }),
+      qc.invalidateQueries({ queryKey: ['works-reconciliation-summary', workspaceId, obraId] }),
+    ]);
+  };
   const onError = (error: unknown) => toast.error(error instanceof InputError ? error.message : formatDatabaseError(error));
   const create = useMutation({
     mutationFn: async (input: CreateInput) => {
@@ -109,5 +118,61 @@ export function useMeasurementActions(workspaceId: string, obraId: string) {
     },
     onSuccess: async () => { toast.success('Decisão registada.'); await refresh(); }, onError,
   });
-  return { create, update, submit, decide };
+  const createReconciliation = useMutation({
+    mutationFn: async (input: ReconciliationCreateInput) => {
+      const { data, error } = await supabase.rpc('works_create_measurement_execution_reconciliation', {
+        p_workspace_id: workspaceId,
+        p_obra_id: obraId,
+        p_medicao_linha_id: input.measurementLineId,
+        p_execucao_linha_id: input.executionLineId,
+        p_quantidade_delta: input.quantityDelta,
+        p_justificacao: input.justification.trim(),
+        p_documento_versao_id: input.documentVersionId,
+        p_reconciliacao_origem_id: input.originId ?? null,
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: async () => { toast.success('Proposta de reconciliação criada.'); await refresh(); },
+    onError,
+  });
+  const createNoOverlapReconciliation = useMutation({
+    mutationFn: async (input: Omit<ReconciliationCreateInput, 'quantityDelta' | 'originId'>) => {
+      const { data, error } = await supabase.rpc('works_create_no_overlap_measurement_execution_reconciliation', {
+        p_workspace_id: workspaceId,
+        p_obra_id: obraId,
+        p_medicao_linha_id: input.measurementLineId,
+        p_execucao_linha_id: input.executionLineId,
+        p_justificacao: input.justification.trim(),
+        p_documento_versao_id: input.documentVersionId,
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: async () => { toast.success('Declaração de ausência de sobreposição criada.'); await refresh(); },
+    onError,
+  });
+  const submitReconciliation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.rpc('works_submit_measurement_execution_reconciliation', {
+        p_workspace_id: workspaceId, p_obra_id: obraId, p_reconciliacao_id: id,
+      });
+      if (error) throw error;
+    },
+    onSuccess: async () => { toast.success('Reconciliação submetida ao fiscal.'); await refresh(); },
+    onError,
+  });
+  const decideReconciliation = useMutation({
+    mutationFn: async ({ id, accepted, notes }: { id: string; accepted: boolean; notes: string }) => {
+      if (!accepted && !notes.trim()) throw new InputError('Indique a justificação da rejeição.');
+      const { error } = await supabase.rpc('works_decide_measurement_execution_reconciliation', {
+        p_workspace_id: workspaceId, p_obra_id: obraId, p_reconciliacao_id: id,
+        p_decisao: accepted ? 'aprovada' : 'rejeitada', p_observacao: notes.trim(),
+      });
+      if (error) throw error;
+    },
+    onSuccess: async () => { toast.success('Decisão de reconciliação registada.'); await refresh(); },
+    onError,
+  });
+  return { create, update, submit, decide, createReconciliation, createNoOverlapReconciliation, submitReconciliation, decideReconciliation };
 }
