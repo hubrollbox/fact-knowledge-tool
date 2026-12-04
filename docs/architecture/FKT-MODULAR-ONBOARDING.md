@@ -150,3 +150,13 @@ O registo de 29-11 descreveu a aplicação de migrations aditivas para:
 O mesmo registo histórico indicava que o código da branch lia módulos activos e preferências individuais, usava as RPCs para criar workspace e seleccionar módulo, e preservava o destino durante login, registo e confirmação de email. Indicava também testes pgTAP e um limite de builds Vercel pendentes nessa data.
 
 A afirmação histórica de que esta implementação estava numa pull request Draft e não integrada em `main` está ultrapassada: a auditoria de 04-12-2026 confirma que a fundação modular descrita está actualmente presente em `main`.
+### Fornecedor de pagamentos escolhido
+
+**Stripe** é o fornecedor definido para as subscrições pagas do FKT.
+
+- O checkout deve ser criado no servidor; o browser não pode definir o preço nem declarar um pagamento como concluído.
+- A activação comercial só pode ocorrer após confirmação do pagamento através de webhook Stripe validado.
+- O webhook deve ser idempotente e associar o pagamento ao workspace, módulo e subscrição correctos.
+- O Administrador Global mantém a possibilidade de activação manual excepcional para demonstrações, pilotos e testes, com auditoria.
+- Não colocar chaves secretas no repositório. A implementação depende da configuração segura dos segredos Stripe e dos identificadores/preços comerciais aprovados.
+- O Core gratuito não depende do Stripe nem de qualquer método de pagamento.
