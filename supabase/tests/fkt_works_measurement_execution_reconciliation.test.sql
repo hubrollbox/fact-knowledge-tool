@@ -76,7 +76,7 @@ VALUES
  ('a7500000-0000-4000-8000-000000000001','a6500000-0000-4000-8000-000000000001','b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','f1500000-0000-4000-8000-000000000001',8,'m2','Aplicação de revestimento','a1500000-0000-4000-8000-000000000001'),
  ('a7500000-0000-4000-8000-000000000002','a6500000-0000-4000-8000-000000000002','b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','f1500000-0000-4000-8000-000000000001',5,'m2','Aplicação de revestimento','a1500000-0000-4000-8000-000000000001');
 
-SELECT plan(22);
+SELECT plan(30);
 SELECT has_table('public','obras_medicao_execucao_reconciliacoes','Reconciliation facts table exists');
 SELECT has_table('public','obras_medicao_execucao_reconciliacao_eventos','Append-only reconciliation events table exists');
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.obras_medicao_execucao_reconciliacoes'::regclass),'Reconciliation facts enforce RLS');
@@ -198,7 +198,26 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1500000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
- $$ SELECT set_config('test.adjustment',public.works_create_measurement_execution_reconciliation(
+ $ SELECT set_config('test.over_limit',public.works_create_measurement_execution_reconciliation(
+   'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
+   'a5500000-0000-4000-8000-000000000002','a7500000-0000-4000-8000-000000000002',
+   7,'Proposta acima da quantidade disponível','d3500000-0000-4000-8000-000000000001',NULL
+ )::text,true) $,
+ 'A draft can be recorded before quantitative validation at submission'
+);
+SELECT throws_ok(
+ $ SELECT public.works_submit_measurement_execution_reconciliation(
+   'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
+   current_setting('test.over_limit')::uuid
+ ) $,
+ '23514',NULL,'Submission blocks overlap above the execution line quantity'
+);
+
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1500000-0000-4000-8000-000000000001',true);
+SELECT lives_ok(
+ $ SELECT set_config('test.adjustment',public.works_create_measurement_execution_reconciliation(
    'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
    'a5500000-0000-4000-8000-000000000001','a7500000-0000-4000-8000-000000000001',
    -1,'Correcção de sobreposição após nova verificação','d3500000-0000-4000-8000-000000000001',
