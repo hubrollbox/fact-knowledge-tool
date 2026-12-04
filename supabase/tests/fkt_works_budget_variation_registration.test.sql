@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(15);
+SELECT plan(14);
 
 SELECT has_function('public', 'works_register_budget_variation',
   ARRAY['uuid','uuid','uuid','uuid','uuid','text','uuid[]'],
