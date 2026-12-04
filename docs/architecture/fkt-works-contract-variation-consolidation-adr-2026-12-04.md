@@ -123,8 +123,9 @@ As decisões funcionais da secção 8 estão fechadas e a fundação de reconcil
 - Validação de estados finais, workspace/obra, unidade, evidência documental e linhagem contratual transitiva.
 - Bloqueio das linhas de medição e execução durante submissão/decisão; ordem fixa medição → execução.
 - Leitura transaccional `works_get_contract_line_reconciliation_summary`: percorre linhagem transitiva, exige decisão aprovada para cada par elegível e não devolve total físico enquanto houver pares pendentes ou fontes sem linhagem.
-- Testes: 47 asserções pgTAP e teste de integração CI com duas submissões concorrentes sobre a mesma linha física.
+- Interface Works em `MeasurementsPanel.tsx` e `ReconciliationPanel.tsx`: propor sobreposição, declarar explicitamente ausência de sobreposição, submeter, aprovar/rejeitar, registar ajustes correctivos e consultar o resumo por linha contratual.
+- Testes: 52 asserções pgTAP e teste de integração CI com duas submissões concorrentes sobre a mesma linha física.
 
-**Validação no commit `d16240569f0cc5a998895e70c65ba3d2abeea1b8`:** CI passou; reconstrução local da base passou; teste concorrente passou; 111 ficheiros / 1693 testes pgTAP passaram. O check de preview Vercel continua limitado pela quota de builds.
+**Validação registada na PR #522 (04/12/2026):** CI passou; reconstrução local completa das migrações passou; teste concorrente passou; 111 ficheiros / 1713 testes pgTAP passaram. A PR recebeu também um deployment Preview Vercel com estado Ready. As tentativas anteriores bloqueadas por quota não representam falha de código.
 
-**Limites ainda em aberto:** não existe ainda interface Works para propor/submeter/decidir reconciliações; a leitura dos acumulados e a RPC de consolidação contratual ainda não consomem estes registos. A migração não foi aplicada à Supabase remota. Esta funcionalidade não deve ser apresentada como concluída nem usada para consolidar variações até essas integrações e testes estarem concluídos.
+**Limites ainda em aberto:** a RPC `works_get_contract_line_reconciliation_summary` já calcula a reconciliação, mas a consolidação de variações contratuais ainda não consome esse resumo nem bloqueia reduções/eliminações com base nele. A migração não foi aplicada à Supabase remota. A PR #522 permanece em rascunho até concluir essa integração e os respectivos testes; não activar nem apresentar esta capacidade como concluída antes disso.
