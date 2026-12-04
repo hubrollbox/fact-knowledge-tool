@@ -32,7 +32,7 @@ BEGIN
       USING ERRCODE = '22023';
   END IF;
 
-  IF _source_kind NOT IN (
+  IF _source_kind IS NULL OR _source_kind NOT IN (
     'audit_result','monitoring_record','cleaning_record','receipt_item','lot_event'
   ) THEN
     RAISE EXCEPTION 'Tipo de origem inválido' USING ERRCODE = '22023';
