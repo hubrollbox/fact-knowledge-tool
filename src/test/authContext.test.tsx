@@ -10,7 +10,7 @@ const authState = vi.hoisted(() => ({
 }));
 const clearPersistedAuthSession = vi.hoisted(() => vi.fn());
 const limparDadosOfflineDoUtilizador = vi.hoisted(() => vi.fn());
-const authListener = vi.hoisted(() => ({ current: null as null | ((event: string, session: any) => void) }));
+const authListener = vi.hoisted(() => ({ current: null as null | ((event: any, session: any) => void) }));
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: { auth: authState },
