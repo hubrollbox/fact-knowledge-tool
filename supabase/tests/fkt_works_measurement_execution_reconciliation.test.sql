@@ -304,13 +304,13 @@ SELECT is(
  (SELECT quantidade_sobreposta FROM public.works_get_contract_line_reconciliation_summary(
   'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001'
   ) WHERE linha_orcamento_id='f1500000-0000-4000-8000-000000000001'),
- 6::numeric,'Summary nets the approved overlap declarations before the later correction'
+ 5::numeric,'Summary nets approved overlap and the approved correction'
 );
 SELECT is(
  (SELECT quantidade_fisica_total FROM public.works_get_contract_line_reconciliation_summary(
   'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','e1500000-0000-4000-8000-000000000001'
   ) WHERE linha_orcamento_id='f1500000-0000-4000-8000-000000000001'),
- 23::numeric,'Summary returns physical union only after all pairs are classified'
+ 24::numeric,'Summary returns physical union only after all pairs are classified'
 );
 SELECT is(
  (SELECT reconciliacao_completa FROM public.works_get_contract_line_reconciliation_summary(
