@@ -1,20 +1,58 @@
 import { useEffect, useRef, useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Camera, Loader2, MapPin } from 'lucide-react';
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter,
+  DialogHeader, DialogTitle,
+} from '@/components/ui/dialog';
+import { Camera, Loader2, MapPin, ShieldAlert } from 'lucide-react';
 import { useFotos, useUploadFoto } from '../hooks/useFotosObra';
+import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from '@/hooks/use-toast';
 
 interface Props { visitaId?: string; ocorrenciaId?: string; canWrite: boolean }
+
+type FotoVisivel = {
+  id: string;
+  legenda?: string | null;
+  pending?: boolean;
+};
 
 export function FotosGaleria({ visitaId, ocorrenciaId, canWrite }: Props) {
   const ref = useRef<HTMLInputElement>(null);
   const { data: fotos, isLoading } = useFotos({ visitaId, ocorrenciaId });
   const upload = useUploadFoto();
+  const { isAdmin } = useWorkspaceRole();
+  const queryClient = useQueryClient();
   const [localUrls, setLocalUrls] = useState<Record<string, string>>({});
   const [legenda, setLegenda] = useState('');
   const [uploadResumo, setUploadResumo] = useState<string | null>(null);
   const [uploadErros, setUploadErros] = useState<string[]>([]);
+  const [fotoParaRemover, setFotoParaRemover] = useState<FotoVisivel | null>(null);
+  const [motivoRemocao, setMotivoRemocao] = useState('');
+
+  const removerFoto = useMutation({
+    mutationFn: async ({ fotoId, motivo }: { fotoId: string; motivo: string }) => {
+      const { error } = await supabase.rpc('works_remove_photo', {
+        p_foto_id: fotoId,
+        p_motivo: motivo.trim(),
+      });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['obras_fotos'] });
+      toast({ title: 'Fotografia marcada como removida', description: 'O ficheiro foi preservado; deixou de estar disponível na galeria.' });
+      setFotoParaRemover(null);
+      setMotivoRemocao('');
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Não foi possível remover a fotografia', description: error.message, variant: 'destructive' });
+    },
+  });
 
   useEffect(() => {
     const urls: Record<string, string> = {};
@@ -88,12 +126,64 @@ export function FotosGaleria({ visitaId, ocorrenciaId, canWrite }: Props) {
                 </div>
                 {f.capturada_em && <div>{new Date(f.capturada_em).toLocaleString('pt-PT')}</div>}
                 {f.latitude != null && <div className="flex items-center gap-1"><MapPin className="h-3 w-3" />{f.latitude.toFixed(5)}, {f.longitude?.toFixed(5)}</div>}
+                {isAdmin && !f.pending && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="h-8 px-2 text-destructive hover:text-destructive"
+                    onClick={() => { setFotoParaRemover(f); setMotivoRemocao(''); }}
+                  >
+                    <ShieldAlert className="mr-1 h-3.5 w-3.5" />
+                    Remoção excepcional
+                  </Button>
+                )}
               </div>
             </div>
           ))}
         </div>
       )}
       <p className="text-[11px] text-muted-foreground">Quando autorizada, a app regista a hora e a localização da foto. Isto não constitui certificação.</p>
+
+      <Dialog open={!!fotoParaRemover} onOpenChange={(open) => {
+        if (!open && !removerFoto.isPending) {
+          setFotoParaRemover(null);
+          setMotivoRemocao('');
+        }
+      }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Remoção excepcional de fotografia</DialogTitle>
+            <DialogDescription>
+              A fotografia será marcada como removida e deixará de estar acessível na galeria. O ficheiro original será preservado e a operação ficará registada no histórico.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <label htmlFor="motivo-remocao-foto" className="text-sm font-medium">Motivo obrigatório</label>
+            <Textarea
+              id="motivo-remocao-foto"
+              value={motivoRemocao}
+              onChange={(e) => setMotivoRemocao(e.target.value)}
+              placeholder="Indique o motivo concreto da remoção."
+              maxLength={1000}
+              rows={4}
+            />
+            <p className="text-xs text-muted-foreground">{motivoRemocao.trim().length}/1000 caracteres</p>
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setFotoParaRemover(null)} disabled={removerFoto.isPending}>Cancelar</Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={!fotoParaRemover || !motivoRemocao.trim() || removerFoto.isPending}
+              onClick={() => fotoParaRemover && removerFoto.mutate({ fotoId: fotoParaRemover.id, motivo: motivoRemocao })}
+            >
+              {removerFoto.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Confirmar remoção
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
