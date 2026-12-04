@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(16);
+SELECT plan(17);
 
 SELECT has_table('public', 'compliance_profiles', 'organisation profile table exists');
 SELECT has_table('public', 'compliance_treatments', 'treatment register table exists');
@@ -68,6 +68,15 @@ SELECT ok(
   NOT has_table_privilege('authenticated','public.compliance_treatment_revisions','UPDATE')
   AND NOT has_table_privilege('authenticated','public.compliance_treatment_revisions','DELETE'),
   'Treatment revisions cannot be directly changed or deleted'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid='public.compliance_profiles'::regclass
+      AND pg_get_constraintdef(oid) ILIKE '%country_code%'
+  ),
+  'Organisation profile enforces country code format'
 );
 
 SELECT ok(
