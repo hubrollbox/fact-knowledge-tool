@@ -71,22 +71,26 @@ O separador «Diário» reúne registos do tipo Diário de obra, Visita, Reuniã
 
 1. Abra a obra.
 2. No cabeçalho do detalhe, escolha «Registar no diário».
-3. Indique a data.
-4. Preencha «O que aconteceu hoje?».
-5. Se necessário, acrescente hora e informação complementar, como responsável, meteorologia, equipas, equipamentos, materiais, condicionantes, atrasos ou notas.
-6. Escolha «Guardar registo».
+3. Confirme o tipo de registo. O valor inicial é «Diário de obra»; pode escolher «Visita», «Reunião» ou «Fiscalização».
+4. Confirme ou altere a data.
+5. Preencha «O que aconteceu hoje?».
+6. Se necessário, acrescente hora e informação complementar: técnico/responsável, condições meteorológicas, equipas e intervenientes, equipamentos, materiais, condicionantes, atrasos e notas.
+7. Escolha «Guardar registo».
 
-A data e a descrição do que aconteceu são obrigatórias. A hora e a informação complementar são opcionais.
+A data e a descrição do que aconteceu são obrigatórias. O tipo tem um valor inicial seleccionado. A hora e a informação complementar são opcionais.
 
 ### 2.3 Criar uma ocorrência
 
-1. Abra a obra.
-2. No cabeçalho, escolha «Nova ocorrência».
-3. Introduza um título e descreva o que foi observado.
-4. Se necessário, acrescente fotografia, legenda, localização, tipo e especialidade.
-5. Guarde a ocorrência.
+1. Abra a obra e escolha «Nova ocorrência» no cabeçalho.
+2. Preencha «O que encontrou?» — o título é obrigatório.
+3. Se necessário, descreva as observações. A descrição é opcional.
+4. Confirme a gravidade (o valor inicial é «Média»).
+5. Se necessário, indique a localização.
+6. Em «Classificação técnica», pode indicar o tipo de ocorrência e a especialidade.
+7. Se pretender juntar evidência, escolha «Tirar fotografia» ou «Escolher foto». A legenda é opcional.
+8. Escolha «Guardar ocorrência».
 
-A fotografia é opcional. Pode ser captada pela câmara ou escolhida no dispositivo. O limite documentado para a imagem é 20 MB. Uma falha no envio da fotografia não significa necessariamente que o registo textual da ocorrência não tenha sido guardado; confirme o estado apresentado pela aplicação.
+A fotografia é opcional. O ficheiro tem de ser uma imagem e não pode exceder 20 MB; a aplicação prepara/comprime a fotografia antes do envio. A ocorrência e o envio da fotografia são operações distintas: se a ocorrência ficar guardada mas a fotografia falhar, a aplicação informa-o e permite tentar novamente o envio.
 
 Registe primeiro os factos observados. Não apresente uma hipótese como se fosse uma causa confirmada.
 
@@ -116,7 +120,19 @@ A conclusão verifica campos obrigatórios e tipos de dados. Depois de concluíd
 
 Os tipos de campo documentados são Texto, Número, Data, Escolha, Confirmação, Anexo e Fotografia. Um campo do tipo Escolha exige opções configuradas no modelo.
 
-### 2.6 Relatórios
+### 2.6 Criar um modelo de formulário
+
+1. Abra a área «Modelos de formulários».
+2. Indique o nome do modelo.
+3. Crie pelo menos uma secção.
+4. Adicione campos e atribua um rótulo a cada campo.
+5. Seleccione o tipo de cada campo: Texto, Número, Data, Escolha, Confirmação, Anexo ou Fotografia.
+6. Se utilizar «Escolha», configure as opções disponíveis.
+7. Guarde como rascunho ou publique uma versão.
+
+Só os modelos activos ficam disponíveis para iniciar respostas. A publicação de um modelo não conclui nem valida automaticamente os formulários já iniciados.
+
+### 2.7 Relatórios
 
 O FKT Works distingue dois percursos:
 
@@ -125,11 +141,20 @@ O FKT Works distingue dois percursos:
 
 O relatório cronológico do Diário não substitui o relatório individual da visita.
 
-### 2.7 Documentos e anexos
+### 2.8 Documentos e anexos
 
-Os anexos de acções aceitam PDF, DOCX, XLSX, PPTX, TXT, JPG, JPEG e PNG, até 25 MB. Confirme sempre o nome e o conteúdo do ficheiro antes de o associar ao registo.
+Para arquivar um documento na obra:
 
-### 2.8 Utilização sem ligação à Internet
+1. Abra a obra e entre em «Documentos».
+2. Escolha «Arquivar documento».
+3. Preencha o título e seleccione o ficheiro.
+4. Se necessário, indique categoria, origem, número/código, data e notas.
+5. Se aplicável, associe o documento a uma visita ou ocorrência.
+6. Escolha «Guardar documento».
+
+Os formatos documentados incluem PDF, ficheiros Office, TXT, JPG e PNG, até 25 MB. Os anexos de acções aceitam PDF, DOCX, XLSX, PPTX, TXT, JPG, JPEG e PNG, até 25 MB por ficheiro. Confirme sempre o nome e o conteúdo antes de guardar.
+
+### 2.9 Utilização sem ligação à Internet
 
 O modo offline não corresponde a uma cópia integral da aplicação. A fila offline documentada abrange operações de Diário/visitas, ocorrências e novas fotografias pendentes de envio.
 
@@ -143,7 +168,7 @@ Quando a ligação regressar:
 
 Ao escolher a versão do servidor, as alterações locais em conflito são descartadas. Ao escolher a versão local, é necessária ligação para sincronizar. Não feche a aplicação antes de confirmar o estado final da fila.
 
-### 2.9 Medições e execução reportada
+### 2.10 Medições e execução reportada
 
 Uma quantidade reportada pelo Empreiteiro não equivale a uma medição aprovada pelo Fiscal. Um registo de execução também não equivale, por si só, a certificação, factura ou pagamento.
 
