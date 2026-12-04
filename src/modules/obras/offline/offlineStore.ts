@@ -329,6 +329,28 @@ export async function removerFotosCacheOffline(
   }
 }
 
+export async function limparFotosCacheOffline(userId: string, workspaceId: string): Promise<void> {
+  const db = await openDatabase();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(PHOTOS, 'readwrite');
+      const request = tx.objectStore(PHOTOS).index('scope')
+        .openCursor(IDBKeyRange.only([userId, workspaceId]));
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) return;
+        cursor.delete();
+        cursor.continue();
+      };
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error ?? new Error('Não foi possível limpar a cache de fotografias.'));
+      tx.onabort = () => reject(tx.error ?? new Error('Limpeza da cache de fotografias cancelada.'));
+    });
+  } finally {
+    db.close();
+  }
+}
+
 export async function listarFotosCacheOffline(userId: string, workspaceId: string): Promise<WorksOfflineCachedPhoto[]> {
   const db = await openDatabase();
   try {
