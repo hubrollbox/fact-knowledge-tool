@@ -67,15 +67,17 @@ Este documento separa capacidades observadas no código de especificações e de
 | F0-07 | Operações Perito elegíveis para Campo | Média | Captura/evidência definidas sem edição de análise/conclusão |
 | F0-08 | Vet e Lex: limites de dados/confidencialidade | Média | Classificação de dados, papéis e operações permitidas |
 | F0-09 | Compliance: adiar Campo até MVP | Média | Domínio e permissões implementados e validados |
-| F0-10 | Core: tarefas e actividade read-only | Alta | Reconciliar #456, #458, #459 sem duplicar fonte de verdade |\n| F0-11 | Exposição de snapshots Works após revogação offline | Crítica | Definir TTL, revalidação online, minimização de dados, comportamento sem ligação e UX de pendências rejeitadas por RLS; testar janela de exposição |
+| F0-10 | Core: tarefas e actividade read-only | Alta | Reconciliar #456, #458, #459 sem duplicar fonte de verdade |
+| F0-11 | Exposição de snapshots Works após revogação offline | Crítica | Definir TTL, revalidação online, minimização de dados, comportamento sem ligação e UX de pendências rejeitadas por RLS; testar janela de exposição |
 
 ## 7. Próxima sequência
 
 1. Fechar F0-01 para Works, Inspect, Perito e Vet com inventário de operações e ficheiros.
 2. Auditar policies/grants e testes por JWT para operações candidatas.
-3. Resolver F0-11: os snapshots Works não têm TTL visível e podem continuar acessíveis sem ligação após revogação da membership; decidir e implementar política de cache antes de expor nova superfície.\n4. Completar validação do ciclo de vida offline Works (a protecção de logout/troca de conta já existe no código; faltam ensaios de quota, revogação e workspace).
-4. Só então decidir o vertical slice online-first do Works Campo e reutilização da fila.
-5. Não iniciar modo Campo Inspect/Perito/Vet, nem migrações ou alterações Supabase remotas nesta fase.
+3. Resolver F0-11: os snapshots Works não têm TTL visível e podem continuar acessíveis sem ligação após revogação da membership; decidir e implementar política de cache antes de expor nova superfície.
+4. Completar validação do ciclo de vida offline Works (a protecção de logout/troca de conta já existe no código; faltam ensaios de quota, revogação e workspace).
+5. Só então decidir o vertical slice online-first do Works Campo e reutilização da fila.
+6. Não iniciar modo Campo Inspect/Perito/Vet, nem migrações ou alterações Supabase remotas nesta fase.
 
 ## 8. Limitações
 
