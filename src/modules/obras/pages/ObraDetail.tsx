@@ -1,6 +1,6 @@
 import { QueryState } from '@/components/common/QueryState';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
@@ -15,14 +15,23 @@ import { VisitaDialog } from '../components/VisitaDialog';
 import { OcorrenciaDialog } from '../components/OcorrenciaDialog';
 import { OcorrenciaItem } from '../components/OcorrenciaItem';
 import { AcaoDialog } from '../components/AcaoDialog';
-import { DocumentosObra } from '../components/DocumentosObra';
 import { AcaoComentarios } from '../components/AcaoComentarios';
-import { PlaneamentoObra } from '../components/PlaneamentoObra';
-import { IndicadoresObra, type IndicadorDestino } from '../components/IndicadoresObra';
-import { RecepcaoObra } from '../components/RecepcaoObra';
-import { OrcamentosObra } from '../components/OrcamentosObra';
-import { ImportarOrcamento } from '../components/ImportarOrcamento';
-import { MeasurementsPanel } from '../measurements/MeasurementsPanel';
+import type { IndicadorDestino } from '../components/IndicadoresObra';
+
+
+const IndicadoresObra = lazy(() => import('../components/IndicadoresObra').then((module) => ({ default: module.IndicadoresObra })));
+const PlaneamentoObra = lazy(() => import('../components/PlaneamentoObra').then((module) => ({ default: module.PlaneamentoObra })));
+const DocumentosObra = lazy(() => import('../components/DocumentosObra').then((module) => ({ default: module.DocumentosObra })));
+const RecepcaoObra = lazy(() => import('../components/RecepcaoObra').then((module) => ({ default: module.RecepcaoObra })));
+const OrcamentosObra = lazy(() => import('../components/OrcamentosObra').then((module) => ({ default: module.OrcamentosObra })));
+const ImportarOrcamento = lazy(() => import('../components/ImportarOrcamento').then((module) => ({ default: module.ImportarOrcamento })));
+const MeasurementsPanel = lazy(() => import('../measurements/MeasurementsPanel').then((module) => ({ default: module.MeasurementsPanel })));
+
+const TabLoading = () => (
+  <div role="status" aria-live="polite" className="py-6 text-center text-sm text-muted-foreground">
+    A carregar secção…
+  </div>
+);
 
 export function ObraDetail() {
   const { id } = useParams();
@@ -126,7 +135,7 @@ export function ObraDetail() {
         </TabsList>
 
         <TabsContent value="indicadores" className="space-y-3">
-          <IndicadoresObra ocorrencias={ocorrencias ?? []} acoes={acoes ?? []} onNavigate={navegarIndicador} />
+          <Suspense fallback={<TabLoading />}><IndicadoresObra ocorrencias={ocorrencias ?? []} acoes={acoes ?? []} onNavigate={navegarIndicador} /></Suspense>
         </TabsContent>
 
         <TabsContent value="visitas" className="space-y-3">
@@ -152,20 +161,24 @@ export function ObraDetail() {
         </TabsContent>
 
         <TabsContent value="planeamento" className="space-y-3">
-          <PlaneamentoObra obraId={obra.id} workspaceId={obra.workspace_id} canWrite={canWrite} />
+          <Suspense fallback={<TabLoading />}><PlaneamentoObra obraId={obra.id} workspaceId={obra.workspace_id} canWrite={canWrite} /></Suspense>
         </TabsContent>
 
         <TabsContent value="orcamentos" className="space-y-3">
-          <OrcamentosObra obraId={obra.id} workspaceId={obra.workspace_id} canWrite={canWrite} />
-          <ImportarOrcamento obraId={obra.id} workspaceId={obra.workspace_id} canWrite={canWrite} />
+          <Suspense fallback={<TabLoading />}><OrcamentosObra obraId={obra.id} workspaceId={obra.workspace_id} canWrite={canWrite} />
+          <ImportarOrcamento obraId={obra.id} workspaceId={obra.workspace_id} canWrite={canWrite} /></Suspense>
         </TabsContent>
 
         <TabsContent value="documentos" className="space-y-3">
-          <DocumentosObra obraId={obra.id} canWrite={canWrite} />
+          <Suspense fallback={<TabLoading />}><DocumentosObra obraId={obra.id} canWrite={canWrite} /></Suspense>
+        </TabsContent>
+
+        <TabsContent value="recepcao" className="space-y-3">
+          <Suspense fallback={<TabLoading />}><RecepcaoObra obraId={obra.id} workspaceId={obra.workspace_id} canWrite={canWrite} /></Suspense>
         </TabsContent>
 
         <TabsContent value="medicoes" className="space-y-3">
-          <MeasurementsPanel obraId={obra.id} workspaceId={obra.workspace_id} canWrite={canWrite} />
+          <Suspense fallback={<TabLoading />}><MeasurementsPanel obraId={obra.id} workspaceId={obra.workspace_id} canWrite={canWrite} /></Suspense>
         </TabsContent>
 
         <TabsContent value="acoes" className="space-y-3">
