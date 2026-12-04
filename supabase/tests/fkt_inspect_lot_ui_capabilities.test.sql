@@ -66,7 +66,10 @@ VALUES(current_setting('test.cap.org')::uuid,current_setting('test.cap.est')::uu
 
 SELECT set_config('test.cap.product',(SELECT id::text FROM public.inspect_food_products WHERE product_code='CAP-FOOD'),true);
 SELECT set_config('test.cap.supplier',(SELECT id::text FROM public.inspect_suppliers WHERE display_name='Fornecedor capacidades'),true);
+RESET ROLE;
 
+-- Lot fixtures are inserted as the migration/test owner; actor permissions are
+-- exercised below under authenticated JWT roles.
 INSERT INTO public.inspect_lots(inspect_organisation_id,establishment_id,food_product_id,internal_lot_code,origin_type,supplier_id,received_on)
 VALUES(current_setting('test.cap.org')::uuid,current_setting('test.cap.est')::uuid,current_setting('test.cap.product')::uuid,'CAP-SUPPLIER','supplier',current_setting('test.cap.supplier')::uuid,current_date);
 INSERT INTO public.inspect_lots(inspect_organisation_id,establishment_id,food_product_id,internal_lot_code,origin_type)
