@@ -1,4 +1,5 @@
 import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { useAuth } from '@/contexts/AuthContext';
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -52,6 +53,7 @@ function downloadCsv(filename: string, rows: unknown[][]) {
 
 function TraceabilityWorkspace() {
   const { moduloSlug, workspace } = useModuloActivo();
+  const { user } = useAuth();
   const [establishmentId, setEstablishmentId] = useState('');
   const [lotCode, setLotCode] = useState('');
   const [submittedCode, setSubmittedCode] = useState('');
@@ -108,7 +110,7 @@ function TraceabilityWorkspace() {
   });
 
   const capabilitiesQuery = useQuery({
-    queryKey: ['inspect-lot-capabilities', selectedLotId],
+    queryKey: ['inspect-lot-capabilities', user?.id, selectedLotId],
     enabled: !!selectedLotId && moduloSlug === 'inspect',
     queryFn: async () => {
       const { data, error } = await db.rpc('inspect_get_lot_capabilities', { _lot_id: selectedLotId });
