@@ -12,7 +12,7 @@ Este documento separa capacidades observadas no código de especificações e de
 
 | Módulo | Superfícies/operações observadas no código | Evidência de Campo e limites |
 |---|---|---|
-| **Works** (`obras`) | Rotas de obras, detalhe, visitas, ocorrências, acções, medições, orçamento e relatórios. `VisitaDialog` cria visitas; `OcorrenciaDialog` cria ocorrências e pode carregar fotografias. | IndexedDB/fila offline próprias para `visita`, `ocorrencia` e `foto`; snapshots de obra, visitas, ocorrências e acções. Sincronização ao recuperar rede/foco/visibilidade. Não é offline transversal. Política de logout/troca de conta/retensão e autorização mínima de Campo continuam bloqueios. |
+| **Works** (`obras`) | Rotas de obras, detalhe, visitas, ocorrências, acções, medições, orçamento e relatórios. `VisitaDialog` cria visitas; `OcorrenciaDialog` cria ocorrências e pode carregar fotografias. | IndexedDB/fila offline próprias para `visita`, `ocorrencia` e `foto`; snapshots de obra, visitas, ocorrências e acções. Sincronização ao recuperar rede/foco/visibilidade. Não é offline transversal. Logout explícito verifica pendências e bloqueia a saída se existirem; ao trocar de conta, limpa snapshots/fotos da identidade anterior e preserva operações pendentes. A política de retenção/quota e os ensaios de troca de workspace/conta continuam a exigir validação. |
 | **Inspect** | Rotas de auditorias, NC, rastreabilidade, recepção, transformação, HACCP, controlos e higienização. Páginas consultam e escrevem entidades `inspect_*`; auditorias guardam resultados, medições, evidências e submissões/adendas. | Operações de registo online observadas em auditorias, recepção, monitorização e higienização. Não foi identificada fila offline equivalente à Works. Não assumir captura offline. |
 | **Perito** | Rotas de processo e vistoria. Criação de processo, imóvel, intervenientes e vistoria; detalhe de vistoria inclui zonas, observações, evidências, medições, análise e alterações de registo. | Upload de evidências para Storage e registos operacionais observados. Não foi identificada fila offline. Potencial para recolha em Campo, mas requer limites de contexto, autorização e política de evidências. |
 | **Vet** (`canil`) | Rotas de animais, agenda, reservas e detalhe. Hooks para listar/criar/actualizar animais, registos clínicos e consultar reservas/agenda. | Operações clínicas e de agenda observadas; não foi identificada fila offline. Dados clínicos e pessoais exigem classificação antes de qualquer cache local. |
@@ -61,7 +61,7 @@ Este documento separa capacidades observadas no código de especificações e de
 | F0-01 | Matriz completa de rotas e operações por página, incluindo uploads e transições | Alta | Rotas activas classificadas e operações ligadas a tabela/RPC/Storage e actor |
 | F0-02 | Matriz RLS/grants por entidade e papel para Works, Inspect, Perito e Vet | Crítica | Policies/grants inspeccionados e testes JWT por perfil |
 | F0-03 | Modelo de acesso Campo Works | Crítica | Decisão formal e testes negativos; não introduzir papel global `field_worker` |
-| F0-04 | Ciclo de vida IndexedDB Works | Crítica | Logout, troca de conta/workspace, revogação, quota e retenção definidos/testados |
+| F0-04 | Ciclo de vida IndexedDB Works | Alta | Confirmar em testes o bloqueio de logout com pendências, limpeza de cache ao trocar de conta, isolamento por workspace, revogação, quota e retenção |
 | F0-05 | Taxonomia de estados e idempotência | Alta | Contrato aprovado sem acoplar Core às tabelas dos módulos |
 | F0-06 | Operações Inspect elegíveis para Campo | Alta | Lista explícita de operações, campos, estados e evidências |
 | F0-07 | Operações Perito elegíveis para Campo | Média | Captura/evidência definidas sem edição de análise/conclusão |
@@ -73,7 +73,7 @@ Este documento separa capacidades observadas no código de especificações e de
 
 1. Fechar F0-01 para Works, Inspect, Perito e Vet com inventário de operações e ficheiros.
 2. Auditar policies/grants e testes por JWT para operações candidatas.
-3. Resolver ciclo de vida offline Works antes de expor nova superfície.
+3. Completar validação do ciclo de vida offline Works (a protecção de logout/troca de conta já existe no código; faltam ensaios de quota, revogação e workspace) antes de expor nova superfície.
 4. Só então decidir o vertical slice online-first do Works Campo e reutilização da fila.
 5. Não iniciar modo Campo Inspect/Perito/Vet, nem migrações ou alterações Supabase remotas nesta fase.
 
