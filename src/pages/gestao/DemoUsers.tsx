@@ -22,6 +22,9 @@ export default function DemoUsers() {
   const [inspectSeedResult, setInspectSeedResult] = useState<SeedResult | null>(null);
   const [inspectSeedErrorMessage, setInspectSeedErrorMessage] = useState("");
   const [seedingInspect, setSeedingInspect] = useState(false);
+  const [peritoSeedResult, setPeritoSeedResult] = useState<SeedResult | null>(null);
+  const [peritoSeedErrorMessage, setPeritoSeedErrorMessage] = useState("");
+  const [seedingPerito, setSeedingPerito] = useState(false);
 
   const admin = useQuery({
     queryKey: ["is-fkt-global-admin"],
@@ -93,6 +96,22 @@ export default function DemoUsers() {
       setInspectSeedErrorMessage(error instanceof Error ? error.message : "Não foi possível gerar os dados fictícios Inspect.");
     } finally {
       setSeedingInspect(false);
+    }
+  };
+
+  const seedPerito = async () => {
+    setSeedingPerito(true);
+    setPeritoSeedErrorMessage("");
+    setPeritoSeedResult(null);
+    try {
+      const { data, error } = await supabase.functions.invoke("seed-fkt-demo-perito", { body: {} });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setPeritoSeedResult(data as SeedResult);
+    } catch (error) {
+      setPeritoSeedErrorMessage(error instanceof Error ? error.message : "Não foi possível gerar os dados fictícios Perito.");
+    } finally {
+      setSeedingPerito(false);
     }
   };
 
@@ -194,6 +213,32 @@ export default function DemoUsers() {
             </CardContent>
           </Card>
         )}
+        <Card>
+          <CardHeader>
+            <CardTitle>Dados fictícios — Perito (fase 1)</CardTitle>
+            <CardDescription>Prepara um processo, imóvel, vistoria, zona, observação, medição e hipótese técnica no workspace reservado de demonstração.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground">Esta operação exige Administrador Global e pode activar o módulo Perito apenas no workspace Demo. Não redefine palavras-passe nem volta a executar os seeds Works ou Inspect.</p>
+            <Button variant="outline" onClick={seedPerito} disabled={seedingPerito} className="w-full sm:w-auto">
+              {seedingPerito ? "A gerar dados fictícios…" : "Gerar / completar dados fictícios Perito"}
+            </Button>
+            {peritoSeedErrorMessage && <p role="alert" className="text-sm text-destructive">{peritoSeedErrorMessage}</p>}
+            {peritoSeedResult && (
+              <div className="space-y-3">
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {Object.entries(peritoSeedResult.counts).map(([label, count]) => (
+                    <div key={label} className="rounded-md border p-3 text-sm">
+                      <div className="font-medium capitalize">{label}</div>
+                      <div className="text-muted-foreground">{count.total} disponíveis · {count.added} novos · {count.already_present} já existentes</div>
+                    </div>
+                  ))}
+                </div>
+                {peritoSeedResult.note && <p className="text-sm text-muted-foreground">{peritoSeedResult.note}</p>}
+              </div>
+            )}
+          </CardContent>
+        </Card>
         {result && (
           <Card>
             <CardHeader>
