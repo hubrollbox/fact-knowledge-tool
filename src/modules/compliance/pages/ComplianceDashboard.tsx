@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ShieldCheck, Plus, History, Building2, FileText, Loader2 } from 'lucide-react';
+import { ShieldCheck, Plus, History, Building2, FileText, Loader2, Download } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
@@ -51,6 +51,31 @@ const emptyTreatment: TreatmentForm = {
 };
 const splitList = (value: string) => value.split(/[;,\\n]/).map((part) => part.trim()).filter(Boolean);
 const joinList = (value: string[] | null | undefined) => (value ?? []).join('; ');
+
+const csvCell = (value: unknown) => {
+  const raw = value == null ? '' : Array.isArray(value) ? value.join(', ') : String(value);
+  const safe = /^[=+@-]/.test(raw) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
+};
+const exportTreatments = (items: Treatment[]) => {
+  const headers = ['Referência', 'Actividade', 'Papel', 'Descrição', 'Finalidades', 'Titulares', 'Dados pessoais', 'Destinatários', 'Transferências para países terceiros', 'Destinos', 'Garantias', 'Conservação', 'Medidas de segurança', 'Excepção artigo 30.º', 'Fundamento da excepção', 'Estado', 'Actualizado em'];
+  const rows = items.map((item) => [
+    item.reference, item.name, item.organisation_role === 'controller' ? 'Responsável pelo tratamento' : 'Subcontratante',
+    item.description, item.purposes, item.data_subject_categories, item.personal_data_categories,
+    item.recipient_categories, item.third_country_transfers ? 'Sim' : 'Não', item.transfer_destinations,
+    item.transfer_safeguards, item.retention_period, item.security_measures,
+    item.article_30_exception_claimed ? 'Sim' : 'Não', item.article_30_exception_reason,
+    item.status, item.updated_at,
+  ]);
+  const csv = [headers, ...rows].map((row) => row.map(csvCell).join(';')).join('\\r\\n');
+  const blob = new Blob(['\\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = `fkt-compliance-registo-tratamentos-${new Date().toISOString().slice(0, 10)}.csv`;
+  anchor.click();
+  URL.revokeObjectURL(url);
+};
 
 export default function ComplianceDashboard() {
   const { workspace } = useModuloActivo();
@@ -206,7 +231,7 @@ export default function ComplianceDashboard() {
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(320px,0.7fr)]">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between gap-3"><CardTitle className="flex items-center gap-2 text-lg"><FileText className="h-5 w-5" /> Actividades de tratamento</CardTitle><Badge variant="outline">{treatments.length}</Badge></CardHeader>
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3"><CardTitle className="flex items-center gap-2 text-lg"><FileText className="h-5 w-5" /> Actividades de tratamento</CardTitle><div className="flex items-center gap-2"><Badge variant="outline">{treatments.length}</Badge><Button type="button" size="sm" variant="outline" onClick={() => exportTreatments(treatments)} disabled={treatments.length === 0}><Download className="mr-2 h-4 w-4" />Exportar CSV</Button></div></CardHeader>
           <CardContent className="space-y-4">
             {canWrite && <Button onClick={() => { setEditingId(null); setFormOpen(true); setForm(emptyTreatment); setChangeReason(''); }}><Plus className="mr-2 h-4 w-4" />Nova actividade</Button>}
             {treatments.length === 0 ? <p className="py-6 text-sm text-muted-foreground">Ainda não existem actividades registadas.</p> : (
