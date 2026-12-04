@@ -100,10 +100,11 @@ export function useFotos(filtro: { visitaId?: string; ocorrenciaId?: string; oco
   });
   // React Query may retain the last successful response after connectivity is
   // lost. Hide submitted photos immediately; only unsent captures remain local.
+  const safeData = query.data?.map((photo) => photo.pending ? photo : { ...photo, cachedBlob: null });
   return {
     ...query,
     isOnline,
-    data: isOnline ? query.data : query.data ? filtrarFotosDisponiveisSemLigacao(query.data) : query.data,
+    data: isOnline ? safeData : safeData ? filtrarFotosDisponiveisSemLigacao(safeData) : safeData,
   };
 }
 
