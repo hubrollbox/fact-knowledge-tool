@@ -4,7 +4,7 @@ import { AlertCircle, CheckCircle2, CloudUpload, Loader2, Wifi, WifiOff, GitComp
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { limparOperacoesOfflineDoWorkspace, resolverConflitoOffline, type WorksOfflineOperation } from '../offline/offlineStore';
+import { limparOperacoesOfflineDoWorkspace, listarOperacoesOffline, resolverConflitoOffline, type WorksOfflineOperation } from '../offline/offlineStore';
 import { useObrasWorkspace } from '../hooks/useObrasWorkspace';
 import { useWorksOfflineQueue } from '../offline/useWorksOfflineQueue';
 import { useAuth } from '@/contexts/AuthContext';
@@ -83,16 +83,23 @@ export function OfflineSyncStatus() {
   };
 
   const discardPending = async () => {
-    if (!user?.id || !workspaceId || discarding || pendingCount === 0) return;
-    const confirmed = window.confirm(
-      `Vai eliminar definitivamente ${pendingCount} operação(ões) Works ainda não sincronizadas deste workspace, incluindo registos e fotografias. Esta acção não pode ser anulada. Confirma o descarte?`,
-    );
-    if (!confirmed) return;
+    if (!user?.id || !workspaceId || discarding || syncing || pendingCount === 0) return;
 
     setDiscarding(true);
     setDiscardError(null);
     try {
-      await limparOperacoesOfflineDoWorkspace(user.id, workspaceId);
+      const currentPending = await listarOperacoesOffline(user.id, workspaceId);
+      if (currentPending.length === 0) {
+        await refresh();
+        return;
+      }
+
+      const confirmed = window.confirm(
+        `Vai eliminar definitivamente ${currentPending.length} operação(ões) Works ainda não sincronizadas deste workspace, incluindo registos e fotografias. Esta acção não pode ser anulada. Confirma o descarte?`,
+      );
+      if (!confirmed) return;
+
+      await limparOperacoesOfflineDoWorkspace(user.id, workspaceId, currentPending.map((operation) => operation.id));
       await refresh();
     } catch (error) {
       setDiscardError(error instanceof Error ? error.message : 'Não foi possível descartar as operações pendentes.');
