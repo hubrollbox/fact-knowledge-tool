@@ -51,6 +51,7 @@ CREATE INDEX obras_medicao_execucao_reconciliacoes_origem_idx
 
 CREATE TABLE public.obras_medicao_execucao_reconciliacao_eventos (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  evento_numero bigint GENERATED ALWAYS AS IDENTITY,
   reconciliacao_id uuid NOT NULL,
   workspace_id uuid NOT NULL,
   obra_id uuid NOT NULL,
@@ -58,12 +59,13 @@ CREATE TABLE public.obras_medicao_execucao_reconciliacao_eventos (
   actor_id uuid NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE RESTRICT,
   ocorrido_em timestamptz NOT NULL DEFAULT clock_timestamp(),
   observacao text,
+  CONSTRAINT obras_medicao_execucao_reconciliacao_eventos_numero_unique UNIQUE (reconciliacao_id, evento_numero),
   CONSTRAINT obras_medicao_execucao_reconciliacao_eventos_reconciliacao_fkey
     FOREIGN KEY (reconciliacao_id, workspace_id, obra_id)
     REFERENCES public.obras_medicao_execucao_reconciliacoes(id, workspace_id, obra_id) ON DELETE RESTRICT
 );
 CREATE INDEX obras_medicao_execucao_reconciliacao_eventos_history_idx
-  ON public.obras_medicao_execucao_reconciliacao_eventos(reconciliacao_id, ocorrido_em, id);
+  ON public.obras_medicao_execucao_reconciliacao_eventos(reconciliacao_id, evento_numero);
 
 ALTER TABLE public.obras_medicao_execucao_reconciliacoes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.obras_medicao_execucao_reconciliacao_eventos ENABLE ROW LEVEL SECURITY;
@@ -121,7 +123,7 @@ AS $function$
   END
   FROM public.obras_medicao_execucao_reconciliacao_eventos e
   WHERE e.reconciliacao_id = p_reconciliacao_id
-  ORDER BY e.ocorrido_em DESC, e.id DESC
+  ORDER BY e.evento_numero DESC
   LIMIT 1;
 $function$;
 REVOKE ALL ON FUNCTION private.works_reconciliation_state(uuid) FROM PUBLIC, anon, authenticated;
@@ -420,7 +422,7 @@ BEGIN
   IF v_actor IS NULL OR NOT private.obras_can_write(p_workspace_id) THEN
     RAISE EXCEPTION 'Autenticação e permissão de escrita na obra são obrigatórias' USING ERRCODE = '42501';
   END IF;
-  IF p_decisao NOT IN ('aprovada','rejeitada') THEN
+  IF p_decisao IS NULL OR p_decisao NOT IN ('aprovada','rejeitada') THEN
     RAISE EXCEPTION 'Decisão inválida' USING ERRCODE = '22023';
   END IF;
   IF NOT EXISTS (
