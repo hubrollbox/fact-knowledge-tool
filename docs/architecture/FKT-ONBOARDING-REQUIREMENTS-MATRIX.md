@@ -371,3 +371,27 @@ As verificações de domínio Inspect são específicas e têm de ser preservada
 A ausência de texto `auth.uid()` não prova ausência de autorização: várias RPCs delegam num helper (ex.: Perito) ou noutra função. A presença de `auth.uid()` também não prova autorização suficiente. A unidade de revisão é o grafo de chamadas completo, incluindo funções privadas chamadas, policies RLS, grants e efeitos laterais.
 
 **Estado:** corpos representativos de Perito, Works e Inspect revistos. A revisão integral das 114 funções e do grafo de chamadas permanece pendente; não foram alteradas funções nem dados.
+
+
+## 15. Classificação das 20 políticas Storage — produção
+
+**Fonte:** `pg_policies` no schema `storage`, tabela `objects`, consulta read-only em 04-12-2026. Foram encontradas 20 políticas: 4 legado `documentos`, 4 Lex, 3 Perito, 2 suporte, 1 Inspect e 6 Works.
+
+| Área/bucket | Políticas | Controlo observado | Implicação para aprovação global |
+|---|---:|---|---|
+| Legado `documentos` | 4 | SELECT/INSERT/UPDATE/DELETE verificam que a primeira pasta corresponde a `auth.uid()` e que o caminho tem duas pastas | **Não verifica workspace nem aprovação global.** É uma via autónoma por utilizador e precisa de decisão de migração/compatibilidade e gate próprio. |
+| Lex — bucket `documentos` | 4 | SELECT/UPDATE/DELETE validam workspace e processo; INSERT valida também a pasta do actor | Acesso de leitura/alteração depende dos helpers de workspace. INSERT combina identidade e workspace. Gate global deve ser aplicado no helper e manter validação do processo/caminho. |
+| Perito — `fkt-perito-evidence` | 3 | SELECT valida workspace e registo de evidência; INSERT/DELETE exigem escrita no workspace, módulo Perito activo e relação com observação/evidência | Integrar aprovação no controlo central sem remover verificação de módulo, workspace e ligação ao registo. |
+| Suporte — `fkt-support-attachments` | 2 | INSERT exige pasta do actor e ticket próprio; SELECT permite titular ou Administrador Global | Excepção deliberada: conta pendente deve poder anexar ao próprio pedido e consultar apenas o próprio anexo; nunca tickets/anexos de terceiros. |
+| Inspect — `inspect-evidencias` | 1 | SELECT exige registo de evidência associado e helper de acesso a evidência de monitorização/limpeza/recepção ou auditoria | Gate deve entrar nos helpers de acesso à evidência e manter associação ao registo e papéis/atribuições Inspect. Não foi identificada policy INSERT/UPDATE/DELETE neste conjunto. |
+| Works — `obras-acoes-anexos`, `obras-documentos`, `obras-fotos` | 6 | Helpers `obras_can_read/write`, ligação a obra/documento/versão e estado de remoção | Gate no helper Works/Core cobre estes caminhos de Storage se confirmado que todas as funções que emitem URLs também o validam. |
+
+### 15.1. Riscos e decisões
+
+1. **Documentos legados:** não basta acrescentar o gate às policies de workspace, porque estas quatro policies não usam workspace. Antes da implementação, identificar o código que usa o bucket, a estrutura real dos caminhos e se há ficheiros ainda necessários. Depois escolher entre gate por actor no Storage, migração para workspace ou descontinuação controlada. Não apagar nem mover ficheiros sem inventário e plano de compatibilidade.
+2. **URLs assinadas:** políticas RLS são verificadas quando o acesso é feito através do Storage; uma URL assinada já emitida pode continuar válida até expirar. As funções que geram URLs devem verificar aprovação no momento da emissão e usar validade curta. A revogação retroactiva deve ser tratada como limitação explícita.
+3. **Suporte:** manter uma via mínima para pendentes/rejeitados submeterem pedido e anexos próprios. Esta permissão não pode abrir acesso a dados operacionais ou a tickets alheios.
+4. **Lex INSERT:** a policy exige a pasta do actor e workspace, mas as restantes operações usam o workspace/processo sem a mesma condição explícita de pasta. Confirmar que o caminho canónico e a associação ao processo impedem colisões/alterações de objectos alheios.
+5. **Inspect:** a policy de leitura depende de helpers próprios; auditar o corpo desses helpers e qualquer RPC de emissão de URL, não apenas a policy Storage.
+
+**Estado:** as 20 políticas Storage foram individualmente listadas e classificadas por bucket, operação e âncora de autorização. A revisão do código consumidor, geradores de URLs assinadas, helpers Inspect e compatibilidade do legado ainda está pendente. Nenhuma policy ou ficheiro foi alterado.
