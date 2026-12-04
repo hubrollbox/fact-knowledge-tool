@@ -54,7 +54,7 @@ Deno.serve(async (req: Request) => {
     const moduleSlug = body.module_slug;
     if (typeof workspaceId !== "string" ||
         !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(workspaceId) ||
-        typeof moduleSlug !== "string" || !(moduleSlug in PRICE_ENV)) {
+        typeof moduleSlug !== "string" || !Object.hasOwn(PRICE_ENV, moduleSlug)) {
       return response({ error: "Workspace ou módulo inválido." }, 400);
     }
 
