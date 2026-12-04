@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(3);
+SELECT plan(2);
 
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
 VALUES
@@ -22,12 +22,12 @@ INSERT INTO public.inspect_organisations (id,workspace_id,organisation_type,disp
 VALUES ('c1650000-0000-4000-8000-000000000001','b1650000-0000-4000-8000-000000000001','operator','Organização teste transaccional');
 INSERT INTO public.inspect_establishments (id,inspect_organisation_id,display_name)
 VALUES ('d1650000-0000-4000-8000-000000000001','c1650000-0000-4000-8000-000000000001','Estabelecimento teste transaccional');
+INSERT INTO public.inspect_establishment_memberships (inspect_organisation_id,establishment_id,user_id,role)
+VALUES ('c1650000-0000-4000-8000-000000000001','d1650000-0000-4000-8000-000000000001','a1650000-0000-4000-8000-000000000002','manager');
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1650000-0000-4000-8000-000000000002',true);
-INSERT INTO public.inspect_establishment_memberships (inspect_organisation_id,establishment_id,user_id,role)
-VALUES ('c1650000-0000-4000-8000-000000000001','d1650000-0000-4000-8000-000000000001','a1650000-0000-4000-8000-000000000002','manager');
 
 SELECT throws_ok(
  $q$ SELECT public.inspect_create_nonconformity_from_source(
