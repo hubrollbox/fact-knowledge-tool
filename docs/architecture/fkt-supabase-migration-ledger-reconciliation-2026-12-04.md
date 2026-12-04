@@ -14,7 +14,7 @@
 | Nomes lógicos coincidentes com versão diferente | 95 |
 | Ficheiros locais sem correspondência por versão ou nome | 14 |
 | Nomes remotos sem ficheiro com o mesmo prefixo ou nome | 5 |
-| Nomes lógicos repetidos no ledger remoto | 5 |
+| Nomes lógicos com mais de uma versão remota | 5 |
 
 Os grupos sobrepõem-se e não devem ser somados. Os números anteriores da auditoria de 03-12-2026 (231/227) ficaram desactualizados com a evolução de `main` e do histórico remoto.
 
@@ -48,17 +48,17 @@ Os cinco ficheiros locais sem correspondência directa de nome têm nomes semelh
 
 Os outros cinco ficheiros da lista de 14 são os cinco casos Works da secção 2 e têm correspondência funcional provável.
 
-## 4. Nomes repetidos no histórico remoto
+## 4. Nomes lógicos repetidos no histórico remoto
 
-Existem cinco nomes lógicos com mais de uma versão remota:
+Cinco nomes lógicos surgem em mais de uma versão remota:
 
-- `fkt_inspect_haccp_support_faq_refresh`
-- `fkt_lex_conclusion_lifecycle_faq`
-- `fkt_perito_report_lifecycle_rpcs`
-- `fkt_inspect_assignment_role_separation`
-- `retire_dev_support_public_content`
+- `fkt_inspect_haccp_support_faq_refresh` — existem dois ficheiros locais, com versões correspondentes às duas entradas remotas. Os conteúdos não são idênticos: a segunda versão acrescenta a despublicação de uma FAQ antiga. É uma sequência de alterações, não deve ser tratada como duplicado idêntico.
+- `fkt_lex_conclusion_lifecycle_faq` — duas versões remotas, mas apenas um ficheiro local.
+- `fkt_perito_report_lifecycle_rpcs` — duas versões remotas, mas apenas um ficheiro local.
+- `fkt_inspect_assignment_role_separation` — duas versões remotas, mas apenas um ficheiro local.
+- `retire_dev_support_public_content` — duas versões remotas, mas apenas um ficheiro local.
 
-Não assumir que são duplicados inofensivos. Para cada par, comparar o SQL disponível, o estado final dos objectos e se a segunda entrada foi uma correcção intencional ou reaplicação. Não apagar nem reparar entradas nesta fase.
+Nos quatro últimos casos, a origem SQL da versão adicional não está representada por um segundo ficheiro actual em `main`. Recuperar a origem no histórico Git/CI e comparar o estado final dos objectos antes de classificar a segunda entrada como correcção, reaplicação ou versão substituída. Não apagar nem reparar entradas nesta fase.
 
 ## 5. Estado das FAQs observado
 
@@ -80,8 +80,8 @@ Esta contagem confirma que existem cinco FAQs Compliance publicadas na base remo
 ## 6. Próximas verificações necessárias
 
 1. Comparar as definições remotas das cinco famílias Works com os ficheiros candidatos, incluindo grants, triggers, policies e constraints.
-2. Tratar os nove casos pendentes da secção 3; não executar os três DDLs ausentes até revisão, testes e autorização própria.
-3. Rever os cinco nomes duplicados no histórico remoto, sem `migration repair` automático.
+2. Tratar os nove casos da secção 3: oito efeitos funcionais por aplicar e uma migração legada por classificar. Não executar os três DDLs ausentes até revisão, testes e autorização própria.
+3. Recuperar e comparar as quatro versões adicionais sem ficheiro local, sem `migration repair` automático.
 4. Identificar migrações remotas sem ficheiro local e recuperar a origem SQL a partir de histórico Git/artefactos de CI ou backups autorizados.
 5. Obter dump integral e seguro do esquema remoto e construir a matriz final por SQL, objectos, permissões e estado.
 6. Só depois de aprovação explícita decidir se é necessária reparação do ledger. `migration repair`, `db push` e `apply_migration` permanecem proibidos nesta auditoria.
