@@ -421,3 +421,43 @@ A pesquisa no código do branch principal identificou estes consumidores concret
 - **Inspect relatório (300 s):** a assinatura com service role nunca pode ser chamada com base apenas num ID fornecido pelo cliente.
 
 **Estado:** consumidores encontrados e validades observadas registados. Falta rastrear todos os pontos de emissão/download, testar chamadas directas com contas pendentes/rejeitadas e decidir o destino do fluxo legado. Nenhum código ou configuração foi alterado.
+
+
+## 17. Edge Functions de upload com privilégios de serviço — revisão dos controlos
+
+### 17.1. Inspect — `upload-inspect-record-evidence`
+
+Fluxo observado no código:
+1. valida Bearer token com `auth.getUser(token)` e obtém o actor real;
+2. valida tipo/ID do registo;
+3. chama, com o JWT do utilizador, `inspect_can_upload_audit_evidence` ou `inspect_can_upload_record_evidence` antes de ler o ficheiro;
+4. usa service role para consultar a organização/estabelecimento e carregar o objecto no bucket;
+5. chama novamente uma RPC autenticada para registar a evidência; em caso de falha remove o objecto através da service role.
+
+**Conclusão:** a função não confia apenas no ID enviado pelo cliente; existe preflight autenticado e validação final autenticada. Contudo, nenhuma das verificações pode confirmar aprovação global enquanto o estado não existir. O futuro gate deve ser aplicado nas duas RPCs de autorização/registo, ou num helper comum chamado por ambas. A leitura com service role deve continuar estritamente posterior ao preflight.
+
+### 17.2. Works — `upload-works-action-attachment`
+
+Fluxo observado:
+1. valida Bearer token através de `auth.getUser(token)`;
+2. obtém a acção através da service role;
+3. verifica, também com service role, se o actor é proprietário do workspace ou membro com papel `owner`, `admin` ou `editor`;
+4. carrega o ficheiro no bucket privado;
+5. chama `public.create_obras_acao_anexo` com `_actor_id` obtido do token;
+6. a RPC volta a validar owner/membro e papel, caminho Storage, metadados e relação da acção/obra antes de inserir documento, versão e anexo.
+
+A RPC `create_obras_acao_anexo` está concedida apenas a `service_role`; por isso, o seu parâmetro `_actor_id` é fornecido pela Edge Function e não é uma autorização independente do cliente. A dupla validação owner/membro protege o papel e workspace, mas **não verifica aprovação global nem estado activo do módulo**. A Edge Function tem de validar aprovação antes do upload; a RPC deve manter a validação de actor/workspace e, idealmente, confirmar o estado de aprovação no servidor para evitar depender exclusivamente da camada Edge.
+
+### 17.3. Legado — `DocumentosTab.tsx`
+
+O componente carrega e remove objectos no bucket `documentos` usando caminhos `{user.id}/{processoId}/{timestamp}.{ext}`, e gera URL assinada de 3600 segundos. Este é o formato legado de duas pastas abrangido pelas policies por actor. O código consultado não demonstra, por si só, que o registo de processo e o utilizador estão ligados ao mesmo workspace nem que a conta está aprovada. Antes de alterar o bucket, rastrear a tabela de metadados `documentos`, a policy RLS dessa tabela e a rota/componente que o monta.
+
+### 17.4. Critérios obrigatórios antes de implementação
+
+- Edge Functions com service role devem validar actor e aprovação no servidor antes de qualquer leitura sensível, upload, assinatura ou mutação privilegiada.
+- Operações com várias fases devem validar novamente antes da gravação final, mantendo integridade e limpeza compensatória dos objectos.
+- RPCs acessíveis apenas por service role devem validar os pressupostos de actor recebidos da Edge Function ou limitar a chamada a uma Edge Function que obtenha o actor exclusivamente de `auth.getUser`.
+- Não confiar em `user_id`, `actor_id`, workspace ou papel enviados no body pelo cliente.
+- Não permitir que a service role transforme uma conta pendente/rejeitada num actor autorizado por omissão.
+
+**Estado:** duas Edge Functions de upload privilegiado e uma via legada de documentos foram revistas; os contratos de autorização foram registados. Falta rever as restantes Edge Functions com service role, as RPCs de emissão de URLs e a tabela/rotas do legado. Nenhum código, função, policy ou dado de produção foi alterado.
