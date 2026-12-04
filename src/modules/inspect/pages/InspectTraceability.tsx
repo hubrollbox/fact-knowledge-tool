@@ -5,7 +5,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
-import { useAuth } from '@/contexts/AuthContext';
 import { inspectDb } from '../types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -53,7 +52,6 @@ function downloadCsv(filename: string, rows: unknown[][]) {
 
 function TraceabilityWorkspace() {
   const { moduloSlug, workspace } = useModuloActivo();
-  const { user } = useAuth();
   const [establishmentId, setEstablishmentId] = useState('');
   const [lotCode, setLotCode] = useState('');
   const [submittedCode, setSubmittedCode] = useState('');
@@ -109,26 +107,6 @@ function TraceabilityWorkspace() {
     },
   });
 
-  const membershipQuery = useQuery({
-    queryKey: ['inspect-traceability-membership', establishmentId, user?.id],
-    enabled: !!establishmentId && !!user?.id && moduloSlug === 'inspect',
-    queryFn: async () => {
-      const { data, error } = await db.from('inspect_establishment_memberships')
-        .select('role,valid_from,valid_until')
-        .eq('establishment_id', establishmentId)
-        .eq('user_id', user!.id)
-        .order('valid_from', { ascending: false });
-      if (error) throw error;
-      const now = Date.now();
-      return (data ?? []).find((membership: Row) =>
-        new Date(membership.valid_from).getTime() <= now &&
-        (!membership.valid_until || new Date(membership.valid_until).getTime() > now)
-      )?.role as string | undefined;
-    },
-  });
-  const inspectRole = membershipQuery.data;
-  const canRecordLotOperations = ['manager', 'haccp_responsible', 'staff'].includes(inspectRole ?? '');
-  const canManageLotOperations = ['manager', 'haccp_responsible'].includes(inspectRole ?? '');
 
   const establishments = establishmentsQuery.data ?? [];
   const result = traceQuery.data;
@@ -271,9 +249,7 @@ function TraceabilityWorkspace() {
             {transformations.map(item => <div key={item.id} className="space-y-2 py-3"><p className="font-medium">{item.description}</p><p className="text-xs text-muted-foreground">{new Date(item.performed_at).toLocaleString('pt-PT')} · {item.procedure_reference ?? 'Sem referência de procedimento'} {item.procedure_version ? '· v' + item.procedure_version : ''}</p><p className="text-sm">Entradas: {(item.inputs ?? []).map((input: Row) => input.lot_code + ' (' + (input.quantity ?? '—') + ' ' + (input.unit_code ?? '') + ')').join('; ')}</p></div>)}
           </CardContent></Card>
 
-          {root.status === 'active' && membershipQuery.isLoading && <p className="text-sm text-muted-foreground">A verificar as permissões de rastreabilidade…</p>}
-          {root.status === 'active' && membershipQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível confirmar o perfil Inspect. As operações de escrita ficam indisponíveis.</p>}
-          {root.status === 'active' && canRecordLotOperations && (
+          {root.status === 'active' && (
             <Card>
               <CardHeader><CardTitle>Registar operação</CardTitle><p className="text-sm text-muted-foreground">Acrescenta um registo ao histórico. Não altera quantidades, saldos ou estado do lote.</p></CardHeader>
               <CardContent>
@@ -284,8 +260,8 @@ function TraceabilityWorkspace() {
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="used">Utilização / consumo</SelectItem>
-                        {canManageLotOperations && root.origin_type === 'supplier' && <SelectItem value="returned">Devolução ao fornecedor</SelectItem>}
-                        {canManageLotOperations && <SelectItem value="discarded">Eliminação / desperdício</SelectItem>}
+                        {root.origin_type === 'supplier' && <SelectItem value="returned">Devolução ao fornecedor</SelectItem>}
+                        <SelectItem value="discarded">Eliminação / desperdício</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -305,9 +281,6 @@ function TraceabilityWorkspace() {
                 </form>
               </CardContent>
             </Card>
-          )}
-          {root.status === 'active' && !membershipQuery.isLoading && !membershipQuery.isError && !canRecordLotOperations && (
-            <p className="text-sm text-muted-foreground">Perfil de consulta: pode consultar o histórico, mas não registar operações.</p>
           )}
 
           <Card><CardHeader><CardTitle>Histórico de eventos</CardTitle></CardHeader><CardContent className="divide-y">
