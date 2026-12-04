@@ -92,6 +92,29 @@ export default function LandingPage() {
           </div>
         </section>
 
+        <section className="border-y border-border bg-secondary/30 px-6 py-20 md:py-24">
+          <div className="mx-auto max-w-6xl space-y-10">
+            <div className="mx-auto max-w-3xl space-y-4 text-center">
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">Um fluxo de trabalho ligado</p>
+              <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Do escritório ao terreno. E do terreno de volta ao escritório.</h2>
+              <p className="leading-relaxed text-muted-foreground">O FKT procura manter o contexto do trabalho ao longo das diferentes fases: preparar e analisar, registar o que acontece, associar evidências e acompanhar decisões e acções. A forma concreta depende do módulo e das funcionalidades disponibilizadas.</p>
+            </div>
+            <div className="grid gap-5 md:grid-cols-2">
+              <article className="rounded-lg border border-border bg-card p-6">
+                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Escritório</p>
+                <h3 className="text-xl font-semibold">Preparar, analisar e acompanhar</h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Organizar processos e informação, consultar histórico, preparar documentos, analisar evidências e acompanhar responsabilidades e decisões.</p>
+              </article>
+              <article className="rounded-lg border border-border bg-card p-6">
+                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Terreno</p>
+                <h3 className="text-xl font-semibold">Observar, registar e documentar</h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Registar visitas e ocorrências, recolher fotografias e medições, documentar observações e actualizar o estado do trabalho, conforme as capacidades do módulo.</p>
+              </article>
+            </div>
+            <p className="mx-auto max-w-3xl text-center text-xs text-muted-foreground">A expressão «escritório e terreno» descreve o fluxo de trabalho e não constitui uma promessa de funcionamento offline, sincronização em tempo real ou disponibilidade de todas as funcionalidades em dispositivos móveis.</p>
+          </div>
+        </section>
+
         <section id="modulos" className="border-y border-border bg-secondary/30 px-6 py-20 md:py-24">
           <div className="mx-auto max-w-6xl space-y-10">
             <div className="mx-auto max-w-3xl space-y-4 text-center">
