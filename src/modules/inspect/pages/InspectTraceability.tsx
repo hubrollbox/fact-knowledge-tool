@@ -272,6 +272,7 @@ function TraceabilityWorkspace() {
           </CardContent></Card>
 
           {root.status === 'active' && membershipQuery.isLoading && <p className="text-sm text-muted-foreground">A verificar as permissões de rastreabilidade…</p>}
+          {root.status === 'active' && membershipQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível confirmar o perfil Inspect. As operações de escrita ficam indisponíveis.</p>}
           {root.status === 'active' && canRecordLotOperations && (
             <Card>
               <CardHeader><CardTitle>Registar operação</CardTitle><p className="text-sm text-muted-foreground">Acrescenta um registo ao histórico. Não altera quantidades, saldos ou estado do lote.</p></CardHeader>
@@ -305,7 +306,7 @@ function TraceabilityWorkspace() {
               </CardContent>
             </Card>
           )}
-          {root.status === 'active' && !membershipQuery.isLoading && !canRecordLotOperations && (
+          {root.status === 'active' && !membershipQuery.isLoading && !membershipQuery.isError && !canRecordLotOperations && (
             <p className="text-sm text-muted-foreground">Perfil de consulta: pode consultar o histórico, mas não registar operações.</p>
           )}
 
