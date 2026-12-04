@@ -1,5 +1,28 @@
 # FKT — Registo, acesso e onboarding modular
 
+## Regra comercial e de activação vigente — 04-12-2026
+
+- O registo e a confirmação de email não dependem de aprovação administrativa.
+- O FKT Core básico é gratuito e não exige subscrição nem pagamento.
+- A escolha de um módulo pago inicia o processo comercial; a subscrição exige pagamento.
+- A activação normal de um módulo pago deve ocorrer automaticamente após confirmação fiável do pagamento e validação das condições da subscrição.
+- O Administrador Global pode activar módulos manualmente em backoffice para demonstrações, pilotos e testes. A operação deve identificar actor, workspace, módulo, motivo e data.
+- A selecção/preferência de módulo não pode, por si só, conceder acesso a um módulo que não esteja activo.
+- Não existe aprovação manual como etapa normal de cada subscrição nem aprovação global da conta.
+
+### Estado técnico confirmado em main
+
+A fundação actual não implementa ainda este modelo comercial completo:
+
+1. A RPC create_workspace_with_module cria o workspace e activa directamente obras; não cria um espaço Core sem módulo.
+2. A RPC select_workspace_module permite seleccionar módulos já activos e activar obras; os restantes módulos dependem de caminhos privilegiados.
+3. Existe uma função administrativa específica para activar Perito, mas não um mecanismo administrativo genérico para gerir activaçōes de todos os módulos.
+4. A pesquisa do código de main por Stripe, checkout, billing e pagamentos não identificou integração de pagamentos/subscrições ligada à activação modular.
+5. O modelo actual de ProtectedRoute exige workspace e módulo activo. A entrada gratuita no Core precisa, por isso, de ser representada explicitamente no percurso e na autorização, sem conceder acesso implícito a módulos pagos.
+
+**Consequência:** não simular pagamentos, não activar módulos pagos por simples selecção e não criar um fornecedor de pagamentos ou preços por suposição. A implementação deve reutilizar o fornecedor de pagamento que venha a ser escolhido/configurado e manter a activação administrativa excepcional auditável. Até existir confirmação de pagamento, o módulo pago permanece inactivo; o Core continua acessível.
+
+---
 ## Estado actual confirmado em main — 04-12-2026
 
 Esta secção substitui, para efeitos de leitura do estado actual, as descrições históricas datadas de 29-11-2026 que permanecem abaixo como registo de decisões e implementação anterior.
