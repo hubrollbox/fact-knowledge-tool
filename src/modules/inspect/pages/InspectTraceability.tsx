@@ -26,6 +26,7 @@ function lotEventLabel(type: string) {
     receipt_linked: 'Ligação à recepção',
     transformation_recorded: 'Transformação registada',
     transformation_input_linked: 'Lote utilizado numa transformação',
+    package_opened: 'Abertura de embalagem',
     used: 'Utilização / consumo',
     returned: 'Devolução ao fornecedor',
     discarded: 'Eliminação / desperdício',
@@ -105,6 +106,7 @@ function TraceabilityWorkspace() {
       return data as Row;
     },
   });
+
 
   const establishments = establishmentsQuery.data ?? [];
   const result = traceQuery.data;
@@ -283,7 +285,29 @@ function TraceabilityWorkspace() {
 
           <Card><CardHeader><CardTitle>Histórico de eventos</CardTitle></CardHeader><CardContent className="divide-y">
             {timeline.length === 0 && <p className="text-sm text-muted-foreground">Não existem eventos associados aos lotes desta linhagem.</p>}
-            {timeline.map((item, index) => <div key={item.id ?? index} className="py-3"><div className="flex flex-wrap items-center justify-between gap-2"><p className="font-medium">{lotEventLabel(item.type)} · {item.lot_code}</p><p className="text-xs text-muted-foreground">{item.occurred_at ? new Date(item.occurred_at).toLocaleString('pt-PT') : 'Data não indicada'}</p></div><pre className="mt-1 whitespace-pre-wrap break-words text-xs text-muted-foreground">{JSON.stringify(item.payload ?? {}, null, 2)}</pre></div>)}
+            {timeline.map((item, index) => {
+              const payload = (item.payload ?? {}) as Row;
+              return (
+                <div key={item.id ?? index} className="py-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-medium">{lotEventLabel(item.type)} · {item.lot_code}</p>
+                    <p className="text-xs text-muted-foreground">{item.occurred_at ? new Date(item.occurred_at).toLocaleString('pt-PT') : 'Data não indicada'}</p>
+                  </div>
+                  {item.type === 'package_opened' ? (
+                    <dl className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
+                      <div><dt className="text-xs text-muted-foreground">Data de abertura</dt><dd>{payload.opened_at ? new Date(payload.opened_at).toLocaleString('pt-PT') : 'Não indicada'}</dd></div>
+                      <div><dt className="text-xs text-muted-foreground">Quantidade aberta</dt><dd>{payload.opened_quantity ?? '—'} {payload.unit_code ?? ''}</dd></div>
+                      <div><dt className="text-xs text-muted-foreground">Data de utilização indicada</dt><dd>{payload.use_by_date ? new Date(payload.use_by_date + 'T00:00:00').toLocaleDateString('pt-PT') : 'Não indicada'}</dd></div>
+                      <div><dt className="text-xs text-muted-foreground">Origem da indicação</dt><dd>{payload.basis_type === 'manufacturer_label' ? 'Rótulo do fabricante' : payload.basis_type === 'validated_procedure' ? 'Procedimento validado' : payload.basis_type === 'other_document' ? 'Outro documento' : payload.basis_type ?? 'Não indicada'}</dd></div>
+                      <div className="sm:col-span-2"><dt className="text-xs text-muted-foreground">Referência documental</dt><dd className="break-words">{payload.basis_reference ?? 'Não indicada'}</dd></div>
+                      {payload.notes && <div className="sm:col-span-2"><dt className="text-xs text-muted-foreground">Observações</dt><dd className="break-words">{payload.notes}</dd></div>}
+                    </dl>
+                  ) : (
+                    <pre className="mt-1 whitespace-pre-wrap break-words text-xs text-muted-foreground">{JSON.stringify(payload, null, 2)}</pre>
+                  )}
+                </div>
+              );
+            })}
           </CardContent></Card>
         </>
       )}
