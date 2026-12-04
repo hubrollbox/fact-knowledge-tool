@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Check, FilePlus2, Send, X } from 'lucide-react';
 import { dateFormat, quantityFormat } from './calculations';
@@ -27,6 +28,7 @@ export function ReconciliationPanel({ data, workspaceId, obraId, canWrite }: {
   const { user } = useAuth();
   const actions = useMeasurementActions(workspaceId, obraId);
   const [originId, setOriginId] = useState('none');
+  const [noOverlap, setNoOverlap] = useState(false);
   const [measurementLineId, setMeasurementLineId] = useState('');
   const [executionLineId, setExecutionLineId] = useState('');
   const [quantity, setQuantity] = useState('');
@@ -34,6 +36,7 @@ export function ReconciliationPanel({ data, workspaceId, obraId, canWrite }: {
   const [documentVersionId, setDocumentVersionId] = useState('');
   const [decisionNotes, setDecisionNotes] = useState<Record<string, string>>({});
   const pending = actions.createReconciliation.isPending
+    || actions.createNoOverlapReconciliation.isPending
     || actions.submitReconciliation.isPending
     || actions.decideReconciliation.isPending;
 
@@ -58,12 +61,13 @@ export function ReconciliationPanel({ data, workspaceId, obraId, canWrite }: {
   }, [data.reconciliationEvents]);
 
   const approvedOriginals = data.reconciliations.filter(record =>
-    record.tipo_registo === 'sobreposicao' && latestState.get(record.id)?.state === 'aprovada',
+    ['sobreposicao','sem_sobreposicao'].includes(record.tipo_registo) && latestState.get(record.id)?.state === 'aprovada',
   );
   const selectedOrigin = originId === 'none' ? null : approvedOriginals.find(record => record.id === originId) ?? null;
 
   const resetForm = () => {
     setOriginId('none');
+    setNoOverlap(false);
     setMeasurementLineId('');
     setExecutionLineId('');
     setQuantity('');
@@ -73,18 +77,23 @@ export function ReconciliationPanel({ data, workspaceId, obraId, canWrite }: {
 
   const create = async () => {
     const parsed = Number(quantity.trim().replace(',', '.'));
-    if (!measurementLineId || !executionLineId || !Number.isFinite(parsed) || parsed === 0
-      || !justification.trim() || !documentVersionId) return;
-    if (!selectedOrigin && parsed <= 0) return;
+    if (!measurementLineId || !executionLineId || !justification.trim() || !documentVersionId) return;
+    if (!noOverlap && (!Number.isFinite(parsed) || parsed === 0 || (!selectedOrigin && parsed <= 0))) return;
     try {
-      await actions.createReconciliation.mutateAsync({
-        measurementLineId,
-        executionLineId,
-        quantityDelta: parsed,
-        justification,
-        documentVersionId,
-        originId: selectedOrigin?.id ?? null,
-      });
+      if (noOverlap) {
+        await actions.createNoOverlapReconciliation.mutateAsync({
+          measurementLineId, executionLineId, justification, documentVersionId,
+        });
+      } else {
+        await actions.createReconciliation.mutateAsync({
+          measurementLineId,
+          executionLineId,
+          quantityDelta: parsed,
+          justification,
+          documentVersionId,
+          originId: selectedOrigin?.id ?? null,
+        });
+      }
       resetForm();
     } catch {
       // Keep the form values so the user can correct the proposal.
@@ -108,6 +117,7 @@ export function ReconciliationPanel({ data, workspaceId, obraId, canWrite }: {
           setOriginId(value);
           const origin = approvedOriginals.find(record => record.id === value);
           if (origin) {
+            setNoOverlap(false);
             setMeasurementLineId(origin.medicao_linha_id);
             setExecutionLineId(origin.execucao_linha_id);
           } else {
@@ -154,11 +164,15 @@ export function ReconciliationPanel({ data, workspaceId, obraId, canWrite }: {
           </Select>
         </div>
       </div>
+      {!selectedOrigin && <div className="flex items-start gap-2">
+        <Checkbox id="reconciliation-no-overlap" checked={noOverlap} onCheckedChange={checked => setNoOverlap(checked === true)} />
+        <Label htmlFor="reconciliation-no-overlap" className="text-sm leading-5">Declarar expressamente que estas duas linhas não têm quantidade física sobreposta</Label>
+      </div>}
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="space-y-2">
+        {!noOverlap && <div className="space-y-2">
           <Label htmlFor="reconciliation-quantity">{selectedOrigin ? 'Ajuste de quantidade (+ / −)' : 'Quantidade sobreposta'}</Label>
-          <Input id="reconciliation-quantity" inputMode="decimal" type="number" step="0.0001" value={quantity} onChange={event => setQuantity(event.target.value)} placeholder={selectedOrigin ? '-0,5' : '0,5'} />
-        </div>
+          <Input id="reconciliation-quantity" inputMode="decimal" type="text" value={quantity} onChange={event => setQuantity(event.target.value)} placeholder={selectedOrigin ? '-0,5' : '0,5'} />
+        </div>}
         <div className="space-y-2">
           <Label htmlFor="reconciliation-document">Documento de evidência</Label>
           <Select value={documentVersionId} onValueChange={setDocumentVersionId}>
@@ -176,8 +190,8 @@ export function ReconciliationPanel({ data, workspaceId, obraId, canWrite }: {
         <Textarea id="reconciliation-justification" value={justification} onChange={event => setJustification(event.target.value)} rows={3} maxLength={4000} placeholder="Descreva como foi identificada a sobreposição física." />
       </div>
       <div className="flex justify-end">
-        <Button className="min-h-11" disabled={pending || !measurementLineId || !executionLineId || !quantity.trim() || !justification.trim() || !documentVersionId} onClick={() => void create()}>
-          <FilePlus2 className="mr-2 h-4 w-4" />Criar proposta
+        <Button className="min-h-11" disabled={pending || !measurementLineId || !executionLineId || (!noOverlap && !quantity.trim()) || !justification.trim() || !documentVersionId} onClick={() => void create()}>
+          <FilePlus2 className="mr-2 h-4 w-4" />{noOverlap ? 'Declarar sem sobreposição' : 'Criar proposta'}
         </Button>
       </div>
     </section>}
@@ -198,7 +212,7 @@ export function ReconciliationPanel({ data, workspaceId, obraId, canWrite }: {
         const isAdjustment = record.tipo_registo === 'ajuste';
         return <article key={record.id} className="space-y-3 rounded-md border p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2"><Badge variant="outline">{stateLabels[state?.state ?? ''] ?? 'Sem estado'}</Badge><Badge variant="secondary">{isAdjustment ? 'Ajuste' : 'Sobreposição'}</Badge></div>
+            <div className="flex items-center gap-2"><Badge variant="outline">{stateLabels[state?.state ?? ''] ?? 'Sem estado'}</Badge><Badge variant="secondary">{isAdjustment ? 'Ajuste' : record.tipo_registo === 'sem_sobreposicao' ? 'Sem sobreposição' : 'Sobreposição'}</Badge></div>
             <span className="text-xs text-muted-foreground">{dateFormat(record.created_at.slice(0, 10))}</span>
           </div>
           <div className="grid gap-2 text-sm sm:grid-cols-2">
