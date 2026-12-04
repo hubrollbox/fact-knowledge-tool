@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { BookOpen, ChevronDown, ChevronRight } from 'lucide-react';
-import manualMarkdown from '../../docs/support/FKT-GUIA-DO-UTILIZADOR.md?raw';
+import manualMarkdown from '../../../docs/support/FKT-GUIA-DO-UTILIZADOR.md?raw';
 import { normalizeFaqSearchText } from '@/lib/supportFaq';
 
 type Chapter = { id: string; title: string; content: string };
