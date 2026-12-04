@@ -46,10 +46,10 @@ export function RelatorioDiario() {
       const occurrenceIds = (occurrences ?? []).map((item) => item.id);
       const [visitPhotos, occurrencePhotos, visitLinks, occurrenceLinks] = await Promise.all([
         supabase.from('obras_fotos').select('id,visita_id,ocorrencia_id,storage_path,legenda,capturada_em,latitude,longitude')
-          .in('visita_id', visitaIds).order('capturada_em', { ascending: true }),
+          .in('visita_id', visitaIds).is('removed_at', null).order('capturada_em', { ascending: true }),
         occurrenceIds.length
           ? supabase.from('obras_fotos').select('id,visita_id,ocorrencia_id,storage_path,legenda,capturada_em,latitude,longitude')
-              .in('ocorrencia_id', occurrenceIds).order('capturada_em', { ascending: true })
+              .in('ocorrencia_id', occurrenceIds).is('removed_at', null).order('capturada_em', { ascending: true })
           : Promise.resolve({ data: [], error: null }),
         supabase.from('obras_documentos_ligacoes').select('documento_id,visita_id,ocorrencia_id')
           .in('visita_id', visitaIds),
