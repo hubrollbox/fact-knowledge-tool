@@ -131,6 +131,22 @@ export function useMeasurementActions(workspaceId: string, obraId: string) {
     onSuccess: async () => { toast.success('Proposta de reconciliação criada.'); await refresh(); },
     onError,
   });
+  const createNoOverlapReconciliation = useMutation({
+    mutationFn: async (input: Omit<ReconciliationCreateInput, 'quantityDelta' | 'originId'>) => {
+      const { data, error } = await supabase.rpc('works_create_no_overlap_measurement_execution_reconciliation', {
+        p_workspace_id: workspaceId,
+        p_obra_id: obraId,
+        p_medicao_linha_id: input.measurementLineId,
+        p_execucao_linha_id: input.executionLineId,
+        p_justificacao: input.justification.trim(),
+        p_documento_versao_id: input.documentVersionId,
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: async () => { toast.success('Declaração de ausência de sobreposição criada.'); await refresh(); },
+    onError,
+  });
   const submitReconciliation = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.rpc('works_submit_measurement_execution_reconciliation', {
@@ -153,5 +169,5 @@ export function useMeasurementActions(workspaceId: string, obraId: string) {
     onSuccess: async () => { toast.success('Decisão de reconciliação registada.'); await refresh(); },
     onError,
   });
-  return { create, update, submit, decide, createReconciliation, submitReconciliation, decideReconciliation };
+  return { create, update, submit, decide, createReconciliation, createNoOverlapReconciliation, submitReconciliation, decideReconciliation };
 }
