@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { clearPersistedAuthSession, supabase } from '@/integrations/supabase/client';
 import { getEmailConfirmationRedirect } from '@/contexts/authRedirect';
@@ -22,10 +22,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const offlineCleanupPromises = useRef(new Map<string, Promise<void>>());
+
+  const limparOfflineDoUtilizador = (userId: string): Promise<void> => {
+    const existing = offlineCleanupPromises.current.get(userId);
+    if (existing) return existing;
+
+    const cleanup = limparDadosOfflineDoUtilizador(userId)
+      .catch((cleanupError) => {
+        console.error('Não foi possível limpar todos os dados offline deste utilizador.', cleanupError);
+        toast({
+          title: 'Limpeza local incompleta',
+          description: 'Alguns dados offline podem continuar guardados neste dispositivo. Não utilize outra conta neste navegador até a limpeza ser verificada.',
+          variant: 'destructive',
+        });
+        throw cleanupError;
+      })
+      .finally(() => {
+        offlineCleanupPromises.current.delete(userId);
+      });
+
+    offlineCleanupPromises.current.set(userId, cleanup);
+    return cleanup;
+  };
 
   useEffect(() => {
     let isMounted = true;
     let authEventVersion = 0;
+    let previousUserId: string | null = null;
 
     // Subscribe first so auth changes cannot be missed while the initial
     // session is being loaded.
@@ -33,6 +57,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       authEventVersion += 1;
 
       if (!isMounted) return;
+      const nextUserId = nextSession?.user?.id ?? null;
+      if (previousUserId && previousUserId !== nextUserId) {
+        // Also covers account changes and sign-outs initiated in another tab.
+        // The explicit signOut path awaits the same in-flight cleanup promise.
+        void limparOfflineDoUtilizador(previousUserId).catch(() => undefined);
+      }
+      previousUserId = nextUserId;
       setSession(nextSession);
       setUser(nextSession?.user ?? null);
       setLoading(false);
@@ -49,6 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setSession(null);
           setUser(null);
         } else {
+          previousUserId = initialSession?.user?.id ?? null;
           setSession(initialSession);
           setUser(initialSession?.user ?? null);
         }
@@ -109,14 +141,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       if (userIdAtLogout) {
         try {
-          await limparDadosOfflineDoUtilizador(userIdAtLogout);
-        } catch (cleanupError) {
-          console.error('Não foi possível limpar todos os dados offline deste utilizador.', cleanupError);
-          toast({
-            title: 'Sessão terminada; limpeza local incompleta',
-            description: 'Alguns dados offline podem continuar guardados neste dispositivo. Não inicie sessão com outra conta neste navegador até a limpeza ser verificada.',
-            variant: 'destructive',
-          });
+          await limparOfflineDoUtilizador(userIdAtLogout);
+        } catch {
+          // The shared cleanup helper has already notified the user.
         }
       }
 
