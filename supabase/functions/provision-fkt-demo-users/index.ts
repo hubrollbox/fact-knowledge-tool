@@ -6,7 +6,6 @@ const ACCOUNTS = [
   { email: "demo.editor@fkt.test", role: "editor" },
   { email: "demo.viewer@fkt.test", role: "viewer" },
 ] as const;
-const DEMO_PASSWORD = "demo";
 const WORKSPACE_NAME = "FKT Demo Workspace";
 const PRIMARY_MODULE = "obras";
 const DEMO_MODULES = ["obras", "inspect"] as const;
@@ -91,18 +90,18 @@ Deno.serve(async (req: Request) => {
       if (existing) existingByEmail.set(account.email, existing);
     }
 
-    const credentials: Array<{ id: string; email: string; role: string; password: string | null; passwordStatus: "created" | "reset" }> = [];
+    const credentials: Array<{ id: string; email: string; role: string; password: string | null; passwordStatus: "created" | "existing" }> = [];
     for (const account of ACCOUNTS) {
       const existing = existingByEmail.get(account.email);
       if (existing) {
         const { data, error } = await admin.auth.admin.updateUserById(existing.id, {
-          password: DEMO_PASSWORD,
           app_metadata: { ...existing.app_metadata, fkt_demo: true, fkt_demo_role: account.role },
         });
         if (error) throw error;
-        credentials.push({ id: data.user.id, email: account.email, role: account.role, password: DEMO_PASSWORD, passwordStatus: "reset" });
+        credentials.push({ id: data.user.id, email: account.email, role: account.role, password: null, passwordStatus: "existing" });
       } else {
-        const password = DEMO_PASSWORD;
+        const randomBytes = crypto.getRandomValues(new Uint8Array(24));
+        const password = btoa(String.fromCharCode(...randomBytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
         const { data, error } = await admin.auth.admin.createUser({
           email: account.email,
           password,
@@ -206,7 +205,7 @@ Deno.serve(async (req: Request) => {
       workspace: { id: workspaceId, name: WORKSPACE_NAME, module: PRIMARY_MODULE },
       modules: DEMO_MODULES,
       credentials: credentials.map(({ email, role, password, passwordStatus }) => ({ email, role, password, passwordStatus })),
-      warning: "As quatro contas de demonstração usam a palavra-passe comum 'demo'. Os endereços .test são identificadores de acesso e não recebem emails. Esta palavra-passe é fraca e destina-se exclusivamente a dados fictícios de demonstração.",
+      warning: "As palavras-passe das contas Demo existentes são preservadas. Só as contas novas recebem uma palavra-passe aleatória, apresentada nesta sessão. Guarde-a antes de sair; não é enviada por email. Use estas contas apenas com dados fictícios.",
     }, 200, requestOrigin);
   } catch (error) {
     console.error("FKT demo provisioning failed:", error);
