@@ -127,6 +127,37 @@ export async function removerOperacaoOffline(id: string): Promise<void> {
   await withStore<undefined>('readwrite', (store) => store.delete(id));
 }
 
+export async function limparOperacoesOfflineDoWorkspace(userId: string, workspaceId: string): Promise<void> {
+  if (!userId.trim() || !workspaceId.trim()) {
+    throw new Error('É necessário identificar o utilizador e o workspace para descartar operações offline.');
+  }
+
+  const db = await openDatabase();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = db.transaction(STORE, 'readwrite');
+      const request = transaction.objectStore(STORE).index('scope')
+        .openCursor(IDBKeyRange.only([userId, workspaceId]));
+
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) return;
+        cursor.delete();
+        cursor.continue();
+      };
+      request.onerror = () => {
+        transaction.abort();
+        reject(request.error ?? new Error('Não foi possível descartar as operações offline.'));
+      };
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error ?? new Error('Não foi possível descartar as operações offline.'));
+      transaction.onabort = () => reject(transaction.error ?? new Error('O descarte das operações offline foi cancelado.'));
+    });
+  } finally {
+    db.close();
+  }
+}
+
 export async function limparOperacoesOfflineDoUtilizador(userId: string): Promise<void> {
   const db = await openDatabase();
   try {
