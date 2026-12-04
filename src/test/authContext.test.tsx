@@ -10,6 +10,7 @@ const authState = vi.hoisted(() => ({
 }));
 const clearPersistedAuthSession = vi.hoisted(() => vi.fn());
 const limparDadosOfflineDoUtilizador = vi.hoisted(() => vi.fn());
+const authListener = vi.hoisted(() => ({ current: null as null | ((event: any, session: any) => void) }));
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: { auth: authState },
@@ -41,7 +42,11 @@ describe('AuthContext logout', () => {
     vi.clearAllMocks();
     limparDadosOfflineDoUtilizador.mockResolvedValue(undefined);
     authState.getSession.mockResolvedValue({ data: { session }, error: null });
-    authState.onAuthStateChange.mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } });
+    authListener.current = null;
+    authState.onAuthStateChange.mockImplementation((callback: (event: string, session: any) => void) => {
+      authListener.current = callback;
+      return { data: { subscription: { unsubscribe: vi.fn() } } };
+    });
   });
 
   it('uses local scope and clears the UI session', async () => {
@@ -85,5 +90,32 @@ describe('AuthContext logout', () => {
 
     await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('anonymous'));
     expect(clearPersistedAuthSession).toHaveBeenCalledOnce();
+    expect(limparDadosOfflineDoUtilizador).toHaveBeenCalledWith('admin-id');
+  });
+
+  it('clears the previous account offline data when the active account changes', async () => {
+    authState.signOut.mockResolvedValue({ error: null });
+    limparDadosOfflineDoUtilizador.mockResolvedValue(undefined);
+
+    render(<AuthProvider><AuthProbe /></AuthProvider>);
+    await screen.findByText('brandadministration@gmail.com');
+
+    authListener.current?.('SIGNED_IN', {
+      user: { id: 'second-user-id', email: 'second@example.test' },
+    } as never);
+
+    await waitFor(() => {
+      expect(limparDadosOfflineDoUtilizador).toHaveBeenCalledWith('admin-id');
+      expect(screen.getByTestId('status')).toHaveTextContent('second@example.test');
+    });
+  });
+
+  it('does not clear offline data on a token refresh for the same account', async () => {
+    render(<AuthProvider><AuthProbe /></AuthProvider>);
+    await screen.findByText('brandadministration@gmail.com');
+
+    authListener.current?.('TOKEN_REFRESHED', session);
+
+    expect(limparDadosOfflineDoUtilizador).not.toHaveBeenCalled();
   });
 });
