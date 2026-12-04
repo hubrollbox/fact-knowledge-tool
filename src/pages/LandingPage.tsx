@@ -97,21 +97,21 @@ export default function LandingPage() {
             <div className="mx-auto max-w-3xl space-y-4 text-center">
               <p className="text-xs uppercase tracking-wider text-muted-foreground">Um fluxo de trabalho ligado</p>
               <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Do escritório ao terreno. E do terreno de volta ao escritório.</h2>
-              <p className="leading-relaxed text-muted-foreground">O FKT procura manter o contexto do trabalho ao longo das diferentes fases: preparar e analisar, registar o que acontece, associar evidências e acompanhar decisões e acções. A forma concreta depende do módulo e das funcionalidades disponibilizadas.</p>
+              <p className="leading-relaxed text-muted-foreground">No FKT Works, a mesma obra reúne o registo feito no local e o trabalho de análise e acompanhamento. A equipa documenta visitas e ocorrências no terreno; a informação fica associada à obra para consulta, análise e seguimento no escritório.</p>
             </div>
             <div className="grid gap-5 md:grid-cols-2">
               <article className="rounded-lg border border-border bg-card p-6">
-                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Escritório</p>
-                <h3 className="text-xl font-semibold">Preparar, analisar e acompanhar</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Organizar processos e informação, consultar histórico, preparar documentos, analisar evidências e acompanhar responsabilidades e decisões.</p>
+                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">No escritório</p>
+                <h3 className="text-xl font-semibold">Analisar e decidir com contexto</h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Consultar o diário e as fotografias da obra, desenvolver a análise das ocorrências, registar decisões e definir acções correctivas com responsáveis e prazos.</p>
               </article>
               <article className="rounded-lg border border-border bg-card p-6">
-                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Terreno</p>
-                <h3 className="text-xl font-semibold">Observar, registar e documentar</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Registar visitas e ocorrências, recolher fotografias e medições, documentar observações e actualizar o estado do trabalho, conforme as capacidades do módulo.</p>
+                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">No terreno</p>
+                <h3 className="text-xl font-semibold">Registar o que acontece na obra</h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Documentar visitas no diário, criar ocorrências com descrição, fotografia e prioridade, e deixar a informação ligada à obra para tratamento posterior.</p>
               </article>
             </div>
-            <p className="mx-auto max-w-3xl text-center text-xs text-muted-foreground">A expressão «escritório e terreno» descreve o fluxo de trabalho e não constitui uma promessa de funcionamento offline, sincronização em tempo real ou disponibilidade de todas as funcionalidades em dispositivos móveis.</p>
+            <p className="mx-auto max-w-3xl text-center text-xs text-muted-foreground">O fluxo descrito corresponde às capacidades do FKT Works. A captura offline está limitada a operações específicas do módulo e depende da sincronização posterior; não é uma garantia de funcionamento offline de toda a plataforma.</p>
           </div>
         </section>
 
