@@ -58,7 +58,7 @@ export function FormResponses({ obraId, visitaId, occurrenceId, canWrite }: { ob
     queryKey: ['obras-formularios-fotos', workspaceId, visitaId, occurrenceId],
     enabled: !!workspaceId && !!visitaId,
     queryFn: async () => {
-      let query = db.from('obras_fotos').select('id,legenda,capturada_em');
+      let query = db.from('obras_fotos').select('id,legenda,capturada_em').is('removed_at', null);
       query = occurrenceId ? query.eq('ocorrencia_id', occurrenceId) : query.eq('visita_id', visitaId);
       const { data, error } = await query.order('capturada_em', { ascending: false });
       if (error) throw error;

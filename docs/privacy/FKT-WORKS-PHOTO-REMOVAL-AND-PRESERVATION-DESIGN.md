@@ -1,6 +1,6 @@
 # FKT Works — remoção excepcional e preservação de fotografias
 
-**Estado:** política funcional aprovada; desenho técnico sujeito a validação antes de implementação.  
+**Estado:** política funcional aprovada e regra de indisponibilidade offline de fotografias submetidas aprovada em 2026-12-04; implementação em validação.  
 **Aprovação do produto:** 2026-12-04, confirmação explícita do utilizador.  
 **Relacionada com:** #475, #473, #476
 

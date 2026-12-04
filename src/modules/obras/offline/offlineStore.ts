@@ -20,30 +20,6 @@ const DB_VERSION = 4;
 const STORE = 'operations';
 const SNAPSHOTS = 'snapshots';
 const PHOTOS = 'photos';
-export const MAX_OFFLINE_PHOTO_BYTES = 20 * 1024 * 1024;
-export const MAX_OFFLINE_PHOTO_CACHE_BYTES = 100 * 1024 * 1024;
-export const MAX_OFFLINE_PHOTO_CACHE_COUNT = 50;
-export const OFFLINE_PHOTO_CACHE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
-
-export function selecionarFotosParaEviccao(
-  photos: WorksOfflineCachedPhoto[],
-  maxBytes = MAX_OFFLINE_PHOTO_CACHE_BYTES,
-  maxCount = MAX_OFFLINE_PHOTO_CACHE_COUNT,
-): string[] {
-  const ordered = [...photos].sort((a, b) => a.cachedAt.localeCompare(b.cachedAt));
-  let totalBytes = ordered.reduce((sum, photo) => sum + photo.blob.size, 0);
-  let count = ordered.length;
-  const remove: string[] = [];
-  for (const photo of ordered) {
-    if (totalBytes <= maxBytes && count <= maxCount) break;
-    remove.push(photo.id);
-    totalBytes -= photo.blob.size;
-    count -= 1;
-  }
-  return remove;
-}
-
-
 function openDatabase(): Promise<IDBDatabase> {
   if (typeof indexedDB === 'undefined') return Promise.reject(new Error('Este navegador não suporta armazenamento offline.'));
   return new Promise((resolve, reject) => {
@@ -247,67 +223,7 @@ export async function listarSnapshotsOffline(
   } finally { db.close(); }
 }
 
-export interface WorksOfflineCachedPhoto {
-  id: string;
-  userId: string;
-  workspaceId: string;
-  visita_id: string | null;
-  ocorrencia_id: string | null;
-  legenda: string | null;
-  capturada_em: string | null;
-  latitude: number | null;
-  longitude: number | null;
-  blob: Blob;
-  cachedAt: string;
-}
-
-export async function guardarFotoCacheOffline(input: Omit<WorksOfflineCachedPhoto, 'cachedAt'>): Promise<void> {
-  if (input.blob.size <= 0 || input.blob.size > MAX_OFFLINE_PHOTO_BYTES) {
-    throw new Error('A fotografia excede o limite de 20 MB da cache offline.');
-  }
-  const db = await openDatabase();
-  try {
-    const photo: WorksOfflineCachedPhoto = { ...input, cachedAt: new Date().toISOString() };
-    const existing = await new Promise<WorksOfflineCachedPhoto[]>((resolve, reject) => {
-      const tx = db.transaction(PHOTOS, 'readonly');
-      const request = tx.objectStore(PHOTOS).index('scope').getAll(IDBKeyRange.only([input.userId, input.workspaceId]));
-      request.onsuccess = () => resolve((request.result ?? []) as WorksOfflineCachedPhoto[]);
-      request.onerror = () => reject(request.error ?? new Error('Não foi possível consultar a cache de fotografias.'));
-      tx.onabort = () => reject(tx.error ?? new Error('Consulta da cache de fotografias cancelada.'));
-    });
-    const scoped = existing.filter((row) => row.id !== photo.id);
-    const idsToRemove = selecionarFotosParaEviccao([...scoped, photo]);
-
-    // Commit eviction separately. If the following put hits the browser quota,
-    // the cleanup remains committed and a retry has room to succeed.
-    if (idsToRemove.length) {
-      await new Promise<void>((resolve, reject) => {
-        const tx = db.transaction(PHOTOS, 'readwrite');
-        const store = tx.objectStore(PHOTOS);
-        for (const id of idsToRemove) store.delete(id);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error ?? new Error('Não foi possível libertar espaço na cache offline.'));
-        tx.onabort = () => reject(tx.error ?? new Error('Limpeza da cache offline cancelada.'));
-      });
-    }
-
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(PHOTOS, 'readwrite');
-      tx.objectStore(PHOTOS).put(photo);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error ?? new Error('Não foi possível guardar a fotografia offline.'));
-      tx.onabort = () => reject(tx.error ?? new Error('Cache da fotografia cancelada.'));
-    });
-  } finally { db.close(); }
-}
-
-export async function removerFotosCacheOffline(
-  userId: string,
-  workspaceId: string,
-  photoIds: string[],
-): Promise<void> {
-  if (!photoIds.length) return;
-  const ids = new Set(photoIds);
+export async function limparFotosCacheOffline(userId: string, workspaceId: string): Promise<void> {
   const db = await openDatabase();
   try {
     await new Promise<void>((resolve, reject) => {
@@ -317,43 +233,20 @@ export async function removerFotosCacheOffline(
       request.onsuccess = () => {
         const cursor = request.result;
         if (!cursor) return;
-        if (ids.has((cursor.value as WorksOfflineCachedPhoto).id)) cursor.delete();
+        cursor.delete();
         cursor.continue();
       };
       tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error ?? new Error('Não foi possível sincronizar a cache de fotografias.'));
-      tx.onabort = () => reject(tx.error ?? new Error('Sincronização da cache de fotografias cancelada.'));
+      tx.onerror = () => reject(tx.error ?? new Error('Não foi possível limpar a cache de fotografias.'));
+      tx.onabort = () => reject(tx.error ?? new Error('Limpeza da cache de fotografias cancelada.'));
     });
   } finally {
     db.close();
   }
 }
 
-export async function listarFotosCacheOffline(userId: string, workspaceId: string): Promise<WorksOfflineCachedPhoto[]> {
-  const db = await openDatabase();
-  try {
-    return await new Promise<WorksOfflineCachedPhoto[]>((resolve, reject) => {
-      const tx = db.transaction(PHOTOS, 'readwrite');
-      const store = tx.objectStore(PHOTOS);
-      const request = store.index('scope').getAll(IDBKeyRange.only([userId, workspaceId]));
-      let result: WorksOfflineCachedPhoto[] = [];
-      request.onsuccess = () => {
-        const now = Date.now();
-        const rows = (request.result ?? []) as WorksOfflineCachedPhoto[];
-        const expired = rows.filter((photo) => {
-          const timestamp = Date.parse(photo.cachedAt);
-          return !Number.isFinite(timestamp) || now - timestamp > OFFLINE_PHOTO_CACHE_MAX_AGE_MS;
-        });
-        const expiredIds = new Set(expired.map((photo) => photo.id));
-        for (const id of expiredIds) store.delete(id);
-        result = rows.filter((photo) => !expiredIds.has(photo.id));
-      };
-      request.onerror = () => reject(request.error ?? new Error('Não foi possível consultar fotografias offline.'));
-      tx.oncomplete = () => resolve(result);
-      tx.onerror = () => reject(tx.error ?? new Error('Não foi possível limpar a cache offline.'));
-      tx.onabort = () => reject(tx.error ?? new Error('Limpeza da cache offline cancelada.'));
-    });
-  } finally { db.close(); }
+export function filtrarFotosDisponiveisSemLigacao<T extends { pending?: boolean }>(photos: T[]): T[] {
+  return photos.filter((photo) => photo.pending === true);
 }
 
 export function prepararOperacaoParaManterLocal(current: WorksOfflineOperation): WorksOfflineOperation {

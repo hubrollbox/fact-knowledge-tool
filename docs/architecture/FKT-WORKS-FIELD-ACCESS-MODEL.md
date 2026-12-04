@@ -433,7 +433,7 @@ Factos confirmados no código:
 - O bucket `obras-fotos` é Storage separado da tabela PostgreSQL. A FK em `obras_fotos` não elimina automaticamente o objecto armazenado.
 - Existe trigger de histórico `AFTER INSERT OR UPDATE OR DELETE` em `obras_fotos`; a função `private.registar_obras_historico()` guarda snapshots JSONB anterior/novo, incluindo o caminho do objecto no caso de DELETE.
 - O hook actual `useUploadFoto` carrega o objecto e insere os metadados em duas operações separadas; em falha de INSERT não recuperável tenta remover o objecto. Não existe neste hook um fluxo de remoção administrativa auditada.
-- O hook `useFotos` gera URLs assinados e mantém cache local de blobs para uso offline. A política de acesso Campo terá de considerar revogação e limpeza/bloqueio dessa cache.
+- O hook `useFotos` gera URLs assinados para fotografias submetidas apenas quando existe ligação; a consulta offline dessas fotografias está desactivada. Só novas capturas ainda pendentes podem permanecer no dispositivo para envio posterior. A cache antiga de blobs é purgada.
 
 Riscos e consequências:
 1. Não usar DELETE físico da linha `obras_fotos` como mecanismo normal de remoção: perde-se a linha operacional e o objecto Storage pode ficar órfão, embora o trigger grave um evento histórico.

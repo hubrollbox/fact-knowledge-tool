@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { criarOperacaoOffline, isFalhaDeLigacao, compararCamposOffline, combinarEdicaoOffline, selecionarFotosParaEviccao, prepararOperacaoParaManterLocal } from './offlineStore';
+import { criarOperacaoOffline, isFalhaDeLigacao, compararCamposOffline, combinarEdicaoOffline, prepararOperacaoParaManterLocal, filtrarFotosDisponiveisSemLigacao } from './offlineStore';
 
 describe('offlineStore', () => {
   it('cria operações pendentes com tentativas a zero e sem erro', () => {
@@ -86,29 +86,21 @@ describe('composição de edições offline', () => {
 });
 
 
-describe('limites da cache offline de fotografias', () => {
-  it('remove primeiro as fotografias mais antigas quando excede o orçamento', () => {
-    const photo = (id: string, cachedAt: string, size: number) => ({
-      id, cachedAt, blob: new Blob([new Uint8Array(size)]),
-    }) as any;
-
+describe('disponibilidade de fotografias sem ligação', () => {
+  it('oculta fotografias já submetidas e mantém apenas capturas por enviar', () => {
     const photos = [
-      photo('oldest', '2026-01-01T00:00:00.000Z', 4),
-      photo('middle', '2026-01-02T00:00:00.000Z', 4),
-      photo('newest', '2026-01-03T00:00:00.000Z', 4),
+      { id: 'submitted-1', pending: false, url: 'https://example.invalid/photo' },
+      { id: 'pending-1', pending: true, cachedBlob: new Blob(['new capture']) },
+      { id: 'submitted-2', pending: false, url: 'https://example.invalid/photo-2' },
     ];
 
-    expect(selecionarFotosParaEviccao(photos, 8, 10)).toEqual(['oldest']);
+    expect(filtrarFotosDisponiveisSemLigacao(photos)).toEqual([photos[1]]);
   });
 
-  it('respeita também o número máximo de fotografias', () => {
-    const photos = ['one', 'two', 'three'].map((id, index) => ({
-      id,
-      cachedAt: new Date(Date.UTC(2026, 0, index + 1)).toISOString(),
-      blob: new Blob(['x']),
-    })) as any;
-
-    expect(selecionarFotosParaEviccao(photos, 100, 2)).toEqual(['one']);
+  it('não apresenta fotografias submetidas quando não existem capturas pendentes', () => {
+    expect(filtrarFotosDisponiveisSemLigacao([
+      { id: 'submitted-1', pending: false },
+    ])).toEqual([]);
   });
 });
 

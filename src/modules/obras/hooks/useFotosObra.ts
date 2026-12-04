@@ -1,9 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { useObrasWorkspace } from './useObrasWorkspace';
 import { useAuth } from '@/contexts/AuthContext';
-import { criarOperacaoOffline, guardarOperacaoOffline, isFalhaDeLigacao, guardarFotoCacheOffline, listarFotosCacheOffline, listarOperacoesOffline, MAX_OFFLINE_PHOTO_CACHE_COUNT, removerFotosCacheOffline } from '../offline/offlineStore';
+import { criarOperacaoOffline, guardarOperacaoOffline, isFalhaDeLigacao, listarOperacoesOffline, limparFotosCacheOffline, filtrarFotosDisponiveisSemLigacao } from '../offline/offlineStore';
 
 const MAX = 20 * 1024 * 1024;
 
@@ -11,19 +12,44 @@ export function useFotos(filtro: { visitaId?: string; ocorrenciaId?: string; oco
   const key = filtro.visitaId ?? filtro.ocorrenciaId ?? filtro.ocorrenciaIds?.join(',');
   const ws = useObrasWorkspace();
   const { user } = useAuth();
-  return useQuery({
+  const queryClient = useQueryClient();
+  const [isOnline, setIsOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine);
+  useEffect(() => {
+    const purgeLocalPhotoBlobs = () => {
+      if (!user?.id || !ws) return;
+      void limparFotosCacheOffline(user.id, ws).catch((cacheError) => {
+        console.warn('Não foi possível limpar a cache antiga de fotografias.', cacheError);
+      });
+    };
+    purgeLocalPhotoBlobs();
+    const handleOnline = () => {
+      setIsOnline(true);
+      purgeLocalPhotoBlobs();
+      void queryClient.invalidateQueries({ queryKey: ['obras_fotos', user?.id, ws, key] });
+    };
+    const handleOffline = () => {
+      setIsOnline(false);
+      purgeLocalPhotoBlobs();
+    };
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, [queryClient, user?.id, ws, key]);
+  const query = useQuery({
     queryKey: ['obras_fotos', user?.id, ws, key],
     staleTime: 4 * 60 * 1000,
     refetchInterval: 4 * 60 * 1000,
     enabled: !!key && !!ws && !!user?.id,
     queryFn: async () => {
       if (!user?.id || !ws) throw new Error('Sem sessão ou espaço de trabalho para consultar fotografias.');
-      const cached = await listarFotosCacheOffline(user.id, ws).catch(() => []);
-      const cachedForFilter = cached.filter((photo) =>
-        filtro.visitaId ? photo.visita_id === filtro.visitaId
-          : filtro.ocorrenciaId ? photo.ocorrencia_id === filtro.ocorrenciaId
-            : !!filtro.ocorrenciaIds?.includes(photo.ocorrencia_id ?? ''),
-      );
+      // Submitted photos are deliberately not available offline. Purge legacy
+      // blobs from earlier versions before resolving either online or offline.
+      await limparFotosCacheOffline(user.id, ws).catch((cacheError) => {
+        console.warn('Não foi possível limpar a cache antiga de fotografias.', cacheError);
+      });
       const pendingOperations = await listarOperacoesOffline(user.id, ws).catch(() => []);
       const pendingPhotos = pendingOperations
         .filter((operation) => operation.entity === 'foto')
@@ -43,10 +69,7 @@ export function useFotos(filtro: { visitaId?: string; ocorrenciaId?: string; oco
           pending: true,
         }));
       if (!navigator.onLine) {
-        return [
-          ...cachedForFilter.map((photo) => ({ ...photo, url: null, cachedBlob: photo.blob, pending: false })),
-          ...pendingPhotos,
-        ].sort((a, b) => (b.capturada_em ?? '').localeCompare(a.capturada_em ?? ''));
+        return pendingPhotos.sort((a, b) => (b.capturada_em ?? '').localeCompare(a.capturada_em ?? ''));
       }
       try {
         let q = supabase.from('obras_fotos').select('*').is('removed_at', null).order('capturada_em', { ascending: false });
@@ -57,46 +80,13 @@ export function useFotos(filtro: { visitaId?: string; ocorrenciaId?: string; oco
         const { data, error } = await q;
         if (error) throw error;
 
-        // A successful online read is authoritative for this visit/occurrence.
-        // Purge cached blobs that are no longer visible (including logically
-        // removed photos) so they cannot reappear on a later offline session.
-        const activePhotoIds = new Set((data ?? []).map((photo) => photo.id));
-        const staleCachedIds = cachedForFilter
-          .filter((photo) => !activePhotoIds.has(photo.id))
-          .map((photo) => photo.id);
-        await removerFotosCacheOffline(user.id, ws, staleCachedIds).catch((cacheError) => {
-          console.warn('Não foi possível purgar fotografias já não activas da cache local.', cacheError);
-        });
-
         if (!data.length) return pendingPhotos;
         const paths = data.map((photo) => photo.storage_path);
         const { data: signed } = await supabase.storage.from('obras-fotos').createSignedUrls(paths, 300);
-        const cacheCandidates = data.slice(0, MAX_OFFLINE_PHOTO_CACHE_COUNT);
-        // Download in small batches and persist each blob immediately. Do not
-        // retain the downloaded blobs in a second in-memory gallery-sized map.
-        for (let offset = 0; offset < cacheCandidates.length; offset += 5) {
-          const batch = cacheCandidates.slice(offset, offset + 5);
-          const downloaded = await Promise.all(batch.map(async (photo) => {
-            const { data: blob, error: downloadError } = await supabase.storage.from('obras-fotos').download(photo.storage_path);
-            return !downloadError && blob && blob.size > 0 && blob.size <= MAX ? { photo, blob } : null;
-          }));
-          // Serialize IndexedDB writes so concurrent evictions cannot use stale
-          // cache totals and exceed the per-workspace byte/count limits.
-          for (const item of downloaded) {
-            if (!item) continue;
-            const { photo, blob } = item;
-            await guardarFotoCacheOffline({
-              id: photo.id, userId: user.id, workspaceId: ws,
-              visita_id: photo.visita_id, ocorrencia_id: photo.ocorrencia_id,
-              legenda: photo.legenda, capturada_em: photo.capturada_em,
-              latitude: photo.latitude, longitude: photo.longitude, blob,
-            }).catch(() => undefined);
-          }
-        }
         const remotePhotos = data.map((photo, i) => ({
           ...photo,
           url: signed?.[i]?.signedUrl ?? null,
-          cachedBlob: cachedForFilter.find((cachedPhoto) => cachedPhoto.id === photo.id)?.blob ?? null,
+          cachedBlob: null,
           pending: false,
         }));
         const remoteIds = new Set(remotePhotos.map((photo) => photo.id));
@@ -104,13 +94,18 @@ export function useFotos(filtro: { visitaId?: string; ocorrenciaId?: string; oco
           .sort((a, b) => (b.capturada_em ?? '').localeCompare(a.capturada_em ?? ''));
       } catch (error) {
         if (!isFalhaDeLigacao(error)) throw error;
-        return [
-          ...cachedForFilter.map((photo) => ({ ...photo, url: null, cachedBlob: photo.blob, pending: false })),
-          ...pendingPhotos,
-        ].sort((a, b) => (b.capturada_em ?? '').localeCompare(a.capturada_em ?? ''));
+        return pendingPhotos.sort((a, b) => (b.capturada_em ?? '').localeCompare(a.capturada_em ?? ''));
       }
     },
   });
+  // React Query may retain the last successful response after connectivity is
+  // lost. Hide submitted photos immediately; only unsent captures remain local.
+  const safeData = query.data?.map((photo) => photo.pending ? photo : { ...photo, cachedBlob: null });
+  return {
+    ...query,
+    isOnline,
+    data: isOnline ? safeData : safeData ? filtrarFotosDisponiveisSemLigacao(safeData) : safeData,
+  };
 }
 
 function getPosicao(): Promise<{ lat: number; lng: number } | null> {
