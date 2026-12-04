@@ -49,7 +49,7 @@ export function useFotos(filtro: { visitaId?: string; ocorrenciaId?: string; oco
         ].sort((a, b) => (b.capturada_em ?? '').localeCompare(a.capturada_em ?? ''));
       }
       try {
-        let q = supabase.from('obras_fotos').select('*').order('capturada_em', { ascending: false });
+        let q = supabase.from('obras_fotos').select('*').is('removed_at', null).order('capturada_em', { ascending: false });
         if (filtro.visitaId) q = q.eq('visita_id', filtro.visitaId);
         else if (filtro.ocorrenciaId) q = q.eq('ocorrencia_id', filtro.ocorrenciaId);
         else if (filtro.ocorrenciaIds?.length) q = q.in('ocorrencia_id', filtro.ocorrenciaIds);
