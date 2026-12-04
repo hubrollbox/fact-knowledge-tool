@@ -215,3 +215,83 @@ Não marcar como `verified` um campo preenchido pelo próprio utilizador sem val
 - Registar actor, decisão, timestamps e motivo, com histórico auditável.
 - Testar conta pendente, aprovada, rejeitada, convidado e Administrador Global, incluindo acesso directo por URL e chamadas RPC.
 - Esta decisão não autoriza alterações à Supabase de produção. A implementação deve ser proposta em alterações versionadas e validada antes de qualquer operação remota.
+
+
+## 12. Matriz de autorização e testes de aprovação — baseline de produção
+
+**Fonte:** inventário read-only do catálogo Supabase de produção, efectuado em 04-12-2026. Esta matriz identifica superfícies e âncoras de policy confirmadas; não substitui a revisão individual de todas as 417 policies públicas, 20 policies de Storage e 160 funções `SECURITY DEFINER`.
+
+### 12.1. Regras transversais
+
+| Actor/estado | Dados operacionais | Gestão da própria conta/pedido | Convites | FAQ pública | Administração global |
+|---|---|---|---|---|---|
+| Pendente | Negado | Permitida apenas a informação mínima necessária ao estado do pedido e suporte | Aceitar convite não concede acesso operacional antes da aprovação global | Permitida | Negada |
+| Aprovado | Conforme workspace, módulo e papel | Permitida | Conforme convite e papel atribuído | Permitida | Negada |
+| Rejeitado | Negado | Consultar decisão, motivo comunicável e canal de reapreciação; sem dados operacionais | Sem acesso operacional | Permitida | Negada |
+| Administrador Global | Não herda acesso automático aos dados de clientes; acesso apenas pelas funções administrativas autorizadas e auditadas | Gerir estado de aprovação | Gerir apenas nos limites administrativos previstos | Gestão conforme policy global | Permitida pelas funções já existentes |
+
+A aprovação não deve transformar o Administrador Global num membro implícito de todos os workspaces nem dispensar a auditoria de acessos privilegiados.
+
+### 12.2. Superfícies de dados e âncoras identificadas
+
+| Domínio | Superfície/policies confirmadas | Gate de aprovação a garantir | Teste mínimo |
+|---|---|---|---|
+| Core | `workspaces_select_authorized`, `workspaces_insert_owner`, `workspace_members_select_authorized`, policies de `workspace_modules` | Bloquear leitura/criação/alteração de workspace por conta pendente/rejeitada; permitir apenas o fluxo mínimo de pedido e decisão | Pendente não lista nem lê workspace; aprovado acede apenas ao seu; rejeitado não acede |
+| Works | `obras_*` e helpers `private.obras_can_read/write` → `public.workspace_can_read/write` | Gate no helper central efectivo e nos caminhos alternativos; manter papéis e isolamento por workspace | Pendente não lê obra, orçamento, medição, documento ou anexo; aprovado mantém permissões; outro workspace é sempre negado |
+| Vet | `canil_animais_*`, `canil_cachorros_*`, `canil_ninhadas_*`, `canil_registos_clinicos_*`, `canil_reservas_*` | Gate nas policies próprias por owner/membro/papel, não presumir cobertura Works | Pendente não lê nem altera registos; aprovado respeita papel e owner; utilizador de outro workspace negado |
+| Lex | `juridico_processos_*`, `juridico_partes_*`, `juridico_prazos_*`, `juridico_questoes_*`, `juridico_fontes_*`; Storage `fkt_lex_documents_workspace_*` e legado `documentos_legacy_*` | Cobrir modelo actual workspace e modelo legado por utilizador; verificar leitura e escrita de ficheiros | Pendente não lê processo/documento; aprovado lê só processos autorizados; legado não permite contornar o gate |
+| Inspect — operação | `inspect_areas_*`, `inspect_food_safety_plans_*`, `inspect_monitoring_records_select`, `inspect_cleaning_records_select`, `inspect_lots_*`, `inspect_nonconformities_*` | Gate sem substituir organização/estabelecimento activos, membership Core, papel Inspect, atribuição e validade temporal | Pendente não lê nem escreve; aprovado com papel válido acede; papel expirado/inactivo é negado |
+| Inspect — auditorias | `inspect_audits_select_authorized`, `inspect_audit_assignments_select`, `inspect_audit_results_*`, `inspect_audit_evidence_select`; helpers `inspect_can_read_audit`, `inspect_can_edit_audit_results` | Gate adicional nos helpers de atribuição e edição; preservar separação auditor/reviewer/observer | Pendente não acede; observer não edita; reviewer não executa acções exclusivas de auditor; auditor só edita nos estados permitidos |
+| Perito | `perito_cases_workspace_select`, `perito_evidence_workspace_select`, `perito_reports_workspace_select` e restantes policies `perito_*_workspace_select`; Storage `FKT Perito evidence read/upload/cleanup` | Gate de workspace mais validação das RPCs privilegiadas de escrita e evidência | Pendente não lê caso nem evidência; aprovado respeita papel; URL/storage path de outro workspace negado |
+| Suporte | `fkt_support_tickets_create_own`, `fkt_support_tickets_read_own_or_admin`, `fkt_support_messages_*`, `fkt_support_files_*` | Manter criação/consulta do próprio pedido e anexos necessários ao pedido; Admin Global consulta conforme policy | Pendente cria pedido e lê apenas o seu; não lê tickets de terceiros; admin consulta e fica auditado |
+| FAQ pública | `fkt_support_faq_public_read` | Não bloquear leitura pública por estado da conta | Anónimo e pendente conseguem ler FAQ publicada |
+| Administração | `fkt_global_admins_select_self`, `fkt_global_admin_audit_read`, `fkt_global_admin_module_audit_read` e `private.is_fkt_global_admin()` | A decisão de aprovação só é executável por Administrador Global verificado no servidor | Utilizador comum não lista fila nem decide; Admin Global decide e gera evento auditável |
+
+### 12.3. Matriz de testes negativos e positivos obrigatórios
+
+| ID | Preparação | Acção | Resultado esperado |
+|---|---|---|---|
+| APR-01 | Conta nova pendente | Aceder directamente a rota operacional | Bloqueado no servidor; não basta esconder o menu |
+| APR-02 | Conta pendente | Consultar tabelas Core e tabelas de cada módulo via API | Sem dados operacionais |
+| APR-03 | Conta pendente | Invocar RPC de leitura/escrita privilegiada | Negado, sem efeitos laterais |
+| APR-04 | Conta pendente | Consultar estado do próprio pedido e abrir FAQ pública | Permitido, apenas dados mínimos |
+| APR-05 | Conta pendente | Criar ticket de suporte próprio e anexar ficheiro | Permitido segundo as policies de suporte |
+| APR-06 | Conta pendente | Consultar ticket/anexo de outro utilizador | Negado |
+| APR-07 | Conta pendente | Aceitar convite para workspace | Convite pode ficar aceite/registado, mas não abre dados operacionais antes da aprovação |
+| APR-08 | Conta aprovada | Retomar onboarding e aceder ao Core gratuito | Permitido; sem subscrição paga exigida para Core básico |
+| APR-09 | Conta aprovada | Aceder a módulo não contratado/inactivo | Negado pelo controlo de módulo, independentemente da aprovação global |
+| APR-10 | Conta aprovada | Aceder a workspace de que não é membro | Negado |
+| APR-11 | Conta rejeitada | Tentar rota, API, Storage e RPC operacional | Negado; consulta apenas da decisão própria e suporte |
+| APR-12 | Utilizador comum | Invocar operação de aprovar/rejeitar | Negado; sem alteração de estado |
+| APR-13 | Administrador Global | Aprovar conta pendente | Permitido; actor, instante, decisão e motivo ficam auditados |
+| APR-14 | Administrador Global | Rejeitar conta pendente | Permitido; utilizador não recebe acesso operacional |
+| APR-15 | Conta aprovada | Revogar aprovação durante sessão activa | Próxima operação protegida é negada; testar também sessão/token já emitido |
+| APR-16 | Qualquer estado | Consultar FAQ pública e fluxo de recuperação/confirmação de email | Fluxos públicos continuam funcionais |
+| APR-17 | Conta aprovada | Operar Works, Vet, Lex, Inspect e Perito com papéis válidos | A aprovação não contorna permissões, atribuições, estados nem isolamento existentes |
+| APR-18 | Utilizador pendente/rejeitado | Tentar usar URL assinada ou caminho Storage conhecido | Sem obter novos acessos; avaliar expiração/revogação de URLs já emitidas |
+
+### 12.4. RPCs e funções privilegiadas
+
+O inventário identificou 160 funções `SECURITY DEFINER`, das quais 114 são executáveis por `authenticated` (91 em `private` e 23 em `public`). A classificação por nome é apenas triagem. Antes de implementar o gate, cada função executável por `authenticated` deve ser registada num inventário com:
+
+- nome e assinatura exacta;
+- schema e grants efectivos;
+- operação: leitura sensível, mutação, administração, convite ou fluxo público;
+- actor obtido de `auth.uid()` ou parâmetro recebido;
+- helper/policy que valida workspace, módulo, papel e atribuição;
+- confirmação explícita do estado de aprovação;
+- efeitos laterais e transacção;
+- teste negativo e positivo associado.
+
+**Não é aceitável** considerar uma RPC coberta só porque o nome sugere um módulo ou porque a chamada vem de uma rota protegida. A função deve validar o actor e o estado no servidor, ou delegar num helper que o faça de forma demonstrável.
+
+### 12.5. Critério de fecho desta matriz
+
+A matriz só fica fechada quando:
+1. Cada policy das 417 policies públicas e 20 policies Storage estiver associada a um domínio, actor, decisão de gate e teste, ou marcada como excepção fundamentada.
+2. Cada função `SECURITY DEFINER` executável por `authenticated` estiver classificada individualmente e ligada a teste.
+3. Os fluxos de autenticação, confirmação, recuperação, convite, suporte e FAQ pública estiverem cobertos por testes de não-regressão.
+4. Os testes forem executados com identidades distintas (pendente, aprovado, rejeitado, membro convidado e Administrador Global), não apenas com mocks de frontend.
+5. O resultado for validado em CI/pgTAP e em sessão autenticada antes de propor qualquer migração de produção.
+
+**Estado desta secção:** plano de cobertura e testes definido; inventário nominal integral de policies/RPCs e execução dos testes continuam pendentes. Não constitui autorização para DDL remoto.
