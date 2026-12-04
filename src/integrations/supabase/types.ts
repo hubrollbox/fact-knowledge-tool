@@ -8388,9 +8388,6 @@ export type Database = {
           legenda?: string | null
           longitude?: number | null
           ocorrencia_id?: string | null
-          removed_at?: string | null
-          removed_by?: string | null
-          removal_reason?: string | null
           storage_path?: string
           visita_id?: string | null
           workspace_id?: string
