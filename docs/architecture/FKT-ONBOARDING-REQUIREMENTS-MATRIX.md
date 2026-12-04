@@ -461,3 +461,26 @@ O componente carrega e remove objectos no bucket `documentos` usando caminhos `{
 - Não permitir que a service role transforme uma conta pendente/rejeitada num actor autorizado por omissão.
 
 **Estado:** duas Edge Functions de upload privilegiado e uma via legada de documentos foram revistas; os contratos de autorização foram registados. Falta rever as restantes Edge Functions com service role, as RPCs de emissão de URLs e a tabela/rotas do legado. Nenhum código, função, policy ou dado de produção foi alterado.
+
+
+## 18. Restantes Edge Functions com service role — triagem de aprovação
+
+A pesquisa no branch principal encontrou ainda OAuth, proxy de serviços e funções de preparação da demonstração.
+
+| Edge Function | Actor/controlo observado | Decisão para o futuro gate |
+|---|---|---|
+| `service-proxy` | Valida Bearer com `auth.getUser()`; usa service role para ler/actualizar tokens OAuth e executa acções nos fornecedores externos em nome do próprio utilizador | Exigir conta aprovada antes de qualquer acção externa e antes de renovar tokens. Revalidar aprovação em cada pedido. |
+| `oauth-init` | Valida JWT por `auth.getClaims()`; obtém credenciais OAuth e cria nonce associado ao actor autenticado | Exigir aprovação antes de iniciar uma nova ligação OAuth. |
+| `oauth-callback` | Callback externo sem sessão; consome nonce válido atomicamente, recupera actor/serviço e grava tokens OAuth | Não bloquear cegamente por aprovação no callback: concluir com segurança a autorização externa já iniciada. Se a aprovação tiver sido revogada, impedir a utilização posterior no `service-proxy`; preservar controlo do nonce. |
+| `provision-fkt-demo-users` | Valida utilizador autenticado e `is_fkt_global_admin()` antes de usar service role para provisionar contas/workspaces demo | Manter acesso exclusivo ao Administrador Global e auditar a operação. |
+| `seed-fkt-demo-works` | Valida actor e `is_fkt_global_admin()`; usa service role para preparar dados e sessões demo e RPCs com identidades de demonstração | Manter exclusiva ao Administrador Global e confinada aos workspaces demo. |
+| `seed-fkt-demo-inspect` | Valida actor e `is_fkt_global_admin()`; usa service role para consultar contexto demo e sessões autenticadas/RPCs por papéis | Mesmo critério: Admin Global, isolamento estrito de workspace demo e auditoria. |
+| `seed-fkt-demo-perito` | Valida actor e `is_fkt_global_admin()`; activa Perito por RPC administrativa e executa RPCs com actor demo | Manter exclusiva ao Administrador Global e limitada ao workspace demo. |
+
+### 18.1. Observações
+
+- O callback OAuth é um fluxo técnico de conclusão; bloqueá-lo por falta de sessão pode deixar credenciais/nonce inconsistentes. A autorização de utilização do serviço deve ser aplicada no proxy a cada pedido.
+- O `service-proxy` pode ler mensagens/ficheiros externos e actualizar tokens. Deve ser bloqueado para contas pendentes/rejeitadas, mesmo que a rota frontend esteja protegida.
+- As funções demo são excepções administrativas legítimas. A autorização global já é verificada no código consultado; preservar e testar esta restrição.
+
+**Estado:** funções OAuth/proxy e três funções demo analisadas por actor e privilégio. Falta rever as restantes Edge Functions e clientes privilegiados sob outros nomes. Nenhuma função ou credencial foi alterada.
