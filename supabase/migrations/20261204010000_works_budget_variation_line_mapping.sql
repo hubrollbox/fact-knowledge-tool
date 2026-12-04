@@ -50,7 +50,6 @@ DECLARE
   v_tipo_variacao text;
   v_versao_base_id uuid;
   v_versao_variacao_id uuid;
-  v_linha_variacao_version_id uuid;
   v_linha_base_version_id uuid;
   v_linha_variacao public.obras_orcamento_linhas%ROWTYPE;
   v_linha_base public.obras_orcamento_linhas%ROWTYPE;
@@ -88,6 +87,10 @@ BEGIN
   IF NEW.operacao = 'reducao_parcial'
      AND NEW.quantidade_reduzir >= v_linha_base.quantidade THEN
     RAISE EXCEPTION 'A redução parcial tem de ser inferior à quantidade contratual; use eliminação integral' USING ERRCODE = '23514';
+  END IF;
+  IF NEW.operacao = 'reducao_parcial'
+     AND v_linha_variacao.quantidade IS DISTINCT FROM NEW.quantidade_reduzir THEN
+    RAISE EXCEPTION 'A quantidade da linha da variação tem de coincidir com a redução declarada' USING ERRCODE = '23514';
   END IF;
   IF NEW.operacao = 'eliminacao_integral'
      AND v_linha_variacao.quantidade IS DISTINCT FROM v_linha_base.quantidade THEN
