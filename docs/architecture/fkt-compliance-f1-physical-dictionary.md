@@ -247,3 +247,42 @@ Na Supabase única, foram confirmadas as colunas base:
 A consulta de constraints confirmou `UNIQUE (workspace_id, user_id)`, `PRIMARY KEY (id)`, FK para `workspaces` com `ON DELETE CASCADE` e CHECK de papéis owner/admin/editor/viewer. Não existe `UNIQUE (id, workspace_id)`. O contrato de remoção de membership terá de revogar atribuições activas e registar o evento antes de remover o membro.
 
 Nenhuma escrita foi executada na Supabase remota.
+
+
+## 9. Reconciliação read-only com a Supabase única — 04/12/2026
+
+**Projecto confirmado:** `gllrqrqonwuacjxbtgnp` (FKT - Facts Knowledge Tool), PostgreSQL 17.6.1, estado `ACTIVE_HEALTHY`.
+
+Consultas read-only executadas directamente na base de dados:
+
+- [x] Não existem tabelas `public.compliance_*`.
+- [x] Não existem funções `public.compliance_*`.
+- [x] A última migração registada é `20261204152816 publish_fkt_user_manual_faq`.
+- [x] `workspace_modules_slug_check` aceita `juridico`, `canil`, `dev`, `obras`, `inspect` e `perito`; não aceita `compliance`.
+- [x] `workspaces_modulo_check` aceita apenas `juridico`, `canil`, `dev`, `obras` e `inspect`; não aceita `compliance`.
+- [x] Os helpers de autorização Core consultados são SECURITY INVOKER? **Não**: os helpers `private.workspace_can_read`, `private.workspace_can_write` e `private.is_fkt_global_admin` são SECURITY DEFINER, de acordo com o dicionário existente; a sua execução deve continuar fora do alcance de `anon`.
+- [x] As policies existentes de `workspaces` e `workspace_members` aplicam helpers privados de autorização e restringem operações a membros/papéis autorizados.
+
+**Consequência:** Compliance continua a ser apenas uma entrada de suporte/documentação. Não há fundação de dados, RPCs nem activação. A primeira migração de domínio ainda não foi criada nem aplicada.
+
+### Ajustes obrigatórios antes do DDL
+
+1. Rever a relação entre o campo legado `workspaces.modulo` e o catálogo actual `workspace_modules`. Não alargar mecanicamente ambas as constraints: definir qual é a fonte de verdade para novos workspaces e preservar compatibilidade dos registos existentes.
+2. Quando a migração de domínio for criada, declarar explicitamente os privilégios de schema/tabela e RLS. A Data API já não expõe automaticamente novas tabelas públicas por defeito; não presumir exposição só por criar tabelas.
+3. Manter `compliance` fora das duas constraints e fora do selector até existir migração validada, RPCs, testes e autorização de activação.
+4. A migração deve ser criada no ambiente local através do fluxo oficial do Supabase CLI e validada localmente/CI. Não usar `apply_migration` nem `execute_sql` para alterar produção nesta fase.
+
+### Portas ainda abertas
+
+- [ ] Decisão documentada sobre `workspaces.modulo` versus `workspace_modules`.
+- [ ] Revisão profissional dos campos e regras condicionais do artigo 30.º, n.os 1 e 2.
+- [ ] Política de retenção por categoria, incluindo evidências, arquivo e eliminação.
+- [ ] Contrato F1b de Storage: bucket privado, caminhos vinculados a workspace/registo, MIME allowlist, tamanho máximo, checksum, antivírus/inspecção quando disponível, URLs assinados curtos, remoção lógica e retenção.
+- [ ] Matriz pgTAP SEC-01 a SEC-26 com testes positivos e negativos.
+- [ ] Implementação local da migração F1, grants mínimos, RLS e RPCs, seguida de execução local/CI.
+
+### Nota sobre Supabase Data API
+
+O changelog oficial da Supabase indica que, desde 30/10/2026, novas tabelas deixam de ser automaticamente expostas à Data API. A migração terá de configurar explicitamente o acesso necessário, sem conceder privilégios genéricos, e manter RLS activa. Referência: https://supabase.com/changelog?types=breaking-change
+
+Nenhuma escrita ou alteração de schema foi executada na Supabase remota nesta auditoria.
