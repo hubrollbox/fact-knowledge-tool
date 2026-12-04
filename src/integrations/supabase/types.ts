@@ -12417,6 +12417,23 @@ export type Database = {
         }
         Returns: string
       }
+      works_get_contract_line_reconciliation_summary: {
+        Args: {
+          p_obra_id: string
+          p_versao_contratual_id: string
+          p_workspace_id: string
+        }
+        Returns: {
+          fontes_sem_linhagem: number
+          linha_orcamento_id: string
+          pares_pendentes: number
+          quantidade_executada: number
+          quantidade_fisica_total: number | null
+          quantidade_medida: number
+          quantidade_sobreposta: number
+          reconciliacao_completa: boolean
+        }[]
+      }
       works_mark_budget_notification_read: {
         Args: { p_notification_id: string }
         Returns: string
