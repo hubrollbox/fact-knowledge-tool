@@ -145,7 +145,7 @@ export function OfflineSyncStatus() {
             {pendingCount > 0 && !storageError && <Button type="button" size="sm" variant="outline" disabled={!online || queueBusy || conflicts.length > 0} onClick={() => void sync()}>
               <CloudUpload className="mr-2 h-4 w-4" />{syncing ? 'A sincronizar…' : 'Sincronizar agora'}
             </Button>}
-            {pendingCount > 0 && !storageError && (!!failed || !online || conflicts.length > 0) && (
+            {pendingCount > 0 && !storageError && (!!failed || !!syncError || !online || conflicts.length > 0) && (
               <Button type="button" size="sm" variant="destructive" disabled={discarding || queueBusy} onClick={() => void discardPending()}>
                 {discarding ? 'A descartar…' : 'Descartar pendentes'}
               </Button>
