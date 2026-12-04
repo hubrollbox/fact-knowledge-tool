@@ -4,11 +4,10 @@ import { AlertCircle, CheckCircle2, CloudUpload, Loader2, Wifi, WifiOff, GitComp
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { resolverConflitoOffline, type WorksOfflineOperation } from '../offline/offlineStore';
+import { limparOperacoesOfflineDoWorkspace, resolverConflitoOffline, type WorksOfflineOperation } from '../offline/offlineStore';
 import { useObrasWorkspace } from '../hooks/useObrasWorkspace';
 import { useWorksOfflineQueue } from '../offline/useWorksOfflineQueue';
 import { useAuth } from '@/contexts/AuthContext';
-import { limparOperacoesOfflineDoWorkspace } from '../offline/offlineStore';
 
 const labels: Record<string, string> = {
   titulo: 'Título', descricao: 'Descrição', localizacao: 'Localização', tipo: 'Tipo',
