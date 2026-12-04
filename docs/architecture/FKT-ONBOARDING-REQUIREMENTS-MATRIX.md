@@ -182,3 +182,36 @@ Não marcar como `verified` um campo preenchido pelo próprio utilizador sem val
 - Aprovação manual global de todos os registos.
 - Qualificação profissional presumida a partir do papel técnico no workspace.
 - Declaração automática de conformidade legal pelo FKT.
+
+
+## 11. Decisão aprovada para o FKT 1.0 — aprovação de novos registos
+
+**Esta secção prevalece sobre a proposta anterior da secção 10 que excluía a aprovação manual global.** Decisão confirmada pelo responsável do produto em 04-12-2026 e registada na issue #526.
+
+### Percurso único
+1. Cada pessoa cria a sua própria conta individual.
+2. Confirma o email, quando exigido pela configuração de autenticação.
+3. A conta fica em estado **pendente de aprovação administrativa**. Enquanto aguarda, não acede ao workspace nem aos dados operacionais.
+4. O Administrador Global aprova ou rejeita o novo registo. A decisão deve ficar auditada, com actor, data/hora e motivo quando aplicável.
+5. Após aprovação, a pessoa completa o onboarding progressivo: contexto profissional, empresa/actividade quando aplicável, relação com a organização, autoridade para os actos pretendidos, aceitação versionada dos Termos e informação de privacidade.
+6. Configura o workspace, membros e permissões. Os dados já recolhidos são reutilizados.
+7. O FKT Core básico fica disponível gratuitamente.
+8. O utilizador pode contratar módulos adicionais. Preço, condições e requisitos são apresentados antes da contratação; um módulo pago só fica activo após confirmação da contratação/pagamento.
+9. O acesso operacional respeita as permissões e os requisitos específicos efectivamente cumpridos.
+
+### Limites da aprovação
+- A aprovação é uma decisão administrativa de acesso à plataforma. Não certifica identidade, empresa, poderes de representação, qualificação ou autorização profissional.
+- A aprovação global não substitui os papéis e permissões de cada workspace.
+- O papel global de utilizador, a função profissional na organização e o papel técnico no workspace são conceitos distintos.
+- Convites para workspaces existentes constituem um percurso separado: autenticação, aceitação do convite e aplicação das permissões atribuídas. Não devem criar contas duplicadas.
+- Não exigir documentos, NIF ou prova de representação a todos. Pedir apenas o que for necessário para a contratação, facturação, módulo ou operação concreta.
+- Termos, informação de privacidade, consentimentos opcionais e autorizações profissionais mantêm finalidades e registos distintos.
+
+### Requisitos técnicos para implementação
+- Auditar primeiro se já existe mecanismo de aprovação/estado de conta, incluindo Auth hooks, tabelas, RPCs, RLS e rotas.
+- Não criar uma segunda identidade nem duplicar estruturas existentes.
+- Garantir bloqueio no servidor/base de dados, não apenas esconder menus na interface.
+- O estado pendente/rejeitado deve impedir acesso aos dados operacionais; a aprovação deve permitir retomar o onboarding sem perder o progresso.
+- Registar actor, decisão, timestamps e motivo, com histórico auditável.
+- Testar conta pendente, aprovada, rejeitada, convidado e Administrador Global, incluindo acesso directo por URL e chamadas RPC.
+- Esta decisão não autoriza alterações à Supabase de produção. A implementação deve ser proposta em alterações versionadas e validada antes de qualquer operação remota.
