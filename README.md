@@ -234,6 +234,7 @@ A divergência histórica da migração Fase 3 do Inspect foi reconciliada e doc
 
 ### Produto
 - [Estratégia de segurança, certificação e conformidade](docs/strategy/FKT-SECURITY-CERTIFICATION-AND-COMPLIANCE-STRATEGY.md)
+- [Matriz de capacidades Campo / Escritório](docs/product/FKT-CAMPO-ESCRITORIO-CAPABILITY-MATRIX.md)
 - [Visão do produto](docs/Visao.md)
 - [Definição do FKT Perito](docs/product/FKT-PERITO-PRODUCT-BRIEF.md)
 - [Definição do FKT Compliance](docs/product/FKT-COMPLIANCE-PRODUCT-BRIEF.md)
