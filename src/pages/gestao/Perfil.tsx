@@ -46,6 +46,52 @@ export default function Perfil() {
   const [toggling, setToggling] = useState<string | null>(null);
   const [pendingService, setPendingService] = useState<string | null>(null);
   const [serviceEmail, setServiceEmail] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileSaved, setProfileSaved] = useState(false);
+
+  const fetchProfile = async () => {
+    if (!user) return;
+    try {
+      const { data, error } = await (supabase as any)
+        .from('user_profiles')
+        .select('display_name')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (error) throw error;
+      setDisplayName(data?.display_name ?? '');
+    } catch (error) {
+      console.error('Erro ao carregar perfil:', error);
+      toast({ title: 'Erro ao carregar perfil', description: 'Não foi possível obter o nome de apresentação.', variant: 'destructive' });
+    } finally {
+      setProfileLoading(false);
+    }
+  };
+
+  const saveProfile = async () => {
+    if (!user) return;
+    const cleanName = displayName.trim();
+    if (cleanName.length > 120) {
+      toast({ title: 'Nome demasiado longo', description: 'O nome de apresentação não pode exceder 120 caracteres.', variant: 'destructive' });
+      return;
+    }
+    setProfileSaving(true);
+    try {
+      const { error } = await (supabase as any)
+        .from('user_profiles')
+        .upsert({ user_id: user.id, display_name: cleanName || null }, { onConflict: 'user_id' });
+      if (error) throw error;
+      setDisplayName(cleanName);
+      setProfileSaved(true);
+      toast({ title: 'Perfil actualizado' });
+    } catch (error) {
+      console.error('Erro ao guardar perfil:', error);
+      toast({ title: 'Erro ao guardar perfil', description: 'Não foi possível guardar o nome de apresentação.', variant: 'destructive' });
+    } finally {
+      setProfileSaving(false);
+    }
+  };
 
   // OAuth credentials state
   const [credentials, setCredentials] = useState<CredentialsMap>({
@@ -191,6 +237,7 @@ export default function Perfil() {
     if (user) {
       fetchServices();
       fetchCredentials();
+      fetchProfile();
     }
   }, [user]);
 
@@ -301,6 +348,31 @@ export default function Perfil() {
                 <p className="text-sm text-muted-foreground">Membro desde</p>
                 <p className="font-medium">{createdAt}</p>
               </div>
+            </div>
+            <Separator />
+            <div className="space-y-2">
+              <Label htmlFor="display-name">Nome de apresentação</Label>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <Input
+                  id="display-name"
+                  value={displayName}
+                  onChange={(event) => {
+                    setDisplayName(event.target.value);
+                    setProfileSaved(false);
+                  }}
+                  placeholder="Como pretende ser identificado"
+                  maxLength={120}
+                  disabled={profileLoading || profileSaving}
+                />
+                <Button
+                  size="sm"
+                  onClick={saveProfile}
+                  disabled={profileLoading || profileSaving || profileSaved}
+                >
+                  {profileSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : profileSaved ? 'Guardado' : 'Guardar'}
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground">Opcional. Este nome pode ser usado nos registos e relatórios internos. Não altera permissões nem funções.</p>
             </div>
             <Separator />
             <Button variant="outline" size="sm" onClick={signOut} className="gap-2">
