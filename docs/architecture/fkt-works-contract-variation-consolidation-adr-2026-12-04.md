@@ -122,7 +122,8 @@ As decisões funcionais da secção 8 estão fechadas e a fundação de reconcil
 - Aprovação por Fiscal com autoridade de decisão, sempre diferente do autor.
 - Validação de estados finais, workspace/obra, unidade, evidência documental e linhagem contratual transitiva.
 - Bloqueio das linhas de medição e execução durante submissão/decisão; ordem fixa medição → execução.
-- Testes: 36 asserções pgTAP e teste de integração CI com duas submissões concorrentes sobre a mesma linha física.
+- Leitura transaccional `works_get_contract_line_reconciliation_summary`: percorre linhagem transitiva, exige decisão aprovada para cada par elegível e não devolve total físico enquanto houver pares pendentes ou fontes sem linhagem.
+- Testes: 47 asserções pgTAP e teste de integração CI com duas submissões concorrentes sobre a mesma linha física.
 
 **Validação no commit `d16240569f0cc5a998895e70c65ba3d2abeea1b8`:** CI passou; reconstrução local da base passou; teste concorrente passou; 111 ficheiros / 1693 testes pgTAP passaram. O check de preview Vercel continua limitado pela quota de builds.
 
