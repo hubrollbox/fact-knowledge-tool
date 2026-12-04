@@ -69,13 +69,15 @@ SELECT ok(position('length(btrim(p_justificacao)) NOT BETWEEN 1 AND 4000' IN pg_
   'private.works_register_budget_variation(uuid,uuid,uuid,uuid,uuid,text,uuid[])'::regprocedure
 )) > 0, 'A non-empty bounded justification is mandatory');
 
-SELECT ok(position('FOR UPDATE' IN pg_get_functiondef(
+SELECT ok(position('FOR SHARE OF base, v' IN pg_get_functiondef(
   'private.works_register_budget_variation(uuid,uuid,uuid,uuid,uuid,text,uuid[])'::regprocedure
 )) > 0
-  AND position('FOR SHARE' IN pg_get_functiondef(
+  AND position('FOR UPDATE' IN pg_get_functiondef(
     'private.works_register_budget_variation(uuid,uuid,uuid,uuid,uuid,text,uuid[])'::regprocedure
-  )) > 0,
-  'Budget and contract rows are locked during registration');
+  )) > position('FOR SHARE OF base, v' IN pg_get_functiondef(
+    'private.works_register_budget_variation(uuid,uuid,uuid,uuid,uuid,text,uuid[])'::regprocedure
+  )),
+  'Contract/base budget is locked before the variation budget to keep a consistent lock order');
 
 SELECT ok(position('INSERT INTO public.obras_orcamento_variacoes' IN pg_get_functiondef(
   'private.works_register_budget_variation(uuid,uuid,uuid,uuid,uuid,text,uuid[])'::regprocedure
