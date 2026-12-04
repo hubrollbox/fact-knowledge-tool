@@ -45,21 +45,24 @@ O perfil não guarda um papel RGPD global. O papel é definido por actividade.
 - `id uuid`, `workspace_id uuid not null`
 - `reference text not null`, `name text not null`, `description text null`
 - `organisation_role text not null`: `controller | processor` (não fixar outros papéis da organização sem revisão profissional; relações com terceiros são modeladas nas tabelas de intervenientes)
-- `purposes text[] not null`
-- `data_subject_categories text[] not null`
-- `personal_data_categories text[] not null`
-- `recipient_categories text[] not null default '{}'`
+- `purposes text[] null` — obrigatório por validação server-side quando `organisation_role='controller'`; não deve ser requisito físico universal para o registo do subcontratante.
+- `data_subject_categories text[] null` e `personal_data_categories text[] null` — informação útil do inventário, mas a obrigatoriedade deve depender do papel e da revisão do conteúdo; não presumir que os elementos do n.º 1 se aplicam sem adaptação ao registo do n.º 2.
+- `recipient_categories text[] not null default '{}'` — categorias de destinatários no percurso de responsável pelo tratamento.
 - `third_country_transfers boolean not null default false`
 - `transfer_destinations text[] not null default '{}'`
 - `transfer_safeguards text null`
 - `retention_period text null` (descrição documentada; não converter em prazo universal)
-- `security_measures text null`
+- `security_measures text null` — descrição geral das medidas técnicas e organizativas, quando possível.
 - `article_30_exception_claimed boolean not null default false`
 - `article_30_exception_reason text null`
 - `status text not null default 'draft'`: `draft | active | archived`
 - `created_by uuid`, `created_at`, `updated_at`
 - UNIQUE `(id, workspace_id)`, UNIQUE `(workspace_id, reference)`.
-- CHECK: se `third_country_transfers=false`, destinos e garantias vazios/nulos; se excepção art. 30.º invocada, fundamento obrigatório. A RPC valida arrays não vazios para categorias essenciais e coerência de papel/campos. Os responsáveis conjuntos, representantes, destinatários e responsáveis por conta de quem a PME trata dados são relações com `compliance_parties`, não campos de texto repetidos.
+- CHECK: se `third_country_transfers=false`, destinos e garantias vazios/nulos; se excepção art. 30.º invocada, fundamento obrigatório.
+- A validação da obrigatoriedade por papel deve ocorrer na RPC e ser coberta por pgTAP; não impor arrays comuns a responsável e subcontratante apenas por conveniência de interface.
+- Os responsáveis conjuntos, representantes, destinatários e responsáveis por conta de quem a PME trata dados são relações com `compliance_parties`, não campos de texto repetidos.
+
+**Distinção normativa a preservar:** o artigo 30.º, n.º 1, enumera os elementos do registo do responsável pelo tratamento; o n.º 2 estabelece um conjunto diferente para o subcontratante, incluindo as categorias de tratamentos efectuados por conta de cada responsável. A estrutura não deve tratar os dois conjuntos como formulários idênticos. Fonte primária: [RGPD, artigo 30.º, EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=pt).
 
 
 ### Intervenientes externos por workspace
@@ -80,10 +83,12 @@ O modelo lógico F0 inclui três entidades privadas adicionais. Não são contac
 - `id uuid`, `workspace_id uuid not null`, `treatment_id uuid not null`, `party_id uuid not null`
 - `relationship_role text not null`: `controller | joint_controller | processor | subprocessor | recipient | representative` (lista sujeita a revisão profissional antes do DDL)
 - `scope_description text null`, `agreement_reference text null`
+- `processing_categories text[] not null default '{}'` — categorias de tratamentos efectuados por conta do responsável associado; relevantes quando a organização actua como subcontratante e a relação identifica o responsável por conta de quem trata dados. Não confundir com finalidades do responsável.
 - `starts_on date null`, `ends_on date null`
 - `created_by uuid`, `created_at`, `updated_at`
 - UNIQUE `(id, workspace_id)`; FKs compostas para tratamento e interveniente.
 - Relações terminadas são fechadas temporalmente, não apagadas. Impedir duplicados activos da mesma relação no DDL.
+- A RPC deve exigir `processing_categories` no contexto de subcontratante quando a relação representa o responsável por conta de quem a organização trata dados; para os restantes papéis, a lista deve permanecer vazia. A regra carece de revisão profissional antes de DDL.
 
 #### `compliance_treatment_designations`
 - `id uuid`, `workspace_id uuid not null`, `treatment_id uuid not null`, `party_id uuid not null`
@@ -227,7 +232,8 @@ A atribuição é independente do papel Core. Owner/admin/editor/viewer não sã
 - [x] Confirmar helpers `private.workspace_can_read(uuid)`, `private.workspace_can_write(uuid)` e `private.is_fkt_global_admin()`; os três são `SECURITY DEFINER`, executáveis por `authenticated` e não por `anon`.
 - [x] Confirmar constraint actual de slugs: `compliance` ainda não é aceite; esta PR não altera activação.
 - [ ] Definir política de retenção por categoria antes de dados reais/piloto; não assumir retenção ilimitada.
-- [ ] Fechar validação de arrays/campos Art. 30.º com profissional de privacidade.
+- [ ] Validar com profissional de privacidade a distinção dos campos do artigo 30.º, n.os 1 e 2, incluindo `processing_categories` por responsável associado e regras condicionais por papel.
+- [ ] Rever se os campos opcionais de categorias de titulares/dados são necessários no registo do subcontratante e evitar obrigatoriedade indevida.
 - [ ] Implementar testes pgTAP positivos/negativos para isolamento, viewer, membro sem atribuição, avaliador revogado, módulo inactivo e histórico imutável.
 - [ ] Executar apenas em CI/local; sem aplicação remota.
 
