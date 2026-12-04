@@ -166,3 +166,18 @@ Foram lidas as restantes definições privilegiadas e consultadas as FKs compost
 7. Testes negativos com JWTs de owner, manager, staff, membro removido e utilizador de outro workspace.
 
 A implementação Compliance continua bloqueada: esta revisão de RPCs do Core não substitui migração F1, testes pgTAP executáveis, nem aprovação das decisões de evidências e retenção.
+
+
+## 7. Verificação de constraints — lotes e embalagens
+
+Consulta read-only ao catálogo PostgreSQL em 04/12/2026.
+
+- `inspect_lots.quantity` tem CHECK de valor positivo quando não nulo e CHECK que obriga quantity e unit_code a serem ambos nulos ou ambos preenchidos.
+- `inspect_lot_openings.opened_quantity` tem apenas CHECK de valor positivo. A FK composta garante que a abertura pertence ao mesmo lote/organização/estabelecimento, mas não limita a quantidade aberta à quantidade registada no lote.
+- Não foi encontrada, nas constraints consultadas, regra que imponha `opened_quantity <= inspect_lots.quantity`.
+- `inspect_lot_transformations` e `inspect_lot_transformation_inputs` têm FKs compostas que mantêm os lotes de entrada/saída no mesmo estabelecimento. As quantidades de entrada têm de ser positivas quando indicadas, mas não há nesta consulta uma regra de saldo agregado ou consumo do lote.
+- `inspect_lot_events` mantém os eventos ligados ao lote através de FK composta; os tipos aceites incluem `used`, `returned`, `discarded`, `package_opened` e eventos de transformação.
+
+**Conclusão técnica:** o modelo observado suporta rastreabilidade e registo de quantidades, mas a consulta não demonstra um ledger de stock nem uma invariante de saldo. A abertura de embalagem também não tem uma constraint de limite relativamente à quantidade do lote. Isto é uma lacuna confirmada no nível das constraints, não prova isolada de exploração: é necessário perceber o contrato de negócio e se há validação adicional noutra camada.
+
+**Decisão necessária antes de alterar código:** não implementar consumo de stock por inferência. O responsável pelo produto deve decidir se o Inspect deve (A) controlar saldo quantitativo por lote, com movimentos e bloqueio de saldo negativo, ou (B) limitar-se à rastreabilidade, mantendo quantidades como informação declarativa. Em ambos os casos, a abertura de embalagem deve impedir incoerências de quantidade e preservar a fonte da validade após abertura. Não foi aplicada qualquer alteração à Supabase.
