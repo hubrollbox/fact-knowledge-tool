@@ -1,21 +1,66 @@
 # FKT — Registo, acesso e onboarding modular
 
-## Estado verificado em 29-11-2026
+## Estado actual confirmado em main — 04-12-2026
 
-Auditoria do código em `main` e leitura da base Supabase de produção.
+Esta secção substitui, para efeitos de leitura do estado actual, as descrições históricas datadas de 29-11-2026 que permanecem abaixo como registo de decisões e implementação anterior.
 
-- O registo recolhe apenas email e palavra-passe.
-- A confirmação de email usa a raiz da aplicação como destino.
-- O login e o redireccionamento de utilizador autenticado apontam para `/dashboard`.
-- `ProtectedRoute` encaminha utilizadores sem workspace para `/configuracao-inicial`.
-- A configuração inicial recolhe o nome do workspace e um módulo; não recolhe dados operacionais do módulo.
-- `useModuloActivo` lê e altera `workspaces.modulo`.
-- `workspaces.modulo` funciona actualmente como módulo activo e como única indicação de módulo associado ao workspace.
-- A base de dados não contém tabelas `profiles`, `workspace_modules`, `workspace_module_settings` ou `onboarding_progress`.
-- A constraint actual de `workspaces.modulo` permite `juridico`, `canil`, `dev`, `obras` e `inspect`; o tipo TypeScript não inclui `inspect`.
-- A base consultada contém 2 contas Auth, 1 workspace, 1 membro e 1 workspace com `modulo = obras`.
-- A tabela `workspaces` tem índice único em `user_id`, coerente com a regra actual de um workspace principal por proprietário.
-- As políticas RLS existentes de `workspaces` e `workspace_members` usam funções de autorização no schema privado.
+A auditoria do código e das migrations actualmente presentes em `main` confirma:
+
+- O registo em `src/pages/Login.tsx` recolhe email e palavra-passe. Não apresenta uma aceitação expressa dos Termos nem envia uma versão de termos para persistência.
+- O fluxo de confirmação de email é preparado em `src/contexts/authRedirect.ts`: o destino seguro é preservado e o callback regressa a `/login` com o parâmetro `next`. O destino por omissão é `/configuracao-inicial`.
+- `ProtectedRoute` exige autenticação, workspace e módulo activo; utilizadores sem workspace são encaminhados para `/configuracao-inicial`.
+- `src/pages/ConfiguracaoInicial.tsx` permite escolher um workspace existente ou criar um novo. Na criação, recolhe o nome do workspace e o módulo disponível; não recolhe tipo de organização, função profissional, poderes de representação ou autorizações.
+- `workspace_modules` é a fonte de verdade para os módulos activos por workspace.
+- `user_workspace_preferences` guarda a preferência individual de módulo; não activa módulos.
+- `workspaces.modulo` permanece como campo legado/primário. Não concede acesso por si só; o fallback do frontend só é aceite quando o módulo também consta dos módulos activos.
+- `workspace_module_onboarding` guarda apenas estado e etapa de onboarding por workspace+módulo. Os estados actualmente definidos são `not_started`, `in_progress` e `completed`.
+- A criação do workspace, activação do primeiro módulo, preferência individual e início do onboarding Works é feita pela RPC `create_workspace_with_module`.
+- A selecção de módulo usa `select_workspace_module`; a activação de novos módulos pelo fluxo comum está limitada a Works. A activação de outros módulos depende dos caminhos privilegiados próprios.
+- O onboarding Works é marcado como concluído por trigger após a criação da primeira obra. Isto não equivale a uma validação da organização, da identidade profissional ou de requisitos legais.
+- As páginas públicas `src/pages/Termos.tsx` e `src/pages/Privacidade.tsx` existem, mas a sua existência não constitui prova de aceitação ou de consentimento registado.
+
+### Lacunas confirmadas
+
+1. **Contexto profissional e organização:** o percurso normal não distingue profissional individual, trabalhador independente, empresa ou membro convidado.
+2. **Papel e autoridade:** não recolhe nem verifica a relação do utilizador com a organização. Os papéis técnicos de workspace não devem ser confundidos com qualificações profissionais ou poderes de representação.
+3. **Termos:** os Termos afirmam que a criação de conta implica aceitação, mas o registo não exige acção expressa nem guarda versão, actor e data/hora da aceitação. Existe uma divergência entre o texto jurídico e a experiência técnica.
+4. **Privacidade e consentimento:** não foi identificado no registo normal um fluxo separado para consentimentos opcionais. A informação de privacidade deve ser disponibilizada, sem criar um consentimento genérico para tratamentos necessários à prestação do serviço.
+5. **Requisitos granulares:** o modelo actual não representa requisitos por conta, workspace, membro, módulo ou operação, nem estados como declarado, em verificação, verificado, recusado ou não aplicável.
+6. **Progresso:** o estado actual é demasiado geral para mostrar requisitos aplicáveis e bloqueios proporcionais. O trigger Works apenas observa a criação da primeira obra.
+7. **Validação:** não existe no percurso auditado um mecanismo transversal que distinga dados declarados de dados verificados por uma fonte ou actor competente.
+
+### Regras para a evolução
+
+- Não pedir NIF, documentos de identificação, comprovativos empresariais ou prova de representação a todos os utilizadores por defeito.
+- Definir finalidade, necessidade, fundamento jurídico, acesso e conservação antes de recolher cada categoria de dados.
+- Distinguir aceitação contratual dos Termos, disponibilização da informação de privacidade, consentimentos opcionais e autorizações específicas.
+- Registar a versão exacta dos Termos aceite, actor e data/hora; preservar o histórico quando existam novas versões.
+- Não tratar a consulta da Política de Privacidade como consentimento.
+- Não apresentar informação declarada pelo utilizador como verificada.
+- Aplicar bloqueios apenas à operação, organização ou módulo que dependa do requisito pendente.
+- Reutilizar workspace, membership, módulos activos e configurações dos módulos existentes; não criar fontes de identidade ou directórios paralelos sem necessidade demonstrada.
+- Manter as verificações de autorização no servidor/base de dados, com RLS e validação de relações entre workspaces.
+- Não criar uma tabela genérica nem uma migração até estar aprovada a matriz de requisitos e auditadas as estruturas já existentes.
+
+### Próxima sequência aprovada para implementação
+
+1. Definir a matriz mínima de requisitos por tipo de utilizador, organização, papel, módulo e operação.
+2. Rever juridicamente a relação entre os Termos, o momento de contratação e o mecanismo de aceitação; alinhar a Política de Privacidade com as operações efectivas.
+3. Especificar o registo de aceitação dos Termos e, separadamente, os consentimentos opcionais e autorizações específicas.
+4. Definir o modelo de requisitos e histórico, incluindo âmbito, estado, actor, fonte/método de verificação, timestamps e validade quando aplicável.
+5. Preparar migração aditiva, RLS, RPCs e testes negativos por papel/workspace.
+6. Implementar a interface progressiva, retomável e responsiva.
+7. Actualizar o Manual de Utilizador e FAQs apenas depois de os fluxos estarem implementados e validados.
+
+### Limites desta auditoria
+
+A descrição acima resulta da leitura do código e das migrations versionadas em `main`, bem como da documentação de auditoria Core existente. Não constitui uma nova consulta ao catálogo da Supabase nem confirma por si só que o histórico remoto de migrations coincide integralmente com o repositório. Não foram aplicadas alterações à base de dados nesta auditoria.
+
+---
+
+## Registo histórico — arquitectura e implementação de 29-11-2026
+
+O conteúdo seguinte preserva o registo histórico da proposta e da implementação modular inicial. As afirmações de estado abaixo não devem ser interpretadas como descrição actual de `main` quando contrariem a secção superior.
 
 ## Princípios de arquitectura
 
@@ -30,7 +75,7 @@ Auditoria do código em `main` e leitura da base Supabase de produção.
 9. As permissões são verificadas no servidor/base de dados; nunca confiar em metadados editáveis pelo utilizador para conceder acesso.
 10. A migração é aditiva. Não apagar nem renomear `workspaces.modulo` nesta fase.
 
-## Modelo de dados proposto
+## Modelo de dados modular
 
 ### Manter
 
@@ -46,7 +91,7 @@ Auditoria do código em `main` e leitura da base Supabase de produção.
 - `workspace_module_onboarding`: estado de configuração por workspace e módulo (estado, etapa actual, conclusão e datas). Não guardar aqui dados operacionais.
 - Configurações específicas devem ficar em tabelas relacionais do módulo quando o domínio o exigir. Não introduzir um JSON genérico como substituto de um modelo de domínio.
 
-Não criar já uma tabela `profiles`: o código e a auditoria não demonstraram ainda campos de perfil que justifiquem duplicar dados de Auth. Criá-la apenas quando existir um requisito funcional concreto (por exemplo, nome de apresentação ou preferências pessoais persistentes).
+Não criar uma tabela `profiles` sem um requisito funcional concreto que justifique duplicar dados de Auth.
 
 ## Compatibilidade e migração
 
@@ -57,7 +102,7 @@ Não criar já uma tabela `profiles`: o código e a auditoria não demonstraram 
 5. Só remover a dependência antiga numa migração posterior, depois de pesquisa global no código, validação de dados e testes.
 6. Não criar projectos nem branches Supabase. Trabalhar na base de dados existente e entregar migrações versionadas no repositório.
 
-## Fluxo de acesso pretendido
+## Fluxo modular inicialmente pretendido
 
 1. O utilizador inicia o registo a partir do FKT ou de uma página de módulo.
 2. A aplicação preserva o destino pretendido e o módulo de origem através do fluxo de confirmação de email.
@@ -69,15 +114,15 @@ Não criar já uma tabela `profiles`: o código e a auditoria não demonstraram 
 8. Quando os requisitos mínimos estiverem cumpridos, entra no módulo. Pode regressar mais tarde a passos não obrigatórios.
 9. Num login posterior, retoma a etapa obrigatória pendente ou segue para o último módulo escolhido, desde que continue activado.
 
-## Requisitos específicos por módulo
+## Requisitos específicos por módulo — registo histórico
 
 Os passos exactos devem ser definidos com base nas tabelas e fluxos reais de cada módulo. Não presumir que todos exigem o mesmo tipo de organização nem criar formulários fictícios.
 
 - Works: identificar os dados mínimos exigidos para criar a primeira obra e associar o workspace.
-- Inspect: aproveitar a configuração já existente de organização, perfil (consultant/operator/hybrid), clientes e estabelecimentos; evitar duplicar esses registos no onboarding Core.
-- Lex, Vet e Dev: definir o onboarding quando os respectivos fluxos funcionais e modelos de dados estiverem prontos. Não apresentar funcionalidades em preparação como disponíveis.
+- Inspect: aproveitar a configuração existente de organização, perfil (consultant/operator/hybrid), clientes e estabelecimentos; evitar duplicar esses registos no onboarding Core.
+- Lex, Vet e Dev: a documentação original remetia a definição do onboarding para quando os fluxos funcionais e modelos de dados estivessem prontos. Dev foi entretanto retirado do catálogo activo e não deve ser apresentado como módulo disponível.
 
-## Critérios de aceitação
+## Critérios de aceitação da fundação modular
 
 - Registo novo, com e sem confirmação de email.
 - Registo iniciado a partir de uma página de módulo preserva o destino.
@@ -90,19 +135,9 @@ Os passos exactos devem ser definidos com base nas tabelas e fluxos reais de cad
 - Utilizadores e workspaces existentes continuam a funcionar durante a migração.
 - RLS, constraints e permissões são testadas para owner, admin, editor, viewer e utilizador sem associação.
 
-## Sequência de implementação
+## Estado de implementação — registo histórico de 29-11-2026
 
-1. Fechar este modelo e confirmar os fluxos/tabelas de onboarding por módulo.
-2. Criar migração aditiva com backfill e RLS.
-3. Implementar camada de leitura/escrita de módulos activados e preferências.
-4. Corrigir registo, callback de confirmação, login e redireccionamentos.
-5. Implementar onboarding Core e progresso retomável.
-6. Implementar onboarding específico com base nos modelos reais de cada módulo.
-7. Testar permissões e regressões; só então planear a remoção da dependência de `workspaces.modulo`.
-
-## Estado de implementação — 29-11-2026
-
-Já foram aplicadas na base Supabase existente as migrações aditivas para:
+O registo de 29-11 descreveu a aplicação de migrations aditivas para:
 
 - Criar `workspace_modules`, `user_workspace_preferences` e `workspace_module_onboarding`.
 - Migrar o módulo legado de cada workspace e inicializar preferências dos membros existentes.
@@ -110,11 +145,8 @@ Já foram aplicadas na base Supabase existente as migrações aditivas para:
 - Impedir, por trigger, a selecção de módulos inactivos.
 - Criar workspace, activar o primeiro módulo e iniciar onboarding numa operação transaccional.
 - Activar/seleccionar um módulo e actualizar a preferência individual numa operação transaccional, com RPCs SECURITY INVOKER e controlo de permissões por RLS.
-- Concluir automaticamente o onboarding do Works quando é criada a primeira obra; o trigger foi testado numa transacção revertida, sem deixar registos de teste.
-- Corrigir as permissões de inserção de identificadores explícitos em organizações e estabelecimentos Inspect, mantendo as políticas RLS de proprietário.
+- Concluir automaticamente o onboarding do Works quando é criada a primeira obra.
 
-O código da branch já lê módulos activos e preferências individuais, usa as novas operações RPC para criar workspace e seleccionar módulo, e preserva o destino pretendido durante login, registo e confirmação de email. Os tipos TypeScript foram regenerados a partir do projecto Supabase.
+O mesmo registo histórico indicava que o código da branch lia módulos activos e preferências individuais, usava as RPCs para criar workspace e seleccionar módulo, e preservava o destino durante login, registo e confirmação de email. Indicava também testes pgTAP e um limite de builds Vercel pendentes nessa data.
 
-**Limites ainda por fechar:** Works é o único módulo actualmente disponível para nova activação; o onboarding operacional ainda não é acompanhado até à criação do primeiro registo; o fluxo de confirmação de email e a allowlist de URLs ainda precisam de teste funcional; a coluna legada `workspaces.modulo` continua em uso por compatibilidade. O workflow CI de aplicação concluiu com sucesso (instalação limpa, build e testes). A bateria pgTAP identificou falta de privilégio de INSERT na coluna `id` de `inspect_establishments`; a migração aditiva `allow_inspect_establishment_id_insert` foi aplicada na base existente. Na execução seguinte, o teste de monitorização falhou porque o controlo referenciava o UUID do estabelecimento em vez do UUID da área. A fixture foi corrigida para criar a área com ID explícito e referenciar esse ID. A repetição da bateria SQL está pendente. O check Vercel falhou por limite de builds da conta, não por um erro de compilação identificado.
-
-Esta implementação está numa pull request Draft e não foi integrada em `main`.
+A afirmação histórica de que esta implementação estava numa pull request Draft e não integrada em `main` está ultrapassada: a auditoria de 04-12-2026 confirma que a fundação modular descrita está actualmente presente em `main`.
