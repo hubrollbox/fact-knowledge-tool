@@ -83,37 +83,29 @@ Esta especificação não aplica migrações, não altera dados remotos e não d
 
 ## 8. Modelo proposto para reconciliação entre medição e execução
 
-A reconciliação deve representar uma sobreposição física reconhecida entre **uma linha de medição aprovada** e **uma linha de execução confirmada**. Não deve ser um campo booleano no cabeçalho nem uma nota livre.
+A reconciliação representa uma sobreposição física reconhecida entre linhas de medição aprovada e execução confirmada. O modelo admite relações parciais muitos-para-muitos: uma linha pode ser reconciliada com várias linhas da outra fonte, desde que os limites acumulados sejam respeitados.
 
-### Registo de reconciliação
+### Estrutura lógica (ainda sem DDL)
 
-Proposta de tabela append-only `obras_medicao_execucao_reconciliacoes`, com:
-
-- `id`, `workspace_id`, `obra_id`;
-- `medicao_linha_id` e `execucao_linha_id`;
-- `quantidade_sobreposta` na unidade comum das duas linhas;
-- `estado`: `rascunho`, `submetida`, `aprovada`, `rejeitada`;
-- `justificacao` obrigatória;
-- `documento_versao_id` obrigatório como evidência;
-- `created_by`, `created_at`, `submetida_por`, `submetida_em`, `decidida_por`, `decidida_em`, `observacao_decisao`.
+- `obras_medicao_execucao_reconciliacoes`: facto imutável que liga `medicao_linha_id` a `execucao_linha_id`, regista a quantidade sobreposta, unidade comum, justificação, evidência, autor e data. Pode referenciar outra reconciliação quando for um ajuste correctivo.
+- `obras_medicao_execucao_reconciliacao_eventos`: histórico append-only de submissão, aprovação, rejeição e correcção, com actor, data, motivo e evidência. O estado efectivo resulta dos eventos válidos; não se altera nem apaga uma decisão anterior.
+- Correcções não editam nem anulam silenciosamente o registo original. São novos registos de ajuste ligados ao original, com quantidade assinada/delta, motivo e evidência, sujeitos a nova submissão e aprovação. O cálculo considera apenas o efeito líquido dos ajustes aprovados.
 
 ### Invariantes
 
-1. As duas linhas têm de pertencer à mesma obra e workspace.
-2. Ambas têm de estar em cabeçalhos finais: medição `aprovada` e execução `confirmada`.
-3. As linhas têm de representar a mesma unidade e a mesma identidade física de trabalho. Se pertencem a versões contratuais diferentes, a equivalência tem de ser demonstrada pela linhagem contratual transitiva; não basta comparar descrições.
-4. A quantidade sobreposta é positiva e não pode exceder a quantidade ainda não reconciliada de nenhuma das duas linhas.
-5. A soma de reconciliações aprovadas para uma linha não pode exceder a quantidade dessa linha. A validação tem de bloquear as linhas em ordem determinística para evitar sobreposição concorrente.
-6. Só uma pessoa com autoridade de decisão na obra pode aprovar/rejeitar; o autor não pode aprovar a própria reconciliação se o modelo de perfis da obra o impedir.
-7. Registos aprovados/rejeitados não são editados nem apagados. Correcções são novos registos de ajuste, ligados ao registo original, com motivo e evidência.
-8. O documento de evidência tem de pertencer à mesma obra/workspace e respeitar o acesso privado já usado pelo módulo.
-9. O acumulado reconciliado não é uma terceira fonte de quantidade: serve apenas para calcular a união das duas fontes sem dupla contagem. O total físico combinado é `medição + execução − sobreposição aprovada`.
-10. Na ausência de reconciliação aprovada suficiente, a consolidação contratual bloqueia; nunca presume sobreposição zero.
+1. As linhas pertencem à mesma obra e workspace; a medição tem `estado = 'aprovada'` e a execução `estado = 'confirmada'`.
+2. As linhas têm de representar a mesma identidade física de trabalho e a mesma unidade. Os campos reais existentes são `obras_medicoes_linhas.linha_orcamento_id` / `unidade_snapshot` e `obras_execucoes_linhas.linha_orcamento_id` / `unidade_snapshot`.
+3. Quando as linhas pertencem a versões contratuais diferentes, a identidade física tem de ser demonstrada pela linhagem transitiva de `obras_orcamento_linhas`; descrições iguais não provam equivalência.
+4. Cada reconciliação é parcial e positiva; não pode exceder a quantidade ainda disponível de nenhuma das duas linhas.
+5. A soma líquida das reconciliações aprovadas, incluindo ajustes aprovados, nunca pode exceder a quantidade original de qualquer linha. As linhas envolvidas são bloqueadas em ordem determinística antes da validação e gravação.
+6. A aprovação exige perfil com autoridade de decisão na obra e actor diferente de `created_by`. O autor não pode aprovar a própria reconciliação, mesmo que acumule outro perfil.
+7. Registos factuais e eventos são append-only. Correcções são novos ajustes ligados ao registo corrigido, com motivo e evidência; decisões históricas mantêm-se consultáveis.
+8. A evidência documental tem de pertencer à mesma obra/workspace e respeitar o acesso privado do módulo.
+9. A reconciliação não é uma terceira fonte de quantidade: o total físico combinado é `medição aprovada + execução confirmada − sobreposição líquida aprovada`.
+10. Sem reconciliação aprovada suficiente, quando existam ambas as fontes para o mesmo trabalho, a consolidação contratual bloqueia. Nunca se presume sobreposição zero.
 
-### Decisões funcionais antes de DDL
+### Critérios para DDL e testes
 
-- Confirmar se a aprovação deve exigir sempre um fiscal/aprovador distinto do autor, segundo os perfis configurados na obra.
-- Confirmar se uma reconciliação pode ser parcial entre várias linhas ou se o MVP exige correspondência um-para-um. A proposta permite várias relações parciais, com limites acumulados por linha.
-- Definir como são registados ajustes/correcções sem reescrever decisões históricas.
+Antes da migração, confirmar no esquema efectivo a chave de linhagem e as funções/perfis autorizados para decisão. Implementar RPCs transaccionais para criar, submeter e decidir; bloquear todas as linhas relacionadas em ordem determinística; validar workspace, estado dos cabeçalhos, unidade, linhagem e limites acumulados. Os testes devem cobrir reconciliação parcial many-to-many, concorrência, auto-aprovação, correcções, workspace cruzado, versões sucessivas e excesso de quantidade.
 
-Até estas decisões estarem fechadas, não criar a tabela nem permitir que a RPC aceite reconciliações.
+Esta especificação não aplica migrações nem altera a Supabase remota.
