@@ -198,18 +198,18 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1500000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
- $ SELECT set_config('test.over_limit',public.works_create_measurement_execution_reconciliation(
+ $$ SELECT set_config('test.over_limit',public.works_create_measurement_execution_reconciliation(
    'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
    'a5500000-0000-4000-8000-000000000002','a7500000-0000-4000-8000-000000000002',
    7,'Proposta acima da quantidade disponível','d3500000-0000-4000-8000-000000000001',NULL
- )::text,true) $,
+ )::text,true) $$,
  'A draft can be recorded before quantitative validation at submission'
 );
 SELECT throws_ok(
- $ SELECT public.works_submit_measurement_execution_reconciliation(
+ $$ SELECT public.works_submit_measurement_execution_reconciliation(
    'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
    current_setting('test.over_limit')::uuid
- ) $,
+ ) $$,
  '23514',NULL,'Submission blocks overlap above the execution line quantity'
 );
 
@@ -217,7 +217,7 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1500000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
- $ SELECT set_config('test.adjustment',public.works_create_measurement_execution_reconciliation(
+ $$ SELECT set_config('test.adjustment',public.works_create_measurement_execution_reconciliation(
    'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
    'a5500000-0000-4000-8000-000000000001','a7500000-0000-4000-8000-000000000001',
    -1,'Correcção de sobreposição após nova verificação','d3500000-0000-4000-8000-000000000001',
@@ -248,19 +248,19 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1500000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
- $ SELECT set_config('test.over_correction',public.works_create_measurement_execution_reconciliation(
+ $$ SELECT set_config('test.over_correction',public.works_create_measurement_execution_reconciliation(
    'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
    'a5500000-0000-4000-8000-000000000001','a7500000-0000-4000-8000-000000000001',
    -3,'Tentativa de correcção superior à sobreposição original','d3500000-0000-4000-8000-000000000001',
    current_setting('test.rec1')::uuid
- )::text,true) $,
+ )::text,true) $$,
  'A correction proposal can be recorded for review'
 );
 SELECT throws_ok(
- $ SELECT public.works_submit_measurement_execution_reconciliation(
+ $$ SELECT public.works_submit_measurement_execution_reconciliation(
    'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
    current_setting('test.over_correction')::uuid
- ) $,
+ ) $$,
  '23514',NULL,'Negative correction cannot exceed the remaining amount of its original overlap'
 );
 
