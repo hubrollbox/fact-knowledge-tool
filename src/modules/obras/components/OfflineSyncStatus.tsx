@@ -24,7 +24,7 @@ function display(value: unknown) {
 export function OfflineSyncStatus() {
   const queryClient = useQueryClient();
   const workspaceId = useObrasWorkspace();
-  const { operations, pendingCount, syncing, queueLoaded, storageError, sync, refresh, discard } = useWorksOfflineQueue(workspaceId);
+  const { operations, pendingCount, syncing, queueBusy, queueLoaded, storageError, sync, refresh, discard } = useWorksOfflineQueue(workspaceId);
   const [online, setOnline] = useState(navigator.onLine);
   const [selected, setSelected] = useState<WorksOfflineOperation | null>(null);
   const [resolving, setResolving] = useState(false);
@@ -81,7 +81,7 @@ export function OfflineSyncStatus() {
   };
 
   const discardPending = async () => {
-    if (discarding || syncing || pendingCount === 0) return;
+    if (discarding || queueBusy || pendingCount === 0) return;
 
     setDiscarding(true);
     setDiscardError(null);
@@ -138,11 +138,11 @@ export function OfflineSyncStatus() {
                 <GitCompareArrows className="mr-2 h-4 w-4" />Resolver conflito
               </Button>
             ))}
-            {pendingCount > 0 && !storageError && <Button type="button" size="sm" variant="outline" disabled={!online || syncing || conflicts.length > 0} onClick={() => void sync()}>
+            {pendingCount > 0 && !storageError && <Button type="button" size="sm" variant="outline" disabled={!online || queueBusy || conflicts.length > 0} onClick={() => void sync()}>
               <CloudUpload className="mr-2 h-4 w-4" />{syncing ? 'A sincronizar…' : 'Sincronizar agora'}
             </Button>}
             {pendingCount > 0 && !storageError && (!!failed || !online || conflicts.length > 0) && (
-              <Button type="button" size="sm" variant="destructive" disabled={discarding || syncing} onClick={() => void discardPending()}>
+              <Button type="button" size="sm" variant="destructive" disabled={discarding || queueBusy} onClick={() => void discardPending()}>
                 {discarding ? 'A descartar…' : 'Descartar pendentes'}
               </Button>
             )}
