@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT has_table('public', 'compliance_profiles', 'organisation profile table exists');
 SELECT has_table('public', 'compliance_treatments', 'treatment register table exists');
@@ -28,6 +28,11 @@ SELECT ok(
   NOT has_table_privilege('anon','public.compliance_treatments','SELECT')
   AND NOT has_table_privilege('anon','public.compliance_treatments','INSERT'),
   'Anonymous users have no treatment table privileges'
+);
+
+SELECT ok(
+  to_regprocedure('public.compliance_save_profile(uuid,text,text,text,text,text,text,text)') IS NOT NULL,
+  'Organisation profile save RPC exists'
 );
 
 SELECT ok(
