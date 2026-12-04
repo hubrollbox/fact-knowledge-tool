@@ -26,7 +26,7 @@ Uma única RPC transaccional deve:
 8. Actualizar `current_version_id` e `approved_version_id` do orçamento-base apenas no fim da operação, e registar eventos de auditoria.
 9. Fazer rollback integral perante qualquer falha.
 
-**Bloqueio por resolver:** `works_register_budget_variation` bloqueia actualmente primeiro o orçamento da variação e depois consulta o orçamento-base. A consolidação não pode usar uma ordem inversa sem rever o registo de variações, sob risco de deadlock. Uniformizar a ordem dos bloqueios antes de activar ambas as operações.
+**Ordem de bloqueios — resolvida na branch da PR #522:** a migração `20261204040000_works_variation_lock_order.sql` actualiza `works_register_budget_variation` para bloquear primeiro o orçamento-base (contrato) e só depois o orçamento da variação. A futura RPC de consolidação tem de respeitar exactamente a mesma ordem: orçamento-base → orçamento da variação → versão aprovada da variação. Não inverter esta sequência.
 
 ## 3. Construção da nova versão e linhagem
 
@@ -129,3 +129,28 @@ As decisões funcionais da secção 8 estão fechadas e a fundação de reconcil
 **Validação registada na PR #522 (04/12/2026):** CI passou; reconstrução local completa das migrações passou; teste concorrente passou; 111 ficheiros / 1713 testes pgTAP passaram. A PR recebeu também um deployment Preview Vercel com estado Ready. As tentativas anteriores bloqueadas por quota não representam falha de código.
 
 **Limites ainda em aberto:** a RPC `works_get_contract_line_reconciliation_summary` já calcula a reconciliação, mas a consolidação de variações contratuais ainda não consome esse resumo nem bloqueia reduções/eliminações com base nele. A migração não foi aplicada à Supabase remota. A PR #522 permanece em rascunho até concluir essa integração e os respectivos testes; não activar nem apresentar esta capacidade como concluída antes disso.
+
+
+## 10. Auditoria do esquema de variações e linhagem — 2026-12-04
+
+A leitura das migrações existentes confirmou os seguintes elementos concretos:
+
+- `obras_orcamento_variacao_linhas` já associa cada linha da variação a uma linha contratual-base e distingue redução parcial de eliminação integral. Existem unicidade por linha da variação e por par (variação, linha-base).
+- O trigger `private.validar_obras_orcamento_variacao_linha()` confirma o tipo de variação, a pertença das linhas às versões correctas, a correspondência das quantidades declaradas e a preservação de unidade, preço, desconto e IVA.
+- A tabela de mapeamento ainda não tem RPC pública de escrita para o fluxo normal; a consolidação terá de inserir os mapeamentos dentro da sua própria transacção privilegiada, sem abrir INSERT directo ao cliente.
+- `obras_orcamento_linhas_linhagem` exige relação entre versões consecutivas do mesmo orçamento e valida a relação declarada. A consolidação deve criar uma relação para cada linha quantitativa de origem, incluindo `eliminada`, e não pode deixar linhas sem classificação.
+- A aprovação actual de um orçamento de variação actualiza apenas `approved_version_id` do próprio orçamento de variação. Não altera o orçamento-base, o que confirma que a consolidação exige uma RPC distinta.
+- O trigger de mapeamento valida a coerência documental/comercial, mas não valida a quantidade física acumulada. Essa validação tem de ser executada pela RPC de consolidação, consumindo `works_get_contract_line_reconciliation_summary` sob os bloqueios transaccionais.
+
+### Condições adicionais para a RPC
+
+1. Rejeitar qualquer variação cuja versão não seja simultaneamente `aprovado` e igual ao `approved_version_id` do orçamento da variação.
+2. Revalidar que a versão-base indicada continua a ser o `approved_version_id` do orçamento-base, depois de obter o seu bloqueio.
+3. Impedir uma segunda consolidação da mesma variação através de uma marca persistente e protegida por unicidade, ou de um evento de consolidação com chave única por variação.
+4. Somar as reduções propostas por linha-base antes de criar a versão; validar o total líquido contra a quantidade física validada da linha, nunca contra medições ou execuções isoladamente quando ambas existam.
+5. Para eliminação integral, exigir quantidade física validada igual a zero. Para redução parcial, exigir quantidade contratual após redução igual ou superior à quantidade física validada.
+6. Copiar linhas e custos dependentes de forma consistente; não copiar como linha contratual negativa a linha documental da variação a menos.
+7. Criar a nova versão, linhas, linhagem, evento e marca de consolidação na mesma transacção. Actualizar `current_version_id` e `approved_version_id` do orçamento-base apenas no fim.
+8. Testar duas consolidações concorrentes, duas variações concorrentes sobre a mesma versão-base, repetição idempotente, redução agregada de várias linhas, unidade divergente, fontes físicas sem linhagem e pares de reconciliação pendentes.
+
+**Estado:** a ordem de bloqueios e os modelos de mapeamento/linhagem estão identificados e parcialmente implementados na branch. A RPC de consolidação e a sua suite de testes continuam por implementar e validar. Nenhuma alteração foi aplicada à Supabase remota.
