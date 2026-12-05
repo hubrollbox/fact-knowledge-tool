@@ -50,7 +50,7 @@ SELECT throws_ok($test$
 $test$, '23514', 'Esta dependência criaria um ciclo no planeamento', 'rejects circular dependency');
 
 SELECT ok(
-  (SELECT titulo = 'Dependente'
+  (SELECT titulo = 'Predecessora'
    FROM public.obras_actividades
    WHERE id = 'd5500000-0000-4000-8000-000000000001')
   AND
