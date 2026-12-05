@@ -192,7 +192,7 @@ Deno.serve(async (req: Request) => {
     }
     return response({ id: evidenceId });
   } catch (error) {
-    console.error("upload-inspect-record-evidence failed", error);
+    console.error("inspect_evidence_upload_failed");
     return response({ error: "Não foi possível anexar a evidência." }, 500);
   }
 });
