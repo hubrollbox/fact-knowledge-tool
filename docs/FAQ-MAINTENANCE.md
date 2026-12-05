@@ -301,3 +301,41 @@ A leitura integral das FAQ públicas Core (33), Works (43) e dos conteúdos púb
 
 **Limite da revisão:** a comparação de conteúdo e de código não substitui ensaios autenticados em produção. Nenhuma data `reviewed_at` foi alterada e nenhum registo de FAQ foi modificado nesta etapa.
 
+
+
+## Reorganização da experiência pública de Ajuda — 05/12/2026
+
+### Decisão editorial e de produto
+
+A Base de Conhecimento deve funcionar como uma ferramenta de resposta, não como um catálogo integral de artigos. O conteúdo público pode explicar de forma completa o âmbito, os requisitos, os procedimentos confirmados, as limitações e o estado de cada módulo. A publicação de informação descritiva ou operacional não significa, por si só, que o módulo esteja aberto à activação ou disponível comercialmente.
+
+A regra anterior de manter instruções públicas em rascunho até validação autenticada deixa de ser uma regra editorial geral. Mantém-se, porém, a obrigação de não inventar passos nem apresentar como funcional uma operação que o código/estado do produto não confirme. Quando um percurso ainda não foi validado na aplicação publicada, a resposta deve distinguir claramente o que está implementado no produto do que ainda não está disponível ou confirmado em produção.
+
+### Nova experiência da Base de Conhecimento
+
+- Pesquisa como ponto de entrada principal; não apresentar todas as FAQ por defeito.
+- Filtro compacto por módulo, em vez de cartões extensos para todos os módulos.
+- Resultados apenas depois de pesquisa ou selecção de módulo.
+- Categorias como filtro secundário dos resultados, sem duplicar a navegação.
+- Guia completo do utilizador recolhido numa secção secundária, para não competir com a pesquisa.
+- Manter o contacto com o suporte como acção distinta da consulta de conhecimento.
+- Excluir Dev da experiência pública e preservar o histórico legado.
+
+### Alteração de código
+
+Commit `7bc7aa8429f882355f75268d8c2374d31ea8e3da` actualiza `src/pages/BaseConhecimento.tsx` na `main`:
+- substitui os cartões de módulos por um selector compacto;
+- recolhe o manual completo numa secção expansível;
+- não apresenta resultados até existir pesquisa ou filtro por módulo;
+- mantém pesquisa por pergunta, resposta, categoria e nome do módulo, bem como os filtros de categoria e as respostas expansíveis.
+
+### Revisão editorial a executar
+
+- Consolidar perguntas semanticamente repetidas e criar uma resposta canónica por assunto.
+- Completar FAQ por módulo para utilizadores e interessados, incluindo âmbito, público-alvo, dados tratados, requisitos, permissões, procedimentos, limitações, estado de disponibilidade e condições de acesso, quando aplicável.
+- Separar claramente funcionalidades disponíveis, em piloto, em preparação e não disponíveis.
+- Não publicar instruções fictícias nem converter funcionalidades previstas em promessas de produto.
+- Rever o conteúdo público de todos os módulos, incluindo Perito, Inspect, Lex, Vet e Compliance; manter Dev fora da publicação.
+- Validar a nova experiência em desktop e telemóvel e confirmar CI/Database Tests do commit.
+
+A alteração de interface não modifica a tabela de FAQ, os estados de publicação, as permissões nem o ledger de migrações Supabase. A divergência Works da PR #542 continua pendente de reconciliação e aplicação versionada.
