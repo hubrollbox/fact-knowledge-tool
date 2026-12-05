@@ -48,6 +48,7 @@ O FKT não é um ERP universal, não substitui sistemas especializados por defin
 ## Documentação
 
 - [Visão do produto e modelo funcional](docs/Visao.md)
+- [Modelo comercial — Solo, Pro e Enterprise](docs/product/FKT-MODELO-COMERCIAL.md)
 - [Manual de utilizador](docs/support/FKT-GUIA-DO-UTILIZADOR.md)
 - [Base de Conhecimento e regras editoriais](docs/FAQ-MAINTENANCE.md)
 - [Definição do FKT Perito](docs/product/FKT-PERITO-PRODUCT-BRIEF.md)
