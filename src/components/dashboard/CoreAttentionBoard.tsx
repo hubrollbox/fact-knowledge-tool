@@ -89,48 +89,39 @@ export function CoreAttentionBoard() {
       const { data: organisation, error: organisationError } = await db.from('inspect_organisations')
         .select('id').eq('workspace_id', workspace!.id).maybeSingle();
       if (organisationError) throw organisationError;
-      if (!organisation) return { membershipCount: 0, tasks: [], nonconformities: [] };
+      if (!organisation) return { tasks: [], nonconformities: [] };
 
-      const now = new Date().toISOString();
-      const { data: memberships, error: membershipError } = await db.from('inspect_establishment_memberships')
-        .select('establishment_id,role')
-        .eq('inspect_organisation_id', organisation.id)
-        .eq('user_id', user!.id)
-        .lte('valid_from', now)
-        .or(`valid_until.is.null,valid_until.gt.${now}`);
-      if (membershipError) throw membershipError;
-      const allowedMemberships = memberships ?? [];
-      const establishmentIds = [...new Set(allowedMemberships.map((row: any) => row.establishment_id).filter(Boolean))];
-      if (!establishmentIds.length) return { membershipCount: 0, tasks: [], nonconformities: [] };
-
-      const [{ data: establishments, error: establishmentsError }, { data: tasks, error: tasksError }] = await Promise.all([
-        db.from('inspect_establishments').select('id,display_name').in('id', establishmentIds),
+      // Query each source directly. RLS decides which task/NC rows the current
+      // role may read; the dashboard must not infer staff access by selecting
+      // membership rows, which are intentionally not visible to staff roles.
+      const [
+        { data: establishments, error: establishmentsError },
+        { data: tasks, error: tasksError },
+        { data: nonconformities, error: nonconformitiesError },
+      ] = await Promise.all([
+        db.from('inspect_establishments').select('id,display_name')
+          .eq('inspect_organisation_id', organisation.id),
         db.from('inspect_monitoring_tasks').select('id,establishment_id,scheduled_for,status')
-          .in('establishment_id', establishmentIds)
+          .eq('inspect_organisation_id', organisation.id)
           .in('status', ['pending', 'missed'])
           .order('scheduled_for', { ascending: true }).limit(50),
+        db.from('inspect_nonconformities')
+          .select('id,establishment_id,title,severity_code,status,due_at,inspect_establishments(display_name)')
+          .eq('inspect_organisation_id', organisation.id)
+          .not('status', 'in', '("closed","cancelled")')
+          .order('due_at', { ascending: true, nullsFirst: false }).limit(50),
       ]);
       if (establishmentsError) throw establishmentsError;
       if (tasksError) throw tasksError;
+      if (nonconformitiesError) throw nonconformitiesError;
 
-      const canReviewNonconformities = allowedMemberships.some((row: any) =>
-        row.role === 'manager' || row.role === 'haccp_responsible'
-      );
-      let nonconformities: any[] = [];
-      if (canReviewNonconformities) {
-        const { data, error } = await db.from('inspect_nonconformities')
-          .select('id,establishment_id,reference_code,title,severity_code,status,due_at,inspect_establishments(display_name)')
-          .eq('inspect_organisation_id', organisation.id)
-          .not('status', 'in', '("closed","cancelled")')
-          .order('due_at', { ascending: true, nullsFirst: false }).limit(50);
-        if (error) throw error;
-        nonconformities = data ?? [];
-      }
       const establishmentNames = new Map((establishments ?? []).map((row: any) => [row.id, row.display_name]));
       return {
-        membershipCount: establishmentIds.length,
-        tasks: (tasks ?? []).map((row: any) => ({ ...row, establishmentName: establishmentNames.get(row.establishment_id) ?? 'Estabelecimento' })),
-        nonconformities,
+        tasks: (tasks ?? []).map((row: any) => ({
+          ...row,
+          establishmentName: establishmentNames.get(row.establishment_id) ?? 'Estabelecimento',
+        })),
+        nonconformities: nonconformities ?? [],
       };
     },
   });
@@ -203,11 +194,9 @@ export function CoreAttentionBoard() {
               <Badge variant="secondary">{entry.query.isLoading ? '…' : entry.query.isError ? 'Erro' : entry.items.length}</Badge>
             </div>
             <ModuleState title={entry.title} loading={entry.query.isLoading} error={entry.query.isError}
-              empty={entry.slug === 'inspect' ? !!(entry.query.data as any)?.membershipCount && entry.items.length === 0 : entry.items.length === 0}>
-              {entry.slug === 'inspect' && !entry.query.isLoading && !entry.query.isError && !(entry.query.data as any)?.membershipCount ? (
-                <p className="text-sm text-muted-foreground">Sem acesso a estabelecimentos Inspect neste workspace.</p>
-              ) : entry.items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Sem pendências acessíveis nesta área.</p>
+              empty={entry.items.length === 0}>
+              {entry.items.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{entry.slug === 'inspect' ? 'Sem pendências acessíveis com as permissões actuais.' : 'Sem pendências acessíveis nesta área.'}</p>
               ) : entry.items.map((item) => {
                 const state = urgency(item.dueDate, today);
                 return (
