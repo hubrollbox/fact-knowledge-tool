@@ -297,3 +297,17 @@ Esta secção regista apenas os termos e informações públicas consultados e o
 - [ ] Avaliação jurídica final dos papéis, transferências e medidas suplementares concluída.
 
 Não publicar esta minuta nem apresentar esta secção como certificação de conformidade. A política pública não deve afirmar que todos os dados permanecem na região eu-west-1 ou que a Vercel está coberta por DPA enquanto estas pendências não forem resolvidas.
+
+
+### 9.5 Restrição de utilização do plano Hobby
+
+A documentação oficial e os Termos da Vercel estabelecem que o plano Hobby só pode ser usado para fins pessoais ou não comerciais. As Fair Use Guidelines dizem que a utilização comercial da plataforma exige Pro ou Enterprise e definem utilização comercial em função do propósito de ganho financeiro associado ao projecto.
+
+O FKT é desenvolvido e explorado como plataforma empresarial pela Obtainssuccess, Lda., com intenção de disponibilização a clientes e futura exploração comercial. Esta finalidade é incompatível, em princípio, com a restrição de utilização pessoal/não comercial do Hobby. A qualificação final depende dos factos de utilização e dos termos aplicáveis, mas a conta actual não deve ser tratada como uma base de alojamento aprovada para o FKT comercial.
+
+**Consequência:** além da questão do DPA, existe um risco contratual autónomo de utilização do plano Hobby fora do âmbito permitido. Antes de continuar a disponibilizar o FKT como produto/piloto empresarial, é necessário escolher um alojamento cujo plano permita uso comercial e que disponibilize condições de tratamento de dados adequadas. Não foi feita alteração de plano nem migração.
+
+Fonte oficial:
+- Termos Vercel, secção 4 (Hobby Plan): https://vercel.com/legal/terms
+- Fair Use Guidelines — Commercial usage: https://vercel.com/docs/limits/fair-use-guidelines
+- Hobby Plan: https://vercel.com/docs/plans/hobby
