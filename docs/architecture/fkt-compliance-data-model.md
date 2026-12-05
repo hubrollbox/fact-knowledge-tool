@@ -195,7 +195,7 @@ O texto oficial do artigo 30.º do RGPD identifica os elementos do registo de ac
 - **Aprovado:** catálogo normativo global separado da revisão jurídica profissional.
 - **F1 por fechar:** campos físicos mínimos do perfil e dos tratamentos, contrato concreto de ficheiros, exportação inicial e implementação/revogação da capacidade de avaliador.
 
-**Estado:** arquitectura F0 aprovada; ainda não existe DDL de domínio, interface operacional, catálogo normativo validado, testes de domínio ou autorização de activação. A migração de suporte FAQ/tickets não constitui implementação do módulo.
+**Estado actualizado em 05/12/2026:** a arquitectura F0 está aprovada. A `main` contém uma migração candidata F1 para perfil organizacional e registo de actividades de tratamento, testes pgTAP correspondentes e uma interface React para esses dois fluxos, incluindo histórico de revisões e exportação CSV. A migração está identificada como local/CI e não foi confirmada como aplicada à Supabase remota. A interface depende dessa migração. Não estão demonstrados catálogo normativo validado, requisitos/controlos/avaliações/acções operacionais, evidências/Storage F1b, nem validação integrada de segurança. Não existe autorização de activação ou de piloto com dados reais. A migração de suporte FAQ/tickets, por si só, não constitui implementação do módulo.
 
 
 ## 11. ERD conceptual e contrato de relações — F0 aprovado para detalhamento F1
