@@ -182,3 +182,36 @@ Esta leitura confirma que:
 **Errata à secção 8:** o seu retrato das constraints Core/Perito e da última versão remota antecede as aplicações documentadas nas secções 9–11. Para o estado actual, prevalecem as verificações posteriores: as constraints `workspaces_modulo_check` e `workspace_modules_slug_check` já aceitam `core` e `perito`; a última versão remota é `20261205084958`. As restantes conclusões da secção 8 sobre ausência de objectos e diferenças funcionais só devem ser consideradas actuais quando não contraditas pelas secções posteriores e por nova consulta ao catálogo.
 
 **Decisão mantém-se:** o ledger global não está reconciliado. A presença das três migrações aplicadas com versões remotas diferentes dos prefixos locais não autoriza inferir equivalência para outras migrações. Não aplicar as migrações #543/#546 nem executar reparações do histórico por aproximação de nomes.
+
+
+## 13. Recontagem independente do inventário — 05-12-2026
+
+Foi repetida a comparação entre a listagem integral de `supabase/migrations` na `main` e a listagem directa do histórico remoto da única Supabase. Esta verificação é read-only.
+
+| Inventário | Resultado |
+|---|---:|
+| Ficheiros locais `.sql` | 263 |
+| Registos devolvidos pelo histórico remoto | 238 |
+| Nomes lógicos remotos não vazios e distintos | 216 |
+| Nomes lógicos locais distintos | 261 |
+| Nomes lógicos locais sem correspondência exacta remota | 50 |
+| Nomes lógicos remotos sem ficheiro local com o mesmo nome | 5 |
+| Registos remotos sem nome lógico | 17 |
+| Última versão remota | `20261205084958` — `correct_core_activation_faq_availability` |
+
+A contagem remota de **238** corrige a contagem de **235** registada na secção 12. A versão mais recente permanece `20261205084958`; a diferença de contagem não corresponde a três migrações posteriores à última versão. É uma divergência de inventário entre leituras/listagens anteriores e a listagem integral actual. Para efeitos desta reconciliação, prevalece a listagem integral actual de 238 registos.
+
+Os 17 registos remotos sem nome lógico e os 21 ficheiros locais cujo nome lógico é um UUID exigem correlação por versão/conteúdo; não se presume correspondência apenas por quantidade. Os 50 nomes locais sem correspondência exacta incluem migrações já identificadas como não aplicadas, nomes locais que divergem dos nomes lógicos remotos e casos históricos que ainda precisam de correlação. **Não são 50 migrações automaticamente aprovadas para aplicação.**
+
+Os cinco nomes lógicos remotos sem ficheiro local com o mesmo nome são:
+- `works_budget_create_rpc`
+- `works_budget_version_edit_rpc`
+- `works_budget_materiality_classification`
+- `works_budget_import_confirm_rpc`
+- `works_budget_approval_notifications`
+
+Estes cinco casos precisam de recuperar a origem SQL a partir do histórico Git/artefactos autorizados ou comparar as definições efectivas no catálogo. Não criar ficheiros SQL a partir dos nomes nem executar reparações do histórico por aproximação.
+
+### Decisão
+
+O ledger permanece **não reconciliado**. Esta recontagem corrige os números, mas não prova equivalência funcional. Próximo trabalho seguro: construir a matriz de correspondência por versão e objectos (funções, tabelas, constraints, triggers, policies e grants), começando pelos cinco nomes remotos sem ficheiro e pelos 17 registos sem nome. Não executar `migration repair`, `db push`, `apply_migration` ou DDL remoto sem revisão e autorização específica.
