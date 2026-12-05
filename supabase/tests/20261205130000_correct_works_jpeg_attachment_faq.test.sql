@@ -7,8 +7,8 @@ SELECT plan(2);
 SELECT ok(
   (SELECT is_published
    FROM public.fkt_support_faq
-   WHERE id = '62198ca5-20b7-4db7-a658-41a0364a0bfb'
-     AND module = 'works'),
+   WHERE module = 'works'
+     AND question = 'Como anexo um ficheiro a uma ação?'),
   'Works attachment FAQ remains public'
 );
 
@@ -17,8 +17,8 @@ SELECT ok(
        AND answer ILIKE '%25 MB%'
        AND answer ILIKE '%permissão de escrita%'
    FROM public.fkt_support_faq
-   WHERE id = '62198ca5-20b7-4db7-a658-41a0364a0bfb'
-     AND module = 'works'),
+   WHERE module = 'works'
+     AND question = 'Como anexo um ficheiro a uma ação?'),
   'public FAQ matches accepted attachment formats, size and permission'
 );
 
