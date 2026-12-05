@@ -271,7 +271,7 @@ export default function GlobalAdminConsole() {
                 <Input id="admin-module-note" maxLength={500} value={activationNote} onChange={e => setActivationNote(e.target.value)} placeholder="Demonstração, piloto ou teste" />
               </div>
             </div>
-            {moduleWorkspaces.isLoading ? <p className="text-sm text-muted-foreground">A carregar workspaces…</p> : moduleWorkspaces.error ? <p className="text-sm text-destructive">Não foi possível carregar os workspaces.</p> : (moduleWorkspaces.data ?? []).length === 0 ? null : (
+            {moduleWorkspaces.isLoading ? <p className="text-sm text-muted-foreground">A carregar workspaces…</p> : moduleWorkspaces.error ? <p className="text-sm text-destructive">Não foi possível carregar os workspaces.</p> : (moduleWorkspaces.data ?? []).length === 0 ? (\n              <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">Não existem workspaces disponíveis para este módulo. Confirme que já foi criado um workspace e que a consulta administrativa devolve resultados. Não foi feita qualquer activação.</p>\n            ) : (
               <div className="divide-y rounded-md border">
                 {moduleWorkspaces.data?.map(workspace => (
                   <div key={workspace.workspace_id} className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between">
