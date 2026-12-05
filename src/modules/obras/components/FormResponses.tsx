@@ -147,8 +147,8 @@ export function FormResponses({ obraId, visitaId, occurrenceId, canWrite }: { ob
       </CardHeader>
       <CardContent className="space-y-4">
         {templatesQuery.isLoading || responsesQuery.isLoading ? <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /> : null}
-        {templatesQuery.isError || responsesQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os formulários desta visita.</p> : null}
-        {!templatesQuery.isLoading && !templatesQuery.data?.length && !responsesQuery.data?.length && <p className="text-sm text-muted-foreground">Não existem modelos activos disponíveis para esta visita.</p>}
+        {templatesQuery.isError || responsesQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os formulários desta {occurrenceId ? 'ocorrência' : 'visita'}.</p> : null}
+        {!templatesQuery.isLoading && !templatesQuery.data?.length && !responsesQuery.data?.length && <p className="text-sm text-muted-foreground">Não existem modelos activos disponíveis para esta {occurrenceId ? 'ocorrência' : 'visita'}.</p>}
         {responsesQuery.data?.map((response) => {
           const values = drafts[response.id] ?? response.respostas ?? {};
           const locked = response.estado === 'concluido' || !canWrite;
@@ -176,7 +176,7 @@ export function FormResponses({ obraId, visitaId, occurrenceId, canWrite }: { ob
                             const selected = Array.isArray(value) ? value as string[] : [];
                             return <label key={option.id} className="flex items-center gap-2 text-sm"><Checkbox checked={selected.includes(option.id)} disabled={locked} onCheckedChange={(checked) => setValue(response.id, field.id, checked ? [...selected, option.id] : selected.filter((id) => id !== option.id))} />{option.label}</label>;
                           })}
-                          {!optionsFor(field.type).length && <p className="text-xs text-muted-foreground">Não existem {field.type === 'photo' ? 'fotografias' : 'documentos'} associados a esta visita.</p>}
+                          {!optionsFor(field.type).length && <p className="text-xs text-muted-foreground">Não existem {field.type === 'photo' ? 'fotografias' : 'documentos'} associados a esta {occurrenceId ? 'ocorrência' : 'visita'}.</p>}
                         </div>}
                       </div>
                     );
