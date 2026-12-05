@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { CURRENT_TERMS_VERSION } from '@/constants/terms';
 
 const routeState = vi.hoisted(() => ({
   user: { id: 'demo-user' } as { id: string } | null,
@@ -30,7 +32,12 @@ function LocationProbe() {
 }
 
 function renderInspectRoute(initialEntry = '/inspect?tab=haccp#plan') {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  if (routeState.user) {
+    queryClient.setQueryData(['terms-acceptance', routeState.user.id, CURRENT_TERMS_VERSION], true);
+  }
   return render(
+    <QueryClientProvider client={queryClient}>
     <MemoryRouter initialEntries={[initialEntry]}>
       <Routes>
         <Route
@@ -39,7 +46,8 @@ function renderInspectRoute(initialEntry = '/inspect?tab=haccp#plan') {
         />
         <Route path="*" element={<LocationProbe />} />
       </Routes>
-    </MemoryRouter>,
+    </MemoryRouter>
+    </QueryClientProvider>,
   );
 }
 
