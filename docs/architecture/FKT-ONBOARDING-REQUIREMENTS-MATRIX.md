@@ -1,13 +1,14 @@
-> **DECISÃO FUNCIONAL VIGENTE — 04-12-2026 (prevalece sobre análises históricas abaixo)**
+> **DECISÃO FUNCIONAL VIGENTE — 05-12-2026 (prevalece sobre análises históricas abaixo)**
 >
-> - Registo individual e confirmação de email; sem aprovação administrativa da conta.
-> - FKT Core básico gratuito, sem pagamento e sem aprovação.
+> - O registo individual é **público e aberto**, sem convite prévio obrigatório; a confirmação de email segue a configuração de Supabase Auth.
+> - O FKT Core básico é gratuito, sem pagamento.
+> - A criação de conta não equivale à activação de qualquer módulo pago ou à abertura de módulos limitados, em piloto ou indisponíveis.
 > - Módulos pagos: subscrição implica pagamento; activação normal automática após confirmação do pagamento e validação das condições aplicáveis.
 > - Administrador Global gere a plataforma e pode activar módulos manualmente em backoffice para demos, pilotos e testes. Registar actor, motivo e data.
-> - Não criar fila de aprovação manual para contas ou para subscrições normais. A activação manual excepcional não equivale a pagamento.
+> - Não criar fila de aprovação administrativa global para contas nem aprovação manual para subscrições normais. A activação manual excepcional não equivale a pagamento.
 > - Permissões e requisitos específicos continuam a ser verificados no servidor, apenas no âmbito do módulo/operação relevante. Nunca aplicar um bloqueio global que retire o acesso ao Core.
 >
-> As secções históricas que analisam «aprovação global de conta», gates para contas pendentes/rejeitadas ou bloqueios generalizados (incluindo secções 13 a 18) ficam **obsoletas e não constituem requisitos de implementação**. Preservam-se apenas os achados técnicos independentes sobre permissões, RLS, Storage e funções privilegiadas, desde que não dependam da aprovação global revogada.
+> As secções históricas que analisam «aprovação global de conta», gates para contas pendentes/rejeitadas ou bloqueios generalizados ficam **obsoletas e não constituem requisitos de implementação**. Preservam-se apenas os achados técnicos independentes sobre permissões, RLS, Storage e funções privilegiadas, desde que não dependam da aprovação global revogada.
 
 ---
 
