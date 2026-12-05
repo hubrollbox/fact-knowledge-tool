@@ -7,6 +7,7 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
 import type { Tables } from '@/integrations/supabase/types';
@@ -45,6 +46,17 @@ export default function PedidosPiloto() {
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['pilot-access-requests'] }); toast.success('Estado actualizado'); },
     onError: (e: Error) => toast.error(e.message || 'Não foi possível actualizar.'),
+  });
+
+  const registarContacto = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('pilot_access_requests')
+        .update({ last_contact_at: new Date().toISOString(), status: 'contacted' })
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['pilot-access-requests'] }); toast.success('Contacto registado; prazo de revisão actualizado.'); },
+    onError: (e: Error) => toast.error(e.message || 'Não foi possível registar o contacto.'),
   });
 
   const lista = useMemo(() => {
@@ -92,12 +104,20 @@ export default function PedidosPiloto() {
                   </div>
                   <a href={`mailto:${p.email}`} className="text-sm underline break-all">{p.email}</a>
                   <p className="text-sm text-muted-foreground">{p.role_company}</p>
-                  <p className="text-xs text-muted-foreground">{new Date(p.created_at).toLocaleString('pt-PT')}</p>
+                  <p className="text-xs text-muted-foreground">Pedido recebido: {new Date(p.created_at).toLocaleString('pt-PT')}</p>
+                  <p className="text-xs text-muted-foreground">Último contacto: {new Date(p.last_contact_at).toLocaleString('pt-PT')}</p>
+                  <p className="text-xs text-muted-foreground">Revisão de conservação: {new Date(p.retention_due_at).toLocaleDateString('pt-PT')}</p>
+                  {new Date(p.retention_due_at).getTime() <= Date.now() && <Badge variant="destructive">Revisão pendente</Badge>}
                 </div>
-                <Select value={p.status} onValueChange={status => mudarEstado.mutate({ id: p.id, status })}>
+                <div className="flex flex-col gap-2 sm:items-end">
+                  <Select value={p.status} onValueChange={status => mudarEstado.mutate({ id: p.id, status })}>
                   <SelectTrigger className="sm:w-40"><SelectValue /></SelectTrigger>
                   <SelectContent>{Object.entries(ESTADOS).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent>
-                </Select>
+                  </Select>
+                  <Button size="sm" variant="outline" onClick={() => registarContacto.mutate(p.id)} disabled={registarContacto.isPending}>
+                    Registar contacto
+                  </Button>
+                </div>
               </CardContent></Card>
             ))}
           </div>
