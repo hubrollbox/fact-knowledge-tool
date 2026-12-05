@@ -198,7 +198,7 @@ export function CoreAttentionBoard() {
               <Badge variant="secondary">{entry.query.isLoading ? '…' : entry.query.isError ? 'Erro' : entry.items.length}</Badge>
             </div>
             <ModuleState title={entry.title} loading={entry.query.isLoading} error={entry.query.isError}
-              empty={entry.slug === 'inspect' ? entry.items.length === 0 : entry.items.length === 0}>
+              empty={entry.slug === 'inspect' ? !!entry.query.data?.membershipCount && entry.items.length === 0 : entry.items.length === 0}>
               {entry.slug === 'inspect' && !entry.query.isLoading && !entry.query.isError && !entry.query.data?.membershipCount ? (
                 <p className="text-sm text-muted-foreground">Sem acesso a estabelecimentos Inspect neste workspace.</p>
               ) : entry.items.length === 0 ? (
