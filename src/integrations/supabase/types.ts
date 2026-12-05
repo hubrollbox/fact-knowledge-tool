@@ -11063,9 +11063,11 @@ export type Database = {
           created_at: string
           email: string
           id: string
+          last_contact_at: string
           name: string
           privacy_consent: boolean
           privacy_consent_at: string
+          retention_due_at: string
           role_company: string
           status: string
           works_count: number | null
@@ -11075,9 +11077,11 @@ export type Database = {
           created_at?: string
           email: string
           id?: string
+          last_contact_at?: string
           name: string
           privacy_consent?: boolean
           privacy_consent_at?: string
+          retention_due_at?: string
           role_company: string
           status?: string
           works_count?: number | null
@@ -11086,9 +11090,11 @@ export type Database = {
           created_at?: string
           email?: string
           id?: string
+          last_contact_at?: string
           name?: string
           privacy_consent?: boolean
           privacy_consent_at?: string
+          retention_due_at?: string
           role_company?: string
           status?: string
           works_count?: number | null
