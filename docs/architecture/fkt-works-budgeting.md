@@ -2,7 +2,7 @@
 
 ## Estado
 
-**Planeado; ainda não disponível como funcionalidade de produção.** Este documento fixa o âmbito aprovado para orientar issues, desenho técnico e validação. Não constitui prova de implementação.
+**Implementação parcial integrada na `main`; não confirmada como funcionalidade operacional em produção.** Existem componentes de interface para criação/gestão de orçamentos, importação e relatórios PDF A4, bem como migrações e testes para criação, aprovação, versionamento, importação e alterações. O modelo de dados documenta que as migrações desta funcionalidade ainda não foram aplicadas à BD remota. A cobertura de medições e controlo de execução não está demonstrada como fluxo completo de interface. Este documento define o âmbito funcional; não constitui prova de disponibilidade em produção. Consultar também `fkt-works-budgeting-data-model.md` e `fkt-works-budgeting-schema-audit.md`.
 
 ## Objectivo
 
