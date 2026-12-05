@@ -48,7 +48,7 @@ export default function Termos() {
 
           <h2 className="text-lg font-semibold">7. Propriedade intelectual da plataforma</h2>
           <p>Salvo indicação em contrário, os elementos da plataforma — incluindo software, código, estrutura, identidade visual, textos, marcas e elementos gráficos — estão protegidos por direitos de propriedade intelectual e pertencem ao respetivo titular ou são utilizados com autorização.</p>
-          <p>Enquanto cumprir estes termos e as condições do plano aplicável, o utilizador dispõe de uma autorização de utilização limitada, não exclusiva, não transmissível e não sublicenciável, durante o período em que o acesso lhe for concedido. Não é permitido copiar, modificar, distribuir, comercializar, descompilar ou tentar obter o código-fonte da plataforma, excepto nos casos em que a lei não permita essa restrição ou exista autorização escrita do titular.</p>
+          <p>Enquanto cumprir estes termos e as permissões concedidas para a sua conta, o utilizador dispõe de uma autorização de utilização limitada, não exclusiva, não transmissível e não sublicenciável, durante o período em que o acesso lhe for concedido. Não é permitido copiar, modificar, distribuir, comercializar, descompilar ou tentar obter o código-fonte da plataforma, excepto nos casos em que a lei não permita essa restrição ou exista autorização escrita do titular.</p>
 
           <h2 className="text-lg font-semibold">8. Funcionamento, alterações e disponibilidade</h2>
           <p>O FKT pode ser atualizado, corrigido ou alterado para melhorar a segurança, corrigir erros, adaptar funcionalidades ou desenvolver os módulos. A organização e as funcionalidades podem variar consoante o módulo, as permissões concedidas e a fase de desenvolvimento.</p>
