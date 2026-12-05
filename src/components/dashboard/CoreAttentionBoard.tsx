@@ -31,7 +31,8 @@ function dateLabel(value: string) {
   return new Date(value + 'T12:00:00').toLocaleDateString('pt-PT');
 }
 
-function urgency(value: string | null, today: string) {
+function urgency(value: string | null, today: string, status?: string) {
+  if (status === 'missed') return 'Atrasado';
   if (!value) return 'Sem prazo';
   if (value < today) return 'Atrasado';
   if (value === today) return 'Hoje';
@@ -198,7 +199,7 @@ export function CoreAttentionBoard() {
               {entry.items.length === 0 ? (
                 <p className="text-sm text-muted-foreground">{entry.slug === 'inspect' ? 'Sem pendências acessíveis com as permissões actuais.' : 'Sem pendências acessíveis nesta área.'}</p>
               ) : entry.items.map((item) => {
-                const state = urgency(item.dueDate, today);
+                const state = urgency(item.dueDate, today, item.status);
                 return (
                   <Link key={item.id} to={item.href} className="block rounded-md border p-3 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     <div className="flex items-start gap-3">
