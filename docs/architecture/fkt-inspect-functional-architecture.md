@@ -164,7 +164,7 @@ Decisões de produto aprovadas para planeamento:
 - clientes e estabelecimentos como entidades próprias do domínio;
 - acesso externo delimitado;
 - Inspect é uma prioridade de entrega; a sequência de trabalho vigente é definida pelo plano global de MVPs, não por esta especificação funcional;
-- implementação faseada após fecho do modelo de dados/RLS; sem alterações à BD remota sem revisão e autorização explícita.
+- implementação, publicação e validação faseadas conforme a reconciliação técnica; sem alterações à BD remota sem revisão e autorização explícita.
 
 Este documento descreve o âmbito funcional pretendido. Não constitui prova de que todas as funções estejam disponíveis. Para o estado implementado, pendências de publicação e validação, consultar [FKT Inspect — reconciliação de implementação](fkt-inspect-implementation-reconciliation.md).
 
