@@ -90,6 +90,7 @@ export default function AjudaSuporte() {
   const [attachmentUrls, setAttachmentUrls] = useState<Record<string,string>>({});
   const [faqForm, setFaqForm] = useState({ id: '', module: 'core' as ModuleKey, category: 'Utilização', question: '', answer: '', is_published: false });
   const [editingFaq, setEditingFaq] = useState(false);
+  const faqModules = modules.filter(item => item.value !== 'dev' || (editingFaq && faqForm.module === 'dev'));
 
   const loadFaqs = useCallback(async () => {
     const { data, error } = await db.from('fkt_support_faq').select('*').order('sort_order').order('created_at', { ascending: false });
@@ -257,7 +258,9 @@ export default function AjudaSuporte() {
   };
 
   const deleteFaq = async (faq: FAQ) => {
-    if (!isAdmin || !window.confirm('Eliminar definitivamente esta FAQ?')) return;
+    if (!isAdmin) return;
+    if (faq.module === 'dev') { toast.error('As FAQ históricas do FKT Dev são preservadas e não podem ser eliminadas.'); return; }
+    if (!window.confirm('Eliminar definitivamente esta FAQ?')) return;
     const { error } = await db.from('fkt_support_faq').delete().eq('id', faq.id);
     if (error) { toast.error(error.message || 'Não foi possível eliminar a FAQ.'); return; }
     await loadFaqs();
@@ -344,7 +347,7 @@ export default function AjudaSuporte() {
           <form onSubmit={saveFaq} className="space-y-4 rounded-lg border border-border bg-card p-5">
             <div className="flex items-center justify-between gap-2"><h3 className="font-semibold">{editingFaq ? 'Editar FAQ' : 'Criar FAQ'}</h3>{editingFaq && <Button type="button" variant="ghost" className="text-sm text-muted-foreground" onClick={() => { setEditingFaq(false); setFaqForm({ id: '', module: 'core', category: 'Utilização', question: '', answer: '', is_published: false }); }}>Cancelar edição</Button>}</div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="space-y-1 text-sm">Módulo<select className={inputClass} value={faqForm.module} onChange={event => setFaqForm({ ...faqForm, module: event.target.value as ModuleKey })}>{modules.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+              <label className="space-y-1 text-sm">Módulo<select className={inputClass} value={faqForm.module} onChange={event => setFaqForm({ ...faqForm, module: event.target.value as ModuleKey })}>{faqModules.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
               <label className="space-y-1 text-sm">Categoria<Input className={inputClass} value={faqForm.category} onChange={event => setFaqForm({ ...faqForm, category: event.target.value })} required /></label>
             </div>
             <label className="block space-y-1 text-sm">Pergunta<Input className={inputClass} value={faqForm.question} onChange={event => setFaqForm({ ...faqForm, question: event.target.value })} required /></label>
@@ -352,7 +355,7 @@ export default function AjudaSuporte() {
             <label className="flex items-center gap-2 text-sm"><Checkbox checked={faqForm.is_published} onCheckedChange={checked => setFaqForm({ ...faqForm, is_published: checked === true })} /> Publicar FAQ</label>
             <Button type="submit" disabled={saving}><Plus className="h-4 w-4" /> Guardar FAQ</Button>
           </form>
-          <div className="space-y-2"><h3 className="font-semibold">FAQ existentes ({faqs.length})</h3>{faqs.map(faq => <div key={faq.id} className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-medium">{faq.question}</p><p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span className={`rounded-sm border-l-2 px-2 py-1 font-medium ${moduleToneClass(faq.module)}`}>{moduleName(faq.module)}</span><span>{faq.category} · {faq.is_published ? 'Publicada' : 'Rascunho'}</span></p></div><div className="flex gap-2"><Button type="button" variant="outline" onClick={() => editFaq(faq)}>Editar</Button><Button type="button" variant="outline" onClick={() => void deleteFaq(faq)}>Eliminar</Button></div></div>)}</div>
+          <div className="space-y-2"><h3 className="font-semibold">FAQ existentes ({faqs.length})</h3>{faqs.map(faq => <div key={faq.id} className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-medium">{faq.question}</p><p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span className={`rounded-sm border-l-2 px-2 py-1 font-medium ${moduleToneClass(faq.module)}`}>{moduleName(faq.module)}</span><span>{faq.category} · {faq.is_published ? 'Publicada' : 'Rascunho'}</span></p></div><div className="flex gap-2"><Button type="button" variant="outline" onClick={() => editFaq(faq)}>Editar</Button>{faq.module !== 'dev' && <Button type="button" variant="outline" onClick={() => void deleteFaq(faq)}>Eliminar</Button>}</div></div>)}</div>
           <div className="space-y-2"><h3 className="font-semibold">Pedidos de todos os utilizadores ({tickets.length})</h3>{tickets.map(ticket => <Button type="button" key={ticket.id} onClick={() => { setTab('tickets'); void openTicket(ticket); }} variant="outline" className="flex h-auto w-full flex-col items-start gap-2 whitespace-normal rounded-lg border-border bg-card p-4 text-left hover:bg-accent/50 sm:flex-row sm:items-center sm:justify-between"><div><p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>{ticket.reference_code}</span><span className={`rounded-sm border-l-2 px-2 py-1 font-medium ${moduleToneClass(ticket.module)}`}>{moduleName(ticket.module)}</span></p><p className="font-medium">{ticket.subject}</p></div><span className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${statusStyles[ticket.status]}`}>{statusLabels[ticket.status]}</span></Button>)}</div>
         </section>
       )}
