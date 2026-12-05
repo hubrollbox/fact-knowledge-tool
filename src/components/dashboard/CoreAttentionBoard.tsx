@@ -96,7 +96,6 @@ export function CoreAttentionBoard() {
         .select('establishment_id,role')
         .eq('inspect_organisation_id', organisation.id)
         .eq('user_id', user!.id)
-        .eq('status', 'active')
         .lte('valid_from', now)
         .or(`valid_until.is.null,valid_until.gt.${now}`);
       if (membershipError) throw membershipError;
