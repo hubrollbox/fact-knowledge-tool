@@ -50,7 +50,7 @@ export default function Conhecimento() {
       if (error) throw error;
       setDisciplinas((data as Disciplina[]) || []);
     } catch (error) {
-      console.error('Erro ao carregar disciplinas:', error);
+      console.error('knowledge_disciplines_load_failed');
       toast({
         title: 'Erro ao carregar disciplinas',
         description: 'Não foi possível carregar as disciplinas. Tenta novamente.',
@@ -118,7 +118,7 @@ export default function Conhecimento() {
       setDialogOpen(false);
       toast({ title: editing ? 'Disciplina atualizada' : 'Disciplina criada' });
     } catch (error) {
-      console.error('Erro ao guardar disciplina:', error);
+      console.error('knowledge_discipline_save_failed');
       toast({
         title: 'Erro ao guardar disciplina',
         description: 'Não foi possível guardar a disciplina. Verifica as permissões e tenta novamente.',
@@ -138,7 +138,7 @@ export default function Conhecimento() {
       setDisciplinas(prev => prev.filter(d => d.id !== id));
       toast({ title: 'Disciplina eliminada' });
     } catch (error) {
-      console.error('Erro ao eliminar disciplina:', error);
+      console.error('knowledge_discipline_delete_failed');
       toast({
         title: 'Erro ao eliminar disciplina',
         description: 'Não foi possível eliminar a disciplina. Tenta novamente.',
