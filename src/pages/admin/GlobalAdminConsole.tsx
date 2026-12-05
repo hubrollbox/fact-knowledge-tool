@@ -106,16 +106,24 @@ export default function GlobalAdminConsole() {
 
   const moduleWorkspaces = useQuery({
     queryKey: ['global-admin-module-workspaces', adminModule],
-    // The generic activation RPCs are not present in the connected schema.
-    enabled: false,
+    enabled: access.data === true,
     queryFn: async () => {
-      return [] as AdminModuleWorkspace[];
+      const { data, error } = await supabase.rpc('fkt_global_admin_module_workspaces', {
+        _module_slug: adminModule,
+      });
+      if (error) throw error;
+      return (data ?? []) as AdminModuleWorkspace[];
     },
   });
 
   const activateModule = useMutation({
-    mutationFn: async (workspaceId: string) => {
-      throw new Error('Activação manual indisponível nesta versão.');
+    mutationFn: async ({ workspaceId, note }: { workspaceId: string; note: string | null }) => {
+      const { error } = await supabase.rpc('fkt_global_admin_activate_module', {
+        _workspace_id: workspaceId,
+        _module_slug: adminModule,
+        _note: note,
+      });
+      if (error) throw error;
     },
     onSuccess: async () => {
       toast.success('Módulo activado no workspace.');
@@ -246,11 +254,11 @@ export default function GlobalAdminConsole() {
         <Card>
           <CardHeader><CardTitle>Activação manual de módulos</CardTitle></CardHeader>
           <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">Activação manual indisponível nesta versão. A disponibilização de módulos permanece sujeita a confirmação administrativa.</p>
+            <p className="text-sm text-muted-foreground">A activação é individual, manual e fica registada no histórico administrativo. Só o Administrador Global pode disponibilizar módulos para demonstração, piloto ou teste.</p>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
                 <label htmlFor="admin-module" className="text-sm font-medium">Módulo</label>
-                <select disabled id="admin-module" value={adminModule} onChange={e => setAdminModule(e.target.value as AdminModuleSlug)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+                <select id="admin-module" value={adminModule} onChange={e => setAdminModule(e.target.value as AdminModuleSlug)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
                   <option value="obras">FKT Works</option>
                   <option value="inspect">FKT Inspect</option>
                   <option value="perito">FKT Perito</option>
@@ -260,7 +268,7 @@ export default function GlobalAdminConsole() {
               </div>
               <div className="space-y-1">
                 <label htmlFor="admin-module-note" className="text-sm font-medium">Motivo (opcional)</label>
-                <Input disabled id="admin-module-note" maxLength={500} value={activationNote} onChange={e => setActivationNote(e.target.value)} placeholder="Demonstração, piloto ou teste" />
+                <Input id="admin-module-note" maxLength={500} value={activationNote} onChange={e => setActivationNote(e.target.value)} placeholder="Demonstração, piloto ou teste" />
               </div>
             </div>
             {moduleWorkspaces.isLoading ? <p className="text-sm text-muted-foreground">A carregar workspaces…</p> : moduleWorkspaces.error ? <p className="text-sm text-destructive">Não foi possível carregar os workspaces.</p> : (moduleWorkspaces.data ?? []).length === 0 ? null : (
@@ -274,7 +282,7 @@ export default function GlobalAdminConsole() {
                     </div>
                     <Button size="sm" disabled={workspace.module_active || activateModule.isPending} onClick={() => {
                       if (window.confirm(`Activar FKT ${adminModule} no workspace "${workspace.workspace_name || workspace.workspace_id}"? A operação ficará registada.`)) {
-                        activateModule.mutate(workspace.workspace_id);
+                        activateModule.mutate({ workspaceId: workspace.workspace_id, note: activationNote.trim() || null });
                       }
                     }}>{workspace.module_active ? 'Já activo' : activateModule.isPending ? 'A activar…' : 'Activar módulo'}</Button>
                   </div>
