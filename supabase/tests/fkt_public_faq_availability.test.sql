@@ -57,7 +57,7 @@ SELECT ok(
 SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
    WHERE module = 'vet' AND is_published
-     AND question = 'O FKT Vet já está disponível?'
+     AND question = 'O FKT Vet já pode ser utilizado?'
      AND answer ILIKE '%acesso%ainda não está aberto%'),
   'Vet availability answer remains public and accurate'
 );
@@ -65,7 +65,7 @@ SELECT ok(
 SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
    WHERE module = 'lex' AND is_published
-     AND question = 'O FKT Lex já está disponível?'
+     AND question = 'O FKT Lex já pode ser utilizado?'
      AND answer ILIKE '%acesso%ainda não está aberto%'),
   'Lex availability answer remains public and accurate'
 );
