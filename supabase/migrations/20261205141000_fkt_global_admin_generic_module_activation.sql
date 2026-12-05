@@ -22,7 +22,7 @@ BEGIN
       USING ERRCODE = '42501';
   END IF;
 
-  IF _module_slug NOT IN ('obras', 'inspect', 'perito', 'juridico', 'canil') THEN
+  IF _module_slug IS NULL OR _module_slug NOT IN ('obras', 'inspect', 'perito', 'juridico', 'canil') THEN
     RAISE EXCEPTION 'Módulo não disponível para activação de piloto'
       USING ERRCODE = '22023';
   END IF;
@@ -56,7 +56,6 @@ SET search_path = ''
 AS $function$
 DECLARE
   _actor uuid := auth.uid();
-  _workspace_exists boolean;
   _was_active boolean := false;
 BEGIN
   IF _actor IS NULL OR NOT private.is_fkt_global_admin() THEN
@@ -69,11 +68,10 @@ BEGIN
       USING ERRCODE = '22023';
   END IF;
 
-  SELECT EXISTS (
-    SELECT 1 FROM public.workspaces w WHERE w.id = _workspace_id
-  ) INTO _workspace_exists;
+  -- Serialize activations for this workspace, including when the module row does not exist yet.
+  PERFORM 1 FROM public.workspaces w WHERE w.id = _workspace_id FOR UPDATE;
 
-  IF NOT _workspace_exists THEN
+  IF NOT FOUND THEN
     RAISE EXCEPTION 'Workspace inexistente'
       USING ERRCODE = 'P0002';
   END IF;
