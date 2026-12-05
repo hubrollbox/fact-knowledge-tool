@@ -7,8 +7,8 @@ SELECT plan(4);
 SELECT ok(
   (SELECT is_published
    FROM public.fkt_support_faq
-   WHERE id = '09bd9779-f34d-42f3-bd23-7438033a1a82'
-     AND module = 'works'),
+   WHERE module = 'works'
+     AND question = 'Como crio uma ação para acompanhar um problema?'),
   'canonical Works action FAQ remains public'
 );
 
@@ -20,16 +20,16 @@ SELECT ok(
        AND answer ILIKE '%ocorrência%'
        AND answer ILIKE '%permissão de escrita%'
    FROM public.fkt_support_faq
-   WHERE id = '09bd9779-f34d-42f3-bd23-7438033a1a82'
-     AND module = 'works'),
+   WHERE module = 'works'
+     AND question = 'Como crio uma ação para acompanhar um problema?'),
   'canonical answer covers all implemented creation fields and permission'
 );
 
 SELECT ok(
   NOT (SELECT is_published
    FROM public.fkt_support_faq
-   WHERE id = 'f535bbcb-b617-41f8-aa18-bb8dc53d774d'
-     AND module = 'works'),
+   WHERE module = 'works'
+     AND question = 'Como crio uma acção para acompanhar um problema?'),
   'legacy duplicate is retained but unpublished'
 );
 
