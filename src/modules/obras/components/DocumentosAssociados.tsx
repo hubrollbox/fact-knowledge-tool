@@ -23,7 +23,7 @@ export function DocumentosAssociados({ obraId, visitaId, ocorrenciaId }: Props) 
       if (docs.error) throw docs.error;
       if (versions.error) throw versions.error;
       const paths = (versions.data ?? []).map((version) => version.storage_path);
-      const signed = paths.length ? await supabase.storage.from('obras-documentos').createSignedUrls(paths, 900) : { data: [], error: null };
+      const signed = paths.length ? await supabase.storage.from('obras-documentos').createSignedUrls(paths, 300) : { data: [], error: null };
       if (signed.error) throw signed.error;
       const urls = new Map((signed.data ?? []).map((item) => [item.path, item.signedUrl]));
       return (docs.data ?? []).map((doc) => ({
