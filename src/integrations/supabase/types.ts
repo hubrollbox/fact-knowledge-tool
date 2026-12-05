@@ -11657,6 +11657,14 @@ export type Database = {
           user_id: string
         }[]
       }
+      accept_current_terms: {
+        Args: { _terms_version: string }
+        Returns: undefined
+      }
+      fkt_has_accepted_current_terms: {
+        Args: { _terms_version: string }
+        Returns: boolean
+      }
       fkt_global_admin_activate_module: {
         Args: { _module_slug: string; _note?: string; _workspace_id: string }
         Returns: undefined
