@@ -14,6 +14,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 const LandingPage = lazy(() => import("./pages/LandingPage"));
 const PrecosUtilizacao = lazy(() => import("./pages/PrecosUtilizacao"));
 const Login = lazy(() => import("./pages/Login"));
+const AceitarTermos = lazy(() => import("./pages/AceitarTermos"));
 const RedefinirPalavraPasse = lazy(() => import("./pages/RedefinirPalavraPasse"));
 const CoreDashboard = lazy(() => import("./pages/CoreDashboard"));
 const ConfiguracaoInicial = lazy(() => import("./pages/ConfiguracaoInicial"));
@@ -108,6 +109,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/aceitar-termos" element={<ProtectedRoute allowNoWorkspace><AceitarTermos /></ProtectedRoute>} />
             <Route path="/redefinir-palavra-passe" element={<RedefinirPalavraPasse />} />
             <Route path="/precos" element={<PrecosUtilizacao />} />
             <Route path="/admin" element={<GlobalAdminConsole />} />
