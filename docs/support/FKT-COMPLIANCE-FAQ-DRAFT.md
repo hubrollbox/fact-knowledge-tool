@@ -3,7 +3,7 @@
 **Estado:** rascunho editorial interno. Não publicado no Centro de Conhecimento e não destinado a utilizadores finais.  
 **Produto:** FKT Compliance.  
 **Âmbito de preparação:** RGPD (Regulamento (UE) 2016/679) e Lei n.º 58/2019, com foco inicial em PME portuguesas.  
-**Estado do módulo:** em preparação; não implementado como produto utilizável nem disponível para utilização geral.
+**Estado do módulo:** implementação parcial na `main`: perfil organizacional e registo de actividades de tratamento com histórico e exportação CSV. A migração necessária não está confirmada como aplicada à Supabase remota. O catálogo normativo, controlos, avaliações, acções e evidências não estão demonstrados como fluxos completos; o módulo não está disponível para utilização geral nem autorizado para piloto com dados reais.
 
 > Este documento descreve a intenção e os limites do produto. Não é aconselhamento jurídico, não interpreta situações concretas e não declara que uma organização cumpre a legislação.
 
@@ -11,7 +11,7 @@
 
 ### O que é o FKT Compliance?
 
-É o módulo em preparação do FKT destinado a organizar informação relacionada com privacidade e protecção de dados: obrigações identificadas, requisitos, controlos internos, evidências, avaliações humanas, decisões e acções de acompanhamento. A intenção é manter a ligação entre estes elementos e o respectivo histórico.
+É o módulo do FKT destinado a apoiar a organização de informação relacionada com privacidade e protecção de dados. A implementação presente na `main` cobre, de forma parcial, o perfil organizacional e o registo de actividades de tratamento, com histórico de revisões e exportação CSV. O âmbito de produto é mais amplo, mas requisitos, controlos, evidências, avaliações e acções não devem ser apresentados como fluxos disponíveis enquanto não forem implementados e validados.
 
 ### A que organizações se destina?
 
