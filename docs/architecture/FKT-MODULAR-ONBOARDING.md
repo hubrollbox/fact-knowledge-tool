@@ -1,14 +1,16 @@
 # FKT — Registo, acesso e onboarding modular
 
-## Regra comercial e de activação vigente — 04-12-2026
+## Regra comercial e de acesso vigente — 05-12-2026
 
-- O registo e a confirmação de email não dependem de aprovação administrativa.
+- O registo é **público e aberto**, sem convite prévio obrigatório.
+- A confirmação do endereço de email segue a configuração de Supabase Auth.
 - O FKT Core básico é gratuito e não exige subscrição nem pagamento.
+- Criar uma conta não activa automaticamente módulos pagos nem garante acesso a módulos que estejam limitados, em piloto ou indisponíveis.
 - A escolha de um módulo pago inicia o processo comercial; a subscrição exige pagamento.
 - A activação normal de um módulo pago deve ocorrer automaticamente após confirmação fiável do pagamento e validação das condições da subscrição.
 - O Administrador Global pode activar módulos manualmente em backoffice para demonstrações, pilotos e testes. A operação deve identificar actor, workspace, módulo, motivo e data.
 - A selecção/preferência de módulo não pode, por si só, conceder acesso a um módulo que não esteja activo.
-- Não existe aprovação manual como etapa normal de cada subscrição nem aprovação global da conta.
+- Não existe aprovação administrativa global como etapa normal do registo, nem aprovação manual como etapa normal de cada subscrição.
 
 ### Estado técnico confirmado em main — revisão de 04-12-2026
 
@@ -19,14 +21,14 @@ A implementação evoluiu desde o registo histórico abaixo:
 3. Existe activação administrativa manual com registo de auditoria para demonstrações, pilotos e testes. Não substitui um pagamento.
 4. Existe código de checkout e webhook Stripe para módulos já previstos no mapa de preços, mas a presença do código não comprova configuração operacional em produção.
 5. O checkout/webhook ainda não inclui Compliance. A configuração de secrets, Price IDs e webhook em produção não está comprovada.
-6. No catálogo consultado, Works está activo mas limitado a convite; Inspect e Compliance permanecem desactivados. A presença de páginas ou código não significa que um módulo esteja pronto para utilização comercial.
+6. No catálogo consultado, Works está activo mas limitado a convite; Inspect e Compliance permanecem desactivados. A abertura do registo público não altera, por si só, a disponibilidade ou as regras de activação dos módulos. A presença de páginas ou código não significa que um módulo esteja pronto para utilização comercial.
 7. O percurso de configuração inicial cria o Core e recolhe o nome do workspace. Ainda não recolhe contexto profissional, tipo de organização, relação do utilizador com a organização ou autorizações específicas.
 8. O registo/login ainda não regista aceitação expressa e versionada dos Termos.
 
 **Regra de implementação da versão 1:** manter o Core gratuito e utilizável; disponibilizar apenas módulos que tenham implementação funcional, autorização server-side, documentação e condições comerciais efectivamente operacionais. A activação paga depende de confirmação fiável do pagamento. A activação administrativa excepcional exige actor, workspace, módulo, motivo e data. Não activar Compliance nem Inspect apenas para fazer o catálogo parecer completo.
 
 ---
-## Estado actual confirmado em main — 04-12-2026
+## Estado técnico confirmado em main — auditoria de 04-12-2026; regra de acesso actualizada em 05-12-2026
 
 Esta secção substitui, para efeitos de leitura do estado actual, as descrições históricas datadas de 29-11-2026 que permanecem abaixo como registo de decisões e implementação anterior.
 
