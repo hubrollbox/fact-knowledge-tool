@@ -9,7 +9,6 @@ SET last_contact_at = created_at,
     retention_due_at = created_at + interval '12 months';
 
 ALTER TABLE public.pilot_access_requests
-  ALTER COLUMN last_contact_at SET DEFAULT now(),
   ALTER COLUMN last_contact_at SET NOT NULL,
   ALTER COLUMN retention_due_at SET NOT NULL;
 
