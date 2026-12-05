@@ -13,7 +13,8 @@ describe('measurement loading against the deployed schema', () => {
 
   it('loads supported measurements even when reconciliation relations are absent', async () => {
     const fixture = fixtureData();
-    mocks.from.mockImplementation((table: string) => {
+    mocks.from.mockImplementation((table: string | undefined) => {
+      if (typeof table !== 'string') throw new Error(`supabase.from received ${String(table)}. Calls so far: ${JSON.stringify(mocks.from.mock.calls)}. Stack: ${new Error().stack}`);
       if (table.includes('reconciliac')) throw new Error('relation does not exist');
       const chain = {
         select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), order: vi.fn().mockReturnThis(),
