@@ -91,7 +91,7 @@ export default function ConfiguracaoInicial() {
           <p className="text-sm font-semibold tracking-widest text-muted-foreground">FKT · CONFIGURAÇÃO INICIAL</p>
           <h1 className="mt-3 text-3xl font-bold tracking-tight">{workspace ? 'Escolha um módulo activo' : 'Crie o seu espaço FKT Core'}</h1>
           <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
-            {workspace ? 'Seleccione um dos módulos já activos neste workspace.' : 'O FKT Core é gratuito. Pode começar sem subscrição e activar módulos pagos mais tarde.'}
+            {workspace ? 'Seleccione um dos módulos já activos neste workspace.' : 'O FKT Core é gratuito. Os módulos de trabalho são disponibilizados separadamente, mediante activação manual pelo Administrador Global.'}
           </p>
         </div>
 
