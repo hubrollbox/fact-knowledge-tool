@@ -212,7 +212,7 @@ export default function DemoUsers() {
                   </div>
                 ))}
               </div>
-              <Button variant="outline" onClick={copyCredentials}><Copy className="h-4 w-4 mr-2" />Copiar credenciais</Button>
+              {result.credentials.some((item) => item.password) && <Button variant="outline" onClick={copyCredentials}><Copy className="h-4 w-4 mr-2" />Copiar credenciais apresentadas</Button>}
               <p className="text-sm text-muted-foreground">{result.warning}</p>
             </CardContent>
           </Card>
