@@ -1,5 +1,5 @@
 import { useModuloActivo } from '@/hooks/useModuloActivo';
-import { CountdownWidgetsBoard } from '@/components/dashboard/CountdownWidgetsBoard';
+import { CoreAttentionBoard } from '@/components/dashboard/CoreAttentionBoard';
 import { CorePlanner } from '@/components/dashboard/CorePlanner';
 import { AppLayout } from '@/components/layout/AppLayout';
 
@@ -22,7 +22,7 @@ export default function CoreDashboard() {
           )}
         </header>
 
-        <CountdownWidgetsBoard />
+        <CoreAttentionBoard />
         <CorePlanner />
       </div>
     </AppLayout>
