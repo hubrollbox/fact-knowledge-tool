@@ -6,7 +6,7 @@ SELECT plan(4);
 
 SELECT ok(
   (SELECT answer NOT ILIKE '%só devem ser utilizadas quando estiverem disponíveis%'
-          AND answer ILIKE '%facturação, certificação ou pagamento%'
+          AND answer ILIKE '%certificação, factura ou pagamento%'
    FROM public.fkt_support_faq
    WHERE module='works'
      AND question='Uma execução reportada equivale a uma medição aprovada ou a pagamento?'),
