@@ -2,7 +2,7 @@
 
 ## Estado
 
-**Âmbito funcional aprovado para preparação do MVP; ainda não implementado nem validado como produto.** Em 28/11/2026, a prioridade foi alterada: o FKT Inspect passa a ser o próximo MVP. O primeiro domínio é segurança alimentar e higiene na restauração. A implementação depende do fecho do modelo de dados/RLS e da validação profissional do catálogo inicial.
+**Âmbito funcional aprovado para o MVP; implementação parcial no repositório, sem validação integral como produto ou confirmação de operação ponta a ponta.** O Inspect é uma prioridade de entrega. O primeiro domínio é a gestão operacional HACCP em restaurantes e estabelecimentos de preparação e serviço de refeições. O estado concreto de cada componente, incluindo diferenças entre código integrado, migrações aplicadas e fluxos operacionais, consta de [FKT Inspect — reconciliação de implementação](fkt-inspect-implementation-reconciliation.md). A validação profissional do plano e do catálogo inicial continua necessária.
 
 ## 1. Objectivo e posicionamento
 
@@ -163,10 +163,10 @@ Decisões de produto aprovadas para planeamento:
 - uma plataforma e uma base de dados FKT;
 - clientes e estabelecimentos como entidades próprias do domínio;
 - acesso externo delimitado;
-- Works continua prioritário;
+- Inspect é uma prioridade de entrega; a sequência de trabalho vigente é definida pelo plano global de MVPs, não por esta especificação funcional;
 - implementação faseada após fecho do modelo de dados/RLS; sem alterações à BD remota sem revisão e autorização explícita.
 
-Este documento descreve o âmbito pretendido. A implementação e a validação devem ser acompanhadas nas issues associadas.
+Este documento descreve o âmbito funcional pretendido. Não constitui prova de que todas as funções estejam disponíveis. Para o estado implementado, pendências de publicação e validação, consultar [FKT Inspect — reconciliação de implementação](fkt-inspect-implementation-reconciliation.md).
 
 
 ## 14. Separação entre área da organização e auditorias partilhadas
