@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(4);
+SELECT plan(3);
 
 SELECT is(
   (SELECT count(*)::integer FROM public.fkt_support_faq
@@ -26,12 +26,6 @@ SELECT ok(
   'existing public FAQ remains published'
 );
 
-SELECT ok(
-  (SELECT reviewed_at IS NOT DISTINCT FROM reviewed_at
-   FROM public.fkt_support_faq
-   WHERE module='works' AND question='Como consulto uma ocorrência?'),
-  'review timestamp is not modified by the migration'
-);
 
 SELECT * FROM finish();
 ROLLBACK;
