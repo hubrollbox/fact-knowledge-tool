@@ -71,7 +71,7 @@ export function AcaoAnexos({ acaoId, workspaceId, canWrite }: Props) {
       if (!canWrite) throw new Error('Não tem permissões para anexar ficheiros.');
       const extension = file?.name.toLowerCase().split('.').pop() ?? '';
       if (!file || !ALLOWED_EXTENSIONS.has(extension)) {
-        throw new Error('Formato não permitido. Utilize PDF, DOCX, XLSX, PPTX, TXT, JPG ou PNG.');
+        throw new Error('Formato não permitido. Utilize PDF, DOCX, XLSX, PPTX, TXT, JPG, JPEG ou PNG.');
       }
       if (file.size < 1 || file.size > MAX_SIZE) {
         throw new Error('O ficheiro tem de ter conteúdo e não pode exceder 25 MB.');
