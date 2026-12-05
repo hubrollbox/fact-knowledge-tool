@@ -44,7 +44,7 @@ Deno.serve(async (req: Request) => {
       Stripe.createSubtleCryptoProvider(),
     );
   } catch (error) {
-    console.error("Invalid Stripe webhook signature", error);
+    console.error("stripe_webhook_signature_invalid");
     return response({ error: "Assinatura inválida." }, 400);
   }
 
@@ -128,12 +128,16 @@ Deno.serve(async (req: Request) => {
     if (markError) throw markError;
     return response({ received: true });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Erro desconhecido.";
+    const errorCode = error && typeof error === "object" &&
+      "code" in error && typeof error.code === "string" &&
+      /^[0-9A-Z]{5}$/.test(error.code)
+      ? error.code
+      : null;
     await admin.from("fkt_stripe_webhook_events").update({
       processing_status: "failed",
-      last_error: message.slice(0, 1000),
+      last_error: errorCode ? `database_error:${errorCode}` : "processing_error",
     }).eq("event_id", event.id);
-    console.error("stripe-webhook processing failed", error);
+    console.error("stripe_webhook_processing_failed");
     return response({ error: "Não foi possível processar o evento." }, 500);
   }
 });

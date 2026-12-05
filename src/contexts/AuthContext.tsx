@@ -30,7 +30,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const cleanup = limparCacheOfflineDoUtilizador(userId)
       .catch((cleanupError) => {
-        console.error('Não foi possível limpar a cache offline deste utilizador.', cleanupError);
+        console.error('offline_user_cache_cleanup_failed');
         toast({
           title: 'Limpeza da cache incompleta',
           description: 'A cache local não pôde ser totalmente limpa. As operações ainda não sincronizadas foram preservadas.',
@@ -74,7 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               });
             }
           } catch (cleanupError) {
-            console.error('Não foi possível verificar a fila offline após a mudança de conta.', cleanupError);
+            console.error('offline_queue_check_after_account_change_failed');
             toast({
               title: 'Dados offline preservados',
               description: 'Não foi possível confirmar a limpeza da cache. A fila de trabalho da conta anterior não foi eliminada.',
@@ -170,7 +170,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return false;
         }
       } catch (error) {
-        console.error('Não foi possível verificar a fila offline antes do logout.', error);
+        console.error('offline_queue_check_before_logout_failed');
         toast({
           title: 'Logout bloqueado por segurança',
           description: 'Não foi possível confirmar se existem alterações offline pendentes. Tente novamente depois de verificar a sincronização.',
@@ -184,11 +184,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { error } = await supabase.auth.signOut({ scope: 'local' });
 
       if (error) {
-        console.warn('Logout remoto falhou; a sessão local será removida.', error);
+        console.warn('remote_logout_failed_local_session_will_be_cleared');
         await clearPersistedAuthSession();
       }
     } catch (error) {
-      console.warn('Logout remoto lançou um erro; a sessão local será removida.', error);
+      console.warn('remote_logout_threw_local_session_will_be_cleared');
       await clearPersistedAuthSession();
     } finally {
       if (userIdAtLogout) {

@@ -20,7 +20,7 @@ export function EmailWidget() {
       if (res.error) throw res.error;
       setEmails(res.data || []);
     } catch (error) {
-      console.error('Erro ao carregar emails:', error);
+      console.error('email_widget_load_failed');
     } finally {
       setLoading(false);
     }

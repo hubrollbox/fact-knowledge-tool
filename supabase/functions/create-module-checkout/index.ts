@@ -121,7 +121,7 @@ Deno.serve(async (req: Request) => {
     if (!session.url) throw new Error("O Stripe não devolveu um URL de checkout.");
     return response({ url: session.url });
   } catch (error) {
-    console.error("create-module-checkout failed", error);
+    console.error("create_module_checkout_failed");
     return response({ error: "Não foi possível iniciar o pagamento. Tente novamente." }, 500);
   }
 });
