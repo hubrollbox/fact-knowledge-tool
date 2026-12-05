@@ -16,7 +16,7 @@ INSERT INTO public.obras_actividades (id,workspace_id,obra_id,titulo,created_by)
 INSERT INTO public.obras_actividades_dependencias (workspace_id,obra_id,actividade_id,depende_de_id,created_by) VALUES
  ('b5500000-0000-4000-8000-000000000001','c5500000-0000-4000-8000-000000000001','d5500000-0000-4000-8000-000000000002','d5500000-0000-4000-8000-000000000001','a5500000-0000-4000-8000-000000000001');
 
-SELECT plan(4);
+SELECT plan(6);
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a5500000-0000-4000-8000-000000000001',true);
 
@@ -59,6 +59,26 @@ SELECT ok(
    WHERE actividade_id = 'd5500000-0000-4000-8000-000000000002'
      AND depende_de_id = 'd5500000-0000-4000-8000-000000000001'),
   'failed update rolls back activity changes and preserves original dependencies'
+);
+
+SELECT throws_ok($test$
+  SELECT public.guardar_obras_actividade_com_dependencias(
+    NULL,
+    'b5500000-0000-4000-8000-000000000001',
+    'c5500000-0000-4000-8000-000000000001',
+    '{"titulo":"Criação que deve reverter"}'::jsonb,
+    ARRAY['e5500000-0000-4000-8000-000000000099']::uuid[]
+  );
+$test$, '23503', NULL, 'rejects create with a dependency outside the activity set');
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1 FROM public.obras_actividades
+    WHERE workspace_id = 'b5500000-0000-4000-8000-000000000001'
+      AND obra_id = 'c5500000-0000-4000-8000-000000000001'
+      AND titulo = 'Criação que deve reverter'
+  ),
+  'failed create leaves no partially persisted activity'
 );
 
 RESET ROLE;
