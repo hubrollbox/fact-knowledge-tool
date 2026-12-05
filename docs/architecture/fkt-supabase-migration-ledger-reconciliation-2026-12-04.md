@@ -89,3 +89,27 @@ Esta contagem confirma que existem cinco FAQs Compliance publicadas na base remo
 ## 7. Decisão
 
 **O ledger ainda não está reconciliado.** A auditoria já distingue correspondências funcionais prováveis de migrações comprovadamente pendentes. Não aplicar migrações em produção, não alterar o histórico remoto e não avançar para DDL do Compliance F1 até concluir a matriz e obter autorização separada.
+
+## 8. Verificação read-only adicional — 05-12-2026
+
+Após a integração do commit `221556ce3171a76c4362a19a9b6464935183bd42`, foi repetida a leitura do histórico e do catálogo remoto do projecto `gllrqrqonwuacjxbtgnp`. Não foram executados DDL, `migration repair`, `db push` ou alterações de dados.
+
+### Estado confirmado
+
+- O histórico remoto continua com **235 migrações**. A última versão devolvida é `20261204152816 publish_fkt_user_manual_faq`; as migrações locais `20261204213000`, `20261204214000` e `20261204215000` não constam do histórico remoto.
+- `workspace_modules_slug_check` remoto aceita `perito`, mas `workspaces_modulo_check` **não aceita `perito` nem `core`**. A constraint remota actual é `CHECK (modulo IN ('juridico','canil','dev','obras','inspect'))`.
+- As tabelas `fkt_global_admin_module_audit` e `workspace_module_onboarding` existem.
+- As tabelas `fkt_module_subscriptions` e `fkt_stripe_webhook_events` não foram encontradas na consulta ao catálogo.
+- A função remota `private.works_confirm_budget_import` continua a rejeitar formatos diferentes de XLSX, com a mensagem de que PDF permanece arquivado para análise manual.
+- A função `public.inspect_get_audit_submission_chain_metadata(uuid)` existe.
+- Não foram encontradas na consulta as funções `public.inspect_create_nonconformity_from_source` e `public.fkt_global_admin_activate_module`.
+
+### Consequências operacionais
+
+1. O merge da PR #534 actualizou o repositório, **não a base de dados de produção**. A aceitação de `perito` na constraint `workspaces_modulo_check` ainda não está aplicada remotamente.
+2. A migração `20261204213000_fkt_core_free_workspace.sql` não é apenas uma alteração de constraint: também altera políticas, a função `private.can_manage_workspace_module` e cria `public.create_workspace_with_module`. Não a aplicar isoladamente como se fosse uma simples correcção de constraint.
+3. A activação administrativa genérica e a facturação Stripe também não estão implantadas remotamente. Não activar a UI nem abrir subscrições com base apenas nas migrações locais.
+4. A migração PDF de Works tem efeito funcional pendente; a definição remota foi confirmada como XLSX-only. Antes de a aplicar, validar a migração integral contra o esquema remoto e os testes de importação.
+5. O ledger permanece **não reconciliado**. O passo seguinte é comparar os objectos e privilégios reais das migrações candidatas, preparar migrações correctivas estreitas e testadas e só depois executar uma sequência controlada de deployment e verificação.
+
+**Limite desta verificação:** as consultas confirmam a presença/ausência dos objectos e a definição da função indicada. Não demonstram equivalência integral de todas as migrações, políticas, triggers, grants ou dados de produção.
