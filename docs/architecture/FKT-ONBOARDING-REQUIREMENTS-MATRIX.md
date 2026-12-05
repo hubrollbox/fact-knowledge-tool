@@ -420,8 +420,8 @@ A pesquisa no código do branch principal identificou estes consumidores concret
 | `src/components/processos/DocumentosTab.tsx` | `documentos` | `createSignedUrl` | 3600 s | Consome o bucket legado; a policy do bucket não verifica aprovação global nem workspace. |
 | `src/modules/juridico/hooks/useDocumentos.ts` | `documentos` | `createSignedUrls` | 600 s | Caminho Lex usa bucket partilhado com legado. A emissão em lote deve ser precedida pela leitura RLS dos metadados. |
 | `src/modules/perito/pages/PeritoInspectionDetail.tsx` | `fkt-perito-evidence` | `createSignedUrl` | 300 s | Policy valida workspace e evidência registada; manter gate global no helper. |
-| Componentes Works: `DocumentosAssociados.tsx`, `DocumentosObra.tsx`, `RelatorioDiario.tsx`, `AnaliseOcorrencia.tsx` | `obras-documentos` | `createSignedUrls` | 300–900 s | Consultam metadados e dependem de policies/helper Works; uniformizar para 300 s quando viável. |
-| Componentes Works: `AcaoAnexos.tsx`, `RelatorioDiario.tsx`, `useFotosObra.ts` | `obras-acoes-anexos` / `obras-fotos` | `createSignedUrls` | 300–900 s | Validar consulta autorizada antes da emissão e reduzir 900 s para 300 s. |
+| Componentes Works: `DocumentosAssociados.tsx`, `DocumentosObra.tsx`, `RelatorioDiario.tsx`, `AnaliseOcorrencia.tsx`, `useAnaliseOcorrencia.ts` | `obras-documentos` | `createSignedUrls` | 300 s | Consultam metadados antes da emissão; validade uniformizada para cinco minutos. |
+| Componentes Works: `AcaoAnexos.tsx`, `RelatorioDiario.tsx`, `useFotosObra.ts` | `obras-acoes-anexos` / `obras-fotos` | `createSignedUrls` | 300 s | Consultam metadados antes da emissão; validade uniformizada para cinco minutos. |
 | `supabase/functions/generate-inspect-audit-report/index.ts` | bucket de relatórios Inspect | Service role emite URL | 300 s | A função autentica o actor, obtém payload e regista o relatório por RPC autenticada antes de assinar. A autorização das RPCs é decisiva; service role não é autorização do utilizador. |
 | `src/modules/inspect/pages/InspectAudits.tsx` | `inspect-evidencias` | `download` directo | Sem URL assinada na chamada observada | Acesso depende da policy Storage e helper Inspect; manter controlo de atribuição/actor. |
 
@@ -430,7 +430,7 @@ A pesquisa no código do branch principal identificou estes consumidores concret
 - **Suporte (3600 s):** duração superior às restantes; reduzir para 300 s, mantendo anexos próprios de tickets pendentes.
 - **Documentos legados (3600 s):** policy apenas por pasta/actor. Rastrear origem do caminho e controlo da conta; não presumir que o componente protegido impede chamadas directas à API.
 - **Lex (600 s):** bucket partilhado com legado; confirmar que a leitura em lote usa apenas caminhos Lex e não mistura referências legadas.
-- **Works (até 900 s):** uniformizar para 300 s reduz a janela de exposição após revogação, sem substituir RLS.
+- **Works (300 s):** os percursos auditados emitem URLs assinados com validade de cinco minutos; a validade curta reduz a janela de exposição após revogação, sem substituir RLS.
 - **Inspect relatório (300 s):** a assinatura com service role nunca pode ser chamada com base apenas num ID fornecido pelo cliente.
 
 **Estado:** consumidores encontrados e validades observadas registados. Falta rastrear todos os pontos de emissão/download, testar chamadas directas com contas pendentes/rejeitadas e decidir o destino do fluxo legado. Nenhum código ou configuração foi alterado.
