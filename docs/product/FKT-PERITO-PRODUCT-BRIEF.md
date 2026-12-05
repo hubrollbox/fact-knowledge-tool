@@ -1,8 +1,9 @@
 # FKT Perito — definição de produto e âmbito inicial
 
-**Estado:** em preparação; este documento especifica o produto e não certifica funcionalidades existentes.  
-**Slug previsto:** `perito`.  
-**Substituição no catálogo:** FKT Dev deixa de ser apresentado como módulo activo. O código e os dados históricos Dev permanecem preservados.
+**Finalidade:** definir o público, o âmbito funcional, os limites e os critérios de validação do produto.  
+**Âmbito:** vistorias e inspecções técnicas imobiliárias.
+
+Este documento descreve o produto pretendido. Não constitui, por si só, uma declaração de disponibilidade ou prontidão para piloto.
 
 ## 1. Posicionamento inicial
 
