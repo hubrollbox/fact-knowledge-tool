@@ -8360,9 +8360,9 @@ export type Database = {
           legenda: string | null
           longitude: number | null
           ocorrencia_id: string | null
+          removal_reason: string | null
           removed_at: string | null
           removed_by: string | null
-          removal_reason: string | null
           storage_path: string
           visita_id: string | null
           workspace_id: string
@@ -8376,6 +8376,9 @@ export type Database = {
           legenda?: string | null
           longitude?: number | null
           ocorrencia_id?: string | null
+          removal_reason?: string | null
+          removed_at?: string | null
+          removed_by?: string | null
           storage_path: string
           visita_id?: string | null
           workspace_id: string
@@ -8388,6 +8391,9 @@ export type Database = {
           legenda?: string | null
           longitude?: number | null
           ocorrencia_id?: string | null
+          removal_reason?: string | null
+          removed_at?: string | null
+          removed_by?: string | null
           storage_path?: string
           visita_id?: string | null
           workspace_id?: string
@@ -8587,129 +8593,6 @@ export type Database = {
             columns: ["visita_id", "workspace_id", "obra_id"]
             isOneToOne: false
             referencedRelation: "obras_visitas"
-            referencedColumns: ["id", "workspace_id", "obra_id"]
-          },
-        ]
-      }
-      obras_medicao_execucao_reconciliacao_eventos: {
-        Row: {
-          actor_id: string
-          evento_numero: number
-          id: string
-          ocorrido_em: string
-          obra_id: string
-          observacao: string | null
-          reconciliacao_id: string
-          tipo_evento: string
-          workspace_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          actor_id?: string
-          evento_numero?: never
-          id?: string
-          ocorrido_em?: string
-          obra_id: string
-          observacao?: string | null
-          reconciliacao_id: string
-          tipo_evento: string
-          workspace_id: string
-        }
-        Update: {
-          actor_id?: string
-          evento_numero?: never
-          id?: string
-          ocorrido_em?: string
-          obra_id?: string
-          observacao?: string | null
-          reconciliacao_id?: string
-          tipo_evento?: string
-          workspace_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "obras_medicao_execucao_reconciliacao_eventos_reconciliacao_fkey"
-            columns: ["reconciliacao_id", "workspace_id", "obra_id"]
-            isOneToOne: false
-            referencedRelation: "obras_medicao_execucao_reconciliacoes"
-            referencedColumns: ["id", "workspace_id", "obra_id"]
-          },
-        ]
-      }
-      obras_medicao_execucao_reconciliacoes: {
-        Row: {
-          created_at: string
-          created_by: string
-          documento_versao_id: string
-          execucao_linha_id: string
-          id: string
-          justificacao: string
-          medicao_linha_id: string
-          obra_id: string
-          quantidade_delta: number
-          reconciliacao_origem_id: string | null
-          tipo_registo: string
-          unidade_snapshot: string
-          workspace_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          created_by?: string
-          documento_versao_id: string
-          execucao_linha_id: string
-          id?: string
-          justificacao: string
-          medicao_linha_id: string
-          obra_id: string
-          quantidade_delta: number
-          reconciliacao_origem_id?: string | null
-          tipo_registo: string
-          unidade_snapshot: string
-          workspace_id: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string
-          documento_versao_id?: string
-          execucao_linha_id?: string
-          id?: string
-          justificacao?: string
-          medicao_linha_id?: string
-          obra_id?: string
-          quantidade_delta?: number
-          reconciliacao_origem_id?: string | null
-          tipo_registo?: string
-          unidade_snapshot?: string
-          workspace_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "obras_medicao_execucao_reconciliacoes_documento_fkey"
-            columns: ["documento_versao_id", "workspace_id", "obra_id"]
-            isOneToOne: false
-            referencedRelation: "obras_documento_versoes"
-            referencedColumns: ["id", "workspace_id", "obra_id"]
-          },
-          {
-            foreignKeyName: "obras_medicao_execucao_reconciliacoes_execucao_fkey"
-            columns: ["execucao_linha_id", "workspace_id", "obra_id"]
-            isOneToOne: false
-            referencedRelation: "obras_execucoes_linhas"
-            referencedColumns: ["id", "workspace_id", "obra_id"]
-          },
-          {
-            foreignKeyName: "obras_medicao_execucao_reconciliacoes_medicao_fkey"
-            columns: ["medicao_linha_id", "workspace_id", "obra_id"]
-            isOneToOne: false
-            referencedRelation: "obras_medicoes_linhas"
-            referencedColumns: ["id", "workspace_id", "obra_id"]
-          },
-          {
-            foreignKeyName: "obras_medicao_execucao_reconciliacoes_origem_fkey"
-            columns: ["reconciliacao_origem_id", "workspace_id", "obra_id"]
-            isOneToOne: false
-            referencedRelation: "obras_medicao_execucao_reconciliacoes"
             referencedColumns: ["id", "workspace_id", "obra_id"]
           },
         ]
@@ -12338,30 +12221,6 @@ export type Database = {
         }
         Returns: string
       }
-      works_create_no_overlap_measurement_execution_reconciliation: {
-        Args: {
-          p_documento_versao_id: string
-          p_execucao_linha_id: string
-          p_justificacao: string
-          p_medicao_linha_id: string
-          p_obra_id: string
-          p_workspace_id: string
-        }
-        Returns: string
-      }
-      works_create_measurement_execution_reconciliation: {
-        Args: {
-          p_documento_versao_id: string
-          p_execucao_linha_id: string
-          p_justificacao: string
-          p_medicao_linha_id: string
-          p_obra_id: string
-          p_quantidade_delta: number
-          p_reconciliacao_origem_id?: string | null
-          p_workspace_id: string
-        }
-        Returns: string
-      }
       works_create_measurement: {
         Args: {
           p_data_medicao: string
@@ -12397,16 +12256,6 @@ export type Database = {
         }
         Returns: string
       }
-      works_decide_measurement_execution_reconciliation: {
-        Args: {
-          p_decisao: string
-          p_obra_id: string
-          p_observacao?: string
-          p_reconciliacao_id: string
-          p_workspace_id: string
-        }
-        Returns: string
-      }
       works_decide_measurement: {
         Args: {
           p_decisao: string
@@ -12416,23 +12265,6 @@ export type Database = {
           p_workspace_id: string
         }
         Returns: string
-      }
-      works_get_contract_line_reconciliation_summary: {
-        Args: {
-          p_obra_id: string
-          p_versao_contratual_id: string
-          p_workspace_id: string
-        }
-        Returns: {
-          fontes_sem_linhagem: number
-          linha_orcamento_id: string
-          pares_pendentes: number
-          quantidade_executada: number
-          quantidade_fisica_total: number | null
-          quantidade_medida: number
-          quantidade_sobreposta: number
-          reconciliacao_completa: boolean
-        }[]
       }
       works_mark_budget_notification_read: {
         Args: { p_notification_id: string }
@@ -12448,6 +12280,10 @@ export type Database = {
           p_versao_orcamento_id: string
           p_workspace_id: string
         }
+        Returns: string
+      }
+      works_remove_photo: {
+        Args: { p_foto_id: string; p_motivo: string }
         Returns: string
       }
       works_save_budget_version: {
@@ -12475,14 +12311,6 @@ export type Database = {
         Args: {
           p_execucao_id: string
           p_obra_id: string
-          p_workspace_id: string
-        }
-        Returns: string
-      }
-      works_submit_measurement_execution_reconciliation: {
-        Args: {
-          p_obra_id: string
-          p_reconciliacao_id: string
           p_workspace_id: string
         }
         Returns: string
@@ -12520,10 +12348,6 @@ export type Database = {
           p_referencias: Json
           p_workspace_id: string
         }
-        Returns: string
-      }
-      works_remove_photo: {
-        Args: { p_foto_id: string; p_motivo: string }
         Returns: string
       }
       workspace_can_manage_members: {
