@@ -17,6 +17,7 @@ type AttentionItem = {
   dueDate: string | null;
   href: string;
   severity?: string | null;
+  responsible?: string | null;
 };
 
 const db = supabase as any;
@@ -138,12 +139,14 @@ export function CoreAttentionBoard() {
     status: row.estado, dueDate: row.prazo ?? null,
     href: `/obras/${row.obra_id}`,
     severity: row.prioridade ?? null,
+    responsible: row.responsavel ?? null,
   }));
   const lexItems: AttentionItem[] = (lex.data ?? []).map((row: any) => ({
     id: row.id, module: 'juridico', title: row.descricao,
     context: row.juridico_processos?.titulo ?? 'Processo',
     status: row.estado, dueDate: row.data_limite ?? null,
     href: `/juridico/${row.processo_id}`,
+    responsible: row.responsavel_id ? 'Responsável atribuído' : null,
   }));
   const inspectItems: AttentionItem[] = [
     ...(inspect.data?.tasks ?? []).map((row: any) => ({
@@ -183,7 +186,7 @@ export function CoreAttentionBoard() {
           <h2 className="text-lg font-semibold">O que exige a minha atenção</h2>
           <p className="text-sm text-muted-foreground">Pendências dos módulos activos a que tem acesso. Os registos permanecem nos módulos de origem.</p>
         </div>
-        <Badge variant="outline">{loading ? 'A carregar' : sortedItems.length + ' pendências'}</Badge>
+        <Badge variant="outline">{loading ? 'A carregar' : errors.length > 0 ? 'Resultados parciais' : sortedItems.length + ' pendências'}</Badge>
       </div>
 
       {!workspaceLoading && modules.length === 0 && (
@@ -217,6 +220,7 @@ export function CoreAttentionBoard() {
                         <div className="mt-1 flex flex-wrap gap-2 text-xs text-muted-foreground">
                           <span>Estado: {item.status}</span>
                           {item.severity && <span>Prioridade/severidade: {item.severity}</span>}
+                          {item.responsible && <span>{item.responsible}</span>}
                           <span>{item.dueDate ? `Prazo: ${dateLabel(item.dueDate)} · ${state}` : state}</span>
                         </div>
                       </div>
