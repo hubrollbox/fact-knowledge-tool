@@ -7,7 +7,7 @@ export default function Privacidade() {
       <PublicHeader />
       <main className="flex-1 max-w-3xl mx-auto px-6 py-12 space-y-6">
         <h1 className="text-2xl font-bold text-foreground">Política de Privacidade</h1>
-        <p className="text-sm text-muted-foreground">Última atualização: 4 de dezembro de 2026</p>
+        <p className="text-sm text-muted-foreground">Última atualização: 5 de dezembro de 2026</p>
 
         <div className="prose prose-sm text-foreground space-y-4">
           <h2 className="text-lg font-semibold">1. Responsável pelo tratamento</h2>
@@ -33,7 +33,7 @@ export default function Privacidade() {
           <p>Os dados poderão ser tratados por prestadores de serviços técnicos que assegurem alojamento, armazenamento, manutenção ou segurança, apenas na medida necessária à prestação desses serviços e mediante as garantias contratuais aplicáveis. O responsável pelo tratamento deve manter identificados os prestadores e avaliar eventuais transferências de dados para fora do Espaço Económico Europeu.</p>
 
           <h2 className="text-lg font-semibold">5. Prazo de conservação</h2>
-          <p>Os dados são conservados apenas durante o período necessário às finalidades para que foram recolhidos. Os dados dos pedidos de acesso ao piloto serão conservados durante 12 meses após o último contacto relacionado com o pedido. Findo esse prazo, serão apagados ou anonimizados, salvo se existir uma obrigação legal que imponha a sua conservação por período superior.</p>
+          <p>Os dados são conservados apenas durante o período necessário às finalidades para que foram recolhidos. Os pedidos de acesso ao piloto são sujeitos a revisão para apagamento ou anonimização 12 meses após o último contacto registado. A data de submissão é considerada o primeiro contacto; cada contacto posterior deve ser registado e reinicia esse prazo. Atingir a data de revisão não provoca, por si só, a eliminação automática: o pedido é revisto e apagado ou anonimizado quando já não exista finalidade ou fundamento legítimo para o conservar. Podem aplicar-se períodos superiores quando exista obrigação legal ou necessidade devidamente fundamentada de exercício ou defesa de direitos.</p>
 
           <h2 className="text-lg font-semibold">6. Direitos dos titulares</h2>
           <p>Nos termos da legislação aplicável, pode solicitar o acesso aos seus dados, a sua retificação ou apagamento, a limitação do tratamento e, quando aplicável, a portabilidade ou oposição. Quando o tratamento se baseie no consentimento, pode retirá-lo a qualquer momento.</p>
