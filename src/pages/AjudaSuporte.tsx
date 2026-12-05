@@ -40,7 +40,6 @@ const modules: { value: ModuleKey; label: string; description: string; status: s
   { value: 'compliance', label: 'FKT Compliance', description: 'Organização de obrigações, controlos, evidências e avaliações humanas no âmbito RGPD e Lei n.º 58/2019.', status: 'Em preparação · ainda indisponível' },
 ];
 const ticketModules = modules.filter(item => item.value !== 'dev');
-const faqModules = modules.filter(item => item.value !== 'dev' || (editingFaq && faqForm.module === 'dev'));
 
 const statusLabels: Record<TicketStatus, string> = {
   open: 'Aberto', in_progress: 'Em análise', waiting_user: 'A aguardar resposta', resolved: 'Resolvido',
@@ -91,6 +90,7 @@ export default function AjudaSuporte() {
   const [attachmentUrls, setAttachmentUrls] = useState<Record<string,string>>({});
   const [faqForm, setFaqForm] = useState({ id: '', module: 'core' as ModuleKey, category: 'Utilização', question: '', answer: '', is_published: false });
   const [editingFaq, setEditingFaq] = useState(false);
+  const faqModules = modules.filter(item => item.value !== 'dev' || (editingFaq && faqForm.module === 'dev'));
 
   const loadFaqs = useCallback(async () => {
     const { data, error } = await db.from('fkt_support_faq').select('*').order('sort_order').order('created_at', { ascending: false });
