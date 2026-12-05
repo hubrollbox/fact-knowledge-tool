@@ -35,6 +35,7 @@ export default function Login() {
   const [mode, setMode] = useState<'login' | 'register' | 'recover'>(searchParams.get('mode') === 'register' ? 'register' : 'login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -45,13 +46,17 @@ export default function Login() {
     e.preventDefault();
     setError(null);
     setSuccess(null);
+    if (mode === 'register' && !termsAccepted) {
+      setError('Tem de ler e aceitar os Termos e Condições para criar uma conta.');
+      return;
+    }
     setSubmitting(true);
 
     if (mode === 'login') {
       const { error } = await signIn(email, password);
       if (error) setError(formatAuthError(error.message));
     } else if (mode === 'register') {
-      const { error } = await signUp(email, password, nextPath);
+      const { error } = await signUp(email, password, nextPath, '2026-12-05-v1');
       if (error) setError(formatAuthError(error.message));
       else setSuccess('Conta criada! Verifique o seu email para confirmar o registo.');
     } else {
@@ -115,6 +120,20 @@ export default function Login() {
                   />
                 </div>}
 
+                {mode === 'register' && (
+                  <label htmlFor="terms-accepted" className="flex items-start gap-2 text-sm text-muted-foreground">
+                    <input
+                      id="terms-accepted"
+                      type="checkbox"
+                      checked={termsAccepted}
+                      onChange={event => setTermsAccepted(event.target.checked)}
+                      required
+                      className="mt-1 h-4 w-4 rounded border-border"
+                    />
+                    <span>Li e aceito os <a href="/termos" target="_blank" rel="noreferrer" className="underline text-foreground">Termos e Condições</a>, versão 2026-12-05-v1.</span>
+                  </label>
+                )}
+
                 {error && (
                   <p className="text-sm text-destructive bg-destructive/10 px-3 py-2 rounded-md">
                     {error}
@@ -126,7 +145,7 @@ export default function Login() {
                   </p>
                 )}
 
-                <Button type="submit" className="w-full" disabled={submitting}>
+                <Button type="submit" className="w-full" disabled={submitting || (mode === 'register' && !termsAccepted)}>
                   {submitting ? 'A processar...' : mode === 'login' ? 'Entrar' : mode === 'register' ? 'Criar conta' : 'Enviar ligação'}
                 </Button>
               </form>
