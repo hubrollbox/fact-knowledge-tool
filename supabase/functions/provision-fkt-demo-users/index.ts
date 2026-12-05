@@ -45,6 +45,27 @@ async function listAllUsers(admin: SupabaseClient) {
   throw new Error("Não foi possível concluir a pesquisa paginada das contas Demo.");
 }
 
+// Derive stable per-account demo credentials from the private service-role key.
+async function stableDemoPassword(email: string, secret: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    new TextEncoder().encode(`fkt-demo-v2:${email}`),
+  );
+  const encoded = btoa(String.fromCharCode(...new Uint8Array(signature)))
+    .replace(/\\+/g, "-")
+    .replace(/\\//g, "_")
+    .replace(/=+$/g, "");
+  return `FKT-${encoded}-Demo!`;
+}
+
 Deno.serve(async (req: Request) => {
   const requestOrigin = req.headers.get("Origin") ?? "";
   if (!ALLOWED_ORIGINS.has(requestOrigin)) return json({ error: "Origem não autorizada." }, 403, "https://fact-knowledge-tool.lovable.app");
@@ -90,20 +111,21 @@ Deno.serve(async (req: Request) => {
       if (existing) existingByEmail.set(account.email, existing);
     }
 
-    const credentials: Array<{ id: string; email: string; role: string; password: string | null; passwordStatus: "created" | "reset" | "initialized" }> = [];
+    const credentials: Array<{ id: string; email: string; role: string; password: string; passwordStatus: "created" | "reset" | "initialized"; updatePassword: boolean }> = [];
     for (const account of ACCOUNTS) {
+      const password = await stableDemoPassword(account.email, serviceRoleKey);
       const existing = existingByEmail.get(account.email);
       if (existing) {
-        if (existing.app_metadata?.fkt_demo_credentials_initialized === true) {
-          credentials.push({ id: existing.id, email: account.email, role: account.role, password: null, passwordStatus: "initialized" });
-        } else {
-          const randomBytes = crypto.getRandomValues(new Uint8Array(24));
-          const password = btoa(String.fromCharCode(...randomBytes)).split("+").join("-").split("/").join("_").replace(/=+$/g, "");
-          credentials.push({ id: existing.id, email: account.email, role: account.role, password, passwordStatus: "reset" });
-        }
+        const credentialsVersion = existing.app_metadata?.fkt_demo_credentials_version;
+        credentials.push({
+          id: existing.id,
+          email: account.email,
+          role: account.role,
+          password,
+          passwordStatus: credentialsVersion === 2 ? "initialized" : "reset",
+          updatePassword: credentialsVersion !== 2,
+        });
       } else {
-        const randomBytes = crypto.getRandomValues(new Uint8Array(24));
-        const password = btoa(String.fromCharCode(...randomBytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
         const { data, error } = await admin.auth.admin.createUser({
           email: account.email,
           password,
@@ -111,7 +133,7 @@ Deno.serve(async (req: Request) => {
           app_metadata: { fkt_demo: true, fkt_demo_role: account.role },
         });
         if (error) throw error;
-        credentials.push({ id: data.user.id, email: account.email, role: account.role, password, passwordStatus: "created" });
+        credentials.push({ id: data.user.id, email: account.email, role: account.role, password, passwordStatus: "created", updatePassword: false });
       }
     }
 
@@ -202,9 +224,10 @@ Deno.serve(async (req: Request) => {
           fkt_demo_workspace_id: workspaceId,
           fkt_demo_role: account.role,
           fkt_demo_credentials_initialized: true,
+          fkt_demo_credentials_version: 2,
         },
       };
-      if (account.password) update.password = account.password;
+      if (account.updatePassword) update.password = account.password;
       const { error: metadataError } = await admin.auth.admin.updateUserById(account.id, update);
       if (metadataError) throw metadataError;
     }
@@ -213,9 +236,7 @@ Deno.serve(async (req: Request) => {
       workspace: { id: workspaceId, name: WORKSPACE_NAME, module: PRIMARY_MODULE },
       modules: DEMO_MODULES,
       credentials: credentials.map(({ email, role, password, passwordStatus }) => ({ email, role, password, passwordStatus })),
-      warning: credentials.some((item) => item.password)
-        ? "As palavras-passe são configuradas uma única vez e apresentadas apenas nesta sessão. Guarde as credenciais antes de sair: não são enviadas por email nem podem ser recuperadas por este ecrã. As execuções seguintes não alteram as palavras-passe. Use estas contas apenas com dados fictícios."
-        : "As quatro contas Demo já têm credenciais configuradas. Esta operação não altera nem revela palavras-passe. Use estas contas apenas com dados fictícios.",
+      warning: "As credenciais são estáveis e exclusivas das contas fictícias FKT Demo. Não são enviadas por email. Use estas contas apenas com dados fictícios.",
     }, 200, requestOrigin);
   } catch (error) {
     console.error("FKT demo provisioning failed:", error);
