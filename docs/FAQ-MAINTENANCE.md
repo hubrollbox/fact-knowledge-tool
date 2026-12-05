@@ -225,3 +225,44 @@ O manual do Works deve usar os nomes e percursos que existem na interface:
 - **FKT Dev:** manter fora do catálogo e da comunicação comercial pública; preservar o legado.
 - Não publicar preços, condições, integrações, prazos de lançamento, resultados ou capacidades sem decisão e evidência documental. A linguagem comercial pode explicar problemas, público e benefícios pretendidos, mas não converter objectivos em resultados garantidos.
 - A disponibilidade comercial não altera a activação técnica. Os módulos não activáveis devem continuar bloqueados nos selectors, na configuração inicial e nas mutações de workspace.
+
+## Auditoria read-only da Base de Conhecimento — 05-12-2026
+
+Consulta efectuada directamente à única BD Supabase de produção `gllrqrqonwuacjxbtgnp`. Nenhum registo foi alterado.
+
+| Módulo | Total | Publicadas | Rascunhos | Publicadas sem `reviewed_at` |
+|---|---:|---:|---:|---:|
+| Core | 35 | 33 | 2 | 11 |
+| Works | 60 | 43 | 17 | 39 |
+| Inspect | 19 | 8 | 11 | 1 |
+| Lex | 16 | 4 | 12 | 1 |
+| Vet | 18 | 3 | 15 | 1 |
+| Perito | 8 | 1 | 7 | 1 |
+| Compliance | 5 | 5 | 0 | 0 |
+| Dev | 12 | 0 | 12 | 0 |
+| **Total** | **173** | **97** | **76** | **54** |
+
+### Resultados e decisões
+
+- **Dev:** nenhuma FAQ publicada; os 12 registos permanecem como histórico/rascunhos.
+- **Compliance:** cinco FAQ públicas, todas descritivas e não operacionais; a resposta de disponibilidade declara que o módulo não está aberto. Não activar o módulo por efeito desta publicação.
+- **Perito:** existe uma FAQ pública exclusivamente sobre disponibilidade e âmbito previsto. É compatível com a regra de comunicação não operacional; as sete restantes continuam em rascunho. Não publicar passos operacionais sem validação autenticada ponta a ponta.
+- **Inspect, Lex e Vet:** cada módulo tem uma FAQ antiga de disponibilidade e outra formulação mais recente com a mesma finalidade. A sobreposição semântica deve ser resolvida mantendo uma resposta canónica por módulo, depois de confirmar a resposta mais actual; não foram encontrados duplicados textuais exactos por módulo.
+- **Core:** há perguntas com sobreposição temática sobre criação de conta/início de sessão, organização da plataforma e selecção de módulos. Consolidar apenas depois de comparar o texto integral e garantir que não se perdem instruções específicas.
+- **Works:** 43 FAQ estão publicadas; 39 não têm `reviewed_at`. A ausência da data não prova que o conteúdo esteja errado, mas impede afirmar que houve revisão funcional registada. Não preencher datas em lote. Os 17 rascunhos, em especial orçamentos e medições/execução, exigem decisão individual e confirmação do estado publicado.
+- A pesquisa por igualdade normalizada de pergunta não encontrou duplicados exactos. As sobreposições acima são semânticas e não devem ser tratadas como duplicação técnica confirmada.
+
+### Estado da auditoria
+
+- [x] Contagem actual de produção por módulo e estado.
+- [x] Verificação de FAQ publicadas sem data de revisão.
+- [x] Verificação de duplicados textuais exactos.
+- [x] Identificação de sobreposições semânticas e conteúdos de disponibilidade a consolidar.
+- [ ] Rever integralmente as 97 respostas publicadas contra os fluxos e permissões da versão publicada.
+- [ ] Rever individualmente os 76 rascunhos.
+- [ ] Validar os percursos Works e Core em browser autenticado, com perfis distintos.
+- [ ] Preparar alterações de conteúdo em migração versionada, sem aplicar directamente SQL à produção.
+- [ ] Validar a Base de Conhecimento em computador e telemóvel.
+
+**Nota de rigor:** `reviewed_at` nulo significa apenas que não existe data de revisão registada. Não permite concluir, isoladamente, que a FAQ está errada ou que nunca foi verificada. A data global apresentada na página deriva da maior data não nula entre as FAQ publicadas e não comprova a revisão das restantes.
+
