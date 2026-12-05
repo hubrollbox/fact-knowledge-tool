@@ -52,7 +52,7 @@ export default function DossierNovo() {
       cliente_id: (form.tipo === 'profissional' && form.cliente_id && form.cliente_id !== 'nenhum') ? form.cliente_id : null,
     }).select().single();
 
-    if (error) { console.error('Create dossier error:', error); setError('Ocorreu um erro ao criar o dossier. Por favor, tente novamente.'); setSaving(false); return; }
+    if (error) { console.error('dossier_creation_failed', { code: typeof error.code === 'string' && /^[0-9A-Z]{5}$/.test(error.code) ? error.code : 'unknown' }); setError('Ocorreu um erro ao criar o dossier. Por favor, tente novamente.'); setSaving(false); return; }
     navigate(`/dossiers/${data.id}`);
   };
 
