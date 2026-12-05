@@ -90,13 +90,17 @@ Deno.serve(async (req: Request) => {
       if (existing) existingByEmail.set(account.email, existing);
     }
 
-    const credentials: Array<{ id: string; email: string; role: string; password: string; passwordStatus: "created" | "reset" }> = [];
+    const credentials: Array<{ id: string; email: string; role: string; password: string | null; passwordStatus: "created" | "reset" | "initialized" }> = [];
     for (const account of ACCOUNTS) {
       const existing = existingByEmail.get(account.email);
       if (existing) {
-        const randomBytes = crypto.getRandomValues(new Uint8Array(24));
-        const password = btoa(String.fromCharCode(...randomBytes)).split("+").join("-").split("/").join("_").replace(/=+$/g, "");
-        credentials.push({ id: existing.id, email: account.email, role: account.role, password, passwordStatus: "reset" });
+        if (existing.app_metadata?.fkt_demo_credentials_initialized === true) {
+          credentials.push({ id: existing.id, email: account.email, role: account.role, password: null, passwordStatus: "initialized" });
+        } else {
+          const randomBytes = crypto.getRandomValues(new Uint8Array(24));
+          const password = btoa(String.fromCharCode(...randomBytes)).split("+").join("-").split("/").join("_").replace(/=+$/g, "");
+          credentials.push({ id: existing.id, email: account.email, role: account.role, password, passwordStatus: "reset" });
+        }
       } else {
         const randomBytes = crypto.getRandomValues(new Uint8Array(24));
         const password = btoa(String.fromCharCode(...randomBytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
@@ -104,7 +108,7 @@ Deno.serve(async (req: Request) => {
           email: account.email,
           password,
           email_confirm: true,
-          app_metadata: { fkt_demo: true, fkt_demo_role: account.role },
+          app_metadata: { fkt_demo: true, fkt_demo_role: account.role, fkt_demo_credentials_initialized: true },
         });
         if (error) throw error;
         credentials.push({ id: data.user.id, email: account.email, role: account.role, password, passwordStatus: "created" });
@@ -188,15 +192,20 @@ Deno.serve(async (req: Request) => {
 
       const { data: authRecord, error: authRecordError } = await admin.auth.admin.getUserById(account.id);
       if (authRecordError) throw authRecordError;
-      const { error: metadataError } = await admin.auth.admin.updateUserById(account.id, {
-        password: account.password,
+      const update: {
+        password?: string;
+        app_metadata: Record<string, unknown>;
+      } = {
         app_metadata: {
           ...authRecord.user.app_metadata,
           fkt_demo: true,
           fkt_demo_workspace_id: workspaceId,
           fkt_demo_role: account.role,
+          fkt_demo_credentials_initialized: true,
         },
-      });
+      };
+      if (account.password) update.password = account.password;
+      const { error: metadataError } = await admin.auth.admin.updateUserById(account.id, update);
       if (metadataError) throw metadataError;
     }
 
@@ -204,7 +213,9 @@ Deno.serve(async (req: Request) => {
       workspace: { id: workspaceId, name: WORKSPACE_NAME, module: PRIMARY_MODULE },
       modules: DEMO_MODULES,
       credentials: credentials.map(({ email, role, password, passwordStatus }) => ({ email, role, password, passwordStatus })),
-      warning: "Cada execução gera novas palavras-passe aleatórias para as quatro contas e substitui as anteriores. As credenciais são apresentadas apenas nesta sessão; copie-as antes de sair. Não são enviadas por email. Use estas contas apenas com dados fictícios.",
+      warning: credentials.some((item) => item.password)
+        ? "As palavras-passe são configuradas uma única vez e apresentadas apenas nesta sessão. Guarde as credenciais antes de sair: não são enviadas por email nem podem ser recuperadas por este ecrã. As execuções seguintes não alteram as palavras-passe. Use estas contas apenas com dados fictícios."
+        : "As quatro contas Demo já têm credenciais configuradas. Esta operação não altera nem revela palavras-passe. Use estas contas apenas com dados fictícios.",
     }, 200, requestOrigin);
   } catch (error) {
     console.error("FKT demo provisioning failed:", error);
