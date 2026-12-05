@@ -145,50 +145,22 @@ No futuro, poderá referenciar evidências originadas noutros módulos, desde qu
 
 Não implementar integrações Works, Perito ou Inspect no primeiro MVP. Primeiro estabilizar o contrato comum de evidências e as permissões.
 
-## 8. Fases de implementação
+## 8. Evolução do produto
 
-### F0 — Auditoria e especificação
-- Auditar o Core real: documentos, fontes, tarefas, auditoria, Storage, permissões e activação de módulos.
-- Auditar o catálogo/selector de módulos e os slugs aceites.
-- Definir o dicionário de dados e o modelo temporal de fontes normativas.
-- Fechar o conjunto inicial de requisitos RGPD com fontes oficiais e revisão profissional.
-- Confirmar o conteúdo e os campos de exportação do registo de tratamentos.
+### MVP inicial
+- Inventário e registo de actividades de tratamento.
+- Catálogo inicial de fontes, obrigações, requisitos e controlos.
+- Evidências associadas aos controlos e avaliações.
+- Avaliações fundamentadas, lacunas e acções.
+- Histórico e exportação do dossiê.
 
-**Saída:** especificação técnica e funcional aprovada; sem migrações.
+### Piloto
+Validar os fluxos com PME e profissionais de privacidade, incluindo clareza dos registos, utilidade das evidências, manutenção da informação e qualidade das exportações.
 
-### F1 — Fundação de dados
-- Migrações aditivas.
-- Constraints e chaves compostas por workspace.
-- RLS, grants mínimos e Storage privado, quando necessário.
-- Testes pgTAP para isolamento, papéis, integridade e imutabilidade.
-- Sem escrita directa por utilizadores autenticados nas tabelas sensíveis.
+### Evolução posterior
+Incidentes, pedidos dos titulares, AIPD, revisão por segundo utilizador e importação assistida só avançam depois de validado o núcleo do MVP.
 
-### F2 — Operações server-side
-- RPCs transaccionais para criar e actualizar tratamentos, controlos, avaliações e acções.
-- Validação de autoria, papéis, módulo activo e transições.
-- Histórico de avaliações e versões normativas.
-- Testes de autorização positiva e negativa.
-
-### F3 — Interface MVP
-- Dashboard de conformidade sem percentagens enganosas.
-- Inventário e detalhe de actividades de tratamento.
-- Catálogo de requisitos e controlos.
-- Associação de evidências.
-- Avaliação, lacunas e plano de acções.
-- Exportação do registo de tratamentos e dossiê de evidências.
-- Experiência responsiva e acessível.
-
-### F4 — Operações complementares
-- Incidentes, direitos dos titulares e AIPD.
-- Revisão por segundo utilizador.
-- Importação assistida de dados.
-- Só avançar após validação do MVP.
-
-### F5 — Piloto e validação comercial
-- 3–5 PME e/ou profissionais de privacidade.
-- Medir tempo de configuração, esforço de manutenção, utilidade das exportações e frequência de utilização.
-- Testar disposição real para pagar.
-- Não usar preços hipotéticos como prova de mercado.
+A arquitectura física, os contratos de segurança, as migrações e os testes técnicos são mantidos na documentação de arquitectura, não neste documento de produto.
 
 ## 9. Critérios de aceitação do MVP
 
@@ -236,59 +208,10 @@ Antes de incorporar qualquer conteúdo no catálogo, confirmar a versão consoli
 
 Estas decisões devem ser fechadas com auditoria técnica e entrevistas; não devem ser inventadas para acelerar o DDL.
 
+## 13. Documentação técnica relacionada
 
-## 13. Auditoria técnica reconciliada — 03/12/2026
+- [Modelo de dados e contratos do MVP](../architecture/fkt-compliance-data-model.md)
+- [Decisões F0 e matriz de testes](../architecture/fkt-compliance-f0-decisions-and-test-matrix.md)
+- [Contrato de evidências e armazenamento](../architecture/fkt-compliance-f1b-evidence-storage-contract.md)
 
-Auditoria read-only ao código e às migrações presentes na `main`, após a integração da PR #449. Não foram feitas alterações funcionais nem escritas na Supabase remota.
-
-### Estado real do módulo
-
-- O tipo `ModuloSlug` já inclui `compliance`.
-- `src/data/modulos.ts` já contém a ficha pública do FKT Compliance e apresenta-o como módulo em preparação.
-- A página pública de detalhe e a landing page incluem o módulo; a FAQ de preparação continua interna e não publicada.
-- `src/App.tsx` não contém páginas, rotas ou fluxo operacional próprio do Compliance.
-- Não foram encontrados módulos/páginas operacionais, hooks de domínio, migrações de dados, RPCs ou testes funcionais do domínio RGPD. A migração existente `20261203171500_fkt_compliance_support_module.sql` apenas permite referenciar Compliance nos metadados de suporte; não cria o produto.
-- A issue #433 e o Product Brief continuam a ser preparação de produto, não uma implementação funcional.
-
-### Catálogo e activação
-
-- O catálogo já conhece o slug `compliance`, mas isso não significa que esteja activável.
-- A migração `20261203000700_fkt_perito_global_admin_activation.sql` restringe actualmente `workspace_modules.module_slug` a `juridico`, `canil`, `dev`, `obras`, `inspect` e `perito`; Compliance não está incluído.
-- A consola `GlobalAdminConsole.tsx` tem RPCs e interface de activação global específicas para Perito. Não existe fluxo equivalente para Compliance.
-- A activação normal continua limitada pelas RPCs e políticas de preparação. Não alargar a lista nem permitir activação de utilizadores finais nesta fase.
-
-### Contratos Core efectivamente encontrados
-
-- **Workspaces e papéis:** o Core usa `workspaces`, `workspace_members` e helpers privados como `private.workspace_can_read` e `private.workspace_can_write`. Os papéis existentes incluem owner, admin, editor e viewer.
-- **Tarefas:** `core_tasks` é transversal e contém `workspace_id`, título, descrição, prazo, prioridade, estado e referência opcional a um registo de módulo. Na auditoria física read-only de 03/12/2026, `authenticated` tinha SELECT e DELETE concedidos, mas não INSERT nem UPDATE. A existência de policies não substitui esses privilégios. Por isso, não está demonstrada a criação/edição directa de tarefas por utilizadores; qualquer reutilização no Compliance depende de validar RPCs, grants e fluxo efectivo. A tabela não substitui o histórico imutável de decisões ou avaliações.
-- **Documentos e Storage:** foram encontrados contratos específicos, incluindo o bucket `documentos` legado e o armazenamento privado do FKT Lex, com caminhos e políticas próprias. Não foi demonstrado um serviço documental transversal com autorização por entidade Compliance.
-- **Auditoria:** existem históricos e eventos específicos por domínio/módulo. Não foi demonstrado um contrato Core único que possa ser reutilizado para preservar versões de fontes normativas, avaliações e decisões Compliance.
-- **Conclusão de reutilização:** é possível reutilizar identidade, workspace, papéis e tarefas Core onde os contratos se adequarem. Não presumir que documentos, evidências ou auditoria podem ser reutilizados sem adaptação e testes específicos.
-
-### Consequências técnicas
-
-1. Manter Compliance fora da activação normal e fora da demo enquanto não existir MVP validado.
-2. Criar activação exclusiva do Administrador Global, com RPC server-side, auditoria append-only, idempotência e testes positivos/negativos — seguindo o padrão Perito, mas sem copiar cegamente a sua implementação.
-3. Definir tabelas de domínio próprias para tratamentos, fontes/versões normativas, requisitos, controlos, avaliações e acções, com isolamento por workspace e FKs compostas. Não usar tabelas de outros módulos como substituto.
-4. Usar `core_tasks` apenas para tarefas operacionais comuns, se o fluxo justificar; preservar separadamente o histórico de avaliações e decisões Compliance.
-5. Definir o contrato de evidências e Storage antes de anexar documentos. Não gravar URLs públicos nem conceder acesso apenas por conhecer um caminho.
-6. Implementar primeiro o núcleo do registo de actividades de tratamento (art. 30.º), fontes/versionamento, requisitos/controlo, avaliações fundamentadas e acções. Incidentes, direitos dos titulares, AIPD e importação assistida ficam para fase posterior, conforme o âmbito aprovado.
-7. Não preencher o catálogo jurídico com interpretações não revistas. As fontes oficiais e a revisão por profissional qualificado são uma porta de validação, não uma tarefa que o código possa declarar concluída.
-
-### Próxima sequência de execução
-
-- F0 — fechar o dicionário físico e o contrato de evidências/histórico, com testes de segurança definidos antes do DDL.
-- F1 — implementar migrações aditivas, RLS, grants mínimos, FKs compostas e testes pgTAP.
-- F2 — implementar RPCs transaccionais e histórico imutável de avaliações/decisões.
-- F3 — implementar a interface vertical do registo de tratamentos, avaliações, acções e exportação.
-- F4 — integrar activação exclusiva pelo Administrador Global e executar testes de sessão real por papel/workspace.
-- F5 — revisão do conteúdo normativo por profissional qualificado e piloto com PME; só depois considerar disponibilidade comercial.
-
-A auditoria é ao repositório e às migrações versionadas. Não prova o estado de produção, não substitui testes autenticados e não autoriza migrações remotas, activação ou deploy.
-
-
-## 14. Decisões F0 aprovadas — 03/12/2026
-
-O responsável do produto aprovou as decisões técnicas D1–D7 registadas em [decisões de arquitectura F0](../architecture/fkt-compliance-f0-decisions-and-test-matrix.md): workspace como fronteira de segurança; perfil organizacional principal 1:1 sem papel jurídico global; papel de responsável/subcontratante definido por actividade de tratamento; capacidade de avaliador atribuída explicitamente e nunca inferida do papel Core; evidências em armazenamento privado próprio do módulo; histórico append-only com snapshots; sem eliminação automática nem prazos universais definidos nesta fase; catálogo normativo separado da validação jurídica profissional.
-
-A aprovação permite avançar para F1 em ambiente local/CI. Não autoriza alterações à Supabase remota, deploy, activação ou publicação do catálogo jurídico. Antes de recolher dados reais ou iniciar piloto continuam obrigatórias a política de retenção por categoria, auditoria do pipeline de ficheiros, revisão profissional do conteúdo normativo e validação de segurança com sessões e Storage reais. A ausência de prazos definidos não significa conservação ilimitada nem dispensa as obrigações legais aplicáveis.
+As decisões técnicas e os resultados de auditoria devem ser mantidos nos documentos de arquitectura correspondentes. Este Product Brief define o produto, o seu âmbito, os limites e os critérios de validação.
