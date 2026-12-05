@@ -106,7 +106,7 @@ export default function BaseConhecimento() {
           <div className="max-w-3xl space-y-2">
             <h1 className="text-3xl font-semibold tracking-tight">Base de Conhecimento</h1>
             <p className="text-base leading-7 text-muted-foreground">Encontre orientações para começar a utilizar o FKT, compreender a plataforma e conhecer o âmbito de cada módulo. A informação está organizada por assuntos e pode ser pesquisada numa única consulta.</p>
-            <p className="text-xs text-muted-foreground">{latestReview ? 'Última atualização do conteúdo: ' + new Intl.DateTimeFormat('pt-PT', { dateStyle: 'long' }).format(latestReview) : 'A data da última revisão global ainda não está disponível.'}</p>
+            <p className="text-xs text-muted-foreground">{latestReview ? 'Última revisão registada: ' + new Intl.DateTimeFormat('pt-PT', { dateStyle: 'long' }).format(latestReview) : 'Ainda não existe uma data de revisão registada.'}</p>
           </div>
           <Link to={user ? '/suporte' : '/login'} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-input px-4 py-2 text-sm font-medium hover:bg-accent">
             <LifeBuoy className="h-4 w-4" /> Contactar o suporte <ArrowRight className="h-4 w-4" />
