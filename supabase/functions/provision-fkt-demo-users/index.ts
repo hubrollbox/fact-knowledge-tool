@@ -95,7 +95,7 @@ Deno.serve(async (req: Request) => {
       const existing = existingByEmail.get(account.email);
       if (existing) {
         const randomBytes = crypto.getRandomValues(new Uint8Array(24));
-        const password = btoa(String.fromCharCode(...randomBytes)).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+        const password = btoa(String.fromCharCode(...randomBytes)).split("+").join("-").split("/").join("_").replace(/=+$/g, "");
         credentials.push({ id: existing.id, email: account.email, role: account.role, password, passwordStatus: "reset" });
       } else {
         const randomBytes = crypto.getRandomValues(new Uint8Array(24));
