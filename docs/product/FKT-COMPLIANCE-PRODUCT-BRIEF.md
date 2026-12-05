@@ -1,9 +1,9 @@
-# FKT Compliance — definição de produto e preparação do MVP
+# FKT Compliance — definição de produto e âmbito do MVP
 
-**Estado:** preparação aprovada; produto ainda não implementado nem disponível para utilização geral.  
-**Slug previsto:** `compliance`.  
-**Domínio inicial:** RGPD e Lei n.º 58/2019, com foco em PME portuguesas.  
-**Issue de acompanhamento:** [#433](https://github.com/hubrollbox/fact-knowledge-tool/issues/433).
+**Finalidade:** definir o público, a proposta de valor, o âmbito funcional e os critérios de validação.  
+**Domínio inicial:** RGPD e Lei n.º 58/2019, com foco em PME portuguesas.
+
+Este documento define o produto pretendido. A prontidão técnica, a disponibilidade e a autorização para piloto são verificadas separadamente.
 
 ## 1. Posicionamento
 
