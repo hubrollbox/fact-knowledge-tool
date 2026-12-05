@@ -91,11 +91,14 @@ export function CoreAttentionBoard() {
       if (organisationError) throw organisationError;
       if (!organisation) return { membershipCount: 0, tasks: [], nonconformities: [] };
 
+      const now = new Date().toISOString();
       const { data: memberships, error: membershipError } = await db.from('inspect_establishment_memberships')
         .select('establishment_id,role')
         .eq('inspect_organisation_id', organisation.id)
         .eq('user_id', user!.id)
-        .is('valid_until', null);
+        .eq('status', 'active')
+        .lte('valid_from', now)
+        .or(`valid_until.is.null,valid_until.gt.${now}`);
       if (membershipError) throw membershipError;
       const allowedMemberships = memberships ?? [];
       const establishmentIds = [...new Set(allowedMemberships.map((row: any) => row.establishment_id).filter(Boolean))];
