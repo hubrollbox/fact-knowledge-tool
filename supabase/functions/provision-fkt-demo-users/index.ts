@@ -60,8 +60,8 @@ async function stableDemoPassword(email: string, secret: string): Promise<string
     new TextEncoder().encode(`fkt-demo-v2:${email}`),
   );
   const encoded = btoa(String.fromCharCode(...new Uint8Array(signature)))
-    .replace(/\\+/g, "-")
-    .replace(/\\//g, "_")
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
     .replace(/=+$/g, "");
   return `FKT-${encoded}-Demo!`;
 }
