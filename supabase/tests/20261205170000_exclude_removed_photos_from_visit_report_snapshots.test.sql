@@ -4,15 +4,13 @@ SET search_path TO extensions, public;
 BEGIN;
 SELECT plan(2);
 
-SELECT like(
-  pg_get_functiondef('public.emitir_relatorio_visita(uuid)'::regprocedure),
-  '%fv.removed_at IS NULL%',
+SELECT ok(
+  position('fv.removed_at IS NULL' IN pg_get_functiondef('public.emitir_relatorio_visita(uuid)'::regprocedure)) > 0,
   'visit-level photos in report snapshots exclude logically removed records'
 );
 
-SELECT like(
-  pg_get_functiondef('public.emitir_relatorio_visita(uuid)'::regprocedure),
-  '%fo.removed_at IS NULL%',
+SELECT ok(
+  position('fo.removed_at IS NULL' IN pg_get_functiondef('public.emitir_relatorio_visita(uuid)'::regprocedure)) > 0,
   'occurrence-level photos in report snapshots exclude logically removed records'
 );
 
