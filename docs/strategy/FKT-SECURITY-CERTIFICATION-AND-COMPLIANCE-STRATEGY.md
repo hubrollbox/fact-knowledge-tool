@@ -105,10 +105,7 @@ Só contratar auditoria de certificação quando o sistema estiver implementado,
 
 ## 8. Comunicação pública
 
-As páginas públicas são:
-
-- `/seguranca` — princípios, controlos e limitações da plataforma;
-- `/conformidade` — normas e referenciais relevantes por módulo, e limites do apoio prestado.
+A página pública de Segurança será o ponto único de comunicação sobre os princípios, controlos, limitações e referenciais relevantes para a plataforma e os seus módulos. A estrutura e o conteúdo públicos serão revistos antes da publicação.
 
 Regras editoriais:
 
