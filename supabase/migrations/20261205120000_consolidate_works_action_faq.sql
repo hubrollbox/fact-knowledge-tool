@@ -3,7 +3,7 @@
 BEGIN;
 
 UPDATE public.fkt_support_faq
-SET answer = 'Abra a obra e escolha «Nova ação» no cabeçalho. Preencha a descrição da ação, que é obrigatória. Pode indicar responsável, prazo e prioridade (Baixa, Normal, Alta ou Urgente). Se aplicável, associe a ação à visita de origem e/ou a uma ocorrência. Termine em «Guardar acção». A criação depende da sua permissão de escrita na obra.'
+SET answer = 'Abra a obra e escolha «Nova ação» no cabeçalho. Preencha o campo «Ação», que é obrigatório. Pode indicar responsável, prazo e prioridade (Baixa, Normal, Alta ou Urgente). Se aplicável, associe a ação à visita de origem e/ou a uma ocorrência. Termine em «Guardar acção». A criação depende da sua permissão de escrita na obra.'
 WHERE module = 'works'
   AND question = 'Como crio uma ação para acompanhar um problema?';
 
