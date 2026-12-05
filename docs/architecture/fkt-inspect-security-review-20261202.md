@@ -138,3 +138,37 @@ A alteração foi integrada pela PR #421 em `main` (commit `15cbcac91c87db3d5321
 5. Decidir separadamente se activar a protecção Auth contra passwords comprometidas.
 
 **Estado:** hardening e testes de regressão integrados no repositório; três funções remotas ainda aguardam a migração #421. Não foi feita qualquer escrita na Supabase remota.
+
+
+## 9. Reconciliação do estado remoto — 05/12/2026
+
+Esta secção prevalece sobre as referências históricas das secções 1, 2, 6, 7 e 8 que indicavam três helpers ainda sem hardening.
+
+Consulta read-only ao catálogo da instância Supabase `gllrqrqonwuacjxbtgnp`:
+
+| Verificação | Estado confirmado em 05/12/2026 |
+|---|---:|
+| Funções `private.inspect%` SECURITY DEFINER | 59 |
+| Com `search_path = ''` | 59 |
+| Com `search_path` não vazio ou ausente | 0 |
+
+Os três helpers anteriormente assinalados — `inspect_can_manage_establishment_membership`, `inspect_can_read_establishment_history` e `inspect_has_active_establishment_role` — apresentam agora `search_path = ''` no catálogo remoto.
+
+O histórico remoto contém a migração `20261203113344`, nome lógico `fkt_inspect_empty_search_path`. O ficheiro correspondente no repositório é `supabase/migrations/20261203130000_fkt_inspect_empty_search_path.sql`. Assim, a afirmação anterior de que o hardening ainda aguardava aplicação remota está desactualizada. Não reaplicar esta migração.
+
+Consulta actual ao Security Advisor:
+- 23 funções `SECURITY DEFINER` executáveis por `authenticated` em todo o projecto; 17 das entradas reportadas pertencem ao Inspect.
+- Zero funções Inspect consultadas com `EXECUTE` para `anon`.
+- Duas tabelas de cursores Inspect continuam com RLS activa e sem policies: `inspect_cleaning_schedule_cursors` e `inspect_monitoring_schedule_cursors`. A consulta de privilégios confirmou que `anon` e `authenticated` não têm SELECT/INSERT/UPDATE/DELETE directos nestas tabelas; o acesso é mediado por RPCs que validam papel e estabelecimento. Não criar policies directas apenas para eliminar o aviso.
+- A protecção Auth contra palavras-passe comprometidas continua desactivada; é uma decisão global separada.
+
+Foi revista adicionalmente uma amostra de RPCs públicas de rastreabilidade, lotes, abertura de embalagens, recepção, correcção de registos e evidências. As funções observadas usam `SECURITY DEFINER` com `search_path = ''`, derivam a identidade de `auth.uid()` e verificam papel activo no estabelecimento antes de escrever. As FKs compostas e triggers consultados preservam o âmbito organização/estabelecimento e validam as relações temporais da abertura e a origem dos lotes. Esta amostra não substitui revisão integral nem testes com JWTs reais.
+
+### Pendências que se mantêm
+
+1. Confirmar no Dashboard/API settings a lista efectiva de Exposed schemas e que `private` não está exposto. O catálogo SQL e `supabase/config.toml` do repositório não provam a configuração efectiva do projecto.
+2. Rever semanticamente as 23 funções sinalizadas pelo Advisor e mapear os grants de `EXECUTE` às policies, triggers, wrappers e chamadas internas antes de qualquer revogação.
+3. Executar ensaios com JWTs reais para atribuições, revogação, isolamento multi-workspace e Storage após revogação.
+4. Concluir o inventário semântico de RLS por tabela/operação e validar os percursos mobile/desktop.
+
+**Estado:** hardening dos 59 helpers privados Inspect confirmado no remoto; nenhuma alteração foi executada nesta ronda. A issue #158 permanece aberta pelas pendências acima.
