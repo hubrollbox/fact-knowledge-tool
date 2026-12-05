@@ -7,7 +7,7 @@ DO $migration$
 DECLARE
   v_definition text;
   v_visit_predicate text := 'AND fv.workspace_id = v.workspace_id';
-  v_occurrence_predicate text := 'AND fo.workspace_id = v.workspace_id';
+  v_occurrence_predicate text := 'WHERE fo.workspace_id = v.workspace_id';
 BEGIN
   SELECT pg_get_functiondef('public.emitir_relatorio_visita(uuid)'::regprocedure)
     INTO v_definition;
