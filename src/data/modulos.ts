@@ -169,7 +169,7 @@ export const modulos: Modulo[] = [
     icone: 'ClipboardCheck',
     availability: 'info',
     activationStatus: 'disabled',
-    tagline: 'Segurança alimentar organizada no dia-a-dia: plano HACCP, temperaturas, higienização, recepção, rastreabilidade, desvios e acções correctivas por estabelecimento.',
+    tagline: 'Segurança alimentar organizada no dia-a-dia.',
     problemas: [
       'Registos HACCP diários distribuídos por papel, folhas de cálculo e aplicações diferentes.',
       'Dificuldade em acompanhar temperaturas, higienização, receção de mercadorias e validades num histórico coerente.',
@@ -177,10 +177,10 @@ export const modulos: Modulo[] = [
       'Preparação de auditorias exige reunir evidências e registos que estão dispersos.',
     ],
     descricaoLonga: [
-      'O FKT Inspect organiza a gestão diária da segurança alimentar em restaurantes e estabelecimentos de preparação de alimentos, ligando o plano HACCP à execução dos procedimentos, aos responsáveis, aos equipamentos, aos registos e à evidência associada.',
-      'A organização funcional abrange planos e versões HACCP, identificação de perigos e medidas de controlo, equipamentos, monitorização de temperaturas, higienização, receção de mercadorias, identificação de lotes, conservação e validades, óleos alimentares, desvios, ações corretivas, documentação e consulta do histórico. A rastreabilidade deve permitir relacionar entradas, lotes, operações e destinos, de acordo com os registos mantidos pelo operador.',
-      'Cada estabelecimento mantém os seus próprios procedimentos, parâmetros, frequências e responsabilidades. O sistema não impõe limites ou periodicidades universais: estes devem ser definidos com base na avaliação de perigos, nos requisitos aplicáveis e no plano HACCP validado para a actividade.',
-      'O FKT Inspect é uma ferramenta de organização, registo e acompanhamento. Não substitui a responsabilidade do operador alimentar nem o trabalho do profissional competente que concebe, implementa, verifica ou revê o sistema HACCP. A utilização da plataforma, por si só, não garante conformidade legal.',
+      'O FKT Inspect destina-se inicialmente a restaurantes e estabelecimentos de preparação de alimentos. Pretende reunir, num único contexto, a organização do plano HACCP e o acompanhamento dos controlos diários de cada estabelecimento.',
+      'No terreno, a equipa pode consultar os procedimentos aplicáveis e registar temperaturas, higienização, receção de mercadorias, desvios e evidências. No escritório, a gerência e o profissional responsável podem preparar e rever planos HACCP, organizar procedimentos, parâmetros e versões, analisar desvios, acompanhar ações corretivas e consultar históricos e documentação.',
+      'Cada estabelecimento mantém os seus próprios procedimentos, parâmetros, frequências e responsabilidades. Os limites e controlos devem ser definidos com base na avaliação de perigos, nos requisitos aplicáveis e no plano HACCP adequado à atividade; não devem ser tratados como valores universais impostos pela plataforma.',
+      'O FKT Inspect é uma ferramenta de organização, registo e acompanhamento. Não garante, por si só, conformidade legal nem substitui a responsabilidade do operador alimentar ou o trabalho do profissional competente que concebe, implementa, verifica ou revê o sistema HACCP.',
     ],
     funcionalidades: [
       { icone: 'ClipboardList', titulo: 'Plano HACCP e procedimentos', descricao: 'Organização dos perigos, medidas de controlo, procedimentos e documentos aplicáveis a cada estabelecimento.' },
@@ -193,19 +193,18 @@ export const modulos: Modulo[] = [
     ],
     fluxo: [
       { titulo: 'Configura o estabelecimento', descricao: 'Regista equipamentos, zonas, procedimentos e parâmetros definidos no plano HACCP.' },
-      { titulo: 'Executa os controlos do dia', descricao: 'A equipa consulta e regista temperaturas, higienização, receções e outros controlos aplicáveis.' },
-      { titulo: 'Regista desvios', descricao: 'Quando existe um desvio, fica associado ao registo, ao responsável e à ação necessária.' },
-      { titulo: 'Acompanha a correção', descricao: 'O responsável acompanha prazos, medidas tomadas e verificação posterior.' },
+      { titulo: 'Executa e regista os controlos', descricao: 'A equipa consulta e regista temperaturas, higienização, receções e outros controlos aplicáveis.' },
+      { titulo: 'Identifica desvios', descricao: 'Quando existe um desvio, fica associado ao registo, ao responsável e à ação necessária.' },
+      { titulo: 'Acompanha as ações corretivas', descricao: 'O responsável acompanha prazos, medidas tomadas e verificação posterior.' },
       { titulo: 'Consulta o histórico', descricao: 'A gerência e o profissional responsável consultam registos, documentos e evidências.' },
     ],
     faq: [
-      
       { q: 'O FKT Inspect serve apenas para auditorias?', a: 'Não. A sua finalidade é apoiar a gestão diária dos procedimentos de segurança alimentar. A consulta de histórico e a preparação de auditorias são consequências de manter os registos organizados ao longo da operação.' },
-      { q: 'Que áreas da segurança alimentar abrange?', a: 'O modelo funcional abrange plano HACCP, monitorização, higienização, receção, lotes e rastreabilidade, conservação, validades, óleos alimentares, desvios, ações corretivas, documentação e histórico.' },
+      { q: 'Que áreas da segurança alimentar abrange?', a: 'O âmbito funcional previsto abrange plano HACCP, monitorização, higienização, receção, lotes e rastreabilidade, conservação, validades, desvios, ações corretivas, documentação e histórico.' },
       { q: 'Quem define os limites e a frequência dos controlos?', a: 'Os limites, frequências e controlos devem ser definidos para cada estabelecimento com base na avaliação de perigos, no plano HACCP e nas orientações técnicas aplicáveis. O sistema não deve impor um valor universal sem fundamento.' },
       { q: 'O FKT Inspect garante conformidade legal?', a: 'Não. Apoia o registo e o acompanhamento, mas não garante conformidade legal automática nem substitui a responsabilidade do operador alimentar ou o trabalho do profissional HACCP.' },
-      { q: 'Destina-se apenas a restaurantes?', a: 'A primeira aplicação está orientada para restaurantes e estabelecimentos de preparação de alimentos. A expansão para outros sectores exige análise e validação próprias.' },
-      { q: 'Pode organizar vários estabelecimentos?', a: 'A estrutura de dados separa organizações e estabelecimentos, permitindo manter os registos operacionais associados ao local a que dizem respeito. A configuração e as permissões devem respeitar essa separação.' },
+      { q: 'A quem se destina inicialmente?', a: 'A primeira aplicação está orientada para restaurantes e estabelecimentos de preparação de alimentos. A expansão para outros sectores exige análise e validação próprias.' },
+      { q: 'Já está disponível?', a: 'O acesso ainda não está aberto. A página descreve o âmbito funcional previsto, não uma declaração de disponibilidade operacional.' },
     ],
   },
   {
