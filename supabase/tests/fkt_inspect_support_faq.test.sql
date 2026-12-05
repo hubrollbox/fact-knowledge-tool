@@ -35,9 +35,9 @@ SELECT ok(
   EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module='inspect'
-      AND question='O FKT Inspect já está disponível?'
-      AND answer ILIKE '%ainda não pode ser activado%'
-      AND answer ILIKE '%em desenvolvimento%'
+      AND question='O FKT Inspect já pode ser utilizado?'
+      AND answer ILIKE '%acesso geral ainda não está aberto%'
+      AND answer ILIKE '%âmbito previsto%'
       AND is_published
   ),
   'published Inspect availability FAQ clearly states that the module is not yet available'
