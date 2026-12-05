@@ -266,3 +266,11 @@ Consulta efectuada directamente à única BD Supabase de produção `gllrqrqonwu
 
 **Nota de rigor:** `reviewed_at` nulo significa apenas que não existe data de revisão registada. Não permite concluir, isoladamente, que a FAQ está errada ou que nunca foi verificada. A data global apresentada na página deriva da maior data não nula entre as FAQ publicadas e não comprova a revisão das restantes.
 
+### Divergência adicional confirmada no FKT Works — 05-12-2026
+
+A FAQ publicada «Como entro no detalhe de uma obra?» ainda não contém os separadores «Orçamentos» e «Medições e execução», nem a ressalva de que a reconciliação automática entre medição física e execução reportada não está disponível.
+
+A PR #542 actualizou o ficheiro `supabase/migrations/20261203160000_correct_works_detail_faq_tabs.sql` para incluir esses elementos. Contudo, a consulta ao histórico remoto de migrações da produção não encontrou a versão `20261203160000`. A existência da PR integrada e do ficheiro em `main` não prova que o conteúdo tenha sido aplicado à BD. A resposta em produção permanece, portanto, desactualizada.
+
+**Acção:** reconciliar a migração com o ledger e o estado remoto antes de a aplicar; depois confirmar a resposta por consulta read-only. Não aplicar SQL ad hoc nem alterar `reviewed_at`. A FAQ «Como abro uma obra e consulto a sua informação?» também apresenta uma lista de separadores incompleta e deve ser corrigida na mesma revisão, se o percurso for confirmado.
+
