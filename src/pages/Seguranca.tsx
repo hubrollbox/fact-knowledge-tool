@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { AlertTriangle, Database, FileLock2, KeyRound, Layers3, Mail, ShieldCheck } from 'lucide-react';
 import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
@@ -36,7 +35,6 @@ export default function Seguranca() {
             <article className="rounded-lg border border-border p-5 md:p-6 space-y-3">
               <h2 className="font-semibold">Segurança específica por módulo</h2>
               <p className="text-sm leading-relaxed text-muted-foreground">O Core é comum, mas os riscos, os dados e as regras funcionais diferem entre Works, Inspect, Perito, Lex, Vet e Compliance. As capacidades de partilha externa, auditoria, retenção e gestão de ficheiros devem ser confirmadas no módulo concreto; não devem ser presumidas como uniformes.</p>
-              <Link className="text-sm font-medium underline underline-offset-4" to="/conformidade">Conhecer a abordagem à conformidade por módulo</Link>
             </article>
             <article className="rounded-lg border border-border p-5 md:p-6 space-y-3">
               <h2 className="font-semibold">Comunicar uma vulnerabilidade ou suspeita</h2>
