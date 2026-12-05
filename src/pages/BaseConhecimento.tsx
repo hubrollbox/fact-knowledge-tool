@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Search, Layers, ArrowLeft, LifeBuoy, ArrowRight, CircleHelp } from 'lucide-react';
+import { BookOpen, Search, ArrowLeft, LifeBuoy, ArrowRight, CircleHelp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -33,17 +33,6 @@ const modules: { value: ModuleKey; label: string; description: string }[] = [
 ];
 
 const moduleName = (key: ModuleKey) => modules.find(item => item.value === key)?.label ?? key;
-
-const moduleStyles: Record<ModuleKey, string> = {
-  core: 'border-slate-300 bg-muted/40',
-  works: 'border-blue-800 bg-blue-50 dark:bg-blue-950/30',
-  lex: 'border-rose-800 bg-rose-50 dark:bg-rose-950/30',
-  vet: 'border-amber-700 bg-amber-50 dark:bg-amber-950/30',
-  dev: 'border-slate-600 bg-slate-100 dark:bg-slate-800/50',
-  perito: 'border-cyan-800 bg-cyan-50 dark:bg-cyan-950/30',
-  inspect: 'border-lime-800 bg-lime-50 dark:bg-lime-950/30',
-  compliance: 'border-violet-800 bg-violet-50 dark:bg-violet-950/30',
-};
 
 export default function BaseConhecimento() {
   const { user } = useAuth();
@@ -129,30 +118,29 @@ export default function BaseConhecimento() {
         </div>
       </header>
 
-      <UserManual query={query} />
+      <details className="rounded-lg border border-border bg-card">
+        <summary className="flex cursor-pointer items-center justify-between gap-3 p-4 text-sm font-medium">
+          <span className="flex items-center gap-2"><BookOpen className="h-4 w-4" /> Consultar guia completo do utilizador</span>
+          <span className="text-muted-foreground">Abrir</span>
+        </summary>
+        <div className="border-t border-border p-4">
+          <UserManual query={query} />
+        </div>
+      </details>
 
-      {!query.trim() && selectedModule === 'all' && (
-        <section className="space-y-4">
-          <div className="flex items-center gap-2"><Layers className="h-5 w-5 text-muted-foreground" /><h2 className="text-lg font-semibold">Explorar por área</h2></div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {modules.map(item => {
-              return <button key={item.value} onClick={() => selectModule(item.value)} className={'flex min-h-36 flex-col items-start justify-between gap-4 rounded-lg border-l-4 border border-border p-4 text-left transition-colors hover:bg-accent/60 ' + moduleStyles[item.value]}>
-                <span className="space-y-2">
-                  <span className="block font-semibold">{item.label}</span>
-                  <span className="block text-sm leading-6 text-muted-foreground">{item.description}</span>
-                </span>
-                <span className="flex w-full items-center justify-end gap-2 text-xs text-muted-foreground"><ArrowRight className="h-3 w-3" /></span>
-              </button>;
-            })}
-          </div>
-        </section>
-      )}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <label htmlFor="knowledge-module" className="text-sm font-medium">Filtrar por módulo</label>
+        <select id="knowledge-module" className="min-h-10 w-full max-w-sm rounded-md border border-input bg-background px-3 py-2 text-sm" value={selectedModule} onChange={event => selectModule(event.target.value as ModuleKey | 'all')}>
+          <option value="all">Todos os módulos</option>
+          {modules.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
+        </select>
+      </div>
 
       <section className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
-            <h2 className="text-lg font-semibold">{query.trim() ? 'Resultados da pesquisa nas FAQ' : selectedModule === 'all' ? 'Todos os assuntos' : moduleName(selectedModule)}</h2>
-            <p className="text-sm text-muted-foreground">{hasContext ? `${visibleFaqs.length} ${visibleFaqs.length === 1 ? 'artigo encontrado' : 'artigos encontrados'}` : 'As FAQ complementam o manual com respostas a dúvidas específicas.'}</p>
+            <h2 className="text-lg font-semibold">{query.trim() ? 'Resultados da pesquisa' : selectedModule === 'all' ? 'Respostas' : 'Respostas · ' + moduleName(selectedModule)}</h2>
+            <p className="text-sm text-muted-foreground">{hasContext ? `${visibleFaqs.length} ${visibleFaqs.length === 1 ? 'resposta encontrada' : 'respostas encontradas'}` : 'Pesquise uma dúvida ou selecione um módulo. As respostas não são apresentadas todas de uma vez.'}</p>
           </div>
           {(selectedModule !== 'all' || selectedCategory !== 'all' || query.trim()) && <button className="inline-flex min-h-9 items-center gap-2 self-start rounded-md border border-input px-3 py-2 text-sm hover:bg-accent" onClick={() => { selectModule('all'); setQuery(''); }}><ArrowLeft className="h-4 w-4" /> Ver toda a base</button>}
         </div>
@@ -162,7 +150,7 @@ export default function BaseConhecimento() {
           {hasContext && categories.map(category => <button key={category} onClick={() => setSelectedCategory(category)} className={'rounded-full border px-3 py-1.5 text-sm ' + (selectedCategory === category ? 'border-primary bg-primary text-primary-foreground' : 'border-input hover:bg-accent')}>{category}</button>)}
         </div>
 
-        {loading ? <div className="rounded-lg border border-border p-8 text-center text-sm text-muted-foreground">A carregar a Base de Conhecimento…</div> : loadError ? (
+        {!hasContext ? null : loading ? <div className="rounded-lg border border-border p-8 text-center text-sm text-muted-foreground">A carregar a Base de Conhecimento…</div> : loadError ? (
           <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-8 text-center">
             <p className="font-medium">Não foi possível carregar a Base de Conhecimento.</p>
             <p className="mt-1 text-sm text-muted-foreground">Tente novamente mais tarde ou contacte o suporte se o problema persistir.</p>
@@ -199,7 +187,7 @@ export default function BaseConhecimento() {
           <div className="rounded-lg border border-dashed border-border p-8 text-center">
             <CircleHelp className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
             <p className="font-medium">Não encontrámos FAQ para esta pesquisa.</p>
-            <p className="mt-1 text-sm text-muted-foreground">Experimente outros termos ou consulte os capítulos do manual acima.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Experimente outros termos ou abra o guia completo do utilizador.</p>
             <Link to={user ? '/suporte' : '/login'} className="mt-4 inline-flex items-center gap-2 rounded-md border border-input px-3 py-2 text-sm hover:bg-accent">Contactar o suporte <ArrowRight className="h-4 w-4" /></Link>
           </div>
         )}
