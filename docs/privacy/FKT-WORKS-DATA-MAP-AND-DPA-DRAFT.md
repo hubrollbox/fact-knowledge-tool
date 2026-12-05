@@ -243,3 +243,94 @@ A região da base de dados não prova que todos os metadados, logs, suporte ou s
 ---
 
 **Regra de governação:** este documento é uma base de trabalho. Não deve ser publicado como prova de conformidade, apresentado como DPA aceite ou assinado enquanto os campos, fornecedores, medidas técnicas e prazos não forem confirmados.
+
+
+## 9. Verificação documental dos fornecedores — 05/12/2026
+
+Esta secção regista apenas os termos e informações públicas consultados e o estado técnico observado nas contas ligadas. Não prova, por si só, a identidade contratual do cliente, a aceitação de um contrato concreto, nem que todos os subprocessadores listados sejam usados no tratamento do FKT.
+
+### 9.1 Supabase
+
+**Estado técnico da conta:** organização rollbox no plano Free; projecto FKT activo, região eu-west-1.
+
+**DPA público:** o DPA da Supabase declara que complementa e faz parte dos Termos de Serviço ou de outro acordo aplicável, com eficácia na data efectiva desse acordo. Define a Supabase como subcontratante do cliente e inclui dados pessoais presentes em dados de cliente, cópias de segurança, logs de sistema e registos de suporte. A página pública não permite, por si só, confirmar a entidade jurídica titular da conta ligada nem a data/condições concretas do acordo celebrado por essa conta.
+
+**Localização e transferências:** a FAQ oficial de residência de dados confirma que a base de dados, Auth, Storage e backups principais ficam na região escolhida. Não garante que todos os dados permaneçam nessa região: dados de conta/configuração, suporte global, telemetria/logs e metadados podem ser tratados fora da região; os logs de utilização são armazenados em centros de dados na UE; o conteúdo de Storage pode ser servido por CDN global. A mesma FAQ identifica a Supabase Pte. Ltd. (Singapura) como principal entidade subcontratante e a Supabase, Inc. (EUA) para suporte e operações, com transferências reguladas pelas SCC incorporadas no DPA.
+
+**Retenção:** após eliminação do projecto/conta, o DPA prevê eliminação dos dados abrangidos em 30 dias, com excepção de dados em backups e logs que podem seguir o calendário normal de retenção, até ao limite de 365 dias, e de conservação legal obrigatória. Este prazo pós-eliminação não é o prazo normal de retenção de cada fonte de logs. A FAQ remete os prazos específicos de logs/telemetria para confirmação junto da Supabase. O prazo efectivo por fonte continua pendente.
+
+**Subprocessadores:** a lista pública consultada estava actualizada a 12/10/2026 e inclui fornecedores com funções e localizações diversas, incluindo AWS (alojamento), Cloudflare (alojamento/CDN), Postmark (comunicações), Sentry (monitorização de erros), GitHub (autenticação de contas autorizadas), Google (alojamento), entre outros. A lista é geral da Supabase; não demonstra que cada entidade esteja envolvida no projecto FKT. A lista deve ser revista e a subscrição de alterações considerada.
+
+**Pendências da conta:** confirmar que a conta/organização Supabase está juridicamente em nome da Obtainssuccess, Lda.; guardar evidência do acordo/termos aplicáveis; confirmar o inventário de subprocessadores efectivamente relevantes e os prazos de logs aplicáveis.
+
+### 9.2 Vercel
+
+**Estado técnico da conta:** equipa rollbox no plano Hobby; o projecto FKT está associado a essa equipa. A consulta directa à equipa devolveu um único membro, com papel OWNER.
+
+**DPA público e âmbito:** a versão pública do DPA da Vercel, actualizada em 17/03/2026 e eficaz desde 31/03/2026, declara expressamente que se aplica ao tratamento como subcontratante para clientes nos planos Pro e Enterprise. A conta FKT está no plano Hobby. Assim, não há evidência de que o DPA público da Vercel abranja a conta actual. Não declarar o DPA como aceite ou aplicável ao plano Hobby.
+
+**Localização e subprocessadores:** o DPA público indica que as principais instalações de processamento da Vercel se encontram nos Estados Unidos e prevê tratamento em países onde a Vercel ou os seus subprocessadores operem. A lista de subprocessadores, funções e localizações é remetida para o Trust Center da Vercel. A lista e os termos específicos aplicáveis ao plano Hobby ainda têm de ser obtidos e avaliados.
+
+**Logs:** a documentação oficial do plano Hobby indica uma hora de retenção de Runtime Logs; a conta consultada está nesse plano. A consulta operacional aos últimos 50 minutos não devolveu entradas de runtime, o que não prova ausência de outros registos. Esta retenção não deve ser confundida com logs de actividade, segurança, build ou deployment.
+
+**Consequência:** a utilização da Vercel Hobby para alojar a aplicação que trata dados pessoais é uma pendência contratual material. Antes de aceitar dados pessoais de clientes empresariais, deve ser encontrada uma base contratual válida que cubra o tratamento pela Vercel (por exemplo, plano/contrato abrangido pelo DPA ou substituição por fornecedor com condições adequadas), sem assumir custos nem alterar o plano sem decisão expressa do responsável.
+
+### 9.3 Fontes oficiais consultadas
+
+- Supabase DPA: https://supabase.com/legal/customer-resources/data-processing-addendum
+- Supabase Data Residency and Transfers FAQ: https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq
+- Supabase Subprocessor List (actualizada em 12/10/2026): https://supabase.com/legal/customer-resources/subprocessor-list
+- Vercel DPA: https://vercel.com/legal/dpa
+- Vercel Hobby Plan: https://vercel.com/docs/plans/hobby
+
+### 9.4 Estado
+
+- [x] DPA público da Supabase identificado e âmbito geral lido.
+- [x] FAQ de localização/transferências da Supabase consultada.
+- [x] Lista pública de subprocessadores da Supabase consultada.
+- [x] DPA público da Vercel consultado e restrição Pro/Enterprise identificada.
+- [x] Plano Hobby da equipa Vercel confirmado.
+- [ ] Identidade jurídica contratante e termos efectivamente aplicáveis à conta Supabase confirmados documentalmente.
+- [ ] Inventário dos subprocessadores efectivos do projecto e respectivas localizações fechado.
+- [ ] Prazo de retenção de logs Supabase confirmado por fonte/serviço.
+- [ ] DPA/termos de tratamento adequados para a Vercel confirmados ou fornecedor substituto escolhido.
+- [ ] Avaliação jurídica final dos papéis, transferências e medidas suplementares concluída.
+
+Não publicar esta minuta nem apresentar esta secção como certificação de conformidade. A política pública não deve afirmar que todos os dados permanecem na região eu-west-1 ou que a Vercel está coberta por DPA enquanto estas pendências não forem resolvidas.
+
+
+### 9.5 Restrição de utilização do plano Hobby
+
+A documentação oficial e os Termos da Vercel estabelecem que o plano Hobby só pode ser usado para fins pessoais ou não comerciais. As Fair Use Guidelines dizem que a utilização comercial da plataforma exige Pro ou Enterprise e definem utilização comercial em função do propósito de ganho financeiro associado ao projecto.
+
+O FKT é desenvolvido e explorado como plataforma empresarial pela Obtainssuccess, Lda., com intenção de disponibilização a clientes e futura exploração comercial. Esta finalidade é incompatível, em princípio, com a restrição de utilização pessoal/não comercial do Hobby. A qualificação final depende dos factos de utilização e dos termos aplicáveis, mas a conta actual não deve ser tratada como uma base de alojamento aprovada para o FKT comercial.
+
+**Consequência:** além da questão do DPA, existe um risco contratual autónomo de utilização do plano Hobby fora do âmbito permitido. Antes de continuar a disponibilizar o FKT como produto/piloto empresarial, é necessário escolher um alojamento cujo plano permita uso comercial e que disponibilize condições de tratamento de dados adequadas. Não foi feita alteração de plano nem migração.
+
+Fonte oficial:
+- Termos Vercel, secção 4 (Hobby Plan): https://vercel.com/legal/terms
+- Fair Use Guidelines — Commercial usage: https://vercel.com/docs/limits/fair-use-guidelines
+- Hobby Plan: https://vercel.com/docs/plans/hobby
+
+
+### 9.6 Alternativa técnica a avaliar — Cloudflare Pages Free
+
+A configuração actual do FKT indica uma aplicação frontend estática Vite:
+- comando de build: npm run build;
+- saída: dist;
+- configuração Vercel actual: fallback SPA para /index.html;
+- as operações de dados são feitas no cliente Supabase e nas Edge Functions Supabase; não foi identificada uma Vercel Function na configuração vercel.json.
+
+Cloudflare Pages documenta suporte para aplicações SPA e fallback automático para index.html quando não existe um asset correspondente nem um 404.html na raiz. O plano Free indica até 500 builds por mês, uma build concorrente, até 20.000 ficheiros e até 100 domínios personalizados; os pedidos a assets estáticos são gratuitos e ilimitados. Assim, a migração do frontend parece tecnicamente simples, mas exige teste de rotas, autenticação/redirect URLs, headers, domínios e callbacks antes de qualquer mudança de produção.
+
+**DPA e contrato:** o Self-Serve Subscription Agreement da Cloudflare inclui os serviços prestados mediante conta, prevê serviços gratuitos e, na secção 6.1, incorpora o DPA quando o conteúdo do cliente contém dados pessoais de titulares europeus ou do Reino Unido. O DPA aplica-se quando Cloudflare trata esses dados como subcontratante. O acordo declara-se eficaz quando o cliente o aceita, usa/acede aos serviços ou manifesta aceitação. Isto torna Cloudflare Pages uma alternativa contratual a avaliar, mas não prova que a Obtainssuccess, Lda. tenha aceite o acordo, que a conta esteja em nome da entidade, nem que todos os termos específicos de Pages e subprocessadores sejam adequados ao FKT.
+
+**Limites:** não foi criada conta Cloudflare, não foram ligados repositório/domínio, não foi feita migração nem teste de deployment. A lista de subprocessadores, localização, retenção de logs e condições específicas do produto devem ser confirmadas antes da escolha.
+
+Fontes oficiais:
+- Cloudflare Self-Serve Subscription Agreement: https://www.cloudflare.com/terms/
+- Cloudflare DPA: https://www.cloudflare.com/cloudflare-customer-dpa/
+- Cloudflare Pages limits: https://developers.cloudflare.com/pages/platform/limits/
+- Cloudflare Pages SPA serving: https://developers.cloudflare.com/pages/configuration/serving-pages/
+
+Estado: alternativa candidata, não aprovada nem implementada. Não substituir Vercel sem decisão expressa e validação funcional.
