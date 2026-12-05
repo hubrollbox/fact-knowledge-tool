@@ -108,6 +108,10 @@ BEGIN
   VALUES (_workspace_id, 'core', true, _user_id);
   INSERT INTO public.user_workspace_preferences (workspace_id, user_id, active_module_slug)
   VALUES (_workspace_id, _user_id, 'core');
+  INSERT INTO public.workspace_module_onboarding
+    (workspace_id, module_slug, status, current_step, started_at, updated_at)
+  VALUES (_workspace_id, 'core', 'in_progress', 'first_record', clock_timestamp(), clock_timestamp())
+  ON CONFLICT (workspace_id, module_slug) DO NOTHING;
   RETURN _workspace_id;
 END;
 $function$;

@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(10);
+SELECT plan(12);
 
 SELECT has_table('public','workspace_modules','Tabela de módulos do workspace existe');
 SELECT has_table('public','user_workspace_preferences','Preferência individual existe');
@@ -55,6 +55,17 @@ SELECT ok(
   has_function_privilege('authenticated','public.create_workspace_with_module(text,text)','EXECUTE')
   AND has_function_privilege('authenticated','public.select_workspace_module(uuid,text)','EXECUTE'),
   'Utilizadores autenticados podem executar RPCs sujeitas a RLS'
+);
+
+SELECT ok(
+  position('IS DISTINCT FROM' in pg_get_functiondef('public.create_workspace_with_module(text,text)'::regprocedure)) > 0
+  AND position('core' in pg_get_functiondef('public.create_workspace_with_module(text,text)'::regprocedure)) > 0,
+  'Criação inicial limita-se ao workspace Core gratuito'
+);
+
+SELECT ok(
+  position('workspace_module_onboarding' in pg_get_functiondef('public.create_workspace_with_module(text,text)'::regprocedure)) > 0,
+  'Criação inicial regista o onboarding do Core'
 );
 
 SELECT * FROM finish();

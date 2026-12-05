@@ -11657,6 +11657,29 @@ export type Database = {
           user_id: string
         }[]
       }
+      accept_current_terms: {
+        Args: { _terms_version: string }
+        Returns: undefined
+      }
+      fkt_has_accepted_current_terms: {
+        Args: { _terms_version: string }
+        Returns: boolean
+      }
+      fkt_global_admin_activate_module: {
+        Args: { _module_slug: string; _note?: string; _workspace_id: string }
+        Returns: undefined
+      }
+      fkt_global_admin_module_workspaces: {
+        Args: { _module_slug: string }
+        Returns: {
+          activated_at: string | null
+          activated_by_email: string | null
+          module_active: boolean
+          owner_email: string | null
+          workspace_id: string
+          workspace_name: string | null
+        }[]
+      }
       fkt_global_admin_overview: {
         Args: Record<PropertyKey, never>
         Returns: Json
