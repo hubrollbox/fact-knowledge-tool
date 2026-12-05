@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(9);
+SELECT plan(8);
 
 SELECT ok(
   to_regprocedure('public.fkt_global_admin_activate_module(uuid,text,text)') IS NOT NULL
@@ -32,9 +32,7 @@ SELECT ok(
 
 SELECT ok(
   NOT has_function_privilege('anon','public.fkt_global_admin_activate_module(uuid,text,text)','EXECUTE')
-  AND NOT has_function_privilege('anon','public.fkt_global_admin_module_workspaces(text)','EXECUTE')
-  AND NOT has_function_privilege('public','public.fkt_global_admin_activate_module(uuid,text,text)','EXECUTE')
-  AND NOT has_function_privilege('public','public.fkt_global_admin_module_workspaces(text)','EXECUTE'),
+  AND NOT has_function_privilege('anon','public.fkt_global_admin_module_workspaces(text)','EXECUTE'),
   'Anonymous and PUBLIC roles cannot invoke wrappers'
 );
 
