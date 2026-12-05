@@ -1,6 +1,6 @@
 import { useEffect, type ComponentType } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Boxes, FolderKanban, ShieldCheck, Network, FileText, HardHat, ClipboardCheck, ClipboardList, Dog, Scale } from 'lucide-react';
+import { ArrowRight, Boxes, FolderKanban, ShieldCheck, Network, FileText, HardHat, ClipboardList, Dog } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
@@ -8,21 +8,21 @@ import { modulosPublicos } from '@/data/catalogoPublico';
 import { ModuloEstadoPublico } from '@/components/modulos/ModuloEstadoPublico';
 
 const icons: Record<string, ComponentType<{ className?: string }>> = {
-  HardHat, Scale, Dog, ClipboardCheck, ClipboardSearch: ClipboardList, ShieldCheck,
+  HardHat, Scale: FileText, Dog, ClipboardCheck: ClipboardList, ClipboardSearch: ClipboardList, ShieldCheck,
 };
 
 const corePillars = [
-  { icon: FolderKanban, title: 'Um espaço de trabalho', description: 'Um contexto principal para a organização, os membros e a informação de trabalho.' },
-  { icon: ShieldCheck, title: 'Acessos definidos', description: 'Papéis e permissões delimitam quem pode consultar ou alterar informação.' },
-  { icon: Network, title: 'Informação relacionada', description: 'Registos, documentos, evidências, decisões e acções mantêm o respectivo contexto.' },
-  { icon: Boxes, title: 'Módulos especializados', description: 'Cada área tem linguagem, estrutura e processos próprios, assentes na mesma fundação.' },
+  { icon: FolderKanban, title: 'Um espaço de trabalho', description: 'Um contexto comum para a organização, os membros e a informação de trabalho.' },
+  { icon: ShieldCheck, title: 'Identidade e permissões', description: 'Papéis e autorizações definem quem pode consultar, registar, alterar ou validar informação.' },
+  { icon: Network, title: 'Informação relacionada', description: 'Registos, documentos, evidências, decisões e acções permanecem ligados ao respectivo contexto.' },
+  { icon: Boxes, title: 'Módulos especializados', description: 'Cada actividade mantém a sua linguagem, estrutura, regras e processos, sobre a mesma base.' },
 ];
 
 export default function LandingPage() {
   useEffect(() => {
-    document.title = 'FKT — Informação organizada. Trabalho com contexto.';
+    document.title = 'FKT — Informação organizada. Evidência ligada. Decisões rastreáveis.';
     const meta = document.querySelector('meta[name="description"]');
-    if (meta) meta.setAttribute('content', 'O FKT é uma plataforma modular que liga informação, evidências, decisões e acções. Conheça o Core e os módulos Works, Lex, Vet, Inspect, Perito e Compliance.');
+    if (meta) meta.setAttribute('content', 'O FKT é uma plataforma modular que organiza informação, processos, evidências e decisões. Um Core comum e módulos especializados para diferentes actividades profissionais.');
   }, []);
 
   return (
@@ -35,16 +35,19 @@ export default function LandingPage() {
               <ShieldCheck className="h-3 w-3" /> Uma plataforma. Diferentes áreas profissionais.
             </div>
             <h1 className="text-4xl font-bold tracking-tight leading-tight md:text-6xl">
-              Menos informação dispersa.
+              Informação organizada.
               <br />
-              <span className="text-muted-foreground">Mais contexto para decidir e agir.</span>
+              <span className="text-muted-foreground">Trabalho com contexto. Decisões rastreáveis.</span>
             </h1>
             <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground md:text-xl">
-              O FKT ajuda profissionais e equipas a transformar documentos, fotografias, registos e observações em informação organizada e relacionada. Para que seja mais simples perceber o que aconteceu, que evidência existe, o que foi decidido e o que falta acompanhar.
+              O FKT é uma plataforma modular para profissionais e organizações que precisam de estruturar informação, acompanhar actividades e fundamentar decisões. Reúne registos, documentos, fotografias, evidências, responsabilidades e histórico num contexto de trabalho coerente.
+            </p>
+            <p className="mx-auto max-w-3xl leading-relaxed text-muted-foreground">
+              Um núcleo comum — FKT Core — liga diferentes módulos especializados, sem impor os mesmos processos a todas as actividades.
             </p>
             <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
-              <Button asChild size="lg"><a href="#modulos">Descobrir os módulos <ArrowRight className="ml-2 h-4 w-4" /></a></Button>
-              <Button asChild size="lg" variant="outline"><Link to="/modulos/obras#pedido-piloto">Pedir acesso ao piloto Works</Link></Button>
+              <Button asChild size="lg"><a href="#modulos">Conhecer os módulos <ArrowRight className="ml-2 h-4 w-4" /></a></Button>
+              <Button asChild size="lg" variant="outline"><a href="#core">Conhecer o FKT Core</a></Button>
             </div>
           </div>
         </section>
@@ -53,15 +56,16 @@ export default function LandingPage() {
           <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
             <div className="space-y-5">
               <p className="text-xs uppercase tracking-wider text-muted-foreground">O problema</p>
-              <h2 className="text-2xl font-bold tracking-tight md:text-3xl">O trabalho não está apenas nos documentos. Está nas relações entre eles.</h2>
-              <p className="leading-relaxed text-muted-foreground">Uma fotografia sem contexto, uma decisão sem fundamento acessível ou uma tarefa sem responsável obrigam a reconstruir o que aconteceu. O FKT foi pensado para manter esses elementos ligados ao assunto a que pertencem.</p>
+              <h2 className="text-2xl font-bold tracking-tight md:text-3xl">O problema não é apenas guardar informação. É conseguir relacioná-la.</h2>
+              <p className="leading-relaxed text-muted-foreground">Uma fotografia pode perder o significado quando fica separada da ocorrência a que pertence. Uma decisão torna-se difícil de justificar quando não está ligada aos documentos e às evidências que a sustentaram. Uma tarefa pode ficar esquecida quando não tem responsável nem acompanhamento.</p>
+              <p className="leading-relaxed text-muted-foreground">O FKT organiza a informação em torno do assunto, processo ou actividade a que pertence.</p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               {[
-                ['Informação dispersa', 'Documentos, mensagens, fotografias e folhas de cálculo em locais diferentes.'],
-                ['Contexto perdido', 'Dificuldade em ligar uma observação à evidência e à decisão correspondente.'],
-                ['Seguimento fragmentado', 'Responsáveis, prazos e acções acompanhados em ferramentas separadas.'],
-                ['Histórico difícil de reconstruir', 'Falta de uma sequência clara entre registo, análise, decisão e execução.'],
+                ['Informação dispersa', 'Documentos, mensagens, fotografias e registos repartidos por diferentes suportes.'],
+                ['Contexto perdido', 'Dificuldade em relacionar observações, documentos, evidências e decisões.'],
+                ['Acompanhamento fragmentado', 'Responsabilidades, prazos e acções acompanhados em ferramentas separadas.'],
+                ['Histórico difícil de reconstruir', 'Falta de uma sequência clara entre o registo, a análise, a decisão e a execução.'],
               ].map(([title, description]) => (
                 <article key={title} className="rounded-lg border border-border bg-card p-5">
                   <h3 className="mb-2 font-semibold">{title}</h3>
@@ -75,9 +79,9 @@ export default function LandingPage() {
         <section id="core" className="px-6 py-20 md:py-24">
           <div className="mx-auto max-w-6xl space-y-10">
             <div className="mx-auto max-w-3xl space-y-4 text-center">
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">A fundação comum</p>
-              <h2 className="text-2xl font-bold tracking-tight md:text-3xl">FKT Core</h2>
-              <p className="leading-relaxed text-muted-foreground">O Core assegura a estrutura transversal da plataforma: conta, workspace, equipa, permissões e capacidades comuns de organização e rastreabilidade. Os módulos aplicam essa base aos processos concretos de cada actividade, sem misturar os seus modelos de trabalho.</p>
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">A fundação funcional da plataforma</p>
+              <h2 className="text-2xl font-bold tracking-tight md:text-3xl">FKT Core — o núcleo comum do trabalho.</h2>
+              <p className="leading-relaxed text-muted-foreground">O FKT Core não é apenas infraestrutura. É a base funcional que assegura a identidade, o espaço de trabalho, os membros, as permissões e as capacidades transversais de organização e acompanhamento. Mantém a continuidade entre o trabalho realizado no terreno e o processamento desenvolvido no escritório.</p>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {corePillars.map(({ icon: Icon, title, description }) => (
@@ -88,39 +92,39 @@ export default function LandingPage() {
                 </article>
               ))}
             </div>
-            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">Cada workspace utiliza um módulo activo de cada vez. A mudança de módulo não cria outro workspace; os dados e processos específicos de cada área mantêm-se separados. A disponibilidade depende do estado do módulo e das permissões atribuídas.</p>
+            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">Cada workspace utiliza um módulo activo de cada vez. A mudança de módulo não cria outro workspace; os dados e processos específicos de cada actividade mantêm-se separados. A disponibilidade depende do estado do módulo e das permissões atribuídas.</p>
           </div>
         </section>
 
         <section className="border-y border-border bg-secondary/30 px-6 py-20 md:py-24">
           <div className="mx-auto max-w-6xl space-y-10">
             <div className="mx-auto max-w-3xl space-y-4 text-center">
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">Um fluxo de trabalho ligado</p>
-              <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Do escritório ao terreno. E do terreno de volta ao escritório.</h2>
-              <p className="leading-relaxed text-muted-foreground">No FKT Works, a mesma obra reúne o registo feito no local e o trabalho de análise e acompanhamento. A equipa documenta visitas e ocorrências no terreno; a informação fica associada à obra para consulta, análise e seguimento no escritório.</p>
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">Dois modos de trabalho. Uma só continuidade.</p>
+              <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Terreno e Escritório: cada dimensão no seu lugar.</h2>
+              <p className="leading-relaxed text-muted-foreground">O trabalho profissional exige momentos diferentes. No terreno, o profissional individual precisa de uma experiência simples e móvel para actuar e registar. No escritório, a informação é tratada, organizada, processada e analisada. O FKT liga estas duas dimensões no mesmo contexto de trabalho.</p>
             </div>
             <div className="grid gap-5 md:grid-cols-2">
               <article className="rounded-lg border border-border bg-card p-6">
-                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">No escritório</p>
-                <h3 className="text-xl font-semibold">Analisar e decidir com contexto</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Consultar o diário e as fotografias da obra, desenvolver a análise das ocorrências, registar decisões e definir acções correctivas com responsáveis e prazos.</p>
+                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Terreno · profissional individual · telemóvel</p>
+                <h3 className="text-xl font-semibold">Actuar e recolher informação no local.</h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Uma experiência móvel, directa e orientada para o profissional que está no local de trabalho. Permite consultar a informação essencial, executar operações autorizadas, registar observações, ocorrências e tarefas, e recolher fotografias, medições ou outras evidências previstas no módulo.</p>
               </article>
               <article className="rounded-lg border border-border bg-card p-6">
-                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">No terreno</p>
-                <h3 className="text-xl font-semibold">Registar o que acontece na obra</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Documentar visitas no diário, criar ocorrências com descrição, fotografia e prioridade, e deixar a informação ligada à obra para tratamento posterior.</p>
+                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Escritório · processamento e análise</p>
+                <h3 className="text-xl font-semibold">Tratar informação, analisar e decidir.</h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Uma experiência orientada para o processamento do trabalho: preparar e rever informação, relacionar registos e evidências, desenvolver análises, configurar processos, acompanhar responsabilidades e prazos, e produzir relatórios ou outros entregáveis.</p>
               </article>
             </div>
-            <p className="mx-auto max-w-3xl text-center text-xs text-muted-foreground">O fluxo descrito corresponde às capacidades do FKT Works. A captura offline está limitada a operações específicas do módulo e depende da sincronização posterior; não é uma garantia de funcionamento offline de toda a plataforma.</p>
+            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">Terreno e Escritório são modos de trabalho transversais ao FKT Core e aos módulos especializados, não aplicações nem workspaces separados. Cada módulo define as operações adequadas a cada modo. A experiência móvel não significa que todas as operações funcionem offline; essa capacidade depende de implementação e validação específicas.</p>
           </div>
         </section>
 
         <section id="modulos" className="border-y border-border bg-secondary/30 px-6 py-20 md:py-24">
           <div className="mx-auto max-w-6xl space-y-10">
             <div className="mx-auto max-w-3xl space-y-4 text-center">
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">Soluções por actividade</p>
-              <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Um método comum. Ferramentas para trabalhos diferentes.</h2>
-              <p className="leading-relaxed text-muted-foreground">Conheça os módulos FKT e a forma como cada um procura organizar o trabalho no seu sector. As áreas previstas não significam, por si só, que o módulo esteja disponível para utilização.</p>
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">Módulos especializados</p>
+              <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Um núcleo comum. Ferramentas adaptadas a cada actividade.</h2>
+              <p className="leading-relaxed text-muted-foreground">Cada área profissional tem processos, responsabilidades e requisitos próprios. Os módulos FKT respondem a essas diferenças, mantendo a base comum de organização, contexto e rastreabilidade.</p>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {modulosPublicos.map((mod) => {
@@ -142,11 +146,11 @@ export default function LandingPage() {
         <section className="px-6 py-20 md:py-24">
           <div className="mx-auto max-w-3xl space-y-5 text-center">
             <p className="text-xs uppercase tracking-wider text-muted-foreground">Começar pelo essencial</p>
-            <h2 className="text-2xl font-bold tracking-tight md:text-3xl">O primeiro passo é perceber se o FKT se adapta ao seu trabalho.</h2>
-            <p className="leading-relaxed text-muted-foreground">O FKT Works organiza visitas, registos, ocorrências, evidências e acções de acompanhamento no contexto de cada obra.</p>
+            <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Uma plataforma. Um módulo adequado à sua actividade.</h2>
+            <p className="leading-relaxed text-muted-foreground">Conheça o FKT, explore o núcleo comum e descubra como os módulos especializados procuram responder às necessidades concretas de cada área profissional.</p>
             <div className="flex flex-col justify-center gap-3 sm:flex-row">
-              <Button asChild size="lg"><Link to="/modulos/obras#pedido-piloto">Pedir acesso ao piloto Works <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
-              <Button asChild size="lg" variant="outline"><Link to="/modulos">Ver todos os módulos</Link></Button>
+              <Button asChild size="lg"><Link to="/modulos">Explorar os módulos <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+              <Button asChild size="lg" variant="outline"><a href="#core">Conhecer o FKT Core</a></Button>
             </div>
           </div>
         </section>
