@@ -195,7 +195,7 @@ O manual do Works deve usar os nomes e percursos que existem na interface:
 - As edições de rascunho registam snapshots anteriores e novos em eventos. Não apresentar este mecanismo como edição de registos já submetidos, aprovados ou confirmados.
 - Existe relatório individual de execução reportada com impressão/Guardar PDF. Distinguir sempre execução reportada pelo Empreiteiro de execução confirmada pelo Fiscal e de medição física aprovada.
 - A comparação de desvios considera apenas medições aprovadas e execução confirmada da mesma versão contratual. Valores apresentados são indicativos, não facturação, certificação ou pagamento.
-- A migração `20261203002000_works_edit_measurement_execution_drafts.sql` existe em main, mas não consta do histórico remoto consultado em 03-12-2026. Não anunciar edição de rascunhos como disponível na produção até aplicação e validação.
+- A migração local `20261203002000_works_edit_measurement_execution_drafts.sql` foi reconciliada com a versão remota `20261203123031` (`works_edit_measurement_execution_drafts`), que consta do ledger de produção consultado em 05-12-2026. A aplicação da migração não comprova, por si só, a validação funcional autenticada; manter as FAQ operacionais em rascunho até confirmar os percursos na aplicação publicada.
 - As FAQ correspondentes devem permanecer como rascunho até a migração estar aplicada e os percursos autenticados confirmados. Rever também as respostas sobre medições, relatórios e desvios após cada alteração deste domínio.
 
 ## Regra específica do FKT Compliance
