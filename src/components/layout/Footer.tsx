@@ -8,7 +8,6 @@ export function Footer() {
         <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2" aria-label="Navegação institucional">
           <Link to="/precos" className="hover:text-foreground transition-colors">Preços e utilização</Link>
           <Link to="/seguranca" className="hover:text-foreground transition-colors">Segurança</Link>
-          <Link to="/conformidade" className="hover:text-foreground transition-colors">Conformidade</Link>
           <Link to="/termos" className="hover:text-foreground transition-colors">
             Termos e Condições
           </Link>
