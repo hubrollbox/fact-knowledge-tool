@@ -113,3 +113,23 @@ Após a integração do commit `221556ce3171a76c4362a19a9b6464935183bd42`, foi r
 5. O ledger permanece **não reconciliado**. O passo seguinte é comparar os objectos e privilégios reais das migrações candidatas, preparar migrações correctivas estreitas e testadas e só depois executar uma sequência controlada de deployment e verificação.
 
 **Limite desta verificação:** as consultas confirmam a presença/ausência dos objectos e a definição da função indicada. Não demonstram equivalência integral de todas as migrações, políticas, triggers, grants ou dados de produção.
+
+
+## 9. Aplicação confirmada — Core/Perito — 05-12-2026
+
+A migração de alinhamento das constraints Core/Perito foi aplicada à produção após integração da PR #537. A ferramenta de aplicação atribuiu a versão remota **20261205083152**, com o nome lógico `fkt_core_perito_workspace_slugs`; esta versão remota não coincide com o prefixo do ficheiro local `20261205090000_fkt_core_perito_workspace_slugs.sql`.
+
+Verificação posterior, directamente no catálogo remoto:
+
+- `public.workspaces_modulo_check` aceita `core`, `juridico`, `canil`, `dev`, `obras`, `inspect` e `perito`.
+- `public.workspace_modules_slug_check` aceita os mesmos slugs.
+- Os registos existentes foram preservados: `workspaces.modulo` manteve 2 registos `obras`; `workspace_modules.module_slug` manteve 2 `obras`, 2 `perito` e 1 `inspect`.
+- A migração não activou Compliance nem alterou RLS ou regras de activação.
+
+A integração no repositório foi feita pela PR #537 (commit de merge `12cfe0efaa8dc6ff4ddeda4281598439142a8967`); CI e testes Supabase da `main` passaram. A aplicação remota foi confirmada separadamente, pelo histórico e pela leitura das constraints.
+
+### Nova verificação da importação PDF Works
+
+A migração local `20261202240000_allow_pdf_budget_import_confirmation.sql` não deve ser aplicada directamente sobre a função remota actual. A definição remota de `private.works_confirm_budget_import` contém uma rejeição explícita de formatos diferentes de XLSX, mas também diverge do ficheiro local noutros pontos: a versão local acrescenta validação de totais acumulados e detecção de linha não recalculada, enquanto a versão remota não contém essas verificações. A versão local, por sua vez, não conserva a rejeição XLSX-only da versão remota.
+
+**Estado:** pendente de reconciliação funcional e de testes. Não aplicada. Antes de qualquer alteração, comparar o fluxo de ingestão PDF, os estados da importação, a estrutura de linhas e os testes de confirmação; preparar uma função final que preserve as protecções financeiras e transaccionais já existentes. Nenhuma alteração foi feita à produção nesta verificação.
