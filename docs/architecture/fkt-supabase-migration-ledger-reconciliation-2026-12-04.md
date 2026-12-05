@@ -168,3 +168,17 @@ As respostas passaram a indicar que **FKT Works é o único módulo aberto à ac
 A migração alterou apenas o texto das respostas e `updated_at`. **Não alterou** `is_published`, `reviewed_at`, permissões, activações, checkout ou Stripe. As cinco FAQs continuam com `is_published = true`; os valores de `reviewed_at` foram preservados tal como estavam (três com data e duas sem data). Esta operação não constitui uma nova revisão editorial ou validação funcional dos restantes módulos.
 
 **Limite:** esta correcção informativa não torna os outros módulos activáveis, não implementa subscrições Stripe e não resolve a divergência global do ledger. O ledger permanece **não reconciliado**.
+
+
+## 12. Revalidação read-only do histórico remoto — 05-12-2026
+
+A listagem directa do histórico de migrations da única Supabase FKT (`gllrqrqonwuacjxbtgnp`) voltou a devolver **235 registos**. A versão mais recente é **20261205084958**, com o nome lógico `correct_core_activation_faq_availability`.
+
+Esta leitura confirma que:
+- as aplicações descritas nas secções 9, 10 e 11 estão registadas no histórico remoto;
+- as migrações locais posteriores, incluindo `20261205170000_exclude_removed_photos_from_visit_report_snapshots` e `20261205190000_save_works_activity_with_dependencies_atomically`, **não constam** do histórico remoto;
+- não foi executado DDL, `migration repair`, `db push` ou `apply_migration` nesta verificação.
+
+**Errata à secção 8:** o seu retrato das constraints Core/Perito e da última versão remota antecede as aplicações documentadas nas secções 9–11. Para o estado actual, prevalecem as verificações posteriores: as constraints `workspaces_modulo_check` e `workspace_modules_slug_check` já aceitam `core` e `perito`; a última versão remota é `20261205084958`. As restantes conclusões da secção 8 sobre ausência de objectos e diferenças funcionais só devem ser consideradas actuais quando não contraditas pelas secções posteriores e por nova consulta ao catálogo.
+
+**Decisão mantém-se:** o ledger global não está reconciliado. A presença das três migrações aplicadas com versões remotas diferentes dos prefixos locais não autoriza inferir equivalência para outras migrações. Não aplicar as migrações #543/#546 nem executar reparações do histórico por aproximação de nomes.
