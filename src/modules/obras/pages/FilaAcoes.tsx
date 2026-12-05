@@ -73,7 +73,7 @@ export function FilaAcoes() {
         <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">Acções abertas</div><div className="mt-1 text-2xl font-semibold">{abertas.length}</div></CardContent></Card>
         <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">Atrasadas</div><div className="mt-1 flex items-center gap-2 text-2xl font-semibold text-destructive"><AlertTriangle className="h-5 w-5" />{atrasadas.length}</div></CardContent></Card>
         <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">Prazo nos próximos 3 dias</div><div className="mt-1 text-2xl font-semibold">{proximas.length}</div></CardContent></Card>
-        <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">Ocorrências sem análise/conclusão</div><div className="mt-1 text-2xl font-semibold">{ocorrenciasLacunas.length}</div></CardContent></Card>
+        <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">Ocorrências com lacunas de análise</div><div className="mt-1 text-2xl font-semibold">{ocorrenciasLacunas.length}</div></CardContent></Card>
       </section>
 
       <Card>
@@ -88,7 +88,7 @@ export function FilaAcoes() {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">Ocorrências que precisam de decisão</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">Ocorrências com lacunas de análise</CardTitle></CardHeader>
         <CardContent className="space-y-2">
           {!ocorrenciasLacunas.length ? <p className="text-sm text-muted-foreground">Não existem ocorrências abertas com lacunas de análise identificadas.</p> : ocorrenciasLacunas.map(o => (
             <div key={o.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
