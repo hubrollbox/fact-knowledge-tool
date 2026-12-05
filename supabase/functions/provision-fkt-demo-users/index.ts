@@ -90,7 +90,7 @@ Deno.serve(async (req: Request) => {
       if (existing) existingByEmail.set(account.email, existing);
     }
 
-    const credentials: Array<{ id: string; email: string; role: string; password: string | null; passwordStatus: "created" | "reset" }> = [];
+    const credentials: Array<{ id: string; email: string; role: string; password: string; passwordStatus: "created" | "reset" }> = [];
     for (const account of ACCOUNTS) {
       const existing = existingByEmail.get(account.email);
       if (existing) {
@@ -189,9 +189,9 @@ Deno.serve(async (req: Request) => {
       const { data: authRecord, error: authRecordError } = await admin.auth.admin.getUserById(account.id);
       if (authRecordError) throw authRecordError;
       const { error: metadataError } = await admin.auth.admin.updateUserById(account.id, {
+        password: account.password,
         app_metadata: {
           ...authRecord.user.app_metadata,
-          password: account.password!,
           fkt_demo: true,
           fkt_demo_workspace_id: workspaceId,
           fkt_demo_role: account.role,
