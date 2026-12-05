@@ -2,265 +2,155 @@
 
 ## 1. Propósito
 
-O FKT (Fact Knowledge Tool) é uma plataforma modular para organizar informação, validar referências, fundamentar decisões e acompanhar ações.
+O FKT (Fact Knowledge Tool) é uma plataforma modular para organizar informação, evidência, decisões e trabalho. Destina-se a profissionais e organizações que precisam de transformar informação dispersa em registos estruturados, compreender o fundamento das decisões e acompanhar o que delas resulta.
 
-O seu propósito é transformar informação dispersa em conhecimento estruturado e rastreável, permitindo compreender o que aconteceu, identificar a evidência disponível, fundamentar decisões e acompanhar o que deve ser feito.
+A proposta central é ligar quatro elementos que muitas vezes ficam separados: **contexto, evidência, decisão e ação**.
 
-O FKT não é uma aplicação fechada num único setor. É uma plataforma comum, preparada para responder a diferentes contextos operacionais através de módulos especializados.
+O FKT não é um produto fechado num único setor. O FKT Core fornece capacidades comuns e os módulos aplicam-nas a atividades profissionais distintas.
 
-A identidade do produto assenta em quatro princípios transversais: **estrutura, evidência, rastreabilidade e controlo**.
+## 2. O problema que resolve
 
-## 2. O Problema
+Documentos, mensagens, fotografias, folhas de cálculo e registos operacionais encontram-se frequentemente dispersos. Quando não estão relacionados, torna-se difícil:
 
-Em diferentes setores, profissionais e organizações trabalham com informação dispersa por documentos, mensagens, folhas de cálculo, fotografias e aplicações sem ligação entre si.
+- reconstruir o que aconteceu e em que contexto;
+- identificar a origem da informação;
+- perceber que evidência suporta uma análise ou decisão;
+- acompanhar responsáveis, prazos e ações;
+- consultar o histórico de um assunto sem procurar em várias ferramentas.
 
-Esta fragmentação cria problemas recorrentes:
+O objetivo do FKT não é apenas guardar ficheiros. É preservar as relações entre a informação e o trabalho realizado.
 
-- **Informação dispersa** — os elementos necessários para compreender um assunto encontram-se em locais diferentes.
-- **Falta de contexto** — documentos, ocorrências, decisões e ações nem sempre ficam ligados ao mesmo assunto.
-- **Evidência insuficiente** — torna-se difícil perceber em que informação se baseou determinada decisão.
-- **Perda de histórico** — alterações, responsabilidades e sequência de acontecimentos podem não ficar devidamente registadas.
-- **Acompanhamento deficiente** — ações, responsáveis e prazos perdem-se entre ferramentas e canais de comunicação.
-- **Dificuldade de auditoria** — reconstruir o percurso entre informação inicial, análise, decisão e execução exige trabalho adicional.
+## 3. Como funcionará a plataforma
 
-O problema não é apenas guardar informação. É conseguir relacioná-la, perceber a sua origem e acompanhar as consequências das decisões tomadas.
+### 3.1. FKT Core
 
-## 3. A Solução
+O Core constitui a base transversal da plataforma:
 
-O FKT disponibiliza uma base comum de trabalho e módulos especializados por domínio.
+- conta e autenticação;
+- espaço de trabalho, membros, papéis e permissões;
+- registos organizados por contexto;
+- documentos, fotografias, fontes e evidências;
+- histórico, autoria e rastreabilidade;
+- tarefas, responsáveis e prazos, quando adequados ao módulo;
+- pesquisa, consulta e exportação de informação autorizada.
 
-### 3.1. Core transversal
+O Core não impõe um modelo de dados único a todos os setores. Disponibiliza serviços comuns; cada módulo define os seus próprios objetos, regras e processos.
 
-O Core assegura capacidades partilhadas pela plataforma, de acordo com o módulo e as permissões:
+### 3.2. Espaço de trabalho e módulos
 
-- autenticação;
-- organização através de um workspace principal por conta;
-- gestão de utilizadores e permissões;
-- organização de assuntos e registos;
-- documentos, fotografias e outras evidências;
-- fontes e referências;
-- histórico e rastreabilidade;
-- ações, responsáveis e prazos;
-- consulta e exportação de informação.
+Cada conta utiliza um espaço de trabalho principal. O espaço de trabalho define o contexto de organização, colaboração e permissões.
 
-Estas capacidades constituem a infraestrutura comum. Não determinam, por si só, a forma como cada setor deve trabalhar.
+O utilizador trabalha num módulo de cada vez. Pode mudar de módulo quando tiver acesso autorizado, mas os dados e processos de um domínio não se transformam nos de outro. Uma obra, uma vistoria imobiliária, um processo jurídico, um registo animal e um controlo HACCP mantêm estruturas próprias.
 
-### 3.2. Módulos especializados
+A ativação de módulos e a gestão global da plataforma pertencem à administração FKT. A administração de um espaço de trabalho limita-se aos membros, permissões e operações desse espaço.
 
-Cada módulo aplica o Core a um domínio concreto. Mantém a sua própria linguagem, estrutura de dados, regras e fluxos de trabalho.
+### 3.3. Percurso de trabalho comum
 
-**Modelo de utilização actualmente implementado:** cada conta está associada a um workspace principal e esse workspace tem um único módulo ativo de cada vez. O utilizador pode mudar o módulo ativo através da aplicação. Esta opção não significa que todos os módulos estejam concluídos ou disponíveis para utilização geral.
+O percurso transversal que o produto procura suportar é:
 
-Os módulos partilham a infraestrutura e os princípios do FKT, preservando a autonomia funcional necessária a cada atividade. Os dados e estruturas específicas de cada domínio não devem ser considerados intercambiáveis.
+1. **Organizar:** identificar o assunto e o respetivo contexto.
+2. **Registar:** documentar acontecimentos, dados e informação relevante.
+3. **Associar evidência:** ligar documentos, fotografias, medições e fontes aos registos.
+4. **Analisar:** relacionar os elementos disponíveis e explicitar limitações.
+5. **Decidir:** registar a decisão, o seu autor e os fundamentos.
+6. **Acompanhar:** atribuir ações, responsáveis e prazos.
+7. **Consultar:** recuperar o histórico e produzir informação de acompanhamento ou relatório.
 
-A utilização simultânea de vários módulos no mesmo workspace não é descrita como capacidade actual nesta visão.
+Nem todos os módulos utilizam todas as etapas da mesma forma. A sequência e os conceitos concretos são definidos por cada domínio.
 
-### 3.3. Administração global e administração do workspace
+## 4. Módulos
 
-O modelo de governação do produto distingue dois âmbitos de administração:
+### FKT Works — fiscalização e acompanhamento de obras
 
-- **Administrador Global FKT:** deve ter capacidade de controlo transversal sobre toda a plataforma, independentemente do módulo ativo ou da pertença a um workspace. O âmbito previsto inclui gestão de utilizadores e acessos, workspaces, módulos, configurações, subscrições, conteúdos públicos, suporte e consulta da auditoria.
-- **Administrador do workspace:** gere os membros, as permissões e as operações do workspace a que pertence. Esse papel não confere autoridade sobre outros workspaces nem sobre a configuração global da plataforma.
+Destina-se a fiscais de obra independentes e pequenas equipas técnicas. Organiza a informação da obra e liga o trabalho no terreno ao acompanhamento no escritório.
 
-Os restantes perfis só podem consultar ou alterar informação dentro do âmbito autorizado para o respetivo workspace e função.
+O âmbito do produto inclui obras e intervenientes, visitas, Diário de Obra, ocorrências, fotografias e documentos, análise, decisões, ações, orçamentos, medições, execução reportada e relatórios.
 
-O privilégio global deve ser reconhecido e aplicado no servidor e nas políticas de acesso à base de dados. A interface não pode ser o único mecanismo de autorização. As operações administrativas devem produzir registos de auditoria que identifiquem, pelo menos, o autor, a data, a operação e o alvo.
+É essencial distinguir execução reportada pelo Empreiteiro, medição física e decisão do Fiscal. Estes registos não equivalem a faturação, certificação ou pagamento. O Works não pretende substituir um ERP nem o planeamento global da empreitada.
 
-**Estado actual no repositório:** existe uma consola em `/admin`, protegida por verificação de Administrador Global no servidor através de `is_fkt_global_admin`. O código permite consultar e gerir Administradores Globais, consultar uma visão global de utilizadores e workspaces, consultar o histórico administrativo, gerir taxas de IVA do Works e activar o FKT Perito em workspaces elegíveis. A visão global de contas e workspaces é de consulta; não representa acesso transversal aos documentos e registos operacionais dos módulos.
+### FKT Inspect — segurança alimentar
 
-A gestão global não deve ser confundida com a administração de um workspace. A consola e as RPCs têm de manter autorização server-side, privilégios mínimos e auditoria. A existência da interface e das funções no repositório não comprova, por si só, a aplicação de todas as migrações na base remota nem a validação funcional em produção. Permanecem fora do âmbito desta consola a edição geral de contas comuns, a gestão transversal de todos os dados operacionais e a administração irrestrita de workspaces.
+Destina-se a estabelecimentos e profissionais que organizam e acompanham procedimentos de segurança alimentar.
 
-### 3.4. Método de trabalho comum
+O âmbito do produto inclui planos HACCP e respetivas versões, etapas, perigos, medidas de controlo, monitorização, higienização, receção de mercadorias, lotes, rastreabilidade, desvios, ações corretivas, auditorias e evidências.
 
-A plataforma procura assegurar um percurso de trabalho claro:
+Os limites e frequências dependem do estabelecimento, da avaliação de perigos e das fontes aplicáveis. O sistema apoia o registo e o acompanhamento; não substitui a avaliação de um profissional competente nem atua como entidade certificadora ou autoridade inspetiva.
 
-1. **Organizar** — reunir a informação num contexto identificável.
-2. **Registar** — documentar acontecimentos, dados e elementos relevantes.
-3. **Evidenciar** — associar documentos, fotografias e outras fontes.
-4. **Fundamentar** — explicitar as referências e os elementos que sustentam uma análise ou decisão.
-5. **Decidir** — registar a decisão e a respetiva justificação.
-6. **Acompanhar** — atribuir ações, responsáveis e prazos.
-7. **Consultar e auditar** — reconstruir o histórico e o percurso da informação.
+### FKT Compliance — organização da conformidade
 
-A sequência concreta e a profundidade de cada etapa dependem do módulo. Não existe uma metodologia setorial única imposta a toda a plataforma.
+Destina-se inicialmente a micro e pequenas empresas portuguesas que precisam de organizar o trabalho de privacidade e proteção de dados.
 
-### 3.5. Inteligência artificial
+O âmbito inicial centra-se no RGPD e na Lei n.º 58/2019. A cadeia funcional liga fontes normativas, obrigações, requisitos, controlos, evidências, avaliações humanas, lacunas, decisões, ações e verificações.
 
-A inteligência artificial poderá ser disponibilizada como apoio opcional, quando fizer sentido para o módulo e para o respetivo fluxo de trabalho.
+A aplicabilidade de um requisito e a avaliação da conformidade são decisões humanas, fundamentadas e rastreáveis. A ausência de evidência não significa conformidade. O módulo não promete certificação, garantia de cumprimento ou aconselhamento jurídico automático.
 
-Não constitui uma condição de utilização do FKT nem substitui a validação humana, as fontes ou a responsabilidade de quem regista e decide.
+### FKT Perito — vistorias técnicas imobiliárias
 
-Qualquer utilização de IA deverá respeitar os princípios de rastreabilidade, transparência e controlo do produto.
+Destina-se a profissionais independentes e pequenas empresas que realizam vistorias e inspeções técnicas a imóveis.
 
-## 4. Módulos e âmbito
-
-O FKT desenvolve-se através de módulos verticais. O estado indicado na aplicação deve ser distinguido entre piloto e preparação; a presença de código não equivale a disponibilidade geral.
-
-| Módulo | Âmbito | Estado indicado no produto |
-|---|---|---|
-| **FKT Works** | Acompanhamento e fiscalização de obras: visitas, diário, ocorrências, evidências, análise, decisões, ações, orçamentos, medições, execução reportada e controlo de desvios. | Módulo prioritário; implementação integrada em evolução e validação operacional do piloto ainda necessária. |
-| **FKT Lex** | Organização de processos jurídicos, factos, intervenientes, documentos, fontes, prazos e análise estruturada, incluindo FIRAC. | Em preparação; não disponível para utilização geral. |
-| **FKT Vet** | Organização de fichas de animais e dos respectivos registos e operações, incluindo reprodução, ninhadas e alojamento. | Em preparação; não disponível para utilização geral. |
-| **FKT Inspect** | Segurança alimentar e higiene na restauração: estrutura HACCP, estabelecimentos, monitorização, higienização, recepção, lotes, rastreabilidade, desvios e acções correctivas. | Em preparação; a fundação de dados não equivale a um fluxo HACCP operacional validado. |
-| **FKT Perito** | Processos e vistorias técnicas imobiliárias: imóveis, zonas, observações, evidências, medições, análise e relatórios. | Em preparação; não disponível para utilização geral. |
-
-O FKT Dev deixou de integrar o catálogo activo. O código, as tabelas e os dados históricos Dev são legado e devem ser preservados até existir uma decisão separada de descontinuação. A sua presença no repositório ou em migrações antigas não significa que seja um módulo disponível.
-
-Esta lista distingue o âmbito funcional de cada módulo do seu estado de implementação e validação. Não constitui certificação de conclusão nem garantia de disponibilidade em produção.
-
-### 4.1. FKT Works
-
-O FKT Works é o primeiro módulo vertical seleccionado para validação comercial. Destina-se sobretudo a fiscais de obra independentes e pequenas equipas técnicas que precisam de ligar o trabalho no terreno ao acompanhamento no escritório.
-
-O fluxo implementado em evolução inclui:
-- gestão de obras e intervenientes;
-- visitas, Diário de Obra e registo de ocorrências com evidência;
-- análise estruturada, decisões e acções com responsáveis e prazos;
-- orçamentos, versões, importação sujeita a revisão e aprovação registada;
-- medições físicas e execução reportada, com estados e histórico;
-- trabalhos adicionais e trabalhos a menos associados à versão contratual e a evidência documental;
-- controlo de desvios e relatórios imprimíveis de visita, medição e execução reportada.
-
-A importação de PDF utiliza extracção limitada e heurística; não deve ser apresentada como OCR universal. A informação importada exige revisão humana. As funcionalidades integradas no repositório ainda carecem de validação operacional autenticada, incluindo os diferentes perfis e utilização em computador e telemóvel. A existência de CI e testes de base de dados aprovados não substitui essa validação.
-
-O produto distingue expressamente:
-- execução reportada pelo Empreiteiro;
-- medição física registada e decisão do Fiscal;
-- trabalhos adicionais/a menos;
-- facturação, certificação e pagamento.
-
-Estes conceitos não são equivalentes. O FKT não emite facturas, não processa pagamentos e não certifica legalmente a execução.
-
-O FKT Works não pretende substituir um ERP, o planeamento global da empreitada ou os sistemas de gestão do empreiteiro. O seu foco é a informação de acompanhamento, a evidência, a rastreabilidade e o seguimento das decisões e acções.
-
-### 4.2. FKT Inspect
-
-O FKT Inspect está em preparação como módulo de segurança alimentar e higiene na restauração. O objectivo funcional é ligar procedimentos e planos HACCP aos registos operacionais, auditorias, evidências, desvios e acções correctivas de cada estabelecimento.
-
-O âmbito definido contempla:
-- organização de clientes e estabelecimentos;
-- planos HACCP e respectivas versões;
-- perigos, etapas, medidas de controlo e critérios associados às fontes aplicáveis;
-- monitorização de temperaturas e equipamentos;
-- higienização;
-- recepção de mercadorias, lotes, conservação e rastreabilidade;
-- desvios, acções correctivas e verificação;
-- auditorias, evidências, relatórios e histórico.
-
-A fundação relacional e parte da estrutura de dados estão no repositório. Isso não significa que exista já um fluxo completo e validado de criação, revisão, aprovação e utilização diária dos planos HACCP, nem que todos os procedimentos estejam disponíveis na interface.
-
-O Inspect não deve ser apresentado como solução HACCP operacional concluída, autoridade inspectiva, entidade certificadora ou garantia de conformidade legal. Os critérios, limites e frequências dependem do estabelecimento, da avaliação de perigos e das fontes aplicáveis; têm de ser validados por profissional competente.
-
-A prioridade de desenvolvimento e os critérios de aceitação estão coordenados nas issues [#156 — MVP HACCP operacional](https://github.com/hubrollbox/fact-knowledge-tool/issues/156), [#175 — modelo relacional operacional](https://github.com/hubrollbox/fact-knowledge-tool/issues/175) e [#176 — validação com profissional e restaurante piloto](https://github.com/hubrollbox/fact-knowledge-tool/issues/176).
-
-### 4.3. FKT Perito
-
-O FKT Perito está em preparação para profissionais independentes e pequenas empresas que realizam vistorias e inspecções técnicas imobiliárias.
-
-O modelo procura manter uma cadeia rastreável:
+O fluxo central é:
 
 **processo → imóvel → vistoria → observação → evidência → análise → conclusão/recomendação → relatório.**
 
-A fundação integrada no repositório inclui processos, imóveis, vistorias, zonas, observações, evidências, medições, entradas de análise e ciclo de vida de relatórios com versões. Existem controlos de acesso e testes de base de dados associados; a validação funcional autenticada, por perfil e workspace, continua necessária.
+O produto deve distinguir factos observados, evidências, hipóteses ainda não confirmadas, análise técnica, conclusões e recomendações. Uma hipótese não pode ser apresentada como facto nem uma sugestão automática como conclusão profissional.
 
-É essencial distinguir:
-- **Observação:** o que o técnico verificou directamente.
-- **Evidência:** fotografia, medição, documento ou outro elemento que suporta a observação.
-- **Hipótese:** explicação possível ainda não confirmada.
-- **Análise:** raciocínio técnico e fundamentos considerados.
-- **Conclusão:** resultado que o técnico assume, com as limitações identificadas.
-- **Recomendação:** acção proposta, distinta da conclusão.
+### FKT Lex — organização de processos jurídicos
 
-O âmbito inicial não inclui avaliação formal ou certificada do valor de mercado, peritagem médico-legal ou forense, regulação integral de sinistros, certificação automática ou diagnóstico por IA apresentado como conclusão técnica. O FKT não substitui a competência nem a responsabilidade do profissional.
+Destina-se a profissionais que precisam de estruturar informação de processos jurídicos. Organiza factos, intervenientes, documentos, fontes, prazos e relações entre elementos do processo.
 
-O FKT Perito não deve ser apresentado como produto disponível para utilização geral enquanto não estiverem concluídas a validação funcional, a elegibilidade de activação e a validação operacional do piloto. A definição do produto e dos limites de âmbito encontra-se em [FKT Perito — definição de produto](product/FKT-PERITO-PRODUCT-BRIEF.md).
+A análise FIRAC apoia a estruturação do raciocínio — factos, questão, regra, aplicação e conclusão — mantendo visíveis as fontes e os fundamentos utilizados. Não substitui a decisão nem a responsabilidade do profissional jurídico e não constitui aconselhamento jurídico automático.
 
-### 4.4. FKT Compliance
+### FKT Vet — informação e operações veterinárias
 
-O FKT Compliance está em preparação para apoiar a organização de informação de privacidade e protecção de dados, inicialmente com foco no RGPD (Regulamento (UE) 2016/679) e na Lei n.º 58/2019, para PME portuguesas.
+Destina-se a profissionais e organizações que precisam de organizar informação de animais e acompanhar os respetivos registos e operações.
 
-A cadeia funcional proposta é:
+O módulo deve manter o histórico associado a cada animal e permitir organizar a informação relevante para o contexto de utilização. Os atos clínicos e as decisões médico-veterinárias permanecem sob responsabilidade dos profissionais competentes.
 
-**fonte normativa → obrigação/requisito → controlo → evidência → avaliação → decisão → acção → verificação → histórico.**
+## 5. Experiência de utilização
 
-O âmbito inicial em definição inclui inventário de actividades de tratamento, suporte ao registo referido no artigo 30.º do RGPD, catálogo normativo versionado, ligação entre requisitos e controlos, evidências, avaliações fundamentadas, acções e exportação de informação em português.
+A experiência deve ser coerente entre módulos sem apagar as diferenças entre eles.
 
-A avaliação da aplicabilidade e do estado de cada requisito deve permanecer humana, autorizada, fundamentada e rastreável. O sistema não deve presumir que todas as obrigações se aplicam a todas as organizações; a ausência de evidência não equivale a conformidade; e uma checklist preenchida não constitui prova de cumprimento legal.
+- A entrada na plataforma deve conduzir o utilizador ao seu espaço de trabalho e ao módulo autorizado.
+- A navegação deve apresentar apenas as operações permitidas ao perfil e ao contexto.
+- A recolha de informação no terreno deve ser simples e adequada a dispositivos móveis, quando o módulo o exigir.
+- Os formulários devem usar os conceitos próprios de cada domínio e evitar campos genéricos sem significado.
+- O utilizador deve conseguir perceber o estado de um registo, quem é responsável e o que falta fazer.
+- Os relatórios e exportações devem preservar contexto, autoria, fontes e limitações relevantes.
 
-O âmbito inicial exclui outras frameworks operacionais como NIS2, DORA, AI Act, ISO 27001, ISO 9001 e ESG, bem como certificação, garantia de conformidade, parecer jurídico automático e monitorização legislativa automática. A gestão de incidentes, pedidos dos titulares e AIPD está prevista para fase posterior, não devendo ser apresentada como parte do MVP inicial.
+## 6. Administração, segurança e confiança
 
-**Estado:** preparação documental e técnica. O módulo não está implementado como produto utilizável nem disponível para utilização geral. A documentação de produto está em [FKT Compliance — Product Brief](product/FKT-COMPLIANCE-PRODUCT-BRIEF.md); as perguntas e respostas propostas encontram-se em [FKT Compliance — FAQ de preparação](support/FKT-COMPLIANCE-FAQ-DRAFT.md).
+A plataforma distingue a administração global FKT da administração de cada espaço de trabalho.
 
-## 5. Princípios fundamentais
+A autorização deve ser aplicada no servidor e na base de dados, não apenas através de elementos escondidos na interface. O acesso a registos, documentos e evidências deve respeitar o espaço de trabalho, o módulo e o papel do utilizador.
 
-- **Estrutura antes da interface** — a informação deve ter organização e contexto.
-- **Evidência identificável** — os registos relevantes devem poder ser relacionados com as respetivas fontes.
-- **Rastreabilidade** — deve ser possível reconstruir o histórico e compreender a origem das decisões.
-- **Responsabilidade explícita** — ações, responsáveis e prazos devem ser identificáveis.
-- **Autonomia dos módulos** — cada domínio mantém os seus conceitos, regras e fluxos próprios.
-- **Core comum, sem uniformização artificial** — partilham-se capacidades transversais, não se forçam modelos de dados ou metodologias inadequados a cada setor.
-- **Controlo de acesso** — a informação deve estar acessível de acordo com a organização, o workspace e as permissões atribuídas.
-- **IA opcional e controlada** — nenhuma funcionalidade de IA deve comprometer a validação, a transparência ou a responsabilidade humana.
-- **Evolução baseada em utilização real** — as decisões de produto devem ser sustentadas por necessidades verificadas.
+O produto deve privilegiar:
 
-## 6. Público-alvo
+- isolamento entre espaços de trabalho;
+- permissões mínimas e explícitas;
+- armazenamento privado de documentos e evidências;
+- histórico de alterações e decisões relevantes;
+- identificação de autoria e datas;
+- proteção e minimização de dados pessoais;
+- validação humana em decisões profissionais ou legais.
 
-O público do FKT depende dos módulos utilizados.
+A inteligência artificial, quando exista, será apoio opcional à pesquisa, organização ou preparação de informação. Não deverá decidir autonomamente sobre conformidade, diagnóstico, responsabilidade ou conclusões profissionais.
 
-De forma transversal, a plataforma destina-se a organizações e profissionais que precisam de:
+## 7. Público e posicionamento
 
-- organizar informação operacional;
-- relacionar registos com documentos e evidências;
-- fundamentar decisões;
-- acompanhar ações e responsabilidades;
-- manter um histórico consultável e auditável.
+O público do FKT varia por módulo. Em comum, são profissionais e organizações que precisam de organizar informação de trabalho, relacioná-la com evidências, fundamentar decisões e acompanhar ações.
 
-No primeiro ciclo de validação, o foco comercial está nos profissionais e pequenas organizações ligados à fiscalização e ao acompanhamento de obras.
+O FKT posiciona-se como uma plataforma de estruturação e rastreabilidade. Não é um repositório genérico de ficheiros, um ERP universal ou um sistema que obriga todos os setores a trabalhar da mesma forma.
 
-Os restantes públicos serão trabalhados à medida que os respetivos módulos estejam desenvolvidos e validados.
+A sua utilidade deverá resultar da combinação de um Core coerente, módulos adequados a problemas concretos e relações claras entre registos, fontes, decisões e ações.
 
-## 7. Posicionamento
+## 8. Limites do produto
 
-O FKT posiciona-se como uma plataforma de organização, fundamentação e rastreabilidade da informação e da ação.
+O FKT organiza informação e apoia processos. Não substitui:
 
-Não pretende ser um repositório genérico de ficheiros, uma folha de cálculo com outra interface ou um sistema universal que obrigue todos os setores a trabalhar da mesma forma.
+- a competência ou responsabilidade dos profissionais;
+- aconselhamento jurídico, médico ou veterinário;
+- autoridades inspetivas ou entidades certificadoras;
+- sistemas contabilísticos, faturação ou pagamento;
+- a validação das fontes, dos dados e das decisões por quem tem competência para o fazer.
 
-Também não pretende substituir automaticamente os sistemas especializados já utilizados pelas organizações. A sua utilidade está em estruturar o percurso entre informação, evidência, decisão e acompanhamento.
-
-A diferenciação pretendida resulta da combinação de uma infraestrutura transversal, módulos adaptados a necessidades concretas e relações explícitas entre registos, fontes, decisões e ações.
-
-## 8. Visão de longo prazo
-
-A evolução do FKT deverá ser progressiva.
-
-**Primeira etapa — validação:** consolidar o Core necessário e validar o FKT Works com profissionais e organizações reais, identificando necessidades, limitações e valor efetivo.
-
-**Segunda etapa — consolidação:** estabilizar a arquitetura modular, as permissões, a gestão de organizações e o modelo de utilização de um módulo ativo por workspace.
-
-**Terceira etapa — expansão:** desenvolver e validar outros módulos, sem comprometer a coerência do Core nem impor dependências desnecessárias entre setores.
-
-Qualquer evolução futura para utilização simultânea de vários módulos no mesmo workspace deverá ser tratada como decisão de arquitetura explícita, acompanhada de análise de permissões, isolamento de dados e migração. Não é assumida como capacidade actual.
-
-**Longo prazo:** evoluir para uma plataforma modular utilizada por diferentes organizações, com módulos próprios para os seus contextos de trabalho e uma base comum de evidência, rastreabilidade e controlo.
-
-Esta evolução deverá ser orientada por utilização real, segurança e sustentabilidade do produto, não por funcionalidades especulativas.
-
-## 9. O que o FKT não é
-
-- Não é uma aplicação exclusivamente jurídica.
-- Não impõe o método FIRAC a todos os módulos.
-- Não é um sistema universal que obriga setores diferentes a utilizar os mesmos modelos de dados e fluxos.
-- Não é, por definição, um CRM ou um ERP.
-- Não é um substituto automático de todos os softwares especializados.
-- Não é um sistema de aconselhamento ou decisão autónoma por inteligência artificial.
-- Não dispensa a validação humana nem a responsabilidade de quem utiliza a plataforma.
-
-O FKT é uma plataforma modular que organiza informação, relaciona evidências, fundamenta decisões e permite acompanhar ações.
-
-## 10. Mensagem central
-
-**Informação organizada. Decisões fundamentadas. Ações acompanhadas.**
-
-O FKT liga aquilo que é registado à evidência que o sustenta, à decisão que dele resulta e às ações que devem ser acompanhadas.
-
-**Estrutura. Evidência. Rastreabilidade. Controlo.**
+A descrição funcional deste documento define a direção do produto. Não deve ser interpretada como prova de implementação, validação operacional ou disponibilidade comercial de cada funcionalidade.
