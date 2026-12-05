@@ -7,10 +7,10 @@ export default function Termos() {
       <PublicHeader />
       <main className="flex-1 max-w-3xl mx-auto px-6 py-12 space-y-6">
         <h1 className="text-2xl font-bold text-foreground">Termos e Condições de Utilização</h1>
-        <p className="text-sm text-muted-foreground">Última atualização: 4 de dezembro de 2026</p>
+        <p className="text-sm text-muted-foreground">Versão: 2026-12-05-v1 · Última atualização: 5 de dezembro de 2026</p>
 
         <div className="prose prose-sm text-foreground space-y-4">
-          <p>Os presentes Termos e Condições regulam o acesso e a utilização da plataforma FKT — Fatual Knowledge Tool. Ao criar uma conta ou utilizar uma área da plataforma sujeita a registo, o utilizador declara que leu e aceita estes termos. Se não concordar, não deverá utilizar essas áreas.</p>
+          <p>Os presentes Termos e Condições regulam o acesso e a utilização da plataforma FKT — Factual Knowledge Tool. No registo de uma nova conta, o utilizador deve confirmar expressamente que leu e aceita a versão identificada neste documento. A aceitação fica associada à conta, com indicação da versão e da data/hora do registo. Se não concordar, não deve concluir o registo nem utilizar as áreas reservadas.</p>
 
           <h2 className="text-lg font-semibold">1. Identificação do responsável</h2>
           <p>A plataforma FKT é explorada por <strong>Obtainssuccess, Lda.</strong>, pessoa colectiva com o NIF <strong>515811165</strong> e sede na Rua Brito Capelo, Edifício Diplomata, n.º 663, 4450-075 Matosinhos, Portugal.</p>
@@ -25,13 +25,11 @@ export default function Termos() {
           <h2 className="text-lg font-semibold">3. Registo e conta de utilizador</h2>
           <p>O acesso às áreas reservadas requer uma conta, criada através dos meios de registo disponibilizados na plataforma. O utilizador compromete-se a fornecer informação verdadeira e atualizada e a manter a confidencialidade das suas credenciais.</p>
           <p>O utilizador é responsável pelas atividades realizadas através da sua conta e deve comunicar, logo que possível, qualquer utilização não autorizada ou suspeita de comprometimento das credenciais.</p>
-          <p>O registo não confere acesso automático a módulos que estejam desactivados ou sujeitos a convite. O FKT Core é gratuito. A utilização de módulos pagos depende de contratação e pagamento confirmados, salvo activação excepcional pelo Administrador Global para demonstrações, pilotos ou testes, devidamente registada. A activação excepcional não equivale a pagamento nem a uma subscrição comercial.</p>
+          <p>O registo não confere acesso automático a módulos que estejam desactivados ou sujeitos a convite. O FKT Core é gratuito. Na versão 1.0 não existem pagamentos, subscrições, planos comerciais ou cobranças dentro da plataforma. O acesso a módulos adicionais depende de activação individual pelo Administrador Global, quando o módulo esteja operacional e autorizado para demonstração, piloto ou teste. A activação fica sujeita às permissões aplicáveis e não constitui uma contratação paga.</p>
 
-          <h2 className="text-lg font-semibold">4. Planos, preços e pagamentos</h2>
-          <p>O modelo comercial previsto para o FKT é o de um serviço digital por subscrição, organizado por planos e espaços de trabalho (workspaces), podendo incluir módulos ou funcionalidades adicionais.</p>
-          <p>Os planos, funcionalidades incluídas, limites de utilização, duração, preço, impostos aplicáveis, periodicidade de cobrança, renovação e condições de cancelamento serão apresentados de forma clara antes de qualquer adesão paga. A contratação de um plano pago só produz efeitos depois da confirmação expressa do utilizador e da aceitação das condições comerciais então apresentadas.</p>
-          <p>Os valores que possam ser referidos em materiais de divulgação ou conversas de apresentação, quando identificados como estimativas ou hipóteses, não constituem preços definitivos nem uma proposta contratual. Na ausência de uma oferta comercial ativa e expressamente aceite, não é devido qualquer pagamento pela mera criação de uma conta ou pelo envio de um pedido de acesso ao piloto.</p>
-          <p>Quando existirem subscrições pagas, as condições concretas de cobrança, renovação, alteração de plano e cancelamento serão comunicadas antes da contratação. Nada nestes termos limita os direitos imperativos dos consumidores, incluindo os direitos legalmente aplicáveis em matéria de contratos à distância e de serviços digitais.</p>
+          <h2 className="text-lg font-semibold">4. Condições de acesso na versão 1.0</h2>
+          <p>A versão 1.0 não disponibiliza contratação, pagamentos, subscrições, renovação automática ou cobrança de serviços. A criação de conta e a utilização do FKT Core não implicam qualquer pagamento.</p>
+          <p>Qualquer futura oferta comercial será objecto de informação e condições próprias, apresentadas antes da contratação e sujeitas a aceitação expressa. A publicação de uma futura oferta não altera automaticamente as condições aplicáveis às contas existentes.</p>
 
           <h2 className="text-lg font-semibold">5. Utilização permitida</h2>
           <p>O utilizador compromete-se a utilizar o FKT de forma lícita, de boa-fé e de acordo com a finalidade das funcionalidades a que tenha acesso. Em particular, não deve:</p>
@@ -40,7 +38,7 @@ export default function Termos() {
             <li>Tentar aceder a contas, dados, áreas ou sistemas para os quais não tenha autorização;</li>
             <li>Introduzir código malicioso, comprometer a segurança ou interferir deliberadamente com o funcionamento da plataforma;</li>
             <li>Utilizar a plataforma para transmitir conteúdos que não tenha direito a utilizar ou partilhar;</li>
-            <li>Contornar limitações técnicas, de acesso ou de utilização aplicáveis ao seu plano ou às permissões da sua conta.</li>
+            <li>Contornar limitações técnicas, de acesso ou de utilização aplicáveis às permissões da sua conta.</li>
           </ul>
 
           <h2 className="text-lg font-semibold">6. Informação e documentos introduzidos pelo utilizador</h2>
@@ -53,14 +51,13 @@ export default function Termos() {
           <p>Enquanto cumprir estes termos e as condições do plano aplicável, o utilizador dispõe de uma autorização de utilização limitada, não exclusiva, não transmissível e não sublicenciável, durante o período em que o acesso lhe for concedido. Não é permitido copiar, modificar, distribuir, comercializar, descompilar ou tentar obter o código-fonte da plataforma, excepto nos casos em que a lei não permita essa restrição ou exista autorização escrita do titular.</p>
 
           <h2 className="text-lg font-semibold">8. Funcionamento, alterações e disponibilidade</h2>
-          <p>O FKT pode ser atualizado, corrigido ou alterado para melhorar a segurança, corrigir erros, adaptar funcionalidades ou desenvolver os módulos. A organização e as funcionalidades podem variar consoante o módulo, o plano e a fase de desenvolvimento.</p>
+          <p>O FKT pode ser atualizado, corrigido ou alterado para melhorar a segurança, corrigir erros, adaptar funcionalidades ou desenvolver os módulos. A organização e as funcionalidades podem variar consoante o módulo, as permissões concedidas e a fase de desenvolvimento.</p>
           <p>Serão feitos esforços razoáveis para manter a plataforma operacional, mas não é garantida disponibilidade contínua ou isenta de erros. Podem ocorrer interrupções por manutenção, atualizações, falhas técnicas, indisponibilidade de fornecedores externos ou acontecimentos fora do controlo razoável do responsável.</p>
           <p>Quando uma alteração afete de forma relevante um serviço contratado, serão respeitados os deveres de informação e os direitos que resultem da legislação aplicável e das condições específicas desse serviço.</p>
 
           <h2 className="text-lg font-semibold">9. Suspensão ou cessação do acesso</h2>
           <p>O acesso pode ser suspenso ou terminado quando tal seja necessário para proteger a segurança da plataforma, cumprir uma obrigação legal, responder a uma utilização não autorizada ou ilícita, ou reagir a uma violação material destes termos. Sempre que seja razoavelmente possível, o utilizador será informado e terá oportunidade de corrigir a situação antes da suspensão.</p>
           <p>O utilizador pode deixar de utilizar a plataforma e solicitar o encerramento da conta através do contacto indicado na secção 1. O encerramento da conta não elimina obrigações legais de conservação nem prejudica direitos ou obrigações já constituídos. O tratamento e a conservação dos dados após o encerramento são regulados pela Política de Privacidade e pela legislação aplicável.</p>
-          <p>As condições de cancelamento de uma subscrição paga, incluindo eventuais efeitos sobre o acesso e a facturação, serão as apresentadas no momento da contratação, sem prejuízo dos direitos legais do utilizador.</p>
 
           <h2 className="text-lg font-semibold">10. Responsabilidade</h2>
           <p>O FKT é uma ferramenta de apoio. O responsável pela plataforma não garante que a informação introduzida pelo utilizador esteja correta, completa ou atualizada, nem que a utilização da plataforma produza um resultado profissional específico. A validação dos registos, a interpretação da informação e as decisões tomadas com base nela cabem ao utilizador ou aos profissionais competentes.</p>
@@ -75,7 +72,7 @@ export default function Termos() {
 
           <h2 className="text-lg font-semibold">13. Lei aplicável e resolução de litígios</h2>
           <p>Estes termos regem-se pela lei portuguesa, sem prejuízo das normas imperativas que sejam aplicáveis ao utilizador. Quando o utilizador tenha a qualidade de consumidor, mantém o acesso aos meios de reclamação, resolução alternativa de litígios e tutela judicial que lhe sejam legalmente reconhecidos.</p>
-          <p>Para qualquer questão relacionada com estes termos, o utilizador pode contactar Bruno Miguel Pinto através do endereço <a href="mailto:brunomiguelpinto@icloud.com">brunomiguelpinto@icloud.com</a>.</p>
+          <p>Para qualquer questão relacionada com estes termos, o utilizador pode contactar a entidade responsável através do endereço <a href="mailto:brunomiguelpinto@icloud.com">brunomiguelpinto@icloud.com</a>.</p>
         </div>
       </main>
       <Footer />
