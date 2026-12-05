@@ -5,53 +5,95 @@ import { Footer } from '@/components/layout/Footer';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+const plans = [
+  {
+    name: 'Solo',
+    audience: 'Para profissionais individuais',
+    description: 'Uma solução simples e funcional para quem trabalha individualmente.',
+    details: 'Ferramentas essenciais, organização do trabalho e utilização em mobilidade.',
+  },
+  {
+    name: 'Pro',
+    audience: 'Para empresas e PME',
+    description: 'Uma solução para equipas e organizações que precisam de trabalhar em conjunto.',
+    details: 'Colaboração, gestão de membros e permissões, acompanhamento e análise.',
+  },
+  {
+    name: 'Enterprise',
+    audience: 'Para grandes empresas',
+    description: 'Uma solução ajustada à realidade e às necessidades específicas da organização.',
+    details: 'Configuração específica, integrações quando viáveis, implementação acompanhada e suporte especializado.',
+  },
+];
+
 export default function PrecosUtilizacao() {
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <PublicHeader />
       <main className="flex-1">
-        <section className="px-6 py-20 md:py-28">
-          <div className="mx-auto max-w-4xl space-y-8 text-center">
-            <p className="text-xs uppercase tracking-wider text-muted-foreground">FKT · Subscrições</p>
-            <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Um modelo claro para cada espaço de trabalho.</h1>
+        <section className="px-6 py-20 md:py-24">
+          <div className="mx-auto max-w-4xl space-y-6 text-center">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">FKT · Planos e utilização</p>
+            <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Uma plataforma. Um plano adequado à sua realidade.</h1>
             <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground">
-              O FKT reúne módulos especializados numa única plataforma. O espaço de trabalho reúne a organização, os processos e os membros autorizados. As condições comerciais de cada módulo serão apresentadas antes da adesão.
+              O FKT adapta-se à dimensão da actividade e às necessidades de cada organização. Escolha o módulo de que precisa e o nível de serviço adequado à sua forma de trabalhar.
             </p>
-            <p className="mx-auto max-w-3xl leading-relaxed text-muted-foreground">
-              Os preços e os limites de cada plano serão apresentados juntamente com as condições de utilização, antes de qualquer contratação. Não publicamos valores indicativos como se fossem uma oferta comercial definitiva.
-            </p>
-            <div className="flex justify-center">
-              <Button asChild size="lg"><Link to="/modulos/obras#pedido-piloto">Conhecer o FKT Works <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
-            </div>
+          </div>
+        </section>
+
+        <section className="px-6 pb-16">
+          <div className="mx-auto grid max-w-6xl gap-5 md:grid-cols-3">
+            {plans.map((plan) => (
+              <Card key={plan.name} className="h-full">
+                <CardHeader className="space-y-3">
+                  <CardTitle className="text-2xl">{plan.name}</CardTitle>
+                  <p className="text-sm font-medium text-foreground">{plan.audience}</p>
+                  <p className="text-sm leading-6 text-muted-foreground">{plan.description}</p>
+                </CardHeader>
+                <CardContent className="text-sm leading-6 text-muted-foreground">{plan.details}</CardContent>
+              </Card>
+            ))}
           </div>
         </section>
 
         <section className="border-y border-border bg-secondary/30 px-6 py-16">
+          <div className="mx-auto max-w-4xl space-y-5 text-center">
+            <h2 className="text-2xl font-bold tracking-tight">Um modelo transversal aos módulos</h2>
+            <p className="leading-relaxed text-muted-foreground">
+              O cliente escolhe o módulo adequado à sua actividade e o nível de serviço correspondente. As opções, funcionalidades e limites podem variar consoante o módulo e as necessidades concretas. Não é necessário contratar módulos que não utiliza.
+            </p>
+            <Button asChild variant="outline"><Link to="/modulos">Conhecer os módulos FKT <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+          </div>
+        </section>
+
+        <section className="px-6 py-16">
           <div className="mx-auto grid max-w-5xl gap-5 md:grid-cols-2">
             <Card>
-              <CardHeader><CardTitle>Um espaço de trabalho comum</CardTitle></CardHeader>
+              <CardHeader><CardTitle>O FKT Core está incluído</CardTitle></CardHeader>
               <CardContent className="space-y-3 text-sm leading-6 text-muted-foreground">
-                <p>O espaço de trabalho reúne os membros autorizados e os processos da organização. A colaboração respeita os papéis e as permissões atribuídos.</p>
-                <p>Cada módulo mantém os seus processos e dados específicos, assentes na fundação comum FKT Core.</p>
+                <p>O FKT Core é a fundação comum da plataforma: contas, espaços de trabalho, membros, permissões e capacidades transversais.</p>
+                <p>O acesso básico ao Core é gratuito. As capacidades comuns necessárias à utilização de um módulo estão incluídas na respectiva subscrição. Não existe uma subscrição autónoma do Core.</p>
               </CardContent>
             </Card>
             <Card>
-              <CardHeader><CardTitle>Informação antes da adesão</CardTitle></CardHeader>
+              <CardHeader><CardTitle>Adaptado às necessidades da organização</CardTitle></CardHeader>
               <CardContent className="space-y-3 text-sm leading-6 text-muted-foreground">
-                <p>Antes de contratar, serão indicados o preço, a periodicidade, o IVA aplicável e os limites concretos do plano.</p>
-                <p>Serão igualmente apresentadas as regras de membros, armazenamento, funcionalidades incluídas, suporte, renovação e cancelamento.</p>
+                <p>A configuração normal faz parte da utilização do produto. Necessidades específicas podem ser avaliadas e acordadas com o cliente.</p>
+                <p>Integrações, desenvolvimento adicional e suporte especializado dependem de análise de viabilidade, âmbito, orçamento e acordo.</p>
               </CardContent>
             </Card>
           </div>
         </section>
 
-        <section className="border-b border-border px-6 py-16">
-          <div className="mx-auto max-w-3xl space-y-5 text-center">
-            <h2 className="text-2xl font-bold tracking-tight">Preços por módulo</h2>
+        <section className="border-t border-border px-6 py-16">
+          <div className="mx-auto max-w-3xl space-y-4 text-center">
+            <h2 className="text-2xl font-bold tracking-tight">Preços e condições</h2>
             <p className="leading-relaxed text-muted-foreground">
-              Cada módulo terá condições comerciais próprias, adequadas ao seu âmbito e à unidade de utilização. Os valores só serão publicados quando estiverem definidos e puderem ser aplicados pela plataforma.
+              O preço depende do módulo, do nível contratado e das condições acordadas. Antes de qualquer contratação, são apresentados o preço, a periodicidade, o IVA, os limites, as funcionalidades, o suporte e as condições de cancelamento.
             </p>
-            <Button asChild variant="outline"><Link to="/modulos">Conhecer os seis módulos FKT <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+            <p className="text-sm text-muted-foreground">
+              Os valores e limites comerciais serão publicados quando estiverem definidos e operacionalmente confirmados.
+            </p>
           </div>
         </section>
 
@@ -63,20 +105,24 @@ export default function PrecosUtilizacao() {
             </div>
             <div className="divide-y divide-border rounded-lg border border-border">
               <details className="p-4">
-                <summary className="cursor-pointer font-medium">Como será calculada a subscrição?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">A unidade de contratação e os limites de cada módulo serão indicados na respectiva oferta. Não assumimos uma cobrança por utilizador ou por espaço de trabalho antes de essas condições estarem definidas.</p>
+                <summary className="cursor-pointer font-medium">Qual é a diferença entre Solo, Pro e Enterprise?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Solo destina-se a profissionais individuais; Pro a empresas e PME; Enterprise a grandes organizações que necessitam de adaptação e suporte especializado. A oferta concreta depende também do módulo escolhido.</p>
+              </details>
+              <details className="p-4">
+                <summary className="cursor-pointer font-medium">Posso adaptar o FKT às necessidades da minha actividade?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Sim. A configuração disponível depende do módulo e do plano. Adaptações específicas, integrações e desenvolvimento adicional são avaliados e acordados separadamente, de acordo com a sua viabilidade e âmbito.</p>
+              </details>
+              <details className="p-4">
+                <summary className="cursor-pointer font-medium">O FKT Core tem uma subscrição própria?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. O acesso básico ao FKT Core é gratuito e as capacidades comuns necessárias à utilização de um módulo estão incluídas na respectiva subscrição.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Os preços já estão disponíveis?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Os valores definitivos e as condições de contratação ainda não estão publicados. Serão apresentados antes de qualquer adesão paga, sem custos ocultos ou limites comunicados apenas depois da contratação.</p>
-              </details>
-              <details className="p-4">
-                <summary className="cursor-pointer font-medium">O que será indicado em cada plano?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Preço, periodicidade, IVA, número e tipo de membros, capacidade de utilização, armazenamento, funcionalidades incluídas, suporte, renovação e cancelamento.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Os valores definitivos e os limites comerciais ainda não estão publicados. Serão apresentados antes de qualquer adesão paga, juntamente com as condições aplicáveis.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">A criação de conta implica pagamento?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não deve ser cobrado qualquer valor sem uma oferta comercial apresentada e aceite. As condições aplicáveis serão comunicadas antes da contratação.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. A criação de conta e o acesso básico ao FKT Core são gratuitos. Não é cobrado qualquer valor sem apresentação prévia e aceitação das condições comerciais do módulo contratado.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Como são tratados os meus dados e onde obtenho ajuda?</summary>
