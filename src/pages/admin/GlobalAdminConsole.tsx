@@ -52,7 +52,6 @@ export default function GlobalAdminConsole() {
   useEffect(() => {
     if (access.data !== true || demoProvisionStarted.current) return;
     demoProvisionStarted.current = true;
-    let active = true;
     setDemoProvisioning(true);
     void (async () => {
       try {
@@ -62,14 +61,13 @@ export default function GlobalAdminConsole() {
         if (!Array.isArray(data?.credentials) || data.credentials.length !== 4) {
           throw new Error('A preparação não devolveu as quatro contas Demo.');
         }
-        if (active) setDemoCredentials(data.credentials as DemoCredential[]);
+        setDemoCredentials(data.credentials as DemoCredential[]);
       } catch (error) {
-        if (active) setDemoProvisionError(error instanceof Error ? error.message : 'Não foi possível preparar as contas Demo.');
+        setDemoProvisionError(error instanceof Error ? error.message : 'Não foi possível preparar as contas Demo.');
       } finally {
-        if (active) setDemoProvisioning(false);
+        setDemoProvisioning(false);
       }
     })();
-    return () => { active = false; };
   }, [access.data]);
 
   const copyDemoCredentials = async () => {
