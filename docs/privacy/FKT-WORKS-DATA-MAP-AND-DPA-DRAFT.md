@@ -243,3 +243,57 @@ A região da base de dados não prova que todos os metadados, logs, suporte ou s
 ---
 
 **Regra de governação:** este documento é uma base de trabalho. Não deve ser publicado como prova de conformidade, apresentado como DPA aceite ou assinado enquanto os campos, fornecedores, medidas técnicas e prazos não forem confirmados.
+
+
+## 9. Verificação documental dos fornecedores — 05/12/2026
+
+Esta secção regista apenas os termos e informações públicas consultados e o estado técnico observado nas contas ligadas. Não prova, por si só, a identidade contratual do cliente, a aceitação de um contrato concreto, nem que todos os subprocessadores listados sejam usados no tratamento do FKT.
+
+### 9.1 Supabase
+
+**Estado técnico da conta:** organização rollbox no plano Free; projecto FKT activo, região eu-west-1.
+
+**DPA público:** o DPA da Supabase declara que complementa e faz parte dos Termos de Serviço ou de outro acordo aplicável, com eficácia na data efectiva desse acordo. Define a Supabase como subcontratante do cliente e inclui dados pessoais presentes em dados de cliente, cópias de segurança, logs de sistema e registos de suporte. A página pública não permite, por si só, confirmar a entidade jurídica titular da conta ligada nem a data/condições concretas do acordo celebrado por essa conta.
+
+**Localização e transferências:** a FAQ oficial de residência de dados confirma que a base de dados, Auth, Storage e backups principais ficam na região escolhida. Não garante que todos os dados permaneçam nessa região: dados de conta/configuração, suporte global, telemetria/logs e metadados podem ser tratados fora da região; os logs de utilização são armazenados em centros de dados na UE; o conteúdo de Storage pode ser servido por CDN global. A mesma FAQ identifica a Supabase Pte. Ltd. (Singapura) como principal entidade subcontratante e a Supabase, Inc. (EUA) para suporte e operações, com transferências reguladas pelas SCC incorporadas no DPA.
+
+**Retenção:** após eliminação do projecto/conta, o DPA prevê eliminação dos dados abrangidos em 30 dias, com excepção de dados em backups e logs que podem seguir o calendário normal de retenção, até ao limite de 365 dias, e de conservação legal obrigatória. Este prazo pós-eliminação não é o prazo normal de retenção de cada fonte de logs. A FAQ remete os prazos específicos de logs/telemetria para confirmação junto da Supabase. O prazo efectivo por fonte continua pendente.
+
+**Subprocessadores:** a lista pública consultada estava actualizada a 12/10/2026 e inclui fornecedores com funções e localizações diversas, incluindo AWS (alojamento), Cloudflare (alojamento/CDN), Postmark (comunicações), Sentry (monitorização de erros), GitHub (autenticação de contas autorizadas), Google (alojamento), entre outros. A lista é geral da Supabase; não demonstra que cada entidade esteja envolvida no projecto FKT. A lista deve ser revista e a subscrição de alterações considerada.
+
+**Pendências da conta:** confirmar que a conta/organização Supabase está juridicamente em nome da Obtainssuccess, Lda.; guardar evidência do acordo/termos aplicáveis; confirmar o inventário de subprocessadores efectivamente relevantes e os prazos de logs aplicáveis.
+
+### 9.2 Vercel
+
+**Estado técnico da conta:** equipa rollbox no plano Hobby; o projecto FKT está associado a essa equipa. A consulta directa à equipa devolveu um único membro, com papel OWNER.
+
+**DPA público e âmbito:** a versão pública do DPA da Vercel, actualizada em 17/03/2026 e eficaz desde 31/03/2026, declara expressamente que se aplica ao tratamento como subcontratante para clientes nos planos Pro e Enterprise. A conta FKT está no plano Hobby. Assim, não há evidência de que o DPA público da Vercel abranja a conta actual. Não declarar o DPA como aceite ou aplicável ao plano Hobby.
+
+**Localização e subprocessadores:** o DPA público indica que as principais instalações de processamento da Vercel se encontram nos Estados Unidos e prevê tratamento em países onde a Vercel ou os seus subprocessadores operem. A lista de subprocessadores, funções e localizações é remetida para o Trust Center da Vercel. A lista e os termos específicos aplicáveis ao plano Hobby ainda têm de ser obtidos e avaliados.
+
+**Logs:** a documentação oficial do plano Hobby indica uma hora de retenção de Runtime Logs; a conta consultada está nesse plano. A consulta operacional aos últimos 50 minutos não devolveu entradas de runtime, o que não prova ausência de outros registos. Esta retenção não deve ser confundida com logs de actividade, segurança, build ou deployment.
+
+**Consequência:** a utilização da Vercel Hobby para alojar a aplicação que trata dados pessoais é uma pendência contratual material. Antes de aceitar dados pessoais de clientes empresariais, deve ser encontrada uma base contratual válida que cubra o tratamento pela Vercel (por exemplo, plano/contrato abrangido pelo DPA ou substituição por fornecedor com condições adequadas), sem assumir custos nem alterar o plano sem decisão expressa do responsável.
+
+### 9.3 Fontes oficiais consultadas
+
+- Supabase DPA: https://supabase.com/legal/customer-resources/data-processing-addendum
+- Supabase Data Residency and Transfers FAQ: https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq
+- Supabase Subprocessor List (actualizada em 12/10/2026): https://supabase.com/legal/customer-resources/subprocessor-list
+- Vercel DPA: https://vercel.com/legal/dpa
+- Vercel Hobby Plan: https://vercel.com/docs/plans/hobby
+
+### 9.4 Estado
+
+- [x] DPA público da Supabase identificado e âmbito geral lido.
+- [x] FAQ de localização/transferências da Supabase consultada.
+- [x] Lista pública de subprocessadores da Supabase consultada.
+- [x] DPA público da Vercel consultado e restrição Pro/Enterprise identificada.
+- [x] Plano Hobby da equipa Vercel confirmado.
+- [ ] Identidade jurídica contratante e termos efectivamente aplicáveis à conta Supabase confirmados documentalmente.
+- [ ] Inventário dos subprocessadores efectivos do projecto e respectivas localizações fechado.
+- [ ] Prazo de retenção de logs Supabase confirmado por fonte/serviço.
+- [ ] DPA/termos de tratamento adequados para a Vercel confirmados ou fornecedor substituto escolhido.
+- [ ] Avaliação jurídica final dos papéis, transferências e medidas suplementares concluída.
+
+Não publicar esta minuta nem apresentar esta secção como certificação de conformidade. A política pública não deve afirmar que todos os dados permanecem na região eu-west-1 ou que a Vercel está coberta por DPA enquanto estas pendências não forem resolvidas.
