@@ -1,5 +1,9 @@
 # Architecture rules
 
+- Run the typecheck script against both application and tooling tsconfigs in CI; the root config has no files and a plain noEmit check would not cover the application.
+- Keep integrations absent from the connected generated schema non-operational, preserving their source as pending documentation; missing backend objects must not break unrelated supported workflows or be hidden with invented types.
+- Keep the public sitemap limited to implemented public informational routes and omit lastmod without authoritative page-specific change dates; authentication and operational routes are not discoverability targets.
+
 - Works Field access is independent of general workspace membership and must use dedicated controlled RPCs; start online-first and do not attach Field capture to the existing update-capable offline queue, to preserve isolation and submitted-record immutability.
 
 - Keep the neutral analysis Core in `src/components/processos/` immutable; new cross-cutting presentation features live in `src/modules/experience/` to isolate changes from domain logic.

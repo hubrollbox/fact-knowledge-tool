@@ -12,3 +12,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://fact-knowledge-tool.lovable.app/sitemap.xml

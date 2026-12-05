@@ -106,24 +106,16 @@ export default function GlobalAdminConsole() {
 
   const moduleWorkspaces = useQuery({
     queryKey: ['global-admin-module-workspaces', adminModule],
-    enabled: access.data === true,
+    // The generic activation RPCs are not present in the connected schema.
+    enabled: false,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('fkt_global_admin_module_workspaces', {
-        _module_slug: adminModule,
-      });
-      if (error) throw error;
-      return (data ?? []) as AdminModuleWorkspace[];
+      return [] as AdminModuleWorkspace[];
     },
   });
 
   const activateModule = useMutation({
     mutationFn: async (workspaceId: string) => {
-      const { error } = await supabase.rpc('fkt_global_admin_activate_module', {
-        _workspace_id: workspaceId,
-        _module_slug: adminModule,
-        _note: activationNote.trim() || 'Activação manual pela Administração Global',
-      });
-      if (error) throw error;
+      throw new Error('Activação manual indisponível nesta versão.');
     },
     onSuccess: async () => {
       toast.success('Módulo activado no workspace.');
@@ -254,11 +246,11 @@ export default function GlobalAdminConsole() {
         <Card>
           <CardHeader><CardTitle>Activação manual de módulos</CardTitle></CardHeader>
           <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">Use esta área para demonstrações, pilotos e testes. A activação normal dos módulos pagos deverá ser automática após confirmação do pagamento. Cada activação manual fica registada.</p>
+            <p className="text-sm text-muted-foreground">Activação manual indisponível nesta versão. A disponibilização de módulos permanece sujeita a confirmação administrativa.</p>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
                 <label htmlFor="admin-module" className="text-sm font-medium">Módulo</label>
-                <select id="admin-module" value={adminModule} onChange={e => setAdminModule(e.target.value as AdminModuleSlug)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+                <select disabled id="admin-module" value={adminModule} onChange={e => setAdminModule(e.target.value as AdminModuleSlug)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
                   <option value="obras">FKT Works</option>
                   <option value="inspect">FKT Inspect</option>
                   <option value="perito">FKT Perito</option>
@@ -268,10 +260,10 @@ export default function GlobalAdminConsole() {
               </div>
               <div className="space-y-1">
                 <label htmlFor="admin-module-note" className="text-sm font-medium">Motivo (opcional)</label>
-                <Input id="admin-module-note" maxLength={500} value={activationNote} onChange={e => setActivationNote(e.target.value)} placeholder="Demonstração, piloto ou teste" />
+                <Input disabled id="admin-module-note" maxLength={500} value={activationNote} onChange={e => setActivationNote(e.target.value)} placeholder="Demonstração, piloto ou teste" />
               </div>
             </div>
-            {moduleWorkspaces.isLoading ? <p className="text-sm text-muted-foreground">A carregar workspaces…</p> : moduleWorkspaces.error ? <p className="text-sm text-destructive">Não foi possível carregar os workspaces.</p> : (moduleWorkspaces.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Não existem workspaces.</p> : (
+            {moduleWorkspaces.isLoading ? <p className="text-sm text-muted-foreground">A carregar workspaces…</p> : moduleWorkspaces.error ? <p className="text-sm text-destructive">Não foi possível carregar os workspaces.</p> : (moduleWorkspaces.data ?? []).length === 0 ? null : (
               <div className="divide-y rounded-md border">
                 {moduleWorkspaces.data?.map(workspace => (
                   <div key={workspace.workspace_id} className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between">

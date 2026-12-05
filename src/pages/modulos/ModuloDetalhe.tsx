@@ -1,4 +1,5 @@
-import { Link, useParams, Navigate } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
+import NotFound from '@/pages/NotFound';
 import { useEffect } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { getModuloPublico } from '@/data/catalogoPublico';
@@ -25,7 +26,7 @@ export default function ModuloDetalhe() {
     }
   }, [modulo]);
 
-  if (!modulo) return <Navigate to="/modulos" replace />;
+  if (!modulo) return <NotFound />;
 
   const themeClass = ({ obras: 'fkt-works-theme', juridico: 'fkt-lex-theme', canil: 'fkt-vet-theme', inspect: 'fkt-inspect-theme', perito: 'fkt-perito-theme', compliance: 'fkt-compliance-theme' } as const)[modulo.slug as 'obras' | 'juridico' | 'canil' | 'inspect' | 'perito' | 'compliance'];
 

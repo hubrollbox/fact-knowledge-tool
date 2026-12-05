@@ -30,6 +30,8 @@ jobs:
         run: npm ci
       - name: Build
         run: npm run build
+      - name: Typecheck application and tooling
+        run: npm run typecheck
       - name: Tests
         run: npm test
       - name: Commit synchronized lockfiles

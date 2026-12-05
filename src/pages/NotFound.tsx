@@ -5,7 +5,19 @@ const NotFound = () => {
   const location = useLocation();
 
   useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
+    const previousTitle = document.title;
+    document.title = "Página não encontrada — FKT";
+    const existingRobots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    const previousRobots = existingRobots?.content;
+    const robots = existingRobots ?? document.createElement('meta');
+    robots.name = 'robots';
+    robots.content = 'noindex, nofollow';
+    if (!existingRobots) document.head.appendChild(robots);
+    return () => {
+      document.title = previousTitle;
+      if (existingRobots) existingRobots.content = previousRobots ?? '';
+      else robots.remove();
+    };
   }, [location.pathname]);
 
   return (

@@ -22,7 +22,7 @@ interface WorksAuthorizationClient {
   rpc: (
     functionName: 'workspace_role_for_user',
     args: { _ws: string; _uid: string },
-  ) => Promise<{ data: string | null; error: { message?: string } | null }>;
+  ) => PromiseLike<{ data: string | null; error: { message?: string } | null }>;
 }
 
 /**

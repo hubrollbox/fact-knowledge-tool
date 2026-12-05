@@ -1,5 +1,13 @@
 # Harmonização da experiência FKT
 
+## Consolidação FKT 1.0 — sequência aprovada
+- [ ] P1: página de erro para módulos inexistentes, sitemap de páginas públicas, robots, typecheck e CI; verificar navegação e testes.
+- [ ] Confirmar Deep Security Scan e verificar migrations, RPCs e RLS no projecto ligado, apenas por leitura.
+- [ ] Validar medições ponta a ponta com Empreiteiro e Fiscal: permissões, rastreabilidade, aprovação/rejeição fundamentada e Auto A4.
+- [ ] Implementar Registo de Campo online-first apenas depois da validação de medições e da disponibilidade das RPCs de acesso dedicado; não reutilizar a fila offline mutável.
+- [ ] Fechar checklist Works apenas com evidência de aceitação.
+- [ ] Actualizar README e manual com resultados e limitações reais.
+
 ## Fase 1 — estabilização após alterações recentes
 - [x] Confirmar os erros na main disponível: seis diagnósticos em quatro ficheiros, reproduzidos pela verificação automática.
 - [x] Corrigir exclusivamente as incompatibilidades de compilação: 120 testes aprovados; medições novamente verificadas (13 testes); compilação automática `build OK` em 04-12-2026 às 00:09:32 UTC.
