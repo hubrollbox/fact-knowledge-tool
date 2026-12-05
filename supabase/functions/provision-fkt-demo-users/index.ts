@@ -111,19 +111,22 @@ Deno.serve(async (req: Request) => {
       if (existing) existingByEmail.set(account.email, existing);
     }
 
-    const credentials: Array<{ id: string; email: string; role: string; password: string; passwordStatus: "created" | "reset" | "initialized"; updatePassword: boolean }> = [];
+    const credentials: Array<{ id: string; email: string; role: string; password: string; passwordStatus: "created" | "reset" | "initialized"; updatePassword: boolean; fingerprint: string }> = [];
     for (const account of ACCOUNTS) {
       const password = await stableDemoPassword(account.email, serviceRoleKey);
+      const fingerprintBytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(password)));
+      const fingerprint = Array.from(fingerprintBytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
       const existing = existingByEmail.get(account.email);
       if (existing) {
-        const credentialsVersion = existing.app_metadata?.fkt_demo_credentials_version;
+        const credentialsMatch = existing.app_metadata?.fkt_demo_credentials_fingerprint === fingerprint;
         credentials.push({
           id: existing.id,
           email: account.email,
           role: account.role,
           password,
-          passwordStatus: credentialsVersion === 2 ? "initialized" : "reset",
-          updatePassword: credentialsVersion !== 2,
+          passwordStatus: credentialsMatch ? "initialized" : "reset",
+          updatePassword: !credentialsMatch,
+          fingerprint,
         });
       } else {
         const { data, error } = await admin.auth.admin.createUser({
@@ -133,7 +136,7 @@ Deno.serve(async (req: Request) => {
           app_metadata: { fkt_demo: true, fkt_demo_role: account.role },
         });
         if (error) throw error;
-        credentials.push({ id: data.user.id, email: account.email, role: account.role, password, passwordStatus: "created", updatePassword: false });
+        credentials.push({ id: data.user.id, email: account.email, role: account.role, password, passwordStatus: "created", updatePassword: false, fingerprint });
       }
     }
 
@@ -225,6 +228,7 @@ Deno.serve(async (req: Request) => {
           fkt_demo_role: account.role,
           fkt_demo_credentials_initialized: true,
           fkt_demo_credentials_version: 2,
+          fkt_demo_credentials_fingerprint: account.fingerprint,
         },
       };
       if (account.updatePassword) update.password = account.password;
