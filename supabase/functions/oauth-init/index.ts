@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
       });
 
     if (nonceError) {
-      console.error("Failed to store nonce:", nonceError);
+      console.error("oauth_nonce_store_failed", { code: typeof nonceError.code === "string" ? nonceError.code : "unknown" });
       return new Response(
         JSON.stringify({ error: "Internal error" }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -134,7 +134,7 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
-    console.error("OAuth error:", error);
+    console.error("oauth_init_unhandled_error");
     return new Response(
       JSON.stringify({ error: "Internal error" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
