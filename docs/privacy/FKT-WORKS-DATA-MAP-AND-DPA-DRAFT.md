@@ -311,3 +311,26 @@ Fonte oficial:
 - Termos Vercel, secção 4 (Hobby Plan): https://vercel.com/legal/terms
 - Fair Use Guidelines — Commercial usage: https://vercel.com/docs/limits/fair-use-guidelines
 - Hobby Plan: https://vercel.com/docs/plans/hobby
+
+
+### 9.6 Alternativa técnica a avaliar — Cloudflare Pages Free
+
+A configuração actual do FKT indica uma aplicação frontend estática Vite:
+- comando de build: npm run build;
+- saída: dist;
+- configuração Vercel actual: fallback SPA para /index.html;
+- as operações de dados são feitas no cliente Supabase e nas Edge Functions Supabase; não foi identificada uma Vercel Function na configuração vercel.json.
+
+Cloudflare Pages documenta suporte para aplicações SPA e fallback automático para index.html quando não existe um asset correspondente nem um 404.html na raiz. O plano Free indica até 500 builds por mês, uma build concorrente, até 20.000 ficheiros e até 100 domínios personalizados; os pedidos a assets estáticos são gratuitos e ilimitados. Assim, a migração do frontend parece tecnicamente simples, mas exige teste de rotas, autenticação/redirect URLs, headers, domínios e callbacks antes de qualquer mudança de produção.
+
+**DPA e contrato:** o Self-Serve Subscription Agreement da Cloudflare inclui os serviços prestados mediante conta, prevê serviços gratuitos e, na secção 6.1, incorpora o DPA quando o conteúdo do cliente contém dados pessoais de titulares europeus ou do Reino Unido. O DPA aplica-se quando Cloudflare trata esses dados como subcontratante. O acordo declara-se eficaz quando o cliente o aceita, usa/acede aos serviços ou manifesta aceitação. Isto torna Cloudflare Pages uma alternativa contratual a avaliar, mas não prova que a Obtainssuccess, Lda. tenha aceite o acordo, que a conta esteja em nome da entidade, nem que todos os termos específicos de Pages e subprocessadores sejam adequados ao FKT.
+
+**Limites:** não foi criada conta Cloudflare, não foram ligados repositório/domínio, não foi feita migração nem teste de deployment. A lista de subprocessadores, localização, retenção de logs e condições específicas do produto devem ser confirmadas antes da escolha.
+
+Fontes oficiais:
+- Cloudflare Self-Serve Subscription Agreement: https://www.cloudflare.com/terms/
+- Cloudflare DPA: https://www.cloudflare.com/cloudflare-customer-dpa/
+- Cloudflare Pages limits: https://developers.cloudflare.com/pages/platform/limits/
+- Cloudflare Pages SPA serving: https://developers.cloudflare.com/pages/configuration/serving-pages/
+
+Estado: alternativa candidata, não aprovada nem implementada. Não substituir Vercel sem decisão expressa e validação funcional.
