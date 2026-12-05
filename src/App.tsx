@@ -41,7 +41,6 @@ const Termos = lazy(() => import("./pages/Termos"));
 const Privacidade = lazy(() => import("./pages/Privacidade"));
 const Licenca = lazy(() => import("./pages/Licenca"));
 const Seguranca = lazy(() => import("./pages/Seguranca"));
-const Certificacoes = lazy(() => import("./pages/Certificacoes"));
 const Conformidade = lazy(() => import("./pages/Conformidade"));
 const Analytics = lazy(() => import("./pages/Analytics"));
 const ModulosHub = lazy(() => import("./pages/modulos/ModulosHub"));
@@ -179,7 +178,6 @@ const App = () => (
             <Route path="/privacidade" element={<Privacidade />} />
             <Route path="/licenca" element={<Licenca />} />
             <Route path="/seguranca" element={<Seguranca />} />
-            <Route path="/certificacoes" element={<Certificacoes />} />
             <Route path="/conformidade" element={<Conformidade />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
