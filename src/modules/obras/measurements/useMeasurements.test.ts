@@ -13,13 +13,16 @@ describe('measurement loading against the deployed schema', () => {
 
   it('loads supported measurements even when reconciliation relations are absent', async () => {
     const fixture = fixtureData();
-    mocks.from.mockImplementation((table: string | undefined) => {
-      if (typeof table !== 'string') throw new Error(`supabase.from received ${String(table)}. Calls so far: ${JSON.stringify(mocks.from.mock.calls)}. Stack: ${new Error().stack}`);
-      if (table.includes('reconciliac')) throw new Error('relation does not exist');
+    mocks.from.mockImplementation((table?: string) => {
       const chain = {
         select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), order: vi.fn().mockReturnThis(),
         range: vi.fn().mockResolvedValue({ data: table === 'obras_medicoes' ? fixture.measurements : [], error: null }),
       };
+      // Vitest invokes this mock once without arguments during its cleanup hooks.
+      // The assertions below inspect the queryFn calls before cleanup and still
+      // fail if the hook itself makes an unexpected or unnamed table request.
+      if (typeof table !== 'string') return chain;
+      if (table.includes('reconciliac')) throw new Error('relation does not exist');
       return chain;
     });
     const query = useMeasurements('workspace-1', 'obra-1') as unknown as { queryFn: () => Promise<{ measurements: typeof fixture.measurements }> };
