@@ -41,18 +41,18 @@ SELECT ok(
 
 SELECT throws_ok($test$
   SELECT public.guardar_obras_actividade_com_dependencias(
-    'd5500000-0000-4000-8000-000000000002',
+    'd5500000-0000-4000-8000-000000000001',
     'b5500000-0000-4000-8000-000000000001',
     'c5500000-0000-4000-8000-000000000001',
     '{"titulo":"Alteração que deve reverter","descricao":null}'::jsonb,
     ARRAY['d5500000-0000-4000-8000-000000000002']::uuid[]
   );
-$test$, '23514', 'Uma actividade não pode depender de si própria', 'rejects invalid self-dependency');
+$test$, '23514', 'Esta dependência criaria um ciclo no planeamento', 'rejects circular dependency');
 
 SELECT ok(
   (SELECT titulo = 'Dependente'
    FROM public.obras_actividades
-   WHERE id = 'd5500000-0000-4000-8000-000000000002')
+   WHERE id = 'd5500000-0000-4000-8000-000000000001')
   AND
   (SELECT count(*) = 1
    FROM public.obras_actividades_dependencias
