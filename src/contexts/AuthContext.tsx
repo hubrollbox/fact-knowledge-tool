@@ -140,7 +140,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email: email.trim(),
       password,
       options: {
-        data: { terms_version: termsVersion, terms_accepted: true },
+        data: { terms_version: termsVersion, terms_accepted: true, fkt_signup_flow: true },
         emailRedirectTo: getEmailConfirmationRedirect(window.location.origin, nextPath),
       },
     });
