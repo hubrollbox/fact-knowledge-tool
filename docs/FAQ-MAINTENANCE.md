@@ -274,3 +274,30 @@ A PR #542 actualizou o ficheiro `supabase/migrations/20261203160000_correct_work
 
 **Acção:** reconciliar a migração com o ledger e o estado remoto antes de a aplicar; depois confirmar a resposta por consulta read-only. Não aplicar SQL ad hoc nem alterar `reviewed_at`. A FAQ «Como abro uma obra e consulto a sua informação?» também apresenta uma lista de separadores incompleta e deve ser corrigida na mesma revisão, se o percurso for confirmado.
 
+### Revisão de conteúdo — Core, Works e módulos em preparação — 05-12-2026
+
+A leitura integral das FAQ públicas Core (33), Works (43) e dos conteúdos públicos de Inspect, Lex, Vet, Perito e Compliance identificou:
+
+**Core**
+- As respostas de conta, início de sessão, recuperação de palavra-passe, workspace, permissões, pesquisa e suporte descrevem, em geral, o percurso e as limitações sem prometer acesso aos módulos bloqueados.
+- Há sobreposição editorial entre «Como crio uma conta ou inicio sessão no FKT?» e as duas respostas separadas de criação de conta/início de sessão.
+- Há sobreposição entre «Como estão organizadas as ferramentas do FKT?» e «Como está organizada a plataforma FKT?».
+- Há sobreposição entre as respostas sobre mudar, escolher e activar o módulo, bem como entre as duas perguntas sobre pesquisa de texto dentro de ficheiros.
+- Estas respostas devem ser consolidadas sem perder os passos específicos de cada operação. A revisão não confirmou qualquer necessidade de alterar permissões ou comportamento da aplicação.
+
+**Works**
+- A resposta «Como entro no detalhe de uma obra?» em produção não reflecte os separadores acrescentados de «Orçamentos» e «Medições e execução». A migração actualizada pela PR #542 não consta do ledger remoto consultado.
+- A resposta «Como abro uma obra e consulto a sua informação?» também apresenta uma lista incompleta dos separadores.
+- Existem duas respostas publicadas sobre criação de acção com formulações muito próximas; consolidar numa resposta canónica.
+- As respostas sobre relatórios individual/cronológico, formulários, fila de acções e modo offline distinguem os fluxos e respectivas limitações. A exactidão final dos passos operacionais continua dependente de validação autenticada na versão publicada.
+- A FAQ de anexos de acções enumera os formatos principais, mas deve explicitar também `.jpeg`, que o endpoint de upload aceita juntamente com `.jpg`.
+
+**Inspect, Lex, Vet, Perito e Compliance**
+- Os conteúdos públicos consultados são descritivos, de âmbito, disponibilidade ou limites profissionais; não apresentam passos operacionais como disponíveis.
+- Inspect, Lex e Vet mantêm duas formulações publicadas sobre disponibilidade. Consolidar para uma resposta canónica, sem alterar o estado de acesso.
+- A resposta Lex «O FKT Lex presta aconselhamento jurídico?» contém o erro ortográfico «fatual»; corrigir para «factual» numa revisão editorial.
+- A FAQ pública de Perito é exclusivamente de disponibilidade e âmbito previsto; não é uma instrução operacional e pode manter-se publicada.
+- As cinco FAQ públicas de Compliance descrevem público, âmbito, estado e limites; não constituem guia jurídico nem anunciam acesso operacional.
+
+**Limite da revisão:** a comparação de conteúdo e de código não substitui ensaios autenticados em produção. Nenhuma data `reviewed_at` foi alterada e nenhum registo de FAQ foi modificado nesta etapa.
+
