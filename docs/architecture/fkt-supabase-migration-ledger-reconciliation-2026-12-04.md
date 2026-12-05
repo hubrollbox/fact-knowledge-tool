@@ -133,3 +133,18 @@ A integração no repositório foi feita pela PR #537 (commit de merge `12cfe0ef
 A migração local `20261202240000_allow_pdf_budget_import_confirmation.sql` não deve ser aplicada directamente sobre a função remota actual. A definição remota de `private.works_confirm_budget_import` contém uma rejeição explícita de formatos diferentes de XLSX, mas também diverge do ficheiro local noutros pontos: a versão local acrescenta validação de totais acumulados e detecção de linha não recalculada, enquanto a versão remota não contém essas verificações. A versão local, por sua vez, não conserva a rejeição XLSX-only da versão remota.
 
 **Estado:** pendente de reconciliação funcional e de testes. Não aplicada. Antes de qualquer alteração, comparar o fluxo de ingestão PDF, os estados da importação, a estrutura de linhas e os testes de confirmação; preparar uma função final que preserve as protecções financeiras e transaccionais já existentes. Nenhuma alteração foi feita à produção nesta verificação.
+
+
+## 10. Aplicação confirmada — FAQs de medições Works — 05-12-2026
+
+A migração local `20261203002400_seed_works_measurement_faq_drafts.sql` foi aplicada à produção após confirmação read-only de que as cinco perguntas previstas não existiam em `public.fkt_support_faq` para o módulo `works`. A ferramenta atribuiu a versão remota **20261205083721**, nome lógico `seed_works_measurement_faq_drafts`.
+
+Verificação posterior confirmou as cinco entradas:
+
+- diferença entre medição física e execução reportada;
+- quem pode criar medições/registar execução;
+- regras de edição após guardar;
+- obtenção do relatório PDF;
+- conteúdo do controlo de desvios.
+
+**As cinco entradas permanecem em rascunho** (`is_published = false`, `reviewed_at = NULL`). Não foram publicadas nem alterada qualquer outra FAQ. A publicação fica dependente da validação funcional autenticada dos fluxos descritos; a presença destas entradas não prova, por si só, que todos os fluxos estejam operacionais em produção.
