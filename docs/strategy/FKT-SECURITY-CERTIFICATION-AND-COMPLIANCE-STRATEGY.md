@@ -108,8 +108,7 @@ Só contratar auditoria de certificação quando o sistema estiver implementado,
 As páginas públicas são:
 
 - `/seguranca` — princípios, controlos e limitações da plataforma;
-- `/certificacoes` — referenciais em avaliação e estado real das certificações;
-- `/conformidade` — enquadramento por módulo e limites do apoio prestado.
+- `/conformidade` — normas e referenciais relevantes por módulo, e limites do apoio prestado.
 
 Regras editoriais:
 
