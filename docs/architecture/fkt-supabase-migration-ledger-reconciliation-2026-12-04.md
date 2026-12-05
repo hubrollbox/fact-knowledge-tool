@@ -228,3 +228,25 @@ Os 50 nomes locais sem correspondência exacta incluem aliases já identificados
 ### Decisão
 
 O ledger permanece **não reconciliado**. Esta recontagem corrige os números e recupera as correspondências históricas conhecidas, mas não prova equivalência integral do estado remoto com a cadeia local actual. Próximo trabalho seguro: correlacionar os 17 registos sem nome e classificar os ficheiros locais posteriores/sem correspondência literal, verificando objectos, permissões e efeitos. Não executar `migration repair`, `db push`, `apply_migration` ou DDL remoto sem revisão e autorização específica.
+
+
+## 14. Migrações FAQ posteriores ao último registo remoto — 05-12-2026
+
+A leitura do histórico remoto termina em `20261205084958`. As oito migrações FAQ seguintes existem em `main`, mas não constam do histórico remoto. Foi feita uma consulta read-only a `public.fkt_support_faq`, comparando as chaves estáveis (módulo/pergunta), respostas e estados de publicação.
+
+| Migração local | Alteração prevista | Estado observado em produção |
+|---|---|---|
+| `20261205110000_correct_core_knowledge_base_faq.sql` | Corrigir duas respostas Core sobre pesquisa e filtro da Base de Conhecimento, sem alterar revisão/publicação | Ambas publicadas; ambas ainda descrevem cartões de módulo, em desacordo com a interface observada |
+| `20261205120000_consolidate_works_action_faq.sql` | Actualizar a FAQ de criação de acção e despublicar a variante ortográfica duplicada | As duas variantes existem e estão publicadas; a resposta principal ainda descreve o formulário antigo |
+| `20261205130000_correct_works_jpeg_attachment_faq.sql` | Acrescentar JPEG à lista de formatos aceites na FAQ de anexos | FAQ publicada; a resposta enumera JPG mas omite JPEG |
+| `20261205140000_consolidate_core_faq.sql` | Despublicar quatro FAQs Core sobre conta/pesquisa/módulo e corrigir a resposta sobre escolha do módulo | As quatro FAQs antigas continuam publicadas; a resposta sobre escolha do módulo ainda não corresponde ao texto consolidado |
+| `20261205150000_consolidate_module_availability_faq.sql` | Despublicar FAQs de disponibilidade Inspect/Lex/Vet e corrigir a resposta sobre aconselhamento jurídico Lex | As três FAQs de disponibilidade continuam publicadas; a resposta Lex contém a grafia antiga «fatual» |
+| `20261205160000_correct_works_measurement_edit_faq.sql` | Corrigir duas respostas sobre distinção entre execução/medição/pagamento e edição de rascunhos | Ambas publicadas; a resposta de edição ainda inclui uma ressalva de disponibilidade que a migração pretende remover |
+| `20261205180000_clarify_works_occurrence_read_edit_faq.sql` | Distinguir campos editáveis de documentos/histórico apenas consultáveis no dossier da ocorrência | FAQ publicada; resposta actual ainda afirma genericamente que os documentos associados podem ser editados conforme permissões |
+| `20261205200000_clarify_works_action_queue_analysis_gaps_faq.sql` | Explicitar os indicadores de lacunas de análise na fila de acções | FAQ publicada; resposta actual não discrimina a conclusão e a recomendação como lacunas separadas |
+
+A consulta confirmou as linhas-alvo e as diferenças de conteúdo/publicação descritas. Não foram alterados dados nem aplicadas estas migrações. As alterações são DML editorial, mas continuam a exigir validação da exactidão funcional das respostas e execução controlada; a sua ausência do histórico remoto não autoriza aplicá-las em bloco.
+
+As migrações `20261205170000_exclude_removed_photos_from_visit_report_snapshots.sql` (#543) e `20261205190000_save_works_activity_with_dependencies_atomically.sql` (#546) também não constam do histórico remoto, mas são alterações funcionais/DDL e mantêm-se sujeitas às revisões técnicas já registadas. Não as agrupar com as correcções FAQ.
+
+**Decisão:** ficam identificadas oito correcções FAQ pendentes de validação editorial/funcional e aplicação controlada. Não preencher `reviewed_at` artificialmente, não alterar estados de publicação fora das instruções explícitas das migrações e não executar DML remoto nesta ronda.
