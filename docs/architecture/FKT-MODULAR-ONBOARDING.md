@@ -1,5 +1,41 @@
 # FKT — Registo, acesso e onboarding modular
 
+## Estado autoritativo — reconciliação de 05-12-2026
+
+Esta secção prevalece sobre as notas históricas abaixo sempre que exista divergência.
+
+### Decisões vigentes da versão 1
+
+- O FKT Core é gratuito; não há pagamentos, checkout, subscrições, cobranças ou Stripe na versão 1.
+- A conta é criada sem aprovação administrativa. O workspace Core é criado gratuitamente e não activa automaticamente módulos operacionais.
+- A preferência/seleção de módulo não concede acesso. A activação é individual por workspace, executada pelo Administrador Global e registada com actor, motivo e data.
+- Os MVP destinados a piloto são Works, Inspect, Perito e Compliance, cada um sujeito ao gate funcional, de segurança, privacidade e documentação definido na issue #511. A activação administrativa não substitui esse gate.
+- Dev está retirado do catálogo activo; preservar código e dados históricos sem o apresentar como módulo disponível.
+- O registo público permanece bloqueado até à resolução da issue #473. O código de registo existente não deve ser interpretado como autorização para abrir publicamente o registo.
+- A aceitação expressa e versionada dos Termos está implementada no formulário de registo, enviada com a versão corrente e persistida pela infraestrutura de Auth/trigger e pela tabela `user_terms_acceptances`. A aceitação não equivale a consentimento de privacidade.
+- A activação genérica auditada de módulos está instalada na Supabase oficial. A allowlist actual é Works (`obras`), Inspect, Perito, Lex (`juridico`) e Vet (`canil`). Core é criado automaticamente. Dev e Compliance não são activáveis por esta RPC nesta fase; Compliance só deve ser incluído depois de demonstrada a sua prontidão operacional e alinhada a allowlist com o gate #511.
+- As RPCs de Administrador Global existem em produção; a sua existência e os testes SQL não substituem a validação do percurso autenticado real na interface.
+
+### Estado técnico observado em `main`
+
+- `src/pages/Login.tsx` exige uma caixa de aceitação dos Termos no registo e envia `CURRENT_TERMS_VERSION`.
+- `src/contexts/AuthContext.tsx` envia a versão para o fluxo Supabase Auth; a persistência é complementada pelas migrações Core/Termos aplicadas na base oficial.
+- `src/pages/ConfiguracaoInicial.tsx` cria o workspace gratuito seleccionando Core; para workspaces existentes só permite escolher módulos já activos.
+- `src/hooks/useModuloActivo.ts` consulta `workspace_modules` para determinar os módulos activos e usa `user_workspace_preferences` apenas como preferência.
+- `src/pages/CoreDashboard.tsx` ainda apresenta `CountdownWidgetsBoard` e `CorePlanner`; não é ainda o dashboard transversal «O que exige a minha atenção». A implementação read-only definida na issue #459 permanece pendente.
+- A issue #473 continua aberta: a retenção efectiva dos logs Supabase, os acessos efectivos na organização Supabase e outras verificações de privacidade permanecem por confirmar. Não declarar a política nem a abertura pública do registo concluídas.
+
+### Pendências Core que não devem ser marcadas como concluídas
+
+1. Resolver as verificações de privacidade e logging da issue #473 antes de abrir o registo público.
+2. Concluir o dashboard operacional read-only da issue #459, sem efeitos laterais nem contornar RLS.
+3. Validar em sessão autenticada real o registo, confirmação de email, criação do Core, aceitação de Termos e acesso à consola Global Admin.
+4. Validar a activação de um módulo num workspace autorizado e confirmar o registo de auditoria; não criar utilizadores ou dados artificiais em produção.
+5. Separar e validar a informação de privacidade e eventuais consentimentos opcionais, sem os confundir com a aceitação dos Termos.
+
+---
+
+
 ## Regra comercial e de acesso vigente — 05-12-2026
 
 - O registo é **público e aberto**, sem convite prévio obrigatório.
