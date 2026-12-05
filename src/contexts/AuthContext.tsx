@@ -10,7 +10,7 @@ interface AuthContextType {
   session: Session | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signUp: (email: string, password: string, nextPath?: string | null) => Promise<{ error: Error | null }>;
+  signUp: (email: string, password: string, nextPath: string | null | undefined, termsVersion: string) => Promise<{ error: Error | null }>;
   requestPasswordReset: (email: string) => Promise<{ error: Error | null }>;
   updatePassword: (password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<boolean>;
@@ -135,11 +135,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error };
   };
 
-  const signUp = async (email: string, password: string, nextPath?: string | null) => {
+  const signUp = async (email: string, password: string, nextPath: string | null | undefined, termsVersion: string) => {
     const { error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { emailRedirectTo: getEmailConfirmationRedirect(window.location.origin, nextPath) },
+      options: {
+        data: { terms_version: termsVersion, terms_accepted: true },
+        emailRedirectTo: getEmailConfirmationRedirect(window.location.origin, nextPath),
+      },
     });
     return { error };
   };
