@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Footer } from '@/components/layout/Footer';
+import { CURRENT_TERMS_VERSION } from '@/constants/terms';
 function formatAuthError(message: string) {
   const normalized = message.toLowerCase();
 
@@ -56,7 +57,7 @@ export default function Login() {
       const { error } = await signIn(email, password);
       if (error) setError(formatAuthError(error.message));
     } else if (mode === 'register') {
-      const { error } = await signUp(email, password, nextPath, '2026-12-05-v1');
+      const { error } = await signUp(email, password, nextPath, CURRENT_TERMS_VERSION);
       if (error) setError(formatAuthError(error.message));
       else setSuccess('Conta criada! Verifique o seu email para confirmar o registo.');
     } else {
@@ -130,7 +131,7 @@ export default function Login() {
                       required
                       className="mt-1 h-4 w-4 rounded border-border"
                     />
-                    <span>Li e aceito os <a href="/termos" target="_blank" rel="noreferrer" className="underline text-foreground">Termos e Condições</a>, versão 2026-12-05-v1.</span>
+                    <span>Li e aceito os <a href="/termos" target="_blank" rel="noreferrer" className="underline text-foreground">Termos e Condições</a>, versão {CURRENT_TERMS_VERSION}.</span>
                   </label>
                 )}
 
