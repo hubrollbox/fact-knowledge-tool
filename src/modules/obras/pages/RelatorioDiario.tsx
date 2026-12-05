@@ -84,7 +84,7 @@ export function RelatorioDiario() {
       if (versionsResult.error) throw versionsResult.error;
       const versions = versionsResult.data ?? [];
       const signed = versions.length
-        ? await supabase.storage.from('obras-documentos').createSignedUrls(versions.map((version) => version.storage_path), 900)
+        ? await supabase.storage.from('obras-documentos').createSignedUrls(versions.map((version) => version.storage_path), 300)
         : { data: [], error: null };
       if (signed.error) throw signed.error;
       const versionsWithUrls = versions.map((version, index) => ({
