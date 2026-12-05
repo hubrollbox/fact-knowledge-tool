@@ -30,7 +30,7 @@
 | Formulários e respostas | Definição e respostas JSONB configuráveis, autores, datas e snapshots | Depende dos campos configurados | Responsável | Subcontratante | Não é possível enumerar previamente os dados; restringir campos e instruir clientes |
 | Histórico e auditoria funcional | Actor, operação, datas, dados anteriores/novos em JSONB | Utilizadores e pessoas presentes nos registos alterados | Responsável | Subcontratante para histórico operacional; possível finalidade autónoma limitada para segurança/integridade da plataforma, a documentar | Snapshots podem perpetuar dados pessoais após alteração do registo |
 | Relatórios emitidos | Snapshot, versão, autor, data, ligações à obra/visita | Utilizadores e pessoas mencionadas no conteúdo | Responsável | Subcontratante | Retenção e imutabilidade devem ser definidas por contrato e finalidade |
-| Suporte e pedidos de piloto | Nome, email, função/empresa, dimensão da operação, comunicações | Contactos empresariais | Não aplicável ao workspace do cliente | Em regra responsável autónomo pela relação comercial e gestão do pedido | A tabela pilot_access_requests tem campos identificados; a política e prazo carecem de decisão |
+| Suporte e pedidos de piloto | Nome, email, função/empresa, dimensão da operação, comunicações, data do último contacto e data de revisão | Contactos empresariais | Não aplicável ao workspace do cliente | Em regra responsável autónomo pela relação comercial e gestão do pedido | Prazo de revisão aprovado: 12 meses após o último contacto registado; a data de submissão inicia a contagem; a execução da eliminação/anonimização exige revisão e registo operativo |
 | Cache local / funcionamento offline | Fotografias, blobs, snapshots, operações pendentes e IDs | Os mesmos titulares dos registos em cache | Responsável pelos dados operacionais | Subcontratante, com obrigações de segurança e instruções; operador também define aspectos técnicos | Código confirma IndexedDB e fila offline; logout/limpeza e revogação carecem de validação antes de activar Field |
 
 ### 2.1 Categorias de dados a desencorajar ou proibir no piloto
@@ -205,7 +205,7 @@ A região da base de dados não prova que todos os metadados, logs, suporte ou s
 
 | Classe | Regra proposta | Estado |
 |---|---|---|
-| Pedidos de acesso ao piloto | Prazo actualmente indicado na política pública: 12 meses após último contacto | Confirmar necessidade, base, revisão e processo de eliminação |
+| Pedidos de acesso ao piloto | Revisão para apagamento/anonimização 12 meses após o último contacto registado; a submissão inicia a contagem e cada contacto posterior registado reinicia o prazo | Prazo aprovado pelo operador; mecanismo de registo do último contacto e data de revisão implementado em código; eliminação não é automática e requer revisão; excepções legais e ciclo de backups ainda por fechar |
 | Dados de conta | Enquanto a conta estiver activa e pelo período necessário para obrigações/defesa de direitos | Definir prazos por categoria |
 | Dados operacionais de obra | Conforme instruções do cliente e contrato; não assumir prazo único | Decisão pendente |
 | Fotografias e anexos | Associados aos registos; exportação/eliminação e versões a definir | Decisão pendente |
