@@ -13,7 +13,7 @@ SELECT is(
 
 SELECT ok(
   (SELECT answer ILIKE '%ocorrências com lacunas de análise%'
-          AND answer ILIKE '%sem análise, conclusão ou recomendação%'
+          AND answer ILIKE '%sem registo de análise, sem conclusão ou sem recomendação%'
           AND answer ILIKE '%três dias seguintes%'
    FROM public.fkt_support_faq
    WHERE module='works' AND question='Como acompanho as acções pendentes da equipa?'),
