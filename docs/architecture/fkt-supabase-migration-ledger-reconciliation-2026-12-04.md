@@ -148,3 +148,23 @@ Verificação posterior confirmou as cinco entradas:
 - conteúdo do controlo de desvios.
 
 **As cinco entradas permanecem em rascunho** (`is_published = false`, `reviewed_at = NULL`). Não foram publicadas nem alterada qualquer outra FAQ. A publicação fica dependente da validação funcional autenticada dos fluxos descritos; a presença destas entradas não prova, por si só, que todos os fluxos estejam operacionais em produção.
+
+
+## 11. Aplicação confirmada — FAQs de activação Core — 05-12-2026
+
+A migração local `20261205100000_correct_core_activation_faq_availability.sql`, integrada pela PR #540 (commit `b836f2db1ffd55b249ebd94e6b3e8a99bdda2d83`), foi aplicada à Supabase de produção depois de CI, compilação, TypeScript, testes da aplicação e testes Supabase da `main` terem terminado com sucesso.
+
+O histórico remoto registou a migração como versão **20261205084958**, nome lógico `correct_core_activation_faq_availability`. A versão remota difere do prefixo local do ficheiro.
+
+A verificação posterior confirmou a actualização das cinco respostas do Core:
+- configuração do primeiro workspace;
+- escolha ou alteração do módulo activo;
+- mudança do módulo activo no workspace;
+- motivo para não conseguir activar outro módulo;
+- abertura/activação de um módulo.
+
+As respostas passaram a indicar que **FKT Works é o único módulo aberto à activação normal**. Esta informação foi alinhada com a função `public.select_workspace_module` observada em produção e com o catálogo de módulos do repositório.
+
+A migração alterou apenas o texto das respostas e `updated_at`. **Não alterou** `is_published`, `reviewed_at`, permissões, activações, checkout ou Stripe. As cinco FAQs continuam com `is_published = true`; os valores de `reviewed_at` foram preservados tal como estavam (três com data e duas sem data). Esta operação não constitui uma nova revisão editorial ou validação funcional dos restantes módulos.
+
+**Limite:** esta correcção informativa não torna os outros módulos activáveis, não implementa subscrições Stripe e não resolve a divergência global do ledger. O ledger permanece **não reconciliado**.
