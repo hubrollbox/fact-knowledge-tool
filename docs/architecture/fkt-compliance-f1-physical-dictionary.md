@@ -1,8 +1,8 @@
 # FKT Compliance — dicionário físico F1
 
-**Estado:** proposta técnica para revisão; não é migração aprovada nem autorização de publicação.  
+**Estado actualizado em 05/12/2026:** o desenho físico F1 foi materializado numa migração candidata na `main` (`20261204180000_fkt_compliance_treatment_register.sql`) e numa interface de perfil organizacional/registo de tratamentos. A migração continua a ser candidata local/CI; não é autorização de aplicação remota. O dicionário mantém valor como contrato e referência de revisão, mas os pontos abaixo que afirmam inexistência de migração/interface são substituídos por esta nota.  
 **Base:** decisões F0 aprovadas em #433; modelo lógico `fkt-compliance-data-model.md`.  
-**Âmbito F1:** fundação relacional RGPD/Lei n.º 58/2019. Sem activação, UI, catálogo jurídico pré-carregado ou escrita na Supabase remota.
+**Âmbito F1:** fundação relacional inicial do perfil organizacional e registo de tratamentos, com UI parcial na `main`. Sem activação, catálogo jurídico pré-carregado, nem escrita na Supabase remota.
 
 ## 1. Contratos que não podem ser violados
 
@@ -263,7 +263,7 @@ Consultas read-only executadas directamente na base de dados:
 - [x] Os helpers `private.workspace_can_read(uuid)`, `private.workspace_can_write(uuid)` e `private.is_fkt_global_admin()` são SECURITY DEFINER; `anon` não tem EXECUTE e `authenticated` tem EXECUTE. `is_fkt_global_admin` usa `search_path = ''`; os outros dois usam `search_path = pg_catalog, public, auth`. Esta diferença fica registada para revisão de hardening antes de expor novas RPCs.
 - [x] As policies existentes de `workspaces` e `workspace_members` aplicam helpers privados de autorização e restringem operações a membros/papéis autorizados.
 
-**Consequência:** Compliance continua a ser apenas uma entrada de suporte/documentação. Não há fundação de dados, RPCs nem activação. A primeira migração de domínio ainda não foi criada nem aplicada.
+**Consequência actualizada em 05/12/2026:** Compliance já não é apenas uma entrada de suporte: existe uma fundação F1 candidata na `main`, com tabelas, RPCs, RLS/grants declarados e interface limitada ao perfil organizacional e registo de tratamentos. A migração não está confirmada como aplicada remotamente; o módulo permanece sem activação. Catálogo normativo, controlos, avaliações, acções e evidências não estão demonstrados como fluxos completos.
 
 ### Ajustes obrigatórios antes do DDL
 
@@ -279,7 +279,9 @@ Consultas read-only executadas directamente na base de dados:
 - [ ] Política de retenção por categoria, incluindo evidências, arquivo e eliminação.
 - [ ] Contrato F1b de Storage: bucket privado, caminhos vinculados a workspace/registo, MIME allowlist, tamanho máximo, checksum, antivírus/inspecção quando disponível, URLs assinados curtos, remoção lógica e retenção.
 - [ ] Matriz pgTAP SEC-01 a SEC-26 com testes positivos e negativos.
-- [ ] Implementação local da migração F1, grants mínimos, RLS e RPCs, seguida de execução local/CI.
+- [x] Migração candidata F1, grants mínimos, RLS e RPCs presentes na `main`.
+- [ ] Confirmar execução da migração F1 em base local limpa e CI, com evidência ligada ao commit.
+- [ ] Validar a interface com sessões reais e papéis autorizados; confirmar o comportamento após aplicação da migração.
 
 ### Nota sobre Supabase Data API
 
