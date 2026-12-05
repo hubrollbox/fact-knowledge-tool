@@ -1,6 +1,9 @@
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
+SET search_path TO extensions, public;
+
 BEGIN;
 
-SELECT plan(6);
+SELECT plan(7);
 
 SELECT has_table('public', 'user_terms_acceptances', 'versioned terms acceptance table exists');
 SELECT has_column('public', 'user_terms_acceptances', 'terms_version', 'acceptance stores the exact terms version');
@@ -24,6 +27,12 @@ SELECT ok(
       AND NOT tgisinternal
   ),
   'auth signup trigger records accepted terms'
+);
+
+SELECT ok(
+  position('2026-12-05-v1' in pg_get_functiondef('public.capture_signup_terms_acceptance()'::regprocedure)) > 0
+  AND position('fkt_signup_flow' in pg_get_functiondef('public.capture_signup_terms_acceptance()'::regprocedure)) > 0,
+  'trigger validates the registration marker and exact terms version'
 );
 
 SELECT * FROM finish();
