@@ -44,7 +44,7 @@ Deno.serve(async (req: Request) => {
       Stripe.createSubtleCryptoProvider(),
     );
   } catch (error) {
-    console.error("Invalid Stripe webhook signature", error);
+    console.error("stripe_webhook_signature_invalid");
     return response({ error: "Assinatura inválida." }, 400);
   }
 
@@ -133,7 +133,7 @@ Deno.serve(async (req: Request) => {
       processing_status: "failed",
       last_error: message.slice(0, 1000),
     }).eq("event_id", event.id);
-    console.error("stripe-webhook processing failed", error);
+    console.error("stripe_webhook_processing_failed");
     return response({ error: "Não foi possível processar o evento." }, 500);
   }
 });
