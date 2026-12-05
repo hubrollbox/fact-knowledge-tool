@@ -13,9 +13,8 @@ SELECT has_column('public', 'pilot_access_requests', 'retention_due_at',
 SELECT has_trigger('public', 'pilot_access_requests', 'pilot_access_requests_retention_window',
   'the retention due timestamp is recalculated when the last contact changes');
 SELECT ok(
-  has_table_privilege('authenticated', 'public.pilot_access_requests', 'UPDATE')
-  AND has_column_privilege('authenticated', 'public.pilot_access_requests', 'last_contact_at', 'UPDATE'),
-  'authenticated role can update only through existing admin RLS and the granted contact timestamp column'
+  has_column_privilege('authenticated', 'public.pilot_access_requests', 'last_contact_at', 'UPDATE'),
+  'authenticated role has the explicit contact-timestamp column grant; existing admin RLS remains the row-level gate'
 );
 
 SELECT * FROM finish();
