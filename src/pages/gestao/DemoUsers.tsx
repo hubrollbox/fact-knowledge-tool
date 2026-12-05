@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 
-type DemoCredential = { email: string; role: string; password: string | null; passwordStatus: "created" | "reset" };
+type DemoCredential = { email: string; role: string; password: string; passwordStatus: "created" | "reset" };
 type ProvisionResult = { workspace: { id: string; name: string; module: string }; credentials: DemoCredential[]; warning: string };
 type SeedResult = { module: string; phase: number; counts: Record<string, { total: number; added: number; already_present: number }>; idempotent: boolean; note?: string; audit?: string; omitted?: string[] };
 
@@ -127,7 +127,7 @@ export default function DemoUsers() {
                 </div>
               ))}
             </div>
-            <p className="text-sm text-muted-foreground">A operação é idempotente. Cada execução renova as palavras-passe das quatro contas e apresenta novas credenciais. Os endereços .test não recebem emails. Works e Inspect ficam activos apenas no workspace Demo.</p>
+            <p className="text-sm text-muted-foreground">Cada execução renova as palavras-passe das quatro contas e apresenta novas credenciais. Os endereços .test não recebem emails. Works e Inspect ficam activos apenas no workspace Demo.</p>
             <Button onClick={provision} disabled={running} className="w-full sm:w-auto">
               <Users className="h-4 w-4 mr-2" />{running ? "A renovar credenciais…" : "Gerar / renovar credenciais demo"}
             </Button>
