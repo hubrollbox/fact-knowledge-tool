@@ -108,7 +108,7 @@ Deno.serve(async (req: Request) => {
           email: account.email,
           password,
           email_confirm: true,
-          app_metadata: { fkt_demo: true, fkt_demo_role: account.role, fkt_demo_credentials_initialized: true },
+          app_metadata: { fkt_demo: true, fkt_demo_role: account.role },
         });
         if (error) throw error;
         credentials.push({ id: data.user.id, email: account.email, role: account.role, password, passwordStatus: "created" });
