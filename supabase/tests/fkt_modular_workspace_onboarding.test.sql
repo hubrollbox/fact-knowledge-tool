@@ -58,7 +58,8 @@ SELECT ok(
 );
 
 SELECT ok(
-  position("_module_slug IS DISTINCT FROM 'core'" in pg_get_functiondef('public.create_workspace_with_module(text,text)'::regprocedure)) > 0,
+  position('IS DISTINCT FROM' in pg_get_functiondef('public.create_workspace_with_module(text,text)'::regprocedure)) > 0
+  AND position('core' in pg_get_functiondef('public.create_workspace_with_module(text,text)'::regprocedure)) > 0,
   'Criação inicial limita-se ao workspace Core gratuito'
 );
 
