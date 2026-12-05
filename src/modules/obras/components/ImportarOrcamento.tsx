@@ -197,6 +197,7 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
   const confirmImport = useMutation({
     mutationFn: async () => {
       if (!importId) throw new Error('O original ainda não foi arquivado.');
+      if (isPdfSelected) throw new Error('Em produção, o PDF permanece arquivado para análise manual; a confirmação automática só suporta XLSX.');
       if (!humanConfirmed) throw new Error('É necessária confirmação humana explícita.');
       if (!budgetTitle.trim()) throw new Error('Indique o título do orçamento.');
       if (!vatRateId) throw new Error('Seleccione uma taxa de IVA vigente.');
@@ -407,14 +408,20 @@ export function ImportarOrcamento({ obraId, workspaceId, canWrite }: {
                 <p>{pdfPreparation.includedCount} linhas seleccionadas · total de origem {pdfPreparation.sourceTotal.toFixed(2)} · {pdfPreparation.lines.length} linhas preparadas</p>
                 {pdfPreparation.errors.map((message) => <p key={message} role="alert" className="text-destructive">Erro: {message}</p>)}
                 {pdfPreparation.warnings.map((message) => <p key={message} className="text-amber-600">Aviso: {message}</p>)}
-                {pdfPreparation.errors.length === 0 && <p className="text-emerald-600">As linhas seleccionadas estão preparadas para confirmação. Após revisão humana, indicação explícita do modo de IVA e selecção de taxa vigente, a confirmação cria o orçamento em rascunho através da RPC. O parser só reconhece padrões limitados; confirme sempre os valores extraídos.</p>}
+                {pdfPreparation.errors.length === 0 && <p className="text-amber-600">Os candidatos servem apenas de apoio à análise manual. Em produção, a confirmação automática de PDF não está disponível; o ficheiro original permanece arquivado e não será convertido num orçamento.</p>}
               </div>
               <p className="text-xs text-muted-foreground">A selecção e a revisão ficam em memória até à confirmação. A confirmação envia as linhas preparadas para a RPC, que volta a validar os totais no servidor. Nesta interface só é possível corrigir a descrição; quantidades, preços e subtotais extraídos não são editáveis.</p>
             </div>
           )}
         </div>
       )}
-      {importId && preview && (
+      {importId && isPdfSelected && (
+        <div role="status" className="rounded-md border border-amber-500/40 p-3 text-sm">
+          <p className="font-medium">PDF arquivado para análise manual</p>
+          <p className="text-xs text-muted-foreground">A versão actualmente instalada em produção só permite confirmar importações XLSX. O PDF e o texto extraído ficam disponíveis para consulta, mas não podem criar um orçamento automaticamente.</p>
+        </div>
+      )}
+      {importId && preview && !isPdfSelected && (
         <div className="space-y-3 rounded-md border border-primary/30 p-3">
           <h4 className="text-sm font-semibold">Confirmar criação do orçamento</h4>
           <p className="text-xs text-muted-foreground">O original já está arquivado. A confirmação cria um orçamento em rascunho, recalculado no servidor e ligado ao documento original. A operação é atómica: se qualquer validação falhar, nada é confirmado.</p>
