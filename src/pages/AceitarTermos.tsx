@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -6,10 +7,13 @@ import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { supabase } from '@/integrations/supabase/client';
 import { CURRENT_TERMS_VERSION } from '@/constants/terms';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function AceitarTermos() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
   const [accepted, setAccepted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -21,6 +25,10 @@ export default function AceitarTermos() {
   const handleAccept = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!accepted || saving) return;
+    if (!user) {
+      setError('A sessão expirou. Inicie sessão novamente para registar a aceitação.');
+      return;
+    }
     setSaving(true);
     setError(null);
     const { error: acceptanceError } = await supabase.rpc('accept_current_terms', {
@@ -31,6 +39,13 @@ export default function AceitarTermos() {
       setSaving(false);
       return;
     }
+
+    // The guard can still hold the pre-acceptance false result in React Query.
+    // Update its exact cache key only after the server confirms the record.
+    queryClient.setQueryData(
+      ['terms-acceptance', user.id, CURRENT_TERMS_VERSION],
+      true,
+    );
     navigate(nextPath, { replace: true });
   };
 

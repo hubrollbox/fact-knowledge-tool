@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 
-type DemoCredential = { email: string; role: string; password: string | null; passwordStatus: "created" | "existing" };
+type DemoCredential = { email: string; role: string; password: string | null; passwordStatus: "created" | "reset" | "initialized" };
 type ProvisionResult = { workspace: { id: string; name: string; module: string }; credentials: DemoCredential[]; warning: string };
 type SeedResult = { module: string; phase: number; counts: Record<string, { total: number; added: number; already_present: number }>; idempotent: boolean; note?: string; audit?: string; omitted?: string[] };
 
@@ -54,7 +54,7 @@ export default function DemoUsers() {
 
   const copyCredentials = async () => {
     if (!result) return;
-    const text = result.credentials.map((item) => `${item.role}\t${item.email}\t${item.password ?? "Palavra-passe existente mantida; não devolvida"}`).join("\n");
+    const text = result.credentials.filter((item) => item.password).map((item) => `${item.role}\t${item.email}\t${item.password}`).join("\n");
     await navigator.clipboard.writeText(text);
   };
 
@@ -127,9 +127,9 @@ export default function DemoUsers() {
                 </div>
               ))}
             </div>
-            <p className="text-sm text-muted-foreground">A operação é idempotente. Preserva as palavras-passe das contas Demo existentes; apenas as contas novas recebem uma palavra-passe aleatória, apresentada uma única vez. Os endereços .test não recebem emails. Works e Inspect ficam activos apenas no workspace Demo.</p>
+            <p className="text-sm text-muted-foreground">As palavras-passe são configuradas uma única vez. As execuções seguintes preservam-nas e não as voltam a apresentar. Guarde as credenciais quando forem mostradas pela primeira vez. Os endereços .test não recebem emails. Works e Inspect ficam activos apenas no workspace Demo.</p>
             <Button onClick={provision} disabled={running} className="w-full sm:w-auto">
-              <Users className="h-4 w-4 mr-2" />{running ? "A verificar contas…" : "Aplicar credenciais demo"}
+              <Users className="h-4 w-4 mr-2" />{running ? "A preparar contas demo…" : "Preparar / verificar contas demo"}
             </Button>
             {errorMessage && <p role="alert" className="text-sm text-destructive">{errorMessage}</p>}
           </CardContent>
@@ -208,11 +208,11 @@ export default function DemoUsers() {
                       <span className="font-medium">{item.role}</span>
                       <span className="text-xs text-muted-foreground">{item.email}</span>
                     </div>
-                    {item.password ? <code className="block break-all select-all text-sm">{item.password}</code> : <p className="text-sm text-muted-foreground">Palavra-passe existente preservada; não foi alterada nem devolvida.</p>}
+                    {item.password ? <><span className="text-xs text-muted-foreground">{item.passwordStatus === "reset" ? "Palavra-passe inicial configurada" : "Conta criada"}</span><code className="block break-all select-all text-sm">{item.password}</code></> : <span className="text-xs text-muted-foreground">Credenciais já configuradas; não foram alteradas nem podem ser recuperadas aqui.</span>}
                   </div>
                 ))}
               </div>
-              <Button variant="outline" onClick={copyCredentials}><Copy className="h-4 w-4 mr-2" />Copiar credenciais</Button>
+              {result.credentials.some((item) => item.password) && <Button variant="outline" onClick={copyCredentials}><Copy className="h-4 w-4 mr-2" />Copiar credenciais apresentadas</Button>}
               <p className="text-sm text-muted-foreground">{result.warning}</p>
             </CardContent>
           </Card>
