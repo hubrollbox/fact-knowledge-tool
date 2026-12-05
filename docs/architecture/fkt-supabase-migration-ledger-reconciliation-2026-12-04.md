@@ -199,19 +199,32 @@ Foi repetida a comparação entre a listagem integral de `supabase/migrations` n
 | Registos remotos sem nome lógico | 17 |
 | Última versão remota | `20261205084958` — `correct_core_activation_faq_availability` |
 
-A contagem remota de **238** corrige a contagem de **235** registada na secção 12. A versão mais recente permanece `20261205084958`; a diferença de contagem não corresponde a três migrações posteriores à última versão. É uma divergência de inventário entre leituras/listagens anteriores e a listagem integral actual. Para efeitos desta reconciliação, prevalece a listagem integral actual de 238 registos.
+A contagem remota de **238** corrige a contagem de **235** registada na secção 12. A versão mais recente permanece `20261205084958`; a diferença de contagem não corresponde a três migrações posteriores à última versão. Para efeitos desta reconciliação, prevalece a listagem integral actual de 238 registos.
 
-Os 17 registos remotos sem nome lógico e os 21 ficheiros locais cujo nome lógico é um UUID exigem correlação por versão/conteúdo; não se presume correspondência apenas por quantidade. Os 50 nomes locais sem correspondência exacta incluem migrações já identificadas como não aplicadas, nomes locais que divergem dos nomes lógicos remotos e casos históricos que ainda precisam de correlação. **Não são 50 migrações automaticamente aprovadas para aplicação.**
+### Cinco nomes lógicos remotos com alias local conhecido
 
-Os cinco nomes lógicos remotos sem ficheiro local com o mesmo nome são:
-- `works_budget_create_rpc`
-- `works_budget_version_edit_rpc`
-- `works_budget_materiality_classification`
-- `works_budget_import_confirm_rpc`
-- `works_budget_approval_notifications`
+Os cinco nomes remotos sem correspondência literal de nome têm aliases locais identificados na reconciliação histórica de 01-12-2026:
 
-Estes cinco casos precisam de recuperar a origem SQL a partir do histórico Git/artefactos autorizados ou comparar as definições efectivas no catálogo. Não criar ficheiros SQL a partir dos nomes nem executar reparações do histórico por aproximação.
+| Nome lógico remoto | Ficheiro local correspondente |
+|---|---|
+| `works_budget_create_rpc` | `20261129225000_add_works_budget_create_rpc.sql` |
+| `works_budget_version_edit_rpc` | `20261130153000_add_works_budget_version_edit_rpc.sql` |
+| `works_budget_materiality_classification` | `20261130172000_classify_works_budget_material_changes.sql` |
+| `works_budget_import_confirm_rpc` | `20261130160000_add_works_budget_import_confirm_rpc.sql` |
+| `works_budget_approval_notifications` | `20261130171000_add_works_budget_approval_notifications.sql` |
+
+A comparação histórica registou igualdade do conteúdo SQL após normalização de linhas/espaços para estes cinco aliases. A confirmação foi documentada em `docs/architecture/production-migration-reconciliation-2026-11-30.md`. Assim, estes cinco casos **não devem ser classificados como migrações pendentes nem reaplicados** apenas por divergência de nome.
+
+### Dezassete entradas remotas sem nome lógico
+
+A reconciliação histórica de 01-12-2026 registou comparação por timestamp dos 17 registos remotos sem nome: 16/17 conteúdos coincidentes com ficheiros locais; uma diferença em `20260508080201`, em que o SQL remoto contém um REVOKE adicional para `public.rls_auto_enable()`. O catálogo de produção confirmou o efeito desse REVOKE. Esta diferença deve continuar documentada, sem alterar cegamente o ficheiro local.
+
+A listagem actual contém 21 ficheiros locais cujo nome lógico é um UUID. A diferença entre 21 ficheiros e 17 entradas sem nome exige correlação individual por versão/conteúdo; não se presume correspondência apenas por quantidade.
+
+### Interpretação dos 50 nomes locais sem correspondência literal
+
+Os 50 nomes locais sem correspondência exacta incluem aliases já identificados, nomes UUID e migrações locais posteriores ao último registo remoto, bem como casos históricos ainda por correlacionar. **Não são 50 migrações automaticamente aprovadas para aplicação.** A lista deve ser classificada por versão, SQL e estado dos objectos; o nome lógico isolado não prova ausência de aplicação nem equivalência funcional.
 
 ### Decisão
 
-O ledger permanece **não reconciliado**. Esta recontagem corrige os números, mas não prova equivalência funcional. Próximo trabalho seguro: construir a matriz de correspondência por versão e objectos (funções, tabelas, constraints, triggers, policies e grants), começando pelos cinco nomes remotos sem ficheiro e pelos 17 registos sem nome. Não executar `migration repair`, `db push`, `apply_migration` ou DDL remoto sem revisão e autorização específica.
+O ledger permanece **não reconciliado**. Esta recontagem corrige os números e recupera as correspondências históricas conhecidas, mas não prova equivalência integral do estado remoto com a cadeia local actual. Próximo trabalho seguro: correlacionar os 17 registos sem nome e classificar os ficheiros locais posteriores/sem correspondência literal, verificando objectos, permissões e efeitos. Não executar `migration repair`, `db push`, `apply_migration` ou DDL remoto sem revisão e autorização específica.
