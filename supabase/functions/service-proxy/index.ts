@@ -113,7 +113,7 @@ Deno.serve(async (req) => {
 
       const tokenData = await tokenRes.json();
       if (!tokenRes.ok) {
-        console.error("Refresh failed:", tokenData);
+        console.error("oauth_token_refresh_failed", { provider, status: tokenRes.status });
         return new Response(JSON.stringify({ error: "Token refresh failed" }), {
           status: 401,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -183,7 +183,7 @@ Deno.serve(async (req) => {
     });
 
   } catch (error) {
-    console.error("Proxy error:", error);
+    console.error("service_proxy_unhandled_error");
     return new Response(JSON.stringify({ error: "Internal error" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },

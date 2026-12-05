@@ -128,9 +128,9 @@ Deno.serve(async (req) => {
           claims = verified.payload as Record<string, unknown>;
         }
       } catch (verificationError) {
-        console.error("OIDC token verification failed", {
+        console.error("oidc_token_verification_failed", {
           provider,
-          reason: verificationError instanceof Error ? verificationError.message : "unknown",
+          error_type: verificationError instanceof Error ? verificationError.name : "unknown",
         });
         return redirectError("invalid_identity_token");
       }
@@ -193,7 +193,7 @@ Deno.serve(async (req) => {
       { onConflict: "user_id,provider" },
     );
     if (upsertError) {
-      console.error("OAuth token storage failed", upsertError);
+      console.error("oauth_token_storage_failed", { code: typeof upsertError.code === "string" ? upsertError.code : "unknown" });
       return redirectError("storage_failed");
     }
 
@@ -202,13 +202,13 @@ Deno.serve(async (req) => {
       { onConflict: "user_id,service" },
     );
     if (serviceError) {
-      console.error("OAuth service status update failed", serviceError);
+      console.error("oauth_service_status_update_failed", { code: typeof serviceError.code === "string" ? serviceError.code : "unknown" });
       return redirectError("service_status_failed");
     }
 
     return Response.redirect(`${APP_URL}/gestao/perfil?oauth=success&service=${encodeURIComponent(service)}`, 302);
   } catch (error) {
-    console.error("OAuth callback error:", error);
+    console.error("oauth_callback_unhandled_error");
     return redirectError("internal_error");
   }
 });
