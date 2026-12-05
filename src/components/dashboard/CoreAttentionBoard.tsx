@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -38,7 +38,7 @@ function urgency(value: string | null, today: string) {
 }
 
 function ModuleState({ title, loading, error, empty, children }: {
-  title: string; loading: boolean; error: boolean; empty: boolean; children: React.ReactNode;
+  title: string; loading: boolean; error: boolean; empty: boolean; children: ReactNode;
 }) {
   if (loading) return <p className="text-sm text-muted-foreground">A carregar {title.toLowerCase()}…</p>;
   if (error) return <p className="text-sm text-destructive">Não foi possível consultar {title.toLowerCase()}. Os dados não foram contabilizados como zero.</p>;
@@ -198,10 +198,12 @@ export function CoreAttentionBoard() {
               <Badge variant="secondary">{entry.query.isLoading ? '…' : entry.query.isError ? 'Erro' : entry.items.length}</Badge>
             </div>
             <ModuleState title={entry.title} loading={entry.query.isLoading} error={entry.query.isError}
-              empty={entry.slug === 'inspect'
-                ? !entry.query.data?.membershipCount || entry.items.length === 0
-                : entry.items.length === 0}>
-              {entry.items.map((item) => {
+              empty={entry.slug === 'inspect' ? entry.items.length === 0 : entry.items.length === 0}>
+              {entry.slug === 'inspect' && !entry.query.isLoading && !entry.query.isError && !entry.query.data?.membershipCount ? (
+                <p className="text-sm text-muted-foreground">Sem acesso a estabelecimentos Inspect neste workspace.</p>
+              ) : entry.items.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Sem pendências acessíveis nesta área.</p>
+              ) : entry.items.map((item) => {
                 const state = urgency(item.dueDate, today);
                 return (
                   <Link key={item.id} to={item.href} className="block rounded-md border p-3 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
