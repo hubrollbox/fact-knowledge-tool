@@ -9,7 +9,7 @@ import { Footer } from '@/components/layout/Footer';
 import { UserManual } from '@/components/support/UserManual';
 import { filterKnowledgeFaqs, getPublicKnowledgeFaqs } from '@/lib/supportFaq';
 
-type ModuleKey = 'core' | 'works' | 'lex' | 'vet' | 'dev' | 'inspect' | 'perito' | 'compliance';
+type ModuleKey = 'core' | 'works' | 'lex' | 'vet' | 'inspect' | 'perito' | 'compliance';
 type FAQ = {
   id: string;
   module: ModuleKey;
@@ -22,14 +22,14 @@ type FAQ = {
 };
 
 const db = supabase as any;
-const modules: { value: ModuleKey; label: string; description: string }[] = [
-  { value: 'core', label: 'FKT Core', description: 'Âmbito transversal: conta, espaço de trabalho, organização, pesquisa e informação.' },
-  { value: 'works', label: 'FKT Works', description: 'Fiscalização de obra, Diário, visitas, ocorrências, formulários, acções e relatórios. Acesso sujeito a confirmação.' },
-  { value: 'lex', label: 'FKT Lex', description: 'Âmbito previsto: organização de processos jurídicos, factos, fontes, documentos, prazos e análise FIRAC. Acesso ainda não aberto.' },
-  { value: 'vet', label: 'FKT Vet', description: 'Âmbito previsto: fichas de animais e organização de registos relacionados com a actividade. Acesso ainda não aberto.' },
-  { value: 'perito', label: 'FKT Perito', description: 'Âmbito previsto: processos, imóveis, vistorias, observações, evidências, medições e relatórios técnicos. Acesso ainda não aberto.' },
-  { value: 'inspect', label: 'FKT Inspect', description: 'Âmbito previsto: segurança alimentar e HACCP, controlos, monitorização, rastreabilidade e acções correctivas. Acesso ainda não aberto.' },
-  { value: 'compliance', label: 'FKT Compliance', description: 'Registo inicial de actividades de tratamento, perfil organizacional e histórico de revisões. Acesso condicionado à activação e publicação da F1.' },
+const modules: { value: ModuleKey; label: string }[] = [
+  { value: 'core', label: 'FKT Core' },
+  { value: 'works', label: 'FKT Works' },
+  { value: 'inspect', label: 'FKT Inspect' },
+  { value: 'perito', label: 'FKT Perito' },
+  { value: 'lex', label: 'FKT Lex' },
+  { value: 'vet', label: 'FKT Vet' },
+  { value: 'compliance', label: 'FKT Compliance' },
 ];
 
 const moduleName = (key: ModuleKey) => modules.find(item => item.value === key)?.label ?? key;
@@ -101,11 +101,11 @@ export default function BaseConhecimento() {
   const knowledge = (
     <main className="mx-auto w-full max-w-7xl space-y-8 px-4 py-6 md:px-6 md:py-8">
       <header className="space-y-4">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground"><BookOpen className="h-4 w-4" /> FKT · Centro de conhecimento</div>
+        <div className="flex items-center gap-2 text-sm text-muted-foreground"><BookOpen className="h-4 w-4" /> FKT · Ajuda e Suporte</div>
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="max-w-3xl space-y-2">
-            <h1 className="text-3xl font-semibold tracking-tight">Base de Conhecimento</h1>
-            <p className="text-base leading-7 text-muted-foreground">Encontre orientações para começar a utilizar o FKT, compreender a plataforma e conhecer o âmbito de cada módulo. A informação está organizada por assuntos e pode ser pesquisada numa única consulta.</p>
+            <h1 className="text-3xl font-semibold tracking-tight">Ajuda e Suporte</h1>
+            <p className="text-base leading-7 text-muted-foreground">Encontre respostas e orientações para utilizar o FKT e compreender os seus módulos. Pesquise uma questão ou seleccione um módulo para consultar a informação publicada.</p>
             <p className="text-xs text-muted-foreground">{latestReview ? 'Última revisão registada: ' + new Intl.DateTimeFormat('pt-PT', { dateStyle: 'long' }).format(latestReview) : 'Ainda não existe uma data de revisão registada.'}</p>
           </div>
           <Link to={user ? '/suporte' : '/login'} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-input px-4 py-2 text-sm font-medium hover:bg-accent">
@@ -114,13 +114,13 @@ export default function BaseConhecimento() {
         </div>
         <div className="relative max-w-3xl">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <input aria-label="Pesquisar na Base de Conhecimento" className="w-full rounded-lg border border-input bg-background py-3 pl-10 pr-4 text-base outline-none focus:ring-2 focus:ring-ring" placeholder="O que procura? Ex.: criar uma obra, permissões, HACCP…" value={query} onChange={event => { setQuery(event.target.value); setSelectedCategory('all'); }} />
+          <input aria-label="Pesquisar na Ajuda e Suporte" className="w-full rounded-lg border border-input bg-background py-3 pl-10 pr-4 text-base outline-none focus:ring-2 focus:ring-ring" placeholder="O que pretende saber? Ex.: criar uma conta, gerir uma equipa, consultar uma obra…" value={query} onChange={event => { setQuery(event.target.value); setSelectedCategory('all'); }} />
         </div>
       </header>
 
       <details className="rounded-lg border border-border bg-card">
         <summary className="flex cursor-pointer items-center justify-between gap-3 p-4 text-sm font-medium">
-          <span className="flex items-center gap-2"><BookOpen className="h-4 w-4" /> Consultar guia completo do utilizador</span>
+          <span className="flex items-center gap-2"><BookOpen className="h-4 w-4" /> Consultar o guia do utilizador</span>
           <span className="text-muted-foreground">Abrir</span>
         </summary>
         <div className="border-t border-border p-4">
@@ -129,7 +129,7 @@ export default function BaseConhecimento() {
       </details>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <label htmlFor="knowledge-module" className="text-sm font-medium">Filtrar por módulo</label>
+        <label htmlFor="knowledge-module" className="text-sm font-medium">Consultar por módulo</label>
         <select id="knowledge-module" className="min-h-10 w-full max-w-sm rounded-md border border-input bg-background px-3 py-2 text-sm" value={selectedModule} onChange={event => selectModule(event.target.value as ModuleKey | 'all')}>
           <option value="all">Todos os módulos</option>
           {modules.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
@@ -140,7 +140,7 @@ export default function BaseConhecimento() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <h2 className="text-lg font-semibold">{query.trim() ? 'Resultados da pesquisa' : selectedModule === 'all' ? 'Respostas' : 'Respostas · ' + moduleName(selectedModule)}</h2>
-            <p className="text-sm text-muted-foreground">{hasContext ? `${visibleFaqs.length} ${visibleFaqs.length === 1 ? 'resposta encontrada' : 'respostas encontradas'}` : 'Pesquise uma dúvida ou selecione um módulo. As respostas não são apresentadas todas de uma vez.'}</p>
+            <p className="text-sm text-muted-foreground">{hasContext ? `${visibleFaqs.length} ${visibleFaqs.length === 1 ? 'resposta encontrada' : 'respostas encontradas'}` : 'Pesquise uma dúvida ou seleccione um módulo. São apresentados apenas os artigos relevantes.'}</p>
           </div>
           {(selectedModule !== 'all' || selectedCategory !== 'all' || query.trim()) && <button className="inline-flex min-h-9 items-center gap-2 self-start rounded-md border border-input px-3 py-2 text-sm hover:bg-accent" onClick={() => { selectModule('all'); setQuery(''); }}><ArrowLeft className="h-4 w-4" /> Ver toda a base</button>}
         </div>
@@ -159,7 +159,7 @@ export default function BaseConhecimento() {
           <div className="rounded-lg border border-dashed border-border p-8 text-center">
             <Search className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
             <p className="font-medium">O que pretende saber?</p>
-            <p className="mt-1 text-sm text-muted-foreground">Escreva uma pergunta ou escolha uma área para consultar os artigos relacionados.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Escreva uma pergunta ou seleccione um módulo para consultar os artigos relacionados.</p>
           </div>
         ) : visibleFaqs.length ? (
           <div className="space-y-3">
