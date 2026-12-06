@@ -87,7 +87,7 @@ BEGIN
     FROM public.workspaces w
     WHERE w.id = OLD.workspace_id;
 
-    IF _owner_id = OLD.user_id THEN
+    IF _owner_id = OLD.user_id AND pg_trigger_depth() = 1 THEN
       RAISE EXCEPTION 'A membership interna do Owner não pode ser removida'
         USING ERRCODE = '42501';
     END IF;
