@@ -1,5 +1,16 @@
 # FKT — Registo, acesso e onboarding modular
 
+## Decisão comercial Works — Solo e Pro (06-12-2026)
+
+Esta decisão define o destino do onboarding Works e prevalece sobre descrições comerciais históricas incompatíveis. Não significa que checkout, cobrança ou entitlements estejam já implementados.
+
+- No onboarding do Works, o cliente escolhe entre **Solo (Fiscal)** e **Pro (Empreiteiro)**.
+- O subscritor de qualquer um dos planos é sempre o **Owner/Proprietário** do workspace. Fiscal e Empreiteiro não são papéis Core, não são memberships e não são atribuídos por obra.
+- Solo e Pro são planos comerciais. As diferenças funcionais devem ser expressas num catálogo de entitlements associado à subscrição e verificadas no servidor.
+- Editor e Viewer são convidados pelo Owner e mantêm os respectivos papéis de acesso, independentemente do plano.
+- O plano escolhido no onboarding não pode, por si só, activar o módulo: a activação continua dependente de subscrição válida e confirmação fiável do pagamento, quando o fluxo comercial estiver operacional.
+- A implementação actual ainda não comprova checkout/entitlements Solo e Pro para Works. Até essa entrega, apresentar os planos como decisão de produto, não como subscrições operacionais.
+
 ## Estado autoritativo — reconciliação de 05-12-2026
 
 Esta secção prevalece sobre as notas históricas abaixo sempre que exista divergência.
