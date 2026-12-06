@@ -1415,7 +1415,7 @@ SELECT throws_ok(
 );
 RESET ROLE;
 
--- Owner/admin retain metadata and state visibility, but not snapshot contents
+-- Workspace Owner retains management metadata visibility, but not snapshot contents
 -- unless they hold an active audit assignment.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
@@ -1424,9 +1424,10 @@ SELECT is(
   WHERE audit_id=current_setting('test.audit_a')::uuid),
  0,'Owner sem atribuição não lê o snapshot integral'
 );
-SELECT throws_ok(
- $q$SELECT * FROM public.inspect_get_audit_submission_metadata(current_setting('test.audit_a')::uuid)$q$,
- '42501',NULL,'Editor sem atribuição não consulta metadados reservados à gestão'
+SELECT is(
+ (SELECT count(*)::integer
+  FROM public.inspect_get_audit_submission_metadata(current_setting('test.audit_a')::uuid)),
+ 1,'Owner sem atribuição consulta apenas os metadados da submissão'
 );
 SELECT is(
  (SELECT audit_status
@@ -1451,10 +1452,9 @@ SELECT is(
   WHERE audit_id=current_setting('test.audit_a')::uuid),
  0,'Editor sem atribuição não lê o snapshot integral'
 );
-SELECT is(
- (SELECT count(*)::integer
-  FROM public.inspect_get_audit_submission_metadata(current_setting('test.audit_a')::uuid)),
- 1,'Editor sem atribuição consulta apenas os metadados da submissão'
+SELECT throws_ok(
+ $q$SELECT * FROM public.inspect_get_audit_submission_metadata(current_setting('test.audit_a')::uuid)$q$,
+ '42501',NULL,'Editor sem atribuição não consulta metadados reservados à gestão'
 );
 RESET ROLE;
 
