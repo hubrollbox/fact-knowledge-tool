@@ -255,8 +255,14 @@ BEGIN
     FROM pg_policies
     WHERE schemaname = 'public'
       AND (
-        position('''admin''' in coalesce(qual, '')) > 0
-        OR position('''admin''' in coalesce(with_check, '')) > 0
+        (
+          position('workspace_members' in lower(coalesce(qual, ''))) > 0
+          AND position('''admin''' in coalesce(qual, '')) > 0
+        )
+        OR (
+          position('workspace_members' in lower(coalesce(with_check, ''))) > 0
+          AND position('''admin''' in coalesce(with_check, '')) > 0
+        )
       )
   LOOP
     using_expr := CASE WHEN p.qual IS NULL THEN NULL
