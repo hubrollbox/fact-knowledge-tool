@@ -22,7 +22,9 @@ SELECT ok(
   has_function_privilege('authenticated', 'public.fkt_global_admin_list()', 'EXECUTE')
   AND has_function_privilege('authenticated', 'public.fkt_global_admin_audit_list()', 'EXECUTE')
   AND NOT has_function_privilege('authenticated', 'public.fkt_global_admin_add(text,text)', 'EXECUTE')
-  AND NOT has_function_privilege('authenticated', 'public.fkt_global_admin_remove(text,text)', 'EXECUTE'),
+  AND NOT has_function_privilege('authenticated', 'public.fkt_global_admin_remove(text,text)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'private.fkt_global_admin_add(text,text)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'private.fkt_global_admin_remove(text,text)', 'EXECUTE'),
   'A leitura administrativa está disponível, mas não existe promoção ou remoção por RPC autenticada'
 );
 
@@ -30,7 +32,9 @@ SELECT ok(
   NOT has_function_privilege('anon', 'public.fkt_global_admin_list()', 'EXECUTE')
   AND NOT has_function_privilege('anon', 'public.fkt_global_admin_audit_list()', 'EXECUTE')
   AND NOT has_function_privilege('anon', 'public.fkt_global_admin_add(text,text)', 'EXECUTE')
-  AND NOT has_function_privilege('anon', 'public.fkt_global_admin_remove(text,text)', 'EXECUTE'),
+  AND NOT has_function_privilege('anon', 'public.fkt_global_admin_remove(text,text)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'private.fkt_global_admin_add(text,text)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'private.fkt_global_admin_remove(text,text)', 'EXECUTE'),
   'As RPCs administrativas não estão disponíveis a anon'
 );
 
