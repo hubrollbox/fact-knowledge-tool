@@ -227,6 +227,36 @@ BEGIN
   END IF;
 END $reconcile_global_admin$;
 
+-- Preserve the exact legacy membership facts before removing the platform account
+-- from customer workspaces. This private archive is DBA-only and has no user grants.
+CREATE TABLE IF NOT EXISTS private.fkt_workspace_membership_reconciliation_audit (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  workspace_id uuid NOT NULL,
+  workspace_name text,
+  workspace_owner_user_id uuid,
+  member_user_id uuid NOT NULL,
+  previous_role text NOT NULL,
+  previous_created_at timestamptz,
+  migration_version text NOT NULL,
+  reason text NOT NULL,
+  reconciled_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (workspace_id, member_user_id, migration_version)
+);
+REVOKE ALL ON TABLE private.fkt_workspace_membership_reconciliation_audit
+  FROM PUBLIC, anon, authenticated;
+
+INSERT INTO private.fkt_workspace_membership_reconciliation_audit (
+  workspace_id, workspace_name, workspace_owner_user_id, member_user_id,
+  previous_role, previous_created_at, migration_version, reason
+)
+SELECT wm.workspace_id, w.name, w.user_id, wm.user_id, wm.role, wm.created_at,
+       '20261206180000',
+       'Remoção da membership da conta Administrador Global; sem atribuições operacionais activas'
+FROM public.workspace_members wm
+JOIN public.fkt_global_admins ga ON ga.user_id = wm.user_id
+JOIN public.workspaces w ON w.id = wm.workspace_id
+ON CONFLICT (workspace_id, member_user_id, migration_version) DO NOTHING;
+
 DELETE FROM public.workspace_members wm
 USING public.fkt_global_admins ga
 WHERE wm.user_id = ga.user_id;
