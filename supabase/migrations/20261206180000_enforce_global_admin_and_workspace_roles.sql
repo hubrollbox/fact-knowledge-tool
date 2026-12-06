@@ -8,6 +8,38 @@
 CREATE UNIQUE INDEX IF NOT EXISTS fkt_global_admins_singleton_idx
   ON public.fkt_global_admins ((true));
 
+-- Preserve the provisioned singleton. The unique index caps the table at one;
+-- this trigger prevents deletion of the last row or changing its identity.
+CREATE OR REPLACE FUNCTION private.protect_fkt_global_admin_singleton()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    IF (SELECT count(*) FROM public.fkt_global_admins) <= 1 THEN
+      RAISE EXCEPTION 'A plataforma tem de manter um Administrador Global';
+    END IF;
+    RETURN OLD;
+  END IF;
+
+  IF OLD.user_id IS DISTINCT FROM NEW.user_id THEN
+    RAISE EXCEPTION 'A identidade do Administrador Global não pode ser alterada por UPDATE';
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.protect_fkt_global_admin_singleton() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS protect_fkt_global_admin_singleton ON public.fkt_global_admins;
+CREATE TRIGGER protect_fkt_global_admin_singleton
+BEFORE DELETE OR UPDATE OF user_id ON public.fkt_global_admins
+FOR EACH ROW
+EXECUTE FUNCTION private.protect_fkt_global_admin_singleton();
+
 -- Remove the Global Administrator's accidental operational workspace memberships.
 DELETE FROM public.workspace_members wm
 USING public.fkt_global_admins ga
