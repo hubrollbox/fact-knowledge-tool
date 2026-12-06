@@ -189,8 +189,8 @@ BEGIN
     FROM pg_policies
     WHERE schemaname = 'public'
       AND (
-        coalesce(qual, '') ~ '''admin'''
-        OR coalesce(with_check, '') ~ '''admin'''
+        coalesce(qual, '') ILIKE '%admin%'
+        OR coalesce(with_check, '') ILIKE '%admin%'
       )
   LOOP
     using_expr := CASE WHEN p.qual IS NULL THEN NULL
