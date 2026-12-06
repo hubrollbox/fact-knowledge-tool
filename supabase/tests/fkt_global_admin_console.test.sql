@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(13);
+SELECT plan(15);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.fkt_global_admin_audit'::regclass),
@@ -99,9 +99,29 @@ SELECT ok(
 );
 
 SELECT ok(
+  pg_get_functiondef('private.enforce_workspace_member_role_model()'::regprocedure)
+    LIKE '%O Administrador Global não pode ser membro de um workspace de cliente%',
+  'O Administrador Global não pode receber memberships de workspaces de clientes'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1 FROM public.workspace_members wm
+    JOIN public.fkt_global_admins ga ON ga.user_id=wm.user_id
+  ),
+  'As memberships antigas do Administrador Global foram reconciliadas sem manter acesso a workspaces'
+);
+
+SELECT ok(
   pg_get_functiondef('private.workspace_role_for_current_user(uuid)'::regprocedure)
     LIKE '%WHEN wm.role = ''admin'' THEN ''viewer''%',
   'O papel legado admin é convertido em viewer pelo resolvedor Core'
+);
+
+SELECT ok(
+  pg_get_functiondef('private.inspect_assign_audit_role(uuid,uuid,text,timestamptz,timestamptz,text)'::regprocedure)
+    LIKE '%WHEN wm.role = ''admin'' THEN ''viewer''%',
+  'Um membro com papel legado admin não pode receber atribuição Inspect como Editor'
 );
 
 SELECT ok(
