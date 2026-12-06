@@ -53,12 +53,12 @@ SELECT ok(private.workspace_can_read('f5770000-0000-4000-8000-000000000010'::uui
 SELECT ok(NOT private.workspace_can_write('f5770000-0000-4000-8000-000000000010'::uuid),'Viewer remains read-only');
 
 SELECT set_config('request.jwt.claim.sub','f5770000-0000-4000-8000-000000000004',true);
-SELECT is(private.workspace_role_for_current_user('f5770000-0000-4000-8000-000000000010'::uuid),NULL,'Legacy admin membership resolves to no Core role');
+SELECT ok(private.workspace_role_for_current_user('f5770000-0000-4000-8000-000000000010'::uuid) IS NULL,'Legacy admin membership resolves to no Core role');
 SELECT ok(NOT private.workspace_can_read('f5770000-0000-4000-8000-000000000010'::uuid),'Legacy admin receives no workspace read access');
 SELECT ok(NOT private.workspace_can_write('f5770000-0000-4000-8000-000000000010'::uuid),'Legacy admin receives no workspace write access');
 
 SELECT set_config('request.jwt.claim.sub','f5770000-0000-4000-8000-000000000005',true);
-SELECT is(private.workspace_role_for_current_user('f5770000-0000-4000-8000-000000000010'::uuid),NULL,'Forged legacy Owner membership resolves to no Core role');
+SELECT ok(private.workspace_role_for_current_user('f5770000-0000-4000-8000-000000000010'::uuid) IS NULL,'Forged legacy Owner membership resolves to no Core role');
 SELECT ok(NOT private.workspace_can_read('f5770000-0000-4000-8000-000000000010'::uuid),'Forged legacy Owner receives no read access');
 SELECT ok(NOT private.workspace_can_write('f5770000-0000-4000-8000-000000000010'::uuid),'Forged legacy Owner receives no write access');
 
