@@ -55,11 +55,6 @@ const AgendaDiaria = lazy(() => import("./modules/canil/pages/AgendaDiaria").the
 const NovoAnimal = lazy(() => import("./modules/canil/pages/NovoAnimal").then((module) => ({ default: module.NovoAnimal })));
 const NovaReserva = lazy(() => import("./modules/canil/pages/NovaReserva").then((module) => ({ default: module.NovaReserva })));
 
-const DevDashboard = lazy(() => import("./modules/dev/pages/DevDashboard").then((module) => ({ default: module.DevDashboard })));
-const ProjectoDetail = lazy(() => import("./modules/dev/pages/ProjectoDetail").then((module) => ({ default: module.ProjectoDetail })));
-const NovoProjecto = lazy(() => import("./modules/dev/pages/NovoProjecto").then((module) => ({ default: module.NovoProjecto })));
-const NovoADR = lazy(() => import("./modules/dev/pages/NovoADR").then((module) => ({ default: module.NovoADR })));
-
 const ObrasDashboard = lazy(() => import("./modules/obras/pages/ObrasDashboard").then((module) => ({ default: module.ObrasDashboard })));
 const NovaObra = lazy(() => import("./modules/obras/pages/NovaObra").then((module) => ({ default: module.NovaObra })));
 const ObraDetail = lazy(() => import("./modules/obras/pages/ObraDetail").then((module) => ({ default: module.ObraDetail })));
@@ -142,10 +137,7 @@ const App = () => (
             <Route path="/compliance" element={<ProtectedRoute module="compliance"><AppLayout><ComplianceDashboard /></AppLayout></ProtectedRoute>} />
             <Route path="/perito/processo/:id" element={<ProtectedRoute module="perito"><AppLayout><PeritoCaseDetail /></AppLayout></ProtectedRoute>} />
             <Route path="/perito/processo/:id/vistoria/:inspectionId" element={<ProtectedRoute module="perito"><AppLayout><PeritoInspectionDetail /></AppLayout></ProtectedRoute>} />
-            <Route path="/dev" element={<ProtectedRoute module="dev"><AppLayout><DevDashboard /></AppLayout></ProtectedRoute>} />
-            <Route path="/dev/projecto/novo" element={<ProtectedRoute module="dev"><AppLayout><NovoProjecto /></AppLayout></ProtectedRoute>} />
-            <Route path="/dev/projecto/:id" element={<ProtectedRoute module="dev"><AppLayout><ProjectoDetail /></AppLayout></ProtectedRoute>} />
-            <Route path="/dev/adr/novo" element={<ProtectedRoute module="dev"><AppLayout><NovoADR /></AppLayout></ProtectedRoute>} />
+            <Route path="/dev/*" element={<Navigate to="/dashboard" replace />} />
             <Route path="/obras" element={<ProtectedRoute module="obras"><AppLayout><ObrasDashboard /></AppLayout></ProtectedRoute>} />
             <Route path="/inspect" element={<ProtectedRoute module="inspect"><AppLayout><InspectDashboard /></AppLayout></ProtectedRoute>} />
             <Route path="/inspect/auditorias" element={<ProtectedRoute module="inspect"><AppLayout><InspectAudits /></AppLayout></ProtectedRoute>} />
