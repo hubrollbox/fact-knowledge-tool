@@ -79,8 +79,6 @@ SELECT lives_ok(
 -- the separate subscriber session.
 SELECT set_config('request.jwt.claim.sub','a6900000-0000-4000-8000-000000000002',true);
 SELECT set_config('request.jwt.claims','{"sub":"a6900000-0000-4000-8000-000000000002","role":"authenticated"}',true);
-SELECT set_config('request.jwt.claim.sub','a6900000-0000-4000-8000-000000000002',true);
-SELECT set_config('request.jwt.claims','{"sub":"a6900000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 INSERT INTO perito_amendment_test_ids(case_id)
 SELECT public.perito_create_case('b6900000-0000-4000-8000-000000000001','AMEND-001','Processo de teste de rectificações');
 UPDATE perito_amendment_test_ids
