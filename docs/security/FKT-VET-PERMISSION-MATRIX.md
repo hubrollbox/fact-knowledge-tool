@@ -2,8 +2,8 @@
 
 Âmbito: `canil_animais`, `canil_ninhadas`, `canil_cachorros`, `canil_registos_clinicos` e `canil_reservas`.
 
-Esta matriz documenta o comportamento definido pelas políticas RLS da migração
-`20261120183029_fkt_vet_workspace_integrity_and_history.sql`.
+Esta matriz documenta o comportamento definido pelas políticas RLS, incluindo a consolidação de autorização na migração
+`20261206000200_fkt_owner_editor_viewer_authorization.sql`.
 
 | Papel | SELECT | INSERT | UPDATE | DELETE |
 |---|---:|---:|---:|---:|
