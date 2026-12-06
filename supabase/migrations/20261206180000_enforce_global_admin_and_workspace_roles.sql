@@ -213,6 +213,31 @@ DELETE FROM public.workspace_members wm
 USING public.fkt_global_admins ga
 WHERE wm.user_id = ga.user_id;
 
+-- Remove stale workspace selection pointers for the platform administrator.
+DELETE FROM public.user_workspace_preferences p
+USING public.fkt_global_admins ga
+WHERE p.user_id = ga.user_id;
+
+-- Treat legacy admin memberships as Viewer when validating an Inspect audit
+-- assignee. This check reads the target's raw membership row, not the current
+-- user's central role resolver.
+DO $
+DECLARE
+  definition text;
+  original_expression text := $old$SELECT CASE WHEN w.user_id=_user_id THEN 'owner' ELSE wm.role END$old$;
+  safe_expression text := $new$SELECT CASE WHEN w.user_id=_user_id THEN 'owner'
+    WHEN wm.role = 'admin' THEN 'viewer'
+    ELSE wm.role END$new$;
+BEGIN
+  definition := pg_get_functiondef(
+    'private.inspect_assign_audit_role(uuid,uuid,text,timestamptz,timestamptz,text)'::regprocedure
+  );
+  IF position(original_expression IN definition) = 0 THEN
+    RAISE EXCEPTION 'Não foi possível localizar a validação do papel Core do destinatário Inspect';
+  END IF;
+  EXECUTE replace(definition, original_expression, safe_expression);
+END $;
+
 -- Remove the legacy workspace-admin privilege from direct RLS membership checks.
 -- Recreate only policies whose expressions explicitly contain the legacy role.
 DO $$
