@@ -54,11 +54,13 @@ SELECT ok(
 );
 
 INSERT INTO auth.users(id,aud,role,email,raw_user_meta_data,created_at,updated_at)
-VALUES ('a6900000-0000-4000-8000-000000000001','authenticated','authenticated','perito-amendments-admin@example.test','{}'::jsonb,now(),now());
+VALUES
+ ('a6900000-0000-4000-8000-000000000001','authenticated','authenticated','perito-amendments-admin@example.test','{}'::jsonb,now(),now()),
+ ('a6900000-0000-4000-8000-000000000002','authenticated','authenticated','perito-amendments-owner@example.test','{}'::jsonb,now(),now());
 INSERT INTO public.fkt_global_admins(user_id,created_by,note)
 VALUES ('a6900000-0000-4000-8000-000000000001','a6900000-0000-4000-8000-000000000001','Perito amendments test');
 INSERT INTO public.workspaces(id,user_id,modulo,name)
-VALUES ('b6900000-0000-4000-8000-000000000001','a6900000-0000-4000-8000-000000000001','inspect','Perito amendments test');
+VALUES ('b6900000-0000-4000-8000-000000000001','a6900000-0000-4000-8000-000000000002','inspect','Perito amendments test');
 
 CREATE TEMP TABLE perito_amendment_test_ids (
   case_id uuid, inspection_id uuid, observation_id uuid,
@@ -73,6 +75,8 @@ SELECT lives_ok(
  $$SELECT public.fkt_global_admin_activate_perito('b6900000-0000-4000-8000-000000000001','fixture')$$,
  'Global Admin activates Perito for test workspace'
 );
+SELECT set_config('request.jwt.claim.sub','a6900000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims','{"sub":"a6900000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 INSERT INTO perito_amendment_test_ids(case_id)
 SELECT public.perito_create_case('b6900000-0000-4000-8000-000000000001','AMEND-001','Processo de teste de rectificações');
 UPDATE perito_amendment_test_ids
