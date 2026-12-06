@@ -10,7 +10,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useAlertas, useMarcarLido, rotaParaAlerta, type Alerta, type AlertaModulo } from '@/hooks/useAlertas';
 import { cn } from '@/lib/utils';
 
-const MODULO_LABEL: Record<AlertaModulo, string> = {
+const MODULO_LABEL: Record<Exclude<AlertaModulo, 'dev'>, string> = {
   juridico: 'Jurídico',
   canil: 'Canil',
   obras: 'Obras',
