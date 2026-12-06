@@ -28,7 +28,7 @@ VALUES
  ('c7100000-0000-4000-8000-000000000001','b7100000-0000-4000-8000-000000000001','Obra privada A'),
  ('c7100000-0000-4000-8000-000000000002','b7100000-0000-4000-8000-000000000002','Obra privada B');
 
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT throws_ok(
   $test$INSERT INTO public.workspace_members (workspace_id,user_id,role)
@@ -50,6 +50,12 @@ SELECT throws_ok(
  WHERE workspace_id='b7100000-0000-4000-8000-000000000001'
    AND user_id='a7100000-0000-4000-8000-000000000001'$test$,
  '42501',NULL,'Owner não pode remover a sua representação interna'
+);
+SELECT throws_ok(
+ $test$UPDATE public.workspace_members SET role='editor'
+ WHERE workspace_id='b7100000-0000-4000-8000-000000000001'
+   AND user_id='a7100000-0000-4000-8000-000000000001'$test$,
+ '42501',NULL,'Owner não pode rebaixar a sua representação interna'
 );
 SELECT lives_ok(
  $test$INSERT INTO public.obras (id,workspace_id,nome)
