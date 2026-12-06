@@ -25,7 +25,6 @@ const MODULES = [
   { value: 'works', label: 'FKT Works' },
   { value: 'lex', label: 'FKT Lex' },
   { value: 'vet', label: 'FKT Vet' },
-  { value: 'dev', label: 'FKT Dev' },
   { value: 'core', label: 'Conhecimento e dossiers' },
 ];
 
@@ -50,7 +49,7 @@ const TYPES = [
 ];
 
 const MODULE_LABELS: Record<string, string> = {
-  works: 'FKT Works', lex: 'FKT Lex', vet: 'FKT Vet', dev: 'FKT Dev', core: 'Core',
+  works: 'FKT Works', lex: 'FKT Lex', vet: 'FKT Vet', core: 'Core',
 };
 
 export function GlobalSearch() {
