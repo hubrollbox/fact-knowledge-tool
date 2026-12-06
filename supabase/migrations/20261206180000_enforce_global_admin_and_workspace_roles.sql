@@ -231,7 +231,7 @@ BEGIN
   );
   definition := regexp_replace(
     original_definition,
-    'SELECT CASE WHEN w\\.user_id[[:space:]]*=[[:space:]]*_user_id THEN ''owner'' ELSE wm\\.role END',
+    'SELECT CASE WHEN w[.]user_id[[:space:]]*=[[:space:]]*_user_id THEN ''owner'' ELSE wm[.]role END',
     'SELECT CASE WHEN w.user_id = _user_id THEN ''owner'' WHEN wm.role = ''admin'' THEN ''viewer'' ELSE wm.role END'
   );
   IF definition = original_definition THEN
