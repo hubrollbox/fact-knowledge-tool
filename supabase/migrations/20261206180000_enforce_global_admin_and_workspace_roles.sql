@@ -79,13 +79,10 @@ AS $function$
   SELECT COALESCE(public.workspace_role_for_user(_ws, _uid) IN ('owner', 'editor'), false);
 $function$;
 
--- Existing owner rows are required by the owner-membership synchronization
--- trigger and module foreign keys. New rows may only use owner/editor/viewer.
-ALTER TABLE public.workspace_members
-  DROP CONSTRAINT IF EXISTS workspace_members_role_check;
-ALTER TABLE public.workspace_members
-  ADD CONSTRAINT workspace_members_role_check
-  CHECK (role IN ('owner', 'editor', 'viewer')) NOT VALID;
+-- Legacy admin rows remain representable during the transition so the existing
+-- test fixtures and customer memberships can be reconciled deliberately. They
+-- are converted to read-only by the role resolver above; no write policy below
+-- will treat this legacy label as a privileged role.
 
 -- Remove the legacy workspace-admin privilege from direct RLS membership checks.
 -- Recreate only policies whose expressions explicitly contain the legacy role.
@@ -107,9 +104,9 @@ BEGIN
       )
   LOOP
     using_expr := CASE WHEN p.qual IS NULL THEN NULL
-      ELSE regexp_replace(p.qual, ',[[:space:]]*''admin''::text', '', 'g') END;
+      ELSE replace(p.qual, '''admin''::text', '''__legacy_admin_disabled__''::text') END;
     check_expr := CASE WHEN p.with_check IS NULL THEN NULL
-      ELSE regexp_replace(p.with_check, ',[[:space:]]*''admin''::text', '', 'g') END;
+      ELSE replace(p.with_check, '''admin''::text', '''__legacy_admin_disabled__''::text') END;
     SELECT string_agg(quote_ident(role_name), ', ')
       INTO role_list FROM unnest(p.roles) AS role_names(role_name);
     policy_mode := CASE WHEN p.permissive = 'PERMISSIVE' THEN 'PERMISSIVE' ELSE 'RESTRICTIVE' END;
