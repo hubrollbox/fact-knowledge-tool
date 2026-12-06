@@ -149,7 +149,7 @@ Regras obrigatórias:
 
 ## 8.1. Condição de estado da organização para escrita
 
-A revisão do catálogo remoto confirmou que `private.workspace_can_write(_ws uuid)` só verifica se o actor tem papel Core `owner`, `admin` ou `editor`; não consulta o estado da organização Inspect. Portanto, **não pode ser usada isoladamente** nas policies de INSERT/UPDATE dos templates ou versões.
+A revisão do catálogo remoto confirmou que `private.workspace_can_write(_ws uuid)` só verifica se o actor tem papel Core `owner` ou `editor`; não consulta o estado da organização Inspect. Portanto, **não pode ser usada isoladamente** nas policies de INSERT/UPDATE dos templates ou versões.
 
 Para qualquer escrita neste domínio, a policy tem de validar cumulativamente:
 - `private.workspace_can_write(inspect_organisations.workspace_id)`;
