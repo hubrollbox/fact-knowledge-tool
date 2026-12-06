@@ -57,7 +57,6 @@ SELECT ok(
 INSERT INTO auth.users(id,aud,role,email,raw_user_meta_data,created_at,updated_at)
 VALUES
  ('a6700000-0000-4000-8000-000000000001','authenticated','authenticated','perito-report-admin@example.test','{}'::jsonb,now(),now()),
- ('a6700000-0000-4000-8000-000000000002','authenticated','authenticated','perito-report-user@example.test','{}'::jsonb,now(),now()),
  ('a6700000-0000-4000-8000-000000000003','authenticated','authenticated','perito-report-owner@example.test','{}'::jsonb,now(),now());
 INSERT INTO public.fkt_global_admins(user_id,created_by,note)
 VALUES('a6700000-0000-4000-8000-000000000001','a6700000-0000-4000-8000-000000000001','report lifecycle test');
@@ -76,8 +75,6 @@ SELECT lives_ok(
 );
 -- The Global Admin is not the workspace Owner. Operational Perito work uses
 -- the separate subscriber session.
-SELECT set_config('request.jwt.claim.sub','a6700000-0000-4000-8000-000000000002',true);
-SELECT set_config('request.jwt.claims','{"sub":"a6700000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 SELECT set_config('request.jwt.claim.sub','a6700000-0000-4000-8000-000000000003',true);
 SELECT set_config('request.jwt.claims','{"sub":"a6700000-0000-4000-8000-000000000003","role":"authenticated"}',true);
 SELECT lives_ok(
