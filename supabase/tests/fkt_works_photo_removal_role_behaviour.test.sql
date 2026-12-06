@@ -80,7 +80,7 @@ SELECT is(auth.uid(), 'a8290000-0000-4000-8000-000000000005'::uuid, 'External JW
 SELECT is(private.workspace_role_for_current_user('b8290000-0000-4000-8000-000000000001'), NULL, 'External account has no workspace role');
 SELECT throws_ok(
  $$SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000001','Tentativa não autorizada')$$,
- 'P0001','Apenas Owner ou Admin podem remover uma fotografia',
+ 'P0001','Apenas o Owner pode remover uma fotografia',
  'External account cannot logically remove a photo'
 );
 
@@ -94,7 +94,7 @@ SELECT lives_ok(
 SELECT lives_ok(
  $$SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000002','Segunda imagem removida pelo Owner')$$,
  'Owner can remove a second photo with a reason'
-)
+);
 
 SELECT set_config('request.jwt.claim.sub','a8290000-0000-4000-8000-000000000002',true);
 SELECT set_config('request.jwt.claims','{"sub":"a8290000-0000-4000-8000-000000000002","role":"authenticated"}',true);
