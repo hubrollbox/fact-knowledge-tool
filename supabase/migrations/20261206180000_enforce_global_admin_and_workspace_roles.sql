@@ -276,11 +276,17 @@ BEGIN
     WHERE schemaname = 'public'
       AND (
         (
-          position('workspace_members' in lower(coalesce(qual, ''))) > 0
+          (
+            position('workspace_members' in lower(coalesce(qual, ''))) > 0
+            OR position('workspace_role_for_current_user' in lower(coalesce(qual, ''))) > 0
+          )
           AND position('''admin''' in coalesce(qual, '')) > 0
         )
         OR (
-          position('workspace_members' in lower(coalesce(with_check, ''))) > 0
+          (
+            position('workspace_members' in lower(coalesce(with_check, ''))) > 0
+            OR position('workspace_role_for_current_user' in lower(coalesce(with_check, ''))) > 0
+          )
           AND position('''admin''' in coalesce(with_check, '')) > 0
         )
       )
@@ -324,6 +330,12 @@ BEGIN
     'private.validar_responsavel_obras_acao()'::regprocedure,
     'private.notificar_comentario_obras_acao()'::regprocedure,
     'private.validar_obras_actividade()'::regprocedure,
+    'private.obras_remover_foto_privileged(uuid,text)'::regprocedure,
+    'private.inspect_can_manage_audit_templates(uuid)'::regprocedure,
+    'private.inspect_can_manage_establishment_membership(uuid,uuid,uuid,text,text)'::regprocedure,
+    'private.inspect_has_active_audit_assignment(uuid,text[])'::regprocedure,
+    'private.inspect_is_audit_workspace_manager(uuid)'::regprocedure,
+    'private.inspect_validate_establishment_timezone()'::regprocedure,
     'public.create_obras_acao_anexo(uuid,uuid,uuid,text,text,text,bigint,uuid)'::regprocedure
   ]
   LOOP
