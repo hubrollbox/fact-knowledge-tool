@@ -17,7 +17,7 @@ Esta matriz documenta o comportamento definido pelas políticas RLS da migraçã
 ## Regras adicionais de integridade
 
 - As políticas de escrita exigem pertença ao workspace como proprietário ou membro
-  com papel `editor` ou `admin`.
+  com papel `editor`.
 - Um cachorro herda o `workspace_id` da ninhada; o cliente não escolhe livremente
   o workspace do cachorro.
 - Chaves estrangeiras compostas impedem referências entre workspaces.
