@@ -35,6 +35,8 @@ A matriz é orientação de produto. Não afirma que as operações estão imple
 
 O Core é um produto funcional, não uma camada neutra.
 
+**Estado:** não integra o catálogo activo, não tem rotas navegáveis nem é disponibilizado a novos workspaces. A tabela abaixo é apenas registo histórico de capacidades antigas; não representa produto suportado.
+
 | Operação | Campo | Escritório | Notas |
 |---|---|---|---|
 | Ecrã Hoje | C | E | Junta tarefas/pendências autorizadas sem duplicar fontes |
@@ -144,7 +146,7 @@ O Core é um produto funcional, não uma camada neutra.
 
 **Código observado:** slug no catálogo/tipos. No inventário de directórios src/modules de 03/12/2026 não foi encontrado src/modules/compliance. A descrição pública não prova implementação funcional.
 
-## 10. FKT Dev — slug dev
+## 10. FKT Dev — legado retirado da experiência activa
 
 | Operação | Campo | Escritório | Notas |
 |---|---|---|---|
