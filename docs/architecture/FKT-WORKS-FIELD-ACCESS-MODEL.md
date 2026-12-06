@@ -31,7 +31,7 @@ Constraints:
 - unique parcial para um acesso activo por workspace/user;
 - FK para workspace e auth user;
 - actor de criação/revogação derivado de `auth.uid()`, nunca do payload;
-- RLS sem SELECT/INSERT/UPDATE/DELETE directo pelo cliente; gestão apenas por RPC de owner/admin autorizada;
+- RLS sem SELECT/INSERT/UPDATE/DELETE directo pelo cliente; gestão apenas por RPC de owner autorizada;
 - sem grants para `anon`; sem `service_role` no browser.
 
 A membership operacional não dá acesso genérico ao workspace, ao Core ou a outros módulos. Um utilizador de Campo pode não ser membro de `workspace_members`.
@@ -39,10 +39,10 @@ A membership operacional não dá acesso genérico ao workspace, ao Core ou a ou
 ### 2.2 Atribuição da acção
 
 Manter `obras_acoes.responsavel_user_id` como identidade responsável já existente. Ajustar o trigger de validação da atribuição, de forma estrita, para aceitar:
-1. owner/admin/editor do workspace, como hoje; ou
+1. owner/editor do workspace, como hoje; ou
 2. utilizador com acesso Works Campo activo no mesmo workspace.
 
-Apenas owner/admin/editor podem criar/alterar acções e atribuições. A atribuição a utilizador de Campo não concede direito de alterar a acção, o estado, o prazo, a prioridade ou a análise.
+Apenas owner/editor podem criar/alterar acções e atribuições. A atribuição a utilizador de Campo não concede direito de alterar a acção, o estado, o prazo, a prioridade ou a análise.
 
 A revogação do acesso de Campo deve bloquear imediatamente novas consultas/submissões, mesmo que a acção continue com `responsavel_user_id` preenchido. A UI de Escritório deve assinalar atribuições a utilizadores sem acesso activo.
 
@@ -154,7 +154,7 @@ Adicionar pgTAP para RLS/RPC/constraints e testes de integração Edge Function/
 ## 6. Sequência de implementação
 
 1. Rever o contrato de dados de `obras_acoes`, `obras_visitas`, `obras_ocorrencias`, `obras_fotos` e histórico.
-2. Desenhar tabela de acesso Campo, gestão owner/admin e auditoria.
+2. Desenhar tabela de acesso Campo, gestão owner e auditoria.
 3. Implementar RPCs de leitura mínima e testes de negação directa.
 4. Implementar RPCs de captura transaccionais e idempotentes.
 5. Definir e implementar upload controlado de fotografias.
@@ -174,7 +174,7 @@ Adicionar pgTAP para RLS/RPC/constraints e testes de integração Edge Function/
 
 Esta proposta não é migração SQL e não foi aplicada. Antes de escrever migrações:
 - validar se o utilizador de Campo pode ser uma conta externa à membership geral;
-- regra aprovada pelo utilizador: apenas Owner/Admin gerem concessão e revogação; Editor atribui acções apenas a utilizadores Campo já autorizados;
+- regra aprovada pelo utilizador: apenas Owner gerem concessão e revogação; Editor atribui acções apenas a utilizadores Campo já autorizados;
 - aprovar os campos mínimos que a RPC expõe;
 - aprovar a política de sincronização após revogação;
 - reconciliar ledger de migrações local/remoto.
@@ -231,7 +231,7 @@ A primeira entrega deve continuar online-first para a nova identidade Campo. O o
 ### 10.4 Decisões ainda por fechar
 
 - Confirmado pelo utilizador: identidade Campo pode ter conta FKT sem membership geral no workspace.
-- Confirmado pelo utilizador: apenas Owner/Admin concedem e revogam acessos Campo; Editor pode atribuir acções apenas a utilizadores Campo já autorizados.
+- Confirmado pelo utilizador: apenas Owner concedem e revogam acessos Campo; Editor pode atribuir acções apenas a utilizadores Campo já autorizados.
 - A definir antes da migração: campos mínimos exactos expostos pela RPC, se Campo pode criar visita e ocorrência independentemente ou apenas dentro de uma acção atribuída, e se a submissão de Campo pode anexar fotografia em operação única ou em fluxo recuperável.
 - A sincronização offline após revogação mantém-se bloqueada para revisão; não apagar automaticamente operações pendentes.
 
@@ -399,13 +399,13 @@ Esta decisão funcional não aprova a implementação do upload, alterações de
 1. O utilizador Campo pode consultar as fotografias dos seus próprios registos enquanto mantiver acesso Campo activo e a autorização sobre a acção/registo se mantiver válida.
 2. O utilizador Campo não pode substituir nem eliminar fotografias já submetidas.
 3. Se uma fotografia estiver incorrecta, o utilizador Campo pode anexar uma nova fotografia, identificada como correcção; a fotografia original permanece no histórico.
-4. A remoção excepcional de uma fotografia fica reservada a Owner/Admin, exige motivo obrigatório e gera registo de auditoria.
+4. A remoção excepcional de uma fotografia fica reservada a Owner, exige motivo obrigatório e gera registo de auditoria.
 5. A remoção não deve apagar silenciosamente o rasto histórico: deve preservar metadados do acto de remoção e a referência auditável ao objecto, de acordo com a política de retenção e obrigações legais aplicáveis.
 
 Consequências para implementação:
 - leitura de fotografias Campo limitada aos registos abrangidos pela autorização, sem acesso geral ao bucket;
 - a operação de correcção cria uma nova fotografia e uma relação explícita com a fotografia corrigida, sem alterar a original;
-- remoção administrativa deve ser uma operação controlada no servidor, com validação Owner/Admin, motivo, actor e timestamp;
+- remoção administrativa deve ser uma operação controlada no servidor, com validação Owner, motivo, actor e timestamp;
 - definir antes da implementação se a remoção física do objecto Storage é imediata ou sujeita a retenção/quarentena; a auditoria não pode depender apenas do objecto continuar armazenado;
 - testar revogação, acesso cruzado entre workspaces, tentativa de substituição/eliminação por Campo e remoção sem motivo/permissão.
 
