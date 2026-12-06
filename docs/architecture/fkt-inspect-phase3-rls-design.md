@@ -23,11 +23,11 @@
 
 | Tabela | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|
-| `inspect_organisations` | membro do workspace | owner do workspace Inspect | owner/admin: `display_name` | negado |
+| `inspect_organisations` | membro do workspace | owner do workspace Inspect | owner: `display_name` | negado |
 | `inspect_parties` | membro do workspace | reservado | reservado | negado |
-| `inspect_clients` | membro do workspace | owner/admin/editor: `display_name, external_reference` | owner/admin/editor: `display_name` | negado |
-| `inspect_establishments` | membro do workspace | owner/admin/editor: campos usados pela interface actual | owner/admin/editor: `display_name` | negado |
-| `inspect_client_establishments` | membro do workspace | owner/admin/editor: FKs da relação | owner/admin/editor: `valid_until` | negado |
+| `inspect_clients` | membro do workspace | owner/editor: `display_name, external_reference` | owner/editor: `display_name` | negado |
+| `inspect_establishments` | membro do workspace | owner/editor: campos usados pela interface actual | owner/editor: `display_name` | negado |
+| `inspect_client_establishments` | membro do workspace | owner/editor: FKs da relação | owner/editor: `valid_until` | negado |
 
 A primeira implementação é deliberadamente mais restrita do que a matriz conceptual original:
 - Não permite escrita em `inspect_parties`, pois a interface actual não tem fluxo de gestão de entidades fiscais.
