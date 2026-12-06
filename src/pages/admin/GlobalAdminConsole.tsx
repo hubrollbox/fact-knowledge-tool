@@ -15,7 +15,7 @@ type VatRate = { id: string; pais: string; regiao: string; codigo: string; desig
 type VatRateAudit = { id: string; taxa_id: string; actor_user_id: string | null; actor_email: string; action: 'created' | 'activated' | 'deactivated'; previous_data: unknown; new_data: unknown; created_at: string };
 type AdminModuleSlug = 'juridico' | 'canil' | 'obras' | 'inspect' | 'perito';
 type AdminModuleWorkspace = { workspace_id: string; workspace_name: string | null; owner_email: string | null; module_active: boolean; activated_at: string | null; activated_by_email: string | null };
-type DemoCredential = { email: string; role: string; password: string };
+type DemoCredential = { email: string; role: string; displayRole: string; password: string };
 
 export default function GlobalAdminConsole() {
   const { user, loading: authLoading, signOut } = useAuth();
@@ -70,7 +70,7 @@ export default function GlobalAdminConsole() {
 
   const copyDemoCredentials = async () => {
     if (!demoCredentials) return;
-    const value = demoCredentials.map((item) => `${item.role}\t${item.email}\t${item.password}`).join('\n');
+    const value = demoCredentials.map((item) => `${item.displayRole}\t${item.email}\t${item.password}`).join('\n');
     try {
       await navigator.clipboard.writeText(value);
       toast.success('Credenciais Demo copiadas.');
@@ -241,7 +241,7 @@ export default function GlobalAdminConsole() {
                   <div className="grid gap-2 sm:grid-cols-2">
                     {demoCredentials.map((item) => (
                       <div key={item.email} className="rounded-md border p-3 space-y-1">
-                        <p className="text-sm font-medium capitalize">{item.role}</p>
+                        <p className="text-sm font-medium">{item.displayRole}</p>
                         <p className="break-all font-mono text-xs">{item.email}</p>
                         <p className="break-all font-mono text-sm select-all">{item.password}</p>
                       </div>
