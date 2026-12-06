@@ -215,7 +215,7 @@ Deno.serve(async (req: Request) => {
     if (moduleError) throw moduleError;
     if (!module) return json({ error: "O módulo Works não está activo no workspace Demo." }, 409, requestOrigin);
 
-    // Use a genuine Demo owner session for all Works inserts. The service-role
+    // Use genuine Demo Owner and Editor sessions for Works inserts. The service-role
     // client is restricted to account/workspace verification and minting this
     // short-lived magic-link session; it never writes Works business rows.
     const ownerActor = await createDemoActor(admin, url, anonKey, owner.email);
