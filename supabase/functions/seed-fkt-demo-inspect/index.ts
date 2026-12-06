@@ -3,7 +3,6 @@ import { buildInspectDemoSeed } from "../_shared/demoInspectSeed.ts";
 
 const DEMO_ACCOUNTS = [
   { email: "demo.owner@fkt.test", role: "owner" },
-  { email: "demo.admin@fkt.test", role: "admin" },
   { email: "demo.editor@fkt.test", role: "editor" },
   { email: "demo.viewer@fkt.test", role: "viewer" },
 ] as const;

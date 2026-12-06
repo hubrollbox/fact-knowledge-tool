@@ -1,10 +1,10 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
+import { useFktGlobalAdmin } from '@/hooks/useFktGlobalAdmin';
 
 export function AdminRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
-  const { isAdmin, isLoading } = useWorkspaceRole();
+  const { isGlobalAdmin, isLoading } = useFktGlobalAdmin();
 
   if (loading || isLoading) {
     return (
@@ -14,6 +14,6 @@ export function AdminRoute({ children }: { children: React.ReactNode }) {
     );
   }
   if (!user) return <Navigate to="/" replace />;
-  if (!isAdmin) return <Navigate to="/dashboard" replace />;
+  if (!isGlobalAdmin) return <Navigate to="/dashboard" replace />;
   return <>{children}</>;
 }
