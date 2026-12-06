@@ -40,11 +40,9 @@ BEFORE DELETE OR UPDATE OF user_id ON public.fkt_global_admins
 FOR EACH ROW
 EXECUTE FUNCTION private.protect_fkt_global_admin_singleton();
 
--- Existing memberships of the Global Administrator are preserved for auditability.
--- The central role resolver maps legacy `admin` to read-only `viewer` and
--- direct RLS role checks below no longer grant legacy-admin privileges.
--- Do not delete or reassign these rows automatically: reconcile each workspace
--- only after its owner, active modules and operational dependencies are verified.
+-- Global Administrator memberships are removed only after the dependency checks
+-- below prove there are no active operational assignments. If any dependency is
+-- found, the migration aborts and requires explicit manual reconciliation.
 
 -- Core role resolution: workspace owner is derived from workspaces.user_id;
 -- legacy admin membership is treated as read-only until its owner reconciles it.
