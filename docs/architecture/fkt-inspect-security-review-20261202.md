@@ -1,3 +1,7 @@
+**Nota de supersessão (06-12-2026):** Este documento preserva a revisão e as decisões registadas em 02-12-2026. As referências a `owner/admin` como papéis Core ficam substituídas pela issue #576: existe um único Administrador Global, separado do workspace; no workspace existem Owner, Editor e Viewer. Os papéis funcionais Inspect mantêm-se independentes.
+
+---
+
 # FKT Inspect — revisão read-only de segurança (02/12/2026)
 
 **Estado: revisão estática do catálogo remoto e do código; não é certificação de segurança.**  
