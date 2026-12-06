@@ -1424,10 +1424,9 @@ SELECT is(
   WHERE audit_id=current_setting('test.audit_a')::uuid),
  0,'Owner sem atribuição não lê o snapshot integral'
 );
-SELECT is(
- (SELECT count(*)::integer
-  FROM public.inspect_get_audit_submission_metadata(current_setting('test.audit_a')::uuid)),
- 1,'Owner sem atribuição consulta apenas os metadados da submissão'
+SELECT throws_ok(
+ $q$SELECT * FROM public.inspect_get_audit_submission_metadata(current_setting('test.audit_a')::uuid)$q$,
+ '42501',NULL,'Editor sem atribuição não consulta metadados reservados à gestão'
 );
 SELECT is(
  (SELECT audit_status
