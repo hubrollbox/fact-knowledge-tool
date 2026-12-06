@@ -1,5 +1,14 @@
 # FKT Works — Orçamentação e controlo financeiro da obra
 
+## Decisão vigente — Solo/Pro e identidade do Owner (06-12-2026)
+
+- O onboarding do Works encaminha o cliente para **Solo (Fiscal)** ou **Pro (Empreiteiro)**.
+- Em ambos os planos, quem subscreve é o Proprietário do workspace. Não existem papéis Core distintos de Fiscal e Empreiteiro.
+- A escolha Solo/Pro é comercial e determina capacidades incluídas na subscrição; não altera a matriz Owner/Editor/Viewer nem a autoridade de aprovação.
+- A decomposição de custos internos é uma capacidade diferenciada por plano, não uma permissão concedida por atribuir o perfil Empreiteiro a um membro.
+- A aprovação por obra deve continuar a ser atribuída explicitamente a um utilizador Owner/Editor elegível, segundo a regra funcional de aprovação; não decorre do plano nem da designação Fiscal/Empreiteiro.
+- O código e a BD ainda contêm o modelo legado obras_perfis_profissionais. A sua substituição exige entitlements verificáveis no servidor e testes RLS/RPC. Até essa implementação, não remover tabelas ou permissões de forma isolada nem considerar o modelo actual alinhado com esta decisão.
+
 ## Estado
 
 **Implementação parcial integrada na `main`; não confirmada como funcionalidade operacional em produção.** Existem componentes de interface para criação/gestão de orçamentos, importação e relatórios PDF A4, bem como migrações e testes para criação, aprovação, versionamento, importação e alterações. O modelo de dados documenta que as migrações desta funcionalidade ainda não foram aplicadas à BD remota. A cobertura de medições e controlo de execução não está demonstrada como fluxo completo de interface. Este documento define o âmbito funcional; não constitui prova de disponibilidade em produção. Consultar também `fkt-works-budgeting-data-model.md` e `fkt-works-budgeting-schema-audit.md`.
