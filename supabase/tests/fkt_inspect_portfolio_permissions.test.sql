@@ -185,7 +185,7 @@ WITH changed AS (
 )
 SELECT is((SELECT count(*)::integer FROM changed),0,'O papel viewer no workspace B não permite escrita nesse tenant');
 
--- Admin is not allowed to manage Core memberships.
+-- Editor is not allowed to manage Core memberships.
 SELECT throws_ok(
  $test$INSERT INTO public.workspace_members (workspace_id,user_id,role)
    VALUES ('b6300000-0000-4000-8000-000000000001','a6300000-0000-4000-8000-000000000002','viewer')$test$,
