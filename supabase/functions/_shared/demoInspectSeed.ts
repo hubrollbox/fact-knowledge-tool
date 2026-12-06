@@ -181,7 +181,7 @@ export function buildInspectDemoSeed(
     // Phase A: Core Owner (ownerId) bootstraps a different user as manager.
     managerBootstrap: [
       { id: ID.memberships[0], inspect_organisation_id: org, establishment_id: establishment, user_id: users.editorId, role: "manager" },
-      { id: ID.memberships[4], inspect_organisation_id: org, establishment_id: ID.establishment2, user_id: users.adminId, role: "manager" },
+      { id: ID.memberships[4], inspect_organisation_id: org, establishment_id: ID.establishment2, user_id: users.editorId, role: "manager" },
     ],
     // Phase B: after editorId has an active manager membership, that actor grants the remaining roles.
     teamMemberships: [
