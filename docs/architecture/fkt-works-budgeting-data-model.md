@@ -158,7 +158,7 @@ Este perfil é contextual e não concede acesso por si só. A autorização exig
 - Índices nas FKs e nas pesquisas usuais por obra, estado, número de versão e data.
 - RLS em todas as tabelas públicas, alinhada com `private.obras_can_read(workspace_id)` e `private.obras_can_write(workspace_id)`.
 - A tabela de custos internos tem política adicional por perfil profissional Empreiteiro.
-- O perfil profissional não substitui `owner/admin/editor/viewer` nem contorna RLS.
+- O perfil profissional não substitui `owner/editor/viewer` nem contorna RLS.
 - RPCs transaccionais para criar orçamento+primeira versão+linhas, submeter, aprovar/rejeitar e criar nova versão. Preferir SECURITY INVOKER; qualquer excepção exige justificação e revisão de segurança.
 - Validar actor com `auth.uid()`; nunca aceitar actor, workspace, estado ou totais como verdade vindos do cliente.
 - Triggers/RPCs impedem alteração ou eliminação de versões submetidas/aprovadas, linhas associadas, aprovações e eventos.
