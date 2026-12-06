@@ -110,8 +110,8 @@ BEGIN
       ELSE regexp_replace(p.qual, ',[[:space:]]*''admin''::text', '', 'g') END;
     check_expr := CASE WHEN p.with_check IS NULL THEN NULL
       ELSE regexp_replace(p.with_check, ',[[:space:]]*''admin''::text', '', 'g') END;
-    SELECT string_agg(quote_ident(r), ', ')
-      INTO role_list FROM unnest(p.roles) AS r;
+    SELECT string_agg(quote_ident(role_name), ', ')
+      INTO role_list FROM unnest(p.roles) AS role_names(role_name);
     policy_mode := CASE WHEN p.permissive = 'PERMISSIVE' THEN 'PERMISSIVE' ELSE 'RESTRICTIVE' END;
 
     EXECUTE format('DROP POLICY %I ON %I.%I', p.policyname, p.schemaname, p.tablename);
