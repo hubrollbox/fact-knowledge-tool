@@ -520,3 +520,24 @@ BEGIN
   RETURN NEW;
 END;
 $function$;
+
+-- An active Inspect manager may list Core members to assign Inspect-domain
+-- functions. This grants no Core membership mutation rights.
+DROP POLICY IF EXISTS workspace_members_select_authorized ON public.workspace_members;
+CREATE POLICY workspace_members_select_authorized
+  ON public.workspace_members
+  FOR SELECT TO authenticated
+  USING (
+    user_id = (SELECT auth.uid())
+    OR private.workspace_can_manage_members(workspace_id)
+    OR EXISTS (
+      SELECT 1
+      FROM public.inspect_organisations io
+      JOIN public.inspect_establishments e
+        ON e.inspect_organisation_id = io.id
+      WHERE io.workspace_id = workspace_members.workspace_id
+        AND private.inspect_has_active_establishment_role(
+          io.id, e.id, ARRAY['manager']::text[]
+        )
+    )
+  );
