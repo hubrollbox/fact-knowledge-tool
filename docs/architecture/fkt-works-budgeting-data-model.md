@@ -1,5 +1,20 @@
 # FKT Works — Modelo de dados da orçamentação
 
+## Decisão funcional vigente — identidade, plano e acesso (06-12-2026)
+
+Esta decisão prevalece sobre referências históricas a perfis profissionais por obra neste documento.
+
+- Fiscal e Empreiteiro são modalidades comerciais de utilização do Works, não papéis de segurança nem identidades de autorização.
+- **Solo** destina-se ao percurso Fiscal; **Pro** destina-se ao percurso Empreiteiro.
+- Em ambos os casos, o subscritor é o **Owner/Proprietário do workspace** e mantém os mesmos poderes Core de Owner.
+- O plano é escolhido no onboarding e associado à subscrição do workspace. Não se atribui um perfil Empreiteiro/Fiscal por obra ou por membro.
+- As capacidades diferenciadas entre Solo e Pro devem ser verificadas por entitlement de subscrição no servidor/RLS/RPC; nunca por workspace_members.role, por um perfil profissional editável na obra ou por uma etiqueta apresentada no frontend.
+- A decomposição de custos internos é uma capacidade comercial a disponibilizar segundo o plano contratado. A regra de entitlement Solo/Pro tem de ser implementada e testada antes de remover o modelo legado obras_perfis_profissionais ou alterar as RPCs/RLS que ainda o consultam.
+- Editor e Viewer continuam a ser membros convidados pelo Owner; não se tornam Owner por escolherem um plano ou uma modalidade profissional.
+- A aprovação de orçamentos continua a ser uma atribuição funcional explícita por obra, sem transformar Fiscal/Empreiteiro em papéis Core.
+
+**Estado:** decisão de produto registada; a migração do modelo técnico legado para entitlements de subscrição ainda não está concluída. Não declarar a separação comercial operacional até existir fonte de verdade de subscrição e validação server-side.
+
 **Estado:** criação, submissão/aprovação e edição/versionamento integrados na `main`; migrações ainda não aplicadas à BD remota.
 **Data:** 30-11-2026
 **Base de referência:** esquema real da única BD `gllrqrqonwuacjxbtgnp`, migrações da `main` e auditoria em `fkt-works-budgeting-schema-audit.md`.
