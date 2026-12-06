@@ -7,7 +7,6 @@ import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { Modulo } from '@/types/modulos';
 import { toast } from '@/hooks/use-toast';
-import { isDemoWorkspace } from '@/lib/demoAccess';
 
 interface Props {
   modulo: Modulo;
@@ -46,7 +45,6 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
     );
   }
 
-  const demoWorkspace = isDemoWorkspace(user, workspace?.id);
   const moduleIsActive = activeModules.includes(modulo.slug);
   const moduleHome = modulo.rotaPrincipal ?? (modulo.slug === 'inspect' ? '/inspect' : '/dashboard');
 
