@@ -23,10 +23,10 @@ Esta decisão prevalece sobre referências históricas a perfis profissionais po
 ## 1. Princípios
 
 - Uma obra pode ter vários orçamentos e cada orçamento pode ter várias versões.
-- Empreiteiro e Fiscal usam o mesmo núcleo de dados; o perfil profissional é atribuído por obra e não substitui os papéis de segurança do workspace.
+- O modelo histórico atribuía Fiscal/Empreiteiro por obra. Essa atribuição está em migração e não pode ser usada como papel de segurança ou autorização vigente; os papéis Core são Owner, Editor e Viewer.
 - O orçamento simples não exige decomposição de custos.
 - A versão aprovada é preservada. Uma alteração material cria nova versão e exige nova aprovação; o fluxo tem de ser curto.
-- Custos internos são informação separada e não são visíveis ao perfil Fiscal por defeito.
+- Os custos internos são informação separada. A regra funcional de quem pode consultar e gerir esta informação ainda tem de ser definida; não inferir essa autorização a partir de Fiscal/Empreiteiro ou de Solo/Pro.
 - Ficheiros originais e comprovativos usam o arquivo documental existente.
 - Todas as entidades operacionais ficam ligadas a `workspace_id` e `obra_id`, com integridade composta e RLS.
 - Os cálculos são feitos no servidor com decimal exacto; o cliente não é fonte de verdade para totais, autoria, estado ou permissões.
