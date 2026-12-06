@@ -63,7 +63,7 @@ export function useMembrosFilaAcoes() {
     enabled: !!workspaceId,
     queryFn: async () => {
       const [{ data, error }, { data: workspace, error: ownerError }] = await Promise.all([
-        supabase.from('workspace_members').select('user_id, role').eq('workspace_id', workspaceId!),
+        supabase.from('workspace_members').select('user_id, role').eq('workspace_id', workspaceId!).eq('role', 'editor'),
         supabase.from('workspaces').select('user_id').eq('id', workspaceId!).maybeSingle(),
       ]);
       if (error) throw error;
