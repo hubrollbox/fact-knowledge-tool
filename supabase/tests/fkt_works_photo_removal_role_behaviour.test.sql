@@ -43,7 +43,7 @@ VALUES
  ('obras-fotos','b8290000-0000-4000-8000-000000000001/c8290000-0000-4000-8000-000000000001.jpg'),
  ('obras-fotos','b8290000-0000-4000-8000-000000000001/c8290000-0000-4000-8000-000000000002.jpg');
 
-SELECT plan(23);
+SELECT plan(24);
 
 -- Before removal, all workspace roles can read both photos; an external account cannot.
 SET LOCAL ROLE authenticated;
@@ -53,7 +53,7 @@ SELECT is((SELECT count(*)::integer FROM public.obras_fotos),2,'Owner can read a
 
 SELECT set_config('request.jwt.claim.sub','a8290000-0000-4000-8000-000000000002',true);
 SELECT set_config('request.jwt.claims','{"sub":"a8290000-0000-4000-8000-000000000002","role":"authenticated"}',true);
-SELECT is((SELECT count(*)::integer FROM public.obras_fotos),2,'Admin can read active photo metadata');
+SELECT is((SELECT count(*)::integer FROM public.obras_fotos),2,'Additional Viewer can read active photo metadata');
 
 SELECT set_config('request.jwt.claim.sub','a8290000-0000-4000-8000-000000000003',true);
 SELECT set_config('request.jwt.claims','{"sub":"a8290000-0000-4000-8000-000000000003","role":"authenticated"}',true);
@@ -69,7 +69,7 @@ SELECT set_config('request.jwt.claims','{"sub":"a8290000-0000-4000-8000-00000000
 SELECT is((SELECT count(*)::integer FROM public.obras_fotos),2,'Viewer can read active photo metadata');
 SELECT throws_ok(
  $$SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000001','Tentativa não autorizada')$$,
- 'P0001','Apenas Owner ou Admin podem remover uma fotografia',
+ 'P0001','Apenas o Owner pode remover uma fotografia',
  'Viewer cannot logically remove a photo'
 );
 
@@ -84,16 +84,17 @@ SELECT throws_ok(
  'External account cannot logically remove a photo'
 );
 
--- Owner and Admin can remove different photos, with mandatory reasons.
+-- Only the workspace Owner can remove photos, with mandatory reasons.
 SELECT set_config('request.jwt.claim.sub','a8290000-0000-4000-8000-000000000001',true);
 SELECT set_config('request.jwt.claims','{"sub":"a8290000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 SELECT lives_ok(
- $DO $remove$ BEGIN
-   PERFORM public.works_remove_photo('c8290000-0000-4000-8000-000000000001','Imagem duplicada; manter registo de auditoria');
-   PERFORM public.works_remove_photo('c8290000-0000-4000-8000-000000000002','Segunda imagem removida pelo Owner');
- END $remove$;$,
- 'Owner can remove photos with mandatory reasons'
+ $$SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000001','Imagem duplicada; manter registo de auditoria')$$,
+ 'Owner can remove a photo with a reason'
 );
+SELECT lives_ok(
+ $$SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000002','Segunda imagem removida pelo Owner')$$,
+ 'Owner can remove a second photo with a reason'
+)
 
 SELECT set_config('request.jwt.claim.sub','a8290000-0000-4000-8000-000000000002',true);
 SELECT set_config('request.jwt.claims','{"sub":"a8290000-0000-4000-8000-000000000002","role":"authenticated"}',true);
