@@ -1,0 +1,132 @@
+-- Enforce the FKT Core identity model at the database boundary.
+-- Owner remains an internal workspace_members row because existing composite
+-- foreign keys and module workflows depend on it. Owners cannot assign that role.
+-- Legacy admin rows are retained temporarily but cease to grant write privileges.
+
+-- The platform has exactly one Global Administrator. A constant-expression
+-- unique index enforces a maximum of one row while retaining the existing row.
+CREATE UNIQUE INDEX IF NOT EXISTS fkt_global_admins_singleton_idx
+  ON public.fkt_global_admins ((true));
+
+-- Remove the Global Administrator's accidental operational workspace memberships.
+DELETE FROM public.workspace_members wm
+USING public.fkt_global_admins ga
+WHERE wm.user_id = ga.user_id;
+
+-- Core role resolution: workspace owner is derived from workspaces.user_id;
+-- legacy admin membership is treated as read-only until its owner reconciles it.
+CREATE OR REPLACE FUNCTION private.workspace_role_for_current_user(_ws uuid)
+RETURNS text
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $function$
+  SELECT CASE
+    WHEN EXISTS (
+      SELECT 1 FROM public.workspaces w
+      WHERE w.id = _ws AND w.user_id = (SELECT auth.uid())
+    ) THEN 'owner'
+    ELSE (
+      SELECT CASE WHEN wm.role = 'admin' THEN 'viewer' ELSE wm.role END
+      FROM public.workspace_members wm
+      WHERE wm.workspace_id = _ws AND wm.user_id = (SELECT auth.uid())
+      LIMIT 1
+    )
+  END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.workspace_can_write(_ws uuid)
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $function$
+  SELECT COALESCE(
+    private.workspace_role_for_current_user(_ws) IN ('owner', 'editor'),
+    false
+  );
+$function$;
+
+CREATE OR REPLACE FUNCTION private.workspace_can_manage_members(_ws uuid)
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $function$
+  SELECT private.workspace_is_owner(_ws);
+$function$;
+
+-- Keep the public compatibility helpers aligned with the private source of truth.
+CREATE OR REPLACE FUNCTION public.workspace_role_for_user(_ws uuid, _uid uuid)
+RETURNS text
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $function$
+  SELECT CASE
+    WHEN EXISTS (SELECT 1 FROM public.workspaces w WHERE w.id = _ws AND w.user_id = _uid)
+      THEN 'owner'
+    ELSE (
+      SELECT CASE WHEN wm.role = 'admin' THEN 'viewer' ELSE wm.role END
+      FROM public.workspace_members wm
+      WHERE wm.workspace_id = _ws AND wm.user_id = _uid
+      LIMIT 1
+    )
+  END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.workspace_can_write(_ws uuid, _uid uuid)
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $function$
+  SELECT COALESCE(public.workspace_role_for_user(_ws, _uid) IN ('owner', 'editor'), false);
+$function$;
+
+-- Existing owner rows are required by the owner-membership synchronization
+-- trigger and module foreign keys. New rows may only use owner/editor/viewer.
+ALTER TABLE public.workspace_members
+  DROP CONSTRAINT IF EXISTS workspace_members_role_check;
+ALTER TABLE public.workspace_members
+  ADD CONSTRAINT workspace_members_role_check
+  CHECK (role IN ('owner', 'editor', 'viewer')) NOT VALID;
+
+-- Remove the legacy workspace-admin privilege from direct RLS membership checks.
+-- Recreate only policies whose expressions explicitly contain the legacy role.
+DO $$
+DECLARE
+  p record;
+  using_expr text;
+  check_expr text;
+  role_list text;
+  policy_mode text;
+BEGIN
+  FOR p IN
+    SELECT schemaname, tablename, policyname, permissive, roles, cmd, qual, with_check
+    FROM pg_policies
+    WHERE schemaname = 'public'
+      AND (
+        coalesce(qual, '') ~ '''admin''::text'
+        OR coalesce(with_check, '') ~ '''admin''::text'
+      )
+  LOOP
+    using_expr := CASE WHEN p.qual IS NULL THEN NULL
+      ELSE regexp_replace(p.qual, ',[[:space:]]*''admin''::text', '', 'g') END;
+    check_expr := CASE WHEN p.with_check IS NULL THEN NULL
+      ELSE regexp_replace(p.with_check, ',[[:space:]]*''admin''::text', '', 'g') END;
+    SELECT string_agg(quote_ident(r), ', ')
+      INTO role_list FROM unnest(p.roles) AS r;
+    policy_mode := CASE WHEN p.permissive = 'PERMISSIVE' THEN 'PERMISSIVE' ELSE 'RESTRICTIVE' END;
+
+    EXECUTE format('DROP POLICY %I ON %I.%I', p.policyname, p.schemaname, p.tablename);
+    EXECUTE format(
+      'CREATE POLICY %I ON %I.%I AS %s FOR %s TO %s%s%s',
+      p.policyname, p.schemaname, p.tablename, policy_mode, p.cmd, role_list,
+      CASE WHEN using_expr IS NOT NULL THEN format(' USING (%s)', using_expr) ELSE '' END,
+      CASE WHEN check_expr IS NOT NULL THEN format(' WITH CHECK (%s)', check_expr) ELSE '' END
+    );
+  END LOOP;
+END $$;
+
+-- Promotion/demotion of Global Administrators is deliberately not exposed
+-- through authenticated RPCs. The sole account is provisioned out-of-band.
+REVOKE ALL ON FUNCTION public.fkt_global_admin_add(text, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.fkt_global_admin_remove(text, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION private.fkt_global_admin_add(text, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION private.fkt_global_admin_remove(text, text) FROM PUBLIC, anon, authenticated;
