@@ -255,7 +255,7 @@ Manter os modelos existentes `inspect_audits`, `inspect_findings`, evidências, 
 - Colaborador: só tarefas atribuídas e criação de execução/desvio; sem UPDATE/DELETE de histórico submetido.
 - Consultor: apenas por grant explícito, com estabelecimento, domínios, operações e período definidos.
 - Auditor: apenas amostras/conteúdo atribuídos à auditoria, sem acesso geral ao histórico operacional.
-- Workspace owner/admin não tem acesso automático ao conteúdo operacional.
+- Workspace Owner não tem acesso automático ao conteúdo operacional.
 - RPC SECURITY DEFINER só para operações transaccionais que não possam ser garantidas por RLS; `search_path` fixo, validação de `auth.uid()`, sem actor/tenant recebido do cliente, EXECUTE revogado de PUBLIC/anon e concedido apenas a authenticated quando aplicável.
 - Cada tabela deve ter testes positivos e negativos para organização, estabelecimento, perfil, atribuição revogada e acesso externo.
 
