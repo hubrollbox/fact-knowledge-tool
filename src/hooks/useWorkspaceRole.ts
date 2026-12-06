@@ -26,7 +26,7 @@ export function useWorkspaceRole() {
         .maybeSingle();
 
       if (error) throw error;
-      return (membership?.role as WorkspaceRole) ?? null;
+      return (membership?.role as StoredWorkspaceRole) ?? null;
     },
     enabled: !!user && !!workspaceId,
   });
