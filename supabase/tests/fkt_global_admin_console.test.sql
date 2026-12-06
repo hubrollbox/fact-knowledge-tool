@@ -108,8 +108,8 @@ SELECT ok(
   NOT EXISTS (
     SELECT 1 FROM pg_policies
     WHERE schemaname = 'public'
-      AND (coalesce(qual, '') ~ '''admin'''
-        OR coalesce(with_check, '') ~ '''admin''')
+      AND (position('''admin''' in coalesce(qual, '')) > 0
+        OR position('''admin''' in coalesce(with_check, '')) > 0)
   ),
   'As policies RLS não concedem privilégios com base no papel legado admin'
 );
