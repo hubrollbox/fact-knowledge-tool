@@ -146,8 +146,8 @@ SELECT set_config('test.audit_template_a',
  (SELECT id::text FROM public.inspect_audit_templates WHERE code='HIGIENE-01'),true);
 
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','a9100000-0000-4000-8000-000000000001',true);
-SELECT lives_ok(
+SELECT set_config('request.jwt.claim.sub','a9100000-0000-4000-8000-000000000002',true);
+SELECT throws_ok(
  $q$INSERT INTO public.inspect_audit_templates(inspect_organisation_id,code,name)
     VALUES (current_setting('test.audit_template_org_a')::uuid,'EDITOR-BLOCK-2','Modelo do editor')$q$,
  '42501',NULL,'Core Editor não cria templates'
