@@ -8,7 +8,7 @@ BEGIN;
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
 VALUES
  ('a2000000-0000-4000-8000-000000000001','authenticated','authenticated','inspect-haccp-owner@example.test','{}'::jsonb,now(),now()),
- ('a2000000-0000-4000-8000-000000000002','authenticated','authenticated','inspect-haccp-admin@example.test','{}'::jsonb,now(),now()),
+ ('a2000000-0000-4000-8000-000000000002','authenticated','authenticated','inspect-haccp-editor@example.test','{}'::jsonb,now(),now()),
  ('a2000000-0000-4000-8000-000000000003','authenticated','authenticated','inspect-haccp-manager@example.test','{}'::jsonb,now(),now()),
  ('a2000000-0000-4000-8000-000000000004','authenticated','authenticated','inspect-haccp-responsible@example.test','{}'::jsonb,now(),now()),
  ('a2000000-0000-4000-8000-000000000005','authenticated','authenticated','inspect-haccp-staff@example.test','{}'::jsonb,now(),now()),
@@ -19,7 +19,7 @@ VALUES ('b2000000-0000-4000-8000-000000000001','a2000000-0000-4000-8000-00000000
 
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES
- ('b2000000-0000-4000-8000-000000000001','a2000000-0000-4000-8000-000000000002','admin'),
+ ('b2000000-0000-4000-8000-000000000001','a2000000-0000-4000-8000-000000000002','editor'),
  ('b2000000-0000-4000-8000-000000000001','a2000000-0000-4000-8000-000000000003','viewer'),
  ('b2000000-0000-4000-8000-000000000001','a2000000-0000-4000-8000-000000000004','viewer'),
  ('b2000000-0000-4000-8000-000000000001','a2000000-0000-4000-8000-000000000005','viewer');
@@ -85,15 +85,15 @@ SELECT ok(
  'Os helpers SECURITY DEFINER usam search_path vazio'
 );
 
--- Core admin bootstraps the manager; manager assigns HACCP responsible and staff.
+-- Workspace Owner bootstraps the manager; manager assigns HACCP responsible and staff.
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claim.sub','a2000000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
  $q$ INSERT INTO public.inspect_establishment_memberships (inspect_organisation_id,establishment_id,user_id,role)
     SELECT io.id,e.id,'a2000000-0000-4000-8000-000000000003','manager'
     FROM public.inspect_organisations io JOIN public.inspect_establishments e ON e.inspect_organisation_id=io.id
     WHERE io.workspace_id='b2000000-0000-4000-8000-000000000001' $q$,
- 'Admin atribui gerente'
+ 'Owner atribui gerente'
 );
 RESET ROLE;
 
