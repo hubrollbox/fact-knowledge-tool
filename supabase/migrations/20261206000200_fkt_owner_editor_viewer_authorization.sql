@@ -553,6 +553,7 @@ SET search_path = ''
 AS $function$
 DECLARE
   _owner_id uuid;
+  _old_owner_id uuid;
 BEGIN
   IF TG_OP = 'DELETE' THEN
     SELECT w.user_id INTO _owner_id
@@ -564,6 +565,22 @@ BEGIN
         USING ERRCODE = '42501';
     END IF;
     RETURN OLD;
+  END IF;
+
+  IF TG_OP = 'UPDATE' THEN
+    SELECT w.user_id INTO _old_owner_id
+    FROM public.workspaces w
+    WHERE w.id = OLD.workspace_id;
+
+    IF _old_owner_id = OLD.user_id
+      AND (
+        NEW.workspace_id IS DISTINCT FROM OLD.workspace_id
+        OR NEW.user_id IS DISTINCT FROM OLD.user_id
+        OR NEW.role IS DISTINCT FROM 'owner'
+      ) THEN
+      RAISE EXCEPTION 'A representação interna do Owner não pode ser transferida ou alterada'
+        USING ERRCODE = '42501';
+    END IF;
   END IF;
 
   SELECT w.user_id INTO _owner_id
