@@ -47,12 +47,16 @@ SELECT ok(position('v_row.estado <> ''rascunho''' IN pg_get_functiondef(
 )) > 0,
   'Execution editing is restricted to the author and draft state');
 
-SELECT ok(position('v_profile IS DISTINCT FROM ''empreiteiro''' IN pg_get_functiondef(
+SELECT ok(position('private.obras_can_write(p_workspace_id)' IN pg_get_functiondef(
   'private.works_update_measurement_draft(uuid,uuid,uuid,date,date,date,text,jsonb,jsonb)'::regprocedure
-)) > 0 AND position('v_profile IS DISTINCT FROM ''empreiteiro''' IN pg_get_functiondef(
+)) > 0 AND position('private.obras_can_write(p_workspace_id)' IN pg_get_functiondef(
   'private.works_update_execution_draft(uuid,uuid,uuid,date,date,date,text,jsonb)'::regprocedure
-)) > 0,
-  'Both edits require the assigned contractor profile');
+)) > 0 AND position('v_profile' IN pg_get_functiondef(
+  'private.works_update_measurement_draft(uuid,uuid,uuid,date,date,date,text,jsonb,jsonb)'::regprocedure
+)) = 0 AND position('v_profile' IN pg_get_functiondef(
+  'private.works_update_execution_draft(uuid,uuid,uuid,date,date,date,text,jsonb)'::regprocedure
+)) = 0,
+  'Both edits require Core workspace write permission, not a professional profile');
 
 SELECT ok(position('FOR UPDATE' IN pg_get_functiondef(
   'private.works_update_measurement_draft(uuid,uuid,uuid,date,date,date,text,jsonb,jsonb)'::regprocedure
