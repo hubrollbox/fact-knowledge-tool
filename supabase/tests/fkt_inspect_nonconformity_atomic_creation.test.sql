@@ -14,7 +14,7 @@ INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES ('b1650000-0000-4000-8000-000000000001','a1650000-0000-4000-8000-000000000001','inspect','Inspect NC atomic rollback');
 
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
-VALUES ('b1650000-0000-4000-8000-000000000001','a1650000-0000-4000-8000-000000000002','admin');
+VALUES ('b1650000-0000-4000-8000-000000000001','a1650000-0000-4000-8000-000000000002','editor');
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1650000-0000-4000-8000-000000000001',true);
