@@ -25,7 +25,6 @@ const MODULES = [
   { value: 'works', label: 'FKT Works' },
   { value: 'lex', label: 'FKT Lex' },
   { value: 'vet', label: 'FKT Vet' },
-  { value: 'dev', label: 'FKT Dev' },
   { value: 'core', label: 'Conhecimento e dossiers' },
 ];
 
@@ -42,15 +41,13 @@ const TYPES = [
   { value: 'fonte', label: 'Fontes' },
   { value: 'animal', label: 'Animais' },
   { value: 'registo_clinico', label: 'Registos clínicos' },
-  { value: 'projecto', label: 'Projectos' },
-  { value: 'issue', label: 'Issues' },
   { value: 'disciplina', label: 'Disciplinas' },
   { value: 'topico', label: 'Tópicos' },
   { value: 'dossier', label: 'Dossiers' },
 ];
 
 const MODULE_LABELS: Record<string, string> = {
-  works: 'FKT Works', lex: 'FKT Lex', vet: 'FKT Vet', dev: 'FKT Dev', core: 'Core',
+  works: 'FKT Works', lex: 'FKT Lex', vet: 'FKT Vet', core: 'Core',
 };
 
 export function GlobalSearch() {
@@ -118,7 +115,7 @@ export function GlobalSearch() {
         p_limit: 50,
       });
       if (error) throw error;
-      return (data ?? []) as SearchResult[];
+      return ((data ?? []) as SearchResult[]).filter((result) => result.module !== 'dev');
     },
   });
 

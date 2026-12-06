@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LogOut, Menu, X, Layers, Scale, Sun, Moon, UserCircle,
-  Dog, Code, Calendar, BarChart3, HardHat, LifeBuoy, ListChecks, ClipboardCheck,
+  Dog, Calendar, BarChart3, HardHat, LifeBuoy, ListChecks, ClipboardCheck,
   MoreHorizontal, Home, FolderOpen, BookOpen, Settings, ClipboardList, ShieldCheck
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -49,9 +49,6 @@ const moduleNavigation: Record<string, { primary: NavigationItem; shortcut?: Nav
   },
   perito: {
     primary: { label: 'Processos', href: '/perito', icon: ClipboardList, exact: true },
-  },
-  dev: {
-    primary: { label: 'Projectos', href: '/dev', icon: Code, exact: true },
   },
   inspect: {
     primary: { label: 'Carteira', href: '/inspect', icon: ClipboardCheck, exact: true },
@@ -212,7 +209,6 @@ export function AppLayout({ children }: AppLayoutProps) {
       'flex h-dvh overflow-hidden bg-background',
       moduloSlug === 'obras' && 'fkt-works-theme',
       moduloSlug === 'canil' && 'fkt-vet-theme',
-      moduloSlug === 'dev' && 'fkt-dev-theme',
       location.pathname.startsWith('/juridico') && 'fkt-lex-theme',
       location.pathname.startsWith('/inspect') && 'fkt-inspect-theme',
       location.pathname.startsWith('/perito') && 'fkt-perito-theme'

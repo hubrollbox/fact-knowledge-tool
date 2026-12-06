@@ -6,6 +6,7 @@ import { Tables } from '@/integrations/supabase/types';
 
 export type Alerta = Tables<'alertas'>;
 export type AlertaModulo = 'juridico' | 'canil' | 'dev' | 'obras' | 'inspect';
+type AlertaModuloActivo = Exclude<AlertaModulo, 'dev'>;
 
 export function useAlertas() {
   const { workspace, moduloSlug } = useModuloActivo();
@@ -33,11 +34,10 @@ export function useAlertas() {
     enabled: !!workspaceId && !!user?.id,
   });
 
-  const alertas = query.data ?? [];
-  const grupos: Record<AlertaModulo, Alerta[]> = {
+  const alertas = (query.data ?? []).filter((alerta) => alerta.modulo !== 'dev');
+  const grupos: Record<AlertaModuloActivo, Alerta[]> = {
     juridico: alertas.filter((a) => a.modulo === 'juridico'),
     canil: alertas.filter((a) => a.modulo === 'canil'),
-    dev: alertas.filter((a) => a.modulo === 'dev'),
     obras: alertas.filter((a) => a.modulo === 'obras'),
     inspect: alertas.filter((a) => a.modulo === 'inspect'),
   };
@@ -86,10 +86,6 @@ export function rotaParaAlerta(a: Alerta): string {
     case 'inspect_monitoring_tasks':
     case 'inspect_cleaning_tasks':
       return '/inspect';
-    case 'dev_issues':
-    case 'dev_projectos':
-    case 'dev_adrs':
-      return a.referencia_id ? `/dev/projecto/${a.referencia_id}` : '/dev';
     default:
       return '/dashboard';
   }

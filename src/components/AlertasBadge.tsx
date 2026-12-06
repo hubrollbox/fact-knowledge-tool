@@ -10,10 +10,9 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useAlertas, useMarcarLido, rotaParaAlerta, type Alerta, type AlertaModulo } from '@/hooks/useAlertas';
 import { cn } from '@/lib/utils';
 
-const MODULO_LABEL: Record<AlertaModulo, string> = {
+const MODULO_LABEL: Record<Exclude<AlertaModulo, 'dev'>, string> = {
   juridico: 'Jurídico',
   canil: 'Canil',
-  dev: 'Dev',
   obras: 'Obras',
   inspect: 'Inspect',
 };
@@ -51,7 +50,7 @@ export function AlertasBadge() {
               Sem alertas pendentes.
             </div>
           ) : (
-            (Object.keys(grupos) as AlertaModulo[]).map((mod) => {
+            (Object.keys(grupos) as Exclude<AlertaModulo, 'dev'>[]).map((mod) => {
               const items = grupos[mod];
               if (items.length === 0) return null;
               return (
