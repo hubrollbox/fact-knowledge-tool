@@ -273,7 +273,7 @@ BEGIN
   FOR p IN
     SELECT schemaname, tablename, policyname, permissive, roles, cmd, qual, with_check
     FROM pg_policies
-    WHERE schemaname = 'public'
+    WHERE schemaname IN ('public', 'storage')
       AND (
         (
           (
