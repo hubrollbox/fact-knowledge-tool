@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(18);
+SELECT plan(21);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.fkt_global_admin_audit'::regclass),
@@ -130,6 +130,21 @@ SELECT ok(
   pg_get_functiondef('private.inspect_assign_audit_role(uuid,uuid,text,timestamptz,timestamptz,text)'::regprocedure)
     LIKE '%WHEN wm.role = ''admin'' THEN ''viewer''%',
   'Um membro com papel legado admin não pode receber atribuição Inspect como Editor'
+);
+
+SELECT ok(
+  position('''admin''' in pg_get_functiondef('private.validar_responsavel_obras_acao()'::regprocedure)) = 0,
+  'A validação de responsáveis das acções Works não aceita o papel Core legado admin'
+);
+
+SELECT ok(
+  position('''admin''' in pg_get_functiondef('private.notificar_comentario_obras_acao()'::regprocedure)) = 0,
+  'As notificações Works não reconhecem o papel Core legado admin'
+);
+
+SELECT ok(
+  position('''admin''' in pg_get_functiondef('public.create_obras_acao_anexo(uuid,uuid,uuid,text,text,text,bigint,uuid)'::regprocedure)) = 0,
+  'O RPC de anexos Works não reconhece o papel Core legado admin'
 );
 
 SELECT ok(
