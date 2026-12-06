@@ -633,42 +633,13 @@ Deno.serve(async (req: Request) => {
     }
 
 
-    // Measurements and reported execution require a contract-approved budget
-    // and explicit professional profiles. Never manufacture either prerequisite.
+    // Measurements and reported execution require a contract-approved budget.
+    // Core workspace roles and explicit approver assignment govern the workflow.
     if (!approvedDemoBudgetId || !approvedDemoBudgetVersionId) {
       counts.measurement = { status: "skipped", reason: "Sem versão contratual aprovada no cenário Demo." };
       counts.execution = { status: "skipped", reason: "Sem versão contratual aprovada no cenário Demo." };
     } else {
-      const { data: existingProfiles, error: existingProfilesError } = await ownerActor.from("obras_perfis_profissionais")
-        .select("user_id,perfil").eq("workspace_id", workspaceId).eq("obra_id", primaryObra.id)
-        .in("user_id", [owner.id, managerAccount.id]);
-      if (existingProfilesError) throw existingProfilesError;
-      const ownerProfile = (existingProfiles ?? []).find((row) => row.user_id === owner.id);
-      const adminProfile = (existingProfiles ?? []).find((row) => row.user_id === managerAccount.id);
-      let profilesReady = true;
-      if (ownerProfile && ownerProfile.perfil !== "empreiteiro") profilesReady = false;
-      if (adminProfile && adminProfile.perfil !== "fiscal") profilesReady = false;
-      if (profilesReady && !ownerProfile) {
-        await insertNatural(ownerActor, "obras_perfis_profissionais", {
-          workspace_id: workspaceId, obra_id: primaryObra.id, user_id: owner.id,
-        }, {
-          workspace_id: workspaceId, obra_id: primaryObra.id, user_id: owner.id,
-          perfil: "empreiteiro", assigned_by: owner.id,
-        }, ["perfil"]);
-      }
-      if (profilesReady && !adminProfile) {
-        await insertNatural(ownerActor, "obras_perfis_profissionais", {
-          workspace_id: workspaceId, obra_id: primaryObra.id, user_id: managerAccount.id,
-        }, {
-          workspace_id: workspaceId, obra_id: primaryObra.id, user_id: managerAccount.id,
-          perfil: "fiscal", assigned_by: owner.id,
-        }, ["perfil"]);
-      }
-      if (!profilesReady) {
-        counts.measurement = { status: "skipped", reason: "Os perfis profissionais existentes diferem de Empreiteiro/Fiscal; não foram substituídos." };
-        counts.execution = { status: "skipped", reason: "Os perfis profissionais existentes diferem de Empreiteiro/Fiscal; não foram substituídos." };
-      } else {
-        const { data: contractLine, error: contractLineError } = await ownerActor.from("obras_orcamento_linhas")
+      const { data: contractLine, error: contractLineError } = await ownerActor.from("obras_orcamento_linhas")
           .select("id,descricao,unidade,tipo_linha,quantidade,preco_unitario").eq("orcamento_versao_id", approvedDemoBudgetVersionId)
           .eq("tipo_linha", "quantidade").order("ordem", { ascending: true }).limit(1).maybeSingle();
         if (contractLineError) throw contractLineError;
@@ -795,7 +766,6 @@ Deno.serve(async (req: Request) => {
           throw new Error("A execução Demo está num estado inesperado e não foi alterada.");
         }
         counts.execution = { status: "confirmada", added: executionAdded ? 1 : 0 };
-      }
     }
 
     // Publish a reusable visit form through the same RPC as the UI, then create
