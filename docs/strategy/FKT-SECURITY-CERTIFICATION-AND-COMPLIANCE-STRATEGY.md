@@ -146,7 +146,7 @@ Uma versão só deve ser apresentada publicamente como actual quando corresponde
 
 Não inventar versões, datas de lançamento ou estados de validação. Se ainda não existir uma versão formalmente atribuída, indicar **«Versão ainda não formalizada»**.
 
-## 9. Decisões em aberto
+## 10. Decisões em aberto
 
 - Entidade jurídica e âmbito exacto que procurará certificação.
 - Responsáveis internos por segurança, privacidade e conformidade.
