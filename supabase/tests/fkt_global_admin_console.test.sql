@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(10);
+SELECT plan(11);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.fkt_global_admin_audit'::regclass),
@@ -62,6 +62,16 @@ SELECT ok(
       AND indexdef ILIKE '%UNIQUE%'
   ),
   'A base de dados impede a existência de mais de um Administrador Global'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_trigger
+    WHERE tgrelid = 'public.fkt_global_admins'::regclass
+      AND tgname = 'protect_fkt_global_admin_singleton'
+      AND NOT tgisinternal
+  ),
+  'O Administrador Global provisionado não pode ser removido nem ter a identidade alterada'
 );
 
 SELECT ok(
