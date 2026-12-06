@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(11);
+SELECT plan(12);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.fkt_global_admin_audit'::regclass),
@@ -72,6 +72,20 @@ SELECT ok(
       AND NOT tgisinternal
   ),
   'O Administrador Global provisionado não pode ser removido nem ter a identidade alterada'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public.workspace_members'::regclass
+      AND conname = 'workspace_members_role_check'
+      AND NOT convalidated
+      AND pg_get_constraintdef(oid) LIKE '%owner%'
+      AND pg_get_constraintdef(oid) LIKE '%editor%'
+      AND pg_get_constraintdef(oid) LIKE '%viewer%'
+      AND pg_get_constraintdef(oid) NOT LIKE '%admin%'
+  ),
+  'Novas memberships só aceitam Owner interno, Editor ou Viewer; dados admin antigos aguardam reconciliação'
 );
 
 SELECT ok(
