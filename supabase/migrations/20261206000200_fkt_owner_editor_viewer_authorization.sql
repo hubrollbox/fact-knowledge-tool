@@ -1,4 +1,25 @@
 -- Align active module authorization with the approved FKT Core model.
+-- Resolve Owner from workspace ownership, never from a membership role.
+-- Legacy admin and forged Owner membership rows resolve to no Core access.
+CREATE OR REPLACE FUNCTION private.workspace_role_for_current_user(_ws uuid)
+RETURNS text
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $
+  SELECT CASE
+    WHEN EXISTS (
+      SELECT 1 FROM public.workspaces w
+      WHERE w.id = _ws AND w.user_id = (SELECT auth.uid())
+    ) THEN 'owner'
+    ELSE (
+      SELECT CASE WHEN wm.role IN ('editor', 'viewer') THEN wm.role ELSE NULL END
+      FROM public.workspace_members wm
+      WHERE wm.workspace_id = _ws AND wm.user_id = (SELECT auth.uid())
+      LIMIT 1
+    )
+  END;
+$;
+
 -- Owner is derived from workspaces.user_id; memberships are Editor or Viewer.
 -- Legacy 'admin' rows are retained for manual reconciliation but grant no access.
 
