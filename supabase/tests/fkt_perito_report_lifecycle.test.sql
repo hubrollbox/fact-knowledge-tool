@@ -74,6 +74,10 @@ SELECT lives_ok(
  $$SELECT public.fkt_global_admin_activate_perito('b6700000-0000-4000-8000-000000000001','fixture')$$,
  'Global Admin activates Perito for test workspace'
 );
+-- The Global Admin is not the workspace Owner. Operational Perito work uses
+-- the separate subscriber session.
+SELECT set_config('request.jwt.claim.sub','a6700000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims','{"sub":"a6700000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 SELECT set_config('request.jwt.claim.sub','a6700000-0000-4000-8000-000000000003',true);
 SELECT set_config('request.jwt.claims','{"sub":"a6700000-0000-4000-8000-000000000003","role":"authenticated"}',true);
 SELECT lives_ok(
