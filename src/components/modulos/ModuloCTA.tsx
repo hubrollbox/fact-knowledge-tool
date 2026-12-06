@@ -1,10 +1,8 @@
 import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
-import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { Modulo } from '@/types/modulos';
 import { toast } from '@/hooks/use-toast';
 
@@ -17,7 +15,6 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
   const { activeModules, moduloSlug, setModulo, isChanging, isLoading } = useModuloActivo();
-  const { role } = useWorkspaceRole();
 
   if (loading || isLoading) {
     return (
@@ -59,8 +56,6 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
     return <Button size={size} variant="outline" disabled>Acesso ainda não aberto</Button>;
   }
 
-  const canEdit = role === 'owner' || role === 'admin' || role === 'editor';
-
   if (moduloSlug === modulo.slug) {
     return (
       <Button size={size} onClick={() => navigate(moduleHome)}>
@@ -70,7 +65,7 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
   }
 
   const handleSelect = async () => {
-    if (!canEdit || isChanging) return;
+    if (isChanging) return;
     try {
       await setModulo(modulo.slug);
       toast({ title: 'Módulo seleccionado', description: `${modulo.nome} é agora o módulo activo neste workspace.` });
@@ -79,19 +74,6 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
       // The mutation displays the database error state through its error handler.
     }
   };
-
-  if (!canEdit) {
-    return (
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <span>
-            <Button size={size} disabled>Seleccionar módulo</Button>
-          </span>
-        </TooltipTrigger>
-        <TooltipContent>Apenas owner, admin ou editor podem trocar o módulo activo.</TooltipContent>
-      </Tooltip>
-    );
-  }
 
   return (
     <Button size={size} onClick={handleSelect} disabled={isChanging}>
