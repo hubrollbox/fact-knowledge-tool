@@ -313,7 +313,7 @@ RESET ROLE;
 
 SELECT ok(
  (SELECT status='published' AND length(content_hash)=64 AND snapshot<>'{}'::jsonb
-         AND published_by='a9100000-0000-4000-8000-000000000002'::uuid
+         AND published_by='a9100000-0000-4000-8000-000000000001'::uuid
   FROM public.inspect_audit_template_versions
   WHERE id=current_setting('test.audit_version_a')::uuid),
  'Publicação guarda snapshot, hash SHA-256 e actor'
