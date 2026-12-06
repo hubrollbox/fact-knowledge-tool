@@ -130,7 +130,7 @@ Não duplicar identidade, membros, permissões, tarefas, armazenamento ou audito
 - Storage privado, com políticas que validem o workspace e a ligação do ficheiro ao registo autorizado.
 - Registar autoria, timestamps e proveniência no servidor.
 - Preservar versões de fontes normativas, avaliações e exportações relevantes.
-- Testes negativos entre workspaces e por perfil: owner, admin, editor e viewer, ajustados aos papéis reais do Core.
+- Testes negativos entre workspaces e por perfil: owner, editor e viewer, ajustados aos papéis reais do Core.
 - Não abrir activação a utilizadores finais antes de testes, revisão e validação funcional; activação apenas pelo Administrador Global, segundo o modelo do FKT.
 
 ## 7. Integração modular
