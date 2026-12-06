@@ -201,7 +201,7 @@ As chaves estrangeiras e constraints devem impedir associações entre clientes,
 
 | Perfil | Dados da organização consultora | Cliente atribuído | Outros clientes | Gestão de modelos |
 |---|---|---|---|---|
-| Owner/Admin da consultora | Gestão conforme papel | Gestão conforme papel | Gestão conforme papel | Conforme papel |
+| Owner da consultora | Gestão conforme papel | Gestão conforme papel | Gestão conforme papel | Conforme papel |
 | Auditor/Editor | Acesso de trabalho delimitado | Acesso conforme atribuição | Só se atribuído | Conforme permissão |
 | Viewer interno | Leitura permitida | Leitura permitida se atribuída | Não | Não |
 | Utilizador externo do cliente | Sem acesso geral | Só recursos concedidos | Não | Não |
@@ -369,7 +369,7 @@ O modelo lógico e físico foram revistos para distinguir plano/versão, configu
 
 ## 17. Papéis Core aprovados para o catálogo de auditorias — 01/12/2026
 
-- `owner/admin`: únicos gestores de templates e versões; gestão editorial completa sujeita a membership Core efectiva e organização Inspect `active`; não depende de membership Inspect por estabelecimento.
+- `owner`: únicos gestores de templates e versões; gestão editorial completa sujeita a membership Core efectiva e organização Inspect `active`; não depende de membership Inspect por estabelecimento.
 - `editor`: execução apenas de auditorias com atribuição activa; sem gestão de modelos.
 - `viewer`: apenas leitura dentro do âmbito autorizado; sem execução ou escrita.
 - As atribuições operacionais não dão acesso ao catálogo de modelos; a gestão de modelos não dá acesso automático a conteúdo privado das auditorias.
