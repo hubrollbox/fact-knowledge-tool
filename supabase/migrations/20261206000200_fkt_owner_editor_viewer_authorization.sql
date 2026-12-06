@@ -322,3 +322,201 @@ BEGIN
   RETURN p_foto_id;
 END;
 $$;
+
+-- Inspect portfolio updates are Owner-only; Editors retain only the fields
+-- and operations granted through the module's explicit write policies.
+DROP POLICY IF EXISTS inspect_organisations_update ON public.inspect_organisations;
+CREATE POLICY inspect_organisations_update
+  ON public.inspect_organisations
+  FOR UPDATE TO authenticated
+  USING (private.workspace_role_for_current_user(workspace_id) = 'owner')
+  WITH CHECK (private.workspace_role_for_current_user(workspace_id) = 'owner');
+
+-- Audit assignment management is an Owner capability. Editors can execute
+-- audits only when separately assigned; Viewers can receive observer access.
+CREATE OR REPLACE FUNCTION private.inspect_is_audit_workspace_member(_audit_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT (SELECT auth.uid()) IS NOT NULL
+    AND EXISTS (
+      SELECT 1
+      FROM public.inspect_audits a
+      JOIN public.inspect_organisations io ON io.id = a.inspect_organisation_id
+      WHERE a.id = _audit_id
+        AND private.workspace_can_read(io.workspace_id)
+    );
+$function$;
+
+CREATE OR REPLACE FUNCTION private.inspect_is_audit_workspace_manager(_audit_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT (SELECT auth.uid()) IS NOT NULL
+    AND EXISTS (
+      SELECT 1
+      FROM public.inspect_audits a
+      JOIN public.inspect_organisations io ON io.id = a.inspect_organisation_id
+      WHERE a.id = _audit_id
+        AND private.workspace_role_for_current_user(io.workspace_id) = 'owner'
+    );
+$function$;
+
+CREATE OR REPLACE FUNCTION private.inspect_has_active_audit_assignment(
+  _audit_id uuid,
+  _roles text[] DEFAULT NULL
+)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT (SELECT auth.uid()) IS NOT NULL
+    AND private.inspect_is_audit_workspace_member(_audit_id)
+    AND EXISTS (
+      SELECT 1
+      FROM public.inspect_audit_assignments aa
+      JOIN public.inspect_audits a ON a.id = aa.audit_id
+      JOIN public.inspect_organisations io ON io.id = a.inspect_organisation_id
+      JOIN public.inspect_establishments e
+        ON e.id = a.establishment_id
+       AND e.inspect_organisation_id = a.inspect_organisation_id
+      WHERE aa.audit_id = _audit_id
+        AND aa.user_id = (SELECT auth.uid())
+        AND aa.status = 'active'
+        AND aa.valid_from <= now()
+        AND (aa.valid_until IS NULL OR aa.valid_until > now())
+        AND io.status = 'active'
+        AND e.status = 'active'
+        AND (
+          aa.assignment_role = 'observer'
+          OR private.workspace_role_for_current_user(io.workspace_id) IN ('owner', 'editor')
+        )
+        AND (_roles IS NULL OR aa.assignment_role = ANY(_roles))
+    );
+$function$;
+
+REVOKE ALL ON FUNCTION private.inspect_is_audit_workspace_member(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION private.inspect_is_audit_workspace_manager(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION private.inspect_has_active_audit_assignment(uuid, text[]) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.inspect_is_audit_workspace_member(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION private.inspect_is_audit_workspace_manager(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION private.inspect_has_active_audit_assignment(uuid, text[]) TO authenticated;
+
+-- An assignment can never grant a role to a legacy Core admin membership.
+-- Observer is available to any valid workspace member; auditor/reviewer only
+-- to Owner or Editor. Actor authority remains enforced by the assignment RPC.
+CREATE OR REPLACE FUNCTION private.inspect_validate_audit_assignment_core_role()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  _workspace_id uuid;
+  _target_core_role text;
+BEGIN
+  SELECT io.workspace_id
+    INTO _workspace_id
+  FROM public.inspect_audits a
+  JOIN public.inspect_organisations io ON io.id = a.inspect_organisation_id
+  WHERE a.id = NEW.audit_id
+    AND io.id = NEW.inspect_organisation_id;
+
+  IF _workspace_id IS NULL THEN
+    RAISE EXCEPTION 'Auditoria sem workspace válido' USING ERRCODE = '42501';
+  END IF;
+
+  SELECT CASE WHEN w.user_id = NEW.user_id THEN 'owner' ELSE wm.role END
+    INTO _target_core_role
+  FROM public.workspaces w
+  LEFT JOIN public.workspace_members wm
+    ON wm.workspace_id = w.id AND wm.user_id = NEW.user_id
+  WHERE w.id = _workspace_id
+    AND (w.user_id = NEW.user_id OR wm.user_id = NEW.user_id);
+
+  IF _target_core_role IS NULL
+    OR _target_core_role NOT IN ('owner', 'editor', 'viewer') THEN
+    RAISE EXCEPTION 'O destinatário não tem um papel Core válido neste workspace'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF NEW.assignment_role IN ('auditor', 'reviewer')
+    AND _target_core_role NOT IN ('owner', 'editor') THEN
+    RAISE EXCEPTION 'Apenas Owner ou Editor podem receber atribuição de auditor ou revisor'
+      USING ERRCODE = '42501';
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.inspect_validate_audit_assignment_core_role()
+  FROM PUBLIC, anon, authenticated;
+DROP TRIGGER IF EXISTS inspect_audit_assignments_validate_core_role
+  ON public.inspect_audit_assignments;
+CREATE TRIGGER inspect_audit_assignments_validate_core_role
+  BEFORE INSERT OR UPDATE OF user_id, assignment_role
+  ON public.inspect_audit_assignments
+  FOR EACH ROW
+  EXECUTE FUNCTION private.inspect_validate_audit_assignment_core_role();
+
+-- Time-zone configuration remains available to the workspace Owner or the
+-- active Inspect manager, never to a legacy Core admin membership.
+CREATE OR REPLACE FUNCTION private.inspect_validate_establishment_timezone()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_workspace_id uuid;
+BEGIN
+  IF TG_OP = 'INSERT' AND NEW.time_zone IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  IF auth.uid() IS NOT NULL THEN
+    SELECT io.workspace_id
+      INTO v_workspace_id
+    FROM public.inspect_organisations io
+    WHERE io.id = NEW.inspect_organisation_id;
+
+    IF v_workspace_id IS NULL
+       OR (
+         private.workspace_role_for_current_user(v_workspace_id) <> 'owner'
+         AND NOT private.inspect_has_active_establishment_role(
+           NEW.inspect_organisation_id,
+           NEW.id,
+           ARRAY['manager']::text[]
+         )
+       ) THEN
+      RAISE EXCEPTION 'Só o Owner do workspace ou o gerente Inspect pode definir o fuso horário'
+        USING ERRCODE = '42501';
+    END IF;
+  END IF;
+
+  IF NEW.time_zone IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  IF length(btrim(NEW.time_zone)) = 0
+     OR NOT EXISTS (
+       SELECT 1
+       FROM pg_catalog.pg_timezone_names z
+       WHERE z.name = NEW.time_zone
+     ) THEN
+    RAISE EXCEPTION 'Indique um fuso horário IANA válido (por exemplo Europe/Lisbon)'
+      USING ERRCODE = '22023';
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
