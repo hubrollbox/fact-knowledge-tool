@@ -1,4 +1,4 @@
--- FKT Inspect: audit-template owner/admin authorization, lifecycle and tenant integrity.
+-- FKT Inspect: audit-template Owner-only authorization, lifecycle and tenant integrity.
 -- Run with: supabase test db --local. All fixtures are rolled back.
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
