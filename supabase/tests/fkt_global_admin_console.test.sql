@@ -104,17 +104,6 @@ SELECT ok(
   'O papel legado admin é convertido em viewer pelo resolvedor Core'
 );
 
-SELECT diag(COALESCE((
-  SELECT string_agg(
-    format('%I.%I USING=%s WITH_CHECK=%s', tablename, policyname, coalesce(qual,'<null>'), coalesce(with_check,'<null>')),
-    E'\\n'
-  )
-  FROM pg_policies
-  WHERE schemaname = 'public'
-    AND (position('''admin''' in coalesce(qual, '')) > 0
-      OR position('''admin''' in coalesce(with_check, '')) > 0)
-), 'Nenhuma policy pública contém o literal admin'));
-
 SELECT ok(
   NOT EXISTS (
     SELECT 1 FROM pg_policies
