@@ -135,6 +135,17 @@ AS $function$
 DECLARE
   _owner_id uuid;
 BEGIN
+  IF TG_OP = 'DELETE' THEN
+    SELECT w.user_id INTO _owner_id
+    FROM public.workspaces w
+    WHERE w.id = OLD.workspace_id;
+
+    IF OLD.role = 'owner' AND OLD.user_id IS NOT DISTINCT FROM _owner_id THEN
+      RAISE EXCEPTION 'A membership Owner só pode terminar com a transferência ou eliminação do workspace';
+    END IF;
+    RETURN OLD;
+  END IF;
+
   SELECT w.user_id INTO _owner_id
   FROM public.workspaces w
   WHERE w.id = NEW.workspace_id;
@@ -159,7 +170,7 @@ REVOKE ALL ON FUNCTION private.enforce_workspace_member_role_model() FROM PUBLIC
 
 DROP TRIGGER IF EXISTS enforce_workspace_member_role_model ON public.workspace_members;
 CREATE TRIGGER enforce_workspace_member_role_model
-BEFORE INSERT OR UPDATE OF workspace_id, user_id, role ON public.workspace_members
+BEFORE INSERT OR UPDATE OF workspace_id, user_id, role OR DELETE ON public.workspace_members
 FOR EACH ROW
 EXECUTE FUNCTION private.enforce_workspace_member_role_model();
 
