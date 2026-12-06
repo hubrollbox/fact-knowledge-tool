@@ -241,7 +241,7 @@ export default function GlobalAdminConsole() {
           <Card>
             <CardHeader><CardTitle>Contas de demonstração FKT</CardTitle></CardHeader>
             <CardContent className="space-y-3">
-              {demoProvisioning && <p className="text-sm text-muted-foreground">A preparar automaticamente as quatro contas Demo…</p>}
+              {demoProvisioning && <p className="text-sm text-muted-foreground">A preparar automaticamente as três contas Demo…</p>}
               {demoProvisionError && <p role="alert" className="text-sm text-destructive">{demoProvisionError}</p>}
               {demoCredentials && (
                 <>
