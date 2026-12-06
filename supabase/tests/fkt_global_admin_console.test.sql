@@ -209,7 +209,7 @@ SELECT ok(
 SELECT ok(
   NOT EXISTS (
     SELECT 1 FROM pg_policies
-    WHERE schemaname = 'public'
+    WHERE schemaname IN ('public', 'storage')
       AND (
         (
           (
