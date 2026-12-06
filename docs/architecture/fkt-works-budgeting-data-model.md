@@ -9,7 +9,7 @@ Esta decisão prevalece sobre referências históricas a perfis profissionais po
 - Em ambos os casos, o subscritor é o **Owner/Proprietário do workspace** e mantém os mesmos poderes Core de Owner.
 - O plano é escolhido no onboarding e associado à subscrição do workspace. Não se atribui um perfil Empreiteiro/Fiscal por obra ou por membro.
 - As capacidades diferenciadas entre Solo e Pro devem ser verificadas por entitlement de subscrição no servidor/RLS/RPC; nunca por workspace_members.role, por um perfil profissional editável na obra ou por uma etiqueta apresentada no frontend.
-- A decomposição de custos internos é uma capacidade comercial a disponibilizar segundo o plano contratado. A regra de entitlement Solo/Pro tem de ser implementada e testada antes de remover o modelo legado obras_perfis_profissionais ou alterar as RPCs/RLS que ainda o consultam.
+- Não está definida uma diferença funcional entre Solo e Pro relativa à decomposição de custos internos. Não associar esta capacidade a qualquer plano sem decisão comercial explícita. A migração das RPCs/RLS que ainda consultam `obras_perfis_profissionais` deve ser tratada como uma questão de autorização técnica independente, preservando a confidencialidade dos dados e sem presumir um entitlement comercial.
 - Editor e Viewer continuam a ser membros convidados pelo Owner; não se tornam Owner por escolherem um plano ou uma modalidade profissional.
 - A aprovação de orçamentos continua a ser uma atribuição funcional explícita por obra, sem transformar Fiscal/Empreiteiro em papéis Core.
 
