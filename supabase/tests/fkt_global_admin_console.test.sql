@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(27);
+SELECT plan(28);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.fkt_global_admin_audit'::regclass),
@@ -142,6 +142,13 @@ SELECT ok(
   pg_get_functiondef('private.enforce_workspace_member_role_model()'::regprocedure)
     LIKE '%O Administrador Global não pode ser membro de um workspace de cliente%',
   'O Administrador Global não pode receber memberships de workspaces de clientes'
+);
+
+SELECT ok(
+  to_regclass('private.fkt_workspace_membership_reconciliation_audit') IS NOT NULL
+  AND NOT has_table_privilege('authenticated','private.fkt_workspace_membership_reconciliation_audit','SELECT')
+  AND NOT has_table_privilege('anon','private.fkt_workspace_membership_reconciliation_audit','SELECT'),
+  'O histórico das memberships removidas é preservado numa tabela privada DBA-only'
 );
 
 SELECT ok(
