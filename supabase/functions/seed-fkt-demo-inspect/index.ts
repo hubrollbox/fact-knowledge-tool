@@ -186,7 +186,7 @@ Deno.serve(async (req: Request) => {
       const { data: member, error } = await admin.from("workspace_members")
         .select("user_id,role").eq("workspace_id", workspaceId).eq("user_id", account.id).maybeSingle();
       if (error) throw error;
-      if (!member || member.role !== account.role) {
+      if (!member || member.role !== (account.role === "admin" ? "editor" : account.role)) {
         throw new Error(`O papel Core da conta ${account.email} não corresponde ao workspace Demo.`);
       }
     }
