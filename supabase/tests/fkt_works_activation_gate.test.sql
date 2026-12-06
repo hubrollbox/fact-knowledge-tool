@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(10);
+SELECT plan(12);
 
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
 VALUES
@@ -77,14 +77,37 @@ SELECT throws_ok(
 
 RESET ROLE;
 
--- Simulate the row created by the privileged Global Admin activation path.
-INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_by)
-VALUES ('d7400000-0000-4000-8000-000000000001','obras',true,'c7400000-0000-4000-8000-000000000001');
+-- Prove that the existing audited Global Admin path still activates Works.
+RESET ROLE;
+INSERT INTO public.fkt_global_admins (user_id,created_by,note)
+VALUES ('c7400000-0000-4000-8000-000000000002',
+        'c7400000-0000-4000-8000-000000000002','Works activation gate test');
 
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','c7400000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claim.sub','c7400000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims','{"sub":"c7400000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 SELECT lives_ok(
-  $$SELECT public.select_workspace_module('d7400000-0000-4000-8000-000000000001','obras')$$,
+  $SELECT public.fkt_global_admin_activate_module(
+    'd7400000-0000-4000-8000-000000000001','obras','activação de teste'
+  )$,
+  'Global Admin can activate Works through the audited RPC'
+);
+SELECT is(
+  (SELECT count(*)::integer FROM public.fkt_global_admin_module_audit
+   WHERE workspace_id='d7400000-0000-4000-8000-000000000001'
+     AND module_slug='obras'
+     AND actor_user_id='c7400000-0000-4000-8000-000000000002'
+     AND action='activated'),
+  1,
+  'Global Admin activation records the actor in the audit log'
+);
+
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c7400000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims','{"sub":"c7400000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+SELECT lives_ok(
+  $SELECT public.select_workspace_module('d7400000-0000-4000-8000-000000000001','obras')$,
   'Workspace owner can select Works after privileged activation'
 );
 SELECT is(
