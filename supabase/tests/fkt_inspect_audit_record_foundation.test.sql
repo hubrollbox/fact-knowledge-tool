@@ -1455,7 +1455,7 @@ SELECT is(
 SELECT is(
  (SELECT count(*)::integer
   FROM public.inspect_get_audit_submission_metadata(current_setting('test.audit_a')::uuid)),
- 1,'Admin sem atribuição consulta apenas os metadados da submissão'
+ 1,'Editor sem atribuição consulta apenas os metadados da submissão'
 );
 RESET ROLE;
 
