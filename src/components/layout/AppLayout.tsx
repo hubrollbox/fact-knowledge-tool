@@ -209,7 +209,6 @@ export function AppLayout({ children }: AppLayoutProps) {
       'flex h-dvh overflow-hidden bg-background',
       moduloSlug === 'obras' && 'fkt-works-theme',
       moduloSlug === 'canil' && 'fkt-vet-theme',
-      moduloSlug === 'dev' && 'fkt-dev-theme',
       location.pathname.startsWith('/juridico') && 'fkt-lex-theme',
       location.pathname.startsWith('/inspect') && 'fkt-inspect-theme',
       location.pathname.startsWith('/perito') && 'fkt-perito-theme'
