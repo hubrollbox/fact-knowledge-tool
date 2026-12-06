@@ -21,11 +21,6 @@ ON CONFLICT (workspace_id,user_id) DO NOTHING;
 INSERT INTO public.obras (id,workspace_id,nome)
 VALUES ('c1500000-0000-4000-8000-000000000001','b1500000-0000-4000-8000-000000000001','Obra reconciliação');
 
-INSERT INTO public.obras_perfis_profissionais (workspace_id,obra_id,user_id,perfil,assigned_by)
-VALUES
- ('b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','a1500000-0000-4000-8000-000000000001','empreiteiro','a1500000-0000-4000-8000-000000000001'),
- ('b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','a1500000-0000-4000-8000-000000000002','fiscal','a1500000-0000-4000-8000-000000000001');
-
 INSERT INTO public.obras_orcamento_aprovadores (workspace_id,obra_id,user_id,assigned_by)
 VALUES ('b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','a1500000-0000-4000-8000-000000000002','a1500000-0000-4000-8000-000000000001');
 
@@ -97,7 +92,7 @@ SELECT lives_ok(
    'a5500000-0000-4000-8000-000000000001','a7500000-0000-4000-8000-000000000001',
    3,'Sobreposição verificada no local','d3500000-0000-4000-8000-000000000001',NULL
  )::text,true) $$,
- 'Contractor can propose a reconciliation for approved and confirmed lines'
+ 'Workspace writer can propose a reconciliation for approved and confirmed lines'
 );
 SELECT lives_ok(
  $$ SELECT public.works_submit_measurement_execution_reconciliation(
@@ -204,7 +199,7 @@ SELECT lives_ok(
    'a5500000-0000-4000-8000-000000000002','a7500000-0000-4000-8000-000000000002',
    'As quantidades correspondem a períodos físicos distintos, sem sobreposição','d3500000-0000-4000-8000-000000000001'
  )::text,true) $$,
- 'Contractor can explicitly declare that a source pair has no overlap'
+ 'Workspace writer can explicitly declare that a source pair has no overlap'
 );
 SELECT lives_ok(
  $$ SELECT public.works_submit_measurement_execution_reconciliation(
@@ -222,7 +217,7 @@ SELECT lives_ok(
    'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
    current_setting('test.no_overlap')::uuid,'aprovada','Ausência de sobreposição confirmada'
  ) $$,
- 'Fiscal can approve an explicit no-overlap declaration'
+ 'Designated workspace approver can approve an explicit no-overlap declaration'
 );
 SELECT is(
  (SELECT tipo_registo FROM public.obras_medicao_execucao_reconciliacoes WHERE id=current_setting('test.no_overlap')::uuid),
@@ -272,7 +267,7 @@ SELECT lives_ok(
    'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
    current_setting('test.adjustment')::uuid,'aprovada','Ajuste aceite'
  ) $$,
- 'Fiscal can approve the correction as a separate immutable record'
+ 'Designated workspace approver can approve the correction as a separate immutable record'
 );
 SELECT is(
  (SELECT quantidade_delta FROM public.obras_medicao_execucao_reconciliacoes
