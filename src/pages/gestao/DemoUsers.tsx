@@ -117,7 +117,7 @@ export default function DemoUsers() {
             <div className="grid gap-2 text-sm sm:grid-cols-2">
               {[
                 ["demo.owner@fkt.test", "Owner"],
-                ["demo.admin@fkt.test", "Admin"],
+                ["demo.admin@fkt.test", "Editor / Manager Inspect"],
                 ["demo.editor@fkt.test", "Editor"],
                 ["demo.viewer@fkt.test", "Viewer"],
               ].map(([email, role]) => (
