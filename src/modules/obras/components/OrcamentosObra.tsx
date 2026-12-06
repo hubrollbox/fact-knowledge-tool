@@ -250,10 +250,13 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
     queryKey: ['works-budget-approver-members', workspaceId],
     enabled: !!workspaceId && canWrite,
     queryFn: async () => {
-      const { data, error } = await db.from('workspace_members')
-        .select('user_id,role').eq('workspace_id', workspaceId).in('role', ['owner', 'editor']).order('role');
-      if (error) throw error;
-      return data ?? [];
+      const { data: workspaceOwner, error: ownerError } = await db.from('workspaces')
+        .select('user_id').eq('id', workspaceId).single();
+      if (ownerError) throw ownerError;
+      const { data: editors, error: editorsError } = await db.from('workspace_members')
+        .select('user_id,role').eq('workspace_id', workspaceId).eq('role', 'editor').order('user_id');
+      if (editorsError) throw editorsError;
+      return [{ user_id: workspaceOwner.user_id, role: 'owner' }, ...(editors ?? [])];
     },
   });
 
@@ -270,10 +273,13 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
     queryKey: ['works-professional-profile-members', workspaceId],
     enabled: !!workspaceId && canWrite,
     queryFn: async () => {
-      const { data, error } = await db.from('workspace_members')
-        .select('user_id,role').eq('workspace_id', workspaceId).order('role');
-      if (error) throw error;
-      return data ?? [];
+      const { data: workspaceOwner, error: ownerError } = await db.from('workspaces')
+        .select('user_id').eq('id', workspaceId).single();
+      if (ownerError) throw ownerError;
+      const { data: editors, error: editorsError } = await db.from('workspace_members')
+        .select('user_id,role').eq('workspace_id', workspaceId).eq('role', 'editor').order('user_id');
+      if (editorsError) throw editorsError;
+      return [{ user_id: workspaceOwner.user_id, role: 'owner' }, ...(editors ?? [])];
     },
   });
   const professionalProfilesQuery = useQuery({
