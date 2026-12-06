@@ -6,7 +6,7 @@
 
 ## 1. Problema a resolver
 
-O FKT Core tem um workspace principal por utilizador proprietário, reforçado pelo índice único `workspaces_user_id_unique`. Os membros actuais pertencem a um workspace e recebem permissões gerais nesse espaço (`owner`, `admin`, `editor`, `viewer`).
+O FKT Core tem um workspace principal por utilizador proprietário, reforçado pelo índice único `workspaces_user_id_unique`. Os membros actuais pertencem a um workspace e recebem permissões gerais nesse espaço (`owner`, `editor`, `viewer`).
 
 Este mecanismo é adequado à colaboração interna de uma organização. Não é adequado para representar clientes de uma consultora: adicionar o restaurante a `workspace_members` permitiria, em princípio, consultar dados do workspace que não pertencem àquele cliente. Também não se deve criar um workspace por restaurante, porque isso contraria a regra actual de um workspace proprietário por utilizador e multiplica a administração.
 
