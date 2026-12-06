@@ -79,7 +79,7 @@ A operação:
 1. Exigir sessão autenticada e motivo global válido.
 2. Bloquear a linha `inspect_audits` com `FOR UPDATE`.
 3. Confirmar que a auditoria está em `submitted` ou `closed`; não alterar o estado da auditoria.
-4. Revalidar que o actor é owner/admin autorizado a emitir submissões e tem acesso ao âmbito da auditoria. Não conceder esse direito a auditor/reviewer apenas por atribuição operacional.
+4. Revalidar que o actor é owner autorizado a emitir submissões e tem acesso ao âmbito da auditoria. Não conceder esse direito a auditor/reviewer apenas por atribuição operacional.
 5. Ler a submissão mais recente e comparar com `expected_previous_submission_id` enviado pelo cliente. Se divergir, abortar com erro de conflito; o cliente deve recarregar e reconciliar, nunca repetir silenciosamente.
 6. Validar que cada item respeita o schema permitido, que os critérios/evidências pertencem à mesma auditoria/versão e que não existem itens duplicados incompatíveis.
 7. Calcular `submission_number = latest + 1` dentro da transacção, mantendo UNIQUE como última barreira.
@@ -101,7 +101,7 @@ A eventual excepção deve ser configurada por auditoria, não como preferência
 
 - `self_review_enabled` boolean NOT NULL DEFAULT false;
 - `self_review_enabled_at`, `self_review_enabled_by` e `self_review_reason` obrigatórios quando activa;
-- activação apenas por Core owner/admin autorizado, antes da primeira transição `draft -> in_progress`;
+- activação apenas por Core owner autorizado, antes da primeira transição `draft -> in_progress`;
 - depois do início da execução, a política fica bloqueada. Não pode ser activada retroactivamente nem alterada para contornar uma aprovação recusada;
 - desactivada por defeito em todas as auditorias existentes.
 
@@ -121,12 +121,12 @@ Na transição `in_review -> approved`:
 - inserir evento append-only `self_review_approved` com actor, atribuição auditor, atribuição reviewer, configuração que autorizou a excepção, motivo, instante e transaction_id, na mesma transacção da aprovação;
 - se qualquer validação ou inserção de evento falhar, a aprovação falha integralmente.
 
-Não basta o utilizador ter papel Core owner/admin. A auto-revisão é uma excepção de segregação de funções, não uma consequência de privilégios de gestão.
+Não basta o utilizador ter papel Core owner. A auto-revisão é uma excepção de segregação de funções, não uma consequência de privilégios de gestão.
 
 ### 4.3. Limites
 
 - A configuração não altera retroactivamente auditorias já iniciadas.
-- Não permitir que um owner/admin aprove sem atribuição reviewer.
+- Não permitir que um owner aprove sem atribuição reviewer.
 - Não permitir que um reviewer sem atribuição activa aprove.
 - Não permitir que uma atribuição expirada/revogada suporte a excepção.
 - A auto-revisão não elimina o registo da excepção nem a identifica como revisão independente nos relatórios.
@@ -166,7 +166,7 @@ A aprovação de #158 exige revisão de cada policy, GRANT e função SECURITY D
 4. Mesmo actor auditor+reviewer com flag false: aprovação recusada.
 5. Mesmo actor com flag true e evento/configuração anteriores ao início: aprovação permitida e evento de auto-revisão obrigatório.
 6. Atribuição reviewer revogada/expirada: aprovação recusada mesmo com flag true.
-7. Owner/admin sem atribuição reviewer: aprovação recusada.
+7. Owner sem atribuição reviewer: aprovação recusada.
 8. Tentativa de alterar flag/actor/data/motivo directamente: recusada.
 9. A transição aprovada e o evento de auto-revisão são atómicos.
 10. Dois actores com claims JWT distintos não conseguem usar a configuração de outra auditoria/organização.
