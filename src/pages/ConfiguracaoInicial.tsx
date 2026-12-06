@@ -44,7 +44,7 @@ export default function ConfiguracaoInicial() {
     try {
       if (workspace) {
         if (!canWrite) {
-          toast({ title: 'Sem permissões', description: 'Peça ao administrador do workspace para alterar o módulo.', variant: 'destructive' });
+          toast({ title: 'Sem permissões', description: 'Apenas o subscritor do módulo pode alterar os módulos activos.', variant: 'destructive' });
           return;
         }
         await setModulo(modulo);
