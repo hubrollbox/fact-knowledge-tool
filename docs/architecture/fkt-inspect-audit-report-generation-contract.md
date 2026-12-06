@@ -71,9 +71,9 @@ A cada pedido de geração/abertura, a autorização e o hash do snapshot são n
 
 ## 4. Autorização
 
-A interface inicial apresenta a cadeia e a acção de relatório a Owner, de acordo com o acesso actual à cadeia de metadados. O backend aceita owner/admin ou utilizador com atribuição activa à auditoria nos papéis auditor, reviewer ou observer.
+A interface inicial apresenta a cadeia e a acção de relatório a Owner, de acordo com o acesso actual à cadeia de metadados. O backend aceita Owner ou utilizador com atribuição activa à auditoria nos papéis auditor, reviewer ou observer.
 
-A autorização é validada na BD/RPC e na Edge Function, nunca apenas na interface. Não existe acesso anónimo nem bucket público. A leitura da tabela de relatórios é limitada a owner/admin e utilizadores com atribuição activa.
+A autorização é validada na BD/RPC e na Edge Function, nunca apenas na interface. Não existe acesso anónimo nem bucket público. A leitura da tabela de relatórios é limitada a Owner e utilizadores com atribuição activa.
 
 ## 5. Versão e apresentação
 
@@ -107,7 +107,7 @@ Uma alteração de estrutura, conteúdo ou paginação que mude o artefacto exig
 1. PR #446 integrada na main; CI, Database Tests e type-check Deno passaram.
 2. Aplicar a migração à Supabase única, apenas com autorização explícita.
 3. A Edge Function já consta como ACTIVE, versão 1 e JWT obrigatório; confirmar correspondência do código publicado com a main antes de a considerar validada.
-4. Validar com contas reais owner/admin e auditor/reviewer atribuídos, incluindo utilizador sem atribuição.
+4. Validar com contas reais Owner e auditor/reviewer atribuídos, incluindo utilizador sem atribuição.
 5. Confirmar download, hash, privacidade do bucket e isolamento entre organizações.
 6. Só depois marcar o PDF como funcionalidade disponível.
 
