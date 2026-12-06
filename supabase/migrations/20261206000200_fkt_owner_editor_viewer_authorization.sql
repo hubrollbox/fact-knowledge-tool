@@ -491,7 +491,7 @@ BEGIN
 
     IF v_workspace_id IS NULL
        OR (
-         private.workspace_role_for_current_user(v_workspace_id) <> 'owner'
+         private.workspace_role_for_current_user(v_workspace_id) IS DISTINCT FROM 'owner'
          AND NOT private.inspect_has_active_establishment_role(
            NEW.inspect_organisation_id,
            NEW.id,
