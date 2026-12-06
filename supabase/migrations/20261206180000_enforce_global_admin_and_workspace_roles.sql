@@ -147,6 +147,13 @@ BEGIN
     RETURN OLD;
   END IF;
 
+  IF EXISTS (
+    SELECT 1 FROM public.fkt_global_admins ga
+    WHERE ga.user_id = NEW.user_id
+  ) THEN
+    RAISE EXCEPTION 'O Administrador Global não pode ser membro de um workspace de cliente';
+  END IF;
+
   SELECT w.user_id INTO _owner_id
   FROM public.workspaces w
   WHERE w.id = NEW.workspace_id;
@@ -175,6 +182,37 @@ BEFORE INSERT OR UPDATE OF workspace_id, user_id, role OR DELETE ON public.works
 FOR EACH ROW
 EXECUTE FUNCTION private.enforce_workspace_member_role_model();
 
+-- Reconcile the Global Administrator out of customer workspaces. Abort rather
+-- than cascade or invalidate any live business responsibility.
+DO $
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.workspaces w JOIN public.fkt_global_admins ga ON ga.user_id=w.user_id) THEN
+    RAISE EXCEPTION 'O Administrador Global é titular de um workspace; reconciliação manual necessária';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.obras_orcamento_aprovadores a JOIN public.fkt_global_admins ga ON ga.user_id=a.user_id) THEN
+    RAISE EXCEPTION 'O Administrador Global está designado como aprovador Works; reconciliação manual necessária';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.obras_perfis_profissionais p JOIN public.fkt_global_admins ga ON ga.user_id=p.user_id) THEN
+    RAISE EXCEPTION 'O Administrador Global tem perfil profissional Works; reconciliação manual necessária';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.inspect_establishment_memberships m JOIN public.fkt_global_admins ga ON ga.user_id=m.user_id WHERE m.valid_until IS NULL OR m.valid_until > now()) THEN
+    RAISE EXCEPTION 'O Administrador Global tem função Inspect activa; reconciliação manual necessária';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.inspect_audit_assignments a JOIN public.fkt_global_admins ga ON ga.user_id=a.user_id WHERE a.status='active' AND (a.valid_until IS NULL OR a.valid_until > now())) THEN
+    RAISE EXCEPTION 'O Administrador Global tem atribuição de auditoria Inspect activa; reconciliação manual necessária';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.obras_acoes a JOIN public.fkt_global_admins ga ON ga.user_id=a.responsavel_user_id WHERE a.estado NOT IN ('concluida','cancelada')) THEN
+    RAISE EXCEPTION 'O Administrador Global tem acções Works activas; reconciliação manual necessária';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.obras_actividades a JOIN public.fkt_global_admins ga ON ga.user_id=a.responsavel_user_id WHERE a.estado NOT IN ('concluida','cancelada')) THEN
+    RAISE EXCEPTION 'O Administrador Global tem actividades Works activas; reconciliação manual necessária';
+  END IF;
+END $;
+
+DELETE FROM public.workspace_members wm
+USING public.fkt_global_admins ga
+WHERE wm.user_id = ga.user_id;
+
 -- Remove the legacy workspace-admin privilege from direct RLS membership checks.
 -- Recreate only policies whose expressions explicitly contain the legacy role.
 DO $$
@@ -190,8 +228,8 @@ BEGIN
     FROM pg_policies
     WHERE schemaname = 'public'
       AND (
-        coalesce(qual, '') ILIKE '%admin%'
-        OR coalesce(with_check, '') ILIKE '%admin%'
+        position('''admin''' in coalesce(qual, '')) > 0
+        OR position('''admin''' in coalesce(with_check, '')) > 0
       )
   LOOP
     using_expr := CASE WHEN p.qual IS NULL THEN NULL
