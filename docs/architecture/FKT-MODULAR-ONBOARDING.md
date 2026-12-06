@@ -197,7 +197,7 @@ Os passos exactos devem ser definidos com base nas tabelas e fluxos reais de cad
 - Um módulo não activado não pode ser aberto por URL directa nem através de chamadas à API.
 - Configuração e dados de um módulo permanecem intactos ao mudar para outro.
 - Utilizadores e workspaces existentes continuam a funcionar durante a migração.
-- RLS, constraints e permissões são testadas para owner, admin, editor, viewer e utilizador sem associação.
+- RLS, constraints e permissões são testadas para owner, editor, viewer e utilizador sem associação.
 
 ## Estado de implementação — registo histórico de 29-11-2026
 
