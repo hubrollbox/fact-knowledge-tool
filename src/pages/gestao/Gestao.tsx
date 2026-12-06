@@ -1,43 +1,95 @@
+import { useEffect, useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
-import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
-import { Users, Archive, FileText, UserCircle, ChevronRight, Landmark, Inbox } from 'lucide-react';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { Card, CardContent } from '@/components/ui/card';
-
-const cards = [
-  { label: 'Perfil', desc: 'Dados da conta e serviços sincronizados', href: '/gestao/perfil', icon: UserCircle },
-  { label: 'Clientes', desc: 'Gerir clientes e os seus processos', href: '/gestao/clientes', icon: Users },
-  { label: 'Arquivo', desc: 'Processos arquivados e restauração', href: '/gestao/arquivo', icon: Archive },
-  { label: 'Relatórios', desc: 'Gerar relatórios FIRAC e exportar', href: '/gestao/relatorios', icon: FileText },
-  { label: 'Tesouraria', desc: 'Gestão da conta corrente e movimentos', href: '/gestao/tesouraria', icon: Landmark, Inbox },
-];
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
+import { supabase } from '@/integrations/supabase/client';
+import { modulos } from '@/data/modulos';
+import { useToast } from '@/hooks/use-toast';
+import { Building2, Users, ShieldCheck, Save } from 'lucide-react';
 
 export default function Gestao() {
-  const { data: isGlobalAdmin } = useQuery({ queryKey: ['is-fkt-global-admin'], queryFn: async () => { const { data } = await supabase.rpc('is_fkt_global_admin'); return data === true; } });
-  const visible = isGlobalAdmin ? [...cards, { label: 'Pedidos de piloto', desc: 'Contactos recebidos e estado de admissão', href: '/gestao/pedidos-piloto', icon: Inbox }, { label: 'Utilizadores demo', desc: 'Criar contas e workspace isolados para testes', href: '/gestao/utilizadores-demo', icon: Users }] : cards;
+  const { workspace, activeModules } = useModuloActivo();
+  const { role, isAdmin, isLoading: roleLoading } = useWorkspaceRole();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [name, setName] = useState(workspace?.name ?? '');
+
+  useEffect(() => {
+    setName(workspace?.name ?? '');
+  }, [workspace?.id, workspace?.name]);
+
+  const saveWorkspace = useMutation({
+    mutationFn: async () => {
+      if (!workspace) throw new Error('Workspace não encontrado.');
+      const cleanName = name.trim();
+      if (!cleanName || cleanName.length > 120) throw new Error('Indique um nome entre 1 e 120 caracteres.');
+      const { error } = await supabase.from('workspaces').update({ name: cleanName }).eq('id', workspace.id);
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['workspace-context'] });
+      toast({ title: 'Organização actualizada.' });
+    },
+    onError: (error) => toast({ title: 'Não foi possível guardar', description: error.message, variant: 'destructive' }),
+  });
+
+  if (!workspace) return null;
+
   return (
     <AppLayout>
       <div className="space-y-6">
-        <PageHeader title="Gestão" description={<>Hub de gestão e administração</>} />
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {visible.map(({ label, desc, href, icon: Icon }) => (
-            <Link key={label} to={href}>
-              <Card className="border-border hover:border-foreground/20 transition-colors h-full cursor-pointer">
-                <CardContent className="p-6 flex flex-col gap-4">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
-                    <Icon className="h-5 w-5 text-foreground" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-foreground flex items-center gap-1">{label} <ChevronRight className="h-4 w-4 text-muted-foreground" /></h3>
-                    <p className="text-sm text-muted-foreground mt-0.5">{desc}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
-        </div>
+        <PageHeader title="Gestão da organização" description="Dados e configuração do workspace, independentemente do módulo activo." />
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2"><Building2 className="h-5 w-5" /> Organização</CardTitle>
+            <CardDescription>Identificação do espaço de trabalho partilhado pelos módulos FKT.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="workspace-name">Nome da organização</Label>
+              <Input id="workspace-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={120} disabled={!isAdmin || roleLoading} />
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted-foreground">Permissão actual: {role === 'owner' ? 'Proprietário' : role === 'admin' ? 'Administrador' : role === 'editor' ? 'Editor' : role === 'viewer' ? 'Leitor' : 'Sem papel atribuído'}</p>
+              <Button onClick={() => saveWorkspace.mutate()} disabled={!isAdmin || roleLoading || saveWorkspace.isPending || !name.trim() || name.trim() === workspace.name}>
+                <Save className="mr-2 h-4 w-4" />Guardar alterações
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2"><ShieldCheck className="h-5 w-5" /> Módulos activos</CardTitle>
+            <CardDescription>Os módulos partilham a organização e as permissões do workspace.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-2">
+            {activeModules.map((slug) => {
+              const module = modulos.find((item) => item.slug === slug);
+              return <Badge key={slug} variant="secondary">{module?.nome ?? slug}</Badge>;
+            })}
+            {activeModules.length === 0 && <p className="text-sm text-muted-foreground">Não existem módulos activos neste workspace.</p>}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" /> Equipa e permissões</CardTitle>
+            <CardDescription>Os papéis existentes são Proprietário, Administrador, Editor e Leitor.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">
+              A gestão de membros e convites ainda não está disponível nesta área. A base de dados actual permite ao proprietário consultar e alterar membros, mas não existe um fluxo geral de convite de utilizadores para o workspace. Não apresentamos controlos que aparentem funcionar sem suporte de segurança.
+            </p>
+          </CardContent>
+        </Card>
       </div>
     </AppLayout>
   );
