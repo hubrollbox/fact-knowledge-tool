@@ -201,7 +201,7 @@ O modelo lógico F0 inclui três entidades privadas adicionais. Não são contac
 
 ## 4. Capacidade de avaliador
 
-A atribuição é independente do papel Core. Owner/admin/editor/viewer não são avaliadores por defeito.
+A atribuição é independente do papel Core. Owner/Editor/Viewer não são avaliadores por defeito.
 
 - `compliance_evaluator_assignments`: `id`, `workspace_id`, `member_user_id`, `granted_by`, `granted_at`, `revoked_at`, `revoked_by`, `reason`; uma única atribuição activa por membro/workspace.
 - `compliance_evaluator_events`: eventos append-only de concessão/revogação/utilização, com actor, membro, tipo, motivo e timestamp.
@@ -244,7 +244,7 @@ Na Supabase única, foram confirmadas as colunas base:
 - `workspace_members(id, workspace_id, user_id, role, created_at, updated_at)`;
 - `workspace_modules(id, workspace_id, module_slug, is_active, activated_at, activated_by, created_at, updated_at)`.
 
-A consulta de constraints confirmou `UNIQUE (workspace_id, user_id)`, `PRIMARY KEY (id)`, FK para `workspaces` com `ON DELETE CASCADE` e CHECK de papéis owner/admin/editor/viewer. Não existe `UNIQUE (id, workspace_id)`. O contrato de remoção de membership terá de revogar atribuições activas e registar o evento antes de remover o membro.
+A consulta de constraints confirmou `UNIQUE (workspace_id, user_id)`, `PRIMARY KEY (id)`, FK para `workspaces` com `ON DELETE CASCADE` e CHECK de papéis owner/editor/viewer. Não existe `UNIQUE (id, workspace_id)`. O contrato de remoção de membership terá de revogar atribuições activas e registar o evento antes de remover o membro.
 
 Nenhuma escrita foi executada na Supabase remota.
 
