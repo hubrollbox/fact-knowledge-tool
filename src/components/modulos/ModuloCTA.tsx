@@ -47,10 +47,17 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
   }
 
   const demoWorkspace = isDemoWorkspace(user, workspace?.id);
-  const demoModuleActive = demoWorkspace && activeModules.includes(modulo.slug);
+  const moduleIsActive = activeModules.includes(modulo.slug);
   const moduleHome = modulo.rotaPrincipal ?? (modulo.slug === 'inspect' ? '/inspect' : '/dashboard');
 
-  if (modulo.activationStatus !== 'enabled' && !demoModuleActive) {
+  if (!moduleIsActive) {
+    if (modulo.slug === 'obras' && modulo.activationStatus === 'enabled') {
+      return (
+        <Button size={size} onClick={() => navigate('/modulos/obras#pedido-piloto')}>
+          Pedir acesso ao piloto <ArrowRight className="h-4 w-4 ml-2" />
+        </Button>
+      );
+    }
     return <Button size={size} variant="outline" disabled>Acesso ainda não aberto</Button>;
   }
 
@@ -64,11 +71,11 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
     );
   }
 
-  const handleActivate = async () => {
+  const handleSelect = async () => {
     if (!canEdit || isChanging) return;
     try {
       await setModulo(modulo.slug);
-      toast({ title: 'Módulo activado', description: `${modulo.nome} é agora o módulo activo.` });
+      toast({ title: 'Módulo seleccionado', description: `${modulo.nome} é agora o módulo activo neste workspace.` });
       navigate(moduleHome);
     } catch {
       // The mutation displays the database error state through its error handler.
@@ -89,9 +96,9 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
   }
 
   return (
-    <Button size={size} onClick={handleActivate} disabled={isChanging}>
+    <Button size={size} onClick={handleSelect} disabled={isChanging}>
       {isChanging ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-      Activar este módulo
+      Seleccionar módulo
     </Button>
   );
 }
