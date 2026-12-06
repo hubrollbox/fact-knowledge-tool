@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -20,8 +20,6 @@ type DemoCredential = { email: string; role: string; password: string };
 export default function GlobalAdminConsole() {
   const { user, loading: authLoading, signOut } = useAuth();
   const qc = useQueryClient();
-  const [email, setEmail] = useState('');
-  const [note, setNote] = useState('');
   const [adminModule, setAdminModule] = useState<AdminModuleSlug>('obras');
   const [activationNote, setActivationNote] = useState('');
   const [vatPais, setVatPais] = useState('PT');
@@ -185,24 +183,6 @@ export default function GlobalAdminConsole() {
     ]);
   };
 
-  const addAdmin = useMutation({
-    mutationFn: async () => {
-      const { error } = await supabase.rpc('fkt_global_admin_add', { _email: email.trim(), _note: note.trim() || null });
-      if (error) throw error;
-    },
-    onSuccess: async () => { toast.success('Administrador Global adicionado.'); setEmail(''); setNote(''); await refresh(); },
-    onError: (error: Error) => toast.error(error.message || 'Não foi possível adicionar o administrador.'),
-  });
-
-  const removeAdmin = useMutation({
-    mutationFn: async (targetEmail: string) => {
-      const { error } = await supabase.rpc('fkt_global_admin_remove', { _email: targetEmail, _note: 'Remoção pela consola global' });
-      if (error) throw error;
-    },
-    onSuccess: async () => { toast.success('Administrador Global removido.'); await refresh(); },
-    onError: (error: Error) => toast.error(error.message || 'Não foi possível remover o administrador.'),
-  });
-
   const addVatRate = useMutation({
     mutationFn: async () => {
       const rate = Number(vatTaxa);
@@ -241,7 +221,6 @@ export default function GlobalAdminConsole() {
     onError: (error: Error) => toast.error(error.message || 'Não foi possível alterar o estado da taxa.'),
   });
 
-  const isCurrentAdmin = useMemo(() => admins.data?.some(a => a.user_id === user?.id) ?? false, [admins.data, user?.id]);
 
   if (authLoading || (user && access.isLoading)) {
     return <main className="min-h-screen flex items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></main>;
@@ -357,24 +336,19 @@ export default function GlobalAdminConsole() {
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Administradores Globais</CardTitle></CardHeader>
-          <CardContent className="space-y-5">
-            <form className="grid gap-3 md:grid-cols-[1fr_1fr_auto]" onSubmit={e => { e.preventDefault(); addAdmin.mutate(); }}>
-              <Input type="email" required maxLength={254} placeholder="Email de uma conta FKT existente" value={email} onChange={e => setEmail(e.target.value)} />
-              <Input maxLength={500} placeholder="Nota (opcional)" value={note} onChange={e => setNote(e.target.value)} />
-              <Button type="submit" disabled={addAdmin.isPending || !email.trim()}>{addAdmin.isPending ? 'A adicionar…' : 'Adicionar administrador'}</Button>
-            </form>
-            <p className="text-xs text-muted-foreground">Só é possível promover contas que já existam no FKT. A remoção do último administrador é impedida no servidor.</p>
-            {admins.isLoading ? <p className="text-sm text-muted-foreground">A carregar administradores…</p> : admins.error ? <p className="text-sm text-destructive">Não foi possível carregar a lista.</p> : (
+          <CardHeader><CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Administrador Global</CardTitle></CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-sm text-muted-foreground">A plataforma tem um único Administrador Global. A atribuição e recuperação desta autoridade não são operações disponíveis na consola normal.</p>
+            {admins.isLoading ? <p className="text-sm text-muted-foreground">A carregar registo…</p> : admins.error ? <p className="text-sm text-destructive">Não foi possível consultar o registo.</p> : (
               <div className="divide-y rounded-md border">
-                {(admins.data ?? []).map(admin => <div key={admin.user_id} className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div><p className="font-medium">{admin.email}{admin.user_id === user.id ? ' (conta actual)' : ''}</p><p className="text-xs text-muted-foreground">Desde {new Date(admin.created_at).toLocaleString('pt-PT')}{admin.note ? ' · ' + admin.note : ''}</p></div>
-                  <Button size="sm" variant="destructive" disabled={removeAdmin.isPending || (admins.data?.length ?? 0) <= 1 || admin.user_id === user.id} onClick={() => { if (window.confirm('Remover ' + admin.email + ' da administração global?')) removeAdmin.mutate(admin.email); }}>Remover</Button>
+                {(admins.data ?? []).map(admin => <div key={admin.user_id} className="p-3">
+                  <p className="font-medium">{admin.email}{admin.user_id === user.id ? ' (sessão actual)' : ''}</p>
+                  <p className="text-xs text-muted-foreground">Registado em {new Date(admin.created_at).toLocaleString('pt-PT')}</p>
                 </div>)}
-                {admins.data?.length === 0 && <p className="p-3 text-sm text-muted-foreground">Não existem administradores registados.</p>}
+                {admins.data?.length === 0 && <p className="p-3 text-sm text-destructive">Não existe Administrador Global registado. É necessária recuperação técnica controlada.</p>}
+                {(admins.data?.length ?? 0) > 1 && <p className="p-3 text-sm text-destructive">Incongruência: foram encontrados vários Administradores Globais. A consola não permite alterar estes registos.</p>}
               </div>
             )}
-            {isCurrentAdmin && <p className="text-xs text-muted-foreground">Sessão autenticada como Administrador Global.</p>}
           </CardContent>
         </Card>
         <Card>
