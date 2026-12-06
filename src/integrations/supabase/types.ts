@@ -6002,6 +6002,63 @@ export type Database = {
           },
         ]
       }
+      inspect_reports: {
+        Row: {
+          audit_id: string
+          bucket_id: string
+          establishment_id: string
+          file_sha256: string
+          generated_at: string
+          generated_by: string
+          generator_version: string
+          id: string
+          inspect_organisation_id: string
+          mime_type: string
+          size_bytes: number
+          storage_path: string
+          submission_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          audit_id: string
+          bucket_id?: string
+          establishment_id: string
+          file_sha256: string
+          generated_at?: string
+          generated_by: string
+          generator_version: string
+          id?: string
+          inspect_organisation_id: string
+          mime_type?: string
+          size_bytes: number
+          storage_path: string
+          submission_id: string
+        }
+        Update: {
+          audit_id?: string
+          bucket_id?: string
+          establishment_id?: string
+          file_sha256?: string
+          generated_at?: string
+          generated_by?: string
+          generator_version?: string
+          id?: string
+          inspect_organisation_id?: string
+          mime_type?: string
+          size_bytes?: number
+          storage_path?: string
+          submission_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspect_reports_submission_scope_fk"
+            columns: ["submission_id", "audit_id", "inspect_organisation_id"]
+            isOneToOne: false
+            referencedRelation: "inspect_audit_submissions"
+            referencedColumns: ["id", "audit_id", "inspect_organisation_id"]
+          },
+        ]
+      }
       inspect_suppliers: {
         Row: {
           created_at: string
@@ -11846,6 +11903,21 @@ export type Database = {
         Args: { _plan_id: string; _version_note?: string }
         Returns: string
       }
+      inspect_create_nonconformity_from_source: {
+        Args: {
+          _description: string
+          _due_at: string
+          _establishment_id: string
+          _inspect_organisation_id: string
+          _link_note?: string
+          _reference_code: string
+          _severity_code: string
+          _source_kind: string
+          _source_record_id: string
+          _title: string
+        }
+        Returns: string
+      }
       inspect_finalize_receipt: {
         Args: { _receipt_id: string }
         Returns: string
@@ -11886,6 +11958,10 @@ export type Database = {
           submitted_at: string
           submitted_by: string
         }[]
+      }
+      inspect_get_audit_submission_report_payload: {
+        Args: { _submission_id: string }
+        Returns: Json
       }
       inspect_get_lot_traceability: { Args: { _lot_id: string }; Returns: Json }
       inspect_has_active_access_grant: {
@@ -11942,6 +12018,16 @@ export type Database = {
           _original_name: string
           _size_bytes: number
           _storage_path: string
+        }
+        Returns: string
+      }
+      inspect_register_audit_report: {
+        Args: {
+          _file_sha256: string
+          _generator_version: string
+          _size_bytes: number
+          _storage_path: string
+          _submission_id: string
         }
         Returns: string
       }
