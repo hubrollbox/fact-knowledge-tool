@@ -32,8 +32,9 @@ export function useWorkspaceRole() {
 
   const role = data ?? null;
   const isOwner = role === 'owner';
-  const isAdmin = role === 'admin' || isOwner;
-  const canWrite = isAdmin || role === 'editor';
+  // Legacy 'admin' memberships are not an authority source. Only the workspace
+  // owner (workspaces.user_id) and editors may write; viewers remain read-only.
+  const canWrite = isOwner || role === 'editor';
 
-  return { role, isOwner, isAdmin, canWrite, isLoading };
+  return { role, isOwner, canWrite, isLoading };
 }
