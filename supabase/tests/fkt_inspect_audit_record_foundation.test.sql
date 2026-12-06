@@ -1347,7 +1347,7 @@ SELECT lives_ok(
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000002',true);
 SELECT lives_ok(
  $q$SELECT public.inspect_transition_audit(
    current_setting('test.audit_a')::uuid,'approved',NULL
@@ -1446,11 +1446,11 @@ SELECT lives_ok(
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000002',true);
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audit_submissions
   WHERE audit_id=current_setting('test.audit_a')::uuid),
- 0,'Admin sem atribuição não lê o snapshot integral'
+ 0,'Editor sem atribuição não lê o snapshot integral'
 );
 SELECT is(
  (SELECT count(*)::integer
