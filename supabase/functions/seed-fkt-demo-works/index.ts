@@ -200,7 +200,6 @@ Deno.serve(async (req: Request) => {
       return { ...account, id: user.id };
     });
     const owner = demoUsers.find((item) => item.role === "owner")!;
-    const adminAccount = demoUsers.find((item) => item.role === "admin")!;
     const editor = demoUsers.find((item) => item.role === "editor")!;
     const viewerAccount = demoUsers.find((item) => item.role === "viewer")!;
 
@@ -220,7 +219,6 @@ Deno.serve(async (req: Request) => {
     // client is restricted to account/workspace verification and minting this
     // short-lived magic-link session; it never writes Works business rows.
     const ownerActor = await createDemoActor(admin, url, anonKey, owner.email);
-    const adminActor = await createDemoActor(admin, url, anonKey, adminAccount.email);
     const editorActor = await createDemoActor(admin, url, anonKey, editor.email);
     const viewerActor = await createDemoActor(admin, url, anonKey, viewerAccount.email);
     const seed = buildWorksDemoSeed(workspaceId, owner.id, editor.id);
@@ -415,7 +413,7 @@ Deno.serve(async (req: Request) => {
     counts.occurrenceFacts = { total: 2, added: (factResult.added ? 1 : 0) + (pendingFactResult.added ? 1 : 0) };
 
     const causeDescription = "Possível retracção ou preparação insuficiente do suporte (hipótese Demo).";
-    const causeResult = await insertNatural(adminActor, "obras_ocorrencia_causas", {
+    const causeResult = await insertNatural(editorActor, "obras_ocorrencia_causas", {
       ocorrencia_id: demoOccurrence.id, descricao: causeDescription,
     }, {
       ocorrencia_id: demoOccurrence.id, workspace_id: workspaceId,
@@ -552,11 +550,11 @@ Deno.serve(async (req: Request) => {
         const approverResult = await insertNatural(ownerActor, "obras_orcamento_aprovadores", {
           workspace_id: workspaceId, obra_id: primaryObra.id,
         }, {
-          workspace_id: workspaceId, obra_id: primaryObra.id, user_id: adminAccount.id,
+          workspace_id: workspaceId, obra_id: primaryObra.id, user_id: editor.id,
         }, ["user_id"]);
         budgetApproverId = String(approverResult.data.user_id);
       }
-      if (budgetApproverId !== adminAccount.id) {
+      if (budgetApproverId !== editor.id) {
         counts.budget = {
           status: "skipped",
           reason: "A obra já tem outro aprovador designado; o seed não substitui a decisão de configuração existente.",
@@ -610,7 +608,7 @@ Deno.serve(async (req: Request) => {
           .select("id,estado").eq("id", budgetRecord.current_version_id).single();
         if (refreshedBudgetVersionError) throw refreshedBudgetVersionError;
         if (refreshedBudgetVersion.estado === "pendente_aprovacao") {
-          const { error: decideBudgetError } = await adminActor.rpc("works_decide_budget", {
+          const { error: decideBudgetError } = await editorActor.rpc("works_decide_budget", {
             p_workspace_id: workspaceId, p_obra_id: primaryObra.id, p_orcamento_id: budgetId,
             p_decisao: "aprovado",
             p_observacao: "Aprovação fictícia no cenário FKT Demo; não constitui proposta comercial real.",
@@ -640,10 +638,10 @@ Deno.serve(async (req: Request) => {
     } else {
       const { data: existingProfiles, error: existingProfilesError } = await ownerActor.from("obras_perfis_profissionais")
         .select("user_id,perfil").eq("workspace_id", workspaceId).eq("obra_id", primaryObra.id)
-        .in("user_id", [owner.id, adminAccount.id]);
+        .in("user_id", [owner.id, editor.id]);
       if (existingProfilesError) throw existingProfilesError;
       const ownerProfile = (existingProfiles ?? []).find((row) => row.user_id === owner.id);
-      const adminProfile = (existingProfiles ?? []).find((row) => row.user_id === adminAccount.id);
+      const adminProfile = (existingProfiles ?? []).find((row) => row.user_id === editor.id);
       let profilesReady = true;
       if (ownerProfile && ownerProfile.perfil !== "empreiteiro") profilesReady = false;
       if (adminProfile && adminProfile.perfil !== "fiscal") profilesReady = false;
@@ -657,9 +655,9 @@ Deno.serve(async (req: Request) => {
       }
       if (profilesReady && !adminProfile) {
         await insertNatural(ownerActor, "obras_perfis_profissionais", {
-          workspace_id: workspaceId, obra_id: primaryObra.id, user_id: adminAccount.id,
+          workspace_id: workspaceId, obra_id: primaryObra.id, user_id: editor.id,
         }, {
-          workspace_id: workspaceId, obra_id: primaryObra.id, user_id: adminAccount.id,
+          workspace_id: workspaceId, obra_id: primaryObra.id, user_id: editor.id,
           perfil: "fiscal", assigned_by: owner.id,
         }, ["perfil"]);
       }
@@ -729,7 +727,7 @@ Deno.serve(async (req: Request) => {
           .select("estado").eq("id", measurementId).single();
         if (submittedMeasurementError) throw submittedMeasurementError;
         if (submittedMeasurement.estado === "submetida") {
-          const { error: decideMeasurementError } = await adminActor.rpc("works_decide_measurement", {
+          const { error: decideMeasurementError } = await editorActor.rpc("works_decide_measurement", {
             p_workspace_id: workspaceId, p_obra_id: primaryObra.id, p_medicao_id: measurementId,
             p_decisao: "aprovada", p_observacao: "Aprovação fictícia no cenário FKT Demo.",
           });
@@ -785,7 +783,7 @@ Deno.serve(async (req: Request) => {
           .select("estado").eq("id", executionId).single();
         if (submittedExecutionError) throw submittedExecutionError;
         if (submittedExecution.estado === "submetida") {
-          const { error: decideExecutionError } = await adminActor.rpc("works_decide_execution", {
+          const { error: decideExecutionError } = await editorActor.rpc("works_decide_execution", {
             p_workspace_id: workspaceId, p_obra_id: primaryObra.id, p_execucao_id: executionId,
             p_decisao: "confirmada", p_observacao: "Confirmação fictícia no cenário FKT Demo.",
           });
@@ -940,7 +938,7 @@ Deno.serve(async (req: Request) => {
       phase: 2,
       counts,
       idempotent: true,
-      audit: "Os registos de negócio são criados por sessões JWT reais Demo Owner/Admin/Editor, sujeitas a RLS e triggers. O anexo de acção usa a Edge Function existente, que autentica o JWT, valida a pertença ao workspace e regista o actor real. service_role é usado apenas nos fluxos internos autorizados.",
+      audit: "Os registos de negócio são criados por sessões JWT reais Demo Owner/Editor, sujeitas a RLS e triggers. O anexo de acção usa a Edge Function existente, que autentica o JWT, valida a pertença ao workspace e regista o actor real. service_role é usado apenas nos fluxos internos autorizados.",
       note: "Fase 2 acrescenta fotografias sintéticas, documentos privados, anexos e comentários de acção, verificações, análise de ocorrências, causas, relações, planeamento, recepção, formulários e relatório de visita. Orçamento, medição e execução reportada são criados quando existe taxa normal de IVA do Continente activa e vigente, previamente configurada por Administrador Global; sem essa configuração, os três fluxos são omitidos e a razão surge nos contadores.",
     }, 200, requestOrigin);
   } catch (error) {
