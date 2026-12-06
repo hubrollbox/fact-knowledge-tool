@@ -19,7 +19,7 @@ VALUES
 
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES
- ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000002','admin'),
+ ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000002','editor'),
  ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000003','editor'),
  ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000004','viewer');
 
@@ -42,7 +42,7 @@ SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000002'
 SELECT lives_ok(
  $test$INSERT INTO public.obras (id,workspace_id,nome)
  VALUES ('c7100000-0000-4000-8000-000000000012','b7100000-0000-4000-8000-000000000001','Obra criada pelo admin')$test$,
- 'Admin pode criar obras no workspace onde é membro'
+ 'Editor pode criar obras no workspace onde é membro'
 );
 
 SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000003',true);
