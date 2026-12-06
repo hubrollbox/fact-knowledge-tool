@@ -41,8 +41,6 @@ const TYPES = [
   { value: 'fonte', label: 'Fontes' },
   { value: 'animal', label: 'Animais' },
   { value: 'registo_clinico', label: 'Registos clínicos' },
-  { value: 'projecto', label: 'Projectos' },
-  { value: 'issue', label: 'Issues' },
   { value: 'disciplina', label: 'Disciplinas' },
   { value: 'topico', label: 'Tópicos' },
   { value: 'dossier', label: 'Dossiers' },
@@ -117,7 +115,7 @@ export function GlobalSearch() {
         p_limit: 50,
       });
       if (error) throw error;
-      return (data ?? []) as SearchResult[];
+      return ((data ?? []) as SearchResult[]).filter((result) => result.module !== 'dev');
     },
   });
 
