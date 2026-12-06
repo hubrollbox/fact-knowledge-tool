@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -20,7 +20,7 @@ export default function ConfiguracaoInicial() {
     ? requestedNext
     : null;
   const { user, loading: authLoading } = useAuth();
-  const { workspace, workspaceChoices, setWorkspace, isChangingWorkspace, moduloSlug, isLoading, createWorkspace, isCreatingWorkspace, setModulo, isChanging } = useModuloActivo();
+  const { workspace, workspaceChoices, activeModules, setWorkspace, isChangingWorkspace, moduloSlug, isLoading, createWorkspace, isCreatingWorkspace, setModulo, isChanging } = useModuloActivo();
   const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
   const navigate = useNavigate();
   const [nome, setNome] = useState('');
@@ -115,9 +115,13 @@ export default function ConfiguracaoInicial() {
               </button>
             </div>
           )}
-          {workspace && (
-            <div className="rounded-lg border p-4 text-sm text-muted-foreground">
-              Não existem módulos activos para seleccionar. Consulte o catálogo de módulos ou contacte o Administrador Global.
+          {workspace && activeModules.length === 0 && (
+            <div className="rounded-lg border p-4 text-sm text-muted-foreground space-y-3">
+              <p>Este workspace ainda não tem módulos operacionais activos. A activação de piloto é feita pelo Administrador Global.</p>
+              <Button type="button" variant="outline" className="w-full" onClick={() => navigate('/modulos/obras#pedido-piloto')}>
+                Pedir acesso ao FKT Works
+              </Button>
+              <p className="text-xs">O pedido não activa automaticamente o módulo.</p>
             </div>
           )}
 
