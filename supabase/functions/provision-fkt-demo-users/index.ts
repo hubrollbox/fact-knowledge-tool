@@ -2,7 +2,6 @@ import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 
 const ACCOUNTS = [
   { email: "demo.owner@fkt.test", role: "owner" },
-  { email: "demo.admin@fkt.test", role: "admin" },
   { email: "demo.editor@fkt.test", role: "editor" },
   { email: "demo.viewer@fkt.test", role: "viewer" },
 ] as const;
