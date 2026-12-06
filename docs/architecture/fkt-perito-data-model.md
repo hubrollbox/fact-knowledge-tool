@@ -65,7 +65,7 @@ Os nomes e campos são uma proposta. Antes do DDL, comparar com os tipos comuns 
 
 ## 5. RLS e autorização
 
-| Operação | Owner/Admin do workspace | Editor | Viewer |
+| Operação | Owner | Editor | Viewer |
 |---|---:|---:|---:|
 | Consultar processos e relatórios | Sim | Sim | Sim |
 | Criar/editar processos e vistorias | Sim | Sim | Não |
@@ -81,7 +81,7 @@ A matriz é inicial e deve ser confrontada com os papéis reais do FKT. Reutiliz
 - INSERT valida workspace_id; UPDATE inclui USING e WITH CHECK.
 - Não usar user_metadata para autorizar.
 - Não criar funções SECURITY DEFINER públicas para contornar RLS.
-- Testar acesso entre dois workspaces e utilizadores owner/admin/editor/viewer.
+- Testar acesso entre dois workspaces e utilizadores owner/editor/viewer.
 
 ## 6. Auditoria e integridade documental
 
@@ -179,7 +179,7 @@ A primeira proposta desta fase concedia INSERT e UPDATE directamente às tabelas
 
 A escrita só será aberta através de operações server-side específicas, depois de definidas as regras de autoria, validação de campos, transições de estado e emissão transaccional de relatórios. Esta fase é deliberadamente de leitura.
 
-O teste pgTAP foi refeito para verificar os grants mínimos, as onze policies SELECT, ausência de policies de escrita, isolamento entre dois workspaces e bloqueio de INSERT/UPDATE para owner, admin, editor e viewer.
+O teste pgTAP foi refeito para verificar os grants mínimos, as onze policies SELECT, ausência de policies de escrita, isolamento entre dois workspaces e bloqueio de INSERT/UPDATE para owner, editor e viewer.
 
 **Validação pendente:** executar a suite completa numa base local limpa com Supabase CLI. Esta PR não foi aplicada à base remota e não activa o módulo Perito.
 
