@@ -70,10 +70,10 @@ export function quantityPayload(lines: ContractLine[], quantities: Record<string
   return result;
 }
 
-export function workflowPermissions(profile: string | undefined, canWrite: boolean, isApprover: boolean, userId: string | undefined, state?: string, authorId?: string) {
+export function workflowPermissions(canWrite: boolean, isApprover: boolean, userId: string | undefined, state?: string, authorId?: string) {
   return {
-    create: canWrite && profile === 'empreiteiro',
-    submit: canWrite && profile === 'empreiteiro' && Boolean(userId) && authorId === userId && state === 'rascunho',
-    decide: canWrite && profile === 'fiscal' && isApprover && state === 'submetida',
+    create: canWrite,
+    submit: canWrite && Boolean(userId) && authorId === userId && state === 'rascunho',
+    decide: canWrite && isApprover && state === 'submetida',
   };
 }
