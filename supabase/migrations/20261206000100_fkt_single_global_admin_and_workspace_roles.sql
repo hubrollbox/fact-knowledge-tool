@@ -53,7 +53,7 @@ CREATE OR REPLACE FUNCTION public.workspace_role_for_user(_ws uuid, _uid uuid)
 RETURNS text
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = pg_catalog, public, auth
-AS $
+AS $role$
   SELECT CASE
     WHEN _uid IS NULL OR _uid IS DISTINCT FROM (SELECT auth.uid()) THEN NULL
     WHEN EXISTS (
@@ -67,7 +67,7 @@ AS $
       LIMIT 1
     )
   END;
-$;
+$role$;
 
 REVOKE ALL ON FUNCTION public.workspace_role_for_user(uuid, uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.workspace_role_for_user(uuid, uuid) TO authenticated;
