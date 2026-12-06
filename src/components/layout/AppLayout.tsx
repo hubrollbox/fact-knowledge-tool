@@ -68,7 +68,7 @@ function itemIsActive(pathname: string, item: NavigationItem) {
 export function AppLayout({ children }: AppLayoutProps) {
   const { user, signOut } = useAuth();
   const { workspace, workspaceChoices, setWorkspace, moduloSlug, moduloActivo, activeModules, setModulo, isChanging } = useModuloActivo();
-  const { isAdmin: isWorkspaceAdmin } = useWorkspaceRole();
+  const { isOwner: isWorkspaceOwner } = useWorkspaceRole();
   const { isGlobalAdmin } = useFktGlobalAdmin();
   const navigate = useNavigate();
   const location = useLocation();
@@ -99,7 +99,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         { label: 'Analytics', href: '/analytics', icon: BarChart3 },
         { label: 'Administração FKT', href: '/admin', icon: Settings },
       ]
-    : isWorkspaceAdmin
+     : isWorkspaceOwner
       ? [{ label: 'Gestão', href: '/gestao', icon: Settings }]
       : [];
   const allSecondaryItems = [
