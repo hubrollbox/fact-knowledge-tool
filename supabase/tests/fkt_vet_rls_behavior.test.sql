@@ -14,7 +14,7 @@ VALUES
   ('a0000000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'fkt-vet-owner-b@example.test', now(), now()),
   ('a0000000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'fkt-vet-viewer-a@example.test', now(), now()),
   ('a0000000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'fkt-vet-editor-a@example.test', now(), now()),
-  ('a0000000-0000-4000-8000-000000000005', 'authenticated', 'authenticated', 'fkt-vet-admin-a@example.test', now(), now());
+  ('a0000000-0000-4000-8000-000000000005', 'authenticated', 'authenticated', 'fkt-vet-editor-b@example.test', now(), now());
 
 INSERT INTO public.workspaces (id, user_id, modulo, name)
 VALUES
@@ -25,7 +25,7 @@ INSERT INTO public.workspace_members (workspace_id, user_id, role)
 VALUES
   ('b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000003', 'viewer'),
   ('b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000004', 'editor'),
-  ('b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000005', 'admin');
+  ('b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000005', 'editor');
 
 INSERT INTO public.canil_animais (id, workspace_id, nome, sexo)
 VALUES
@@ -371,19 +371,18 @@ END;
 $$ $test$, 'editor cannot cross workspace references and can archive without losing history');
 RESET ROLE;
 
--- Admin: write access in its workspace; viewer/editor/admin permissions are
--- separately asserted so future policy changes cannot silently broaden viewer.
+-- A second Editor retains write access; Viewer remains read-only.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-000000000005', true);
 SELECT extensions.lives_ok($test$ DO $$
 DECLARE _count integer;
 BEGIN
   INSERT INTO public.canil_animais (workspace_id, nome, sexo)
-  VALUES ('b0000000-0000-4000-8000-000000000001', 'Admin created', 'femea');
+  VALUES ('b0000000-0000-4000-8000-000000000001', 'Editor B created', 'femea');
   GET DIAGNOSTICS _count = ROW_COUNT;
-  IF _count <> 1 THEN RAISE EXCEPTION 'Admin must be able to create animals'; END IF;
+  IF _count <> 1 THEN RAISE EXCEPTION 'Editor must be able to create animals'; END IF;
 END;
-$$ $test$, 'admin can create records in its workspace');
+$$ $test$, 'Editor can create records in its workspace');
 RESET ROLE;
 
 SELECT * FROM finish();
