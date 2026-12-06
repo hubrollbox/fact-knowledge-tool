@@ -56,8 +56,8 @@ export default function GlobalAdminConsole() {
         const { data, error } = await supabase.functions.invoke('provision-fkt-demo-users', { body: {} });
         if (error) throw error;
         if (data?.error) throw new Error(data.error);
-        if (!Array.isArray(data?.credentials) || data.credentials.length !== 4) {
-          throw new Error('A preparação não devolveu as quatro contas Demo.');
+        if (!Array.isArray(data?.credentials) || data.credentials.length !== 3) {
+          throw new Error('A preparação não devolveu as três contas Demo.');
         }
         setDemoCredentials(data.credentials as DemoCredential[]);
       } catch (error) {
@@ -255,7 +255,7 @@ export default function GlobalAdminConsole() {
                       </div>
                     ))}
                   </div>
-                  <Button type="button" variant="outline" onClick={copyDemoCredentials}><Copy className="mr-2 h-4 w-4" />Copiar as quatro credenciais</Button>
+                  <Button type="button" variant="outline" onClick={copyDemoCredentials}><Copy className="mr-2 h-4 w-4" />Copiar as três credenciais</Button>
                 </>
               )}
             </CardContent>
