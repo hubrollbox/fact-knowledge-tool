@@ -68,7 +68,7 @@ function itemIsActive(pathname: string, item: NavigationItem) {
 export function AppLayout({ children }: AppLayoutProps) {
   const { user, signOut } = useAuth();
   const { workspace, workspaceChoices, setWorkspace, moduloSlug, moduloActivo, activeModules, setModulo, isChanging } = useModuloActivo();
-  const { isAdmin: isWorkspaceAdmin, canWrite } = useWorkspaceRole();
+  const { isAdmin: isWorkspaceAdmin } = useWorkspaceRole();
   const { isGlobalAdmin } = useFktGlobalAdmin();
   const navigate = useNavigate();
   const location = useLocation();
@@ -105,7 +105,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   const moduleCatalogItem: NavigationItem = { label: 'Módulos', href: '/modulos', icon: Layers };
   const allSecondaryItems = [
     ...contextualItems,
-    ...(canWrite && !isGlobalAdmin ? [moduleCatalogItem] : []),
+    ...(!isGlobalAdmin ? [moduleCatalogItem] : []),
     ...adminItems,
     ...secondaryItems,
   ];
