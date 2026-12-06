@@ -28,7 +28,7 @@ VALUES
  ('c7100000-0000-4000-8000-000000000001','b7100000-0000-4000-8000-000000000001','Obra privada A'),
  ('c7100000-0000-4000-8000-000000000002','b7100000-0000-4000-8000-000000000002','Obra privada B');
 
-SELECT plan(11);
+SELECT plan(12);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000001',true);
@@ -50,6 +50,14 @@ SELECT throws_ok(
  VALUES ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000005','owner')$test$,
  'P0001', 'O papel Owner pertence exclusivamente ao titular do workspace',
  'Owner não pode atribuir a titularidade do workspace a outro utilizador'
+);
+
+SELECT throws_ok(
+ $test$DELETE FROM public.workspace_members
+ WHERE workspace_id='b7100000-0000-4000-8000-000000000001'
+   AND user_id='a7100000-0000-4000-8000-000000000001'$test$,
+ 'P0001', 'A membership Owner só pode terminar com a transferência ou eliminação do workspace',
+ 'Owner não pode apagar a sua própria membership estrutural'
 );
 
 SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000002',true);
