@@ -69,7 +69,7 @@ SELECT set_config('request.jwt.claims','{"sub":"a8290000-0000-4000-8000-00000000
 SELECT is((SELECT count(*)::integer FROM public.obras_fotos),2,'Viewer can read active photo metadata');
 SELECT throws_ok(
  $$SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000001','Tentativa não autorizada')$$,
- 'P0001','Apenas Owner ou Admin podem remover uma fotografia',
+ '42501','Apenas o Owner do workspace pode remover uma fotografia',
  'Viewer cannot logically remove a photo'
 );
 
@@ -80,7 +80,7 @@ SELECT is(auth.uid(), 'a8290000-0000-4000-8000-000000000005'::uuid, 'External JW
 SELECT is(private.workspace_role_for_current_user('b8290000-0000-4000-8000-000000000001'), NULL, 'External account has no workspace role');
 SELECT throws_ok(
  $$SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000001','Tentativa não autorizada')$$,
- 'P0001','Apenas Owner ou Admin podem remover uma fotografia',
+ '42501','Apenas o Owner do workspace pode remover uma fotografia',
  'External account cannot logically remove a photo'
 );
 
