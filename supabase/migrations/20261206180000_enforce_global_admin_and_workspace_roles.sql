@@ -200,6 +200,36 @@ BEGIN
   END LOOP;
 END $$;
 
+-- Older Works RPCs and triggers inspect workspace_members directly instead
+-- of using the central role resolver. Neutralise their legacy admin literals too.
+CREATE OR REPLACE FUNCTION public.obras_can_write(_ws uuid)
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT private.workspace_can_write(_ws);
+$function$;
+REVOKE ALL ON FUNCTION public.obras_can_write(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.obras_can_write(uuid) TO authenticated;
+
+DO $$
+DECLARE
+  _signature regprocedure;
+  _definition text;
+BEGIN
+  FOREACH _signature IN ARRAY ARRAY[
+    'private.validar_responsavel_obras_acao()'::regprocedure,
+    'private.notificar_comentario_obras_acao()'::regprocedure,
+    'private.validar_obras_actividade()'::regprocedure,
+    'public.create_obras_acao_anexo(uuid,uuid,uuid,text,text,text,bigint,uuid)'::regprocedure
+  ]
+  LOOP
+    _definition := pg_get_functiondef(_signature);
+    _definition := replace(_definition, '''admin''', '''__legacy_admin_disabled__''');
+    EXECUTE _definition;
+  END LOOP;
+END $$;
+
 -- Promotion/demotion of Global Administrators is deliberately not exposed
 -- through authenticated RPCs. The sole account is provisioned out-of-band.
 REVOKE ALL ON FUNCTION public.fkt_global_admin_add(text, text) FROM PUBLIC, anon, authenticated;
