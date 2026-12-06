@@ -107,7 +107,7 @@ SELECT lives_ok(
  'Owner can remove a second photo with a reason'
 );
 
--- Removed metadata and Storage objects are invisible to every role, including Owner/Admin.
+-- Removed metadata and Storage objects are invisible to every role, including Owner, Editor and Viewer.
 SELECT set_config('request.jwt.claim.sub','a8290000-0000-4000-8000-000000000001',true);
 SELECT set_config('request.jwt.claims','{"sub":"a8290000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 SELECT is((SELECT count(*)::integer FROM public.obras_fotos),0,'Owner cannot read removed photo metadata');
