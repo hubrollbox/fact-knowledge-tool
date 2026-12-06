@@ -7,11 +7,13 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { ModuloSlug } from '@/types/modulos';
 import { modulos } from '@/data/modulos';
+import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 
-export function ProtectedRoute({ children, module, allowNoWorkspace = false }: { children: React.ReactNode; module?: ModuloSlug; allowNoWorkspace?: boolean }) {
+export function ProtectedRoute({ children, module, allowNoWorkspace = false, requireWorkspaceAdmin = false }: { children: React.ReactNode; module?: ModuloSlug; allowNoWorkspace?: boolean; requireWorkspaceAdmin?: boolean }) {
   const location = useLocation();
   const { user, loading: authLoading } = useAuth();
   const { workspace, moduloSlug, isLoading: workspaceLoading } = useModuloActivo();
+  const { isAdmin: isWorkspaceAdmin, isLoading: roleLoading } = useWorkspaceRole();
   const isTermsAcceptancePage = location.pathname === '/aceitar-termos';
   const termsAcceptance = useQuery({
     queryKey: ['terms-acceptance', user?.id, CURRENT_TERMS_VERSION],
@@ -26,7 +28,7 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false }: {
     retry: 1,
   });
 
-  if (authLoading || (user && workspaceLoading) || (user && !isTermsAcceptancePage && termsAcceptance.isLoading)) {
+  if (authLoading || (user && workspaceLoading) || (user && requireWorkspaceAdmin && roleLoading) || (user && !isTermsAcceptancePage && termsAcceptance.isLoading)) {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-foreground" />
@@ -45,6 +47,10 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false }: {
   if ((!workspace || !moduloSlug) && !allowNoWorkspace) {
     const next = `${location.pathname}${location.search}${location.hash}`;
     return <Navigate to={`/configuracao-inicial?next=${encodeURIComponent(next)}`} replace />;
+  }
+
+  if (requireWorkspaceAdmin && !isWorkspaceAdmin) {
+    return <Navigate to="/dashboard" replace />;
   }
 
   if (module && moduloSlug !== module) {
