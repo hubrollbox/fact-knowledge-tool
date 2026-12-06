@@ -16,7 +16,7 @@ import { Building2, Users, ShieldCheck, Save } from 'lucide-react';
 
 export default function Gestao() {
   const { workspace, activeModules } = useModuloActivo();
-  const { role, isAdmin, isLoading: roleLoading } = useWorkspaceRole();
+  const { role, isOwner, isLoading: roleLoading } = useWorkspaceRole();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [name, setName] = useState(workspace?.name ?? '');
@@ -54,11 +54,11 @@ export default function Gestao() {
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="workspace-name">Nome da organização</Label>
-              <Input id="workspace-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={120} disabled={!isAdmin || roleLoading} />
+              <Input id="workspace-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={120} disabled={!isOwner || roleLoading} />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-muted-foreground">Permissão actual: {role === 'owner' ? 'Proprietário' : role === 'admin' ? 'Administrador' : role === 'editor' ? 'Editor' : role === 'viewer' ? 'Leitor' : 'Sem papel atribuído'}</p>
-              <Button onClick={() => saveWorkspace.mutate()} disabled={!isAdmin || roleLoading || saveWorkspace.isPending || !name.trim() || name.trim() === workspace.name}>
+              <p className="text-sm text-muted-foreground">Permissão actual: {role === 'owner' ? 'Subscritor do módulo' : role === 'admin' ? 'Utilizador com permissões operacionais (legado)' : role === 'editor' ? 'Utilizador com edição' : role === 'viewer' ? 'Utilizador de consulta' : 'Sem acesso atribuído'}</p>
+              <Button onClick={() => saveWorkspace.mutate()} disabled={!isOwner || roleLoading || saveWorkspace.isPending || !name.trim() || name.trim() === workspace.name}>
                 <Save className="mr-2 h-4 w-4" />Guardar alterações
               </Button>
             </div>
@@ -82,7 +82,7 @@ export default function Gestao() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" /> Equipa e permissões</CardTitle>
-            <CardDescription>Os papéis existentes são Proprietário, Administrador, Editor e Leitor.</CardDescription>
+            <CardDescription>O subscritor é o titular do workspace. Os restantes acessos são utilizadores da equipa, não administradores da plataforma.</CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground">
