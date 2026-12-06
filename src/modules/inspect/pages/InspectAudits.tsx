@@ -78,7 +78,7 @@ function AuditWorkspace() {
     },
   });
   const org = orgQuery.data?.org as Row | null | undefined;
-  const canManage = role === 'owner' || role === 'admin';
+  const canManage = role === 'owner';
   const establishmentsQuery = useQuery({
     queryKey: ['inspect-audit-establishments',org?.id],
     enabled: !!org,
