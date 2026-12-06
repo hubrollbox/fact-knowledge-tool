@@ -29,7 +29,7 @@ describe('measurement loading against the deployed schema', () => {
     const data = await query.queryFn();
     expect(data.measurements[0]?.id).toBe('measurement-1');
     expect(data.measurements[0]?.estado).toBe('rascunho');
-    expect(mocks.from).toHaveBeenCalledTimes(14);
+    expect(mocks.from).toHaveBeenCalledTimes(13);
     expect(mocks.from.mock.calls.some(([table]) => String(table).includes('reconciliac'))).toBe(false);
   });
 });
