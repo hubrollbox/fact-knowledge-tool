@@ -42,3 +42,11 @@ A sequência aprovada está detalhada em `docs/architecture/fkt-works-budgeting.
 - [ ] Demonstrar com empreiteiro e fiscal reais — depende de sessões autorizadas disponíveis.
 
 A página pública de preços e regras de utilização está acompanhada pela issue #140. Os preços e limites comerciais permanecem por validar; não publicar valores hipotéticos como preços finais.
+
+## Checklist #140 — Passo 1
+- [x] Confirmar que a página corresponde à orientação aprovada em `docs/product/FKT-MODELO-COMERCIAL.md`, sem alterar o conteúdo comercial.
+- [x] Reproduzir as três falhas anteriores e actualizar os testes, preservando as garantias de ausência de preços definitivos, informação pré-contratual, aceitação antes de cobrança e ligações institucionais.
+- [x] Verificar a suite completa: 145/145 testes em 29 ficheiros, em 06-12-2026; evidência reproduzível com `bunx vitest run --maxWorkers=2`.
+- [x] Verificar em telemóvel `/precos`, abertura da FAQ de preços e navegação para `/modulos`; compilação automática `build OK` às 12:59:39 UTC.
+
+Este checklist fecha apenas o Passo 1 da issue #140, não a definição comercial pendente nem os achados de segurança.
