@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(2);
+SELECT plan(3);
 
 INSERT INTO auth.users (id,aud,role,email,created_at,updated_at)
 VALUES
@@ -18,6 +18,15 @@ SELECT is(
      AND user_id='a2400000-0000-4000-8000-000000000001'),
   'owner',
   'Creating a workspace automatically registers its owner as an owner member'
+);
+
+SELECT throws_ok(
+  $q$DELETE FROM public.workspace_members
+    WHERE workspace_id='b2400000-0000-4000-8000-000000000001'
+      AND user_id='a2400000-0000-4000-8000-000000000001'$q$,
+  'P0001',
+  'A membership Owner só pode terminar com a transferência ou eliminação do workspace',
+  'The current owner membership cannot be deleted independently'
 );
 
 UPDATE public.workspaces
