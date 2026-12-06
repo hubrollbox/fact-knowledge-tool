@@ -12,6 +12,8 @@ export class WorksWorkspaceSessionError extends Error {
   }
 }
 
+export type WorksWorkspaceRole = 'owner' | 'editor' | 'viewer';
+
 interface WorksAuthorizationClient {
   auth: {
     getUser: () => Promise<{
@@ -34,7 +36,7 @@ export async function revalidarAcessoWorksWorkspace(
   expectedUserId: string,
   workspaceId: string,
   isOnline: () => boolean,
-): Promise<string> {
+): Promise<WorksWorkspaceRole> {
   if (!isOnline()) throw new Error('Sem ligação à Internet. A sincronização aguarda pela recuperação da ligação.');
 
   const { data: { user }, error: userError } = await client.auth.getUser();
@@ -46,7 +48,7 @@ export async function revalidarAcessoWorksWorkspace(
     _uid: expectedUserId,
   });
   if (roleError) throw roleError;
-  if (!role) throw new WorksWorkspaceAccessRevokedError();
+  if (role !== 'owner' && role !== 'editor' && role !== 'viewer') throw new WorksWorkspaceAccessRevokedError();
   if (!isOnline()) throw new Error('A ligação foi interrompida durante a validação. A sincronização foi suspensa.');
 
   return role;
