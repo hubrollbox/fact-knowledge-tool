@@ -93,7 +93,7 @@ O mecanismo de publicação e o evento ficam na fase de execução #161; este co
 
 ## 4. GRANT e RLS propostos
 
-Os helpers Core existentes são apenas verificações base: `private.workspace_can_read(workspace_id)` valida leitura do workspace e `private.workspace_can_write(workspace_id)` valida papéis Core owner/admin/editor. Nenhum deles substitui a membership Inspect, o estado da organização ou a capacidade específica de gerir modelos. A organização Inspect obtém o workspace através de `inspect_organisations.workspace_id`; não aceitar workspace_id do cliente como autoridade.
+Os helpers Core existentes são apenas verificações base: `private.workspace_can_read(workspace_id)` valida leitura do workspace e `private.workspace_can_write(workspace_id)` valida papéis Core owner/editor. Nenhum deles substitui a membership Inspect, o estado da organização ou a capacidade específica de gerir modelos. A organização Inspect obtém o workspace através de `inspect_organisations.workspace_id`; não aceitar workspace_id do cliente como autoridade.
 
 | Tabela | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|
@@ -127,7 +127,7 @@ Regras obrigatórias:
 2. anon e PUBLIC não têm SELECT/INSERT/UPDATE/DELETE.
 3. Membro autorizado lê templates da própria organização.
 4. Utilizador sem membership não lê nem escreve.
-5. Apenas os papéis/capacidades Inspect aprovados criam template e versão draft; owner/admin/editor Core sem essa capacidade são recusados.
+5. Apenas os papéis/capacidades Inspect aprovados criam template e versão draft; Editor/Viewer Core sem essa capacidade são recusados.
 6. Viewer não cria nem altera modelos.
 7. Não é possível inserir versão ligada a template de outra organização.
 8. Não é possível ligar secção/critério a versão de outra organização.
@@ -158,7 +158,7 @@ Para qualquer escrita neste domínio, a policy tem de validar cumulativamente:
 
 A validação do estado deve ser feita no servidor/BD, por helper Inspect dedicado ou condição equivalente na policy, sem aceitar o estado do payload. A leitura histórica e a escrita são decisões distintas: suspender/arquivar a organização não deve apagar nem reescrever versões publicadas.
 
-Adicionar pgTAP para provar separadamente: (a) owner/admin/editor Core sem capacidade Inspect não conseguem criar/alterar templates mesmo com organização `active`; (b) um actor com capacidade Inspect de gestão aprovada não consegue escrever quando a organização está `suspended` ou `archived`; (c) a leitura histórica autorizada permanece conforme a política aprovada. Não alterar o helper Core global para resolver este caso.
+Adicionar pgTAP para provar separadamente: (a) Editor/Viewer Core sem capacidade Inspect não conseguem criar/alterar templates mesmo com organização `active`; (b) um actor com capacidade Inspect de gestão aprovada não consegue escrever quando a organização está `suspended` ou `archived`; (c) a leitura histórica autorizada permanece conforme a política aprovada. Não alterar o helper Core global para resolver este caso.
 
 ## 8.2. Transições e imutabilidade do ciclo de vida
 
@@ -176,13 +176,13 @@ Testes pgTAP devem tentar alterar cada coluna protegida e forçar cada transiç�
 
 ## 8.3. Decisão de autorização — fechada em 01/12/2026
 
-A decisão vinculativa consta da secção 9 deste contrato: apenas Core `owner` e `admin` com memberships activas podem gerir o ciclo de vida dos modelos; `editor` executa auditorias atribuídas; `viewer` tem apenas leitura no âmbito autorizado. O mapeamento é validado no servidor/BD e não pode ser inferido apenas de atribuições operacionais.
+A decisão vinculativa consta da secção 9 deste contrato: apenas Core `owner` com memberships activas podem gerir o ciclo de vida dos modelos; `editor` executa auditorias atribuídas; `viewer` tem apenas leitura no âmbito autorizado. O mapeamento é validado no servidor/BD e não pode ser inferido apenas de atribuições operacionais.
 
 ## 8. Condições para avançar a DDL
 
 Este documento é uma proposta detalhada para revisão. Antes da migração:
 - confirmar nomes/assinaturas e semântica dos helpers Core na versão actual;
-- rever com o modelo relacional e a matriz RLS, incluindo as diferenças entre owner/admin/editor/viewer;
+- rever com o modelo relacional e a matriz RLS, incluindo as diferenças entre owner/editor/viewer;
 - decidir se response_type e os campos de referência normativa cobrem o piloto sem criar defaults legais;
 - gerar a migração com Supabase CLI no checkout do repositório, testar localmente e em CI;
 - não aplicar à Supabase remota sem revisão e autorização específica.
@@ -219,11 +219,11 @@ Decisão expressa do responsável pelo produto: **apenas Core `owner` e `admin` 
 
 ### Testes pgTAP adicionais obrigatórios
 
-- owner e admin activos conseguem executar cada transição editorial permitida;
+- Owner activo conseguem executar cada transição editorial permitida;
 - editor e viewer são recusados em todas as operações editoriais, incluindo RPC directa;
 - editor sem atribuição activa não executa auditoria; editor com atribuição activa só executa as operações dessa atribuição;
 - viewer consegue apenas SELECT dentro do âmbito autorizado e é recusado em INSERT/UPDATE/DELETE e RPC de escrita;
-- owner/admin sem atribuição não lê conteúdo operacional privado da auditoria;
+- Owner sem atribuição não lê conteúdo operacional privado da auditoria;
 - membership Core removida e organização suspensa/arquivada bloqueiam escrita; ausência de membership Inspect por estabelecimento não bloqueia a gestão do catálogo;
 - a remoção de papel ou membership produz negação imediata em novos pedidos;
 - tentativas de forjar papel, actor ou workspace no payload não alteram a decisão do servidor.
