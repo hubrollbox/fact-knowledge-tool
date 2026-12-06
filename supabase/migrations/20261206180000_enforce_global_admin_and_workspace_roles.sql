@@ -189,14 +189,14 @@ BEGIN
     FROM pg_policies
     WHERE schemaname = 'public'
       AND (
-        coalesce(qual, '') ~ '''admin''::text'
-        OR coalesce(with_check, '') ~ '''admin''::text'
+        coalesce(qual, '') ~ '''admin'''
+        OR coalesce(with_check, '') ~ '''admin'''
       )
   LOOP
     using_expr := CASE WHEN p.qual IS NULL THEN NULL
-      ELSE replace(p.qual, '''admin''::text', '''__legacy_admin_disabled__''::text') END;
+      ELSE replace(p.qual, '''admin''', '''__legacy_admin_disabled__''') END;
     check_expr := CASE WHEN p.with_check IS NULL THEN NULL
-      ELSE replace(p.with_check, '''admin''::text', '''__legacy_admin_disabled__''::text') END;
+      ELSE replace(p.with_check, '''admin''', '''__legacy_admin_disabled__''') END;
     SELECT string_agg(quote_ident(role_name), ', ')
       INTO role_list FROM unnest(p.roles) AS role_names(role_name);
     policy_mode := CASE WHEN p.permissive = 'PERMISSIVE' THEN 'PERMISSIVE' ELSE 'RESTRICTIVE' END;
