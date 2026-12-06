@@ -95,7 +95,7 @@ function EstablishmentSetup() {
     enabled: !!workspace?.id && (isOwner || (membershipsQuery.data ?? []).some(item => item.user_id === user?.id && item.role === 'manager' && !item.valid_until)),
     queryFn: async () => {
       const [{ data: members, error: membersError }, { data: owner, error: ownerError }] = await Promise.all([
-        supabase.from('workspace_members').select('user_id, role').eq('workspace_id', workspace!.id),
+        supabase.from('workspace_members').select('user_id, role').eq('workspace_id', workspace!.id).in('role', ['editor', 'viewer']),
         supabase.from('workspaces').select('user_id').eq('id', workspace!.id).maybeSingle(),
       ]);
       if (membersError) throw membersError;
@@ -113,10 +113,16 @@ function EstablishmentSetup() {
   const canGrantManager = isOwner && !hasManager;
   const canManageTeam = isManager || isOwner;
   const canGrantOtherRoles = isManager;
-  const availableRoles: InspectRole[] = canGrantManager ? ['manager'] : canGrantOtherRoles ? ['haccp_responsible', 'staff', 'viewer'] : [];
-  const roleForForm: InspectRole = availableRoles.includes(memberRole) ? memberRole : (availableRoles[0] ?? 'staff');
-  const canCreateStructure = isManager;
   const members = coreMembersQuery.data ?? [];
+  const selectedCoreMember = members.find(item => item.user_id === memberUserId);
+  const targetCanWrite = selectedCoreMember?.role === 'owner' || selectedCoreMember?.role === 'editor';
+  const availableRoles: InspectRole[] = canGrantManager
+    ? (selectedCoreMember?.role === 'editor' ? ['manager'] : [])
+    : canGrantOtherRoles
+      ? (targetCanWrite ? ['haccp_responsible', 'staff', 'viewer'] : selectedCoreMember?.role === 'viewer' ? ['viewer'] : [])
+      : [];
+  const roleForForm: InspectRole = availableRoles.includes(memberRole) ? memberRole : (availableRoles[0] ?? 'viewer');
+  const canCreateStructure = isManager;
 
   const refresh = async () => {
     await Promise.all([
@@ -229,7 +235,7 @@ function EstablishmentSetup() {
           {canManageTeam && (canGrantManager || canGrantOtherRoles) && (
             <form onSubmit={grantMembership} className="grid gap-3 md:grid-cols-[1.4fr_1fr_auto]">
               <div className="space-y-1"><Label>Utilizador do workspace</Label><Select value={memberUserId} onValueChange={setMemberUserId}><SelectTrigger><SelectValue placeholder="Seleccionar utilizador" /></SelectTrigger><SelectContent>{members.filter(item => item.user_id !== user?.id && !activeMemberships.some(active => active.user_id === item.user_id && active.role === memberRole)).map(item => <SelectItem key={item.user_id} value={item.user_id}>{item.role} · {item.user_id.slice(0, 8)}…</SelectItem>)}</SelectContent></Select></div>
-              <div className="space-y-1"><Label>Função Inspect</Label><Select value={roleForForm} onValueChange={value => setMemberRole(value as typeof memberRole)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{availableRoles.includes('manager') && <SelectItem value="manager">Gerente</SelectItem>}{availableRoles.includes('haccp_responsible') && <SelectItem value="haccp_responsible">Responsável HACCP</SelectItem>}{availableRoles.includes('staff') && <SelectItem value="staff">Colaborador</SelectItem>}{availableRoles.includes('viewer') && <SelectItem value="viewer">Consulta (só leitura)</SelectItem>}</SelectContent></Select></div>
+              <div className="space-y-1"><Label>Função Inspect</Label><Select value={roleForForm} disabled={availableRoles.length === 0} onValueChange={value => setMemberRole(value as typeof memberRole)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{availableRoles.includes('manager') && <SelectItem value="manager">Gerente</SelectItem>}{availableRoles.includes('haccp_responsible') && <SelectItem value="haccp_responsible">Responsável HACCP</SelectItem>}{availableRoles.includes('staff') && <SelectItem value="staff">Colaborador</SelectItem>}{availableRoles.includes('viewer') && <SelectItem value="viewer">Consulta (só leitura)</SelectItem>}</SelectContent></Select></div>
               <div className="flex items-end"><Button type="submit" disabled={busy || !memberUserId}><Plus className="mr-1 h-4 w-4" />Atribuir</Button></div>
             </form>
           )}
