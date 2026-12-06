@@ -106,23 +106,23 @@ const App = () => (
             <Route path="/redefinir-palavra-passe" element={<RedefinirPalavraPasse />} />
             <Route path="/precos" element={<PrecosUtilizacao />} />
             <Route path="/admin" element={<ProtectedRoute allowNoWorkspace><GlobalAdminConsole /></ProtectedRoute>} />
-            <Route path="/dashboard" element={<ProtectedRoute><AppLayout><CoreDashboard /></AppLayout></ProtectedRoute>} />
+            <Route path="/dashboard" element={<ProtectedRoute><CoreDashboard /></ProtectedRoute>} />
             <Route path="/configuracao-inicial" element={<ProtectedRoute allowNoWorkspace><ConfiguracaoInicial /></ProtectedRoute>} />
-            <Route path="/analytics" element={<ProtectedRoute><AppLayout><Analytics /></AppLayout></ProtectedRoute>} />
-            <Route path="/dossiers" element={<ProtectedRoute><AppLayout><DossiersList /></AppLayout></ProtectedRoute>} />
-            <Route path="/dossiers/novo" element={<ProtectedRoute><AppLayout><DossierNovo /></AppLayout></ProtectedRoute>} />
-            <Route path="/dossiers/cronologia" element={<ProtectedRoute><AppLayout><Cronologia /></AppLayout></ProtectedRoute>} />
-            <Route path="/dossiers/:id" element={<ProtectedRoute><AppLayout><DossierDetalhe /></AppLayout></ProtectedRoute>} />
-            <Route path="/conhecimento" element={<ProtectedRoute><AppLayout><Conhecimento /></AppLayout></ProtectedRoute>} />
-            <Route path="/conhecimento/disciplinas/:id" element={<ProtectedRoute><AppLayout><DisciplinaDetalhe /></AppLayout></ProtectedRoute>} />
-            <Route path="/gestao" element={<ProtectedRoute><AppLayout><Gestao /></AppLayout></ProtectedRoute>} />
-            <Route path="/gestao/clientes" element={<ProtectedRoute><AppLayout><Clientes /></AppLayout></ProtectedRoute>} />
-            <Route path="/gestao/arquivo" element={<ProtectedRoute><AppLayout><Arquivo /></AppLayout></ProtectedRoute>} />
-            <Route path="/gestao/relatorios" element={<ProtectedRoute><AppLayout><Relatorios /></AppLayout></ProtectedRoute>} />
-            <Route path="/gestao/tesouraria" element={<ProtectedRoute><AppLayout><Tesouraria /></AppLayout></ProtectedRoute>} />
-            <Route path="/gestao/pedidos-piloto" element={<ProtectedRoute><AppLayout><PedidosPiloto /></AppLayout></ProtectedRoute>} />
-            <Route path="/gestao/utilizadores-demo" element={<ProtectedRoute><AppLayout><DemoUsers /></AppLayout></ProtectedRoute>} />
-            <Route path="/gestao/perfil" element={<ProtectedRoute><AppLayout><Perfil /></AppLayout></ProtectedRoute>} />
+            <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
+            <Route path="/dossiers" element={<ProtectedRoute><DossiersList /></ProtectedRoute>} />
+            <Route path="/dossiers/novo" element={<ProtectedRoute><DossierNovo /></ProtectedRoute>} />
+            <Route path="/dossiers/cronologia" element={<ProtectedRoute><Cronologia /></ProtectedRoute>} />
+            <Route path="/dossiers/:id" element={<ProtectedRoute><DossierDetalhe /></ProtectedRoute>} />
+            <Route path="/conhecimento" element={<ProtectedRoute><Conhecimento /></ProtectedRoute>} />
+            <Route path="/conhecimento/disciplinas/:id" element={<ProtectedRoute><DisciplinaDetalhe /></ProtectedRoute>} />
+            <Route path="/gestao" element={<ProtectedRoute><Gestao /></ProtectedRoute>} />
+            <Route path="/gestao/clientes" element={<ProtectedRoute><Clientes /></ProtectedRoute>} />
+            <Route path="/gestao/arquivo" element={<ProtectedRoute><Arquivo /></ProtectedRoute>} />
+            <Route path="/gestao/relatorios" element={<ProtectedRoute><Relatorios /></ProtectedRoute>} />
+            <Route path="/gestao/tesouraria" element={<ProtectedRoute><Tesouraria /></ProtectedRoute>} />
+            <Route path="/gestao/pedidos-piloto" element={<ProtectedRoute><PedidosPiloto /></ProtectedRoute>} />
+            <Route path="/gestao/utilizadores-demo" element={<ProtectedRoute><DemoUsers /></ProtectedRoute>} />
+            <Route path="/gestao/perfil" element={<ProtectedRoute><Perfil /></ProtectedRoute>} />
             <Route path="/ajuda-suporte" element={<BaseConhecimento />} />
             <Route path="/suporte" element={<AjudaSuporte />} />
             <Route path="/juridico" element={<ProtectedRoute module="juridico"><AppLayout><JuridicoDashboard /></AppLayout></ProtectedRoute>} />
@@ -139,17 +139,17 @@ const App = () => (
             <Route path="/perito/processo/:id/vistoria/:inspectionId" element={<ProtectedRoute module="perito"><AppLayout><PeritoInspectionDetail /></AppLayout></ProtectedRoute>} />
             <Route path="/dev/*" element={<Navigate to="/dashboard" replace />} />
             <Route path="/obras" element={<ProtectedRoute module="obras"><AppLayout><ObrasDashboard /></AppLayout></ProtectedRoute>} />
-            <Route path="/inspect" element={<ProtectedRoute module="inspect"><AppLayout><InspectDashboard /></AppLayout></ProtectedRoute>} />
-            <Route path="/inspect/auditorias" element={<ProtectedRoute module="inspect"><AppLayout><InspectAudits /></AppLayout></ProtectedRoute>} />
+            <Route path="/inspect" element={<ProtectedRoute module="inspect"><InspectDashboard /></ProtectedRoute>} />
+            <Route path="/inspect/auditorias" element={<ProtectedRoute module="inspect"><InspectAudits /></ProtectedRoute>} />
             <Route path="/inspect/nao-conformidades" element={<ProtectedRoute module="inspect"><AppLayout><InspectNonconformities /></AppLayout></ProtectedRoute>} />
-            <Route path="/inspect/auditorias/:auditId" element={<ProtectedRoute module="inspect"><AppLayout><InspectAudits /></AppLayout></ProtectedRoute>} />
-            <Route path="/inspect/rastreabilidade" element={<ProtectedRoute module="inspect"><AppLayout><InspectTraceability /></AppLayout></ProtectedRoute>} />
-            <Route path="/inspect/recepcao" element={<ProtectedRoute module="inspect"><AppLayout><InspectReceiving /></AppLayout></ProtectedRoute>} />
-            <Route path="/inspect/transformacao" element={<ProtectedRoute module="inspect"><AppLayout><InspectLotTransformation /></AppLayout></ProtectedRoute>} />
+            <Route path="/inspect/auditorias/:auditId" element={<ProtectedRoute module="inspect"><InspectAudits /></ProtectedRoute>} />
+            <Route path="/inspect/rastreabilidade" element={<ProtectedRoute module="inspect"><InspectTraceability /></ProtectedRoute>} />
+            <Route path="/inspect/recepcao" element={<ProtectedRoute module="inspect"><InspectReceiving /></ProtectedRoute>} />
+            <Route path="/inspect/transformacao" element={<ProtectedRoute module="inspect"><InspectLotTransformation /></ProtectedRoute>} />
             <Route path="/inspect/estabelecimento/:establishmentId" element={<ProtectedRoute module="inspect"><AppLayout><InspectEstablishmentSetup /></AppLayout></ProtectedRoute>} />
             <Route path="/inspect/estabelecimento/:establishmentId/haccp" element={<ProtectedRoute module="inspect"><AppLayout><InspectHaccpPlanEditor /></AppLayout></ProtectedRoute>} />
-            <Route path="/inspect/estabelecimento/:establishmentId/controlos" element={<ProtectedRoute module="inspect"><AppLayout><InspectMonitoring /></AppLayout></ProtectedRoute>} />
-            <Route path="/inspect/estabelecimento/:establishmentId/higienizacao" element={<ProtectedRoute module="inspect"><AppLayout><InspectCleaning /></AppLayout></ProtectedRoute>} />
+            <Route path="/inspect/estabelecimento/:establishmentId/controlos" element={<ProtectedRoute module="inspect"><InspectMonitoring /></ProtectedRoute>} />
+            <Route path="/inspect/estabelecimento/:establishmentId/higienizacao" element={<ProtectedRoute module="inspect"><InspectCleaning /></ProtectedRoute>} />
             <Route path="/obras/nova" element={<ProtectedRoute module="obras"><AppLayout><NovaObra /></AppLayout></ProtectedRoute>} />
             <Route path="/obras/acoes" element={<ProtectedRoute module="obras"><AppLayout><FilaAcoes /></AppLayout></ProtectedRoute>} />
             <Route path="/obras/formularios" element={<ProtectedRoute module="obras"><AppLayout><FormTemplatesListPage /></AppLayout></ProtectedRoute>} />
