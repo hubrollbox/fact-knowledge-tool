@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LogOut, Menu, X, Layers, Scale, Sun, Moon, UserCircle,
-  Dog, Code, Calendar, BarChart3, HardHat, LifeBuoy, ListChecks, ClipboardCheck,
+  Dog, Calendar, BarChart3, HardHat, LifeBuoy, ListChecks, ClipboardCheck,
   MoreHorizontal, Home, FolderOpen, BookOpen, Settings, ClipboardList, ShieldCheck
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
