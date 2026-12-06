@@ -1,10 +1,12 @@
 -- Deployment and recovery contract:
--- - Supabase applies this migration transactionally; any failed precondition must
---   abort the whole migration without partial reconciliation.
+-- - The explicit transaction ensures any failed precondition aborts the whole
+--   migration without partial reconciliation.
 -- - It is forward-only after success: do not restore legacy Core admin memberships.
 -- - Removed Global Admin memberships are archived in a private DBA-only table.
 -- - Post-deployment defects require a corrective forward migration. Recovery of
 --   the singleton Global Admin identity uses the DBA-only break-glass procedure below.
+
+BEGIN;
 
 -- Enforce the FKT Core identity model at the database boundary.
 -- Owner remains an internal workspace_members row because existing composite
@@ -399,3 +401,5 @@ REVOKE ALL ON FUNCTION public.fkt_global_admin_add(text, text) FROM PUBLIC, anon
 REVOKE ALL ON FUNCTION public.fkt_global_admin_remove(text, text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.fkt_global_admin_add(text, text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.fkt_global_admin_remove(text, text) FROM PUBLIC, anon, authenticated;
+
+COMMIT;
