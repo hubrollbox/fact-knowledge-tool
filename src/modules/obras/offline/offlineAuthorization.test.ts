@@ -37,6 +37,18 @@ describe('revalidarAcessoWorksWorkspace', () => {
       .rejects.toBeInstanceOf(WorksWorkspaceAccessRevokedError);
   });
 
+  it('não aceita a membership Core legada admin para sincronização offline', async () => {
+    const api = client('user-1', 'admin');
+    await expect(revalidarAcessoWorksWorkspace(api, 'user-1', 'workspace-1', () => true))
+      .rejects.toBeInstanceOf(WorksWorkspaceAccessRevokedError);
+  });
+
+  it('reconhece o Owner apenas quando a RPC confirma a titularidade', async () => {
+    const api = client('user-1', 'owner');
+    await expect(revalidarAcessoWorksWorkspace(api, 'user-1', 'workspace-1', () => true))
+      .resolves.toBe('owner');
+  });
+
   it('bloqueia quando a sessão pertence a outro utilizador', async () => {
     const api = client('user-2', 'editor');
     await expect(revalidarAcessoWorksWorkspace(api, 'user-1', 'workspace-1', () => true))
