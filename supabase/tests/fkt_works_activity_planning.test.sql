@@ -30,7 +30,7 @@ SELECT set_config('request.jwt.claim.sub','a4400000-0000-4000-8000-000000000002'
 SELECT extensions.lives_ok($test$ DO $$
 DECLARE _caught boolean; _count integer;
 BEGIN
- INSERT INTO public.obras_actividades(id,workspace_id,obra_id,titulo,data_inicio_prevista,data_fim_prevista,created_by)
+ INSERT INTO public.obras_actividades(id,workspace_id,obra_id,titulo,data_inicio_prevista,data_fim_prevista,responsavel_user_id,created_by)
  VALUES
  ('d4400000-0000-4000-8000-000000000001','b4400000-0000-4000-8000-000000000001','c4400000-0000-4000-8000-000000000001','Preparação',current_date,current_date+1,auth.uid(),auth.uid()),
  ('d4400000-0000-4000-8000-000000000002','b4400000-0000-4000-8000-000000000001','c4400000-0000-4000-8000-000000000001','Execução',current_date+2,current_date+3,auth.uid());
