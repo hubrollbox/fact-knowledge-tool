@@ -229,15 +229,17 @@ BEGIN
   original_definition := pg_get_functiondef(
     'private.inspect_assign_audit_role(uuid,uuid,text,timestamptz,timestamptz,text)'::regprocedure
   );
-  definition := regexp_replace(
-    original_definition,
-    'SELECT CASE WHEN w[.]user_id[[:space:]]*=[[:space:]]*_user_id THEN ''owner'' ELSE wm[.]role END',
-    'SELECT CASE WHEN w.user_id = _user_id THEN ''owner'' WHEN wm.role = ''admin'' THEN ''viewer'' ELSE wm.role END'
-  );
-  IF definition = original_definition THEN
-    RAISE EXCEPTION 'Não foi possível localizar a validação do papel Core do destinatário Inspect';
+  IF position('WHEN wm.role = ''admin'' THEN ''viewer''' IN original_definition) = 0 THEN
+    definition := regexp_replace(
+      original_definition,
+      'SELECT CASE WHEN w[.]user_id[[:space:]]*=[[:space:]]*_user_id THEN ''owner'' ELSE wm[.]role END',
+      'SELECT CASE WHEN w.user_id = _user_id THEN ''owner'' WHEN wm.role = ''admin'' THEN ''viewer'' ELSE wm.role END'
+    );
+    IF definition = original_definition THEN
+      RAISE EXCEPTION 'Não foi possível localizar a validação do papel Core do destinatário Inspect';
+    END IF;
+    EXECUTE definition;
   END IF;
-  EXECUTE definition;
 END $reconcile_inspect_assignee$;
 
 -- Remove the legacy workspace-admin privilege from direct RLS membership checks.
