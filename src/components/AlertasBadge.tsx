@@ -13,7 +13,6 @@ import { cn } from '@/lib/utils';
 const MODULO_LABEL: Record<AlertaModulo, string> = {
   juridico: 'Jurídico',
   canil: 'Canil',
-  dev: 'Dev',
   obras: 'Obras',
   inspect: 'Inspect',
 };
@@ -51,7 +50,7 @@ export function AlertasBadge() {
               Sem alertas pendentes.
             </div>
           ) : (
-            (Object.keys(grupos) as AlertaModulo[]).map((mod) => {
+            (Object.keys(grupos) as Exclude<AlertaModulo, 'dev'>[]).map((mod) => {
               const items = grupos[mod];
               if (items.length === 0) return null;
               return (
