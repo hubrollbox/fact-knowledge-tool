@@ -718,17 +718,17 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                 <SelectTrigger><SelectValue placeholder="Seleccione um membro com permissões de edição" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__none__">Sem aprovador</SelectItem>
-                  {(membersQuery.data ?? []).map((member: any) => <SelectItem key={member.user_id} value={member.user_id}>{member.role === 'admin' ? 'Administrador' : member.role === 'editor' ? 'Editor' : member.role === 'viewer' ? 'Leitor' : member.role} · {member.user_id.slice(0, 8)}</SelectItem>)}
+                  {(membersQuery.data ?? []).map((member: any) => <SelectItem key={member.user_id} value={member.user_id}>{member.role === 'admin' ? 'Gestor operacional' : member.role === 'editor' ? 'Editor' : member.role === 'viewer' ? 'Leitor' : member.role} · {member.user_id.slice(0, 8)}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">Só são apresentados administradores e editores do mesmo espaço de trabalho. A permissão é novamente verificada no servidor quando a decisão é tomada.</p>
+              <p className="text-xs text-muted-foreground">Só são apresentados utilizadores com permissões operacionais de edição no mesmo espaço de trabalho. A permissão é novamente verificada no servidor quando a decisão é tomada.</p>
               <div className="space-y-2 border-t pt-3">
                 <h3 className="text-sm font-semibold">Perfis profissionais da obra</h3>
                 <p className="text-xs text-muted-foreground">O perfil Empreiteiro permite gerir custos internos quando o membro também tem permissão de edição no workspace. O perfil Fiscal não tem acesso à decomposição.</p>
                 {(professionalProfileMembersQuery.data ?? []).map((member: any) => {
                   const currentProfile = (professionalProfilesQuery.data ?? []).find((profile: any) => profile.user_id === member.user_id);
                   return <div key={member.user_id} className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs">{member.role === 'owner' ? 'Proprietário' : member.role === 'admin' ? 'Administrador' : 'Editor'} · {member.user_id.slice(0, 8)}</span>
+                    <span className="text-xs">{member.role === 'owner' ? 'Proprietário' : member.role === 'admin' ? 'Gestor operacional' : 'Editor'} · {member.user_id.slice(0, 8)}</span>
                     <Select value={currentProfile?.perfil ?? '__none__'} onValueChange={(perfil) => assignProfessionalProfile.mutate(member.user_id + ':' + perfil)} disabled={assignProfessionalProfile.isPending}>
                       <SelectTrigger className="w-44"><SelectValue placeholder="Sem perfil" /></SelectTrigger>
                       <SelectContent><SelectItem value="__none__">Sem perfil</SelectItem><SelectItem value="empreiteiro">Empreiteiro</SelectItem><SelectItem value="fiscal">Fiscal</SelectItem></SelectContent>
