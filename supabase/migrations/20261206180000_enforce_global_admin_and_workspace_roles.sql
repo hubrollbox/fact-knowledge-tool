@@ -40,6 +40,11 @@ BEFORE DELETE OR UPDATE OF user_id ON public.fkt_global_admins
 FOR EACH ROW
 EXECUTE FUNCTION private.protect_fkt_global_admin_singleton();
 
+-- Break-glass recovery is DBA-only, never an application RPC:
+-- connect as the database owner, BEGIN; disable this trigger; update the
+-- singleton user_id to a verified auth.users.id; re-enable the trigger; COMMIT.
+-- Keep the unique index enabled throughout so a second Global Admin cannot exist.
+
 -- Global Administrator memberships are removed only after the dependency checks
 -- below prove there are no active operational assignments. If any dependency is
 -- found, the migration aborts and requires explicit manual reconciliation.
