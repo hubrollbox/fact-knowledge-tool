@@ -17,7 +17,7 @@ O relatório PDF é um artefacto documental de uma submissão concreta de audito
 A geração recebe o snapshot através de `inspect_get_audit_submission_report_payload(uuid)`. A RPC:
 
 1. exige sessão autenticada;
-2. valida owner/admin ou atribuição activa à auditoria (auditor, reviewer ou observer);
+2. valida Owner ou atribuição activa à auditoria (auditor, reviewer ou observer);
 3. só permite auditorias submetidas/fechadas;
 4. recalcula SHA-256 no PostgreSQL e compara-o com `snapshot_hash`;
 5. devolve o snapshot exacto e os metadados da submissão.
@@ -71,7 +71,7 @@ A cada pedido de geração/abertura, a autorização e o hash do snapshot são n
 
 ## 4. Autorização
 
-A interface inicial apresenta a cadeia e a acção de relatório a owner/admin, de acordo com o acesso actual à cadeia de metadados. O backend aceita owner/admin ou utilizador com atribuição activa à auditoria nos papéis auditor, reviewer ou observer.
+A interface inicial apresenta a cadeia e a acção de relatório a Owner, de acordo com o acesso actual à cadeia de metadados. O backend aceita owner/admin ou utilizador com atribuição activa à auditoria nos papéis auditor, reviewer ou observer.
 
 A autorização é validada na BD/RPC e na Edge Function, nunca apenas na interface. Não existe acesso anónimo nem bucket público. A leitura da tabela de relatórios é limitada a owner/admin e utilizadores com atribuição activa.
 
@@ -90,7 +90,7 @@ Uma alteração de estrutura, conteúdo ou paginação que mude o artefacto exig
 
 1. Só uma submissão submetida/fechada pode gerar relatório.
 2. Snapshot com hash divergente é recusado.
-3. Utilizador sem atribuição nem papel owner/admin não consegue obter payload nem URL.
+3. Utilizador sem atribuição nem papel Owner não consegue obter payload nem URL.
 4. Auditoria A não permite aceder a relatório da organização B.
 5. O relatório fica ligado à submissão exacta, incluindo adendas.
 6. A geração repetida para a mesma submissão/versão reutiliza o mesmo artefacto.
