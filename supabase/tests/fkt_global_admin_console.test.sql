@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.fkt_global_admin_audit'::regclass),
@@ -86,6 +86,16 @@ SELECT ok(
       AND pg_get_constraintdef(oid) NOT LIKE '%admin%'
   ),
   'Novas memberships só aceitam Owner interno, Editor ou Viewer; dados admin antigos aguardam reconciliação'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_trigger
+    WHERE tgrelid = 'public.workspace_members'::regclass
+      AND tgname = 'enforce_workspace_member_role_model'
+      AND NOT tgisinternal
+  ),
+  'Owner é sempre o titular real e não pode ser atribuído a outro membro'
 );
 
 SELECT ok(
