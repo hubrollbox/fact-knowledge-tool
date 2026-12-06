@@ -78,7 +78,7 @@ O FIRAC deve ser uma forma de leitura e trabalho sobre entidades estruturadas, n
 ## 5. Permissões e privacidade
 
 - Todas as tabelas funcionais devem conter `workspace_id` e aplicar políticas coerentes com `workspace_can_read` e `workspace_can_write`.
-- Leitura para membros autorizados; escrita conforme função (owner/admin/editor) e leitura limitada para viewer.
+- Leitura para membros autorizados; escrita conforme função (owner/editor) e leitura limitada para viewer.
 - O utilizador deve resolver o workspace principal através do mesmo mecanismo comum usado pela plataforma; não consultar apenas `workspaces.user_id`, porque isso exclui membros convidados.
 - Documentos e dados de processos são privados. Não usar URLs públicas de Storage.
 - Evitar recolher NIF, contactos e outros dados pessoais sem necessidade funcional.
@@ -117,7 +117,7 @@ Estes pontos são um registo histórico da auditoria de 20-11-2026, não uma afi
 1. Rever a migração de snapshots antes de a aplicar à BD remota; confirmar integridade, RLS, privilégios e triggers.
 2. Aplicar a migração apenas na sequência normal de deploy da única BD oficial e confirmar o registo no histórico remoto.
 3. Executar os testes pgTAP e testes de integração da criação de versões, captura de contexto e transições de estado.
-4. Testar owner, admin, editor e viewer, incluindo isolamento entre workspaces e ausência de acesso anónimo.
+4. Testar owner, editor e viewer, incluindo isolamento entre workspaces e ausência de acesso anónimo.
 5. Validar upload e leitura segura de documentos, relatório PDF e percurso FIRAC completo.
 6. Só depois considerar o módulo pronto para processos reais.
 
