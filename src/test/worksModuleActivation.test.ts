@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, afterEach, describe, expect, it } from
 
 const workspace = '00000000-0000-0000-0000-000000000010';
 const otherWorkspace = '00000000-0000-0000-0000-000000000020';
-const users = { owner: 1, admin: 2, editor: 3, viewer: 4, outsider: 5, globalAdmin: 7 };
+const users = { owner: 1, demoAdminEditor: 2, editor: 3, viewer: 4, outsider: 5, globalAdmin: 7 };
 const userId = (suffix: number) => `00000000-0000-0000-0000-${String(suffix).padStart(12, '0')}`;
 let db: PGlite;
 const sqlFile = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
