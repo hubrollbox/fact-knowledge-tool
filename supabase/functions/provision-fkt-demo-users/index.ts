@@ -239,7 +239,13 @@ Deno.serve(async (req: Request) => {
     return json({
       workspace: { id: workspaceId, name: WORKSPACE_NAME, module: PRIMARY_MODULE },
       modules: DEMO_MODULES,
-      credentials: credentials.map(({ email, role, password, passwordStatus }) => ({ email, role, password, passwordStatus })),
+      credentials: credentials.map(({ email, role, password, passwordStatus }) => ({
+        email,
+        role,
+        displayRole: role === "admin" ? "Editor Core · Gerente Inspect" : role === "owner" ? "Owner" : role === "editor" ? "Editor" : "Viewer",
+        password,
+        passwordStatus,
+      })),
       warning: "As credenciais são estáveis e exclusivas das contas fictícias FKT Demo. Não são enviadas por email. Use estas contas apenas com dados fictícios.",
     }, 200, requestOrigin);
   } catch (error) {
