@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 
-type DemoCredential = { email: string; role: string; password: string | null; passwordStatus: "created" | "reset" | "initialized" };
+type DemoCredential = { email: string; role: string; displayRole: string; password: string | null; passwordStatus: "created" | "reset" | "initialized" };
 type ProvisionResult = { workspace: { id: string; name: string; module: string }; credentials: DemoCredential[]; warning: string };
 type SeedResult = { module: string; phase: number; counts: Record<string, { total: number; added: number; already_present: number }>; idempotent: boolean; note?: string; audit?: string; omitted?: string[] };
 
@@ -54,7 +54,7 @@ export default function DemoUsers() {
 
   const copyCredentials = async () => {
     if (!result) return;
-    const text = result.credentials.filter((item) => item.password).map((item) => `${item.role}\t${item.email}\t${item.password}`).join("\n");
+    const text = result.credentials.filter((item) => item.password).map((item) => `${item.displayRole}\t${item.email}\t${item.password}`).join("\n");
     await navigator.clipboard.writeText(text);
   };
 
@@ -205,7 +205,7 @@ export default function DemoUsers() {
                 {result.credentials.map((item) => (
                   <div key={item.email} className="rounded-md border p-3 space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium">{item.role}</span>
+                      <span className="font-medium">{item.displayRole}</span>
                       <span className="text-xs text-muted-foreground">{item.email}</span>
                     </div>
                     {item.password ? <><span className="text-xs text-muted-foreground">{item.passwordStatus === "reset" ? "Palavra-passe inicial configurada" : "Conta criada"}</span><code className="block break-all select-all text-sm">{item.password}</code></> : <span className="text-xs text-muted-foreground">Credenciais já configuradas; não foram alteradas nem podem ser recuperadas aqui.</span>}
