@@ -7,7 +7,7 @@ BEGIN;
 INSERT INTO auth.users (id,aud,role,email,created_at,updated_at)
 VALUES
  ('c1000000-0000-4000-8000-000000000001','authenticated','authenticated','cap-owner@example.test',now(),now()),
- ('c1000000-0000-4000-8000-000000000002','authenticated','authenticated','cap-admin@example.test',now(),now()),
+ ('c1000000-0000-4000-8000-000000000002','authenticated','authenticated','cap-editor@example.test',now(),now()),
  ('c1000000-0000-4000-8000-000000000003','authenticated','authenticated','cap-manager@example.test',now(),now()),
  ('c1000000-0000-4000-8000-000000000004','authenticated','authenticated','cap-haccp@example.test',now(),now()),
  ('c1000000-0000-4000-8000-000000000005','authenticated','authenticated','cap-staff@example.test',now(),now()),
@@ -19,7 +19,7 @@ VALUES ('c2000000-0000-4000-8000-000000000001','c1000000-0000-4000-8000-00000000
 
 INSERT INTO public.workspace_members(workspace_id,user_id,role)
 VALUES
- ('c2000000-0000-4000-8000-000000000001','c1000000-0000-4000-8000-000000000002','admin'),
+ ('c2000000-0000-4000-8000-000000000001','c1000000-0000-4000-8000-000000000002','editor'),
  ('c2000000-0000-4000-8000-000000000001','c1000000-0000-4000-8000-000000000003','viewer'),
  ('c2000000-0000-4000-8000-000000000001','c1000000-0000-4000-8000-000000000004','viewer'),
  ('c2000000-0000-4000-8000-000000000001','c1000000-0000-4000-8000-000000000005','viewer'),
@@ -44,9 +44,9 @@ SELECT ok(has_function_privilege('authenticated','public.inspect_get_lot_capabil
 SELECT ok(NOT has_function_privilege('anon','public.inspect_get_lot_capabilities(uuid)','EXECUTE'),'anon não pode consultar capacidades');
 SELECT ok((SELECT p.proconfig @> ARRAY['search_path=""'] FROM pg_proc p WHERE p.oid='public.inspect_get_lot_capabilities(uuid)'::regprocedure),'RPC usa search_path vazio');
 
--- Core admin appoints the first Inspect manager; manager appoints operational roles.
+-- Workspace Owner appoints the first Inspect manager; manager appoints operational roles.
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','c1000000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claim.sub','c1000000-0000-4000-8000-000000000001',true);
 INSERT INTO public.inspect_establishment_memberships(inspect_organisation_id,establishment_id,user_id,role)
 VALUES(current_setting('test.cap.org')::uuid,current_setting('test.cap.est')::uuid,'c1000000-0000-4000-8000-000000000003','manager');
 RESET ROLE;
