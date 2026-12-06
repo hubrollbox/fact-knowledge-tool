@@ -16,7 +16,7 @@ interface Props {
 export function ModuloCTA({ modulo, size = 'lg' }: Props) {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
-  const { workspace, activeModules, moduloSlug, setModulo, isChanging, isLoading } = useModuloActivo();
+  const { activeModules, moduloSlug, setModulo, isChanging, isLoading } = useModuloActivo();
   const { role } = useWorkspaceRole();
 
   if (loading || isLoading) {
@@ -85,7 +85,7 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
       <Tooltip>
         <TooltipTrigger asChild>
           <span>
-            <Button size={size} disabled>Activar módulo</Button>
+            <Button size={size} disabled>Seleccionar módulo</Button>
           </span>
         </TooltipTrigger>
         <TooltipContent>Apenas owner, admin ou editor podem trocar o módulo activo.</TooltipContent>
