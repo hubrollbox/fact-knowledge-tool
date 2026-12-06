@@ -443,7 +443,7 @@ SELECT lives_ok(
       (inspect_organisation_id,establishment_id,user_id,role)
     VALUES(current_setting('test.inspect_org_id')::uuid,
            current_setting('test.inspect_establishment_id')::uuid,
-           'a1000000-0000-4000-8000-000000000006','viewer') $q$,
+           'a1000000-0000-4000-8000-000000000007','viewer') $q$,
  'Active manager can assign a dedicated read-only Inspect viewer');
 RESET ROLE;
 
@@ -462,7 +462,7 @@ VALUES(current_setting('test.inspect_org_id')::uuid,
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000006',true);
+SELECT set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000007',true);
 SELECT ok(private.inspect_can_read_establishment_history(
  (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),
  (SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'))),
