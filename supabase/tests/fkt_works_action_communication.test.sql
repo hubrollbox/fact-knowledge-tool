@@ -64,6 +64,11 @@ BEGIN
       AND tgname='obras_acoes_comentario_notificacao' AND NOT tgisinternal
   ) THEN RAISE EXCEPTION 'Falta notificação interna de comentários'; END IF;
 
+  IF position('admin' in lower(pg_get_functiondef('private.validar_responsavel_obras_acao()'::regprocedure))) > 0
+    OR position('admin' in lower(pg_get_functiondef('private.notificar_comentario_obras_acao()'::regprocedure))) > 0 THEN
+    RAISE EXCEPTION 'Funções de acções ainda reconhecem o papel Core admin';
+  END IF;
+
   IF NOT has_table_privilege('authenticated','public.obras_acoes_comentarios','SELECT')
     OR NOT has_table_privilege('authenticated','public.obras_acoes_comentarios','INSERT')
     OR has_table_privilege('authenticated','public.obras_acoes_comentarios','UPDATE')
