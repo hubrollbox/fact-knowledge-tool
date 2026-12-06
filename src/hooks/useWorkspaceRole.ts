@@ -25,7 +25,9 @@ export function useWorkspaceRole() {
         .maybeSingle();
 
       if (error) throw error;
-      return membership?.role === 'editor' || membership?.role === 'viewer'\n        ? membership.role\n        : null;
+      return membership?.role === 'editor' || membership?.role === 'viewer'
+        ? membership.role
+        : null;
     },
     enabled: !!user && !!workspaceId,
   });
