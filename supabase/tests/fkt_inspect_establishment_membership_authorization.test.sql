@@ -37,7 +37,7 @@ SELECT id, 'Estabelecimento de teste'
 FROM public.inspect_organisations
 WHERE workspace_id = 'b1000000-0000-4000-8000-000000000001';
 
-SELECT plan(59);
+SELECT plan(60);
 
 -- Only the workspace Owner can bootstrap the first Inspect manager.
 SET LOCAL ROLE authenticated;
@@ -70,6 +70,12 @@ RESET ROLE;
 -- Manager can grant a lower operational role to another workspace member.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000003', true);
+SELECT is(
+  (SELECT count(*)::integer FROM public.workspace_members
+   WHERE workspace_id = 'b1000000-0000-4000-8000-000000000001'),
+  6,
+  'Active Inspect manager can list Core members without managing Core memberships'
+);
 SELECT lives_ok(
   $q$ INSERT INTO public.inspect_establishment_memberships
        (inspect_organisation_id, establishment_id, user_id, role)
