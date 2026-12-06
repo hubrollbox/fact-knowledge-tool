@@ -78,7 +78,7 @@ O FIRAC deve ser uma forma de leitura e trabalho sobre entidades estruturadas, n
 ## 5. Permissões e privacidade
 
 - Todas as tabelas funcionais devem conter `workspace_id` e aplicar políticas coerentes com `workspace_can_read` e `workspace_can_write`.
-- Leitura para membros autorizados; escrita conforme função (owner/admin/editor) e leitura limitada para viewer.
+- Leitura para membros autorizados; escrita conforme função (owner/editor) e leitura limitada para viewer.
 - O utilizador deve resolver o workspace principal através do mesmo mecanismo comum usado pela plataforma; não consultar apenas `workspaces.user_id`, porque isso exclui membros convidados.
 - Documentos e dados de processos são privados. Não usar URLs públicas de Storage.
 - Evitar recolher NIF, contactos e outros dados pessoais sem necessidade funcional.
