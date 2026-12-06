@@ -50,9 +50,6 @@ const moduleNavigation: Record<string, { primary: NavigationItem; shortcut?: Nav
   perito: {
     primary: { label: 'Processos', href: '/perito', icon: ClipboardList, exact: true },
   },
-  dev: {
-    primary: { label: 'Projectos', href: '/dev', icon: Code, exact: true },
-  },
   inspect: {
     primary: { label: 'Carteira', href: '/inspect', icon: ClipboardCheck, exact: true },
   },
