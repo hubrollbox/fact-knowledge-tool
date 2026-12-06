@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(25);
+SELECT plan(27);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.fkt_global_admin_audit'::regclass),
@@ -193,16 +193,36 @@ SELECT ok(
 );
 
 SELECT ok(
+  position('''admin''' in pg_get_functiondef('private.inspect_can_manage_audit_templates(uuid)'::regprocedure)) = 0
+  AND position('''admin''' in pg_get_functiondef('private.inspect_can_manage_establishment_membership(uuid,uuid,uuid,text,text)'::regprocedure)) = 0
+  AND position('''admin''' in pg_get_functiondef('private.inspect_has_active_audit_assignment(uuid,text[])'::regprocedure)) = 0
+  AND position('''admin''' in pg_get_functiondef('private.inspect_is_audit_workspace_manager(uuid)'::regprocedure)) = 0
+  AND position('''admin''' in pg_get_functiondef('private.inspect_validate_establishment_timezone()'::regprocedure)) = 0,
+  'As funções Inspect não mantêm verificações do papel Core legado admin'
+);
+
+SELECT ok(
+  position('''admin''' in pg_get_functiondef('private.obras_remover_foto_privileged(uuid,text)'::regprocedure)) = 0,
+  'A remoção de fotografias Works não mantém verificações do papel Core legado admin'
+);
+
+SELECT ok(
   NOT EXISTS (
     SELECT 1 FROM pg_policies
     WHERE schemaname = 'public'
       AND (
         (
-          position('workspace_members' in lower(coalesce(qual, ''))) > 0
+          (
+            position('workspace_members' in lower(coalesce(qual, ''))) > 0
+            OR position('workspace_role_for_current_user' in lower(coalesce(qual, ''))) > 0
+          )
           AND position('''admin''' in coalesce(qual, '')) > 0
         )
         OR (
-          position('workspace_members' in lower(coalesce(with_check, ''))) > 0
+          (
+            position('workspace_members' in lower(coalesce(with_check, ''))) > 0
+            OR position('workspace_role_for_current_user' in lower(coalesce(with_check, ''))) > 0
+          )
           AND position('''admin''' in coalesce(with_check, '')) > 0
         )
       )
