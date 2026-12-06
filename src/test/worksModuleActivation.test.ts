@@ -19,8 +19,9 @@ async function signIn(suffix: number) {
 describe('Works server-side activation (isolated PostgreSQL, no production fixtures)', () => {
   beforeAll(async () => {
     db = new PGlite();
-    await db.exec(sqlFile('supabase/tests/fixtures/works_module_activation.sql'));
+    await db.exec(sqlFile('supabase/fixtures/works_module_activation.sql'));
     await db.exec(sqlFile('supabase/migrations/20261206131021_052d6458-6cd1-4fec-b5a4-5d7c2b472711.sql'));
+    await db.exec(sqlFile('supabase/migrations/20261206140000_fix_workspace_module_selection_without_update_privilege.sql'));
     await db.exec(`CREATE POLICY workspace_modules_insert_owner ON public.workspace_modules
       FOR INSERT TO authenticated WITH CHECK (
         private.workspace_can_write(workspace_id)
