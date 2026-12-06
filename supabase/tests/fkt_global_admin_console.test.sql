@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(15);
+SELECT plan(17);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.fkt_global_admin_audit'::regclass),
@@ -110,6 +110,14 @@ SELECT ok(
     JOIN public.fkt_global_admins ga ON ga.user_id=wm.user_id
   ),
   'As memberships antigas do Administrador Global foram reconciliadas sem manter acesso a workspaces'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1 FROM public.user_workspace_preferences p
+    JOIN public.fkt_global_admins ga ON ga.user_id=p.user_id
+  ),
+  'O Administrador Global não mantém preferências de navegação para workspaces de clientes'
 );
 
 SELECT ok(
