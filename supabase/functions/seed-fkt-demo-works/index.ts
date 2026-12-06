@@ -641,10 +641,10 @@ Deno.serve(async (req: Request) => {
         .in("user_id", [owner.id, editor.id]);
       if (existingProfilesError) throw existingProfilesError;
       const ownerProfile = (existingProfiles ?? []).find((row) => row.user_id === owner.id);
-      const adminProfile = (existingProfiles ?? []).find((row) => row.user_id === editor.id);
+      const editorProfile = (existingProfiles ?? []).find((row) => row.user_id === editor.id);
       let profilesReady = true;
       if (ownerProfile && ownerProfile.perfil !== "empreiteiro") profilesReady = false;
-      if (adminProfile && adminProfile.perfil !== "fiscal") profilesReady = false;
+      if (editorProfile && editorProfile.perfil !== "fiscal") profilesReady = false;
       if (profilesReady && !ownerProfile) {
         await insertNatural(ownerActor, "obras_perfis_profissionais", {
           workspace_id: workspaceId, obra_id: primaryObra.id, user_id: owner.id,
@@ -653,7 +653,7 @@ Deno.serve(async (req: Request) => {
           perfil: "empreiteiro", assigned_by: owner.id,
         }, ["perfil"]);
       }
-      if (profilesReady && !adminProfile) {
+      if (profilesReady && !editorProfile) {
         await insertNatural(ownerActor, "obras_perfis_profissionais", {
           workspace_id: workspaceId, obra_id: primaryObra.id, user_id: editor.id,
         }, {
