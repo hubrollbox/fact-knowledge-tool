@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 
-export type WorkspaceRole = 'owner' | 'admin' | 'editor' | 'viewer' | null;
+export type WorkspaceRole = 'owner' | 'editor' | 'viewer' | null;
 
 /** Resolve the role for the active workspace, not the first workspace found for the account. */
 export function useWorkspaceRole() {
@@ -25,7 +25,7 @@ export function useWorkspaceRole() {
         .maybeSingle();
 
       if (error) throw error;
-      return (membership?.role as WorkspaceRole) ?? null;
+      return membership?.role === 'editor' || membership?.role === 'viewer'\n        ? membership.role\n        : null;
     },
     enabled: !!user && !!workspaceId,
   });
