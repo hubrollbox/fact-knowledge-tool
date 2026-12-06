@@ -116,6 +116,14 @@ $function$;
 -- are converted to read-only by the role resolver above; no write policy below
 -- will treat this legacy label as a privileged role.
 
+-- Keep existing legacy rows visible for reconciliation, but prevent owners or
+-- application code from creating new admin memberships.
+ALTER TABLE public.workspace_members
+  DROP CONSTRAINT IF EXISTS workspace_members_role_check;
+ALTER TABLE public.workspace_members
+  ADD CONSTRAINT workspace_members_role_check
+  CHECK (role IN ('owner', 'editor', 'viewer')) NOT VALID;
+
 -- Remove the legacy workspace-admin privilege from direct RLS membership checks.
 -- Recreate only policies whose expressions explicitly contain the legacy role.
 DO $$
