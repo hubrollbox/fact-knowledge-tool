@@ -190,7 +190,7 @@ SELECT lives_ok(
 );
 RESET ROLE;
 
--- Audit metadata is accessible only to owner/admin and is tied to one published version.
+-- Audit metadata is accessible only to Owner and is tied to one published version.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
@@ -356,7 +356,7 @@ SELECT lives_ok(
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audits
   WHERE inspect_organisation_id=current_setting('test.audit_org_a')::uuid),
- 4,'Owner/admin consultam metadados das auditorias da sua organização'
+ 4,'Owner consultam metadados das auditorias da sua organização'
 );
 SELECT throws_ok(
  $q$UPDATE public.inspect_audits SET status='in_progress'
@@ -366,7 +366,7 @@ SELECT throws_ok(
 SELECT lives_ok(
  $q$UPDATE public.inspect_audits SET title='Auditoria A1 revista'
     WHERE id=current_setting('test.audit_a')::uuid$q$,
- 'Owner/admin podem corrigir metadados enquanto draft'
+ 'Owner podem corrigir metadados enquanto draft'
 );
 SELECT throws_ok(
  $q$DELETE FROM public.inspect_audits WHERE id=current_setting('test.audit_a')::uuid$q$,
@@ -462,7 +462,7 @@ SELECT ok(
 
 SELECT ok(
  NOT private.inspect_can_access_audit_evidence(current_setting('test.audit_a')::uuid),
- 'Owner/admin sem atribuição não pode descarregar evidência'
+ 'Owner sem atribuição não pode descarregar evidência'
 );
 
 SELECT ok(
@@ -1415,7 +1415,7 @@ SELECT throws_ok(
 );
 RESET ROLE;
 
--- Owner/admin retain metadata and state visibility, but not snapshot contents
+-- Owner retain metadata and state visibility, but not snapshot contents
 -- unless they hold an active audit assignment.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
