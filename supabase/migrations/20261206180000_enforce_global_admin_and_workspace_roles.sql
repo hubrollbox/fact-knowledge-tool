@@ -304,6 +304,7 @@ BEGIN
     'private.validar_responsavel_obras_acao()'::regprocedure,
     'private.notificar_comentario_obras_acao()'::regprocedure,
     'private.validar_obras_actividade()'::regprocedure,
+    'private.validar_obras_actividade()'::regprocedure,
     'public.create_obras_acao_anexo(uuid,uuid,uuid,text,text,text,bigint,uuid)'::regprocedure
   ]
   LOOP
