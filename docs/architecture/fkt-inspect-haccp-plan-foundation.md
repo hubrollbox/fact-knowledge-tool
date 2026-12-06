@@ -24,7 +24,7 @@ Todas as relações operacionais incluem organização e estabelecimento e usam 
 - Escrita: gerente e responsável HACCP.
 - Utilizadores sem atribuição activa não lêem nem alteram o plano.
 - Não há acesso `anon`, nem permissões DELETE para o cliente.
-- O Core owner/admin apenas gere a atribuição do gerente; a pertença ao workspace, isoladamente, não concede acesso operacional.
+- O Core owner apenas gere a atribuição do gerente; a pertença ao workspace, isoladamente, não concede acesso operacional.
 
 ## Ciclo de vida e limites
 
