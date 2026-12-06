@@ -57,11 +57,12 @@ SELECT ok(
 INSERT INTO auth.users(id,aud,role,email,raw_user_meta_data,created_at,updated_at)
 VALUES
  ('a6700000-0000-4000-8000-000000000001','authenticated','authenticated','perito-report-admin@example.test','{}'::jsonb,now(),now()),
- ('a6700000-0000-4000-8000-000000000002','authenticated','authenticated','perito-report-user@example.test','{}'::jsonb,now(),now());
+ ('a6700000-0000-4000-8000-000000000002','authenticated','authenticated','perito-report-user@example.test','{}'::jsonb,now(),now()),
+ ('a6700000-0000-4000-8000-000000000003','authenticated','authenticated','perito-report-owner@example.test','{}'::jsonb,now(),now());
 INSERT INTO public.fkt_global_admins(user_id,created_by,note)
 VALUES('a6700000-0000-4000-8000-000000000001','a6700000-0000-4000-8000-000000000001','report lifecycle test');
 INSERT INTO public.workspaces(id,user_id,modulo,name)
-VALUES('b6700000-0000-4000-8000-000000000001','a6700000-0000-4000-8000-000000000001','inspect','Perito report lifecycle test');
+VALUES('b6700000-0000-4000-8000-000000000001','a6700000-0000-4000-8000-000000000003','inspect','Perito report lifecycle test');
 
 CREATE TEMP TABLE perito_report_test_ids (report_id uuid, version_id uuid);
 GRANT SELECT, INSERT, UPDATE ON perito_report_test_ids TO authenticated;
@@ -73,6 +74,8 @@ SELECT lives_ok(
  $$SELECT public.fkt_global_admin_activate_perito('b6700000-0000-4000-8000-000000000001','fixture')$$,
  'Global Admin activates Perito for test workspace'
 );
+SELECT set_config('request.jwt.claim.sub','a6700000-0000-4000-8000-000000000003',true);
+SELECT set_config('request.jwt.claims','{"sub":"a6700000-0000-4000-8000-000000000003","role":"authenticated"}',true);
 SELECT lives_ok(
  $$SELECT public.perito_create_case(
    'b6700000-0000-4000-8000-000000000001','REPORT-001','Processo para relatório'
