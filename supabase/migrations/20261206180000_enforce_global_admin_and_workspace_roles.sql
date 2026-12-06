@@ -184,6 +184,9 @@ EXECUTE FUNCTION private.enforce_workspace_member_role_model();
 -- than cascade or invalidate any live business responsibility.
 DO $reconcile_global_admin$
 BEGIN
+  IF EXISTS (SELECT 1 FROM public.workspace_members wm JOIN public.fkt_global_admins ga ON ga.user_id=wm.user_id WHERE wm.role='owner') THEN
+    RAISE EXCEPTION 'O Administrador Global tem uma membership Owner; reconciliação manual necessária';
+  END IF;
   IF EXISTS (SELECT 1 FROM public.workspaces w JOIN public.fkt_global_admins ga ON ga.user_id=w.user_id) THEN
     RAISE EXCEPTION 'O Administrador Global é titular de um workspace; reconciliação manual necessária';
   END IF;
