@@ -9,11 +9,11 @@ import { ModuloSlug } from '@/types/modulos';
 import { modulos } from '@/data/modulos';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 
-export function ProtectedRoute({ children, module, allowNoWorkspace = false, requireWorkspaceAdmin = false }: { children: React.ReactNode; module?: ModuloSlug; allowNoWorkspace?: boolean; requireWorkspaceAdmin?: boolean }) {
+export function ProtectedRoute({ children, module, allowNoWorkspace = false, requireWorkspaceOwner = false }: { children: React.ReactNode; module?: ModuloSlug; allowNoWorkspace?: boolean; requireWorkspaceOwner?: boolean }) {
   const location = useLocation();
   const { user, loading: authLoading } = useAuth();
   const { workspace, moduloSlug, isLoading: workspaceLoading } = useModuloActivo();
-  const { isAdmin: isWorkspaceAdmin, isLoading: roleLoading } = useWorkspaceRole();
+  const { isOwner: isWorkspaceOwner, isLoading: roleLoading } = useWorkspaceRole();
   const isTermsAcceptancePage = location.pathname === '/aceitar-termos';
   const termsAcceptance = useQuery({
     queryKey: ['terms-acceptance', user?.id, CURRENT_TERMS_VERSION],
@@ -28,7 +28,7 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
     retry: 1,
   });
 
-  if (authLoading || (user && workspaceLoading) || (user && requireWorkspaceAdmin && roleLoading) || (user && !isTermsAcceptancePage && termsAcceptance.isLoading)) {
+  if (authLoading || (user && workspaceLoading) || (user && requireWorkspaceOwner && roleLoading) || (user && !isTermsAcceptancePage && termsAcceptance.isLoading)) {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-foreground" />
@@ -49,7 +49,7 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
     return <Navigate to={`/configuracao-inicial?next=${encodeURIComponent(next)}`} replace />;
   }
 
-  if (requireWorkspaceAdmin && !isWorkspaceAdmin) {
+  if (requireWorkspaceOwner && !isWorkspaceOwner) {
     return <Navigate to="/dashboard" replace />;
   }
 
