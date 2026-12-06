@@ -9,7 +9,7 @@
 ## 1. Política aprovada
 
 1. A remoção é lógica; não apaga fisicamente o objecto Storage.
-2. Apenas Owner/Admin podem remover, com motivo obrigatório.
+2. Apenas Owner podem remover, com motivo obrigatório.
 3. A operação regista actor, instante e motivo através do histórico existente.
 4. Uma fotografia removida deixa de poder ser consultada por qualquer papel, incluindo Owner/Admin.
 5. O binário permanece no bucket privado; não existe recuperação visual nesta fase.
@@ -20,7 +20,7 @@
 
 - `obras_fotos` tem `removed_at`, `removed_by` e `removal_reason`, com constraint para exigir os três campos em conjunto.
 - A RPC pública `works_remove_photo(uuid,text)` chama uma função privilegiada privada.
-- A função valida sessão, motivo, estado da fotografia e papel Owner/Admin. A ausência de papel é explicitamente rejeitada.
+- A função valida sessão, motivo, estado da fotografia e papel Owner. A ausência de papel é explicitamente rejeitada.
 - `authenticated` não tem UPDATE nem DELETE directo em `obras_fotos`; o INSERT está limitado às colunas de submissão.
 - A policy SELECT de `obras_fotos` exclui linhas removidas.
 - A policy SELECT do bucket `obras-fotos` exige uma linha de metadados activa e autorização no workspace.
@@ -50,7 +50,7 @@ Cópias exportadas ou capturas de ecrã fora da aplicação não são revogávei
 ## 5. Testes e evidência
 
 - Testes pgTAP estruturais: 24 verificações sobre colunas, privilégios, RPC, policies, FKs e trigger de histórico.
-- Testes pgTAP comportamentais: 22 verificações com Owner, Admin, Editor, Viewer e utilizador externo; verificam que só Owner/Admin removem e que todos deixam de consultar metadados/objectos depois da remoção.
+- Testes pgTAP comportamentais: 22 verificações com Owner, Admin, Editor, Viewer e utilizador externo; verificam que só Owner remove e que todos deixam de consultar metadados/objectos depois da remoção.
 - CI e testes Supabase Database da PR #481 passaram.
 - As migrações foram aplicadas em produção e o esquema/policies foram consultados após a aplicação.
 
