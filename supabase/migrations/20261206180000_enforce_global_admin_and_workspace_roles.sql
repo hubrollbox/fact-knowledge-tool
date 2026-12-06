@@ -184,7 +184,7 @@ EXECUTE FUNCTION private.enforce_workspace_member_role_model();
 
 -- Reconcile the Global Administrator out of customer workspaces. Abort rather
 -- than cascade or invalidate any live business responsibility.
-DO $
+DO $reconcile_global_admin$
 BEGIN
   IF EXISTS (SELECT 1 FROM public.workspaces w JOIN public.fkt_global_admins ga ON ga.user_id=w.user_id) THEN
     RAISE EXCEPTION 'O Administrador Global é titular de um workspace; reconciliação manual necessária';
@@ -207,7 +207,7 @@ BEGIN
   IF EXISTS (SELECT 1 FROM public.obras_actividades a JOIN public.fkt_global_admins ga ON ga.user_id=a.responsavel_user_id WHERE a.estado NOT IN ('concluida','cancelada')) THEN
     RAISE EXCEPTION 'O Administrador Global tem actividades Works activas; reconciliação manual necessária';
   END IF;
-END $;
+END $reconcile_global_admin$;
 
 DELETE FROM public.workspace_members wm
 USING public.fkt_global_admins ga
@@ -221,7 +221,7 @@ WHERE p.user_id = ga.user_id;
 -- Treat legacy admin memberships as Viewer when validating an Inspect audit
 -- assignee. This check reads the target's raw membership row, not the current
 -- user's central role resolver.
-DO $
+DO $reconcile_inspect_assignee$
 DECLARE
   definition text;
   original_expression text := $old$SELECT CASE WHEN w.user_id=_user_id THEN 'owner' ELSE wm.role END$old$;
@@ -236,7 +236,7 @@ BEGIN
     RAISE EXCEPTION 'Não foi possível localizar a validação do papel Core do destinatário Inspect';
   END IF;
   EXECUTE replace(definition, original_expression, safe_expression);
-END $;
+END $reconcile_inspect_assignee$;
 
 -- Remove the legacy workspace-admin privilege from direct RLS membership checks.
 -- Recreate only policies whose expressions explicitly contain the legacy role.
