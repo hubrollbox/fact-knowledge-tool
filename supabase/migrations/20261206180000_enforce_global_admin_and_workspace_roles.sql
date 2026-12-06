@@ -341,6 +341,16 @@ BEGIN
   LOOP
     _definition := pg_get_functiondef(_signature);
     _definition := replace(_definition, '''admin''', '''__legacy_admin_disabled__''');
+    _definition := replace(
+      _definition,
+      'Apenas Owner ou Admin podem remover uma fotografia',
+      'Apenas o Owner pode remover uma fotografia'
+    );
+    _definition := replace(
+      _definition,
+      'Só o proprietário, administrador ou gerente pode definir o fuso horário',
+      'Só o proprietário ou gerente pode definir o fuso horário'
+    );
     EXECUTE _definition;
   END LOOP;
 END $$;
