@@ -728,7 +728,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                 {(professionalProfileMembersQuery.data ?? []).map((member: any) => {
                   const currentProfile = (professionalProfilesQuery.data ?? []).find((profile: any) => profile.user_id === member.user_id);
                   return <div key={member.user_id} className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs">{member.role === 'owner' ? 'Proprietário' : 'Editor'} · {member.user_id.slice(0, 8)}</span>
+                    <span className="text-xs">{member.role === 'owner' ? 'Proprietário' : member.role === 'editor' ? 'Editor' : member.role === 'viewer' ? 'Viewer' : 'Papel desconhecido'} · {member.user_id.slice(0, 8)}</span>
                     <Select value={currentProfile?.perfil ?? '__none__'} onValueChange={(perfil) => assignProfessionalProfile.mutate(member.user_id + ':' + perfil)} disabled={assignProfessionalProfile.isPending}>
                       <SelectTrigger className="w-44"><SelectValue placeholder="Sem perfil" /></SelectTrigger>
                       <SelectContent><SelectItem value="__none__">Sem perfil</SelectItem><SelectItem value="empreiteiro">Empreiteiro</SelectItem><SelectItem value="fiscal">Fiscal</SelectItem></SelectContent>
