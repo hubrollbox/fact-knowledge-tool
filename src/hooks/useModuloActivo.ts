@@ -160,7 +160,7 @@ export function useModuloActivo() {
     },
     onError: (error) => {
       toast({
-        title: 'Não foi possível activar o módulo',
+        title: 'Não foi possível seleccionar o módulo',
         description: error.message,
         variant: 'destructive',
       });
