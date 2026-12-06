@@ -272,8 +272,11 @@ AS $function$
       WHERE m.inspect_organisation_id = _organisation_id
         AND m.establishment_id = _establishment_id
         AND m.user_id = (SELECT auth.uid())
-        AND m.role IN ('manager', 'haccp_responsible')
-        AND private.workspace_can_write(w.id)
+        AND m.role IN ('manager', 'haccp_responsible', 'viewer')
+        AND (
+          (m.role = 'viewer' AND private.workspace_can_read(w.id))
+          OR (m.role IN ('manager', 'haccp_responsible') AND private.workspace_can_write(w.id))
+        )
         AND m.valid_from <= clock_timestamp()
         AND (m.valid_until IS NULL OR m.valid_until > clock_timestamp())
     );
