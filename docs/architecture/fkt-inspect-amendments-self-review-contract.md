@@ -126,7 +126,7 @@ Não basta o utilizador ter papel Core Owner. A auto-revisão é uma excepção 
 ### 4.3. Limites
 
 - A configuração não altera retroactivamente auditorias já iniciadas.
-- Não permitir que um owner/admin aprove sem atribuição reviewer.
+- Não permitir que um Owner aprove sem atribuição reviewer.
 - Não permitir que um reviewer sem atribuição activa aprove.
 - Não permitir que uma atribuição expirada/revogada suporte a excepção.
 - A auto-revisão não elimina o registo da excepção nem a identifica como revisão independente nos relatórios.
@@ -166,7 +166,7 @@ A aprovação de #158 exige revisão de cada policy, GRANT e função SECURITY D
 4. Mesmo actor auditor+reviewer com flag false: aprovação recusada.
 5. Mesmo actor com flag true e evento/configuração anteriores ao início: aprovação permitida e evento de auto-revisão obrigatório.
 6. Atribuição reviewer revogada/expirada: aprovação recusada mesmo com flag true.
-7. Owner/admin sem atribuição reviewer: aprovação recusada.
+7. Owner sem atribuição reviewer: aprovação recusada.
 8. Tentativa de alterar flag/actor/data/motivo directamente: recusada.
 9. A transição aprovada e o evento de auto-revisão são atómicos.
 10. Dois actores com claims JWT distintos não conseguem usar a configuração de outra auditoria/organização.
