@@ -197,12 +197,14 @@ SELECT ok(
   AND position('''admin''' in pg_get_functiondef('private.inspect_can_manage_establishment_membership(uuid,uuid,uuid,text,text)'::regprocedure)) = 0
   AND position('''admin''' in pg_get_functiondef('private.inspect_has_active_audit_assignment(uuid,text[])'::regprocedure)) = 0
   AND position('''admin''' in pg_get_functiondef('private.inspect_is_audit_workspace_manager(uuid)'::regprocedure)) = 0
-  AND position('''admin''' in pg_get_functiondef('private.inspect_validate_establishment_timezone()'::regprocedure)) = 0,
+  AND position('''admin''' in pg_get_functiondef('private.inspect_validate_establishment_timezone()'::regprocedure)) = 0
+  AND position('Só o proprietário ou gerente pode definir o fuso horário' in pg_get_functiondef('private.inspect_validate_establishment_timezone()'::regprocedure)) > 0,
   'As funções Inspect não mantêm verificações do papel Core legado admin'
 );
 
 SELECT ok(
-  position('''admin''' in pg_get_functiondef('private.obras_remover_foto_privileged(uuid,text)'::regprocedure)) = 0,
+  position('''admin''' in pg_get_functiondef('private.obras_remover_foto_privileged(uuid,text)'::regprocedure)) = 0
+  AND position('Apenas o Owner pode remover uma fotografia' in pg_get_functiondef('private.obras_remover_foto_privileged(uuid,text)'::regprocedure)) > 0,
   'A remoção de fotografias Works não mantém verificações do papel Core legado admin'
 );
 
