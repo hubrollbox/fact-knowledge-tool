@@ -49,6 +49,29 @@ AS $$
   END;
 $$;
 
+CREATE OR REPLACE FUNCTION public.workspace_role_for_user(_ws uuid, _uid uuid)
+RETURNS text
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $
+  SELECT CASE
+    WHEN _uid IS NULL OR _uid IS DISTINCT FROM (SELECT auth.uid()) THEN NULL
+    WHEN EXISTS (
+      SELECT 1 FROM public.workspaces w
+      WHERE w.id = _ws AND w.user_id = _uid
+    ) THEN 'owner'
+    ELSE (
+      SELECT CASE WHEN wm.role IN ('editor', 'viewer') THEN wm.role ELSE NULL END
+      FROM public.workspace_members wm
+      WHERE wm.workspace_id = _ws AND wm.user_id = _uid
+      LIMIT 1
+    )
+  END;
+$;
+
+REVOKE ALL ON FUNCTION public.workspace_role_for_user(uuid, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.workspace_role_for_user(uuid, uuid) TO authenticated;
+
 CREATE OR REPLACE FUNCTION private.workspace_can_write(_ws uuid)
 RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER
