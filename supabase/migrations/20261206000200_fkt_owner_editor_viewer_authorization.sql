@@ -176,7 +176,7 @@ BEGIN
   END IF;
 
   IF _target_role = 'manager' THEN
-    RETURN _core_role = 'owner';
+    RETURN COALESCE(_core_role = 'owner', false);
   END IF;
 
   RETURN EXISTS (
