@@ -115,7 +115,7 @@ const App = () => (
             <Route path="/dossiers/:id" element={<ProtectedRoute><DossierDetalhe /></ProtectedRoute>} />
             <Route path="/conhecimento" element={<ProtectedRoute><Conhecimento /></ProtectedRoute>} />
             <Route path="/conhecimento/disciplinas/:id" element={<ProtectedRoute><DisciplinaDetalhe /></ProtectedRoute>} />
-            <Route path="/gestao" element={<ProtectedRoute><Gestao /></ProtectedRoute>} />
+            <Route path="/gestao" element={<ProtectedRoute requireWorkspaceAdmin><Gestao /></ProtectedRoute>} />
             <Route path="/gestao/clientes" element={<ProtectedRoute><Clientes /></ProtectedRoute>} />
             <Route path="/gestao/arquivo" element={<ProtectedRoute><Arquivo /></ProtectedRoute>} />
             <Route path="/gestao/relatorios" element={<ProtectedRoute><Relatorios /></ProtectedRoute>} />
