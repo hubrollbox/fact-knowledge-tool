@@ -11,3 +11,5 @@
 - Use PageHeader for operational page titles, breadcrumbs and actions; print reports retain their dedicated print layout.
 - Render notifications through one Sonner host; the legacy useToast API delegates to the experience adapter so immutable Core callers remain compatible.
 - Keep Works measurement UI and calculations in `src/modules/obras/measurements/`, use generated types and public workflow RPCs, and aggregate only accepted records within their contractual version; this preserves server authorisation and prevents mixing physical measurements with reported execution.
+- Module selection only changes preferences for already-active modules; Works activation uses the audited Global Admin RPC, preventing preference writes from granting access.
+- Run module-activation SQL regressions with PGlite in memory and isolated fixtures; this exercises PostgreSQL roles and RLS without creating production users, data or Supabase branches.

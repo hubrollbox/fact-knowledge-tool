@@ -6,8 +6,8 @@ BEGIN;
 SELECT plan(13);
 
 SELECT ok(
-  private.can_manage_workspace_module('00000000-0000-0000-0000-000000000001'::uuid, 'obras'),
-  'Works remains available to ordinary workspaces'
+  NOT private.can_manage_workspace_module('00000000-0000-0000-0000-000000000001'::uuid, 'obras'),
+  'Works activation requires the audited Global Admin path, not direct workspace writes'
 );
 
 SELECT set_config(
