@@ -11077,11 +11077,11 @@ export type Database = {
           created_at?: string
           email: string
           id?: string
-          last_contact_at?: string
+          last_contact_at: string
           name: string
           privacy_consent?: boolean
           privacy_consent_at?: string
-          retention_due_at?: string
+          retention_due_at: string
           role_company: string
           status?: string
           works_count?: number | null
@@ -11246,6 +11246,25 @@ export type Database = {
           metadata?: NonNullable<Json>
           service?: string
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_terms_acceptances: {
+        Row: {
+          accepted_at: string
+          terms_version: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string
+          terms_version: string
+          user_id: string
+        }
+        Update: {
+          accepted_at?: string
+          terms_version?: string
           user_id?: string
         }
         Relationships: []
@@ -11470,6 +11489,10 @@ export type Database = {
       }
     }
     Functions: {
+      accept_current_terms: {
+        Args: { _terms_version: string }
+        Returns: undefined
+      }
       concluir_obras_formulario_resposta: {
         Args: { p_resposta_id: string }
         Returns: {
@@ -11628,6 +11651,10 @@ export type Database = {
               isSetofReturn: false
             }
           }
+      fkt_global_admin_activate_module: {
+        Args: { _module_slug: string; _note?: string; _workspace_id: string }
+        Returns: undefined
+      }
       fkt_global_admin_activate_perito: {
         Args: { _note?: string; _workspace_id: string }
         Returns: undefined
@@ -11657,27 +11684,15 @@ export type Database = {
           user_id: string
         }[]
       }
-      accept_current_terms: {
-        Args: { _terms_version: string }
-        Returns: undefined
-      }
-      fkt_has_accepted_current_terms: {
-        Args: { _terms_version: string }
-        Returns: boolean
-      }
-      fkt_global_admin_activate_module: {
-        Args: { _module_slug: string; _note?: string; _workspace_id: string }
-        Returns: undefined
-      }
       fkt_global_admin_module_workspaces: {
         Args: { _module_slug: string }
         Returns: {
-          activated_at: string | null
-          activated_by_email: string | null
+          activated_at: string
+          activated_by_email: string
           module_active: boolean
-          owner_email: string | null
+          owner_email: string
           workspace_id: string
-          workspace_name: string | null
+          workspace_name: string
         }[]
       }
       fkt_global_admin_overview: {
@@ -11724,6 +11739,10 @@ export type Database = {
           workspace_id: string
         }[]
       }
+      fkt_has_accepted_current_terms: {
+        Args: { _terms_version: string }
+        Returns: boolean
+      }
       get_disciplina_user_id: {
         Args: { _disciplina_id: string }
         Returns: string
@@ -11733,6 +11752,16 @@ export type Database = {
         Returns: string
       }
       get_processo_user_id: { Args: { _processo_id: string }; Returns: string }
+      guardar_obras_actividade_com_dependencias: {
+        Args: {
+          p_actividade_id: string
+          p_dados: Json
+          p_dependencias: string[]
+          p_obra_id: string
+          p_workspace_id: string
+        }
+        Returns: string
+      }
       inspect_accept_access_invitation: {
         Args: { _token: string }
         Returns: string
