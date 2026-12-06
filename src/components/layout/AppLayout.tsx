@@ -102,10 +102,8 @@ export function AppLayout({ children }: AppLayoutProps) {
     : isWorkspaceAdmin
       ? [{ label: 'Gestão', href: '/gestao', icon: Settings }]
       : [];
-  const moduleCatalogItem: NavigationItem = { label: 'Módulos', href: '/modulos', icon: Layers };
   const allSecondaryItems = [
     ...contextualItems,
-    ...(!isGlobalAdmin ? [moduleCatalogItem] : []),
     ...adminItems,
     ...secondaryItems,
   ];
