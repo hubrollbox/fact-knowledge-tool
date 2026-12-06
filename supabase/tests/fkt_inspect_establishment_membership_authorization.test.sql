@@ -11,8 +11,9 @@ VALUES
   ('a1000000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'inspect-editor@example.test', now(), now()),
   ('a1000000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'inspect-manager@example.test', now(), now()),
   ('a1000000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'inspect-staff@example.test', now(), now()),
-  ('a1000000-0000-4000-8000-000000000005', 'authenticated', 'authenticated', 'inspect-outsider@example.test', now(), now()),
-  ('a1000000-0000-4000-8000-000000000006', 'authenticated', 'authenticated', 'inspect-lifecycle-staff@example.test', now(), now());
+  ('a1000000-0000-4000-8000-000000000005', 'authenticated', 'authenticated', 'inspect-replacement-manager@example.test', now(), now()),
+  ('a1000000-0000-4000-8000-000000000006', 'authenticated', 'authenticated', 'inspect-lifecycle-staff@example.test', now(), now()),
+  ('a1000000-0000-4000-8000-000000000007', 'authenticated', 'authenticated', 'inspect-core-viewer@example.test', now(), now());
 
 INSERT INTO public.workspaces (id, user_id, modulo, name)
 VALUES ('b1000000-0000-4000-8000-000000000001',
@@ -22,10 +23,11 @@ VALUES ('b1000000-0000-4000-8000-000000000001',
 INSERT INTO public.workspace_members (workspace_id, user_id, role)
 VALUES
   ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000002', 'editor'),
-  ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000003', 'viewer'),
-  ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000004', 'viewer'),
-  ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000005', 'viewer'),
-  ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000006', 'viewer');
+  ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000003', 'editor'),
+  ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000004', 'editor'),
+  ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000005', 'editor'),
+  ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000006', 'editor'),
+  ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000007', 'viewer');
 
 SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000001', true);
 
@@ -37,7 +39,7 @@ SELECT id, 'Estabelecimento de teste'
 FROM public.inspect_organisations
 WHERE workspace_id = 'b1000000-0000-4000-8000-000000000001';
 
-SELECT plan(60);
+SELECT plan(61);
 
 -- Only the workspace Owner can bootstrap the first Inspect manager.
 SET LOCAL ROLE authenticated;
@@ -73,7 +75,7 @@ SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000003
 SELECT is(
   (SELECT count(*)::integer FROM public.workspace_members
    WHERE workspace_id = 'b1000000-0000-4000-8000-000000000001'),
-  6,
+  7,
   'Active Inspect manager can list Core members without managing Core memberships'
 );
 SELECT lives_ok(
@@ -84,6 +86,15 @@ SELECT lives_ok(
      JOIN public.inspect_establishments e ON e.inspect_organisation_id = io.id
      WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$,
   'Active manager can appoint staff'
+);
+SELECT throws_ok(
+  $q$ INSERT INTO public.inspect_establishment_memberships
+       (inspect_organisation_id, establishment_id, user_id, role)
+     SELECT io.id, e.id, 'a1000000-0000-4000-8000-000000000007', 'staff'
+     FROM public.inspect_organisations io
+     JOIN public.inspect_establishments e ON e.inspect_organisation_id = io.id
+     WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$,
+  '42501', NULL, 'Core Viewer cannot be assigned a write-capable Inspect staff role'
 );
 SELECT throws_ok(
   $q$ INSERT INTO public.inspect_establishment_memberships
