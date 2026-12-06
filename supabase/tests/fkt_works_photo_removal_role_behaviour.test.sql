@@ -43,7 +43,7 @@ VALUES
  ('obras-fotos','b8290000-0000-4000-8000-000000000001/c8290000-0000-4000-8000-000000000001.jpg'),
  ('obras-fotos','b8290000-0000-4000-8000-000000000001/c8290000-0000-4000-8000-000000000002.jpg');
 
-SELECT plan(24);
+SELECT plan(23);
 
 -- Before removal, all workspace roles can read both photos; an external account cannot.
 SET LOCAL ROLE authenticated;
@@ -99,7 +99,7 @@ SELECT lives_ok(
 SELECT set_config('request.jwt.claim.sub','a8290000-0000-4000-8000-000000000002',true);
 SELECT set_config('request.jwt.claims','{"sub":"a8290000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 SELECT throws_ok(
- $SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000002','Tentativa não autorizada')$,
+ $q$SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000002','Tentativa não autorizada')$q$,
  'P0001','Apenas o Owner pode remover uma fotografia',
  'A Viewer cannot remove a photo'
 );
