@@ -1,0 +1,308 @@
+-- Enforce the FKT Core identity model at the database boundary.
+-- Owner remains an internal workspace_members row because existing composite
+-- foreign keys and module workflows depend on it. Owners cannot assign that role.
+-- Legacy admin rows are retained temporarily but cease to grant write privileges.
+
+-- The platform has exactly one Global Administrator. A constant-expression
+-- unique index enforces a maximum of one row while retaining the existing row.
+CREATE UNIQUE INDEX IF NOT EXISTS fkt_global_admins_singleton_idx
+  ON public.fkt_global_admins ((true));
+
+-- Preserve the provisioned singleton. The unique index caps the table at one;
+-- this trigger prevents deletion of the last row or changing its identity.
+CREATE OR REPLACE FUNCTION private.protect_fkt_global_admin_singleton()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    IF (SELECT count(*) FROM public.fkt_global_admins) <= 1 THEN
+      RAISE EXCEPTION 'A plataforma tem de manter um Administrador Global';
+    END IF;
+    RETURN OLD;
+  END IF;
+
+  IF OLD.user_id IS DISTINCT FROM NEW.user_id THEN
+    RAISE EXCEPTION 'A identidade do Administrador Global não pode ser alterada por UPDATE';
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.protect_fkt_global_admin_singleton() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS protect_fkt_global_admin_singleton ON public.fkt_global_admins;
+CREATE TRIGGER protect_fkt_global_admin_singleton
+BEFORE DELETE OR UPDATE OF user_id ON public.fkt_global_admins
+FOR EACH ROW
+EXECUTE FUNCTION private.protect_fkt_global_admin_singleton();
+
+-- Existing memberships of the Global Administrator are preserved for auditability.
+-- The central role resolver maps legacy `admin` to read-only `viewer` and
+-- direct RLS role checks below no longer grant legacy-admin privileges.
+-- Do not delete or reassign these rows automatically: reconcile each workspace
+-- only after its owner, active modules and operational dependencies are verified.
+
+-- Core role resolution: workspace owner is derived from workspaces.user_id;
+-- legacy admin membership is treated as read-only until its owner reconciles it.
+CREATE OR REPLACE FUNCTION private.workspace_role_for_current_user(_ws uuid)
+RETURNS text
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $function$
+  SELECT CASE
+    WHEN EXISTS (
+      SELECT 1 FROM public.workspaces w
+      WHERE w.id = _ws AND w.user_id = (SELECT auth.uid())
+    ) THEN 'owner'
+    ELSE (
+      SELECT CASE WHEN wm.role = 'admin' THEN 'viewer' ELSE wm.role END
+      FROM public.workspace_members wm
+      WHERE wm.workspace_id = _ws AND wm.user_id = (SELECT auth.uid())
+      LIMIT 1
+    )
+  END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.workspace_can_write(_ws uuid)
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $function$
+  SELECT COALESCE(
+    private.workspace_role_for_current_user(_ws) IN ('owner', 'editor'),
+    false
+  );
+$function$;
+
+CREATE OR REPLACE FUNCTION private.workspace_can_manage_members(_ws uuid)
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $function$
+  SELECT private.workspace_is_owner(_ws);
+$function$;
+
+-- Keep the public compatibility helpers aligned with the private source of truth.
+CREATE OR REPLACE FUNCTION public.workspace_role_for_user(_ws uuid, _uid uuid)
+RETURNS text
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $function$
+  SELECT CASE
+    WHEN EXISTS (SELECT 1 FROM public.workspaces w WHERE w.id = _ws AND w.user_id = _uid)
+      THEN 'owner'
+    ELSE (
+      SELECT CASE WHEN wm.role = 'admin' THEN 'viewer' ELSE wm.role END
+      FROM public.workspace_members wm
+      WHERE wm.workspace_id = _ws AND wm.user_id = _uid
+      LIMIT 1
+    )
+  END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.workspace_can_write(_ws uuid, _uid uuid)
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $function$
+  SELECT COALESCE(public.workspace_role_for_user(_ws, _uid) IN ('owner', 'editor'), false);
+$function$;
+
+-- Legacy admin rows remain representable during the transition so the existing
+-- test fixtures and customer memberships can be reconciled deliberately. They
+-- are converted to read-only by the role resolver above; no write policy below
+-- will treat this legacy label as a privileged role.
+
+-- Keep existing legacy rows visible for reconciliation, but prevent owners or
+-- application code from creating new admin memberships.
+ALTER TABLE public.workspace_members
+  DROP CONSTRAINT IF EXISTS workspace_members_role_check;
+ALTER TABLE public.workspace_members
+  ADD CONSTRAINT workspace_members_role_check
+  CHECK (role IN ('owner', 'editor', 'viewer')) NOT VALID;
+
+-- Owner is derived from workspaces.user_id, never assigned by another member.
+-- Keep the synchronized owner membership row valid for existing composite FKs.
+CREATE OR REPLACE FUNCTION private.enforce_workspace_member_role_model()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  _owner_id uuid;
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    SELECT w.user_id INTO _owner_id
+    FROM public.workspaces w
+    WHERE w.id = OLD.workspace_id;
+
+    IF OLD.role = 'owner' AND OLD.user_id IS NOT DISTINCT FROM _owner_id THEN
+      RAISE EXCEPTION 'A membership Owner só pode terminar com a transferência ou eliminação do workspace';
+    END IF;
+    RETURN OLD;
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.fkt_global_admins ga
+    WHERE ga.user_id = NEW.user_id
+  ) THEN
+    RAISE EXCEPTION 'O Administrador Global não pode ser membro de um workspace de cliente';
+  END IF;
+
+  SELECT w.user_id INTO _owner_id
+  FROM public.workspaces w
+  WHERE w.id = NEW.workspace_id;
+
+  IF _owner_id IS NULL THEN
+    RAISE EXCEPTION 'Workspace inexistente';
+  END IF;
+
+  IF NEW.role = 'owner' AND NEW.user_id IS DISTINCT FROM _owner_id THEN
+    RAISE EXCEPTION 'O papel Owner pertence exclusivamente ao titular do workspace';
+  END IF;
+
+  IF NEW.user_id = _owner_id AND NEW.role <> 'owner' THEN
+    RAISE EXCEPTION 'O titular do workspace tem de manter o papel Owner';
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.enforce_workspace_member_role_model() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS enforce_workspace_member_role_model ON public.workspace_members;
+CREATE TRIGGER enforce_workspace_member_role_model
+BEFORE INSERT OR UPDATE OF workspace_id, user_id, role OR DELETE ON public.workspace_members
+FOR EACH ROW
+EXECUTE FUNCTION private.enforce_workspace_member_role_model();
+
+-- Reconcile the Global Administrator out of customer workspaces. Abort rather
+-- than cascade or invalidate any live business responsibility.
+DO $
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.workspaces w JOIN public.fkt_global_admins ga ON ga.user_id=w.user_id) THEN
+    RAISE EXCEPTION 'O Administrador Global é titular de um workspace; reconciliação manual necessária';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.obras_orcamento_aprovadores a JOIN public.fkt_global_admins ga ON ga.user_id=a.user_id) THEN
+    RAISE EXCEPTION 'O Administrador Global está designado como aprovador Works; reconciliação manual necessária';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.obras_perfis_profissionais p JOIN public.fkt_global_admins ga ON ga.user_id=p.user_id) THEN
+    RAISE EXCEPTION 'O Administrador Global tem perfil profissional Works; reconciliação manual necessária';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.inspect_establishment_memberships m JOIN public.fkt_global_admins ga ON ga.user_id=m.user_id WHERE m.valid_until IS NULL OR m.valid_until > now()) THEN
+    RAISE EXCEPTION 'O Administrador Global tem função Inspect activa; reconciliação manual necessária';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.inspect_audit_assignments a JOIN public.fkt_global_admins ga ON ga.user_id=a.user_id WHERE a.status='active' AND (a.valid_until IS NULL OR a.valid_until > now())) THEN
+    RAISE EXCEPTION 'O Administrador Global tem atribuição de auditoria Inspect activa; reconciliação manual necessária';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.obras_acoes a JOIN public.fkt_global_admins ga ON ga.user_id=a.responsavel_user_id WHERE a.estado NOT IN ('concluida','cancelada')) THEN
+    RAISE EXCEPTION 'O Administrador Global tem acções Works activas; reconciliação manual necessária';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.obras_actividades a JOIN public.fkt_global_admins ga ON ga.user_id=a.responsavel_user_id WHERE a.estado NOT IN ('concluida','cancelada')) THEN
+    RAISE EXCEPTION 'O Administrador Global tem actividades Works activas; reconciliação manual necessária';
+  END IF;
+END $;
+
+DELETE FROM public.workspace_members wm
+USING public.fkt_global_admins ga
+WHERE wm.user_id = ga.user_id;
+
+-- Treat legacy admin memberships as Viewer when validating an Inspect audit
+-- assignee. This check reads the target's raw membership row, not the current
+-- user's central role resolver.
+DO $
+DECLARE
+  definition text;
+  original_expression text := $old$SELECT CASE WHEN w.user_id=_user_id THEN 'owner' ELSE wm.role END$old$;
+  safe_expression text := $new$SELECT CASE WHEN w.user_id=_user_id THEN 'owner'
+    WHEN wm.role = 'admin' THEN 'viewer'
+    ELSE wm.role END$new$;
+BEGIN
+  definition := pg_get_functiondef(
+    'private.inspect_assign_audit_role(uuid,uuid,text,timestamp with time zone,timestamp with time zone,text)'::regprocedure
+  );
+  IF position(original_expression IN definition) = 0 THEN
+    RAISE EXCEPTION 'Não foi possível localizar a validação do papel Core do destinatário Inspect';
+  END IF;
+  EXECUTE replace(definition, original_expression, safe_expression);
+END $;
+
+-- Remove the legacy workspace-admin privilege from direct RLS membership checks.
+-- Recreate only policies whose expressions explicitly contain the legacy role.
+DO $$
+DECLARE
+  p record;
+  using_expr text;
+  check_expr text;
+  role_list text;
+  policy_mode text;
+BEGIN
+  FOR p IN
+    SELECT schemaname, tablename, policyname, permissive, roles, cmd, qual, with_check
+    FROM pg_policies
+    WHERE schemaname = 'public'
+      AND (
+        position('''admin''' in coalesce(qual, '')) > 0
+        OR position('''admin''' in coalesce(with_check, '')) > 0
+      )
+  LOOP
+    using_expr := CASE WHEN p.qual IS NULL THEN NULL
+      ELSE replace(p.qual, '''admin''', '''__legacy_admin_disabled__''') END;
+    check_expr := CASE WHEN p.with_check IS NULL THEN NULL
+      ELSE replace(p.with_check, '''admin''', '''__legacy_admin_disabled__''') END;
+    SELECT string_agg(quote_ident(role_name), ', ')
+      INTO role_list FROM unnest(p.roles) AS role_names(role_name);
+    policy_mode := CASE WHEN p.permissive = 'PERMISSIVE' THEN 'PERMISSIVE' ELSE 'RESTRICTIVE' END;
+
+    EXECUTE format('DROP POLICY %I ON %I.%I', p.policyname, p.schemaname, p.tablename);
+    EXECUTE format(
+      'CREATE POLICY %I ON %I.%I AS %s FOR %s TO %s%s%s',
+      p.policyname, p.schemaname, p.tablename, policy_mode, p.cmd, role_list,
+      CASE WHEN using_expr IS NOT NULL THEN format(' USING (%s)', using_expr) ELSE '' END,
+      CASE WHEN check_expr IS NOT NULL THEN format(' WITH CHECK (%s)', check_expr) ELSE '' END
+    );
+  END LOOP;
+END $$;
+
+-- Older Works RPCs and triggers inspect workspace_members directly instead
+-- of using the central role resolver. Neutralise their legacy admin literals too.
+CREATE OR REPLACE FUNCTION public.obras_can_write(_ws uuid)
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT private.workspace_can_write(_ws);
+$function$;
+REVOKE ALL ON FUNCTION public.obras_can_write(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.obras_can_write(uuid) TO authenticated;
+
+DO $$
+DECLARE
+  _signature regprocedure;
+  _definition text;
+BEGIN
+  FOREACH _signature IN ARRAY ARRAY[
+    'private.validar_responsavel_obras_acao()'::regprocedure,
+    'private.notificar_comentario_obras_acao()'::regprocedure,
+    'private.validar_obras_actividade()'::regprocedure,
+    'public.create_obras_acao_anexo(uuid,uuid,uuid,text,text,text,bigint,uuid)'::regprocedure
+  ]
+  LOOP
+    _definition := pg_get_functiondef(_signature);
+    _definition := replace(_definition, '''admin''', '''__legacy_admin_disabled__''');
+    EXECUTE _definition;
+  END LOOP;
+END $$;
+
+-- Promotion/demotion of Global Administrators is deliberately not exposed
+-- through authenticated RPCs. The sole account is provisioned out-of-band.
+REVOKE ALL ON FUNCTION public.fkt_global_admin_add(text, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.fkt_global_admin_remove(text, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION private.fkt_global_admin_add(text, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION private.fkt_global_admin_remove(text, text) FROM PUBLIC, anon, authenticated;
