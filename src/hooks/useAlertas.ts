@@ -86,10 +86,6 @@ export function rotaParaAlerta(a: Alerta): string {
     case 'inspect_monitoring_tasks':
     case 'inspect_cleaning_tasks':
       return '/inspect';
-    case 'dev_issues':
-    case 'dev_projectos':
-    case 'dev_adrs':
-      return a.referencia_id ? `/dev/projecto/${a.referencia_id}` : '/dev';
     default:
       return '/dashboard';
   }
