@@ -59,7 +59,7 @@ Uma pessoa pode acumular mais do que uma relação funcional, sem criar contas A
 | Tipo de organização | — | Pedir quando necessário ao módulo, contrato ou facturação | Não pedir ao membro | Pode ser necessário para configurar módulo |
 | Identificação fiscal | — | Apenas para facturação/obrigação concreta ou funcionalidade que a exija | Não pedir por defeito | Só quando necessário e justificado |
 | Relação com organização | — | — | Obrigatório: convite/associação válida | — |
-| Papel técnico | — | — | Atribuído por owner/admin autorizado; não auto-declarado | Permissões verificadas no servidor |
+| Papel técnico | — | — | Atribuído por Owner autorizado; não auto-declarado | Permissões verificadas no servidor |
 | Poderes de representação | — | Declaração apenas quando a pessoa pratica acto em nome da entidade; verificação adicional baseada no risco/acto | Não exigir ao convidado | Exigir apenas para acção reservada |
 | Qualificação profissional | — | — | Não exigir universalmente | Exigir apenas se uma função concreta ou regime aplicável o determinar |
 | Autorizações específicas | — | — | Apenas quando o acto o exige | Escopo, concedente, validade e revogação registados |
