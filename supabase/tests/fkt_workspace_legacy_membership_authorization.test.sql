@@ -37,16 +37,18 @@ ALTER TABLE public.workspace_members
   ADD CONSTRAINT workspace_members_role_check
   CHECK (role IN ('owner', 'editor', 'viewer')) NOT VALID;
 
-SELECT plan(13);
+SELECT plan(17);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','f5770000-0000-4000-8000-000000000001',true);
 SELECT is(private.workspace_role_for_current_user('f5770000-0000-4000-8000-000000000010'::uuid),'owner','Workspace Owner derives from workspaces.user_id');
 SELECT ok(private.workspace_can_write('f5770000-0000-4000-8000-000000000010'::uuid),'Owner retains workspace write access');
+SELECT is(public.workspace_role_for_user('f5770000-0000-4000-8000-000000000010'::uuid,'f5770000-0000-4000-8000-000000000001'::uuid),'owner','Offline role RPC confirms actual Owner');
 
 SELECT set_config('request.jwt.claim.sub','f5770000-0000-4000-8000-000000000002',true);
 SELECT is(private.workspace_role_for_current_user('f5770000-0000-4000-8000-000000000010'::uuid),'editor','Editor membership remains valid');
 SELECT ok(private.workspace_can_write('f5770000-0000-4000-8000-000000000010'::uuid),'Editor retains workspace write access');
+SELECT is(public.workspace_role_for_user('f5770000-0000-4000-8000-000000000010'::uuid,'f5770000-0000-4000-8000-000000000002'::uuid),'editor','Offline role RPC confirms Editor');
 
 SELECT set_config('request.jwt.claim.sub','f5770000-0000-4000-8000-000000000003',true);
 SELECT is(private.workspace_role_for_current_user('f5770000-0000-4000-8000-000000000010'::uuid),'viewer','Viewer membership remains valid');
@@ -57,11 +59,13 @@ SELECT set_config('request.jwt.claim.sub','f5770000-0000-4000-8000-000000000004'
 SELECT ok(private.workspace_role_for_current_user('f5770000-0000-4000-8000-000000000010'::uuid) IS NULL,'Legacy admin membership resolves to no Core role');
 SELECT ok(NOT private.workspace_can_read('f5770000-0000-4000-8000-000000000010'::uuid),'Legacy admin receives no workspace read access');
 SELECT ok(NOT private.workspace_can_write('f5770000-0000-4000-8000-000000000010'::uuid),'Legacy admin receives no workspace write access');
+SELECT ok(public.workspace_role_for_user('f5770000-0000-4000-8000-000000000010'::uuid,'f5770000-0000-4000-8000-000000000004'::uuid) IS NULL,'Offline role RPC rejects legacy admin');
 
 SELECT set_config('request.jwt.claim.sub','f5770000-0000-4000-8000-000000000005',true);
 SELECT ok(private.workspace_role_for_current_user('f5770000-0000-4000-8000-000000000010'::uuid) IS NULL,'Forged legacy Owner membership resolves to no Core role');
 SELECT ok(NOT private.workspace_can_read('f5770000-0000-4000-8000-000000000010'::uuid),'Forged legacy Owner receives no read access');
 SELECT ok(NOT private.workspace_can_write('f5770000-0000-4000-8000-000000000010'::uuid),'Forged legacy Owner receives no write access');
+SELECT ok(public.workspace_role_for_user('f5770000-0000-4000-8000-000000000010'::uuid,'f5770000-0000-4000-8000-000000000005'::uuid) IS NULL,'Offline role RPC rejects forged Owner');
 
 SELECT * FROM finish();
 ROLLBACK;
