@@ -51,15 +51,12 @@ BEGIN
       _expression := lower(coalesce(_policy.qual, '') || ' ' || coalesce(_policy.with_check, ''));
 
       IF _command = 'SELECT' THEN
-        IF position('workspace_members' in _expression) = 0
-           OR position('workspaces' in _expression) = 0 THEN
-          RAISE EXCEPTION 'SELECT policy on public.% must recognise members and workspace owners', _table;
+        IF position('private.workspace_can_read' in _expression) = 0 THEN
+          RAISE EXCEPTION 'SELECT policy on public.% must use the shared Core read helper', _table;
         END IF;
       ELSE
-        IF position('editor' in _expression) = 0
-           OR position('admin' in _expression) = 0
-           OR position('workspaces' in _expression) = 0 THEN
-          RAISE EXCEPTION '% policy on public.% must restrict writes to owner/admin/editor', _command, _table;
+        IF position('private.workspace_can_write' in _expression) = 0 THEN
+          RAISE EXCEPTION '% policy on public.% must use the shared Core write helper', _command, _table;
         END IF;
         IF position('viewer' in _expression) > 0 THEN
           RAISE EXCEPTION 'Viewer must not appear as a write-authorised role on public.%', _table;
@@ -75,7 +72,7 @@ BEGIN
     END LOOP;
   END LOOP;
 END;
-$$ $test$, 'all five FKT Vet tables enforce the documented owner/admin/editor/viewer policy matrix');
+$$ $test$, 'all five FKT Vet tables use the shared Owner/Editor/Viewer Core authorization helpers');
 
 SELECT * FROM finish();
 ROLLBACK;
