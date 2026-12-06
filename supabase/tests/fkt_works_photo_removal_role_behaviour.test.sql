@@ -7,7 +7,7 @@ BEGIN;
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
 VALUES
  ('a8290000-0000-4000-8000-000000000001','authenticated','authenticated','photo-owner@example.test','{}'::jsonb,now(),now()),
- ('a8290000-0000-4000-8000-000000000002','authenticated','authenticated','photo-admin@example.test','{}'::jsonb,now(),now()),
+ ('a8290000-0000-4000-8000-000000000002','authenticated','authenticated','photo-editor-b@example.test','{}'::jsonb,now(),now()),
  ('a8290000-0000-4000-8000-000000000003','authenticated','authenticated','photo-editor@example.test','{}'::jsonb,now(),now()),
  ('a8290000-0000-4000-8000-000000000004','authenticated','authenticated','photo-viewer@example.test','{}'::jsonb,now(),now()),
  ('a8290000-0000-4000-8000-000000000005','authenticated','authenticated','photo-outsider@example.test','{}'::jsonb,now(),now());
@@ -17,7 +17,7 @@ VALUES ('b8290000-0000-4000-8000-000000000001','a8290000-0000-4000-8000-00000000
 
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES
- ('b8290000-0000-4000-8000-000000000001','a8290000-0000-4000-8000-000000000002','admin'),
+ ('b8290000-0000-4000-8000-000000000001','a8290000-0000-4000-8000-000000000002','editor'),
  ('b8290000-0000-4000-8000-000000000001','a8290000-0000-4000-8000-000000000003','editor'),
  ('b8290000-0000-4000-8000-000000000001','a8290000-0000-4000-8000-000000000004','viewer');
 
@@ -30,7 +30,7 @@ VALUES ('d8290000-0000-4000-8000-000000000001','b8290000-0000-4000-8000-00000000
 INSERT INTO public.obras_fotos (id,workspace_id,visita_id,storage_path,legenda)
 VALUES
  ('c8290000-0000-4000-8000-000000000001','b8290000-0000-4000-8000-000000000001','d8290000-0000-4000-8000-000000000001','b8290000-0000-4000-8000-000000000001/c8290000-0000-4000-8000-000000000001.jpg','Owner removal'),
- ('c8290000-0000-4000-8000-000000000002','b8290000-0000-4000-8000-000000000001','d8290000-0000-4000-8000-000000000001','b8290000-0000-4000-8000-000000000001/c8290000-0000-4000-8000-000000000002.jpg','Admin removal');
+ ('c8290000-0000-4000-8000-000000000002','b8290000-0000-4000-8000-000000000001','d8290000-0000-4000-8000-000000000001','b8290000-0000-4000-8000-000000000001/c8290000-0000-4000-8000-000000000002.jpg','Editor B cannot remove');
 
 -- The local migration reset does not provision application Storage buckets.
 -- Create the private test bucket inside this transaction; ROLLBACK removes it.
@@ -43,7 +43,7 @@ VALUES
  ('obras-fotos','b8290000-0000-4000-8000-000000000001/c8290000-0000-4000-8000-000000000001.jpg'),
  ('obras-fotos','b8290000-0000-4000-8000-000000000001/c8290000-0000-4000-8000-000000000002.jpg');
 
-SELECT plan(22);
+SELECT plan(23);
 
 -- Before removal, all workspace roles can read both photos; an external account cannot.
 SET LOCAL ROLE authenticated;
@@ -53,14 +53,14 @@ SELECT is((SELECT count(*)::integer FROM public.obras_fotos),2,'Owner can read a
 
 SELECT set_config('request.jwt.claim.sub','a8290000-0000-4000-8000-000000000002',true);
 SELECT set_config('request.jwt.claims','{"sub":"a8290000-0000-4000-8000-000000000002","role":"authenticated"}',true);
-SELECT is((SELECT count(*)::integer FROM public.obras_fotos),2,'Admin can read active photo metadata');
+SELECT is((SELECT count(*)::integer FROM public.obras_fotos),2,'Second Editor can read active photo metadata');
 
 SELECT set_config('request.jwt.claim.sub','a8290000-0000-4000-8000-000000000003',true);
 SELECT set_config('request.jwt.claims','{"sub":"a8290000-0000-4000-8000-000000000003","role":"authenticated"}',true);
 SELECT is((SELECT count(*)::integer FROM public.obras_fotos),2,'Editor can read active photo metadata');
 SELECT throws_ok(
  $$SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000001','Tentativa não autorizada')$$,
- 'P0001','Apenas Owner ou Admin podem remover uma fotografia',
+ '42501','Apenas o Owner do workspace pode remover uma fotografia',
  'Editor cannot logically remove a photo'
 );
 
@@ -84,7 +84,7 @@ SELECT throws_ok(
  'External account cannot logically remove a photo'
 );
 
--- Owner and Admin can remove different photos, with mandatory reasons.
+-- Only the Owner can remove photos, with mandatory reasons.
 SELECT set_config('request.jwt.claim.sub','a8290000-0000-4000-8000-000000000001',true);
 SELECT set_config('request.jwt.claims','{"sub":"a8290000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 SELECT lives_ok(
@@ -94,9 +94,17 @@ SELECT lives_ok(
 
 SELECT set_config('request.jwt.claim.sub','a8290000-0000-4000-8000-000000000002',true);
 SELECT set_config('request.jwt.claims','{"sub":"a8290000-0000-4000-8000-000000000002","role":"authenticated"}',true);
+SELECT throws_ok(
+ $SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000002','Tentativa não autorizada')$,
+ '42501','Apenas o Owner do workspace pode remover uma fotografia',
+ 'Editor cannot remove a photo with a reason'
+);
+
+SELECT set_config('request.jwt.claim.sub','a8290000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims','{"sub":"a8290000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 SELECT lives_ok(
- $$SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000002','Imagem anexada por engano')$$,
- 'Admin can remove a photo with a reason'
+ $SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000002','Imagem anexada por engano')$,
+ 'Owner can remove a second photo with a reason'
 );
 
 -- Removed metadata and Storage objects are invisible to every role, including Owner/Admin.
@@ -107,8 +115,8 @@ SELECT is((SELECT count(*)::integer FROM storage.objects WHERE bucket_id='obras-
 
 SELECT set_config('request.jwt.claim.sub','a8290000-0000-4000-8000-000000000002',true);
 SELECT set_config('request.jwt.claims','{"sub":"a8290000-0000-4000-8000-000000000002","role":"authenticated"}',true);
-SELECT is((SELECT count(*)::integer FROM public.obras_fotos),0,'Admin cannot read removed photo metadata');
-SELECT is((SELECT count(*)::integer FROM storage.objects WHERE bucket_id='obras-fotos'),0,'Admin cannot read removed Storage objects');
+SELECT is((SELECT count(*)::integer FROM public.obras_fotos),0,'Second Editor cannot read removed photo metadata');
+SELECT is((SELECT count(*)::integer FROM storage.objects WHERE bucket_id='obras-fotos'),0,'Second Editor cannot read removed Storage objects');
 
 SELECT set_config('request.jwt.claim.sub','a8290000-0000-4000-8000-000000000003',true);
 SELECT set_config('request.jwt.claims','{"sub":"a8290000-0000-4000-8000-000000000003","role":"authenticated"}',true);
