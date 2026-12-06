@@ -3,7 +3,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 
-export type WorkspaceRole = 'owner' | 'admin' | 'editor' | 'viewer' | null;
+export type WorkspaceRole = 'owner' | 'editor' | 'viewer' | null;
+type StoredWorkspaceRole = Exclude<WorkspaceRole, null> | 'admin';
 
 /** Resolve the role for the active workspace, not the first workspace found for the account. */
 export function useWorkspaceRole() {
@@ -13,7 +14,7 @@ export function useWorkspaceRole() {
 
   const { data, isLoading } = useQuery({
     queryKey: ['workspace-role', workspaceId, user?.id],
-    queryFn: async (): Promise<WorkspaceRole> => {
+    queryFn: async (): Promise<StoredWorkspaceRole | null> => {
       if (!user || !workspaceId) return null;
       if (workspace?.user_id === user.id) return 'owner';
 
@@ -30,10 +31,12 @@ export function useWorkspaceRole() {
     enabled: !!user && !!workspaceId,
   });
 
-  const role = data ?? null;
+  const storedRole = data ?? null;
+  const isLegacyAdmin = storedRole === 'admin';
+  const role: WorkspaceRole = isLegacyAdmin ? 'viewer' : storedRole;
   const isOwner = role === 'owner';
   // Legacy `admin` memberships are not a Core role and must not inherit Owner privileges.
   const canWrite = isOwner || role === 'editor';
 
-  return { role, isOwner, canWrite, isLoading };
+  return { role, isOwner, isLegacyAdmin, canWrite, isLoading };
 }
