@@ -32,7 +32,7 @@ DECLARE _caught boolean; _count integer;
 BEGIN
  INSERT INTO public.obras_actividades(id,workspace_id,obra_id,titulo,data_inicio_prevista,data_fim_prevista,created_by)
  VALUES
- ('d4400000-0000-4000-8000-000000000001','b4400000-0000-4000-8000-000000000001','c4400000-0000-4000-8000-000000000001','Preparação',current_date,current_date+1,auth.uid()),
+ ('d4400000-0000-4000-8000-000000000001','b4400000-0000-4000-8000-000000000001','c4400000-0000-4000-8000-000000000001','Preparação',current_date,current_date+1,auth.uid(),auth.uid()),
  ('d4400000-0000-4000-8000-000000000002','b4400000-0000-4000-8000-000000000001','c4400000-0000-4000-8000-000000000001','Execução',current_date+2,current_date+3,auth.uid());
  PERFORM public.definir_dependencias_obras_actividade(
   'd4400000-0000-4000-8000-000000000002',ARRAY['d4400000-0000-4000-8000-000000000001']::uuid[]);
@@ -42,6 +42,13 @@ BEGIN
  EXCEPTION WHEN check_violation THEN _caught:=true;
  END;
  IF NOT _caught THEN RAISE EXCEPTION 'Activity started before its predecessor was completed'; END IF;
+ _caught:=false;
+ BEGIN
+  INSERT INTO public.obras_actividades(id,workspace_id,obra_id,titulo,responsavel_user_id,created_by)
+  VALUES ('d4400000-0000-4000-8000-000000000006','b4400000-0000-4000-8000-000000000001','c4400000-0000-4000-8000-000000000001','Responsável Viewer','a4400000-0000-4000-8000-000000000003',auth.uid());
+ EXCEPTION WHEN check_violation THEN _caught:=true;
+ END;
+ IF NOT _caught THEN RAISE EXCEPTION 'A Core Viewer foi aceite como responsável de actividade'; END IF;
  UPDATE public.obras_actividades SET estado='concluida',data_inicio_real=current_date,data_fim_real=current_date WHERE id='d4400000-0000-4000-8000-000000000001';
  UPDATE public.obras_actividades SET estado='em_curso',data_inicio_real=current_date WHERE id='d4400000-0000-4000-8000-000000000002';
  INSERT INTO public.obras_actividades(id,workspace_id,obra_id,titulo,estado,created_by)
