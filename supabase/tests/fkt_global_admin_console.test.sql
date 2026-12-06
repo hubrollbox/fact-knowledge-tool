@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(7);
+SELECT plan(10);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.fkt_global_admin_audit'::regclass),
@@ -21,9 +21,9 @@ SELECT ok(
 SELECT ok(
   has_function_privilege('authenticated', 'public.fkt_global_admin_list()', 'EXECUTE')
   AND has_function_privilege('authenticated', 'public.fkt_global_admin_audit_list()', 'EXECUTE')
-  AND has_function_privilege('authenticated', 'public.fkt_global_admin_add(text,text)', 'EXECUTE')
-  AND has_function_privilege('authenticated', 'public.fkt_global_admin_remove(text,text)', 'EXECUTE'),
-  'As RPCs de administração estão disponíveis a utilizadores autenticados'
+  AND NOT has_function_privilege('authenticated', 'public.fkt_global_admin_add(text,text)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.fkt_global_admin_remove(text,text)', 'EXECUTE'),
+  'A leitura administrativa está disponível, mas não existe promoção ou remoção por RPC autenticada'
 );
 
 SELECT ok(
@@ -50,6 +50,53 @@ SELECT ok(
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_proc WHERE oid = 'private.fkt_global_admin_remove(text,text)'::regprocedure),
   'A operação de remoção protegida contra eliminação do último administrador está instalada'
+);
+
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_indexes
+    WHERE schemaname = 'public'
+      AND tablename = 'fkt_global_admins'
+      AND indexname = 'fkt_global_admins_singleton_idx'
+      AND indexdef ILIKE '%UNIQUE%'
+  ),
+  'A base de dados impede a existência de mais de um Administrador Global'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public.workspace_members'::regclass
+      AND conname = 'workspace_members_role_check'
+      AND NOT convalidated
+  )
+  AND pg_get_constraintdef((
+    SELECT oid FROM pg_constraint
+    WHERE conrelid = 'public.workspace_members'::regclass
+      AND conname = 'workspace_members_role_check'
+  )) LIKE '%owner%'
+  AND pg_get_constraintdef((
+    SELECT oid FROM pg_constraint
+    WHERE conrelid = 'public.workspace_members'::regclass
+      AND conname = 'workspace_members_role_check'
+  )) LIKE '%editor%'
+  AND pg_get_constraintdef((
+    SELECT oid FROM pg_constraint
+    WHERE conrelid = 'public.workspace_members'::regclass
+      AND conname = 'workspace_members_role_check'
+  )) LIKE '%viewer%',
+  'Novas memberships só podem usar owner interno, editor ou viewer; legado fica temporariamente não validado'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public'
+      AND (coalesce(qual, '') ~ '''admin''::text'
+        OR coalesce(with_check, '') ~ '''admin''::text')
+  ),
+  'As policies RLS não concedem privilégios com base no papel legado admin'
 );
 
 SELECT * FROM finish();
