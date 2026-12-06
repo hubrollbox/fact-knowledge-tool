@@ -42,6 +42,7 @@ SELECT plan(13);
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','f5770000-0000-4000-8000-000000000001',true);
 SELECT is(private.workspace_role_for_current_user('f5770000-0000-4000-8000-000000000010'::uuid),'owner','Workspace Owner derives from workspaces.user_id');
+SELECT ok(private.workspace_can_write('f5770000-0000-4000-8000-000000000010'::uuid),'Owner retains workspace write access');
 
 SELECT set_config('request.jwt.claim.sub','f5770000-0000-4000-8000-000000000002',true);
 SELECT is(private.workspace_role_for_current_user('f5770000-0000-4000-8000-000000000010'::uuid),'editor','Editor membership remains valid');
