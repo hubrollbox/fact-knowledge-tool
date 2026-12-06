@@ -50,7 +50,6 @@ O painel fecha ao seleccionar um destino, tocar fora ou premir Escape. O foco en
 | Works | `/obras` | `/obras/acoes` |
 | Lex | `/juridico` | Nenhum |
 | Vet | `/canil` | `/canil/agenda` |
-| Dev | `/dev` | Nenhum |
 | Inspect | `/inspect` | Nenhum |
 
 Formulários Works fica em «Mais». Não são promovidas a destinos permanentes páginas de detalhe, criação ou relatórios.
@@ -102,3 +101,7 @@ O `AppLayout` autenticado é o contentor comum. As páginas que já são apresen
 7. Execução de CI e testes de base de dados.
 
 A revisão visual em dispositivos reais continua pendente e não deve ser declarada concluída sem essa verificação.
+
+## Módulos retirados da navegação activa
+
+O FKT Dev é legado. As rotas antigas `/dev/*` redireccionam para `/dashboard`; não existe entrada de navegação, selector ou filtro de pesquisa para este módulo. Os registos, identificadores, tabelas e alertas históricos permanecem preservados, mas não são apresentados na experiência activa.
