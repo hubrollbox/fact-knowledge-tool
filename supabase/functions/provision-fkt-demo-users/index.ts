@@ -205,7 +205,7 @@ Deno.serve(async (req: Request) => {
     for (const account of credentials) {
       if (account.role !== "owner") {
         const { error } = await admin.from("workspace_members").upsert({
-          workspace_id: workspaceId, user_id: account.id, role: account.role,
+          workspace_id: workspaceId, user_id: account.id, role: account.role === "admin" ? "editor" : account.role,
         }, { onConflict: "workspace_id,user_id" });
         if (error) throw error;
       }
