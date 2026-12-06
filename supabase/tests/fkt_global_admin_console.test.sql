@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(21);
+SELECT plan(25);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.fkt_global_admin_audit'::regclass),
@@ -72,6 +72,42 @@ SELECT ok(
       AND NOT tgisinternal
   ),
   'O Administrador Global provisionado não pode ser removido nem ter a identidade alterada'
+);
+
+INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
+VALUES
+ ('a5760000-0000-4000-8000-000000000001','authenticated','authenticated','global-singleton-one@example.test','{}'::jsonb,now(),now()),
+ ('a5760000-0000-4000-8000-000000000002','authenticated','authenticated','global-singleton-two@example.test','{}'::jsonb,now(),now());
+
+INSERT INTO public.fkt_global_admins(user_id,created_by,note)
+VALUES ('a5760000-0000-4000-8000-000000000001','a5760000-0000-4000-8000-000000000001','singleton behaviour test');
+
+SELECT throws_ok(
+ $q$INSERT INTO public.fkt_global_admins(user_id,created_by,note)
+    VALUES ('a5760000-0000-4000-8000-000000000002','a5760000-0000-4000-8000-000000000002','second admin attempt')$q$,
+ '23505',NULL,
+ 'A segunda conta de Administrador Global é rejeitada pela BD'
+);
+
+SELECT throws_ok(
+ $q$UPDATE public.fkt_global_admins
+    SET user_id='a5760000-0000-4000-8000-000000000002'
+    WHERE user_id='a5760000-0000-4000-8000-000000000001'$q$,
+ 'P0001','A identidade do Administrador Global não pode ser alterada por UPDATE',
+ 'A identidade do Administrador Global não pode ser alterada pela aplicação'
+);
+
+SELECT throws_ok(
+ $q$DELETE FROM public.fkt_global_admins
+    WHERE user_id='a5760000-0000-4000-8000-000000000001'$q$,
+ 'P0001','A plataforma tem de manter um Administrador Global',
+ 'A última conta de Administrador Global não pode ser removida'
+);
+
+SELECT is(
+ (SELECT count(*)::integer FROM public.fkt_global_admins),
+ 1,
+ 'A BD mantém exactamente uma conta de Administrador Global após as tentativas negativas'
 );
 
 SELECT ok(
