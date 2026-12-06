@@ -57,7 +57,7 @@ SELECT ok(has_function_privilege('authenticated','public.inspect_submit_monitori
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
 VALUES
  ('a7100000-0000-4000-8000-000000000001','authenticated','authenticated','inspect-monitor-owner@example.test','{}'::jsonb,now(),now()),
- ('a7100000-0000-4000-8000-000000000002','authenticated','authenticated','inspect-monitor-admin@example.test','{}'::jsonb,now(),now()),
+ ('a7100000-0000-4000-8000-000000000002','authenticated','authenticated','inspect-monitor-editor@example.test','{}'::jsonb,now(),now()),
  ('a7100000-0000-4000-8000-000000000003','authenticated','authenticated','inspect-monitor-manager@example.test','{}'::jsonb,now(),now()),
  ('a7100000-0000-4000-8000-000000000004','authenticated','authenticated','inspect-monitor-responsible@example.test','{}'::jsonb,now(),now()),
  ('a7100000-0000-4000-8000-000000000005','authenticated','authenticated','inspect-monitor-staff@example.test','{}'::jsonb,now(),now()),
@@ -68,7 +68,7 @@ VALUES ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-00000000
 
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES
- ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000002','admin'),
+ ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000002','editor'),
  ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000003','viewer'),
  ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000004','viewer'),
  ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000005','viewer'),
@@ -84,7 +84,7 @@ VALUES ('d7100000-0000-4000-8000-000000000001','c7100000-0000-4000-8000-00000000
 SELECT lives_ok(
  $q$ INSERT INTO public.inspect_establishment_memberships(inspect_organisation_id,establishment_id,user_id,role)
     VALUES('c7100000-0000-4000-8000-000000000001','d7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000003','manager') $q$,
- 'Admin Core atribui gerente do estabelecimento'
+ 'Owner Core atribui gerente do estabelecimento'
 );
 RESET ROLE;
 
