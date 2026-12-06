@@ -1454,7 +1454,7 @@ SELECT is(
 );
 SELECT throws_ok(
  $q$SELECT * FROM public.inspect_get_audit_submission_metadata(current_setting('test.audit_a')::uuid)$q$,
- 'P0001','Sem permissão para consultar os metadados desta submissão','Editor sem atribuição não consulta metadados reservados à gestão'
+ '42501','Sem permissão para consultar os metadados desta submissão','Editor sem atribuição não consulta metadados reservados à gestão'
 );
 RESET ROLE;
 
