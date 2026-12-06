@@ -124,6 +124,45 @@ ALTER TABLE public.workspace_members
   ADD CONSTRAINT workspace_members_role_check
   CHECK (role IN ('owner', 'editor', 'viewer')) NOT VALID;
 
+-- Owner is derived from workspaces.user_id, never assigned by another member.
+-- Keep the synchronized owner membership row valid for existing composite FKs.
+CREATE OR REPLACE FUNCTION private.enforce_workspace_member_role_model()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  _owner_id uuid;
+BEGIN
+  SELECT w.user_id INTO _owner_id
+  FROM public.workspaces w
+  WHERE w.id = NEW.workspace_id;
+
+  IF _owner_id IS NULL THEN
+    RAISE EXCEPTION 'Workspace inexistente';
+  END IF;
+
+  IF NEW.role = 'owner' AND NEW.user_id IS DISTINCT FROM _owner_id THEN
+    RAISE EXCEPTION 'O papel Owner pertence exclusivamente ao titular do workspace';
+  END IF;
+
+  IF NEW.user_id = _owner_id AND NEW.role <> 'owner' THEN
+    RAISE EXCEPTION 'O titular do workspace tem de manter o papel Owner';
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.enforce_workspace_member_role_model() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS enforce_workspace_member_role_model ON public.workspace_members;
+CREATE TRIGGER enforce_workspace_member_role_model
+BEFORE INSERT OR UPDATE OF workspace_id, user_id, role ON public.workspace_members
+FOR EACH ROW
+EXECUTE FUNCTION private.enforce_workspace_member_role_model();
+
 -- Remove the legacy workspace-admin privilege from direct RLS membership checks.
 -- Recreate only policies whose expressions explicitly contain the legacy role.
 DO $$
