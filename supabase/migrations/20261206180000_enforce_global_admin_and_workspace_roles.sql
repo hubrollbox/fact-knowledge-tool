@@ -199,6 +199,18 @@ BEGIN
   IF EXISTS (SELECT 1 FROM public.inspect_audit_assignments a JOIN public.fkt_global_admins ga ON ga.user_id=a.user_id WHERE a.status='active' AND (a.valid_until IS NULL OR a.valid_until > now())) THEN
     RAISE EXCEPTION 'O Administrador Global tem atribuição de auditoria Inspect activa; reconciliação manual necessária';
   END IF;
+  IF EXISTS (SELECT 1 FROM public.inspect_access_grants g JOIN public.fkt_global_admins ga ON ga.user_id=g.user_id WHERE g.status='active' AND g.revoked_at IS NULL AND (g.expires_at IS NULL OR g.expires_at>now())) THEN
+    RAISE EXCEPTION 'O Administrador Global tem concessão de acesso Inspect activa; reconciliação manual necessária';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.inspect_cleaning_assignments a JOIN public.fkt_global_admins ga ON ga.user_id=a.user_id WHERE a.valid_until IS NULL OR a.valid_until>now()) THEN
+    RAISE EXCEPTION 'O Administrador Global tem tarefas de limpeza Inspect activas; reconciliação manual necessária';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.inspect_monitoring_assignments a JOIN public.fkt_global_admins ga ON ga.user_id=a.user_id WHERE a.valid_until IS NULL OR a.valid_until>now()) THEN
+    RAISE EXCEPTION 'O Administrador Global tem atribuições de monitorização Inspect activas; reconciliação manual necessária';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.inspect_nonconformity_actions a JOIN public.fkt_global_admins ga ON ga.user_id=a.responsible_user_id) THEN
+    RAISE EXCEPTION 'O Administrador Global está associado a acções Inspect; reconciliação manual necessária';
+  END IF;
   IF EXISTS (SELECT 1 FROM public.obras_acoes a JOIN public.fkt_global_admins ga ON ga.user_id=a.responsavel_user_id WHERE a.estado NOT IN ('concluida','cancelada')) THEN
     RAISE EXCEPTION 'O Administrador Global tem acções Works activas; reconciliação manual necessária';
   END IF;
