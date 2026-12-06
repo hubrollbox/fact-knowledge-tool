@@ -65,28 +65,9 @@ SELECT ok(
 );
 
 SELECT ok(
-  EXISTS (
-    SELECT 1 FROM pg_constraint
-    WHERE conrelid = 'public.workspace_members'::regclass
-      AND conname = 'workspace_members_role_check'
-      AND NOT convalidated
-  )
-  AND pg_get_constraintdef((
-    SELECT oid FROM pg_constraint
-    WHERE conrelid = 'public.workspace_members'::regclass
-      AND conname = 'workspace_members_role_check'
-  )) LIKE '%owner%'
-  AND pg_get_constraintdef((
-    SELECT oid FROM pg_constraint
-    WHERE conrelid = 'public.workspace_members'::regclass
-      AND conname = 'workspace_members_role_check'
-  )) LIKE '%editor%'
-  AND pg_get_constraintdef((
-    SELECT oid FROM pg_constraint
-    WHERE conrelid = 'public.workspace_members'::regclass
-      AND conname = 'workspace_members_role_check'
-  )) LIKE '%viewer%',
-  'Novas memberships só podem usar owner interno, editor ou viewer; legado fica temporariamente não validado'
+  pg_get_functiondef('private.workspace_role_for_current_user(uuid)'::regprocedure)
+    LIKE '%WHEN wm.role = ''admin'' THEN ''viewer''%',
+  'O papel legado admin é convertido em viewer pelo resolvedor Core'
 );
 
 SELECT ok(
