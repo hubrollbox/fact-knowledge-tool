@@ -28,7 +28,7 @@ VALUES
  ('c7100000-0000-4000-8000-000000000001','b7100000-0000-4000-8000-000000000001','Obra privada A'),
  ('c7100000-0000-4000-8000-000000000002','b7100000-0000-4000-8000-000000000002','Obra privada B');
 
-SELECT plan(10);
+SELECT plan(12);
 
 SELECT throws_ok(
   $test$INSERT INTO public.workspace_members (workspace_id,user_id,role)
@@ -40,6 +40,17 @@ SELECT throws_ok(
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000001',true);
+SELECT throws_ok(
+ $test$INSERT INTO public.workspace_members (workspace_id,user_id,role)
+ VALUES ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000002','owner')$test$,
+ '42501',NULL,'Owner não pode atribuir a representação Owner a outro utilizador'
+);
+SELECT throws_ok(
+ $test$DELETE FROM public.workspace_members
+ WHERE workspace_id='b7100000-0000-4000-8000-000000000001'
+   AND user_id='a7100000-0000-4000-8000-000000000001'$test$,
+ '42501',NULL,'Owner não pode remover a sua representação interna'
+);
 SELECT lives_ok(
  $test$INSERT INTO public.obras (id,workspace_id,nome)
  VALUES ('c7100000-0000-4000-8000-000000000011','b7100000-0000-4000-8000-000000000001','Obra criada pelo owner')$test$,
