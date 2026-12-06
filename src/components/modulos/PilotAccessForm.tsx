@@ -31,6 +31,7 @@ export function PilotAccessForm() {
     }
 
     try {
+      const contactedAt = new Date().toISOString();
       const { error } = await supabase.from('pilot_access_requests').insert({
         name: request.name,
         email: request.email,
@@ -38,6 +39,8 @@ export function PilotAccessForm() {
         works_count: request.worksCount,
         privacy_consent: request.privacyConsent,
         privacy_consent_at: new Date().toISOString(),
+        last_contact_at: contactedAt,
+        retention_due_at: contactedAt,
       });
       if (error) {
         setFormError('Não foi possível enviar o pedido. Verifica os dados e tenta novamente.');
