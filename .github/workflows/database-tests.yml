@@ -233,6 +233,12 @@ jobs:
             exit 1
           fi
 
+      # The repeatability checks above intentionally replay older migrations.
+      # Reapply the final Core role boundary afterwards so those historical migrations
+      # cannot leave legacy workspace-admin RLS privileges in the tested schema.
+      - name: Reapply final Core role boundary after repeatability checks
+        run: psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' --set ON_ERROR_STOP=1 --file supabase/migrations/20261206180000_enforce_global_admin_and_workspace_roles.sql
+
       - name: Run pgTAP database tests
         run: supabase test db --local
 
