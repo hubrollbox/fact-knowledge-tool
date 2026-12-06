@@ -5,9 +5,8 @@ describe("buildInspectDemoSeed", () => {
   const workspaceId = "b7100000-0000-4000-8000-000000000001";
   const users = {
     ownerId: "a7100000-0000-4000-8000-000000000001",
-    adminId: "a7100000-0000-4000-8000-000000000002",
-    editorId: "a7100000-0000-4000-8000-000000000003",
-    viewerId: "a7100000-0000-4000-8000-000000000004",
+    editorId: "a7100000-0000-4000-8000-000000000002",
+    viewerId: "a7100000-0000-4000-8000-000000000003",
   };
 
   it("builds a complete and deterministic Inspect foundation scenario", () => {
@@ -20,7 +19,7 @@ describe("buildInspectDemoSeed", () => {
     expect(first.establishments).toHaveLength(2);
     expect(first.clientEstablishments).toHaveLength(2);
     expect(first.managerBootstrap).toHaveLength(2);
-    expect(first.teamMemberships).toHaveLength(6);
+    expect(first.teamMemberships).toHaveLength(4);
     expect(first.areas).toHaveLength(10);
     expect(first.equipment).toHaveLength(6);
     expect(first.suppliers).toHaveLength(2);
@@ -58,13 +57,13 @@ describe("buildInspectDemoSeed", () => {
   it("separates Core bootstrap from manager-granted team roles without self-assignment", () => {
     const seed = buildInspectDemoSeed(workspaceId, users);
     expect(seed.managerBootstrap.map(row => [row.user_id, row.role])).toEqual([
-      [users.adminId, "manager"], [users.adminId, "manager"],
+      [users.editorId, "manager"], [users.editorId, "manager"],
     ]);
     expect(seed.teamMemberships.map(row => [row.user_id, row.role])).toEqual([
-      [users.ownerId, "haccp_responsible"], [users.editorId, "staff"], [users.viewerId, "viewer"],
-      [users.ownerId, "haccp_responsible"], [users.editorId, "staff"], [users.viewerId, "viewer"],
+      [users.ownerId, "haccp_responsible"], [users.viewerId, "viewer"],
+      [users.ownerId, "haccp_responsible"], [users.viewerId, "viewer"],
     ]);
-    expect(new Set([...seed.managerBootstrap, ...seed.teamMemberships].map(row => row.user_id)).size).toBe(4);
+    expect(new Set([...seed.managerBootstrap, ...seed.teamMemberships].map(row => row.user_id)).size).toBe(3);
     expect(seed.managerBootstrap.every(row => row.user_id !== users.ownerId)).toBe(true);
   });
 
