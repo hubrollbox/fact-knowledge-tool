@@ -107,7 +107,7 @@ Constraints compostas garantem que estabelecimento, cliente contratual e versão
 - unicidade por auditoria/utilizador, com histórico append-only para alterações/revogação.
 
 Regras:
-- owner/admin gere atribuições;
+- owner gere atribuições;
 - `auditor` executa a auditoria atribuída e regista resultados/evidências/findings;
 - `reviewer` revê a execução, pode devolver para correcção e autorizar submissão/publicação;
 - `observer` tem leitura interna da auditoria atribuída;
@@ -412,7 +412,7 @@ Não inferir o operador a partir do cliente contratual. Se for desconhecido, gua
 
 A autorização interna de auditoria não pode depender apenas do papel geral do workspace. Cada auditoria tem atribuições explícitas (`auditor`, `reviewer`, `observer`) ligadas ao utilizador e à organização. A policy deve confirmar membership activa no workspace, papel Core compatível e atribuição activa.
 
-O modelo suporta revisão por pessoa diferente do auditor, mas não impõe essa separação como requisito universal do MVP. A organização pode configurar a revisão conforme a sua dimensão e procedimento. Owner/admin conserva poderes de gestão, sem contornar as transições nem o histórico.
+O modelo suporta revisão por pessoa diferente do auditor, mas não impõe essa separação como requisito universal do MVP. A organização pode configurar a revisão conforme a sua dimensão e procedimento. Owner conserva poderes de gestão, sem contornar as transições nem o histórico.
 
 Separar o estado operacional da trilha histórica:
 - `inspect_audit_assignments` representa a atribuição actual, com `valid_from`, `valid_until`, `status`, actor de concessão e actor/motivo de revogação;
@@ -443,7 +443,7 @@ Transições permitidas:
 - `in_review -> approved`: reviewer atribuído;
 - `approved -> submitted`: operação de submissão transaccional, com snapshot/hash e número sequencial;
 - `submitted -> closed`: actor interno autorizado, após conclusão do acompanhamento;
-- estados não finais -> `cancelled`: owner/admin ou reviewer autorizado, com motivo e evento.
+- estados não finais -> `cancelled`: owner ou reviewer autorizado, com motivo e evento.
 
 A submissão cria o snapshot na mesma transacção que altera o estado. Não permitir edição do conteúdo-base depois de `submitted`; alterações posteriores são adenda/submissão nova. A publicação externa é um acto separado de `submitted`, exige permissão específica e referencia a submissão concreta. A publicação pode ser revogada sem reabrir nem alterar a submissão.
 
@@ -583,7 +583,7 @@ Não equiparar automaticamente papel Core (owner/editor) a função HACCP. Defin
 - consultor: apenas âmbito concedido e operações explicitamente autorizadas;
 - auditor: execução/revisão de auditorias conforme atribuição.
 
-A mesma pessoa pode acumular funções; a autorização é a união controlada das atribuições activas, nunca um bypass por ser owner/admin. Separar gestão de workspace de acesso a conteúdo operacional.
+A mesma pessoa pode acumular funções; a autorização é a união controlada das atribuições activas, nunca um bypass por ser owner. Separar gestão de workspace de acesso a conteúdo operacional.
 
 ### 20.10. Estado após fecho das decisões
 
@@ -632,9 +632,9 @@ A fundação e as permissões da carteira estão aplicadas no Supabase remoto. A
 
 ## 24. Decisão de papéis para modelos de auditoria — 01/12/2026
 
-Decisão aprovada: Core `owner/admin` são os únicos papéis autorizados a gerir modelos e versões (criar, editar drafts, submeter, devolver, publicar e retirar). Core `editor` executa apenas auditorias atribuídas; Core `viewer` tem apenas leitura no âmbito autorizado e nunca executa ou escreve.
+Decisão aprovada: Core `owner` são os únicos papéis autorizados a gerir modelos e versões (criar, editar drafts, submeter, devolver, publicar e retirar). Core `editor` executa apenas auditorias atribuídas; Core `viewer` tem apenas leitura no âmbito autorizado e nunca executa ou escreve.
 
-A gestão de modelos exige membership Core efectiva, papel Core `owner/admin` e organização Inspect `active`; não exige membership Inspect por estabelecimento, porque os templates são organizacionais e o esquema actual só define memberships Inspect por estabelecimento. A autorização é derivada no servidor/BD. Atribuições de auditoria não conferem gestão do catálogo. Owner/admin não têm acesso automático a conteúdo operacional privado de auditorias sem atribuição explícita. Viewer não tem acesso de escrita nem a RPCs de mutação.
+A gestão de modelos exige membership Core efectiva, papel Core `owner` e organização Inspect `active`; não exige membership Inspect por estabelecimento, porque os templates são organizacionais e o esquema actual só define memberships Inspect por estabelecimento. A autorização é derivada no servidor/BD. Atribuições de auditoria não conferem gestão do catálogo. Owner não têm acesso automático a conteúdo operacional privado de auditorias sem atribuição explícita. Viewer não tem acesso de escrita nem a RPCs de mutação.
 
 As transições de estado são transaccionais, com actor `auth.uid()`, motivo quando aplicável e eventos append-only. Não existe DELETE directo; versões publicadas/retiradas são imutáveis. Ver contrato físico e matriz RLS para operações e testes pgTAP. Esta decisão não autoriza migração remota.
 
@@ -654,23 +654,23 @@ A implementação nas PRs #358–#361 materializa uma parte do modelo de auditor
 
 ### 25.1. Autorizações internas
 
-- Owner/admin gerem modelos, atribuições e grants.
+- Owner gerem modelos, atribuições e grants.
 - Editor só consulta/executa auditorias com atribuição activa `auditor` ou `reviewer`.
 - Viewer só recebe `observer`, com leitura sem escrita.
 - O papel Core actual é reavaliado em cada pedido; downgrade para viewer retira acesso de auditor/reviewer.
-- Organização ou estabelecimento inactivo suspendem o acesso operacional; owner/admin mantêm consulta dos metadados/estado necessários à gestão histórica e podem revogar/offboard, mas não obtêm acesso automático ao conteúdo operacional nem aos snapshots integrais.
-- Em `inspect_audit_submissions`, o snapshot integral só é legível por utilizadores com atribuição activa `auditor`, `reviewer` ou `observer`. Owner/admin sem atribuição usam a RPC `inspect_get_audit_submission_metadata(uuid)`, que devolve apenas metadados e estado; não devolve snapshot nem hash.
+- Organização ou estabelecimento inactivo suspendem o acesso operacional; owner mantêm consulta dos metadados/estado necessários à gestão histórica e podem revogar/offboard, mas não obtêm acesso automático ao conteúdo operacional nem aos snapshots integrais.
+- Em `inspect_audit_submissions`, o snapshot integral só é legível por utilizadores com atribuição activa `auditor`, `reviewer` ou `observer`. Owner sem atribuição usam a RPC `inspect_get_audit_submission_metadata(uuid)`, que devolve apenas metadados e estado; não devolve snapshot nem hash.
 
 
 ### 25.2. Evidências
 
-O bucket privado existente `inspect-evidencias` é reutilizado. O upload de evidência de auditoria exige atribuição `auditor` activa e auditoria em execução/correcção; o preflight e o registo final revalidam a autorização. A leitura dos bytes exige atribuição activa; owner/admin sem atribuição só vê metadados.
+O bucket privado existente `inspect-evidencias` é reutilizado. O upload de evidência de auditoria exige atribuição `auditor` activa e auditoria em execução/correcção; o preflight e o registo final revalidam a autorização. A leitura dos bytes exige atribuição activa; owner sem atribuição só vê metadados.
 
 A Edge Function `upload-inspect-record-evidence` aceita agora `record_kind=audit`. Não existe política de INSERT directo em `storage.objects`; o upload passa pela Edge Function com preflight autenticado e finalização via RPC autenticada. A Edge Function ainda não foi publicada na Supabase remota.
 
 ### 25.3. Grants externos
 
-O convite é endereçado por email; a aceitação exige sessão autenticada, `auth.users.email_confirmed_at` e correspondência exacta do email normalizado. O `user_id` é sempre derivado de `auth.uid()`. O token claro é devolvido uma única vez ao owner/admin; não é guardado nem exposto por SELECT. Reenvio invalida convites pendentes anteriores; convite e grant podem ser revogados explicitamente.
+O convite é endereçado por email; a aceitação exige sessão autenticada, `auth.users.email_confirmed_at` e correspondência exacta do email normalizado. O `user_id` é sempre derivado de `auth.uid()`. O token claro é devolvido uma única vez ao owner; não é guardado nem exposto por SELECT. Reenvio invalida convites pendentes anteriores; convite e grant podem ser revogados explicitamente.
 
 O helper `inspect_has_active_access_grant` só confirma entitlement para auditorias submetidas/fechadas, com organização, estabelecimento e módulo activos. **Não comprova que um recurso concreto foi publicado.** Qualquer rota externa tem ainda de exigir uma publicação/submissão concreta e permissões do recurso. A entrega automática por email e as rotas «Partilhado comigo» continuam fora desta fundação.
 
