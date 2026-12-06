@@ -146,6 +146,12 @@ BEGIN
   IF p_decisao IS NULL OR p_decisao NOT IN ('aprovada','rejeitada') THEN
     RAISE EXCEPTION 'Decisão inválida' USING ERRCODE = '22023';
   END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.obras_orcamento_aprovadores a
+    WHERE a.workspace_id=p_workspace_id AND a.obra_id=p_obra_id AND a.user_id=v_actor
+  ) THEN
+    RAISE EXCEPTION 'Só o aprovador designado da obra pode decidir' USING ERRCODE = '42501';
+  END IF;
 
   SELECT * INTO v_row FROM public.obras_medicoes m
   WHERE m.id=p_medicao_id AND m.workspace_id=p_workspace_id AND m.obra_id=p_obra_id
@@ -289,6 +295,12 @@ BEGIN
   END IF;
   IF p_decisao IS NULL OR p_decisao NOT IN ('confirmada','rejeitada') THEN
     RAISE EXCEPTION 'Decisão inválida' USING ERRCODE = '22023';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.obras_orcamento_aprovadores a
+    WHERE a.workspace_id=p_workspace_id AND a.obra_id=p_obra_id AND a.user_id=v_actor
+  ) THEN
+    RAISE EXCEPTION 'Só o aprovador designado da obra pode decidir' USING ERRCODE = '42501';
   END IF;
 
   SELECT * INTO v_row FROM public.obras_execucoes e
@@ -771,6 +783,12 @@ BEGIN
   END IF;
   IF p_decisao IS NULL OR p_decisao NOT IN ('aprovada','rejeitada') THEN
     RAISE EXCEPTION 'Decisão inválida' USING ERRCODE = '22023';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.obras_orcamento_aprovadores a
+    WHERE a.workspace_id=p_workspace_id AND a.obra_id=p_obra_id AND a.user_id=v_actor
+  ) THEN
+    RAISE EXCEPTION 'Só o aprovador designado da obra pode decidir' USING ERRCODE = '42501';
   END IF;
 
 
