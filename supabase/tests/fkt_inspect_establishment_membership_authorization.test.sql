@@ -8,7 +8,7 @@ BEGIN;
 INSERT INTO auth.users (id, aud, role, email, created_at, updated_at)
 VALUES
   ('a1000000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'inspect-owner@example.test', now(), now()),
-  ('a1000000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'inspect-admin@example.test', now(), now()),
+  ('a1000000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'inspect-editor@example.test', now(), now()),
   ('a1000000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'inspect-manager@example.test', now(), now()),
   ('a1000000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'inspect-staff@example.test', now(), now()),
   ('a1000000-0000-4000-8000-000000000005', 'authenticated', 'authenticated', 'inspect-outsider@example.test', now(), now()),
@@ -21,7 +21,7 @@ VALUES ('b1000000-0000-4000-8000-000000000001',
 
 INSERT INTO public.workspace_members (workspace_id, user_id, role)
 VALUES
-  ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000002', 'admin'),
+  ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000002', 'editor'),
   ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000003', 'viewer'),
   ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000004', 'viewer'),
   ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000005', 'viewer'),
@@ -39,9 +39,9 @@ WHERE workspace_id = 'b1000000-0000-4000-8000-000000000001';
 
 SELECT plan(59);
 
--- Only Core owner/admin can bootstrap the first manager.
+-- Only the workspace Owner can bootstrap the first Inspect manager.
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000002', true);
+SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000001', true);
 SELECT lives_ok(
   $q$ INSERT INTO public.inspect_establishment_memberships
        (inspect_organisation_id, establishment_id, user_id, role)
@@ -49,11 +49,11 @@ SELECT lives_ok(
      FROM public.inspect_organisations io
      JOIN public.inspect_establishments e ON e.inspect_organisation_id = io.id
      WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$,
-  'Core admin can appoint the first manager'
+  'Workspace Owner can appoint the first manager'
 );
 RESET ROLE;
 
--- Once a manager exists, Core admin cannot appoint a second one.
+-- An Editor cannot appoint a second manager; only the Owner manages Core membership.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000002', true);
 SELECT throws_ok(
@@ -63,7 +63,7 @@ SELECT throws_ok(
      FROM public.inspect_organisations io
      JOIN public.inspect_establishments e ON e.inspect_organisation_id = io.id
      WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$,
-  '42501', NULL, 'Core admin cannot appoint a second active manager'
+  '42501', NULL, 'Editor cannot appoint a second active manager'
 );
 RESET ROLE;
 
@@ -198,7 +198,7 @@ SELECT is(
 );
 RESET ROLE;
 
--- Core owner can terminate a manager; Core admin can then appoint a replacement.
+-- Core Owner can terminate a manager and appoint a replacement.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000001', true);
 UPDATE public.inspect_establishment_memberships
@@ -216,7 +216,7 @@ SELECT is(
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000002', true);
+SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000001', true);
 SELECT lives_ok(
   $q$ INSERT INTO public.inspect_establishment_memberships
        (inspect_organisation_id, establishment_id, user_id, role)
@@ -224,7 +224,7 @@ SELECT lives_ok(
      FROM public.inspect_organisations io
      JOIN public.inspect_establishments e ON e.inspect_organisation_id = io.id
      WHERE io.workspace_id = 'b1000000-0000-4000-8000-000000000001' $q$,
-  'Core admin can appoint a replacement after previous manager is terminated'
+  'Core Owner can appoint a replacement after previous manager is terminated'
 );
 RESET ROLE;
 
