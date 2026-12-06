@@ -44,7 +44,7 @@ SELECT throws_ok(
   'Workspace owner cannot activate Works through direct INSERT'
 );
 SELECT throws_ok(
-  $$SELECT public.select_workspace_module('d7400000-0000-4000-8000-000000000001','obras')$$,
+  $$test$SELECT public.select_workspace_module('d7400000-0000-4000-8000-000000000001','obras')$test$$,
   '42501', NULL,
   'Workspace owner cannot activate Works through the selection RPC'
 );
@@ -78,7 +78,6 @@ SELECT throws_ok(
 RESET ROLE;
 
 -- Prove that the existing audited Global Admin path still activates Works.
-RESET ROLE;
 INSERT INTO public.fkt_global_admins (user_id,created_by,note)
 VALUES ('c7400000-0000-4000-8000-000000000002',
         'c7400000-0000-4000-8000-000000000002','Works activation gate test');
@@ -87,9 +86,9 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','c7400000-0000-4000-8000-000000000002',true);
 SELECT set_config('request.jwt.claims','{"sub":"c7400000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 SELECT lives_ok(
-  $SELECT public.fkt_global_admin_activate_module(
+  $test$SELECT public.fkt_global_admin_activate_module(
     'd7400000-0000-4000-8000-000000000001','obras','activação de teste'
-  )$,
+  )$test$,
   'Global Admin can activate Works through the audited RPC'
 );
 SELECT is(
