@@ -115,6 +115,37 @@ Regras editoriais:
 - não sugerir que o uso do FKT certifica ou torna automaticamente conforme uma organização;
 - rever páginas sempre que o estado técnico ou legal se altere.
 
+## 9. Versionamento e identificação das versões
+
+O FKT adopta o Versionamento Semântico (SemVer), no formato `MAJOR.MINOR.PATCH`, para identificar versões efectivamente disponibilizadas do Core e de cada módulo.
+
+### 9.1 Regra de numeração
+
+- **MAJOR:** alteração incompatível com contratos, dados, integrações ou comportamento anteriormente suportado.
+- **MINOR:** funcionalidade nova compatível com o comportamento suportado.
+- **PATCH:** correcção de erro ou melhoria compatível, sem alteração funcional incompatível.
+- **Antes da versão 1.0.0:** o produto permanece em desenvolvimento; em versões `0.MINOR.PATCH`, o número MINOR identifica evolução funcional e pode incluir alterações incompatíveis. PATCH identifica correcções compatíveis.
+- **1.0.0:** primeira versão estável, atribuída apenas depois de cumpridos e validados os critérios de aceitação aplicáveis. A existência de um piloto, por si só, não justifica a versão 1.0.0.
+
+### 9.2 Versões independentes
+
+- O FKT Core tem numeração própria.
+- Cada módulo tem numeração própria e evolui independentemente dos restantes.
+- A versão técnica da aplicação/repositório não substitui nem determina a versão pública do Core ou de qualquer módulo.
+- Uma alteração transversal ao Core só altera a versão de um módulo quando afecta a versão desse módulo e é incluída numa disponibilização identificável.
+- Não atribuir números retroactivos a módulos com base apenas no estado de desenvolvimento observado.
+
+### 9.3 Pré-lançamentos e publicação
+
+Quando necessário, podem usar-se identificadores de pré-lançamento, por exemplo `0.4.0-alpha.1`, `0.8.0-beta.1` ou `0.9.0-rc.1`. Estes identificadores não substituem a numeração base nem significam, por si só, que os critérios de piloto ou de produção foram cumpridos.
+
+Uma versão só deve ser apresentada publicamente como actual quando corresponder a uma disponibilização concreta, identificável e validada no âmbito anunciado. A página Segurança deve distinguir:
+- versão actualmente disponibilizada;
+- estado da próxima versão (planeada, em desenvolvimento, em validação ou disponibilizada);
+- limitações relevantes e critérios ainda por cumprir.
+
+Não inventar versões, datas de lançamento ou estados de validação. Se ainda não existir uma versão formalmente atribuída, indicar **«Versão ainda não formalizada»**.
+
 ## 9. Decisões em aberto
 
 - Entidade jurídica e âmbito exacto que procurará certificação.
@@ -125,6 +156,6 @@ Regras editoriais:
 - Prioridade comercial entre ISO/IEC 27001, ISO/IEC 27701 e referenciais sectoriais.
 - Primeiro módulo para construir uma matriz legal completa e validada.
 
-## 10. Critério de conclusão
+## 11. Critério de conclusão
 
 A estratégia só passa a programa operacional quando cada controlo tiver responsável, evidência, estado e revisão definida. A publicação de uma página informativa não substitui a implementação nem a validação dos controlos descritos.
