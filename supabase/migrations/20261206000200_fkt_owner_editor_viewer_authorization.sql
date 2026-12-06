@@ -627,3 +627,297 @@ BEGIN
   RETURN p_foto_id;
 END;
 $$;
+
+
+-- Works responsibility validation: Owner is resolved from workspaces.user_id;
+-- only Editor memberships can be assigned. Legacy admin/forged Owner rows fail.
+CREATE OR REPLACE FUNCTION private.validar_obras_actividade()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.obras o
+    WHERE o.id = NEW.obra_id AND o.workspace_id = NEW.workspace_id
+  ) THEN
+    RAISE EXCEPTION 'A actividade tem de pertencer à obra e ao espaço de trabalho indicados'
+      USING ERRCODE = '23514';
+  END IF;
+
+  IF NEW.responsavel_user_id IS NOT NULL AND NOT (
+    EXISTS (
+      SELECT 1 FROM public.workspaces w
+      WHERE w.id = NEW.workspace_id AND w.user_id = NEW.responsavel_user_id
+    )
+    OR EXISTS (
+      SELECT 1 FROM public.workspace_members wm
+      WHERE wm.workspace_id = NEW.workspace_id
+        AND wm.user_id = NEW.responsavel_user_id
+        AND wm.role = 'editor'
+    )
+  ) THEN
+    RAISE EXCEPTION 'O responsável tem de ser o Owner ou um Editor deste workspace'
+      USING ERRCODE = '23514';
+  END IF;
+
+  IF NEW.acao_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM public.obras_acoes a
+    WHERE a.id = NEW.acao_id AND a.obra_id = NEW.obra_id
+      AND a.workspace_id = NEW.workspace_id
+  ) THEN
+    RAISE EXCEPTION 'A tarefa associada não pertence à mesma obra e espaço de trabalho'
+      USING ERRCODE = '23514';
+  END IF;
+
+  IF NEW.ocorrencia_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM public.obras_ocorrencias o
+    WHERE o.id = NEW.ocorrencia_id AND o.obra_id = NEW.obra_id
+      AND o.workspace_id = NEW.workspace_id
+  ) THEN
+    RAISE EXCEPTION 'A ocorrência associada não pertence à mesma obra e espaço de trabalho'
+      USING ERRCODE = '23514';
+  END IF;
+
+  IF NEW.estado IN ('em_curso', 'concluida') AND EXISTS (
+    SELECT 1
+    FROM public.obras_actividades_dependencias d
+    JOIN public.obras_actividades p
+      ON p.id = d.depende_de_id AND p.workspace_id = d.workspace_id AND p.obra_id = d.obra_id
+    WHERE d.actividade_id = NEW.id AND d.workspace_id = NEW.workspace_id
+      AND d.obra_id = NEW.obra_id AND p.estado <> 'concluida'
+  ) THEN
+    RAISE EXCEPTION 'Não é possível iniciar ou concluir a actividade enquanto existirem dependências por concluir'
+      USING ERRCODE = '23514';
+  END IF;
+
+  IF NEW.estado <> 'concluida' AND EXISTS (
+    SELECT 1
+    FROM public.obras_actividades_dependencias d
+    JOIN public.obras_actividades dependent
+      ON dependent.id = d.actividade_id AND dependent.workspace_id = d.workspace_id
+     AND dependent.obra_id = d.obra_id
+    WHERE d.depende_de_id = NEW.id AND d.workspace_id = NEW.workspace_id
+      AND d.obra_id = NEW.obra_id AND dependent.estado IN ('em_curso', 'concluida')
+  ) THEN
+    RAISE EXCEPTION 'Não é possível reabrir uma actividade enquanto existirem actividades dependentes em curso ou concluídas'
+      USING ERRCODE = '23514';
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.validar_responsavel_obras_acao()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF NEW.responsavel_user_id IS NOT NULL AND NOT (
+    EXISTS (
+      SELECT 1 FROM public.workspaces w
+      WHERE w.id = NEW.workspace_id AND w.user_id = NEW.responsavel_user_id
+    )
+    OR EXISTS (
+      SELECT 1 FROM public.workspace_members wm
+      WHERE wm.workspace_id = NEW.workspace_id
+        AND wm.user_id = NEW.responsavel_user_id
+        AND wm.role = 'editor'
+    )
+  ) THEN
+    RAISE EXCEPTION 'O responsável tem de ser o Owner ou um Editor deste workspace'
+      USING ERRCODE = '23514';
+  END IF;
+
+  IF NEW.estado = 'concluida'
+     AND (TG_OP = 'INSERT' OR OLD.estado IS DISTINCT FROM 'concluida') THEN
+    NEW.concluida_em := clock_timestamp();
+  ELSIF NEW.estado <> 'concluida' THEN
+    NEW.concluida_em := NULL;
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.notificar_comentario_obras_acao()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  assignee uuid;
+BEGIN
+  SELECT a.responsavel_user_id INTO assignee
+  FROM public.obras_acoes a
+  WHERE a.id = NEW.acao_id
+    AND a.workspace_id = NEW.workspace_id
+    AND (
+      EXISTS (
+        SELECT 1 FROM public.workspaces w
+        WHERE w.id = a.workspace_id AND w.user_id = a.responsavel_user_id
+      )
+      OR EXISTS (
+        SELECT 1 FROM public.workspace_members wm
+        WHERE wm.workspace_id = a.workspace_id
+          AND wm.user_id = a.responsavel_user_id
+          AND wm.role = 'editor'
+      )
+    );
+
+  IF assignee IS NOT NULL AND assignee <> NEW.autor_id THEN
+    INSERT INTO public.alertas (
+      workspace_id, user_id, modulo, tipo, titulo, descricao,
+      data_alerta, referencia_id, referencia_tipo
+    ) VALUES (
+      NEW.workspace_id, assignee, 'obras', 'acao_comentario',
+      'Novo comentário numa acção', 'Foi adicionado um comentário a uma acção.',
+      CURRENT_DATE, NEW.acao_id, 'obras_acoes'
+    )
+    ON CONFLICT (workspace_id, user_id, referencia_id, referencia_tipo, tipo, data_alerta)
+      WHERE modulo = 'obras'
+        AND user_id IS NOT NULL
+        AND referencia_id IS NOT NULL
+        AND referencia_tipo = 'obras_acoes'
+    DO NOTHING;
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+-- Server-only attachment RPC: the supplied actor must be the real Owner or
+-- an Editor. A legacy admin or forged Owner membership is never sufficient.
+CREATE OR REPLACE FUNCTION public.create_obras_acao_anexo(
+  _acao_id uuid,
+  _documento_id uuid,
+  _versao_id uuid,
+  _storage_path text,
+  _nome_ficheiro text,
+  _mime_type text,
+  _tamanho_bytes bigint,
+  _actor_id uuid
+)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = ''
+AS $rpc$
+DECLARE
+  v_workspace_id uuid;
+  v_obra_id uuid;
+  v_anexo_id uuid;
+  v_folders text[];
+BEGIN
+  IF _actor_id IS NULL OR _acao_id IS NULL OR _documento_id IS NULL OR _versao_id IS NULL THEN
+    RAISE EXCEPTION 'Identificadores do anexo inválidos';
+  END IF;
+
+  IF _nome_ficheiro IS NULL OR length(btrim(_nome_ficheiro)) NOT BETWEEN 1 AND 255 THEN
+    RAISE EXCEPTION 'Nome de ficheiro inválido';
+  END IF;
+
+  IF _mime_type IS NULL OR _mime_type NOT IN (
+    'application/pdf',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    'text/plain',
+    'image/jpeg',
+    'image/png'
+  ) THEN
+    RAISE EXCEPTION 'Formato de ficheiro não permitido';
+  END IF;
+
+  IF _tamanho_bytes IS NULL OR _tamanho_bytes NOT BETWEEN 1 AND 26214400 THEN
+    RAISE EXCEPTION 'O ficheiro excede o limite permitido ou está vazio';
+  END IF;
+
+  SELECT a.workspace_id, a.obra_id
+    INTO v_workspace_id, v_obra_id
+  FROM public.obras_acoes a
+  WHERE a.id = _acao_id
+  FOR KEY SHARE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Acção não encontrada';
+  END IF;
+
+  IF NOT (
+    EXISTS (
+      SELECT 1 FROM public.workspaces w
+      WHERE w.id = v_workspace_id AND w.user_id = _actor_id
+    )
+    OR EXISTS (
+      SELECT 1 FROM public.workspace_members wm
+      WHERE wm.workspace_id = v_workspace_id
+        AND wm.user_id = _actor_id
+        AND wm.role = 'editor'
+    )
+  ) THEN
+    RAISE EXCEPTION 'Sem permissões para anexar ficheiros a esta acção'
+      USING ERRCODE = '42501';
+  END IF;
+
+  PERFORM set_config('request.jwt.claim.sub', _actor_id::text, true);
+
+  IF _storage_path IS NULL OR length(_storage_path) > 1024 THEN
+    RAISE EXCEPTION 'Caminho do ficheiro inválido';
+  END IF;
+
+  v_folders := storage.foldername(_storage_path);
+  IF cardinality(v_folders) <> 4
+     OR v_folders[1] IS DISTINCT FROM v_workspace_id::text
+     OR v_folders[2] IS DISTINCT FROM v_obra_id::text
+     OR v_folders[3] IS DISTINCT FROM _documento_id::text
+     OR v_folders[4] IS DISTINCT FROM _versao_id::text THEN
+    RAISE EXCEPTION 'O ficheiro não pertence à obra e à acção indicadas';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM storage.objects o
+    WHERE o.bucket_id = 'obras-acoes-anexos'
+      AND o.name = _storage_path
+      AND o.metadata->>'mimetype' = _mime_type
+      AND (o.metadata->>'size')::bigint = _tamanho_bytes
+  ) THEN
+    RAISE EXCEPTION 'O ficheiro validado não existe no arquivo de anexos';
+  END IF;
+
+  INSERT INTO public.obras_documentos (
+    id, workspace_id, obra_id, titulo, categoria,
+    entidade_origem, identificador, notas, created_by
+  ) VALUES (
+    _documento_id, v_workspace_id, v_obra_id,
+    'Anexo: ' || _nome_ficheiro, 'outro',
+    'FKT Works', _acao_id::text,
+    'Ficheiro anexado a uma acção.', _actor_id
+  );
+
+  INSERT INTO public.obras_documento_versoes (
+    id, documento_id, workspace_id, obra_id, numero_versao,
+    storage_path, nome_ficheiro, mime_type, tamanho_bytes, uploaded_by
+  ) VALUES (
+    _versao_id, _documento_id, v_workspace_id, v_obra_id, 1,
+    _storage_path, _nome_ficheiro, _mime_type, _tamanho_bytes, _actor_id
+  );
+
+  INSERT INTO public.obras_acoes_anexos (
+    acao_id, documento_versao_id, workspace_id, obra_id, criado_por
+  ) VALUES (
+    _acao_id, _versao_id, v_workspace_id, v_obra_id, _actor_id
+  )
+  RETURNING id INTO v_anexo_id;
+
+  RETURN v_anexo_id;
+END;
+$rpc$;
+
+REVOKE ALL ON FUNCTION public.create_obras_acao_anexo(uuid, uuid, uuid, text, text, text, bigint, uuid)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.create_obras_acao_anexo(uuid, uuid, uuid, text, text, text, bigint, uuid)
+  TO service_role;
