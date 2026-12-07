@@ -37,6 +37,8 @@ export function useModuloActivo() {
       return { workspace: choices.find((item) => item.id === activeId) ?? null, choices };
     },
     enabled: !!user,
+    refetchInterval: 30 * 1000,
+    refetchOnWindowFocus: true,
   });
   const workspace = workspaceContext?.workspace ?? null;
   const workspaceChoices = workspaceContext?.choices ?? [];
