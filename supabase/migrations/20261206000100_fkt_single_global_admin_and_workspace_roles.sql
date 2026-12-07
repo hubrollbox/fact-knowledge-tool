@@ -165,3 +165,63 @@ CREATE TRIGGER workspace_members_owner_representation_guard
   ON public.workspace_members
   FOR EACH ROW
   EXECUTE FUNCTION private.enforce_workspace_owner_membership();
+
+
+-- Re-assert the Works photo-removal privilege under the Core role model.
+-- The historical implementation accepted the removed workspace role "admin".
+CREATE OR REPLACE FUNCTION private.obras_remover_foto_privileged(
+  p_foto_id uuid,
+  p_motivo text
+)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_workspace_id uuid;
+  v_removed_at timestamptz;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'É necessário iniciar sessão' USING ERRCODE = '42501';
+  END IF;
+
+  IF p_motivo IS NULL OR length(btrim(p_motivo)) = 0 THEN
+    RAISE EXCEPTION 'O motivo da remoção é obrigatório' USING ERRCODE = '22023';
+  END IF;
+  IF length(btrim(p_motivo)) > 1000 THEN
+    RAISE EXCEPTION 'O motivo da remoção não pode exceder 1000 caracteres' USING ERRCODE = '22023';
+  END IF;
+
+  SELECT f.workspace_id, f.removed_at
+    INTO v_workspace_id, v_removed_at
+  FROM public.obras_fotos AS f
+  WHERE f.id = p_foto_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Fotografia não encontrada' USING ERRCODE = 'P0002';
+  END IF;
+
+  IF private.workspace_role_for_current_user(v_workspace_id) IS DISTINCT FROM 'owner' THEN
+    RAISE EXCEPTION 'Apenas o Owner do workspace pode remover uma fotografia'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF v_removed_at IS NOT NULL THEN
+    RAISE EXCEPTION 'A fotografia já foi marcada como removida' USING ERRCODE = '23505';
+  END IF;
+
+  UPDATE public.obras_fotos
+  SET removed_at = clock_timestamp(),
+      removed_by = auth.uid(),
+      removal_reason = btrim(p_motivo)
+  WHERE id = p_foto_id
+  RETURNING removed_at INTO v_removed_at;
+
+  RETURN p_foto_id;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION private.obras_remover_foto_privileged(uuid, text)
+  FROM PUBLIC, anon, authenticated;
