@@ -160,6 +160,45 @@ AS $function$
   SELECT private.workspace_role_for_current_user(_ws) = 'owner';
 $function$;
 
+CREATE OR REPLACE FUNCTION private.workspace_member_is_visible(_ws uuid, _target_user_id uuid)
+RETURNS boolean
+LANGUAGE plpgsql STABLE SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF private.workspace_can_manage_members(_ws) THEN
+    RETURN true;
+  END IF;
+
+  IF private.workspace_role_for_user(_ws, _target_user_id) = 'owner' THEN
+    RETURN true;
+  END IF;
+
+  IF _target_user_id = (SELECT auth.uid()) THEN
+    RETURN private.workspace_role_for_user(_ws, _target_user_id) IS NOT NULL;
+  END IF;
+
+  IF private.workspace_role_for_current_user(_ws) <> 'editor' THEN
+    RETURN false;
+  END IF;
+
+  RETURN EXISTS (
+    SELECT 1
+    FROM public.inspect_organisations io
+    JOIN public.inspect_establishments e
+      ON e.inspect_organisation_id = io.id
+    WHERE io.workspace_id = _ws
+      AND private.inspect_has_active_establishment_role(
+        io.id, e.id, ARRAY['manager']::text[]
+      )
+      AND private.workspace_role_for_user(_ws, _target_user_id) IS NOT NULL
+  );
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.workspace_member_is_visible(uuid, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.workspace_member_is_visible(uuid, uuid) TO authenticated;
+
 CREATE OR REPLACE FUNCTION public.workspace_role_for_user(_ws uuid, _uid uuid)
 RETURNS text
 LANGUAGE plpgsql STABLE SECURITY DEFINER
@@ -420,28 +459,15 @@ BEGIN
 END $reconcile_inspect_assignee$;
 
 
--- A valid Core member can read their own membership; the Owner can manage the
--- full list; an active Inspect Manager can consult it for Inspect assignments.
+-- Owners can inspect all historical rows; other members see only valid roles.
+-- Active Inspect Managers can see all valid Core members for Inspect assignment.
 DROP POLICY IF EXISTS workspace_members_select_authorized ON public.workspace_members;
 CREATE POLICY workspace_members_select_authorized
   ON public.workspace_members
   FOR SELECT TO authenticated
   USING (
     private.workspace_can_read(workspace_id)
-    AND (
-      user_id = (SELECT auth.uid())
-      OR private.workspace_can_manage_members(workspace_id)
-      OR EXISTS (
-        SELECT 1
-        FROM public.inspect_organisations io
-        JOIN public.inspect_establishments e
-          ON e.inspect_organisation_id = io.id
-        WHERE io.workspace_id = workspace_members.workspace_id
-          AND private.inspect_has_active_establishment_role(
-            io.id, e.id, ARRAY['manager']::text[]
-          )
-      )
-    )
+    AND private.workspace_member_is_visible(workspace_id, user_id)
   );
 
 -- Remove the legacy workspace-admin privilege from direct RLS membership checks.
