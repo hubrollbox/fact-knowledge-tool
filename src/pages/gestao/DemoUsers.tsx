@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Navigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useFktGlobalAdmin } from "@/hooks/useFktGlobalAdmin";
 import { Copy, KeyRound, ShieldCheck, Users } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/modules/experience/components/PageHeader";
@@ -23,14 +23,7 @@ export default function DemoUsers() {
   const [inspectSeedErrorMessage, setInspectSeedErrorMessage] = useState("");
   const [seedingInspect, setSeedingInspect] = useState(false);
 
-  const admin = useQuery({
-    queryKey: ["is-fkt-global-admin"],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("is_fkt_global_admin");
-      if (error) throw error;
-      return data === true;
-    },
-  });
+  const { isGlobalAdmin, isLoading: adminLoading, isError: adminError } = useFktGlobalAdmin();
 
   const provision = async () => {
     setRunning(true);
@@ -96,8 +89,8 @@ export default function DemoUsers() {
     }
   };
 
-  if (admin.isLoading) return <AppLayout><div className="p-6 text-sm text-muted-foreground">A verificar permissões…</div></AppLayout>;
-  if (admin.error || !admin.data) return <Navigate to="/gestao" replace />;
+  if (adminLoading) return <AppLayout><div className="p-6 text-sm text-muted-foreground">A verificar permissões…</div></AppLayout>;
+  if (adminError || !isGlobalAdmin) return <Navigate to="/" replace />;
 
   return (
     <AppLayout>
