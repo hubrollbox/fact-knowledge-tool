@@ -266,10 +266,10 @@ BEGIN
   original_definition := pg_get_functiondef(
     'private.inspect_assign_audit_role(uuid,uuid,text,timestamptz,timestamptz,text)'::regprocedure
   );
-  IF position('WHEN wm.role = ''admin'' THEN ''viewer''' IN original_definition) = 0 THEN
+  IF position('ga.user_id = _user_id' IN original_definition) = 0 THEN
     definition := regexp_replace(
       original_definition,
-      'SELECT CASE WHEN EXISTS (SELECT 1 FROM public.fkt_global_admins ga WHERE ga.user_id = _user_id) THEN NULL WHEN w[.]user_id[[:space:]]*=[[:space:]]*_user_id THEN ''owner'' ELSE CASE WHEN wm[.]role IN (''editor'', ''viewer'') THEN wm.role ELSE NULL END END',
+      'SELECT CASE WHEN w[.]user_id[[:space:]]*=[[:space:]]*_user_id THEN ''owner'' ELSE wm[.]role END',
       'SELECT CASE WHEN EXISTS (SELECT 1 FROM public.fkt_global_admins ga WHERE ga.user_id = _user_id) THEN NULL WHEN w.user_id = _user_id THEN ''owner'' ELSE CASE WHEN wm.role IN (''editor'', ''viewer'') THEN wm.role ELSE NULL END END'
     );
     IF definition = original_definition THEN
