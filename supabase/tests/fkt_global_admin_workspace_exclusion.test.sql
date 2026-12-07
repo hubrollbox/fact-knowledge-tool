@@ -9,7 +9,8 @@ INSERT INTO auth.users (id, aud, role, email, created_at, updated_at)
 VALUES
   ('f5761000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'global-admin-legacy@example.test', now(), now()),
   ('f5761000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'workspace-owner@example.test', now(), now()),
-  ('f5761000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'legacy-admin-member@example.test', now(), now());
+  ('f5761000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'legacy-admin-member@example.test', now(), now()),
+  ('f5761000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'workspace-editor@example.test', now(), now());
 
 INSERT INTO public.fkt_global_admins (user_id, note)
 VALUES ('f5761000-0000-4000-8000-000000000001', 'Fixture de exclusão de papel Core');
@@ -43,6 +44,9 @@ ALTER TABLE public.workspace_members
   CHECK (role IN ('owner', 'editor', 'viewer')) NOT VALID;
 ALTER TABLE public.workspace_members ENABLE TRIGGER enforce_workspace_member_role_model;
 
+INSERT INTO public.workspace_members (workspace_id, user_id, role)
+VALUES ('f5761000-0000-4000-8000-000000000010', 'f5761000-0000-4000-8000-000000000004', 'editor');
+
 INSERT INTO public.workspace_modules (
   workspace_id, module_slug, is_active, activated_by
 )
@@ -71,7 +75,7 @@ DELETE FROM public.user_workspace_preferences
 WHERE workspace_id = 'f5761000-0000-4000-8000-000000000010'
   AND user_id = 'f5761000-0000-4000-8000-000000000001';
 
-SELECT plan(16);
+SELECT plan(20);
 
 SELECT is(
   (SELECT role FROM public.workspace_members
@@ -196,5 +200,60 @@ SELECT ok(
   'Um cliente com admin legado não é reconhecido como membro operacional'
 );
 
+-- An Editor retains operational write access but cannot change workspace
+-- settings or activate modules. These controls belong to the customer Owner.
+SET LOCAL ROLE authenticated;
+SELECT set_config(
+  'request.jwt.claim.sub',
+  'f5761000-0000-4000-8000-000000000004',
+  true
+);
+
+SELECT is(
+  (WITH changed AS (
+    UPDATE public.workspaces SET name = 'Editor must not rename workspace'
+    WHERE id = 'f5761000-0000-4000-8000-000000000010'
+    RETURNING id
+  ) SELECT count(*)::integer FROM changed),
+  0,
+  'Editor não consegue alterar a configuração do workspace'
+);
+
+SELECT ok(
+  NOT private.can_manage_workspace_module(
+    'f5761000-0000-4000-8000-000000000010'::uuid,
+    'inspect'
+  ),
+  'Editor não pode activar módulos mesmo com metadados Demo'
+);
+
+SELECT throws_ok(
+  $q$INSERT INTO public.workspace_modules (workspace_id, module_slug, is_active, activated_by)
+     VALUES ('f5761000-0000-4000-8000-000000000010', 'inspect', true,
+             'f5761000-0000-4000-8000-000000000004')$q$,
+  '42501',
+  NULL,
+  'Editor não consegue activar um módulo por INSERT directo'
+);
+
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config(
+  'request.jwt.claim.sub',
+  'f5761000-0000-4000-8000-000000000002',
+  true
+);
+
+SELECT is(
+  (WITH changed AS (
+    UPDATE public.workspaces SET name = 'Workspace actualizado pelo Owner'
+    WHERE id = 'f5761000-0000-4000-8000-000000000010'
+    RETURNING id
+  ) SELECT count(*)::integer FROM changed),
+  1,
+  'Owner continua a poder alterar a configuração do seu workspace'
+);
+
+RESET ROLE;
 SELECT * FROM finish();
 ROLLBACK;
