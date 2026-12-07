@@ -3,6 +3,19 @@
 -- legacy memberships. Legacy Core role 'admin' never grants workspace access.
 BEGIN;
 
+-- The preceding historical migration writes an audit copy immediately before
+-- attempting the DELETE. The pre-migration guard preserves the live rows, so
+-- remove only those now-redundant archive entries.
+DELETE FROM private.fkt_workspace_membership_reconciliation_audit a
+WHERE EXISTS (
+  SELECT 1
+  FROM public.workspace_members wm
+  WHERE wm.workspace_id = a.workspace_id
+    AND wm.user_id = a.member_user_id
+);
+
+
+
 CREATE OR REPLACE FUNCTION private.workspace_role_for_current_user(_ws uuid)
 RETURNS text
 LANGUAGE sql STABLE SECURITY DEFINER
