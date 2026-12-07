@@ -55,7 +55,7 @@ DELETE FROM public.user_workspace_preferences
 WHERE workspace_id = 'f5761000-0000-4000-8000-000000000010'
   AND user_id = 'f5761000-0000-4000-8000-000000000001';
 
-SELECT plan(5);
+SELECT plan(6);
 
 SELECT is(
   (SELECT role FROM public.workspace_members
@@ -63,6 +63,16 @@ SELECT is(
      AND user_id = 'f5761000-0000-4000-8000-000000000001'),
   'admin',
   'A membership legada do Administrador Global é preservada sem conversão'
+);
+
+SELECT throws_ok(
+  $q$INSERT INTO public.workspaces (id, user_id, modulo, name)
+     VALUES ('f5761000-0000-4000-8000-000000000011',
+             'f5761000-0000-4000-8000-000000000001',
+             'obras', 'Global Admin must not own a client workspace')$q$,
+  '42501',
+  'O Administrador Global não pode ser titular de um workspace de cliente',
+  'A BD impede que o Administrador Global passe a titular de um workspace'
 );
 
 SELECT is(
