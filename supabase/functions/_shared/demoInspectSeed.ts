@@ -178,18 +178,16 @@ export function buildInspectDemoSeed(
       client_id: ID.client2,
       establishment_id: ID.establishment2,
     }],
-    // Phase A: Core owner/admin (ownerId) bootstraps a different user as manager.
+    // Phase A: provision demo.editor as the Inspect Manager functional role.
     managerBootstrap: [
       { id: ID.memberships[0], inspect_organisation_id: org, establishment_id: establishment, user_id: users.editorId, role: "manager" },
       { id: ID.memberships[4], inspect_organisation_id: org, establishment_id: ID.establishment2, user_id: users.editorId, role: "manager" },
     ],
-    // Phase B: after editorId has an active manager membership, that actor grants the remaining roles.
+    // Phase B: demo.editor grants the remaining roles to the Owner and Viewer.
     teamMemberships: [
       { id: ID.memberships[1], inspect_organisation_id: org, establishment_id: establishment, user_id: users.ownerId, role: "haccp_responsible" },
-      { id: ID.memberships[2], inspect_organisation_id: org, establishment_id: establishment, user_id: users.editorId, role: "staff" },
       { id: ID.memberships[3], inspect_organisation_id: org, establishment_id: establishment, user_id: users.viewerId, role: "viewer" },
       { id: ID.memberships[5], inspect_organisation_id: org, establishment_id: ID.establishment2, user_id: users.ownerId, role: "haccp_responsible" },
-      { id: ID.memberships[6], inspect_organisation_id: org, establishment_id: ID.establishment2, user_id: users.editorId, role: "staff" },
       { id: ID.memberships[7], inspect_organisation_id: org, establishment_id: ID.establishment2, user_id: users.viewerId, role: "viewer" },
     ],
     areas: [
