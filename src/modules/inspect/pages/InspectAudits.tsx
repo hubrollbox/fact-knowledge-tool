@@ -5,6 +5,7 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import { inspectDb } from '../types';
 import { supabase } from '@/integrations/supabase/client';
+import { listWorkspaceCoreMembers } from '@/lib/workspaceMembers';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { useAuth } from '@/contexts/AuthContext';
@@ -124,10 +125,7 @@ function AuditWorkspace() {
     queryKey: ['inspect-audit-members',workspace?.id],
     enabled: !!workspace?.id && !!auditId && canManage,
     queryFn: async () => {
-      const {data,error}=await db.from('workspace_members').select('user_id,role').eq('workspace_id',workspace!.id);
-      if(error) throw error;
-      const owner = workspace?.user_id ? [{user_id:workspace.user_id,role:'owner'}] : [];
-      return [...owner,...(data??[]).filter((m:Row)=>m.user_id!==workspace?.user_id)] as Row[];
+      return await listWorkspaceCoreMembers(workspace!.id) as Row[];
     },
   });
   const measurementsQuery = useQuery({
