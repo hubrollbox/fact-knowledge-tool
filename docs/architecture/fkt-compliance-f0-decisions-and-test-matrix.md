@@ -41,7 +41,7 @@ As decisões D1–D7 abaixo ficam aprovadas como orientação técnica do MVP. O
 ### D2 — papel funcional de avaliador
 
 **Decisão aprovada:** não criar um novo papel global do Core nesta fase. Separar:
-1. papel de acesso ao workspace (owner/admin/editor/viewer);
+1. papel de acesso ao workspace (owner/editor/viewer);
 2. capacidade funcional de avaliar/validar decisões Compliance.
 
 Matriz inicial recomendada:

@@ -57,9 +57,8 @@ BEGIN
         END IF;
       ELSE
         IF position('editor' in _expression) = 0
-           OR position('admin' in _expression) = 0
            OR position('workspaces' in _expression) = 0 THEN
-          RAISE EXCEPTION '% policy on public.% must restrict writes to owner/admin/editor', _command, _table;
+          RAISE EXCEPTION '% policy on public.% must restrict writes to owner/editor', _command, _table;
         END IF;
         IF position('viewer' in _expression) > 0 THEN
           RAISE EXCEPTION 'Viewer must not appear as a write-authorised role on public.%', _table;

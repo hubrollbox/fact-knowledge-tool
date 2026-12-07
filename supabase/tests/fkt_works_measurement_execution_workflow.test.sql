@@ -23,11 +23,6 @@ ON CONFLICT (workspace_id,user_id) DO NOTHING;
 INSERT INTO public.obras (id,workspace_id,nome)
 VALUES ('c1390000-0000-4000-8000-000000000001','b1390000-0000-4000-8000-000000000001','Obra teste medições');
 
-INSERT INTO public.obras_perfis_profissionais (workspace_id,obra_id,user_id,perfil,assigned_by)
-VALUES
- ('b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001','a1390000-0000-4000-8000-000000000001','empreiteiro','a1390000-0000-4000-8000-000000000001'),
- ('b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001','a1390000-0000-4000-8000-000000000002','fiscal','a1390000-0000-4000-8000-000000000001');
-
 INSERT INTO public.obras_orcamento_aprovadores (workspace_id,obra_id,user_id,assigned_by)
 VALUES ('b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001','a1390000-0000-4000-8000-000000000002','a1390000-0000-4000-8000-000000000001');
 
@@ -151,14 +146,14 @@ SELECT is(
 RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000002',true);
-SELECT throws_ok(
+SELECT lives_ok(
  $$ SELECT public.works_create_measurement(
    'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
    'd1390000-0000-4000-8000-000000000001','e1390000-0000-4000-8000-000000000001',
-   '2026-11-01','2026-11-30','2026-11-30',NULL,
+   '2026-12-01','2026-12-31','2026-12-31',NULL,
    '[{"linha_orcamento_id":"f1390000-0000-4000-8000-000000000001","quantidade_periodo":1}]'::jsonb,'[]'::jsonb
  ) $$,
- '42501',NULL,'Fiscal cannot create a contractor measurement'
+  'Editor with Core write permission can create a measurement without a professional profile'
 );
 SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000001',true);
 SELECT throws_ok(
@@ -166,7 +161,7 @@ SELECT throws_ok(
    'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
    current_setting('test.execution_id')::uuid,'confirmada',NULL
  ) $$,
- '42501',NULL,'Contractor cannot decide/confirm execution'
+ '42501',NULL,'Owner without explicit approver assignment cannot decide execution'
 );
 
 RESET ROLE;

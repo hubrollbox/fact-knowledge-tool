@@ -1,5 +1,7 @@
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 
+// "admin" is a stable internal Demo persona key for the Inspect Manager actor.
+ // It is provisioned as Core Editor; it is not a workspace-admin permission.
 const ACCOUNTS = [
   { email: "demo.owner@fkt.test", role: "owner" },
   { email: "demo.admin@fkt.test", role: "admin" },
@@ -205,7 +207,7 @@ Deno.serve(async (req: Request) => {
     for (const account of credentials) {
       if (account.role !== "owner") {
         const { error } = await admin.from("workspace_members").upsert({
-          workspace_id: workspaceId, user_id: account.id, role: account.role,
+          workspace_id: workspaceId, user_id: account.id, role: account.role === "admin" ? "editor" : account.role,
         }, { onConflict: "workspace_id,user_id" });
         if (error) throw error;
       }
@@ -239,7 +241,13 @@ Deno.serve(async (req: Request) => {
     return json({
       workspace: { id: workspaceId, name: WORKSPACE_NAME, module: PRIMARY_MODULE },
       modules: DEMO_MODULES,
-      credentials: credentials.map(({ email, role, password, passwordStatus }) => ({ email, role, password, passwordStatus })),
+      credentials: credentials.map(({ email, role, password, passwordStatus }) => ({
+        email,
+        role,
+        displayRole: role === "admin" ? "Editor Core · Gerente Inspect" : role === "owner" ? "Owner" : role === "editor" ? "Editor" : "Viewer",
+        password,
+        passwordStatus,
+      })),
       warning: "As credenciais são estáveis e exclusivas das contas fictícias FKT Demo. Não são enviadas por email. Use estas contas apenas com dados fictícios.",
     }, 200, requestOrigin);
   } catch (error) {

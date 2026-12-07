@@ -1,3 +1,7 @@
+**Nota de contexto (06-12-2026):** Este catálogo é um registo histórico de 01-12-2026. A referência a quatro papéis Core (`owner/admin/editor/viewer`) foi substituída pela issue #576: Administrador Global único; no workspace, Owner, Editor e Viewer. Não usar esta secção histórica como matriz actual de permissões.
+
+---
+
 # FKT Works Demo — catálogo de campos dos formulários (auditoria estática)
 
 **Data:** 01-12-2026  

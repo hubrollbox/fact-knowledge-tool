@@ -1,5 +1,20 @@
 # FKT Works — Modelo de dados da orçamentação
 
+## Decisão funcional vigente — identidade, plano e acesso (06-12-2026)
+
+Esta decisão prevalece sobre referências históricas a perfis profissionais por obra neste documento.
+
+- Fiscal e Empreiteiro são modalidades comerciais de utilização do Works, não papéis de segurança nem identidades de autorização.
+- **Solo** destina-se ao percurso Fiscal; **Pro** destina-se ao percurso Empreiteiro.
+- Em ambos os casos, o subscritor é o **Owner/Proprietário do workspace** e mantém os mesmos poderes Core de Owner.
+- O plano é escolhido no onboarding e associado à subscrição do workspace. Não se atribui um perfil Empreiteiro/Fiscal por obra ou por membro.
+- As capacidades diferenciadas entre Solo e Pro devem ser verificadas por entitlement de subscrição no servidor/RLS/RPC; nunca por workspace_members.role, por um perfil profissional editável na obra ou por uma etiqueta apresentada no frontend.
+- Não está definida uma diferença funcional entre Solo e Pro relativa à decomposição de custos internos. Não associar esta capacidade a qualquer plano sem decisão comercial explícita. A migração das RPCs/RLS que ainda consultam `obras_perfis_profissionais` deve ser tratada como uma questão de autorização técnica independente, preservando a confidencialidade dos dados e sem presumir um entitlement comercial.
+- Editor e Viewer continuam a ser membros convidados pelo Owner; não se tornam Owner por escolherem um plano ou uma modalidade profissional.
+- A aprovação de orçamentos continua a ser uma atribuição funcional explícita por obra, sem transformar Fiscal/Empreiteiro em papéis Core.
+
+**Estado:** decisão de produto registada; a migração do modelo técnico legado para entitlements de subscrição ainda não está concluída. Não declarar a separação comercial operacional até existir fonte de verdade de subscrição e validação server-side.
+
 **Estado:** criação, submissão/aprovação e edição/versionamento integrados na `main`; migrações ainda não aplicadas à BD remota.
 **Data:** 30-11-2026
 **Base de referência:** esquema real da única BD `gllrqrqonwuacjxbtgnp`, migrações da `main` e auditoria em `fkt-works-budgeting-schema-audit.md`.
@@ -8,10 +23,10 @@
 ## 1. Princípios
 
 - Uma obra pode ter vários orçamentos e cada orçamento pode ter várias versões.
-- Empreiteiro e Fiscal usam o mesmo núcleo de dados; o perfil profissional é atribuído por obra e não substitui os papéis de segurança do workspace.
+- O modelo histórico atribuía Fiscal/Empreiteiro por obra. Essa atribuição está em migração e não pode ser usada como papel de segurança ou autorização vigente; os papéis Core são Owner, Editor e Viewer.
 - O orçamento simples não exige decomposição de custos.
 - A versão aprovada é preservada. Uma alteração material cria nova versão e exige nova aprovação; o fluxo tem de ser curto.
-- Custos internos são informação separada e não são visíveis ao perfil Fiscal por defeito.
+- Os custos internos são informação separada. A regra funcional de quem pode consultar e gerir esta informação ainda tem de ser definida; não inferir essa autorização a partir de Fiscal/Empreiteiro ou de Solo/Pro.
 - Ficheiros originais e comprovativos usam o arquivo documental existente.
 - Todas as entidades operacionais ficam ligadas a `workspace_id` e `obra_id`, com integridade composta e RLS.
 - Os cálculos são feitos no servidor com decimal exacto; o cliente não é fonte de verdade para totais, autoria, estado ou permissões.
@@ -158,7 +173,7 @@ Este perfil é contextual e não concede acesso por si só. A autorização exig
 - Índices nas FKs e nas pesquisas usuais por obra, estado, número de versão e data.
 - RLS em todas as tabelas públicas, alinhada com `private.obras_can_read(workspace_id)` e `private.obras_can_write(workspace_id)`.
 - A tabela de custos internos tem política adicional por perfil profissional Empreiteiro.
-- O perfil profissional não substitui `owner/admin/editor/viewer` nem contorna RLS.
+- O perfil profissional não substitui `owner/editor/viewer` nem contorna RLS.
 - RPCs transaccionais para criar orçamento+primeira versão+linhas, submeter, aprovar/rejeitar e criar nova versão. Preferir SECURITY INVOKER; qualquer excepção exige justificação e revisão de segurança.
 - Validar actor com `auth.uid()`; nunca aceitar actor, workspace, estado ou totais como verdade vindos do cliente.
 - Triggers/RPCs impedem alteração ou eliminação de versões submetidas/aprovadas, linhas associadas, aprovações e eventos.

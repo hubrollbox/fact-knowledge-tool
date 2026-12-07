@@ -186,7 +186,7 @@ Deno.serve(async (req: Request) => {
       const { data: member, error } = await admin.from("workspace_members")
         .select("user_id,role").eq("workspace_id", workspaceId).eq("user_id", account.id).maybeSingle();
       if (error) throw error;
-      if (!member || member.role !== account.role) {
+      if (!member || member.role !== (account.role === "admin" ? "editor" : account.role)) {
         throw new Error(`O papel Core da conta ${account.email} não corresponde ao workspace Demo.`);
       }
     }
@@ -219,7 +219,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const ownerActor = actorClients.get("owner")!;
-    const adminActor = actorClients.get("admin")!;
+    const managerActor = actorClients.get("admin")!;
     const editor = accounts.find((item) => item.role === "editor")!;
     const viewer = accounts.find((item) => item.role === "viewer")!;
     const seed = buildInspectDemoSeed(workspaceId, {
@@ -306,7 +306,7 @@ Deno.serve(async (req: Request) => {
     }
     counts.clientEstablishments = count(seed.clientEstablishments.length, added);
 
-    // 3. Core owner bootstraps the Admin as Inspect manager, then that manager
+    // 3. Core Owner bootstraps the Editor as Inspect Manager, then that manager
     // grants the remaining roles. Membership triggers set actor IDs from auth.uid().
     const managerRow = seed.managerBootstrap[0];
     const managerResult = await insertNatural(ownerActor, "inspect_establishment_memberships", {
@@ -353,7 +353,7 @@ Deno.serve(async (req: Request) => {
 
     added = 0;
     for (const row of seed.teamMemberships) {
-      const result = await insertNatural(adminActor, "inspect_establishment_memberships", {
+      const result = await insertNatural(managerActor, "inspect_establishment_memberships", {
         inspect_organisation_id: organisation.id,
         establishment_id: row.establishment_id,
         user_id: row.user_id,
@@ -373,11 +373,11 @@ Deno.serve(async (req: Request) => {
     added = 0;
     const actualAreaIds = new Map<string, string>();
     for (const row of seed.areas) {
-      const result = await insertNatural(adminActor, "inspect_areas",
+      const result = await insertNatural(managerActor, "inspect_areas",
         { establishment_id: row.establishment_id, code: row.code },
         { inspect_organisation_id: organisation.id, establishment_id: row.establishment_id, code: row.code, name: row.name, description: row.description },
         ["inspect_organisation_id", "establishment_id", "code", "name", "description"]);
-      const { data: areaRecord, error: areaRecordError } = await adminActor.from("inspect_areas")
+      const { data: areaRecord, error: areaRecordError } = await managerActor.from("inspect_areas")
         .select("id,status").eq("establishment_id", row.establishment_id).eq("code", row.code).single();
       if (areaRecordError) throw areaRecordError;
       if (areaRecord.status !== "active") throw new Error(`A área Demo ${row.code} existe mas não está activa; não foi alterada.`);
@@ -390,7 +390,7 @@ Deno.serve(async (req: Request) => {
     for (const row of seed.equipment) {
       const actualAreaId = row.area_id ? actualAreaIds.get(String(row.area_id)) : null;
       if (row.area_id && !actualAreaId) throw new Error(`A área associada ao equipamento Demo ${row.code} não foi encontrada no estabelecimento correcto.`);
-      const result = await insertNatural(adminActor, "inspect_equipment",
+      const result = await insertNatural(managerActor, "inspect_equipment",
         { establishment_id: row.establishment_id, code: row.code },
         { inspect_organisation_id: organisation.id, establishment_id: row.establishment_id, area_id: actualAreaId, equipment_type: row.equipment_type, code: row.code, name: row.name, manufacturer: row.manufacturer, model: row.model, serial_number: row.serial_number },
         ["inspect_organisation_id", "establishment_id", "area_id", "equipment_type", "code", "name", "manufacturer", "model", "serial_number"]);
@@ -400,7 +400,7 @@ Deno.serve(async (req: Request) => {
 
     added = 0;
     for (const row of seed.suppliers) {
-      const result = await insertNatural(adminActor, "inspect_suppliers",
+      const result = await insertNatural(managerActor, "inspect_suppliers",
         { establishment_id: row.establishment_id, supplier_reference: row.supplier_reference },
         { inspect_organisation_id: organisation.id, establishment_id: row.establishment_id, display_name: row.display_name, supplier_reference: row.supplier_reference, notes: row.notes },
         ["inspect_organisation_id", "establishment_id", "display_name", "supplier_reference", "notes"]);
@@ -410,7 +410,7 @@ Deno.serve(async (req: Request) => {
 
     added = 0;
     for (const row of seed.foodProducts) {
-      const result = await insertNatural(adminActor, "inspect_food_products",
+      const result = await insertNatural(managerActor, "inspect_food_products",
         { establishment_id: row.establishment_id, product_code: row.product_code },
         { inspect_organisation_id: organisation.id, establishment_id: row.establishment_id, product_code: row.product_code, name: row.name, description: row.description, category: row.category, storage_condition_text: row.storage_condition_text, allergen_information: row.allergen_information },
         ["inspect_organisation_id", "establishment_id", "product_code", "name", "description", "category", "storage_condition_text", "allergen_information"]);
@@ -420,7 +420,7 @@ Deno.serve(async (req: Request) => {
 
     // Resolve the database-generated product ID by its natural key. The seed
     // payload's illustrative UUID is not persisted by inspect_food_products.
-    const { data: persistedFoodProduct, error: foodProductReadError } = await adminActor
+    const { data: persistedFoodProduct, error: foodProductReadError } = await managerActor
       .from("inspect_food_products").select("id")
       .eq("establishment_id", seed.foodProducts[0].establishment_id)
       .eq("product_code", seed.foodProducts[0].product_code).single();
@@ -562,30 +562,30 @@ Deno.serve(async (req: Request) => {
       void parameterId;
     }
     if (currentVersion.status === "in_review") {
-      const { error: publishError } = await adminActor.rpc("inspect_approve_publish_haccp_version", { _version_id: versionId });
+      const { error: publishError } = await managerActor.rpc("inspect_approve_publish_haccp_version", { _version_id: versionId });
       if (publishError) throw publishError;
     }
-    const { data: publishedVersion, error: publishedReadError } = await adminActor.from("inspect_food_safety_plan_versions")
+    const { data: publishedVersion, error: publishedReadError } = await managerActor.from("inspect_food_safety_plan_versions")
       .select("status").eq("id", versionId).single();
     if (publishedReadError) throw publishedReadError;
     if (publishedVersion.status !== "published") throw new Error("O plano HACCP Demo não ficou publicado; a fase operacional foi interrompida.");
     counts.haccp = count(1, haccpWasDraft ? 1 : 0);
 
     // Resolve the published plan's operational measure and parameter.
-    const { data: measureForControl, error: measureForControlError } = await adminActor.from("inspect_control_measures")
+    const { data: measureForControl, error: measureForControlError } = await managerActor.from("inspect_control_measures")
       .select("id").eq("plan_version_id", versionId)
       .eq("description", "Conferência visual da integridade da embalagem — exemplo de demonstração.").single();
     if (measureForControlError) throw measureForControlError;
-    const { data: parameterForControl, error: parameterForControlError } = await adminActor.from("inspect_control_parameters")
+    const { data: parameterForControl, error: parameterForControlError } = await managerActor.from("inspect_control_parameters")
       .select("id").eq("plan_version_id", versionId).eq("parameter_code", "EMB-VIS").single();
     if (parameterForControlError) throw parameterForControlError;
 
     // 6. Monitoring control and one assigned demonstration task.
-    const { data: monitoringControl, error: monitoringControlReadError } = await adminActor.from("inspect_monitoring_controls")
+    const { data: monitoringControl, error: monitoringControlReadError } = await managerActor.from("inspect_monitoring_controls")
       .select("id,first_due_at").eq("plan_version_id", versionId).eq("control_code", "DEMO-EMB-01").maybeSingle();
     if (monitoringControlReadError) throw monitoringControlReadError;
     if (!monitoringControl) {
-      await insertNatural(adminActor, "inspect_monitoring_controls", {
+      await insertNatural(managerActor, "inspect_monitoring_controls", {
         plan_version_id: versionId, control_code: "DEMO-EMB-01",
       }, {
         inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
@@ -598,28 +598,28 @@ Deno.serve(async (req: Request) => {
         due_window_minutes: 720,
       }, ["inspect_organisation_id","establishment_id","plan_id","plan_version_id","control_measure_id","control_parameter_id","area_id","equipment_id","control_code","title","method","frequency_value","frequency_unit","due_window_minutes"]);
     }
-    const { data: monitoringConfig, error: monitoringConfigError } = await adminActor.from("inspect_monitoring_controls")
+    const { data: monitoringConfig, error: monitoringConfigError } = await managerActor.from("inspect_monitoring_controls")
       .select("id,first_due_at").eq("plan_version_id", versionId).eq("control_code", "DEMO-EMB-01").single();
     if (monitoringConfigError) throw monitoringConfigError;
-    await insertNatural(adminActor, "inspect_monitoring_assignments", {
+    await insertNatural(managerActor, "inspect_monitoring_assignments", {
       monitoring_control_id: monitoringConfig.id, user_id: editor.id,
     }, {
       inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
       monitoring_control_id: monitoringConfig.id, user_id: editor.id,
     }, ["inspect_organisation_id","establishment_id","monitoring_control_id","user_id"]);
-    const { data: monitoringTasksBefore, error: monitoringTasksReadError } = await adminActor.from("inspect_monitoring_tasks")
+    const { data: monitoringTasksBefore, error: monitoringTasksReadError } = await managerActor.from("inspect_monitoring_tasks")
       .select("id,status,scheduled_for").eq("monitoring_control_id", monitoringConfig.id).order("scheduled_for", { ascending: true });
     if (monitoringTasksReadError) throw monitoringTasksReadError;
     if (!monitoringTasksBefore?.length) {
       const firstDue = new Date(String(monitoringConfig.first_due_at));
-      const { error: generateMonitoringError } = await adminActor.rpc("inspect_generate_monitoring_tasks", {
+      const { error: generateMonitoringError } = await managerActor.rpc("inspect_generate_monitoring_tasks", {
         _establishment_id: primaryEstablishment.id,
         _from: new Date(firstDue.getTime() - 1000).toISOString(),
         _through: new Date(firstDue.getTime() + 1000).toISOString(),
       });
       if (generateMonitoringError) throw generateMonitoringError;
     }
-    const { data: monitoringTasks, error: monitoringTasksError } = await adminActor.from("inspect_monitoring_tasks")
+    const { data: monitoringTasks, error: monitoringTasksError } = await managerActor.from("inspect_monitoring_tasks")
       .select("id,status").eq("monitoring_control_id", monitoringConfig.id).order("scheduled_for", { ascending: true }).limit(1);
     if (monitoringTasksError) throw monitoringTasksError;
     const monitoringTask = monitoringTasks?.[0];
@@ -638,11 +638,11 @@ Deno.serve(async (req: Request) => {
 
     // 7. Cleaning/hygiene. No chemical, dilution, contact time or sanitation
     // procedure is invented in this demonstration.
-    const { data: cleaningPlan, error: cleaningPlanReadError } = await adminActor.from("inspect_cleaning_plans")
+    const { data: cleaningPlan, error: cleaningPlanReadError } = await managerActor.from("inspect_cleaning_plans")
       .select("id,first_due_at").eq("plan_version_id", versionId).eq("code", "DEMO-HIG-01").maybeSingle();
     if (cleaningPlanReadError) throw cleaningPlanReadError;
     if (!cleaningPlan) {
-      await insertNatural(adminActor, "inspect_cleaning_plans", {
+      await insertNatural(managerActor, "inspect_cleaning_plans", {
         plan_version_id: versionId, code: "DEMO-HIG-01",
       }, {
         inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
@@ -655,28 +655,28 @@ Deno.serve(async (req: Request) => {
         due_window_minutes: 720,
       }, ["inspect_organisation_id","establishment_id","plan_id","plan_version_id","area_id","equipment_id","code","name","method","products_description","frequency_value","frequency_unit","due_window_minutes"]);
     }
-    const { data: cleaningConfig, error: cleaningConfigError } = await adminActor.from("inspect_cleaning_plans")
+    const { data: cleaningConfig, error: cleaningConfigError } = await managerActor.from("inspect_cleaning_plans")
       .select("id,first_due_at").eq("plan_version_id", versionId).eq("code", "DEMO-HIG-01").single();
     if (cleaningConfigError) throw cleaningConfigError;
-    await insertNatural(adminActor, "inspect_cleaning_assignments", {
+    await insertNatural(managerActor, "inspect_cleaning_assignments", {
       cleaning_plan_id: cleaningConfig.id, user_id: editor.id,
     }, {
       inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
       cleaning_plan_id: cleaningConfig.id, user_id: editor.id,
     }, ["inspect_organisation_id","establishment_id","cleaning_plan_id","user_id"]);
-    const { data: cleaningTasksBefore, error: cleaningTasksReadError } = await adminActor.from("inspect_cleaning_tasks")
+    const { data: cleaningTasksBefore, error: cleaningTasksReadError } = await managerActor.from("inspect_cleaning_tasks")
       .select("id,status,scheduled_for").eq("cleaning_plan_id", cleaningConfig.id).order("scheduled_for", { ascending: true });
     if (cleaningTasksReadError) throw cleaningTasksReadError;
     if (!cleaningTasksBefore?.length) {
       const firstDue = new Date(String(cleaningConfig.first_due_at));
-      const { error: generateCleaningError } = await adminActor.rpc("inspect_generate_cleaning_tasks", {
+      const { error: generateCleaningError } = await managerActor.rpc("inspect_generate_cleaning_tasks", {
         _establishment_id: primaryEstablishment.id,
         _from: new Date(firstDue.getTime() - 1000).toISOString(),
         _through: new Date(firstDue.getTime() + 1000).toISOString(),
       });
       if (generateCleaningError) throw generateCleaningError;
     }
-    const { data: cleaningTasks, error: cleaningTasksError } = await adminActor.from("inspect_cleaning_tasks")
+    const { data: cleaningTasks, error: cleaningTasksError } = await managerActor.from("inspect_cleaning_tasks")
       .select("id,status").eq("cleaning_plan_id", cleaningConfig.id).order("scheduled_for", { ascending: true }).limit(1);
     if (cleaningTasksError) throw cleaningTasksError;
     const cleaningTask = cleaningTasks?.[0];
@@ -699,11 +699,11 @@ Deno.serve(async (req: Request) => {
     // audited RPCs. Fixed demonstration dates and explicit notes avoid
     // implying real food deliveries, stock movements or shelf-life advice.
     const demoReceivedAt = "2026-12-01T10:00:00.000Z";
-    const { data: persistedSupplier, error: supplierReadError } = await adminActor.from("inspect_suppliers")
+    const { data: persistedSupplier, error: supplierReadError } = await managerActor.from("inspect_suppliers")
       .select("id").eq("establishment_id", primaryEstablishment.id)
       .eq("supplier_reference", seed.suppliers[0].supplier_reference).single();
     if (supplierReadError) throw supplierReadError;
-    await insertNatural(adminActor, "inspect_receipts", {
+    await insertNatural(managerActor, "inspect_receipts", {
       establishment_id: primaryEstablishment.id, delivery_reference: "GUIA-DEMO-001",
     }, {
       inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
@@ -711,12 +711,12 @@ Deno.serve(async (req: Request) => {
       delivery_reference: "GUIA-DEMO-001",
       notes: "Recepção inteiramente fictícia para demonstração; não corresponde a entrega real.",
     }, ["inspect_organisation_id","establishment_id","supplier_id","received_at","delivery_reference","notes"]);
-    const { data: receipt, error: receiptReadError } = await adminActor.from("inspect_receipts")
+    const { data: receipt, error: receiptReadError } = await managerActor.from("inspect_receipts")
       .select("id,overall_status").eq("establishment_id", primaryEstablishment.id)
       .eq("delivery_reference", "GUIA-DEMO-001").single();
     if (receiptReadError) throw receiptReadError;
     const receiptId = String(receipt.id);
-    await insertNatural(adminActor, "inspect_receipt_items", {
+    await insertNatural(managerActor, "inspect_receipt_items", {
       receipt_id: receiptId, food_product_id: persistedFoodProductId,
     }, {
       inspect_organisation_id: organisation.id, establishment_id: primaryEstablishment.id,
@@ -725,27 +725,27 @@ Deno.serve(async (req: Request) => {
       condition_status: "accepted", rejection_reason: null, evidence_reference: "EVID-DEMO-001",
       notes: "Aceitação fictícia; não constitui avaliação de segurança alimentar.",
     }, ["inspect_organisation_id","establishment_id","receipt_id","food_product_id","quantity","unit_code","temperature_value","temperature_unit","condition_status","rejection_reason","evidence_reference","notes"]);
-    const { data: receiptItem, error: receiptItemReadError } = await adminActor.from("inspect_receipt_items")
+    const { data: receiptItem, error: receiptItemReadError } = await managerActor.from("inspect_receipt_items")
       .select("id").eq("receipt_id", receiptId).eq("food_product_id", persistedFoodProductId).single();
     if (receiptItemReadError) throw receiptItemReadError;
     if (receipt.overall_status === "pending_review") {
-      const { error: finalizeReceiptError } = await adminActor.rpc("inspect_finalize_receipt", { _receipt_id: receiptId });
+      const { error: finalizeReceiptError } = await managerActor.rpc("inspect_finalize_receipt", { _receipt_id: receiptId });
       if (finalizeReceiptError) throw finalizeReceiptError;
     } else if (receipt.overall_status !== "accepted") {
       throw new Error("A recepção Demo existente tem estado divergente; não foi alterada.");
     }
-    const { data: finalizedReceipt, error: finalizedReceiptError } = await adminActor.from("inspect_receipts")
+    const { data: finalizedReceipt, error: finalizedReceiptError } = await managerActor.from("inspect_receipts")
       .select("overall_status").eq("id", receiptId).single();
     if (finalizedReceiptError) throw finalizedReceiptError;
     if (finalizedReceipt.overall_status !== "accepted") throw new Error("A recepção Demo não ficou finalizada como aceite.");
     const supplierLotCode = "DEMO-SUP-LOT-001";
-    const { data: supplierLot, error: supplierLotReadError } = await adminActor.from("inspect_lots")
+    const { data: supplierLot, error: supplierLotReadError } = await managerActor.from("inspect_lots")
       .select("id,food_product_id,quantity,unit_code,origin_type").eq("establishment_id", primaryEstablishment.id)
       .eq("internal_lot_code", supplierLotCode).maybeSingle();
     if (supplierLotReadError) throw supplierLotReadError;
     let supplierLotId = supplierLot?.id as string | undefined;
     if (!supplierLotId) {
-      const { data: createdLot, error: createLotError } = await adminActor.rpc("inspect_register_supplier_lot", {
+      const { data: createdLot, error: createLotError } = await managerActor.rpc("inspect_register_supplier_lot", {
         _receipt_item_id: receiptItem.id, _internal_lot_code: supplierLotCode,
         _supplier_lot_code: "FORN-DEMO-LOTE-001", _expiry_date: new Date(Date.now() + 7 * 86400_000).toISOString().slice(0, 10),
         _quantity: 5, _unit_code: "kg",
@@ -756,13 +756,13 @@ Deno.serve(async (req: Request) => {
     } else if (supplierLot && (supplierLot.food_product_id !== persistedFoodProductId || supplierLot.origin_type !== "supplier" || Number(supplierLot.quantity) !== 5 || supplierLot.unit_code !== "kg")) {
       throw new Error("O lote fornecedor Demo existente tem dados divergentes; não foi alterado.");
     }
-    const { data: supplierLotLink, error: supplierLotLinkError } = await adminActor.from("inspect_lot_receipt_items")
+    const { data: supplierLotLink, error: supplierLotLinkError } = await managerActor.from("inspect_lot_receipt_items")
       .select("quantity,unit_code").eq("lot_id", supplierLotId).eq("receipt_item_id", receiptItem.id).maybeSingle();
     if (supplierLotLinkError) throw supplierLotLinkError;
     if (!supplierLotLink || Number(supplierLotLink.quantity) !== 5 || supplierLotLink.unit_code !== "kg") {
       throw new Error("A ligação entre o lote fornecedor e a linha de recepção não está íntegra.");
     }
-    const { data: persistedOutputFoodProduct, error: outputFoodProductReadError } = await adminActor
+    const { data: persistedOutputFoodProduct, error: outputFoodProductReadError } = await managerActor
       .from("inspect_food_products").select("id")
       .eq("establishment_id", seed.foodProducts[2].establishment_id)
       .eq("product_code", seed.foodProducts[2].product_code).single();
@@ -772,12 +772,12 @@ Deno.serve(async (req: Request) => {
     const persistedOutputFoodProductId = String(persistedOutputFoodProduct.id);
 
     const transformedLotCode = "DEMO-TRANS-LOT-001";
-    const { data: transformedLot, error: transformedLotReadError } = await adminActor.from("inspect_lots")
+    const { data: transformedLot, error: transformedLotReadError } = await managerActor.from("inspect_lots")
       .select("id,food_product_id,origin_type").eq("establishment_id", primaryEstablishment.id)
       .eq("internal_lot_code", transformedLotCode).maybeSingle();
     if (transformedLotReadError) throw transformedLotReadError;
     if (!transformedLot) {
-      const { error: transformError } = await adminActor.rpc("inspect_record_lot_transformation", {
+      const { error: transformError } = await managerActor.rpc("inspect_record_lot_transformation", {
         _output_internal_lot_code: transformedLotCode,
         _output_food_product_id: persistedOutputFoodProductId,
         _performed_at: new Date().toISOString(),
@@ -791,13 +791,13 @@ Deno.serve(async (req: Request) => {
     } else if (transformedLot.food_product_id !== persistedOutputFoodProductId || transformedLot.origin_type !== "transformation") {
       throw new Error("O lote transformado Demo existente tem dados divergentes; não foi alterado.");
     }
-    const { data: finalTransformedLot, error: finalTransformedLotError } = await adminActor.from("inspect_lots")
+    const { data: finalTransformedLot, error: finalTransformedLotError } = await managerActor.from("inspect_lots")
       .select("id").eq("establishment_id", primaryEstablishment.id).eq("internal_lot_code", transformedLotCode).single();
     if (finalTransformedLotError) throw finalTransformedLotError;
-    const { data: transformation, error: transformationReadError } = await adminActor.from("inspect_lot_transformations")
+    const { data: transformation, error: transformationReadError } = await managerActor.from("inspect_lot_transformations")
       .select("id").eq("output_lot_id", finalTransformedLot.id).single();
     if (transformationReadError) throw transformationReadError;
-    const { data: transformationInput, error: transformationInputError } = await adminActor.from("inspect_lot_transformation_inputs")
+    const { data: transformationInput, error: transformationInputError } = await managerActor.from("inspect_lot_transformation_inputs")
       .select("quantity,unit_code").eq("transformation_id", transformation.id).eq("input_lot_id", supplierLotId).maybeSingle();
     if (transformationInputError) throw transformationInputError;
     if (!transformationInput || Number(transformationInput.quantity) !== 2 || transformationInput.unit_code !== "kg") {

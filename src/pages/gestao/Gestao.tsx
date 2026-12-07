@@ -16,7 +16,7 @@ import { Building2, Users, ShieldCheck, Save } from 'lucide-react';
 
 export default function Gestao() {
   const { workspace, activeModules } = useModuloActivo();
-  const { role, isOwner, isLoading: roleLoading } = useWorkspaceRole();
+  const { role, isOwner, isLegacyAdmin, isLoading: roleLoading } = useWorkspaceRole();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [name, setName] = useState(workspace?.name ?? '');
@@ -57,7 +57,7 @@ export default function Gestao() {
               <Input id="workspace-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={120} disabled={!isOwner || roleLoading} />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-muted-foreground">Permissão actual: {role === 'owner' ? 'Subscritor do módulo' : role === 'admin' ? 'Utilizador com permissões operacionais' : role === 'editor' ? 'Utilizador com edição' : role === 'viewer' ? 'Utilizador de consulta' : 'Sem acesso atribuído'}</p>
+              <p className="text-sm text-muted-foreground">Permissão actual: {role === 'owner' ? 'Subscritor do módulo' : isLegacyAdmin ? 'Papel legado — acesso em reconciliação' : role === 'editor' ? 'Utilizador com edição' : role === 'viewer' ? 'Utilizador de consulta' : 'Sem acesso atribuído'}</p>
               <Button onClick={() => saveWorkspace.mutate()} disabled={!isOwner || roleLoading || saveWorkspace.isPending || !name.trim() || name.trim() === workspace.name}>
                 <Save className="mr-2 h-4 w-4" />Guardar alterações
               </Button>

@@ -1,3 +1,7 @@
+**Nota de contexto (06-12-2026):** Este inventário é um registo histórico de 01-12-2026. A referência a quatro papéis Core (`owner/admin/editor/viewer`) foi substituída pela issue #576: Administrador Global único; no workspace, Owner, Editor e Viewer. Não usar esta secção histórica como matriz actual de permissões.
+
+---
+
 # FKT Demo — revisão funcional das páginas e dependências
 
 **Data:** 01-12-2026  

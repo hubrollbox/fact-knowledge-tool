@@ -42,7 +42,7 @@ $$;
 CREATE FUNCTION private.workspace_can_write(_ws uuid) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
   SELECT EXISTS (SELECT 1 FROM public.workspaces WHERE id = _ws AND user_id = auth.uid())
-  OR EXISTS (SELECT 1 FROM public.workspace_members WHERE workspace_id = _ws AND user_id = auth.uid() AND role IN ('owner', 'admin', 'editor'));
+  OR EXISTS (SELECT 1 FROM public.workspace_members WHERE workspace_id = _ws AND user_id = auth.uid() AND role IN ('owner', 'editor', 'editor'));
 $$;
 CREATE FUNCTION private.is_fkt_global_admin() RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$

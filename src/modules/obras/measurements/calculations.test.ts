@@ -51,19 +51,30 @@ describe('Works #139 quantity rules', () => {
     expect(() => validatePeriod('2026-12-01', '2026-12-31', '2027-01-01')).toThrow();
   });
 });
-describe('Works #139 professional workflow', () => {
-  it('only author contractor can submit their own draft', () => {
-    expect(workflowPermissions('empreiteiro', true, false, 'contractor', 'rascunho', 'contractor').submit).toBe(true);
-    expect(workflowPermissions('empreiteiro', true, false, 'other', 'rascunho', 'contractor').submit).toBe(false);
-    expect(workflowPermissions('empreiteiro', true, false, 'contractor', 'submetida', 'contractor').submit).toBe(false);
+describe('Works #139 Core workflow permissions', () => {
+  it('allows only a workspace writer to create records', () => {
+    expect(workflowPermissions(true, false, 'author').create).toBe(true);
+    expect(workflowPermissions(false, false, 'viewer').create).toBe(false);
   });
-  it('fiscal must also be designated approver to decide a submitted auto', () => {
-    expect(workflowPermissions('fiscal', true, true, 'fiscal', 'submetida').decide).toBe(true);
-    expect(workflowPermissions('fiscal', true, false, 'fiscal', 'submetida').decide).toBe(false);
-    expect(workflowPermissions('fiscal', true, true, 'fiscal', 'rascunho').decide).toBe(false);
-    expect(workflowPermissions('empreiteiro', true, true, 'contractor', 'submetida').decide).toBe(false);
+
+  it('allows only the author to submit their own draft', () => {
+    expect(workflowPermissions(true, false, 'author', 'rascunho', 'author').submit).toBe(true);
+    expect(workflowPermissions(true, false, 'other', 'rascunho', 'author').submit).toBe(false);
+    expect(workflowPermissions(true, false, 'author', 'submetida', 'author').submit).toBe(false);
   });
-  it('read-only members cannot create, submit or decide', () => {
-    expect(workflowPermissions('empreiteiro', false, true, 'contractor', 'rascunho', 'contractor')).toEqual({ create: false, submit: false, decide: false });
+
+  it('requires workspace write permission and explicit approver assignment to decide', () => {
+    expect(workflowPermissions(true, true, 'approver', 'submetida', 'author').decide).toBe(true);
+    expect(workflowPermissions(true, false, 'member', 'submetida', 'author').decide).toBe(false);
+    expect(workflowPermissions(false, true, 'approver', 'submetida', 'author').decide).toBe(false);
+    expect(workflowPermissions(true, true, 'approver', 'rascunho', 'author').decide).toBe(false);
+  });
+
+  it('keeps viewers read-only', () => {
+    expect(workflowPermissions(false, false, 'viewer', 'rascunho', 'viewer')).toEqual({
+      create: false,
+      submit: false,
+      decide: false,
+    });
   });
 });

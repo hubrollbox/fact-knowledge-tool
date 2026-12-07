@@ -68,7 +68,7 @@ Não confundir eventos de monitorização/higienização/rastreabilidade já exi
 
 - Externo não é membro do workspace e nunca deve ser inserido em `workspace_members`.
 - Acesso externo é concedido por auditoria/publicação e validado em cada operação; não herda o workspace da consultora.
-- Owner/admin gere a organização, mas não recebe automaticamente acesso ao conteúdo de auditorias sem atribuição adequada.
+- Owner gere a organização, mas não recebe automaticamente acesso ao conteúdo de auditorias sem atribuição adequada.
 - Dados internos, notas e evidências não publicadas não podem ser expostos pela projecção externa.
 - Eventos, submissões e snapshots são imutáveis; correcções criam novo registo/evento.
 - FKs compostas devem impedir relações entre organizações/estabelecimentos.
@@ -154,7 +154,7 @@ Estado do repositório após integração das PRs #358–#361 e da correcção d
 - #359: atribuições internas, papéis auditor/reviewer/observer e histórico.
 - #360: evidências de auditoria, metadados e política de objecto no bucket privado existente.
 - #361: convites externos, grants por auditoria, permissões e eventos.
-- #364: corrige a fixture do segundo cliente; a expectativa de visibilidade owner/admin passou de 3 para 4.
+- #364: corrige a fixture do segundo cliente; a expectativa de visibilidade owner passou de 3 para 4.
 
 Validação em `main`:
 - reconstrução integral das migrações e CI: sucesso;
@@ -196,7 +196,7 @@ As PRs #366 e #367 foram integradas na `main`.
 - `inspect_audit_results`: um resultado actual por critério, ligado por FKs compostas à auditoria, à versão exacta do modelo e à organização.
 - Estados: `compliant`, `non_compliant`, `not_applicable` e `not_verified`; os dois últimos exigem justificação.
 - Escrita limitada ao auditor com atribuição activa, enquanto a auditoria está em execução ou devolvida para alterações.
-- Reviewer e observer com leitura no âmbito da atribuição; owner/admin sem atribuição não lêem conteúdo operacional.
+- Reviewer e observer com leitura no âmbito da atribuição; owner sem atribuição não lêem conteúdo operacional.
 - `inspect_audit_result_events`: histórico append-only com actor e instante do servidor; alterações sem mudança de conteúdo não criam eventos redundantes.
 - Sem escrita directa no histórico, DELETE ou acesso anon.
 
@@ -362,7 +362,7 @@ Contudo, a revisão de `src/App.tsx` não encontrou rota externa Inspect nem ár
 
 A PR #444 introduziu a consulta da cadeia de submissões e a emissão de adendas na página `InspectAudits.tsx`. A PR #445 corrigiu um erro de sintaxe detectado pelo CI; foi integrada por squash no commit `dcdfd1f75bbeaf8c2f7ee0b8649f96dbcd16f3f4`.
 
-A interface apresenta a sequência original/adendas e permite emitir correcção de resultado, esclarecimento ou referência a evidência já anexada. O backend mantém a validação de owner/admin, motivo, predecessor esperado e transacção append-only. A interface de adendas está integrada no repositório; a validação autenticada em runtime continua por executar.
+A interface apresenta a sequência original/adendas e permite emitir correcção de resultado, esclarecimento ou referência a evidência já anexada. O backend mantém a validação de owner, motivo, predecessor esperado e transacção append-only. A interface de adendas está integrada no repositório; a validação autenticada em runtime continua por executar.
 
 ### Relatórios PDF — implementação em revisão
 
@@ -386,7 +386,7 @@ O snapshot actualmente emitido não contém nome nem morada do estabelecimento. 
 - CI de build e testes da nova PR;
 - validação da migração por reconstrução local e pgTAP;
 - verificação da compilação da Edge Function;
-- ensaio autenticado por owner/admin, auditor atribuído e utilizador sem atribuição;
+- ensaio autenticado por owner, auditor atribuído e utilizador sem atribuição;
 - confirmação do bucket privado, hash do PDF e isolamento entre organizações.
 
 Nenhuma alteração foi aplicada à Supabase remota nesta etapa.
@@ -416,7 +416,7 @@ Esta secção prevalece sobre as afirmações anteriores da secção 12 e actual
 ### Segurança e validação pendentes
 
 - Ensaiar a cadeia de adendas com sessões reais e atribuições activas, incluindo predecessor desactualizado/concorrência.
-- Confirmar que owner/admin sem atribuição apenas vê metadados e não o snapshot.
+- Confirmar que owner sem atribuição apenas vê metadados e não o snapshot.
 - Testar geração e download do PDF com utilizadores autorizados e não autorizados, isolamento entre organizações, correspondência do PDF com o snapshot e imutabilidade do artefacto.
 - Validar paginação A4 e utilização em desktop/mobile.
 - Actualizar este documento quando a migração e a Edge Function forem publicadas e os ensaios reais passarem.

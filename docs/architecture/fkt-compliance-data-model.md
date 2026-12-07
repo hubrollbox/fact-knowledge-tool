@@ -132,7 +132,7 @@ Matriz de autorização funcional aprovada para o desenho F1:
 | viewer | Sim | Não | Não | Não |
 | Administrador Global | Apenas operações globais de gestão | Não altera dados privados do workspace por defeito | Não decide pelo cliente | Sim, após revisão profissional |
 
-A capacidade de avaliador é sempre uma atribuição funcional explícita, independente do papel Core. Owner, admin ou editor não a recebem automaticamente. A atribuição não certifica competência profissional. A implementação e revogação devem ser testadas com JWTs reais.
+A capacidade de avaliador é sempre uma atribuição funcional explícita, independente do papel Core. Owner ou Editor não a recebem automaticamente. A atribuição não certifica competência profissional. A implementação e revogação devem ser testadas com JWTs reais.
 
 ## 6. Evidências, tarefas e histórico
 
@@ -154,7 +154,7 @@ Compliance mantém-se fora da activação normal e da demonstração. A activaç
 - RPC exclusiva do Administrador Global, com verificação server-side;
 - registo append-only da activação e idempotência;
 - interface na Consola de Administração Global;
-- testes de recusa para owner/admin/editor/viewer e utilizador não autenticado;
+- testes de recusa para owner/editor/viewer e utilizador não autenticado;
 - rota protegida por módulo activo;
 - FAQ operacional publicada apenas quando os fluxos correspondentes estiverem disponíveis.
 
@@ -340,7 +340,7 @@ Este registo prevalece sobre formulações anteriores deste documento que identi
 
 1. **Workspace e identidade:** o workspace é a fronteira de segurança; reutilizar identidade, membership e papéis Core, sempre validados no servidor. Todas as entidades operacionais privadas incluem `workspace_id` e relações privadas usam FKs compostas.
 2. **Perfil organizacional:** um perfil principal por workspace (1:1) no MVP. A hipótese multi-entidade fica fora do MVP e exige revisão antes do DDL se o piloto a demonstrar necessária.
-3. **Avaliador:** não existe herança automática da capacidade de avaliar a partir de owner/admin/editor. A capacidade funcional é atribuída explicitamente a membros e validada no servidor. O papel de Administrador Global não confere acesso por defeito aos dados privados nem poder de decisão pelo cliente.
+3. **Avaliador:** não existe herança automática da capacidade de avaliar a partir de owner/editor. A capacidade funcional é atribuída explicitamente a membros e validada no servidor. O papel de Administrador Global não confere acesso por defeito aos dados privados nem poder de decisão pelo cliente.
 4. **Evidências:** metadados e autorização pertencem ao domínio Compliance; armazenamento privado dedicado, sem URL pública ou URL assinada persistida. Bucket, caminhos, limites e pipeline só são fixados após auditoria de segurança do serviço de ficheiros existente.
 5. **Histórico:** decisões, avaliações e transições relevantes são append-only, com actor e timestamp obtidos no servidor e snapshots/versionamento do fundamento. UPDATE/DELETE directos pelos papéis aplicacionais ficam proibidos.
 6. **Retenção:** não são definidos prazos universais nem eliminação automática no MVP inicial. Não implementar eliminação definitiva. A política por categoria é condição obrigatória antes de dados reais/piloto; esta decisão não equivale a autorização para conservar dados indefinidamente.
@@ -381,7 +381,7 @@ Auditoria de leitura executada no projecto Supabase `gllrqrqonwuacjxbtgnp`. Não
 - [ ] Fechar o dicionário físico do perfil e dos tratamentos, distinguindo responsável/subcontratante por actividade, com revisão profissional e minimização de dados.
 - [ ] Definir se uma tarefa Core será apenas ligação opcional; não conceder à tarefa Core autoridade sobre a acção Compliance.
 - [ ] Fechar o contrato físico e o pipeline de segurança das evidências antes de criar o bucket ou a tabela de metadados.
-- [ ] Especificar a tabela/contrato de atribuição e revogação de avaliadores, com eventos append-only, e testar owner/admin/editor/viewer e não-membro com JWTs distintos.
+- [ ] Especificar a tabela/contrato de atribuição e revogação de avaliadores, com eventos append-only, e testar owner/editor/viewer e não-membro com JWTs distintos.
 
 **Resultado:** a arquitectura conceptual F0 está aprovada. A auditoria F1 confirmou que é possível reutilizar helpers de workspace e que `core_tasks` tem privilégios de escrita, mas não isolamento por activação do módulo. A implementação de domínio e qualquer nova migração continuam bloqueadas pela reconciliação do ledger e pelas decisões físicas acima. Nenhuma operação remota foi executada.
 

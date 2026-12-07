@@ -201,7 +201,7 @@ Nenhuma destas decisões autoriza por si só migrações remotas. A implementaç
 A fundação de dados e autorização externa está implementada nas PRs #361 e dependências anteriores:
 
 - convite por auditoria concreta, não por workspace;
-- token de 256 bits gerado no servidor, hash SHA-256 guardado na BD e token claro devolvido uma única vez ao owner/admin;
+- token de 256 bits gerado no servidor, hash SHA-256 guardado na BD e token claro devolvido uma única vez ao owner;
 - validade do convite até 7 dias, uso único e invalidação dos convites pendentes anteriores em caso de reenvio;
 - aceitação apenas com sessão autenticada, email confirmado e correspondência exacta do email normalizado;
 - concessão por auditoria/utilizador e permissões granulares;

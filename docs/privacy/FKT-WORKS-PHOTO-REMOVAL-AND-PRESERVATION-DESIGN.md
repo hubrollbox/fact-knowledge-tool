@@ -1,6 +1,6 @@
 # FKT Works — remoção excepcional e preservação de fotografias
 
-**Estado:** implementação de base de dados aplicada em produção em 2026-12-04; integração frontend existente; validação funcional em browser/Storage ainda pendente.  
+**Estado:** remoção lógica base aplicada em produção em 2026-12-04; a restrição a Owner-only está preparada na PR #578 e ainda não foi aplicada à BD oficial; validação funcional em browser/Storage pendente.  
 **Aprovação do produto:** 2026-12-04.  
 **Migrações de produção:** `20261204090657`, `20261204090712`, `20261204090746`, `20261204090833`.  
 **Reconciliação Git:** PR #481 integrada em `main` (commit `53c10cc363de923158e0cb5995136c6c4b80b778`).  
@@ -9,25 +9,25 @@
 ## 1. Política aprovada
 
 1. A remoção é lógica; não apaga fisicamente o objecto Storage.
-2. Apenas Owner/Admin podem remover, com motivo obrigatório.
+2. Apenas Owner podem remover, com motivo obrigatório.
 3. A operação regista actor, instante e motivo através do histórico existente.
-4. Uma fotografia removida deixa de poder ser consultada por qualquer papel, incluindo Owner/Admin.
+4. Uma fotografia removida deixa de poder ser consultada por qualquer papel, incluindo Owner.
 5. O binário permanece no bucket privado; não existe recuperação visual nesta fase.
 6. Fotografias submetidas não ficam disponíveis offline. Capturas ainda não submetidas podem permanecer pendentes no dispositivo.
 7. A purga física está fora do âmbito até existir política de conservação aprovada.
 
-## 2. Implementação confirmada em produção
+## 2. Implementação base e alteração de autorização
 
 - `obras_fotos` tem `removed_at`, `removed_by` e `removal_reason`, com constraint para exigir os três campos em conjunto.
 - A RPC pública `works_remove_photo(uuid,text)` chama uma função privilegiada privada.
-- A função valida sessão, motivo, estado da fotografia e papel Owner/Admin. A ausência de papel é explicitamente rejeitada.
+- Na versão actualmente em produção, a função valida sessão, motivo, estado e papel Owner/Admin. A PR #578 prepara a alteração para permitir apenas Owner; ainda não foi aplicada à BD oficial.
 - `authenticated` não tem UPDATE nem DELETE directo em `obras_fotos`; o INSERT está limitado às colunas de submissão.
 - A policy SELECT de `obras_fotos` exclui linhas removidas.
 - A policy SELECT do bucket `obras-fotos` exige uma linha de metadados activa e autorização no workspace.
 - Não existe policy de DELETE autenticado para o bucket.
 - As FKs das fotografias para visita, ocorrência e workspace, e da ocorrência para visita, usam RESTRICT para preservar as relações.
 - O trigger `obras_fotos_historico` continua ligado à tabela.
-- A galeria apresenta a acção apenas a Owner/Admin e exige motivo.
+- Na branch da PR #578, a galeria apresenta a acção apenas ao Owner e exige motivo.
 
 As duas fotografias que já existiam na base de dados foram preservadas; na verificação efectuada, ambas permaneciam activas.
 
@@ -50,12 +50,12 @@ Cópias exportadas ou capturas de ecrã fora da aplicação não são revogávei
 ## 5. Testes e evidência
 
 - Testes pgTAP estruturais: 24 verificações sobre colunas, privilégios, RPC, policies, FKs e trigger de histórico.
-- Testes pgTAP comportamentais: 22 verificações com Owner, Admin, Editor, Viewer e utilizador externo; verificam que só Owner/Admin removem e que todos deixam de consultar metadados/objectos depois da remoção.
+- Testes pgTAP comportamentais na branch da PR #578: 23 verificações com Owner, Editor, Viewer e utilizador externo; verificam que só o Owner remove e que todos deixam de consultar metadados/objectos depois da remoção.
 - CI e testes Supabase Database da PR #481 passaram.
 - As migrações foram aplicadas em produção e o esquema/policies foram consultados após a aplicação.
 
 **Ainda não foi executado um teste real em browser e Storage com sessões autenticadas.** Os testes pgTAP não substituem esse teste. Não declarar a funcionalidade integralmente validada até confirmar:
-1. Owner/Admin conseguem executar a operação na aplicação.
+1. O Owner consegue executar a operação na aplicação.
 2. Editor, Viewer e utilizador externo são rejeitados pelo servidor.
 3. A listagem e o acesso directo ao objecto deixam de funcionar após a remoção.
 4. Uma URL previamente emitida deixa de funcionar depois dos cinco minutos.

@@ -45,9 +45,9 @@ Não criar papéis globais novos no Core para o MVP. Usar os papéis actuais do 
 | `editor` | Executa e edita rascunhos apenas nas auditorias em que esteja explicitamente atribuído como `auditor`; regista resultados, evidências, findings e propostas de acção | Não gere membros, modelos publicados ou grants; submissão/publicação exige permissão e transição explícitas |
 | `viewer` | Só consulta auditorias para as quais tenha atribuição activa `observer`; acesso a metadados organizacionais é limitado ao necessário | Sem criação, edição, submissão, publicação ou gestão de acessos |
 
-A atribuição deve ser uma relação própria com a auditoria, actor, função e datas de vigência. Owner/admin podem gerir a organização e atribuições, mas não obtêm por isso acesso irrestrito ao conteúdo operacional de todas as auditorias. Para consultar ou executar uma auditoria, necessitam de atribuição activa adequada (`auditor`, `reviewer` ou `observer`). Ser `editor` no workspace não torna automaticamente o utilizador auditor de todas as auditorias. Um utilizador externo nunca recebe um destes papéis nem é inserido em `workspace_members`.
+A atribuição deve ser uma relação própria com a auditoria, actor, função e datas de vigência. Owner podem gerir a organização e atribuições, mas não obtêm por isso acesso irrestrito ao conteúdo operacional de todas as auditorias. Para consultar ou executar uma auditoria, necessitam de atribuição activa adequada (`auditor`, `reviewer` ou `observer`). Ser `editor` no workspace não torna automaticamente o utilizador auditor de todas as auditorias. Um utilizador externo nunca recebe um destes papéis nem é inserido em `workspace_members`.
 
-A distinção owner/admin para operações de administração global deve respeitar as regras Core já existentes; esta matriz não autoriza alargar os poderes do papel `admin`.
+A distinção owner para operações de administração global deve respeitar as regras Core já existentes; esta matriz não autoriza alargar os poderes do papel `admin`.
 
 ## 3. Matriz RLS por grupo de tabelas
 
@@ -64,7 +64,7 @@ A distinção owner/admin para operações de administração global deve respei
 | Findings e acções | Auditor/reviewer/observer atribuído conforme operação | Só projecção publicada/atribuída | Auditor atribuído | Auditor/reviewer atribuído; estado via RPC | Negado |
 | Respostas externas | Equipa autorizada | Autor e equipa da auditoria; externo apenas próprias respostas | Externo apenas acção atribuída + permissão + auditoria submetida | Sem update directo; nova resposta/submissão | Negado |
 | Verificações de eficácia | Auditor/reviewer atribuído | Sempre negado | Auditor atribuído com competência para verificar | Append-only; nova verificação | Negado |
-| Submissões e relatórios | Snapshot integral: atribuição activa auditor/reviewer/observer; owner/admin sem atribuição: apenas metadados/estado via RPC dedicada | Apenas versão publicada e permissão específica | RPC de submissão/emissão | Sem update; nova versão/adenda | Negado |
+| Submissões e relatórios | Snapshot integral: atribuição activa auditor/reviewer/observer; owner sem atribuição: apenas metadados/estado via RPC dedicada | Apenas versão publicada e permissão específica | RPC de submissão/emissão | Sem update; nova versão/adenda | Negado |
 | Convites | Admin/auditor que gere a partilha | Destinatário apenas por fluxo de aceitação, sem enumeração | RPC de convite | RPC de reenvio/revogação | Negado |
 | Grants e permissões | Admin/auditor autorizado | Sem SELECT directo; estado mínimo do próprio via RPC | RPC após aceitação | RPC para alteração/revogação | Negado |
 | Eventos de segurança | Admin/owner autorizado | Negado | Triggers/RPC | Negado | Negado |
@@ -212,7 +212,7 @@ As constraints compostas devem garantir que auditoria, versão de modelo, crité
 
 ## 12. Regra de acesso interno — princípio de menor privilégio
 
-A gestão da organização e o acesso ao conteúdo operacional de auditorias são capacidades distintas. Owner/admin podem gerir a carteira, equipa, modelos e concessões, mas não recebem automaticamente acesso a notas internas, medições, evidências não publicadas ou resultados de todas as auditorias.
+A gestão da organização e o acesso ao conteúdo operacional de auditorias são capacidades distintas. Owner podem gerir a carteira, equipa, modelos e concessões, mas não recebem automaticamente acesso a notas internas, medições, evidências não publicadas ou resultados de todas as auditorias.
 
 O acesso ao conteúdo de uma auditoria exige atribuição activa:
 - `auditor`: execução e registo;
@@ -220,7 +220,7 @@ O acesso ao conteúdo de uma auditoria exige atribuição activa:
 - `observer`: leitura;
 - a atribuição pode coexistir com qualquer papel Core compatível, mas nunca substitui a membership Core activa.
 
-A RLS deve testar explicitamente owner/admin sem atribuição, editor sem atribuição e atribuição revogada. Todos devem ser negados no conteúdo da auditoria. As operações de gestão administrativa ficam limitadas aos metadados estritamente necessários e devem gerar eventos de auditoria quando afectem permissões ou estado.
+A RLS deve testar explicitamente owner sem atribuição, editor sem atribuição e atribuição revogada. Todos devem ser negados no conteúdo da auditoria. As operações de gestão administrativa ficam limitadas aos metadados estritamente necessários e devem gerar eventos de auditoria quando afectem permissões ou estado.
 
 
 ## 13. Estado, revisão e publicação — autorização por transição
@@ -236,7 +236,7 @@ A autorização deve validar o estado actual, a atribuição activa e a operaç�
 | `in_review -> approved` | Reviewer atribuído | Revisão concluída |
 | `approved -> submitted` | RPC transaccional | Snapshot/hash/número sequencial criados atomicamente |
 | `submitted -> closed` | Actor interno autorizado | Acompanhamento concluído; evento de fecho |
-| `* -> cancelled` | Owner/admin ou reviewer autorizado | Motivo e evento obrigatório; não apagar dados |
+| `* -> cancelled` | Owner ou reviewer autorizado | Motivo e evento obrigatório; não apagar dados |
 
 A publicação externa é independente da submissão: exige permissão específica e aponta para uma submissão imutável. Revogar publicação não reabre nem altera auditoria submetida.
 
@@ -263,7 +263,7 @@ Esta matriz acrescenta o domínio operacional. É uma proposta de autorização 
 | Administração de utilizadores | Gerir utilizadores do estabelecimento | Sem gestão global por defeito | Sem gestão | Sem gestão do workspace cliente | Sem gestão do workspace cliente |
 
 ### Regras obrigatórias
-- Os papéis acima são funções Inspect atribuídas por organização/estabelecimento; não presumir que correspondem a owner/admin/editor/viewer do workspace.
+- Os papéis acima são funções Inspect atribuídas por organização/estabelecimento; não presumir que correspondem a owner/editor/viewer do workspace.
 - Uma pessoa pode acumular funções, mas cada operação deve verificar atribuição activa e âmbito do estabelecimento.
 - Consultor e auditor não recebem acesso operacional por pertencerem à carteira nem por terem acesso a uma auditoria partilhada.
 - Registos submetidos não são alterados directamente; correcções geram evento com valor anterior/novo, actor, instante e motivo.
@@ -277,7 +277,7 @@ Esta matriz acrescenta o domínio operacional. É uma proposta de autorização 
 
 ### 15.1 Papéis e âmbito
 
-- **Gerente:** administra utilizadores, áreas, equipamentos e configuração operacional do estabelecimento; consulta registos e acompanha NC. O primeiro gerente é nomeado por owner/admin Core, apenas quando ainda não existe gerente activo. Depois do bootstrap, o gerente activo pode atribuir e terminar funções `haccp_responsible` e `staff`.
+- **Gerente:** administra utilizadores, áreas, equipamentos e configuração operacional do estabelecimento; consulta registos e acompanha NC. O primeiro gerente é nomeado por owner Core, apenas quando ainda não existe gerente activo. Depois do bootstrap, o gerente activo pode atribuir e terminar funções `haccp_responsible` e `staff`.
 - **Responsável HACCP:** prepara/revê plano e procedimentos, configura controlos, valida registos, gere NC e verifica acções correctivas.
 - **Colaborador:** consulta instruções necessárias, executa tarefas atribuídas, regista medições/higienização/recepção/óleos e reporta desvios.
 - **Consultor:** não é papel geral do restaurante; recebe concessão explícita por estabelecimento/domínio/operação/período.
@@ -285,13 +285,13 @@ Esta matriz acrescenta o domínio operacional. É uma proposta de autorização 
 
 Regras de bootstrap e gestão de memberships:
 - O utilizador alvo tem de pertencer ao mesmo workspace Core Inspect.
-- Owner/admin Core só pode nomear o primeiro gerente, se não existir nenhum gerente activo; não pode nomear outro gerente enquanto existir um activo.
+- Owner Core só pode nomear o primeiro gerente, se não existir nenhum gerente activo; não pode nomear outro gerente enquanto existir um activo.
 - Um gerente activo pode atribuir ou terminar funções `haccp_responsible` e `staff`; não pode criar, substituir ou terminar a sua própria função de gerente.
-- Owner/admin Core pode terminar a função de gerente. Depois de terminada, pode nomear um novo primeiro gerente.
+- Owner Core pode terminar a função de gerente. Depois de terminada, pode nomear um novo primeiro gerente.
 - É proibida a autoatribuição e a autorrevogação de qualquer função.
-- Owner/admin/editor Core sem membership Inspect não obtém acesso operacional por inerência.
+- Owner/editor Core sem membership Inspect não obtém acesso operacional por inerência.
 - A função de autorização Inspect exige também que o utilizador continue a pertencer ao workspace Core associado; a remoção da membership Core retira o acesso operacional.
-- A leitura da lista de memberships fica limitada a owner/admin Core e gerente Inspect activo.
+- A leitura da lista de memberships fica limitada a owner Core e gerente Inspect activo.
 
 ### 15.2 Matriz CRUD mínima
 
@@ -314,7 +314,7 @@ R = leitura; C = criação; U = actualização; D = eliminação. D não é perm
 1. Toda a policy valida `auth.uid()`, organização e estabelecimento através de relações de servidor; nunca confiar em `user_id`, `role` ou tenant enviados no payload.
 2. Gerente/responsável/colaborador só têm acesso enquanto membership activa e dentro da vigência.
 3. Consultor/auditor só têm acesso com grant activo, scope de estabelecimento, domínio, operação e intervalo temporal. Revogação produz efeito na próxima query/RPC.
-4. Owner/admin do workspace Core não recebe acesso automático aos dados operacionais.
+4. Owner do workspace Core não recebe acesso automático aos dados operacionais.
 5. Escrita de registos submetidos, publicação de versão, geração de tarefas e transições NC/acções ocorre por RPC transaccional com validação de estado, actor e motivo.
 6. Storage é privado; autorização de download consulta a autorização do registo pai. Não basta conhecer o caminho do objecto.
 7. Testes pgTAP obrigatórios: utilizador sem membership; membership expirada/revogada; utilizador de outro estabelecimento; consultor sem grant; grant fora do período; auditor de outra auditoria; owner Core sem função Inspect; colaborador a tentar editar parâmetro ou registo submetido.
@@ -323,7 +323,7 @@ R = leitura; C = criação; U = actualização; D = eliminação. D não é perm
 
 ## 16. Estado da implementação da carteira — 28/11/2026
 
-A matriz acima descreve o alvo de autorização do Inspect completo. A única parte já implementada é a carteira: `inspect_organisations`, `inspect_parties`, `inspect_clients`, `inspect_establishments` e `inspect_client_establishments`. A migração `20261128193443_fkt_inspect_portfolio_permissions` concede SELECT/INSERT/UPDATE mínimos a `authenticated` conforme policies e grants por coluna; `anon`/`PUBLIC` não têm acesso e não há DELETE. `inspect_parties` permanece read-only. A gestão de organização é owner para criação e owner/admin para renomear; a carteira permite escrita a owner/admin/editor nas restantes tabelas, limitada aos campos concedidos.
+A matriz acima descreve o alvo de autorização do Inspect completo. A única parte já implementada é a carteira: `inspect_organisations`, `inspect_parties`, `inspect_clients`, `inspect_establishments` e `inspect_client_establishments`. A migração `20261128193443_fkt_inspect_portfolio_permissions` concede SELECT/INSERT/UPDATE mínimos a `authenticated` conforme policies e grants por coluna; `anon`/`PUBLIC` não têm acesso e não há DELETE. `inspect_parties` permanece read-only. A gestão de organização é owner para criação e owner para renomear; a carteira permite escrita a owner/editor nas restantes tabelas, limitada aos campos concedidos.
 
 A migração local `20261128220000_fkt_inspect_establishment_structure.sql` define memberships, áreas e equipamentos, com RLS e funções de autorização Inspect. A política de bootstrap/gestão descrita na secção 15.1 está implementada na branch de revisão e é coberta por testes comportamentais pgTAP. A migração continua sem aplicação remota; a aprovação depende da CI completa e da revisão das restantes dependências de segurança. As permissões de consultor/auditor, registos HACCP e Storage continuam por implementar. Não reutilizar `workspace_can_write` isoladamente para autorizar conteúdo operacional.
 
@@ -342,7 +342,7 @@ A migração local `20261128220000_fkt_inspect_establishment_structure.sql` defi
 | Estabelecimento `inactive` | Consulta histórico desse estabelecimento | Sem acesso operacional | Bloqueada nesse estabelecimento |
 | Estabelecimento `archived` | Consulta histórico desse estabelecimento, em modo de leitura | Sem acesso operacional | Bloqueada nesse estabelecimento |
 
-A gestão histórica significa os papéis Inspect activos `manager` e `haccp_responsible`, desde que o actor continue a pertencer ao workspace Core ligado à organização. Não concede acesso automático ao owner/admin Core sem membership Inspect. A suspensão/arquivamento não apaga memberships, tarefas, registos, eventos ou evidências.
+A gestão histórica significa os papéis Inspect activos `manager` e `haccp_responsible`, desde que o actor continue a pertencer ao workspace Core ligado à organização. Não concede acesso automático ao owner Core sem membership Inspect. A suspensão/arquivamento não apaga memberships, tarefas, registos, eventos ou evidências.
 
 ### 14.2 Separação obrigatória de helpers
 
@@ -354,7 +354,7 @@ A implementação deve separar claramente:
 - **Consulta de histórico pela gestão:** actor autenticado, membership Core activa, membership Inspect temporal activa com papel `manager` ou `haccp_responsible`, sem exigir que a organização/estabelecimento estejam activos. Usada apenas em SELECT histórico.
 - **Acesso staff:** exige estado activo da organização e estabelecimento, função Inspect activa e atribuição activa quando o recurso a exige. Nunca herda a excepção de consulta histórica da gestão.
 - **Gestão administrativa de metadados:** operações de gestão de organização/carteira são distintas do acesso operacional e devem seguir as permissões Core já definidas; não usar esta excepção para reactivar uma organização/estabelecimento.
-- **Offboarding:** revogar/terminar uma função Inspect continua permitido durante suspensão, inactivação ou arquivo, por manager activo ou owner/admin Core conforme a hierarquia existente. Conceder novas funções operacionais fica bloqueado enquanto a organização ou estabelecimento não estiver activo.
+- **Offboarding:** revogar/terminar uma função Inspect continua permitido durante suspensão, inactivação ou arquivo, por manager activo ou owner Core conforme a hierarquia existente. Conceder novas funções operacionais fica bloqueado enquanto a organização ou estabelecimento não estiver activo.
 
 ### 14.3 Aplicação por domínio
 
@@ -362,7 +362,7 @@ A implementação deve separar claramente:
 - Monitorização: gestão consulta controlos, atribuições, tarefas, registos e eventos; staff não consulta nem submete registos quando a organização/estabelecimento deixa de estar activo.
 - Higienização: gestão consulta planos, atribuições, tarefas, registos e eventos; staff não consulta nem executa tarefas quando a organização/estabelecimento deixa de estar activo.
 - Atribuições históricas não restauram acesso de um colaborador cuja função Inspect terminou. A consulta de atribuições pela própria pessoa também exige função activa; a gestão pode consultar o histórico.
-- A gestão Inspect mantém consulta histórica das memberships do estabelecimento durante suspensão/inactivação; manager pode revogar funções inferiores durante esse período, mas não conceder novas funções operacionais. Owner/admin Core mantém a gestão da função manager conforme a hierarquia existente.
+- A gestão Inspect mantém consulta histórica das memberships do estabelecimento durante suspensão/inactivação; manager pode revogar funções inferiores durante esse período, mas não conceder novas funções operacionais. Owner Core mantém a gestão da função manager conforme a hierarquia existente.
 - RPCs de geração, submissão, correcção, aprovação e publicação devem validar estado activo no servidor, independentemente da RLS ou da visibilidade da interface.
 
 ### 14.4 Testes pgTAP obrigatórios
@@ -400,20 +400,20 @@ O contrato detalhado está em `fkt-inspect-audit-template-contract.md`. Esta mat
 
 ### Condições comuns e limites
 
-- A autorização de escrita do catálogo valida `auth.uid()`, membership Core efectiva, papel Core `owner/admin` e organização `active`. Não exige membership Inspect por estabelecimento: os templates são organizacionais e o esquema actual só modela memberships Inspect por estabelecimento. A execução operacional de auditorias exige, separadamente, função Inspect e atribuição à auditoria.
-- Não inferir capacidade de gerir modelos de `editor`, `manager` ou `haccp_responsible`. A decisão aprovada reserva-a a Core `owner/admin`, validada pelo helper Core e pelo estado da organização.
+- A autorização de escrita do catálogo valida `auth.uid()`, membership Core efectiva, papel Core `owner` e organização `active`. Não exige membership Inspect por estabelecimento: os templates são organizacionais e o esquema actual só modela memberships Inspect por estabelecimento. A execução operacional de auditorias exige, separadamente, função Inspect e atribuição à auditoria.
+- Não inferir capacidade de gerir modelos de `editor`, `manager` ou `haccp_responsible`. A decisão aprovada reserva-a a Core `owner`, validada pelo helper Core e pelo estado da organização.
 - A leitura histórica, se aprovada para determinados papéis Inspect, é separada da escrita e não permite criar/alterar modelos quando a organização está `suspended` ou `archived`.
 - Versões `in_review`, `published` ou `retired` não permitem edição directa de conteúdo. A devolução a `draft`, publicação e retirada são transições transaccionais com actor derivado de `auth.uid()`, motivo quando aplicável e evento append-only.
 - As quatro tabelas têm RLS activa, grants mínimos a `authenticated`, sem privilégios `anon`/`PUBLIC` e sem DELETE. As FKs compostas têm de impedir referências cruzadas entre organização, template e versão.
 - O acesso externo por auditoria não concede acesso a templates ou versões.
-- Testes pgTAP devem cobrir papéis Core sem capacidade Inspect, membership Core ausente, organização suspensa/arquivada; testar expressamente que owner/admin sem membership Inspect por estabelecimento conseguem gerir templates, versão fora de draft, tentativas de alteração de colunas protegidas e acesso externo directo.
+- Testes pgTAP devem cobrir papéis Core sem capacidade Inspect, membership Core ausente, organização suspensa/arquivada; testar expressamente que owner sem membership Inspect por estabelecimento conseguem gerir templates, versão fora de draft, tentativas de alteração de colunas protegidas e acesso externo directo.
 
 **Gate:** não criar nem aplicar migração até estar aprovada a matriz de papéis/capacidades para gerir modelos e os testes locais cobrirem as regras acima.
 
 
 ## 18. Papéis aprovados para gestão de modelos de auditoria — 01/12/2026
 
-Decisão do responsável pelo produto: apenas Core `owner/admin` podem gerir templates e versões. Core `editor` executa auditorias atribuídas, sem gerir modelos. Core `viewer` tem apenas leitura dentro do âmbito autorizado.
+Decisão do responsável pelo produto: apenas Core `owner` podem gerir templates e versões. Core `editor` executa auditorias atribuídas, sem gerir modelos. Core `viewer` tem apenas leitura dentro do âmbito autorizado.
 
 | Operação | Core owner | Core admin | Core editor | Core viewer |
 |---|---:|---:|---:|---:|
@@ -427,13 +427,13 @@ Decisão do responsável pelo produto: apenas Core `owner/admin` podem gerir tem
 | Ler conteúdo operacional privado | Só com âmbito/atribuição autorizada | Só com âmbito/atribuição autorizada | Só com âmbito/atribuição autorizada | Só leitura no âmbito autorizado |
 | INSERT/UPDATE/DELETE de conteúdo operacional | Conforme atribuição e operação | Conforme atribuição e operação | Conforme atribuição e operação | Nunca |
 
-Condições cumulativas para gestão editorial: `auth.uid()`, membership Core efectiva no workspace da organização, papel Core em `owner/admin` e organização Inspect `active`. Não exigir membership Inspect por estabelecimento para gerir o catálogo organizacional. As decisões de papel e estado são calculadas no servidor/BD; não aceitar claims/payload do cliente como autoridade.
+Condições cumulativas para gestão editorial: `auth.uid()`, membership Core efectiva no workspace da organização, papel Core em `owner` e organização Inspect `active`. Não exigir membership Inspect por estabelecimento para gerir o catálogo organizacional. As decisões de papel e estado são calculadas no servidor/BD; não aceitar claims/payload do cliente como autoridade.
 
-A atribuição de auditoria nunca concede gestão do catálogo. Mesmo owner/admin não recebem acesso automático às notas, medições ou evidências privadas de uma auditoria concreta: o conteúdo operacional continua sujeito a atribuição explícita. Viewer não executa auditorias nem chama RPCs de escrita.
+A atribuição de auditoria nunca concede gestão do catálogo. Mesmo owner não recebem acesso automático às notas, medições ou evidências privadas de uma auditoria concreta: o conteúdo operacional continua sujeito a atribuição explícita. Viewer não executa auditorias nem chama RPCs de escrita.
 
 As transições editoriais são transaccionais e auditadas. Não há UPDATE directo de estado, metadados de publicação/hash, nem DELETE. O conteúdo só é editável em `draft`; publicação congela a versão e exige snapshot/hash, actor/data e evento append-only. A organização suspensa/arquivada bloqueia todas as escritas editoriais.
 
-Testes pgTAP devem provar owner/admin autorizados, editor/viewer recusados em gestão de modelos, editor limitado à auditoria atribuída, viewer read-only, owner/admin sem atribuição sem acesso a conteúdo privado e bloqueio por membership/organização inactiva.
+Testes pgTAP devem provar owner autorizados, editor/viewer recusados em gestão de modelos, editor limitado à auditoria atribuída, viewer read-only, owner sem atribuição sem acesso a conteúdo privado e bloqueio por membership/organização inactiva.
 
 
 
@@ -443,23 +443,23 @@ As PRs #358–#361 acrescentam as seguintes regras executáveis:
 
 | Recurso | SELECT | Escrita |
 |---|---|---|
-| `inspect_audits` | Owner/admin para metadados históricos; utilizador interno com atribuição activa | RPCs/fluxos controlados; sem alteração directa de estado ou tenant |
-| `inspect_audit_assignments` | Owner/admin e destinatário da atribuição | Apenas RPCs de atribuir/revogar |
-| `inspect_audit_assignment_events` | Owner/admin e destinatário | Append-only; sem UPDATE/DELETE |
-| `inspect_audit_evidence` | Owner/admin para metadados; utilizador com atribuição activa | Registo via RPC após preflight |
+| `inspect_audits` | Owner para metadados históricos; utilizador interno com atribuição activa | RPCs/fluxos controlados; sem alteração directa de estado ou tenant |
+| `inspect_audit_assignments` | Owner e destinatário da atribuição | Apenas RPCs de atribuir/revogar |
+| `inspect_audit_assignment_events` | Owner e destinatário | Append-only; sem UPDATE/DELETE |
+| `inspect_audit_evidence` | Owner para metadados; utilizador com atribuição activa | Registo via RPC após preflight |
 | `storage.objects` no bucket Inspect | Objecto ligado a evidência operacional autorizada ou a auditoria com atribuição activa | Sem INSERT directo autenticado; upload via Edge Function |
-| `inspect_access_invitations` | Owner/admin; SELECT por colunas, excluindo `token_hash` | RPCs de criação/reenvio/revogação |
-| `inspect_access_grants` | Owner/admin | RPCs de aceitação/revogação |
-| `inspect_access_grant_permissions` | Owner/admin | RPC de alteração com motivo |
-| `inspect_access_events` | Owner/admin | Append-only; sem UPDATE/DELETE |
+| `inspect_access_invitations` | Owner; SELECT por colunas, excluindo `token_hash` | RPCs de criação/reenvio/revogação |
+| `inspect_access_grants` | Owner | RPCs de aceitação/revogação |
+| `inspect_access_grant_permissions` | Owner | RPC de alteração com motivo |
+| `inspect_access_events` | Owner | Append-only; sem UPDATE/DELETE |
 
 ### 19.1. Regras críticas
 
 - Não atribuir auditorias a utilizadores fora do workspace da organização.
-- Core viewer só pode receber `observer`; auditor/reviewer exige owner/admin/editor.
+- Core viewer só pode receber `observer`; auditor/reviewer exige owner/editor.
 - Reavaliar o papel Core actual em cada pedido.
 - Revogação corta imediatamente o acesso operacional; gestores conservam histórico e podem fazer offboarding durante suspensão.
-- Evidência binária exige atribuição activa, mesmo quando owner/admin consegue consultar metadados.
+- Evidência binária exige atribuição activa, mesmo quando owner consegue consultar metadados.
 - Convites externos não criam membership em `workspace_members`.
 - Aceitação exige email confirmado e correspondência exacta; token de uso único, hash-only em repouso e TTL máximo de 7 dias.
 - Grants externos não dão SELECT directo às tabelas internas.

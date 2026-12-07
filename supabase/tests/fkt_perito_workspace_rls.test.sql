@@ -75,7 +75,7 @@ INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_
 VALUES
  ('a6400000-0000-4000-8000-000000000001','authenticated','authenticated','perito-owner-a@example.test','{}'::jsonb,now(),now()),
  ('a6400000-0000-4000-8000-000000000002','authenticated','authenticated','perito-owner-b@example.test','{}'::jsonb,now(),now()),
- ('a6400000-0000-4000-8000-000000000003','authenticated','authenticated','perito-admin-a@example.test','{}'::jsonb,now(),now()),
+ ('a6400000-0000-4000-8000-000000000003','authenticated','authenticated','perito-viewer-extra-a@example.test','{}'::jsonb,now(),now()),
  ('a6400000-0000-4000-8000-000000000004','authenticated','authenticated','perito-editor-a@example.test','{}'::jsonb,now(),now()),
  ('a6400000-0000-4000-8000-000000000005','authenticated','authenticated','perito-viewer-a@example.test','{}'::jsonb,now(),now());
 
@@ -86,7 +86,7 @@ VALUES
 
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES
- ('b6400000-0000-4000-8000-000000000001','a6400000-0000-4000-8000-000000000003','admin'),
+ ('b6400000-0000-4000-8000-000000000001','a6400000-0000-4000-8000-000000000003','viewer'),
  ('b6400000-0000-4000-8000-000000000001','a6400000-0000-4000-8000-000000000004','editor'),
  ('b6400000-0000-4000-8000-000000000001','a6400000-0000-4000-8000-000000000005','viewer');
 
@@ -107,7 +107,7 @@ SELECT is((SELECT count(*)::integer FROM public.perito_cases WHERE reference='A-
 
 SELECT set_config('request.jwt.claim.sub','a6400000-0000-4000-8000-000000000003',true);
 SELECT is((SELECT count(*)::integer FROM public.perito_cases WHERE reference='A-001'),1,
- 'Workspace admin reads case');
+ 'Additional workspace viewer reads case');
 
 SELECT set_config('request.jwt.claim.sub','a6400000-0000-4000-8000-000000000004',true);
 SELECT is((SELECT count(*)::integer FROM public.perito_cases WHERE reference='A-001'),1,
@@ -132,7 +132,7 @@ SELECT set_config('request.jwt.claim.sub','a6400000-0000-4000-8000-000000000003'
 SELECT throws_ok(
  $test$INSERT INTO public.perito_cases (workspace_id,reference,title)
  VALUES ('b6400000-0000-4000-8000-000000000001','ADM-001','Tentativa admin')$test$,
- '42501', NULL, 'Admin cannot bypass the closed write path'
+ '42501', NULL, 'Viewer cannot bypass the closed write path'
 );
 
 SELECT set_config('request.jwt.claim.sub','a6400000-0000-4000-8000-000000000004',true);

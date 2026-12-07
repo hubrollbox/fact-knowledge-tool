@@ -19,7 +19,7 @@ VALUES
 
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES
- ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000002','admin'),
+ ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000002','editor'),
  ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000003','editor'),
  ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000004','viewer');
 
@@ -28,7 +28,7 @@ VALUES
  ('c7100000-0000-4000-8000-000000000001','b7100000-0000-4000-8000-000000000001','Obra privada A'),
  ('c7100000-0000-4000-8000-000000000002','b7100000-0000-4000-8000-000000000002','Obra privada B');
 
-SELECT plan(9);
+SELECT plan(12);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000001',true);
@@ -36,6 +36,28 @@ SELECT lives_ok(
  $test$INSERT INTO public.obras (id,workspace_id,nome)
  VALUES ('c7100000-0000-4000-8000-000000000011','b7100000-0000-4000-8000-000000000001','Obra criada pelo owner')$test$,
  'Owner pode criar obras no seu workspace'
+);
+
+SELECT throws_ok(
+ $test$INSERT INTO public.workspace_members (workspace_id,user_id,role)
+ VALUES ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000005','admin')$test$,
+ '23514', NULL,
+ 'Owner não pode criar memberships com o papel legado admin'
+);
+
+SELECT throws_ok(
+ $test$INSERT INTO public.workspace_members (workspace_id,user_id,role)
+ VALUES ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000005','owner')$test$,
+ 'P0001', 'O papel Owner pertence exclusivamente ao titular do workspace',
+ 'Owner não pode atribuir a titularidade do workspace a outro utilizador'
+);
+
+SELECT throws_ok(
+ $test$DELETE FROM public.workspace_members
+ WHERE workspace_id='b7100000-0000-4000-8000-000000000001'
+   AND user_id='a7100000-0000-4000-8000-000000000001'$test$,
+ 'P0001', 'A membership Owner só pode terminar com a transferência ou eliminação do workspace',
+ 'Owner não pode apagar a sua própria membership estrutural'
 );
 
 SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000002',true);

@@ -30,7 +30,7 @@ VALUES
 
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES
- ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000002','admin'),
+ ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000002','editor'),
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000003','editor'),
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000004','viewer');
 
@@ -342,21 +342,21 @@ SELECT is(
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
  $q$INSERT INTO public.inspect_audits(
       inspect_organisation_id,establishment_id,operator_identity_pending_reason,
       template_version_id,title
     ) VALUES (
       current_setting('test.audit_org_a')::uuid,'c5600000-0000-4000-8000-000000000001',
-      'Operador pendente',current_setting('test.audit_version')::uuid,'Auditoria criada por admin'
+      'Operador pendente',current_setting('test.audit_version')::uuid,'Auditoria criada pelo Owner'
     )$q$,
- 'Admin também pode criar metadados de auditoria'
+ 'Owner também pode criar metadados de auditoria'
 );
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audits
   WHERE inspect_organisation_id=current_setting('test.audit_org_a')::uuid),
- 4,'Owner/admin consultam metadados das auditorias da sua organização'
+ 4,'Owner consulta metadados das auditorias da sua organização'
 );
 SELECT throws_ok(
  $q$UPDATE public.inspect_audits SET status='in_progress'
@@ -366,7 +366,7 @@ SELECT throws_ok(
 SELECT lives_ok(
  $q$UPDATE public.inspect_audits SET title='Auditoria A1 revista'
     WHERE id=current_setting('test.audit_a')::uuid$q$,
- 'Owner/admin podem corrigir metadados enquanto draft'
+ 'Owner pode corrigir metadados enquanto draft'
 );
 SELECT throws_ok(
  $q$DELETE FROM public.inspect_audits WHERE id=current_setting('test.audit_a')::uuid$q$,
@@ -506,7 +506,7 @@ SELECT ok(
 );
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audits
-  WHERE title='Auditoria criada por admin'),
+  WHERE title='Auditoria criada pelo Owner'),
  0,'Editor não consulta outra auditoria sem atribuição'
 );
 SELECT is(
@@ -1415,7 +1415,7 @@ SELECT throws_ok(
 );
 RESET ROLE;
 
--- Owner/admin retain metadata and state visibility, but not snapshot contents
+-- Workspace Owner retains management metadata visibility, but not snapshot contents
 -- unless they hold an active audit assignment.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
@@ -1450,12 +1450,11 @@ SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000002'
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audit_submissions
   WHERE audit_id=current_setting('test.audit_a')::uuid),
- 0,'Admin sem atribuição não lê o snapshot integral'
+ 0,'Editor sem atribuição não lê o snapshot integral'
 );
-SELECT is(
- (SELECT count(*)::integer
-  FROM public.inspect_get_audit_submission_metadata(current_setting('test.audit_a')::uuid)),
- 1,'Admin sem atribuição consulta apenas os metadados da submissão'
+SELECT throws_ok(
+ $q$SELECT * FROM public.inspect_get_audit_submission_metadata(current_setting('test.audit_a')::uuid)$q$,
+ '42501','Sem permissão para consultar os metadados desta submissão','Editor sem atribuição não consulta metadados reservados à gestão'
 );
 RESET ROLE;
 

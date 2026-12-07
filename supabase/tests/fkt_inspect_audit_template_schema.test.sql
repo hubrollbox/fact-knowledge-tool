@@ -25,7 +25,7 @@ VALUES
 
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES
- ('b9100000-0000-4000-8000-000000000001','a9100000-0000-4000-8000-000000000002','admin'),
+ ('b9100000-0000-4000-8000-000000000001','a9100000-0000-4000-8000-000000000002','editor'),
  ('b9100000-0000-4000-8000-000000000001','a9100000-0000-4000-8000-000000000003','editor'),
  ('b9100000-0000-4000-8000-000000000001','a9100000-0000-4000-8000-000000000004','viewer');
 
@@ -146,11 +146,11 @@ SELECT set_config('test.audit_template_a',
  (SELECT id::text FROM public.inspect_audit_templates WHERE code='HIGIENE-01'),true);
 
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','a9100000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claim.sub','a9100000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
  $q$INSERT INTO public.inspect_audit_templates(inspect_organisation_id,code,name)
     VALUES (current_setting('test.audit_template_org_a')::uuid,'ADMIN-01','Modelo do administrador')$q$,
- 'Core admin também cria templates'
+ 'Core Owner também cria templates'
 );
 RESET ROLE;
 
@@ -281,12 +281,12 @@ SELECT is((SELECT count(*)::integer FROM changed),0,'Critérios não são editá
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','a9100000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claim.sub','a9100000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
  $q$SELECT public.inspect_return_audit_template_version(
       current_setting('test.audit_version_a')::uuid,'Corrigir descrição do critério'
     )$q$,
- 'Admin devolve versão com motivo obrigatório'
+ 'Owner devolve versão com motivo obrigatório'
 );
 RESET ROLE;
 
@@ -304,16 +304,16 @@ SELECT lives_ok(
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','a9100000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claim.sub','a9100000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
  $q$SELECT public.inspect_publish_audit_template_version(current_setting('test.audit_version_a')::uuid)$q$,
- 'Admin publica versão em transacção'
+ 'Owner publica versão em transacção'
 );
 RESET ROLE;
 
 SELECT ok(
  (SELECT status='published' AND length(content_hash)=64 AND snapshot<>'{}'::jsonb
-         AND published_by='a9100000-0000-4000-8000-000000000002'::uuid
+         AND published_by='a9100000-0000-4000-8000-000000000001'::uuid
   FROM public.inspect_audit_template_versions
   WHERE id=current_setting('test.audit_version_a')::uuid),
  'Publicação guarda snapshot, hash SHA-256 e actor'
@@ -329,10 +329,10 @@ SELECT is((SELECT count(*)::integer FROM changed),0,'Critérios publicados são 
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','a9100000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claim.sub','a9100000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
  $q$SELECT public.inspect_retire_audit_template_version(current_setting('test.audit_version_a')::uuid)$q$,
- 'Admin retira versão publicada sem a apagar'
+ 'Owner retira versão publicada sem a apagar'
 );
 RESET ROLE;
 

@@ -166,7 +166,7 @@ Um módulo só passa a «pronto para piloto» quando todos os pontos aplicáveis
 
 1. Fluxos principais completos em browser e mobile.
 2. Testes automatizados de domínio e permissões aprovados.
-3. Sessões autenticadas reais para owner/admin/editor/viewer e utilizador sem acesso, conforme o módulo.
+3. Sessões autenticadas reais para owner/editor/viewer e utilizador sem acesso, conforme o módulo.
 4. Isolamento entre dois workspaces e entre clientes/estabelecimentos quando aplicável.
 5. Storage privado testado por autorização do objecto, não apenas por caminho.
 6. Erros, estados vazios e falhas de rede apresentados sem sucesso falso.

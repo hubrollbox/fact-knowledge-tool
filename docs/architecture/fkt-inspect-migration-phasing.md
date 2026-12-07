@@ -84,7 +84,7 @@ Políticas previstas:
 - `REVOKE ALL` de `PUBLIC` e `anon`; GRANT apenas SELECT/INSERT/UPDATE a `authenticated`.
 - RLS activada em todas as tabelas.
 
-Nota de autorização: nesta fase de carteira, o Core owner/admin/editor é a fronteira de gestão do workspace. Os papéis operacionais Inspect do restaurante (gerente, responsável HACCP, colaborador) pertencem a uma fase posterior e não são substituídos por `workspace_members`.
+Nota de autorização: nesta fase de carteira, o Core Owner/Editor é a fronteira de gestão do workspace. Os papéis operacionais Inspect do restaurante (gerente, responsável HACCP, colaborador) pertencem a uma fase posterior e não são substituídos por `workspace_members`.
 
 ## 3. Estado da implementação por fases
 
@@ -145,7 +145,7 @@ A prioridade após a Fase 4 é implementar e testar a interface HACCP sobre o mo
 - Migração remota: `20261128193443_fkt_inspect_portfolio_permissions`.
 - PR: #189, integrada em `main`.
 - Issue de execução: #182, fechada.
-- `inspect_organisations`: SELECT para membros; INSERT apenas owner; UPDATE owner/admin apenas `display_name`.
+- `inspect_organisations`: SELECT para membros; INSERT apenas owner; UPDATE owner apenas `display_name`.
 - `inspect_clients`, `inspect_establishments` e `inspect_client_establishments`: SELECT para membros; INSERT/UPDATE conforme `workspace_can_write`, limitado por GRANT de coluna.
 - `inspect_parties`: SELECT apenas nesta primeira entrega.
 - Sem DELETE, sem acesso `anon`/`PUBLIC`.
