@@ -283,6 +283,16 @@ Deno.serve(async (req: Request) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
+    const { data: globalAdmin, error: globalAdminError } = await admin
+      .from("fkt_global_admins")
+      .select("user_id")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (globalAdminError) throw globalAdminError;
+    if (globalAdmin) {
+      return response({ error: "O Administrador Global não tem acesso operacional aos workspaces." }, 403);
+    }
+
     const { data: action, error: actionError } = await admin
       .from("obras_acoes")
       .select("id, workspace_id, obra_id")
