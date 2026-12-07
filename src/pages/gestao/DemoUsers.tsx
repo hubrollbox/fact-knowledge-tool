@@ -105,8 +105,8 @@ export default function DemoUsers() {
         <PageHeader
           title="Utilizadores de demonstração"
           description="Provisionamento controlado de contas de teste para validar os papéis e permissões do FKT."
-          breadcrumbs={[{ label: "Gestão", href: "/gestao" }, { label: "Utilizadores demo" }]}
-          backTo="/gestao"
+          breadcrumbs={[{ label: "Administração Global", href: "/admin" }, { label: "Utilizadores demo" }]}
+          backTo="/admin"
         />
         <Card>
           <CardHeader>
