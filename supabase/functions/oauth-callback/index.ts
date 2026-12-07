@@ -15,10 +15,6 @@ const PROVIDER_TOKEN_URLS: Record<string, string> = {
 const GOOGLE_JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
 const MICROSOFT_JWKS = createRemoteJWKSet(new URL("https://login.microsoftonline.com/common/discovery/v2.0/keys"));
 
-let returnOrigin: string | null = null;
-
-const redirectError = (reason: string) =>
-  Response.redirect(`${returnOrigin || APP_URL}/gestao/perfil?oauth=error&message=${encodeURIComponent(reason)}`, 302);
 
 const decodeUnverifiedPayload = (token: string): Record<string, unknown> | null => {
   try {
@@ -34,6 +30,10 @@ const decodeUnverifiedPayload = (token: string): Record<string, unknown> | null 
 };
 
 Deno.serve(async (req) => {
+  let returnOrigin: string | null = null;
+  const redirectError = (reason: string) =>
+    Response.redirect(`${returnOrigin || APP_URL}/gestao/perfil?oauth=error&message=${encodeURIComponent(reason)}`, 302);
+
   try {
     const url = new URL(req.url);
     const code = url.searchParams.get("code");
@@ -212,7 +212,7 @@ Deno.serve(async (req) => {
       return redirectError("service_status_failed");
     }
 
-    return Response.redirect(`${APP_URL}/gestao/perfil?oauth=success&service=${encodeURIComponent(service)}`, 302);
+    return Response.redirect(`${returnOrigin || APP_URL}/gestao/perfil?oauth=success&service=${encodeURIComponent(service)}`, 302);
   } catch (error) {
     console.error("oauth_callback_unhandled_error");
     return redirectError("internal_error");
