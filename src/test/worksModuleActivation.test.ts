@@ -22,6 +22,7 @@ describe('Works server-side activation (isolated PostgreSQL, no production fixtu
     await db.exec(sqlFile('supabase/fixtures/works_module_activation.sql'));
     await db.exec(sqlFile('supabase/migrations/20261206131021_052d6458-6cd1-4fec-b5a4-5d7c2b472711.sql'));
     await db.exec(sqlFile('supabase/migrations/20261206140000_fix_workspace_module_selection_without_update_privilege.sql'));
+    await db.exec(sqlFile('supabase/migrations/20261207140000_unify_global_module_activation.sql'));
     await db.exec(`CREATE POLICY workspace_modules_insert_owner ON public.workspace_modules
       FOR INSERT TO authenticated WITH CHECK (
         private.workspace_can_write(workspace_id)
@@ -82,23 +83,25 @@ describe('Works server-side activation (isolated PostgreSQL, no production fixtu
     const result = await db.query("SELECT is_active FROM public.workspace_modules WHERE workspace_id = $1 AND module_slug = 'core'", [workspace]);
     expect(result.rows).toEqual([{ is_active: true }]);
   });
-  for (const note of [null, '', '   ']) {
-    it(`Global Admin cannot activate Works without a reason (${JSON.stringify(note)})`, async () => {
+  for (const moduleSlug of ['obras', 'inspect', 'perito', 'juridico', 'canil']) {
+    it(`Global Admin activates ${moduleSlug} without a mandatory note, using the same audited flow`, async () => {
       await signIn(users.globalAdmin);
-      await expect(db.query('SELECT private.fkt_global_admin_activate_module($1, $2, $3)', [workspace, 'obras', note]))
-        .rejects.toMatchObject({ code: '22023' });
+      await db.query('SELECT private.fkt_global_admin_activate_module($1, $2, $3)', [workspace, moduleSlug, null]);
+      await db.exec('RESET ROLE');
+      const audit = await db.query('SELECT actor_user_id, note, module_slug, action, created_at IS NOT NULL AS dated FROM public.fkt_global_admin_module_audit');
+      expect(audit.rows).toEqual([{ actor_user_id: userId(users.globalAdmin), note: null, module_slug: moduleSlug, action: 'activated', dated: true }]);
+      const modules = await db.query('SELECT is_active, activated_by FROM public.workspace_modules WHERE workspace_id = $1 AND module_slug = $2', [workspace, moduleSlug]);
+      expect(modules.rows).toEqual([{ is_active: true, activated_by: userId(users.globalAdmin) }]);
+      const onboarding = await db.query('SELECT module_slug, status FROM public.workspace_module_onboarding WHERE workspace_id = $1', [workspace]);
+      expect(onboarding.rows).toEqual([{ module_slug: moduleSlug, status: 'in_progress' }]);
     });
   }
-  it('Global Admin activation records actor, reason, date and onboarding', async () => {
+  it('Global Admin activation stores an optional note when supplied', async () => {
     await signIn(users.globalAdmin);
     await db.query('SELECT private.fkt_global_admin_activate_module($1, $2, $3)', [workspace, 'obras', ' Piloto autorizado ']);
     await db.exec('RESET ROLE');
-    const audit = await db.query('SELECT actor_user_id, note, module_slug, action, created_at IS NOT NULL AS dated FROM public.fkt_global_admin_module_audit');
-    expect(audit.rows).toEqual([{ actor_user_id: userId(users.globalAdmin), note: 'Piloto autorizado', module_slug: 'obras', action: 'activated', dated: true }]);
-    const modules = await db.query("SELECT is_active, activated_by FROM public.workspace_modules WHERE workspace_id = $1 AND module_slug = 'obras'", [workspace]);
-    expect(modules.rows).toEqual([{ is_active: true, activated_by: userId(users.globalAdmin) }]);
-    const onboarding = await db.query('SELECT module_slug, status FROM public.workspace_module_onboarding WHERE workspace_id = $1', [workspace]);
-    expect(onboarding.rows).toEqual([{ module_slug: 'obras', status: 'in_progress' }]);
+    const audit = await db.query('SELECT note FROM public.fkt_global_admin_module_audit');
+    expect(audit.rows).toEqual([{ note: 'Piloto autorizado' }]);
   });
   it('owners cannot reactivate Works by direct update', async () => {
     await signIn(users.owner);

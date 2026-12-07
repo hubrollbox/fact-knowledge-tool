@@ -24,7 +24,7 @@ VALUES
  ('d6300000-0000-4000-8000-000000000002','d6200000-0000-4000-8000-000000000002',
   'core','technical','Pedido B resolvido','Descrição B','resolved');
 
-SELECT plan(9);
+SELECT plan(11);
 
 -- The requester reply must reopen the resolved ticket and create the matching audit event.
 SET LOCAL ROLE authenticated;
@@ -108,6 +108,36 @@ SELECT throws_ok(
  '42501',NULL,
  'O upload para um identificador de pedido inexistente é bloqueado'
 );
+
+-- A removed Global Admin must lose fresh Storage reads immediately.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','d6200000-0000-4000-8000-000000000003',true);
+SELECT set_config('request.jwt.claims','{"sub":"d6200000-0000-4000-8000-000000000003","role":"authenticated"}',true);
+SELECT is(
+ (SELECT count(*)::integer FROM storage.objects
+  WHERE bucket_id='fkt-support-attachments'
+    AND name='d6200000-0000-4000-8000-000000000001/d6300000-0000-4000-8000-000000000001/valid.pdf'),
+ 1,
+ 'O Administrador Global actual consegue ler anexos de suporte'
+);
+RESET ROLE;
+-- Simulate the documented DBA break-glass replacement of the singleton identity.
+ALTER TABLE public.fkt_global_admins DISABLE TRIGGER protect_fkt_global_admin_singleton;
+UPDATE public.fkt_global_admins
+SET user_id='d6200000-0000-4000-8000-000000000002'
+WHERE user_id='d6200000-0000-4000-8000-000000000003';
+ALTER TABLE public.fkt_global_admins ENABLE TRIGGER protect_fkt_global_admin_singleton;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','d6200000-0000-4000-8000-000000000003',true);
+SELECT set_config('request.jwt.claims','{"sub":"d6200000-0000-4000-8000-000000000003","role":"authenticated"}',true);
+SELECT is(
+ (SELECT count(*)::integer FROM storage.objects
+  WHERE bucket_id='fkt-support-attachments'
+    AND name='d6200000-0000-4000-8000-000000000001/d6300000-0000-4000-8000-000000000001/valid.pdf'),
+ 0,
+ 'Depois da substituição da identidade, o antigo Administrador Global perde novas leituras Storage'
+);
+RESET ROLE;
 
 SELECT * FROM finish();
 ROLLBACK;

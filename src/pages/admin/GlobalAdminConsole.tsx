@@ -305,8 +305,8 @@ export default function GlobalAdminConsole() {
                 </select>
               </div>
               <div className="space-y-1">
-                <label htmlFor="admin-module-note" className="text-sm font-medium">{adminModule === 'obras' ? 'Motivo obrigatório para Works' : 'Motivo (opcional)'}</label>
-                <Input id="admin-module-note" maxLength={500} value={activationNote} onChange={e => setActivationNote(e.target.value)} placeholder="Demonstração, piloto ou teste" required={adminModule === 'obras'} />
+                <label htmlFor="admin-module-note" className="text-sm font-medium">Nota de activação (opcional)</label>
+                <Input id="admin-module-note" maxLength={500} value={activationNote} onChange={e => setActivationNote(e.target.value)} placeholder="Demonstração, piloto ou teste" />
               </div>
             </div>
             {moduleWorkspaces.isLoading ? <p className="text-sm text-muted-foreground">A carregar workspaces…</p> : moduleWorkspaces.error ? <p className="text-sm text-destructive">Não foi possível carregar os workspaces.</p> : (moduleWorkspaces.data ?? []).length === 0 ? (
@@ -320,7 +320,7 @@ export default function GlobalAdminConsole() {
                       <p className="text-xs text-muted-foreground">Responsável: {workspace.owner_email || 'Conta indisponível'}</p>
                       <p className="text-xs text-muted-foreground">{workspace.module_active ? `Activo desde ${workspace.activated_at ? new Date(workspace.activated_at).toLocaleString('pt-PT') : 'data indisponível'} · por ${workspace.activated_by_email || 'Administração Global'}` : 'Não activo'}</p>
                     </div>
-                    <Button size="sm" disabled={workspace.module_active || activateModule.isPending || (adminModule === 'obras' && !activationNote.trim())} onClick={() => {
+                    <Button size="sm" disabled={workspace.module_active || activateModule.isPending} onClick={() => {
                       if (window.confirm(`Activar FKT ${adminModule} no workspace "${workspace.workspace_name || workspace.workspace_id}"? A operação ficará registada.`)) {
                         activateModule.mutate({ workspaceId: workspace.workspace_id, note: activationNote.trim() || null });
                       }

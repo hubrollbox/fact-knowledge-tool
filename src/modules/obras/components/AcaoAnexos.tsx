@@ -54,7 +54,7 @@ export function AcaoAnexos({ acaoId, workspaceId, canWrite }: Props) {
       const rows = (data ?? []) as Omit<Anexo, 'signedUrl'>[];
       const paths = rows.map((row) => row.versao.storage_path);
       const signed = paths.length
-        ? await supabase.storage.from(BUCKET).createSignedUrls(paths, 300)
+        ? await supabase.storage.from(BUCKET).createSignedUrls(paths, 60)
         : { data: [], error: null };
       if (signed.error) throw signed.error;
 

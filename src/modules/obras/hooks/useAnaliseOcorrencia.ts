@@ -36,7 +36,7 @@ export async function fetchAnaliseOcorrencia(ocorrenciaId: string) {
   const versoesBase = versoesResult.data ?? [];
   const paths = versoesBase.map((version) => version.storage_path);
   const signedResult = paths.length
-    ? await supabase.storage.from('obras-documentos').createSignedUrls(paths, 300)
+    ? await supabase.storage.from('obras-documentos').createSignedUrls(paths, 60)
     : { data: [], error: null };
   if (signedResult.error) throw signedResult.error;
   const signedByPath = new Map((signedResult.data ?? []).map((item) => [item.path, item.signedUrl]));
