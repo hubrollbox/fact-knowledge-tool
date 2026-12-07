@@ -309,6 +309,13 @@ DECLARE
   _owner_id uuid;
 BEGIN
   IF TG_OP = 'DELETE' THEN
+    -- ON DELETE CASCADE from workspaces must remove every membership row.
+    IF NOT EXISTS (
+      SELECT 1 FROM public.workspaces w WHERE w.id = OLD.workspace_id
+    ) THEN
+      RETURN OLD;
+    END IF;
+
     SELECT w.user_id INTO _owner_id
     FROM public.workspaces w
     WHERE w.id = OLD.workspace_id;
