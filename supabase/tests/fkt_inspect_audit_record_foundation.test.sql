@@ -8,7 +8,7 @@ BEGIN;
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
 VALUES
  ('c5200000-0000-4000-8000-000000000001','authenticated','authenticated','audit-owner-a@example.test','{}'::jsonb,now(),now()),
- ('c5200000-0000-4000-8000-000000000002','authenticated','authenticated','audit-editor-a@example.test','{}'::jsonb,now(),now()),
+ ('c5200000-0000-4000-8000-000000000002','authenticated','authenticated','audit-core-editor-a@example.test','{}'::jsonb,now(),now()),
  ('c5200000-0000-4000-8000-000000000003','authenticated','authenticated','audit-editor-a@example.test','{}'::jsonb,now(),now()),
  ('c5200000-0000-4000-8000-000000000004','authenticated','authenticated','audit-viewer-a@example.test','{}'::jsonb,now(),now()),
  ('c5200000-0000-4000-8000-000000000005','authenticated','authenticated','audit-owner-b@example.test','{}'::jsonb,now(),now()),
