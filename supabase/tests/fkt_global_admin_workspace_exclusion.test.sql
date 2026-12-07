@@ -1,0 +1,91 @@
+-- The platform Global Admin must never acquire a Core workspace role.
+-- Legacy membership and workspace preference records are preserved as data.
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
+SET search_path TO extensions, public;
+
+BEGIN;
+
+INSERT INTO auth.users (id, aud, role, email, created_at, updated_at)
+VALUES
+  ('f5761000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'global-admin-legacy@example.test', now(), now()),
+  ('f5761000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'workspace-owner@example.test', now(), now());
+
+INSERT INTO public.fkt_global_admins (user_id, note)
+VALUES ('f5761000-0000-4000-8000-000000000001', 'Fixture de exclusão de papel Core');
+
+INSERT INTO public.workspaces (id, user_id, modulo, name)
+VALUES (
+  'f5761000-0000-4000-8000-000000000010',
+  'f5761000-0000-4000-8000-000000000002',
+  'obras',
+  'Global Admin exclusion test'
+);
+
+-- Simulate a legacy row that predates the role constraint and trigger.
+ALTER TABLE public.workspace_members DROP CONSTRAINT workspace_members_role_check;
+ALTER TABLE public.workspace_members DISABLE TRIGGER enforce_workspace_member_role_model;
+
+INSERT INTO public.workspace_members (workspace_id, user_id, role)
+VALUES (
+  'f5761000-0000-4000-8000-000000000010',
+  'f5761000-0000-4000-8000-000000000001',
+  'admin'
+);
+
+ALTER TABLE public.workspace_members
+  ADD CONSTRAINT workspace_members_role_check
+  CHECK (role IN ('owner', 'editor', 'viewer')) NOT VALID;
+ALTER TABLE public.workspace_members ENABLE TRIGGER enforce_workspace_member_role_model;
+
+INSERT INTO public.user_workspace_preferences (
+  workspace_id, user_id, active_module_slug
+)
+VALUES (
+  'f5761000-0000-4000-8000-000000000010',
+  'f5761000-0000-4000-8000-000000000001',
+  'obras'
+);
+
+SELECT plan(5);
+
+SELECT is(
+  (SELECT role FROM public.workspace_members
+   WHERE workspace_id = 'f5761000-0000-4000-8000-000000000010'
+     AND user_id = 'f5761000-0000-4000-8000-000000000001'),
+  'admin',
+  'A membership legada do Administrador Global é preservada sem conversão'
+);
+
+SELECT is(
+  (SELECT active_module_slug FROM public.user_workspace_preferences
+   WHERE workspace_id = 'f5761000-0000-4000-8000-000000000010'
+     AND user_id = 'f5761000-0000-4000-8000-000000000001'),
+  'obras',
+  'A preferência de workspace do Administrador Global é preservada'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config(
+  'request.jwt.claim.sub',
+  'f5761000-0000-4000-8000-000000000001',
+  true
+);
+
+SELECT is(
+  private.workspace_role_for_current_user('f5761000-0000-4000-8000-000000000010'::uuid),
+  NULL,
+  'O Administrador Global não recebe papel Core, mesmo com membership admin legada'
+);
+
+SELECT ok(
+  NOT private.workspace_can_read('f5761000-0000-4000-8000-000000000010'::uuid),
+  'A membership legada não concede leitura ao Administrador Global'
+);
+
+SELECT ok(
+  NOT private.workspace_can_write('f5761000-0000-4000-8000-000000000010'::uuid),
+  'A membership legada não concede escrita ao Administrador Global'
+);
+
+SELECT * FROM finish();
+ROLLBACK;
