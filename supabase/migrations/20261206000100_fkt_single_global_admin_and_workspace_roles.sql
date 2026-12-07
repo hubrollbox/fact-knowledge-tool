@@ -320,3 +320,152 @@ CREATE POLICY canil_reservas_update
 CREATE POLICY canil_reservas_delete
   ON public.canil_reservas FOR DELETE TO authenticated
   USING (private.workspace_can_write(workspace_id));
+
+
+-- Inspect operational membership management must not recognise the removed
+-- Core admin role or accept legacy admin memberships as valid targets.
+CREATE OR REPLACE FUNCTION private.inspect_can_manage_establishment_membership(
+  _organisation_id uuid,
+  _establishment_id uuid,
+  _target_user_id uuid,
+  _target_role text,
+  _operation text
+)
+RETURNS boolean
+LANGUAGE plpgsql
+VOLATILE
+SECURITY DEFINER
+SET search_path = pg_catalog, public, auth, private
+AS $function$
+DECLARE
+  _workspace_id uuid;
+  _actor_id uuid := (SELECT auth.uid());
+  _core_role text;
+BEGIN
+  IF _actor_id IS NULL
+    OR _target_user_id IS NULL
+    OR _target_user_id = _actor_id
+    OR _operation IS NULL
+    OR _operation NOT IN ('grant', 'revoke')
+    OR _target_role IS NULL
+    OR _target_role NOT IN ('manager', 'haccp_responsible', 'staff') THEN
+    RETURN false;
+  END IF;
+
+  SELECT io.workspace_id
+    INTO _workspace_id
+  FROM public.inspect_organisations io
+  JOIN public.inspect_establishments e
+    ON e.inspect_organisation_id = io.id
+  WHERE io.id = _organisation_id
+    AND e.id = _establishment_id
+    AND (
+      _operation = 'revoke'
+      OR (io.status = 'active' AND e.status = 'active')
+    );
+
+  IF NOT FOUND THEN
+    RETURN false;
+  END IF;
+
+  PERFORM 1
+  FROM public.inspect_establishments e
+  WHERE e.id = _establishment_id
+    AND e.inspect_organisation_id = _organisation_id
+  FOR UPDATE;
+
+  _core_role := private.workspace_role_for_current_user(_workspace_id);
+
+  IF _operation = 'grant' THEN
+    -- Manager, HACCP-responsible and staff are write-capable Inspect roles.
+    -- Only a real Core Owner or Editor may receive them.
+    IF NOT (
+      EXISTS (
+        SELECT 1 FROM public.workspaces w
+        WHERE w.id = _workspace_id AND w.user_id = _target_user_id
+      )
+      OR EXISTS (
+        SELECT 1 FROM public.workspace_members wm
+        WHERE wm.workspace_id = _workspace_id
+          AND wm.user_id = _target_user_id
+          AND wm.role = 'editor'
+      )
+    ) THEN
+      RETURN false;
+    END IF;
+
+    IF _target_role = 'manager' THEN
+      RETURN _core_role = 'owner'
+        AND NOT EXISTS (
+          SELECT 1
+          FROM public.inspect_establishment_memberships m
+          WHERE m.inspect_organisation_id = _organisation_id
+            AND m.establishment_id = _establishment_id
+            AND m.role = 'manager'
+            AND m.valid_from <= clock_timestamp()
+            AND (m.valid_until IS NULL OR m.valid_until > clock_timestamp())
+            AND EXISTS (
+              SELECT 1
+              FROM public.workspaces w
+              WHERE w.id = _workspace_id
+                AND (
+                  w.user_id = m.user_id
+                  OR EXISTS (
+                    SELECT 1 FROM public.workspace_members wm
+                    WHERE wm.workspace_id = w.id
+                      AND wm.user_id = m.user_id
+                      AND wm.role = 'editor'
+                  )
+                )
+            )
+        );
+    END IF;
+
+    RETURN _core_role IN ('owner', 'editor')
+      AND private.inspect_has_active_establishment_role(
+        _organisation_id, _establishment_id, ARRAY['manager']::text[]
+      );
+  END IF;
+
+  IF _target_role = 'manager' THEN
+    RETURN _core_role = 'owner';
+  END IF;
+
+  -- Active Inspect managers may offboard lower roles even during suspension,
+  -- but only while their Core Owner/Editor membership remains valid.
+  RETURN _core_role IN ('owner', 'editor')
+    AND EXISTS (
+      SELECT 1
+      FROM public.inspect_establishment_memberships m
+      WHERE m.inspect_organisation_id = _organisation_id
+        AND m.establishment_id = _establishment_id
+        AND m.user_id = _actor_id
+        AND m.role = 'manager'
+        AND m.valid_from <= clock_timestamp()
+        AND (m.valid_until IS NULL OR m.valid_until > clock_timestamp())
+    );
+END;
+$function$;
+
+DROP POLICY IF EXISTS inspect_establishment_memberships_select
+  ON public.inspect_establishment_memberships;
+CREATE POLICY inspect_establishment_memberships_select
+  ON public.inspect_establishment_memberships
+  FOR SELECT TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1
+      FROM public.inspect_organisations io
+      WHERE io.id = inspect_establishment_memberships.inspect_organisation_id
+        AND (
+          private.workspace_role_for_current_user(io.workspace_id) = 'owner'
+          OR private.inspect_can_read_establishment_history(
+            inspect_establishment_memberships.inspect_organisation_id,
+            inspect_establishment_memberships.establishment_id
+          )
+        )
+    )
+  );
+
+COMMENT ON FUNCTION private.inspect_can_manage_establishment_membership(uuid, uuid, uuid, text, text) IS
+  'Owner real gere a função Inspect manager; Owner/Editor recebem funções operacionais por atribuição válida; manager activo pode revogar funções inferiores durante suspensão; memberships Core legadas ou Viewer não concedem escrita.';
