@@ -14,7 +14,7 @@ function requireSupabaseEnvironment(mode: string) {
 
   const isPlaceholder = (value: string | undefined) =>
     !value ||
-    /placeholder|your[-_ ]?project|seu[-_ ]?projeto|change[-_ ]?me|substituir/i.test(value);
+    /placeholder|your[-_ ]?project|seu[-_ ]?projeto|seu[-_ ]?project|change[-_ ]?me|substituir/i.test(value);
 
   const issues = [
     !url ? "VITE_SUPABASE_URL em falta" : isPlaceholder(url) ? "VITE_SUPABASE_URL contém um placeholder" : null,
