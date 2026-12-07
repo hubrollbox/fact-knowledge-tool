@@ -23,6 +23,9 @@ verify_jwt = true
 [functions.generate-inspect-audit-report]
 verify_jwt = true
 
+[functions.download-inspect-audit-report]
+verify_jwt = true
+
 [functions.seed-fkt-demo-perito]
 verify_jwt = true
 
