@@ -260,24 +260,11 @@ SET search_path = ''
 AS $function$
 DECLARE
   _actor_role text;
-  _can_list_all boolean;
 BEGIN
   _actor_role := private.workspace_role_for_current_user(_ws);
   IF _actor_role IS NULL THEN
     RAISE EXCEPTION 'Sem acesso ao workspace' USING ERRCODE = '42501';
   END IF;
-
-  _can_list_all := private.workspace_can_manage_members(_ws)
-    OR EXISTS (
-      SELECT 1
-      FROM public.inspect_organisations io
-      JOIN public.inspect_establishments e
-        ON e.inspect_organisation_id = io.id
-      WHERE io.workspace_id = _ws
-        AND private.inspect_has_active_establishment_role(
-          io.id, e.id, ARRAY['manager']::text[]
-        )
-    );
 
   RETURN QUERY
   WITH candidates AS (
@@ -292,11 +279,7 @@ BEGIN
   SELECT c.user_id, c.core_role
   FROM candidates c
   WHERE c.core_role IN ('owner', 'editor', 'viewer')
-    AND (
-      _can_list_all
-      OR c.user_id = (SELECT auth.uid())
-      OR c.core_role = 'owner'
-    )
+    AND private.workspace_member_is_visible(_ws, c.user_id)
   ORDER BY CASE c.core_role WHEN 'owner' THEN 0 WHEN 'editor' THEN 1 ELSE 2 END, c.user_id;
 END;
 $function$;
