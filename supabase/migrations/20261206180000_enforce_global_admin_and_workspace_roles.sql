@@ -983,7 +983,7 @@ GRANT EXECUTE ON FUNCTION public.obras_can_read(uuid), public.obras_can_write(uu
   TO authenticated;
 
 -- Vet policies are rebuilt through the canonical Core helpers, not raw membership rows.
-DO $
+DO $vet$
 DECLARE
   item record;
   policy_prefix text;
@@ -1023,7 +1023,7 @@ BEGIN
     );
   END LOOP;
 END;
-$;
+$vet$;
 
 -- Alert visibility follows valid Core membership. Viewer may update their own
 -- notification state, but cannot delete workspace alerts.
