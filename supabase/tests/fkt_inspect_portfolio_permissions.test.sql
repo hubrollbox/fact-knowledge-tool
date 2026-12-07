@@ -5,7 +5,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(22);
+SELECT plan(24);
 
 SELECT ok(
   (SELECT bool_and(relrowsecurity) FROM pg_class
@@ -243,6 +243,23 @@ SELECT ok(
     ARRAY['manager']::text[]
   ),
   'Uma atribuição Inspect Manager activa não concede acesso quando o papel Core é admin legado'
+);
+SELECT ok(
+  NOT private.inspect_can_read_establishment_history(
+    (SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),
+    (SELECT id FROM public.inspect_establishments WHERE display_name='Estabelecimento A')
+  ),
+  'Uma atribuição Inspect Manager legada não permite consultar o histórico do estabelecimento'
+);
+SELECT ok(
+  NOT private.inspect_can_manage_establishment_membership(
+    (SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),
+    (SELECT id FROM public.inspect_establishments WHERE display_name='Estabelecimento A'),
+    'a6300000-0000-4000-8000-000000000001'::uuid,
+    'staff',
+    'grant'
+  ),
+  'Uma membership Core admin legada não permite atribuir papéis Inspect'
 );
 RESET ROLE;
 
