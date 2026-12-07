@@ -698,7 +698,8 @@ BEGIN
 
   IF _operation = 'grant' THEN
     _target_core_role := private.workspace_role_for_user(_workspace_id, _target_user_id);
-    IF _target_core_role IS NULL THEN
+    IF _target_core_role IS NULL
+       OR (_target_role <> 'viewer' AND _target_core_role NOT IN ('owner', 'editor')) THEN
       RETURN false;
     END IF;
 
