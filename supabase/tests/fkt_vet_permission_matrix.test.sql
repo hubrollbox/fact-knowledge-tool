@@ -56,7 +56,7 @@ BEGIN
         END IF;
       ELSE
         IF position('workspace_can_write' in _expression) = 0 THEN
-          RAISE EXCEPTION '% policy on public.% must delegate writes to the central Core resolver', _command, _table;
+          RAISE EXCEPTION '% policy % on public.% must delegate writes to the central Core resolver; expression=%', _command, _policy.policyname, _table, _expression;
         END IF;
         IF position('viewer' in _expression) > 0 THEN
           RAISE EXCEPTION 'Viewer must not appear as a write-authorised role on public.%', _table;
