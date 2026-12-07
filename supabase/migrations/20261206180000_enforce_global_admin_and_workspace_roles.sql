@@ -82,6 +82,7 @@ AS $function$
 $function$;
 
 REVOKE ALL ON FUNCTION private.workspace_role_for_user(uuid, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION private.workspace_role_for_user(uuid, uuid) TO service_role;
 
 CREATE OR REPLACE FUNCTION private.workspace_role_for_current_user(_ws uuid)
 RETURNS text
@@ -396,5 +397,253 @@ REVOKE ALL ON FUNCTION public.fkt_global_admin_add(text, text) FROM PUBLIC, anon
 REVOKE ALL ON FUNCTION public.fkt_global_admin_remove(text, text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.fkt_global_admin_add(text, text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.fkt_global_admin_remove(text, text) FROM PUBLIC, anon, authenticated;
+
+
+-- Server-side Works assignment checks must use the canonical Core resolver.
+CREATE OR REPLACE FUNCTION private.validar_responsavel_obras_acao()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF NEW.responsavel_user_id IS NOT NULL
+     AND NOT COALESCE(
+       private.workspace_role_for_user(NEW.workspace_id, NEW.responsavel_user_id) IN ('owner', 'editor'),
+       false
+     ) THEN
+    RAISE EXCEPTION 'O responsável tem de ser o Owner ou um Editor deste workspace'
+      USING ERRCODE = '23514';
+  END IF;
+
+  IF NEW.estado = 'concluida' AND (TG_OP = 'INSERT' OR OLD.estado IS DISTINCT FROM 'concluida') THEN
+    NEW.concluida_em := clock_timestamp();
+  ELSIF NEW.estado <> 'concluida' THEN
+    NEW.concluida_em := NULL;
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+REVOKE ALL ON FUNCTION private.validar_responsavel_obras_acao() FROM PUBLIC, anon, authenticated;
+
+CREATE OR REPLACE FUNCTION private.notificar_comentario_obras_acao()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  assignee uuid;
+BEGIN
+  SELECT a.responsavel_user_id INTO assignee
+  FROM public.obras_acoes a
+  WHERE a.id = NEW.acao_id
+    AND a.workspace_id = NEW.workspace_id
+    AND COALESCE(
+      private.workspace_role_for_user(a.workspace_id, a.responsavel_user_id) IN ('owner', 'editor'),
+      false
+    );
+
+  IF assignee IS NOT NULL AND assignee <> NEW.autor_id THEN
+    INSERT INTO public.alertas (
+      workspace_id, user_id, modulo, tipo, titulo, descricao,
+      data_alerta, referencia_id, referencia_tipo
+    ) VALUES (
+      NEW.workspace_id, assignee, 'obras', 'acao_comentario',
+      'Novo comentário numa acção', 'Foi adicionado um comentário a uma acção.',
+      CURRENT_DATE, NEW.acao_id, 'obras_acoes'
+    )
+    ON CONFLICT (workspace_id, user_id, referencia_id, referencia_tipo, tipo, data_alerta)
+      WHERE modulo = 'obras'
+        AND user_id IS NOT NULL
+        AND referencia_id IS NOT NULL
+        AND referencia_tipo = 'obras_acoes'
+    DO NOTHING;
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+REVOKE ALL ON FUNCTION private.notificar_comentario_obras_acao() FROM PUBLIC, anon, authenticated;
+
+CREATE OR REPLACE FUNCTION private.validar_obras_actividade()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.obras o
+    WHERE o.id = NEW.obra_id AND o.workspace_id = NEW.workspace_id
+  ) THEN
+    RAISE EXCEPTION 'A actividade tem de pertencer à obra e ao espaço de trabalho indicados'
+      USING ERRCODE = '23514';
+  END IF;
+
+  IF NEW.responsavel_user_id IS NOT NULL
+     AND NOT COALESCE(
+       private.workspace_role_for_user(NEW.workspace_id, NEW.responsavel_user_id) IN ('owner', 'editor'),
+       false
+     ) THEN
+    RAISE EXCEPTION 'O responsável tem de ser o Owner ou um Editor deste workspace'
+      USING ERRCODE = '23514';
+  END IF;
+
+  IF NEW.acao_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM public.obras_acoes a
+    WHERE a.id = NEW.acao_id AND a.obra_id = NEW.obra_id
+      AND a.workspace_id = NEW.workspace_id
+  ) THEN
+    RAISE EXCEPTION 'A tarefa associada não pertence à mesma obra e espaço de trabalho'
+      USING ERRCODE = '23514';
+  END IF;
+
+  IF NEW.ocorrencia_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM public.obras_ocorrencias o
+    WHERE o.id = NEW.ocorrencia_id AND o.obra_id = NEW.obra_id
+      AND o.workspace_id = NEW.workspace_id
+  ) THEN
+    RAISE EXCEPTION 'A ocorrência associada não pertence à mesma obra e espaço de trabalho'
+      USING ERRCODE = '23514';
+  END IF;
+
+  IF NEW.estado IN ('em_curso', 'concluida') AND EXISTS (
+    SELECT 1
+    FROM public.obras_actividades_dependencias d
+    JOIN public.obras_actividades p
+      ON p.id = d.depende_de_id AND p.workspace_id = d.workspace_id AND p.obra_id = d.obra_id
+    WHERE d.actividade_id = NEW.id AND d.workspace_id = NEW.workspace_id
+      AND d.obra_id = NEW.obra_id AND p.estado <> 'concluida'
+  ) THEN
+    RAISE EXCEPTION 'Não é possível iniciar ou concluir a actividade enquanto existirem dependências por concluir'
+      USING ERRCODE = '23514';
+  END IF;
+
+  IF NEW.estado <> 'concluida' AND EXISTS (
+    SELECT 1
+    FROM public.obras_actividades_dependencias d
+    JOIN public.obras_actividades dependent
+      ON dependent.id = d.actividade_id AND dependent.workspace_id = d.workspace_id
+     AND dependent.obra_id = d.obra_id
+    WHERE d.depende_de_id = NEW.id AND d.workspace_id = NEW.workspace_id
+      AND d.obra_id = NEW.obra_id AND dependent.estado IN ('em_curso', 'concluida')
+  ) THEN
+    RAISE EXCEPTION 'Não é possível reabrir uma actividade enquanto existirem actividades dependentes em curso ou concluídas'
+      USING ERRCODE = '23514';
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+REVOKE ALL ON FUNCTION private.validar_obras_actividade() FROM PUBLIC, anon, authenticated;
+
+CREATE OR REPLACE FUNCTION private.inspect_can_manage_establishment_membership(
+  _organisation_id uuid,
+  _establishment_id uuid,
+  _target_user_id uuid,
+  _target_role text,
+  _operation text
+)
+RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  _workspace_id uuid;
+  _actor_id uuid := (SELECT auth.uid());
+  _core_role text;
+  _target_core_role text;
+BEGIN
+  IF _actor_id IS NULL
+    OR _target_user_id IS NULL
+    OR _target_user_id = _actor_id
+    OR _operation IS NULL
+    OR _operation NOT IN ('grant', 'revoke')
+    OR _target_role IS NULL
+    OR _target_role NOT IN ('manager', 'haccp_responsible', 'staff', 'viewer') THEN
+    RETURN false;
+  END IF;
+
+  SELECT io.workspace_id
+    INTO _workspace_id
+  FROM public.inspect_organisations io
+  JOIN public.inspect_establishments e
+    ON e.inspect_organisation_id = io.id
+  WHERE io.id = _organisation_id
+    AND e.id = _establishment_id
+    AND (
+      _operation = 'revoke'
+      OR (io.status = 'active' AND e.status = 'active')
+    );
+
+  IF NOT FOUND THEN
+    RETURN false;
+  END IF;
+
+  PERFORM 1
+  FROM public.inspect_establishments e
+  WHERE e.id = _establishment_id
+    AND e.inspect_organisation_id = _organisation_id
+  FOR UPDATE;
+
+  _core_role := private.workspace_role_for_current_user(_workspace_id);
+  IF _core_role IS NULL THEN
+    RETURN false;
+  END IF;
+
+  IF _operation = 'grant' THEN
+    _target_core_role := private.workspace_role_for_user(_workspace_id, _target_user_id);
+    IF _target_core_role IS NULL THEN
+      RETURN false;
+    END IF;
+
+    IF _target_role = 'manager' THEN
+      RETURN _core_role = 'owner'
+        AND NOT EXISTS (
+          SELECT 1
+          FROM public.inspect_establishment_memberships m
+          WHERE m.inspect_organisation_id = _organisation_id
+            AND m.establishment_id = _establishment_id
+            AND m.role = 'manager'
+            AND m.valid_from <= clock_timestamp()
+            AND (m.valid_until IS NULL OR m.valid_until > clock_timestamp())
+            AND EXISTS (
+              SELECT 1
+              FROM public.workspaces w
+              WHERE w.id = _workspace_id
+                AND (
+                  w.user_id = m.user_id
+                  OR EXISTS (
+                    SELECT 1 FROM public.workspace_members wm
+                    WHERE wm.workspace_id = w.id AND wm.user_id = m.user_id
+                      AND private.workspace_role_for_user(w.id, wm.user_id) IS NOT NULL
+                  )
+                )
+            )
+        );
+    END IF;
+
+    RETURN private.inspect_has_active_establishment_role(
+      _organisation_id, _establishment_id, ARRAY['manager']::text[]
+    );
+  END IF;
+
+  IF _target_role = 'manager' THEN
+    RETURN _core_role = 'owner';
+  END IF;
+
+  RETURN private.inspect_has_active_establishment_role(
+    _organisation_id, _establishment_id, ARRAY['manager']::text[]
+  );
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.inspect_can_manage_establishment_membership(uuid, uuid, uuid, text, text)
+  FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.inspect_can_manage_establishment_membership(uuid, uuid, uuid, text, text)
+  TO authenticated;
 
 COMMIT;
