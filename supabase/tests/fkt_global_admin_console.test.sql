@@ -1,4 +1,4 @@
--- FKT Global Admin console: structural security contract.
+-- FKT Global Admin console: structural security contract for the single-admin model.
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
@@ -20,26 +20,22 @@ SELECT ok(
 
 SELECT ok(
   has_function_privilege('authenticated', 'public.fkt_global_admin_list()', 'EXECUTE')
-  AND has_function_privilege('authenticated', 'public.fkt_global_admin_audit_list()', 'EXECUTE')
-  AND has_function_privilege('authenticated', 'public.fkt_global_admin_add(text,text)', 'EXECUTE')
-  AND has_function_privilege('authenticated', 'public.fkt_global_admin_remove(text,text)', 'EXECUTE'),
-  'As RPCs de administração estão disponíveis a utilizadores autenticados'
+  AND has_function_privilege('authenticated', 'public.fkt_global_admin_audit_list()', 'EXECUTE'),
+  'As RPCs de consulta administrativa estão disponíveis a utilizadores autenticados'
 );
 
 SELECT ok(
   NOT has_function_privilege('anon', 'public.fkt_global_admin_list()', 'EXECUTE')
-  AND NOT has_function_privilege('anon', 'public.fkt_global_admin_audit_list()', 'EXECUTE')
-  AND NOT has_function_privilege('anon', 'public.fkt_global_admin_add(text,text)', 'EXECUTE')
-  AND NOT has_function_privilege('anon', 'public.fkt_global_admin_remove(text,text)', 'EXECUTE'),
-  'As RPCs administrativas não estão disponíveis a anon'
+  AND NOT has_function_privilege('anon', 'public.fkt_global_admin_audit_list()', 'EXECUTE'),
+  'As RPCs de consulta administrativa não estão disponíveis a anon'
 );
 
 SELECT ok(
-  (SELECT prosecdef FROM pg_proc WHERE oid = 'private.fkt_global_admin_add(text,text)'::regprocedure)
-  AND (SELECT prosecdef FROM pg_proc WHERE oid = 'private.fkt_global_admin_remove(text,text)'::regprocedure)
-  AND NOT (SELECT prosecdef FROM pg_proc WHERE oid = 'public.fkt_global_admin_add(text,text)'::regprocedure)
-  AND NOT (SELECT prosecdef FROM pg_proc WHERE oid = 'public.fkt_global_admin_remove(text,text)'::regprocedure),
-  'As operações privilegiadas ficam no schema privado e as RPCs públicas são invoker'
+  to_regprocedure('public.fkt_global_admin_add(text,text)') IS NULL
+  AND to_regprocedure('public.fkt_global_admin_remove(text,text)') IS NULL
+  AND to_regprocedure('private.fkt_global_admin_add(text,text)') IS NULL
+  AND to_regprocedure('private.fkt_global_admin_remove(text,text)') IS NULL,
+  'Não existem RPCs normais para adicionar ou remover Administradores Globais'
 );
 
 SELECT ok(
@@ -48,8 +44,10 @@ SELECT ok(
 );
 
 SELECT ok(
-  EXISTS (SELECT 1 FROM pg_proc WHERE oid = 'private.fkt_global_admin_remove(text,text)'::regprocedure),
-  'A operação de remoção protegida contra eliminação do último administrador está instalada'
+  EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname='public' AND tablename='fkt_global_admins'
+         AND indexdef ILIKE '%UNIQUE%')
+  AND (SELECT relrowsecurity FROM pg_class WHERE oid='public.fkt_global_admins'::regclass),
+  'O registo de Administradores Globais tem RLS e índice de unicidade'
 );
 
 SELECT * FROM finish();
