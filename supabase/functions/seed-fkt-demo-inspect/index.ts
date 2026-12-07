@@ -224,7 +224,6 @@ Deno.serve(async (req: Request) => {
     const seed = buildInspectDemoSeed(workspaceId, {
       ownerId: owner.id,
       editorId: editor.id,
-      editorId: editor.id,
       viewerId: viewer.id,
     });
 
