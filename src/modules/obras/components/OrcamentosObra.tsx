@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { listWorkspaceCoreMembers } from '@/lib/workspaceMembers';
 import { toast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -250,10 +251,8 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
     queryKey: ['works-budget-approver-members', workspaceId],
     enabled: !!workspaceId && canWrite,
     queryFn: async () => {
-      const { data, error } = await db.from('workspace_members')
-        .select('user_id,role').eq('workspace_id', workspaceId).in('role', ['owner', 'editor']).order('role');
-      if (error) throw error;
-      return data ?? [];
+      const members = await listWorkspaceCoreMembers(workspaceId!);
+      return members.filter((member) => member.role === 'owner' || member.role === 'editor');
     },
   });
 
@@ -270,10 +269,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
     queryKey: ['works-professional-profile-members', workspaceId],
     enabled: !!workspaceId && canWrite,
     queryFn: async () => {
-      const { data, error } = await db.from('workspace_members')
-        .select('user_id,role').eq('workspace_id', workspaceId).order('role');
-      if (error) throw error;
-      return data ?? [];
+      return listWorkspaceCoreMembers(workspaceId!);
     },
   });
   const professionalProfilesQuery = useQuery({
