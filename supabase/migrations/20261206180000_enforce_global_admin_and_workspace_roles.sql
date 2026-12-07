@@ -1093,4 +1093,78 @@ $function$;
 REVOKE ALL ON FUNCTION private.inspect_is_active_establishment_member(uuid, uuid, uuid)
   FROM PUBLIC, anon, authenticated;
 
+-- Scheduled Lex alerts must target only valid, writable Core members.
+CREATE OR REPLACE FUNCTION private.sincronizar_alertas_prazos_juridicos_agendados()
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $lex$
+DECLARE
+  v_count integer := 0;
+BEGIN
+  UPDATE public.alertas a
+  SET lido = true
+  WHERE a.modulo = 'juridico'
+    AND a.user_id IS NOT NULL
+    AND a.referencia_tipo = 'juridico_processos'
+    AND a.tipo IN ('prazo_proximo', 'prazo_atrasado')
+    AND a.lido = false
+    AND NOT EXISTS (
+      SELECT 1
+      FROM public.juridico_prazos p
+      JOIN public.juridico_processos proc
+        ON proc.id = p.processo_id AND proc.workspace_id = p.workspace_id
+      WHERE p.workspace_id = a.workspace_id
+        AND p.processo_id = a.referencia_id
+        AND p.responsavel_id = a.user_id
+        AND p.estado = 'pendente'
+        AND p.data_limite <= CURRENT_DATE + GREATEST(p.antecedencia_alerta, 0)
+        AND a.data_alerta = p.data_limite
+        AND a.tipo = CASE WHEN p.data_limite < CURRENT_DATE THEN 'prazo_atrasado' ELSE 'prazo_proximo' END
+        AND position(('[prazo:' || p.id::text || ']') in coalesce(a.descricao, '')) > 0
+        AND private.workspace_role_for_user(p.workspace_id, p.responsavel_id) IN ('owner', 'editor')
+    );
+
+  INSERT INTO public.alertas (
+    workspace_id, user_id, modulo, tipo, titulo, descricao,
+    data_alerta, referencia_id, referencia_tipo
+  )
+  SELECT
+    p.workspace_id,
+    p.responsavel_id,
+    'juridico',
+    CASE WHEN p.data_limite < CURRENT_DATE THEN 'prazo_atrasado' ELSE 'prazo_proximo' END,
+    CASE WHEN p.data_limite < CURRENT_DATE THEN 'Prazo jurídico em atraso' ELSE 'Prazo jurídico próximo' END,
+    p.descricao || E'\nProcesso: ' || proc.titulo ||
+      E'\nData-limite: ' || to_char(p.data_limite, 'DD/MM/YYYY') ||
+      E'\n[prazo:' || p.id::text || ']',
+    p.data_limite,
+    p.processo_id,
+    'juridico_processos'
+  FROM public.juridico_prazos p
+  JOIN public.juridico_processos proc
+    ON proc.id = p.processo_id AND proc.workspace_id = p.workspace_id
+  WHERE p.responsavel_id IS NOT NULL
+    AND p.estado = 'pendente'
+    AND p.data_limite <= CURRENT_DATE + GREATEST(p.antecedencia_alerta, 0)
+    AND private.workspace_role_for_user(p.workspace_id, p.responsavel_id) IN ('owner', 'editor')
+  ON CONFLICT (workspace_id, user_id, referencia_id, referencia_tipo, tipo, data_alerta, (md5(coalesce(descricao, ''))))
+    WHERE modulo = 'juridico'
+      AND user_id IS NOT NULL
+      AND referencia_id IS NOT NULL
+      AND referencia_tipo = 'juridico_processos'
+      AND tipo IN ('prazo_proximo','prazo_atrasado')
+  DO NOTHING;
+
+  GET DIAGNOSTICS v_count = ROW_COUNT;
+  RETURN v_count;
+END;
+$lex$;
+
+REVOKE ALL ON FUNCTION private.sincronizar_alertas_prazos_juridicos_agendados()
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION private.sincronizar_alertas_prazos_juridicos_agendados()
+  TO postgres, service_role;
+
 COMMIT;
