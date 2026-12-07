@@ -403,6 +403,16 @@ SELECT throws_ok(
     FROM public.inspect_organisations io JOIN public.inspect_establishments e ON e.inspect_organisation_id=io.id
     WHERE io.workspace_id='b1000000-0000-4000-8000-000000000001' $q$,
  '42501',NULL,'Suspensão bloqueia novas atribuições operacionais');
+SELECT ok(
+  private.inspect_can_manage_establishment_membership(
+    (SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001'),
+    (SELECT id FROM public.inspect_establishments WHERE inspect_organisation_id=(SELECT id FROM public.inspect_organisations WHERE workspace_id='b1000000-0000-4000-8000-000000000001')),
+    'a1000000-0000-4000-8000-000000000006',
+    'staff',
+    'revoke'
+  ),
+  'Manager mantém autorização de revogação durante suspensão'
+);
 SELECT lives_ok(
  $q$ UPDATE public.inspect_establishment_memberships
     SET valid_until=clock_timestamp()
