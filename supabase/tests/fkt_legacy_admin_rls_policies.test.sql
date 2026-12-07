@@ -184,6 +184,39 @@ SELECT diag(
   ), 'none')
 );
 
+SELECT diag(
+  'Helper diagnostic count=' || (
+    SELECT count(*)::text
+    FROM pg_proc p
+    WHERE p.prokind = 'f'
+      AND p.oid::regprocedure::text IN (
+        'private.workspace_can_write(uuid)',
+        'private.inspect_can_manage_audit_templates(uuid)',
+        'private.inspect_is_audit_workspace_manager(uuid)',
+        'private.inspect_has_active_audit_assignment(uuid,text[])',
+        'private.inspect_validate_establishment_timezone()',
+        'private.obras_remover_foto_privileged(uuid,text)',
+        'private.inspect_assign_audit_role(uuid,uuid,text,timestamptz,timestamptz,text)',
+        'private.inspect_can_manage_establishment_membership(uuid,uuid,uuid,text,text)'
+      )
+  ) || '; functions=' || coalesce((
+    SELECT string_agg(p.oid::regprocedure::text, ', ' ORDER BY p.oid::regprocedure::text)
+    FROM pg_proc p
+    WHERE p.prokind = 'f'
+      AND p.oid::regprocedure::text LIKE 'private.%'
+      AND p.oid::regprocedure::text IN (
+        'private.workspace_can_write(uuid)',
+        'private.inspect_can_manage_audit_templates(uuid)',
+        'private.inspect_is_audit_workspace_manager(uuid)',
+        'private.inspect_has_active_audit_assignment(uuid,text[])',
+        'private.inspect_validate_establishment_timezone()',
+        'private.obras_remover_foto_privileged(uuid,text)',
+        'private.inspect_assign_audit_role(uuid,uuid,text,timestamptz,timestamptz,text)',
+        'private.inspect_can_manage_establishment_membership(uuid,uuid,uuid,text,text)'
+      )
+  ), 'none')
+);
+
 SELECT ok(
   (
     SELECT count(*) = 8 AND bool_and(
