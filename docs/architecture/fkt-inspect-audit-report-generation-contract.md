@@ -64,10 +64,12 @@ O bucket `inspect-relatorios` é privado. O cliente não recebe acesso directo a
 4. calcula SHA-256 do PDF;
 5. carrega o ficheiro no bucket privado;
 6. regista o artefacto pela RPC autenticada;
-7. volta a descarregar e verificar o hash do objecto antes de emitir URL assinada;
-8. devolve URL assinada com validade de cinco minutos.
+7. volta a descarregar e verificar o hash do objecto antes de confirmar a emissão;
+8. devolve apenas os metadados do relatório, nunca um URL Storage reutilizável;
+9. a Edge Function `download-inspect-audit-report` volta a autenticar o utilizador e chama `inspect_get_audit_submission_report_payload(uuid)` em cada descarga;
+10. só depois da autorização actual ser confirmada, descarrega o objecto com service role, verifica tamanho e SHA-256 e transmite o PDF directamente na resposta, com cache desactivada.
 
-A cada pedido de geração/abertura, a autorização e o hash do snapshot são novamente verificados. Uma URL assinada já emitida permanece válida até expirar; não prometer revogação instantânea dessa URL.
+A autorização é, assim, reavaliada no momento de cada descarga. A revogação de uma atribuição bloqueia pedidos subsequentes, sem depender de um TTL de URL assinado. URLs assinados emitidos por versões anteriores continuam válidos até expirarem; a migração para o novo fluxo exige publicar ambas as Edge Functions e actualizar a interface.
 
 ## 4. Autorização
 
@@ -95,8 +97,9 @@ Uma alteração de estrutura, conteúdo ou paginação que mude o artefacto exig
 5. O relatório fica ligado à submissão exacta, incluindo adendas.
 6. A geração repetida para a mesma submissão/versão reutiliza o mesmo artefacto.
 7. Não existem INSERT/UPDATE/DELETE directos de `authenticated` na tabela.
-8. O objecto Storage é privado e não pode ser descarregado sem URL assinada.
-9. O hash do ficheiro é verificado antes de devolver URL.
+8. O objecto Storage é privado e não pode ser descarregado directamente pelo cliente.
+9. Cada descarga revalida a atribuição actual e verifica o hash antes de transmitir o PDF.
+10. Um auditor cuja atribuição foi revogada recebe 403 numa nova tentativa de descarga.
 10. Uma nova adenda não altera o PDF anterior.
 11. Snapshot v1 e v2 são renderizados sem consultar dados vivos.
 12. Testar caracteres portugueses, texto longo e paginação multi-página.
@@ -106,7 +109,7 @@ Uma alteração de estrutura, conteúdo ou paginação que mude o artefacto exig
 
 1. PR #446 integrada na main; CI, Database Tests e type-check Deno passaram.
 2. Aplicar a migração à Supabase única, apenas com autorização explícita.
-3. A Edge Function já consta como ACTIVE, versão 1 e JWT obrigatório; confirmar correspondência do código publicado com a main antes de a considerar validada.
+3. As Edge Functions de geração e descarga exigem JWT; confirmar que ambas estão publicadas com o código da main antes de as considerar validadas.
 4. Validar com contas reais owner e auditor/reviewer atribuídos, incluindo utilizador sem atribuição.
 5. Confirmar download, hash, privacidade do bucket e isolamento entre organizações.
 6. Só depois marcar o PDF como funcionalidade disponível.
