@@ -90,7 +90,7 @@ export function useFotos(filtro: { visitaId?: string; ocorrenciaId?: string; oco
 
         if (!data.length) return pendingPhotos;
         const paths = data.map((photo) => photo.storage_path);
-        const { data: signed } = await supabase.storage.from('obras-fotos').createSignedUrls(paths, 300);
+        const { data: signed } = await supabase.storage.from('obras-fotos').createSignedUrls(paths, 60);
         const remotePhotos = data.map((photo, i) => ({
           ...photo,
           url: signed?.[i]?.signedUrl ?? null,
