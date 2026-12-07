@@ -415,17 +415,17 @@ O contrato detalhado está em `fkt-inspect-audit-template-contract.md`. Esta mat
 
 Decisão do responsável pelo produto: apenas Core `owner` podem gerir templates e versões. Core `editor` executa auditorias atribuídas, sem gerir modelos. Core `viewer` tem apenas leitura dentro do âmbito autorizado.
 
-| Operação | Core owner | Core admin | Core editor | Core viewer |
-|---|---:|---:|---:|---:|
-| SELECT de templates/versões | Sim, com membership activa | Sim, com membership activa | Sim, com membership activa | Sim, com membership activa |
-| Criar template/versão draft | Sim | Sim | Não | Não |
-| Editar draft | Sim | Sim | Não | Não |
-| Submeter para revisão | Sim | Sim | Não | Não |
-| Devolver a draft com motivo | Sim | Sim | Não | Não |
-| Publicar/retirar | Sim | Sim | Não | Não |
-| Executar auditoria | Só com atribuição activa | Só com atribuição activa | Só com atribuição activa | Não |
-| Ler conteúdo operacional privado | Só com âmbito/atribuição autorizada | Só com âmbito/atribuição autorizada | Só com âmbito/atribuição autorizada | Só leitura no âmbito autorizado |
-| INSERT/UPDATE/DELETE de conteúdo operacional | Conforme atribuição e operação | Conforme atribuição e operação | Conforme atribuição e operação | Nunca |
+| Operação | Core Owner | Core Editor | Core Viewer |
+|---|---:|---:|---:|
+| SELECT de templates/versões | Sim, com membership activa | Sim, com membership activa | Sim, com membership activa |
+| Criar template/versão draft | Sim | Não | Não |
+| Editar draft | Sim | Não | Não |
+| Submeter para revisão | Sim | Não | Não |
+| Devolver a draft com motivo | Sim | Não | Não |
+| Publicar/retirar | Sim | Não | Não |
+| Executar auditoria | Só com atribuição activa | Só com atribuição activa | Não |
+| Ler conteúdo operacional privado | Só com âmbito/atribuição autorizada | Só com âmbito/atribuição autorizada | Só leitura no âmbito autorizado |
+| INSERT/UPDATE/DELETE de conteúdo operacional | Conforme atribuição e operação | Conforme atribuição e operação | Nunca |
 
 Condições cumulativas para gestão editorial: `auth.uid()`, membership Core efectiva no workspace da organização, papel Core em `owner` e organização Inspect `active`. Não exigir membership Inspect por estabelecimento para gerir o catálogo organizacional. As decisões de papel e estado são calculadas no servidor/BD; não aceitar claims/payload do cliente como autoridade.
 
