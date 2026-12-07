@@ -73,7 +73,7 @@ AS $function$
       SELECT 1 FROM public.workspaces w WHERE w.id = _ws AND w.user_id = _uid
     ) THEN 'owner'
     ELSE (
-      SELECT CASE WHEN wm.role IN ('admin', 'owner') THEN NULL ELSE wm.role END
+      SELECT CASE WHEN wm.role IN ('editor', 'viewer') THEN wm.role ELSE NULL END
       FROM public.workspace_members wm
       WHERE wm.workspace_id = _ws AND wm.user_id = _uid
       LIMIT 1
