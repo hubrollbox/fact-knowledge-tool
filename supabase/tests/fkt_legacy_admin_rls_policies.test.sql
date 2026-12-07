@@ -68,7 +68,7 @@ AND policyname IN (
 
 SELECT ok(
   (
-    SELECT count(*) = 26 AND bool_and(
+    SELECT count(*) = 27 AND bool_and(
       coalesce(qual, '') ILIKE '%workspace_can_write%'
       OR coalesce(with_check, '') ILIKE '%workspace_can_write%'
     )
