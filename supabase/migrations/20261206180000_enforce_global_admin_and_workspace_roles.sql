@@ -68,11 +68,18 @@ SET search_path = pg_catalog, public, auth
 AS $function$
   SELECT CASE
     WHEN EXISTS (
+      SELECT 1 FROM public.fkt_global_admins ga
+      WHERE ga.user_id = (SELECT auth.uid())
+    ) THEN NULL
+    WHEN EXISTS (
       SELECT 1 FROM public.workspaces w
       WHERE w.id = _ws AND w.user_id = (SELECT auth.uid())
     ) THEN 'owner'
     ELSE (
-      SELECT CASE WHEN wm.role = 'admin' THEN 'viewer' ELSE wm.role END
+      SELECT CASE
+        WHEN wm.role IN ('editor', 'viewer') THEN wm.role
+        ELSE NULL
+      END
       FROM public.workspace_members wm
       WHERE wm.workspace_id = _ws AND wm.user_id = (SELECT auth.uid())
       LIMIT 1
@@ -106,10 +113,17 @@ LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = pg_catalog, public, auth
 AS $function$
   SELECT CASE
+    WHEN EXISTS (
+      SELECT 1 FROM public.fkt_global_admins ga
+      WHERE ga.user_id = _uid
+    ) THEN NULL
     WHEN EXISTS (SELECT 1 FROM public.workspaces w WHERE w.id = _ws AND w.user_id = _uid)
       THEN 'owner'
     ELSE (
-      SELECT CASE WHEN wm.role = 'admin' THEN 'viewer' ELSE wm.role END
+      SELECT CASE
+        WHEN wm.role IN ('editor', 'viewer') THEN wm.role
+        ELSE NULL
+      END
       FROM public.workspace_members wm
       WHERE wm.workspace_id = _ws AND wm.user_id = _uid
       LIMIT 1
@@ -237,48 +251,13 @@ BEGIN
   END IF;
 END $reconcile_global_admin$;
 
--- Preserve the exact legacy membership facts before removing the platform account
--- from customer workspaces. This private archive is DBA-only and has no user grants.
-CREATE TABLE IF NOT EXISTS private.fkt_workspace_membership_reconciliation_audit (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  workspace_id uuid NOT NULL,
-  workspace_name text,
-  workspace_owner_user_id uuid,
-  member_user_id uuid NOT NULL,
-  previous_role text NOT NULL,
-  previous_created_at timestamptz,
-  migration_version text NOT NULL,
-  reason text NOT NULL,
-  reconciled_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (workspace_id, member_user_id, migration_version)
-);
-REVOKE ALL ON TABLE private.fkt_workspace_membership_reconciliation_audit
-  FROM PUBLIC, anon, authenticated;
+-- Preserve all existing memberships and workspace preferences exactly as stored.
+-- Legacy Global Admin memberships remain historical data only: role resolution
+-- below returns NULL for the Global Admin before considering workspace ownership
+-- or membership. The trigger prevents creating or modifying such memberships.
 
-INSERT INTO private.fkt_workspace_membership_reconciliation_audit (
-  workspace_id, workspace_name, workspace_owner_user_id, member_user_id,
-  previous_role, previous_created_at, migration_version, reason
-)
-SELECT wm.workspace_id, w.name, w.user_id, wm.user_id, wm.role, wm.created_at,
-       '20261206180000',
-       'Remoção da membership da conta Administrador Global; sem atribuições operacionais activas'
-FROM public.workspace_members wm
-JOIN public.fkt_global_admins ga ON ga.user_id = wm.user_id
-JOIN public.workspaces w ON w.id = wm.workspace_id
-ON CONFLICT (workspace_id, member_user_id, migration_version) DO NOTHING;
-
-DELETE FROM public.workspace_members wm
-USING public.fkt_global_admins ga
-WHERE wm.user_id = ga.user_id;
-
--- Remove stale workspace selection pointers for the platform administrator.
-DELETE FROM public.user_workspace_preferences p
-USING public.fkt_global_admins ga
-WHERE p.user_id = ga.user_id;
-
--- Treat legacy admin memberships as Viewer when validating an Inspect audit
--- assignee. This check reads the target's raw membership row, not the current
--- user's central role resolver.
+-- Reject Global Admin and legacy admin memberships as Inspect audit assignees.
+-- This check reads the target's raw membership row, not the current user's role.
 DO $reconcile_inspect_assignee$
 DECLARE
   original_definition text;
@@ -290,8 +269,8 @@ BEGIN
   IF position('WHEN wm.role = ''admin'' THEN ''viewer''' IN original_definition) = 0 THEN
     definition := regexp_replace(
       original_definition,
-      'SELECT CASE WHEN w[.]user_id[[:space:]]*=[[:space:]]*_user_id THEN ''owner'' ELSE wm[.]role END',
-      'SELECT CASE WHEN w.user_id = _user_id THEN ''owner'' WHEN wm.role = ''admin'' THEN ''viewer'' ELSE wm.role END'
+      'SELECT CASE WHEN EXISTS (SELECT 1 FROM public.fkt_global_admins ga WHERE ga.user_id = _user_id) THEN NULL WHEN w[.]user_id[[:space:]]*=[[:space:]]*_user_id THEN ''owner'' ELSE CASE WHEN wm[.]role IN (''editor'', ''viewer'') THEN wm.role ELSE NULL END END',
+      'SELECT CASE WHEN EXISTS (SELECT 1 FROM public.fkt_global_admins ga WHERE ga.user_id = _user_id) THEN NULL WHEN w.user_id = _user_id THEN ''owner'' ELSE CASE WHEN wm.role IN (''editor'', ''viewer'') THEN wm.role ELSE NULL END END'
     );
     IF definition = original_definition THEN
       RAISE EXCEPTION 'Não foi possível localizar a validação do papel Core do destinatário Inspect';
