@@ -74,7 +74,7 @@ Cada RPC:
 - não altera nem conclui a acção atribuída;
 - não permite UPDATE/DELETE de registos já submetidos.
 
-Owner/admin/editor continuam a usar os fluxos existentes e as policies actuais. As novas RPCs não devem enfraquecer os controlos existentes.
+Owner e Editor continuam a usar os fluxos existentes e as policies actuais. As novas RPCs não devem enfraquecer os controlos existentes.
 
 ### 2.5 Fotografias e Storage
 
@@ -115,7 +115,7 @@ A capacidade de captura é uma permissão funcional, não um papel genérico de 
 
 ## 4. Gestão e ciclo de vida
 
-- **Apenas Owner e Admin** podem conceder ou revogar acessos Campo no contexto Works.
+- **Apenas o Owner do workspace** pode conceder ou revogar acessos Campo no contexto Works. O Administrador Global não herda acesso operacional ao workspace do cliente.
 - **Editor pode atribuir acções**, mas apenas a utilizadores Campo que já tenham acesso activo ao mesmo workspace. O Editor não pode criar, convidar, activar, suspender ou revogar identidades/acessos Campo.
 - A validação desta elegibilidade tem de ocorrer no servidor, tanto na UI como no trigger/RPC de atribuição; esconder opções na interface não é suficiente.
 - Revogação deve produzir efeito no servidor imediatamente; cache local é bloqueada e marcada para tratamento.
@@ -129,7 +129,7 @@ Executar com JWTs separados e utilizadores reais de teste, nunca apenas service_
 
 | Cenário | Resultado esperado |
 |---|---|
-| Owner/admin cria e revoga acesso | Permitido; evento auditado |
+| Owner cria e revoga acesso | Permitido; evento auditado |
 | Editor tenta gerir acesso de Campo | Negado |
 | Campo activo consulta acção atribuída | Apenas campos mínimos |
 | Campo activo consulta acção de outro | Negado/sem resultado |
@@ -212,7 +212,7 @@ Leitura dos ficheiros de migração e hooks de `main`; não representa uma consu
 - `obras_acoes`: ligada a obra/workspace e opcionalmente a ocorrência/visita; tem responsável textual e `responsavel_user_id`, prazo, estado e prioridade.
 - `obras_historico_eventos`: recebe eventos de visitas/ocorrências/acções/fotografias através de triggers existentes; não criar outro histórico paralelo para Campo.
 
-Os triggers de integridade existentes validam a relação obra/workspace e as relações visita/ocorrência/fotografia. A migração de comunicação de tarefas acrescenta validação de `responsavel_user_id`: actualmente aceita o proprietário do workspace ou membros com papel `admin`/ `editor`. **Não aceita ainda uma identidade Campo externa à membership geral.** A alteração futura terá de ser feita neste trigger, mantendo os critérios existentes e acrescentando a validação de acesso Campo activo.
+Os triggers de integridade existentes validam a relação obra/workspace e as relações visita/ocorrência/fotografia. A migração de comunicação de tarefas acrescenta validação de `responsavel_user_id`: a migração correctiva da #576 passa a aceitar o proprietário do workspace ou membros com papel `editor`; a membership Core `admin` legada deixa de qualificar. **Não aceita ainda uma identidade Campo externa à membership geral.** A alteração futura terá de ser feita neste trigger, mantendo os critérios existentes e acrescentando a validação de acesso Campo activo.
 
 ### 10.2 Limitações concretas da implementação actual
 
@@ -476,7 +476,7 @@ Não impor unicidade sobre `corrige_foto_id`: pode ser necessário anexar mais d
 - A fotografia original mantém-se identificada como original.
 - A nova fotografia surge identificada como «correcção de [ID/data da original]».
 - A vista normal apresenta a sequência original + correcções, sem substituir visualmente o original no histórico.
-- A consulta de uma correcção deve permitir navegar para a original e vice-versa, respeitando a autorização Campo/Admin aplicável.
+- A consulta de uma correcção deve permitir navegar para a original e vice-versa, respeitando a autorização Campo/Owner aplicável.
 - O motivo da correcção é visível no contexto do registo e fica incluído no histórico.
 
 ### 18.3 Testes obrigatórios
