@@ -60,7 +60,7 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
       if (links.error) throw links.error;
       const paths = (versions.data ?? []).map((v) => v.storage_path);
       const signed = paths.length
-        ? await supabase.storage.from(BUCKET).createSignedUrls(paths, 300)
+        ? await supabase.storage.from(BUCKET).createSignedUrls(paths, 60)
         : { data: [], error: null };
       if (signed.error) throw signed.error;
       const urls = new Map((signed.data ?? []).map((item) => [item.path, item.signedUrl]));
