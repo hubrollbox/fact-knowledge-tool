@@ -343,20 +343,20 @@ RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000002',true);
-SELECT lives_ok(
+SELECT throws_ok(
  $q$INSERT INTO public.inspect_audits(
       inspect_organisation_id,establishment_id,operator_identity_pending_reason,
       template_version_id,title
     ) VALUES (
       current_setting('test.audit_org_a')::uuid,'c5600000-0000-4000-8000-000000000001',
-      'Operador pendente',current_setting('test.audit_version')::uuid,'Auditoria criada por Editor'
+      'Operador pendente',current_setting('test.audit_version')::uuid,'Auditoria criada sem função Inspect'
     )$q$,
- 'Editor também pode criar metadados de auditoria'
+ '42501',NULL,'Core Editor sem função Inspect não pode criar auditorias'
 );
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audits
   WHERE inspect_organisation_id=current_setting('test.audit_org_a')::uuid),
- 4,'Owner consultam metadados das auditorias da sua organização'
+ 3,'Apenas as auditorias autorizadas permanecem na organização'
 );
 SELECT throws_ok(
  $q$UPDATE public.inspect_audits SET status='in_progress'
@@ -1452,10 +1452,9 @@ SELECT is(
   WHERE audit_id=current_setting('test.audit_a')::uuid),
  0,'Editor sem atribuição não lê o snapshot integral'
 );
-SELECT is(
- (SELECT count(*)::integer
-  FROM public.inspect_get_audit_submission_metadata(current_setting('test.audit_a')::uuid)),
- 1,'Editor sem atribuição consulta apenas os metadados da submissão'
+SELECT throws_ok(
+ $q$SELECT * FROM public.inspect_get_audit_submission_metadata(current_setting('test.audit_a')::uuid)$q$,
+ '42501',NULL,'Editor sem atribuição não consulta metadados da submissão'
 );
 RESET ROLE;
 
