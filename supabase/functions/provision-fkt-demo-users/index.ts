@@ -1,10 +1,9 @@
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 
-// "admin" is a stable internal Demo persona key for the Inspect Manager actor.
- // It is provisioned as Core Editor; it is not a workspace-admin permission.
+// Demo accounts use only the approved Core roles. Inspect Manager is a functional
+// establishment role assigned to the Core Editor by the Inspect seed.
 const ACCOUNTS = [
   { email: "demo.owner@fkt.test", role: "owner" },
-  { email: "demo.admin@fkt.test", role: "admin" },
   { email: "demo.editor@fkt.test", role: "editor" },
   { email: "demo.viewer@fkt.test", role: "viewer" },
 ] as const;
@@ -207,7 +206,7 @@ Deno.serve(async (req: Request) => {
     for (const account of credentials) {
       if (account.role !== "owner") {
         const { error } = await admin.from("workspace_members").upsert({
-          workspace_id: workspaceId, user_id: account.id, role: account.role === "admin" ? "editor" : account.role,
+          workspace_id: workspaceId, user_id: account.id, role: account.role,
         }, { onConflict: "workspace_id,user_id" });
         if (error) throw error;
       }
@@ -244,7 +243,7 @@ Deno.serve(async (req: Request) => {
       credentials: credentials.map(({ email, role, password, passwordStatus }) => ({
         email,
         role,
-        displayRole: role === "admin" ? "Editor Core · Gerente Inspect" : role === "owner" ? "Owner" : role === "editor" ? "Editor" : "Viewer",
+        displayRole: role === "owner" ? "Owner" : role === "editor" ? "Editor Core · Gestor Inspect" : "Viewer",
         password,
         passwordStatus,
       })),
