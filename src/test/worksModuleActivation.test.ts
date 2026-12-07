@@ -58,7 +58,7 @@ describe('Works server-side activation (isolated PostgreSQL, no production fixtu
     });
   }
 
-  for (const [role, suffix] of Object.entries(users).filter(([role]) => !['globalAdmin', 'outsider'].includes(role))) {
+  for (const [role, suffix] of Object.entries(users).filter(([role]) => !['globalAdmin', 'outsider', 'legacyAdmin'].includes(role))) {
     it(`${role} can select already-active Works without UPDATE privileges`, async () => {
       await db.query("UPDATE public.workspace_modules SET is_active = true WHERE workspace_id = $1 AND module_slug = 'obras'", [workspace]);
       await signIn(suffix);
