@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(13);
+SELECT plan(14);
 
 SELECT ok(
   NOT has_table_privilege('authenticated', 'public.oauth_tokens', 'SELECT')
@@ -101,6 +101,15 @@ SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid='public.oauth_tokens'::regclass)
   AND (SELECT relrowsecurity FROM pg_class WHERE oid='public.user_oauth_credentials'::regclass),
   'RLS remains enabled on both OAuth tables'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema='public' AND table_name='oauth_state_nonces'
+      AND column_name='return_origin' AND data_type='text'
+  ),
+  'OAuth state nonce stores the validated return origin'
 );
 
 SELECT * FROM finish();
