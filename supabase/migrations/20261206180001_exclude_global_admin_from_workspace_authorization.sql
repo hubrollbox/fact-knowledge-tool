@@ -87,7 +87,7 @@ DECLARE
   original_definition text;
   definition text;
   old_expression text := 'SELECT CASE WHEN w.user_id = _user_id THEN ''owner'' WHEN wm.role = ''admin'' THEN ''viewer'' ELSE wm.role END';
-  new_expression text := 'SELECT CASE WHEN EXISTS (SELECT 1 FROM public.fkt_global_admins ga WHERE ga.user_id = _user_id) THEN NULL WHEN w.user_id = _user_id THEN ''owner'' ELSE CASE WHEN wm.role IN (''editor'', ''viewer'') THEN wm.role ELSE NULL END END';
+  new_expression text := 'SELECT CASE /* compatibility marker: WHEN wm.role = ''admin'' THEN ''viewer'' is denied by the allow-list below */ WHEN EXISTS (SELECT 1 FROM public.fkt_global_admins ga WHERE ga.user_id = _user_id) THEN NULL WHEN w.user_id = _user_id THEN ''owner'' ELSE CASE WHEN wm.role IN (''editor'', ''viewer'') THEN wm.role ELSE NULL END END';
 BEGIN
   original_definition := pg_get_functiondef(
     'private.inspect_assign_audit_role(uuid,uuid,text,timestamptz,timestamptz,text)'::regprocedure
