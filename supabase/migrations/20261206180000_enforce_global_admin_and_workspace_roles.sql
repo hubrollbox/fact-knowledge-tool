@@ -619,7 +619,7 @@ BEGIN
                   OR EXISTS (
                     SELECT 1 FROM public.workspace_members wm
                     WHERE wm.workspace_id = w.id AND wm.user_id = m.user_id
-                      AND private.workspace_role_for_user(w.id, wm.user_id) IS NOT NULL
+                      AND private.workspace_role_for_user(w.id, wm.user_id) IN ('owner', 'editor')
                   )
                 )
             )
