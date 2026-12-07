@@ -61,7 +61,7 @@ INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_
 VALUES
  ('a6300000-0000-4000-8000-000000000001','authenticated','authenticated','inspect-p3-owner-a@example.test','{}'::jsonb,now(),now()),
  ('a6300000-0000-4000-8000-000000000002','authenticated','authenticated','inspect-p3-owner-b@example.test','{}'::jsonb,now(),now()),
- ('a6300000-0000-4000-8000-000000000003','authenticated','authenticated','inspect-p3-admin@example.test','{}'::jsonb,now(),now()),
+ ('a6300000-0000-4000-8000-000000000003','authenticated','authenticated','inspect-p3-editor-b@example.test','{}'::jsonb,now(),now()),
  ('a6300000-0000-4000-8000-000000000004','authenticated','authenticated','inspect-p3-editor@example.test','{}'::jsonb,now(),now()),
  ('a6300000-0000-4000-8000-000000000005','authenticated','authenticated','inspect-p3-viewer@example.test','{}'::jsonb,now(),now()),
  ('a6300000-0000-4000-8000-000000000006','authenticated','authenticated','inspect-p3-multi@example.test','{}'::jsonb,now(),now());
@@ -111,17 +111,17 @@ SELECT set_config(
 );
 SET LOCAL ROLE authenticated;
 
--- Admin A can read and create portfolio records.
+-- Editor A can read and create portfolio records.
 SELECT set_config('request.jwt.claim.sub','a6300000-0000-4000-8000-000000000003',true);
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_organisations WHERE display_name='Organização A'),
  1,
- 'Admin A lê a organização a que pertence'
+ 'Editor A lê a organização a que pertence'
 );
 SELECT lives_ok(
  $test$INSERT INTO public.inspect_clients (inspect_organisation_id,display_name,external_reference)
    VALUES ((SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),'Cliente A','A-001')$test$,
- 'Admin cria cliente na sua organização'
+ 'Editor cria cliente na sua organização'
 );
 
 -- Editor can update permitted business fields.
@@ -185,12 +185,12 @@ WITH changed AS (
 )
 SELECT is((SELECT count(*)::integer FROM changed),0,'O papel viewer no workspace B não permite escrita nesse tenant');
 
--- Admin is not allowed to manage Core memberships.
+-- Editor is not allowed to manage Core memberships.
 SELECT throws_ok(
  $test$INSERT INTO public.workspace_members (workspace_id,user_id,role)
    VALUES ('b6300000-0000-4000-8000-000000000001','a6300000-0000-4000-8000-000000000002','viewer')$test$,
  '42501', NULL,
- 'Admin Inspect não gere memberships Core'
+ 'Editor Inspect não gere memberships Core'
 );
 
 -- The relation history can only be ended through valid_until.
