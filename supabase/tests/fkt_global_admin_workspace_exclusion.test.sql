@@ -214,13 +214,11 @@ SELECT set_config(
   true
 );
 
+UPDATE public.workspaces SET name = 'Editor must not rename workspace'
+WHERE id = 'f5761000-0000-4000-8000-000000000010';
 SELECT is(
-  (WITH changed AS (
-    UPDATE public.workspaces SET name = 'Editor must not rename workspace'
-    WHERE id = 'f5761000-0000-4000-8000-000000000010'
-    RETURNING id
-  ) SELECT count(*)::integer FROM changed),
-  0,
+  (SELECT name FROM public.workspaces WHERE id = 'f5761000-0000-4000-8000-000000000010'),
+  'Global Admin exclusion test',
   'Editor não consegue alterar a configuração do workspace'
 );
 
@@ -249,13 +247,11 @@ SELECT set_config(
   true
 );
 
+UPDATE public.workspaces SET name = 'Workspace actualizado pelo Owner'
+WHERE id = 'f5761000-0000-4000-8000-000000000010';
 SELECT is(
-  (WITH changed AS (
-    UPDATE public.workspaces SET name = 'Workspace actualizado pelo Owner'
-    WHERE id = 'f5761000-0000-4000-8000-000000000010'
-    RETURNING id
-  ) SELECT count(*)::integer FROM changed),
-  1,
+  (SELECT name FROM public.workspaces WHERE id = 'f5761000-0000-4000-8000-000000000010'),
+  'Workspace actualizado pelo Owner',
   'Owner continua a poder alterar a configuração do seu workspace'
 );
 
