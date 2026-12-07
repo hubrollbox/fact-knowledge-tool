@@ -42,7 +42,10 @@ AS $function$
   END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.workspace_role_for_user(_ws uuid, _uid uuid)
+-- Internal explicit-user resolver is only callable by trusted definer functions.
+-- The public wrapper retains the established caller-scoped semantics and ignores
+-- its legacy _uid argument, preventing authenticated users from probing others.
+CREATE OR REPLACE FUNCTION private.workspace_role_for_user(_ws uuid, _uid uuid)
 RETURNS text
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = pg_catalog, public, auth
@@ -68,15 +71,23 @@ AS $function$
   END;
 $function$;
 
+REVOKE ALL ON FUNCTION private.workspace_role_for_user(uuid, uuid)
+  FROM PUBLIC, anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.workspace_role_for_user(_ws uuid, _uid uuid)
+RETURNS text
+LANGUAGE sql STABLE
+SET search_path = pg_catalog, public, private
+AS $function$
+  SELECT private.workspace_role_for_current_user(_ws);
+$function$;
+
 CREATE OR REPLACE FUNCTION public.workspace_can_write(_ws uuid, _uid uuid)
 RETURNS boolean
-LANGUAGE sql STABLE SECURITY DEFINER
-SET search_path = pg_catalog, public, auth
+LANGUAGE sql STABLE
+SET search_path = pg_catalog, public, private
 AS $function$
-  SELECT COALESCE(
-    public.workspace_role_for_user(_ws, _uid) IN ('owner', 'editor'),
-    false
-  );
+  SELECT private.workspace_can_write(_ws);
 $function$;
 
 -- The preceding migration has already rewritten the Inspect assignee resolver
@@ -155,7 +166,7 @@ BEGIN
     definition := replace(
       original,
       E'AND (\n          w.user_id = m.user_id\n          OR EXISTS (\n            SELECT 1\n            FROM public.workspace_members wm\n            WHERE wm.workspace_id = w.id\n              AND wm.user_id = m.user_id\n          )\n        )',
-      'AND public.workspace_role_for_user(w.id, m.user_id) IS NOT NULL'
+      'AND private.workspace_role_for_user(w.id, m.user_id) IS NOT NULL'
     );
 
     IF definition <> original THEN
@@ -170,17 +181,17 @@ BEGIN
   definition := replace(
     original,
     E'IF NOT (\n      EXISTS (\n        SELECT 1 FROM public.workspaces w\n        WHERE w.id = _workspace_id AND w.user_id = _target_user_id\n      )\n      OR EXISTS (\n        SELECT 1 FROM public.workspace_members wm\n        WHERE wm.workspace_id = _workspace_id\n          AND wm.user_id = _target_user_id\n      )\n    ) THEN',
-    'IF public.workspace_role_for_user(_workspace_id, _target_user_id) IS NULL THEN'
+    'IF private.workspace_role_for_user(_workspace_id, _target_user_id) IS NULL THEN'
   );
   definition := replace(
     definition,
     E'AND EXISTS (\n              SELECT 1\n              FROM public.workspaces w\n              WHERE w.id = _workspace_id\n                AND (\n                  w.user_id = m.user_id\n                  OR EXISTS (\n                    SELECT 1 FROM public.workspace_members wm\n                    WHERE wm.workspace_id = w.id AND wm.user_id = m.user_id\n                  )\n                )\n            )',
-    'AND public.workspace_role_for_user(_workspace_id, m.user_id) IS NOT NULL'
+    'AND private.workspace_role_for_user(_workspace_id, m.user_id) IS NOT NULL'
   );
   definition := replace(
     definition,
     E'AND (\n        w.user_id = _actor_id\n        OR EXISTS (\n          SELECT 1 FROM public.workspace_members wm\n          WHERE wm.workspace_id = w.id AND wm.user_id = _actor_id\n        )\n      )',
-    'AND public.workspace_role_for_user(w.id, _actor_id) IS NOT NULL'
+    'AND private.workspace_role_for_user(w.id, _actor_id) IS NOT NULL'
   );
 
   IF definition <> original THEN
