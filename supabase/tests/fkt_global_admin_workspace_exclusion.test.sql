@@ -37,6 +37,16 @@ ALTER TABLE public.workspace_members
   CHECK (role IN ('owner', 'editor', 'viewer')) NOT VALID;
 ALTER TABLE public.workspace_members ENABLE TRIGGER enforce_workspace_member_role_model;
 
+INSERT INTO public.workspace_modules (
+  workspace_id, module_slug, is_active, activated_by
+)
+VALUES (
+  'f5761000-0000-4000-8000-000000000010',
+  'obras',
+  true,
+  'f5761000-0000-4000-8000-000000000002'
+);
+
 INSERT INTO public.user_workspace_preferences (
   workspace_id, user_id, active_module_slug
 )
