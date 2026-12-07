@@ -217,6 +217,15 @@ SELECT diag(
   ), 'none')
 );
 
+SELECT diag(
+  'inspect_assign_audit_role signatures: ' || coalesce((
+    SELECT string_agg(p.oid::regprocedure::text, ', ' ORDER BY p.oid::regprocedure::text)
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid=p.pronamespace
+    WHERE n.nspname='private' AND p.proname='inspect_assign_audit_role'
+  ), 'none')
+);
+
 SELECT ok(
   (
     SELECT count(*) = 8 AND bool_and(
