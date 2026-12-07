@@ -59,6 +59,11 @@ BEGIN
       '_core_role IN (''owner'', ''admin'')',
       '_core_role = ''owner'''
     );
+    definition := replace(
+      definition,
+      '_core_role IN (''owner'', ''__legacy_admin_disabled__'')',
+      '_core_role = ''owner'''
+    );
 
     IF definition <> original THEN
       EXECUTE definition;
