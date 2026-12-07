@@ -207,7 +207,7 @@ Deno.serve(async (req: Request) => {
     for (const account of credentials) {
       if (account.role !== "owner") {
         const { error } = await admin.from("workspace_members").upsert({
-          workspace_id: workspaceId, user_id: account.id, role: account.role === "admin" ? "editor" : account.role,
+          workspace_id: workspaceId, user_id: account.id, role: account.role,
         }, { onConflict: "workspace_id,user_id" });
         if (error) throw error;
       }
@@ -244,7 +244,7 @@ Deno.serve(async (req: Request) => {
       credentials: credentials.map(({ email, role, password, passwordStatus }) => ({
         email,
         role,
-        displayRole: role === "admin" ? "Editor Core · Gerente Inspect" : role === "owner" ? "Owner" : role === "editor" ? "Editor" : "Viewer",
+        displayRole: role === "owner" ? "Owner" : role === "editor" ? "Editor · Gerente Inspect" : "Viewer",
         password,
         passwordStatus,
       })),
