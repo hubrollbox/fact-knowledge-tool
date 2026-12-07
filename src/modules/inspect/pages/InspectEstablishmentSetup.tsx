@@ -8,6 +8,7 @@ import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { listWorkspaceCoreMembers } from '@/lib/workspaceMembers';
 import { inspectDb, InspectEstablishment, InspectArea, InspectEquipment, InspectEstablishmentMembership } from '../types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -94,15 +95,7 @@ function EstablishmentSetup() {
     queryKey: ['inspect-core-members', workspace?.id],
     enabled: !!workspace?.id && (isOwner || (membershipsQuery.data ?? []).some(item => item.user_id === user?.id && item.role === 'manager' && !item.valid_until)),
     queryFn: async () => {
-      const [{ data: members, error: membersError }, { data: owner, error: ownerError }] = await Promise.all([
-        supabase.from('workspace_members').select('user_id, role').eq('workspace_id', workspace!.id),
-        supabase.from('workspaces').select('user_id').eq('id', workspace!.id).maybeSingle(),
-      ]);
-      if (membersError) throw membersError;
-      if (ownerError) throw ownerError;
-      const rows: CoreMember[] = (members ?? []).map(item => ({ user_id: item.user_id, role: item.role }));
-      if (owner?.user_id && !rows.some(item => item.user_id === owner.user_id)) rows.unshift({ user_id: owner.user_id, role: 'owner' });
-      return rows;
+      return await listWorkspaceCoreMembers(workspace!.id) as CoreMember[];
     },
   });
 
