@@ -40,8 +40,9 @@ export function useFotos(filtro: { visitaId?: string; ocorrenciaId?: string; oco
   }, [queryClient, user?.id, ws, key]);
   const query = useQuery({
     queryKey: ['obras_fotos', user?.id, ws, key],
-    staleTime: 4 * 60 * 1000,
-    refetchInterval: 4 * 60 * 1000,
+    staleTime: 30 * 1000,
+    refetchInterval: 60 * 1000,
+    refetchOnWindowFocus: true,
     enabled: !!key && !!ws && !!user?.id,
     queryFn: async () => {
       if (!user?.id || !ws) throw new Error('Sem sessão ou espaço de trabalho para consultar fotografias.');
@@ -90,7 +91,7 @@ export function useFotos(filtro: { visitaId?: string; ocorrenciaId?: string; oco
 
         if (!data.length) return pendingPhotos;
         const paths = data.map((photo) => photo.storage_path);
-        const { data: signed } = await supabase.storage.from('obras-fotos').createSignedUrls(paths, 300);
+        const { data: signed } = await supabase.storage.from('obras-fotos').createSignedUrls(paths, 60);
         const remotePhotos = data.map((photo, i) => ({
           ...photo,
           url: signed?.[i]?.signedUrl ?? null,

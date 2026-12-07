@@ -72,7 +72,7 @@ export function AnaliseOcorrencia({
         .eq('obra_id', ocorrencia.obra_id).order('numero_versao', { ascending: false });
       if (error) throw error;
       const paths = (data ?? []).map((version) => version.storage_path);
-      const signed = paths.length ? await supabase.storage.from('obras-documentos').createSignedUrls(paths, 300) : { data: [], error: null };
+      const signed = paths.length ? await supabase.storage.from('obras-documentos').createSignedUrls(paths, 60) : { data: [], error: null };
       if (signed.error) throw signed.error;
       const urls = new Map((signed.data ?? []).map((item) => [item.path, item.signedUrl]));
       return (data ?? []).map((version) => ({ ...version, signedUrl: urls.get(version.storage_path) ?? null }));
