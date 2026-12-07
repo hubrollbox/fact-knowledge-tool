@@ -300,6 +300,12 @@ export default function Perfil() {
           description: 'A Microsoft não permite revogar apenas esta aplicação por esta via. Para retirar a autorização externa, remova o acesso nas definições da sua conta Microsoft.',
           duration: 9000,
         });
+      } else if (data?.remote_revocation === 'shared_grant') {
+        toast({
+          title: 'Ligação removida do FKT',
+          description: 'A autorização Google foi mantida porque também é utilizada por outras integrações Google ligadas. Desligue as restantes integrações Google para poder revogar a autorização partilhada.',
+          duration: 9000,
+        });
       } else if (data?.remote_revocation === 'failed') {
         toast({
           title: 'Ligação removida do FKT; revogação externa não confirmada',
