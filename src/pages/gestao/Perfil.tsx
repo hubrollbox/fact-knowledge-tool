@@ -286,13 +286,30 @@ export default function Perfil() {
     setToggling(serviceKey);
 
     try {
-      const { error } = await supabase.functions.invoke('oauth-disconnect', {
+      const { data, error } = await supabase.functions.invoke('oauth-disconnect', {
         body: { service: serviceKey },
       });
       if (error) throw error;
 
       setServices((prev) => ({ ...prev, [serviceKey]: false }));
-      toast({ title: 'Serviço desconectado' });
+      if (data?.remote_revocation === 'revoked') {
+        toast({ title: 'Serviço desconectado', description: 'A autorização foi também revogada no fornecedor.' });
+      } else if (data?.remote_revocation === 'not_supported') {
+        toast({
+          title: 'Ligação removida do FKT',
+          description: 'A Microsoft não permite revogar apenas esta aplicação por esta via. Para retirar a autorização externa, remova o acesso nas definições da sua conta Microsoft.',
+          duration: 9000,
+        });
+      } else if (data?.remote_revocation === 'failed') {
+        toast({
+          title: 'Ligação removida do FKT; revogação externa não confirmada',
+          description: 'O acesso local foi removido, mas não foi possível confirmar a revogação no fornecedor. Verifique as autorizações da aplicação na conta externa.',
+          variant: 'destructive',
+          duration: 9000,
+        });
+      } else {
+        toast({ title: 'Serviço desconectado' });
+      }
     } catch (error) {
       console.error('Erro ao desconectar:', error);
       toast({ title: 'Erro ao desconectar', variant: 'destructive' });
