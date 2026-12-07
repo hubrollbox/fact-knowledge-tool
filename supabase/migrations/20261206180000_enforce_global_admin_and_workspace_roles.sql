@@ -296,6 +296,31 @@ BEGIN
   END IF;
 END $reconcile_inspect_assignee$;
 
+
+-- A valid Core member can read their own membership; the Owner can manage the
+-- full list; an active Inspect Manager can consult it for Inspect assignments.
+DROP POLICY IF EXISTS workspace_members_select_authorized ON public.workspace_members;
+CREATE POLICY workspace_members_select_authorized
+  ON public.workspace_members
+  FOR SELECT TO authenticated
+  USING (
+    private.workspace_can_read(workspace_id)
+    AND (
+      user_id = (SELECT auth.uid())
+      OR private.workspace_can_manage_members(workspace_id)
+      OR EXISTS (
+        SELECT 1
+        FROM public.inspect_organisations io
+        JOIN public.inspect_establishments e
+          ON e.inspect_organisation_id = io.id
+        WHERE io.workspace_id = workspace_members.workspace_id
+          AND private.inspect_has_active_establishment_role(
+            io.id, e.id, ARRAY['manager']::text[]
+          )
+      )
+    )
+  );
+
 -- Remove the legacy workspace-admin privilege from direct RLS membership checks.
 -- Recreate only policies whose expressions explicitly contain the legacy role.
 DO $$
@@ -830,9 +855,14 @@ AS $function$
       FROM public.inspect_establishment_memberships m
       JOIN public.inspect_organisations io
         ON io.id = m.inspect_organisation_id
+      JOIN public.inspect_establishments e
+        ON e.id = m.establishment_id
+       AND e.inspect_organisation_id = m.inspect_organisation_id
       JOIN public.workspaces w
         ON w.id = io.workspace_id
-      WHERE m.inspect_organisation_id = _organisation_id
+      WHERE io.status = 'active'
+        AND e.status = 'active'
+        AND m.inspect_organisation_id = _organisation_id
         AND m.establishment_id = _establishment_id
         AND m.user_id = (SELECT auth.uid())
         AND private.workspace_role_for_current_user(w.id) IS NOT NULL
