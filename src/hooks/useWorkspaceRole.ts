@@ -53,7 +53,7 @@ export function useWorkspaceRole() {
 
   // Fail closed: the Global Admin and sessions whose global identity cannot
   // be verified never inherit a workspace role in the client.
-  const role = isGlobalAdmin || isGlobalAdminError ? null : data?.role ?? null;
+  const role = isGlobalAdminLoading || isGlobalAdmin || isGlobalAdminError ? null : data?.role ?? null;
   const isOwner = role === 'owner';
   const canWrite = isOwner || role === 'editor';
 
