@@ -86,10 +86,12 @@ SELECT ok(NOT private.workspace_can_write('b7200000-0000-4000-8000-000000000001'
 SELECT set_config('request.jwt.claim.sub','a7200000-0000-4000-8000-000000000001',true);
 SELECT is(private.workspace_role_for_current_user('b7200000-0000-4000-8000-000000000001'), 'owner',
   'Owner is derived from workspaces.user_id');
+SELECT set_config('request.jwt.claim.sub','a7200000-0000-4000-8000-000000000004',true);
 SELECT is(public.workspace_role_for_user('b7200000-0000-4000-8000-000000000001','a7200000-0000-4000-8000-000000000004'), 'editor',
-  'Valid Editor membership retains its role');
-SELECT is(public.workspace_role_for_user('b7200000-0000-4000-8000-000000000001','a7200000-0000-4000-8000-000000000005'), 'viewer',
-  'Valid Viewer membership retains its role');
+  'Valid Editor can resolve only their own role');
+SELECT set_config('request.jwt.claim.sub','a7200000-0000-4000-8000-000000000005',true);
+SELECT is(public.workspace_role_for_user('b7200000-0000-4000-8000-000000000005','a7200000-0000-4000-8000-000000000005'), 'viewer',
+  'Valid Viewer can resolve only their own role');
 
 SELECT throws_ok(
   $test$DELETE FROM public.workspace_members
