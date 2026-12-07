@@ -267,21 +267,47 @@ function AuditWorkspace() {
     setAssignmentUser('');
   },'Atribuição registada');
   const openAuditReport = async (submissionId:string) => {
-    const popup = window.open('about:blank','_blank');
-    if(popup) popup.opener = null;
     setReportBusyId(submissionId);
     try {
-      const {data,error}=await supabase.functions.invoke('generate-inspect-audit-report',{
+      const {data:report,error}=await supabase.functions.invoke('generate-inspect-audit-report',{
         body:{submission_id:submissionId},
       });
       if(error) throw error;
-      if(!data?.download_url) throw new Error('O serviço não devolveu uma ligação válida para o PDF.');
-      if(popup) popup.location.href = data.download_url;
-      else window.location.assign(data.download_url);
+      if(!report?.report_id) throw new Error('O serviço não confirmou a emissão do relatório.');
+
+      // The PDF is streamed through an authenticated endpoint. No reusable
+      // Storage bearer URL is exposed to the browser.
+      const {data:{session},error:sessionError}=await supabase.auth.getSession();
+      if(sessionError) throw sessionError;
+      if(!session?.access_token) throw new Error('A sessão expirou. Inicie sessão novamente.');
+      const supabaseUrl=import.meta.env.VITE_SUPABASE_URL;
+      const publishableKey=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY;
+      const downloadResponse=await fetch(`${supabaseUrl}/functions/v1/download-inspect-audit-report`,{
+        method:'POST',
+        headers:{
+          'Authorization':`Bearer ${session.access_token}`,
+          'apikey':publishableKey,
+          'Content-Type':'application/json',
+        },
+        body:JSON.stringify({submission_id:submissionId}),
+      });
+      if(!downloadResponse.ok) {
+        const failure=await downloadResponse.json().catch(()=>null);
+        throw new Error(failure?.error || 'Não foi possível descarregar o relatório.');
+      }
+      const pdf=await downloadResponse.blob();
+      const objectUrl=URL.createObjectURL(pdf);
+      const link=document.createElement('a');
+      link.href=objectUrl;
+      link.download=`FKT-Inspect-auditoria-${report.submission_number}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(()=>URL.revokeObjectURL(objectUrl),60_000);
+
       await queryClient.invalidateQueries({queryKey:['inspect-audit-reports',auditId]});
-      toast({title:data.reused?'Relatório aberto':'Relatório PDF emitido',description:'O ficheiro corresponde à submissão seleccionada.'});
+      toast({title:report.reused?'Relatório descarregado':'Relatório PDF emitido',description:'A autorização foi validada no momento da descarga.'});
     } catch(error) {
-      popup?.close();
       toast({title:'Não foi possível gerar o relatório',description:error instanceof Error?error.message:'Erro inesperado',variant:'destructive'});
     } finally {
       setReportBusyId(null);
