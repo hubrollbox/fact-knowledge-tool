@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { useFktGlobalAdmin } from '@/hooks/useFktGlobalAdmin';
 import { resolveWorkspaceId, useSelectedWorkspaceId } from '@/hooks/workspaceSelection';
 
 const workspaceCacheKey = (userId: string) => 'fkt:works:workspace:v2:' + userId;
@@ -14,14 +15,15 @@ function isNetworkFailure(error: unknown) {
 export function useObrasWorkspace() {
   const { user } = useAuth();
   const selectedWorkspaceId = useSelectedWorkspaceId(user?.id);
+  const { isGlobalAdmin, isLoading: globalAdminLoading, isError: globalAdminError } = useFktGlobalAdmin();
   const { data } = useQuery({
-    queryKey: ['workspace', user?.id, selectedWorkspaceId],
+    queryKey: ['workspace', user?.id, selectedWorkspaceId, isGlobalAdmin],
     queryFn: async () => {
-      if (!user?.id) return null;
+      if (!user?.id || isGlobalAdmin || globalAdminError) return null;
       try {
         const [{ data: owned, error: ownerError }, { data: memberships, error: memberError }] = await Promise.all([
           supabase.from('workspaces').select('*').eq('user_id', user.id),
-          supabase.from('workspace_members').select('workspace_id').eq('user_id', user.id),
+          supabase.from('workspace_members').select('workspace_id').eq('user_id', user.id).in('role', ['editor', 'viewer']),
         ]);
         if (ownerError) throw ownerError;
         if (memberError) throw memberError;
@@ -46,7 +48,7 @@ export function useObrasWorkspace() {
         return { id: cachedId };
       }
     },
-    enabled: !!user,
+    enabled: !!user && !globalAdminLoading && !globalAdminError,
     staleTime: 5 * 60 * 1000,
   });
   return data?.id ?? null;
