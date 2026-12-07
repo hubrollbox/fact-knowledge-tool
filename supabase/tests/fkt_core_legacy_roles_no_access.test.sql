@@ -52,7 +52,7 @@ ALTER TABLE public.workspace_members
   ADD CONSTRAINT workspace_members_role_check
   CHECK (role IN ('owner', 'editor', 'viewer')) NOT VALID;
 
-SELECT plan(24);
+SELECT plan(28);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.role','authenticated',true);
@@ -96,6 +96,10 @@ SELECT is(public.workspace_role_for_user('b7200000-0000-4000-8000-000000000001',
 SELECT set_config('request.jwt.claim.sub','a7200000-0000-4000-8000-000000000001',true);
 SELECT is(public.workspace_role_for_user('b7200000-0000-4000-8000-000000000001','a7200000-0000-4000-8000-000000000004'), NULL::text,
   'Public role resolver cannot inspect another user');
+SELECT ok(public.workspace_is_owner('b7200000-0000-4000-8000-000000000001','a7200000-0000-4000-8000-000000000001'),
+  'Owner check is derived from the workspace subscriber');
+SELECT is(public.workspace_owner_id('b7200000-0000-4000-8000-000000000001'), 'a7200000-0000-4000-8000-000000000001'::uuid,
+  'Valid workspace member can resolve the Owner id');
 SELECT is((SELECT count(*)::integer FROM public.list_workspace_core_members('b7200000-0000-4000-8000-000000000001')), 3,
   'Owner can list all and only valid Core members');
 
@@ -104,6 +108,10 @@ SELECT is((SELECT count(*)::integer FROM public.list_workspace_core_members('b72
   'Editor sees only their own membership and the Owner');
 
 SELECT set_config('request.jwt.claim.sub',(SELECT global_admin_id::text FROM pg_temp.fkt_core_role_test_ids),true);
+SELECT ok(NOT public.workspace_is_owner('b7200000-0000-4000-8000-000000000001',(SELECT global_admin_id FROM pg_temp.fkt_core_role_test_ids)),
+  'Global Administrator is never a workspace Owner');
+SELECT is(public.workspace_owner_id('b7200000-0000-4000-8000-000000000001'), NULL::uuid,
+  'Global Administrator cannot resolve a customer workspace Owner id');
 SELECT throws_ok(
   $test$SELECT * FROM public.list_workspace_core_members('b7200000-0000-4000-8000-000000000001')$test$,
   '42501', 'Sem acesso ao workspace',
