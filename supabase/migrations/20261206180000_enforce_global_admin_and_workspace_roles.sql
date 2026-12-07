@@ -116,27 +116,104 @@ $function$;
 
 CREATE OR REPLACE FUNCTION public.workspace_role_for_user(_ws uuid, _uid uuid)
 RETURNS text
-LANGUAGE sql STABLE SECURITY DEFINER
-SET search_path = pg_catalog, public, auth
+LANGUAGE plpgsql STABLE SECURITY DEFINER
+SET search_path = ''
 AS $function$
-  SELECT private.workspace_role_for_user(_ws, _uid);
+BEGIN
+  IF _uid IS NULL OR _uid IS DISTINCT FROM (SELECT auth.uid()) THEN
+    RETURN NULL;
+  END IF;
+  RETURN private.workspace_role_for_user(_ws, _uid);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.workspace_can_read(_ws uuid, _uid uuid)
+RETURNS boolean
+LANGUAGE plpgsql STABLE SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF _uid IS NULL OR _uid IS DISTINCT FROM (SELECT auth.uid()) THEN
+    RETURN false;
+  END IF;
+  RETURN private.workspace_role_for_user(_ws, _uid) IS NOT NULL;
+END;
 $function$;
 
 CREATE OR REPLACE FUNCTION public.workspace_can_write(_ws uuid, _uid uuid)
 RETURNS boolean
-LANGUAGE sql STABLE SECURITY DEFINER
-SET search_path = pg_catalog, public, auth
+LANGUAGE plpgsql STABLE SECURITY DEFINER
+SET search_path = ''
 AS $function$
-  SELECT COALESCE(
+BEGIN
+  IF _uid IS NULL OR _uid IS DISTINCT FROM (SELECT auth.uid()) THEN
+    RETURN false;
+  END IF;
+  RETURN COALESCE(
     private.workspace_role_for_user(_ws, _uid) IN ('owner', 'editor'),
     false
   );
+END;
 $function$;
 
 REVOKE ALL ON FUNCTION public.workspace_role_for_user(uuid, uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.workspace_role_for_user(uuid, uuid) TO authenticated;
+REVOKE ALL ON FUNCTION public.workspace_can_read(uuid, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.workspace_can_read(uuid, uuid) TO authenticated;
 REVOKE ALL ON FUNCTION public.workspace_can_write(uuid, uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.workspace_can_write(uuid, uuid) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.list_workspace_core_members(_ws uuid)
+RETURNS TABLE(user_id uuid, role text)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  _actor_role text;
+  _can_list_all boolean;
+BEGIN
+  _actor_role := private.workspace_role_for_current_user(_ws);
+  IF _actor_role IS NULL THEN
+    RAISE EXCEPTION 'Sem acesso ao workspace' USING ERRCODE = '42501';
+  END IF;
+
+  _can_list_all := private.workspace_can_manage_members(_ws)
+    OR EXISTS (
+      SELECT 1
+      FROM public.inspect_organisations io
+      JOIN public.inspect_establishments e
+        ON e.inspect_organisation_id = io.id
+      WHERE io.workspace_id = _ws
+        AND private.inspect_has_active_establishment_role(
+          io.id, e.id, ARRAY['manager']::text[]
+        )
+    );
+
+  RETURN QUERY
+  WITH candidates AS (
+    SELECT w.user_id, private.workspace_role_for_user(_ws, w.user_id) AS core_role
+    FROM public.workspaces w
+    WHERE w.id = _ws
+    UNION
+    SELECT wm.user_id, private.workspace_role_for_user(_ws, wm.user_id) AS core_role
+    FROM public.workspace_members wm
+    WHERE wm.workspace_id = _ws
+  )
+  SELECT c.user_id, c.core_role
+  FROM candidates c
+  WHERE c.core_role IN ('owner', 'editor', 'viewer')
+    AND (
+      _can_list_all
+      OR c.user_id = (SELECT auth.uid())
+      OR c.core_role = 'owner'
+    )
+  ORDER BY CASE c.core_role WHEN 'owner' THEN 0 WHEN 'editor' THEN 1 ELSE 2 END, c.user_id;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.list_workspace_core_members(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.list_workspace_core_members(uuid) TO authenticated;
 
 -- Legacy admin and forged Owner memberships remain stored for reconciliation,
 -- but neither role resolves to a Core role. New admin memberships remain blocked.
