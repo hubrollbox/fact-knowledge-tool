@@ -85,6 +85,14 @@ BEGIN
       'Workspace owners and active establishment managers may configure'
     );
 
+    -- Match the generated function formatting even when PostgreSQL changes whitespace.
+    definition := regexp_replace(
+      definition,
+      'private\\.workspace_role_for_current_user\\(v_workspace_id\\)\\s+NOT IN\\s*\\(''owner'',\\s*''__legacy_admin_disabled__''\\)',
+      'private.workspace_role_for_current_user(v_workspace_id) <> ''owner''',
+      'g'
+    );
+
     IF definition <> original THEN
       EXECUTE definition;
     END IF;
