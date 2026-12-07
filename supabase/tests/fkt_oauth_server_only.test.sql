@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT ok(
   NOT has_table_privilege('authenticated', 'public.oauth_tokens', 'SELECT')
@@ -79,6 +79,16 @@ SELECT ok(
       AND policyname='own_select' AND cmd='SELECT'
   ),
   'only the own-row metadata SELECT policy remains'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='public' AND tablename='user_oauth_credentials'
+      AND policyname='own_select' AND cmd='SELECT'
+      AND qual LIKE '%user_id = auth.uid()%'
+  ),
+  'metadata SELECT policy remains restricted to the authenticated user own row'
 );
 
 SELECT ok(
