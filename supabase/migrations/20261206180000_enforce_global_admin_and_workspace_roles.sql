@@ -1,8 +1,8 @@
 -- Deployment and recovery contract:
 -- - The explicit transaction ensures any failed precondition aborts the whole
 --   migration without partial reconciliation.
--- - It is forward-only after success: do not restore legacy Core admin memberships.
--- - Removed Global Admin memberships are archived in a private DBA-only table.
+-- - Legacy admin and forged-owner memberships remain stored and confer no access.
+-- - Existing Global Admin memberships remain stored but never confer workspace access.
 -- - Post-deployment defects require a corrective forward migration. Recovery of
 --   the singleton Global Admin identity uses the DBA-only break-glass procedure below.
 
@@ -61,24 +61,39 @@ EXECUTE FUNCTION private.protect_fkt_global_admin_singleton();
 
 -- Core role resolution: workspace owner is derived from workspaces.user_id;
 -- legacy admin membership is treated as read-only until its owner reconciles it.
-CREATE OR REPLACE FUNCTION private.workspace_role_for_current_user(_ws uuid)
+CREATE OR REPLACE FUNCTION private.workspace_role_for_user(_ws uuid, _uid uuid)
 RETURNS text
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = pg_catalog, public, auth
 AS $function$
   SELECT CASE
+    WHEN _uid IS NULL OR EXISTS (
+      SELECT 1 FROM public.fkt_global_admins ga WHERE ga.user_id = _uid
+    ) THEN NULL
     WHEN EXISTS (
-      SELECT 1 FROM public.workspaces w
-      WHERE w.id = _ws AND w.user_id = (SELECT auth.uid())
+      SELECT 1 FROM public.workspaces w WHERE w.id = _ws AND w.user_id = _uid
     ) THEN 'owner'
     ELSE (
-      SELECT CASE WHEN wm.role = 'admin' THEN 'viewer' ELSE wm.role END
+      SELECT CASE WHEN wm.role IN ('admin', 'owner') THEN NULL ELSE wm.role END
       FROM public.workspace_members wm
-      WHERE wm.workspace_id = _ws AND wm.user_id = (SELECT auth.uid())
+      WHERE wm.workspace_id = _ws AND wm.user_id = _uid
       LIMIT 1
     )
   END;
 $function$;
+
+REVOKE ALL ON FUNCTION private.workspace_role_for_user(uuid, uuid) FROM PUBLIC, anon, authenticated;
+
+CREATE OR REPLACE FUNCTION private.workspace_role_for_current_user(_ws uuid)
+RETURNS text
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $function$
+  SELECT private.workspace_role_for_user(_ws, (SELECT auth.uid()));
+$function$;
+
+REVOKE ALL ON FUNCTION private.workspace_role_for_current_user(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.workspace_role_for_current_user(uuid) TO authenticated;
 
 CREATE OR REPLACE FUNCTION private.workspace_can_write(_ws uuid)
 RETURNS boolean
@@ -99,22 +114,12 @@ AS $function$
   SELECT private.workspace_is_owner(_ws);
 $function$;
 
--- Keep the public compatibility helpers aligned with the private source of truth.
 CREATE OR REPLACE FUNCTION public.workspace_role_for_user(_ws uuid, _uid uuid)
 RETURNS text
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = pg_catalog, public, auth
 AS $function$
-  SELECT CASE
-    WHEN EXISTS (SELECT 1 FROM public.workspaces w WHERE w.id = _ws AND w.user_id = _uid)
-      THEN 'owner'
-    ELSE (
-      SELECT CASE WHEN wm.role = 'admin' THEN 'viewer' ELSE wm.role END
-      FROM public.workspace_members wm
-      WHERE wm.workspace_id = _ws AND wm.user_id = _uid
-      LIMIT 1
-    )
-  END;
+  SELECT private.workspace_role_for_user(_ws, _uid);
 $function$;
 
 CREATE OR REPLACE FUNCTION public.workspace_can_write(_ws uuid, _uid uuid)
@@ -122,16 +127,21 @@ RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = pg_catalog, public, auth
 AS $function$
-  SELECT COALESCE(public.workspace_role_for_user(_ws, _uid) IN ('owner', 'editor'), false);
+  SELECT COALESCE(
+    private.workspace_role_for_user(_ws, _uid) IN ('owner', 'editor'),
+    false
+  );
 $function$;
 
--- Legacy admin rows remain representable during the transition so the existing
--- test fixtures and customer memberships can be reconciled deliberately. They
--- are converted to read-only by the role resolver above; no write policy below
--- will treat this legacy label as a privileged role.
+REVOKE ALL ON FUNCTION public.workspace_role_for_user(uuid, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.workspace_role_for_user(uuid, uuid) TO authenticated;
+REVOKE ALL ON FUNCTION public.workspace_can_write(uuid, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.workspace_can_write(uuid, uuid) TO authenticated;
 
--- Keep existing legacy rows visible for reconciliation, but prevent owners or
--- application code from creating new admin memberships.
+-- Legacy admin and forged Owner memberships remain stored for reconciliation,
+-- but neither role resolves to a Core role. New admin memberships remain blocked.
+-- Keep legacy rows intact. The resolver above denies all Core access to legacy
+-- admin and forged Owner rows; this constraint prevents creating new admin rows.
 ALTER TABLE public.workspace_members
   DROP CONSTRAINT IF EXISTS workspace_members_role_check;
 ALTER TABLE public.workspace_members
@@ -154,17 +164,39 @@ BEGIN
     FROM public.workspaces w
     WHERE w.id = OLD.workspace_id;
 
+    IF (
+      EXISTS (SELECT 1 FROM public.fkt_global_admins ga WHERE ga.user_id = OLD.user_id)
+      OR OLD.role = 'admin'
+      OR (OLD.role = 'owner' AND OLD.user_id IS DISTINCT FROM _owner_id)
+    ) AND session_user <> 'postgres' THEN
+      RAISE EXCEPTION 'Membership legada preservada; a remoção exige procedimento DBA';
+    END IF;
+
     IF OLD.role = 'owner' AND OLD.user_id IS NOT DISTINCT FROM _owner_id THEN
       RAISE EXCEPTION 'A membership Owner só pode terminar com a transferência ou eliminação do workspace';
     END IF;
     RETURN OLD;
   END IF;
 
+  IF TG_OP = 'UPDATE' THEN
+    SELECT w.user_id INTO _owner_id
+    FROM public.workspaces w
+    WHERE w.id = OLD.workspace_id;
+
+    IF (
+      EXISTS (SELECT 1 FROM public.fkt_global_admins ga WHERE ga.user_id = OLD.user_id)
+      OR OLD.role = 'admin'
+      OR (OLD.role = 'owner' AND OLD.user_id IS DISTINCT FROM _owner_id)
+    ) AND session_user <> 'postgres' THEN
+      RAISE EXCEPTION 'Membership legada preservada; a alteração exige procedimento DBA';
+    END IF;
+  END IF;
+
   IF EXISTS (
     SELECT 1 FROM public.fkt_global_admins ga
     WHERE ga.user_id = NEW.user_id
   ) THEN
-    RAISE EXCEPTION 'O Administrador Global não pode ser membro de um workspace de cliente';
+    RAISE EXCEPTION 'O Administrador Global não pode receber novas memberships de workspace';
   END IF;
 
   SELECT w.user_id INTO _owner_id
@@ -195,13 +227,11 @@ BEFORE INSERT OR UPDATE OF workspace_id, user_id, role OR DELETE ON public.works
 FOR EACH ROW
 EXECUTE FUNCTION private.enforce_workspace_member_role_model();
 
+-- Reconcile operational assignments, but do not delete or archive memberships.
 -- Reconcile the Global Administrator out of customer workspaces. Abort rather
 -- than cascade or invalidate any live business responsibility.
 DO $reconcile_global_admin$
 BEGIN
-  IF EXISTS (SELECT 1 FROM public.workspace_members wm JOIN public.fkt_global_admins ga ON ga.user_id=wm.user_id WHERE wm.role='owner') THEN
-    RAISE EXCEPTION 'O Administrador Global tem uma membership Owner; reconciliação manual necessária';
-  END IF;
   IF EXISTS (SELECT 1 FROM public.workspaces w JOIN public.fkt_global_admins ga ON ga.user_id=w.user_id) THEN
     RAISE EXCEPTION 'O Administrador Global é titular de um workspace; reconciliação manual necessária';
   END IF;
@@ -237,48 +267,14 @@ BEGIN
   END IF;
 END $reconcile_global_admin$;
 
--- Preserve the exact legacy membership facts before removing the platform account
--- from customer workspaces. This private archive is DBA-only and has no user grants.
-CREATE TABLE IF NOT EXISTS private.fkt_workspace_membership_reconciliation_audit (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  workspace_id uuid NOT NULL,
-  workspace_name text,
-  workspace_owner_user_id uuid,
-  member_user_id uuid NOT NULL,
-  previous_role text NOT NULL,
-  previous_created_at timestamptz,
-  migration_version text NOT NULL,
-  reason text NOT NULL,
-  reconciled_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (workspace_id, member_user_id, migration_version)
-);
-REVOKE ALL ON TABLE private.fkt_workspace_membership_reconciliation_audit
-  FROM PUBLIC, anon, authenticated;
-
-INSERT INTO private.fkt_workspace_membership_reconciliation_audit (
-  workspace_id, workspace_name, workspace_owner_user_id, member_user_id,
-  previous_role, previous_created_at, migration_version, reason
-)
-SELECT wm.workspace_id, w.name, w.user_id, wm.user_id, wm.role, wm.created_at,
-       '20261206180000',
-       'Remoção da membership da conta Administrador Global; sem atribuições operacionais activas'
-FROM public.workspace_members wm
-JOIN public.fkt_global_admins ga ON ga.user_id = wm.user_id
-JOIN public.workspaces w ON w.id = wm.workspace_id
-ON CONFLICT (workspace_id, member_user_id, migration_version) DO NOTHING;
-
-DELETE FROM public.workspace_members wm
-USING public.fkt_global_admins ga
-WHERE wm.user_id = ga.user_id;
-
+-- Legacy workspace memberships are deliberately left in place. The role resolvers
+-- return NULL for the Global Administrator, legacy admin and forged Owner rows.
 -- Remove stale workspace selection pointers for the platform administrator.
 DELETE FROM public.user_workspace_preferences p
 USING public.fkt_global_admins ga
 WHERE p.user_id = ga.user_id;
 
--- Treat legacy admin memberships as Viewer when validating an Inspect audit
--- assignee. This check reads the target's raw membership row, not the current
--- user's central role resolver.
+-- Inspect assignments use the same canonical Core resolver as RLS and other modules.
 DO $reconcile_inspect_assignee$
 DECLARE
   original_definition text;
@@ -287,14 +283,14 @@ BEGIN
   original_definition := pg_get_functiondef(
     'private.inspect_assign_audit_role(uuid,uuid,text,timestamptz,timestamptz,text)'::regprocedure
   );
-  IF position('WHEN wm.role = ''admin'' THEN ''viewer''' IN original_definition) = 0 THEN
+  IF position('private.workspace_role_for_user(_workspace_id, _user_id)' IN original_definition) = 0 THEN
     definition := regexp_replace(
       original_definition,
-      'SELECT CASE WHEN w[.]user_id[[:space:]]*=[[:space:]]*_user_id THEN ''owner'' ELSE wm[.]role END',
-      'SELECT CASE WHEN w.user_id = _user_id THEN ''owner'' WHEN wm.role = ''admin'' THEN ''viewer'' ELSE wm.role END'
+      'SELECT CASE WHEN w[.]user_id[[:space:]]*=[[:space:]]*_user_id THEN ''owner''( WHEN wm[.]role = ''admin'' THEN ''viewer'')? ELSE wm[.]role END',
+      'SELECT private.workspace_role_for_user(_workspace_id, _user_id)'
     );
     IF definition = original_definition THEN
-      RAISE EXCEPTION 'Não foi possível localizar a validação do papel Core do destinatário Inspect';
+      RAISE EXCEPTION 'Não foi possível alinhar a atribuição Inspect com o resolvedor Core';
     END IF;
     EXECUTE definition;
   END IF;
