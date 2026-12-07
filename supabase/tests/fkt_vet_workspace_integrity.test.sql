@@ -92,8 +92,9 @@ BEGIN
       AND tablename = 'canil_cachorros'
       AND policyname = 'canil_cachorros_update'
       AND with_check IS NOT NULL
-      AND with_check LIKE '%editor%'
-      AND with_check LIKE '%admin%'
+      AND with_check LIKE '%private.workspace_can_write%'
+      AND with_check NOT LIKE '%admin%'
+      AND with_check NOT LIKE '%viewer%'
   ) THEN
     RAISE EXCEPTION 'Puppy UPDATE policy must use the canonical Owner/Editor write helper and prevent workspace moves';
   END IF;
