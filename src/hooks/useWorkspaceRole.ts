@@ -29,6 +29,8 @@ export function useWorkspaceRole() {
       return (membership?.role as StoredWorkspaceRole) ?? null;
     },
     enabled: !!user && !!workspaceId,
+    refetchInterval: 30 * 1000,
+    refetchOnWindowFocus: true,
   });
 
   const storedRole = data ?? null;
