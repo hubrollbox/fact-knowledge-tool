@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(16);
+SELECT plan(17);
 
 SELECT ok(
   to_regprocedure('public.perito_create_inspection(uuid,uuid,timestamptz,text,text)') IS NOT NULL
@@ -113,6 +113,16 @@ SELECT lives_ok(
   'activação de teste fase 7'
  )$test$,
  'Global Admin can activate the test workspace'
+);
+
+SELECT throws_ok(
+ $test$SELECT public.perito_create_case(
+  'b6700000-0000-4000-8000-000000000001',
+  'P7-GLOBAL',
+  'Global Admin must not operate the customer workspace'
+ )$test$,
+ '42501', NULL,
+ 'Global Admin can activate a module but cannot operate the customer workspace'
 );
 
 SELECT set_config('request.jwt.claim.sub','a6700000-0000-4000-8000-000000000001',true);
