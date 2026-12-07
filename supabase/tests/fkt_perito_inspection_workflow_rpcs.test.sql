@@ -58,7 +58,9 @@ SELECT ok(
 );
 
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
-VALUES ('a6700000-0000-4000-8000-000000000001','authenticated','authenticated','perito-phase7@example.test','{}'::jsonb,now(),now());
+VALUES
+ ('a6700000-0000-4000-8000-000000000001','authenticated','authenticated','perito-owner-phase7@example.test','{}'::jsonb,now(),now()),
+ ('a6700000-0000-4000-8000-000000000002','authenticated','authenticated','perito-global-admin-phase7@example.test','{}'::jsonb,now(),now());
 
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES ('b6700000-0000-4000-8000-000000000001','a6700000-0000-4000-8000-000000000001','inspect','Perito phase 7 workspace');
@@ -99,11 +101,12 @@ SELECT throws_ok(
 RESET ROLE;
 INSERT INTO public.fkt_global_admins (user_id,created_by,note)
 VALUES (
- 'a6700000-0000-4000-8000-000000000001',
- 'a6700000-0000-4000-8000-000000000001',
+ 'a6700000-0000-4000-8000-000000000002',
+ 'a6700000-0000-4000-8000-000000000002',
  'fixture phase 7'
 );
 SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a6700000-0000-4000-8000-000000000002',true);
 SELECT lives_ok(
  $test$SELECT public.fkt_global_admin_activate_perito(
   'b6700000-0000-4000-8000-000000000001',
@@ -111,6 +114,8 @@ SELECT lives_ok(
  )$test$,
  'Global Admin can activate the test workspace'
 );
+
+SELECT set_config('request.jwt.claim.sub','a6700000-0000-4000-8000-000000000001',true);
 
 SELECT lives_ok(
  $test$SELECT public.perito_create_case(
