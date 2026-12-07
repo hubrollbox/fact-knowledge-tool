@@ -95,7 +95,7 @@ SELECT lives_ok(
 SELECT set_config('request.jwt.claim.sub','a8290000-0000-4000-8000-000000000002',true);
 SELECT set_config('request.jwt.claims','{"sub":"a8290000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 SELECT throws_ok(
- $$test$SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000002','Tentativa não autorizada')$test$,
+ $test$SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000002','Tentativa não autorizada')$test$,
  '42501','Apenas o Owner do workspace pode remover uma fotografia',
  'Editor cannot remove a photo with a reason'
 );
@@ -103,7 +103,7 @@ SELECT throws_ok(
 SELECT set_config('request.jwt.claim.sub','a8290000-0000-4000-8000-000000000001',true);
 SELECT set_config('request.jwt.claims','{"sub":"a8290000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 SELECT lives_ok(
- $$test$SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000002','Imagem anexada por engano')$test$,
+ $test$SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000002','Imagem anexada por engano')$test$,
  'Owner can remove a second photo with a reason'
 );
 
