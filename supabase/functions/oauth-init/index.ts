@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { resolveOAuthReturnOrigin } from "../_shared/oauth-return-origin.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -55,6 +56,15 @@ Deno.serve(async (req) => {
 
     const userId = claimsData.claims.sub as string;
 
+    const requestOrigin = req.headers.get("Origin");
+    const returnOrigin = resolveOAuthReturnOrigin(requestOrigin);
+    if (requestOrigin && !returnOrigin) {
+      return new Response(JSON.stringify({ error: "Origin not allowed" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { service, provider: requestedProvider, serviceEmail } = await req.json();
     const provider = requestedProvider || "google";
     const expectedProvider = service === "onedrive" ? "microsoft" : service === "github" ? "github" : "google";
@@ -92,6 +102,7 @@ Deno.serve(async (req) => {
         service,
         provider: provider || "google",
         service_email: normalizedEmail,
+        return_origin: returnOrigin,
       });
 
     if (nonceError) {
