@@ -71,7 +71,7 @@ DELETE FROM public.user_workspace_preferences
 WHERE workspace_id = 'f5761000-0000-4000-8000-000000000010'
   AND user_id = 'f5761000-0000-4000-8000-000000000001';
 
-SELECT plan(12);
+SELECT plan(16);
 
 SELECT is(
   (SELECT role FROM public.workspace_members
@@ -120,6 +120,17 @@ SELECT ok(
 SELECT ok(
   NOT private.workspace_can_write('f5761000-0000-4000-8000-000000000010'::uuid),
   'A membership legada não concede escrita ao Administrador Global'
+);
+
+SELECT is(
+  private.workspace_owner_id('f5761000-0000-4000-8000-000000000010'::uuid),
+  NULL,
+  'O Administrador Global não obtém o identificador do titular através do helper de workspace'
+);
+
+SELECT ok(
+  NOT private.is_workspace_member('f5761000-0000-4000-8000-000000000010'::uuid),
+  'O Administrador Global não é reconhecido como membro operacional'
 );
 
 RESET ROLE;
@@ -172,6 +183,17 @@ SELECT ok(
 SELECT ok(
   NOT private.workspace_can_write('f5761000-0000-4000-8000-000000000010'::uuid),
   'Uma membership admin legada de cliente não concede escrita'
+);
+
+SELECT is(
+  private.workspace_owner_id('f5761000-0000-4000-8000-000000000010'::uuid),
+  NULL,
+  'Um cliente com admin legado não obtém o identificador do titular'
+);
+
+SELECT ok(
+  NOT private.is_workspace_member('f5761000-0000-4000-8000-000000000010'::uuid),
+  'Um cliente com admin legado não é reconhecido como membro operacional'
 );
 
 SELECT * FROM finish();
