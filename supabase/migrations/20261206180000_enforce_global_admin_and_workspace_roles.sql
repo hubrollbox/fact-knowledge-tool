@@ -100,7 +100,7 @@ RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = ''
 AS $function$
-  SELECT private.workspace_role_for_current_user(_ws) = 'owner';
+  SELECT COALESCE(private.workspace_role_for_current_user(_ws) = 'owner', false);
 $function$;
 
 CREATE OR REPLACE FUNCTION public.workspace_is_owner(_ws uuid, _uid uuid)
@@ -112,7 +112,7 @@ BEGIN
   IF _uid IS NULL OR _uid IS DISTINCT FROM (SELECT auth.uid()) THEN
     RETURN false;
   END IF;
-  RETURN private.workspace_role_for_user(_ws, _uid) = 'owner';
+  RETURN COALESCE(private.workspace_role_for_user(_ws, _uid) = 'owner', false);
 END;
 $function$;
 
@@ -173,7 +173,7 @@ RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = ''
 AS $function$
-  SELECT private.workspace_role_for_current_user(_ws) = 'owner';
+  SELECT COALESCE(private.workspace_role_for_current_user(_ws) = 'owner', false);
 $function$;
 
 CREATE OR REPLACE FUNCTION private.workspace_member_is_visible(_ws uuid, _target_user_id uuid)
