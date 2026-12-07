@@ -16,7 +16,7 @@ const ALLOWED_SERVICES = new Set([
   "github",
 ]);
 
-type RemoteRevocation = "revoked" | "not_supported" | "failed" | "no_token";
+type RemoteRevocation = "revoked" | "not_supported" | "shared_grant" | "failed" | "no_token";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -80,20 +80,39 @@ Deno.serve(async (req) => {
     let remoteRevocation: RemoteRevocation = "no_token";
     if (tokenRecord) {
       if (provider === "google") {
-        const token = tokenRecord.refresh_token || tokenRecord.access_token;
-        try {
-          const response = await fetch("https://oauth2.googleapis.com/revoke", {
+        const { data: otherGoogleTokens, error: otherTokensError } = await admin
+          .from("oauth_tokens")
+          .select("provider")
+          .eq("user_id", user.id)
+          .in("provider", ["gmail", "google_drive", "google_calendar"])
+          .neq("provider", service);
+
+        if (otherTokensError) {
+          remoteRevocation = "failed";
+          console.error("google_oauth_other_tokens_check_failed", {
+            code: typeof otherTokensError.code === "string" ? otherTokensError.code : "unknown",
+          });
+        } else if (otherGoogleTokens && otherGoogleTokens.length > 0) {
+          // Google revocation can invalidate every scope/token granted to this
+          // OAuth project, not just the selected service. Preserve other active
+          // Google integrations and report that only the local link was removed.
+          remoteRevocation = "shared_grant";
+        } else {
+          const token = tokenRecord.refresh_token || tokenRecord.access_token;
+          try {
+            const response = await fetch("https://oauth2.googleapis.com/revoke", {
             method: "POST",
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
             body: new URLSearchParams({ token }),
           });
           remoteRevocation = response.ok ? "revoked" : "failed";
-          if (!response.ok) {
-            console.error("google_oauth_remote_revocation_failed", { status: response.status, service });
+            if (!response.ok) {
+              console.error("google_oauth_remote_revocation_failed", { status: response.status, service });
+            }
+          } catch {
+            remoteRevocation = "failed";
+            console.error("google_oauth_remote_revocation_request_failed", { service });
           }
-        } catch {
-          remoteRevocation = "failed";
-          console.error("google_oauth_remote_revocation_request_failed", { service });
         }
       } else if (provider === "github") {
         const { data: creds, error: credsError } = await admin
