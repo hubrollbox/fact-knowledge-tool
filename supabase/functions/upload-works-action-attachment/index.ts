@@ -316,7 +316,7 @@ Deno.serve(async (req: Request) => {
         .select("role")
         .eq("workspace_id", action.workspace_id)
         .eq("user_id", userId)
-        .in("role", ["owner", "editor"])
+        .eq("role", "editor")
         .maybeSingle();
       if (membershipError) throw membershipError;
       canWrite = Boolean(membership);
