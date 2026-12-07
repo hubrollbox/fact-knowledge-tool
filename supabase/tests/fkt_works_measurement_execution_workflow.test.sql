@@ -147,13 +147,13 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000002',true);
 SELECT lives_ok(
- $ SELECT public.works_create_measurement(
+ $$ SELECT public.works_create_measurement(
    'b1390000-0000-4000-8000-000000000001','c1390000-0000-4000-8000-000000000001',
    'd1390000-0000-4000-8000-000000000001','e1390000-0000-4000-8000-000000000001',
    '2026-12-01','2026-12-31','2026-12-31',NULL,
    '[{"linha_orcamento_id":"f1390000-0000-4000-8000-000000000001","quantidade_periodo":1}]'::jsonb,'[]'::jsonb
- ) $,
- 'Editor with Core write permission can create a measurement without a professional profile'
+ ) $$,
+  'Editor with Core write permission can create a measurement without a professional profile'
 );
 SELECT set_config('request.jwt.claim.sub','a1390000-0000-4000-8000-000000000001',true);
 SELECT throws_ok(
