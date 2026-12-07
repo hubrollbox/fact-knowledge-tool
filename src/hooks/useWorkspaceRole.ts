@@ -38,7 +38,7 @@ export function useWorkspaceRole() {
     enabled: !!user && !!workspaceId && !globalAdminLoading && !globalAdminError,
   });
 
-  const role: WorkspaceRole = data ?? null;
+  const role: WorkspaceRole = data === 'owner' || data === 'editor' || data === 'viewer' ? data : null;
   const isOwner = role === 'owner';
   const canWrite = isOwner || role === 'editor';
 
