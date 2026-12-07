@@ -7,7 +7,7 @@ BEGIN;
 INSERT INTO auth.users (id,aud,role,email,created_at,updated_at)
 VALUES
  ('c1000000-0000-4000-8000-000000000001','authenticated','authenticated','cap-owner@example.test',now(),now()),
- ('c1000000-0000-4000-8000-000000000002','authenticated','authenticated','cap-admin@example.test',now(),now()),
+ ('c1000000-0000-4000-8000-000000000002','authenticated','authenticated','cap-editor@example.test',now(),now()),
  ('c1000000-0000-4000-8000-000000000003','authenticated','authenticated','cap-manager@example.test',now(),now()),
  ('c1000000-0000-4000-8000-000000000004','authenticated','authenticated','cap-haccp@example.test',now(),now()),
  ('c1000000-0000-4000-8000-000000000005','authenticated','authenticated','cap-staff@example.test',now(),now()),
