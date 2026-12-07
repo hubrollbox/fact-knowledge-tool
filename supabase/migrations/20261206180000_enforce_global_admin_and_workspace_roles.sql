@@ -119,6 +119,28 @@ $function$;
 REVOKE ALL ON FUNCTION public.workspace_is_owner(uuid, uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.workspace_is_owner(uuid, uuid) TO authenticated;
 
+CREATE OR REPLACE FUNCTION private.workspace_owner_id(_ws uuid)
+RETURNS uuid
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT w.user_id
+  FROM public.workspaces w
+  WHERE w.id = _ws
+    AND private.workspace_role_for_current_user(_ws) IS NOT NULL;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.workspace_owner_id(_ws uuid)
+RETURNS uuid
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT private.workspace_owner_id(_ws);
+$function$;
+
+REVOKE ALL ON FUNCTION public.workspace_owner_id(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.workspace_owner_id(uuid) TO authenticated;
+
 CREATE OR REPLACE FUNCTION private.workspace_can_write(_ws uuid)
 RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER
