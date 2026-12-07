@@ -2,20 +2,25 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { useFktGlobalAdmin } from '@/hooks/useFktGlobalAdmin';
 
 export type WorkspaceRole = 'owner' | 'editor' | 'viewer' | null;
-type StoredWorkspaceRole = Exclude<WorkspaceRole, null> | 'admin';
 
-/** Resolve the role for the active workspace, not the first workspace found for the account. */
+/** Resolve only the active workspace role; Global Admin is never a workspace member. */
 export function useWorkspaceRole() {
   const { user } = useAuth();
   const { workspace } = useModuloActivo();
   const workspaceId = workspace?.id ?? null;
+  const {
+    isGlobalAdmin,
+    isLoading: globalAdminLoading,
+    isError: globalAdminError,
+  } = useFktGlobalAdmin();
 
   const { data, isLoading } = useQuery({
-    queryKey: ['workspace-role', workspaceId, user?.id],
-    queryFn: async (): Promise<StoredWorkspaceRole | null> => {
-      if (!user || !workspaceId) return null;
+    queryKey: ['workspace-role', workspaceId, user?.id, isGlobalAdmin],
+    queryFn: async (): Promise<WorkspaceRole> => {
+      if (!user || !workspaceId || isGlobalAdmin || globalAdminError) return null;
       if (workspace?.user_id === user.id) return 'owner';
 
       const { data: membership, error } = await supabase
@@ -26,17 +31,16 @@ export function useWorkspaceRole() {
         .maybeSingle();
 
       if (error) throw error;
-      return (membership?.role as StoredWorkspaceRole) ?? null;
+      return membership?.role === 'editor' || membership?.role === 'viewer'
+        ? membership.role
+        : null;
     },
-    enabled: !!user && !!workspaceId,
+    enabled: !!user && !!workspaceId && !globalAdminLoading && !globalAdminError,
   });
 
-  const storedRole = data ?? null;
-  const isLegacyAdmin = storedRole === 'admin';
-  const role: WorkspaceRole = isLegacyAdmin ? 'viewer' : storedRole;
+  const role: WorkspaceRole = data ?? null;
   const isOwner = role === 'owner';
-  // Legacy `admin` memberships are not a Core role and must not inherit Owner privileges.
   const canWrite = isOwner || role === 'editor';
 
-  return { role, isOwner, isLegacyAdmin, canWrite, isLoading };
+  return { role, isOwner, canWrite, isLoading: globalAdminLoading || isLoading };
 }
