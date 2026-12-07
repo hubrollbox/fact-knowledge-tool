@@ -46,6 +46,15 @@ VALUES (
   'obras'
 );
 
+-- The cleanup migration issues these DELETEs; the preservation triggers must
+-- suppress them for the platform administrator while leaving other deletes alone.
+DELETE FROM public.workspace_members
+WHERE workspace_id = 'f5761000-0000-4000-8000-000000000010'
+  AND user_id = 'f5761000-0000-4000-8000-000000000001';
+DELETE FROM public.user_workspace_preferences
+WHERE workspace_id = 'f5761000-0000-4000-8000-000000000010'
+  AND user_id = 'f5761000-0000-4000-8000-000000000001';
+
 SELECT plan(5);
 
 SELECT is(
