@@ -119,6 +119,22 @@ $function$;
 REVOKE ALL ON FUNCTION public.workspace_is_owner(uuid, uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.workspace_is_owner(uuid, uuid) TO authenticated;
 
+CREATE OR REPLACE FUNCTION public.workspace_can_manage_members(_ws uuid, _uid uuid)
+RETURNS boolean
+LANGUAGE plpgsql STABLE SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF _uid IS NULL OR _uid IS DISTINCT FROM (SELECT auth.uid()) THEN
+    RETURN false;
+  END IF;
+  RETURN private.workspace_role_for_user(_ws, _uid) = 'owner';
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.workspace_can_manage_members(uuid, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.workspace_can_manage_members(uuid, uuid) TO authenticated;
+
 CREATE OR REPLACE FUNCTION private.workspace_owner_id(_ws uuid)
 RETURNS uuid
 LANGUAGE sql STABLE SECURITY DEFINER
