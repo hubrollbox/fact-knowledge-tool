@@ -23,6 +23,9 @@ jobs:
       - name: Verify clean npm install
         run: npm ci
       - name: Build
+        env:
+          VITE_SUPABASE_URL: https://ci-placeholder.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-placeholder-public-key
         run: npm run build
       - name: Typecheck application and tooling
         run: npm run typecheck
