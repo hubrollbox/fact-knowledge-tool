@@ -76,7 +76,7 @@ const ID = {
  */
 export function buildInspectDemoSeed(
   workspaceId: string,
-  users: { ownerId: string; adminId: string; editorId: string; viewerId: string },
+  users: { ownerId: string; managerId: string; viewerId: string },
 ): InspectDemoSeed {
   const org = ID.organisation;
   const establishment = ID.establishment;
@@ -178,18 +178,16 @@ export function buildInspectDemoSeed(
       client_id: ID.client2,
       establishment_id: ID.establishment2,
     }],
-    // Phase A: Core owner/admin (ownerId) bootstraps a different user as manager.
+    // Phase A: Core Owner bootstraps the Core Editor as an Inspect Manager.
     managerBootstrap: [
-      { id: ID.memberships[0], inspect_organisation_id: org, establishment_id: establishment, user_id: users.adminId, role: "manager" },
+      { id: ID.memberships[0], inspect_organisation_id: org, establishment_id: establishment, user_id: users.managerId, role: "manager" },
       { id: ID.memberships[4], inspect_organisation_id: org, establishment_id: ID.establishment2, user_id: users.adminId, role: "manager" },
     ],
-    // Phase B: after adminId has an active manager membership, that actor grants the remaining roles.
+    // Phase B: after the Editor has an active manager membership, that actor grants the remaining roles.
     teamMemberships: [
       { id: ID.memberships[1], inspect_organisation_id: org, establishment_id: establishment, user_id: users.ownerId, role: "haccp_responsible" },
-      { id: ID.memberships[2], inspect_organisation_id: org, establishment_id: establishment, user_id: users.editorId, role: "staff" },
       { id: ID.memberships[3], inspect_organisation_id: org, establishment_id: establishment, user_id: users.viewerId, role: "viewer" },
       { id: ID.memberships[5], inspect_organisation_id: org, establishment_id: ID.establishment2, user_id: users.ownerId, role: "haccp_responsible" },
-      { id: ID.memberships[6], inspect_organisation_id: org, establishment_id: ID.establishment2, user_id: users.editorId, role: "staff" },
       { id: ID.memberships[7], inspect_organisation_id: org, establishment_id: ID.establishment2, user_id: users.viewerId, role: "viewer" },
     ],
     areas: [
