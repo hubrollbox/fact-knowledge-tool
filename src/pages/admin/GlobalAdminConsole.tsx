@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -20,6 +20,7 @@ type DemoCredential = { email: string; role: string; displayRole: string; passwo
 export default function GlobalAdminConsole() {
   const { user, loading: authLoading, signOut } = useAuth();
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const [adminModule, setAdminModule] = useState<AdminModuleSlug>('obras');
   const [activationNote, setActivationNote] = useState('');
   const [vatPais, setVatPais] = useState('PT');
@@ -247,7 +248,10 @@ export default function GlobalAdminConsole() {
                       </div>
                     ))}
                   </div>
-                  <Button type="button" variant="outline" onClick={copyDemoCredentials}><Copy className="mr-2 h-4 w-4" />Copiar as três credenciais</Button>
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="button" variant="outline" onClick={copyDemoCredentials}><Copy className="mr-2 h-4 w-4" />Copiar as três credenciais</Button>
+                    <Button type="button" variant="outline" onClick={() => navigate("/gestao/utilizadores-demo")}>Gerir dados Works / Inspect</Button>
+                  </div>
                 </>
               )}
             </CardContent>
