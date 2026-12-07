@@ -55,7 +55,8 @@ AND policyname IN (
         'canil_reservas_delete','canil_reservas_insert','canil_reservas_update',
         'dev_adrs_delete','dev_adrs_insert','dev_adrs_update',
         'dev_issues_delete','dev_issues_insert','dev_issues_update',
-        'dev_projectos_delete','dev_projectos_insert','dev_projectos_update'
+        'dev_projectos_delete','dev_projectos_insert','dev_projectos_update',
+        'inspect_establishment_memberships_select','inspect_organisations_update'
       )
       AND (
         coalesce(qual, '') ILIKE '%admin%'
