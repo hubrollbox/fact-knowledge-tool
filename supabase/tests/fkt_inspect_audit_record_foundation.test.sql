@@ -8,7 +8,7 @@ BEGIN;
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
 VALUES
  ('c5200000-0000-4000-8000-000000000001','authenticated','authenticated','audit-owner-a@example.test','{}'::jsonb,now(),now()),
- ('c5200000-0000-4000-8000-000000000002','authenticated','authenticated','audit-admin-a@example.test','{}'::jsonb,now(),now()),
+ ('c5200000-0000-4000-8000-000000000002','authenticated','authenticated','audit-editor-a@example.test','{}'::jsonb,now(),now()),
  ('c5200000-0000-4000-8000-000000000003','authenticated','authenticated','audit-editor-a@example.test','{}'::jsonb,now(),now()),
  ('c5200000-0000-4000-8000-000000000004','authenticated','authenticated','audit-viewer-a@example.test','{}'::jsonb,now(),now()),
  ('c5200000-0000-4000-8000-000000000005','authenticated','authenticated','audit-owner-b@example.test','{}'::jsonb,now(),now()),
@@ -30,7 +30,7 @@ VALUES
 
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES
- ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000002','admin'),
+ ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000002','editor'),
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000003','editor'),
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000004','viewer');
 
@@ -349,9 +349,9 @@ SELECT lives_ok(
       template_version_id,title
     ) VALUES (
       current_setting('test.audit_org_a')::uuid,'c5600000-0000-4000-8000-000000000001',
-      'Operador pendente',current_setting('test.audit_version')::uuid,'Auditoria criada por admin'
+      'Operador pendente',current_setting('test.audit_version')::uuid,'Auditoria criada por Editor'
     )$q$,
- 'Admin também pode criar metadados de auditoria'
+ 'Editor também pode criar metadados de auditoria'
 );
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audits
@@ -506,7 +506,7 @@ SELECT ok(
 );
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audits
-  WHERE title='Auditoria criada por admin'),
+  WHERE title='Auditoria criada por Editor'),
  0,'Editor não consulta outra auditoria sem atribuição'
 );
 SELECT is(
@@ -1450,12 +1450,12 @@ SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000002'
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audit_submissions
   WHERE audit_id=current_setting('test.audit_a')::uuid),
- 0,'Admin sem atribuição não lê o snapshot integral'
+ 0,'Editor sem atribuição não lê o snapshot integral'
 );
 SELECT is(
  (SELECT count(*)::integer
   FROM public.inspect_get_audit_submission_metadata(current_setting('test.audit_a')::uuid)),
- 1,'Admin sem atribuição consulta apenas os metadados da submissão'
+ 1,'Editor sem atribuição consulta apenas os metadados da submissão'
 );
 RESET ROLE;
 
