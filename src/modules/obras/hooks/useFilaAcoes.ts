@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { listWorkspaceCoreMembers } from '@/lib/workspaceMembers';
 import { useObrasWorkspace } from './useObrasWorkspace';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/hooks/use-toast';
@@ -62,17 +63,8 @@ export function useMembrosFilaAcoes() {
     queryKey: ['obras_fila_membros', workspaceId],
     enabled: !!workspaceId,
     queryFn: async () => {
-      const [{ data, error }, { data: workspace, error: ownerError }] = await Promise.all([
-        supabase.from('workspace_members').select('user_id, role').eq('workspace_id', workspaceId!),
-        supabase.from('workspaces').select('user_id').eq('id', workspaceId!).maybeSingle(),
-      ]);
-      if (error) throw error;
-      if (ownerError) throw ownerError;
-      const members = data ?? [];
-      if (workspace?.user_id && !members.some(m => m.user_id === workspace.user_id)) {
-        members.unshift({ user_id: workspace.user_id, role: 'owner' });
-      }
-      return members.filter(m => ['owner','editor'].includes(m.role));
+      const members = await listWorkspaceCoreMembers(workspaceId!);
+      return members.filter((member) => member.role === 'owner' || member.role === 'editor');
     },
   });
 }
