@@ -139,9 +139,9 @@ A interface de atribuição exige uma decisão de privacidade e apresentação d
 
 A auditoria adicional de 03/12/2026 confirmou:
 
-- `workspace_members` tem chave única (`workspace_id`, `user_id`) e papéis `owner`, `admin`, `editor`, `viewer`;
-- a política SELECT de `workspace_members` permite ao utilizador consultar a própria membership ou ao proprietário gerir/consultar as memberships do workspace; não permite actualmente que qualquer editor/admin consulte a lista completa;
-- `private.workspace_can_write(workspace_id)` considera elegíveis para escrita `owner`, `admin` e `editor`;
+- `workspace_members` tem chave única (`workspace_id`, `user_id`) e papéis Core `owner`, `editor`, `viewer`; memberships legadas `admin` não conferem autorização;
+- a política SELECT de `workspace_members` permite ao utilizador consultar a própria membership ou ao proprietário gerir/consultar as memberships do workspace; permite ao Owner gerir membros e ao gerente Inspect activo consultar apenas o roster do estabelecimento; não concede gestão Core a Editors ou a memberships legadas;
+- `private.workspace_can_write(workspace_id)` considera elegíveis para escrita apenas o Owner real e o Editor;
 - `private.workspace_can_manage_members(workspace_id)` está limitada ao proprietário;
 - os metadados públicos de utilizador observados em `auth.users.raw_user_meta_data` contêm apenas chaves técnicas e email verificado; não foi encontrado um nome de apresentação fiável.
 
