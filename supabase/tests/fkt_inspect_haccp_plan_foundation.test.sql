@@ -8,7 +8,7 @@ BEGIN;
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
 VALUES
  ('a2000000-0000-4000-8000-000000000001','authenticated','authenticated','inspect-haccp-owner@example.test','{}'::jsonb,now(),now()),
- ('a2000000-0000-4000-8000-000000000002','authenticated','authenticated','inspect-haccp-admin@example.test','{}'::jsonb,now(),now()),
+ ('a2000000-0000-4000-8000-000000000002','authenticated','authenticated','inspect-haccp-editor@example.test','{}'::jsonb,now(),now()),
  ('a2000000-0000-4000-8000-000000000003','authenticated','authenticated','inspect-haccp-manager@example.test','{}'::jsonb,now(),now()),
  ('a2000000-0000-4000-8000-000000000004','authenticated','authenticated','inspect-haccp-responsible@example.test','{}'::jsonb,now(),now()),
  ('a2000000-0000-4000-8000-000000000005','authenticated','authenticated','inspect-haccp-staff@example.test','{}'::jsonb,now(),now()),
