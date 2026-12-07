@@ -102,4 +102,62 @@ BEGIN
   END IF;
 END $exclude_global_admin_inspect_assignee$;
 
+
+-- Inspect establishment functions previously treated any workspace_members row
+-- as proof of Core membership. That would let legacy admin rows qualify for
+-- Inspect assignments even after the central resolver rejects them.
+DO $exclude_legacy_core_members_from_inspect$
+DECLARE
+  definition text;
+  original text;
+  signature regprocedure;
+  changed boolean;
+BEGIN
+  FOREACH signature IN ARRAY ARRAY[
+    'private.inspect_has_active_establishment_role(uuid,uuid,text[])'::regprocedure,
+    'private.inspect_can_read_establishment_history(uuid,uuid)'::regprocedure
+  ]
+  LOOP
+    original := pg_get_functiondef(signature);
+    definition := replace(
+      original,
+      E'AND (\n          w.user_id = m.user_id\n          OR EXISTS (\n            SELECT 1\n            FROM public.workspace_members wm\n            WHERE wm.workspace_id = w.id\n              AND wm.user_id = m.user_id\n          )\n        )',
+      'AND public.workspace_role_for_user(w.id, m.user_id) IS NOT NULL'
+    );
+
+    IF definition <> original THEN
+      EXECUTE definition;
+    ELSIF position('public.workspace_role_for_user(w.id, m.user_id)' IN original) = 0 THEN
+      RAISE EXCEPTION 'Não foi possível restringir a pertença Core em %', signature;
+    END IF;
+  END LOOP;
+
+  signature := 'private.inspect_can_manage_establishment_membership(uuid,uuid,uuid,text,text)'::regprocedure;
+  original := pg_get_functiondef(signature);
+  definition := replace(
+    original,
+    E'IF NOT (\n      EXISTS (\n        SELECT 1 FROM public.workspaces w\n        WHERE w.id = _workspace_id AND w.user_id = _target_user_id\n      )\n      OR EXISTS (\n        SELECT 1 FROM public.workspace_members wm\n        WHERE wm.workspace_id = _workspace_id\n          AND wm.user_id = _target_user_id\n      )\n    ) THEN',
+    'IF public.workspace_role_for_user(_workspace_id, _target_user_id) IS NULL THEN'
+  );
+  definition := replace(
+    definition,
+    E'AND EXISTS (\n              SELECT 1\n              FROM public.workspaces w\n              WHERE w.id = _workspace_id\n                AND (\n                  w.user_id = m.user_id\n                  OR EXISTS (\n                    SELECT 1 FROM public.workspace_members wm\n                    WHERE wm.workspace_id = w.id AND wm.user_id = m.user_id\n                  )\n                )\n            )',
+    'AND public.workspace_role_for_user(_workspace_id, m.user_id) IS NOT NULL'
+  );
+  definition := replace(
+    definition,
+    E'AND (\n        w.user_id = _actor_id\n        OR EXISTS (\n          SELECT 1 FROM public.workspace_members wm\n          WHERE wm.workspace_id = w.id AND wm.user_id = _actor_id\n        )\n      )',
+    'AND public.workspace_role_for_user(w.id, _actor_id) IS NOT NULL'
+  );
+
+  IF definition <> original THEN
+    EXECUTE definition;
+  ELSIF position('public.workspace_role_for_user(_workspace_id, _target_user_id)' IN original) = 0
+     OR position('public.workspace_role_for_user(_workspace_id, m.user_id)' IN original) = 0
+     OR position('public.workspace_role_for_user(w.id, _actor_id)' IN original) = 0 THEN
+    RAISE EXCEPTION 'Não foi possível restringir todos os caminhos de pertença Core no Inspect';
+  END IF;
+END $exclude_legacy_core_members_from_inspect$;
+
+
 COMMIT;
