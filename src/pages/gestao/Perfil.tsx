@@ -165,17 +165,13 @@ export default function Perfil() {
     setCredSaving(provider);
 
     try {
-      const { error } = await supabase
-        .from('user_oauth_credentials')
-        .upsert(
-          {
-            user_id: user.id,
-            provider,
-            client_id: credentials[provider].client_id.trim(),
-            client_secret: credentials[provider].client_secret.trim(),
-          },
-          { onConflict: 'user_id,provider' }
-        );
+      const { error } = await supabase.functions.invoke('save-oauth-credentials', {
+        body: {
+          provider,
+          client_id: credentials[provider].client_id.trim(),
+          client_secret: credentials[provider].client_secret.trim(),
+        },
+      });
 
       if (error) throw error;
 
@@ -290,8 +286,9 @@ export default function Perfil() {
     setToggling(serviceKey);
 
     try {
-      await supabase.from('oauth_tokens').delete().eq('user_id', user.id).eq('provider', serviceKey);
-      const { error } = await supabase.from('user_services').update({ connected: false, connected_at: null }).eq('user_id', user.id).eq('service', serviceKey);
+      const { error } = await supabase.functions.invoke('oauth-disconnect', {
+        body: { service: serviceKey },
+      });
       if (error) throw error;
 
       setServices((prev) => ({ ...prev, [serviceKey]: false }));
