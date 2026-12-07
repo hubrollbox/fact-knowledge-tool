@@ -281,7 +281,7 @@ SELECT is((SELECT count(*)::integer FROM changed),0,'Critérios não são editá
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','a9100000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claim.sub','a9100000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
  $q$SELECT public.inspect_return_audit_template_version(
       current_setting('test.audit_version_a')::uuid,'Corrigir descrição do critério'
@@ -304,7 +304,7 @@ SELECT lives_ok(
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','a9100000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claim.sub','a9100000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
  $q$SELECT public.inspect_publish_audit_template_version(current_setting('test.audit_version_a')::uuid)$q$,
  'Owner publica versão em transacção'
@@ -329,7 +329,7 @@ SELECT is((SELECT count(*)::integer FROM changed),0,'Critérios publicados são 
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','a9100000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claim.sub','a9100000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
  $q$SELECT public.inspect_retire_audit_template_version(current_setting('test.audit_version_a')::uuid)$q$,
  'Owner retira versão publicada sem a apagar'
