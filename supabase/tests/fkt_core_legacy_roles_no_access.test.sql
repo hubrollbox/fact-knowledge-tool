@@ -52,8 +52,18 @@ ALTER TABLE public.workspace_members
   ADD CONSTRAINT workspace_members_role_check
   CHECK (role IN ('owner', 'editor', 'viewer')) NOT VALID;
 
-SELECT plan(28);
+SELECT plan(29);
 
+SAVEPOINT dba_legacy_membership_recovery;
+SELECT lives_ok(
+  $test$DELETE FROM public.workspace_members
+    WHERE workspace_id='b7200000-0000-4000-8000-000000000001'
+      AND user_id='a7200000-0000-4000-8000-000000000002'$test$,
+  'DBA can perform controlled legacy membership recovery'
+);
+ROLLBACK TO SAVEPOINT dba_legacy_membership_recovery;
+
+SET SESSION AUTHORIZATION authenticator;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.role','authenticated',true);
 
