@@ -128,7 +128,7 @@ BEGIN
   IF _uid IS NULL OR _uid IS DISTINCT FROM (SELECT auth.uid()) THEN
     RETURN false;
   END IF;
-  RETURN private.workspace_role_for_user(_ws, _uid) = 'owner';
+  RETURN COALESCE(private.workspace_role_for_user(_ws, _uid) = 'owner', false);
 END;
 $function$;
 
