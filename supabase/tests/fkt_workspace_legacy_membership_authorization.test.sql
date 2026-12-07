@@ -11,7 +11,10 @@ VALUES
   ('f5770000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'legacy-editor@example.test', now(), now()),
   ('f5770000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'legacy-viewer@example.test', now(), now()),
   ('f5770000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'legacy-admin@example.test', now(), now()),
-  ('f5770000-0000-4000-8000-000000000005', 'authenticated', 'authenticated', 'legacy-forged-owner@example.test', now(), now());
+  ('f5770000-0000-4000-8000-000000000005', 'authenticated', 'authenticated', 'legacy-forged-owner@example.test', now(), now()),
+  ('f5770000-0000-4000-8000-000000000006', 'authenticated', 'authenticated', 'managed-editor@example.test', now(), now()),
+  ('f5770000-0000-4000-8000-000000000007', 'authenticated', 'authenticated', 'managed-viewer@example.test', now(), now()),
+  ('f5770000-0000-4000-8000-000000000008', 'authenticated', 'authenticated', 'unauthorised-member@example.test', now(), now());
 
 INSERT INTO public.workspaces (id, user_id, modulo, name)
 VALUES ('f5770000-0000-4000-8000-000000000010',
@@ -37,7 +40,7 @@ ALTER TABLE public.workspace_members
   ADD CONSTRAINT workspace_members_role_check
   CHECK (role IN ('owner', 'editor', 'viewer')) NOT VALID;
 
-SELECT plan(17);
+SELECT plan(29);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','f5770000-0000-4000-8000-000000000001',true);
@@ -66,6 +69,83 @@ SELECT ok(private.workspace_role_for_current_user('f5770000-0000-4000-8000-00000
 SELECT ok(NOT private.workspace_can_read('f5770000-0000-4000-8000-000000000010'::uuid),'Forged legacy Owner receives no read access');
 SELECT ok(NOT private.workspace_can_write('f5770000-0000-4000-8000-000000000010'::uuid),'Forged legacy Owner receives no write access');
 SELECT ok(public.workspace_role_for_user('f5770000-0000-4000-8000-000000000010'::uuid,'f5770000-0000-4000-8000-000000000005'::uuid) IS NULL,'Offline role RPC rejects forged Owner');
+
+-- Only the actual workspace Owner can manage Editor/Viewer memberships.
+SELECT set_config('request.jwt.claim.sub','f5770000-0000-4000-8000-000000000001',true);
+SELECT lives_ok(
+  $q$INSERT INTO public.workspace_members (workspace_id,user_id,role)
+     VALUES ('f5770000-0000-4000-8000-000000000010','f5770000-0000-4000-8000-000000000006','editor')$q$,
+  'Owner can add an Editor to their workspace'
+);
+SELECT lives_ok(
+  $q$INSERT INTO public.workspace_members (workspace_id,user_id,role)
+     VALUES ('f5770000-0000-4000-8000-000000000010','f5770000-0000-4000-8000-000000000007','viewer')$q$,
+  'Owner can add a Viewer to their workspace'
+);
+SELECT throws_ok(
+  $q$INSERT INTO public.workspace_members (workspace_id,user_id,role)
+     VALUES ('f5770000-0000-4000-8000-000000000010','f5770000-0000-4000-8000-000000000008','admin')$q$,
+  '23514',NULL,'Owner cannot create a workspace admin membership'
+);
+SELECT throws_ok(
+  $q$INSERT INTO public.workspace_members (workspace_id,user_id,role)
+     VALUES ('f5770000-0000-4000-8000-000000000010','f5770000-0000-4000-8000-000000000008','owner')$q$,
+  '42501',NULL,'Owner cannot assign the internal Owner representation to another user'
+);
+SELECT throws_ok(
+  $q$UPDATE public.workspace_members SET role='viewer'
+     WHERE workspace_id='f5770000-0000-4000-8000-000000000010'
+       AND user_id='f5770000-0000-4000-8000-000000000001'$q$,
+  '42501',NULL,'Owner cannot demote their own internal Owner representation'
+);
+SELECT throws_ok(
+  $q$DELETE FROM public.workspace_members
+     WHERE workspace_id='f5770000-0000-4000-8000-000000000010'
+       AND user_id='f5770000-0000-4000-8000-000000000001'$q$,
+  '42501',NULL,'Owner cannot delete their own internal Owner representation'
+);
+
+SELECT set_config('request.jwt.claim.sub','f5770000-0000-4000-8000-000000000002',true);
+SELECT throws_ok(
+  $q$INSERT INTO public.workspace_members (workspace_id,user_id,role)
+     VALUES ('f5770000-0000-4000-8000-000000000010','f5770000-0000-4000-8000-000000000008','viewer')$q$,
+  '42501',NULL,'Editor cannot manage workspace memberships'
+);
+
+SELECT set_config('request.jwt.claim.sub','f5770000-0000-4000-8000-000000000003',true);
+SELECT throws_ok(
+  $q$INSERT INTO public.workspace_members (workspace_id,user_id,role)
+     VALUES ('f5770000-0000-4000-8000-000000000010','f5770000-0000-4000-8000-000000000008','viewer')$q$,
+  '42501',NULL,'Viewer cannot manage workspace memberships'
+);
+
+SELECT set_config('request.jwt.claim.sub','f5770000-0000-4000-8000-000000000001',true);
+SELECT lives_ok(
+  $q$UPDATE public.workspace_members SET role='viewer'
+     WHERE workspace_id='f5770000-0000-4000-8000-000000000010'
+       AND user_id='f5770000-0000-4000-8000-000000000006'$q$,
+  'Owner can change an Editor to Viewer'
+);
+SELECT lives_ok(
+  $q$DELETE FROM public.workspace_members
+     WHERE workspace_id='f5770000-0000-4000-8000-000000000010'
+       AND user_id='f5770000-0000-4000-8000-000000000007'$q$,
+  'Owner can revoke a Viewer membership'
+);
+SELECT is(
+  (SELECT role FROM public.workspace_members
+   WHERE workspace_id='f5770000-0000-4000-8000-000000000010'
+     AND user_id='f5770000-0000-4000-8000-000000000006'),
+  'viewer',
+  'Owner membership update is persisted'
+);
+SELECT is(
+  (SELECT count(*)::integer FROM public.workspace_members
+   WHERE workspace_id='f5770000-0000-4000-8000-000000000010'
+     AND user_id='f5770000-0000-4000-8000-000000000007'),
+  0,
+  'Owner membership revocation is persisted'
+);
 
 SELECT * FROM finish();
 ROLLBACK;
