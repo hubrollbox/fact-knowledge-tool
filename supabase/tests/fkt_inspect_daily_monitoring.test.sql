@@ -57,7 +57,7 @@ SELECT ok(has_function_privilege('authenticated','public.inspect_submit_monitori
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
 VALUES
  ('a7100000-0000-4000-8000-000000000001','authenticated','authenticated','inspect-monitor-owner@example.test','{}'::jsonb,now(),now()),
- ('a7100000-0000-4000-8000-000000000002','authenticated','authenticated','inspect-monitor-admin@example.test','{}'::jsonb,now(),now()),
+ ('a7100000-0000-4000-8000-000000000002','authenticated','authenticated','inspect-monitor-editor@example.test','{}'::jsonb,now(),now()),
  ('a7100000-0000-4000-8000-000000000003','authenticated','authenticated','inspect-monitor-manager@example.test','{}'::jsonb,now(),now()),
  ('a7100000-0000-4000-8000-000000000004','authenticated','authenticated','inspect-monitor-responsible@example.test','{}'::jsonb,now(),now()),
  ('a7100000-0000-4000-8000-000000000005','authenticated','authenticated','inspect-monitor-staff@example.test','{}'::jsonb,now(),now()),
