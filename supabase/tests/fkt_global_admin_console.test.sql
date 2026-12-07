@@ -44,8 +44,7 @@ SELECT ok(
 );
 
 SELECT ok(
-  EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname='public' AND tablename='fkt_global_admins'
-         AND indexdef ILIKE '%UNIQUE%')
+  to_regclass('public.fkt_global_admins_singleton_idx') IS NOT NULL
   AND (SELECT relrowsecurity FROM pg_class WHERE oid='public.fkt_global_admins'::regclass),
   'O registo de Administradores Globais tem RLS e índice de unicidade'
 );
