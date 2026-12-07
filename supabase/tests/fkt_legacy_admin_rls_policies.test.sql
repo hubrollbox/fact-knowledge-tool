@@ -163,6 +163,26 @@ SELECT ok(
   'As nove policies de leitura Alertas/Vet/Dev usam o resolvedor Core de leitura'
 );
 
+SELECT diag(
+  'Privileged helper allowlist remnants: ' || coalesce((
+    SELECT string_agg(p.oid::regprocedure::text || ': ' ||
+      substring(pg_get_functiondef(p.oid) FROM greatest(position('admin' IN pg_get_functiondef(p.oid)) - 100, 1) FOR 260), E'\\n')
+    FROM pg_proc p
+    WHERE p.prokind='f'
+      AND p.oid::regprocedure::text IN (
+        'private.workspace_can_write(uuid)',
+        'private.inspect_can_manage_audit_templates(uuid)',
+        'private.inspect_is_audit_workspace_manager(uuid)',
+        'private.inspect_has_active_audit_assignment(uuid,text[])',
+        'private.inspect_validate_establishment_timezone()',
+        'private.obras_remover_foto_privileged(uuid,text)',
+        'private.inspect_assign_audit_role(uuid,uuid,text,timestamptz,timestamptz,text)',
+        'private.inspect_can_manage_establishment_membership(uuid,uuid,uuid,text,text)'
+      )
+      AND pg_get_functiondef(p.oid) ILIKE '%admin%'
+  ), 'none')
+);
+
 SELECT ok(
   (
     SELECT count(*) = 8 AND bool_and(
