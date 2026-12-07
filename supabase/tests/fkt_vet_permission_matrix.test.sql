@@ -5,7 +5,7 @@ SET search_path TO extensions, public;
 BEGIN;
 SELECT plan(1);
 
-SELECT extensions.lives_ok($test$ DO $$
+SELECT extensions.lives_ok($test$ DO $vet$
 DECLARE
   _table text;
   _command text;
@@ -51,16 +51,14 @@ BEGIN
       _expression := lower(coalesce(_policy.qual, '') || ' ' || coalesce(_policy.with_check, ''));
 
       IF _command = 'SELECT' THEN
-        IF position('workspace_members' in _expression) = 0
-           OR position('workspaces' in _expression) = 0 THEN
+        IF position('private.workspace_can_read' in _expression) = 0 THEN
           RAISE EXCEPTION 'SELECT policy on public.% must recognise members and workspace owners', _table;
         END IF;
       ELSE
-        IF position('editor' in _expression) = 0
-           OR position('workspaces' in _expression) = 0 THEN
+        IF position('private.workspace_can_write' in _expression) = 0 THEN
           RAISE EXCEPTION '% policy on public.% must restrict writes to owner/editor', _command, _table;
         END IF;
-        IF position('viewer' in _expression) > 0 THEN
+        IF position('viewer' in _expression) > 0 OR position('admin' in _expression) > 0 THEN
           RAISE EXCEPTION 'Viewer must not appear as a write-authorised role on public.%', _table;
         END IF;
       END IF;
@@ -74,7 +72,7 @@ BEGIN
     END LOOP;
   END LOOP;
 END;
-$$ $test$, 'all five FKT Vet tables enforce the documented owner/admin/editor/viewer policy matrix');
+$vet$ $test$, 'all five FKT Vet tables use the canonical Core read/write authorization helpers');
 
 SELECT * FROM finish();
 ROLLBACK;
