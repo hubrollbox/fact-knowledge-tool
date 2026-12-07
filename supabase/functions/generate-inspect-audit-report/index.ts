@@ -393,18 +393,12 @@ Deno.serve(async (req: Request) => {
       throw new Error("A integridade do PDF armazenado não corresponde ao registo.");
     }
 
-    const { data: signed, error: signedError } = await admin.storage
-      .from(bucket!)
-      .createSignedUrl(storagePath!, 300, { download: `FKT-Inspect-auditoria-${payload.submission_number}.pdf` });
-    if (signedError || !signed?.signedUrl) throw signedError ?? new Error("Não foi possível criar a ligação de download.");
     return response({
       report_id: reportId,
       submission_id: payload.submission_id,
       submission_number: payload.submission_number,
       file_sha256: fileSha256 ?? null,
       reused,
-      download_url: signed.signedUrl,
-      expires_in_seconds: 300,
     });
   } catch (error) {
     console.error("generate-inspect-audit-report failed", error);
