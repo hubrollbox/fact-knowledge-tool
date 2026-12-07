@@ -136,12 +136,14 @@ export default function AjudaSuporte() {
         }
       })();
     } else {
-      setIsAdmin(false); setTickets([]); setSelectedTicket(null); setTab('tickets');
+      setIsAdmin(false); setTickets([]); setSelectedTicket(null); setMessages([]); setTicketEvents([]); setAttachments([]); setAttachmentUrls({}); setTab('tickets');
     }
     return () => { active = false; };
   }, [user, loadFaqs, loadTickets]);
 
   const openTicket = async (ticket: SupportTicket) => {
+    setAttachmentUrls({});
+    setAttachments([]);
     setSelectedTicket(ticket);
     const [{ data, error }, events] = await Promise.all([
       db.from('fkt_support_messages').select('*').eq('ticket_id', ticket.id).order('created_at'),
@@ -157,7 +159,7 @@ export default function AjudaSuporte() {
     setAttachments(storedFiles);
     const urls: Record<string,string> = {};
     await Promise.all(storedFiles.map(async file => {
-      const result = await db.storage.from('fkt-support-attachments').createSignedUrl(file.storage_path, 3600);
+      const result = await db.storage.from('fkt-support-attachments').createSignedUrl(file.storage_path, 60);
       if (result.data?.signedUrl) urls[file.id] = result.data.signedUrl;
     }));
     setAttachmentUrls(urls);
