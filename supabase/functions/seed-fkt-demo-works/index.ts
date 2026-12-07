@@ -3,7 +3,6 @@ import { buildWorksDemoSeed, hasExpectedDemoRelations } from "../_shared/demoWor
 
 const DEMO_ACCOUNTS = [
   { email: "demo.owner@fkt.test", role: "owner" },
-  { email: "demo.admin@fkt.test", role: "admin" },
   { email: "demo.editor@fkt.test", role: "editor" },
   { email: "demo.viewer@fkt.test", role: "viewer" },
 ] as const;
@@ -201,8 +200,8 @@ Deno.serve(async (req: Request) => {
       return { ...account, id: user.id };
     });
     const owner = demoUsers.find((item) => item.role === "owner")!;
-    const managerAccount = demoUsers.find((item) => item.role === "admin")!;
-    const editor = demoUsers.find((item) => item.role === "editor")!;
+    const managerAccount = demoUsers.find((item) => item.role === "editor")!;
+    const editor = managerAccount;
     const viewerAccount = demoUsers.find((item) => item.role === "viewer")!;
 
     const { data: workspace, error: workspaceError } = await admin.from("workspaces")
@@ -222,7 +221,7 @@ Deno.serve(async (req: Request) => {
     // short-lived magic-link session; it never writes Works business rows.
     const ownerActor = await createDemoActor(admin, url, anonKey, owner.email);
     const managerActor = await createDemoActor(admin, url, anonKey, managerAccount.email);
-    const editorActor = await createDemoActor(admin, url, anonKey, editor.email);
+    const editorActor = managerActor;
     const viewerActor = await createDemoActor(admin, url, anonKey, viewerAccount.email);
     const seed = buildWorksDemoSeed(workspaceId, owner.id, editor.id);
     const counts: Record<string, unknown> = {
