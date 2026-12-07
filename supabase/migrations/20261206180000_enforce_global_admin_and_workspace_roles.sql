@@ -685,7 +685,7 @@ RETURNS uuid
 LANGUAGE plpgsql
 SECURITY INVOKER
 SET search_path = ''
-AS $
+AS $rpc$
 DECLARE
   v_workspace_id uuid;
   v_obra_id uuid;
@@ -790,7 +790,7 @@ BEGIN
 
   RETURN v_anexo_id;
 END;
-$;
+$rpc$;
 
 
 REVOKE ALL ON FUNCTION public.create_obras_acao_anexo(uuid, uuid, uuid, text, text, text, bigint, uuid)
