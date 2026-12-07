@@ -52,7 +52,7 @@ ALTER TABLE public.workspace_members
   ADD CONSTRAINT workspace_members_role_check
   CHECK (role IN ('owner', 'editor', 'viewer')) NOT VALID;
 
-SELECT plan(20);
+SELECT plan(24);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.role','authenticated',true);
@@ -90,8 +90,25 @@ SELECT set_config('request.jwt.claim.sub','a7200000-0000-4000-8000-000000000004'
 SELECT is(public.workspace_role_for_user('b7200000-0000-4000-8000-000000000001','a7200000-0000-4000-8000-000000000004'), 'editor',
   'Valid Editor can resolve only their own role');
 SELECT set_config('request.jwt.claim.sub','a7200000-0000-4000-8000-000000000005',true);
-SELECT is(public.workspace_role_for_user('b7200000-0000-4000-8000-000000000005','a7200000-0000-4000-8000-000000000005'), 'viewer',
+SELECT is(public.workspace_role_for_user('b7200000-0000-4000-8000-000000000001','a7200000-0000-4000-8000-000000000005'), 'viewer',
   'Valid Viewer can resolve only their own role');
+
+SELECT set_config('request.jwt.claim.sub','a7200000-0000-4000-8000-000000000001',true);
+SELECT is(public.workspace_role_for_user('b7200000-0000-4000-8000-000000000001','a7200000-0000-4000-8000-000000000004'), NULL::text,
+  'Public role resolver cannot inspect another user');
+SELECT is((SELECT count(*)::integer FROM public.list_workspace_core_members('b7200000-0000-4000-8000-000000000001')), 3,
+  'Owner can list all and only valid Core members');
+
+SELECT set_config('request.jwt.claim.sub','a7200000-0000-4000-8000-000000000004',true);
+SELECT is((SELECT count(*)::integer FROM public.list_workspace_core_members('b7200000-0000-4000-8000-000000000001')), 2,
+  'Editor sees only their own membership and the Owner');
+
+SELECT set_config('request.jwt.claim.sub',(SELECT global_admin_id::text FROM pg_temp.fkt_core_role_test_ids),true);
+SELECT throws_ok(
+  $test$SELECT * FROM public.list_workspace_core_members('b7200000-0000-4000-8000-000000000001')$test$,
+  '42501', 'Sem acesso ao workspace',
+  'Global Administrator cannot enumerate workspace members'
+);
 
 SELECT throws_ok(
   $test$DELETE FROM public.workspace_members
