@@ -27,12 +27,8 @@ STABLE
 SECURITY INVOKER
 SET search_path = ''
 AS $function$
-  SELECT
-    _module_slug = 'obras'
-    OR (
-      _module_slug = 'core'
-      AND private.workspace_can_write(_workspace_id)
-    )
+  SELECT COALESCE(
+    (_module_slug = 'core' AND private.workspace_can_write(_workspace_id))
     OR (
       _module_slug IN ('juridico', 'canil', 'dev', 'inspect')
       AND COALESCE(auth.jwt() -> 'app_metadata' ->> 'fkt_demo', 'false') = 'true'
