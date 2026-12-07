@@ -59,7 +59,7 @@ SELECT set_config('request.jwt.claim.sub','a8290000-0000-4000-8000-000000000003'
 SELECT set_config('request.jwt.claims','{"sub":"a8290000-0000-4000-8000-000000000003","role":"authenticated"}',true);
 SELECT is((SELECT count(*)::integer FROM public.obras_fotos),2,'Editor can read active photo metadata');
 SELECT throws_ok(
- $SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000001','Tentativa não autorizada')$$,
+ $test$SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000001','Tentativa não autorizada')$test$,
  '42501','Apenas o Owner do workspace pode remover uma fotografia',
  'Editor cannot logically remove a photo'
 );
@@ -68,7 +68,7 @@ SELECT set_config('request.jwt.claim.sub','a8290000-0000-4000-8000-000000000004'
 SELECT set_config('request.jwt.claims','{"sub":"a8290000-0000-4000-8000-000000000004","role":"authenticated"}',true);
 SELECT is((SELECT count(*)::integer FROM public.obras_fotos),2,'Viewer can read active photo metadata');
 SELECT throws_ok(
- $SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000001','Tentativa não autorizada')$$,
+ $test$SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000001','Tentativa não autorizada')$test$,
  '42501','Apenas o Owner do workspace pode remover uma fotografia',
  'Viewer cannot logically remove a photo'
 );
@@ -79,7 +79,7 @@ SELECT is((SELECT count(*)::integer FROM public.obras_fotos),0,'External account
 SELECT is(auth.uid(), 'a8290000-0000-4000-8000-000000000005'::uuid, 'External JWT resolves to the external account');
 SELECT is(private.workspace_role_for_current_user('b8290000-0000-4000-8000-000000000001'), NULL, 'External account has no workspace role');
 SELECT throws_ok(
- $SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000001','Tentativa não autorizada')$$,
+ $test$SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000001','Tentativa não autorizada')$test$,
  '42501','Apenas o Owner do workspace pode remover uma fotografia',
  'External account cannot logically remove a photo'
 );
@@ -88,14 +88,14 @@ SELECT throws_ok(
 SELECT set_config('request.jwt.claim.sub','a8290000-0000-4000-8000-000000000001',true);
 SELECT set_config('request.jwt.claims','{"sub":"a8290000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 SELECT lives_ok(
- $SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000001','Imagem duplicada; manter registo de auditoria')$$,
+ $test$SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000001','Imagem duplicada; manter registo de auditoria')$test$,
  'Owner can remove a photo with a reason'
 );
 
 SELECT set_config('request.jwt.claim.sub','a8290000-0000-4000-8000-000000000002',true);
 SELECT set_config('request.jwt.claims','{"sub":"a8290000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 SELECT throws_ok(
- $$SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000002','Tentativa não autorizada')$$,
+ $$test$SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000002','Tentativa não autorizada')$test$,
  '42501','Apenas o Owner do workspace pode remover uma fotografia',
  'Editor cannot remove a photo with a reason'
 );
@@ -103,7 +103,7 @@ SELECT throws_ok(
 SELECT set_config('request.jwt.claim.sub','a8290000-0000-4000-8000-000000000001',true);
 SELECT set_config('request.jwt.claims','{"sub":"a8290000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 SELECT lives_ok(
- $$SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000002','Imagem anexada por engano')$$,
+ $$test$SELECT public.works_remove_photo('c8290000-0000-4000-8000-000000000002','Imagem anexada por engano')$test$,
  'Owner can remove a second photo with a reason'
 );
 
