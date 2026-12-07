@@ -19,7 +19,7 @@ describe("buildInspectDemoSeed", () => {
     expect(first.establishments).toHaveLength(2);
     expect(first.clientEstablishments).toHaveLength(2);
     expect(first.managerBootstrap).toHaveLength(2);
-    expect(first.teamMemberships).toHaveLength(6);
+    expect(first.teamMemberships).toHaveLength(4);
     expect(first.areas).toHaveLength(10);
     expect(first.equipment).toHaveLength(6);
     expect(first.suppliers).toHaveLength(2);
@@ -60,8 +60,8 @@ describe("buildInspectDemoSeed", () => {
       [users.editorId, "manager"], [users.editorId, "manager"],
     ]);
     expect(seed.teamMemberships.map(row => [row.user_id, row.role])).toEqual([
-      [users.ownerId, "haccp_responsible"], [users.editorId, "staff"], [users.viewerId, "viewer"],
-      [users.ownerId, "haccp_responsible"], [users.editorId, "staff"], [users.viewerId, "viewer"],
+      [users.ownerId, "haccp_responsible"], [users.viewerId, "viewer"],
+      [users.ownerId, "haccp_responsible"], [users.viewerId, "viewer"],
     ]);
     expect(new Set([...seed.managerBootstrap, ...seed.teamMemberships].map(row => row.user_id)).size).toBe(3);
     expect(seed.managerBootstrap.every(row => row.user_id !== users.ownerId)).toBe(true);
