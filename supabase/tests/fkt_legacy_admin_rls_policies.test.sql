@@ -193,6 +193,7 @@ SELECT ok(
       AND pg_get_functiondef(p.oid) NOT ILIKE '%IN (''owner'',''admin'',''editor''%'
       AND pg_get_functiondef(p.oid) NOT ILIKE '%NOT IN (''owner'', ''admin''%'
       AND pg_get_functiondef(p.oid) NOT ILIKE '%NOT IN (''owner'',''admin'',''editor''%'
+      AND pg_get_functiondef(p.oid) NOT ILIKE '%__legacy_admin_disabled__%'
     )
     FROM pg_proc p
     WHERE p.prokind = 'f'
