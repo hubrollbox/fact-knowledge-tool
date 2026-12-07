@@ -1,6 +1,8 @@
 # FKT Inspect — matriz de políticas RLS e Storage
 
-> **Estado actualizado — 30/11/2026:** esta especificação foi escrita antes da implementação faseada. Parte do conteúdo já está implementada na `main`; não tratar todas as tabelas/policies descritas como pendentes. O estado real e as lacunas actuais estão no [documento de reconciliação](fkt-inspect-implementation-reconciliation.md). Este documento mantém valor como referência de arquitectura para os domínios ainda por implementar, mas não substitui a leitura das migrações actuais.
+> **Estado actualizado — 07/12/2026:** esta especificação foi escrita antes da implementação faseada. Parte do conteúdo já está implementada na `main`; não tratar todas as tabelas/policies descritas como pendentes. O estado real e as lacunas actuais estão no [documento de reconciliação](fkt-inspect-implementation-reconciliation.md). Este documento mantém valor como referência de arquitectura para os domínios ainda por implementar, mas não substitui a leitura das migrações actuais.
+
+> **Modelo Core vigente (07/12/2026):** não existe papel `admin` de workspace. Os únicos papéis Core são Owner, Editor e Viewer; o Owner é derivado de `workspaces.user_id`. Memberships legadas `admin` são preservadas para reconciliação, mas não conferem acesso. O Administrador Global FKT é uma autoridade de plataforma separada, única, e não equivale a um papel de workspace. As referências a Core `admin` nesta matriz são obsoletas; as regras de domínio Inspect continuam a exigir atribuições próprias.
 
 ## Estado
 
@@ -24,7 +26,7 @@
 Nomes conceptuais, não SQL final:
 
 - `private.inspect_is_org_member(_organisation_id)`: verifica que `auth.uid()` é owner/membro do workspace ligado à organização.
-- `private.inspect_can_manage_org(_organisation_id)`: proprietário/administrador autorizado para gestão da organização.
+- `private.inspect_can_manage_org(_organisation_id)`: Owner real do workspace autorizado para gestão da organização.
 - `private.inspect_can_work_audit(_audit_id)`: auditor/equipa interna com atribuição e permissão de trabalho.
 - `private.inspect_has_active_grant(_audit_id)`: concessão aceite, activa e não expirada para `auth.uid()`.
 - `private.inspect_has_grant_permission(_audit_id, _permission)`: grant activo mais permissão explícita.
@@ -40,14 +42,13 @@ Não criar papéis globais novos no Core para o MVP. Usar os papéis actuais do 
 
 | Papel Core | Capacidades Inspect no MVP | Limites |
 |---|---|---|
-| Owner do workspace / `owner` | Gere organização, carteira, equipa, modelos, convites e grants. Acede ao conteúdo de auditoria apenas se tiver atribuição activa ou se uma operação administrativa explicitamente auditada o exigir | Ser owner não equivale a ser auditor; não altera resultados submetidos nem contorna o histórico |
-| `admin` | Gestão operacional da organização e atribuições, dentro dos limites Core. Acede ao conteúdo de auditoria apenas com atribuição activa | Ser admin não equivale a ser auditor; não contorna imutabilidade nem histórico |
-| `editor` | Executa e edita rascunhos apenas nas auditorias em que esteja explicitamente atribuído como `auditor`; regista resultados, evidências, findings e propostas de acção | Não gere membros, modelos publicados ou grants; submissão/publicação exige permissão e transição explícitas |
-| `viewer` | Só consulta auditorias para as quais tenha atribuição activa `observer`; acesso a metadados organizacionais é limitado ao necessário | Sem criação, edição, submissão, publicação ou gestão de acessos |
+| Owner real / `owner` | Gere a organização e os modelos; nomeia ou substitui o primeiro gerente Inspect. Acede ao conteúdo de auditoria apenas se tiver atribuição activa ou por RPC de metadados autorizada | Ser Owner não equivale a ser auditor; não altera resultados submetidos nem contorna o histórico |
+| `editor` | Pode executar operações de escrita do módulo apenas com a função Inspect adequada e atribuição explícita à auditoria | Não gere modelos organizacionais nem obtém acesso automático a auditorias |
+| `viewer` | Só consulta auditorias para as quais tenha atribuição activa `observer` | Sem criação, edição, submissão, publicação ou gestão de acessos |
 
-A atribuição deve ser uma relação própria com a auditoria, actor, função e datas de vigência. Owner/admin podem gerir a organização e atribuições, mas não obtêm por isso acesso irrestrito ao conteúdo operacional de todas as auditorias. Para consultar ou executar uma auditoria, necessitam de atribuição activa adequada (`auditor`, `reviewer` ou `observer`). Ser `editor` no workspace não torna automaticamente o utilizador auditor de todas as auditorias. Um utilizador externo nunca recebe um destes papéis nem é inserido em `workspace_members`.
+A atribuição deve ser uma relação própria com a auditoria, actor, função e datas de vigência. O Owner gere a organização e a nomeação do gerente Inspect; o gerente activo pode gerir funções operacionais inferiores. Nenhum papel Core obtém acesso irrestrito ao conteúdo de todas as auditorias. Para consultar ou executar uma auditoria, necessitam de atribuição activa adequada (`auditor`, `reviewer` ou `observer`). Ser `editor` no workspace não torna automaticamente o utilizador auditor de todas as auditorias. Um utilizador externo nunca recebe um destes papéis nem é inserido em `workspace_members`.
 
-A distinção owner/admin para operações de administração global deve respeitar as regras Core já existentes; esta matriz não autoriza alargar os poderes do papel `admin`.
+A Administração Global FKT é separada dos papéis Core e não concede, por si só, acesso operacional aos dados de um workspace.
 
 ## 3. Matriz RLS por grupo de tabelas
 
