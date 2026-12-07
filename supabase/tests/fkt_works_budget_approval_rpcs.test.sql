@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(14);
+SELECT plan(18);
 
 SELECT has_function('public', 'works_submit_budget', ARRAY['uuid','uuid','uuid'],
   'Public submit RPC exists');
@@ -58,6 +58,23 @@ SELECT ok(EXISTS (
   SELECT 1 FROM pg_constraint
   WHERE conname = 'obras_orcamento_aprovacoes_decision_shape_check'
 ), 'Approval records require actor and timestamp for final decisions');
+
+SELECT ok(EXISTS (
+  SELECT 1 FROM pg_trigger
+  WHERE tgrelid = 'public.obras_orcamento_aprovadores'::regclass
+    AND tgname = 'prevent_self_works_budget_approver'
+    AND NOT tgisinternal
+), 'A database trigger blocks self-appointment as budget approver');
+SELECT ok(position('NEW.user_id = auth.uid()' IN pg_get_functiondef(
+  'private.prevent_self_works_budget_approver()'::regprocedure
+)) > 0, 'Self-appointment is rejected at the database boundary');
+SELECT ok(position('user_id <> ( SELECT auth.uid()' IN
+  (SELECT with_check FROM pg_policies WHERE schemaname='public'
+   AND tablename='obras_orcamento_aprovadores' AND policyname='obras_orcamento_aprovadores_insert')
+) > 0, 'RLS rejects direct self-assignment on insert');
+SELECT ok(position('v_budget_creator = v_actor' IN pg_get_functiondef(
+  'private.works_decide_budget(uuid,uuid,uuid,text,text)'::regprocedure
+)) > 0, 'The budget author cannot approve or reject their own budget');
 
 SELECT * FROM finish();
 ROLLBACK;
