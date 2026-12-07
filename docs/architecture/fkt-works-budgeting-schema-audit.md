@@ -11,7 +11,7 @@ Projecto Supabase confirmado: `gllrqrqonwuacjxbtgnp` (região eu-west-1; Postgre
 2. **Verbas globais:** permitir linhas de valor global sem quantidade nem preço unitário. O tipo de linha deve distinguir verba global de quantidade × preço unitário.
 3. **Custos internos:** decomposição de custos internos (materiais, mão-de-obra, equipamentos e outros) é opcional. Deve poder coexistir com um preço proposto ao cliente, sem obrigar a expor custos internos ao destinatário/fiscal.
 4. **Edição após aprovação:** orçamento aprovado continua editável por utilizadores autorizados, mas cada edição deve gerar um registo de auditoria detalhado e recuperável, com actor, data, campos alterados e valores anterior/novo. Não pode haver alteração silenciosa. O histórico de aprovação mantém-se identificável; alterações posteriores devem assinalar que o conteúdo aprovado foi modificado e exigir nova confirmação/aprovação quando aplicável. A regra exacta de reaprovação fica por definir no fluxo.
-5. **Perfis profissionais:** suportar os perfis Empreiteiro e Fiscal, separados dos papéis de segurança. O perfil é definido por obra, permitindo que a mesma empresa/utilizador tenha perspectivas diferentes em obras distintas. Mantêm-se os papéis técnicos existentes (owner/admin/editor/viewer); o perfil profissional determina perspectiva e interface, não concede permissões por si só.
+5. **Perfis profissionais:** suportar os perfis Empreiteiro e Fiscal, separados dos papéis de segurança. O perfil é definido por obra, permitindo que a mesma empresa/utilizador tenha perspectivas diferentes em obras distintas. Mantêm-se os papéis Core existentes (Owner/Editor/Viewer); o perfil profissional determina perspectiva e interface, não concede permissões por si só.
 
 Estas decisões substituem os pontos correspondentes da secção 5 abaixo.
 
@@ -21,7 +21,7 @@ Estas decisões substituem os pontos correspondentes da secção 5 abaixo.
 - `public.obras` já tem `id` e `workspace_id`, com unicidade composta `(id, workspace_id)`.
 - As tabelas Works associam registos à obra e ao workspace.
 - `public.workspaces` e `public.workspace_members` implementam propriedade e membros.
-- Papéis existentes: `owner`, `admin`, `editor`, `viewer`.
+- Papéis Core: Owner, Editor e Viewer; memberships legadas `admin` não conferem acesso.
 - As funções canónicas de autorização são `private.obras_can_read(workspace_id)` e `private.obras_can_write(workspace_id)`, que delegam no modelo de permissões de workspace.
 
 ### Arquivo documental
