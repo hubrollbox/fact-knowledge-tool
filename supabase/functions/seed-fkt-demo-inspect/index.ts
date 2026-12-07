@@ -3,7 +3,6 @@ import { buildInspectDemoSeed } from "../_shared/demoInspectSeed.ts";
 
 const DEMO_ACCOUNTS = [
   { email: "demo.owner@fkt.test", role: "owner" },
-  { email: "demo.admin@fkt.test", role: "admin" },
   { email: "demo.editor@fkt.test", role: "editor" },
   { email: "demo.viewer@fkt.test", role: "viewer" },
 ] as const;
@@ -165,7 +164,7 @@ Deno.serve(async (req: Request) => {
       return json({ error: "O workspace pedido não corresponde ao workspace Demo reservado." }, 409, requestOrigin);
     }
     if (accounts.some((item) => listedUsers.find((u) => u.id === item.id)?.app_metadata?.fkt_demo_workspace_id !== workspaceId)) {
-      throw new Error("As quatro contas Demo não pertencem ao mesmo workspace.");
+      throw new Error("As três contas Demo não pertencem ao mesmo workspace.");
     }
 
     const { data: workspace, error: workspaceError } = await admin.from("workspaces")
@@ -186,7 +185,7 @@ Deno.serve(async (req: Request) => {
       const { data: member, error } = await admin.from("workspace_members")
         .select("user_id,role").eq("workspace_id", workspaceId).eq("user_id", account.id).maybeSingle();
       if (error) throw error;
-      if (!member || member.role !== (account.role === "admin" ? "editor" : account.role)) {
+      if (!member || member.role !== account.role) {
         throw new Error(`O papel Core da conta ${account.email} não corresponde ao workspace Demo.`);
       }
     }
@@ -219,12 +218,12 @@ Deno.serve(async (req: Request) => {
     }
 
     const ownerActor = actorClients.get("owner")!;
-    const managerActor = actorClients.get("admin")!;
+    const managerActor = actorClients.get("editor")!;
     const editor = accounts.find((item) => item.role === "editor")!;
     const viewer = accounts.find((item) => item.role === "viewer")!;
     const seed = buildInspectDemoSeed(workspaceId, {
       ownerId: owner.id,
-      adminId: accounts.find((item) => item.role === "admin")!.id,
+      managerId: editor.id,
       editorId: editor.id,
       viewerId: viewer.id,
     });
