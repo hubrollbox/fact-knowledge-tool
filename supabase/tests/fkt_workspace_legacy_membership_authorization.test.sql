@@ -17,9 +17,13 @@ VALUES
   ('f5770000-0000-4000-8000-000000000008', 'authenticated', 'authenticated', 'unauthorised-member@example.test', now(), now());
 
 INSERT INTO public.workspaces (id, user_id, modulo, name)
-VALUES ('f5770000-0000-4000-8000-000000000010',
-        'f5770000-0000-4000-8000-000000000001',
-        'obras', 'Legacy membership authorization');
+VALUES
+  ('f5770000-0000-4000-8000-000000000010',
+   'f5770000-0000-4000-8000-000000000001',
+   'obras', 'Legacy membership authorization'),
+  ('f5770000-0000-4000-8000-000000000011',
+   'f5770000-0000-4000-8000-000000000004',
+   'obras', 'Other workspace');
 
 INSERT INTO public.workspace_members (workspace_id, user_id, role)
 VALUES
@@ -40,7 +44,7 @@ ALTER TABLE public.workspace_members
   ADD CONSTRAINT workspace_members_role_check
   CHECK (role IN ('owner', 'editor', 'viewer')) NOT VALID;
 
-SELECT plan(29);
+SELECT plan(34);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','f5770000-0000-4000-8000-000000000001',true);
@@ -105,21 +109,67 @@ SELECT throws_ok(
   '42501',NULL,'Owner cannot delete their own internal Owner representation'
 );
 
+SELECT set_config('request.jwt.claim.sub','f5770000-0000-4000-8000-000000000001',true);
+SELECT throws_ok(
+  $q$INSERT INTO public.workspace_members (workspace_id,user_id,role)
+     VALUES ('f5770000-0000-4000-8000-000000000011','f5770000-0000-4000-8000-000000000008','editor')$q$,
+  '42501',NULL,'Owner cannot manage memberships in another workspace'
+);
+
 SELECT set_config('request.jwt.claim.sub','f5770000-0000-4000-8000-000000000002',true);
+SELECT is(
+  (SELECT count(*)::integer FROM public.workspace_members
+   WHERE workspace_id='f5770000-0000-4000-8000-000000000011'),
+  0,
+  'Editor cannot read another workspace membership roster'
+);
 SELECT throws_ok(
   $q$INSERT INTO public.workspace_members (workspace_id,user_id,role)
      VALUES ('f5770000-0000-4000-8000-000000000010','f5770000-0000-4000-8000-000000000008','viewer')$q$,
   '42501',NULL,'Editor cannot manage workspace memberships'
 );
+UPDATE public.workspace_members SET role='viewer'
+WHERE workspace_id='f5770000-0000-4000-8000-000000000010'
+  AND user_id='f5770000-0000-4000-8000-000000000006';
+DELETE FROM public.workspace_members
+WHERE workspace_id='f5770000-0000-4000-8000-000000000010'
+  AND user_id='f5770000-0000-4000-8000-000000000007';
 
 SELECT set_config('request.jwt.claim.sub','f5770000-0000-4000-8000-000000000003',true);
+SELECT is(
+  (SELECT count(*)::integer FROM public.workspace_members
+   WHERE workspace_id='f5770000-0000-4000-8000-000000000011'),
+  0,
+  'Viewer cannot read another workspace membership roster'
+);
 SELECT throws_ok(
   $q$INSERT INTO public.workspace_members (workspace_id,user_id,role)
      VALUES ('f5770000-0000-4000-8000-000000000010','f5770000-0000-4000-8000-000000000008','viewer')$q$,
   '42501',NULL,'Viewer cannot manage workspace memberships'
 );
+UPDATE public.workspace_members SET role='editor'
+WHERE workspace_id='f5770000-0000-4000-8000-000000000010'
+  AND user_id='f5770000-0000-4000-8000-000000000006';
+DELETE FROM public.workspace_members
+WHERE workspace_id='f5770000-0000-4000-8000-000000000010'
+  AND user_id='f5770000-0000-4000-8000-000000000007';
 
 SELECT set_config('request.jwt.claim.sub','f5770000-0000-4000-8000-000000000001',true);
+SELECT is(
+  (SELECT role FROM public.workspace_members
+   WHERE workspace_id='f5770000-0000-4000-8000-000000000010'
+     AND user_id='f5770000-0000-4000-8000-000000000006'),
+  'editor',
+  'Editor/Viewer cannot change another member role'
+);
+SELECT is(
+  (SELECT count(*)::integer FROM public.workspace_members
+   WHERE workspace_id='f5770000-0000-4000-8000-000000000010'
+     AND user_id='f5770000-0000-4000-8000-000000000007'),
+  1,
+  'Editor/Viewer cannot revoke another member'
+);
+
 SELECT lives_ok(
   $q$UPDATE public.workspace_members SET role='viewer'
      WHERE workspace_id='f5770000-0000-4000-8000-000000000010'
