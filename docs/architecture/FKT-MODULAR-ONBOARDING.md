@@ -1,14 +1,14 @@
 # FKT — Registo, acesso e onboarding modular
 
-## Decisão comercial Works — Solo e Pro (06-12-2026)
+## Direcção comercial Works pós-V1 — Solo e Pro (06-12-2026)
 
-Esta decisão define o destino do onboarding Works e prevalece sobre descrições comerciais históricas incompatíveis. Não significa que checkout, cobrança ou entitlements estejam já implementados.
+Esta é uma decisão de produto para uma fase comercial posterior à versão 1. Não integra o onboarding nem concede acesso na V1: Core gratuito, sem pagamentos, checkout, subscrições, cobranças ou Stripe. Não significa que checkout, cobrança ou entitlements estejam implementados.
 
-- No onboarding do Works, o cliente escolhe entre **Solo (Fiscal)** e **Pro (Empreiteiro)**.
+- Numa futura fase comercial, poderá ser apresentada a escolha entre **Solo (Fiscal)** e **Pro (Empreiteiro)**. Esta escolha não deve aparecer como subscrição operacional nem condicionar o onboarding da V1.
 - O subscritor de qualquer um dos planos é sempre o **Owner/Proprietário** do workspace. Fiscal e Empreiteiro não são papéis Core, não são memberships e não são atribuídos por obra.
 - Solo e Pro são planos comerciais. As diferenças funcionais devem ser expressas num catálogo de entitlements associado à subscrição e verificadas no servidor.
 - Editor e Viewer são convidados pelo Owner e mantêm os respectivos papéis de acesso, independentemente do plano.
-- O plano escolhido no onboarding não pode, por si só, activar o módulo: a activação continua dependente de subscrição válida e confirmação fiável do pagamento, quando o fluxo comercial estiver operacional.
+- Quando o modelo comercial for implementado após a V1, o plano escolhido não poderá, por si só, activar o módulo: a activação dependerá de subscrição válida e confirmação fiável do pagamento. Na V1, a activação de piloto é manual, individual, autorizada pelo Administrador Global e auditada.
 - A implementação actual ainda não comprova checkout/entitlements Solo e Pro para Works. Até essa entrega, apresentar os planos como decisão de produto, não como subscrições operacionais.
 
 ## Estado autoritativo — reconciliação de 05-12-2026
