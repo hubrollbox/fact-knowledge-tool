@@ -110,6 +110,8 @@ SELECT throws_ok(
   'Global Administrator cannot enumerate workspace members'
 );
 
+SELECT set_config('request.jwt.claim.sub','a7200000-0000-4000-8000-000000000001',true);
+
 SELECT throws_ok(
   $test$DELETE FROM public.workspace_members
     WHERE workspace_id='b7200000-0000-4000-8000-000000000001'
