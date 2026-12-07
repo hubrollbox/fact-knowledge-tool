@@ -117,7 +117,7 @@ export default function DemoUsers() {
             <div className="grid gap-2 text-sm sm:grid-cols-2">
               {[
                 ["demo.owner@fkt.test", "Owner"],
-                ["demo.editor@fkt.test", "Editor"],
+                ["demo.editor@fkt.test", "Editor / Manager Inspect"],
                 ["demo.viewer@fkt.test", "Viewer"],
               ].map(([email, role]) => (
                 <div key={email} className="rounded-md border p-3 flex items-center justify-between gap-3">
