@@ -56,7 +56,7 @@ BEGIN
         END IF;
       ELSE
         IF position('private.workspace_can_write' in _expression) = 0 THEN
-          RAISE EXCEPTION '% policy on public.% must use the shared Core write helper', _command, _table;
+          RAISE EXCEPTION '% policy on public.% must use the shared Core write helper; qual=%, with_check=%', _command, _table, _policy.qual, _policy.with_check;
         END IF;
         IF position('viewer' in _expression) > 0 THEN
           RAISE EXCEPTION 'Viewer must not appear as a write-authorised role on public.%', _table;
