@@ -122,6 +122,8 @@ SELECT ok(
   'A membership legada não concede escrita ao Administrador Global'
 );
 
+RESET ROLE;
+
 SELECT is(
   private.workspace_role_for_user(
     'f5761000-0000-4000-8000-000000000010'::uuid,
@@ -149,6 +151,7 @@ SELECT is(
   'O resolvedor interno reconhece o verdadeiro titular do workspace'
 );
 
+SET LOCAL ROLE authenticated;
 SELECT set_config(
   'request.jwt.claim.sub',
   'f5761000-0000-4000-8000-000000000003',
