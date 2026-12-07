@@ -71,6 +71,28 @@ AS $function$
   END;
 $function$;
 
+-- Legacy membership predicates must use the same strict Core role resolver.
+-- This prevents an old 'admin' row or the platform administrator from being
+-- treated as an operational workspace member by helper RPCs.
+CREATE OR REPLACE FUNCTION private.workspace_owner_id(_ws uuid)
+RETURNS uuid
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $function$
+  SELECT w.user_id
+  FROM public.workspaces w
+  WHERE w.id = _ws
+    AND private.workspace_role_for_current_user(_ws) IS NOT NULL;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.is_workspace_member(_workspace_id uuid)
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $function$
+  SELECT private.workspace_role_for_current_user(_workspace_id) IN ('editor', 'viewer');
+$function$;
+
 REVOKE ALL ON FUNCTION private.workspace_role_for_user(uuid, uuid)
   FROM PUBLIC, anon, authenticated;
 
