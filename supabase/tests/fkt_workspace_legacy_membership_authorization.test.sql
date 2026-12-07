@@ -16,7 +16,7 @@ VALUES
 INSERT INTO public.workspaces (id, user_id, modulo, name)
 VALUES ('f5770000-0000-4000-8000-000000000010',
         'f5770000-0000-4000-8000-000000000001',
-        'works', 'Legacy membership authorization');
+        'obras', 'Legacy membership authorization');
 
 INSERT INTO public.workspace_members (workspace_id, user_id, role)
 VALUES
