@@ -200,7 +200,7 @@ Deno.serve(async (req: Request) => {
       return { ...account, id: user.id };
     });
     const owner = demoUsers.find((item) => item.role === "owner")!;
-    const managerAccount = demoUsers.find((item) => item.role === "editor")!;
+    const managerAccount = owner;
     const editor = demoUsers.find((item) => item.role === "editor")!;
     const viewerAccount = demoUsers.find((item) => item.role === "viewer")!;
 
@@ -221,7 +221,7 @@ Deno.serve(async (req: Request) => {
     // short-lived magic-link session; it never writes Works business rows.
     const ownerActor = await createDemoActor(admin, url, anonKey, owner.email);
     const editorActor = await createDemoActor(admin, url, anonKey, editor.email);
-    const managerActor = editorActor;
+    const managerActor = ownerActor;
     const viewerActor = await createDemoActor(admin, url, anonKey, viewerAccount.email);
     const seed = buildWorksDemoSeed(workspaceId, owner.id, editor.id);
     const counts: Record<string, unknown> = {
