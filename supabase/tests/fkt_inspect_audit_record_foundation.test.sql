@@ -356,7 +356,7 @@ SELECT throws_ok(
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audits
   WHERE inspect_organisation_id=current_setting('test.audit_org_a')::uuid),
- 3,'Apenas as auditorias autorizadas permanecem na organização'
+ 0,'Editor sem atribuição não consulta auditorias da organização'
 );
 SELECT throws_ok(
  $q$UPDATE public.inspect_audits SET status='in_progress'
