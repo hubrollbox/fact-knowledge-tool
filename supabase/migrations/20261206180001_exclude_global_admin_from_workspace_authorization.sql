@@ -103,6 +103,39 @@ BEGIN
 END $exclude_global_admin_inspect_assignee$;
 
 
+
+-- The platform administrator is not a customer workspace owner. Guard the
+-- workspaces row itself, before the AFTER trigger can create an Owner membership.
+CREATE OR REPLACE FUNCTION private.prevent_global_admin_workspace_ownership()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM public.fkt_global_admins ga
+    WHERE ga.user_id = NEW.user_id
+  ) THEN
+    RAISE EXCEPTION 'O Administrador Global não pode ser titular de um workspace de cliente'
+      USING ERRCODE = '42501';
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.prevent_global_admin_workspace_ownership()
+  FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS aaa_prevent_global_admin_workspace_ownership ON public.workspaces;
+CREATE TRIGGER aaa_prevent_global_admin_workspace_ownership
+BEFORE INSERT OR UPDATE OF user_id ON public.workspaces
+FOR EACH ROW
+EXECUTE FUNCTION private.prevent_global_admin_workspace_ownership();
+
+
 -- Inspect establishment functions previously treated any workspace_members row
 -- as proof of Core membership. That would let legacy admin rows qualify for
 -- Inspect assignments even after the central resolver rejects them.
