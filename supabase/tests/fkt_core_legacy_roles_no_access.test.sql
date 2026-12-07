@@ -54,7 +54,7 @@ ALTER TABLE public.workspace_members
   ADD CONSTRAINT workspace_members_role_check
   CHECK (role IN ('owner', 'editor', 'viewer')) NOT VALID;
 
-SELECT plan(29);
+SELECT plan(31);
 
 SAVEPOINT dba_legacy_membership_recovery;
 SELECT lives_ok(
@@ -109,6 +109,8 @@ SELECT is(public.workspace_role_for_user('b7200000-0000-4000-8000-000000000001',
   'Public role resolver cannot inspect another user');
 SELECT ok(public.workspace_is_owner('b7200000-0000-4000-8000-000000000001','a7200000-0000-4000-8000-000000000001'),
   'Owner check is derived from the workspace subscriber');
+SELECT ok(public.workspace_can_manage_members('b7200000-0000-4000-8000-000000000001','a7200000-0000-4000-8000-000000000001'),
+  'Only the actual workspace Owner can manage Core members');
 SELECT is(public.workspace_owner_id('b7200000-0000-4000-8000-000000000001'), 'a7200000-0000-4000-8000-000000000001'::uuid,
   'Valid workspace member can resolve the Owner id');
 SELECT is((SELECT count(*)::integer FROM public.list_workspace_core_members('b7200000-0000-4000-8000-000000000001')), 3,
@@ -121,6 +123,8 @@ SELECT is((SELECT count(*)::integer FROM public.list_workspace_core_members('b72
 SELECT set_config('request.jwt.claim.sub',(SELECT global_admin_id::text FROM pg_temp.fkt_core_role_test_ids),true);
 SELECT ok(NOT public.workspace_is_owner('b7200000-0000-4000-8000-000000000001',(SELECT global_admin_id FROM pg_temp.fkt_core_role_test_ids)),
   'Global Administrator is never a workspace Owner');
+SELECT ok(NOT public.workspace_can_manage_members('b7200000-0000-4000-8000-000000000001',(SELECT global_admin_id FROM pg_temp.fkt_core_role_test_ids)),
+  'Global Administrator cannot manage customer workspace members');
 SELECT is(public.workspace_owner_id('b7200000-0000-4000-8000-000000000001'), NULL::uuid,
   'Global Administrator cannot resolve a customer workspace Owner id');
 SELECT throws_ok(
