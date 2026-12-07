@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LogOut, Menu, X, Layers, Scale, Sun, Moon, UserCircle,
-  Dog, Calendar, BarChart3, HardHat, LifeBuoy, ListChecks, ClipboardCheck, Users,
-  MoreHorizontal, Home, FolderOpen, BookOpen, Settings, ClipboardList, ShieldCheck
+  Dog, Calendar, HardHat, LifeBuoy, ListChecks, ClipboardCheck, Users,
+  MoreHorizontal, Home, Settings, ClipboardList, ShieldCheck
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
