@@ -46,8 +46,8 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
   const { data, isLoading, isError } = useQuery({
     queryKey: ['obras-documentos', obraId],
     enabled: !!obraId,
-    staleTime: 3 * 60 * 1000,
-    refetchInterval: 3 * 60 * 1000,
+    staleTime: 30 * 1000,
+    refetchInterval: 60 * 1000,
     refetchOnWindowFocus: true,
     queryFn: async () => {
       const [docs, versions, links] = await Promise.all([
