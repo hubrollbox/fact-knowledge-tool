@@ -79,6 +79,11 @@ BEGIN
       '_core_role IN (''owner'', ''__legacy_admin_disabled__'')',
       '_core_role = ''owner'''
     );
+    definition := replace(
+      definition,
+      'Workspace owners/admins and active establishment managers may configure',
+      'Workspace owners and active establishment managers may configure'
+    );
 
     IF definition <> original THEN
       EXECUTE definition;
