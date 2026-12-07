@@ -39,7 +39,7 @@ SELECT id, 'Estabelecimento de teste'
 FROM public.inspect_organisations
 WHERE workspace_id = 'b1000000-0000-4000-8000-000000000001';
 
-SELECT plan(61);
+SELECT plan(62);
 
 -- Only the workspace Owner can bootstrap the first Inspect manager.
 SET LOCAL ROLE authenticated;
