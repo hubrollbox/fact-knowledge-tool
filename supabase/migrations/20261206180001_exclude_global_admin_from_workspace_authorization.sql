@@ -155,7 +155,6 @@ DECLARE
   definition text;
   original text;
   signature regprocedure;
-  changed boolean;
 BEGIN
   FOREACH signature IN ARRAY ARRAY[
     'private.inspect_has_active_establishment_role(uuid,uuid,text[])'::regprocedure,
@@ -163,42 +162,51 @@ BEGIN
   ]
   LOOP
     original := pg_get_functiondef(signature);
-    definition := replace(
+    definition := regexp_replace(
       original,
-      E'AND (\n          w.user_id = m.user_id\n          OR EXISTS (\n            SELECT 1\n            FROM public.workspace_members wm\n            WHERE wm.workspace_id = w.id\n              AND wm.user_id = m.user_id\n          )\n        )',
-      'AND private.workspace_role_for_user(w.id, m.user_id) IS NOT NULL'
+      'AND\s*\(\s*w\.user_id\s*=\s*m\.user_id\s+OR\s+EXISTS\s*\(\s*SELECT\s+1\s+FROM\s+public\.workspace_members\s+wm\s+WHERE\s+wm\.workspace_id\s*=\s*w\.id\s+AND\s+wm\.user_id\s*=\s*m\.user_id\s*\)\s*\)',
+      'AND private.workspace_role_for_user(w.id, m.user_id) IS NOT NULL',
+      'g'
     );
 
     IF definition <> original THEN
       EXECUTE definition;
-    ELSIF position('public.workspace_role_for_user(w.id, m.user_id)' IN original) = 0 THEN
+    ELSIF position('private.workspace_role_for_user(w.id, m.user_id)' IN original) = 0 THEN
       RAISE EXCEPTION 'Não foi possível restringir a pertença Core em %', signature;
     END IF;
   END LOOP;
 
   signature := 'private.inspect_can_manage_establishment_membership(uuid,uuid,uuid,text,text)'::regprocedure;
   original := pg_get_functiondef(signature);
-  definition := replace(
+  definition := regexp_replace(
     original,
-    E'IF NOT (\n      EXISTS (\n        SELECT 1 FROM public.workspaces w\n        WHERE w.id = _workspace_id AND w.user_id = _target_user_id\n      )\n      OR EXISTS (\n        SELECT 1 FROM public.workspace_members wm\n        WHERE wm.workspace_id = _workspace_id\n          AND wm.user_id = _target_user_id\n      )\n    ) THEN',
-    'IF private.workspace_role_for_user(_workspace_id, _target_user_id) IS NULL THEN'
+    'IF NOT\s*\(\s*EXISTS\s*\(\s*SELECT\s+1\s+FROM\s+public\.workspaces\s+w\s+WHERE\s+w\.id\s*=\s*_workspace_id\s+AND\s+w\.user_id\s*=\s*_target_user_id\s*\)\s+OR\s+EXISTS\s*\(\s*SELECT\s+1\s+FROM\s+public\.workspace_members\s+wm\s+WHERE\s+wm\.workspace_id\s*=\s*_workspace_id\s+AND\s+wm\.user_id\s*=\s*_target_user_id\s*\)\s*\)\s*THEN',
+    'IF private.workspace_role_for_user(_workspace_id, _target_user_id) IS NULL THEN',
+    'g'
   );
-  definition := replace(
+  definition := regexp_replace(
     definition,
-    E'AND EXISTS (\n              SELECT 1\n              FROM public.workspaces w\n              WHERE w.id = _workspace_id\n                AND (\n                  w.user_id = m.user_id\n                  OR EXISTS (\n                    SELECT 1 FROM public.workspace_members wm\n                    WHERE wm.workspace_id = w.id AND wm.user_id = m.user_id\n                  )\n                )\n            )',
-    'AND private.workspace_role_for_user(_workspace_id, m.user_id) IS NOT NULL'
+    'AND\s+EXISTS\s*\(\s*SELECT\s+1\s+FROM\s+public\.workspaces\s+w\s+WHERE\s+w\.id\s*=\s*_workspace_id\s+AND\s*\(\s*w\.user_id\s*=\s*m\.user_id\s+OR\s+EXISTS\s*\(\s*SELECT\s+1\s+FROM\s+public\.workspace_members\s+wm\s+WHERE\s+wm\.workspace_id\s*=\s*w\.id\s+AND\s+wm\.user_id\s*=\s*m\.user_id\s*\)\s*\)\s*\)',
+    'AND private.workspace_role_for_user(_workspace_id, m.user_id) IS NOT NULL',
+    'g'
   );
-  definition := replace(
+  definition := regexp_replace(
     definition,
-    E'AND (\n        w.user_id = _actor_id\n        OR EXISTS (\n          SELECT 1 FROM public.workspace_members wm\n          WHERE wm.workspace_id = w.id AND wm.user_id = _actor_id\n        )\n      )',
-    'AND private.workspace_role_for_user(w.id, _actor_id) IS NOT NULL'
+    'AND\s*\(\s*w\.user_id\s*=\s*_actor_id\s+OR\s+EXISTS\s*\(\s*SELECT\s+1\s+FROM\s+public\.workspace_members\s+wm\s+WHERE\s+wm\.workspace_id\s*=\s*w\.id\s+AND\s+wm\.user_id\s*=\s*_actor_id\s*\)\s*\)',
+    'AND private.workspace_role_for_user(w.id, _actor_id) IS NOT NULL',
+    'g'
   );
 
   IF definition <> original THEN
+    IF position('private.workspace_role_for_user(_workspace_id, _target_user_id)' IN definition) = 0
+       OR position('private.workspace_role_for_user(_workspace_id, m.user_id)' IN definition) = 0
+       OR position('private.workspace_role_for_user(w.id, _actor_id)' IN definition) = 0 THEN
+      RAISE EXCEPTION 'Nem todas as verificações de pertença Core foram substituídas em Inspect';
+    END IF;
     EXECUTE definition;
-  ELSIF position('public.workspace_role_for_user(_workspace_id, _target_user_id)' IN original) = 0
-     OR position('public.workspace_role_for_user(_workspace_id, m.user_id)' IN original) = 0
-     OR position('public.workspace_role_for_user(w.id, _actor_id)' IN original) = 0 THEN
+  ELSIF position('private.workspace_role_for_user(_workspace_id, _target_user_id)' IN original) = 0
+     OR position('private.workspace_role_for_user(_workspace_id, m.user_id)' IN original) = 0
+     OR position('private.workspace_role_for_user(w.id, _actor_id)' IN original) = 0 THEN
     RAISE EXCEPTION 'Não foi possível restringir todos os caminhos de pertença Core no Inspect';
   END IF;
 END $exclude_legacy_core_members_from_inspect$;
