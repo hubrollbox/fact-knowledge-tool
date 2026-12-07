@@ -29,6 +29,12 @@ jobs:
         run: deno check --node-modules-dir=auto supabase/functions/oauth-init/index.ts
       - name: Type-check OAuth callback function
         run: deno check --node-modules-dir=auto supabase/functions/oauth-callback/index.ts
+      - name: Type-check OAuth credential save function
+        run: deno check --node-modules-dir=auto supabase/functions/save-oauth-credentials/index.ts
+      - name: Type-check OAuth disconnect function
+        run: deno check --node-modules-dir=auto supabase/functions/oauth-disconnect/index.ts
+      - name: Type-check OAuth service proxy function
+        run: deno check --node-modules-dir=auto supabase/functions/service-proxy/index.ts
       - name: Type-check demo provisioning function
         run: deno check --node-modules-dir=auto supabase/functions/provision-fkt-demo-users/index.ts
       - name: Type-check Works demo seed function
