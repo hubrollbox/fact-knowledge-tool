@@ -16,7 +16,31 @@ CREATE POLICY alertas_insert
   ON public.alertas FOR INSERT TO authenticated
   WITH CHECK (private.workspace_can_write(workspace_id));
 
+DROP POLICY IF EXISTS alertas_select_recipient ON public.alertas;
+CREATE POLICY alertas_select_recipient
+  ON public.alertas FOR SELECT TO authenticated
+  USING (
+    ((user_id IS NULL) OR user_id = auth.uid())
+    AND private.workspace_can_read(workspace_id)
+  );
+
+DROP POLICY IF EXISTS alertas_update ON public.alertas;
+CREATE POLICY alertas_update
+  ON public.alertas FOR UPDATE TO authenticated
+  USING (
+    (user_id = auth.uid() AND private.workspace_can_read(workspace_id))
+    OR (user_id IS NULL AND private.workspace_can_write(workspace_id))
+  )
+  WITH CHECK (
+    (user_id = auth.uid() AND private.workspace_can_read(workspace_id))
+    OR (user_id IS NULL AND private.workspace_can_write(workspace_id))
+  );
+
 -- FKT Vet
+DROP POLICY IF EXISTS "canil_animais_select" ON public.canil_animais;
+CREATE POLICY "canil_animais_select" ON public.canil_animais
+  FOR SELECT TO authenticated USING (private.workspace_can_read(workspace_id));
+
 DROP POLICY IF EXISTS canil_animais_delete ON public.canil_animais;
 CREATE POLICY canil_animais_delete ON public.canil_animais
   FOR DELETE TO authenticated USING (private.workspace_can_write(workspace_id));
@@ -28,6 +52,10 @@ CREATE POLICY canil_animais_update ON public.canil_animais
   FOR UPDATE TO authenticated
   USING (private.workspace_can_write(workspace_id))
   WITH CHECK (private.workspace_can_write(workspace_id));
+
+DROP POLICY IF EXISTS "canil_cachorros_select" ON public.canil_cachorros;
+CREATE POLICY "canil_cachorros_select" ON public.canil_cachorros
+  FOR SELECT TO authenticated USING (private.workspace_can_read(workspace_id));
 
 DROP POLICY IF EXISTS canil_cachorros_delete ON public.canil_cachorros;
 CREATE POLICY canil_cachorros_delete ON public.canil_cachorros
@@ -41,6 +69,10 @@ CREATE POLICY canil_cachorros_update ON public.canil_cachorros
   USING (private.workspace_can_write(workspace_id))
   WITH CHECK (private.workspace_can_write(workspace_id));
 
+DROP POLICY IF EXISTS "canil_ninhadas_select" ON public.canil_ninhadas;
+CREATE POLICY "canil_ninhadas_select" ON public.canil_ninhadas
+  FOR SELECT TO authenticated USING (private.workspace_can_read(workspace_id));
+
 DROP POLICY IF EXISTS canil_ninhadas_delete ON public.canil_ninhadas;
 CREATE POLICY canil_ninhadas_delete ON public.canil_ninhadas
   FOR DELETE TO authenticated USING (private.workspace_can_write(workspace_id));
@@ -53,6 +85,10 @@ CREATE POLICY canil_ninhadas_update ON public.canil_ninhadas
   USING (private.workspace_can_write(workspace_id))
   WITH CHECK (private.workspace_can_write(workspace_id));
 
+DROP POLICY IF EXISTS "canil_clinico_select" ON public.canil_registos_clinicos;
+CREATE POLICY "canil_clinico_select" ON public.canil_registos_clinicos
+  FOR SELECT TO authenticated USING (private.workspace_can_read(workspace_id));
+
 DROP POLICY IF EXISTS canil_clinico_delete ON public.canil_registos_clinicos;
 CREATE POLICY canil_clinico_delete ON public.canil_registos_clinicos
   FOR DELETE TO authenticated USING (private.workspace_can_write(workspace_id));
@@ -64,6 +100,10 @@ CREATE POLICY canil_clinico_update ON public.canil_registos_clinicos
   FOR UPDATE TO authenticated
   USING (private.workspace_can_write(workspace_id))
   WITH CHECK (private.workspace_can_write(workspace_id));
+
+DROP POLICY IF EXISTS "canil_reservas_select" ON public.canil_reservas;
+CREATE POLICY "canil_reservas_select" ON public.canil_reservas
+  FOR SELECT TO authenticated USING (private.workspace_can_read(workspace_id));
 
 DROP POLICY IF EXISTS canil_reservas_delete ON public.canil_reservas;
 CREATE POLICY canil_reservas_delete ON public.canil_reservas
@@ -78,6 +118,10 @@ CREATE POLICY canil_reservas_update ON public.canil_reservas
   WITH CHECK (private.workspace_can_write(workspace_id));
 
 -- FKT Dev
+DROP POLICY IF EXISTS "Members can view adrs in their workspace" ON public.dev_adrs;
+CREATE POLICY "Members can view adrs in their workspace" ON public.dev_adrs
+  FOR SELECT TO authenticated USING (private.workspace_can_read(workspace_id));
+
 DROP POLICY IF EXISTS dev_adrs_delete ON public.dev_adrs;
 CREATE POLICY dev_adrs_delete ON public.dev_adrs
   FOR DELETE TO authenticated USING (private.workspace_can_write(workspace_id));
@@ -90,6 +134,10 @@ CREATE POLICY dev_adrs_update ON public.dev_adrs
   USING (private.workspace_can_write(workspace_id))
   WITH CHECK (private.workspace_can_write(workspace_id));
 
+DROP POLICY IF EXISTS "Members can view issues in their workspace" ON public.dev_issues;
+CREATE POLICY "Members can view issues in their workspace" ON public.dev_issues
+  FOR SELECT TO authenticated USING (private.workspace_can_read(workspace_id));
+
 DROP POLICY IF EXISTS dev_issues_delete ON public.dev_issues;
 CREATE POLICY dev_issues_delete ON public.dev_issues
   FOR DELETE TO authenticated USING (private.workspace_can_write(workspace_id));
@@ -101,6 +149,10 @@ CREATE POLICY dev_issues_update ON public.dev_issues
   FOR UPDATE TO authenticated
   USING (private.workspace_can_write(workspace_id))
   WITH CHECK (private.workspace_can_write(workspace_id));
+
+DROP POLICY IF EXISTS "Members can view projectos in their workspace" ON public.dev_projectos;
+CREATE POLICY "Members can view projectos in their workspace" ON public.dev_projectos
+  FOR SELECT TO authenticated USING (private.workspace_can_read(workspace_id));
 
 DROP POLICY IF EXISTS dev_projectos_delete ON public.dev_projectos;
 CREATE POLICY dev_projectos_delete ON public.dev_projectos
