@@ -33,7 +33,7 @@ AS $function$
       _module_slug IN ('juridico', 'canil', 'dev', 'inspect')
       AND COALESCE(auth.jwt() -> 'app_metadata' ->> 'fkt_demo', 'false') = 'true'
       AND auth.jwt() -> 'app_metadata' ->> 'fkt_demo_workspace_id' = _workspace_id::text
-    );
+    ), false);
 $function$;
 
 REVOKE ALL ON FUNCTION private.can_manage_workspace_module(uuid, text) FROM PUBLIC, anon;
