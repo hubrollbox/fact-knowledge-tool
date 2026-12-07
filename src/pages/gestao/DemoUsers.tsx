@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Navigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useFktGlobalAdmin } from "@/hooks/useFktGlobalAdmin";
 import { Copy, KeyRound, ShieldCheck, Users } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/modules/experience/components/PageHeader";
@@ -23,14 +23,7 @@ export default function DemoUsers() {
   const [inspectSeedErrorMessage, setInspectSeedErrorMessage] = useState("");
   const [seedingInspect, setSeedingInspect] = useState(false);
 
-  const admin = useQuery({
-    queryKey: ["is-fkt-global-admin"],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("is_fkt_global_admin");
-      if (error) throw error;
-      return data === true;
-    },
-  });
+  const { isGlobalAdmin, isLoading: adminLoading, isError: adminError } = useFktGlobalAdmin();
 
   const provision = async () => {
     setRunning(true);
@@ -96,8 +89,8 @@ export default function DemoUsers() {
     }
   };
 
-  if (admin.isLoading) return <AppLayout><div className="p-6 text-sm text-muted-foreground">A verificar permissões…</div></AppLayout>;
-  if (admin.error || !admin.data) return <Navigate to="/gestao" replace />;
+  if (adminLoading) return <AppLayout><div className="p-6 text-sm text-muted-foreground">A verificar permissões…</div></AppLayout>;
+  if (adminError || !isGlobalAdmin) return <Navigate to="/" replace />;
 
   return (
     <AppLayout>
@@ -105,20 +98,19 @@ export default function DemoUsers() {
         <PageHeader
           title="Utilizadores de demonstração"
           description="Provisionamento controlado de contas de teste para validar os papéis e permissões do FKT."
-          breadcrumbs={[{ label: "Gestão", href: "/gestao" }, { label: "Utilizadores demo" }]}
-          backTo="/gestao"
+          breadcrumbs={[{ label: "Administração Global", href: "/admin" }, { label: "Utilizadores demo" }]}
+          backTo="/admin"
         />
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><ShieldCheck className="h-5 w-5" /> Ambiente isolado</CardTitle>
-            <CardDescription>Cria quatro contas fixas no domínio reservado .test e reutiliza o workspace exclusivo FKT Demo Workspace para Works e Inspect.</CardDescription>
+            <CardDescription>Cria três contas fixas — Owner, Editor e Viewer — no domínio reservado .test e reutiliza o workspace exclusivo FKT Demo Workspace para Works e Inspect.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-2 text-sm sm:grid-cols-2">
               {[
                 ["demo.owner@fkt.test", "Owner"],
-                ["demo.admin@fkt.test", "Editor / Manager Inspect"],
-                ["demo.editor@fkt.test", "Editor"],
+                ["demo.editor@fkt.test", "Editor / Manager Inspect"],
                 ["demo.viewer@fkt.test", "Viewer"],
               ].map(([email, role]) => (
                 <div key={email} className="rounded-md border p-3 flex items-center justify-between gap-3">

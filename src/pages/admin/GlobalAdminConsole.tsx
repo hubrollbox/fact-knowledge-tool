@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -20,6 +20,7 @@ type DemoCredential = { email: string; role: string; displayRole: string; passwo
 export default function GlobalAdminConsole() {
   const { user, loading: authLoading, signOut } = useAuth();
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const [adminModule, setAdminModule] = useState<AdminModuleSlug>('obras');
   const [activationNote, setActivationNote] = useState('');
   const [vatPais, setVatPais] = useState('PT');
@@ -56,8 +57,8 @@ export default function GlobalAdminConsole() {
         const { data, error } = await supabase.functions.invoke('provision-fkt-demo-users', { body: {} });
         if (error) throw error;
         if (data?.error) throw new Error(data.error);
-        if (!Array.isArray(data?.credentials) || data.credentials.length !== 4) {
-          throw new Error('A preparação não devolveu as quatro contas Demo.');
+        if (!Array.isArray(data?.credentials) || data.credentials.length !== 3) {
+          throw new Error('A preparação não devolveu as três contas Demo.');
         }
         setDemoCredentials(data.credentials as DemoCredential[]);
       } catch (error) {
@@ -233,7 +234,7 @@ export default function GlobalAdminConsole() {
           <Card>
             <CardHeader><CardTitle>Contas de demonstração FKT</CardTitle></CardHeader>
             <CardContent className="space-y-3">
-              {demoProvisioning && <p className="text-sm text-muted-foreground">A preparar automaticamente as quatro contas Demo…</p>}
+              {demoProvisioning && <p className="text-sm text-muted-foreground">A preparar automaticamente as três contas Demo…</p>}
               {demoProvisionError && <p role="alert" className="text-sm text-destructive">{demoProvisionError}</p>}
               {demoCredentials && (
                 <>
@@ -247,7 +248,10 @@ export default function GlobalAdminConsole() {
                       </div>
                     ))}
                   </div>
-                  <Button type="button" variant="outline" onClick={copyDemoCredentials}><Copy className="mr-2 h-4 w-4" />Copiar as quatro credenciais</Button>
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="button" variant="outline" onClick={copyDemoCredentials}><Copy className="mr-2 h-4 w-4" />Copiar as três credenciais</Button>
+                    <Button type="button" variant="outline" onClick={() => navigate("/gestao/utilizadores-demo")}>Gerir dados Works / Inspect</Button>
+                  </div>
                 </>
               )}
             </CardContent>

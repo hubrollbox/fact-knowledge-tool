@@ -1,5 +1,7 @@
 # Auditoria do modelo actual — FKT Works Orçamentação
 
+> **Nota de contexto (07-12-2026):** Este documento regista uma auditoria histórica de 28-11-2026. As referências a papéis Core `owner/admin/editor/viewer` estão supersedidas pela issue #576. O modelo actual é Administrador Global único, separado do workspace, e no workspace apenas Owner, Editor e Viewer. Empreiteiro e Fiscal são perfis funcionais por obra, não papéis de segurança. Não usar as referências antigas deste relatório como matriz actual de autorização.
+
 Data da auditoria: 28-11-2026
 Âmbito: esquema da única base de dados FKT, migrações em `main`, relações e políticas de acesso relevantes para a issue #135.
 Projecto Supabase confirmado: `gllrqrqonwuacjxbtgnp` (região eu-west-1; PostgreSQL 17.6).

@@ -1,6 +1,6 @@
-# FKT Inspect — desenho de permissões da carteira (Fase 3)
+# FKT Inspect — desenho de permissões da carteira (Fase 3, histórico)
 
-**Estado:** primeira implementação SQL e teste pgTAP criados na branch `feat/inspect-phase3-rls-implementation`; aguardam CI, revisão e merge. Não aplicados remotamente.
+**Estado:** documento histórico de desenho preliminar. Foi superado pela matriz activa `fkt-inspect-rls-policy-matrix.md`, pela reconciliação `fkt-inspect-implementation-reconciliation.md` e pelas regras Core da #576. Não usar as referências antigas a Core `admin` como modelo actual.
 **Projecto:** `gllrqrqonwuacjxbtgnp`.
 **Dependência:** Fases 1 e 2 aplicadas e sincronizadas em 28/11/2026.
 
@@ -13,7 +13,7 @@
 - `workspaces.modulo` aceita `inspect`.
 - Os helpers Core são:
   - `private.workspace_can_read(_ws uuid)`: qualquer membro do workspace.
-  - `private.workspace_can_write(_ws uuid)`: `owner`, `admin`, `editor`.
+  - Core actual: Owner, Editor e Viewer; membership `admin` é legado e não confere autorização.
   - `private.workspace_is_owner(_ws uuid)`: apenas `workspaces.user_id`.
   - `private.workspace_role_for_current_user(_ws uuid)`: owner ou papel da membership para aquele workspace.
   - `private.workspace_can_manage_members(_ws uuid)`: apenas owner.
@@ -34,7 +34,7 @@ A primeira implementação é deliberadamente mais restrita do que a matriz conc
 - Não permite edição de notas, referências, estado, dados fiscais, dados do operador ou verificação ainda sem fluxo de produto.
 - Não permite alterar organização, tenant, autoria, timestamps ou início da relação.
 - Não concede DELETE.
-- Admin não recebe gestão de `workspace_members`; essa capacidade continua exclusiva do owner Core.
+- O Administrador Global não recebe gestão de `workspace_members`; essa capacidade continua exclusiva do Owner Core.
 - Os papéis operacionais HACCP não são definidos nesta fase.
 
 ## 3. Desenho das policies
@@ -43,7 +43,7 @@ A primeira implementação é deliberadamente mais restrita do que a matriz conc
 
 - SELECT: `private.workspace_can_read(workspace_id)`.
 - INSERT: `private.workspace_is_owner(workspace_id)` e confirmação de que o workspace existe com `modulo = 'inspect'`.
-- UPDATE: `private.workspace_role_for_current_user(workspace_id) IN ('owner','admin')`, em `USING` e `WITH CHECK`.
+- UPDATE: apenas Owner Core; a referência antiga a `admin` foi retirada pela #576.
 - O trigger da Fase 1 continua a impedir alteração de `workspace_id`.
 
 ### Restantes entidades
@@ -76,18 +76,18 @@ Esta matriz é intencionalmente mais restrita do que a proposta conceptual anter
 
 ## 5. Testes pgTAP obrigatórios
 
-O teste `supabase/tests/fkt_inspect_portfolio_permissions.test.sql` cria fixtures para dois tenants e utilizadores owner, admin, editor, viewer e utilizador com memberships em dois workspaces. Na versão actual, cobre:
+O teste `supabase/tests/fkt_inspect_portfolio_permissions.test.sql` cria fixtures para dois tenants e utilizadores Owner, Editor, Viewer, membership `admin` legada e utilizador com memberships em dois workspaces. A cobertura actual inclui:
 
 1. RLS activa nas cinco tabelas e ausência de policy DELETE.
 2. Ausência de privilégios de tabela para `anon`.
 3. Ausência de DELETE para `authenticated`.
 4. Protecção de colunas de tenant, verificação e início temporal.
 5. Criação da organização pelo owner e isolamento de duas organizações.
-6. Leitura pelo admin e criação de cliente.
+6. Rejeição de membership `admin` legada e criação de cliente por utilizador autorizado.
 7. Actualização pelo editor e negação de escrita pelo viewer.
 8. Isolamento de leitura/escrita entre tenants.
 9. Utilizador com memberships múltiplas, com papéis distintos em cada workspace.
-10. Negação de gestão de `workspace_members` pelo admin.
+10. Negação de gestão de `workspace_members` por Editor/Viewer e membership `admin` legada.
 11. Criação de estabelecimento e relação cliente-estabelecimento.
 
 A cobertura de edição de todas as colunas, alteração de `valid_until`, negação explícita de escrita em parties, tentativa de alterar todas as colunas protegidas e regressão funcional completa dos restantes módulos ainda não está demonstrada por este teste. Não confundir o desenho pretendido com cobertura executada.

@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LogOut, Menu, X, Layers, Scale, Sun, Moon, UserCircle,
-  Dog, Calendar, BarChart3, HardHat, LifeBuoy, ListChecks, ClipboardCheck,
-  MoreHorizontal, Home, FolderOpen, BookOpen, Settings, ClipboardList, ShieldCheck
+  Dog, Calendar, HardHat, LifeBuoy, ListChecks, ClipboardCheck, Users,
+  MoreHorizontal, Home, Settings, ClipboardList, ShieldCheck
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -85,21 +85,17 @@ export function AppLayout({ children }: AppLayoutProps) {
   const demoWorkspace = isDemoWorkspace(user, workspace?.id);
   const demoAvailableModules = demoWorkspace ? modulos.filter(item => activeModules.includes(item.slug)) : [];
   const moduleNav = moduloSlug ? moduleNavigation[moduloSlug] : undefined;
-  const homeItem: NavigationItem = { label: 'Início', href: '/dashboard', icon: Home, exact: true };
+  const homeItem: NavigationItem = isGlobalAdmin
+    ? { label: 'Administração Global', href: '/admin', icon: ShieldCheck, exact: true }
+    : { label: 'Início', href: '/dashboard', icon: Home, exact: true };
   const moduleItem = moduleNav?.primary;
   const shortcutItem = moduleNav?.shortcut;
   const contextualItems: NavigationItem[] = moduloSlug === 'obras'
     ? [{ label: 'Formulários', href: '/obras/formularios', icon: ClipboardCheck }]
     : [];
   const adminItems: NavigationItem[] = isGlobalAdmin
-    ? [
-        { label: 'Dossiers', href: '/dossiers', icon: FolderOpen },
-        { label: 'Conhecimento', href: '/conhecimento', icon: BookOpen },
-        { label: 'Módulos', href: '/modulos', icon: Layers },
-        { label: 'Analytics', href: '/analytics', icon: BarChart3 },
-        { label: 'Administração FKT', href: '/admin', icon: Settings },
-      ]
-     : isWorkspaceOwner
+    ? [{ label: 'Dados de demonstração', href: '/gestao/utilizadores-demo', icon: Users }]
+    : isWorkspaceOwner
       ? [{ label: 'Gestão', href: '/gestao', icon: Settings }]
       : [];
   const allSecondaryItems = [

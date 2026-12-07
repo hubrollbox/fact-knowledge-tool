@@ -237,7 +237,17 @@ jobs:
       # Reapply the final Core role boundary afterwards so those historical migrations
       # cannot leave legacy workspace-admin RLS privileges in the tested schema.
       - name: Reapply final Core role boundary after repeatability checks
-        run: psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' --set ON_ERROR_STOP=1 --file supabase/migrations/20261206180000_enforce_global_admin_and_workspace_roles.sql
+        run: |
+          DB_URL='postgresql://postgres:postgres@127.0.0.1:54322/postgres'
+          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261206180000_enforce_global_admin_and_workspace_roles.sql
+          for migration in \
+            supabase/migrations/20261206180001_exclude_global_admin_from_workspace_authorization.sql \
+            supabase/migrations/20261206180002_enforce_workspace_owner_only_settings.sql \
+            supabase/migrations/20261206180003_remove_legacy_admin_from_module_rls.sql \
+            supabase/migrations/20261206180004_remove_legacy_admin_from_privileged_helpers.sql
+          do
+            psql "$DB_URL" --set ON_ERROR_STOP=1 --file "$migration"
+          done
 
       - name: Run pgTAP database tests
         run: supabase test db --local

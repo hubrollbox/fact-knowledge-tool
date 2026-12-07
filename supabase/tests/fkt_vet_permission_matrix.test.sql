@@ -4,6 +4,13 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
 SELECT plan(1);
+SELECT diag(
+  'public.canil_animais policies: ' || coalesce((
+    SELECT string_agg(policyname || ' [' || cmd || '] ' || coalesce(qual,'') || ' ' || coalesce(with_check,''), E'\\n')
+    FROM pg_policies
+    WHERE schemaname='public' AND tablename='canil_animais'
+  ), 'none')
+);
 
 SELECT extensions.lives_ok($test$ DO $$
 DECLARE
@@ -51,14 +58,12 @@ BEGIN
       _expression := lower(coalesce(_policy.qual, '') || ' ' || coalesce(_policy.with_check, ''));
 
       IF _command = 'SELECT' THEN
-        IF position('workspace_members' in _expression) = 0
-           OR position('workspaces' in _expression) = 0 THEN
-          RAISE EXCEPTION 'SELECT policy on public.% must recognise members and workspace owners', _table;
+        IF position('workspace_can_read' in _expression) = 0 THEN
+          RAISE EXCEPTION 'SELECT policy on public.% must delegate reads to the central Core resolver', _table;
         END IF;
       ELSE
-        IF position('editor' in _expression) = 0
-           OR position('workspaces' in _expression) = 0 THEN
-          RAISE EXCEPTION '% policy on public.% must restrict writes to owner/editor', _command, _table;
+        IF position('workspace_can_write' in _expression) = 0 THEN
+          RAISE EXCEPTION '% policy % on public.% must delegate writes to the central Core resolver; expression=%', _command, _policy.policyname, _table, _expression;
         END IF;
         IF position('viewer' in _expression) > 0 THEN
           RAISE EXCEPTION 'Viewer must not appear as a write-authorised role on public.%', _table;
@@ -74,7 +79,7 @@ BEGIN
     END LOOP;
   END LOOP;
 END;
-$$ $test$, 'all five FKT Vet tables enforce the documented owner/admin/editor/viewer policy matrix');
+$$ $test$, 'all five FKT Vet tables enforce the documented owner/editor/viewer policy matrix');
 
 SELECT * FROM finish();
 ROLLBACK;

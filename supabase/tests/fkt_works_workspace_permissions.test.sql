@@ -7,7 +7,7 @@ BEGIN;
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
 VALUES
  ('a7100000-0000-4000-8000-000000000001','authenticated','authenticated','works-owner@example.test','{}'::jsonb,now(),now()),
- ('a7100000-0000-4000-8000-000000000002','authenticated','authenticated','works-admin@example.test','{}'::jsonb,now(),now()),
+ ('a7100000-0000-4000-8000-000000000002','authenticated','authenticated','works-editor-b@example.test','{}'::jsonb,now(),now()),
  ('a7100000-0000-4000-8000-000000000003','authenticated','authenticated','works-editor@example.test','{}'::jsonb,now(),now()),
  ('a7100000-0000-4000-8000-000000000004','authenticated','authenticated','works-viewer@example.test','{}'::jsonb,now(),now()),
  ('a7100000-0000-4000-8000-000000000005','authenticated','authenticated','works-outsider@example.test','{}'::jsonb,now(),now());
@@ -63,8 +63,8 @@ SELECT throws_ok(
 SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000002',true);
 SELECT lives_ok(
  $test$INSERT INTO public.obras (id,workspace_id,nome)
- VALUES ('c7100000-0000-4000-8000-000000000012','b7100000-0000-4000-8000-000000000001','Obra criada pelo admin')$test$,
- 'Admin pode criar obras no workspace onde é membro'
+ VALUES ('c7100000-0000-4000-8000-000000000012','b7100000-0000-4000-8000-000000000001','Obra criada pelo segundo editor')$test$,
+ 'Editor pode criar obras no workspace onde é membro'
 );
 
 SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000003',true);
@@ -113,6 +113,7 @@ SELECT throws_ok(
  NULL,
  'Owner não pode criar registos noutro workspace'
 );
+
 
 -- Removing an Editor membership must revoke Works read access immediately.
 RESET ROLE;

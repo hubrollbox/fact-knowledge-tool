@@ -5,7 +5,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(21);
+SELECT plan(24);
 
 SELECT ok(
   (SELECT bool_and(relrowsecurity) FROM pg_class
@@ -61,10 +61,11 @@ INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_
 VALUES
  ('a6300000-0000-4000-8000-000000000001','authenticated','authenticated','inspect-p3-owner-a@example.test','{}'::jsonb,now(),now()),
  ('a6300000-0000-4000-8000-000000000002','authenticated','authenticated','inspect-p3-owner-b@example.test','{}'::jsonb,now(),now()),
- ('a6300000-0000-4000-8000-000000000003','authenticated','authenticated','inspect-p3-admin@example.test','{}'::jsonb,now(),now()),
+ ('a6300000-0000-4000-8000-000000000003','authenticated','authenticated','inspect-p3-editor-b@example.test','{}'::jsonb,now(),now()),
  ('a6300000-0000-4000-8000-000000000004','authenticated','authenticated','inspect-p3-editor@example.test','{}'::jsonb,now(),now()),
  ('a6300000-0000-4000-8000-000000000005','authenticated','authenticated','inspect-p3-viewer@example.test','{}'::jsonb,now(),now()),
- ('a6300000-0000-4000-8000-000000000006','authenticated','authenticated','inspect-p3-multi@example.test','{}'::jsonb,now(),now());
+ ('a6300000-0000-4000-8000-000000000006','authenticated','authenticated','inspect-p3-multi@example.test','{}'::jsonb,now(),now()),
+ ('a6300000-0000-4000-8000-000000000007','authenticated','authenticated','inspect-p3-legacy-admin@example.test','{}'::jsonb,now(),now());
 
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES
@@ -77,6 +78,7 @@ VALUES
  ('b6300000-0000-4000-8000-000000000001','a6300000-0000-4000-8000-000000000004','editor'),
  ('b6300000-0000-4000-8000-000000000001','a6300000-0000-4000-8000-000000000005','viewer'),
  ('b6300000-0000-4000-8000-000000000001','a6300000-0000-4000-8000-000000000006','editor'),
+ ('b6300000-0000-4000-8000-000000000001','a6300000-0000-4000-8000-000000000007','editor'),
  ('b6300000-0000-4000-8000-000000000002','a6300000-0000-4000-8000-000000000006','viewer');
 
 -- Owner A creates the Inspect organisation through the API role.
@@ -111,17 +113,17 @@ SELECT set_config(
 );
 SET LOCAL ROLE authenticated;
 
--- Admin A can read and create portfolio records.
+-- Editor A can read and create portfolio records.
 SELECT set_config('request.jwt.claim.sub','a6300000-0000-4000-8000-000000000003',true);
 SELECT is(
  (SELECT count(*)::integer FROM public.inspect_organisations WHERE display_name='Organização A'),
  1,
- 'Admin A lê a organização a que pertence'
+ 'Editor A lê a organização a que pertence'
 );
 SELECT lives_ok(
  $test$INSERT INTO public.inspect_clients (inspect_organisation_id,display_name,external_reference)
    VALUES ((SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),'Cliente A','A-001')$test$,
- 'Admin cria cliente na sua organização'
+ 'Editor cria cliente na sua organização'
 );
 
 -- Editor can update permitted business fields.
@@ -185,12 +187,12 @@ WITH changed AS (
 )
 SELECT is((SELECT count(*)::integer FROM changed),0,'O papel viewer no workspace B não permite escrita nesse tenant');
 
--- Admin is not allowed to manage Core memberships.
+-- Editor is not allowed to manage Core memberships.
 SELECT throws_ok(
  $test$INSERT INTO public.workspace_members (workspace_id,user_id,role)
    VALUES ('b6300000-0000-4000-8000-000000000001','a6300000-0000-4000-8000-000000000002','viewer')$test$,
  '42501', NULL,
- 'Admin Inspect não gere memberships Core'
+ 'Editor Inspect não gere memberships Core'
 );
 
 -- The relation history can only be ended through valid_until.
@@ -209,6 +211,57 @@ SELECT lives_ok(
    )$test$,
  'Editor cria relação cliente-estabelecimento'
 );
+
+-- Simulate the production legacy case: a user has an active Inspect Manager
+-- assignment, then its Core membership is retained as legacy `admin`.
+SELECT set_config('request.jwt.claim.sub','a6300000-0000-4000-8000-000000000001',true);
+INSERT INTO public.inspect_establishment_memberships (
+  inspect_organisation_id, establishment_id, user_id, role
+)
+VALUES (
+  (SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),
+  (SELECT id FROM public.inspect_establishments WHERE display_name='Estabelecimento A'),
+  'a6300000-0000-4000-8000-000000000007',
+  'manager'
+);
+RESET ROLE;
+ALTER TABLE public.workspace_members DROP CONSTRAINT workspace_members_role_check;
+ALTER TABLE public.workspace_members DISABLE TRIGGER enforce_workspace_member_role_model;
+UPDATE public.workspace_members SET role='admin'
+WHERE workspace_id='b6300000-0000-4000-8000-000000000001'
+  AND user_id='a6300000-0000-4000-8000-000000000007';
+ALTER TABLE public.workspace_members
+  ADD CONSTRAINT workspace_members_role_check
+  CHECK (role IN ('owner', 'editor', 'viewer')) NOT VALID;
+ALTER TABLE public.workspace_members ENABLE TRIGGER enforce_workspace_member_role_model;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a6300000-0000-4000-8000-000000000007',true);
+SELECT ok(
+  NOT private.inspect_has_active_establishment_role(
+    (SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),
+    (SELECT id FROM public.inspect_establishments WHERE display_name='Estabelecimento A'),
+    ARRAY['manager']::text[]
+  ),
+  'Uma atribuição Inspect Manager activa não concede acesso quando o papel Core é admin legado'
+);
+SELECT ok(
+  NOT private.inspect_can_read_establishment_history(
+    (SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),
+    (SELECT id FROM public.inspect_establishments WHERE display_name='Estabelecimento A')
+  ),
+  'Uma atribuição Inspect Manager legada não permite consultar o histórico do estabelecimento'
+);
+SELECT ok(
+  NOT private.inspect_can_manage_establishment_membership(
+    (SELECT id FROM public.inspect_organisations WHERE display_name='Organização A'),
+    (SELECT id FROM public.inspect_establishments WHERE display_name='Estabelecimento A'),
+    'a6300000-0000-4000-8000-000000000001'::uuid,
+    'staff',
+    'grant'
+  ),
+  'Uma membership Core admin legada não permite atribuir papéis Inspect'
+);
+RESET ROLE;
 
 SELECT * FROM finish();
 ROLLBACK;

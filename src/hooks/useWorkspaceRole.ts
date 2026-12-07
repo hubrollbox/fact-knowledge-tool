@@ -2,21 +2,33 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { useFktGlobalAdmin } from '@/hooks/useFktGlobalAdmin';
 
 export type WorkspaceRole = 'owner' | 'editor' | 'viewer' | null;
-type StoredWorkspaceRole = Exclude<WorkspaceRole, null> | 'admin';
+type ResolvedWorkspaceRole = {
+  role: WorkspaceRole;
+  isLegacyAdmin: boolean;
+};
 
-/** Resolve the role for the active workspace, not the first workspace found for the account. */
+/** Resolve workspace authority only after excluding the platform-wide administrator. */
 export function useWorkspaceRole() {
   const { user } = useAuth();
   const { workspace } = useModuloActivo();
   const workspaceId = workspace?.id ?? null;
+  const {
+    isGlobalAdmin,
+    isLoading: isGlobalAdminLoading,
+    isError: isGlobalAdminError,
+  } = useFktGlobalAdmin();
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading: isRoleLoading } = useQuery({
     queryKey: ['workspace-role', workspaceId, user?.id],
-    queryFn: async (): Promise<StoredWorkspaceRole | null> => {
-      if (!user || !workspaceId) return null;
-      if (workspace?.user_id === user.id) return 'owner';
+    queryFn: async (): Promise<ResolvedWorkspaceRole> => {
+      if (!user || !workspaceId) return { role: null, isLegacyAdmin: false };
+
+      if (workspace?.user_id === user.id) {
+        return { role: 'owner', isLegacyAdmin: false };
+      }
 
       const { data: membership, error } = await supabase
         .from('workspace_members')
@@ -26,19 +38,32 @@ export function useWorkspaceRole() {
         .maybeSingle();
 
       if (error) throw error;
-      return (membership?.role as StoredWorkspaceRole) ?? null;
+
+      if (membership?.role === 'editor' || membership?.role === 'viewer') {
+        return { role: membership.role, isLegacyAdmin: false };
+      }
+
+      return {
+        role: null,
+        isLegacyAdmin: membership?.role === 'admin',
+      };
     },
-    enabled: !!user && !!workspaceId,
+    enabled: !!user && !!workspaceId && !isGlobalAdminLoading && !isGlobalAdminError && !isGlobalAdmin,
     refetchInterval: 30 * 1000,
     refetchOnWindowFocus: true,
   });
 
-  const storedRole = data ?? null;
-  const isLegacyAdmin = storedRole === 'admin';
-  const role: WorkspaceRole = isLegacyAdmin ? 'viewer' : storedRole;
+  // Fail closed: the Global Admin and sessions whose global identity cannot
+  // be verified never inherit a workspace role in the client.
+  const role = isGlobalAdminLoading || isGlobalAdmin || isGlobalAdminError ? null : data?.role ?? null;
   const isOwner = role === 'owner';
-  // Legacy `admin` memberships are not a Core role and must not inherit Owner privileges.
   const canWrite = isOwner || role === 'editor';
 
-  return { role, isOwner, isLegacyAdmin, canWrite, isLoading };
+  return {
+    role,
+    isOwner,
+    isLegacyAdmin: data?.isLegacyAdmin ?? false,
+    canWrite,
+    isLoading: isGlobalAdminLoading || (!isGlobalAdmin && !isGlobalAdminError && isRoleLoading),
+  };
 }

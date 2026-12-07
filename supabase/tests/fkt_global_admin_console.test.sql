@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(28);
+SELECT plan(29);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.fkt_global_admin_audit'::regclass),
@@ -152,31 +152,48 @@ SELECT ok(
 );
 
 SELECT ok(
-  NOT EXISTS (
-    SELECT 1 FROM public.workspace_members wm
-    JOIN public.fkt_global_admins ga ON ga.user_id=wm.user_id
+  EXISTS (
+    SELECT 1 FROM pg_trigger
+    WHERE tgrelid = 'public.workspace_members'::regclass
+      AND tgname = 'preserve_global_admin_workspace_membership'
+      AND NOT tgisinternal
   ),
-  'As memberships antigas do Administrador Global foram reconciliadas sem manter acesso a workspaces'
+  'As memberships legadas do Administrador Global são preservadas, sem lhes atribuir autoridade'
 );
 
 SELECT ok(
-  NOT EXISTS (
-    SELECT 1 FROM public.user_workspace_preferences p
-    JOIN public.fkt_global_admins ga ON ga.user_id=p.user_id
+  EXISTS (
+    SELECT 1 FROM pg_trigger
+    WHERE tgrelid = 'public.user_workspace_preferences'::regclass
+      AND tgname = 'preserve_global_admin_workspace_preferences'
+      AND NOT tgisinternal
   ),
-  'O Administrador Global não mantém preferências de navegação para workspaces de clientes'
+  'As preferências de workspace do Administrador Global são preservadas'
 );
 
 SELECT ok(
   pg_get_functiondef('private.workspace_role_for_current_user(uuid)'::regprocedure)
-    LIKE '%WHEN wm.role = ''admin'' THEN ''viewer''%',
-  'O papel legado admin é convertido em viewer pelo resolvedor Core'
+    LIKE '%ga.user_id = (SELECT auth.uid())%'
+    AND pg_get_functiondef('private.workspace_role_for_current_user(uuid)'::regprocedure)
+      LIKE '%WHEN wm.role IN (''editor'', ''viewer'') THEN wm.role%',
+  'O Global Admin e o papel legado admin não recebem qualquer papel Core'
+);
+
+SELECT ok(
+  NOT (SELECT prosecdef FROM pg_proc WHERE oid='public.workspace_role_for_user(uuid,uuid)'::regprocedure)
+  AND pg_get_functiondef('public.workspace_role_for_user(uuid,uuid)'::regprocedure)
+    LIKE '%SELECT private.workspace_role_for_current_user(_ws)%'
+  AND NOT (SELECT prosecdef FROM pg_proc WHERE oid='public.workspace_can_write(uuid,uuid)'::regprocedure)
+  AND NOT has_function_privilege('authenticated','private.workspace_role_for_user(uuid,uuid)','EXECUTE'),
+  'Os wrappers públicos mantêm semântica invoker e a consulta explícita de terceiros fica privada'
 );
 
 SELECT ok(
   pg_get_functiondef('private.inspect_assign_audit_role(uuid,uuid,text,timestamptz,timestamptz,text)'::regprocedure)
-    LIKE '%WHEN wm.role = ''admin'' THEN ''viewer''%',
-  'Um membro com papel legado admin não pode receber atribuição Inspect como Editor'
+    LIKE '%ga.user_id = _user_id%'
+    AND pg_get_functiondef('private.inspect_assign_audit_role(uuid,uuid,text,timestamptz,timestamptz,text)'::regprocedure)
+      LIKE '%wm.role IN (''editor'', ''viewer'')%',
+  'Global Admin e papel legado admin não qualificam como destinatários operacionais Inspect'
 );
 
 SELECT ok(

@@ -24,7 +24,7 @@
 Nomes conceptuais, não SQL final:
 
 - `private.inspect_is_org_member(_organisation_id)`: verifica que `auth.uid()` é owner/membro do workspace ligado à organização.
-- `private.inspect_can_manage_org(_organisation_id)`: proprietário/administrador autorizado para gestão da organização.
+- `private.inspect_can_manage_org(_organisation_id)`: Owner Core autorizado para gestão da organização.
 - `private.inspect_can_work_audit(_audit_id)`: auditor/equipa interna com atribuição e permissão de trabalho.
 - `private.inspect_has_active_grant(_audit_id)`: concessão aceite, activa e não expirada para `auth.uid()`.
 - `private.inspect_has_grant_permission(_audit_id, _permission)`: grant activo mais permissão explícita.
@@ -41,21 +41,20 @@ Não criar papéis globais novos no Core para o MVP. Usar os papéis actuais do 
 | Papel Core | Capacidades Inspect no MVP | Limites |
 |---|---|---|
 | Owner do workspace / `owner` | Gere organização, carteira, equipa, modelos, convites e grants. Acede ao conteúdo de auditoria apenas se tiver atribuição activa ou se uma operação administrativa explicitamente auditada o exigir | Ser owner não equivale a ser auditor; não altera resultados submetidos nem contorna o histórico |
-| `admin` | Gestão operacional da organização e atribuições, dentro dos limites Core. Acede ao conteúdo de auditoria apenas com atribuição activa | Ser admin não equivale a ser auditor; não contorna imutabilidade nem histórico |
 | `editor` | Executa e edita rascunhos apenas nas auditorias em que esteja explicitamente atribuído como `auditor`; regista resultados, evidências, findings e propostas de acção | Não gere membros, modelos publicados ou grants; submissão/publicação exige permissão e transição explícitas |
 | `viewer` | Só consulta auditorias para as quais tenha atribuição activa `observer`; acesso a metadados organizacionais é limitado ao necessário | Sem criação, edição, submissão, publicação ou gestão de acessos |
 
 A atribuição deve ser uma relação própria com a auditoria, actor, função e datas de vigência. Owner podem gerir a organização e atribuições, mas não obtêm por isso acesso irrestrito ao conteúdo operacional de todas as auditorias. Para consultar ou executar uma auditoria, necessitam de atribuição activa adequada (`auditor`, `reviewer` ou `observer`). Ser `editor` no workspace não torna automaticamente o utilizador auditor de todas as auditorias. Um utilizador externo nunca recebe um destes papéis nem é inserido em `workspace_members`.
 
-A distinção owner para operações de administração global deve respeitar as regras Core já existentes; esta matriz não autoriza alargar os poderes do papel `admin`.
+O Administrador Global é uma identidade da plataforma, não um papel Core do workspace. Não recebe acesso operacional, leitura ou escrita no workspace do cliente por essa condição.
 
 ## 3. Matriz RLS por grupo de tabelas
 
 | Tabelas/grupo | SELECT interno | SELECT externo | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|---|
-| `inspect_organisations` | Membros da organização | Negado | Owner cria via activação controlada | Admin/owner, campos permitidos | Negado; desactivação lógica |
-| `inspect_parties`, `inspect_clients`, `inspect_establishments` | Membros autorizados | Negado | Editor/admin conforme papel | Editor/admin conforme papel | Negado; arquivo lógico |
-| Templates, versões, secções, critérios | Membros com permissão de modelo | Negado | Editor/admin | Draft apenas; versão publicada imutável | Negado em versões publicadas |
+| `inspect_organisations` | Membros da organização | Negado | Owner cria via activação controlada | Owner, campos permitidos | Negado; desactivação lógica |
+| `inspect_parties`, `inspect_clients`, `inspect_establishments` | Membros autorizados | Negado | Owner/Editor conforme permissão Inspect explícita | Owner/Editor conforme permissão Inspect explícita | Negado; arquivo lógico |
+| Templates, versões, secções, critérios | Membros com permissão de modelo | Negado | Owner/Editor com permissão de modelo | Draft apenas; versão publicada imutável | Negado em versões publicadas |
 | `inspect_audits` | Gestores: metadados mínimos; conteúdo apenas para atribuição activa | Negado em SELECT directo | Auditor atribuído | Auditor/reviewer atribuído conforme estado; transições controladas | Negado; cancelar/arquivar |
 | Resultados e medições | Apenas auditor/reviewer/observer com atribuição activa e âmbito adequado | Negado em tabelas base | Auditor atribuído | Auditor atribuído antes da submissão; revisão por reviewer | Negado após submissão; correcção por nova versão/adenda |
 | Notas internas | Apenas auditor/reviewer explicitamente atribuídos | Sempre negado | Auditor/reviewer atribuído | Auditor/reviewer atribuído com histórico | Negado; evento/arquivo |
@@ -65,13 +64,13 @@ A distinção owner para operações de administração global deve respeitar as
 | Respostas externas | Equipa autorizada | Autor e equipa da auditoria; externo apenas próprias respostas | Externo apenas acção atribuída + permissão + auditoria submetida | Sem update directo; nova resposta/submissão | Negado |
 | Verificações de eficácia | Auditor/reviewer atribuído | Sempre negado | Auditor atribuído com competência para verificar | Append-only; nova verificação | Negado |
 | Submissões e relatórios | Snapshot integral: atribuição activa auditor/reviewer/observer; owner sem atribuição: apenas metadados/estado via RPC dedicada | Apenas versão publicada e permissão específica | RPC de submissão/emissão | Sem update; nova versão/adenda | Negado |
-| Convites | Admin/auditor que gere a partilha | Destinatário apenas por fluxo de aceitação, sem enumeração | RPC de convite | RPC de reenvio/revogação | Negado |
-| Grants e permissões | Admin/auditor autorizado | Sem SELECT directo; estado mínimo do próprio via RPC | RPC após aceitação | RPC para alteração/revogação | Negado |
-| Eventos de segurança | Admin/owner autorizado | Negado | Triggers/RPC | Negado | Negado |
+| Convites | Owner autorizado | Destinatário apenas por fluxo de aceitação, sem enumeração | RPC de convite | RPC de reenvio/revogação | Negado |
+| Grants e permissões | Owner autorizado | Sem SELECT directo; estado mínimo do próprio via RPC | RPC após aceitação | RPC para alteração/revogação | Negado |
+| Eventos de segurança | Owner autorizado | Negado | Triggers/RPC | Negado | Negado |
 
 ### Nota sobre permissões internas
 
-A tabela acima não define uma nova hierarquia completa de equipa. O desenho físico deve mapear os papéis Core actuais para permissões Inspect explícitas. Não presumir que `editor` do workspace equivale automaticamente a auditor responsável, gestor de modelos ou administrador de partilhas.
+A tabela acima não define uma nova hierarquia completa de equipa. O desenho físico deve mapear os papéis Core Owner/Editor/Viewer para permissões Inspect explícitas. Não presumir que `editor` do workspace equivale automaticamente a auditor responsável, gestor de modelos ou gestor de partilhas.
 
 ## 4. Projecção de dados externos
 
@@ -389,7 +388,7 @@ Esta secção regista a decisão aprovada; não significa que o SQL já a implem
 As notas de baseline de 28/11 abaixo são históricas. A constraint do módulo Inspect e a fundação operacional já foram aplicadas; existe agora o bucket privado `inspect-evidencias` para anexos operacionais de monitorização, higienização e recepção. Isto não implementa evidências genéricas de auditoria. Para o estado actual, consultar `fkt-inspect-implementation-reconciliation.md`. A matriz abaixo continua a ser uma especificação candidata e não deve ser tratada como prova de políticas já implementadas.
 \n\n## 17. RLS por tabela — primeira fase de templates de auditoria (01/12/2026)
 
-O contrato detalhado está em `fkt-inspect-audit-template-contract.md`. Esta matriz substitui a proposta preliminar abaixo e não autoriza ainda DDL. A função `private.workspace_can_write(uuid)` verifica apenas papéis Core `owner`, `admin` e `editor`; não valida membership Inspect, estado da organização nem a capacidade específica de gerir modelos. Por isso, não pode ser usada isoladamente nas policies deste domínio.
+O contrato detalhado está em `fkt-inspect-audit-template-contract.md`. Esta matriz substitui a proposta preliminar abaixo e não autoriza ainda DDL. Após a migração #576, a autorização Core efectiva aceita Owner/Editor e rejeita `admin` legado; ainda assim, `private.workspace_can_write(uuid)` não valida membership Inspect, estado da organização nem a capacidade específica de gerir modelos. Por isso, não pode ser usada isoladamente nas policies deste domínio.
 
 | Tabela | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|
@@ -415,17 +414,17 @@ O contrato detalhado está em `fkt-inspect-audit-template-contract.md`. Esta mat
 
 Decisão do responsável pelo produto: apenas Core `owner` podem gerir templates e versões. Core `editor` executa auditorias atribuídas, sem gerir modelos. Core `viewer` tem apenas leitura dentro do âmbito autorizado.
 
-| Operação | Core owner | Core admin | Core editor | Core viewer |
-|---|---:|---:|---:|---:|
-| SELECT de templates/versões | Sim, com membership activa | Sim, com membership activa | Sim, com membership activa | Sim, com membership activa |
-| Criar template/versão draft | Sim | Sim | Não | Não |
-| Editar draft | Sim | Sim | Não | Não |
-| Submeter para revisão | Sim | Sim | Não | Não |
-| Devolver a draft com motivo | Sim | Sim | Não | Não |
-| Publicar/retirar | Sim | Sim | Não | Não |
-| Executar auditoria | Só com atribuição activa | Só com atribuição activa | Só com atribuição activa | Não |
-| Ler conteúdo operacional privado | Só com âmbito/atribuição autorizada | Só com âmbito/atribuição autorizada | Só com âmbito/atribuição autorizada | Só leitura no âmbito autorizado |
-| INSERT/UPDATE/DELETE de conteúdo operacional | Conforme atribuição e operação | Conforme atribuição e operação | Conforme atribuição e operação | Nunca |
+| Operação | Core Owner | Core Editor | Core Viewer |
+|---|---:|---:|---:|
+| SELECT de templates/versões | Sim, com membership activa | Sim, com membership activa | Sim, com membership activa |
+| Criar template/versão draft | Sim | Não | Não |
+| Editar draft | Sim | Não | Não |
+| Submeter para revisão | Sim | Não | Não |
+| Devolver a draft com motivo | Sim | Não | Não |
+| Publicar/retirar | Sim | Não | Não |
+| Executar auditoria | Só com atribuição activa | Só com atribuição activa | Não |
+| Ler conteúdo operacional privado | Só com âmbito/atribuição autorizada | Só com âmbito/atribuição autorizada | Só leitura no âmbito autorizado |
+| INSERT/UPDATE/DELETE de conteúdo operacional | Conforme atribuição e operação | Conforme atribuição e operação | Nunca |
 
 Condições cumulativas para gestão editorial: `auth.uid()`, membership Core efectiva no workspace da organização, papel Core em `owner` e organização Inspect `active`. Não exigir membership Inspect por estabelecimento para gerir o catálogo organizacional. As decisões de papel e estado são calculadas no servidor/BD; não aceitar claims/payload do cliente como autoridade.
 
