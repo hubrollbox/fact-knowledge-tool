@@ -14,9 +14,8 @@ BEGIN
   IF NEW.user_id = auth.uid() THEN
     RAISE EXCEPTION 'Não pode designar-se a si próprio como aprovador do orçamento' USING ERRCODE = '42501';
   END IF;
-  IF NEW.assigned_by IS DISTINCT FROM auth.uid() THEN
-    RAISE EXCEPTION 'O autor da atribuição tem de corresponder ao utilizador autenticado' USING ERRCODE = '42501';
-  END IF;
+  -- The database, not the client, stamps the identity changing the assignment.
+  NEW.assigned_by := auth.uid();
   RETURN NEW;
 END;
 $function$;
