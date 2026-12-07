@@ -64,7 +64,7 @@ export function RelatorioDiario() {
       const photos = [...new Map([...(visitPhotos.data ?? []), ...(occurrencePhotos.data ?? [])].map((photo) => [photo.id, photo])).values()];
       const links = [...new Map([...(visitLinks.data ?? []), ...(occurrenceLinks.data ?? [])].map((link) => [`${link.documento_id}:${link.visita_id ?? ''}:${link.ocorrencia_id ?? ''}`, link])).values()];
       const photoUrls = photos.length
-        ? await supabase.storage.from('obras-fotos').createSignedUrls(photos.map((photo) => photo.storage_path), 300)
+        ? await supabase.storage.from('obras-fotos').createSignedUrls(photos.map((photo) => photo.storage_path), 60)
         : { data: [], error: null };
       if (photoUrls.error) throw photoUrls.error;
       const photosWithUrls = photos.map((photo, index) => ({
@@ -84,7 +84,7 @@ export function RelatorioDiario() {
       if (versionsResult.error) throw versionsResult.error;
       const versions = versionsResult.data ?? [];
       const signed = versions.length
-        ? await supabase.storage.from('obras-documentos').createSignedUrls(versions.map((version) => version.storage_path), 300)
+        ? await supabase.storage.from('obras-documentos').createSignedUrls(versions.map((version) => version.storage_path), 60)
         : { data: [], error: null };
       if (signed.error) throw signed.error;
       const versionsWithUrls = versions.map((version, index) => ({
