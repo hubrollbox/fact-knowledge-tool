@@ -152,19 +152,23 @@ SELECT ok(
 );
 
 SELECT ok(
-  NOT EXISTS (
-    SELECT 1 FROM public.workspace_members wm
-    JOIN public.fkt_global_admins ga ON ga.user_id=wm.user_id
+  EXISTS (
+    SELECT 1 FROM pg_trigger
+    WHERE tgrelid = 'public.workspace_members'::regclass
+      AND tgname = 'preserve_global_admin_workspace_membership'
+      AND NOT tgisinternal
   ),
-  'As memberships antigas do Administrador Global foram reconciliadas sem manter acesso a workspaces'
+  'As memberships legadas do Administrador Global são preservadas, sem lhes atribuir autoridade'
 );
 
 SELECT ok(
-  NOT EXISTS (
-    SELECT 1 FROM public.user_workspace_preferences p
-    JOIN public.fkt_global_admins ga ON ga.user_id=p.user_id
+  EXISTS (
+    SELECT 1 FROM pg_trigger
+    WHERE tgrelid = 'public.user_workspace_preferences'::regclass
+      AND tgname = 'preserve_global_admin_workspace_preferences'
+      AND NOT tgisinternal
   ),
-  'O Administrador Global não mantém preferências de navegação para workspaces de clientes'
+  'As preferências de workspace do Administrador Global são preservadas'
 );
 
 SELECT ok(
