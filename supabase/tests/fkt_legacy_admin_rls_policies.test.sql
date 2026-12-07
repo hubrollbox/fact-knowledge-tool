@@ -238,16 +238,18 @@ SELECT ok(
       AND pg_get_functiondef(p.oid) NOT ILIKE '%__legacy_admin_disabled__%'
     )
     FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE p.prokind = 'f'
-      AND p.oid::regprocedure::text IN (
-        'private.workspace_can_write(uuid)',
-        'private.inspect_can_manage_audit_templates(uuid)',
-        'private.inspect_is_audit_workspace_manager(uuid)',
-        'private.inspect_has_active_audit_assignment(uuid,text[])',
-        'private.inspect_validate_establishment_timezone()',
-        'private.obras_remover_foto_privileged(uuid,text)',
-        'private.inspect_assign_audit_role(uuid,uuid,text,timestamptz,timestamptz,text)',
-        'private.inspect_can_manage_establishment_membership(uuid,uuid,uuid,text,text)'
+      AND n.nspname = 'private'
+      AND p.proname IN (
+        'workspace_can_write',
+        'inspect_can_manage_audit_templates',
+        'inspect_is_audit_workspace_manager',
+        'inspect_has_active_audit_assignment',
+        'inspect_validate_establishment_timezone',
+        'obras_remover_foto_privileged',
+        'inspect_assign_audit_role',
+        'inspect_can_manage_establishment_membership'
       )
   ),
   'Os helpers privilegiados Inspect/Works usam allow-lists Core sem admin legado'
