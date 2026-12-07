@@ -8,7 +8,8 @@ BEGIN;
 INSERT INTO auth.users (id, aud, role, email, created_at, updated_at)
 VALUES
   ('f5761000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'global-admin-legacy@example.test', now(), now()),
-  ('f5761000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'workspace-owner@example.test', now(), now());
+  ('f5761000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'workspace-owner@example.test', now(), now()),
+  ('f5761000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'legacy-admin-member@example.test', now(), now());
 
 INSERT INTO public.fkt_global_admins (user_id, note)
 VALUES ('f5761000-0000-4000-8000-000000000001', 'Fixture de exclusão de papel Core');
@@ -29,6 +30,11 @@ INSERT INTO public.workspace_members (workspace_id, user_id, role)
 VALUES (
   'f5761000-0000-4000-8000-000000000010',
   'f5761000-0000-4000-8000-000000000001',
+  'admin'
+),
+(
+  'f5761000-0000-4000-8000-000000000010',
+  'f5761000-0000-4000-8000-000000000003',
   'admin'
 );
 
@@ -65,7 +71,7 @@ DELETE FROM public.user_workspace_preferences
 WHERE workspace_id = 'f5761000-0000-4000-8000-000000000010'
   AND user_id = 'f5761000-0000-4000-8000-000000000001';
 
-SELECT plan(6);
+SELECT plan(12);
 
 SELECT is(
   (SELECT role FROM public.workspace_members
@@ -114,6 +120,55 @@ SELECT ok(
 SELECT ok(
   NOT private.workspace_can_write('f5761000-0000-4000-8000-000000000010'::uuid),
   'A membership legada não concede escrita ao Administrador Global'
+);
+
+SELECT is(
+  private.workspace_role_for_user(
+    'f5761000-0000-4000-8000-000000000010'::uuid,
+    'f5761000-0000-4000-8000-000000000001'::uuid
+  ),
+  NULL,
+  'O resolvedor interno rejeita explicitamente o Administrador Global'
+);
+
+SELECT is(
+  private.workspace_role_for_user(
+    'f5761000-0000-4000-8000-000000000010'::uuid,
+    'f5761000-0000-4000-8000-000000000003'::uuid
+  ),
+  NULL,
+  'O resolvedor interno rejeita uma membership admin legada de um cliente'
+);
+
+SELECT is(
+  private.workspace_role_for_user(
+    'f5761000-0000-4000-8000-000000000010'::uuid,
+    'f5761000-0000-4000-8000-000000000002'::uuid
+  ),
+  'owner',
+  'O resolvedor interno reconhece o verdadeiro titular do workspace'
+);
+
+SELECT set_config(
+  'request.jwt.claim.sub',
+  'f5761000-0000-4000-8000-000000000003',
+  true
+);
+
+SELECT is(
+  private.workspace_role_for_current_user('f5761000-0000-4000-8000-000000000010'::uuid),
+  NULL,
+  'Um cliente com membership admin legada não recebe papel Core'
+);
+
+SELECT ok(
+  NOT private.workspace_can_read('f5761000-0000-4000-8000-000000000010'::uuid),
+  'Uma membership admin legada de cliente não concede leitura'
+);
+
+SELECT ok(
+  NOT private.workspace_can_write('f5761000-0000-4000-8000-000000000010'::uuid),
+  'Uma membership admin legada de cliente não concede escrita'
 );
 
 SELECT * FROM finish();
