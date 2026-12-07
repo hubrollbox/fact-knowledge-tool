@@ -5,7 +5,7 @@ describe("buildInspectDemoSeed", () => {
   const workspaceId = "b7100000-0000-4000-8000-000000000001";
   const users = {
     ownerId: "a7100000-0000-4000-8000-000000000001",
-    adminId: "a7100000-0000-4000-8000-000000000002",
+    editorId: "a7100000-0000-4000-8000-000000000002",
     editorId: "a7100000-0000-4000-8000-000000000003",
     viewerId: "a7100000-0000-4000-8000-000000000004",
   };
@@ -58,7 +58,7 @@ describe("buildInspectDemoSeed", () => {
   it("separates Core bootstrap from manager-granted team roles without self-assignment", () => {
     const seed = buildInspectDemoSeed(workspaceId, users);
     expect(seed.managerBootstrap.map(row => [row.user_id, row.role])).toEqual([
-      [users.adminId, "manager"], [users.adminId, "manager"],
+      [users.editorId, "manager"], [users.editorId, "manager"],
     ]);
     expect(seed.teamMemberships.map(row => [row.user_id, row.role])).toEqual([
       [users.ownerId, "haccp_responsible"], [users.editorId, "staff"], [users.viewerId, "viewer"],
