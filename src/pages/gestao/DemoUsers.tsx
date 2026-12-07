@@ -111,14 +111,13 @@ export default function DemoUsers() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><ShieldCheck className="h-5 w-5" /> Ambiente isolado</CardTitle>
-            <CardDescription>Cria quatro contas fixas no domínio reservado .test e reutiliza o workspace exclusivo FKT Demo Workspace para Works e Inspect.</CardDescription>
+            <CardDescription>Cria três contas fixas — Owner, Editor e Viewer — no domínio reservado .test e reutiliza o workspace exclusivo FKT Demo Workspace para Works e Inspect.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-2 text-sm sm:grid-cols-2">
               {[
                 ["demo.owner@fkt.test", "Owner"],
-                ["demo.admin@fkt.test", "Editor / Manager Inspect"],
-                ["demo.editor@fkt.test", "Editor"],
+                ["demo.editor@fkt.test", "Editor / Manager Inspect"],
                 ["demo.viewer@fkt.test", "Viewer"],
               ].map(([email, role]) => (
                 <div key={email} className="rounded-md border p-3 flex items-center justify-between gap-3">
