@@ -186,7 +186,7 @@ BEGIN
     IF (
       EXISTS (SELECT 1 FROM public.fkt_global_admins ga WHERE ga.user_id = OLD.user_id)
       OR OLD.role = 'admin'
-      OR (OLD.role = 'owner' AND OLD.user_id IS DISTINCT FROM _owner_id)
+      OR (OLD.role = 'owner' AND OLD.user_id IS DISTINCT FROM _owner_id AND NEW.role <> 'viewer')
     ) AND session_user <> 'postgres' THEN
       RAISE EXCEPTION 'Membership legada preservada; a alteração exige procedimento DBA';
     END IF;
