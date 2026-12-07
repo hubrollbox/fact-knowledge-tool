@@ -590,7 +590,7 @@ BEGIN
   FOR UPDATE;
 
   _core_role := private.workspace_role_for_current_user(_workspace_id);
-  IF _core_role IS NULL THEN
+  IF _core_role NOT IN ('owner', 'editor') THEN
     RETURN false;
   END IF;
 
@@ -774,6 +774,43 @@ GRANT EXECUTE ON FUNCTION public.create_obras_acao_anexo(uuid, uuid, uuid, text,
   TO service_role;
 GRANT USAGE ON SCHEMA private TO service_role;
 
+
+-- Historical Inspect reads still require a valid Core membership. A functional
+-- role alone never grants access to a workspace or survives a legacy Core role.
+CREATE OR REPLACE FUNCTION private.inspect_can_read_establishment_history(
+  _organisation_id uuid,
+  _establishment_id uuid
+)
+RETURNS boolean
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT (SELECT auth.uid()) IS NOT NULL
+    AND EXISTS (
+      SELECT 1
+      FROM public.inspect_establishment_memberships m
+      JOIN public.inspect_organisations io
+        ON io.id = m.inspect_organisation_id
+      JOIN public.inspect_establishments e
+        ON e.id = m.establishment_id
+       AND e.inspect_organisation_id = m.inspect_organisation_id
+      JOIN public.workspaces w
+        ON w.id = io.workspace_id
+      WHERE m.inspect_organisation_id = _organisation_id
+        AND m.establishment_id = _establishment_id
+        AND m.user_id = (SELECT auth.uid())
+        AND m.role IN ('manager', 'haccp_responsible', 'viewer')
+        AND m.valid_from <= clock_timestamp()
+        AND (m.valid_until IS NULL OR m.valid_until > clock_timestamp())
+        AND private.workspace_role_for_current_user(w.id) IS NOT NULL
+    );
+$function$;
+
+REVOKE ALL ON FUNCTION private.inspect_can_read_establishment_history(uuid, uuid)
+  FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.inspect_can_read_establishment_history(uuid, uuid)
+  TO authenticated;
 
 -- Inspect functional roles never replace Core membership or Core write rights.
 CREATE OR REPLACE FUNCTION private.inspect_has_active_establishment_role(
