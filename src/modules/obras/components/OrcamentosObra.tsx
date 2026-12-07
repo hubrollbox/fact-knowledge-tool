@@ -347,6 +347,9 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
 
   const assignApprover = useMutation({
     mutationFn: async (userId: string) => {
+      if (userId === currentUserQuery.data) {
+        throw new Error('Não pode designar-se a si próprio como aprovador.');
+      }
       if (userId === '__none__') {
         const { error } = await db.from('obras_orcamento_aprovadores').delete()
           .eq('workspace_id', workspaceId).eq('obra_id', obraId);
@@ -715,13 +718,13 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
             <>
               <Label>Aprovador designado</Label>
               <Select value={approverQuery.data?.user_id ?? '__none__'} onValueChange={(value) => assignApprover.mutate(value)} disabled={assignApprover.isPending}>
-                <SelectTrigger><SelectValue placeholder="Seleccione um membro com permissões de edição" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder="Seleccione outro membro do workspace" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__none__">Sem aprovador</SelectItem>
-                  {(membersQuery.data ?? []).map((member: any) => <SelectItem key={member.user_id} value={member.user_id}>{member.role === 'editor' ? 'Editor' : member.role === 'viewer' ? 'Leitor' : member.role} · {member.user_id.slice(0, 8)}</SelectItem>)}
+                  {(membersQuery.data ?? []).filter((member: any) => member.user_id !== currentUserQuery.data).map((member: any) => <SelectItem key={member.user_id} value={member.user_id}>{member.role === 'editor' ? 'Editor' : member.role === 'viewer' ? 'Leitor' : member.role} · {member.user_id.slice(0, 8)}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">Só são apresentados utilizadores com permissões operacionais de edição no mesmo espaço de trabalho. A permissão é novamente verificada no servidor quando a decisão é tomada.</p>
+              <p className="text-xs text-muted-foreground">O próprio utilizador não pode ser designado. A atribuição e a separação entre autor e aprovador são novamente verificadas na base de dados.</p>
               <div className="space-y-2 border-t pt-3">
                 <h3 className="text-sm font-semibold">Perfis profissionais da obra</h3>
                 <p className="text-xs text-muted-foreground">O perfil Empreiteiro permite gerir custos internos quando o membro também tem permissão de edição no workspace. O perfil Fiscal não tem acesso à decomposição.</p>
