@@ -48,6 +48,8 @@ jobs:
 
       - name: Type-check Inspect audit PDF report function
         run: deno check --node-modules-dir=auto supabase/functions/generate-inspect-audit-report/index.ts
+      - name: Type-check Inspect audit PDF download function
+        run: deno check --node-modules-dir=auto supabase/functions/download-inspect-audit-report/index.ts
       - name: Type-check Perito demo seed function
         run: deno check --node-modules-dir=auto supabase/functions/seed-fkt-demo-perito/index.ts
       - name: Type-check Stripe checkout function
