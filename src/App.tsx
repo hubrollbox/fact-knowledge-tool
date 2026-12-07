@@ -20,7 +20,6 @@ const CoreDashboard = lazy(() => import("./pages/CoreDashboard"));
 const ConfiguracaoInicial = lazy(() => import("./pages/ConfiguracaoInicial"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const AjudaSuporte = lazy(() => import("./pages/AjudaSuporte"));
-const BaseConhecimento = lazy(() => import("./pages/BaseConhecimento"));
 
 const DossiersList = lazy(() => import("./pages/dossiers/DossiersList"));
 const DossierNovo = lazy(() => import("./pages/dossiers/DossierNovo"));
@@ -123,8 +122,8 @@ const App = () => (
             <Route path="/gestao/pedidos-piloto" element={<ProtectedRoute><PedidosPiloto /></ProtectedRoute>} />
             <Route path="/gestao/utilizadores-demo" element={<ProtectedRoute allowNoWorkspace><DemoUsers /></ProtectedRoute>} />
             <Route path="/gestao/perfil" element={<ProtectedRoute><Perfil /></ProtectedRoute>} />
-            <Route path="/ajuda-suporte" element={<BaseConhecimento />} />
-            <Route path="/suporte" element={<AjudaSuporte />} />
+            <Route path="/ajuda-suporte" element={<AjudaSuporte />} />
+            <Route path="/suporte" element={<Navigate to="/ajuda-suporte" replace />} />
             <Route path="/juridico" element={<ProtectedRoute module="juridico"><AppLayout><JuridicoDashboard /></AppLayout></ProtectedRoute>} />
             <Route path="/juridico/:id/relatorio" element={<ProtectedRoute module="juridico"><RelatorioFIRAC /></ProtectedRoute>} />
             <Route path="/juridico/:id" element={<ProtectedRoute module="juridico"><AppLayout><ProcessoDetailRoute /></AppLayout></ProtectedRoute>} />

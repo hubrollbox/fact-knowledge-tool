@@ -5,7 +5,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { QueryState } from '@/components/common/QueryState';
 import { useCallback, useEffect, useState } from 'react';
-import { LifeBuoy, MessageSquare, Plus, Send, ShieldCheck, Ticket, ChevronLeft, RefreshCw } from 'lucide-react';
+import { LifeBuoy, MessageSquare, Plus, Send, ShieldCheck, Ticket, ChevronLeft, RefreshCw, Search, BookOpen } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -13,6 +13,8 @@ import { Link } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
+import { UserManual } from '@/components/support/UserManual';
+import { filterKnowledgeFaqs, getPublicKnowledgeFaqs } from '@/lib/supportFaq';
 
 type ModuleKey = 'core' | 'works' | 'lex' | 'vet' | 'dev' | 'inspect' | 'perito' | 'compliance';
 type TicketStatus = 'open' | 'in_progress' | 'waiting_user' | 'resolved';
@@ -76,6 +78,7 @@ export default function AjudaSuporte() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<'tickets' | 'manage'>('tickets');
+  const [knowledgeQuery, setKnowledgeQuery] = useState('');
   const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [selectedTicket, setSelectedTicket] = useState<SupportTicket | null>(null);
@@ -270,17 +273,24 @@ export default function AjudaSuporte() {
   };
 
   const visibleTickets = tickets;
+  const visibleKnowledgeFaqs = filterKnowledgeFaqs(getPublicKnowledgeFaqs(faqs), { query: knowledgeQuery, moduleLabel: key => modules.find(item => item.value === key)?.label ?? key });
   const moduleName = (key: ModuleKey) => key === 'dev' ? 'FKT Dev (histórico)' : modules.find(item => item.value === key)?.label ?? key;
 
 
 
   const page = (
     <div className={user ? "space-y-6" : "mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6"}>
-      <PageHeader title="Ajuda e Suporte" description="Consulte a Base de Conhecimento para instruções e acompanhe aqui os pedidos enviados à equipa FKT."
+      <PageHeader title="Ajuda e Suporte" description="Consulte o manual e as respostas publicadas, ou acompanhe os pedidos enviados à equipa FKT."
         actions={user ? <Button onClick={() => { setNewTicketOpen(true); setTab('tickets'); }}><Plus className="h-4 w-4" />Novo pedido</Button> : <Button asChild><Link to="/login">Entrar para pedir suporte</Link></Button>}
-      >
-        <Button asChild variant="outline" className="mt-3"><Link to="/ajuda-suporte">Consultar Base de Conhecimento</Link></Button>
-      </PageHeader>
+      />
+      <section aria-label="Manual e respostas" className="space-y-5">
+        <UserManual query={knowledgeQuery} />
+        <div className="space-y-4 rounded-lg border border-border bg-card p-4 sm:p-5">
+          <div><h2 className="flex items-center gap-2 font-semibold"><BookOpen className="h-4 w-4" /> Respostas frequentes</h2><p className="mt-1 text-sm text-muted-foreground">Pesquise nas respostas publicadas pela equipa FKT.</p></div>
+          <div className="relative"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input aria-label="Pesquisar respostas frequentes" className="pl-9" placeholder="Pesquisar uma dúvida…" value={knowledgeQuery} onChange={event => setKnowledgeQuery(event.target.value)} /></div>
+          {visibleKnowledgeFaqs.length ? <div className="space-y-2">{visibleKnowledgeFaqs.map(faq => <details key={faq.id} className="rounded-md border border-border p-3"><summary className="cursor-pointer text-sm font-medium">{faq.question}<span className="ml-2 text-xs font-normal text-muted-foreground">{modules.find(item => item.value === faq.module)?.label ?? faq.module} · {faq.category}</span></summary><p className="mt-3 whitespace-pre-wrap border-t border-border pt-3 text-sm leading-6 text-muted-foreground">{faq.answer}</p></details>)}</div> : <p className="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">{knowledgeQuery.trim() ? 'Não foram encontradas respostas para esta pesquisa.' : 'Ainda não existem respostas publicadas.'}</p>}
+        </div>
+      </section>
       <QueryState loading={loading} skeletonRows={3}>
       <nav className="flex flex-wrap gap-2 border-b border-border pb-3">
         {user && <Button type="button" variant={tab === 'tickets' ? 'default' : 'outline'} onClick={() => setTab('tickets')}><Ticket className="h-4 w-4" /> Os meus pedidos</Button>}
@@ -289,7 +299,7 @@ export default function AjudaSuporte() {
 
       {tab === 'tickets' && (
         <section className="space-y-4">
-          {!user && <div className="rounded-lg border border-border bg-card p-5"><h2 className="font-semibold">Precisa de ajuda da equipa FKT?</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Entre na sua conta para criar pedidos de suporte e acompanhar as respostas. Para consultar instruções e respostas sobre o produto, utilize a Base de Conhecimento.</p><Button asChild className="mt-4"><Link to="/login">Entrar na conta</Link></Button></div>}
+          {!user && <div className="rounded-lg border border-border bg-card p-5"><h2 className="font-semibold">Precisa de ajuda da equipa FKT?</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Entre na sua conta para criar pedidos de suporte e acompanhar as respostas. Para consultar instruções e respostas sobre o produto, consulte o manual e as respostas publicadas acima.</p><Button asChild className="mt-4"><Link to="/login">Entrar na conta</Link></Button></div>}
           {selectedTicket ? (
             <div className="space-y-4">
               <Button type="button" variant="outline" onClick={() => setSelectedTicket(null)}><ChevronLeft className="h-4 w-4" /> Voltar aos pedidos</Button>
