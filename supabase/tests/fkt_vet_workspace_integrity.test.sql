@@ -79,8 +79,7 @@ BEGIN
       AND tablename = 'canil_cachorros'
       AND policyname = 'canil_cachorros_insert'
       AND with_check IS NOT NULL
-      AND with_check LIKE '%editor%'
-      AND with_check LIKE '%admin%'
+      AND with_check LIKE '%workspace_can_write%'
   ) THEN
     RAISE EXCEPTION 'Puppy INSERT policy must restrict writes to owner/admin/editor';
   END IF;
@@ -91,8 +90,7 @@ BEGIN
       AND tablename = 'canil_cachorros'
       AND policyname = 'canil_cachorros_update'
       AND with_check IS NOT NULL
-      AND with_check LIKE '%editor%'
-      AND with_check LIKE '%admin%'
+      AND with_check LIKE '%workspace_can_write%'
   ) THEN
     RAISE EXCEPTION 'Puppy UPDATE policy must restrict writes and prevent workspace moves';
   END IF;
