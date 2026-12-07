@@ -155,16 +155,18 @@ BEGIN
   ]
   LOOP
     original := pg_get_functiondef(signature);
-    definition := replace(original, 'wm.role IN (''admin'',''editor'')', 'wm.role = ''editor''');
-    definition := replace(definition, 'wm.role IN (''owner'', ''admin'', ''editor'')', 'wm.role = ''editor''');
+    IF position('wm.role IN (''admin'',''editor'')' IN original) > 0
+       OR position('wm.role IN (''owner'', ''admin'', ''editor'')' IN original) > 0 THEN
+      definition := replace(original, 'wm.role IN (''admin'',''editor'')', 'wm.role = ''editor''');
+      definition := replace(definition, 'wm.role IN (''owner'', ''admin'', ''editor'')', 'wm.role = ''editor''');
 
-    IF definition = original
-       OR position('wm.role IN (''admin'',''editor'')' IN definition) > 0
-       OR position('wm.role IN (''owner'', ''admin'', ''editor'')' IN definition) > 0 THEN
-      RAISE EXCEPTION 'Não foi possível remover o papel admin legado de %', signature;
+      IF position('wm.role IN (''admin'',''editor'')' IN definition) > 0
+         OR position('wm.role IN (''owner'', ''admin'', ''editor'')' IN definition) > 0 THEN
+        RAISE EXCEPTION 'Não foi possível remover o papel admin legado de %', signature;
+      END IF;
+
+      EXECUTE definition;
     END IF;
-
-    EXECUTE definition;
   END LOOP;
 END $remove_legacy_admin_from_works$;
 
