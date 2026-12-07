@@ -35,7 +35,22 @@ BEGIN
     );
     definition := replace(
       definition,
+      'private.workspace_role_for_current_user(w.id) IN (''owner'',''__legacy_admin_disabled__'')',
+      'private.workspace_role_for_current_user(w.id) = ''owner'''
+    );
+    definition := replace(
+      definition,
       'private.workspace_role_for_current_user(io.workspace_id) IN (''owner'',''admin'',''editor'')',
+      'private.workspace_role_for_current_user(io.workspace_id) IN (''owner'',''editor'')'
+    );
+    definition := replace(
+      definition,
+      'private.workspace_role_for_current_user(io.workspace_id) IN (''owner'',''__legacy_admin_disabled__'')',
+      'private.workspace_role_for_current_user(io.workspace_id) = ''owner'''
+    );
+    definition := replace(
+      definition,
+      'private.workspace_role_for_current_user(io.workspace_id) IN (''owner'',''__legacy_admin_disabled__'',''editor'')',
       'private.workspace_role_for_current_user(io.workspace_id) IN (''owner'',''editor'')'
     );
     definition := replace(
