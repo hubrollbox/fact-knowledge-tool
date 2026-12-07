@@ -33,6 +33,36 @@ SELECT is(
   38,
   'As 38 policies de leitura/escrita/gestão esperadas estão definidas'
 );
+SELECT diag(
+  'Policies com admin legado: ' || coalesce((
+    SELECT string_agg(tablename || '.' || policyname || ': ' || coalesce(qual,'') || ' ' || coalesce(with_check,''), E'\\n')
+    FROM pg_policies
+    WHERE schemaname='public'
+      AND tablename IN ('alertas','canil_animais','canil_cachorros','canil_ninhadas','canil_registos_clinicos','canil_reservas','dev_adrs','dev_issues','dev_projectos','inspect_establishment_memberships','inspect_organisations')
+      AND (coalesce(qual,'') ILIKE '%admin%' OR coalesce(with_check,'') ILIKE '%admin%')
+  ), 'none')
+);
+
+SELECT diag(
+  'Write policies outside workspace_can_write: ' || coalesce((
+    SELECT string_agg(tablename || '.' || policyname || ': ' || coalesce(qual,'') || ' ' || coalesce(with_check,''), E'\\n')
+    FROM pg_policies
+    WHERE schemaname='public'
+      AND cmd IN ('INSERT','UPDATE','DELETE')
+      AND tablename IN ('alertas','canil_animais','canil_cachorros','canil_ninhadas','canil_registos_clinicos','canil_reservas','dev_adrs','dev_issues','dev_projectos')
+      AND NOT (coalesce(qual,'') ILIKE '%workspace_can_write%' OR coalesce(with_check,'') ILIKE '%workspace_can_write%')
+  ), 'none')
+);
+
+SELECT diag(
+  'Read policies outside workspace_can_read: ' || coalesce((
+    SELECT string_agg(tablename || '.' || policyname || ': ' || coalesce(qual,''), E'\\n')
+    FROM pg_policies
+    WHERE schemaname='public'
+      AND policyname IN ('alertas_select_recipient','canil_animais_select','canil_cachorros_select','canil_ninhadas_select','canil_clinico_select','canil_reservas_select','Members can view adrs in their workspace','Members can view issues in their workspace','Members can view projectos in their workspace')
+      AND NOT coalesce(qual,'') ILIKE '%workspace_can_read%'
+  ), 'none');
+
 
 SELECT ok(
   NOT EXISTS (
