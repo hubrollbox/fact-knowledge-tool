@@ -257,3 +257,27 @@ CREATE POLICY canil_reservas_update ON public.canil_reservas
   WITH CHECK (private.workspace_can_write(workspace_id));
 CREATE POLICY canil_reservas_delete ON public.canil_reservas
   FOR DELETE TO authenticated USING (private.workspace_can_write(workspace_id));
+
+
+-- Managers retain historical membership visibility during suspension so they
+-- can offboard staff. Active-operation checks remain separate and still block
+-- new grants or operational writes while the establishment is inactive.
+DROP POLICY IF EXISTS inspect_establishment_memberships_select
+  ON public.inspect_establishment_memberships;
+CREATE POLICY inspect_establishment_memberships_select
+  ON public.inspect_establishment_memberships
+  FOR SELECT TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1
+      FROM public.inspect_organisations io
+      WHERE io.id = inspect_establishment_memberships.inspect_organisation_id
+        AND (
+          private.workspace_role_for_current_user(io.workspace_id) = 'owner'
+          OR private.inspect_can_read_establishment_history(
+            inspect_establishment_memberships.inspect_organisation_id,
+            inspect_establishment_memberships.establishment_id
+          )
+        )
+    )
+  );
