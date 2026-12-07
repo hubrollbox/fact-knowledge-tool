@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(3);
+SELECT plan(4);
 
 SELECT is(
   (
@@ -71,6 +71,25 @@ SELECT ok(
       AND cmd IN ('INSERT','UPDATE','DELETE')
   ),
   'As policies de escrita Alertas/Vet/Dev delegam no resolvedor Core central'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_proc p
+    WHERE p.prokind = 'f'
+      AND p.oid::regprocedure::text IN (
+        'private.notificar_comentario_obras_acao()',
+        'private.validar_obras_actividade()',
+        'private.validar_responsavel_obras_acao()',
+        'public.create_obras_acao_anexo(uuid,uuid,uuid,text,text,text,bigint,uuid)'
+      )
+      AND (
+        pg_get_functiondef(p.oid) ILIKE '%wm.role IN (''admin'',''editor'')%'
+        OR pg_get_functiondef(p.oid) ILIKE '%wm.role IN (''owner'', ''admin'', ''editor'')%'
+      )
+  ),
+  'Os validadores e triggers Works não reconhecem memberships admin legadas'
 );
 
 SELECT * FROM finish();
