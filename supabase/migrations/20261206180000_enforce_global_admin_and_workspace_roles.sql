@@ -590,7 +590,7 @@ BEGIN
   FOR UPDATE;
 
   _core_role := private.workspace_role_for_current_user(_workspace_id);
-  IF _core_role NOT IN ('owner', 'editor') THEN
+  IF _core_role IS NULL OR _core_role NOT IN ('owner', 'editor') THEN
     RETURN false;
   END IF;
 
