@@ -90,7 +90,10 @@ RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = pg_catalog, public, auth
 AS $function$
-  SELECT private.workspace_role_for_current_user(_workspace_id) IN ('editor', 'viewer');
+  SELECT COALESCE(
+    private.workspace_role_for_current_user(_workspace_id) IN ('editor', 'viewer'),
+    false
+  );
 $function$;
 
 REVOKE ALL ON FUNCTION private.workspace_role_for_user(uuid, uuid)
