@@ -162,7 +162,7 @@ $function$;
 
 CREATE OR REPLACE FUNCTION private.workspace_member_is_visible(_ws uuid, _target_user_id uuid)
 RETURNS boolean
-LANGUAGE plpgsql STABLE SECURITY DEFINER
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER
 SET search_path = ''
 AS $function$
 BEGIN
@@ -178,7 +178,7 @@ BEGIN
     RETURN private.workspace_role_for_user(_ws, _target_user_id) IS NOT NULL;
   END IF;
 
-  IF private.workspace_role_for_current_user(_ws) <> 'editor' THEN
+  IF private.workspace_role_for_current_user(_ws) IS DISTINCT FROM 'editor' THEN
     RETURN false;
   END IF;
 
