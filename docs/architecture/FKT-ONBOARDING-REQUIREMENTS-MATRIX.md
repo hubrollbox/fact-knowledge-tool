@@ -59,7 +59,7 @@ Uma pessoa pode acumular mais do que uma relação funcional, sem criar contas A
 | Tipo de organização | — | Pedir quando necessário ao módulo, contrato ou facturação | Não pedir ao membro | Pode ser necessário para configurar módulo |
 | Identificação fiscal | — | Apenas para facturação/obrigação concreta ou funcionalidade que a exija | Não pedir por defeito | Só quando necessário e justificado |
 | Relação com organização | — | — | Obrigatório: convite/associação válida | — |
-| Papel técnico | — | — | Atribuído por owner/admin autorizado; não auto-declarado | Permissões verificadas no servidor |
+| Papel técnico | — | — | Atribuído pelo Owner autorizado; não auto-declarado | Permissões verificadas no servidor |
 | Poderes de representação | — | Declaração apenas quando a pessoa pratica acto em nome da entidade; verificação adicional baseada no risco/acto | Não exigir ao convidado | Exigir apenas para acção reservada |
 | Qualificação profissional | — | — | Não exigir universalmente | Exigir apenas se uma função concreta ou regime aplicável o determinar |
 | Autorizações específicas | — | — | Apenas quando o acto o exige | Escopo, concedente, validade e revogação registados |
@@ -320,7 +320,7 @@ A matriz só fica fechada quando:
 A consulta das expressões `USING` e `WITH CHECK` permite precisar a secção 12.2:
 
 - **Lex:** as policies consultadas em `juridico_*` usam `workspace_can_read(workspace_id, auth.uid())` e `workspace_can_write(workspace_id, auth.uid())`. Não se confirmou, nessas tabelas, uma policy simples de acesso directo apenas por `auth.uid()`. O controlo depende da implementação efectiva dos helpers públicos/privados e da revisão de Storage/legado.
-- **Vet:** as cinco famílias `canil_*` consultadas usam subconsultas directas a `workspaces.user_id` e `workspace_members`. Leitura: proprietário ou membro. Escrita: proprietário ou membro com papel `editor`/`admin`. Estas policies não chamam os helpers Core/Works; precisam de gate explícito próprio ou de helper comum comprovadamente aplicado.
+- **Vet:** as cinco famílias `canil_*` consultadas usam subconsultas directas a `workspaces.user_id` e `workspace_members`. Leitura: proprietário ou membro. Escrita: Owner real ou Editor; Viewer apenas leitura. Estas policies não chamam os helpers Core/Works; precisam de gate explícito próprio ou de helper comum comprovadamente aplicado.
 - **Core:** `workspaces_select_authorized` usa `private.workspace_can_read(id)`; `workspace_members_select_authorized` permite ao membro ler a própria linha ou ao actor que pode gerir membros; `workspace_modules_select_member` usa `private.workspace_can_read(workspace_id)`. Estes caminhos são relevantes para bloquear contas pendentes sem retirar a possibilidade de consultar o pedido de aprovação, que ainda não tem estrutura própria.
 - **Suporte:** `fkt_support_tickets_create_own` permite criar ticket com `created_by = auth.uid()` e estado inicial aberto; leitura limita-se ao criador ou Administrador Global. Mensagens e anexos verificam a titularidade do ticket. `fkt_support_faq_public_read` permite leitura de FAQs publicadas sem exigir conta. São excepções funcionais a preservar, mas ainda carecem de testes autenticados para conta pendente.
 
@@ -460,7 +460,7 @@ Fluxo observado:
 5. chama `public.create_obras_acao_anexo` com `_actor_id` obtido do token;
 6. a RPC volta a validar owner/membro e papel, caminho Storage, metadados e relação da acção/obra antes de inserir documento, versão e anexo.
 
-A RPC `create_obras_acao_anexo` está concedida apenas a `service_role`; por isso, o seu parâmetro `_actor_id` é fornecido pela Edge Function e não é uma autorização independente do cliente. A dupla validação owner/membro protege o papel e workspace, mas **não verifica aprovação global nem estado activo do módulo**. A Edge Function tem de validar aprovação antes do upload; a RPC deve manter a validação de actor/workspace e, idealmente, confirmar o estado de aprovação no servidor para evitar depender exclusivamente da camada Edge.
+A RPC `create_obras_acao_anexo` está concedida apenas a `service_role`; por isso, o seu parâmetro `_actor_id` é fornecido pela Edge Function e não é uma autorização independente do cliente. A validação Owner/Editor protege o papel e workspace, mas **não verifica aprovação global nem estado activo do módulo**. A Edge Function tem de validar aprovação antes do upload; a RPC deve manter a validação de actor/workspace e, idealmente, confirmar o estado de aprovação no servidor para evitar depender exclusivamente da camada Edge.
 
 ### 17.3. Legado — `DocumentosTab.tsx`
 
