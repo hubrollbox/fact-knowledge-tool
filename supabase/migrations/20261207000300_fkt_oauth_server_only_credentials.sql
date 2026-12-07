@@ -21,11 +21,9 @@ GRANT SELECT (id, user_id, provider, client_id, created_at, updated_at)
   ON TABLE public.user_oauth_credentials TO authenticated;
 GRANT ALL ON TABLE public.user_oauth_credentials TO service_role;
 
--- Keep row-level isolation for the safe invoker view. Column grants above
--- ensure authenticated users cannot select client_secret from the base table.
-CREATE POLICY "own_select" ON public.user_oauth_credentials
-  FOR SELECT TO authenticated
-  USING (user_id = auth.uid());
+-- The existing own_select policy is intentionally retained: the safe view
+-- uses security_invoker and needs per-user row isolation. Column grants above
+-- prevent authenticated users from selecting client_secret directly.
 
 -- The invoker view exposes only the client ID and a fixed mask, never the
 -- stored client_secret. Its underlying SELECT remains scoped by own_select.
