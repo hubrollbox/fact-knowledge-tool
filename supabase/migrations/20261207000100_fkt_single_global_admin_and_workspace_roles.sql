@@ -259,6 +259,39 @@ CREATE POLICY canil_reservas_delete ON public.canil_reservas
   FOR DELETE TO authenticated USING (private.workspace_can_write(workspace_id));
 
 
+-- SECURITY DEFINER helper avoids self-referential RLS when a manager
+-- needs to read the membership roster for offboarding during suspension.
+CREATE OR REPLACE FUNCTION private.inspect_has_active_manager_membership(
+  _organisation_id uuid,
+  _establishment_id uuid
+)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT (SELECT auth.uid()) IS NOT NULL
+    AND EXISTS (
+      SELECT 1
+      FROM public.inspect_establishment_memberships m
+      JOIN public.inspect_organisations io
+        ON io.id = m.inspect_organisation_id
+      WHERE m.inspect_organisation_id = _organisation_id
+        AND m.establishment_id = _establishment_id
+        AND m.user_id = (SELECT auth.uid())
+        AND m.role = 'manager'
+        AND m.valid_from <= clock_timestamp()
+        AND (m.valid_until IS NULL OR m.valid_until > clock_timestamp())
+        AND private.workspace_can_write(io.workspace_id)
+    );
+$function$;
+
+REVOKE ALL ON FUNCTION private.inspect_has_active_manager_membership(uuid, uuid)
+  FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.inspect_has_active_manager_membership(uuid, uuid)
+  TO authenticated;
+
 -- Managers retain historical membership visibility during suspension so they
 -- can offboard staff. Active-operation checks remain separate and still block
 -- new grants or operational writes while the establishment is inactive.
@@ -274,25 +307,9 @@ CREATE POLICY inspect_establishment_memberships_select
       WHERE io.id = inspect_establishment_memberships.inspect_organisation_id
         AND (
           private.workspace_role_for_current_user(io.workspace_id) = 'owner'
-          OR EXISTS (
-            SELECT 1
-            FROM public.inspect_establishment_memberships manager_membership
-            JOIN public.inspect_organisations manager_org
-              ON manager_org.id = manager_membership.inspect_organisation_id
-            JOIN public.workspaces manager_workspace
-              ON manager_workspace.id = manager_org.workspace_id
-            WHERE manager_membership.inspect_organisation_id =
-                    inspect_establishment_memberships.inspect_organisation_id
-              AND manager_membership.establishment_id =
-                    inspect_establishment_memberships.establishment_id
-              AND manager_membership.user_id = (SELECT auth.uid())
-              AND manager_membership.role = 'manager'
-              AND manager_membership.valid_from <= clock_timestamp()
-              AND (
-                manager_membership.valid_until IS NULL
-                OR manager_membership.valid_until > clock_timestamp()
-              )
-              AND private.workspace_can_write(manager_workspace.id)
+          OR private.inspect_has_active_manager_membership(
+            inspect_establishment_memberships.inspect_organisation_id,
+            inspect_establishment_memberships.establishment_id
           )
         )
     )
