@@ -1,5 +1,8 @@
 # FKT Compliance — decisões de arquitectura F0 e matriz de testes
 
+> **Nota de contexto (07-12-2026):** Este documento contém decisões históricas de desenho. Todas as referências a `admin` como papel Core de workspace estão supersedidas pela issue #576. O modelo actual distingue o Administrador Global único dos papéis de workspace Owner, Editor e Viewer. Não há correspondência automática entre o antigo `admin` e qualquer papel actual; as capacidades funcionais de avaliação Compliance têm de ser atribuídas explicitamente e verificadas no servidor. As linhas antigas com `admin` não são uma matriz de autorização activa.
+
+
 **Estado:** decisões técnicas F0 aprovadas pelo responsável do produto em 03/12/2026; F1 pode avançar em ambiente local/CI. Não constitui aprovação de DDL remoto, deploy, publicação jurídica ou activação.  
 **Data:** 03/12/2026  
 **Relaciona-se com:** [issue #433](https://github.com/hubrollbox/fact-knowledge-tool/issues/433) e [modelo de dados](fkt-compliance-data-model.md).
