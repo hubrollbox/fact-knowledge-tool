@@ -1,0 +1,143 @@
+-- Remove legacy Core role 'admin' from active module RLS policies.
+-- All operational writes resolve through the central Core role helper, which
+-- admits only the workspace Owner and Editor after the role-boundary migration.
+BEGIN;
+
+DROP POLICY IF EXISTS alertas_delete ON public.alertas;
+CREATE POLICY alertas_delete
+  ON public.alertas FOR DELETE TO authenticated
+  USING (
+    ((user_id IS NULL) OR user_id = auth.uid())
+    AND private.workspace_can_write(workspace_id)
+  );
+
+DROP POLICY IF EXISTS alertas_insert ON public.alertas;
+CREATE POLICY alertas_insert
+  ON public.alertas FOR INSERT TO authenticated
+  WITH CHECK (private.workspace_can_write(workspace_id));
+
+-- FKT Vet
+DROP POLICY IF EXISTS canil_animais_delete ON public.canil_animais;
+CREATE POLICY canil_animais_delete ON public.canil_animais
+  FOR DELETE TO authenticated USING (private.workspace_can_write(workspace_id));
+DROP POLICY IF EXISTS canil_animais_insert ON public.canil_animais;
+CREATE POLICY canil_animais_insert ON public.canil_animais
+  FOR INSERT TO authenticated WITH CHECK (private.workspace_can_write(workspace_id));
+DROP POLICY IF EXISTS canil_animais_update ON public.canil_animais;
+CREATE POLICY canil_animais_update ON public.canil_animais
+  FOR UPDATE TO authenticated
+  USING (private.workspace_can_write(workspace_id))
+  WITH CHECK (private.workspace_can_write(workspace_id));
+
+DROP POLICY IF EXISTS canil_cachorros_delete ON public.canil_cachorros;
+CREATE POLICY canil_cachorros_delete ON public.canil_cachorros
+  FOR DELETE TO authenticated USING (private.workspace_can_write(workspace_id));
+DROP POLICY IF EXISTS canil_cachorros_insert ON public.canil_cachorros;
+CREATE POLICY canil_cachorros_insert ON public.canil_cachorros
+  FOR INSERT TO authenticated WITH CHECK (private.workspace_can_write(workspace_id));
+DROP POLICY IF EXISTS canil_cachorros_update ON public.canil_cachorros;
+CREATE POLICY canil_cachorros_update ON public.canil_cachorros
+  FOR UPDATE TO authenticated
+  USING (private.workspace_can_write(workspace_id))
+  WITH CHECK (private.workspace_can_write(workspace_id));
+
+DROP POLICY IF EXISTS canil_ninhadas_delete ON public.canil_ninhadas;
+CREATE POLICY canil_ninhadas_delete ON public.canil_ninhadas
+  FOR DELETE TO authenticated USING (private.workspace_can_write(workspace_id));
+DROP POLICY IF EXISTS canil_ninhadas_insert ON public.canil_ninhadas;
+CREATE POLICY canil_ninhadas_insert ON public.canil_ninhadas
+  FOR INSERT TO authenticated WITH CHECK (private.workspace_can_write(workspace_id));
+DROP POLICY IF EXISTS canil_ninhadas_update ON public.canil_ninhadas;
+CREATE POLICY canil_ninhadas_update ON public.canil_ninhadas
+  FOR UPDATE TO authenticated
+  USING (private.workspace_can_write(workspace_id))
+  WITH CHECK (private.workspace_can_write(workspace_id));
+
+DROP POLICY IF EXISTS canil_clinico_delete ON public.canil_registos_clinicos;
+CREATE POLICY canil_clinico_delete ON public.canil_registos_clinicos
+  FOR DELETE TO authenticated USING (private.workspace_can_write(workspace_id));
+DROP POLICY IF EXISTS canil_clinico_insert ON public.canil_registos_clinicos;
+CREATE POLICY canil_clinico_insert ON public.canil_registos_clinicos
+  FOR INSERT TO authenticated WITH CHECK (private.workspace_can_write(workspace_id));
+DROP POLICY IF EXISTS canil_clinico_update ON public.canil_registos_clinicos;
+CREATE POLICY canil_clinico_update ON public.canil_registos_clinicos
+  FOR UPDATE TO authenticated
+  USING (private.workspace_can_write(workspace_id))
+  WITH CHECK (private.workspace_can_write(workspace_id));
+
+DROP POLICY IF EXISTS canil_reservas_delete ON public.canil_reservas;
+CREATE POLICY canil_reservas_delete ON public.canil_reservas
+  FOR DELETE TO authenticated USING (private.workspace_can_write(workspace_id));
+DROP POLICY IF EXISTS canil_reservas_insert ON public.canil_reservas;
+CREATE POLICY canil_reservas_insert ON public.canil_reservas
+  FOR INSERT TO authenticated WITH CHECK (private.workspace_can_write(workspace_id));
+DROP POLICY IF EXISTS canil_reservas_update ON public.canil_reservas;
+CREATE POLICY canil_reservas_update ON public.canil_reservas
+  FOR UPDATE TO authenticated
+  USING (private.workspace_can_write(workspace_id))
+  WITH CHECK (private.workspace_can_write(workspace_id));
+
+-- FKT Dev
+DROP POLICY IF EXISTS dev_adrs_delete ON public.dev_adrs;
+CREATE POLICY dev_adrs_delete ON public.dev_adrs
+  FOR DELETE TO authenticated USING (private.workspace_can_write(workspace_id));
+DROP POLICY IF EXISTS dev_adrs_insert ON public.dev_adrs;
+CREATE POLICY dev_adrs_insert ON public.dev_adrs
+  FOR INSERT TO authenticated WITH CHECK (private.workspace_can_write(workspace_id));
+DROP POLICY IF EXISTS dev_adrs_update ON public.dev_adrs;
+CREATE POLICY dev_adrs_update ON public.dev_adrs
+  FOR UPDATE TO authenticated
+  USING (private.workspace_can_write(workspace_id))
+  WITH CHECK (private.workspace_can_write(workspace_id));
+
+DROP POLICY IF EXISTS dev_issues_delete ON public.dev_issues;
+CREATE POLICY dev_issues_delete ON public.dev_issues
+  FOR DELETE TO authenticated USING (private.workspace_can_write(workspace_id));
+DROP POLICY IF EXISTS dev_issues_insert ON public.dev_issues;
+CREATE POLICY dev_issues_insert ON public.dev_issues
+  FOR INSERT TO authenticated WITH CHECK (private.workspace_can_write(workspace_id));
+DROP POLICY IF EXISTS dev_issues_update ON public.dev_issues;
+CREATE POLICY dev_issues_update ON public.dev_issues
+  FOR UPDATE TO authenticated
+  USING (private.workspace_can_write(workspace_id))
+  WITH CHECK (private.workspace_can_write(workspace_id));
+
+DROP POLICY IF EXISTS dev_projectos_delete ON public.dev_projectos;
+CREATE POLICY dev_projectos_delete ON public.dev_projectos
+  FOR DELETE TO authenticated USING (private.workspace_can_write(workspace_id));
+DROP POLICY IF EXISTS dev_projectos_insert ON public.dev_projectos;
+CREATE POLICY dev_projectos_insert ON public.dev_projectos
+  FOR INSERT TO authenticated WITH CHECK (private.workspace_can_write(workspace_id));
+DROP POLICY IF EXISTS dev_projectos_update ON public.dev_projectos;
+CREATE POLICY dev_projectos_update ON public.dev_projectos
+  FOR UPDATE TO authenticated
+  USING (private.workspace_can_write(workspace_id))
+  WITH CHECK (private.workspace_can_write(workspace_id));
+
+-- Inspect: the Core Owner may administer the organisation; establishment
+-- history is separately governed by active Inspect assignments + valid Core role.
+DROP POLICY IF EXISTS inspect_establishment_memberships_select ON public.inspect_establishment_memberships;
+CREATE POLICY inspect_establishment_memberships_select
+  ON public.inspect_establishment_memberships FOR SELECT TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1
+      FROM public.inspect_organisations io
+      WHERE io.id = inspect_establishment_memberships.inspect_organisation_id
+        AND (
+          private.workspace_role_for_current_user(io.workspace_id) = 'owner'
+          OR private.inspect_can_read_establishment_history(
+            inspect_establishment_memberships.inspect_organisation_id,
+            inspect_establishment_memberships.establishment_id
+          )
+        )
+    )
+  );
+
+DROP POLICY IF EXISTS inspect_organisations_update ON public.inspect_organisations;
+CREATE POLICY inspect_organisations_update
+  ON public.inspect_organisations FOR UPDATE TO authenticated
+  USING (private.workspace_role_for_current_user(workspace_id) = 'owner')
+  WITH CHECK (private.workspace_role_for_current_user(workspace_id) = 'owner');
+
+COMMIT;
