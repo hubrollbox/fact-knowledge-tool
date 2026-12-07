@@ -34,4 +34,7 @@ jobs:
       - name: Typecheck application and tooling
         run: npm run typecheck
       - name: Tests
+        env:
+          VITE_SUPABASE_URL: https://fkt-ci.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: fkt-ci-public-key-for-build-only
         run: npm test
