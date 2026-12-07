@@ -76,7 +76,7 @@ const ID = {
  */
 export function buildInspectDemoSeed(
   workspaceId: string,
-  users: { ownerId: string; adminId: string; editorId: string; viewerId: string },
+  users: { ownerId: string; editorId: string; viewerId: string },
 ): InspectDemoSeed {
   const org = ID.organisation;
   const establishment = ID.establishment;
@@ -180,10 +180,10 @@ export function buildInspectDemoSeed(
     }],
     // Phase A: Core owner/admin (ownerId) bootstraps a different user as manager.
     managerBootstrap: [
-      { id: ID.memberships[0], inspect_organisation_id: org, establishment_id: establishment, user_id: users.adminId, role: "manager" },
+      { id: ID.memberships[0], inspect_organisation_id: org, establishment_id: establishment, user_id: users.editorId, role: "manager" },
       { id: ID.memberships[4], inspect_organisation_id: org, establishment_id: ID.establishment2, user_id: users.adminId, role: "manager" },
     ],
-    // Phase B: after adminId has an active manager membership, that actor grants the remaining roles.
+    // Phase B: after editorId has an active manager membership, that actor grants the remaining roles.
     teamMemberships: [
       { id: ID.memberships[1], inspect_organisation_id: org, establishment_id: establishment, user_id: users.ownerId, role: "haccp_responsible" },
       { id: ID.memberships[2], inspect_organisation_id: org, establishment_id: establishment, user_id: users.editorId, role: "staff" },
