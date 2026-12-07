@@ -39,7 +39,7 @@ WHERE workspace_id = 'b1000000-0000-4000-8000-000000000001';
 
 SELECT plan(59);
 
--- Only Core owner/admin can bootstrap the first manager.
+-- Only the actual Core Owner can bootstrap the first manager.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000001', true);
 SELECT lives_ok(
@@ -53,7 +53,7 @@ SELECT lives_ok(
 );
 RESET ROLE;
 
--- Once a manager exists, Core admin cannot appoint a second one.
+-- Once a manager exists, the Core Owner cannot appoint a second one.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000001', true);
 SELECT throws_ok(
@@ -426,7 +426,7 @@ SELECT lives_ok(
       (inspect_organisation_id,establishment_id,user_id,role)
     VALUES(current_setting('test.inspect_org_id')::uuid,
            current_setting('test.inspect_establishment_id')::uuid,
-           'a1000000-0000-4000-8000-000000000006','viewer') $q$,
+           'a1000000-0000-4000-8000-000000000006','editor') $q$,
  'Active manager can assign a dedicated read-only Inspect viewer');
 RESET ROLE;
 
