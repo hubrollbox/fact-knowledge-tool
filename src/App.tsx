@@ -121,7 +121,7 @@ const App = () => (
             <Route path="/gestao/relatorios" element={<ProtectedRoute><Relatorios /></ProtectedRoute>} />
             <Route path="/gestao/tesouraria" element={<ProtectedRoute><Tesouraria /></ProtectedRoute>} />
             <Route path="/gestao/pedidos-piloto" element={<ProtectedRoute><PedidosPiloto /></ProtectedRoute>} />
-            <Route path="/gestao/utilizadores-demo" element={<ProtectedRoute><DemoUsers /></ProtectedRoute>} />
+            <Route path="/gestao/utilizadores-demo" element={<ProtectedRoute allowNoWorkspace><DemoUsers /></ProtectedRoute>} />
             <Route path="/gestao/perfil" element={<ProtectedRoute><Perfil /></ProtectedRoute>} />
             <Route path="/ajuda-suporte" element={<BaseConhecimento />} />
             <Route path="/suporte" element={<AjudaSuporte />} />
