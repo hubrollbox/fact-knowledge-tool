@@ -17,6 +17,18 @@ SELECT is(
         'dev_adrs', 'dev_issues', 'dev_projectos',
         'inspect_establishment_memberships', 'inspect_organisations'
       )
+      AND policyname IN (
+        'alertas_delete','alertas_insert',
+        'canil_animais_delete','canil_animais_insert','canil_animais_update',
+        'canil_cachorros_delete','canil_cachorros_insert','canil_cachorros_update',
+        'canil_ninhadas_delete','canil_ninhadas_insert','canil_ninhadas_update',
+        'canil_clinico_delete','canil_clinico_insert','canil_clinico_update',
+        'canil_reservas_delete','canil_reservas_insert','canil_reservas_update',
+        'dev_adrs_delete','dev_adrs_insert','dev_adrs_update',
+        'dev_issues_delete','dev_issues_insert','dev_issues_update',
+        'dev_projectos_delete','dev_projectos_insert','dev_projectos_update',
+        'inspect_establishment_memberships_select','inspect_organisations_update'
+      )
   ),
   28,
   'As 28 policies de escrita/gestão esperadas estão definidas'
@@ -56,6 +68,7 @@ SELECT ok(
         'canil_registos_clinicos', 'canil_reservas',
         'dev_adrs', 'dev_issues', 'dev_projectos'
       )
+      AND cmd IN ('INSERT','UPDATE','DELETE')
   ),
   'As policies de escrita Alertas/Vet/Dev delegam no resolvedor Core central'
 );
