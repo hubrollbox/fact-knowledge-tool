@@ -12,6 +12,8 @@ VALUES
  ('a7200000-0000-4000-8000-000000000005','authenticated','authenticated','core-viewer@example.test','{}'::jsonb,now(),now());
 
 CREATE TEMP TABLE fkt_core_role_test_ids (global_admin_id uuid);
+GRANT SELECT ON pg_temp.fkt_core_role_test_ids TO authenticated;
+
 
 DO $$
 DECLARE
