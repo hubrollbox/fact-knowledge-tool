@@ -176,3 +176,84 @@ DO UPDATE SET role = 'owner', updated_at = clock_timestamp();
 
 COMMENT ON FUNCTION private.workspace_role_for_current_user(uuid) IS
   'Resolve apenas Owner real, Editor ou Viewer; memberships legadas admin e Owner forjado não conferem acesso Core.';
+
+
+-- Rebuild every Vet policy, including legacy names not covered by the earlier
+-- prefix-based cleanup. No policy may keep direct owner/admin membership checks.
+DO $$
+DECLARE
+  _policy record;
+BEGIN
+  FOR _policy IN
+    SELECT schemaname, tablename, policyname
+    FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename IN (
+        'canil_animais',
+        'canil_ninhadas',
+        'canil_cachorros',
+        'canil_registos_clinicos',
+        'canil_reservas'
+      )
+  LOOP
+    EXECUTE format('DROP POLICY %I ON %I.%I',
+      _policy.policyname, _policy.schemaname, _policy.tablename);
+  END LOOP;
+END;
+$$;
+
+ALTER TABLE public.canil_animais ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.canil_ninhadas ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.canil_cachorros ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.canil_registos_clinicos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.canil_reservas ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY canil_animais_select ON public.canil_animais
+  FOR SELECT TO authenticated USING (private.workspace_can_read(workspace_id));
+CREATE POLICY canil_animais_insert ON public.canil_animais
+  FOR INSERT TO authenticated WITH CHECK (private.workspace_can_write(workspace_id));
+CREATE POLICY canil_animais_update ON public.canil_animais
+  FOR UPDATE TO authenticated USING (private.workspace_can_write(workspace_id))
+  WITH CHECK (private.workspace_can_write(workspace_id));
+CREATE POLICY canil_animais_delete ON public.canil_animais
+  FOR DELETE TO authenticated USING (private.workspace_can_write(workspace_id));
+
+CREATE POLICY canil_ninhadas_select ON public.canil_ninhadas
+  FOR SELECT TO authenticated USING (private.workspace_can_read(workspace_id));
+CREATE POLICY canil_ninhadas_insert ON public.canil_ninhadas
+  FOR INSERT TO authenticated WITH CHECK (private.workspace_can_write(workspace_id));
+CREATE POLICY canil_ninhadas_update ON public.canil_ninhadas
+  FOR UPDATE TO authenticated USING (private.workspace_can_write(workspace_id))
+  WITH CHECK (private.workspace_can_write(workspace_id));
+CREATE POLICY canil_ninhadas_delete ON public.canil_ninhadas
+  FOR DELETE TO authenticated USING (private.workspace_can_write(workspace_id));
+
+CREATE POLICY canil_cachorros_select ON public.canil_cachorros
+  FOR SELECT TO authenticated USING (private.workspace_can_read(workspace_id));
+CREATE POLICY canil_cachorros_insert ON public.canil_cachorros
+  FOR INSERT TO authenticated WITH CHECK (private.workspace_can_write(workspace_id));
+CREATE POLICY canil_cachorros_update ON public.canil_cachorros
+  FOR UPDATE TO authenticated USING (private.workspace_can_write(workspace_id))
+  WITH CHECK (private.workspace_can_write(workspace_id));
+CREATE POLICY canil_cachorros_delete ON public.canil_cachorros
+  FOR DELETE TO authenticated USING (private.workspace_can_write(workspace_id));
+
+CREATE POLICY canil_clinico_select ON public.canil_registos_clinicos
+  FOR SELECT TO authenticated USING (private.workspace_can_read(workspace_id));
+CREATE POLICY canil_clinico_insert ON public.canil_registos_clinicos
+  FOR INSERT TO authenticated WITH CHECK (private.workspace_can_write(workspace_id));
+CREATE POLICY canil_clinico_update ON public.canil_registos_clinicos
+  FOR UPDATE TO authenticated USING (private.workspace_can_write(workspace_id))
+  WITH CHECK (private.workspace_can_write(workspace_id));
+CREATE POLICY canil_clinico_delete ON public.canil_registos_clinicos
+  FOR DELETE TO authenticated USING (private.workspace_can_write(workspace_id));
+
+CREATE POLICY canil_reservas_select ON public.canil_reservas
+  FOR SELECT TO authenticated USING (private.workspace_can_read(workspace_id));
+CREATE POLICY canil_reservas_insert ON public.canil_reservas
+  FOR INSERT TO authenticated WITH CHECK (private.workspace_can_write(workspace_id));
+CREATE POLICY canil_reservas_update ON public.canil_reservas
+  FOR UPDATE TO authenticated USING (private.workspace_can_write(workspace_id))
+  WITH CHECK (private.workspace_can_write(workspace_id));
+CREATE POLICY canil_reservas_delete ON public.canil_reservas
+  FOR DELETE TO authenticated USING (private.workspace_can_write(workspace_id));
