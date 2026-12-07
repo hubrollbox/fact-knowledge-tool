@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, afterEach, describe, expect, it } from
 
 const workspace = '00000000-0000-0000-0000-000000000010';
 const otherWorkspace = '00000000-0000-0000-0000-000000000020';
-const users = { owner: 1, admin: 2, editor: 3, viewer: 4, outsider: 5, globalAdmin: 7 };
+const users = { owner: 1, legacyAdmin: 2, editor: 3, viewer: 4, outsider: 5, globalAdmin: 7 };
 const userId = (suffix: number) => `00000000-0000-0000-0000-${String(suffix).padStart(12, '0')}`;
 let db: PGlite;
 const sqlFile = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
@@ -30,6 +30,15 @@ describe('Works server-side activation (isolated PostgreSQL, no production fixtu
   beforeEach(async () => { await db.exec('BEGIN'); });
   afterEach(async () => { await db.exec('ROLLBACK'); });
   afterAll(async () => { await db?.close(); });
+
+  it('legacy admin membership cannot read or write a workspace', async () => {
+    await signIn(users.legacyAdmin);
+    const result = await db.query(
+      'SELECT private.workspace_can_read($1) AS can_read, private.workspace_can_write($1) AS can_write',
+      [workspace],
+    );
+    expect(result.rows).toEqual([{ can_read: false, can_write: false }]);
+  });
 
   for (const [role, suffix] of Object.entries(users).filter(([role]) => role !== 'globalAdmin')) {
     it(`${role} cannot activate inactive Works through selection`, async () => {
