@@ -39,7 +39,7 @@ SELECT id, 'Estabelecimento de teste'
 FROM public.inspect_organisations
 WHERE workspace_id = 'b1000000-0000-4000-8000-000000000001';
 
-SELECT plan(62);
+SELECT plan(63);
 
 -- Only the workspace Owner can bootstrap the first Inspect manager.
 SET LOCAL ROLE authenticated;
@@ -260,6 +260,13 @@ SELECT lives_ok(
   'Manager can appoint lifecycle test staff'
 );
 RESET ROLE;
+SELECT is(
+  (SELECT count(*)::integer FROM public.inspect_establishment_memberships
+   WHERE user_id='a1000000-0000-4000-8000-000000000006'
+     AND role='staff' AND valid_until IS NULL),
+  1,
+  'Lifecycle test staff membership exists before suspension'
+);
 
 -- Suspended organisation.
 UPDATE public.inspect_organisations SET status='suspended'
