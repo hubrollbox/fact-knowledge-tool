@@ -61,7 +61,8 @@ SELECT diag(
     WHERE schemaname='public'
       AND policyname IN ('alertas_select_recipient','canil_animais_select','canil_cachorros_select','canil_ninhadas_select','canil_clinico_select','canil_reservas_select','Members can view adrs in their workspace','Members can view issues in their workspace','Members can view projectos in their workspace')
       AND NOT coalesce(qual,'') ILIKE '%workspace_can_read%'
-  ), 'none');
+  ), 'none'));
+
 
 
 SELECT ok(
