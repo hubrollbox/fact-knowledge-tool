@@ -1039,11 +1039,11 @@ CREATE POLICY alertas_update
 ON public.alertas FOR UPDATE TO authenticated
 USING (
   (user_id IS NULL OR user_id = (SELECT auth.uid()))
-  AND private.workspace_can_read(workspace_id)
+  AND private.workspace_can_write(workspace_id)
 )
 WITH CHECK (
   (user_id IS NULL OR user_id = (SELECT auth.uid()))
-  AND private.workspace_can_read(workspace_id)
+  AND private.workspace_can_write(workspace_id)
 );
 
 DROP POLICY IF EXISTS alertas_delete ON public.alertas;
