@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(7);
+SELECT plan(8);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.fkt_global_admin_audit'::regclass),
@@ -47,6 +47,15 @@ SELECT ok(
   to_regclass('public.fkt_global_admins_singleton_idx') IS NOT NULL
   AND (SELECT relrowsecurity FROM pg_class WHERE oid='public.fkt_global_admins'::regclass),
   'O registo de Administradores Globais tem RLS e índice de unicidade'
+);
+
+SELECT ok(
+  has_table_privilege('authenticated', 'public.fkt_global_admins', 'SELECT')
+  AND NOT has_table_privilege('authenticated', 'public.fkt_global_admins', 'INSERT')
+  AND NOT has_table_privilege('authenticated', 'public.fkt_global_admins', 'UPDATE')
+  AND NOT has_table_privilege('authenticated', 'public.fkt_global_admins', 'DELETE')
+  AND NOT has_table_privilege('anon', 'public.fkt_global_admins', 'SELECT'),
+  'A conta global é apenas de leitura para authenticated e não pode ser alterada pela aplicação'
 );
 
 SELECT * FROM finish();
