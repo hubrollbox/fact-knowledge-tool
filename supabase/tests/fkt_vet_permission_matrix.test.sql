@@ -51,9 +51,8 @@ BEGIN
       _expression := lower(coalesce(_policy.qual, '') || ' ' || coalesce(_policy.with_check, ''));
 
       IF _command = 'SELECT' THEN
-        IF position('workspace_members' in _expression) = 0
-           OR position('workspaces' in _expression) = 0 THEN
-          RAISE EXCEPTION 'SELECT policy on public.% must recognise members and workspace owners', _table;
+        IF position('workspace_can_read' in _expression) = 0 THEN
+          RAISE EXCEPTION 'SELECT policy on public.% must delegate reads to the central Core resolver', _table;
         END IF;
       ELSE
         IF position('workspace_can_write' in _expression) = 0 THEN
