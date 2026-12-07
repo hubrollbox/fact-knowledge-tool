@@ -208,6 +208,11 @@ SELECT set_config(
   'f5761000-0000-4000-8000-000000000004',
   true
 );
+SELECT set_config(
+  'request.jwt.claims',
+  '{"sub":"f5761000-0000-4000-8000-000000000004","app_metadata":{"fkt_demo":true,"fkt_demo_workspace_id":"f5761000-0000-4000-8000-000000000010"}}',
+  true
+);
 
 SELECT is(
   (WITH changed AS (
