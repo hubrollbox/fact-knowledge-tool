@@ -881,4 +881,138 @@ REVOKE ALL ON FUNCTION private.inspect_has_active_establishment_role(uuid, uuid,
 GRANT EXECUTE ON FUNCTION private.inspect_has_active_establishment_role(uuid, uuid, text[])
   TO authenticated;
 
+
+-- Legacy Works entry points must delegate to the same Core role resolver.
+CREATE OR REPLACE FUNCTION public.obras_can_read(_ws uuid)
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT private.workspace_can_read(_ws);
+$function$;
+
+CREATE OR REPLACE FUNCTION public.obras_can_write(_ws uuid)
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT private.workspace_can_write(_ws);
+$function$;
+
+REVOKE ALL ON FUNCTION public.obras_can_read(uuid), public.obras_can_write(uuid)
+  FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.obras_can_read(uuid), public.obras_can_write(uuid)
+  TO authenticated;
+
+-- Vet policies are rebuilt through the canonical Core helpers, not raw membership rows.
+DO $
+DECLARE
+  item record;
+  policy_prefix text;
+BEGIN
+  FOR item IN
+    SELECT * FROM (VALUES
+      ('canil_animais', 'canil_animais'),
+      ('canil_ninhadas', 'canil_ninhadas'),
+      ('canil_cachorros', 'canil_cachorros'),
+      ('canil_registos_clinicos', 'canil_clinico'),
+      ('canil_reservas', 'canil_reservas')
+    ) AS tables_to_secure(table_name, prefix)
+  LOOP
+    policy_prefix := item.prefix;
+    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', item.table_name);
+
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', policy_prefix || '_select', item.table_name);
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', policy_prefix || '_insert', item.table_name);
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', policy_prefix || '_update', item.table_name);
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', policy_prefix || '_delete', item.table_name);
+
+    EXECUTE format(
+      'CREATE POLICY %I ON public.%I FOR SELECT TO authenticated USING (private.workspace_can_read(workspace_id))',
+      policy_prefix || '_select', item.table_name
+    );
+    EXECUTE format(
+      'CREATE POLICY %I ON public.%I FOR INSERT TO authenticated WITH CHECK (private.workspace_can_write(workspace_id))',
+      policy_prefix || '_insert', item.table_name
+    );
+    EXECUTE format(
+      'CREATE POLICY %I ON public.%I FOR UPDATE TO authenticated USING (private.workspace_can_write(workspace_id)) WITH CHECK (private.workspace_can_write(workspace_id))',
+      policy_prefix || '_update', item.table_name
+    );
+    EXECUTE format(
+      'CREATE POLICY %I ON public.%I FOR DELETE TO authenticated USING (private.workspace_can_write(workspace_id))',
+      policy_prefix || '_delete', item.table_name
+    );
+  END LOOP;
+END;
+$;
+
+-- Alert visibility follows valid Core membership. Viewer may update their own
+-- notification state, but cannot delete workspace alerts.
+DROP POLICY IF EXISTS alertas_select_recipient ON public.alertas;
+CREATE POLICY alertas_select_recipient
+ON public.alertas FOR SELECT TO authenticated
+USING (
+  (user_id IS NULL OR user_id = (SELECT auth.uid()))
+  AND private.workspace_can_read(workspace_id)
+);
+
+DROP POLICY IF EXISTS alertas_update ON public.alertas;
+CREATE POLICY alertas_update
+ON public.alertas FOR UPDATE TO authenticated
+USING (
+  (user_id IS NULL OR user_id = (SELECT auth.uid()))
+  AND private.workspace_can_read(workspace_id)
+)
+WITH CHECK (
+  (user_id IS NULL OR user_id = (SELECT auth.uid()))
+  AND private.workspace_can_read(workspace_id)
+);
+
+DROP POLICY IF EXISTS alertas_delete ON public.alertas;
+CREATE POLICY alertas_delete
+ON public.alertas FOR DELETE TO authenticated
+USING (
+  (user_id IS NULL OR user_id = (SELECT auth.uid()))
+  AND private.workspace_can_write(workspace_id)
+);
+
+-- Inspect corrective-action assignees need an active operational role and a
+-- writable Core role. A historical membership alone is not sufficient.
+CREATE OR REPLACE FUNCTION private.inspect_is_active_establishment_member(
+  _organisation_id uuid,
+  _establishment_id uuid,
+  _user_id uuid
+)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT _user_id IS NOT NULL AND EXISTS (
+    SELECT 1
+    FROM public.inspect_establishment_memberships m
+    JOIN public.inspect_organisations io
+      ON io.id = m.inspect_organisation_id
+    JOIN public.inspect_establishments e
+      ON e.id = m.establishment_id
+     AND e.inspect_organisation_id = m.inspect_organisation_id
+    JOIN public.workspaces w
+      ON w.id = io.workspace_id
+    WHERE io.status = 'active'
+      AND e.status = 'active'
+      AND m.inspect_organisation_id = _organisation_id
+      AND m.establishment_id = _establishment_id
+      AND m.user_id = _user_id
+      AND m.role IN ('manager', 'haccp_responsible', 'staff')
+      AND m.valid_from <= clock_timestamp()
+      AND (m.valid_until IS NULL OR m.valid_until > clock_timestamp())
+      AND private.workspace_role_for_user(w.id, _user_id) IN ('owner', 'editor')
+  );
+$function$;
+
+REVOKE ALL ON FUNCTION private.inspect_is_active_establishment_member(uuid, uuid, uuid)
+  FROM PUBLIC, anon, authenticated;
+
 COMMIT;
