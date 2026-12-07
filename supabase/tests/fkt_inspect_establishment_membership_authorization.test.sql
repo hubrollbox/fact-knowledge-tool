@@ -8,7 +8,7 @@ BEGIN;
 INSERT INTO auth.users (id, aud, role, email, created_at, updated_at)
 VALUES
   ('a1000000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'inspect-owner@example.test', now(), now()),
-  ('a1000000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'inspect-admin@example.test', now(), now()),
+  ('a1000000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'inspect-editor@example.test', now(), now()),
   ('a1000000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'inspect-manager@example.test', now(), now()),
   ('a1000000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'inspect-staff@example.test', now(), now()),
   ('a1000000-0000-4000-8000-000000000005', 'authenticated', 'authenticated', 'inspect-outsider@example.test', now(), now()),
