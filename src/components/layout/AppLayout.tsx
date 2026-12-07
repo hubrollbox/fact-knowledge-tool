@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LogOut, Menu, X, Layers, Scale, Sun, Moon, UserCircle,
-  Dog, Calendar, BarChart3, HardHat, LifeBuoy, ListChecks, ClipboardCheck,
+  Dog, Calendar, BarChart3, HardHat, LifeBuoy, ListChecks, ClipboardCheck, Users,
   MoreHorizontal, Home, FolderOpen, BookOpen, Settings, ClipboardList, ShieldCheck
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -98,6 +98,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         { label: 'Módulos', href: '/modulos', icon: Layers },
         { label: 'Analytics', href: '/analytics', icon: BarChart3 },
         { label: 'Administração FKT', href: '/admin', icon: Settings },
+        { label: 'Dados de demonstração', href: '/gestao/utilizadores-demo', icon: Users },
       ]
      : isWorkspaceOwner
       ? [{ label: 'Gestão', href: '/gestao', icon: Settings }]
