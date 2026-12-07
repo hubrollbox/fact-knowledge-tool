@@ -166,6 +166,10 @@ LANGUAGE plpgsql VOLATILE SECURITY DEFINER
 SET search_path = ''
 AS $function$
 BEGIN
+  IF private.workspace_role_for_current_user(_ws) IS NULL THEN
+    RETURN false;
+  END IF;
+
   IF private.workspace_can_manage_members(_ws) THEN
     RETURN true;
   END IF;
