@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { createRemoteJWKSet, jwtVerify } from "https://deno.land/x/jose@v5.9.6/index.ts";
+import { resolveOAuthReturnOrigin } from "../_shared/oauth-return-origin.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -14,8 +15,10 @@ const PROVIDER_TOKEN_URLS: Record<string, string> = {
 const GOOGLE_JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
 const MICROSOFT_JWKS = createRemoteJWKSet(new URL("https://login.microsoftonline.com/common/discovery/v2.0/keys"));
 
+let returnOrigin: string | null = null;
+
 const redirectError = (reason: string) =>
-  Response.redirect(`${APP_URL}/gestao/perfil?oauth=error&message=${encodeURIComponent(reason)}`, 302);
+  Response.redirect(`${returnOrigin || APP_URL}/gestao/perfil?oauth=error&message=${encodeURIComponent(reason)}`, 302);
 
 const decodeUnverifiedPayload = (token: string): Record<string, unknown> | null => {
   try {
@@ -36,8 +39,7 @@ Deno.serve(async (req) => {
     const code = url.searchParams.get("code");
     const stateParam = url.searchParams.get("state");
 
-    if (url.searchParams.has("error")) return redirectError("provider_authorization_denied");
-    if (!code || !stateParam) return redirectError("missing_params");
+    if (!stateParam) return redirectError(url.searchParams.has("error") ? "provider_authorization_denied" : "missing_params");
 
     let state: { nonce?: string };
     try {
@@ -58,7 +60,7 @@ Deno.serve(async (req) => {
       .delete()
       .eq("nonce", state.nonce)
       .gt("expires_at", new Date().toISOString())
-      .select("id, user_id, service, provider, service_email")
+      .select("id, user_id, service, provider, service_email, return_origin")
       .maybeSingle();
 
     if (nonceError || !nonceRecord) {
@@ -66,7 +68,11 @@ Deno.serve(async (req) => {
       return redirectError("invalid_or_expired_state");
     }
 
+    returnOrigin = resolveOAuthReturnOrigin(nonceRecord.return_origin);
     const { user_id: userId, service, provider, service_email: serviceEmail } = nonceRecord;
+
+    if (url.searchParams.has("error")) return redirectError("provider_authorization_denied");
+    if (!code) return redirectError("missing_params");
     if (!PROVIDER_TOKEN_URLS[provider]) return redirectError("unsupported_provider");
 
     const { data: creds, error: credsError } = await supabase
