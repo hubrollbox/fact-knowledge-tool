@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { useFktGlobalAdmin } from '@/hooks/useFktGlobalAdmin';
 import { ModuloSlug } from '@/types/modulos';
 import { modulos } from '@/data/modulos';
 import { toast } from '@/hooks/use-toast';
@@ -10,15 +11,16 @@ export function useModuloActivo() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const selectedWorkspaceId = useSelectedWorkspaceId(user?.id);
+  const { isGlobalAdmin, isLoading: globalAdminLoading, isError: globalAdminError } = useFktGlobalAdmin();
 
   const { data: workspaceContext, isLoading: workspaceLoading } = useQuery({
-    queryKey: ['workspace-context', user?.id, selectedWorkspaceId],
+    queryKey: ['workspace-context', user?.id, selectedWorkspaceId, isGlobalAdmin],
     queryFn: async () => {
-      if (!user) return { workspace: null, choices: [] };
+      if (!user || isGlobalAdmin || globalAdminError) return { workspace: null, choices: [] };
 
       const [{ data: owned, error: ownerError }, { data: memberships, error: membershipError }] = await Promise.all([
         supabase.from('workspaces').select('*').eq('user_id', user.id),
-        supabase.from('workspace_members').select('workspace_id').eq('user_id', user.id),
+        supabase.from('workspace_members').select('workspace_id').eq('user_id', user.id).in('role', ['editor', 'viewer']),
       ]);
       if (ownerError) throw ownerError;
       if (membershipError) throw membershipError;
@@ -36,7 +38,7 @@ export function useModuloActivo() {
       const activeId = resolveWorkspaceId(choices, selectedWorkspaceId, user.id);
       return { workspace: choices.find((item) => item.id === activeId) ?? null, choices };
     },
-    enabled: !!user,
+    enabled: !!user && !globalAdminLoading && !globalAdminError,
   });
   const workspace = workspaceContext?.workspace ?? null;
   const workspaceChoices = workspaceContext?.choices ?? [];
