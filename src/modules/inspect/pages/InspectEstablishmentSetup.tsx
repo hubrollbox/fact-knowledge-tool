@@ -29,7 +29,7 @@ function EstablishmentSetup() {
   const navigate = useNavigate();
   const { workspace, moduloSlug, isLoading: workspaceLoading } = useModuloActivo();
   const { user } = useAuth();
-  const { isOwner, isLoading: roleLoading } = useWorkspaceRole();
+  const { role: coreRole, isOwner, isLoading: roleLoading } = useWorkspaceRole();
   const queryClient = useQueryClient();
 
   const [memberUserId, setMemberUserId] = useState('');
@@ -101,7 +101,7 @@ function EstablishmentSetup() {
 
   const memberships = membershipsQuery.data ?? [];
   const activeMemberships = memberships.filter(item => !item.valid_until);
-  const isManager = activeMemberships.some(item => item.user_id === user?.id && item.role === 'manager');
+  const isManager = (coreRole === 'owner' || coreRole === 'editor') && activeMemberships.some(item => item.user_id === user?.id && item.role === 'manager');
   const hasManager = activeMemberships.some(item => item.role === 'manager');
   const canGrantManager = isOwner && !hasManager;
   const canManageTeam = isManager || isOwner;
