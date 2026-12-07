@@ -4,6 +4,13 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
 SELECT plan(1);
+SELECT diag(
+  'public.canil_animais policies: ' || coalesce((
+    SELECT string_agg(policyname || ' [' || cmd || '] ' || coalesce(qual,'') || ' ' || coalesce(with_check,''), E'\\n')
+    FROM pg_policies
+    WHERE schemaname='public' AND tablename='canil_animais'
+  ), 'none')
+);
 
 SELECT extensions.lives_ok($test$ DO $$
 DECLARE
