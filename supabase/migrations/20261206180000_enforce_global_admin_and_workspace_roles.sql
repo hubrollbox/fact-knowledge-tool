@@ -11,7 +11,7 @@ BEGIN;
 -- Enforce the FKT Core identity model at the database boundary.
 -- Owner remains an internal workspace_members row because existing composite
 -- foreign keys and module workflows depend on it. Owners cannot assign that role.
--- Legacy admin rows are retained temporarily but cease to grant write privileges.
+-- Legacy admin and forged Owner rows are retained but grant no Core access.
 
 -- The platform has exactly one Global Administrator. A constant-expression
 -- unique index enforces a maximum of one row while retaining the existing row.
@@ -55,12 +55,11 @@ EXECUTE FUNCTION private.protect_fkt_global_admin_singleton();
 -- singleton user_id to a verified auth.users.id; re-enable the trigger; COMMIT.
 -- Keep the unique index enabled throughout so a second Global Admin cannot exist.
 
--- Global Administrator memberships are removed only after the dependency checks
--- below prove there are no active operational assignments. If any dependency is
--- found, the migration aborts and requires explicit manual reconciliation.
+-- Existing Global Administrator memberships are preserved. The dependency checks
+-- below ensure there are no active operational assignments to reconcile manually.
 
--- Core role resolution: workspace owner is derived from workspaces.user_id;
--- legacy admin membership is treated as read-only until its owner reconciles it.
+-- Core role resolution: Owner derives only from workspaces.user_id; legacy admin,
+-- forged Owner and Global Administrator memberships resolve to no Core role.
 CREATE OR REPLACE FUNCTION private.workspace_role_for_user(_ws uuid, _uid uuid)
 RETURNS text
 LANGUAGE sql STABLE SECURITY DEFINER
