@@ -74,7 +74,7 @@ BEGIN
     END LOOP;
   END LOOP;
 END;
-$$ $test$, 'all five FKT Vet tables enforce the documented owner/admin/editor/viewer policy matrix');
+$$ $test$, 'all five FKT Vet tables enforce the documented owner/editor/viewer policy matrix');
 
 SELECT * FROM finish();
 ROLLBACK;
