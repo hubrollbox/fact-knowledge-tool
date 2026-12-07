@@ -324,6 +324,16 @@ A consulta das expressões `USING` e `WITH CHECK` permite precisar a secção 12
 - **Core:** `workspaces_select_authorized` usa `private.workspace_can_read(id)`; `workspace_members_select_authorized` permite ao membro ler a própria linha ou ao actor que pode gerir membros; `workspace_modules_select_member` usa `private.workspace_can_read(workspace_id)`. Estes caminhos são relevantes para bloquear contas pendentes sem retirar a possibilidade de consultar o pedido de aprovação, que ainda não tem estrutura própria.
 - **Suporte:** `fkt_support_tickets_create_own` permite criar ticket com `created_by = auth.uid()` e estado inicial aberto; leitura limita-se ao criador ou Administrador Global. Mensagens e anexos verificam a titularidade do ticket. `fkt_support_faq_public_read` permite leitura de FAQs publicadas sem exigir conta. São excepções funcionais a preservar, mas ainda carecem de testes autenticados para conta pendente.
 
+### 13.1.1. Actualização de autorização Core — 07-12-2026
+
+Nova consulta read-only ao catálogo da BD oficial confirmou que o estado observado em 04-12 ainda não tinha sido corrigido em produção:
+
+- 26 policies de escrita em Alertas, Vet e Dev continuavam a consultar directamente memberships Core com papel `admin`.
+- Duas policies Inspect ainda continham referências ao papel Core `admin`; as funções de leitura histórica/gestão de memberships também precisavam de validar a membership Core efectiva.
+- Três validadores/triggers Works e a RPC de anexos de acções ainda aceitavam `admin` como papel de responsável/actor.
+
+A PR #585 acrescenta migrações forward-only para substituir esses caminhos pelo resolvedor Core Owner/Editor e para retirar `admin` das verificações Works/Inspect. **Estas migrações ainda não foram aplicadas à BD oficial**; até à aprovação e aplicação, as constatações acima continuam a descrever o risco remoto.
+
 ### 13.2. Contagem confirmada de funções SECURITY DEFINER executáveis
 
 O catálogo confirma 114 funções (91 em `private`, 23 em `public`) executáveis por `authenticated`. A distribuição por prefixo é indicativa e sobrepõe-se a outras classificações:
