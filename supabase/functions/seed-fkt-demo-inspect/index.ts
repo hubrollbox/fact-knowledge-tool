@@ -304,7 +304,7 @@ Deno.serve(async (req: Request) => {
     }
     counts.clientEstablishments = count(seed.clientEstablishments.length, added);
 
-    // 3. Core owner bootstraps the Admin as Inspect manager, then that manager
+    // 3. Core Owner bootstraps the Core Editor as Inspect manager, then that manager
     // grants the remaining roles. Membership triggers set actor IDs from auth.uid().
     const managerRow = seed.managerBootstrap[0];
     const managerResult = await insertNatural(ownerActor, "inspect_establishment_memberships", {
