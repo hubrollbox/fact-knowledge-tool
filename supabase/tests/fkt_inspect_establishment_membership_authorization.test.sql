@@ -11,7 +11,7 @@ VALUES
   ('a1000000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'inspect-editor@example.test', now(), now()),
   ('a1000000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'inspect-manager@example.test', now(), now()),
   ('a1000000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'inspect-staff@example.test', now(), now()),
-  ('a1000000-0000-4000-8000-000000000005', 'authenticated', 'authenticated', 'inspect-outsider@example.test', now(), now()),
+  ('a1000000-0000-4000-8000-000000000005', 'authenticated', 'authenticated', 'inspect-replacement-manager@example.test', now(), now()),
   ('a1000000-0000-4000-8000-000000000006', 'authenticated', 'authenticated', 'inspect-lifecycle-staff@example.test', now(), now());
 
 INSERT INTO public.workspaces (id, user_id, modulo, name)
