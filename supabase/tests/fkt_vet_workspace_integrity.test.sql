@@ -10,7 +10,7 @@ SET search_path TO extensions, public;
 BEGIN;
 SELECT plan(1);
 
-SELECT extensions.lives_ok($test$ DO $$
+SELECT extensions.lives_ok($test$ DO $vet$
 DECLARE
   _table text;
   _constraint text;
@@ -79,10 +79,11 @@ BEGIN
       AND tablename = 'canil_cachorros'
       AND policyname = 'canil_cachorros_insert'
       AND with_check IS NOT NULL
-      AND with_check LIKE '%editor%'
-      AND with_check LIKE '%admin%'
+      AND with_check LIKE '%private.workspace_can_write%'
+      AND with_check NOT LIKE '%admin%'
+      AND with_check NOT LIKE '%viewer%'
   ) THEN
-    RAISE EXCEPTION 'Puppy INSERT policy must restrict writes to owner/admin/editor';
+    RAISE EXCEPTION 'Puppy INSERT policy must use the canonical Owner/Editor write helper';
   END IF;
 
   IF NOT EXISTS (
@@ -94,7 +95,7 @@ BEGIN
       AND with_check LIKE '%editor%'
       AND with_check LIKE '%admin%'
   ) THEN
-    RAISE EXCEPTION 'Puppy UPDATE policy must restrict writes and prevent workspace moves';
+    RAISE EXCEPTION 'Puppy UPDATE policy must use the canonical Owner/Editor write helper and prevent workspace moves';
   END IF;
 
   -- Anonymous role must not retain any direct table privilege on Canil tables.
@@ -184,7 +185,7 @@ BEGIN
       _policy.policyname, _policy.tablename;
   END LOOP;
 END;
-$$ $test$, 'FKT Vet schema, policies and grants satisfy security invariants');
+$vet$ $test$, 'FKT Vet schema, policies and grants satisfy security invariants');
 
 SELECT * FROM finish();
 ROLLBACK;
