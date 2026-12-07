@@ -180,8 +180,8 @@ SELECT throws_ok(
  '42501',NULL,'Viewer não cria templates'
 );
 SELECT is(
- (SELECT count(*)::integer FROM public.inspect_audit_templates),2,
- 'Viewer tem leitura do catálogo'
+ (SELECT count(*)::integer FROM public.inspect_audit_templates),1,
+ 'Viewer vê apenas o catálogo do seu workspace'
 );
 SELECT throws_ok(
  $q$INSERT INTO public.inspect_audit_template_versions(template_id)
