@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(28);
+SELECT plan(29);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.fkt_global_admin_audit'::regclass),
@@ -177,6 +177,15 @@ SELECT ok(
     AND pg_get_functiondef('private.workspace_role_for_current_user(uuid)'::regprocedure)
       LIKE '%WHEN wm.role IN (''editor'', ''viewer'') THEN wm.role%',
   'O Global Admin e o papel legado admin não recebem qualquer papel Core'
+);
+
+SELECT ok(
+  NOT (SELECT prosecdef FROM pg_proc WHERE oid='public.workspace_role_for_user(uuid,uuid)'::regprocedure)
+  AND pg_get_functiondef('public.workspace_role_for_user(uuid,uuid)'::regprocedure)
+    LIKE '%SELECT private.workspace_role_for_current_user(_ws)%'
+  AND NOT (SELECT prosecdef FROM pg_proc WHERE oid='public.workspace_can_write(uuid,uuid)'::regprocedure)
+  AND NOT has_function_privilege('authenticated','private.workspace_role_for_user(uuid,uuid)','EXECUTE'),
+  'Os wrappers públicos mantêm semântica invoker e a consulta explícita de terceiros fica privada'
 );
 
 SELECT ok(
