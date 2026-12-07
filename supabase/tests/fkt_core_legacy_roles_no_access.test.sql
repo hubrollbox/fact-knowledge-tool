@@ -63,7 +63,6 @@ SELECT lives_ok(
 );
 ROLLBACK TO SAVEPOINT dba_legacy_membership_recovery;
 
-SET SESSION AUTHORIZATION authenticator;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.role','authenticated',true);
 
