@@ -34,7 +34,7 @@ VALUES
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000003','editor'),
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000004','viewer');
 
-SELECT plan(180);
+SELECT plan(181);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audits'::regclass),
@@ -1455,6 +1455,10 @@ SELECT is(
 SELECT throws_ok(
  $q$SELECT * FROM public.inspect_get_audit_submission_metadata(current_setting('test.audit_a')::uuid)$q$,
  '42501','Sem permissão para consultar os metadados desta submissão','Editor sem atribuição não consulta metadados reservados à gestão'
+);
+SELECT throws_ok(
+ $q$SELECT public.inspect_get_audit_submission_report_payload(current_setting('test.audit_original_submission')::uuid)$q$,
+ '42501',NULL,'Auditor com atribuição revogada não consegue voltar a obter o payload do relatório'
 );
 RESET ROLE;
 
