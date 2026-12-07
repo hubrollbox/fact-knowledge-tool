@@ -112,7 +112,7 @@ Deno.serve(async (req) => {
       });
 
       const tokenData = await tokenRes.json();
-      if (!tokenRes.ok) {
+      if (!tokenRes.ok || typeof tokenData.access_token !== "string" || !tokenData.access_token) {
         console.error("oauth_token_refresh_failed", { provider, status: tokenRes.status });
         return new Response(JSON.stringify({ error: "Token refresh failed" }), {
           status: 401,
@@ -123,12 +123,37 @@ Deno.serve(async (req) => {
       accessToken = tokenData.access_token;
       const expiresAt = tokenData.expires_in ? new Date(Date.now() + tokenData.expires_in * 1000).toISOString() : null;
 
-      // Update stored tokens
-      await supabaseAdmin.from("oauth_tokens").update({
+      // Some providers rotate refresh tokens. Persist a replacement when
+      // returned, while retaining the current token when the response omits it.
+      const tokenUpdate: {
+        access_token: string;
+        expires_at: string | null;
+        updated_at: string;
+        refresh_token?: string;
+      } = {
         access_token: accessToken,
         expires_at: expiresAt,
         updated_at: new Date().toISOString(),
-      }).eq("user_id", userId).eq("provider", service);
+      };
+      if (typeof tokenData.refresh_token === "string" && tokenData.refresh_token.length > 0) {
+        tokenUpdate.refresh_token = tokenData.refresh_token;
+      }
+
+      const { error: tokenUpdateError } = await supabaseAdmin
+        .from("oauth_tokens")
+        .update(tokenUpdate)
+        .eq("user_id", userId)
+        .eq("provider", service);
+      if (tokenUpdateError) {
+        console.error("oauth_token_refresh_persist_failed", {
+          provider,
+          code: typeof tokenUpdateError.code === "string" ? tokenUpdateError.code : "unknown",
+        });
+        return new Response(JSON.stringify({ error: "Token refresh persistence failed" }), {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
 
     // Perform action
