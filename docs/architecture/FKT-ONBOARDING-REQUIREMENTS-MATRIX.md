@@ -337,7 +337,7 @@ A classificação por prefixo não é uma avaliação de segurança nem uma list
 
 ### 13.3. Exemplos de contratos privilegiados confirmados
 
-- Administração global: `fkt_global_admin_add`, `fkt_global_admin_remove`, `fkt_global_admin_list`, `fkt_global_admin_audit_list`, `fkt_global_admin_overview` e `fkt_global_admin_activate_perito` verificam `private.is_fkt_global_admin()` no corpo consultado. A função de overview devolve informação global de contas e workspaces, pelo que o seu uso deve permanecer restrito ao Administrador Global e auditado.
+- Administração global: as RPCs de consulta (`fkt_global_admin_list`, `fkt_global_admin_audit_list`, `fkt_global_admin_overview`) e as RPCs de activação que permanecem verificam `private.is_fkt_global_admin()`. As RPCs normais `fkt_global_admin_add/remove` foram removidas; a lista é de consulta e a recuperação do único Administrador Global exige procedimento controlado fora da UI. A função de overview devolve informação global de contas e workspaces e permanece restrita ao Administrador Global.
 - Inspect: `inspect_approve_publish_haccp_version` verifica papel activo no estabelecimento e separa preparador/submissor de aprovador. `inspect_register_audit_evidence` valida a permissão de anexação e a correspondência do caminho Storage ao actor, organização, estabelecimento e auditoria. `inspect_submit_monitoring_record` e `inspect_submit_cleaning_record` verificam atribuição e papel activo. Estes controlos de domínio têm de ser preservados, acrescentando a condição global de aprovação sem os substituir.
 - Perito: existem RPCs privilegiadas de criação/edição de processos, propriedades, vistorias, observações, medições, relatórios e evidências. A revisão deve confirmar em cada corpo a validação do actor, workspace e papel de escrita, bem como módulo activo. A mera existência de policies de leitura `perito_*_workspace_select` não protege, por si só, estas RPCs de escrita.
 - Works: as RPCs de orçamento, execução, medição e decisão são privilegiadas e devem continuar a validar workspace, papel e estado do registo. `works_remove_photo` delega para uma função privada, pelo que a validação efectiva deve ser verificada no destino.
@@ -455,7 +455,7 @@ Fluxo observado no código:
 Fluxo observado:
 1. valida Bearer token através de `auth.getUser(token)`;
 2. obtém a acção através da service role;
-3. verifica, também com service role, se o actor é proprietário do workspace ou membro com papel `owner`, `admin` ou `editor`;
+3. verifica, também com service role, se o actor é o Owner real do workspace ou membro com papel `editor`;
 4. carrega o ficheiro no bucket privado;
 5. chama `public.create_obras_acao_anexo` com `_actor_id` obtido do token;
 6. a RPC volta a validar owner/membro e papel, caminho Storage, metadados e relação da acção/obra antes de inserir documento, versão e anexo.
