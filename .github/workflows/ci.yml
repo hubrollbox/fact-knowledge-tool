@@ -33,6 +33,8 @@ jobs:
         run: npm run build
       - name: Typecheck application and tooling
         run: npm run typecheck
+      - name: Lint
+        run: npm run lint
       - name: Tests
         env:
           VITE_SUPABASE_URL: https://fkt-ci.supabase.co
