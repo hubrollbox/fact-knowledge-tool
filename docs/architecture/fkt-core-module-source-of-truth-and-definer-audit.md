@@ -99,7 +99,7 @@ Foram lidas as definições efectivas no catálogo PostgreSQL para sete RPCs pú
 - `inspect_correct_monitoring_record(...)`: valida actor, motivo, papel e parâmetros; recalcula o resultado a partir do snapshot do parâmetro; cria evento de correcção com actor e valores anterior/novo.
 - `inspect_register_record_evidence(...)`: valida actor, tipo e id de registo, permissão através de helper, MIME allowlist, limite de 10 MiB, caminho com actor/organização/estabelecimento/tipo/registo e existência do objecto no bucket privado com metadados coincidentes.
 - `transition_juridico_conclusao(...)`: exige actor, bloqueia a conclusão, valida `workspace_can_write`, verifica transições permitidas e acrescenta evento com actor e estados.
-- `works_remove_photo(...)`: delega num helper privado que exige sessão, motivo, bloqueia fotografia, valida papel owner/admin e faz remoção lógica com actor e timestamp.
+- `works_remove_photo(...)`: delega num helper privado que exige sessão, motivo, bloqueia fotografia, valida exclusivamente o Owner real e faz remoção lógica com actor e timestamp.
 
 ### Limites que ainda impedem aprovação
 
