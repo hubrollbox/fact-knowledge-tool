@@ -561,10 +561,10 @@ END $$;
 
 -- Promotion/demotion of Global Administrators is deliberately not exposed
 -- through authenticated RPCs. The sole account is provisioned out-of-band.
-REVOKE ALL ON FUNCTION public.fkt_global_admin_add(text, text) FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION public.fkt_global_admin_remove(text, text) FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION private.fkt_global_admin_add(text, text) FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION private.fkt_global_admin_remove(text, text) FROM PUBLIC, anon, authenticated;
+DROP FUNCTION IF EXISTS public.fkt_global_admin_add(text, text);
+DROP FUNCTION IF EXISTS public.fkt_global_admin_remove(text, text);
+DROP FUNCTION IF EXISTS private.fkt_global_admin_add(text, text);
+DROP FUNCTION IF EXISTS private.fkt_global_admin_remove(text, text);
 
 
 -- Server-side Works assignment checks must use the canonical Core resolver.
