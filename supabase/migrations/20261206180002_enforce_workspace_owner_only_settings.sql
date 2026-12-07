@@ -16,7 +16,7 @@ AS $function$
   SELECT COALESCE(
     private.workspace_is_owner(_workspace_id)
     AND (
-      _module_slug IN ('obras', 'core')
+      _module_slug = 'core'
       OR (
         _module_slug IN ('juridico', 'canil', 'dev', 'inspect')
         AND COALESCE(auth.jwt() -> 'app_metadata' ->> 'fkt_demo', 'false') = 'true'
