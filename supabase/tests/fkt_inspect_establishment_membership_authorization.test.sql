@@ -25,7 +25,7 @@ VALUES
   ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000003', 'editor'),
   ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000004', 'editor'),
   ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000005', 'editor'),
-  ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000006', 'viewer');
+  ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000006', 'editor');
 
 SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000001', true);
 
@@ -426,7 +426,7 @@ SELECT lives_ok(
       (inspect_organisation_id,establishment_id,user_id,role)
     VALUES(current_setting('test.inspect_org_id')::uuid,
            current_setting('test.inspect_establishment_id')::uuid,
-           'a1000000-0000-4000-8000-000000000006','editor') $q$,
+           'a1000000-0000-4000-8000-000000000006','viewer') $q$,
  'Active manager can assign a dedicated read-only Inspect viewer');
 RESET ROLE;
 
