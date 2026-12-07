@@ -774,4 +774,44 @@ GRANT EXECUTE ON FUNCTION public.create_obras_acao_anexo(uuid, uuid, uuid, text,
   TO service_role;
 GRANT USAGE ON SCHEMA private TO service_role;
 
+
+-- Inspect functional roles never replace Core membership or Core write rights.
+CREATE OR REPLACE FUNCTION private.inspect_has_active_establishment_role(
+  _organisation_id uuid,
+  _establishment_id uuid,
+  _roles text[]
+)
+RETURNS boolean
+LANGUAGE sql
+VOLATILE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT (SELECT auth.uid()) IS NOT NULL
+    AND EXISTS (
+      SELECT 1
+      FROM public.inspect_establishment_memberships m
+      JOIN public.inspect_organisations io
+        ON io.id = m.inspect_organisation_id
+      JOIN public.workspaces w
+        ON w.id = io.workspace_id
+      WHERE m.inspect_organisation_id = _organisation_id
+        AND m.establishment_id = _establishment_id
+        AND m.user_id = (SELECT auth.uid())
+        AND private.workspace_role_for_current_user(w.id) IS NOT NULL
+        AND (
+          m.role = 'viewer'
+          OR private.workspace_role_for_current_user(w.id) IN ('owner', 'editor')
+        )
+        AND m.role = ANY (_roles)
+        AND m.valid_from <= clock_timestamp()
+        AND (m.valid_until IS NULL OR m.valid_until > clock_timestamp())
+    );
+$function$;
+
+REVOKE ALL ON FUNCTION private.inspect_has_active_establishment_role(uuid, uuid, text[])
+  FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.inspect_has_active_establishment_role(uuid, uuid, text[])
+  TO authenticated;
+
 COMMIT;
