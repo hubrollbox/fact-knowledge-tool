@@ -94,10 +94,13 @@ SELECT like(
   'A validação consulta email_confirmed_at directamente em auth.users'
 );
 
-INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
+INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at,email_confirmed_at)
 VALUES
  ('a5760000-0000-4000-8000-000000000001','authenticated','authenticated','global-singleton-one@example.test','{}'::jsonb,now(),now()),
- ('a5760000-0000-4000-8000-000000000002','authenticated','authenticated','global-singleton-two@example.test','{}'::jsonb,now(),now());
+ ('a5760000-0000-4000-8000-000000000002','authenticated','authenticated','global-singleton-two@example.test','{}'::jsUPDATE auth.users SET email_confirmed_at = now() WHERE id = 'a5760000-0000-4000-8000-000000000001';
+
+onb,now(),now(),now()),
+ ('a5760000-0000-4000-8000-000000000003','authenticated','authenticated','global-unverified@example.test','{}'::jsonb,now(),now(),NULL);
 
 INSERT INTO public.fkt_global_admins(user_id,created_by,note)
 VALUES ('a5760000-0000-4000-8000-000000000001','a5760000-0000-4000-8000-000000000001','singleton behaviour test');
