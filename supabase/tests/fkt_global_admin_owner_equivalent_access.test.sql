@@ -3,6 +3,11 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
 SELECT plan(11);
+SELECT diag('workspace_can_read=' || pg_get_functiondef('private.workspace_can_read(uuid)'::regprocedure));
+SELECT diag('workspace_can_write=' || pg_get_functiondef('private.workspace_can_write(uuid)'::regprocedure));
+SELECT diag('can_manage_workspace_module=' || pg_get_functiondef('private.can_manage_workspace_module(uuid,text)'::regprocedure));
+SELECT diag('workspaces_update_policy=' || (SELECT COALESCE(qual,'') || ' / ' || COALESCE(with_check,'') FROM pg_policies WHERE schemaname='public' AND tablename='workspaces' AND policyname='workspaces_update_owner'));
+SELECT diag('workspace_modules_policy_count=' || (SELECT count(*)::text FROM pg_policies WHERE schemaname='public' AND tablename='workspace_modules' AND policyname IN ('workspace_modules_insert_owner','workspace_modules_update_owner','workspace_modules_delete_owner')));
 
 SELECT ok(
   to_regprocedure('private.workspace_has_owner_access(uuid)') IS NOT NULL,
