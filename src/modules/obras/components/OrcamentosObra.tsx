@@ -79,6 +79,15 @@ type BudgetLine = {
   custos: InternalCost[];
 };
 
+const normalizePriceMode = (value: string): 'sem_iva' | 'com_iva' => value === 'com_iva' ? 'com_iva' : 'sem_iva';
+const normalizeLineType = (value: string): BudgetLine['tipo'] => value === 'verba_global' ? 'verba_global' : 'quantidade';
+const normalizeDiscountType = (value: string | null): BudgetLine['descontoTipo'] =>
+  value === 'percentagem' || value === 'valor' ? value : 'nenhum';
+const normalizeLinePriceMode = (value: string | null): BudgetLine['modo'] =>
+  value === 'sem_iva' || value === 'com_iva' ? value : 'predefinido';
+const normalizeCostCategory = (value: string): InternalCost['categoria'] =>
+  value === 'materiais' || value === 'mao_de_obra' || value === 'equipamentos' ? value : 'outros';
+
 const novaLinha = (): BudgetLine => ({
   key: crypto.randomUUID(),
   descricao: '',
@@ -113,7 +122,7 @@ function buildBudgetLinesPayload(linhas: BudgetLine[]) {
       desconto_valor: line.descontoTipo === 'nenhum' ? null : line.descontoValor,
       taxa_iva_id: line.taxaId === 'predefinida' ? null : line.taxaId,
       modo_preco: line.modo === 'predefinido' ? null : line.modo,
-      custos: line.custos.map((cost) => ({ categoria: cost.categoria, descricao: cost.descricao.trim(), quantidade: cost.quantidade || null, unidade: cost.unidade.trim() || null, custo_unitario: cost.custoUnitario })) };
+      custos: line.custos.map((cost) => ({ categoria: normalizeCostCategory(cost.categoria), descricao: cost.descricao.trim(), quantidade: cost.quantidade || null, unidade: cost.unidade.trim() || null, custo_unitario: cost.custoUnitario })) };
   });
 }
 function money(value: number | string | null | undefined) {
@@ -215,11 +224,13 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       const ids = (budgets ?? []).map((item: BudgetSummary) => item.id);
       if (!ids.length) return [];
       let versioningAvailable = true;
-      let { data: versions, error: versionsError } = await db.from('obras_orcamento_versoes')
+      const { data: initialVersions, error: versionsErrorInitial } = await db.from('obras_orcamento_versoes')
         .select('id,orcamento_id,versao_anterior_id,aprovacao_herdada_de_versao_id,numero_versao,estado,titulo,entidade_proponente,base_tributavel,total_iva,total_com_iva,created_at')
         .eq('workspace_id', workspaceId)
         .eq('obra_id', obraId)
         .in('orcamento_id', ids);
+      let versions: BudgetVersionRecord[] = (initialVersions ?? []) as unknown as BudgetVersionRecord[];
+      let versionsError = versionsErrorInitial;
       const missingSnapshotColumns = versionsError && (
         versionsError.code === '42703' || versionsError.code === 'PGRST204' ||
         /column .* does not exist|could not find .* column/i.test(versionsError.message ?? '')
@@ -229,7 +240,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
         const fallback = await db.from('obras_orcamento_versoes')
           .select('id,orcamento_id,numero_versao,estado,base_tributavel,total_iva,total_com_iva,created_at')
           .eq('workspace_id', workspaceId).eq('obra_id', obraId).in('orcamento_id', ids);
-        versions = fallback.data;
+        versions = (fallback.data ?? []) as unknown as BudgetVersionRecord[];
         versionsError = fallback.error;
       }
       if (versionsError) throw versionsError;
@@ -529,14 +540,14 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       for (const cost of costsResult.data ?? []) costsByLine.set(cost.linha_id, [...(costsByLine.get(cost.linha_id) ?? []), cost]);
       setEditingBudgetId(budget.id); setEditingSourceState(version.estado); setTipoOrcamento('inicial');
       setTitulo(version.titulo ?? budget.titulo ?? ''); setEntidade(version.entidade_proponente ?? '');
-      setModo(version.modo_preco); setTaxaId(version.taxa_iva_predefinida_id ?? '');
+      setModo(normalizePriceMode(version.modo_preco)); setTaxaId(version.taxa_iva_predefinida_id ?? '');
       setLinhas((savedLines ?? []).map((line: SavedBudgetLine) => ({
-        key: line.id, referencia: line.referencia ?? '', descricao: line.descricao, rubrica: line.rubrica ?? '', tipo: line.tipo_linha,
+        key: line.id, referencia: line.referencia ?? '', descricao: line.descricao, rubrica: line.rubrica ?? '', tipo: normalizeLineType(line.tipo_linha),
         quantidade: line.quantidade == null ? '1' : String(line.quantidade), unidade: line.unidade ?? 'un',
         precoUnitario: line.preco_unitario == null ? '' : String(line.preco_unitario),
         valorGlobal: line.valor_global == null ? '' : String(line.valor_global),
-        descontoTipo: line.desconto_tipo ?? 'nenhum', descontoValor: line.desconto_valor == null ? '' : String(line.desconto_valor),
-        taxaId: line.taxa_iva_id ?? 'predefinida', modo: line.modo_preco ?? 'predefinido',
+        descontoTipo: normalizeDiscountType(line.desconto_tipo), descontoValor: line.desconto_valor == null ? '' : String(line.desconto_valor),
+        taxaId: line.taxa_iva_id ?? 'predefinida', modo: normalizeLinePriceMode(line.modo_preco),
         custos: (costsByLine.get(line.id) ?? []).map((cost: BudgetCostRecord) => ({ key: crypto.randomUUID(), categoria: cost.categoria, descricao: cost.descricao, quantidade: cost.quantidade == null ? '' : String(cost.quantidade), unidade: cost.unidade ?? '', custoUnitario: String(cost.custo_unitario) })),
       })));
       document.getElementById('budget-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
