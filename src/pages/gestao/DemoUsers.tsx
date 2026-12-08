@@ -58,7 +58,7 @@ export default function DemoUsers() {
   };
 
   const seedWorks = async () => {
-    if (!result) return;
+    if (!result?.workspace || result.status === "partial_failure") return;
     setSeeding(true);
     setSeedErrorMessage("");
     setSeedResult(null);
@@ -77,7 +77,7 @@ export default function DemoUsers() {
   };
 
   const seedInspect = async () => {
-    if (!result) return;
+    if (!result?.workspace || result.status === "partial_failure") return;
     setSeedingInspect(true);
     setInspectSeedErrorMessage("");
     setInspectSeedResult(null);
@@ -132,7 +132,7 @@ export default function DemoUsers() {
             {errorMessage && <p role="alert" className="text-sm text-destructive">{errorMessage}</p>}
           </CardContent>
         </Card>
-        {result && (
+        {result && result.status !== "partial_failure" && result.workspace && (
           <Card>
             <CardHeader>
               <CardTitle>Dados fictícios — Works (fase 1)</CardTitle>
@@ -159,7 +159,7 @@ export default function DemoUsers() {
             </CardContent>
           </Card>
         )}
-        {result && (
+        {result && result.status !== "partial_failure" && result.workspace && (
           <Card>
             <CardHeader>
               <CardTitle>Dados fictícios — Inspect (fases 1 e 2)</CardTitle>
