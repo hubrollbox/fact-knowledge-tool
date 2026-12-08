@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
+import { AdminShell } from '@/components/admin/AdminShell';
 import { Loader2, ShieldCheck, Users, History, LogOut } from 'lucide-react';
 
 type GlobalAdmin = { user_id: string; email: string; created_at: string; created_by: string | null; note: string | null };
@@ -183,21 +184,16 @@ export default function GlobalAdminConsole() {
 
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <header className="border-b">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <div className="flex items-center gap-3"><ShieldCheck className="h-7 w-7" /><div><h1 className="text-xl font-semibold">Administração Global FKT</h1><p className="text-sm text-muted-foreground">Consola da plataforma — acesso restrito</p></div></div>
-          <Button variant="outline" onClick={async () => { await signOut(); }}><LogOut className="mr-2 h-4 w-4" />Terminar sessão</Button>
-        </div>
-      </header>
-      <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
-        <Card>
+      <AdminShell onSignOut={async () => { await signOut(); }}>
+        <div className="space-y-6">
+        <Card id="demo">
           <CardHeader><CardTitle>Contas de demonstração FKT</CardTitle></CardHeader>
           <CardContent className="space-y-3">
             <p className="text-sm text-muted-foreground">O painel principal não cria contas nem altera palavras-passe. A preparação e verificação das contas Demo só pode ser iniciada na área operacional própria.</p>
             <Button type="button" variant="outline" onClick={() => navigate("/gestao/utilizadores-demo")}>Gerir contas Demo</Button>
           </CardContent>
         </Card>
-        <Card>
+        <Card id="overview">
           <CardHeader><CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Visão global — utilizadores e workspaces</CardTitle></CardHeader>
           <CardContent className="space-y-6">
             {overview.isLoading ? <p className="text-sm text-muted-foreground">A carregar visão global…</p> : overview.error ? <p className="text-sm text-destructive">Não foi possível carregar a visão global.</p> : (
@@ -206,7 +202,7 @@ export default function GlobalAdminConsole() {
                   <div className="rounded-md border p-4"><p className="text-sm text-muted-foreground">Contas registadas</p><p className="text-2xl font-semibold">{overview.data?.users.length ?? 0}</p></div>
                   <div className="rounded-md border p-4"><p className="text-sm text-muted-foreground">Workspaces</p><p className="text-2xl font-semibold">{overview.data?.workspaces.length ?? 0}</p></div>
                 </div>
-                <section className="space-y-2">
+                <section id="users-workspaces" className="space-y-2 scroll-mt-24">
                   <h3 className="font-medium">Utilizadores</h3>
                   <div className="overflow-x-auto rounded-md border">
                     <table className="w-full text-sm">
@@ -229,7 +225,7 @@ export default function GlobalAdminConsole() {
             )}
           </CardContent>
         </Card>
-        <Card>
+        <Card id="modules">
           <CardHeader><CardTitle>Activação manual de módulos</CardTitle></CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">A activação é individual, manual e fica registada no histórico administrativo. Só o Administrador Global pode disponibilizar módulos para demonstração, piloto ou teste.</p>
@@ -271,7 +267,7 @@ export default function GlobalAdminConsole() {
             )}
           </CardContent>
         </Card>
-        <Card>
+        <Card id="account">
           <CardHeader><CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Conta de Administração Global</CardTitle></CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">A plataforma tem um único Administrador Global. A titularidade não pode ser atribuída, transferida ou removida através da aplicação.</p>
@@ -290,7 +286,7 @@ export default function GlobalAdminConsole() {
             )}
           </CardContent>
         </Card>
-        <Card>
+        <Card id="vat">
           <CardHeader><CardTitle className="flex items-center gap-2">Taxas de IVA — FKT Works</CardTitle></CardHeader>
           <CardContent className="space-y-5">
             <p className="text-sm text-muted-foreground">Configuração por país, região e período de vigência. Introduza apenas taxas confirmadas em fonte oficial. Os registos não são apagados; podem ser desactivados.</p>
@@ -333,7 +329,7 @@ export default function GlobalAdminConsole() {
             <p className="mt-3 text-xs text-muted-foreground">Histórico append-only; os registos fiscais não podem ser eliminados nem ter os seus dados alterados. São apresentadas as 100 operações mais recentes.</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card id="audit">
           <CardHeader><CardTitle className="flex items-center gap-2"><History className="h-5 w-5" />Histórico administrativo</CardTitle></CardHeader>
           <CardContent>
             {audit.isLoading ? <p className="text-sm text-muted-foreground">A carregar histórico…</p> : audit.error ? <p className="text-sm text-destructive">Não foi possível carregar o histórico.</p> : (audit.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem operações registadas.</p> : (
@@ -342,7 +338,7 @@ export default function GlobalAdminConsole() {
             <p className="mt-3 text-xs text-muted-foreground">São apresentadas as 100 operações mais recentes de gestão de administradores. O histórico é append-only para os papéis da aplicação.</p>
           </CardContent>
         </Card>
-      </div>
-    </main>
+        </div>
+      </AdminShell>
   );
 }
