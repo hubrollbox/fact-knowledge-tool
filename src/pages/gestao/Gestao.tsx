@@ -13,7 +13,7 @@ import { useFktGlobalAdmin } from '@/hooks/useFktGlobalAdmin';
 import { supabase } from '@/integrations/supabase/client';
 import { modulos } from '@/data/modulos';
 import { useToast } from '@/hooks/use-toast';
-import { Building2, Users, ShieldCheck, Save, Mail, RefreshCw, XCircle, Send } from 'lucide-react';
+import { Building2, Users, ShieldCheck, Save, Mail, RefreshCw, XCircle, Send, UserMinus } from 'lucide-react';
 
 export default function Gestao() {
   const { workspace, activeModules } = useModuloActivo();
@@ -70,6 +70,23 @@ export default function Gestao() {
       toast({ title: 'Permissão actualizada.' });
     },
     onError: (error) => toast({ title: 'Não foi possível alterar a permissão', description: error.message, variant: 'destructive' }),
+  });
+
+  const removeMember = useMutation({
+    mutationFn: async (userId: string) => {
+      if (!workspace) throw new Error('Workspace não encontrado.');
+      const { data, error } = await supabase.functions.invoke('core-workspace-invitations', {
+        body: { action: 'remove_member', workspace_id: workspace.id, member_user_id: userId },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      return data;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['workspace-members', workspace?.id] });
+      toast({ title: 'Acesso removido da equipa.' });
+    },
+    onError: (error) => toast({ title: 'Não foi possível remover o membro', description: error.message, variant: 'destructive' }),
   });
 
   const createInvite = useMutation({
@@ -243,6 +260,22 @@ export default function Gestao() {
                               <option value="viewer">Viewer</option>
                             </select>
                           ) : <Badge variant="secondary">{member.role}</Badge>}
+                          {member.editable && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                if (window.confirm(`Remover o acesso de ${member.email ?? 'este membro'} a este workspace?`)) {
+                                  removeMember.mutate(member.user_id);
+                                }
+                              }}
+                              disabled={removeMember.isPending}
+                              aria-label={`Remover ${member.email ?? member.user_id} da equipa`}
+                            >
+                              <UserMinus className="mr-2 h-4 w-4" />Remover
+                            </Button>
+                          )}
                         </div>
                       ))}
                       {members.data?.members.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem membros adicionais.</p>}
