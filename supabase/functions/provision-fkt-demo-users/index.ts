@@ -47,21 +47,9 @@ async function listAllUsers(admin: SupabaseClient) {
   throw new Error("Não foi possível concluir a pesquisa paginada das contas Demo.");
 }
 
-// Derive stable per-account demo credentials from the private service-role key.
-async function stableDemoPassword(email: string, secret: string): Promise<string> {
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const signature = await crypto.subtle.sign(
-    "HMAC",
-    key,
-    new TextEncoder().encode(`fkt-demo-v2:${email}`),
-  );
-  const encoded = btoa(String.fromCharCode(...new Uint8Array(signature)))
+function generateOneTimePassword(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  const encoded = btoa(String.fromCharCode(...bytes))
     .replaceAll("+", "-")
     .replaceAll("/", "_")
     .replace(/=+$/g, "");
@@ -69,6 +57,9 @@ async function stableDemoPassword(email: string, secret: string): Promise<string
 }
 
 Deno.serve(async (req: Request) => {
+  let auditClient: SupabaseClient | null = null;
+  let actorUserId: string | null = null;
+  let auditWorkspaceId: string | null = null;
   const requestOrigin = req.headers.get("Origin") ?? "";
   if (!ALLOWED_ORIGINS.has(requestOrigin)) return json({ error: "Origem não autorizada." }, 403, "https://fact-knowledge-tool.lovable.app");
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: {
@@ -81,6 +72,10 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "Método não permitido." }, 405, requestOrigin);
 
   try {
+    const requestBody = await req.json().catch(() => null) as { action?: string } | null;
+    if (requestBody?.action !== "prepare") {
+      return json({ error: "É necessária a acção explícita 'prepare'." }, 400, requestOrigin);
+    }
     const authorization = req.headers.get("Authorization");
     if (!authorization?.startsWith("Bearer ")) return json({ error: "Sessão inválida." }, 401, requestOrigin);
 
@@ -95,12 +90,14 @@ Deno.serve(async (req: Request) => {
     });
     const { data: callerData, error: callerError } = await caller.auth.getUser();
     if (callerError || !callerData.user) return json({ error: "Sessão inválida ou expirada." }, 401, requestOrigin);
+    actorUserId = callerData.user.id;
 
     const { data: isGlobalAdmin, error: adminCheckError } = await caller.rpc("is_fkt_global_admin");
     if (adminCheckError) throw adminCheckError;
     if (isGlobalAdmin !== true) return json({ error: "Apenas o Administrador Global FKT pode provisionar contas demo." }, 403, requestOrigin);
 
     const admin = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    auditClient = admin;
     const listedUsers = await listAllUsers(admin);
 
     // Validate all collisions before changing any Auth account.
@@ -113,24 +110,13 @@ Deno.serve(async (req: Request) => {
       if (existing) existingByEmail.set(account.email, existing);
     }
 
-    const credentials: Array<{ id: string; email: string; role: string; password: string; passwordStatus: "created" | "reset" | "initialized"; updatePassword: boolean; fingerprint: string }> = [];
+    const credentials: Array<{ id: string; email: string; role: string; password: string | null; passwordStatus: "created" | "initialized" }> = [];
     for (const account of ACCOUNTS) {
-      const password = await stableDemoPassword(account.email, serviceRoleKey);
-      const fingerprintBytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(password)));
-      const fingerprint = Array.from(fingerprintBytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
       const existing = existingByEmail.get(account.email);
       if (existing) {
-        const credentialsMatch = existing.app_metadata?.fkt_demo_credentials_fingerprint === fingerprint;
-        credentials.push({
-          id: existing.id,
-          email: account.email,
-          role: account.role,
-          password,
-          passwordStatus: credentialsMatch ? "initialized" : "reset",
-          updatePassword: !credentialsMatch,
-          fingerprint,
-        });
+        credentials.push({ id: existing.id, email: account.email, role: account.role, password: null, passwordStatus: "initialized" });
       } else {
+        const password = generateOneTimePassword();
         const { data, error } = await admin.auth.admin.createUser({
           email: account.email,
           password,
@@ -138,7 +124,7 @@ Deno.serve(async (req: Request) => {
           app_metadata: { fkt_demo: true, fkt_demo_role: account.role },
         });
         if (error) throw error;
-        credentials.push({ id: data.user.id, email: account.email, role: account.role, password, passwordStatus: "created", updatePassword: false, fingerprint });
+        credentials.push({ id: data.user.id, email: account.email, role: account.role, password, passwordStatus: "created" });
       }
     }
 
@@ -174,6 +160,7 @@ Deno.serve(async (req: Request) => {
       if (metadataError) throw metadataError;
     }
 
+    auditWorkspaceId = workspaceId;
     const { data: currentModules, error: currentModulesError } = await admin.from("workspace_modules")
       .select("module_slug,is_active").eq("workspace_id", workspaceId);
     if (currentModulesError) throw currentModulesError;
@@ -219,24 +206,27 @@ Deno.serve(async (req: Request) => {
 
       const { data: authRecord, error: authRecordError } = await admin.auth.admin.getUserById(account.id);
       if (authRecordError) throw authRecordError;
-      const update: {
-        password?: string;
-        app_metadata: Record<string, unknown>;
-      } = {
+      const update = {
         app_metadata: {
           ...authRecord.user.app_metadata,
           fkt_demo: true,
           fkt_demo_workspace_id: workspaceId,
           fkt_demo_role: account.role,
           fkt_demo_credentials_initialized: true,
-          fkt_demo_credentials_version: 2,
-          fkt_demo_credentials_fingerprint: account.fingerprint,
         },
       };
-      if (account.updatePassword) update.password = account.password;
       const { error: metadataError } = await admin.auth.admin.updateUserById(account.id, update);
       if (metadataError) throw metadataError;
     }
+
+    const { error: auditError } = await admin.from("fkt_demo_provision_audit").insert({
+      actor_user_id: actorUserId,
+      action: "prepare",
+      status: "succeeded",
+      target_emails: ACCOUNTS.map((account) => account.email),
+      workspace_id: workspaceId,
+    });
+    if (auditError) throw auditError;
 
     return json({
       workspace: { id: workspaceId, name: WORKSPACE_NAME, module: PRIMARY_MODULE },
@@ -248,10 +238,20 @@ Deno.serve(async (req: Request) => {
         password,
         passwordStatus,
       })),
-      warning: "As credenciais são estáveis e exclusivas das contas fictícias FKT Demo. Não são enviadas por email. Use estas contas apenas com dados fictícios.",
+      warning: "As palavras-passe só são apresentadas nesta resposta quando uma conta é criada agora. Contas já existentes nunca têm a palavra-passe revelada ou reposta por esta operação. Guarde imediatamente as credenciais novas; não são enviadas por email. Use apenas dados fictícios.",
     }, 200, requestOrigin);
   } catch (error) {
     console.error("FKT demo provisioning failed:", error);
+    if (auditClient && actorUserId) {
+      const { error: auditError } = await auditClient.from("fkt_demo_provision_audit").insert({
+        actor_user_id: actorUserId,
+        action: "prepare",
+        status: "failed",
+        target_emails: ACCOUNTS.map((account) => account.email),
+        workspace_id: auditWorkspaceId,
+      });
+      if (auditError) console.error("FKT demo audit write failed:", auditError);
+    }
     return json({ error: "Não foi possível concluir o provisionamento demo. Consulta os logs da Edge Function." }, 500, requestOrigin);
   }
 });
