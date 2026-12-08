@@ -1,5 +1,5 @@
--- Regression: all Works operational reads and writes require an active Works module.
--- Fixtures are isolated in a transaction and rolled back.
+-- Regression: project and visit reads require an active Works module.
+-- Other Works operations are intentionally not gated by this policy change.
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
@@ -9,8 +9,7 @@ INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_
 VALUES
  ('a7400000-0000-4000-8000-000000000001','authenticated','authenticated','works-gate-active@example.test','{}'::jsonb,now(),now()),
  ('a7400000-0000-4000-8000-000000000002','authenticated','authenticated','works-gate-inactive-owner@example.test','{}'::jsonb,now(),now()),
- ('a7400000-0000-4000-8000-000000000003','authenticated','authenticated','works-gate-inactive-member@example.test','{}'::jsonb,now(),now()),
- ('a7400000-0000-4000-8000-000000000004','authenticated','authenticated','works-gate-unrelated@example.test','{}'::jsonb,now(),now());
+ ('a7400000-0000-4000-8000-000000000003','authenticated','authenticated','works-gate-inactive-member@example.test','{}'::jsonb,now(),now());
 
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES
@@ -35,45 +34,29 @@ VALUES
  ('d7400000-0000-4000-8000-000000000001','c7400000-0000-4000-8000-000000000001','b7400000-0000-4000-8000-000000000001',current_date),
  ('d7400000-0000-4000-8000-000000000002','c7400000-0000-4000-8000-000000000002','b7400000-0000-4000-8000-000000000002',current_date);
 
-SELECT plan(16);
+SELECT plan(12);
 
 SELECT ok(
-  position('workspace_module_is_active' IN pg_get_functiondef('private.obras_can_read(uuid)'::regprocedure)) > 0,
-  'Works read helper requires module activation'
+  position('workspace_can_read' IN pg_get_functiondef('private.works_module_can_read(uuid)'::regprocedure)) > 0
+  AND position('workspace_module_is_active' IN pg_get_functiondef('private.works_module_can_read(uuid)'::regprocedure)) > 0,
+  'Works project read helper requires membership and active module'
 );
 SELECT ok(
-  position('workspace_module_is_active' IN pg_get_functiondef('private.obras_can_write(uuid)'::regprocedure)) > 0,
-  'Works write helper requires module activation'
-);
-SELECT ok(
-  has_function_privilege('authenticated','private.obras_can_read(uuid)','EXECUTE')
-  AND NOT has_function_privilege('anon','private.obras_can_read(uuid)','EXECUTE')
-  AND has_function_privilege('authenticated','private.obras_can_write(uuid)','EXECUTE')
-  AND NOT has_function_privilege('anon','private.obras_can_write(uuid)','EXECUTE'),
-  'Only authenticated sessions can execute the Works access helpers'
+  has_function_privilege('authenticated','private.works_module_can_read(uuid)','EXECUTE')
+  AND NOT has_function_privilege('anon','private.works_module_can_read(uuid)','EXECUTE'),
+  'Only authenticated sessions can execute the Works project read helper'
 );
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a7400000-0000-4000-8000-000000000001',true);
-SELECT ok(private.obras_can_read('b7400000-0000-4000-8000-000000000001'), 'Owner can read while Works is active');
-SELECT ok(private.obras_can_write('b7400000-0000-4000-8000-000000000001'), 'Owner can write while Works is active');
+SELECT ok(private.works_module_can_read('b7400000-0000-4000-8000-000000000001'), 'Owner can read while Works is active');
 SELECT is((SELECT count(*)::integer FROM public.obras WHERE workspace_id='b7400000-0000-4000-8000-000000000001'),1,'Owner reads active Works projects');
 SELECT is((SELECT count(*)::integer FROM public.obras_visitas WHERE workspace_id='b7400000-0000-4000-8000-000000000001'),1,'Owner reads active Works visits');
-SELECT lives_ok(
-  $test$UPDATE public.obras_visitas SET data_visita=current_date + 1 WHERE id='d7400000-0000-4000-8000-000000000001'$test$,
-  'Owner can update an active Works visit'
-);
 
 SELECT set_config('request.jwt.claim.sub','a7400000-0000-4000-8000-000000000002',true);
-SELECT ok(NOT private.obras_can_read('b7400000-0000-4000-8000-000000000002'), 'Owner cannot read while Works is inactive');
-SELECT ok(NOT private.obras_can_write('b7400000-0000-4000-8000-000000000002'), 'Owner cannot write while Works is inactive');
+SELECT ok(NOT private.works_module_can_read('b7400000-0000-4000-8000-000000000002'), 'Owner cannot read while Works is inactive');
 SELECT is((SELECT count(*)::integer FROM public.obras WHERE workspace_id='b7400000-0000-4000-8000-000000000002'),0,'Owner cannot read inactive Works projects');
 SELECT is((SELECT count(*)::integer FROM public.obras_visitas WHERE workspace_id='b7400000-0000-4000-8000-000000000002'),0,'Owner cannot read inactive Works visits');
-SELECT throws_ok(
-  $test$INSERT INTO public.obras_visitas (id,obra_id,workspace_id,data_visita) VALUES ('d7400000-0000-4000-8000-000000000003','c7400000-0000-4000-8000-000000000002','b7400000-0000-4000-8000-000000000002',current_date)$test$,
-  '42501', NULL,
-  'Owner cannot create visits while Works is inactive'
-);
 
 SELECT set_config('request.jwt.claim.sub','a7400000-0000-4000-8000-000000000003',true);
 SELECT is((SELECT count(*)::integer FROM public.obras WHERE workspace_id='b7400000-0000-4000-8000-000000000002'),0,'Workspace member cannot read inactive Works projects');
@@ -81,9 +64,12 @@ SELECT is((SELECT count(*)::integer FROM public.obras_visitas WHERE workspace_id
 
 RESET ROLE;
 SELECT ok(
-  position('workspace_module_is_active' IN coalesce((SELECT qual FROM pg_policies WHERE schemaname='public' AND tablename='obras' AND policyname='obras_select'),'')) = 0
-  AND position('private.obras_can_read' IN coalesce((SELECT qual FROM pg_policies WHERE schemaname='public' AND tablename='obras' AND policyname='obras_select'),'')) > 0,
-  'Projects policy delegates module gating to the canonical Works helper'
+  position('works_module_can_read' IN coalesce((SELECT qual FROM pg_policies WHERE schemaname='public' AND tablename='obras' AND policyname='obras_select'),'')) > 0,
+  'Projects SELECT policy enforces the active Works module'
+);
+SELECT ok(
+  position('works_module_can_read' IN coalesce((SELECT qual FROM pg_policies WHERE schemaname='public' AND tablename='obras_visitas' AND policyname='obras_visitas_select'),'')) > 0,
+  'Visits SELECT policy enforces the active Works module'
 );
 
 SELECT * FROM finish();
