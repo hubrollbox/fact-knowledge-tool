@@ -301,6 +301,17 @@ Deno.serve(async (req: Request) => {
 
     let canWrite = Boolean(ownedWorkspace);
     if (!canWrite) {
+      // The user identity was verified with auth.getUser above. Resolve the
+      // platform role server-side; never trust a client-supplied role claim.
+      const { data: globalAdmin, error: globalAdminError } = await admin
+        .from("fkt_global_admins")
+        .select("user_id")
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (globalAdminError) throw globalAdminError;
+      canWrite = Boolean(globalAdmin);
+    }
+    if (!canWrite) {
       const { data: membership, error: membershipError } = await admin
         .from("workspace_members")
         .select("role")

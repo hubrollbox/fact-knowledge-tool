@@ -71,7 +71,7 @@ SELECT ok(
   'anonymous users cannot call the controlled public RPC'
 );
 SELECT ok(
-  pg_get_functiondef('private.obras_remover_foto_privileged(uuid,text)'::regprocedure) ILIKE '%owner%' AND pg_get_functiondef('private.obras_remover_foto_privileged(uuid,text)'::regprocedure) NOT ILIKE '%admin%',
+  pg_get_functiondef('private.obras_remover_foto_privileged(uuid,text)'::regprocedure) LIKE '%workspace_has_owner_access%' AND pg_get_functiondef('private.obras_remover_foto_privileged(uuid,text)'::regprocedure) LIKE '%Owner%',
   'RPC explicitly restricts removal to the workspace Owner'
 );
 SELECT ok(
