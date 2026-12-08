@@ -1,32 +1,33 @@
--- Gate every Works/Core operational access path on active Works module status.
--- The canonical helpers are shared by Works RLS policies and related access checks.
+-- Restrict only Works project and visit reads to workspaces with an active Works module.
+-- Other Works operations retain their existing membership/role semantics.
 BEGIN;
 
-CREATE OR REPLACE FUNCTION private.obras_can_read(_ws uuid)
+CREATE OR REPLACE FUNCTION private.works_module_can_read(_workspace_id uuid)
 RETURNS boolean
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $function$
-  SELECT private.workspace_can_read(_ws)
-    AND private.workspace_module_is_active(_ws, 'obras');
+  SELECT private.workspace_can_read(_workspace_id)
+    AND private.workspace_module_is_active(_workspace_id, 'obras');
 $function$;
 
-CREATE OR REPLACE FUNCTION private.obras_can_write(_ws uuid)
-RETURNS boolean
-LANGUAGE sql
-STABLE
-SECURITY DEFINER
-SET search_path = ''
-AS $function$
-  SELECT private.workspace_can_write(_ws)
-    AND private.workspace_module_is_active(_ws, 'obras');
-$function$;
+REVOKE ALL ON FUNCTION private.works_module_can_read(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.works_module_can_read(uuid) TO authenticated;
 
-REVOKE ALL ON FUNCTION private.obras_can_read(uuid) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION private.obras_can_write(uuid) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION private.obras_can_read(uuid) TO authenticated;
-GRANT EXECUTE ON FUNCTION private.obras_can_write(uuid) TO authenticated;
+DROP POLICY IF EXISTS obras_select ON public.obras;
+CREATE POLICY obras_select
+ON public.obras
+FOR SELECT
+TO authenticated
+USING (private.works_module_can_read(workspace_id));
+
+DROP POLICY IF EXISTS obras_visitas_select ON public.obras_visitas;
+CREATE POLICY obras_visitas_select
+ON public.obras_visitas
+FOR SELECT
+TO authenticated
+USING (private.works_module_can_read(workspace_id));
 
 COMMIT;
