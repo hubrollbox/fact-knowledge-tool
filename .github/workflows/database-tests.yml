@@ -141,6 +141,8 @@ jobs:
           VALUES ('99000000-0000-4000-8000-000000000001','authenticated','authenticated','works-reconciliation-concurrency@example.test',now(),now());
           INSERT INTO public.workspaces (id,user_id,modulo,name)
           VALUES ('99000001-0000-4000-8000-000000000001','99000000-0000-4000-8000-000000000001','obras','Works reconciliation concurrency');
+          INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_by)
+          VALUES ('99000001-0000-4000-8000-000000000001','obras',true,'99000000-0000-4000-8000-000000000001');
           INSERT INTO public.workspace_members (workspace_id,user_id,role)
           VALUES ('99000001-0000-4000-8000-000000000001','99000000-0000-4000-8000-000000000001','owner')
           ON CONFLICT (workspace_id,user_id) DO NOTHING;
