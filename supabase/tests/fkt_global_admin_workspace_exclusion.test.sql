@@ -77,7 +77,7 @@ DELETE FROM public.user_workspace_preferences
 WHERE workspace_id = 'f5761000-0000-4000-8000-000000000010'
   AND user_id = 'f5761000-0000-4000-8000-000000000001';
 
-SELECT plan(20);
+SELECT plan(29);
 
 SELECT is(
   (SELECT role FROM public.workspace_members
@@ -119,24 +119,60 @@ SELECT is(
 );
 
 SELECT ok(
-  NOT private.workspace_can_read('f5761000-0000-4000-8000-000000000010'::uuid),
-  'A membership legada não concede leitura ao Administrador Global'
+  private.workspace_can_read('f5761000-0000-4000-8000-000000000010'::uuid),
+  'O Administrador Global recebe leitura operacional sem membership Core'
 );
 
 SELECT ok(
-  NOT private.workspace_can_write('f5761000-0000-4000-8000-000000000010'::uuid),
-  'A membership legada não concede escrita ao Administrador Global'
+  private.workspace_can_write('f5761000-0000-4000-8000-000000000010'::uuid),
+  'O Administrador Global recebe escrita operacional sem membership Core'
 );
 
 SELECT is(
   private.workspace_owner_id('f5761000-0000-4000-8000-000000000010'::uuid),
-  NULL,
-  'O Administrador Global não obtém o identificador do titular através do helper de workspace'
+  'f5761000-0000-4000-8000-000000000002'::uuid,
+  'O Administrador Global pode consultar o titular real sem se tornar titular'
 );
 
 SELECT ok(
   NOT private.is_workspace_member('f5761000-0000-4000-8000-000000000010'::uuid),
   'O Administrador Global não é reconhecido como membro operacional'
+);
+
+SELECT ok(
+  private.workspace_has_owner_access('f5761000-0000-4000-8000-000000000010'::uuid),
+  'O helper central reconhece a autorização operacional equivalente ao Owner'
+);
+
+SELECT ok(
+  NOT private.workspace_is_owner('f5761000-0000-4000-8000-000000000010'::uuid),
+  'A autorização equivalente não altera a titularidade real do workspace'
+);
+
+SELECT ok(
+  private.workspace_can_manage_members('f5761000-0000-4000-8000-000000000010'::uuid),
+  'O Administrador Global pode gerir membros sem receber membership'
+);
+
+SELECT ok(
+  private.can_manage_workspace_module('f5761000-0000-4000-8000-000000000010'::uuid, 'inspect'),
+  'O Administrador Global pode gerir módulos sem depender de metadados Demo'
+);
+
+UPDATE public.workspaces
+SET name = 'Workspace actualizado pelo Administrador Global'
+WHERE id = 'f5761000-0000-4000-8000-000000000010';
+
+SELECT is(
+  (SELECT name FROM public.workspaces WHERE id = 'f5761000-0000-4000-8000-000000000010'),
+  'Workspace actualizado pelo Administrador Global',
+  'O Administrador Global pode administrar a configuração do workspace'
+);
+
+SELECT is(
+  (SELECT user_id FROM public.workspaces WHERE id = 'f5761000-0000-4000-8000-000000000010'),
+  'f5761000-0000-4000-8000-000000000002'::uuid,
+  'A administração global não altera o titular do workspace'
 );
 
 RESET ROLE;
@@ -214,6 +250,11 @@ SELECT set_config(
   'request.jwt.claims',
   '{"sub":"f5761000-0000-4000-8000-000000000004","app_metadata":{"fkt_demo":true,"fkt_demo_workspace_id":"f5761000-0000-4000-8000-000000000010"}}',
   true
+);
+
+SELECT ok(
+  NOT private.workspace_has_owner_access('f5761000-0000-4000-8000-000000000010'::uuid),
+  'Editor não recebe a autorização exclusiva do Owner ou Administrador Global'
 );
 
 UPDATE public.workspaces SET name = 'Editor must not rename workspace'
