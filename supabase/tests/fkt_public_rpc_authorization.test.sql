@@ -85,11 +85,11 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000006',true);
 SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000006","role":"authenticated"}',true);
 SELECT throws_ok(
- $ SELECT public.create_juridico_conclusao_version(
+ $test$ SELECT public.create_juridico_conclusao_version(
    'e1331000-0000-4000-8000-000000000001',
    'b1331000-0000-4000-8000-000000000003',
    NULL,NULL,'Conclusão sem subscrição pelo owner','rascunho'
- ) $,
+ ) $test$,
  '42501', 'O módulo Lex não está activo neste workspace',
  'A RPC Lex rejeita o proprietário quando a subscrição está inactiva'
 );
@@ -99,11 +99,11 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000002',true);
 SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 SELECT throws_ok(
- $ SELECT public.create_juridico_conclusao_version(
+ $test$ SELECT public.create_juridico_conclusao_version(
    'e1331000-0000-4000-8000-000000000001',
    'b1331000-0000-4000-8000-000000000003',
    NULL,NULL,'Conclusão sem subscrição pelo editor','rascunho'
- ) $,
+ ) $test$,
  '42501', 'O módulo Lex não está activo neste workspace',
  'A RPC Lex rejeita o editor quando a subscrição está inactiva'
 );
