@@ -4,6 +4,7 @@ import { ExternalLink, Paperclip, Upload } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/hooks/use-toast';
+import { openPrivateStorageFile } from '@/lib/openPrivateStorageFile';
 
 const BUCKET = 'obras-acoes-anexos';
 const MAX_SIZE = 25 * 1024 * 1024;
@@ -27,7 +28,6 @@ type Anexo = {
     storage_path: string;
     created_at: string;
   };
-  signedUrl: string | null;
 };
 
 const formatarTamanho = (bytes: number) => {
@@ -51,18 +51,7 @@ export function AcaoAnexos({ acaoId, workspaceId, canWrite }: Props) {
         .order('created_at', { ascending: false });
       if (error) throw error;
 
-      const rows = (data ?? []) as Omit<Anexo, 'signedUrl'>[];
-      const paths = rows.map((row) => row.versao.storage_path);
-      const signed = paths.length
-        ? await supabase.storage.from(BUCKET).createSignedUrls(paths, 60)
-        : { data: [], error: null };
-      if (signed.error) throw signed.error;
-
-      const urls = new Map((signed.data ?? []).map((item) => [item.path, item.signedUrl]));
-      return rows.map((row) => ({
-        ...row,
-        signedUrl: urls.get(row.versao.storage_path) ?? null,
-      }));
+      return (data ?? []) as Anexo[];
     },
   });
 
@@ -134,9 +123,7 @@ export function AcaoAnexos({ acaoId, workspaceId, canWrite }: Props) {
                 <span className="min-w-0 break-all">
                   {anexo.versao.nome_ficheiro} · {formatarTamanho(anexo.versao.tamanho_bytes)} · {new Date(anexo.created_at).toLocaleString('pt-PT')}
                 </span>
-                {anexo.signedUrl
-                  ? <a href={anexo.signedUrl} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-1 text-primary hover:underline"><ExternalLink className="h-3 w-3" />Abrir</a>
-                  : <span className="text-muted-foreground">Ficheiro indisponível</span>}
+                <button type="button" onClick={() => void openPrivateStorageFile(BUCKET, anexo.versao.storage_path)} className="inline-flex shrink-0 items-center gap-1 text-primary hover:underline"><ExternalLink className="h-3 w-3" />Abrir</button>
               </li>
             ))}
           </ul>
