@@ -12,7 +12,7 @@ import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { supabase } from '@/integrations/supabase/client';
 import { modulos } from '@/data/modulos';
 import { useToast } from '@/hooks/use-toast';
-import { Building2, Users, ShieldCheck, Save, Mail, RefreshCw, XCircle } from 'lucide-react';
+import { Building2, Users, ShieldCheck, Save, Mail, RefreshCw, XCircle, Send } from 'lucide-react';
 
 export default function Gestao() {
   const { workspace, activeModules } = useModuloActivo();
@@ -57,6 +57,23 @@ export default function Gestao() {
       });
     },
     onError: (error) => toast({ title: 'Não foi possível criar o convite', description: error.message, variant: 'destructive' }),
+  });
+
+  const resendInvite = useMutation({
+    mutationFn: async (inviteId: string) => {
+      if (!workspace) throw new Error('Workspace não encontrado.');
+      const { data, error } = await supabase.functions.invoke('core-workspace-invitations', {
+        body: { action: 'resend', workspace_id: workspace.id, invite_id: inviteId },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      return data;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['workspace-invitations', workspace?.id] });
+      toast({ title: 'Convite enviado.' });
+    },
+    onError: (error) => toast({ title: 'Não foi possível reenviar o convite', description: error.message, variant: 'destructive' }),
   });
 
   const revokeInvite = useMutation({
@@ -171,11 +188,18 @@ export default function Gestao() {
                           <p className="break-all text-sm font-medium">{invite.invited_email}</p>
                           <p className="text-xs text-muted-foreground">{invite.role === 'editor' ? 'Editor' : 'Viewer'} · {invite.status === 'pending' ? 'Enviado' : invite.status === 'pending_delivery' ? 'Pendente de envio' : invite.status === 'accepted' ? 'Aceite' : invite.status === 'revoked' ? 'Revogado' : 'Expirado'} · Expira: {new Date(invite.expires_at).toLocaleDateString('pt-PT')}</p>
                         </div>
-                        {['pending', 'pending_delivery'].includes(invite.status) && (
-                          <Button type="button" variant="outline" size="sm" onClick={() => revokeInvite.mutate(invite.id)} disabled={revokeInvite.isPending}>
-                            <XCircle className="mr-2 h-4 w-4" />Revogar
-                          </Button>
-                        )}
+                        <div className="flex flex-wrap gap-2">
+                          {invite.status === 'pending_delivery' && (
+                            <Button type="button" variant="outline" size="sm" onClick={() => resendInvite.mutate(invite.id)} disabled={resendInvite.isPending}>
+                              <Send className="mr-2 h-4 w-4" />Reenviar
+                            </Button>
+                          )}
+                          {['pending', 'pending_delivery'].includes(invite.status) && (
+                            <Button type="button" variant="outline" size="sm" onClick={() => revokeInvite.mutate(invite.id)} disabled={revokeInvite.isPending}>
+                              <XCircle className="mr-2 h-4 w-4" />Revogar
+                            </Button>
+                          )}
+                        </div>
                       </div>
                     )) : <p className="text-sm text-muted-foreground">Ainda não existem convites neste workspace.</p>}
                 </div>
