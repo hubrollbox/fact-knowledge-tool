@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Loader2, Printer } from 'lucide-react';
@@ -63,16 +63,23 @@ export function RelatorioDiario() {
       }
       const photos = [...new Map([...(visitPhotos.data ?? []), ...(occurrencePhotos.data ?? [])].map((photo) => [photo.id, photo])).values()];
       const links = [...new Map([...(visitLinks.data ?? []), ...(occurrenceLinks.data ?? [])].map((link) => [`${link.documento_id}:${link.visita_id ?? ''}:${link.ocorrencia_id ?? ''}`, link])).values()];
-      const photoUrls = photos.length
-        ? await supabase.storage.from('obras-fotos').createSignedUrls(photos.map((photo) => photo.storage_path), 60)
-        : { data: [], error: null };
-      if (photoUrls.error) throw photoUrls.error;
-      const photosWithUrls = photos.map((photo, index) => ({
-        ...photo, url: photoUrls.data?.[index]?.signedUrl ?? null,
+      // Fetch each private object with the current authenticated session.
+      // Unlike signed URLs, these requests are checked against Storage RLS on
+      // every download, so removing workspace access blocks subsequent reads.
+      const photoDownloads = await Promise.all(photos.map(async (photo) => {
+        const { data, error } = await supabase.storage.from('obras-fotos').download(photo.storage_path);
+        if (error) return { photo, url: null as string | null, error };
+        if (!data) return { photo, url: null as string | null, error: new Error('O Storage não devolveu o ficheiro.') };
+        return { photo, url: URL.createObjectURL(data), error: null };
       }));
-      if (photosWithUrls.some((photo) => !photo.url)) {
-        throw new Error('Uma ou mais fotografias não puderam ser disponibilizadas para o relatório.');
+      const failedPhotoDownload = photoDownloads.find((result) => result.error);
+      if (failedPhotoDownload) {
+        photoDownloads.forEach((result) => {
+          if (result.url) URL.revokeObjectURL(result.url);
+        });
+        throw failedPhotoDownload.error;
       }
+      const photosWithUrls = photoDownloads.map(({ photo, url }) => ({ ...photo, url }));
       const documentIds = [...new Set(links.map((link) => link.documento_id))];
       if (!documentIds.length) return { photos: photosWithUrls, documents: [] as any[] };
       const [documentsResult, versionsResult] = await Promise.all([
@@ -103,6 +110,11 @@ export function RelatorioDiario() {
       };
     },
   });
+  useEffect(() => {
+    const urls = anexos.photos.map((photo: any) => photo.url).filter((url: unknown): url is string => typeof url === 'string');
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, [anexos.photos]);
+
   const anexosPorVisita = useMemo(() => Object.fromEntries(visitaIds.map((visitaId) => [
     visitaId,
     {
