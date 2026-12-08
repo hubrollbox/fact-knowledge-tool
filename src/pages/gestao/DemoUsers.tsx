@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 
-type DemoCredential = { email: string; role: string; displayRole: string; password: string | null; passwordStatus: "created" | "reset" | "initialized" };
+type DemoCredential = { email: string; role: string; displayRole: string; password: string | null; passwordStatus: "created" | "initialized" };
 type ProvisionResult = { workspace: { id: string; name: string; module: string }; credentials: DemoCredential[]; warning: string };
 type SeedResult = { module: string; phase: number; counts: Record<string, { total: number; added: number; already_present: number }>; idempotent: boolean; note?: string; audit?: string; omitted?: string[] };
 
@@ -26,6 +26,7 @@ export default function DemoUsers() {
   const { isGlobalAdmin, isLoading: adminLoading, isError: adminError } = useFktGlobalAdmin();
 
   const provision = async () => {
+    if (!window.confirm("Preparar/verificar as três contas Demo? Só serão criadas contas em falta. As palavras-passe de contas existentes não serão alteradas.")) return;
     setRunning(true);
     setErrorMessage("");
     setResult(null);
@@ -34,7 +35,7 @@ export default function DemoUsers() {
     setInspectSeedResult(null);
     setInspectSeedErrorMessage("");
     try {
-      const { data, error } = await supabase.functions.invoke("provision-fkt-demo-users", { body: {} });
+      const { data, error } = await supabase.functions.invoke("provision-fkt-demo-users", { body: { action: "prepare" } });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
       setResult(data as ProvisionResult);
@@ -119,7 +120,7 @@ export default function DemoUsers() {
                 </div>
               ))}
             </div>
-            <p className="text-sm text-muted-foreground">As palavras-passe são configuradas uma única vez. As execuções seguintes preservam-nas e não as voltam a apresentar. Guarde as credenciais quando forem mostradas pela primeira vez. Os endereços .test não recebem emails. Works e Inspect ficam activos apenas no workspace Demo.</p>
+            <p className="text-sm text-muted-foreground">A operação cria apenas contas em falta. Nunca repõe palavras-passe de contas existentes. Uma palavra-passe aleatória é apresentada uma única vez, apenas quando a respectiva conta é criada; guarde-a imediatamente. Os endereços .test não recebem emails. Works e Inspect ficam activos apenas no workspace Demo.</p>
             <Button onClick={provision} disabled={running} className="w-full sm:w-auto">
               <Users className="h-4 w-4 mr-2" />{running ? "A preparar contas demo…" : "Preparar / verificar contas demo"}
             </Button>
@@ -200,11 +201,12 @@ export default function DemoUsers() {
                       <span className="font-medium">{item.displayRole}</span>
                       <span className="text-xs text-muted-foreground">{item.email}</span>
                     </div>
-                    {item.password ? <><span className="text-xs text-muted-foreground">{item.passwordStatus === "reset" ? "Palavra-passe inicial configurada" : "Conta criada"}</span><code className="block break-all select-all text-sm">{item.password}</code></> : <span className="text-xs text-muted-foreground">Credenciais já configuradas; não foram alteradas nem podem ser recuperadas aqui.</span>}
+                    {item.password ? <><span className="text-xs text-muted-foreground">Conta criada agora — palavra-passe apresentada uma única vez</span><code className="block break-all select-all text-sm">{item.password}</code></> : <span className="text-xs text-muted-foreground">Conta já existente; palavra-passe preservada e não revelada.</span>}
                   </div>
                 ))}
               </div>
               {result.credentials.some((item) => item.password) && <Button variant="outline" onClick={copyCredentials}><Copy className="h-4 w-4 mr-2" />Copiar credenciais apresentadas</Button>}
+              {result.credentials.some((item) => item.password) && <p className="text-sm font-medium text-destructive">Guarde as novas palavras-passe agora. Não será possível voltar a consultá-las nesta página.</p>}
               <p className="text-sm text-muted-foreground">{result.warning}</p>
             </CardContent>
           </Card>
