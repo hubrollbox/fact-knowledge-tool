@@ -518,3 +518,22 @@ O helper remoto verifica a existência de uma linha activa em `public.workspace_
 - pgTAP: **138 ficheiros / 1 980 testes, todos passaram**.
 
 A migração Lex está versionada e validada em CI, mas **ainda não foi aplicada à produção**. A aplicação requer autorização específica. A reconciliação global do histórico permanece aberta para as restantes migrações sem correspondência e duplicações já identificadas; esta passagem não autoriza `migration repair`, `db push` nem alterações às entradas históricas.
+
+
+## Correcção de estado — RPC Lex e provisionamento Demo (08/12/2026)
+
+Esta secção corrige o estado operacional descrito na passagem anterior, que ficou desactualizado após a integração e aplicação das alterações.
+
+### RPC de conclusões Lex
+
+- A função efectiva em produção foi consultada directamente e contém a verificação `private.workspace_module_is_active(_workspace_id, 'juridico')`, com rejeição `42501` quando o módulo não está activo.
+- A suite `supabase/tests/fkt_public_rpc_authorization.test.sql` cobre criação autorizada com o módulo activo, rejeição do Owner e Editor quando inactivo, rejeição do Viewer e criação pelo Editor quando activo.
+- O ficheiro actualmente versionado em `main` é `20261208150000_gate_lex_conclusions_by_module_activation.sql`. O ledger consultado anteriormente identificou em produção a versão `20261208131122` com o mesmo propósito lógico. **Não foi ainda documentada uma comparação integral entre o SQL dessa entrada remota e o ficheiro local**; a divergência de versão permanece por reconciliar e não deve ser resolvida com `migration repair` ou reaplicação.
+- Assim, o bloqueio funcional da RPC está confirmado como corrigido em produção; a reconciliação do histórico de migrações continua aberta.
+
+### Provisionamento de contas Demo
+
+- PR #604 foi integrada em `main` (merge commit `877c765e56ecb423d8228aa5d7eb5b3e24592ded`).
+- A migração `20261208143020_fkt_demo_provision_audit_append_only` consta do histórico aplicado e a tabela `fkt_demo_provision_audit` tem RLS activa, leitura restrita ao Administrador Global e escrita de serviço.
+- A Edge Function `provision-fkt-demo-users` foi publicada depois do merge; a versão activa observada é **34**, com JWT obrigatório. O código publicado exige acção explícita, não altera palavras-passe de contas existentes, não substitui memberships/preferências existentes e regista eventos persistentes de sucesso/falha.
+- A validação funcional autenticada contra a função publicada continua necessária. O deploy técnico, por si só, não prova os cenários reais de sucesso, conflito, falha parcial e repetição.
