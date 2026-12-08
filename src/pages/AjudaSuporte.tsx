@@ -9,6 +9,7 @@ import { LifeBuoy, MessageSquare, Plus, Send, ShieldCheck, Ticket, ChevronLeft, 
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { openPrivateStorageFile } from '@/lib/openPrivateStorageFile';
 import { Link } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { PublicHeader } from '@/components/layout/PublicHeader';
@@ -90,7 +91,6 @@ export default function AjudaSuporte() {
   const [saving, setSaving] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [attachments, setAttachments] = useState<Array<{id:string;file_name:string;storage_path:string;file_size:number}>>([]);
-  const [attachmentUrls, setAttachmentUrls] = useState<Record<string,string>>({});
   const [faqForm, setFaqForm] = useState({ id: '', module: 'core' as ModuleKey, category: 'Utilização', question: '', answer: '', is_published: false });
   const [editingFaq, setEditingFaq] = useState(false);
   const faqModules = modules.filter(item => item.value !== 'dev' || (editingFaq && faqForm.module === 'dev'));
@@ -139,13 +139,13 @@ export default function AjudaSuporte() {
         }
       })();
     } else {
-      setIsAdmin(false); setTickets([]); setSelectedTicket(null); setMessages([]); setTicketEvents([]); setAttachments([]); setAttachmentUrls({}); setTab('tickets');
+      setIsAdmin(false); setTickets([]); setSelectedTicket(null); setMessages([]); setTicketEvents([]); setAttachments([]); setTab('tickets');
     }
     return () => { active = false; };
   }, [user, loadFaqs, loadTickets]);
 
   const openTicket = async (ticket: SupportTicket) => {
-    setAttachmentUrls({});
+   
     setAttachments([]);
     setSelectedTicket(ticket);
     const [{ data, error }, events] = await Promise.all([
@@ -160,12 +160,7 @@ export default function AjudaSuporte() {
     if (fileError) { toast.error('Não foi possível carregar os anexos.'); return; }
     const storedFiles = (fileRows ?? []) as Array<{id:string;file_name:string;storage_path:string;file_size:number}>;
     setAttachments(storedFiles);
-    const urls: Record<string,string> = {};
-    await Promise.all(storedFiles.map(async file => {
-      const result = await db.storage.from('fkt-support-attachments').createSignedUrl(file.storage_path, 60);
-      if (result.data?.signedUrl) urls[file.id] = result.data.signedUrl;
-    }));
-    setAttachmentUrls(urls);
+    // File access is checked by Storage RLS only when the user opens it.
   };
 
   const submitTicket = async (event: React.FormEvent) => {
@@ -310,7 +305,7 @@ export default function AjudaSuporte() {
                 </div>
                 <p className="mt-4 whitespace-pre-wrap text-sm leading-6">{selectedTicket.description}</p>
                 <p className="mt-3 text-xs text-muted-foreground">Criado em {formatDate(selectedTicket.created_at)}</p>
-                {attachments.length > 0 && <div className="mt-4 border-t border-border pt-4"><h3 className="mb-2 text-sm font-medium">Anexos</h3><ul className="space-y-2">{attachments.map(file => <li key={file.id} className="text-sm">{attachmentUrls[file.id] ? <a className="text-primary underline" href={attachmentUrls[file.id]} target="_blank" rel="noreferrer">{file.file_name}</a> : <span>{file.file_name}</span>} <span className="text-xs text-muted-foreground">({(file.file_size / 1024).toFixed(0)} KB)</span></li>)}</ul></div>}
+                {attachments.length > 0 && <div className="mt-4 border-t border-border pt-4"><h3 className="mb-2 text-sm font-medium">Anexos</h3><ul className="space-y-2">{attachments.map(file => <li key={file.id} className="text-sm"><button type="button" className="text-primary underline" onClick={() => void openPrivateStorageFile('fkt-support-attachments', file.storage_path)}>{file.file_name}</button> <span className="text-xs text-muted-foreground">({(file.file_size / 1024).toFixed(0)} KB)</span></li>)}</ul></div>}
                 {isAdmin && <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4"><label htmlFor="ticket-status" className="text-sm font-medium">Estado:</label><select id="ticket-status" className={inputClass + ' max-w-xs'} value={selectedTicket.status} onChange={event => void changeStatus(event.target.value as TicketStatus)}>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>}
               </div>
               <div className="space-y-3">
