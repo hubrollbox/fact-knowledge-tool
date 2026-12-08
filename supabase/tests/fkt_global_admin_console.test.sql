@@ -88,9 +88,8 @@ SELECT ok(
   'A base de dados exige email confirmado para atribuir identidade Global Admin'
 );
 
-SELECT like(
-  pg_get_functiondef('private.enforce_fkt_global_admin_email_confirmation()'::regprocedure),
-  '%email_confirmed_at%',
+SELECT ok(
+  position('email_confirmed_at' IN pg_get_functiondef('private.enforce_fkt_global_admin_email_confirmation()'::regprocedure)) > 0,
   'A validação consulta email_confirmed_at directamente em auth.users'
 );
 
