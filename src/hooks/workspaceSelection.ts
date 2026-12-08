@@ -55,3 +55,32 @@ export function resolveWorkspaceId<T extends { id: string; user_id?: string | nu
   if (owned) return owned.id;
   return workspaces.length === 1 ? workspaces[0].id : null;
 }
+
+
+export type WorkMode = 'field' | 'office';
+
+const workModeKey = (userId: string, workspaceId: string) =>
+  `fkt:core:work-mode:${userId}:${workspaceId}`;
+
+export function getWorkMode(userId?: string | null, workspaceId?: string | null): WorkMode {
+  if (!userId || !workspaceId || typeof window === 'undefined') return 'office';
+  try {
+    const saved = window.localStorage.getItem(workModeKey(userId, workspaceId));
+    return saved === 'field' || saved === 'office' ? saved : 'office';
+  } catch {
+    return 'office';
+  }
+}
+
+export function setWorkMode(
+  userId: string | null | undefined,
+  workspaceId: string | null | undefined,
+  mode: WorkMode,
+) {
+  if (!userId || !workspaceId || typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(workModeKey(userId, workspaceId), mode);
+  } catch {
+    // The preference remains available for the current component session.
+  }
+}
