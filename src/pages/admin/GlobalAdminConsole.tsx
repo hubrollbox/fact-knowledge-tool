@@ -10,7 +10,7 @@ import { toast } from 'sonner';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { GlobalAdminOverview } from '@/components/admin/GlobalAdminOverview';
 import { GlobalAdminDirectory } from '@/components/admin/GlobalAdminDirectory';
-import { Loader2, History } from 'lucide-react';
+import { Loader2, History, Users } from 'lucide-react';
 
 type GlobalAdmin = { user_id: string; email: string; created_at: string; created_by: string | null; note: string | null };
 type AuditEntry = { id: string; actor_email: string; action: string; target_email: string; note: string | null; created_at: string };
