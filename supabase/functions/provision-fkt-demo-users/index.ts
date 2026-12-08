@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 
 // Demo accounts use only the approved Core roles. Inspect Manager is a functional
 // establishment role assigned to the Core Editor by the Inspect seed.
