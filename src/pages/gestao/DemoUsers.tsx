@@ -35,8 +35,8 @@ export default function DemoUsers() {
     return accounts.map((account) => {
       const bytes = crypto.getRandomValues(new Uint8Array(32));
       const encoded = btoa(String.fromCharCode(...bytes))
-        .replaceAll("+", "-")
-        .replaceAll("/", "_")
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
         .replace(/=+$/g, "");
       return { ...account, password: `FKT-${encoded}-Demo!`, passwordStatus: "created" as const };
     });
