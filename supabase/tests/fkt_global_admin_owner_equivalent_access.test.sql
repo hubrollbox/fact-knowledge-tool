@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(11);
+SELECT plan(12);
 SELECT diag('workspace_can_read=' || pg_get_functiondef('private.workspace_can_read(uuid)'::regprocedure));
 SELECT diag('workspace_can_write=' || pg_get_functiondef('private.workspace_can_write(uuid)'::regprocedure));
 SELECT diag('can_manage_workspace_module=' || pg_get_functiondef('private.can_manage_workspace_module(uuid,text)'::regprocedure));
@@ -98,6 +98,14 @@ SELECT ok(
     AND pg_get_functiondef('public.create_obras_acao_anexo(uuid,uuid,uuid,text,text,text,bigint,uuid)'::regprocedure)
       LIKE '%ga.user_id = _actor_id%',
   'O RPC de anexos Works reconhece a identidade Global Admin validada pela Edge Function'
+);
+
+SELECT ok(
+  pg_get_functiondef('private.inspect_has_active_audit_assignment(uuid,text[])'::regprocedure)
+    LIKE '%workspace_has_owner_access%'
+    AND pg_get_functiondef('private.inspect_has_active_audit_assignment(uuid,text[])'::regprocedure)
+      LIKE '%workspace_role_for_current_user%',
+  'O Administrador Global herda no Inspect o acesso do Owner às atribuições de auditoria'
 );
 
 SELECT * FROM finish();
