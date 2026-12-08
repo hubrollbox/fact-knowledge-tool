@@ -20,6 +20,7 @@ const sections = [
   { id: "overview", label: "Visão geral", icon: LayoutDashboard },
   { id: "users-workspaces", label: "Utilizadores e workspaces", icon: Users },
   { id: "modules", label: "Módulos e pilotos", icon: Puzzle },
+  { id: "account", label: "Conta global", icon: ShieldCheck },
   { id: "demo", label: "Contas Demo", icon: FlaskConical },
   { id: "vat", label: "IVA", icon: ReceiptText },
   { id: "audit", label: "Auditoria", icon: History },
