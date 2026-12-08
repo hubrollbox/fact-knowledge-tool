@@ -240,25 +240,19 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
     },
   });
 
-  const approverQuery = useQuery({
-    queryKey: ['works-budget-approver', workspaceId, obraId],
+  const approverContextQuery = useQuery({
+    queryKey: ['works-budget-approver-context', workspaceId, obraId],
     enabled: !!workspaceId && !!obraId,
     queryFn: async () => {
-      const { data, error } = await db.from('obras_orcamento_aprovadores')
-        .select('user_id,assigned_at').eq('workspace_id', workspaceId).eq('obra_id', obraId).maybeSingle();
+      const { data, error } = await db.rpc('works_get_budget_approver_context', {
+        p_workspace_id: workspaceId,
+        p_obra_id: obraId,
+      });
       if (error) throw error;
-      return data;
-    },
-  });
-
-  const membersQuery = useQuery({
-    queryKey: ['works-budget-approver-members', workspaceId],
-    enabled: !!workspaceId && canManageApprover,
-    queryFn: async () => {
-      const { data, error } = await db.from('workspace_members')
-        .select('user_id,role').eq('workspace_id', workspaceId).in('role', ['owner', 'editor']).order('role');
-      if (error) throw error;
-      return data ?? [];
+      return data as {
+        approver: { user_id: string; assigned_at: string } | null;
+        members: Array<{ user_id: string; role: string }>;
+      };
     },
   });
 
@@ -330,7 +324,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
 
   const notificationsQuery = useQuery({
     queryKey: ['works-budget-approval-notifications', workspaceId, obraId, currentUserQuery.data],
-    enabled: !!workspaceId && !!obraId && !!currentUserQuery.data && approverQuery.data?.user_id === currentUserQuery.data,
+    enabled: !!workspaceId && !!obraId && !!currentUserQuery.data && approverContextQuery.data?.approver?.user_id === currentUserQuery.data,
     queryFn: async () => {
       const { data, error } = await db.from('obras_orcamento_notificacoes')
         .select('id,orcamento_id,versao_id,titulo,mensagem,created_at,lida_em')
@@ -364,7 +358,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
     },
     onSuccess: () => {
       toast({ title: 'Aprovador actualizado' });
-      void qc.invalidateQueries({ queryKey: ['works-budget-approver', workspaceId, obraId] });
+      void qc.invalidateQueries({ queryKey: ['works-budget-approver-context', workspaceId, obraId] });
     },
     onError: (error: Error) => toast({ title: 'Não foi possível actualizar o aprovador', description: error.message, variant: 'destructive' }),
   });
@@ -555,8 +549,8 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
   };
 
 
-  if (taxasQuery.isLoading || budgetsQuery.isLoading || approverQuery.isLoading || currentUserQuery.isLoading || (canWrite && (membersQuery.isLoading || internalCostProfileQuery.isLoading || professionalProfilesQuery.isLoading || professionalProfileMembersQuery.isLoading))) return <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />;
-  if (taxasQuery.isError || budgetsQuery.isError || approverQuery.isError || currentUserQuery.isError || (canWrite && (membersQuery.isError || internalCostProfileQuery.isError || professionalProfilesQuery.isError || professionalProfileMembersQuery.isError))) return <p className="text-sm text-destructive">Não foi possível carregar os dados de orçamentação. Confirme as permissões e tente novamente.</p>;
+  if (taxasQuery.isLoading || budgetsQuery.isLoading || approverContextQuery.isLoading || currentUserQuery.isLoading || (canWrite && (approverContextQuery.isLoading || internalCostProfileQuery.isLoading || professionalProfilesQuery.isLoading || professionalProfileMembersQuery.isLoading))) return <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />;
+  if (taxasQuery.isError || budgetsQuery.isError || approverContextQuery.isError || currentUserQuery.isError || (canWrite && (approverContextQuery.isError || internalCostProfileQuery.isError || professionalProfilesQuery.isError || professionalProfileMembersQuery.isError))) return <p className="text-sm text-destructive">Não foi possível carregar os dados de orçamentação. Confirme as permissões e tente novamente.</p>;
 
   const taxas = taxasQuery.data ?? [];
 
@@ -720,11 +714,11 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
               {canManageApprover ? (
                 <>
                   <Label>Aprovador designado</Label>
-                  <Select value={approverQuery.data?.user_id ?? '__none__'} onValueChange={(value) => assignApprover.mutate(value)} disabled={assignApprover.isPending}>
+                  <Select value={approverContextQuery.data?.approver?.user_id ?? '__none__'} onValueChange={(value) => assignApprover.mutate(value)} disabled={assignApprover.isPending}>
                     <SelectTrigger><SelectValue placeholder="Seleccione outro membro do workspace" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="__none__">Sem aprovador</SelectItem>
-                      {(membersQuery.data ?? []).filter((member: any) => member.user_id !== currentUserQuery.data).map((member: any) => <SelectItem key={member.user_id} value={member.user_id}>{member.role === 'editor' ? 'Editor' : member.role === 'viewer' ? 'Leitor' : member.role} · {member.user_id.slice(0, 8)}</SelectItem>)}
+                      {(approverContextQuery.data?.members ?? []).filter((member: any) => member.user_id !== currentUserQuery.data).map((member: any) => <SelectItem key={member.user_id} value={member.user_id}>{member.role === 'editor' ? 'Editor' : member.role === 'viewer' ? 'Leitor' : member.role} · {member.user_id.slice(0, 8)}</SelectItem>)}
                     </SelectContent>
                   </Select>
                   <p className="text-xs text-muted-foreground">Apenas o proprietário pode configurar o aprovador. A autorização e a proibição de auto-designação são impostas pela base de dados.</p>
@@ -746,7 +740,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                   </div>;
                 })}
               </div>
-              {approverQuery.data?.user_id === currentUserQuery.data && (
+              {approverContextQuery.data?.approver?.user_id === currentUserQuery.data && (
                 <div className="space-y-2 border-t pt-3">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-sm font-semibold">Notificações de aprovação</h3>
@@ -774,7 +768,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
               )}
             </>
           ) : (
-            <p className="text-sm text-muted-foreground">Aprovador: {approverQuery.data?.user_id ? approverQuery.data.user_id.slice(0, 8) : 'Ainda não designado'}.</p>
+            <p className="text-sm text-muted-foreground">Aprovador: {approverContextQuery.data?.approver?.user_id ? approverContextQuery.data.approver.user_id.slice(0, 8) : 'Ainda não designado'}.</p>
           )}
         </CardContent>
       </Card>
@@ -807,8 +801,8 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                       </details>
                     </div>}
                     {canWrite && budget.versioningAvailable && ['rascunho','aprovado','rejeitado'].includes(budget.versao?.estado) && <Button size="sm" variant="outline" disabled={saveBudgetVersion.isPending} onClick={() => void loadBudgetForEditing(budget)}><Pencil className="mr-1 h-3.5 w-3.5" />{budget.versao?.estado === 'rascunho' ? 'Editar rascunho' : 'Criar nova versão'}</Button>}
-                    {canWrite && budget.versao?.estado === 'rascunho' && <Button size="sm" variant="outline" disabled={!approverQuery.data?.user_id || submitBudget.isPending} onClick={() => submitBudget.mutate(budget.id)}><Send className="mr-1 h-3.5 w-3.5" />Submeter</Button>}
-                    {canWrite && budget.versao?.estado === 'pendente_aprovacao' && approverQuery.data?.user_id === currentUserQuery.data && <div className="w-full space-y-3 rounded-md border border-primary/30 p-3">
+                    {canWrite && budget.versao?.estado === 'rascunho' && <Button size="sm" variant="outline" disabled={!approverContextQuery.data?.approver?.user_id || submitBudget.isPending} onClick={() => submitBudget.mutate(budget.id)}><Send className="mr-1 h-3.5 w-3.5" />Submeter</Button>}
+                    {canWrite && budget.versao?.estado === 'pendente_aprovacao' && approverContextQuery.data?.approver?.user_id === currentUserQuery.data && <div className="w-full space-y-3 rounded-md border border-primary/30 p-3">
                       <div className="space-y-1">
                         <p className="text-sm font-semibold">Resumo das alterações para decisão</p>
                         <p className="text-xs text-muted-foreground">Compare esta versão com a anterior antes de aprovar ou rejeitar. A versão anteriormente aprovada permanece disponível no histórico.</p>
