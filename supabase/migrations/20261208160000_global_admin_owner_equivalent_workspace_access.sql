@@ -491,9 +491,14 @@ DECLARE
   v_row jsonb;
   v_workspace_id uuid;
   v_record_key text;
+  v_old_data jsonb;
+  v_new_data jsonb;
 BEGIN
   IF v_actor IS NULL OR NOT private.is_fkt_global_admin() THEN
-    RETURN CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
+    IF TG_OP = 'DELETE' THEN
+      RETURN OLD;
+    END IF;
+    RETURN NEW;
   END IF;
 
   v_row := CASE WHEN TG_OP = 'DELETE' THEN to_jsonb(OLD) ELSE to_jsonb(NEW) END;
@@ -515,6 +520,13 @@ BEGIN
     NULLIF(v_row ->> 'inspect_organisation_id', '')
   );
 
+  IF TG_OP IN ('UPDATE', 'DELETE') THEN
+    v_old_data := to_jsonb(OLD);
+  END IF;
+  IF TG_OP IN ('INSERT', 'UPDATE') THEN
+    v_new_data := to_jsonb(NEW);
+  END IF;
+
   INSERT INTO private.fkt_global_admin_workspace_audit (
     actor_user_id, workspace_id, table_name, record_key, operation, old_data, new_data
   ) VALUES (
@@ -523,11 +535,14 @@ BEGIN
     TG_TABLE_SCHEMA || '.' || TG_TABLE_NAME,
     v_record_key,
     TG_OP,
-    CASE WHEN TG_OP IN ('UPDATE', 'DELETE') THEN to_jsonb(OLD) ELSE NULL END,
-    CASE WHEN TG_OP IN ('INSERT', 'UPDATE') THEN to_jsonb(NEW) ELSE NULL END
+    v_old_data,
+    v_new_data
   );
 
-  RETURN CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
+  IF TG_OP = 'DELETE' THEN
+    RETURN OLD;
+  END IF;
+  RETURN NEW;
 END;
 $function$;
 
