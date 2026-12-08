@@ -44,6 +44,7 @@ export default function ConfiguracaoInicial() {
     event.preventDefault();
     if (!modulo) return;
     try {
+      if (!user) throw new Error('Sessão não autenticada.');
       if (workspace) {
         if (!canWrite) {
           toast({ title: 'Sem permissões', description: 'Apenas o subscritor do módulo pode alterar os módulos activos.', variant: 'destructive' });
