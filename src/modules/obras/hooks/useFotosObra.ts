@@ -90,11 +90,24 @@ export function useFotos(filtro: { visitaId?: string; ocorrenciaId?: string; oco
         if (error) throw error;
 
         if (!data.length) return pendingPhotos;
-        const paths = data.map((photo) => photo.storage_path);
-        const { data: signed } = await supabase.storage.from('obras-fotos').createSignedUrls(paths, 60);
-        const remotePhotos = data.map((photo, i) => ({
+        // Read private photos through the authenticated Storage API instead
+        // of issuing bearer URLs that remain usable after membership removal.
+        const photoDownloads = await Promise.all(data.map(async (photo) => {
+          const { data: blob, error } = await supabase.storage.from('obras-fotos').download(photo.storage_path);
+          if (error) return { photo, url: null as string | null, error };
+          if (!blob) return { photo, url: null as string | null, error: new Error('O Storage não devolveu o ficheiro.') };
+          return { photo, url: URL.createObjectURL(blob), error: null };
+        }));
+        const failedPhotoDownload = photoDownloads.find((result) => result.error);
+        if (failedPhotoDownload) {
+          photoDownloads.forEach((result) => {
+            if (result.url) URL.revokeObjectURL(result.url);
+          });
+          throw failedPhotoDownload.error;
+        }
+        const remotePhotos = photoDownloads.map(({ photo, url }) => ({
           ...photo,
-          url: signed?.[i]?.signedUrl ?? null,
+          url,
           cachedBlob: null,
           pending: false,
         }));
@@ -107,6 +120,13 @@ export function useFotos(filtro: { visitaId?: string; ocorrenciaId?: string; oco
       }
     },
   });
+  useEffect(() => {
+    const urls = (query.data ?? [])
+      .map((photo) => photo.url)
+      .filter((url): url is string => typeof url === 'string');
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, [query.data]);
+
   // React Query may retain the last successful response after connectivity is
   // lost. Hide submitted photos immediately; only unsent captures remain local.
   const safeData = query.data?.map((photo) => photo.pending ? photo : { ...photo, cachedBlob: null });
