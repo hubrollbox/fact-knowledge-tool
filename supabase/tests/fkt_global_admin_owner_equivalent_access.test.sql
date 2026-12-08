@@ -84,7 +84,7 @@ SELECT ok(
   (SELECT count(*) = 10 FROM pg_trigger
    WHERE NOT tgisinternal
      AND tgname = 'audit_global_admin_workspace_operation'),
-  'A auditoria está ligada às sete tabelas de administração operacional abrangidas'
+  'A auditoria está ligada às dez tabelas de administração operacional abrangidas'
 );
 
 SELECT ok(
