@@ -314,7 +314,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
 
   const professionalProfileMembersQuery = useQuery({
     queryKey: ['works-professional-profile-members', workspaceId],
-    enabled: !!workspaceId && canWrite,
+    enabled: !!workspaceId && canManageApprover,
     queryFn: async () => {
       const { data, error } = await db.from('workspace_members')
         .select('user_id,role').eq('workspace_id', workspaceId).order('role');
@@ -324,7 +324,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
   });
   const professionalProfilesQuery = useQuery({
     queryKey: ['works-professional-profiles', workspaceId, obraId],
-    enabled: !!workspaceId && !!obraId && canWrite,
+    enabled: !!workspaceId && !!obraId && canManageApprover,
     queryFn: async () => {
       const { data, error } = await db.from('obras_perfis_profissionais')
         .select('user_id,perfil,updated_at').eq('workspace_id', workspaceId).eq('obra_id', obraId);
@@ -771,7 +771,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
           ) : (
             <p className="text-sm text-muted-foreground">Aprovador: {approverContextQuery.data?.approver?.user_id ? approverContextQuery.data.approver.user_id.slice(0, 8) : 'Ainda não designado'}.</p>
           )}
-          {canWrite && (
+          {canManageApprover && (
             <div className="space-y-2 border-t pt-3">
               <h3 className="text-sm font-semibold">Perfis profissionais da obra</h3>
               <p className="text-xs text-muted-foreground">O perfil Empreiteiro permite gerir custos internos quando o membro também tem permissão de edição no workspace. O perfil Fiscal não tem acesso à decomposição.</p>
