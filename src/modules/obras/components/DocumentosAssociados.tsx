@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink, FileText, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { openPrivateStorageFile } from '@/lib/openPrivateStorageFile';
 
 type Props = { obraId: string; visitaId?: string; ocorrenciaId?: string };
 
@@ -22,14 +23,9 @@ export function DocumentosAssociados({ obraId, visitaId, ocorrenciaId }: Props) 
       ]);
       if (docs.error) throw docs.error;
       if (versions.error) throw versions.error;
-      const paths = (versions.data ?? []).map((version) => version.storage_path);
-      const signed = paths.length ? await supabase.storage.from('obras-documentos').createSignedUrls(paths, 60) : { data: [], error: null };
-      if (signed.error) throw signed.error;
-      const urls = new Map((signed.data ?? []).map((item) => [item.path, item.signedUrl]));
       return (docs.data ?? []).map((doc) => ({
         ...doc,
-        versions: (versions.data ?? []).filter((version) => version.documento_id === doc.id)
-          .map((version) => ({ ...version, signedUrl: urls.get(version.storage_path) ?? null })),
+        versions: (versions.data ?? []).filter((version) => version.documento_id === doc.id),
       }));
     },
   });
@@ -48,7 +44,7 @@ export function DocumentosAssociados({ obraId, visitaId, ocorrenciaId }: Props) 
             {doc.versions.map((version) => (
               <div key={version.id} className="flex items-center justify-between gap-2 text-xs">
                 <span>V{version.numero_versao} · {version.nome_ficheiro}</span>
-                {version.signedUrl && <a href={version.signedUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline"><ExternalLink className="h-3 w-3" />Abrir</a>}
+                <button type="button" onClick={() => void openPrivateStorageFile('obras-documentos', version.storage_path)} className="inline-flex items-center gap-1 text-primary hover:underline"><ExternalLink className="h-3 w-3" />Abrir</button>
               </div>
             ))}
           </div>
