@@ -258,6 +258,42 @@ AS $function$
     );
 $function$;
 
+CREATE OR REPLACE FUNCTION private.inspect_has_active_audit_assignment(
+  _audit_id uuid,
+  _roles text[] DEFAULT NULL::text[]
+)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT (SELECT auth.uid()) IS NOT NULL
+    AND private.inspect_is_audit_workspace_member(_audit_id)
+    AND EXISTS (
+      SELECT 1
+      FROM public.inspect_audit_assignments aa
+      JOIN public.inspect_audits a ON a.id = aa.audit_id
+      JOIN public.inspect_organisations io ON io.id = a.inspect_organisation_id
+      JOIN public.inspect_establishments e
+        ON e.id = a.establishment_id
+       AND e.inspect_organisation_id = a.inspect_organisation_id
+      WHERE aa.audit_id = _audit_id
+        AND aa.user_id = (SELECT auth.uid())
+        AND aa.status = 'active'
+        AND aa.valid_from <= now()
+        AND (aa.valid_until IS NULL OR aa.valid_until > now())
+        AND io.status = 'active'
+        AND e.status = 'active'
+        AND (
+          aa.assignment_role = 'observer'
+          OR private.workspace_has_owner_access(io.workspace_id)
+          OR private.workspace_role_for_current_user(io.workspace_id) = 'editor'
+        )
+        AND (_roles IS NULL OR aa.assignment_role = ANY(_roles))
+    );
+$function$;
+
 CREATE OR REPLACE FUNCTION private.inspect_validate_establishment_timezone()
 RETURNS trigger
 LANGUAGE plpgsql
