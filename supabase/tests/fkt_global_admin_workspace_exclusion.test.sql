@@ -77,7 +77,7 @@ DELETE FROM public.user_workspace_preferences
 WHERE workspace_id = 'f5761000-0000-4000-8000-000000000010'
   AND user_id = 'f5761000-0000-4000-8000-000000000001';
 
-SELECT plan(28);
+SELECT plan(29);
 
 SELECT is(
   (SELECT role FROM public.workspace_members
@@ -142,6 +142,11 @@ SELECT ok(
 SELECT ok(
   private.workspace_has_owner_access('f5761000-0000-4000-8000-000000000010'::uuid),
   'O helper central reconhece a autorização operacional equivalente ao Owner'
+);
+
+SELECT ok(
+  NOT private.workspace_has_owner_access('f5761000-0000-4000-8000-000000000019'::uuid),
+  'A autorização global só é concedida para workspaces existentes'
 );
 
 SELECT ok(
