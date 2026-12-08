@@ -12,6 +12,8 @@ VALUES
   ('f5761000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'legacy-admin-member@example.test', now(), now()),
   ('f5761000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'workspace-editor@example.test', now(), now());
 
+UPDATE auth.users SET email_confirmed_at = now() WHERE id = 'f5761000-0000-4000-8000-000000000001';
+
 INSERT INTO public.fkt_global_admins (user_id, note)
 VALUES ('f5761000-0000-4000-8000-000000000001', 'Fixture de exclusão de papel Core');
 
