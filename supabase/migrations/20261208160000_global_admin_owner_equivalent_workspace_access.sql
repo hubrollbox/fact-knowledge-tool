@@ -465,4 +465,95 @@ WITH CHECK (
   AND user_id = private.workspace_owner_id(id)
 );
 
+-- Private, append-only evidence for sensitive Global Admin workspace operations.
+CREATE TABLE IF NOT EXISTS private.fkt_global_admin_workspace_audit (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  actor_user_id uuid NOT NULL,
+  workspace_id uuid,
+  table_name text NOT NULL,
+  record_key text,
+  operation text NOT NULL CHECK (operation IN ('INSERT', 'UPDATE', 'DELETE')),
+  old_data jsonb,
+  new_data jsonb,
+  created_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+
+REVOKE ALL ON TABLE private.fkt_global_admin_workspace_audit FROM PUBLIC, anon, authenticated;
+
+CREATE OR REPLACE FUNCTION private.audit_global_admin_workspace_operation()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_actor uuid := (SELECT auth.uid());
+  v_row jsonb;
+  v_workspace_id uuid;
+  v_record_key text;
+BEGIN
+  IF v_actor IS NULL OR NOT private.is_fkt_global_admin() THEN
+    RETURN CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
+  END IF;
+
+  v_row := CASE WHEN TG_OP = 'DELETE' THEN to_jsonb(OLD) ELSE to_jsonb(NEW) END;
+
+  IF TG_TABLE_NAME = 'workspaces' THEN
+    v_workspace_id := NULLIF(v_row ->> 'id', '')::uuid;
+  ELSIF TG_TABLE_NAME = 'inspect_establishment_memberships' THEN
+    SELECT io.workspace_id
+      INTO v_workspace_id
+    FROM public.inspect_organisations io
+    WHERE io.id = NULLIF(v_row ->> 'inspect_organisation_id', '')::uuid;
+  ELSE
+    v_workspace_id := NULLIF(v_row ->> 'workspace_id', '')::uuid;
+  END IF;
+
+  v_record_key := COALESCE(
+    NULLIF(v_row ->> 'id', ''),
+    concat_ws(':', NULLIF(v_row ->> 'workspace_id', ''), NULLIF(v_row ->> 'user_id', '')),
+    NULLIF(v_row ->> 'inspect_organisation_id', '')
+  );
+
+  INSERT INTO private.fkt_global_admin_workspace_audit (
+    actor_user_id, workspace_id, table_name, record_key, operation, old_data, new_data
+  ) VALUES (
+    v_actor,
+    v_workspace_id,
+    TG_TABLE_SCHEMA || '.' || TG_TABLE_NAME,
+    v_record_key,
+    TG_OP,
+    CASE WHEN TG_OP IN ('UPDATE', 'DELETE') THEN to_jsonb(OLD) ELSE NULL END,
+    CASE WHEN TG_OP IN ('INSERT', 'UPDATE') THEN to_jsonb(NEW) ELSE NULL END
+  );
+
+  RETURN CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.audit_global_admin_workspace_operation() FROM PUBLIC, anon, authenticated;
+
+DO $audit_triggers$
+DECLARE
+  v_table text;
+BEGIN
+  FOREACH v_table IN ARRAY ARRAY[
+    'workspaces',
+    'workspace_members',
+    'workspace_modules',
+    'workspace_module_onboarding',
+    'inspect_organisations',
+    'inspect_establishment_memberships',
+    'obras_fotos'
+  ]
+  LOOP
+    EXECUTE format('DROP TRIGGER IF EXISTS audit_global_admin_workspace_operation ON public.%I', v_table);
+    EXECUTE format(
+      'CREATE TRIGGER audit_global_admin_workspace_operation AFTER INSERT OR UPDATE OR DELETE ON public.%I FOR EACH ROW EXECUTE FUNCTION private.audit_global_admin_workspace_operation()',
+      v_table
+    );
+  END LOOP;
+END;
+$audit_triggers$;
+
 COMMIT;
