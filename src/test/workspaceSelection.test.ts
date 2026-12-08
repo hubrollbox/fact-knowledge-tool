@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveWorkspaceId } from '@/hooks/workspaceSelection';
+import { getWorkMode, resolveWorkspaceId, setWorkMode } from '@/hooks/workspaceSelection';
 
 const workspaces = [
   { id: 'owned', user_id: 'user-1' },
@@ -41,8 +41,6 @@ describe('resolveWorkspaceId', () => {
   });
 });
 
-
-import { getWorkMode, setWorkMode } from '@/hooks/workspaceSelection';
 
 describe('work mode preference', () => {
   it('defaults to office when no preference exists', () => {
