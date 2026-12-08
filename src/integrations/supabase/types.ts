@@ -12322,6 +12322,21 @@ export type Database = {
         }
         Returns: string
       }
+      works_assign_budget_approver: {
+        Args: {
+          p_obra_id: string
+          p_user_id: string | null
+          p_workspace_id: string
+        }
+        Returns: undefined
+      }
+      works_get_budget_approver_context: {
+        Args: {
+          p_obra_id: string
+          p_workspace_id: string
+        }
+        Returns: Json
+      }
       works_create_budget: {
         Args: {
           p_entidade_proponente: string
