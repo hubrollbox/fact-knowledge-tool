@@ -225,3 +225,24 @@ Regras transversais:
 - A preferência de entrada é distinta da autorização e não pode ser usada para a conceder.
 
 **Estado:** decisão de produto aprovada; implementação por auditar. Esta tabela não afirma que convites Campo-only ou a PWA dedicada já estejam funcionais.
+
+
+---
+
+
+## 16. Regra obrigatória — Campo-only limitado a entidades atribuídas (08-12-2026)
+
+| Contexto | Âmbito de dados |
+|---|---|
+| Utilizador Campo-only | Apenas obras, processos, tarefas ou outras entidades explicitamente atribuídas à sua identidade autenticada |
+| Utilizador com Campo + Escritório | Mantém as permissões do seu papel no Escritório; no Campo aplica-se a matriz funcional e o âmbito que lhe foi atribuído para a experiência de terreno |
+| Membership de workspace sem atribuição | Não concede, por si só, acesso Campo-only a todas as entidades |
+
+Requisitos de segurança:
+- A atribuição é validada no servidor e aplicada em RLS, RPCs, Edge Functions, Storage, exportações e operações em lote.
+- Conhecer o UUID, URL ou caminho de um ficheiro não pode contornar a atribuição.
+- Revogar/expirar atribuição retira o acesso às entidades e respectivos anexos.
+- O convite não pode converter-se implicitamente numa membership com leitura workspace-wide.
+- Os modelos e operações de cada módulo mantêm as suas regras de domínio; a implementação deve reutilizar atribuições existentes quando forem semanticamente adequadas e criar adaptadores específicos quando necessário.
+
+**Estado:** requisito funcional confirmado; mapeamento técnico por módulo e implementação ainda pendentes.
