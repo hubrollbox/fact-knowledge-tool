@@ -1381,6 +1381,9 @@ SELECT is(
   WHERE audit_id=current_setting('test.audit_a')::uuid),
  1,'É criada exactamente uma submissão para a auditoria'
 );
+SELECT set_config('test.audit_submission',
+ (SELECT id::text FROM public.inspect_audit_submissions
+  WHERE audit_id=current_setting('test.audit_a')::uuid AND submission_number=1),true);
 SELECT ok(
  (SELECT snapshot_hash=encode(
     extensions.digest(convert_to(snapshot::text,'UTF8'),'sha256'),'hex')
@@ -1457,7 +1460,7 @@ SELECT throws_ok(
  '42501','Sem permissão para consultar os metadados desta submissão','Editor sem atribuição não consulta metadados reservados à gestão'
 );
 SELECT throws_ok(
- $q$SELECT public.inspect_get_audit_submission_report_payload((SELECT id FROM public.inspect_audit_submissions WHERE audit_id=current_setting('test.audit_a')::uuid AND submission_number=1))$q$,
+ $q$SELECT public.inspect_get_audit_submission_report_payload(current_setting('test.audit_submission')::uuid)$q$,
  '42501',NULL,'Auditor com atribuição revogada não consegue voltar a obter o payload do relatório'
 );
 RESET ROLE;
