@@ -14,6 +14,7 @@ type SeedResult = { module: string; phase: number; counts: Record<string, { tota
 
 export default function DemoUsers() {
   const [result, setResult] = useState<ProvisionResult | null>(null);
+  const [pendingCredentials, setPendingCredentials] = useState<DemoCredential[] | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [running, setRunning] = useState(false);
   const [seedResult, setSeedResult] = useState<SeedResult | null>(null);
@@ -25,8 +26,36 @@ export default function DemoUsers() {
 
   const { isGlobalAdmin, isLoading: adminLoading, isError: adminError } = useFktGlobalAdmin();
 
+  const generatePendingCredentials = (): DemoCredential[] => {
+    const accounts = [
+      { email: "demo.owner@fkt.test", role: "owner", displayRole: "Owner" },
+      { email: "demo.editor@fkt.test", role: "editor", displayRole: "Editor Core · Gestor Inspect" },
+      { email: "demo.viewer@fkt.test", role: "viewer", displayRole: "Viewer" },
+    ];
+    return accounts.map((account) => {
+      const bytes = crypto.getRandomValues(new Uint8Array(32));
+      const encoded = btoa(String.fromCharCode(...bytes))
+        .replaceAll("+", "-")
+        .replaceAll("/", "_")
+        .replace(/=+$/g, "");
+      return { ...account, password: `FKT-${encoded}-Demo!`, passwordStatus: "created" as const };
+    });
+  };
+
+  const copyPendingCredentials = async () => {
+    if (!pendingCredentials) return;
+    await navigator.clipboard.writeText(
+      pendingCredentials.map((item) => `${item.displayRole}\\t${item.email}\\t${item.password}`).join("\\n"),
+    );
+  };
+
   const provision = async () => {
-    if (!window.confirm("Preparar/verificar as três contas Demo? Só serão criadas contas em falta. As palavras-passe de contas existentes não serão alteradas.")) return;
+    if (!pendingCredentials) {
+      setPendingCredentials(generatePendingCredentials());
+      setErrorMessage("Credenciais geradas localmente. Copie-as e guarde-as num local seguro antes de avançar. Nenhuma conta foi criada ainda.");
+      return;
+    }
+    if (!window.confirm("Confirma que guardou as credenciais? A operação só cria contas em falta e nunca altera palavras-passe existentes.")) return;
     setRunning(true);
     setErrorMessage("");
     setResult(null);
@@ -35,17 +64,23 @@ export default function DemoUsers() {
     setInspectSeedResult(null);
     setInspectSeedErrorMessage("");
     try {
-      const { data, error } = await supabase.functions.invoke("provision-fkt-demo-users", { body: { action: "prepare" } });
+      const { data, error } = await supabase.functions.invoke("provision-fkt-demo-users", {
+        body: {
+          action: "prepare",
+          credentials: pendingCredentials.map(({ email, role, password }) => ({ email, role, password })),
+        },
+      });
       if (error) throw error;
       if (data?.status === "partial_failure") {
         setResult(data as ProvisionResult);
-        setErrorMessage(data.message ?? "O provisionamento ficou incompleto. Guarde as credenciais apresentadas.");
+        setErrorMessage(data.message ?? "O provisionamento ficou incompleto. As credenciais pré-geradas continuam disponíveis.");
         return;
       }
       if (data?.error) throw new Error(data.error);
       setResult(data as ProvisionResult);
+      setPendingCredentials(null);
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Não foi possível criar as contas demo.");
+      setErrorMessage(error instanceof Error ? error.message : "Não foi possível criar as contas demo. As credenciais pré-geradas foram mantidas para nova tentativa.");
     } finally {
       setRunning(false);
     }
@@ -126,8 +161,21 @@ export default function DemoUsers() {
               ))}
             </div>
             <p className="text-sm text-muted-foreground">A operação cria apenas contas em falta. Nunca repõe palavras-passe de contas existentes. Uma palavra-passe aleatória é apresentada uma única vez, apenas quando a respectiva conta é criada; guarde-a imediatamente. Os endereços .test não recebem emails. Works e Inspect ficam activos apenas no workspace Demo.</p>
+            {pendingCredentials && (
+              <div className="space-y-3 rounded-md border p-3">
+                <p className="text-sm font-medium">Credenciais geradas neste dispositivo — ainda não foram enviadas nem criadas contas.</p>
+                {pendingCredentials.map((item) => (
+                  <div key={item.email} className="space-y-1">
+                    <div className="text-xs text-muted-foreground">{item.displayRole} · {item.email}</div>
+                    <code className="block break-all select-all text-sm">{item.password}</code>
+                  </div>
+                ))}
+                <Button type="button" variant="outline" onClick={copyPendingCredentials}> <Copy className="h-4 w-4 mr-2" />Copiar as três credenciais</Button>
+                <p className="text-xs text-destructive">Guarde-as antes de avançar. Se a ligação cair durante a operação, estas credenciais continuam disponíveis nesta página e poderão ser usadas numa nova tentativa.</p>
+              </div>
+            )}
             <Button onClick={provision} disabled={running} className="w-full sm:w-auto">
-              <Users className="h-4 w-4 mr-2" />{running ? "A preparar contas demo…" : "Preparar / verificar contas demo"}
+              <Users className="h-4 w-4 mr-2" />{running ? "A preparar contas demo…" : pendingCredentials ? "Criar / verificar contas com estas credenciais" : "Gerar credenciais para preparação"}
             </Button>
             {errorMessage && <p role="alert" className="text-sm text-destructive">{errorMessage}</p>}
           </CardContent>
