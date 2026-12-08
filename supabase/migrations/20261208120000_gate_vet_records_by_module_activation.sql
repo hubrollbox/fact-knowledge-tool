@@ -8,7 +8,7 @@ ON public.canil_animais
 FOR SELECT TO authenticated
 USING (
   private.workspace_can_read(workspace_id)
-  AND private.workspace_module_is_active(workspace_id, 'vet')
+  AND private.workspace_module_is_active(workspace_id, 'canil')
 );
 
 DROP POLICY IF EXISTS canil_clinico_select ON public.canil_registos_clinicos;
@@ -17,7 +17,7 @@ ON public.canil_registos_clinicos
 FOR SELECT TO authenticated
 USING (
   private.workspace_can_read(workspace_id)
-  AND private.workspace_module_is_active(workspace_id, 'vet')
+  AND private.workspace_module_is_active(workspace_id, 'canil')
 );
 
 DROP POLICY IF EXISTS canil_ninhadas_select ON public.canil_ninhadas;
@@ -26,7 +26,7 @@ ON public.canil_ninhadas
 FOR SELECT TO authenticated
 USING (
   private.workspace_can_read(workspace_id)
-  AND private.workspace_module_is_active(workspace_id, 'vet')
+  AND private.workspace_module_is_active(workspace_id, 'canil')
 );
 
 DROP POLICY IF EXISTS canil_cachorros_select ON public.canil_cachorros;
@@ -35,7 +35,7 @@ ON public.canil_cachorros
 FOR SELECT TO authenticated
 USING (
   private.workspace_can_read(workspace_id)
-  AND private.workspace_module_is_active(workspace_id, 'vet')
+  AND private.workspace_module_is_active(workspace_id, 'canil')
 );
 
 DROP POLICY IF EXISTS canil_reservas_select ON public.canil_reservas;
@@ -44,7 +44,7 @@ ON public.canil_reservas
 FOR SELECT TO authenticated
 USING (
   private.workspace_can_read(workspace_id)
-  AND private.workspace_module_is_active(workspace_id, 'vet')
+  AND private.workspace_module_is_active(workspace_id, 'canil')
 );
 
 COMMENT ON POLICY canil_animais_select ON public.canil_animais IS
