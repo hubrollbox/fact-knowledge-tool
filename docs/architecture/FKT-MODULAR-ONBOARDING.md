@@ -235,12 +235,12 @@ Esta decisão complementa o percurso de onboarding Core e prevalece sobre qualqu
 
 ### Momento da escolha
 
-Depois de autenticação, confirmação do email quando aplicável, associação/criação do workspace e determinação das autorizações efectivas, o onboarding apresenta a escolha da experiência inicial apenas quando o utilizador tem acesso autorizado a ambas:
+Durante o onboarding, o utilizador escolhe a experiência inicial **Campo** ou **Escritório**:
 
-- **Campo:** encaminha para a experiência móvel instalável FKT Campo. Se já estiver instalada, tenta abrir a PWA; se não, apresenta ligação e instruções de instalação, com fallback no browser móvel.
-- **Escritório:** encaminha para a experiência web actual, mantendo o destino existente.
+- **Campo:** encaminha para a experiência móvel instalável FKT Campo. Se já estiver instalada, abre/encaminha para a aplicação; se não, apresenta a ligação e as instruções de instalação.
+- **Escritório:** prossegue no percurso web actual, sem alterar o destino ou o fluxo existente.
 
-A opção escolhida define apenas a entrada inicial. Não concede acesso, não altera papel, membership, módulo activo ou âmbito de recursos. Não deve existir selector Campo/Escritório permanente no dashboard/painel.
+A escolha é recolhida e persistida no onboarding. Não concede acesso, não altera papel, membership, módulo activo ou âmbito de recursos. Não existe selector Campo/Escritório no dashboard/painel. A autorização é sempre determinada separadamente pelo modelo Core e pelas atribuições efectivas.
 
 ### Convite exclusivo para Campo
 
@@ -253,9 +253,9 @@ Quando o Owner convida alguém com acesso apenas ao terreno:
 
 A instalação, por si só, nunca aceita o convite nem cria membership. Um convite não pode ser reutilizado depois de consumido, expirado ou revogado. O acesso às entidades atribuídas é revalidado no servidor em cada operação.
 
-### Utilizadores com ambas as experiências
+### Regra de entrada após o onboarding
 
-Owner e outros utilizadores com autorização para ambas escolhem a entrada inicial no onboarding. Podem usar Campo ou Escritório posteriormente através das respectivas entradas, sem repetir onboarding nem mudar permissões. Não é necessário um selector no painel.
+A escolha feita no onboarding determina o destino inicial: Campo abre a aplicação móvel (ou apresenta a instalação) e Escritório mantém a experiência web. Não deve ser acrescentado um selector permanente ao dashboard/painel. A escolha de experiência não altera as permissões e não deve ser usada como prova de autorização.
 
 ### Separação obrigatória de conceitos
 
@@ -313,15 +313,13 @@ Não criar nova tabela de convites nem novo sistema de memberships. Evoluir o co
 
 ---
 
-## Decisão funcional ainda necessária — âmbito dos dados de Campo-only
+## Decisão confirmada — âmbito dos dados em Campo (08-12-2026)
 
-Está aprovada a separação da experiência (Campo sem Escritório), mas não está confirmado se o utilizador convidado para Campo deve:
-- consultar os dados do módulo/workspace a que a sua membership lhe dá acesso, usando apenas a interface Campo; ou
-- consultar apenas obras/processos/entidades/tarefas que lhe sejam atribuídos individualmente.
+O utilizador que trabalha em Campo só pode consultar as obras, processos, tarefas ou outras entidades que lhe tenham sido explicitamente atribuídas. A simples pertença ao workspace ou a escolha do modo Campo não concede acesso geral aos dados do módulo/workspace.
 
-Esta distinção não é cosmética: no esquema actual, várias policies são workspace-level, enquanto Inspect tem atribuições específicas e Perito tem participantes que não equivalem a utilizadores autenticados. Não implementar um bloqueio por recurso apenas na interface nem assumir que a atribuição actual já isola leituras.
+Esta restrição tem de ser aplicada no servidor (RLS, RPCs, Edge Functions e Storage, conforme cada domínio) e respeitada pela cache e sincronização da aplicação. Ocultar registos apenas na interface não satisfaz o requisito.
 
-**Gate obrigatório antes de desenhar a migração:** confirmar a regra funcional acima e depois mapear, módulo a módulo, as policies/RPCs/Storage que a têm de impor. As referências anteriores a recursos atribuídos são proposta técnica, não decisão confirmada pelo utilizador.
+Antes de implementar alterações técnicas, mapear por módulo as atribuições existentes, as tabelas filhas, anexos/Storage, RPCs, exportações e operações em lote. Reutilizar atribuições de domínio existentes quando adequadas; não criar um modelo genérico paralelo nem presumir que as policies actuais já isolam leituras.
 
 
 ---
