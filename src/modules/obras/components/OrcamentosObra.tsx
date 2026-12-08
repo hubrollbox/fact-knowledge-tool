@@ -289,6 +289,9 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
   const assignProfessionalProfile = useMutation({
     mutationFn: async (value: string) => {
       const [userId, perfil] = value.split(':');
+      if (userId === currentUserQuery.data) {
+        throw new Error('Não pode atribuir um perfil profissional a si próprio.');
+      }
       if (perfil === '__none__') {
         const { error } = await db.from('obras_perfis_profissionais').delete().eq('workspace_id', workspaceId).eq('obra_id', obraId).eq('user_id', userId);
         if (error) throw error;
@@ -728,7 +731,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
               <div className="space-y-2 border-t pt-3">
                 <h3 className="text-sm font-semibold">Perfis profissionais da obra</h3>
                 <p className="text-xs text-muted-foreground">O perfil Empreiteiro permite gerir custos internos quando o membro também tem permissão de edição no workspace. O perfil Fiscal não tem acesso à decomposição.</p>
-                {(professionalProfileMembersQuery.data ?? []).map((member: any) => {
+                {(professionalProfileMembersQuery.data ?? []).filter((member: any) => member.user_id !== currentUserQuery.data).map((member: any) => {
                   const currentProfile = (professionalProfilesQuery.data ?? []).find((profile: any) => profile.user_id === member.user_id);
                   return <div key={member.user_id} className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs">{member.role === 'owner' ? 'Proprietário' : member.role === 'editor' ? 'Editor' : member.role === 'viewer' ? 'Viewer' : 'Papel desconhecido'} · {member.user_id.slice(0, 8)}</span>
