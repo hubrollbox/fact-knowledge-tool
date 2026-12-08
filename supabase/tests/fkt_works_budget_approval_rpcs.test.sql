@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(18);
+SELECT plan(25);
 
 SELECT has_function('public', 'works_submit_budget', ARRAY['uuid','uuid','uuid'],
   'Public submit RPC exists');
@@ -76,6 +76,35 @@ SELECT ok(
 SELECT ok(position('v_budget_creator = v_actor' IN pg_get_functiondef(
   'private.works_decide_budget(uuid,uuid,uuid,text,text)'::regprocedure
 )) > 0, 'The budget author cannot approve or reject their own budget');
+
+SELECT has_function('public', 'works_assign_budget_approver', ARRAY['uuid','uuid','uuid'],
+  'Public approver assignment RPC exists');
+SELECT has_function('private', 'works_assign_budget_approver', ARRAY['uuid','uuid','uuid'],
+  'Private approver assignment implementation exists');
+SELECT ok((SELECT prosecdef FROM pg_proc WHERE oid =
+  'private.works_assign_budget_approver(uuid,uuid,uuid)'::regprocedure),
+  'Approver assignment implementation uses SECURITY DEFINER');
+SELECT ok(NOT (SELECT prosecdef FROM pg_proc WHERE oid =
+  'public.works_assign_budget_approver(uuid,uuid,uuid)'::regprocedure),
+  'Public approver assignment wrapper uses SECURITY INVOKER');
+SELECT ok(has_function_privilege('authenticated',
+  'public.works_assign_budget_approver(uuid,uuid,uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('anon',
+  'public.works_assign_budget_approver(uuid,uuid,uuid)', 'EXECUTE'),
+  'Only authenticated users can execute the public approver assignment RPC');
+SELECT ok(NOT has_table_privilege('authenticated','public.obras_orcamento_aprovadores','INSERT')
+  AND NOT has_table_privilege('authenticated','public.obras_orcamento_aprovadores','UPDATE')
+  AND NOT has_table_privilege('authenticated','public.obras_orcamento_aprovadores','DELETE'),
+  'Authenticated users cannot write approver assignments directly');
+SELECT ok(
+  position('private.workspace_is_owner(p_workspace_id)' IN pg_get_functiondef(
+    'private.works_assign_budget_approver(uuid,uuid,uuid)'::regprocedure
+  )) > 0
+  AND position('public.fkt_global_admins' IN pg_get_functiondef(
+    'private.works_assign_budget_approver(uuid,uuid,uuid)'::regprocedure
+  )) > 0,
+  'Only the workspace Owner or Global Admin can assign the approver'
+);
 
 SELECT * FROM finish();
 ROLLBACK;
