@@ -220,7 +220,7 @@ Deno.serve(async (req: Request) => {
         link.toString(),
         "",
         "O convite expira dentro de 7 dias. Se não estava à espera deste email, ignore-o.",
-      ].join("\\n");
+      ].join("\n");
 
       let delivery: Response | null = null;
       try {
