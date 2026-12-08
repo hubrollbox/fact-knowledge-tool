@@ -21,7 +21,7 @@ VALUES ('b8200000-0000-4000-8000-000000000001','a8200000-0000-4000-8000-00000000
 INSERT INTO public.obras (id,workspace_id,nome)
 VALUES ('c8200000-0000-4000-8000-000000000001','b8200000-0000-4000-8000-000000000001','Obra Campo atribuída');
 
-SELECT plan(9);
+SELECT plan(11);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a8200000-0000-4000-8000-000000000001',true);
@@ -39,6 +39,13 @@ SELECT is(
      AND user_id='a8200000-0000-4000-8000-000000000003'),
   0,
   'Conceder Campo não cria membership geral'
+);
+
+SELECT is(
+  (SELECT count(*)::integer FROM public.obras_historico_eventos
+   WHERE entidade='obras_acessos_campo'),
+  1,
+  'Concessão Campo fica registada no histórico Works'
 );
 
 SELECT lives_ok(
@@ -85,6 +92,13 @@ SELECT ok(
     'a8200000-0000-4000-8000-000000000003'
   ),
   'Owner pode revogar acesso Campo'
+);
+
+SELECT is(
+  (SELECT count(*)::integer FROM public.obras_historico_eventos
+   WHERE entidade='obras_acessos_campo'),
+  2,
+  'Revogação Campo também fica registada no histórico Works'
 );
 
 SELECT set_config('request.jwt.claim.sub','a8200000-0000-4000-8000-000000000003',true);
