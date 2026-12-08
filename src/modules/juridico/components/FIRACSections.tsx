@@ -15,6 +15,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
 import { useDocumentos, useUploadDocumento } from '../hooks/useDocumentos';
+import { openPrivateStorageFile } from '@/lib/openPrivateStorageFile';
 import {
   usePartes, useCreateParte, useDeleteParte,
   useFactos, useCreateFacto, useUpdateFacto, useFactosDocumentos, useLinkFactoDocumento, useUnlinkFactoDocumento,
@@ -146,8 +147,8 @@ export function DocumentosTab({ processoId }: { processoId: string }) {
           <div className="space-y-2">
             {documentos.map(doc => (
               <div id={`documento-${doc.id}`} key={doc.id} className="flex items-center justify-between gap-3 rounded-md border p-3">
-                <div className="min-w-0"><div className="flex items-center gap-2"><FileText className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="truncate font-medium">{doc.nome}</span><Badge variant="outline">{doc.signed_url ? 'Disponível' : 'Sem ficheiro'}</Badge></div><p className="text-xs text-muted-foreground">{[doc.categoria, doc.data_documento, `Versão ${doc.versao}`, doc.created_at ? new Date(doc.created_at).toLocaleDateString('pt-PT') : null].filter(Boolean).join(' · ')}</p><AuthorMeta id={doc.ficheiro_url?.split('/')[0] ?? null} />{doc.notas && <p className="text-xs text-muted-foreground">{doc.notas}</p>}</div>
-                {doc.signed_url ? <a href={doc.signed_url} target="_blank" rel="noreferrer" className="shrink-0 text-sm text-primary underline">Abrir</a> : <Badge variant="outline">Sem ficheiro</Badge>}
+                <div className="min-w-0"><div className="flex items-center gap-2"><FileText className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="truncate font-medium">{doc.nome}</span><Badge variant="outline">{doc.ficheiro_url ? 'Disponível' : 'Sem ficheiro'}</Badge></div><p className="text-xs text-muted-foreground">{[doc.categoria, doc.data_documento, `Versão ${doc.versao}`, doc.created_at ? new Date(doc.created_at).toLocaleDateString('pt-PT') : null].filter(Boolean).join(' · ')}</p><AuthorMeta id={doc.ficheiro_url?.split('/')[0] ?? null} />{doc.notas && <p className="text-xs text-muted-foreground">{doc.notas}</p>}</div>
+                {doc.ficheiro_url ? <button type="button" onClick={() => void openPrivateStorageFile('documentos', doc.ficheiro_url!)} className="shrink-0 text-sm text-primary underline">Abrir</button> : <Badge variant="outline">Sem ficheiro</Badge>}
               </div>
             ))}
           </div>
@@ -236,7 +237,7 @@ export function FactosTab({ processoId }: { processoId: string }) {
                   )}
                 </div>
                 <div className="space-y-1"><Label className="text-xs">Documentos que sustentam este facto</Label>
-                  {evidence.map(item => <div key={item.documento_id} className="flex items-center justify-between text-sm">{docsById.get(item.documento_id)?.signed_url ? <a className="text-primary underline" href={docsById.get(item.documento_id)?.signed_url ?? undefined} target="_blank" rel="noreferrer">{docsById.get(item.documento_id)?.nome ?? 'Documento associado'}</a> : <span>{docsById.get(item.documento_id)?.nome ?? 'Documento associado'}</span>}<Button size="icon" variant="ghost" aria-label="Desligar documento" onClick={async () => { try { await unlink.mutateAsync({ factoId: facto.id, documentoId: item.documento_id }); } catch (error) { ErrorToast(error, 'Não foi possível desligar o documento'); } }}><Trash2 className="h-3.5 w-3.5" /></Button></div>)}
+                  {evidence.map(item => <div key={item.documento_id} className="flex items-center justify-between text-sm">{docsById.get(item.documento_id)?.ficheiro_url ? <button type="button" className="text-primary underline" onClick={() => void openPrivateStorageFile('documentos', docsById.get(item.documento_id)!.ficheiro_url!)}>{docsById.get(item.documento_id)?.nome ?? 'Documento associado'}</button> : <span>{docsById.get(item.documento_id)?.nome ?? 'Documento associado'}</span>}<Button size="icon" variant="ghost" aria-label="Desligar documento" onClick={async () => { try { await unlink.mutateAsync({ factoId: facto.id, documentoId: item.documento_id }); } catch (error) { ErrorToast(error, 'Não foi possível desligar o documento'); } }}><Trash2 className="h-3.5 w-3.5" /></Button></div>)}
                   {documentos.length > 0 && <div className="flex gap-2"><Select value={selected[facto.id] ?? ''} onValueChange={v => setSelected(prev => ({...prev,[facto.id]:v}))}><SelectTrigger className="h-9"><SelectValue placeholder="Escolher documento" /></SelectTrigger><SelectContent>{documentos.filter(d => !evidence.some(e => e.documento_id === d.id)).map(d => <SelectItem key={d.id} value={d.id}>{d.nome}</SelectItem>)}</SelectContent></Select><Button size="sm" variant="outline" disabled={!selected[facto.id] || link.isPending} onClick={async () => { try { await link.mutateAsync({ factoId: facto.id, documentoId: selected[facto.id] }); setSelected(prev => ({...prev,[facto.id]:''})); toast.success('Evidência ligada ao facto'); } catch (error) { ErrorToast(error, 'Não foi possível ligar a evidência'); } }}><Link2 className="mr-1 h-3.5 w-3.5" />Ligar</Button></div>}
                 </div>
               </div>;
