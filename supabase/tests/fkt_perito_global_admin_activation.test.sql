@@ -52,6 +52,8 @@ VALUES
  ('a6600000-0000-4000-8000-000000000001','authenticated','authenticated','perito-global-admin@example.test','{}'::jsonb,now(),now()),
  ('a6600000-0000-4000-8000-000000000002','authenticated','authenticated','perito-global-user@example.test','{}'::jsonb,now(),now());
 
+UPDATE auth.users SET email_confirmed_at = now() WHERE id = 'a6600000-0000-4000-8000-000000000001';
+
 INSERT INTO public.fkt_global_admins (user_id,created_by,note)
 VALUES ('a6600000-0000-4000-8000-000000000001','a6600000-0000-4000-8000-000000000001','fixture');
 
