@@ -17,6 +17,9 @@ INSERT INTO public.workspaces (id,user_id,modulo,name) VALUES
  ('b1331000-0000-4000-8000-000000000002','a1331000-0000-4000-8000-000000000005','obras','RPC workspace B'),
  ('b1331000-0000-4000-8000-000000000003','a1331000-0000-4000-8000-000000000006','juridico','RPC Lex A');
 
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_by)
+VALUES ('b1331000-0000-4000-8000-000000000003','juridico',true,'a1331000-0000-4000-8000-000000000006');
+
 INSERT INTO public.workspace_members (workspace_id,user_id,role) VALUES
  ('b1331000-0000-4000-8000-000000000001','a1331000-0000-4000-8000-000000000002','editor'),
  ('b1331000-0000-4000-8000-000000000001','a1331000-0000-4000-8000-000000000003','viewer'),
@@ -69,7 +72,47 @@ SELECT public.create_juridico_conclusao_version(
  NULL,NULL,'Conclusão de teste','rascunho'
 );
 
-SELECT plan(25);
+RESET ROLE;
+SELECT plan(27);
+
+-- The Lex subscription is a server-side prerequisite for both owner and editor.
+UPDATE public.workspace_modules
+   SET is_active = false
+ WHERE workspace_id = 'b1331000-0000-4000-8000-000000000003'
+   AND module_slug = 'juridico';
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000006',true);
+SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000006","role":"authenticated"}',true);
+SELECT throws_ok(
+ $ SELECT public.create_juridico_conclusao_version(
+   'e1331000-0000-4000-8000-000000000001',
+   'b1331000-0000-4000-8000-000000000003',
+   NULL,NULL,'Conclusão sem subscrição pelo owner','rascunho'
+ ) $,
+ '42501', 'O módulo Lex não está activo neste workspace',
+ 'A RPC Lex rejeita o proprietário quando a subscrição está inactiva'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000002","role":"authenticated"}',true);
+SELECT throws_ok(
+ $ SELECT public.create_juridico_conclusao_version(
+   'e1331000-0000-4000-8000-000000000001',
+   'b1331000-0000-4000-8000-000000000003',
+   NULL,NULL,'Conclusão sem subscrição pelo editor','rascunho'
+ ) $,
+ '42501', 'O módulo Lex não está activo neste workspace',
+ 'A RPC Lex rejeita o editor quando a subscrição está inactiva'
+);
+RESET ROLE;
+
+UPDATE public.workspace_modules
+   SET is_active = true
+ WHERE workspace_id = 'b1331000-0000-4000-8000-000000000003'
+   AND module_slug = 'juridico';
 
 -- The dossier owner can create an application with facts from that dossier.
 SET LOCAL ROLE authenticated;
