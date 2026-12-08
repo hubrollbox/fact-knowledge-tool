@@ -3,7 +3,7 @@ SET search_path TO extensions, public;
 
 BEGIN;
 
-SELECT plan(9);
+SELECT plan(11);
 
 SELECT has_table('public', 'user_terms_acceptances', 'versioned terms acceptance table exists');
 SELECT has_column('public', 'user_terms_acceptances', 'terms_version', 'acceptance stores the exact terms version');
@@ -30,7 +30,7 @@ SELECT ok(
 );
 
 SELECT ok(
-  position('2026-12-05-v1' in pg_get_functiondef('public.capture_signup_terms_acceptance()'::regprocedure)) > 0
+  position('2026-12-05-v2' in pg_get_functiondef('public.capture_signup_terms_acceptance()'::regprocedure)) > 0
   AND position('fkt_signup_flow' in pg_get_functiondef('public.capture_signup_terms_acceptance()'::regprocedure)) > 0,
   'trigger validates the registration marker and exact terms version'
 );
@@ -46,6 +46,18 @@ SELECT ok(
   AND NOT has_function_privilege('anon', 'public.accept_current_terms(text)', 'EXECUTE')
   AND NOT has_function_privilege('anon', 'public.fkt_has_accepted_current_terms(text)', 'EXECUTE'),
   'terms RPCs are restricted to authenticated users'
+);
+
+SELECT ok(
+  position('2026-12-05-v2' in pg_get_functiondef('public.accept_current_terms(text)'::regprocedure)) > 0
+  AND position('2026-12-05-v1' in pg_get_functiondef('public.accept_current_terms(text)'::regprocedure)) = 0,
+  'acceptance RPC accepts only the currently published v2 terms'
+);
+
+SELECT ok(
+  position('2026-12-05-v2' in pg_get_functiondef('public.fkt_has_accepted_current_terms(text)'::regprocedure)) > 0
+  AND position('2026-12-05-v1' in pg_get_functiondef('public.fkt_has_accepted_current_terms(text)'::regprocedure)) = 0,
+  'terms guard checks acceptance of the currently published v2 terms'
 );
 
 SELECT * FROM finish();
