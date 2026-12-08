@@ -7,6 +7,7 @@ import { PageHeader } from "@/modules/experience/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
+import { Textarea } from "@/components/ui/textarea";
 
 type DemoCredential = { email: string; role: string; displayRole: string; password: string | null; passwordStatus: "created" | "initialized" };
 type ProvisionResult = { status?: "succeeded" | "partial_failure" | "completed_audit_failed"; message?: string; workspace: { id: string; name: string; module: string } | null; credentials: DemoCredential[]; warning: string };
@@ -15,6 +16,7 @@ type SeedResult = { module: string; phase: number; counts: Record<string, { tota
 export default function DemoUsers() {
   const [result, setResult] = useState<ProvisionResult | null>(null);
   const [pendingCredentials, setPendingCredentials] = useState<DemoCredential[] | null>(null);
+  const [savedCredentialsText, setSavedCredentialsText] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [running, setRunning] = useState(false);
   const [seedResult, setSeedResult] = useState<SeedResult | null>(null);
@@ -47,6 +49,39 @@ export default function DemoUsers() {
     await navigator.clipboard.writeText(
       pendingCredentials.map((item) => `${item.displayRole}\t${item.email}\t${item.password}`).join("\n"),
     );
+  };
+
+  const restorePendingCredentials = () => {
+    const accountDetails = {
+      "demo.owner@fkt.test": { role: "owner", displayRole: "Owner" },
+      "demo.editor@fkt.test": { role: "editor", displayRole: "Editor Core · Gestor Inspect" },
+      "demo.viewer@fkt.test": { role: "viewer", displayRole: "Viewer" },
+    } as const;
+    const rows = savedCredentialsText.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    if (rows.length !== 3) {
+      setErrorMessage("Cole exactamente as três linhas copiadas anteriormente.");
+      return;
+    }
+    const restored: DemoCredential[] = [];
+    for (const row of rows) {
+      const [displayRole, rawEmail, password, ...extra] = row.split("\t");
+      const email = rawEmail?.trim().toLowerCase();
+      const account = email ? accountDetails[email as keyof typeof accountDetails] : undefined;
+      if (extra.length || !account || displayRole.trim() !== account.displayRole ||
+          !password || password.length < 40 || password.length > 100 ||
+          !/^FKT-[A-Za-z0-9_-]+-Demo!$/.test(password)) {
+        setErrorMessage("Formato inválido. Use as linhas copiadas pela própria página, sem alterar os campos.");
+        return;
+      }
+      restored.push({ email: email!, role: account.role, displayRole: account.displayRole, password, passwordStatus: "created" });
+    }
+    if (new Set(restored.map((item) => item.email)).size !== 3) {
+      setErrorMessage("As credenciais têm de incluir uma única linha para cada conta Demo.");
+      return;
+    }
+    setPendingCredentials(restored);
+    setSavedCredentialsText("");
+    setErrorMessage("Credenciais recuperadas. Confirme que correspondem às que guardou antes de repetir a operação.");
   };
 
   const provision = async () => {
@@ -161,9 +196,24 @@ export default function DemoUsers() {
               ))}
             </div>
             <p className="text-sm text-muted-foreground">A operação cria apenas contas em falta. Nunca repõe palavras-passe de contas existentes. Uma palavra-passe aleatória é apresentada uma única vez, apenas quando a respectiva conta é criada; guarde-a imediatamente. Os endereços .test não recebem emails. Works e Inspect ficam activos apenas no workspace Demo.</p>
+            {!pendingCredentials && (
+              <div className="space-y-3 rounded-md border p-3">
+                <p className="text-sm font-medium">Recuperar credenciais guardadas</p>
+                <p className="text-xs text-muted-foreground">Se a página foi recarregada, cole aqui as três linhas previamente copiadas (papel, email e palavra-passe separados por tabulação).</p>
+                <Textarea
+                  rows={3}
+                  value={savedCredentialsText}
+                  onChange={(event) => setSavedCredentialsText(event.target.value)}
+                  placeholder={"Owner\\tdemo.owner@fkt.test\\t...\\nEditor Core · Gestor Inspect\\tdemo.editor@fkt.test\\t...\\nViewer\\tdemo.viewer@fkt.test\\t..."}
+                />
+                <Button type="button" variant="outline" onClick={restorePendingCredentials} disabled={!savedCredentialsText.trim()}>
+                  Recuperar credenciais guardadas
+                </Button>
+              </div>
+            )}
             {pendingCredentials && (
               <div className="space-y-3 rounded-md border p-3">
-                <p className="text-sm font-medium">Credenciais geradas neste dispositivo — ainda não foram enviadas nem criadas contas.</p>
+                <p className="text-sm font-medium">Credenciais geradas neste dispositivo — ainda não foram enviadas nem criadas contas. Só serão usadas para contas em falta; as contas existentes mantêm as palavras-passe actuais.</p>
                 {pendingCredentials.map((item) => (
                   <div key={item.email} className="space-y-1">
                     <div className="text-xs text-muted-foreground">{item.displayRole} · {item.email}</div>
