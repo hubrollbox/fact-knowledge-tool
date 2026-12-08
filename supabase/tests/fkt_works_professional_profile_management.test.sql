@@ -50,12 +50,18 @@ SELECT ok(
 );
 
 SELECT ok(
-  NOT has_function_privilege(
+  has_function_privilege(
     'authenticated',
     'private.obras_can_manage_professional_profiles(uuid)',
     'EXECUTE'
-  ),
-  'Authenticated users cannot invoke the guard function directly'
+  )
+  AND position('private.workspace_is_owner(_ws)' IN pg_get_functiondef(
+    'private.obras_can_manage_professional_profiles(uuid)'::regprocedure
+  )) > 0
+  AND position('private.is_fkt_global_admin()' IN pg_get_functiondef(
+    'private.obras_can_manage_professional_profiles(uuid)'::regprocedure
+  )) > 0,
+  'Authenticated execution is limited to the boolean RLS guard required by profile policies'
 );
 
 SELECT * FROM finish();
