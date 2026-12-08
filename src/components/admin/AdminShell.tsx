@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import {
   FlaskConical,
@@ -27,6 +28,34 @@ const sections = [
 ];
 
 export function AdminShell({ children, onSignOut }: AdminShellProps) {
+  const [activeSection, setActiveSection] = useState(() => {
+    const hash = window.location.hash.slice(1);
+    return sections.some((section) => section.id === hash) ? hash : sections[0].id;
+  });
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visibleSections = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        const firstVisible = visibleSections[0];
+        if (firstVisible?.target.id) setActiveSection(firstVisible.target.id);
+      },
+      { rootMargin: "-112px 0px -65% 0px", threshold: 0 },
+    );
+
+    sections.forEach(({ id }) => {
+      const element = document.getElementById(id);
+      if (element) observer.observe(element);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  const activeLabel =
+    sections.find((section) => section.id === activeSection)?.label ?? sections[0].label;
+
   return (
     <main className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
@@ -53,20 +82,40 @@ export function AdminShell({ children, onSignOut }: AdminShellProps) {
             aria-label="Navegação da Administração Global"
             className="flex gap-1 overflow-x-auto pb-2 lg:sticky lg:top-24 lg:flex-col lg:overflow-visible lg:pb-0"
           >
-            {sections.map(({ id, label, icon: Icon }) => (
-              <a
-                key={id}
-                href={`#${id}`}
-                className="inline-flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <Icon className="h-4 w-4" aria-hidden="true" />
-                {label}
-              </a>
-            ))}
+            {sections.map(({ id, label, icon: Icon }) => {
+              const isActive = activeSection === id;
+              return (
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  aria-current={isActive ? "location" : undefined}
+                  onClick={() => setActiveSection(id)}
+                  className={`inline-flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    isActive
+                      ? "bg-muted font-medium text-foreground"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  }`}
+                >
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  {label}
+                </a>
+              );
+            })}
           </nav>
         </aside>
 
-        <section className="min-w-0 space-y-6">{children}</section>
+        <section className="min-w-0 space-y-4">
+          <nav aria-label="Caminho de navegação" className="text-sm text-muted-foreground">
+            <ol className="flex flex-wrap items-center gap-2">
+              <li>FKT</li>
+              <li aria-hidden="true">/</li>
+              <li>Administração Global</li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page" className="font-medium text-foreground">{activeLabel}</li>
+            </ol>
+          </nav>
+          <div className="space-y-6">{children}</div>
+        </section>
       </div>
     </main>
   );
