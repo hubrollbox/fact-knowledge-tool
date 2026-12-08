@@ -53,6 +53,7 @@ Deno.serve(async (req: Request) => {
   let auditWorkspaceId: string | null = null;
   let adminClient: SupabaseClient | null = null;
   const createdAccountEmails: string[] = [];
+  let provisioningCompleted = false;
   const credentials: Array<{ id: string; email: string; role: string; password: string | null; passwordStatus: "created" | "initialized" }> = [];
   const requestOrigin = req.headers.get("Origin") ?? "";
   if (!ALLOWED_ORIGINS.has(requestOrigin)) return json({ error: "Origem não autorizada." }, 403, "https://fact-knowledge-tool.lovable.app");
@@ -250,6 +251,8 @@ Deno.serve(async (req: Request) => {
       if (metadataError) throw metadataError;
     }
 
+    provisioningCompleted = true;
+
     const { error: auditError } = await admin.from("fkt_demo_provision_audit").insert({
       actor_user_id: actorUserId,
       action: "prepare",
@@ -274,6 +277,21 @@ Deno.serve(async (req: Request) => {
     }, 200, requestOrigin);
   } catch (error) {
     console.error("FKT demo provisioning failed:", error);
+    if (provisioningCompleted) {
+      return json({
+        status: "completed_audit_failed",
+        message: "As contas e o workspace foram configurados, mas o registo de auditoria não foi confirmado. Repita a operação para voltar a tentar o registo; as palavras-passe existentes não serão alteradas.",
+        workspace: auditWorkspaceId ? { id: auditWorkspaceId, name: WORKSPACE_NAME, module: PRIMARY_MODULE } : null,
+        credentials: credentials.map(({ email, role, password, passwordStatus }) => ({
+          email,
+          role,
+          displayRole: role === "owner" ? "Owner" : role === "editor" ? "Editor Core · Gestor Inspect" : "Viewer",
+          password,
+          passwordStatus,
+        })),
+        warning: "Configuração concluída; auditoria pendente. Não execute novamente a criação de contas por outro processo.",
+      }, 200, requestOrigin);
+    }
     if (actorUserId && adminClient) {
       const { error: auditError } = await adminClient.from("fkt_demo_provision_audit").insert({
         actor_user_id: actorUserId,
