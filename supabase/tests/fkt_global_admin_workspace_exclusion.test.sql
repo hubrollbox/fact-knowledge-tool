@@ -77,7 +77,7 @@ DELETE FROM public.user_workspace_preferences
 WHERE workspace_id = 'f5761000-0000-4000-8000-000000000010'
   AND user_id = 'f5761000-0000-4000-8000-000000000001';
 
-SELECT plan(27);
+SELECT plan(28);
 
 SELECT is(
   (SELECT role FROM public.workspace_members
@@ -176,6 +176,17 @@ SELECT is(
 );
 
 RESET ROLE;
+
+SELECT is(
+  (SELECT count(*)::integer
+   FROM private.fkt_global_admin_workspace_audit
+   WHERE actor_user_id = 'f5761000-0000-4000-8000-000000000001'
+     AND workspace_id = 'f5761000-0000-4000-8000-000000000010'
+     AND table_name = 'public.workspaces'
+     AND operation = 'UPDATE'),
+  1,
+  'A alteração administrativa do workspace fica registada em auditoria privada'
+);
 
 SELECT is(
   private.workspace_role_for_user(
