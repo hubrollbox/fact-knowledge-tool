@@ -217,3 +217,18 @@ A primeira versão de Campo será avaliada como PWA instalável, não como duas 
 - [ ] Testes negativos cobrem convite expirado, revogado, já utilizado, utilizador sem membership, recurso não atribuído e tentativa de acesso ao Escritório.
 
 **Estado:** decisão de produto documentada; fluxo, modelo de convite, encaminhamento PWA e controlos server-side ainda carecem de auditoria e implementação. Não declarar esta capacidade concluída.
+
+
+---
+
+## Clarificação pendente — granularidade dos dados no convite Campo-only
+
+A decisão confirmada pelo produto é que o convite pode limitar a experiência ao Campo, sem acesso ao Escritório. **Ainda não está decidido** se o convidado Campo-only vê todos os dados do módulo/workspace ou apenas obras/processos/tarefas que lhe sejam atribuídos. As referências a recursos atribuídos nesta especificação são uma hipótese de segurança a validar, não uma decisão funcional fechada.
+
+A auditoria read-only da Supabase oficial mostra que:
+- Works usa actualmente helpers de autorização por workspace nas policies de obras, acções e actividades; o campo responsavel_user_id existente não prova, por si só, isolamento de leitura por responsável.
+- Lex e Vet usam actualmente autorização de leitura/escrita por workspace nas tabelas consultadas.
+- Perito tem participantes de processo que são contactos (não uma membership autenticada); as policies consultadas para processos/participantes são workspace-level.
+- Inspect tem memberships e atribuições próprias por estabelecimento/auditoria/tarefa, com validade e revogação.
+
+Não generalizar o modelo Inspect aos restantes módulos nem presumir que esconder dados na UI constitui isolamento. Antes da implementação, decidir expressamente se Campo-only significa (A) interface Campo com acesso aos dados do módulo que o seu papel permite, ou (B) interface Campo e acesso apenas a recursos atribuídos. A opção B exige desenho e testes de autorização específicos por módulo.
