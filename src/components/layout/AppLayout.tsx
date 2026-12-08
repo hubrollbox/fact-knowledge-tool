@@ -18,7 +18,8 @@ import { GlobalSearch } from '@/components/search/GlobalSearch';
 import { OfflineSyncStatus } from '@/modules/obras/components/OfflineSyncStatus';
 import { modulos } from '@/data/modulos';
 import { isDemoWorkspace } from '@/lib/demoAccess';
-import { getWorkMode, setWorkMode, WorkMode } from '@/hooks/workspaceSelection';
+import { getWorkMode, setWorkMode } from '@/hooks/workspaceSelection';
+import type { WorkMode } from '@/hooks/workspaceSelection';
 import { ModuloSlug } from '@/types/modulos';
 
 interface NavigationItem {
