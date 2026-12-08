@@ -246,3 +246,20 @@ Requisitos de segurança:
 - Os modelos e operações de cada módulo mantêm as suas regras de domínio; a implementação deve reutilizar atribuições existentes quando forem semanticamente adequadas e criar adaptadores específicos quando necessário.
 
 **Estado:** requisito funcional confirmado; mapeamento técnico por módulo e implementação ainda pendentes.
+
+
+---
+
+
+## 17. Situação técnica inicial das atribuições por módulo — 08-12-2026
+
+| Módulo | Estado observado na BD oficial | Trabalho necessário |
+|---|---|---|
+| Works | Policies de obras/acções/actividades por workspace; sem atribuição autenticada por obra identificada nesta auditoria | Criar e impor atribuição por obra e propagar para registos dependentes/anexos |
+| Inspect | Atribuições por auditoria, estabelecimento, limpeza e monitorização; grants/permissões próprios | Auditar cobertura de todas as tabelas filhas e garantir que a leitura individual fica limitada à atribuição activa |
+| Perito | Participantes de processo são contactos sem user_id; processos com leitura workspace-level | Ligar utilizador autenticado ao processo e aplicar isolamento por processo |
+| Lex | Processos com leitura workspace-level | Criar atribuição autenticada por processo e impor em todas as operações |
+| Vet | Animais com leitura workspace-level | Criar atribuição autenticada à entidade/tarefa adequada e impor em todas as operações |
+| Compliance | Não concluído o inventário de atribuições | Auditar antes de definir desenho |
+
+Este quadro é resultado de uma consulta inicial ao esquema e às policies, não uma certificação completa de segurança. A implementação não deve avançar para uma migração transversal até o inventário de tabelas filhas, Storage, RPCs e Edge Functions estar concluído.
