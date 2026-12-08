@@ -33,14 +33,7 @@ export async function fetchAnaliseOcorrencia(ocorrenciaId: string) {
     : { data: [], error: null };
   if (versoesResult.error) throw versoesResult.error;
 
-  const versoesBase = versoesResult.data ?? [];
-  const paths = versoesBase.map((version) => version.storage_path);
-  const signedResult = paths.length
-    ? await supabase.storage.from('obras-documentos').createSignedUrls(paths, 60)
-    : { data: [], error: null };
-  if (signedResult.error) throw signedResult.error;
-  const signedByPath = new Map((signedResult.data ?? []).map((item) => [item.path, item.signedUrl]));
-  const versoes = versoesBase.map((version) => ({ ...version, signedUrl: signedByPath.get(version.storage_path) ?? null }));
+  const versoes = versoesResult.data ?? [];
 
   const documentoIds = [...new Set(versoes.map((version) => version.documento_id))];
   const documentosResult = documentoIds.length
