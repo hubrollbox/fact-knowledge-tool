@@ -64,27 +64,28 @@ SELECT throws_ok(
   NULL,
   'Workspace editor cannot assign a professional profile to another member'
 );
+UPDATE public.obras_perfis_profissionais
+SET perfil='fiscal'
+WHERE workspace_id='b7080000-0000-4000-8000-000000000001'
+  AND obra_id='c7080000-0000-4000-8000-000000000001'
+  AND user_id='a7080000-0000-4000-8000-000000000002';
 SELECT is(
-  (WITH changed AS (
-     UPDATE public.obras_perfis_profissionais
-     SET perfil='fiscal'
-     WHERE workspace_id='b7080000-0000-4000-8000-000000000001'
-       AND obra_id='c7080000-0000-4000-8000-000000000001'
-       AND user_id='a7080000-0000-4000-8000-000000000002'
-     RETURNING 1
-   ) SELECT count(*)::int FROM changed),
-  0,
+  (SELECT perfil::text FROM public.obras_perfis_profissionais
+   WHERE workspace_id='b7080000-0000-4000-8000-000000000001'
+     AND obra_id='c7080000-0000-4000-8000-000000000001'
+     AND user_id='a7080000-0000-4000-8000-000000000002'),
+  'empreiteiro',
   'Workspace editor cannot change an existing professional profile'
 );
-SELECT is(
-  (WITH removed AS (
-     DELETE FROM public.obras_perfis_profissionais
-     WHERE workspace_id='b7080000-0000-4000-8000-000000000001'
-       AND obra_id='c7080000-0000-4000-8000-000000000001'
-       AND user_id='a7080000-0000-4000-8000-000000000002'
-     RETURNING 1
-   ) SELECT count(*)::int FROM removed),
-  0,
+DELETE FROM public.obras_perfis_profissionais
+WHERE workspace_id='b7080000-0000-4000-8000-000000000001'
+  AND obra_id='c7080000-0000-4000-8000-000000000001'
+  AND user_id='a7080000-0000-4000-8000-000000000002';
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.obras_perfis_profissionais
+          WHERE workspace_id='b7080000-0000-4000-8000-000000000001'
+            AND obra_id='c7080000-0000-4000-8000-000000000001'
+            AND user_id='a7080000-0000-4000-8000-000000000002'),
   'Workspace editor cannot remove a professional profile'
 );
 RESET ROLE;
