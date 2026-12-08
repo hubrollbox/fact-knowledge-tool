@@ -13,22 +13,7 @@ export function useDocumentos(processoId: string | undefined) {
         .order('created_at', { ascending: false });
       if (error) throw error;
 
-      const documentos = data ?? [];
-      const paths = documentos
-        .map((documento) => documento.ficheiro_url)
-        .filter((path): path is string => !!path);
-
-      if (!paths.length) return documentos.map((documento) => ({ ...documento, signed_url: null }));
-
-      const { data: signedFiles, error: signedError } = await supabase
-        .storage.from('documentos').createSignedUrls(paths, 600);
-      if (signedError) throw signedError;
-
-      const signedByPath = new Map((signedFiles ?? []).map((file) => [file.path, file.signedUrl]));
-      return documentos.map((documento) => ({
-        ...documento,
-        signed_url: documento.ficheiro_url ? signedByPath.get(documento.ficheiro_url) ?? null : null,
-      }));
+      return (data ?? []).map((documento) => ({ ...documento, signed_url: null }));
     },
     enabled: !!processoId,
   });
