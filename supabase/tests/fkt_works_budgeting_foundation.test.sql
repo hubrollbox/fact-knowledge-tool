@@ -44,16 +44,15 @@ SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamento_apr
 SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamento_aprovacoes_decision_shape_check'),
  'Approval decisions require actor and timestamp');
 SELECT ok(
-  has_table_privilege('authenticated','public.obras_orcamento_aprovadores','INSERT')
-  AND EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public'
-    AND tablename='obras_orcamento_aprovadores' AND policyname='obras_orcamento_aprovadores_insert'
-    AND qual IS NULL AND with_check LIKE '%assigned_by%'),
-  'Approver assignment creation validates the assigning user');
+  NOT has_table_privilege('authenticated','public.obras_orcamento_aprovadores','INSERT')
+  AND NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public'
+    AND tablename='obras_orcamento_aprovadores' AND cmd IN ('INSERT','ALL')),
+  'Approver assignment creation is restricted to the owner-authorized RPC');
 SELECT ok(
-  EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public'
-    AND tablename='obras_orcamento_aprovadores' AND policyname='obras_orcamento_aprovadores_update'
-    AND qual LIKE '%obras_can_write%' AND with_check LIKE '%obras_can_write%'),
-  'Another authorized workspace writer can maintain an approver assignment');
+  NOT has_table_privilege('authenticated','public.obras_orcamento_aprovadores','UPDATE')
+  AND NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public'
+    AND tablename='obras_orcamento_aprovadores' AND cmd IN ('UPDATE','ALL')),
+  'Workspace editors cannot update approver assignments directly');
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public'
     AND tablename='obras_perfis_profissionais' AND policyname='obras_perfis_profissionais_insert'
@@ -63,11 +62,12 @@ SELECT ok(
     AND qual LIKE '%obras_can_write%' AND with_check LIKE '%obras_can_write%'),
   'Professional profile creation and maintenance have separate workspace policies');
 SELECT ok(
-  EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public'
-    AND tablename='obras_orcamento_aprovadores' AND policyname='obras_orcamento_aprovadores_delete')
+  NOT has_table_privilege('authenticated','public.obras_orcamento_aprovadores','DELETE')
+  AND NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public'
+    AND tablename='obras_orcamento_aprovadores' AND cmd IN ('DELETE','ALL'))
   AND EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public'
     AND tablename='obras_perfis_profissionais' AND policyname='obras_perfis_profissionais_delete'),
-  'Workspace writers can remove assignments and professional profiles');
+  'Approver removal uses the owner-authorized RPC while professional profile deletion keeps its own policy');
 
 SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamentos_obra_fkey'),
  'Budget is constrained to its work and workspace');
