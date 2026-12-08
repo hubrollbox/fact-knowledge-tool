@@ -8,12 +8,14 @@ import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { ModuloSlug } from '@/types/modulos';
 import { modulos } from '@/data/modulos';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
+import { useFktGlobalAdmin } from '@/hooks/useFktGlobalAdmin';
 
 export function ProtectedRoute({ children, module, allowNoWorkspace = false, requireWorkspaceOwner = false }: { children: React.ReactNode; module?: ModuloSlug; allowNoWorkspace?: boolean; requireWorkspaceOwner?: boolean }) {
   const location = useLocation();
   const { user, loading: authLoading } = useAuth();
   const { workspace, moduloSlug, isLoading: workspaceLoading } = useModuloActivo();
   const { isOwner: isWorkspaceOwner, isLoading: roleLoading } = useWorkspaceRole();
+  const { isGlobalAdmin, isLoading: adminLoading } = useFktGlobalAdmin();
   const isTermsAcceptancePage = location.pathname === '/aceitar-termos';
   const termsAcceptance = useQuery({
     queryKey: ['terms-acceptance', user?.id, CURRENT_TERMS_VERSION],
@@ -24,11 +26,11 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
       if (error) throw error;
       return data === true;
     },
-    enabled: !!user && !isTermsAcceptancePage,
+    enabled: !!user && !isGlobalAdmin && !adminLoading && !isTermsAcceptancePage,
     retry: 1,
   });
 
-  if (authLoading || (user && workspaceLoading) || (user && requireWorkspaceOwner && roleLoading) || (user && !isTermsAcceptancePage && termsAcceptance.isLoading)) {
+  if (authLoading || (user && adminLoading) || (user && workspaceLoading) || (user && requireWorkspaceOwner && roleLoading) || (user && !isGlobalAdmin && !isTermsAcceptancePage && termsAcceptance.isLoading)) {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-foreground" />
@@ -40,7 +42,10 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
     const next = `${location.pathname}${location.search}${location.hash}`;
     return <Navigate to={`/login?next=${encodeURIComponent(next)}`} replace />;
   }
-  if (!isTermsAcceptancePage && (termsAcceptance.isError || termsAcceptance.data !== true)) {
+  if (isGlobalAdmin && isTermsAcceptancePage) {
+    return <Navigate to="/admin" replace />;
+  }
+  if (!isGlobalAdmin && !isTermsAcceptancePage && (termsAcceptance.isError || termsAcceptance.data !== true)) {
     const next = `${location.pathname}${location.search}${location.hash}`;
     return <Navigate to={`/aceitar-termos?next=${encodeURIComponent(next)}`} replace />;
   }
