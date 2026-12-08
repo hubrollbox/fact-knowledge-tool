@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(32);
+SELECT plan(35);
 
 SELECT has_function('public', 'works_submit_budget', ARRAY['uuid','uuid','uuid'],
   'Public submit RPC exists');
@@ -73,9 +73,21 @@ SELECT ok(
   AND NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public'
     AND tablename='obras_orcamento_aprovadores' AND cmd IN ('INSERT','ALL')),
   'Direct approver assignment is disabled; the owner-authorized RPC is the only write path');
-SELECT ok(position('v_budget_creator = v_actor' IN pg_get_functiondef(
+SELECT ok(position('v_budget_created_by' IN pg_get_functiondef(
   'private.works_decide_budget(uuid,uuid,uuid,text,text)'::regprocedure
-)) > 0, 'The budget author cannot approve or reject their own budget');
+)) > 0 AND position('v_version_created_by' IN pg_get_functiondef(
+  'private.works_decide_budget(uuid,uuid,uuid,text,text)'::regprocedure
+)) > 0, 'The budget and current version authors cannot approve or reject their own version');
+SELECT ok(position('obras_orcamento_eventos' IN pg_get_functiondef(
+  'private.works_decide_budget(uuid,uuid,uuid,text,text)'::regprocedure
+)) > 0 AND position('alteracao_material' IN pg_get_functiondef(
+  'private.works_decide_budget(uuid,uuid,uuid,text,text)'::regprocedure
+)) > 0, 'Any member who edited the current version is excluded from approving it');
+SELECT ok(position('v_budget_created_by' IN pg_get_functiondef(
+  'private.works_submit_budget(uuid,uuid,uuid)'::regprocedure
+)) > 0 AND position('v_version_created_by' IN pg_get_functiondef(
+  'private.works_submit_budget(uuid,uuid,uuid)'::regprocedure
+)) > 0, 'Submission refuses to route a version to its own author or editor');
 
 SELECT has_function('public', 'works_assign_budget_approver', ARRAY['uuid','uuid','uuid'],
   'Public approver assignment RPC exists');
