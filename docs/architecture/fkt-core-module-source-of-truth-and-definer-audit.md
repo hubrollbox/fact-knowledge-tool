@@ -181,3 +181,43 @@ Consulta read-only ao catálogo PostgreSQL em 04/12/2026.
 **Conclusão técnica:** o modelo observado suporta rastreabilidade e registo de quantidades, mas a consulta não demonstra um ledger de stock nem uma invariante de saldo. A abertura de embalagem também não tem uma constraint de limite relativamente à quantidade do lote. Isto é uma lacuna confirmada no nível das constraints, não prova isolada de exploração: é necessário perceber o contrato de negócio e se há validação adicional noutra camada.
 
 **Decisão necessária antes de alterar código:** não implementar consumo de stock por inferência. O responsável pelo produto deve decidir se o Inspect deve (A) controlar saldo quantitativo por lote, com movimentos e bloqueio de saldo negativo, ou (B) limitar-se à rastreabilidade, mantendo quantidades como informação declarativa. Em ambos os casos, a abertura de embalagem deve impedir incoerências de quantidade e preservar a fonte da validade após abertura. Não foi aplicada qualquer alteração à Supabase.
+
+
+## 8. Finding de segurança — criação de conclusões Lex sem módulo activo (08/12/2026)
+
+**Estado:** confirmado no código efectivo da produção; correcção pendente de reconciliação do histórico de migrações. Não foi alterada a base de dados.
+
+### Evidência
+
+A função remota `public.create_juridico_conclusao_version(uuid,uuid,uuid,uuid,text,text)` foi consultada directamente no catálogo PostgreSQL. É `SECURITY DEFINER`, tem `search_path = ''`, exige sessão autenticada, verifica `public.workspace_can_write(_workspace_id, auth.uid())`, valida texto e estado inicial `rascunho`, e serializa a numeração com advisory lock.
+
+**Não verifica** `private.workspace_module_is_active(_workspace_id, 'juridico')`.
+
+A função pode, por isso, aceitar a criação de uma conclusão por um membro com permissão de escrita num workspace cujo módulo Lex não esteja activo. A política RLS de INSERT em `juridico_conclusoes` também verifica apenas `workspace_can_write`; contudo, o INSERT directo de `authenticated` está revogado e a RPC privilegiada é o caminho de criação permitido.
+
+A migração remota `gate_lex_documents_by_module_activation` protege `juridico_documentos` e os objectos Storage do Lex, mas não altera esta RPC nem a tabela `juridico_conclusoes`.
+
+### Correcção técnica preparada
+
+Na próxima migração forward autorizada, acrescentar à RPC, imediatamente depois da validação de `workspace_can_write`:
+
+```sql
+  IF NOT private.workspace_module_is_active(_workspace_id, 'juridico') THEN
+    RAISE EXCEPTION 'O módulo Lex não está activo neste workspace'
+      USING ERRCODE = '42501';
+  END IF;
+```
+
+Manter a função `SECURITY DEFINER`, `search_path = ''`, validação do estado inicial, advisory lock e grants actuais. Não alterar dados históricos nem permissões de leitura.
+
+### Testes obrigatórios antes de produção
+
+1. No teste `fkt_public_rpc_authorization.test.sql`, criar explicitamente a linha activa `workspace_modules(workspace_id, module_slug='juridico', is_active=true)` para o workspace Lex existente; não depender de activação implícita.
+2. Confirmar que owner e editor continuam a criar conclusões quando o módulo está activo.
+3. Desactivar o módulo no fixture e confirmar que a mesma RPC falha com SQLSTATE `42501` e a mensagem definida.
+4. Reactivar o módulo e confirmar que o fluxo normal continua funcional.
+5. Confirmar que um viewer continua sem permissão e que o histórico append-only e os grants não mudaram.
+
+### Bloqueio de aplicação
+
+A reconciliação do ledger Supabase continua incompleta: o documento de reconciliação proíbe retomar DDL/migrações de esquema até existir correspondência de conteúdo e classificação das divergências. Assim, esta correcção fica especificada, mas não deve ser introduzida como migração executável nem aplicada remotamente antes de levantar formalmente esse bloqueio. Não usar SQL remoto directo como atalho.
