@@ -99,6 +99,8 @@ SELECT throws_ok(
 );
 
 RESET ROLE;
+UPDATE auth.users SET email_confirmed_at = now() WHERE id = 'a6700000-0000-4000-8000-000000000002';
+
 INSERT INTO public.fkt_global_admins (user_id,created_by,note)
 VALUES (
  'a6700000-0000-4000-8000-000000000002',
