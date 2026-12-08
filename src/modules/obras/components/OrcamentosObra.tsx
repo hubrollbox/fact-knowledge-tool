@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
-import { useFktGlobalAdmin } from '@/hooks/useFktGlobalAdmin';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -132,7 +131,6 @@ function compareBudgetVersions(previous: any, current: any): string[] {
 
 export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: string; workspaceId: string; canWrite: boolean }) {
   const qc = useQueryClient();
-  const { isGlobalAdmin } = useFktGlobalAdmin();
   const [titulo, setTitulo] = useState('');
   const [entidade, setEntidade] = useState('');
   const [modo, setModo] = useState<'sem_iva' | 'com_iva'>('sem_iva');
@@ -250,7 +248,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
 
   const membersQuery = useQuery({
     queryKey: ['works-budget-approver-members', workspaceId],
-    enabled: !!workspaceId && (canWrite || isGlobalAdmin),
+    enabled: !!workspaceId && canWrite,
     queryFn: async () => {
       const { data, error } = await db.from('workspace_members')
         .select('user_id,role').eq('workspace_id', workspaceId).in('role', ['owner', 'editor']).order('role');
@@ -267,9 +265,6 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       return data.user?.id ?? null;
     },
   });
-  const canManageApprover = isGlobalAdmin || (membersQuery.data ?? []).some(
-    (member: any) => member.user_id === currentUserQuery.data && member.role === 'owner',
-  );
 
   const professionalProfileMembersQuery = useQuery({
     queryKey: ['works-professional-profile-members', workspaceId],
@@ -355,11 +350,18 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
 
   const assignApprover = useMutation({
     mutationFn: async (userId: string) => {
-      const { error } = await db.rpc('works_assign_budget_approver', {
-        p_workspace_id: workspaceId,
-        p_obra_id: obraId,
-        p_user_id: userId === '__none__' ? null : userId,
-      });
+      if (userId === currentUserQuery.data) {
+        throw new Error('Não pode designar-se a si próprio como aprovador.');
+      }
+      if (userId === '__none__') {
+        const { error } = await db.from('obras_orcamento_aprovadores').delete()
+          .eq('workspace_id', workspaceId).eq('obra_id', obraId);
+        if (error) throw error;
+        return;
+      }
+      const { error } = await db.from('obras_orcamento_aprovadores').upsert({
+        workspace_id: workspaceId, obra_id: obraId, user_id: userId,
+      }, { onConflict: 'obra_id' });
       if (error) throw error;
     },
     onSuccess: () => {
@@ -715,24 +717,18 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       <Card>
         <CardHeader><CardTitle className="flex items-center gap-2 text-base"><UserCheck className="h-4 w-4" />Aprovação da obra</CardTitle></CardHeader>
         <CardContent className="space-y-2">
-          {(canWrite || isGlobalAdmin) ? (
+          {canWrite ? (
             <>
-              {canManageApprover ? (
-                <>
-                  <Label>Aprovador designado</Label>
-                  <Select value={approverQuery.data?.user_id ?? '__none__'} onValueChange={(value) => assignApprover.mutate(value)} disabled={assignApprover.isPending}>
-                    <SelectTrigger><SelectValue placeholder="Seleccione outro membro do workspace" /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="__none__">Sem aprovador</SelectItem>
-                      {(membersQuery.data ?? []).filter((member: any) => member.user_id !== currentUserQuery.data).map((member: any) => <SelectItem key={member.user_id} value={member.user_id}>{member.role} · {member.user_id.slice(0, 8)}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                  <p className="text-xs text-muted-foreground">Apenas o proprietário do workspace ou o Administrador Global pode alterar a designação. O servidor valida também a pertença do aprovador ao workspace.</p>
-                </>
-              ) : (
-                <p className="text-sm text-muted-foreground">A designação do aprovador está reservada ao proprietário do workspace ou ao Administrador Global.</p>
-              )}
-              {canWrite && <div className="space-y-2 border-t pt-3">
+              <Label>Aprovador designado</Label>
+              <Select value={approverQuery.data?.user_id ?? '__none__'} onValueChange={(value) => assignApprover.mutate(value)} disabled={assignApprover.isPending}>
+                <SelectTrigger><SelectValue placeholder="Seleccione outro membro do workspace" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">Sem aprovador</SelectItem>
+                  {(membersQuery.data ?? []).filter((member: any) => member.user_id !== currentUserQuery.data).map((member: any) => <SelectItem key={member.user_id} value={member.user_id}>{member.role === 'editor' ? 'Editor' : member.role === 'viewer' ? 'Leitor' : member.role} · {member.user_id.slice(0, 8)}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">O próprio utilizador não pode ser designado. A atribuição e a separação entre autor e aprovador são novamente verificadas na base de dados.</p>
+              <div className="space-y-2 border-t pt-3">
                 <h3 className="text-sm font-semibold">Perfis profissionais da obra</h3>
                 <p className="text-xs text-muted-foreground">O perfil Empreiteiro permite gerir custos internos quando o membro também tem permissão de edição no workspace. O perfil Fiscal não tem acesso à decomposição.</p>
                 {(professionalProfileMembersQuery.data ?? []).filter((member: any) => member.user_id !== currentUserQuery.data).map((member: any) => {
@@ -745,7 +741,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                     </Select>
                   </div>;
                 })}
-              </div>}
+              </div>
               {approverQuery.data?.user_id === currentUserQuery.data && (
                 <div className="space-y-2 border-t pt-3">
                   <div className="flex items-center justify-between gap-2">
