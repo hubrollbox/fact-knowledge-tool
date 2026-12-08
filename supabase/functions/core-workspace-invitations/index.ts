@@ -132,6 +132,33 @@ Deno.serve(async (req: Request) => {
       return json({ owner, members });
     }
 
+    if (body.action === "remove_member") {
+      if (typeof body.member_user_id !== "string"
+        || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.member_user_id)) {
+        return json({ error: "Membro inválido." }, 400);
+      }
+      if (body.member_user_id === workspace.user_id) {
+        return json({ error: "O titular do workspace não pode ser removido." }, 403);
+      }
+      const { data: targetGlobalAdmin, error: targetGlobalAdminError } = await admin
+        .from("fkt_global_admins")
+        .select("user_id")
+        .eq("user_id", body.member_user_id)
+        .maybeSingle();
+      if (targetGlobalAdminError) throw targetGlobalAdminError;
+      if (targetGlobalAdmin) return json({ error: "Um Administrador Global não pode ser removido da equipa." }, 403);
+      const { data, error } = await admin.from("workspace_members")
+        .delete()
+        .eq("workspace_id", body.workspace_id)
+        .eq("user_id", body.member_user_id)
+        .in("role", ["editor", "viewer"])
+        .select("user_id")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return json({ error: "Membro não encontrado ou com papel não removível." }, 404);
+      return json({ removed: true, user_id: data.user_id });
+    }
+
     if (body.action === "set_member_role") {
       if (typeof body.member_user_id !== "string"
         || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.member_user_id)
@@ -177,6 +204,13 @@ Deno.serve(async (req: Request) => {
         .in("status", ["pending", "pending_delivery"])
         .lte("expires_at", new Date().toISOString());
       if (expireError) throw expireError;
+
+      const { data: existingMember, error: memberCheckError } = await admin.rpc("workspace_member_email_exists", {
+        _workspace_id: body.workspace_id,
+        _email: email,
+      });
+      if (memberCheckError) throw memberCheckError;
+      if (existingMember) return json({ error: "Este endereço já pertence a um membro do workspace." }, 409);
 
       const inviteId = crypto.randomUUID();
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
