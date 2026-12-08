@@ -483,3 +483,38 @@ O nome original `20261203200000_restrict_public_client_role_privileges.sql` não
 Esta correcção é pontual e **não resolve a reconciliação global do histórico**. Não foi executado `db push`, `migration repair` nem qualquer aplicação em lote. As divergências históricas e os defaults de `supabase_admin` permanecem fora do âmbito desta operação.
 
 Os alertas independentes do Security Advisor — incluindo funções `SECURITY DEFINER` executáveis por utilizadores autenticados — continuam a exigir análise individual; não foram alterados nesta passagem.
+
+
+
+## Revalidação dirigida para o finding Lex — 08/12/2026
+
+Foi feita uma nova leitura directa do ledger de produção e uma comparação por conteúdo das migrações que criaram e endureceram a RPC de conclusões.
+
+### Estado actual do ledger
+
+- O ledger remoto contém **269 entradas**.
+- A versão mais recente antes desta correcção é `20261208124244 / align_fkt_terms_acceptance_v2`.
+- Não foram alteradas nem removidas entradas históricas.
+- A comparação normalizada do SQL confirma correspondência integral para:
+  - `20261120145055 / harden_juridico_conclusao_creation`;
+  - `20261127232040 / harden_public_rpc_search_paths`;
+  - `20261208124244 / align_fkt_terms_acceptance_v2` (diferença apenas de whitespace final, removida na comparação).
+
+### Reconstrução da RPC Lex
+
+A definição efectiva em produção confirma que `public.create_juridico_conclusao_version` é `SECURITY DEFINER`, usa `search_path = ''`, exige autenticação, valida `public.workspace_can_write`, cria sempre uma versão em rascunho e serializa a numeração com advisory lock.
+
+A migração `harden_public_rpc_search_paths` explica a alteração posterior do `search_path`; não se trata de uma divergência sem origem. O defeito funcional permanece: a RPC não consulta `private.workspace_module_is_active(_workspace_id, 'juridico')`.
+
+O helper remoto verifica a existência de uma linha activa em `public.workspace_modules` para o workspace e slug `juridico`. A correcção preparada limita-se a acrescentar essa condição à RPC, preservando a restante lógica e os privilégios.
+
+### Correcção e validação preparadas
+
+- Migração nova: `supabase/migrations/20261208150000_gate_lex_conclusions_by_module_activation.sql`.
+- Teste actualizado: `supabase/tests/fkt_public_rpc_authorization.test.sql`.
+- O teste cobre owner e editor com Lex activo, rejeição de ambos quando inactivo (`42501`), manutenção da rejeição do viewer e continuidade do fluxo activo.
+- CI: sucesso no commit `238cd6c`.
+- Reconstrução local da base de dados a partir das migrações: sucesso.
+- pgTAP: **138 ficheiros / 1 980 testes, todos passaram**.
+
+A migração Lex está versionada e validada em CI, mas **ainda não foi aplicada à produção**. A aplicação requer autorização específica. A reconciliação global do histórico permanece aberta para as restantes migrações sem correspondência e duplicações já identificadas; esta passagem não autoriza `migration repair`, `db push` nem alterações às entradas históricas.
