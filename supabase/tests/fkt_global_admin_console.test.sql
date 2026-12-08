@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(29);
+SELECT plan(32);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.fkt_global_admin_audit'::regclass),
@@ -78,6 +78,22 @@ SELECT ok(
   'O Administrador Global provisionado não pode ser removido nem ter a identidade alterada'
 );
 
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_trigger
+    WHERE tgrelid = 'public.fkt_global_admins'::regclass
+      AND tgname = 'enforce_fkt_global_admin_email_confirmation'
+      AND NOT tgisinternal
+  ),
+  'A base de dados exige email confirmado para atribuir identidade Global Admin'
+);
+
+SELECT like(
+  pg_get_functiondef('private.enforce_fkt_global_admin_email_confirmation()'::regprocedure),
+  '%email_confirmed_at%',
+  'A validação consulta email_confirmed_at directamente em auth.users'
+);
+
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
 VALUES
  ('a5760000-0000-4000-8000-000000000001','authenticated','authenticated','global-singleton-one@example.test','{}'::jsonb,now(),now()),
@@ -85,6 +101,13 @@ VALUES
 
 INSERT INTO public.fkt_global_admins(user_id,created_by,note)
 VALUES ('a5760000-0000-4000-8000-000000000001','a5760000-0000-4000-8000-000000000001','singleton behaviour test');
+
+SELECT throws_ok(
+ $q$INSERT INTO public.fkt_global_admins(user_id,created_by,note)
+    VALUES ('a5760000-0000-4000-8000-000000000003','a5760000-0000-4000-8000-000000000003','unverified admin attempt')$q$,
+ '42501','A conta tem de ter email confirmado para ser Administrador Global',
+ 'Uma conta sem email confirmado não pode receber o estatuto de Administrador Global'
+);
 
 SELECT throws_ok(
  $q$INSERT INTO public.fkt_global_admins(user_id,created_by,note)
