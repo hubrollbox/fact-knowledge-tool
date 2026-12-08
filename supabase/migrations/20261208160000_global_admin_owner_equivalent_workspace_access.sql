@@ -1,0 +1,468 @@
+-- Global Admin receives Owner-equivalent operational access without becoming
+-- a workspace member or changing the customer's ownership.
+BEGIN;
+
+CREATE OR REPLACE FUNCTION private.workspace_has_owner_access(_ws uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT _ws IS NOT NULL
+    AND (
+      private.workspace_is_owner(_ws)
+      OR private.is_fkt_global_admin()
+    );
+$function$;
+
+REVOKE ALL ON FUNCTION private.workspace_has_owner_access(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.workspace_has_owner_access(uuid) TO authenticated;
+
+CREATE OR REPLACE FUNCTION private.workspace_can_read(_ws uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT private.workspace_has_owner_access(_ws)
+    OR private.workspace_role_for_current_user(_ws) IS NOT NULL;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.workspace_can_write(_ws uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT private.workspace_has_owner_access(_ws)
+    OR COALESCE(
+      private.workspace_role_for_current_user(_ws) = 'editor',
+      false
+    );
+$function$;
+
+CREATE OR REPLACE FUNCTION private.workspace_can_manage_members(_ws uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT private.workspace_has_owner_access(_ws);
+$function$;
+
+CREATE OR REPLACE FUNCTION private.workspace_owner_id(_ws uuid)
+RETURNS uuid
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT w.user_id
+  FROM public.workspaces w
+  WHERE w.id = _ws
+    AND private.workspace_can_read(_ws);
+$function$;
+
+CREATE OR REPLACE FUNCTION private.can_manage_workspace_module(_workspace_id uuid, _module_slug text)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SET search_path = ''
+AS $function$
+  SELECT COALESCE(
+    private.workspace_has_owner_access(_workspace_id)
+    AND (
+      private.is_fkt_global_admin()
+      OR _module_slug = 'core'
+      OR (
+        _module_slug IN ('juridico', 'canil', 'dev', 'inspect')
+        AND COALESCE(auth.jwt() -> 'app_metadata' ->> 'fkt_demo', 'false') = 'true'
+        AND auth.jwt() -> 'app_metadata' ->> 'fkt_demo_workspace_id' = _workspace_id::text
+      )
+    ),
+    false
+  );
+$function$;
+
+CREATE OR REPLACE FUNCTION private.inspect_can_manage_audit_templates(_organisation_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT (SELECT auth.uid()) IS NOT NULL
+    AND EXISTS (
+      SELECT 1
+      FROM public.inspect_organisations io
+      JOIN public.workspaces w ON w.id = io.workspace_id
+      WHERE io.id = _organisation_id
+        AND io.status = 'active'
+        AND private.workspace_has_owner_access(w.id)
+        AND (
+          EXISTS (
+            SELECT 1 FROM public.workspace_modules wm
+            WHERE wm.workspace_id = w.id
+              AND wm.module_slug = 'inspect'
+              AND wm.is_active = true
+          )
+          OR (
+            w.modulo = 'inspect'
+            AND NOT EXISTS (
+              SELECT 1 FROM public.workspace_modules wm
+              WHERE wm.workspace_id = w.id
+                AND wm.module_slug = 'inspect'
+            )
+          )
+        )
+    );
+$function$;
+
+CREATE OR REPLACE FUNCTION private.inspect_can_manage_establishment_membership(
+  _organisation_id uuid,
+  _establishment_id uuid,
+  _target_user_id uuid,
+  _target_role text,
+  _operation text
+)
+RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  _workspace_id uuid;
+  _actor_id uuid := (SELECT auth.uid());
+  _core_role text;
+  _is_global_admin boolean := private.is_fkt_global_admin();
+BEGIN
+  IF _actor_id IS NULL
+    OR _target_user_id IS NULL
+    OR _target_user_id = _actor_id
+    OR _operation IS NULL
+    OR _operation NOT IN ('grant', 'revoke')
+    OR _target_role IS NULL
+    OR _target_role NOT IN ('manager', 'haccp_responsible', 'staff', 'viewer') THEN
+    RETURN false;
+  END IF;
+
+  SELECT io.workspace_id
+    INTO _workspace_id
+  FROM public.inspect_organisations io
+  JOIN public.inspect_establishments e
+    ON e.inspect_organisation_id = io.id
+  WHERE io.id = _organisation_id
+    AND e.id = _establishment_id
+    AND (
+      _operation = 'revoke'
+      OR (io.status = 'active' AND e.status = 'active')
+    );
+
+  IF NOT FOUND THEN
+    RETURN false;
+  END IF;
+
+  PERFORM 1
+  FROM public.inspect_establishments e
+  WHERE e.id = _establishment_id
+    AND e.inspect_organisation_id = _organisation_id
+  FOR UPDATE;
+
+  _core_role := private.workspace_role_for_current_user(_workspace_id);
+
+  IF _operation = 'grant' THEN
+    IF private.workspace_role_for_user(_workspace_id, _target_user_id) IS NULL THEN
+      RETURN false;
+    END IF;
+
+    IF _target_role = 'manager' THEN
+      RETURN (_core_role = 'owner' OR _is_global_admin)
+        AND NOT EXISTS (
+          SELECT 1
+          FROM public.inspect_establishment_memberships m
+          WHERE m.inspect_organisation_id = _organisation_id
+            AND m.establishment_id = _establishment_id
+            AND m.role = 'manager'
+            AND m.valid_from <= clock_timestamp()
+            AND (m.valid_until IS NULL OR m.valid_until > clock_timestamp())
+            AND private.workspace_role_for_user(_workspace_id, m.user_id) IS NOT NULL
+        );
+    END IF;
+
+    RETURN private.inspect_has_active_establishment_role(
+      _organisation_id, _establishment_id, ARRAY['manager']::text[]
+    );
+  END IF;
+
+  IF _target_role = 'manager' THEN
+    RETURN _core_role = 'owner' OR _is_global_admin;
+  END IF;
+
+  -- Lower establishment roles remain governed by the Inspect Manager role;
+  -- this is a domain assignment, not a Core workspace permission.
+  RETURN EXISTS (
+    SELECT 1
+    FROM public.inspect_establishment_memberships m
+    JOIN public.inspect_organisations io ON io.id = m.inspect_organisation_id
+    JOIN public.workspaces w ON w.id = io.workspace_id
+    WHERE m.inspect_organisation_id = _organisation_id
+      AND m.establishment_id = _establishment_id
+      AND m.user_id = _actor_id
+      AND m.role = 'manager'
+      AND m.valid_from <= clock_timestamp()
+      AND (m.valid_until IS NULL OR m.valid_until > clock_timestamp())
+      AND private.workspace_role_for_user(w.id, _actor_id) IS NOT NULL
+  );
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.inspect_is_audit_workspace_manager(_audit_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT (SELECT auth.uid()) IS NOT NULL
+    AND EXISTS (
+      SELECT 1
+      FROM public.inspect_audits a
+      JOIN public.inspect_organisations io ON io.id = a.inspect_organisation_id
+      WHERE a.id = _audit_id
+        AND private.workspace_has_owner_access(io.workspace_id)
+    );
+$function$;
+
+CREATE OR REPLACE FUNCTION private.inspect_is_audit_workspace_member(_audit_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT (SELECT auth.uid()) IS NOT NULL
+    AND EXISTS (
+      SELECT 1
+      FROM public.inspect_audits a
+      JOIN public.inspect_organisations io ON io.id = a.inspect_organisation_id
+      WHERE a.id = _audit_id
+        AND private.workspace_can_read(io.workspace_id)
+    );
+$function$;
+
+CREATE OR REPLACE FUNCTION private.inspect_validate_establishment_timezone()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_workspace_id uuid;
+BEGIN
+  IF TG_OP = 'INSERT' AND NEW.time_zone IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  IF auth.uid() IS NOT NULL THEN
+    SELECT io.workspace_id
+      INTO v_workspace_id
+    FROM public.inspect_organisations io
+    WHERE io.id = NEW.inspect_organisation_id;
+
+    IF v_workspace_id IS NULL
+       OR (
+         NOT private.workspace_has_owner_access(v_workspace_id)
+         AND NOT private.inspect_has_active_establishment_role(
+           NEW.inspect_organisation_id,
+           NEW.id,
+           ARRAY['manager']::text[]
+         )
+       ) THEN
+      RAISE EXCEPTION 'Só o proprietário, Administrador Global ou gerente pode definir o fuso horário'
+        USING ERRCODE = '42501';
+    END IF;
+  END IF;
+
+  IF NEW.time_zone IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  IF length(btrim(NEW.time_zone)) = 0
+     OR NOT EXISTS (
+       SELECT 1
+       FROM pg_catalog.pg_timezone_names z
+       WHERE z.name = NEW.time_zone
+     ) THEN
+    RAISE EXCEPTION 'Indique um fuso horário IANA válido (por exemplo Europe/Lisbon)'
+      USING ERRCODE = '22023';
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.obras_remover_foto_privileged(p_foto_id uuid, p_motivo text)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_workspace_id uuid;
+  v_removed_at timestamptz;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'É necessário iniciar sessão';
+  END IF;
+
+  IF p_motivo IS NULL OR length(btrim(p_motivo)) = 0 THEN
+    RAISE EXCEPTION 'O motivo da remoção é obrigatório';
+  END IF;
+  IF length(btrim(p_motivo)) > 1000 THEN
+    RAISE EXCEPTION 'O motivo da remoção não pode exceder 1000 caracteres';
+  END IF;
+
+  SELECT f.workspace_id, f.removed_at
+    INTO v_workspace_id, v_removed_at
+  FROM public.obras_fotos AS f
+  WHERE f.id = p_foto_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Fotografia não encontrada';
+  END IF;
+
+  IF NOT private.workspace_has_owner_access(v_workspace_id) THEN
+    RAISE EXCEPTION 'Apenas o Owner ou Administrador Global pode remover uma fotografia'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF v_removed_at IS NOT NULL THEN
+    RAISE EXCEPTION 'A fotografia já foi marcada como removida';
+  END IF;
+
+  UPDATE public.obras_fotos
+  SET removed_at = clock_timestamp(),
+      removed_by = auth.uid(),
+      removal_reason = btrim(p_motivo)
+  WHERE id = p_foto_id;
+
+  RETURN p_foto_id;
+END;
+$function$;
+
+-- Owner-equivalent workspace configuration. The strict workspace_is_owner()
+-- helper remains unchanged and continues to represent the real customer owner.
+DROP POLICY IF EXISTS inspect_establishment_memberships_select ON public.inspect_establishment_memberships;
+CREATE POLICY inspect_establishment_memberships_select
+ON public.inspect_establishment_memberships
+FOR SELECT TO authenticated
+USING (
+  EXISTS (
+    SELECT 1
+    FROM public.inspect_organisations io
+    WHERE io.id = inspect_establishment_memberships.inspect_organisation_id
+      AND (
+        private.workspace_has_owner_access(io.workspace_id)
+        OR private.inspect_can_read_establishment_history(
+          inspect_establishment_memberships.inspect_organisation_id,
+          inspect_establishment_memberships.establishment_id
+        )
+      )
+  )
+);
+
+DROP POLICY IF EXISTS inspect_organisations_insert ON public.inspect_organisations;
+CREATE POLICY inspect_organisations_insert
+ON public.inspect_organisations
+FOR INSERT TO authenticated
+WITH CHECK (
+  private.workspace_has_owner_access(workspace_id)
+  AND EXISTS (
+    SELECT 1
+    FROM public.workspaces w
+    WHERE w.id = inspect_organisations.workspace_id
+      AND (
+        EXISTS (
+          SELECT 1 FROM public.workspace_modules wm
+          WHERE wm.workspace_id = w.id
+            AND wm.module_slug = 'inspect'
+            AND wm.is_active = true
+        )
+        OR (
+          w.modulo = 'inspect'
+          AND NOT EXISTS (
+            SELECT 1 FROM public.workspace_modules wm
+            WHERE wm.workspace_id = w.id
+              AND wm.module_slug = 'inspect'
+          )
+        )
+      )
+  )
+);
+
+DROP POLICY IF EXISTS inspect_organisations_update ON public.inspect_organisations;
+CREATE POLICY inspect_organisations_update
+ON public.inspect_organisations
+FOR UPDATE TO authenticated
+USING (private.workspace_has_owner_access(workspace_id))
+WITH CHECK (private.workspace_has_owner_access(workspace_id));
+
+DROP POLICY IF EXISTS workspace_module_onboarding_delete_owner ON public.workspace_module_onboarding;
+CREATE POLICY workspace_module_onboarding_delete_owner
+ON public.workspace_module_onboarding
+FOR DELETE TO authenticated
+USING (private.workspace_has_owner_access(workspace_id));
+
+DROP POLICY IF EXISTS workspace_modules_delete_owner ON public.workspace_modules;
+CREATE POLICY workspace_modules_delete_owner
+ON public.workspace_modules
+FOR DELETE TO authenticated
+USING (
+  private.workspace_has_owner_access(workspace_id)
+  AND private.can_manage_workspace_module(workspace_id, module_slug)
+);
+
+DROP POLICY IF EXISTS workspace_modules_insert_owner ON public.workspace_modules;
+CREATE POLICY workspace_modules_insert_owner
+ON public.workspace_modules
+FOR INSERT TO authenticated
+WITH CHECK (
+  private.workspace_has_owner_access(workspace_id)
+  AND private.can_manage_workspace_module(workspace_id, module_slug)
+);
+
+DROP POLICY IF EXISTS workspace_modules_update_owner ON public.workspace_modules;
+CREATE POLICY workspace_modules_update_owner
+ON public.workspace_modules
+FOR UPDATE TO authenticated
+USING (
+  private.workspace_has_owner_access(workspace_id)
+  AND private.can_manage_workspace_module(workspace_id, module_slug)
+)
+WITH CHECK (
+  private.workspace_has_owner_access(workspace_id)
+  AND private.can_manage_workspace_module(workspace_id, module_slug)
+);
+
+DROP POLICY IF EXISTS workspaces_delete_owner ON public.workspaces;
+CREATE POLICY workspaces_delete_owner
+ON public.workspaces
+FOR DELETE TO authenticated
+USING (private.workspace_has_owner_access(id));
+
+DROP POLICY IF EXISTS workspaces_update_owner ON public.workspaces;
+CREATE POLICY workspaces_update_owner
+ON public.workspaces
+FOR UPDATE TO authenticated
+USING (private.workspace_has_owner_access(id))
+WITH CHECK (
+  private.workspace_has_owner_access(id)
+  AND user_id = private.workspace_owner_id(id)
+);
+
+COMMIT;
