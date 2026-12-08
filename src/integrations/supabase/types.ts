@@ -7480,6 +7480,42 @@ export type Database = {
           },
         ]
       }
+      obras_acessos_campo: {
+        Row: {
+          created_at: string
+          created_by: string
+          estado: string
+          id: string
+          revoked_at: string | null
+          revoked_by: string | null
+          user_id: string
+          valid_until: string | null
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          estado?: string
+          id?: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          user_id: string
+          valid_until?: string | null
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          estado?: string
+          id?: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          user_id?: string
+          valid_until?: string | null
+          workspace_id?: string
+        }
+        Relationships: []
+      }
       obras_acoes: {
         Row: {
           concluida_em: string | null
@@ -11622,6 +11658,26 @@ export type Database = {
           _tamanho_bytes: number
         }
         Returns: string
+      }
+      obras_campo_conceder_acesso: {
+        Args: { p_user_id: string; p_workspace_id: string }
+        Returns: string
+      }
+      obras_campo_minhas_acoes: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          acao_id: string
+          descricao: string
+          estado: string
+          obra_id: string
+          obra_nome: string
+          prazo: string | null
+          prioridade: string
+        }[]
+      }
+      obras_campo_revogar_acesso: {
+        Args: { p_user_id: string; p_workspace_id: string }
+        Returns: boolean
       }
       create_workspace_with_module: {
         Args: { _module_slug: string; _name: string }
