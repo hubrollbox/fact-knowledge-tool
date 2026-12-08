@@ -45,7 +45,7 @@ export default function DemoUsers() {
   const copyPendingCredentials = async () => {
     if (!pendingCredentials) return;
     await navigator.clipboard.writeText(
-      pendingCredentials.map((item) => `${item.displayRole}\\t${item.email}\\t${item.password}`).join("\\n"),
+      pendingCredentials.map((item) => `${item.displayRole}\t${item.email}\t${item.password}`).join("\n"),
     );
   };
 
@@ -112,7 +112,7 @@ export default function DemoUsers() {
   };
 
   const seedInspect = async () => {
-    if (!result?.workspace || result.status === "partial_failure") return;
+    if (!result?.workspace || result.status === "partial_failure" || result.status === "completed_audit_failed") return;
     setSeedingInspect(true);
     setInspectSeedErrorMessage("");
     setInspectSeedResult(null);
@@ -207,7 +207,7 @@ export default function DemoUsers() {
             </CardContent>
           </Card>
         )}
-        {result && result.status !== "partial_failure" && result.workspace && (
+        {result && result.status !== "partial_failure" && result.status !== "completed_audit_failed" && result.workspace && (
           <Card>
             <CardHeader>
               <CardTitle>Dados fictícios — Inspect (fases 1 e 2)</CardTitle>
