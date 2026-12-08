@@ -709,66 +709,62 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       <Card>
         <CardHeader><CardTitle className="flex items-center gap-2 text-base"><UserCheck className="h-4 w-4" />Aprovação da obra</CardTitle></CardHeader>
         <CardContent className="space-y-2">
-          {canWrite ? (
+          {canManageApprover ? (
             <>
-              {canManageApprover ? (
-                <>
-                  <Label>Aprovador designado</Label>
-                  <Select value={approverContextQuery.data?.approver?.user_id ?? '__none__'} onValueChange={(value) => assignApprover.mutate(value)} disabled={assignApprover.isPending}>
-                    <SelectTrigger><SelectValue placeholder="Seleccione outro membro do workspace" /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="__none__">Sem aprovador</SelectItem>
-                      {(approverContextQuery.data?.members ?? []).filter((member: any) => member.user_id !== currentUserQuery.data).map((member: any) => <SelectItem key={member.user_id} value={member.user_id}>{member.role === 'editor' ? 'Editor' : member.role === 'viewer' ? 'Leitor' : member.role} · {member.user_id.slice(0, 8)}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                  <p className="text-xs text-muted-foreground">Apenas o proprietário pode configurar o aprovador. A autorização e a proibição de auto-designação são impostas pela base de dados.</p>
-                </>
-              ) : (
-                <p className="text-xs text-muted-foreground">A configuração do aprovador está reservada ao proprietário do workspace.</p>
-              )}
-              <div className="space-y-2 border-t pt-3">
-                <h3 className="text-sm font-semibold">Perfis profissionais da obra</h3>
-                <p className="text-xs text-muted-foreground">O perfil Empreiteiro permite gerir custos internos quando o membro também tem permissão de edição no workspace. O perfil Fiscal não tem acesso à decomposição.</p>
-                {(professionalProfileMembersQuery.data ?? []).filter((member: any) => member.user_id !== currentUserQuery.data).map((member: any) => {
-                  const currentProfile = (professionalProfilesQuery.data ?? []).find((profile: any) => profile.user_id === member.user_id);
-                  return <div key={member.user_id} className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs">{member.role === 'owner' ? 'Proprietário' : member.role === 'editor' ? 'Editor' : member.role === 'viewer' ? 'Viewer' : 'Papel desconhecido'} · {member.user_id.slice(0, 8)}</span>
-                    <Select value={currentProfile?.perfil ?? '__none__'} onValueChange={(perfil) => assignProfessionalProfile.mutate(member.user_id + ':' + perfil)} disabled={assignProfessionalProfile.isPending}>
-                      <SelectTrigger className="w-44"><SelectValue placeholder="Sem perfil" /></SelectTrigger>
-                      <SelectContent><SelectItem value="__none__">Sem perfil</SelectItem><SelectItem value="empreiteiro">Empreiteiro</SelectItem><SelectItem value="fiscal">Fiscal</SelectItem></SelectContent>
-                    </Select>
-                  </div>;
-                })}
-              </div>
-              {approverContextQuery.data?.approver?.user_id === currentUserQuery.data && (
-                <div className="space-y-2 border-t pt-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-semibold">Notificações de aprovação</h3>
-                    <Badge variant="outline">{notificationsQuery.data?.filter((item: any) => !item.lida_em).length ?? 0} por ler</Badge>
-                  </div>
-                  {notificationsQuery.isLoading ? <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /> :
-                    notificationsQuery.isError ? <p className="text-xs text-destructive">Não foi possível carregar as notificações.</p> :
-                    !notificationsQuery.data?.length ? <p className="text-xs text-muted-foreground">Não existem notificações de aprovação.</p> :
-                    <ul className="space-y-2">
-                      {notificationsQuery.data.map((notification: any) => (
-                        <li key={notification.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2">
-                          <div className="min-w-0">
-                            <p className="text-xs font-medium">{notification.titulo}{!notification.lida_em && <Badge className="ml-2" variant="secondary">Nova</Badge>}</p>
-                            <p className="text-xs text-muted-foreground">{notification.mensagem}</p>
-                            <p className="text-[11px] text-muted-foreground">{new Date(notification.created_at).toLocaleString('pt-PT')}</p>
-                          </div>
-                          <Button asChild size="sm" variant="outline">
-                            <Link to={'/obras/' + obraId} onClick={() => { if (!notification.lida_em) markNotificationRead.mutate(notification.id); }}>Abrir obra</Link>
-                          </Button>
-                        </li>
-                      ))}
-                    </ul>
-                  }
-                </div>
-              )}
+              <Label>Aprovador designado</Label>
+              <Select value={approverContextQuery.data?.approver?.user_id ?? '__none__'} onValueChange={(value) => assignApprover.mutate(value)} disabled={assignApprover.isPending}>
+                <SelectTrigger><SelectValue placeholder="Seleccione outro membro do workspace" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">Sem aprovador</SelectItem>
+                  {(approverContextQuery.data?.members ?? []).filter((member: any) => member.user_id !== currentUserQuery.data).map((member: any) => <SelectItem key={member.user_id} value={member.user_id}>{member.role === 'editor' ? 'Editor' : member.role === 'viewer' ? 'Leitor' : member.role} · {member.user_id.slice(0, 8)}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">Apenas o proprietário do workspace ou o Administrador Global pode configurar o aprovador. A autorização e a proibição de auto-designação são impostas pela base de dados.</p>
             </>
           ) : (
             <p className="text-sm text-muted-foreground">Aprovador: {approverContextQuery.data?.approver?.user_id ? approverContextQuery.data.approver.user_id.slice(0, 8) : 'Ainda não designado'}.</p>
+          )}
+          {canWrite && (
+            <div className="space-y-2 border-t pt-3">
+              <h3 className="text-sm font-semibold">Perfis profissionais da obra</h3>
+              <p className="text-xs text-muted-foreground">O perfil Empreiteiro permite gerir custos internos quando o membro também tem permissão de edição no workspace. O perfil Fiscal não tem acesso à decomposição.</p>
+              {(professionalProfileMembersQuery.data ?? []).filter((member: any) => member.user_id !== currentUserQuery.data).map((member: any) => {
+                const currentProfile = (professionalProfilesQuery.data ?? []).find((profile: any) => profile.user_id === member.user_id);
+                return <div key={member.user_id} className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs">{member.role === 'owner' ? 'Proprietário' : member.role === 'editor' ? 'Editor' : member.role === 'viewer' ? 'Viewer' : 'Papel desconhecido'} · {member.user_id.slice(0, 8)}</span>
+                  <Select value={currentProfile?.perfil ?? '__none__'} onValueChange={(perfil) => assignProfessionalProfile.mutate(member.user_id + ':' + perfil)} disabled={assignProfessionalProfile.isPending}>
+                    <SelectTrigger className="w-44"><SelectValue placeholder="Sem perfil" /></SelectTrigger>
+                    <SelectContent><SelectItem value="__none__">Sem perfil</SelectItem><SelectItem value="empreiteiro">Empreiteiro</SelectItem><SelectItem value="fiscal">Fiscal</SelectItem></SelectContent>
+                  </Select>
+                </div>;
+              })}
+            </div>
+          )}
+          {approverContextQuery.data?.approver?.user_id === currentUserQuery.data && (
+            <div className="space-y-2 border-t pt-3">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold">Notificações de aprovação</h3>
+                <Badge variant="outline">{notificationsQuery.data?.filter((item: any) => !item.lida_em).length ?? 0} por ler</Badge>
+              </div>
+              {notificationsQuery.isLoading ? <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /> :
+                notificationsQuery.isError ? <p className="text-xs text-destructive">Não foi possível carregar as notificações.</p> :
+                !notificationsQuery.data?.length ? <p className="text-xs text-muted-foreground">Não existem notificações de aprovação.</p> :
+                <ul className="space-y-2">
+                  {notificationsQuery.data.map((notification: any) => (
+                    <li key={notification.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2">
+                      <div className="min-w-0">
+                        <p className="text-xs font-medium">{notification.titulo}{!notification.lida_em && <Badge className="ml-2" variant="secondary">Nova</Badge>}</p>
+                        <p className="text-xs text-muted-foreground">{notification.mensagem}</p>
+                        <p className="text-[11px] text-muted-foreground">{new Date(notification.created_at).toLocaleString('pt-PT')}</p>
+                      </div>
+                      <Button asChild size="sm" variant="outline">
+                        <Link to={'/obras/' + obraId} onClick={() => { if (!notification.lida_em) markNotificationRead.mutate(notification.id); }}>Abrir obra</Link>
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              }
+            </div>
           )}
         </CardContent>
       </Card>
