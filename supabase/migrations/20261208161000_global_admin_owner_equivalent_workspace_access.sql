@@ -106,6 +106,7 @@ AS $function$
       WHERE io.id = _organisation_id
         AND io.status = 'active'
         AND private.workspace_has_owner_access(w.id)
+        AND private.inspect_is_organisation_module_active(_organisation_id)
         AND (
           EXISTS (
             SELECT 1 FROM public.workspace_modules wm
@@ -285,7 +286,7 @@ BEGIN
            ARRAY['manager']::text[]
          )
        ) THEN
-      RAISE EXCEPTION 'Só o proprietário, Administrador Global ou gerente pode definir o fuso horário'
+      RAISE EXCEPTION 'Só o proprietário ou gerente pode definir o fuso horário'
         USING ERRCODE = '42501';
     END IF;
   END IF;
@@ -340,8 +341,7 @@ BEGIN
   END IF;
 
   IF NOT private.workspace_has_owner_access(v_workspace_id) THEN
-    RAISE EXCEPTION 'Apenas o Owner ou Administrador Global pode remover uma fotografia'
-      USING ERRCODE = '42501';
+    RAISE EXCEPTION 'Apenas o Owner pode remover uma fotografia';
   END IF;
 
   IF v_removed_at IS NOT NULL THEN
