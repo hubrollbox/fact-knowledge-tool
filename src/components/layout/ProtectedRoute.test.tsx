@@ -51,6 +51,8 @@ function renderInspectRoute(initialEntry = '/inspect?tab=haccp#plan') {
           element={<ProtectedRoute module="inspect"><div>Inspect content</div></ProtectedRoute>}
         />
         <Route path="/admin" element={<ProtectedRoute allowNoWorkspace><div>Admin console</div></ProtectedRoute>} />
+        <Route path="/dashboard" element={<ProtectedRoute><div>Dashboard</div></ProtectedRoute>} />
+        <Route path="/configuracao-inicial" element={<ProtectedRoute allowNoWorkspace><div>Workspace setup</div></ProtectedRoute>} />
         <Route path="/aceitar-termos" element={<ProtectedRoute allowNoWorkspace><div>Terms page</div></ProtectedRoute>} />
         <Route path="*" element={<LocationProbe />} />
       </Routes>
@@ -77,6 +79,24 @@ describe('ProtectedRoute module guard for FKT Inspect', () => {
     renderInspectRoute('/admin');
     expect(screen.getByText('Admin console')).toBeInTheDocument();
     expect(screen.queryByTestId('location')).not.toBeInTheDocument();
+  });
+
+  it('redirects a Global Administrator without a workspace from the dashboard to the admin console', () => {
+    routeState.globalAdmin = true;
+    routeState.workspace = null;
+    routeState.moduloSlug = null;
+    renderInspectRoute('/dashboard');
+    expect(screen.getByText('Admin console')).toBeInTheDocument();
+    expect(screen.queryByText('Dashboard')).not.toBeInTheDocument();
+  });
+
+  it('prevents a Global Administrator from entering workspace setup', () => {
+    routeState.globalAdmin = true;
+    routeState.workspace = null;
+    routeState.moduloSlug = null;
+    renderInspectRoute('/configuracao-inicial');
+    expect(screen.getByText('Admin console')).toBeInTheDocument();
+    expect(screen.queryByText('Workspace setup')).not.toBeInTheDocument();
   });
 
   it('redirects a Global Administrator away from the terms acceptance page', () => {
