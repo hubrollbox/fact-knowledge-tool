@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(5);
+SELECT plan(6);
 
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
 VALUES
@@ -67,6 +67,22 @@ SELECT is_empty(
       AND pg_get_functiondef(p.oid) NOT LIKE '%inspect_is_organisation_module_active%'
   $q$,
   'all operational Inspect authorization helpers delegate to the module gate'
+);
+
+SELECT is_empty(
+  $q$
+    SELECT p.proname
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'private'
+      AND p.proname IN (
+        'inspect_is_audit_workspace_member',
+        'inspect_is_audit_workspace_manager',
+        'inspect_can_read_establishment_history'
+      )
+      AND pg_get_functiondef(p.oid) LIKE '%inspect_is_organisation_module_active%'
+  $q$,
+  'historical read helpers remain available independently of module activation'
 );
 
 SELECT * FROM finish();
