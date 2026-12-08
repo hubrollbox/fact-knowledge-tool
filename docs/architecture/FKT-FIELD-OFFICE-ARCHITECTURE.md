@@ -232,3 +232,33 @@ A auditoria read-only da Supabase oficial mostra que:
 - Inspect tem memberships e atribuições próprias por estabelecimento/auditoria/tarefa, com validade e revogação.
 
 Não generalizar o modelo Inspect aos restantes módulos nem presumir que esconder dados na UI constitui isolamento. Antes da implementação, decidir expressamente se Campo-only significa (A) interface Campo com acesso aos dados do módulo que o seu papel permite, ou (B) interface Campo e acesso apenas a recursos atribuídos. A opção B exige desenho e testes de autorização específicos por módulo.
+
+
+---
+
+
+## Decisão confirmada — âmbito de dados dos utilizadores Campo-only (08-12-2026)
+
+**Decisão do produto:** um utilizador convidado exclusivamente para Campo só pode consultar e operar sobre obras, processos, tarefas ou outras entidades que lhe tenham sido explicitamente atribuídas. Não recebe acesso geral aos dados do módulo nem do workspace.
+
+Consequências obrigatórias:
+- A membership no workspace, por si só, não autoriza leitura de todos os registos.
+- O convite Campo-only tem de identificar o módulo e o âmbito inicial de atribuição. Quando o convite for aceite, as atribuições devem ficar associadas à identidade autenticada do convidado.
+- As atribuições são específicas do domínio e da entidade; não assumir que uma única coluna genérica cobre obras, processos e tarefas de todos os módulos.
+- A autorização tem de ser aplicada no servidor em todas as vias de acesso: consultas directas, operações de escrita, RPCs, Edge Functions, Storage, exportações e operações em lote.
+- A interface Campo apresenta apenas as entidades atribuídas, mas a filtragem visual é complementar; RLS e validações server-side são a fronteira de segurança.
+- Remover ou revogar uma atribuição deve retirar imediatamente o acesso às operações e dados correspondentes, incluindo anexos, fotografias e documentos.
+- Atribuições devem ter actor, destinatário, entidade, módulo, permissões, estado, datas e trilho de auditoria.
+- Os utilizadores com acesso Campo + Escritório continuam sujeitos às permissões do seu papel no Escritório; a restrição por atribuição aplica-se ao perfil Campo-only, conforme esta decisão.
+
+### Critérios de aceitação — isolamento por atribuição
+
+- [ ] Campo-only não lista nem consulta entidades não atribuídas, mesmo conhecendo o UUID ou URL.
+- [ ] Campo-only não lê nem descarrega anexos/documentos de entidades não atribuídas.
+- [ ] Campo-only não cria, altera, elimina, exporta ou executa operações sobre entidades não atribuídas.
+- [ ] RPCs, Edge Functions e operações em lote aplicam a mesma regra.
+- [ ] Atribuição revogada ou expirada bloqueia imediatamente novas operações e leituras.
+- [ ] A aceitação de convite não cria acesso workspace-wide implícito.
+- [ ] Testes negativos cobrem acesso por ID directo, Storage, API/RPC e alteração de parâmetros no cliente.
+
+Esta decisão fecha o gate funcional sobre o âmbito dos dados. A implementação continua dependente do mapeamento dos modelos de atribuição existentes em cada módulo e da definição do contrato mínimo comum sem enfraquecer as regras específicas de domínio.
