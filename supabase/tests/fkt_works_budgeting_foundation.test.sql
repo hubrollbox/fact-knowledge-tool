@@ -56,10 +56,11 @@ SELECT ok(
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public'
     AND tablename='obras_perfis_profissionais' AND policyname='obras_perfis_profissionais_insert'
-    AND with_check LIKE '%assigned_by%')
+    AND with_check LIKE '%obras_can_manage_professional_profiles%')
   AND EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public'
     AND tablename='obras_perfis_profissionais' AND policyname='obras_perfis_profissionais_update'
-    AND qual LIKE '%obras_can_write%' AND with_check LIKE '%obras_can_write%'),
+    AND qual LIKE '%obras_can_manage_professional_profiles%'
+    AND with_check LIKE '%obras_can_manage_professional_profiles%'),
   'Professional profile creation and maintenance have separate workspace policies');
 SELECT ok(
   NOT has_table_privilege('authenticated','public.obras_orcamento_aprovadores','DELETE')
