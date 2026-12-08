@@ -19,7 +19,7 @@ INSERT INTO public.canil_animais (id,workspace_id,nome) VALUES
  ('c7120000-0000-4000-8000-000000000001','b7120000-0000-4000-8000-000000000001','Animal de teste');
 
 INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active)
-VALUES ('b7120000-0000-4000-8000-000000000001','vet',false);
+VALUES ('b7120000-0000-4000-8000-000000000001','canil',false);
 
 SELECT plan(3);
 
@@ -47,7 +47,7 @@ RESET ROLE;
 UPDATE public.workspace_modules
 SET is_active=true,updated_at=now()
 WHERE workspace_id='b7120000-0000-4000-8000-000000000001'
-  AND module_slug='vet';
+  AND module_slug='canil';
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a7120000-0000-4000-8000-000000000002',true);
