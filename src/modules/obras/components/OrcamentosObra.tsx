@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
+import { useFktGlobalAdmin } from '@/hooks/useFktGlobalAdmin';
 import { toast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -133,6 +134,8 @@ function compareBudgetVersions(previous: any, current: any): string[] {
 export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: string; workspaceId: string; canWrite: boolean }) {
   const qc = useQueryClient();
   const { isOwner } = useWorkspaceRole();
+  const { isGlobalAdmin, isLoading: isGlobalAdminLoading, isError: isGlobalAdminError } = useFktGlobalAdmin();
+  const canManageApprover = isOwner || (isGlobalAdmin && !isGlobalAdminLoading && !isGlobalAdminError);
   const [titulo, setTitulo] = useState('');
   const [entidade, setEntidade] = useState('');
   const [modo, setModo] = useState<'sem_iva' | 'com_iva'>('sem_iva');
@@ -250,7 +253,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
 
   const membersQuery = useQuery({
     queryKey: ['works-budget-approver-members', workspaceId],
-    enabled: !!workspaceId && isOwner,
+    enabled: !!workspaceId && canManageApprover,
     queryFn: async () => {
       const { data, error } = await db.from('workspace_members')
         .select('user_id,role').eq('workspace_id', workspaceId).in('role', ['owner', 'editor']).order('role');
@@ -714,7 +717,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
         <CardContent className="space-y-2">
           {canWrite ? (
             <>
-              {isOwner ? (
+              {canManageApprover ? (
                 <>
                   <Label>Aprovador designado</Label>
                   <Select value={approverQuery.data?.user_id ?? '__none__'} onValueChange={(value) => assignApprover.mutate(value)} disabled={assignApprover.isPending}>
