@@ -141,7 +141,7 @@ SELECT throws_ok(
     'invite-other@example.test'
   )$q$,
   'P0002',
-  'Convite inválido ou já utilizado',
+  'Este convite já não está disponível',
   'Outro utilizador não pode reutilizar um convite aceite'
 );
 
