@@ -71,7 +71,7 @@ export default function DemoUsers() {
         },
       });
       if (error) throw error;
-      if (data?.status === "partial_failure") {
+      if (data?.status === "partial_failure" || data?.status === "completed_audit_failed") {
         setResult(data as ProvisionResult);
         setErrorMessage(data.message ?? "O provisionamento ficou incompleto. As credenciais pré-geradas continuam disponíveis.");
         return;
@@ -93,7 +93,7 @@ export default function DemoUsers() {
   };
 
   const seedWorks = async () => {
-    if (!result?.workspace || result.status === "partial_failure") return;
+    if (!result?.workspace || (result.status === "partial_failure" || result.status === "completed_audit_failed")) return;
     setSeeding(true);
     setSeedErrorMessage("");
     setSeedResult(null);
@@ -180,7 +180,7 @@ export default function DemoUsers() {
             {errorMessage && <p role="alert" className="text-sm text-destructive">{errorMessage}</p>}
           </CardContent>
         </Card>
-        {result && result.status !== "partial_failure" && result.workspace && (
+        {result && result.status !== "partial_failure" && result.status !== "completed_audit_failed" && result.workspace && (
           <Card>
             <CardHeader>
               <CardTitle>Dados fictícios — Works (fase 1)</CardTitle>
