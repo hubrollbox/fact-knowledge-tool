@@ -35,7 +35,7 @@ VALUES
    'invite-owner@example.test', 'viewer', 'a6090000-0000-4000-8000-000000000001',
    'pending', repeat('e', 64), now() + interval '1 day');
 
-SELECT plan(16);
+SELECT plan(17);
 
 SELECT ok(
   to_regclass('public.workspace_invites') IS NOT NULL,
