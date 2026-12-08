@@ -249,9 +249,6 @@ jobs:
             psql "$DB_URL" --set ON_ERROR_STOP=1 --file "$migration"
           done
 
-      - name: Reapply Vet module access boundary after final Core role boundary
-        run: psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261208120000_gate_vet_records_by_module_activation.sql
-
       - name: Run pgTAP database tests
         run: supabase test db --local
 
