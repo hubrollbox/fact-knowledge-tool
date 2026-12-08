@@ -13,7 +13,9 @@ SELECT ok(
   pg_get_functiondef('private.workspace_has_owner_access(uuid)'::regprocedure)
     LIKE '%private.workspace_is_owner(_ws)%'
     AND pg_get_functiondef('private.workspace_has_owner_access(uuid)'::regprocedure)
-      LIKE '%private.is_fkt_global_admin()%',
+      LIKE '%private.is_fkt_global_admin()%'
+    AND pg_get_functiondef('private.workspace_has_owner_access(uuid)'::regprocedure)
+      LIKE '%FROM public.workspaces w WHERE w.id = _ws%',
   'A autorização central deriva apenas da titularidade real ou da identidade Global Admin'
 );
 
