@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(10);
+SELECT plan(11);
 
 SELECT ok(
   to_regprocedure('private.workspace_has_owner_access(uuid)') IS NOT NULL,
@@ -81,10 +81,18 @@ SELECT ok(
 );
 
 SELECT ok(
-  (SELECT count(*) = 7 FROM pg_trigger
+  (SELECT count(*) = 10 FROM pg_trigger
    WHERE NOT tgisinternal
      AND tgname = 'audit_global_admin_workspace_operation'),
   'A auditoria está ligada às sete tabelas de administração operacional abrangidas'
+);
+
+SELECT ok(
+  pg_get_functiondef('public.create_obras_acao_anexo(uuid,uuid,uuid,text,text,text,bigint,uuid)'::regprocedure)
+    LIKE '%public.fkt_global_admins%'
+    AND pg_get_functiondef('public.create_obras_acao_anexo(uuid,uuid,uuid,text,text,text,bigint,uuid)'::regprocedure)
+      LIKE '%ga.user_id = _actor_id%',
+  'O RPC de anexos Works reconhece a identidade Global Admin validada pela Edge Function'
 );
 
 SELECT * FROM finish();
