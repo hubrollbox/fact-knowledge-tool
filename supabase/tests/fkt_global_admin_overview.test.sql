@@ -6,6 +6,8 @@ BEGIN;
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at) VALUES
  ('a4900000-0000-4000-8000-000000000001','authenticated','authenticated','global-admin-overview@example.test','{}'::jsonb,now(),now()),
  ('a4900000-0000-4000-8000-000000000002','authenticated','authenticated','ordinary-overview@example.test','{}'::jsonb,now(),now());
+UPDATE auth.users SET email_confirmed_at = now() WHERE id = 'a4900000-0000-4000-8000-000000000001';
+
 INSERT INTO public.fkt_global_admins (user_id,created_by,note)
 VALUES ('a4900000-0000-4000-8000-000000000001','a4900000-0000-4000-8000-000000000001','pgTAP overview test');
 
