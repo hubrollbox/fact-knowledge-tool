@@ -35,7 +35,15 @@ VALUES
    'invite-owner@example.test', 'viewer', 'a6090000-0000-4000-8000-000000000001',
    'pending', repeat('e', 64), now() + interval '1 day');
 
-SELECT plan(17);
+INSERT INTO auth.users (id, aud, role, email, email_confirmed_at, created_at, updated_at)
+VALUES ('a6090000-0000-4000-8000-000000000004', 'authenticated', 'authenticated',
+        'invite-member@example.test', now(), now(), now());
+
+INSERT INTO public.workspace_members (workspace_id, user_id, role)
+VALUES ('b6090000-0000-4000-8000-000000000001',
+        'a6090000-0000-4000-8000-000000000004', 'editor');
+
+SELECT plan(21);
 
 SELECT ok(
   to_regclass('public.workspace_invites') IS NOT NULL,
@@ -193,6 +201,41 @@ SELECT throws_ok(
   '42501',
   'Esta conta já tem um papel incompatível com a aceitação de um convite',
   'Uma conta que já é Owner não pode ser rebaixada por aceitação de convite'
+);
+
+SELECT ok(
+  public.workspace_member_email_exists(
+    'b6090000-0000-4000-8000-000000000001',
+    'invite-member@example.test'
+  ),
+  'A verificação de email detecta membros existentes'
+);
+
+SELECT is(
+  public.remove_core_workspace_member(
+    'b6090000-0000-4000-8000-000000000001',
+    'a6090000-0000-4000-8000-000000000004'
+  ),
+  'a6090000-0000-4000-8000-000000000004'::uuid,
+  'O servidor remove um membro Editor/Viewer'
+);
+
+SELECT ok(
+  NOT public.workspace_member_email_exists(
+    'b6090000-0000-4000-8000-000000000001',
+    'invite-member@example.test'
+  ),
+  'O email deixa de constar como membro após remoção'
+);
+
+SELECT throws_ok(
+  $q$SELECT public.remove_core_workspace_member(
+    'b6090000-0000-4000-8000-000000000001',
+    'a6090000-0000-4000-8000-000000000001'
+  )$q$,
+  '42501',
+  'O titular do workspace não pode ser removido',
+  'O Owner não pode ser removido da equipa'
 );
 
 SELECT * FROM finish();
