@@ -279,3 +279,33 @@ Antes de criar campos/tabelas, auditar workspace_members, convites e preferênci
 - [ ] Não existe selector persistente no dashboard/painel.
 
 **Estado:** decisão de produto documentada; auditoria técnica e implementação pendentes. Não declarar os fluxos prontos até testes funcionais e negativos em dispositivos reais.
+
+
+## Auditoria do suporte actual a convites e PWA — 08-12-2026
+
+**Verificação efectuada:** código de main, catálogo de migrations da Supabase oficial e lista de Edge Functions. A migration de convites consta da BD oficial (20261208183156, create_core_workspace_invites); a função Edge core-workspace-invitations consta como ACTIVE (versão 1). Isto confirma a presença da fundação, não valida todos os fluxos em runtime.
+
+### Modelo actualmente existente
+
+A tabela workspace_invites contém:
+- workspace_id, invited_email, role (editor/viewer), invited_by;
+- status, token_hash, expires_at;
+- accepted_by, accepted_at e timestamps.
+
+A tabela tem RLS activo e não expõe acesso directo a anon/authenticated; a função Edge gere os registos com credencial de servidor. A aceitação valida token, validade, email verificado, identidade de Administrador Global e membership existente antes de criar a associação workspace_members.
+
+### Limitações confirmadas face ao requisito Campo-only
+
+- Não existem no convite campos de experiência permitida, módulo, recurso/entidade ou conjunto de operações.
+- A aceitação cria membership de workspace com papel Editor/Viewer; não cria autorização limitada a obras ou recursos específicos.
+- O email enviado contém a ligação /convite/aceitar, não uma ligação/instrução específica de instalação Campo.
+- A página de aceitação encaminha para /dashboard depois de aceitar.
+- ConfiguracaoInicial encaminha automaticamente quando já existe workspace e módulo; ainda não apresenta a escolha de experiência.
+- O manifest PWA é único, com start_url "/" e display standalone. A auditoria não encontrou shell ou rotas /m/* em src/App.tsx.
+- O fluxo de convite e a PWA têm, portanto, fundação reutilizável, mas não satisfazem o caso Campo-only.
+
+### Orientação de implementação
+
+Não criar nova tabela de convites nem novo sistema de memberships. Evoluir o convite actual com um âmbito de autorização explícito e validado no servidor, reutilizando a membership Core apenas como pertença ao workspace. O acesso a recursos deve ser aplicado por políticas/helpers e contratos próprios dos módulos; não presumir que um campo JSON genérico, uma role Editor/Viewer ou a ocultação da interface garantem isolamento. Antes da migração, inventariar os modelos reais de atribuição por módulo e decidir a representação comum mínima e os adaptadores de domínio.
+
+**Limite:** não foram feitas alterações à Supabase nesta auditoria. A presença de migrations no histórico não equivale a teste funcional completo.
