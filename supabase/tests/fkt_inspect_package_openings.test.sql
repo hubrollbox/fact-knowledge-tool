@@ -18,7 +18,7 @@ SELECT ok(EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid='public.inspect_establis
 SELECT ok(EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid='public.inspect_lot_openings'::regclass AND tgname='inspect_lot_openings_timezone_validate'),'Data de utilização validada no fuso local');
 SELECT ok((SELECT pg_get_functiondef('private.inspect_validate_lot_opening_date()'::regprocedure) LIKE '%AT TIME ZONE v_time_zone%'),'A data local usa explicitamente o fuso do estabelecimento');
 SELECT ok((SELECT pg_get_functiondef('public.inspect_record_package_opening(uuid,timestamptz,numeric,text,date,text,text,text)'::regprocedure) NOT LIKE '%_opened_at::date%'),'RPC não depende do TimeZone da sessão');
-SELECT ok((SELECT pg_get_functiondef('private.inspect_validate_establishment_timezone()'::regprocedure) LIKE '%workspace_role_for_current_user%' AND pg_get_functiondef('private.inspect_validate_establishment_timezone()'::regprocedure) LIKE '%inspect_has_active_establishment_role%'),'Só owner/admin/gerente pode configurar ou limpar o fuso');
+SELECT ok((SELECT pg_get_functiondef('private.inspect_validate_establishment_timezone()'::regprocedure) LIKE '%workspace_has_owner_access%' AND pg_get_functiondef('private.inspect_validate_establishment_timezone()'::regprocedure) LIKE '%inspect_has_active_establishment_role%'),'Só owner/admin/gerente pode configurar ou limpar o fuso');
 SELECT is(('2026-01-01 00:30:00+00'::timestamptz AT TIME ZONE 'America/Los_Angeles')::date,DATE '2025-12-31','Conversão de timestamp para data civil respeita o fuso local');
 SELECT * FROM finish();
 ROLLBACK;
