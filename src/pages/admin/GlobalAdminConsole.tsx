@@ -185,13 +185,6 @@ export default function GlobalAdminConsole() {
   return (
     <AdminShell onSignOut={async () => { await signOut(); }}>
         <div className="space-y-6">
-        <Card id="demo" className="scroll-mt-24">
-          <CardHeader><CardTitle>Contas de demonstração FKT</CardTitle></CardHeader>
-          <CardContent className="space-y-3">
-            <p className="text-sm text-muted-foreground">O painel principal não cria contas nem altera palavras-passe. A preparação e verificação das contas Demo só pode ser iniciada na área operacional própria.</p>
-            <Button type="button" variant="outline" onClick={() => navigate("/gestao/utilizadores-demo")}>Gerir contas Demo</Button>
-          </CardContent>
-        </Card>
         <Card id="overview" className="scroll-mt-24">
           <CardHeader><CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Visão global — utilizadores e workspaces</CardTitle></CardHeader>
           <CardContent className="space-y-6">
@@ -201,7 +194,16 @@ export default function GlobalAdminConsole() {
                   <div className="rounded-md border p-4"><p className="text-sm text-muted-foreground">Contas registadas</p><p className="text-2xl font-semibold">{overview.data?.users.length ?? 0}</p></div>
                   <div className="rounded-md border p-4"><p className="text-sm text-muted-foreground">Workspaces</p><p className="text-2xl font-semibold">{overview.data?.workspaces.length ?? 0}</p></div>
                 </div>
-                <section id="users-workspaces" className="space-y-2 scroll-mt-24">
+              </>
+            )}
+          </CardContent>
+        </Card>
+        <Card id="users-workspaces" className="scroll-mt-24">
+          <CardHeader><CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Utilizadores e workspaces</CardTitle></CardHeader>
+          <CardContent className="space-y-6">
+            {overview.isLoading ? <p className="text-sm text-muted-foreground">A carregar dados…</p> : overview.error ? <p className="text-sm text-destructive">Não foi possível carregar os dados.</p> : (
+              <>
+                <section className="space-y-2">
                   <h3 className="font-medium">Utilizadores</h3>
                   <div className="overflow-x-auto rounded-md border">
                     <table className="w-full text-sm">
@@ -222,6 +224,13 @@ export default function GlobalAdminConsole() {
                 <p className="text-xs text-muted-foreground">Consulta apenas metadados de contas e workspaces. Não apresenta documentos, processos, ocorrências ou outros dados operacionais dos módulos.</p>
               </>
             )}
+          </CardContent>
+        </Card>
+        <Card id="demo" className="scroll-mt-24">
+          <CardHeader><CardTitle>Contas de demonstração FKT</CardTitle></CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-sm text-muted-foreground">O painel principal não cria contas nem altera palavras-passe. A preparação e verificação das contas Demo só pode ser iniciada na área operacional própria.</p>
+            <Button type="button" variant="outline" onClick={() => navigate("/gestao/utilizadores-demo")}>Gerir contas Demo</Button>
           </CardContent>
         </Card>
         <Card id="modules" className="scroll-mt-24">
