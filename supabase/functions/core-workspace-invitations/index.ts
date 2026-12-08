@@ -113,13 +113,19 @@ Deno.serve(async (req: Request) => {
         user_id: workspace.user_id,
         email: ownerResult.error ? null : ownerResult.data.user.email ?? null,
       };
+      const memberIds = (memberships ?? []).map((membership) => membership.user_id);
+      const { data: globalAdmins, error: globalAdminsError } = memberIds.length
+        ? await admin.from("fkt_global_admins").select("user_id").in("user_id", memberIds)
+        : { data: [], error: null };
+      if (globalAdminsError) throw globalAdminsError;
+      const globalAdminIds = new Set((globalAdmins ?? []).map((entry) => entry.user_id));
       const members = await Promise.all((memberships ?? []).map(async (membership) => {
         const result = await admin.auth.admin.getUserById(membership.user_id);
         return {
           user_id: membership.user_id,
           email: result.error ? null : result.data.user.email ?? null,
           role: membership.role,
-          editable: ["editor", "viewer"].includes(membership.role),
+          editable: ["editor", "viewer"].includes(membership.role) && !globalAdminIds.has(membership.user_id),
         };
       }));
       return json({ owner, members });
@@ -133,6 +139,15 @@ Deno.serve(async (req: Request) => {
       }
       if (body.member_user_id === workspace.user_id) {
         return json({ error: "O titular do workspace não pode ser alterado como membro." }, 403);
+      }
+      const { data: targetGlobalAdmin, error: targetGlobalAdminError } = await admin
+        .from("fkt_global_admins")
+        .select("user_id")
+        .eq("user_id", body.member_user_id)
+        .maybeSingle();
+      if (targetGlobalAdminError) throw targetGlobalAdminError;
+      if (targetGlobalAdmin) {
+        return json({ error: "O papel de um Administrador Global não pode ser alterado por esta operação." }, 403);
       }
       const { data, error } = await admin
         .from("workspace_members")
