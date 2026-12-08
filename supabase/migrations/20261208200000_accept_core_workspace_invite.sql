@@ -61,10 +61,9 @@ BEGIN
     SELECT 1 FROM public.workspace_members wm
     WHERE wm.workspace_id = v_invite.workspace_id
       AND wm.user_id = _actor_id
-      AND wm.role NOT IN ('editor', 'viewer')
   ) THEN
-    RAISE EXCEPTION 'Esta conta já tem um papel incompatível com a aceitação de um convite'
-      USING ERRCODE = '42501';
+    RAISE EXCEPTION 'Esta conta já pertence ao workspace'
+      USING ERRCODE = '23505';
   END IF;
 
   INSERT INTO public.workspace_members (workspace_id, user_id, role)
