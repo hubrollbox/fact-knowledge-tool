@@ -537,3 +537,18 @@ Esta secção corrige o estado operacional descrito na passagem anterior, que fi
 - A migração `20261208143020_fkt_demo_provision_audit_append_only` consta do histórico aplicado e a tabela `fkt_demo_provision_audit` tem RLS activa, leitura restrita ao Administrador Global e escrita de serviço.
 - A Edge Function `provision-fkt-demo-users` foi publicada depois do merge; a versão activa observada é **34**, com JWT obrigatório. O código publicado exige acção explícita, não altera palavras-passe de contas existentes, não substitui memberships/preferências existentes e regista eventos persistentes de sucesso/falha.
 - A validação funcional autenticada contra a função publicada continua necessária. O deploy técnico, por si só, não prova os cenários reais de sucesso, conflito, falha parcial e repetição.
+
+
+### Revisão dos caminhos OAuth indirectos — 08/12/2026
+
+Foram inspeccionados os ficheiros `oauth-init`, `oauth-callback`, `save-oauth-credentials`, `oauth-disconnect` e `service-proxy`, bem como a migração e os testes de credenciais server-only.
+
+- `oauth_tokens`: a consulta de privilégios não encontrou grants de tabela para `authenticated`; a migração revoga os privilégios de `PUBLIC`, `anon` e `authenticated` e mantém acesso de serviço. Os caminhos Edge consultados filtram por `user.id` obtido de sessão validada ou por utilizador associado ao nonce consumido.
+- `user_oauth_credentials`: `authenticated` só tem SELECT nas colunas não secretas; não tem SELECT em `client_secret` nem privilégios de escrita. A vista `user_oauth_credentials_safe` usa `security_invoker=true`, filtra por `auth.uid()` e devolve uma máscara fixa em vez do segredo.
+- `oauth-init` valida a sessão, limita serviço/provider, guarda nonce aleatório e origem de retorno validada. `oauth-callback` consome o nonce atomicamente, valida identidade OIDC quando aplicável e guarda tokens apenas no servidor.
+- `save-oauth-credentials`, `oauth-disconnect` e `service-proxy` validam a identidade do utilizador antes de usar service role e restringem as operações ao seu próprio `user.id`.
+- A suite `fkt_oauth_server_only.test.sql` cobre privilégios, políticas, RLS e a vista segura.
+
+**Resultado desta revisão de código e catálogo:** não foi identificado um caminho de leitura directa dos tokens ou do `client_secret` pelo papel `authenticated`. Isto não equivale a um teste dinâmico de todas as chamadas Edge publicadas; a validação funcional e de logs permanece distinta da revisão estática.
+
+Não foram alteradas policies, grants, tokens, credenciais ou funções remotas nesta passagem.
