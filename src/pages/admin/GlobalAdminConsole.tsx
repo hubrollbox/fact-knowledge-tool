@@ -183,17 +183,16 @@ export default function GlobalAdminConsole() {
   if (access.isError || access.data !== true) return <Navigate to="/" replace />;
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      <AdminShell onSignOut={async () => { await signOut(); }}>
+    <AdminShell onSignOut={async () => { await signOut(); }}>
         <div className="space-y-6">
-        <Card id="demo">
+        <Card id="demo" className="scroll-mt-24">
           <CardHeader><CardTitle>Contas de demonstração FKT</CardTitle></CardHeader>
           <CardContent className="space-y-3">
             <p className="text-sm text-muted-foreground">O painel principal não cria contas nem altera palavras-passe. A preparação e verificação das contas Demo só pode ser iniciada na área operacional própria.</p>
             <Button type="button" variant="outline" onClick={() => navigate("/gestao/utilizadores-demo")}>Gerir contas Demo</Button>
           </CardContent>
         </Card>
-        <Card id="overview">
+        <Card id="overview" className="scroll-mt-24">
           <CardHeader><CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Visão global — utilizadores e workspaces</CardTitle></CardHeader>
           <CardContent className="space-y-6">
             {overview.isLoading ? <p className="text-sm text-muted-foreground">A carregar visão global…</p> : overview.error ? <p className="text-sm text-destructive">Não foi possível carregar a visão global.</p> : (
@@ -225,7 +224,7 @@ export default function GlobalAdminConsole() {
             )}
           </CardContent>
         </Card>
-        <Card id="modules">
+        <Card id="modules" className="scroll-mt-24">
           <CardHeader><CardTitle>Activação manual de módulos</CardTitle></CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">A activação é individual, manual e fica registada no histórico administrativo. Só o Administrador Global pode disponibilizar módulos para demonstração, piloto ou teste.</p>
@@ -267,7 +266,7 @@ export default function GlobalAdminConsole() {
             )}
           </CardContent>
         </Card>
-        <Card id="account">
+        <Card id="account" className="scroll-mt-24">
           <CardHeader><CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Conta de Administração Global</CardTitle></CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">A plataforma tem um único Administrador Global. A titularidade não pode ser atribuída, transferida ou removida através da aplicação.</p>
@@ -286,7 +285,7 @@ export default function GlobalAdminConsole() {
             )}
           </CardContent>
         </Card>
-        <Card id="vat">
+        <Card id="vat" className="scroll-mt-24">
           <CardHeader><CardTitle className="flex items-center gap-2">Taxas de IVA — FKT Works</CardTitle></CardHeader>
           <CardContent className="space-y-5">
             <p className="text-sm text-muted-foreground">Configuração por país, região e período de vigência. Introduza apenas taxas confirmadas em fonte oficial. Os registos não são apagados; podem ser desactivados.</p>
@@ -329,7 +328,7 @@ export default function GlobalAdminConsole() {
             <p className="mt-3 text-xs text-muted-foreground">Histórico append-only; os registos fiscais não podem ser eliminados nem ter os seus dados alterados. São apresentadas as 100 operações mais recentes.</p>
           </CardContent>
         </Card>
-        <Card id="audit">
+        <Card id="audit" className="scroll-mt-24">
           <CardHeader><CardTitle className="flex items-center gap-2"><History className="h-5 w-5" />Histórico administrativo</CardTitle></CardHeader>
           <CardContent>
             {audit.isLoading ? <p className="text-sm text-muted-foreground">A carregar histórico…</p> : audit.error ? <p className="text-sm text-destructive">Não foi possível carregar o histórico.</p> : (audit.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem operações registadas.</p> : (
@@ -338,7 +337,7 @@ export default function GlobalAdminConsole() {
             <p className="mt-3 text-xs text-muted-foreground">São apresentadas as 100 operações mais recentes de gestão de administradores. O histórico é append-only para os papéis da aplicação.</p>
           </CardContent>
         </Card>
-        </div>
-      </AdminShell>
+      </div>
+    </AdminShell>
   );
 }
