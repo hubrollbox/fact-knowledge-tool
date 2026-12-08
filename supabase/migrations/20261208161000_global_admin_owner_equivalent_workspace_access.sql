@@ -285,6 +285,7 @@ AS $function$
         AND (aa.valid_until IS NULL OR aa.valid_until > now())
         AND io.status = 'active'
         AND e.status = 'active'
+        AND private.inspect_is_organisation_module_active(io.id)
         AND (
           aa.assignment_role = 'observer'
           OR private.workspace_has_owner_access(io.workspace_id)
