@@ -189,7 +189,7 @@ export default function GlobalAdminConsole() {
         <div className="space-y-6">
         <GlobalAdminOverview data={overview.data} isLoading={overview.isLoading} isError={overview.isError} />
         <GlobalAdminDirectory data={overview.data} isLoading={overview.isLoading} isError={overview.isError} />
-        <GlobalAdminDirectory data={overview.data} isLoading={overview.isLoading} isError={overview.isError} />
+
         <Card id="demo" className="scroll-mt-24">
           <CardHeader><CardTitle>Contas de demonstração FKT</CardTitle></CardHeader>
           <CardContent className="space-y-3">
