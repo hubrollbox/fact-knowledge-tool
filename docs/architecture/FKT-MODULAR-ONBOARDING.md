@@ -309,3 +309,16 @@ A tabela tem RLS activo e não expõe acesso directo a anon/authenticated; a fun
 Não criar nova tabela de convites nem novo sistema de memberships. Evoluir o convite actual com um âmbito de autorização explícito e validado no servidor, reutilizando a membership Core apenas como pertença ao workspace. O acesso a recursos deve ser aplicado por políticas/helpers e contratos próprios dos módulos; não presumir que um campo JSON genérico, uma role Editor/Viewer ou a ocultação da interface garantem isolamento. Antes da migração, inventariar os modelos reais de atribuição por módulo e decidir a representação comum mínima e os adaptadores de domínio.
 
 **Limite:** não foram feitas alterações à Supabase nesta auditoria. A presença de migrations no histórico não equivale a teste funcional completo.
+
+
+---
+
+## Decisão funcional ainda necessária — âmbito dos dados de Campo-only
+
+Está aprovada a separação da experiência (Campo sem Escritório), mas não está confirmado se o utilizador convidado para Campo deve:
+- consultar os dados do módulo/workspace a que a sua membership lhe dá acesso, usando apenas a interface Campo; ou
+- consultar apenas obras/processos/entidades/tarefas que lhe sejam atribuídos individualmente.
+
+Esta distinção não é cosmética: no esquema actual, várias policies são workspace-level, enquanto Inspect tem atribuições específicas e Perito tem participantes que não equivalem a utilizadores autenticados. Não implementar um bloqueio por recurso apenas na interface nem assumir que a atribuição actual já isola leituras.
+
+**Gate obrigatório antes de desenhar a migração:** confirmar a regra funcional acima e depois mapear, módulo a módulo, as policies/RPCs/Storage que a têm de impor. As referências anteriores a recursos atribuídos são proposta técnica, não decisão confirmada pelo utilizador.
