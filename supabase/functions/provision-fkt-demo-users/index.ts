@@ -61,6 +61,7 @@ Deno.serve(async (req: Request) => {
   let auditWorkspaceId: string | null = null;
   let adminClient: SupabaseClient | null = null;
   const createdAccountEmails: string[] = [];
+  const credentials: Array<{ id: string; email: string; role: string; password: string | null; passwordStatus: "created" | "initialized" }> = [];
   const requestOrigin = req.headers.get("Origin") ?? "";
   if (!ALLOWED_ORIGINS.has(requestOrigin)) return json({ error: "Origem não autorizada." }, 403, "https://fact-knowledge-tool.lovable.app");
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: {
@@ -111,7 +112,6 @@ Deno.serve(async (req: Request) => {
       if (existing) existingByEmail.set(account.email, existing);
     }
 
-    const credentials: Array<{ id: string; email: string; role: string; password: string | null; passwordStatus: "created" | "initialized" }> = [];
     for (const account of ACCOUNTS) {
       const existing = existingByEmail.get(account.email);
       if (existing) {
@@ -276,6 +276,21 @@ Deno.serve(async (req: Request) => {
         created_accounts: createdAccountEmails,
       });
       if (auditError) console.error("FKT demo failure audit could not be persisted:", auditError);
+    }
+    if (credentials.some((account) => account.password !== null)) {
+      return json({
+        status: "partial_failure",
+        message: "O provisionamento ficou incompleto. Guarde as palavras-passe apresentadas e volte a executar a preparação para concluir a configuração. Não utilize as contas até a operação terminar com sucesso.",
+        workspace: auditWorkspaceId ? { id: auditWorkspaceId, name: WORKSPACE_NAME, module: PRIMARY_MODULE } : null,
+        credentials: credentials.map(({ email, role, password, passwordStatus }) => ({
+          email,
+          role,
+          displayRole: role === "owner" ? "Owner" : role === "editor" ? "Editor Core · Gestor Inspect" : "Viewer",
+          password,
+          passwordStatus,
+        })),
+        warning: "Falha parcial: as credenciais das contas criadas agora são apresentadas para evitar a sua perda. A configuração ainda não está concluída.",
+      }, 200, requestOrigin);
     }
     return json({ error: "Não foi possível concluir o provisionamento demo. Consulta os logs da Edge Function." }, 500, requestOrigin);
   }
