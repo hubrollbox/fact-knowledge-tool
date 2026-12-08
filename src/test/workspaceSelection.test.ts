@@ -40,3 +40,31 @@ describe('resolveWorkspaceId', () => {
     expect(resolveWorkspaceId(workspaces.slice(1), 'revoked-workspace', 'user-1')).toBeNull();
   });
 });
+
+
+import { getWorkMode, setWorkMode } from '@/hooks/workspaceSelection';
+
+describe('work mode preference', () => {
+  it('defaults to office when no preference exists', () => {
+    window.localStorage.clear();
+    expect(getWorkMode('user-1', 'workspace-1')).toBe('office');
+  });
+
+  it('persists field mode independently for each user and workspace', () => {
+    window.localStorage.clear();
+    setWorkMode('user-1', 'workspace-1', 'field');
+    expect(getWorkMode('user-1', 'workspace-1')).toBe('field');
+    expect(getWorkMode('user-2', 'workspace-1')).toBe('office');
+    expect(getWorkMode('user-1', 'workspace-2')).toBe('office');
+  });
+
+  it('ignores invalid stored values and falls back to office', () => {
+    window.localStorage.setItem('fkt:core:work-mode:user-1:workspace-1', 'admin');
+    expect(getWorkMode('user-1', 'workspace-1')).toBe('office');
+  });
+
+  it('does not access storage without a user and workspace', () => {
+    expect(getWorkMode(null, 'workspace-1')).toBe('office');
+    expect(getWorkMode('user-1', null)).toBe('office');
+  });
+});
