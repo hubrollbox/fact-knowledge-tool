@@ -225,3 +225,137 @@ O registo de 29-11 descreveu a aplicação de migrations aditivas para:
 O mesmo registo histórico indicava que o código da branch lia módulos activos e preferências individuais, usava as RPCs para criar workspace e seleccionar módulo, e preservava o destino durante login, registo e confirmação de email. Indicava também testes pgTAP e um limite de builds Vercel pendentes nessa data.
 
 A afirmação histórica de que esta implementação estava numa pull request Draft e não integrada em `main` está ultrapassada: a auditoria de 04-12-2026 confirma que a fundação modular descrita está actualmente presente em `main`.
+
+---
+
+
+## Decisão vinculativa — escolha da experiência Campo / Escritório (08-12-2026)
+
+Esta decisão complementa o percurso de onboarding Core e prevalece sobre qualquer descrição histórica incompatível.
+
+### Momento da escolha
+
+Depois de autenticação, confirmação do email quando aplicável, associação/criação do workspace e determinação das autorizações efectivas, o onboarding apresenta a escolha da experiência inicial apenas quando o utilizador tem acesso autorizado a ambas:
+
+- **Campo:** encaminha para a experiência móvel instalável FKT Campo. Se já estiver instalada, tenta abrir a PWA; se não, apresenta ligação e instruções de instalação, com fallback no browser móvel.
+- **Escritório:** encaminha para a experiência web actual, mantendo o destino existente.
+
+A opção escolhida define apenas a entrada inicial. Não concede acesso, não altera papel, membership, módulo activo ou âmbito de recursos. Não deve existir selector Campo/Escritório permanente no dashboard/painel.
+
+### Convite exclusivo para Campo
+
+Quando o Owner convida alguém com acesso apenas ao terreno:
+1. Selecciona a experiência permitida Campo e define módulo, workspace, recursos/entidades e permissões concretas.
+2. O sistema envia uma ligação de convite e a ligação/instruções de instalação da PWA Campo.
+3. O destinatário instala ou abre a PWA, autentica-se e aceita o convite.
+4. O servidor valida token, validade, revogação, destinatário quando vinculativo, workspace, módulo e âmbito antes de criar/activar a associação autorizada.
+5. A sessão encaminha directamente para Campo. Não apresenta a escolha de Escritório e não permite acesso ao Escritório.
+
+A instalação, por si só, nunca aceita o convite nem cria membership. Um convite não pode ser reutilizado depois de consumido, expirado ou revogado. O acesso às entidades atribuídas é revalidado no servidor em cada operação.
+
+### Utilizadores com ambas as experiências
+
+Owner e outros utilizadores com autorização para ambas escolhem a entrada inicial no onboarding. Podem usar Campo ou Escritório posteriormente através das respectivas entradas, sem repetir onboarding nem mudar permissões. Não é necessário um selector no painel.
+
+### Separação obrigatória de conceitos
+
+- autorização efectiva: papel, módulo activo, membership, permissões e âmbito de recursos;
+- experiências permitidas: derivadas da autorização e do convite;
+- preferência de entrada: Campo ou Escritório, apenas para encaminhamento.
+
+Antes de criar campos/tabelas, auditar workspace_members, convites e preferências existentes. Reutilizar o modelo Core e preservar o princípio da #576: Owner, Editor e Viewer são papéis de workspace; nenhum papel de workspace equivale a Administrador Global. Não criar perfis paralelos nem confiar em metadados editáveis no cliente.
+
+### Critérios de aceitação adicionais
+
+- [ ] O onboarding apresenta escolha Campo/Escritório apenas a utilizadores autorizados para ambos.
+- [ ] Campo abre a PWA instalada ou apresenta instalação/instruções; Escritório mantém o encaminhamento web actual.
+- [ ] Utilizador Campo-only entra exclusivamente por convite e não recebe opção de Escritório.
+- [ ] Convite define workspace, módulo, recursos, permissões, experiência, emissor, validade e estado.
+- [ ] Aceitação exige autenticação e validação server-side; instalação não concede acesso.
+- [ ] Convites expirados, revogados ou consumidos não podem ser aceites novamente.
+- [ ] O acesso Campo-only é limitado a recursos atribuídos e é aplicado em RLS/RPC/API/Storage, não apenas na interface.
+- [ ] A preferência inicial não concede nem retira permissões.
+- [ ] Utilizador autorizado para ambos pode usar a outra experiência sem repetir onboarding.
+- [ ] Não existe selector persistente no dashboard/painel.
+
+**Estado:** decisão de produto documentada; auditoria técnica e implementação pendentes. Não declarar os fluxos prontos até testes funcionais e negativos em dispositivos reais.
+
+
+## Auditoria do suporte actual a convites e PWA — 08-12-2026
+
+**Verificação efectuada:** código de main, catálogo de migrations da Supabase oficial e lista de Edge Functions. A migration de convites consta da BD oficial (20261208183156, create_core_workspace_invites); a função Edge core-workspace-invitations consta como ACTIVE (versão 1). Isto confirma a presença da fundação, não valida todos os fluxos em runtime.
+
+### Modelo actualmente existente
+
+A tabela workspace_invites contém:
+- workspace_id, invited_email, role (editor/viewer), invited_by;
+- status, token_hash, expires_at;
+- accepted_by, accepted_at e timestamps.
+
+A tabela tem RLS activo e não expõe acesso directo a anon/authenticated; a função Edge gere os registos com credencial de servidor. A aceitação valida token, validade, email verificado, identidade de Administrador Global e membership existente antes de criar a associação workspace_members.
+
+### Limitações confirmadas face ao requisito Campo-only
+
+- Não existem no convite campos de experiência permitida, módulo, recurso/entidade ou conjunto de operações.
+- A aceitação cria membership de workspace com papel Editor/Viewer; não cria autorização limitada a obras ou recursos específicos.
+- O email enviado contém a ligação /convite/aceitar, não uma ligação/instrução específica de instalação Campo.
+- A página de aceitação encaminha para /dashboard depois de aceitar.
+- ConfiguracaoInicial encaminha automaticamente quando já existe workspace e módulo; ainda não apresenta a escolha de experiência.
+- O manifest PWA é único, com start_url "/" e display standalone. A auditoria não encontrou shell ou rotas /m/* em src/App.tsx.
+- O fluxo de convite e a PWA têm, portanto, fundação reutilizável, mas não satisfazem o caso Campo-only.
+
+### Orientação de implementação
+
+Não criar nova tabela de convites nem novo sistema de memberships. Evoluir o convite actual com um âmbito de autorização explícito e validado no servidor, reutilizando a membership Core apenas como pertença ao workspace. O acesso a recursos deve ser aplicado por políticas/helpers e contratos próprios dos módulos; não presumir que um campo JSON genérico, uma role Editor/Viewer ou a ocultação da interface garantem isolamento. Antes da migração, inventariar os modelos reais de atribuição por módulo e decidir a representação comum mínima e os adaptadores de domínio.
+
+**Limite:** não foram feitas alterações à Supabase nesta auditoria. A presença de migrations no histórico não equivale a teste funcional completo.
+
+
+---
+
+## Decisão funcional ainda necessária — âmbito dos dados de Campo-only
+
+Está aprovada a separação da experiência (Campo sem Escritório), mas não está confirmado se o utilizador convidado para Campo deve:
+- consultar os dados do módulo/workspace a que a sua membership lhe dá acesso, usando apenas a interface Campo; ou
+- consultar apenas obras/processos/entidades/tarefas que lhe sejam atribuídos individualmente.
+
+Esta distinção não é cosmética: no esquema actual, várias policies são workspace-level, enquanto Inspect tem atribuições específicas e Perito tem participantes que não equivalem a utilizadores autenticados. Não implementar um bloqueio por recurso apenas na interface nem assumir que a atribuição actual já isola leituras.
+
+**Gate obrigatório antes de desenhar a migração:** confirmar a regra funcional acima e depois mapear, módulo a módulo, as policies/RPCs/Storage que a têm de impor. As referências anteriores a recursos atribuídos são proposta técnica, não decisão confirmada pelo utilizador.
+
+
+---
+
+
+## Decisão confirmada — convites Campo-only e isolamento por atribuição (08-12-2026)
+
+O utilizador convidado apenas para Campo só pode consultar e operar sobre obras, processos, tarefas ou outras entidades que lhe tenham sido explicitamente atribuídas. Não pode herdar acesso geral aos dados do módulo ou workspace pela simples aceitação de um convite.
+
+O fluxo deverá:
+1. O Owner/Editor autorizado escolhe Campo-only no convite e selecciona o módulo e as entidades concretas a atribuir.
+2. Define operações permitidas dentro das capacidades do módulo (por exemplo, consultar, registar observações, anexar evidências ou submeter validação, conforme o módulo).
+3. O destinatário recebe a ligação de convite e a ligação/instruções da PWA Campo.
+4. Autentica-se e aceita o convite; o servidor valida token, validade, revogação, email/identidade, workspace, módulo, entidades e permissões.
+5. O servidor cria/activa apenas as memberships e atribuições estritamente necessárias, sem acesso workspace-wide implícito.
+6. A PWA encaminha para a lista de entidades atribuídas. Todas as leituras e operações são novamente autorizadas no servidor.
+
+A atribuição tem de ser revogável e auditável. A revogação deve bloquear novas leituras e operações sobre a entidade, incluindo anexos e ficheiros associados.
+
+### Separação entre papel e atribuição
+
+- O papel de workspace identifica a relação geral com o workspace; não substitui a atribuição de domínio.
+- A atribuição identifica a entidade concreta e o conjunto de operações permitido ao utilizador.
+- A experiência Campo define a superfície de utilização; não concede permissões.
+- Não usar a preferência de onboarding, metadados do cliente ou ocultação de menus como autorização.
+- O sistema de convites existente deve ser evoluído; não criar um segundo sistema de convites ou memberships paralelas.
+
+### Gate técnico
+
+Antes de criar migrações:
+- Inventariar por módulo as tabelas de atribuição já existentes e os respectivos estados, datas e revogações.
+- Mapear todas as tabelas filhas, anexos/Storage, RPCs, Edge Functions, exportações e operações em lote.
+- Reutilizar atribuições existentes quando representam a mesma relação de domínio; não forçar um modelo genérico que perca semântica.
+- Definir um contrato comum mínimo para identidade, entidade, módulo, permissões, estado e auditoria, com adaptadores por módulo.
+- Escrever testes negativos de acesso a entidade não atribuída, ID directo, Storage e RPC antes de activar o fluxo Campo-only.
+
+**Estado:** regra funcional confirmada; desenho técnico e implementação por módulo pendentes. A auditoria anterior mantém-se como base, mas já não existe dúvida sobre o âmbito pretendido.

@@ -153,3 +153,139 @@ Aplicações nativas; replicação integral da base de dados; background sync ga
 ## 14. Estado
 
 Especificação inicial criada a partir do commit 6483b2c7f8d8e3d1d0cb400fe0fa9695f59434e6. Requer revisão funcional e técnica antes da primeira alteração de código.
+
+---
+
+
+## Decisão vinculativa — aplicações, onboarding e encaminhamento (08-12-2026)
+
+Esta secção substitui qualquer formulação anterior incompatível, em particular a ideia de alternar Campo/Escritório através de um selector permanente no painel.
+
+### Duas experiências de utilização
+
+- **FKT Escritório:** aplicação web actualmente em desenvolvimento; mantém o percurso e a experiência de gestão existentes.
+- **FKT Campo:** experiência móvel instalável, inicialmente como PWA, com entrada própria e interface orientada para execução no terreno.
+- As duas experiências usam a mesma identidade Auth, Core, workspace, módulos, dados e regras de autorização. Não são duas contas nem dois backends.
+- Não implementar selector Campo/Escritório no dashboard, cabeçalho ou painel. A escolha de entrada é feita no onboarding.
+
+### Escolha durante o onboarding
+
+Depois de a conta, o workspace e as autorizações aplicáveis estarem determinados, o onboarding apresenta a escolha da experiência inicial apenas quando o utilizador tem autorização para ambas:
+
+1. **Campo:** encaminhar para o fluxo de instalação/abertura do FKT Campo. Se a PWA estiver instalada, usar o mecanismo de abertura suportado pelo browser/sistema; caso contrário, apresentar instruções e ligação de instalação.
+2. **Escritório:** continuar para o destino web actual, sem alterar o percurso existente.
+
+A escolha é uma preferência de entrada/encaminhamento, não uma permissão, papel, subscrição ou activação de módulo. Não pode conceder capacidades que o utilizador não tenha.
+
+### Utilizadores Campo-only por convite
+
+- Um Owner/Editor autorizado convida o utilizador para Campo, sem lhe conceder acesso ao Escritório.
+- O convite deve identificar workspace, módulo, recursos/entidades atribuídos, papel/permissões, experiência permitida (Campo), emissor, validade e estado de utilização/revogação.
+- O destinatário recebe a ligação de convite e a ligação/instruções para instalar o FKT Campo no telemóvel.
+- Se já tiver a PWA instalada, a ligação deve encaminhar para a abertura da experiência Campo quando o sistema o suportar; caso contrário, apresenta fallback web/instalação.
+- A instalação não aceita o convite nem concede acesso. É necessário autenticar, validar e aceitar o convite; o servidor confirma que continua válido e aplica a membership e o âmbito autorizado.
+- Campo-only não vê nem acede ao Escritório. A restrição tem de ser aplicada em rotas, APIs, RPCs, Edge Functions, RLS e Storage, conforme aplicável — não apenas por ocultação de menus.
+
+### Utilizadores autorizados para ambos
+
+A escolha no onboarding determina apenas o destino inicial. Um Owner ou outro utilizador com autorização para Campo e Escritório pode usar posteriormente ambas as experiências através das respectivas entradas/aplicações, sem repetir o onboarding e sem alterar o papel ou as permissões. Não é necessário criar um selector dentro do painel.
+
+### Modelo de autorização e dados a persistir
+
+Separar rigorosamente:
+- **Autorização:** capacidades e âmbito atribuídos no Core/workspace/módulo, validados no servidor.
+- **Experiência permitida:** Campo, Escritório ou ambas, derivada das autorizações/convite.
+- **Preferência de entrada:** escolha inicial Campo ou Escritório, guardada por utilizador e contexto quando aplicável.
+
+Antes de criar tabelas, auditar e reutilizar workspace_members, convites, preferências e modelos existentes. Não criar uma segunda identidade, membership ou directório. A preferência nunca pode ser usada como prova de autorização. Registar eventos relevantes de convite, aceitação, alteração de âmbito e revogação com actor e timestamp.
+
+### PWA — limites explícitos
+
+A primeira versão de Campo será avaliada como PWA instalável, não como duas aplicações nativas independentes. A instalação e a abertura directa dependem do browser e do sistema operativo; não prometer instalação forçada nem abertura universal. O fluxo deve ter fallback utilizável no browser móvel. Offline e sincronização têm de cumprir o contrato próprio; instalar a PWA não significa que todos os módulos funcionem offline.
+
+### Critérios de aceitação adicionais
+
+- [ ] O onboarding só apresenta as opções que correspondem às experiências autorizadas.
+- [ ] Utilizador autorizado para ambas escolhe o destino inicial; a escolha não altera permissões.
+- [ ] Escolha Campo abre a PWA instalada ou apresenta instalação/instruções com fallback.
+- [ ] Escolha Escritório segue para a experiência web existente.
+- [ ] Convite Campo-only entrega ligação de convite e instalação; aceitar exige autenticação e validação server-side.
+- [ ] Convite limita workspace, módulo, recursos e operações; expiração/revogação bloqueia a aceitação e operações subsequentes.
+- [ ] Campo-only não consegue abrir rotas nem executar operações de Escritório por URL/API directa.
+- [ ] Não existe selector persistente Campo/Escritório no dashboard/painel.
+- [ ] Utilizador autorizado para ambos pode aceder à outra experiência sem repetir onboarding.
+- [ ] Testes negativos cobrem convite expirado, revogado, já utilizado, utilizador sem membership, recurso não atribuído e tentativa de acesso ao Escritório.
+
+**Estado:** decisão de produto documentada; fluxo, modelo de convite, encaminhamento PWA e controlos server-side ainda carecem de auditoria e implementação. Não declarar esta capacidade concluída.
+
+
+---
+
+## Clarificação pendente — granularidade dos dados no convite Campo-only
+
+A decisão confirmada pelo produto é que o convite pode limitar a experiência ao Campo, sem acesso ao Escritório. **Ainda não está decidido** se o convidado Campo-only vê todos os dados do módulo/workspace ou apenas obras/processos/tarefas que lhe sejam atribuídos. As referências a recursos atribuídos nesta especificação são uma hipótese de segurança a validar, não uma decisão funcional fechada.
+
+A auditoria read-only da Supabase oficial mostra que:
+- Works usa actualmente helpers de autorização por workspace nas policies de obras, acções e actividades; o campo responsavel_user_id existente não prova, por si só, isolamento de leitura por responsável.
+- Lex e Vet usam actualmente autorização de leitura/escrita por workspace nas tabelas consultadas.
+- Perito tem participantes de processo que são contactos (não uma membership autenticada); as policies consultadas para processos/participantes são workspace-level.
+- Inspect tem memberships e atribuições próprias por estabelecimento/auditoria/tarefa, com validade e revogação.
+
+Não generalizar o modelo Inspect aos restantes módulos nem presumir que esconder dados na UI constitui isolamento. Antes da implementação, decidir expressamente se Campo-only significa (A) interface Campo com acesso aos dados do módulo que o seu papel permite, ou (B) interface Campo e acesso apenas a recursos atribuídos. A opção B exige desenho e testes de autorização específicos por módulo.
+
+
+---
+
+
+## Decisão confirmada — âmbito de dados dos utilizadores Campo-only (08-12-2026)
+
+**Decisão do produto:** um utilizador convidado exclusivamente para Campo só pode consultar e operar sobre obras, processos, tarefas ou outras entidades que lhe tenham sido explicitamente atribuídas. Não recebe acesso geral aos dados do módulo nem do workspace.
+
+Consequências obrigatórias:
+- A membership no workspace, por si só, não autoriza leitura de todos os registos.
+- O convite Campo-only tem de identificar o módulo e o âmbito inicial de atribuição. Quando o convite for aceite, as atribuições devem ficar associadas à identidade autenticada do convidado.
+- As atribuições são específicas do domínio e da entidade; não assumir que uma única coluna genérica cobre obras, processos e tarefas de todos os módulos.
+- A autorização tem de ser aplicada no servidor em todas as vias de acesso: consultas directas, operações de escrita, RPCs, Edge Functions, Storage, exportações e operações em lote.
+- A interface Campo apresenta apenas as entidades atribuídas, mas a filtragem visual é complementar; RLS e validações server-side são a fronteira de segurança.
+- Remover ou revogar uma atribuição deve retirar imediatamente o acesso às operações e dados correspondentes, incluindo anexos, fotografias e documentos.
+- Atribuições devem ter actor, destinatário, entidade, módulo, permissões, estado, datas e trilho de auditoria.
+- Os utilizadores com acesso Campo + Escritório continuam sujeitos às permissões do seu papel no Escritório; a restrição por atribuição aplica-se ao perfil Campo-only, conforme esta decisão.
+
+### Critérios de aceitação — isolamento por atribuição
+
+- [ ] Campo-only não lista nem consulta entidades não atribuídas, mesmo conhecendo o UUID ou URL.
+- [ ] Campo-only não lê nem descarrega anexos/documentos de entidades não atribuídas.
+- [ ] Campo-only não cria, altera, elimina, exporta ou executa operações sobre entidades não atribuídas.
+- [ ] RPCs, Edge Functions e operações em lote aplicam a mesma regra.
+- [ ] Atribuição revogada ou expirada bloqueia imediatamente novas operações e leituras.
+- [ ] A aceitação de convite não cria acesso workspace-wide implícito.
+- [ ] Testes negativos cobrem acesso por ID directo, Storage, API/RPC e alteração de parâmetros no cliente.
+
+Esta decisão fecha o gate funcional sobre o âmbito dos dados. A implementação continua dependente do mapeamento dos modelos de atribuição existentes em cada módulo e da definição do contrato mínimo comum sem enfraquecer as regras específicas de domínio.
+
+
+---
+
+
+## Mapeamento inicial das atribuições por módulo — auditoria read-only Supabase (08-12-2026)
+
+A consulta ao esquema e às policies da BD oficial confirma que não existe hoje um modelo uniforme de atribuição de utilizadores a entidades nos seis módulos. Resumo do que foi efectivamente encontrado:
+
+| Módulo | Estruturas encontradas | Situação para Campo-only |
+|---|---|---|
+| Works | obras, obras_acoes, obras_actividades; policies consultadas usam private.obras_can_read/can_write(workspace_id) | **Insuficiente.** Não foi encontrada atribuição autenticada por obra; a autorização observada é ao nível do workspace. |
+| Inspect | inspect_establishment_memberships, inspect_audit_assignments, inspect_cleaning_assignments, inspect_monitoring_assignments, inspect_access_invitations/grants/permissions e eventos | **Base existente, mas requer validação.** Existem atribuições por estabelecimento/auditoria/tarefa e validade/revogação. Policies consultadas permitem leitura de gestão e, em alguns casos, do próprio utilizador com papel activo. É necessário verificar todas as tabelas filhas e garantir que as atribuições limitam efectivamente cada registo. |
+| Perito | perito_case_participants contém nome/email/papel de participante, sem user_id; policies consultadas em perito_cases e participantes usam workspace_can_read(workspace_id) | **Insuficiente.** Participante de processo é contacto de processo, não identidade autenticada atribuída. Requer associação explícita ao auth user e isolamento por processo. |
+| Lex | juridico_processos; policy SELECT consultada usa workspace_can_read(workspace_id) | **Insuficiente.** Não foi encontrada atribuição autenticada por processo; leitura workspace-level. |
+| Vet | canil_animais; policies SELECT/INSERT/UPDATE/DELETE consultadas usam workspace_can_read/can_write(workspace_id) | **Insuficiente.** Não foi encontrada atribuição autenticada por animal/processo/tarefa; autorização workspace-level. |
+| Compliance | Não foi identificada nesta consulta uma estrutura de atribuição por entidade que permita concluir o modelo | **Por mapear.** Não assumir que não existe; fazer inventário específico antes de desenhar a solução. |
+
+### Consequência arquitectural
+
+Não se deve implementar Campo-only com base apenas em workspace_members, nem reutilizar cegamente inspect_* para todos os módulos. A solução deve ter:
+1. um contrato comum mínimo de atribuição (utilizador autenticado, workspace, módulo, tipo/ID de entidade, capacidades, estado, validade, actor e auditoria);
+2. adaptadores/relacionamentos de domínio por módulo, preservando as estruturas Inspect que já existem quando adequadas;
+3. policies RLS e validação de todas as operações e ficheiros descendentes;
+4. testes de isolamento por módulo, incluindo acesso por UUID directo, endpoints/RPC e Storage.
+
+**Estado da auditoria:** leitura de esquema e policies na BD oficial; não foram alterados dados, policies ou migrations. O inventário é inicial e não substitui a revisão de todas as tabelas, RPCs, Edge Functions, buckets e rotas de cada módulo.

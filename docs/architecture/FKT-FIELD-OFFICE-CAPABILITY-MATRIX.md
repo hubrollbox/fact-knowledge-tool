@@ -202,3 +202,64 @@ A consulta ao esquema remoto e ao código confirma:
 - **Evidências Inspect:** bucket privado `inspect-evidencias`, Edge Function `upload-inspect-record-evidence` ACTIVE com JWT e RPC de registo que valida path e objecto Storage. Não há upload directo genérico a partir do cliente.
 
 Esta verificação é mais recente e prevalece sobre notas anteriores da matriz que indiquem que a fundação Inspect ainda não está aplicada na BD remota. Ver também `FKT-FIELD-OFFICE-OPERATIONAL-AUDIT-2026-12-03.md`.
+
+
+---
+
+
+## 15. Acesso, convite e encaminhamento das experiências — decisão de 08-12-2026
+
+| Tipo de utilizador | Experiência autorizada | Entrada | Limites |
+|---|---|---|---|
+| Owner/utilizador com ambas | Campo + Escritório | Escolhe no onboarding o destino inicial | A escolha não altera permissões; pode usar a outra experiência depois |
+| Utilizador apenas Campo | Campo | Convite específico + instalação/abertura móvel | Sem acesso ao Escritório; limitado a workspace, módulo, recursos e operações atribuídos |
+| Utilizador apenas Escritório | Escritório | Onboarding/convite para a web | Sem acesso ao Campo, salvo concessão explícita posterior |
+
+Regras transversais:
+- Não existe selector permanente Campo/Escritório no dashboard ou painel.
+- O onboarding apresenta apenas experiências para as quais já existe autorização efectiva.
+- A escolha Campo encaminha para a PWA instalada ou para instruções/link de instalação; a escolha Escritório mantém o destino web actual.
+- Instalar a PWA não aceita convites nem concede permissões. A aceitação requer autenticação e validação server-side.
+- O convite tem âmbito explícito: workspace, módulo, recursos, permissões, experiência permitida, emissor, validade e estado/revogação.
+- A autorização é aplicada no servidor/RLS e em todas as operações; a matriz funcional de cada módulo continua a determinar o que pode ser executado em Campo.
+- A preferência de entrada é distinta da autorização e não pode ser usada para a conceder.
+
+**Estado:** decisão de produto aprovada; implementação por auditar. Esta tabela não afirma que convites Campo-only ou a PWA dedicada já estejam funcionais.
+
+
+---
+
+
+## 16. Regra obrigatória — Campo-only limitado a entidades atribuídas (08-12-2026)
+
+| Contexto | Âmbito de dados |
+|---|---|
+| Utilizador Campo-only | Apenas obras, processos, tarefas ou outras entidades explicitamente atribuídas à sua identidade autenticada |
+| Utilizador com Campo + Escritório | Mantém as permissões do seu papel no Escritório; no Campo aplica-se a matriz funcional e o âmbito que lhe foi atribuído para a experiência de terreno |
+| Membership de workspace sem atribuição | Não concede, por si só, acesso Campo-only a todas as entidades |
+
+Requisitos de segurança:
+- A atribuição é validada no servidor e aplicada em RLS, RPCs, Edge Functions, Storage, exportações e operações em lote.
+- Conhecer o UUID, URL ou caminho de um ficheiro não pode contornar a atribuição.
+- Revogar/expirar atribuição retira o acesso às entidades e respectivos anexos.
+- O convite não pode converter-se implicitamente numa membership com leitura workspace-wide.
+- Os modelos e operações de cada módulo mantêm as suas regras de domínio; a implementação deve reutilizar atribuições existentes quando forem semanticamente adequadas e criar adaptadores específicos quando necessário.
+
+**Estado:** requisito funcional confirmado; mapeamento técnico por módulo e implementação ainda pendentes.
+
+
+---
+
+
+## 17. Situação técnica inicial das atribuições por módulo — 08-12-2026
+
+| Módulo | Estado observado na BD oficial | Trabalho necessário |
+|---|---|---|
+| Works | Policies de obras/acções/actividades por workspace; sem atribuição autenticada por obra identificada nesta auditoria | Criar e impor atribuição por obra e propagar para registos dependentes/anexos |
+| Inspect | Atribuições por auditoria, estabelecimento, limpeza e monitorização; grants/permissões próprios | Auditar cobertura de todas as tabelas filhas e garantir que a leitura individual fica limitada à atribuição activa |
+| Perito | Participantes de processo são contactos sem user_id; processos com leitura workspace-level | Ligar utilizador autenticado ao processo e aplicar isolamento por processo |
+| Lex | Processos com leitura workspace-level | Criar atribuição autenticada por processo e impor em todas as operações |
+| Vet | Animais com leitura workspace-level | Criar atribuição autenticada à entidade/tarefa adequada e impor em todas as operações |
+| Compliance | Não concluído o inventário de atribuições | Auditar antes de definir desenho |
+
+Este quadro é resultado de uma consulta inicial ao esquema e às policies, não uma certificação completa de segurança. A implementação não deve avançar para uma migração transversal até o inventário de tabelas filhas, Storage, RPCs e Edge Functions estar concluído.
