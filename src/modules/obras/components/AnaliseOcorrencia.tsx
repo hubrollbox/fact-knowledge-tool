@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { openPrivateStorageFile } from '@/lib/openPrivateStorageFile';
 import { Loader2, Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -71,11 +72,7 @@ export function AnaliseOcorrencia({
         .select('id, documento_id, numero_versao, nome_ficheiro, storage_path')
         .eq('obra_id', ocorrencia.obra_id).order('numero_versao', { ascending: false });
       if (error) throw error;
-      const paths = (data ?? []).map((version) => version.storage_path);
-      const signed = paths.length ? await supabase.storage.from('obras-documentos').createSignedUrls(paths, 60) : { data: [], error: null };
-      if (signed.error) throw signed.error;
-      const urls = new Map((signed.data ?? []).map((item) => [item.path, item.signedUrl]));
-      return (data ?? []).map((version) => ({ ...version, signedUrl: urls.get(version.storage_path) ?? null }));
+      return data ?? [];
     },
   });
   const guardar = useGuardarAnaliseOcorrencia();
@@ -415,7 +412,7 @@ export function AnaliseOcorrencia({
                     {ref.notas && <p className="whitespace-pre-wrap text-xs text-muted-foreground">{ref.notas}</p>}
                     {ref.documento_versao_id && (() => {
                       const versaoArquivada = versoesDocumentais?.find((v) => v.id === ref.documento_versao_id);
-                      return <p className="text-xs text-muted-foreground">Versão arquivada: {versaoArquivada?.nome_ficheiro ?? 'Documento arquivado'} {versaoArquivada?.signedUrl && <a className="ml-1 text-primary underline" href={versaoArquivada.signedUrl} target="_blank" rel="noreferrer">Abrir</a>}</p>;
+                      return <p className="text-xs text-muted-foreground">Versão arquivada: {versaoArquivada?.nome_ficheiro ?? 'Documento arquivado'} {versaoArquivada?.storage_path && <button type="button" className="ml-1 text-primary underline" onClick={() => void openPrivateStorageFile('obras-documentos', versaoArquivada.storage_path)}>Abrir</button>}</p>;
                     })()}
                   </div>
                   {canWrite && (
