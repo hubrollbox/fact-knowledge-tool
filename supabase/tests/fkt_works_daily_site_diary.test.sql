@@ -7,6 +7,8 @@ INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_
  ('a3900000-0000-4000-8000-000000000001','authenticated','authenticated','fkt-works-diary-owner@example.test','{"full_name":"Autor Diário Teste"}'::jsonb,now(),now());
 INSERT INTO public.workspaces (id,user_id,modulo,name) VALUES
  ('b3900000-0000-4000-8000-000000000001','a3900000-0000-4000-8000-000000000001','obras','FKT Works diary test');
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_by) VALUES
+ ('b3900000-0000-4000-8000-000000000001','obras',true,'a3900000-0000-4000-8000-000000000001');
 INSERT INTO public.obras (id,workspace_id,nome) VALUES
  ('c3900000-0000-4000-8000-000000000001','b3900000-0000-4000-8000-000000000001','Obra diário teste');
 
