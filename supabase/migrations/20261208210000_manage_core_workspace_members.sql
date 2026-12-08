@@ -12,6 +12,12 @@ SET search_path = ''
 AS $function$
   SELECT EXISTS (
     SELECT 1
+    FROM public.workspaces w
+    JOIN auth.users u ON u.id = w.user_id
+    WHERE w.id = _workspace_id
+      AND lower(btrim(u.email)) = lower(btrim(_email))
+  ) OR EXISTS (
+    SELECT 1
     FROM public.workspace_members wm
     JOIN auth.users u ON u.id = wm.user_id
     WHERE wm.workspace_id = _workspace_id
