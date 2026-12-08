@@ -219,14 +219,14 @@ Deno.serve(async (req: Request) => {
       if (metadataError) throw metadataError;
     }
 
-    const { error: auditError } = await admin.from("fkt_demo_provision_audit").insert({
+    console.info("FKT_DEMO_PROVISION_AUDIT", JSON.stringify({
       actor_user_id: actorUserId,
       action: "prepare",
       status: "succeeded",
       target_emails: ACCOUNTS.map((account) => account.email),
       workspace_id: workspaceId,
-    });
-    if (auditError) throw auditError;
+      created_accounts: credentials.filter((account) => account.password !== null).map((account) => account.email),
+    }));
 
     return json({
       workspace: { id: workspaceId, name: WORKSPACE_NAME, module: PRIMARY_MODULE },
@@ -242,15 +242,14 @@ Deno.serve(async (req: Request) => {
     }, 200, requestOrigin);
   } catch (error) {
     console.error("FKT demo provisioning failed:", error);
-    if (auditClient && actorUserId) {
-      const { error: auditError } = await auditClient.from("fkt_demo_provision_audit").insert({
+    if (actorUserId) {
+      console.error("FKT_DEMO_PROVISION_AUDIT", JSON.stringify({
         actor_user_id: actorUserId,
         action: "prepare",
         status: "failed",
         target_emails: ACCOUNTS.map((account) => account.email),
         workspace_id: auditWorkspaceId,
-      });
-      if (auditError) console.error("FKT demo audit write failed:", auditError);
+      }));
     }
     return json({ error: "Não foi possível concluir o provisionamento demo. Consulta os logs da Edge Function." }, 500, requestOrigin);
   }
