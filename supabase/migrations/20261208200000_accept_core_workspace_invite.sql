@@ -43,7 +43,7 @@ BEGIN
     UPDATE public.workspace_invites
        SET status = 'expired', updated_at = clock_timestamp()
      WHERE id = v_invite.id;
-    RAISE EXCEPTION 'Este convite expirou' USING ERRCODE = 'P0002';
+    RETURN NULL;
   END IF;
 
   IF lower(btrim(_actor_email)) <> v_invite.invited_email THEN
@@ -61,9 +61,9 @@ BEGIN
     SELECT 1 FROM public.workspace_members wm
     WHERE wm.workspace_id = v_invite.workspace_id
       AND wm.user_id = _actor_id
-      AND wm.role = 'owner'
+      AND wm.role NOT IN ('editor', 'viewer')
   ) THEN
-    RAISE EXCEPTION 'O titular do workspace não pode aceitar um convite de equipa'
+    RAISE EXCEPTION 'Esta conta já tem um papel incompatível com a aceitação de um convite'
       USING ERRCODE = '42501';
   END IF;
 
@@ -77,8 +77,7 @@ BEGIN
      SET status = 'accepted',
          accepted_by = _actor_id,
          accepted_at = clock_timestamp(),
-         updated_at = clock_timestamp(),
-         token_hash = NULL
+         updated_at = clock_timestamp()
    WHERE id = v_invite.id;
 
   RETURN v_invite.workspace_id;
