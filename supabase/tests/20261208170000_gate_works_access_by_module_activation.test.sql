@@ -35,7 +35,7 @@ VALUES
  ('d7400000-0000-4000-8000-000000000001','c7400000-0000-4000-8000-000000000001','b7400000-0000-4000-8000-000000000001',current_date),
  ('d7400000-0000-4000-8000-000000000002','c7400000-0000-4000-8000-000000000002','b7400000-0000-4000-8000-000000000002',current_date);
 
-SELECT plan(15);
+SELECT plan(16);
 
 SELECT ok(
   position('workspace_module_is_active' IN pg_get_functiondef('private.obras_can_read(uuid)'::regprocedure)) > 0,
