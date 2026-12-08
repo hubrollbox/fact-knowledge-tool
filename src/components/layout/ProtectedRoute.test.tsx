@@ -10,10 +10,16 @@ const routeState = vi.hoisted(() => ({
   workspace: { id: 'demo-workspace' } as { id: string } | null,
   moduloSlug: 'inspect' as string | null,
   workspaceLoading: false,
+  globalAdmin: false,
+  adminLoading: false,
 }));
 
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: routeState.user, loading: routeState.authLoading }),
+}));
+
+vi.mock('@/hooks/useFktGlobalAdmin', () => ({
+  useFktGlobalAdmin: () => ({ isGlobalAdmin: routeState.globalAdmin, isLoading: routeState.adminLoading, isError: false }),
 }));
 
 vi.mock('@/hooks/useModuloActivo', () => ({
@@ -44,6 +50,8 @@ function renderInspectRoute(initialEntry = '/inspect?tab=haccp#plan') {
           path="/inspect"
           element={<ProtectedRoute module="inspect"><div>Inspect content</div></ProtectedRoute>}
         />
+        <Route path="/admin" element={<ProtectedRoute allowNoWorkspace><div>Admin console</div></ProtectedRoute>} />
+        <Route path="/aceitar-termos" element={<ProtectedRoute allowNoWorkspace><div>Terms page</div></ProtectedRoute>} />
         <Route path="*" element={<LocationProbe />} />
       </Routes>
     </MemoryRouter>
@@ -58,6 +66,23 @@ describe('ProtectedRoute module guard for FKT Inspect', () => {
     routeState.workspace = { id: 'demo-workspace' };
     routeState.moduloSlug = 'inspect';
     routeState.workspaceLoading = false;
+    routeState.globalAdmin = false;
+    routeState.adminLoading = false;
+  });
+
+  it('allows the Global Administrator into the admin console without terms acceptance or a workspace', () => {
+    routeState.globalAdmin = true;
+    routeState.workspace = null;
+    routeState.moduloSlug = null;
+    renderInspectRoute('/admin');
+    expect(screen.getByText('Admin console')).toBeInTheDocument();
+    expect(screen.queryByTestId('location')).not.toBeInTheDocument();
+  });
+
+  it('redirects a Global Administrator away from the terms acceptance page', () => {
+    routeState.globalAdmin = true;
+    renderInspectRoute('/aceitar-termos');
+    expect(screen.getByTestId('location')).toHaveTextContent('/admin');
   });
 
   it('renders Inspect when the authenticated workspace has Inspect active', () => {
