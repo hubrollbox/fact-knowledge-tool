@@ -29,6 +29,17 @@ export default function GlobalAdminConsole() {
   const [vatTaxa, setVatTaxa] = useState('');
   const [vatInicio, setVatInicio] = useState('');
   const [vatFim, setVatFim] = useState('');
+  const access = useQuery({
+    queryKey: ['global-admin-access', user?.id],
+    enabled: !!user,
+    retry: false,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('is_fkt_global_admin');
+      if (error) throw error;
+      return data === true;
+    },
+  });
+
   const admins = useQuery({
     queryKey: ['global-admin-list'],
     enabled: access.data === true,
