@@ -59,6 +59,8 @@ function generateOneTimePassword(): string {
 Deno.serve(async (req: Request) => {
   let actorUserId: string | null = null;
   let auditWorkspaceId: string | null = null;
+  let adminClient: SupabaseClient | null = null;
+  const createdAccountEmails: string[] = [];
   const requestOrigin = req.headers.get("Origin") ?? "";
   if (!ALLOWED_ORIGINS.has(requestOrigin)) return json({ error: "Origem não autorizada." }, 403, "https://fact-knowledge-tool.lovable.app");
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: {
@@ -96,6 +98,7 @@ Deno.serve(async (req: Request) => {
     if (isGlobalAdmin !== true) return json({ error: "Apenas o Administrador Global FKT pode provisionar contas demo." }, 403, requestOrigin);
 
     const admin = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    adminClient = admin;
     const listedUsers = await listAllUsers(admin);
 
     // Validate all collisions before changing any Auth account.
@@ -122,6 +125,7 @@ Deno.serve(async (req: Request) => {
           app_metadata: { fkt_demo: true, fkt_demo_role: account.role },
         });
         if (error) throw error;
+        createdAccountEmails.push(account.email);
         credentials.push({ id: data.user.id, email: account.email, role: account.role, password, passwordStatus: "created" });
       }
     }
@@ -237,14 +241,15 @@ Deno.serve(async (req: Request) => {
       if (metadataError) throw metadataError;
     }
 
-    console.info("FKT_DEMO_PROVISION_AUDIT", JSON.stringify({
+    const { error: auditError } = await admin.from("fkt_demo_provision_audit").insert({
       actor_user_id: actorUserId,
       action: "prepare",
       status: "succeeded",
       target_emails: ACCOUNTS.map((account) => account.email),
       workspace_id: workspaceId,
-      created_accounts: credentials.filter((account) => account.password !== null).map((account) => account.email),
-    }));
+      created_accounts: createdAccountEmails,
+    });
+    if (auditError) throw new Error(`Não foi possível registar a auditoria do provisionamento: ${auditError.message}`);
 
     return json({
       workspace: { id: workspaceId, name: WORKSPACE_NAME, module: PRIMARY_MODULE },
@@ -260,14 +265,16 @@ Deno.serve(async (req: Request) => {
     }, 200, requestOrigin);
   } catch (error) {
     console.error("FKT demo provisioning failed:", error);
-    if (actorUserId) {
-      console.error("FKT_DEMO_PROVISION_AUDIT", JSON.stringify({
+    if (actorUserId && adminClient) {
+      const { error: auditError } = await adminClient.from("fkt_demo_provision_audit").insert({
         actor_user_id: actorUserId,
         action: "prepare",
         status: "failed",
         target_emails: ACCOUNTS.map((account) => account.email),
         workspace_id: auditWorkspaceId,
-      }));
+        created_accounts: createdAccountEmails,
+      });
+      if (auditError) console.error("FKT demo failure audit could not be persisted:", auditError);
     }
     return json({ error: "Não foi possível concluir o provisionamento demo. Consulta os logs da Edge Function." }, 500, requestOrigin);
   }
