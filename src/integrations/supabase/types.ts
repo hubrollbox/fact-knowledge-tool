@@ -11675,6 +11675,20 @@ export type Database = {
           prioridade: string
         }[]
       }
+      obras_campo_contexto_acao: {
+        Args: { p_acao_id: string }
+        Returns: {
+          acao_id: string
+          obra_id: string
+          obra_nome: string
+          obra_codigo: string | null
+          obra_morada: string | null
+          descricao: string
+          prazo: string | null
+          estado: string
+          prioridade: string
+        }[]
+      }
       obras_campo_revogar_acesso: {
         Args: { p_user_id: string; p_workspace_id: string }
         Returns: boolean
