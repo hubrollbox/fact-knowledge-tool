@@ -39,6 +39,39 @@ export default function Gestao() {
     },
   });
 
+  const members = useQuery({
+    queryKey: ['workspace-members', workspace?.id],
+    enabled: !!workspace?.id && canManageInvites && !roleLoading && !adminLoading,
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke('core-workspace-invitations', {
+        body: { action: 'list_members', workspace_id: workspace!.id },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      return data as {
+        owner: { user_id: string; email: string | null };
+        members: Array<{ user_id: string; email: string | null; role: string; editable: boolean }>;
+      };
+    },
+  });
+
+  const setMemberRole = useMutation({
+    mutationFn: async ({ userId, role }: { userId: string; role: 'editor' | 'viewer' }) => {
+      if (!workspace) throw new Error('Workspace não encontrado.');
+      const { data, error } = await supabase.functions.invoke('core-workspace-invitations', {
+        body: { action: 'set_member_role', workspace_id: workspace.id, member_user_id: userId, role },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      return data;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['workspace-members', workspace?.id] });
+      toast({ title: 'Permissão actualizada.' });
+    },
+    onError: (error) => toast({ title: 'Não foi possível alterar a permissão', description: error.message, variant: 'destructive' }),
+  });
+
   const createInvite = useMutation({
     mutationFn: async () => {
       if (!workspace) throw new Error('Workspace não encontrado.');
@@ -176,6 +209,45 @@ export default function Gestao() {
                     </Button>
                   </div>
                 </form>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-medium">Membros do workspace</h3>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => members.refetch()} disabled={members.isFetching}>
+                      <RefreshCw className="mr-2 h-4 w-4" />Actualizar
+                    </Button>
+                  </div>
+                  {members.isLoading ? <p className="text-sm text-muted-foreground">A carregar membros…</p> :
+                    members.isError ? <p role="alert" className="text-sm text-destructive">{members.error.message}</p> :
+                    <div className="space-y-2">
+                      <div className="flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="min-w-0">
+                          <p className="break-all text-sm font-medium">{members.data?.owner.email ?? 'Titular do workspace'}</p>
+                          <p className="text-xs text-muted-foreground">Owner · Titular do workspace</p>
+                        </div>
+                      </div>
+                      {members.data?.members.map((member) => (
+                        <div key={member.user_id} className="flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between">
+                          <div className="min-w-0">
+                            <p className="break-all text-sm font-medium">{member.email ?? member.user_id}</p>
+                            <p className="text-xs text-muted-foreground">{member.editable ? 'Membro da equipa' : 'Papel legado — alteração bloqueada'}</p>
+                          </div>
+                          {member.editable ? (
+                            <select
+                              aria-label={`Permissão de ${member.email ?? member.user_id}`}
+                              value={member.role}
+                              onChange={(event) => setMemberRole.mutate({ userId: member.user_id, role: event.target.value as 'editor' | 'viewer' })}
+                              disabled={setMemberRole.isPending}
+                              className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+                            >
+                              <option value="editor">Editor</option>
+                              <option value="viewer">Viewer</option>
+                            </select>
+                          ) : <Badge variant="secondary">{member.role}</Badge>}
+                        </div>
+                      ))}
+                      {members.data?.members.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem membros adicionais.</p>}
+                    </div>}
+                </div>
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-sm font-medium">Convites</h3>
