@@ -77,7 +77,7 @@ DELETE FROM public.user_workspace_preferences
 WHERE workspace_id = 'f5761000-0000-4000-8000-000000000010'
   AND user_id = 'f5761000-0000-4000-8000-000000000001';
 
-SELECT plan(29);
+SELECT plan(27);
 
 SELECT is(
   (SELECT role FROM public.workspace_members
