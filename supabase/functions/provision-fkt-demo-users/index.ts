@@ -47,14 +47,6 @@ async function listAllUsers(admin: SupabaseClient) {
   throw new Error("Não foi possível concluir a pesquisa paginada das contas Demo.");
 }
 
-function generateOneTimePassword(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
-  const encoded = btoa(String.fromCharCode(...bytes))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replace(/=+$/g, "");
-  return `FKT-${encoded}-Demo!`;
-}
 
 Deno.serve(async (req: Request) => {
   let actorUserId: string | null = null;
@@ -74,9 +66,25 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "Método não permitido." }, 405, requestOrigin);
 
   try {
-    const requestBody = await req.json().catch(() => null) as { action?: string } | null;
+    const requestBody = await req.json().catch(() => null) as {
+      action?: string;
+      credentials?: Array<{ email: string; role: string; password: string }>;
+    } | null;
     if (requestBody?.action !== "prepare") {
       return json({ error: "É necessária a acção explícita 'prepare'." }, 400, requestOrigin);
+    }
+    const submittedCredentials = requestBody.credentials;
+    if (!Array.isArray(submittedCredentials) || submittedCredentials.length !== ACCOUNTS.length) {
+      return json({ error: "É necessário fornecer as credenciais pré-geradas para as três contas Demo." }, 400, requestOrigin);
+    }
+    const submittedByEmail = new Map(submittedCredentials.map((item) => [item.email, item]));
+    for (const account of ACCOUNTS) {
+      const submitted = submittedByEmail.get(account.email);
+      if (!submitted || submitted.role !== account.role || typeof submitted.password !== "string" ||
+          submitted.password.length < 40 || submitted.password.length > 100 ||
+          !/^FKT-[A-Za-z0-9_-]+-Demo!$/.test(submitted.password)) {
+        return json({ error: `Credenciais inválidas para a conta Demo ${account.email}.` }, 400, requestOrigin);
+      }
     }
     const authorization = req.headers.get("Authorization");
     if (!authorization?.startsWith("Bearer ")) return json({ error: "Sessão inválida." }, 401, requestOrigin);
@@ -117,7 +125,7 @@ Deno.serve(async (req: Request) => {
       if (existing) {
         credentials.push({ id: existing.id, email: account.email, role: account.role, password: null, passwordStatus: "initialized" });
       } else {
-        const password = generateOneTimePassword();
+        const password = submittedByEmail.get(account.email)!.password;
         const { data, error } = await admin.auth.admin.createUser({
           email: account.email,
           password,
