@@ -49,12 +49,12 @@ VALUES
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a7180000-0000-4000-8000-000000000001',true);
 SELECT set_config('request.jwt.claims','{"sub":"a7180000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+SELECT plan(8);
+
 SELECT lives_ok(
- $$ SELECT public.works_assign_budget_approver('b7180000-0000-4000-8000-000000000001','c7180000-0000-4000-8000-000000000001','a7180000-0000-4000-8000-000000000004') $$,
+ $ SELECT public.works_assign_budget_approver('b7180000-0000-4000-8000-000000000001','c7180000-0000-4000-8000-000000000001','a7180000-0000-4000-8000-000000000004') $$,
  'Owner designates an independent approver'
 );
-
-SELECT plan(8);
 
 SELECT set_config('request.jwt.claim.sub','a7180000-0000-4000-8000-000000000004',true);
 SELECT set_config('request.jwt.claims','{"sub":"a7180000-0000-4000-8000-000000000004","role":"authenticated"}',true);
@@ -114,12 +114,14 @@ SELECT throws_ok(
  'The submitter cannot approve the same submission'
 );
 
-SELECT set_config('request.jwt.claim.sub','a7180000-0000-4000-8000-000000000001',true);
-SELECT set_config('request.jwt.claims','{"sub":"a7180000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+RESET ROLE;
 INSERT INTO public.obras_orcamento_eventos
  (orcamento_id,versao_id,workspace_id,obra_id,tipo_evento,actor_id,resumo)
 VALUES
  ('d7180000-0000-4000-8000-000000000001','e7180000-0000-4000-8000-000000000001','b7180000-0000-4000-8000-000000000001','c7180000-0000-4000-8000-000000000001','alteracao_material','a7180000-0000-4000-8000-000000000005','Fixture: editor of current version');
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a7180000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims','{"sub":"a7180000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 SELECT public.works_assign_budget_approver('b7180000-0000-4000-8000-000000000001','c7180000-0000-4000-8000-000000000001','a7180000-0000-4000-8000-000000000005');
 
 SELECT set_config('request.jwt.claim.sub','a7180000-0000-4000-8000-000000000005',true);
