@@ -162,6 +162,7 @@ Deno.serve(async (req: Request) => {
       if (metadataError) throw metadataError;
     }
 
+    if (!workspaceId) throw new Error("Não foi possível determinar o workspace Demo.");
     auditWorkspaceId = workspaceId;
     const { data: currentModules, error: currentModulesError } = await admin.from("workspace_modules")
       .select("module_slug,is_active").eq("workspace_id", workspaceId);
