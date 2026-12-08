@@ -178,6 +178,72 @@ Deno.serve(async (req: Request) => {
       return json({ id: inviteId, status: "pending", expires_at: expiresAt, delivery_configured: true }, 201);
     }
 
+    if (body.action === "resend") {
+      if (typeof body.invite_id !== "string") return json({ error: "Convite inválido." }, 400);
+      const resendKey = Deno.env.get("RESEND_API_KEY");
+      const fromEmail = Deno.env.get("INVITATIONS_FROM_EMAIL");
+      const appUrl = Deno.env.get("APP_URL");
+      if (!resendKey || !fromEmail || !appUrl) {
+        return json({ error: "O serviço de envio de email não está configurado." }, 503);
+      }
+
+      const { data: invite, error: inviteError } = await admin.from("workspace_invites")
+        .select("id, invited_email, role, status, expires_at")
+        .eq("id", body.invite_id)
+        .eq("workspace_id", body.workspace_id)
+        .eq("status", "pending_delivery")
+        .maybeSingle();
+      if (inviteError) throw inviteError;
+      if (!invite) return json({ error: "Convite pendente de envio não encontrado." }, 404);
+      if (new Date(invite.expires_at).getTime() <= Date.now()) {
+        await admin.from("workspace_invites").update({ status: "expired" }).eq("id", invite.id);
+        return json({ error: "O convite expirou. Crie um novo convite." }, 410);
+      }
+
+      const rawToken = randomToken();
+      const tokenHash = await sha256(rawToken);
+      const { error: activateError } = await admin.from("workspace_invites")
+        .update({ token_hash: tokenHash, status: "pending" })
+        .eq("id", invite.id)
+        .eq("status", "pending_delivery");
+      if (activateError) throw activateError;
+
+      const link = new URL("/convite/aceitar", appUrl);
+      link.searchParams.set("token", rawToken);
+      const message = [
+        "Foi convidado para integrar um workspace FKT.",
+        "",
+        `Email: ${invite.invited_email}`,
+        `Papel: ${invite.role === "editor" ? "Editor" : "Viewer"}`,
+        "",
+        "Inicie sessão ou crie a sua conta FKT com este endereço de email e aceite o convite:",
+        link.toString(),
+        "",
+        "O convite expira dentro de 7 dias. Se não estava à espera deste email, ignore-o.",
+      ].join("\\n");
+
+      let delivery: Response | null = null;
+      try {
+        delivery = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ from: fromEmail, to: [invite.invited_email], subject: "Convite para um workspace FKT", text: message }),
+        });
+      } catch (deliveryError) {
+        console.error("Invitation email resend failed", deliveryError);
+      }
+
+      if (!delivery?.ok) {
+        const { error: resetError } = await admin.from("workspace_invites")
+          .update({ status: "pending_delivery", token_hash: null })
+          .eq("id", invite.id)
+          .eq("status", "pending");
+        if (resetError) throw resetError;
+        return json({ error: "Não foi possível enviar o convite. Pode tentar novamente." }, 502);
+      }
+      return json({ id: invite.id, status: "pending", expires_at: invite.expires_at, delivery_configured: true }, 200);
+    }
+
     if (body.action === "revoke" || body.action === "set_role") {
       if (typeof body.invite_id !== "string") return json({ error: "Convite inválido." }, 400);
       const update = body.action === "revoke"
