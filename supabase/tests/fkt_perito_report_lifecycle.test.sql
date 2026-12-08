@@ -58,6 +58,8 @@ INSERT INTO auth.users(id,aud,role,email,raw_user_meta_data,created_at,updated_a
 VALUES
  ('a6700000-0000-4000-8000-000000000001','authenticated','authenticated','perito-report-admin@example.test','{}'::jsonb,now(),now()),
  ('a6700000-0000-4000-8000-000000000003','authenticated','authenticated','perito-report-owner@example.test','{}'::jsonb,now(),now());
+UPDATE auth.users SET email_confirmed_at = now() WHERE id = 'a6700000-0000-4000-8000-000000000001';
+
 INSERT INTO public.fkt_global_admins(user_id,created_by,note)
 VALUES('a6700000-0000-4000-8000-000000000001','a6700000-0000-4000-8000-000000000001','report lifecycle test');
 INSERT INTO public.workspaces(id,user_id,modulo,name)
