@@ -73,6 +73,7 @@ Deno.serve(async (req: Request) => {
         const status = error.code === "42501" ? 403 : error.code === "P0002" ? 410 : 400;
         return json({ error: error.message }, status);
       }
+      if (!workspaceId) return json({ error: "Este convite expirou." }, 410);
       return json({ workspace_id: workspaceId, accepted: true });
     }
 
@@ -102,6 +103,14 @@ Deno.serve(async (req: Request) => {
       if (!email || !["editor", "viewer"].includes(role)) {
         return json({ error: "Indique um email válido e o papel Editor ou Viewer." }, 400);
       }
+
+      const { error: expireError } = await admin.from("workspace_invites")
+        .update({ status: "expired" })
+        .eq("workspace_id", body.workspace_id)
+        .eq("invited_email", email)
+        .in("status", ["pending", "pending_delivery"])
+        .lte("expires_at", new Date().toISOString());
+      if (expireError) throw expireError;
 
       const inviteId = crypto.randomUUID();
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
