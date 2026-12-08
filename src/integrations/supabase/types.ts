@@ -11689,6 +11689,14 @@ export type Database = {
           prioridade: string
         }[]
       }
+      obras_campo_registar_visita: {
+        Args: { p_acao_id: string; p_idempotency_key: string; p_payload: Json }
+        Returns: string
+      }
+      obras_campo_registar_ocorrencia: {
+        Args: { p_acao_id: string; p_visita_id: string | null; p_idempotency_key: string; p_payload: Json }
+        Returns: string
+      }
       obras_campo_revogar_acesso: {
         Args: { p_user_id: string; p_workspace_id: string }
         Returns: boolean
