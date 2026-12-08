@@ -9,6 +9,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { formatarData } from '@/lib/utils-fkt';
 import { formatDatabaseError } from '@/lib/error-utils';
 import { useAuth } from '@/contexts/AuthContext';
+import { openPrivateStorageFile } from '@/lib/openPrivateStorageFile';
 import type { Documento } from '@/types';
 
 interface Props { processoId: string; }
@@ -107,20 +108,8 @@ export function DocumentosTab({ processoId }: Props) {
     setDocumentos(prev => prev.filter(d => d.id !== doc.id));
   };
 
-  const getSignedUrl = async (path: string): Promise<string | null> => {
-    const { data, error } = await supabase.storage
-      .from('documentos')
-      .createSignedUrl(path, 3600);
-    if (error) {
-      console.error('Error creating signed URL:', error);
-      return null;
-    }
-    return data.signedUrl;
-  };
-
-  const handleOpenFile = async (path: string) => {
-    const url = await getSignedUrl(path);
-    if (url) window.open(url, '_blank');
+  const handleOpenFile = (path: string) => {
+    void openPrivateStorageFile('documentos', path);
   };
 
   return (
