@@ -62,13 +62,6 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM auth.users u WHERE u.id = p_user_id) THEN
     RAISE EXCEPTION 'Utilizador destinatário inexistente' USING ERRCODE = '22023';
   END IF;
-  IF EXISTS (
-    SELECT 1 FROM public.workspace_members wm
-    WHERE wm.workspace_id = p_workspace_id AND wm.user_id = p_user_id
-  ) THEN
-    RAISE EXCEPTION 'Utilizadores com membership geral não usam acesso Campo externo' USING ERRCODE = '23514';
-  END IF;
-
   SELECT a.id INTO v_id
   FROM public.obras_acessos_campo a
   WHERE a.workspace_id = p_workspace_id
