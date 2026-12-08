@@ -10,6 +10,9 @@ SECURITY DEFINER
 SET search_path = ''
 AS $function$
   SELECT _ws IS NOT NULL
+    AND EXISTS (
+      SELECT 1 FROM public.workspaces w WHERE w.id = _ws
+    )
     AND (
       private.workspace_is_owner(_ws)
       OR private.is_fkt_global_admin()
