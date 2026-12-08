@@ -8,6 +8,7 @@ import { useObra, useVisitas } from '../hooks/useObras';
 import { useObrasWorkspace } from '../hooks/useObrasWorkspace';
 import './relatorio-visita.css';
 import { formatDiaryAuthor } from '../utils/formatDiaryAuthor';
+import { openPrivateStorageFile } from '@/lib/openPrivateStorageFile';
 
 const TIPOS: Record<string, string> = {
   diario: 'Diário de obra',
@@ -89,17 +90,7 @@ export function RelatorioDiario() {
       ]);
       if (documentsResult.error) throw documentsResult.error;
       if (versionsResult.error) throw versionsResult.error;
-      const versions = versionsResult.data ?? [];
-      const signed = versions.length
-        ? await supabase.storage.from('obras-documentos').createSignedUrls(versions.map((version) => version.storage_path), 60)
-        : { data: [], error: null };
-      if (signed.error) throw signed.error;
-      const versionsWithUrls = versions.map((version, index) => ({
-        ...version, signedUrl: signed.data?.[index]?.signedUrl ?? null,
-      }));
-      if (versionsWithUrls.some((version) => !version.signedUrl)) {
-        throw new Error('Um ou mais documentos não puderam ser disponibilizados para o relatório.');
-      }
+      const versionsWithUrls = versionsResult.data ?? [];
       return {
         photos: photosWithUrls,
         documents: (documentsResult.data ?? []).map((document) => ({
@@ -182,7 +173,7 @@ export function RelatorioDiario() {
             </dl>
             {campos.map(([label, value]) => <div className="report-notes" key={label}><span>{label}</span><p>{value || 'Não registado.'}</p></div>)}
             {anexosPorVisita[registo.id]?.photos.length > 0 && <div className="report-notes"><span>Registo fotográfico</span><div className="report-photo-grid">{anexosPorVisita[registo.id].photos.map((photo: any) => <figure className="report-photo" key={photo.id}>{photo.url ? <img src={photo.url} alt={photo.legenda || 'Fotografia da obra'} /> : <div className="report-photo-missing">Imagem indisponível</div>}<figcaption>{photo.legenda && <strong>{photo.legenda}<br /></strong>}{photo.capturada_em ? new Date(photo.capturada_em).toLocaleString('pt-PT') : 'Data/hora não registada'}{photo.latitude != null && <><br />Coordenadas: {photo.latitude.toFixed(5)}, {photo.longitude?.toFixed(5)}</>}</figcaption></figure>)}</div></div>}
-            {anexosPorVisita[registo.id]?.documents.length > 0 && <div className="report-notes"><span>Documentos associados</span><ul className="space-y-2">{anexosPorVisita[registo.id].documents.map((document: any) => <li key={document.id}><strong>{document.titulo}</strong><p>{[document.categoria, document.entidade_origem, document.identificador].filter(Boolean).join(' · ')}</p>{document.versions.map((version: any) => <p key={version.id}>V{version.numero_versao} · {version.nome_ficheiro}{version.signedUrl && <> · <a href={version.signedUrl} target="_blank" rel="noreferrer">Abrir documento</a></>}</p>)}</li>)}</ul></div>}
+            {anexosPorVisita[registo.id]?.documents.length > 0 && <div className="report-notes"><span>Documentos associados</span><ul className="space-y-2">{anexosPorVisita[registo.id].documents.map((document: any) => <li key={document.id}><strong>{document.titulo}</strong><p>{[document.categoria, document.entidade_origem, document.identificador].filter(Boolean).join(' · ')}</p>{document.versions.map((version: any) => <p key={version.id}>V{version.numero_versao} · {version.nome_ficheiro}{version.storage_path && <> · <button type="button" onClick={() => void openPrivateStorageFile('obras-documentos', version.storage_path)}>Abrir documento</button></>}</p>)}</li>)}</ul></div>}
           </article>;
         })}
       </section>
