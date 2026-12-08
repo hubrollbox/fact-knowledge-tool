@@ -42,7 +42,7 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
     const next = `${location.pathname}${location.search}${location.hash}`;
     return <Navigate to={`/login?next=${encodeURIComponent(next)}`} replace />;
   }
-  if (isGlobalAdmin && isTermsAcceptancePage) {
+  if (isGlobalAdmin && (isTermsAcceptancePage || location.pathname === '/configuracao-inicial')) {
     return <Navigate to="/admin" replace />;
   }
   if (!isGlobalAdmin && !isTermsAcceptancePage && (termsAcceptance.isError || termsAcceptance.data !== true)) {
@@ -50,6 +50,7 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
     return <Navigate to={`/aceitar-termos?next=${encodeURIComponent(next)}`} replace />;
   }
   if ((!workspace || !moduloSlug) && !allowNoWorkspace) {
+    if (isGlobalAdmin) return <Navigate to="/admin" replace />;
     const next = `${location.pathname}${location.search}${location.hash}`;
     return <Navigate to={`/configuracao-inicial?next=${encodeURIComponent(next)}`} replace />;
   }
