@@ -52,7 +52,7 @@ SELECT set_config('request.jwt.claims','{"sub":"a7180000-0000-4000-8000-00000000
 SELECT plan(9);
 
 SELECT lives_ok(
- $ SELECT public.works_assign_budget_approver('b7180000-0000-4000-8000-000000000001','c7180000-0000-4000-8000-000000000001','a7180000-0000-4000-8000-000000000004') $$,
+ $$ SELECT public.works_assign_budget_approver('b7180000-0000-4000-8000-000000000001','c7180000-0000-4000-8000-000000000001','a7180000-0000-4000-8000-000000000004') $$,
  'Owner designates an independent approver'
 );
 
