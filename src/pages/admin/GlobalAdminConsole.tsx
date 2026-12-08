@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
-import { Loader2, ShieldCheck, Users, History, LogOut, Copy } from 'lucide-react';
+import { Loader2, ShieldCheck, Users, History, LogOut } from 'lucide-react';
 
 type GlobalAdmin = { user_id: string; email: string; created_at: string; created_by: string | null; note: string | null };
 type AuditEntry = { id: string; actor_email: string; action: string; target_email: string; note: string | null; created_at: string };
@@ -15,7 +15,6 @@ type VatRate = { id: string; pais: string; regiao: string; codigo: string; desig
 type VatRateAudit = { id: string; taxa_id: string; actor_user_id: string | null; actor_email: string; action: 'created' | 'activated' | 'deactivated'; previous_data: unknown; new_data: unknown; created_at: string };
 type AdminModuleSlug = 'juridico' | 'canil' | 'obras' | 'inspect' | 'perito';
 type AdminModuleWorkspace = { workspace_id: string; workspace_name: string | null; owner_email: string | null; module_active: boolean; activated_at: string | null; activated_by_email: string | null };
-type DemoCredential = { email: string; role: string; displayRole: string; password: string };
 
 export default function GlobalAdminConsole() {
   const { user, loading: authLoading, signOut } = useAuth();
@@ -30,10 +29,6 @@ export default function GlobalAdminConsole() {
   const [vatTaxa, setVatTaxa] = useState('');
   const [vatInicio, setVatInicio] = useState('');
   const [vatFim, setVatFim] = useState('');
-  const [demoCredentials, setDemoCredentials] = useState<DemoCredential[] | null>(null);
-  const [demoProvisionError, setDemoProvisionError] = useState('');
-  const [demoProvisioning, setDemoProvisioning] = useState(false);
-  const demoProvisionStarted = useRef(false);
 
   const access = useQuery({
     queryKey: ['global-admin-access', user?.id],
@@ -45,40 +40,6 @@ export default function GlobalAdminConsole() {
       return data === true;
     },
   });
-
-  // Prepare the isolated demo accounts automatically for an authenticated Global Admin.
-  // No navigation item or manual provisioning action is exposed.
-  useEffect(() => {
-    if (access.data !== true || demoProvisionStarted.current) return;
-    demoProvisionStarted.current = true;
-    setDemoProvisioning(true);
-    void (async () => {
-      try {
-        const { data, error } = await supabase.functions.invoke('provision-fkt-demo-users', { body: {} });
-        if (error) throw error;
-        if (data?.error) throw new Error(data.error);
-        if (!Array.isArray(data?.credentials) || data.credentials.length !== 3) {
-          throw new Error('A preparação não devolveu as três contas Demo.');
-        }
-        setDemoCredentials(data.credentials as DemoCredential[]);
-      } catch (error) {
-        setDemoProvisionError(error instanceof Error ? error.message : 'Não foi possível preparar as contas Demo.');
-      } finally {
-        setDemoProvisioning(false);
-      }
-    })();
-  }, [access.data]);
-
-  const copyDemoCredentials = async () => {
-    if (!demoCredentials) return;
-    const value = demoCredentials.map((item) => `${item.displayRole}\t${item.email}\t${item.password}`).join('\n');
-    try {
-      await navigator.clipboard.writeText(value);
-      toast.success('Credenciais Demo copiadas.');
-    } catch {
-      toast.error('Não foi possível copiar as credenciais neste dispositivo.');
-    }
-  };
 
   const admins = useQuery({
     queryKey: ['global-admin-list'],
@@ -230,33 +191,13 @@ export default function GlobalAdminConsole() {
         </div>
       </header>
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
-        {(demoProvisioning || demoProvisionError || demoCredentials) && (
-          <Card>
-            <CardHeader><CardTitle>Contas de demonstração FKT</CardTitle></CardHeader>
-            <CardContent className="space-y-3">
-              {demoProvisioning && <p className="text-sm text-muted-foreground">A preparar automaticamente as três contas Demo…</p>}
-              {demoProvisionError && <p role="alert" className="text-sm text-destructive">{demoProvisionError}</p>}
-              {demoCredentials && (
-                <>
-                  <p className="text-sm text-muted-foreground">Contas permanentes do workspace de demonstração. As credenciais são estáveis e visíveis apenas nesta sessão de Administrador Global.</p>
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    {demoCredentials.map((item) => (
-                      <div key={item.email} className="rounded-md border p-3 space-y-1">
-                        <p className="text-sm font-medium">{item.displayRole}</p>
-                        <p className="break-all font-mono text-xs">{item.email}</p>
-                        <p className="break-all font-mono text-sm select-all">{item.password}</p>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <Button type="button" variant="outline" onClick={copyDemoCredentials}><Copy className="mr-2 h-4 w-4" />Copiar as três credenciais</Button>
-                    <Button type="button" variant="outline" onClick={() => navigate("/gestao/utilizadores-demo")}>Gerir dados Works / Inspect</Button>
-                  </div>
-                </>
-              )}
-            </CardContent>
-          </Card>
-        )}
+        <Card>
+          <CardHeader><CardTitle>Ambiente de demonstração</CardTitle></CardHeader>
+          <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-muted-foreground">A preparação de contas e credenciais Demo é uma operação explícita e separada da consulta da Administração Global.</p>
+            <Button type="button" variant="outline" onClick={() => navigate("/gestao/utilizadores-demo")}>Gerir ambiente Demo</Button>
+          </CardContent>
+        </Card>
         <Card>
           <CardHeader><CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Visão global — utilizadores e workspaces</CardTitle></CardHeader>
           <CardContent className="space-y-6">
