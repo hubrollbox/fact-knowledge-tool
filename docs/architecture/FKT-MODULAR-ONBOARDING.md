@@ -322,3 +322,40 @@ Está aprovada a separação da experiência (Campo sem Escritório), mas não e
 Esta distinção não é cosmética: no esquema actual, várias policies são workspace-level, enquanto Inspect tem atribuições específicas e Perito tem participantes que não equivalem a utilizadores autenticados. Não implementar um bloqueio por recurso apenas na interface nem assumir que a atribuição actual já isola leituras.
 
 **Gate obrigatório antes de desenhar a migração:** confirmar a regra funcional acima e depois mapear, módulo a módulo, as policies/RPCs/Storage que a têm de impor. As referências anteriores a recursos atribuídos são proposta técnica, não decisão confirmada pelo utilizador.
+
+
+---
+
+
+## Decisão confirmada — convites Campo-only e isolamento por atribuição (08-12-2026)
+
+O utilizador convidado apenas para Campo só pode consultar e operar sobre obras, processos, tarefas ou outras entidades que lhe tenham sido explicitamente atribuídas. Não pode herdar acesso geral aos dados do módulo ou workspace pela simples aceitação de um convite.
+
+O fluxo deverá:
+1. O Owner/Editor autorizado escolhe Campo-only no convite e selecciona o módulo e as entidades concretas a atribuir.
+2. Define operações permitidas dentro das capacidades do módulo (por exemplo, consultar, registar observações, anexar evidências ou submeter validação, conforme o módulo).
+3. O destinatário recebe a ligação de convite e a ligação/instruções da PWA Campo.
+4. Autentica-se e aceita o convite; o servidor valida token, validade, revogação, email/identidade, workspace, módulo, entidades e permissões.
+5. O servidor cria/activa apenas as memberships e atribuições estritamente necessárias, sem acesso workspace-wide implícito.
+6. A PWA encaminha para a lista de entidades atribuídas. Todas as leituras e operações são novamente autorizadas no servidor.
+
+A atribuição tem de ser revogável e auditável. A revogação deve bloquear novas leituras e operações sobre a entidade, incluindo anexos e ficheiros associados.
+
+### Separação entre papel e atribuição
+
+- O papel de workspace identifica a relação geral com o workspace; não substitui a atribuição de domínio.
+- A atribuição identifica a entidade concreta e o conjunto de operações permitido ao utilizador.
+- A experiência Campo define a superfície de utilização; não concede permissões.
+- Não usar a preferência de onboarding, metadados do cliente ou ocultação de menus como autorização.
+- O sistema de convites existente deve ser evoluído; não criar um segundo sistema de convites ou memberships paralelas.
+
+### Gate técnico
+
+Antes de criar migrações:
+- Inventariar por módulo as tabelas de atribuição já existentes e os respectivos estados, datas e revogações.
+- Mapear todas as tabelas filhas, anexos/Storage, RPCs, Edge Functions, exportações e operações em lote.
+- Reutilizar atribuições existentes quando representam a mesma relação de domínio; não forçar um modelo genérico que perca semântica.
+- Definir um contrato comum mínimo para identidade, entidade, módulo, permissões, estado e auditoria, com adaptadores por módulo.
+- Escrever testes negativos de acesso a entidade não atribuída, ID directo, Storage e RPC antes de activar o fluxo Campo-only.
+
+**Estado:** regra funcional confirmada; desenho técnico e implementação por módulo pendentes. A auditoria anterior mantém-se como base, mas já não existe dúvida sobre o âmbito pretendido.
