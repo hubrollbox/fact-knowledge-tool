@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { supabase } from "@/integrations/supabase/client";
 
 type DemoCredential = { email: string; role: string; displayRole: string; password: string | null; passwordStatus: "created" | "initialized" };
-type ProvisionResult = { status?: "succeeded" | "partial_failure"; message?: string; workspace: { id: string; name: string; module: string } | null; credentials: DemoCredential[]; warning: string };
+type ProvisionResult = { status?: "succeeded" | "partial_failure" | "completed_audit_failed"; message?: string; workspace: { id: string; name: string; module: string } | null; credentials: DemoCredential[]; warning: string };
 type SeedResult = { module: string; phase: number; counts: Record<string, { total: number; added: number; already_present: number }>; idempotent: boolean; note?: string; audit?: string; omitted?: string[] };
 
 export default function DemoUsers() {
