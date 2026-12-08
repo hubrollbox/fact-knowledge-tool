@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(34);
+SELECT plan(35);
 
 SELECT has_function('public', 'works_submit_budget', ARRAY['uuid','uuid','uuid'],
   'Public submit RPC exists');
@@ -151,6 +151,11 @@ SELECT ok(
   )) > 0,
   'Only Owner or Global Admin receives the member list for approver configuration'
 );
+
+
+SELECT ok(position('O aprovador designado não pode editar o orçamento' IN pg_get_functiondef(
+  'private.works_save_budget_version(uuid,uuid,uuid,text,text,text,uuid,jsonb)'::regprocedure
+)) > 0, 'The designated approver cannot edit a budget or inherit approval through a non-material change');
 
 SELECT * FROM finish();
 ROLLBACK;
