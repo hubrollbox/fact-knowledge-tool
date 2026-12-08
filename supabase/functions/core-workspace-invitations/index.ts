@@ -148,16 +148,22 @@ Deno.serve(async (req: Request) => {
         "O convite expira dentro de 7 dias. Se não estava à espera deste email, ignore-o.",
       ].join("\n");
 
-      const delivery = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: fromEmail, to: [email], subject: "Convite para um workspace FKT", text: message }),
-      });
+      let delivery: Response | null = null;
+      try {
+        delivery = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ from: fromEmail, to: [email], subject: "Convite para um workspace FKT", text: message }),
+        });
+      } catch (deliveryError) {
+        console.error("Invitation email transport failed", deliveryError);
+      }
 
-      if (!delivery.ok) {
-        await admin.from("workspace_invites")
+      if (!delivery?.ok) {
+        const { error: resetError } = await admin.from("workspace_invites")
           .update({ status: "pending_delivery", token_hash: null })
           .eq("id", inviteId);
+        if (resetError) throw resetError;
         return json({ id: inviteId, status: "pending_delivery", delivery_configured: true }, 202);
       }
       return json({ id: inviteId, status: "pending", expires_at: expiresAt, delivery_configured: true }, 201);
