@@ -156,7 +156,7 @@ export default function Gestao() {
             <CardDescription>O subscritor é o titular do workspace. Os restantes acessos são utilizadores da equipa, não administradores da plataforma.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
-            {isOwner ? (
+            {canManageInvites ? (
               <>
                 <form className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]" onSubmit={(event) => { event.preventDefault(); createInvite.mutate(); }}>
                   <div className="space-y-2">
