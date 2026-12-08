@@ -21,7 +21,7 @@ VALUES ('b8200000-0000-4000-8000-000000000001','a8200000-0000-4000-8000-00000000
 INSERT INTO public.obras (id,workspace_id,nome)
 VALUES ('c8200000-0000-4000-8000-000000000001','b8200000-0000-4000-8000-000000000001','Obra Campo atribuída');
 
-SELECT plan(11);
+SELECT plan(13);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a8200000-0000-4000-8000-000000000001',true);
@@ -75,6 +75,14 @@ SELECT is(
   'Campo consulta apenas a acção atribuída a si'
 );
 SELECT is(
+  (SELECT count(*)::integer FROM public.obras_campo_contexto_acao(
+    (SELECT id FROM public.obras_acoes
+     WHERE responsavel_user_id='a8200000-0000-4000-8000-000000000003')
+  )),
+  1,
+  'Campo obtém contexto apenas para a acção atribuída'
+);
+SELECT is(
   (SELECT count(*)::integer FROM public.obras),
   0,
   'Campo não tem leitura directa das obras'
@@ -106,6 +114,14 @@ SELECT is(
   (SELECT count(*)::integer FROM public.obras_campo_minhas_acoes()),
   0,
   'Revogação bloqueia imediatamente a consulta de acções'
+);
+SELECT is(
+  (SELECT count(*)::integer FROM public.obras_campo_contexto_acao(
+    (SELECT id FROM public.obras_acoes
+     WHERE responsavel_user_id='a8200000-0000-4000-8000-000000000003')
+  )),
+  0,
+  'Revogação bloqueia imediatamente o contexto da acção'
 );
 
 SELECT * FROM finish();
