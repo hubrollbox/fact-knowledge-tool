@@ -12,8 +12,10 @@ INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES ('b9200000-0000-4000-8000-000000000001','a9200000-0000-4000-8000-000000000001','obras','Works Campo capture test');
 INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_by)
 VALUES ('b9200000-0000-4000-8000-000000000001','obras',true,'a9200000-0000-4000-8000-000000000001');
+INSERT INTO public.obras (id,workspace_id,nome)
+VALUES ('c9200000-0000-4000-8000-000000000001','b9200000-0000-4000-8000-000000000001','Obra Campo captura');
 
-SELECT plan(11);
+SELECT plan(10);
 
 CREATE TEMP TABLE capture_test_ids (kind text PRIMARY KEY, id uuid);
 GRANT SELECT, INSERT ON capture_test_ids TO authenticated;
@@ -94,6 +96,7 @@ SELECT lives_ok(
   )$$,
   'Campo pode associar ocorrência a visita da mesma acção'
 );
+SELECT set_config('request.jwt.claim.sub','a9200000-0000-4000-8000-000000000001',true);
 SELECT is(
   (SELECT count(*)::integer FROM public.obras_historico_eventos
    WHERE workspace_id='b9200000-0000-4000-8000-000000000001'
@@ -101,8 +104,6 @@ SELECT is(
   4,
   'As quatro capturas usam os triggers de histórico existentes'
 );
-
-SELECT set_config('request.jwt.claim.sub','a9200000-0000-4000-8000-000000000001',true);
 SELECT ok(
   public.obras_campo_revogar_acesso(
     'b9200000-0000-4000-8000-000000000001',
