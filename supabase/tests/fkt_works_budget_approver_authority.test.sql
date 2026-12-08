@@ -40,7 +40,7 @@ INSERT INTO public.workspace_members (workspace_id,user_id,role) VALUES
 INSERT INTO public.obras (id,workspace_id,nome) VALUES
  ('c6080000-0000-4000-8000-000000000001','b6080000-0000-4000-8000-000000000001','Obra de teste');
 
-SELECT plan(17);
+SELECT plan(18);
 
 SELECT ok(
   has_table_privilege('authenticated','public.obras_orcamento_aprovadores','SELECT'),
