@@ -10,7 +10,7 @@ import { toast } from 'sonner';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { GlobalAdminOverview } from '@/components/admin/GlobalAdminOverview';
 import { GlobalAdminDirectory } from '@/components/admin/GlobalAdminDirectory';
-import { Loader2, Users, History } from 'lucide-react';
+import { Loader2, History } from 'lucide-react';
 
 type GlobalAdmin = { user_id: string; email: string; created_at: string; created_by: string | null; note: string | null };
 type AuditEntry = { id: string; actor_email: string; action: string; target_email: string; note: string | null; created_at: string };
@@ -187,21 +187,9 @@ export default function GlobalAdminConsole() {
   return (
     <AdminShell onSignOut={async () => { await signOut(); }}>
         <div className="space-y-6">
-        <Card id="overview" className="scroll-mt-24">
-          <CardHeader><CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Visão global — utilizadores e workspaces</CardTitle></CardHeader>
-          <CardContent className="space-y-6">
-            {overview.isLoading ? <p className="text-sm text-muted-foreground">A carregar visão global…</p> : overview.error ? <p className="text-sm text-destructive">Não foi possível carregar a visão global.</p> : (
-              <>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-md border p-4"><p className="text-sm text-muted-foreground">Contas registadas</p><p className="text-2xl font-semibold">{overview.data?.users.length ?? 0}</p></div>
-                  <div className="rounded-md border p-4"><p className="text-sm text-muted-foreground">Workspaces</p><p className="text-2xl font-semibold">{overview.data?.workspaces.length ?? 0}</p></div>
-                </div>
-              </>
-            )}
-          </CardContent>
-        </Card>
-        <GlobalAdminDirectory data={overview.data} isLoading={overview.isLoading} isError={overview.isError} />
         <GlobalAdminOverview data={overview.data} isLoading={overview.isLoading} isError={overview.isError} />
+        <GlobalAdminDirectory data={overview.data} isLoading={overview.isLoading} isError={overview.isError} />
+        <GlobalAdminDirectory data={overview.data} isLoading={overview.isLoading} isError={overview.isError} />
         <Card id="demo" className="scroll-mt-24">
           <CardHeader><CardTitle>Contas de demonstração FKT</CardTitle></CardHeader>
           <CardContent className="space-y-3">
