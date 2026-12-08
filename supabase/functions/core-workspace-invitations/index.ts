@@ -1,0 +1,189 @@
+import { createClient } from "npm:@supabase/supabase-js@2.95.0";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+
+const normalizeEmail = (value: unknown): string | null => {
+  if (typeof value !== "string") return null;
+  const email = value.trim().toLowerCase();
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+  return email;
+};
+
+const sha256 = async (value: string): Promise<string> => {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+};
+
+const randomToken = (): string => {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+};
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return json({ error: "Método não permitido." }, 405);
+
+  try {
+    const authorization = req.headers.get("Authorization");
+    if (!authorization?.startsWith("Bearer ")) return json({ error: "Sessão inválida." }, 401);
+
+    const url = Deno.env.get("SUPABASE_URL");
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !anonKey || !serviceKey) throw new Error("Configuração Supabase incompleta.");
+
+    const token = authorization.slice(7);
+    const userClient = createClient(url, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: authorization } },
+    });
+    const { data: authData, error: authError } = await userClient.auth.getUser(token);
+    if (authError || !authData.user) return json({ error: "Sessão inválida ou expirada." }, 401);
+
+    const admin = createClient(url, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const body = await req.json();
+    if (!body || typeof body !== "object" || Array.isArray(body) || typeof body.action !== "string") {
+      return json({ error: "Pedido inválido." }, 400);
+    }
+
+    if (body.action === "accept") {
+      const rawToken = typeof body.token === "string" ? body.token : "";
+      if (!/^[A-Za-z0-9_-]{40,60}$/.test(rawToken)) return json({ error: "Convite inválido." }, 400);
+      if (!authData.user.email || !authData.user.email_confirmed_at) {
+        return json({ error: "É necessário iniciar sessão com um endereço de email verificado." }, 403);
+      }
+      const { data: workspaceId, error } = await admin.rpc("accept_core_workspace_invite", {
+        _token_hash: await sha256(rawToken),
+        _actor_id: authData.user.id,
+        _actor_email: authData.user.email,
+      });
+      if (error) {
+        const status = error.code === "42501" ? 403 : error.code === "P0002" ? 410 : 400;
+        return json({ error: error.message }, status);
+      }
+      return json({ workspace_id: workspaceId, accepted: true });
+    }
+
+    if (typeof body.workspace_id !== "string") return json({ error: "Workspace inválido." }, 400);
+    const { data: workspace, error: workspaceError } = await admin
+      .from("workspaces")
+      .select("id")
+      .eq("id", body.workspace_id)
+      .eq("user_id", authData.user.id)
+      .maybeSingle();
+    if (workspaceError) throw workspaceError;
+    if (!workspace) return json({ error: "Só o titular pode gerir os convites deste workspace." }, 403);
+
+    if (body.action === "list") {
+      const { data, error } = await admin
+        .from("workspace_invites")
+        .select("id, invited_email, role, status, expires_at, created_at, accepted_at")
+        .eq("workspace_id", body.workspace_id)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return json({ invites: data ?? [] });
+    }
+
+    if (body.action === "create") {
+      const email = normalizeEmail(body.email);
+      const role = body.role;
+      if (!email || !["editor", "viewer"].includes(role)) {
+        return json({ error: "Indique um email válido e o papel Editor ou Viewer." }, 400);
+      }
+
+      const inviteId = crypto.randomUUID();
+      const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+      const { error: insertError } = await admin.from("workspace_invites").insert({
+        id: inviteId,
+        workspace_id: body.workspace_id,
+        invited_email: email,
+        role,
+        invited_by: authData.user.id,
+        status: "pending_delivery",
+        expires_at: expiresAt,
+      });
+      if (insertError) {
+        if (insertError.code === "23505") return json({ error: "Já existe um convite activo para este email." }, 409);
+        throw insertError;
+      }
+
+      const resendKey = Deno.env.get("RESEND_API_KEY");
+      const fromEmail = Deno.env.get("INVITATIONS_FROM_EMAIL");
+      const appUrl = Deno.env.get("APP_URL");
+      if (!resendKey || !fromEmail || !appUrl) {
+        return json({ id: inviteId, status: "pending_delivery", delivery_configured: false }, 202);
+      }
+
+      const rawToken = randomToken();
+      const tokenHash = await sha256(rawToken);
+      const { error: activateError } = await admin.from("workspace_invites")
+        .update({ token_hash: tokenHash, status: "pending" })
+        .eq("id", inviteId)
+        .eq("status", "pending_delivery");
+      if (activateError) throw activateError;
+
+      const link = new URL("/convite/aceitar", appUrl);
+      link.searchParams.set("token", rawToken);
+      const message = [
+        "Foi convidado para integrar um workspace FKT.",
+        "",
+        `Email: ${email}`,
+        `Papel: ${role === "editor" ? "Editor" : "Viewer"}`,
+        "",
+        "Inicie sessão ou crie a sua conta FKT com este endereço de email e aceite o convite:",
+        link.toString(),
+        "",
+        "O convite expira dentro de 7 dias. Se não estava à espera deste email, ignore-o.",
+      ].join("\n");
+
+      const delivery = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: fromEmail, to: [email], subject: "Convite para um workspace FKT", text: message }),
+      });
+
+      if (!delivery.ok) {
+        await admin.from("workspace_invites")
+          .update({ status: "pending_delivery", token_hash: null })
+          .eq("id", inviteId);
+        return json({ id: inviteId, status: "pending_delivery", delivery_configured: true }, 202);
+      }
+      return json({ id: inviteId, status: "pending", expires_at: expiresAt, delivery_configured: true }, 201);
+    }
+
+    if (body.action === "revoke" || body.action === "set_role") {
+      if (typeof body.invite_id !== "string") return json({ error: "Convite inválido." }, 400);
+      const update = body.action === "revoke"
+        ? { status: "revoked", token_hash: null }
+        : (["editor", "viewer"].includes(body.role) ? { role: body.role } : null);
+      if (!update) return json({ error: "Papel inválido." }, 400);
+      const { data, error } = await admin.from("workspace_invites")
+        .update(update)
+        .eq("id", body.invite_id)
+        .eq("workspace_id", body.workspace_id)
+        .in("status", ["pending", "pending_delivery"])
+        .select("id, status, role")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return json({ error: "Convite não encontrado ou já não está activo." }, 404);
+      return json({ invite: data });
+    }
+
+    return json({ error: "Acção não suportada." }, 400);
+  } catch (error) {
+    console.error("core-workspace-invitations failed", error);
+    return json({ error: "Não foi possível processar o convite." }, 500);
+  }
+});
