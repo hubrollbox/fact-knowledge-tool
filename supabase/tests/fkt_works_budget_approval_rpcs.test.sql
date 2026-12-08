@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(35);
+SELECT plan(34);
 
 SELECT has_function('public', 'works_submit_budget', ARRAY['uuid','uuid','uuid'],
   'Public submit RPC exists');
