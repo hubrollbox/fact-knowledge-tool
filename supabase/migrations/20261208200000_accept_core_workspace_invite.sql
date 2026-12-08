@@ -57,6 +57,16 @@ BEGIN
       USING ERRCODE = '42501';
   END IF;
 
+  IF EXISTS (
+    SELECT 1 FROM public.workspace_members wm
+    WHERE wm.workspace_id = v_invite.workspace_id
+      AND wm.user_id = _actor_id
+      AND wm.role = 'owner'
+  ) THEN
+    RAISE EXCEPTION 'O titular do workspace não pode aceitar um convite de equipa'
+      USING ERRCODE = '42501';
+  END IF;
+
   INSERT INTO public.workspace_members (workspace_id, user_id, role)
   VALUES (v_invite.workspace_id, _actor_id, v_invite.role)
   ON CONFLICT (workspace_id, user_id)
