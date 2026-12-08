@@ -62,7 +62,7 @@ O âmbito descrito apresenta a finalidade do produto. Não constitui, por si só
 ### Requisitos
 
 - Node.js 22
-- npm
+- npm (gestor de pacotes oficial; `package-lock.json` é o único lockfile mantido)
 - Git
 
 ### Instalação
