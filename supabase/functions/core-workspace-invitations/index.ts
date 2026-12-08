@@ -140,23 +140,15 @@ Deno.serve(async (req: Request) => {
       if (body.member_user_id === workspace.user_id) {
         return json({ error: "O titular do workspace não pode ser removido." }, 403);
       }
-      const { data: targetGlobalAdmin, error: targetGlobalAdminError } = await admin
-        .from("fkt_global_admins")
-        .select("user_id")
-        .eq("user_id", body.member_user_id)
-        .maybeSingle();
-      if (targetGlobalAdminError) throw targetGlobalAdminError;
-      if (targetGlobalAdmin) return json({ error: "Um Administrador Global não pode ser removido da equipa." }, 403);
-      const { data, error } = await admin.from("workspace_members")
-        .delete()
-        .eq("workspace_id", body.workspace_id)
-        .eq("user_id", body.member_user_id)
-        .in("role", ["editor", "viewer"])
-        .select("user_id")
-        .maybeSingle();
-      if (error) throw error;
-      if (!data) return json({ error: "Membro não encontrado ou com papel não removível." }, 404);
-      return json({ removed: true, user_id: data.user_id });
+      const { data: removedUserId, error } = await admin.rpc("remove_core_workspace_member", {
+        _workspace_id: body.workspace_id,
+        _member_user_id: body.member_user_id,
+      });
+      if (error) {
+        const status = error.code === "42501" ? 403 : error.code === "P0002" ? 404 : 400;
+        return json({ error: error.message }, status);
+      }
+      return json({ removed: true, user_id: removedUserId });
     }
 
     if (body.action === "set_member_role") {
