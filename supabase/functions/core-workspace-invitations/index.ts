@@ -50,6 +50,9 @@ Deno.serve(async (req: Request) => {
     const { data: authData, error: authError } = await userClient.auth.getUser(token);
     if (authError || !authData.user) return json({ error: "Sessão inválida ou expirada." }, 401);
 
+    const { data: isGlobalAdmin, error: globalAdminError } = await userClient.rpc("is_fkt_global_admin");
+    if (globalAdminError) throw globalAdminError;
+
     const admin = createClient(url, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
@@ -85,7 +88,7 @@ Deno.serve(async (req: Request) => {
       .eq("user_id", authData.user.id)
       .maybeSingle();
     if (workspaceError) throw workspaceError;
-    if (!workspace) return json({ error: "Só o titular pode gerir os convites deste workspace." }, 403);
+    if (!workspace && !isGlobalAdmin) return json({ error: "Só o titular ou o administrador global pode gerir os convites deste workspace." }, 403);
 
     if (body.action === "list") {
       const { data, error } = await admin
