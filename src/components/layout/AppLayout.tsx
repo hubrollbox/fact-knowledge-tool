@@ -3,7 +3,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LogOut, Menu, X, Layers, Scale, Sun, Moon, UserCircle,
   Dog, Calendar, HardHat, LifeBuoy, ListChecks, ClipboardCheck, Users,
-  MoreHorizontal, Home, Settings, ClipboardList, ShieldCheck
+  MoreHorizontal, Home, Settings, ClipboardList, ShieldCheck, Monitor, Smartphone
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -18,6 +18,7 @@ import { GlobalSearch } from '@/components/search/GlobalSearch';
 import { OfflineSyncStatus } from '@/modules/obras/components/OfflineSyncStatus';
 import { modulos } from '@/data/modulos';
 import { isDemoWorkspace } from '@/lib/demoAccess';
+import { getWorkMode, setWorkMode, WorkMode } from '@/hooks/workspaceSelection';
 import { ModuloSlug } from '@/types/modulos';
 
 interface NavigationItem {
@@ -73,6 +74,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [workMode, setWorkModeState] = useState<WorkMode>('office');
   const [moreOpen, setMoreOpen] = useState(false);
   const morePanelRef = useRef<HTMLElement | null>(null);
   const moreTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -81,6 +83,15 @@ export function AppLayout({ children }: AppLayoutProps) {
     const saved = localStorage.getItem('fkt-theme');
     return saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
   });
+
+  useEffect(() => {
+    setWorkModeState(getWorkMode(user?.id, workspace?.id));
+  }, [user?.id, workspace?.id]);
+
+  const handleWorkModeChange = (mode: WorkMode) => {
+    setWorkModeState(mode);
+    setWorkMode(user?.id, workspace?.id, mode);
+  };
 
   const demoWorkspace = isDemoWorkspace(user, workspace?.id);
   const demoAvailableModules = demoWorkspace ? modulos.filter(item => activeModules.includes(item.slug)) : [];
@@ -316,6 +327,32 @@ export function AppLayout({ children }: AppLayoutProps) {
                 ))}
               </SelectContent>
             </Select>
+          )}
+          {workspace && (
+            <div role="group" aria-label="Modo de trabalho" className="inline-flex shrink-0 items-center rounded-md border border-border p-0.5">
+              <Button
+                type="button"
+                size="sm"
+                variant={workMode === 'field' ? 'default' : 'ghost'}
+                aria-pressed={workMode === 'field'}
+                onClick={() => handleWorkModeChange('field')}
+                className="h-8 gap-1.5 px-2 text-xs"
+              >
+                <Smartphone className="h-3.5 w-3.5" />
+                Campo
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={workMode === 'office' ? 'default' : 'ghost'}
+                aria-pressed={workMode === 'office'}
+                onClick={() => handleWorkModeChange('office')}
+                className="h-8 gap-1.5 px-2 text-xs"
+              >
+                <Monitor className="h-3.5 w-3.5" />
+                Escritório
+              </Button>
+            </div>
           )}
           {demoWorkspace && (
             <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-[10px] font-bold tracking-wider text-amber-700">
