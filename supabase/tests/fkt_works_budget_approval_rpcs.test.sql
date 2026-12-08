@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(25);
+SELECT plan(32);
 
 SELECT has_function('public', 'works_submit_budget', ARRAY['uuid','uuid','uuid'],
   'Public submit RPC exists');
@@ -104,6 +104,40 @@ SELECT ok(
     'private.works_assign_budget_approver(uuid,uuid,uuid)'::regprocedure
   )) > 0,
   'Only the workspace Owner or Global Admin can assign the approver'
+);
+
+SELECT has_function('public', 'works_get_budget_approver_context', ARRAY['uuid','uuid'],
+  'Public approver context RPC exists');
+SELECT has_function('private', 'works_get_budget_approver_context', ARRAY['uuid','uuid'],
+  'Private approver context implementation exists');
+SELECT ok((SELECT prosecdef FROM pg_proc WHERE oid =
+  'private.works_get_budget_approver_context(uuid,uuid)'::regprocedure),
+  'Approver context implementation uses SECURITY DEFINER');
+SELECT ok(NOT (SELECT prosecdef FROM pg_proc WHERE oid =
+  'public.works_get_budget_approver_context(uuid,uuid)'::regprocedure),
+  'Public approver context wrapper uses SECURITY INVOKER');
+SELECT ok(has_function_privilege('authenticated',
+  'public.works_get_budget_approver_context(uuid,uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('anon',
+  'public.works_get_budget_approver_context(uuid,uuid)', 'EXECUTE'),
+  'Only authenticated users can execute the approver context RPC');
+SELECT ok(
+  position('private.workspace_is_owner(p_workspace_id)' IN pg_get_functiondef(
+    'private.works_get_budget_approver_context(uuid,uuid)'::regprocedure
+  )) > 0
+  AND position('public.fkt_global_admins' IN pg_get_functiondef(
+    'private.works_get_budget_approver_context(uuid,uuid)'::regprocedure
+  )) > 0
+  AND position('private.obras_can_read(p_workspace_id)' IN pg_get_functiondef(
+    'private.works_get_budget_approver_context(uuid,uuid)'::regprocedure
+  )) > 0,
+  'Approver context permits workspace readers and grants member-list access only to Owner or Global Admin'
+);
+SELECT ok(
+  position('v_is_global_admin OR v_is_owner' IN pg_get_functiondef(
+    'private.works_get_budget_approver_context(uuid,uuid)'::regprocedure
+  )) > 0,
+  'Only Owner or Global Admin receives the member list for approver configuration'
 );
 
 SELECT * FROM finish();
