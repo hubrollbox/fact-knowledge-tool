@@ -49,7 +49,7 @@ VALUES
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a7180000-0000-4000-8000-000000000001',true);
 SELECT set_config('request.jwt.claims','{"sub":"a7180000-0000-4000-8000-000000000001","role":"authenticated"}',true);
-SELECT plan(8);
+SELECT plan(9);
 
 SELECT lives_ok(
  $ SELECT public.works_assign_budget_approver('b7180000-0000-4000-8000-000000000001','c7180000-0000-4000-8000-000000000001','a7180000-0000-4000-8000-000000000004') $$,
