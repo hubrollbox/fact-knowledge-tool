@@ -82,7 +82,8 @@ describe('ProtectedRoute module guard for FKT Inspect', () => {
   it('redirects a Global Administrator away from the terms acceptance page', () => {
     routeState.globalAdmin = true;
     renderInspectRoute('/aceitar-termos');
-    expect(screen.getByTestId('location')).toHaveTextContent('/admin');
+    expect(screen.getByText('Admin console')).toBeInTheDocument();
+    expect(screen.queryByText('Terms page')).not.toBeInTheDocument();
   });
 
   it('renders Inspect when the authenticated workspace has Inspect active', () => {
