@@ -262,3 +262,30 @@ Consequências obrigatórias:
 - [ ] Testes negativos cobrem acesso por ID directo, Storage, API/RPC e alteração de parâmetros no cliente.
 
 Esta decisão fecha o gate funcional sobre o âmbito dos dados. A implementação continua dependente do mapeamento dos modelos de atribuição existentes em cada módulo e da definição do contrato mínimo comum sem enfraquecer as regras específicas de domínio.
+
+
+---
+
+
+## Mapeamento inicial das atribuições por módulo — auditoria read-only Supabase (08-12-2026)
+
+A consulta ao esquema e às policies da BD oficial confirma que não existe hoje um modelo uniforme de atribuição de utilizadores a entidades nos seis módulos. Resumo do que foi efectivamente encontrado:
+
+| Módulo | Estruturas encontradas | Situação para Campo-only |
+|---|---|---|
+| Works | obras, obras_acoes, obras_actividades; policies consultadas usam private.obras_can_read/can_write(workspace_id) | **Insuficiente.** Não foi encontrada atribuição autenticada por obra; a autorização observada é ao nível do workspace. |
+| Inspect | inspect_establishment_memberships, inspect_audit_assignments, inspect_cleaning_assignments, inspect_monitoring_assignments, inspect_access_invitations/grants/permissions e eventos | **Base existente, mas requer validação.** Existem atribuições por estabelecimento/auditoria/tarefa e validade/revogação. Policies consultadas permitem leitura de gestão e, em alguns casos, do próprio utilizador com papel activo. É necessário verificar todas as tabelas filhas e garantir que as atribuições limitam efectivamente cada registo. |
+| Perito | perito_case_participants contém nome/email/papel de participante, sem user_id; policies consultadas em perito_cases e participantes usam workspace_can_read(workspace_id) | **Insuficiente.** Participante de processo é contacto de processo, não identidade autenticada atribuída. Requer associação explícita ao auth user e isolamento por processo. |
+| Lex | juridico_processos; policy SELECT consultada usa workspace_can_read(workspace_id) | **Insuficiente.** Não foi encontrada atribuição autenticada por processo; leitura workspace-level. |
+| Vet | canil_animais; policies SELECT/INSERT/UPDATE/DELETE consultadas usam workspace_can_read/can_write(workspace_id) | **Insuficiente.** Não foi encontrada atribuição autenticada por animal/processo/tarefa; autorização workspace-level. |
+| Compliance | Não foi identificada nesta consulta uma estrutura de atribuição por entidade que permita concluir o modelo | **Por mapear.** Não assumir que não existe; fazer inventário específico antes de desenhar a solução. |
+
+### Consequência arquitectural
+
+Não se deve implementar Campo-only com base apenas em workspace_members, nem reutilizar cegamente inspect_* para todos os módulos. A solução deve ter:
+1. um contrato comum mínimo de atribuição (utilizador autenticado, workspace, módulo, tipo/ID de entidade, capacidades, estado, validade, actor e auditoria);
+2. adaptadores/relacionamentos de domínio por módulo, preservando as estruturas Inspect que já existem quando adequadas;
+3. policies RLS e validação de todas as operações e ficheiros descendentes;
+4. testes de isolamento por módulo, incluindo acesso por UUID directo, endpoints/RPC e Storage.
+
+**Estado da auditoria:** leitura de esquema e policies na BD oficial; não foram alterados dados, policies ou migrations. O inventário é inicial e não substitui a revisão de todas as tabelas, RPCs, Edge Functions, buckets e rotas de cada módulo.
