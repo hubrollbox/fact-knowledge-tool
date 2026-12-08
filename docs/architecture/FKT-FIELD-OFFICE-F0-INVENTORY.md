@@ -23,7 +23,8 @@ Este documento separa capacidades observadas no código de especificações e de
 ## 3. Core transversal
 
 - `/dashboard` apresenta `CountdownWidgetsBoard` e `CorePlanner`.
-- Não foi encontrada rota `/m/*`, selector persistente Campo/Escritório ou shell mobile semântico.
+- Não foi encontrada rota `/m/*` nem shell mobile semântico.
+- A PR em preparação para a issue #468 acrescenta um selector explícito Campo/Escritório, persistido em `localStorage` por utilizador e workspace. É uma preferência de interface, não uma permissão nem uma alteração automática de capacidades; a implementação só deve ser considerada integrada após CI/review.
 - Responsividade/breakpoint não equivale a modo operacional.
 - As dependências #456, #458 e #459 devem ser reconciliadas antes de agregar tarefas/actividade. Não duplicar tarefas dos módulos em `core_tasks`.
 
