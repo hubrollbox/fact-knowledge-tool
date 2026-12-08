@@ -8,9 +8,10 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 BEGIN
+  -- Trusted server-side maintenance and service-role operations may run without
+  -- an end-user JWT. Authenticated client writes remain constrained by RLS.
   IF auth.uid() IS NULL THEN
-    RAISE EXCEPTION 'A sessão autenticada é obrigatória para atribuir perfis profissionais'
-      USING ERRCODE = '42501';
+    RETURN NEW;
   END IF;
 
   IF NEW.user_id = auth.uid() THEN
