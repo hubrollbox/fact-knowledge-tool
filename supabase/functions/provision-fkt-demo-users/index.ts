@@ -57,7 +57,6 @@ function generateOneTimePassword(): string {
 }
 
 Deno.serve(async (req: Request) => {
-  let auditClient: SupabaseClient | null = null;
   let actorUserId: string | null = null;
   let auditWorkspaceId: string | null = null;
   const requestOrigin = req.headers.get("Origin") ?? "";
@@ -97,7 +96,6 @@ Deno.serve(async (req: Request) => {
     if (isGlobalAdmin !== true) return json({ error: "Apenas o Administrador Global FKT pode provisionar contas demo." }, 403, requestOrigin);
 
     const admin = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    auditClient = admin;
     const listedUsers = await listAllUsers(admin);
 
     // Validate all collisions before changing any Auth account.
