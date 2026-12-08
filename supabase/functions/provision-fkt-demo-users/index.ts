@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 // Demo accounts use only the approved Core roles. Inspect Manager is a functional
 // establishment role assigned to the Core Editor by the Inspect seed.
@@ -178,7 +178,7 @@ Deno.serve(async (req: Request) => {
         workspace_id: workspaceId,
         module_slug: moduleSlug,
         is_active: true,
-        activated_by: owner.id,
+        activated_by: actorUserId,
       });
       if (moduleError) throw moduleError;
     }
@@ -191,22 +191,42 @@ Deno.serve(async (req: Request) => {
 
     for (const account of credentials) {
       if (account.role !== "owner") {
-        const { error } = await admin.from("workspace_members").upsert({
-          workspace_id: workspaceId, user_id: account.id, role: account.role,
-        }, { onConflict: "workspace_id,user_id" });
-        if (error) throw error;
+        const { data: membership, error: membershipError } = await admin.from("workspace_members")
+          .select("role").eq("workspace_id", workspaceId).eq("user_id", account.id).maybeSingle();
+        if (membershipError) throw membershipError;
+        if (membership && membership.role !== account.role) {
+          throw new Error(`A conta demo ${account.email} já tem o papel ${membership.role} neste workspace. Não foi alterado.`);
+        }
+        if (!membership) {
+          const { error } = await admin.from("workspace_members").insert({
+            workspace_id: workspaceId, user_id: account.id, role: account.role,
+          });
+          if (error) throw error;
+        }
       }
 
-      const { error: preferenceError } = await admin.from("user_workspace_preferences").upsert({
-        workspace_id: workspaceId, user_id: account.id, active_module_slug: PRIMARY_MODULE,
-      }, { onConflict: "workspace_id,user_id" });
-      if (preferenceError) throw preferenceError;
+      const { data: preference, error: preferenceReadError } = await admin.from("user_workspace_preferences")
+        .select("active_module_slug").eq("workspace_id", workspaceId).eq("user_id", account.id).maybeSingle();
+      if (preferenceReadError) throw preferenceReadError;
+      if (!preference) {
+        const { error: preferenceInsertError } = await admin.from("user_workspace_preferences").insert({
+          workspace_id: workspaceId, user_id: account.id, active_module_slug: PRIMARY_MODULE,
+        });
+        if (preferenceInsertError) throw preferenceInsertError;
+      }
 
       const { data: authRecord, error: authRecordError } = await admin.auth.admin.getUserById(account.id);
       if (authRecordError) throw authRecordError;
+      const metadata = authRecord.user.app_metadata ?? {};
+      if (metadata.fkt_demo_workspace_id && metadata.fkt_demo_workspace_id !== workspaceId) {
+        throw new Error(`A conta demo ${account.email} está associada a outro workspace. Intervenção manual necessária.`);
+      }
+      if (metadata.fkt_demo_role && metadata.fkt_demo_role !== account.role) {
+        throw new Error(`A conta demo ${account.email} tem um papel de demonstração divergente. Não foi alterado.`);
+      }
       const update = {
         app_metadata: {
-          ...authRecord.user.app_metadata,
+          ...metadata,
           fkt_demo: true,
           fkt_demo_workspace_id: workspaceId,
           fkt_demo_role: account.role,
