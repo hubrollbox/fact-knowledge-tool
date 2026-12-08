@@ -246,35 +246,23 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
     },
   });
 
+  const membersQuery = useQuery({
+    queryKey: ['works-budget-approver-members', workspaceId],
+    enabled: !!workspaceId && canWrite,
+    queryFn: async () => {
+      const { data, error } = await db.from('workspace_members')
+        .select('user_id,role').eq('workspace_id', workspaceId).in('role', ['owner', 'editor']).order('role');
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
   const currentUserQuery = useQuery({
     queryKey: ['works-budget-current-user'],
     queryFn: async () => {
       const { data, error } = await supabase.auth.getUser();
       if (error) throw error;
       return data.user?.id ?? null;
-    },
-  });
-
-  const workspaceOwnerQuery = useQuery({
-    queryKey: ['works-budget-workspace-owner', workspaceId, currentUserQuery.data],
-    enabled: !!workspaceId && !!currentUserQuery.data && canWrite,
-    queryFn: async () => {
-      const { data, error } = await db.from('workspaces')
-        .select('id').eq('id', workspaceId).eq('user_id', currentUserQuery.data).maybeSingle();
-      if (error) throw error;
-      return !!data;
-    },
-  });
-  const canManageApprover = canWrite && workspaceOwnerQuery.data === true;
-
-  const membersQuery = useQuery({
-    queryKey: ['works-budget-approver-members', workspaceId],
-    enabled: !!workspaceId && canManageApprover,
-    queryFn: async () => {
-      const { data, error } = await db.from('workspace_members')
-        .select('user_id,role').eq('workspace_id', workspaceId).in('role', ['owner', 'editor']).order('role');
-      if (error) throw error;
-      return data ?? [];
     },
   });
 
@@ -362,11 +350,18 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
 
   const assignApprover = useMutation({
     mutationFn: async (userId: string) => {
-      const { error } = await db.rpc('works_assign_budget_approver', {
-        p_workspace_id: workspaceId,
-        p_obra_id: obraId,
-        p_user_id: userId === '__none__' ? null : userId,
-      });
+      if (userId === currentUserQuery.data) {
+        throw new Error('Não pode designar-se a si próprio como aprovador.');
+      }
+      if (userId === '__none__') {
+        const { error } = await db.from('obras_orcamento_aprovadores').delete()
+          .eq('workspace_id', workspaceId).eq('obra_id', obraId);
+        if (error) throw error;
+        return;
+      }
+      const { error } = await db.from('obras_orcamento_aprovadores').upsert({
+        workspace_id: workspaceId, obra_id: obraId, user_id: userId,
+      }, { onConflict: 'obra_id' });
       if (error) throw error;
     },
     onSuccess: () => {
@@ -562,8 +557,8 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
   };
 
 
-  if (taxasQuery.isLoading || budgetsQuery.isLoading || approverQuery.isLoading || currentUserQuery.isLoading || (canWrite && (workspaceOwnerQuery.isLoading || (canManageApprover && membersQuery.isLoading) || internalCostProfileQuery.isLoading || professionalProfilesQuery.isLoading || professionalProfileMembersQuery.isLoading))) return <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />;
-  if (taxasQuery.isError || budgetsQuery.isError || approverQuery.isError || currentUserQuery.isError || (canWrite && (workspaceOwnerQuery.isError || (canManageApprover && membersQuery.isError) || internalCostProfileQuery.isError || professionalProfilesQuery.isError || professionalProfileMembersQuery.isError))) return <p className="text-sm text-destructive">Não foi possível carregar os dados de orçamentação. Confirme as permissões e tente novamente.</p>;
+  if (taxasQuery.isLoading || budgetsQuery.isLoading || approverQuery.isLoading || currentUserQuery.isLoading || (canWrite && (membersQuery.isLoading || internalCostProfileQuery.isLoading || professionalProfilesQuery.isLoading || professionalProfileMembersQuery.isLoading))) return <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />;
+  if (taxasQuery.isError || budgetsQuery.isError || approverQuery.isError || currentUserQuery.isError || (canWrite && (membersQuery.isError || internalCostProfileQuery.isError || professionalProfilesQuery.isError || professionalProfileMembersQuery.isError))) return <p className="text-sm text-destructive">Não foi possível carregar os dados de orçamentação. Confirme as permissões e tente novamente.</p>;
 
   const taxas = taxasQuery.data ?? [];
 
@@ -724,21 +719,15 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
         <CardContent className="space-y-2">
           {canWrite ? (
             <>
-              {canManageApprover ? (
-                <>
-                  <Label>Aprovador designado</Label>
-                  <Select value={approverQuery.data?.user_id ?? '__none__'} onValueChange={(value) => assignApprover.mutate(value)} disabled={assignApprover.isPending}>
-                    <SelectTrigger><SelectValue placeholder="Seleccione outro membro do workspace" /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="__none__">Sem aprovador</SelectItem>
-                      {(membersQuery.data ?? []).filter((member: any) => member.user_id !== currentUserQuery.data).map((member: any) => <SelectItem key={member.user_id} value={member.user_id}>{member.role === 'editor' ? 'Editor' : member.role} · {member.user_id.slice(0, 8)}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                  <p className="text-xs text-muted-foreground">Só o proprietário pode alterar a designação nesta área. A base de dados volta a validar a autorização, a pertença ao workspace e a proibição de auto-designação.</p>
-                </>
-              ) : (
-                <p className="text-sm text-muted-foreground">Aprovador: {approverQuery.data?.user_id ? approverQuery.data.user_id.slice(0, 8) : 'Ainda não designado'}. Só o proprietário do workspace pode alterar a designação.</p>
-              )}
+              <Label>Aprovador designado</Label>
+              <Select value={approverQuery.data?.user_id ?? '__none__'} onValueChange={(value) => assignApprover.mutate(value)} disabled={assignApprover.isPending}>
+                <SelectTrigger><SelectValue placeholder="Seleccione outro membro do workspace" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">Sem aprovador</SelectItem>
+                  {(membersQuery.data ?? []).filter((member: any) => member.user_id !== currentUserQuery.data).map((member: any) => <SelectItem key={member.user_id} value={member.user_id}>{member.role === 'editor' ? 'Editor' : member.role === 'viewer' ? 'Leitor' : member.role} · {member.user_id.slice(0, 8)}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">O próprio utilizador não pode ser designado. A atribuição e a separação entre autor e aprovador são novamente verificadas na base de dados.</p>
               <div className="space-y-2 border-t pt-3">
                 <h3 className="text-sm font-semibold">Perfis profissionais da obra</h3>
                 <p className="text-xs text-muted-foreground">O perfil Empreiteiro permite gerir custos internos quando o membro também tem permissão de edição no workspace. O perfil Fiscal não tem acesso à decomposição.</p>
