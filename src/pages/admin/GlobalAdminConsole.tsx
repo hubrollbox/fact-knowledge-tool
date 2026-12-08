@@ -7,7 +7,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
-import { Loader2, ShieldCheck, Users, History, LogOut } from 'lucide-react';
+import { AdminShell } from '@/components/admin/AdminShell';
+import { GlobalAdminOverview } from '@/components/admin/GlobalAdminOverview';
+import { GlobalAdminDirectory } from '@/components/admin/GlobalAdminDirectory';
+import { Loader2, History, Users } from 'lucide-react';
 
 type GlobalAdmin = { user_id: string; email: string; created_at: string; created_by: string | null; note: string | null };
 type AuditEntry = { id: string; actor_email: string; action: string; target_email: string; note: string | null; created_at: string };
@@ -182,54 +185,19 @@ export default function GlobalAdminConsole() {
   if (access.isError || access.data !== true) return <Navigate to="/" replace />;
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      <header className="border-b">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <div className="flex items-center gap-3"><ShieldCheck className="h-7 w-7" /><div><h1 className="text-xl font-semibold">Administração Global FKT</h1><p className="text-sm text-muted-foreground">Consola da plataforma — acesso restrito</p></div></div>
-          <Button variant="outline" onClick={async () => { await signOut(); }}><LogOut className="mr-2 h-4 w-4" />Terminar sessão</Button>
-        </div>
-      </header>
-      <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
-        <Card>
+    <AdminShell onSignOut={async () => { await signOut(); }}>
+        <div className="space-y-6">
+        <GlobalAdminOverview data={overview.data} isLoading={overview.isLoading} isError={overview.isError} />
+        <GlobalAdminDirectory data={overview.data} isLoading={overview.isLoading} isError={overview.isError} />
+
+        <Card id="demo" className="scroll-mt-24">
           <CardHeader><CardTitle>Contas de demonstração FKT</CardTitle></CardHeader>
           <CardContent className="space-y-3">
             <p className="text-sm text-muted-foreground">O painel principal não cria contas nem altera palavras-passe. A preparação e verificação das contas Demo só pode ser iniciada na área operacional própria.</p>
             <Button type="button" variant="outline" onClick={() => navigate("/gestao/utilizadores-demo")}>Gerir contas Demo</Button>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader><CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Visão global — utilizadores e workspaces</CardTitle></CardHeader>
-          <CardContent className="space-y-6">
-            {overview.isLoading ? <p className="text-sm text-muted-foreground">A carregar visão global…</p> : overview.error ? <p className="text-sm text-destructive">Não foi possível carregar a visão global.</p> : (
-              <>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-md border p-4"><p className="text-sm text-muted-foreground">Contas registadas</p><p className="text-2xl font-semibold">{overview.data?.users.length ?? 0}</p></div>
-                  <div className="rounded-md border p-4"><p className="text-sm text-muted-foreground">Workspaces</p><p className="text-2xl font-semibold">{overview.data?.workspaces.length ?? 0}</p></div>
-                </div>
-                <section className="space-y-2">
-                  <h3 className="font-medium">Utilizadores</h3>
-                  <div className="overflow-x-auto rounded-md border">
-                    <table className="w-full text-sm">
-                      <thead className="bg-muted/50 text-left"><tr><th className="p-3">Conta</th><th className="p-3">Registo</th><th className="p-3">Último acesso</th><th className="p-3">Workspaces</th><th className="p-3">Papel global</th></tr></thead>
-                      <tbody className="divide-y">{overview.data?.users.map(u => <tr key={u.user_id}><td className="p-3">{u.email ?? 'Email indisponível'}</td><td className="p-3 whitespace-nowrap">{new Date(u.created_at).toLocaleDateString('pt-PT')}</td><td className="p-3 whitespace-nowrap">{u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleString('pt-PT') : 'Nunca'}</td><td className="p-3">{u.workspace_count}</td><td className="p-3">{u.is_global_admin ? 'Administrador Global' : 'Utilizador'}</td></tr>)}</tbody>
-                    </table>
-                  </div>
-                </section>
-                <section className="space-y-2">
-                  <h3 className="font-medium">Workspaces</h3>
-                  <div className="overflow-x-auto rounded-md border">
-                    <table className="w-full text-sm">
-                      <thead className="bg-muted/50 text-left"><tr><th className="p-3">Workspace</th><th className="p-3">Módulo</th><th className="p-3">Responsável</th><th className="p-3">Membros associados</th><th className="p-3">Criado</th></tr></thead>
-                      <tbody className="divide-y">{overview.data?.workspaces.map(w => <tr key={w.workspace_id}><td className="p-3">{w.name || 'Sem nome'}</td><td className="p-3">{w.module}</td><td className="p-3">{w.owner_email ?? 'Conta indisponível'}</td><td className="p-3">{w.member_count}</td><td className="p-3 whitespace-nowrap">{new Date(w.created_at).toLocaleDateString('pt-PT')}</td></tr>)}</tbody>
-                    </table>
-                  </div>
-                </section>
-                <p className="text-xs text-muted-foreground">Consulta apenas metadados de contas e workspaces. Não apresenta documentos, processos, ocorrências ou outros dados operacionais dos módulos.</p>
-              </>
-            )}
-          </CardContent>
-        </Card>
-        <Card>
+        <Card id="modules" className="scroll-mt-24">
           <CardHeader><CardTitle>Activação manual de módulos</CardTitle></CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">A activação é individual, manual e fica registada no histórico administrativo. Só o Administrador Global pode disponibilizar módulos para demonstração, piloto ou teste.</p>
@@ -271,7 +239,7 @@ export default function GlobalAdminConsole() {
             )}
           </CardContent>
         </Card>
-        <Card>
+        <Card id="account" className="scroll-mt-24">
           <CardHeader><CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Conta de Administração Global</CardTitle></CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">A plataforma tem um único Administrador Global. A titularidade não pode ser atribuída, transferida ou removida através da aplicação.</p>
@@ -290,7 +258,7 @@ export default function GlobalAdminConsole() {
             )}
           </CardContent>
         </Card>
-        <Card>
+        <Card id="vat" className="scroll-mt-24">
           <CardHeader><CardTitle className="flex items-center gap-2">Taxas de IVA — FKT Works</CardTitle></CardHeader>
           <CardContent className="space-y-5">
             <p className="text-sm text-muted-foreground">Configuração por país, região e período de vigência. Introduza apenas taxas confirmadas em fonte oficial. Os registos não são apagados; podem ser desactivados.</p>
@@ -333,7 +301,7 @@ export default function GlobalAdminConsole() {
             <p className="mt-3 text-xs text-muted-foreground">Histórico append-only; os registos fiscais não podem ser eliminados nem ter os seus dados alterados. São apresentadas as 100 operações mais recentes.</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card id="audit" className="scroll-mt-24">
           <CardHeader><CardTitle className="flex items-center gap-2"><History className="h-5 w-5" />Histórico administrativo</CardTitle></CardHeader>
           <CardContent>
             {audit.isLoading ? <p className="text-sm text-muted-foreground">A carregar histórico…</p> : audit.error ? <p className="text-sm text-destructive">Não foi possível carregar o histórico.</p> : (audit.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem operações registadas.</p> : (
@@ -343,6 +311,6 @@ export default function GlobalAdminConsole() {
           </CardContent>
         </Card>
       </div>
-    </main>
+    </AdminShell>
   );
 }
