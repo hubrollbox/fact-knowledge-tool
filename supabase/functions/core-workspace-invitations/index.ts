@@ -85,10 +85,11 @@ Deno.serve(async (req: Request) => {
       .from("workspaces")
       .select("id, user_id")
       .eq("id", body.workspace_id)
-      .eq("user_id", authData.user.id)
       .maybeSingle();
     if (workspaceError) throw workspaceError;
-    if (!workspace && !isGlobalAdmin) return json({ error: "Só o titular ou o administrador global pode gerir os convites deste workspace." }, 403);
+    if (!workspace) return json({ error: "Workspace não encontrado." }, 404);
+    const isOwner = workspace.user_id === authData.user.id;
+    if (!isOwner && !isGlobalAdmin) return json({ error: "Só o titular ou o administrador global pode gerir os convites deste workspace." }, 403);
 
     if (body.action === "list") {
       const { data, error } = await admin
