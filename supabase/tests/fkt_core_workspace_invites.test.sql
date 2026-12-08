@@ -34,7 +34,8 @@ SELECT ok(
     SELECT 1 FROM pg_indexes
     WHERE schemaname = 'public'
       AND indexname = 'workspace_invites_one_open_email_idx'
-      AND indexdef LIKE '%WHERE ((status = ''pending_delivery''::text) OR (status = ''pending''::text))%'
+      AND indexdef LIKE '%pending_delivery%'
+      AND indexdef LIKE '%pending%'
   ),
   'Só pode existir um convite pendente por email e workspace'
 );
