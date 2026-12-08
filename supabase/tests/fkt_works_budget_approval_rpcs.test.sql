@@ -68,10 +68,11 @@ SELECT ok(EXISTS (
 SELECT ok(position('NEW.user_id = auth.uid()' IN pg_get_functiondef(
   'private.prevent_self_works_budget_approver()'::regprocedure
 )) > 0, 'Self-appointment is rejected at the database boundary');
-SELECT ok(position('user_id <> ( SELECT auth.uid()' IN
-  (SELECT with_check FROM pg_policies WHERE schemaname='public'
-   AND tablename='obras_orcamento_aprovadores' AND policyname='obras_orcamento_aprovadores_insert')
-) > 0, 'RLS rejects direct self-assignment on insert');
+SELECT ok(
+  NOT has_table_privilege('authenticated','public.obras_orcamento_aprovadores','INSERT')
+  AND NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public'
+    AND tablename='obras_orcamento_aprovadores' AND cmd IN ('INSERT','ALL')),
+  'Direct approver assignment is disabled; the owner-authorized RPC is the only write path');
 SELECT ok(position('v_budget_creator = v_actor' IN pg_get_functiondef(
   'private.works_decide_budget(uuid,uuid,uuid,text,text)'::regprocedure
 )) > 0, 'The budget author cannot approve or reject their own budget');
