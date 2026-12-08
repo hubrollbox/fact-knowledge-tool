@@ -83,7 +83,7 @@ Deno.serve(async (req: Request) => {
     if (typeof body.workspace_id !== "string") return json({ error: "Workspace inválido." }, 400);
     const { data: workspace, error: workspaceError } = await admin
       .from("workspaces")
-      .select("id")
+      .select("id, user_id")
       .eq("id", body.workspace_id)
       .eq("user_id", authData.user.id)
       .maybeSingle();
@@ -98,6 +98,53 @@ Deno.serve(async (req: Request) => {
         .order("created_at", { ascending: false });
       if (error) throw error;
       return json({ invites: data ?? [] });
+    }
+
+    if (body.action === "list_members") {
+      const { data: memberships, error } = await admin
+        .from("workspace_members")
+        .select("user_id, role")
+        .eq("workspace_id", body.workspace_id)
+        .order("role", { ascending: true });
+      if (error) throw error;
+
+      const ownerResult = await admin.auth.admin.getUserById(workspace.user_id);
+      const owner = {
+        user_id: workspace.user_id,
+        email: ownerResult.error ? null : ownerResult.data.user.email ?? null,
+      };
+      const members = await Promise.all((memberships ?? []).map(async (membership) => {
+        const result = await admin.auth.admin.getUserById(membership.user_id);
+        return {
+          user_id: membership.user_id,
+          email: result.error ? null : result.data.user.email ?? null,
+          role: membership.role,
+          editable: ["editor", "viewer"].includes(membership.role),
+        };
+      }));
+      return json({ owner, members });
+    }
+
+    if (body.action === "set_member_role") {
+      if (typeof body.member_user_id !== "string"
+        || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.member_user_id)
+        || !["editor", "viewer"].includes(body.role)) {
+        return json({ error: "Membro ou papel inválido." }, 400);
+      }
+      if (body.member_user_id === workspace.user_id) {
+        return json({ error: "O titular do workspace não pode ser alterado como membro." }, 403);
+      }
+      const { data, error } = await admin
+        .from("workspace_members")
+        .update({ role: body.role })
+        .eq("workspace_id", body.workspace_id)
+        .eq("user_id", body.member_user_id)
+        .in("role", ["editor", "viewer"])
+        .select("user_id, role")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return json({ error: "Membro não encontrado ou com papel não editável." }, 404);
+      return json({ member: data });
     }
 
     if (body.action === "create") {
