@@ -570,7 +570,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
                 Não existem taxas de IVA portuguesas activas e vigentes configuradas. A criação fica indisponível até o Administrador Global configurar as taxas.
               </div>
             ) : (
-              <form className="space-y-5" onSubmit={(event) => { event.preventDefault(); editingBudgetId ? saveBudgetVersion.mutate() : createBudget.mutate(); }}>
+              <form className="space-y-5" onSubmit={(event) => { event.preventDefault(); if (editingBudgetId) { saveBudgetVersion.mutate(); } else { createBudget.mutate(); } }}>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5">
                     <Label htmlFor="budget-title">Título</Label>
