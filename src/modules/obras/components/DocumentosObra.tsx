@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
+import { openPrivateStorageFile } from '@/lib/openPrivateStorageFile';
 
 const BUCKET = 'obras-documentos';
 const MAX_SIZE = 25 * 1024 * 1024;
@@ -58,15 +59,9 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
       if (docs.error) throw docs.error;
       if (versions.error) throw versions.error;
       if (links.error) throw links.error;
-      const paths = (versions.data ?? []).map((v) => v.storage_path);
-      const signed = paths.length
-        ? await supabase.storage.from(BUCKET).createSignedUrls(paths, 60)
-        : { data: [], error: null };
-      if (signed.error) throw signed.error;
-      const urls = new Map((signed.data ?? []).map((item) => [item.path, item.signedUrl]));
       return {
         documentos: docs.data ?? [],
-        versoes: (versions.data ?? []).map((v) => ({ ...v, signedUrl: urls.get(v.storage_path) ?? null })),
+        versoes: versions.data ?? [],
         ligacoes: links.data ?? [],
       };
     },
@@ -236,7 +231,7 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
                   {docVersions.map((version) => (
                     <div key={version.id} className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span>Versão {version.numero_versao} · {version.nome_ficheiro} · {(version.tamanho_bytes / 1024 / 1024).toFixed(2)} MB · {new Date(version.created_at).toLocaleDateString('pt-PT')}</span>
-                      {version.signedUrl && <a href={version.signedUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline"><ExternalLink className="h-3 w-3" />Abrir</a>}
+                      <button type="button" onClick={() => void openPrivateStorageFile(BUCKET, version.storage_path)} className="inline-flex items-center gap-1 text-primary hover:underline"><ExternalLink className="h-3 w-3" />Abrir</button>
                     </div>
                   ))}
                   {!latest && <p className="text-xs text-muted-foreground">Sem versões carregadas.</p>}
