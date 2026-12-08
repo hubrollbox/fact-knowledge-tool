@@ -235,7 +235,21 @@ BEGIN
   END IF;
 
   IF _target_role = 'manager' THEN
-    RETURN _core_role = 'owner';
+    RETURN _core_role = 'owner'
+      AND EXISTS (
+        SELECT 1
+        FROM public.workspaces w
+        WHERE w.id = _workspace_id
+          AND (
+            w.user_id = _actor_id
+            OR EXISTS (
+              SELECT 1
+              FROM public.workspace_members wm
+              WHERE wm.workspace_id = w.id
+                AND wm.user_id = _actor_id
+            )
+          )
+      );
   END IF;
 
   RETURN private.inspect_has_historical_establishment_role(
