@@ -552,3 +552,25 @@ Foram inspeccionados os ficheiros `oauth-init`, `oauth-callback`, `save-oauth-cr
 **Resultado desta revisão de código e catálogo:** não foi identificado um caminho de leitura directa dos tokens ou do `client_secret` pelo papel `authenticated`. Isto não equivale a um teste dinâmico de todas as chamadas Edge publicadas; a validação funcional e de logs permanece distinta da revisão estática.
 
 Não foram alteradas policies, grants, tokens, credenciais ou funções remotas nesta passagem.
+
+
+## Lacuna da autorização operacional do Administrador Global — 08/12/2026
+
+A excepção aprovada na issue #576 em 08-12-2026 — autorização operacional equivalente à do Owner em todos os workspaces, sem membership nem titularidade — ainda não está reflectida nos helpers centrais da BD oficial.
+
+### Evidência directa
+
+- `private.workspace_role_for_current_user(uuid)` devolve explicitamente `NULL` quando `auth.uid()` é o Administrador Global.
+- `private.workspace_can_read(uuid)` e `private.workspace_can_write(uuid)` dependem desse resolvedor; não concedem, portanto, leitura/escrita ao Administrador Global.
+- Os wrappers públicos `workspace_can_read(uuid,uuid)` e `workspace_can_write(uuid,uuid)` delegam nos mesmos helpers.
+- As policies RLS de Works, Inspect, Lex, Perito, Vet, Dev, Core e Workspaces que usam estes helpers não concedem acesso operacional global por esta via.
+- `public.works_remove_photo(uuid,text)` é executável por `authenticated`, mas a função privada chamada exige papel `owner` e não verifica `private.is_fkt_global_admin()`.
+- Inspect contém operações adicionais que exigem papéis funcionais de estabelecimento (manager/HACCP/auditor/staff); não se deve equiparar automaticamente a Administração Global a todos estes papéis sem mapear quais representam poderes do Owner.
+
+### Classificação e decisão de execução
+
+Esta é uma lacuna de autorização face à regra de produto aprovada, não uma elevação de privilégios de utilizadores comuns. A correcção não deve criar memberships, alterar `workspaces.user_id`, nem devolver o papel `owner` ao Administrador Global. Também não deve alargar em bloco os papéis funcionais Inspect.
+
+A implementação exige uma via explícita de autorização global separada do papel Core, revisão dos helpers centrais e tratamento individual das operações específicas por módulo. Os testes devem cobrir Administrador Global, Owner, Editor, Viewer e outro Owner em workspace distinto, incluindo auditoria das operações sensíveis.
+
+A verificação foi read-only. Não foram alteradas funções, policies, grants, memberships ou dados na BD oficial.
