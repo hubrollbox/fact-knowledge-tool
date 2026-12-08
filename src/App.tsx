@@ -30,6 +30,7 @@ const Conhecimento = lazy(() => import("./pages/conhecimento/Conhecimento"));
 const DisciplinaDetalhe = lazy(() => import("./pages/conhecimento/DisciplinaDetalhe"));
 
 const Gestao = lazy(() => import("./pages/gestao/Gestao"));
+const AceitarConviteWorkspace = lazy(() => import("./pages/AceitarConviteWorkspace"));
 const Clientes = lazy(() => import("./pages/gestao/Clientes"));
 const Arquivo = lazy(() => import("./pages/gestao/Arquivo"));
 const Relatorios = lazy(() => import("./pages/gestao/Relatorios"));
