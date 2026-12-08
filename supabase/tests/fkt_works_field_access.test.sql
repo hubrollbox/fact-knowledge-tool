@@ -49,8 +49,9 @@ SELECT is(
 );
 
 SELECT lives_ok(
-  $$INSERT INTO public.obras_acoes(workspace_id,obra_id,descricao,responsavel_user_id)
-    VALUES ('b8200000-0000-4000-8000-000000000001',
+  $$INSERT INTO public.obras_acoes(id,workspace_id,obra_id,descricao,responsavel_user_id)
+    VALUES ('d8200000-0000-4000-8000-000000000001',
+            'b8200000-0000-4000-8000-000000000001',
             'c8200000-0000-4000-8000-000000000001',
             'Inspecionar a zona norte',
             'a8200000-0000-4000-8000-000000000003')$$,
@@ -76,8 +77,7 @@ SELECT is(
 );
 SELECT is(
   (SELECT count(*)::integer FROM public.obras_campo_contexto_acao(
-    (SELECT id FROM public.obras_acoes
-     WHERE responsavel_user_id='a8200000-0000-4000-8000-000000000003')
+    'd8200000-0000-4000-8000-000000000001'
   )),
   1,
   'Campo obtém contexto apenas para a acção atribuída'
