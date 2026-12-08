@@ -153,3 +153,67 @@ Aplicações nativas; replicação integral da base de dados; background sync ga
 ## 14. Estado
 
 Especificação inicial criada a partir do commit 6483b2c7f8d8e3d1d0cb400fe0fa9695f59434e6. Requer revisão funcional e técnica antes da primeira alteração de código.
+
+---
+
+
+## Decisão vinculativa — aplicações, onboarding e encaminhamento (08-12-2026)
+
+Esta secção substitui qualquer formulação anterior incompatível, em particular a ideia de alternar Campo/Escritório através de um selector permanente no painel.
+
+### Duas experiências de utilização
+
+- **FKT Escritório:** aplicação web actualmente em desenvolvimento; mantém o percurso e a experiência de gestão existentes.
+- **FKT Campo:** experiência móvel instalável, inicialmente como PWA, com entrada própria e interface orientada para execução no terreno.
+- As duas experiências usam a mesma identidade Auth, Core, workspace, módulos, dados e regras de autorização. Não são duas contas nem dois backends.
+- Não implementar selector Campo/Escritório no dashboard, cabeçalho ou painel. A escolha de entrada é feita no onboarding.
+
+### Escolha durante o onboarding
+
+Depois de a conta, o workspace e as autorizações aplicáveis estarem determinados, o onboarding apresenta a escolha da experiência inicial apenas quando o utilizador tem autorização para ambas:
+
+1. **Campo:** encaminhar para o fluxo de instalação/abertura do FKT Campo. Se a PWA estiver instalada, usar o mecanismo de abertura suportado pelo browser/sistema; caso contrário, apresentar instruções e ligação de instalação.
+2. **Escritório:** continuar para o destino web actual, sem alterar o percurso existente.
+
+A escolha é uma preferência de entrada/encaminhamento, não uma permissão, papel, subscrição ou activação de módulo. Não pode conceder capacidades que o utilizador não tenha.
+
+### Utilizadores Campo-only por convite
+
+- Um Owner/Editor autorizado convida o utilizador para Campo, sem lhe conceder acesso ao Escritório.
+- O convite deve identificar workspace, módulo, recursos/entidades atribuídos, papel/permissões, experiência permitida (Campo), emissor, validade e estado de utilização/revogação.
+- O destinatário recebe a ligação de convite e a ligação/instruções para instalar o FKT Campo no telemóvel.
+- Se já tiver a PWA instalada, a ligação deve encaminhar para a abertura da experiência Campo quando o sistema o suportar; caso contrário, apresenta fallback web/instalação.
+- A instalação não aceita o convite nem concede acesso. É necessário autenticar, validar e aceitar o convite; o servidor confirma que continua válido e aplica a membership e o âmbito autorizado.
+- Campo-only não vê nem acede ao Escritório. A restrição tem de ser aplicada em rotas, APIs, RPCs, Edge Functions, RLS e Storage, conforme aplicável — não apenas por ocultação de menus.
+
+### Utilizadores autorizados para ambos
+
+A escolha no onboarding determina apenas o destino inicial. Um Owner ou outro utilizador com autorização para Campo e Escritório pode usar posteriormente ambas as experiências através das respectivas entradas/aplicações, sem repetir o onboarding e sem alterar o papel ou as permissões. Não é necessário criar um selector dentro do painel.
+
+### Modelo de autorização e dados a persistir
+
+Separar rigorosamente:
+- **Autorização:** capacidades e âmbito atribuídos no Core/workspace/módulo, validados no servidor.
+- **Experiência permitida:** Campo, Escritório ou ambas, derivada das autorizações/convite.
+- **Preferência de entrada:** escolha inicial Campo ou Escritório, guardada por utilizador e contexto quando aplicável.
+
+Antes de criar tabelas, auditar e reutilizar workspace_members, convites, preferências e modelos existentes. Não criar uma segunda identidade, membership ou directório. A preferência nunca pode ser usada como prova de autorização. Registar eventos relevantes de convite, aceitação, alteração de âmbito e revogação com actor e timestamp.
+
+### PWA — limites explícitos
+
+A primeira versão de Campo será avaliada como PWA instalável, não como duas aplicações nativas independentes. A instalação e a abertura directa dependem do browser e do sistema operativo; não prometer instalação forçada nem abertura universal. O fluxo deve ter fallback utilizável no browser móvel. Offline e sincronização têm de cumprir o contrato próprio; instalar a PWA não significa que todos os módulos funcionem offline.
+
+### Critérios de aceitação adicionais
+
+- [ ] O onboarding só apresenta as opções que correspondem às experiências autorizadas.
+- [ ] Utilizador autorizado para ambas escolhe o destino inicial; a escolha não altera permissões.
+- [ ] Escolha Campo abre a PWA instalada ou apresenta instalação/instruções com fallback.
+- [ ] Escolha Escritório segue para a experiência web existente.
+- [ ] Convite Campo-only entrega ligação de convite e instalação; aceitar exige autenticação e validação server-side.
+- [ ] Convite limita workspace, módulo, recursos e operações; expiração/revogação bloqueia a aceitação e operações subsequentes.
+- [ ] Campo-only não consegue abrir rotas nem executar operações de Escritório por URL/API directa.
+- [ ] Não existe selector persistente Campo/Escritório no dashboard/painel.
+- [ ] Utilizador autorizado para ambos pode aceder à outra experiência sem repetir onboarding.
+- [ ] Testes negativos cobrem convite expirado, revogado, já utilizado, utilizador sem membership, recurso não atribuído e tentativa de acesso ao Escritório.
+
+**Estado:** decisão de produto documentada; fluxo, modelo de convite, encaminhamento PWA e controlos server-side ainda carecem de auditoria e implementação. Não declarar esta capacidade concluída.
