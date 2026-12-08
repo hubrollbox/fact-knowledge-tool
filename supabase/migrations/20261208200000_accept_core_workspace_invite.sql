@@ -58,6 +58,15 @@ BEGIN
   END IF;
 
   IF EXISTS (
+    SELECT 1 FROM public.workspaces w
+    WHERE w.id = v_invite.workspace_id
+      AND w.user_id = _actor_id
+  ) THEN
+    RAISE EXCEPTION 'Esta conta já tem um papel incompatível com a aceitação de um convite'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF EXISTS (
     SELECT 1 FROM public.workspace_members wm
     WHERE wm.workspace_id = v_invite.workspace_id
       AND wm.user_id = _actor_id
@@ -68,9 +77,12 @@ BEGIN
 
   INSERT INTO public.workspace_members (workspace_id, user_id, role)
   VALUES (v_invite.workspace_id, _actor_id, v_invite.role)
-  ON CONFLICT (workspace_id, user_id)
-  DO UPDATE SET role = EXCLUDED.role, updated_at = clock_timestamp()
-  WHERE public.workspace_members.role IN ('editor', 'viewer');
+  ON CONFLICT (workspace_id, user_id) DO NOTHING;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Esta conta já pertence ao workspace'
+      USING ERRCODE = '23505';
+  END IF;
 
   UPDATE public.workspace_invites
      SET status = 'accepted',
