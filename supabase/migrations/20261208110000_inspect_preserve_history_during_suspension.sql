@@ -163,7 +163,7 @@ BEGIN
     OR _operation IS NULL
     OR _operation NOT IN ('grant', 'revoke')
     OR _target_role IS NULL
-    OR _target_role NOT IN ('manager', 'haccp_responsible', 'staff') THEN
+    OR _target_role NOT IN ('manager', 'haccp_responsible', 'staff', 'viewer') THEN
     RETURN false;
   END IF;
 
