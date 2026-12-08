@@ -45,7 +45,6 @@ jobs:
         run: deno check --node-modules-dir=auto supabase/functions/seed-fkt-demo-inspect/index.ts
       - name: Type-check Inspect evidence upload function
         run: deno check --node-modules-dir=auto supabase/functions/upload-inspect-record-evidence/index.ts
-
       - name: Type-check Inspect audit PDF report function
         run: deno check --node-modules-dir=auto supabase/functions/generate-inspect-audit-report/index.ts
       - name: Type-check Inspect audit PDF download function
@@ -56,3 +55,5 @@ jobs:
         run: deno check --node-modules-dir=auto supabase/functions/create-module-checkout/index.ts
       - name: Type-check Stripe webhook function
         run: deno check --node-modules-dir=auto supabase/functions/stripe-webhook/index.ts
+      - name: Type-check Core workspace invitations function
+        run: deno check --node-modules-dir=auto supabase/functions/core-workspace-invitations/index.ts

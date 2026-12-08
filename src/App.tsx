@@ -30,6 +30,7 @@ const Conhecimento = lazy(() => import("./pages/conhecimento/Conhecimento"));
 const DisciplinaDetalhe = lazy(() => import("./pages/conhecimento/DisciplinaDetalhe"));
 
 const Gestao = lazy(() => import("./pages/gestao/Gestao"));
+const AceitarConviteWorkspace = lazy(() => import("./pages/AceitarConviteWorkspace"));
 const Clientes = lazy(() => import("./pages/gestao/Clientes"));
 const Arquivo = lazy(() => import("./pages/gestao/Arquivo"));
 const Relatorios = lazy(() => import("./pages/gestao/Relatorios"));
@@ -101,6 +102,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/convite/aceitar" element={<ProtectedRoute allowNoWorkspace><AceitarConviteWorkspace /></ProtectedRoute>} />
             <Route path="/aceitar-termos" element={<ProtectedRoute allowNoWorkspace><AceitarTermos /></ProtectedRoute>} />
             <Route path="/redefinir-palavra-passe" element={<RedefinirPalavraPasse />} />
             <Route path="/precos" element={<PrecosUtilizacao />} />

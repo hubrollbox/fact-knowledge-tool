@@ -55,7 +55,7 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
     return <Navigate to={`/configuracao-inicial?next=${encodeURIComponent(next)}`} replace />;
   }
 
-  if (requireWorkspaceOwner && !isWorkspaceOwner) {
+  if (requireWorkspaceOwner && !isWorkspaceOwner && !isGlobalAdmin) {
     return <Navigate to="/dashboard" replace />;
   }
 
