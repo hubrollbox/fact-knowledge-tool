@@ -123,9 +123,8 @@ describe('ProtectedRoute module guard for FKT Inspect', () => {
     routeState.workspace = null;
     routeState.moduloSlug = null;
     renderInspectRoute('/inspect');
-    expect(screen.getByTestId('location')).toHaveTextContent(
-      '/configuracao-inicial?next=%2Finspect',
-    );
+    expect(screen.getByText('Workspace setup')).toBeInTheDocument();
+    expect(screen.queryByText('Inspect content')).not.toBeInTheDocument();
   });
 
   it('redirects users whose active module is Works away from Inspect', () => {
