@@ -21,6 +21,8 @@ ON CONFLICT (workspace_id,user_id) DO NOTHING;
 INSERT INTO public.obras (id,workspace_id,nome)
 VALUES ('c1500000-0000-4000-8000-000000000001','b1500000-0000-4000-8000-000000000001','Obra reconciliação');
 
+SELECT set_config('request.jwt.claim.sub','a1500000-0000-4000-8000-000000000001',true);
+
 INSERT INTO public.obras_orcamento_aprovadores (workspace_id,obra_id,user_id,assigned_by)
 VALUES ('b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','a1500000-0000-4000-8000-000000000002','a1500000-0000-4000-8000-000000000001');
 
