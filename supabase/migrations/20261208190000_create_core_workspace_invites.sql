@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS public.workspace_invites (
     CHECK (status IN ('pending_delivery', 'pending', 'accepted', 'revoked', 'expired')),
   token_hash text,
   expires_at timestamptz NOT NULL,
-  accepted_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+  accepted_by uuid REFERENCES auth.users(id) ON DELETE RESTRICT,
   accepted_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
