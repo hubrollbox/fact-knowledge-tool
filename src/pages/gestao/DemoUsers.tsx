@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { supabase } from "@/integrations/supabase/client";
 
 type DemoCredential = { email: string; role: string; displayRole: string; password: string | null; passwordStatus: "created" | "initialized" };
-type ProvisionResult = { workspace: { id: string; name: string; module: string }; credentials: DemoCredential[]; warning: string };
+type ProvisionResult = { status?: "succeeded" | "partial_failure"; message?: string; workspace: { id: string; name: string; module: string } | null; credentials: DemoCredential[]; warning: string };
 type SeedResult = { module: string; phase: number; counts: Record<string, { total: number; added: number; already_present: number }>; idempotent: boolean; note?: string; audit?: string; omitted?: string[] };
 
 export default function DemoUsers() {
@@ -37,6 +37,11 @@ export default function DemoUsers() {
     try {
       const { data, error } = await supabase.functions.invoke("provision-fkt-demo-users", { body: { action: "prepare" } });
       if (error) throw error;
+      if (data?.status === "partial_failure") {
+        setResult(data as ProvisionResult);
+        setErrorMessage(data.message ?? "O provisionamento ficou incompleto. Guarde as credenciais apresentadas.");
+        return;
+      }
       if (data?.error) throw new Error(data.error);
       setResult(data as ProvisionResult);
     } catch (error) {
@@ -191,7 +196,7 @@ export default function DemoUsers() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><KeyRound className="h-5 w-5" /> Credenciais de demonstração</CardTitle>
-              <CardDescription>{result.workspace.name} · workspace isolado de demonstração · ID {result.workspace.id}</CardDescription>
+              <CardDescription>{result.workspace ? `${result.workspace.name} · workspace isolado de demonstração · ID ${result.workspace.id}` : "Workspace ainda não confirmado."}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-3">
