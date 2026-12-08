@@ -34,6 +34,10 @@ GRANT ALL ON TABLE public.obras_acessos_campo TO service_role;
 COMMENT ON TABLE public.obras_acessos_campo IS
   'Autorizações operacionais Works Campo, independentes de workspace_members e sem acesso genérico ao workspace. Revogações são preservadas.';
 
+CREATE TRIGGER obras_acessos_campo_historico
+  AFTER INSERT OR UPDATE ON public.obras_acessos_campo
+  FOR EACH ROW EXECUTE FUNCTION private.registar_obras_historico();
+
 CREATE OR REPLACE FUNCTION public.obras_campo_conceder_acesso(
   p_workspace_id uuid,
   p_user_id uuid
