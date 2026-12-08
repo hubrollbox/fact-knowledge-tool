@@ -548,7 +548,7 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
         valorGlobal: line.valor_global == null ? '' : String(line.valor_global),
         descontoTipo: normalizeDiscountType(line.desconto_tipo), descontoValor: line.desconto_valor == null ? '' : String(line.desconto_valor),
         taxaId: line.taxa_iva_id ?? 'predefinida', modo: normalizeLinePriceMode(line.modo_preco),
-        custos: (costsByLine.get(line.id) ?? []).map((cost: BudgetCostRecord) => ({ key: crypto.randomUUID(), categoria: cost.categoria, descricao: cost.descricao, quantidade: cost.quantidade == null ? '' : String(cost.quantidade), unidade: cost.unidade ?? '', custoUnitario: String(cost.custo_unitario) })),
+        custos: (costsByLine.get(line.id) ?? []).map((cost: BudgetCostRecord) => ({ key: crypto.randomUUID(), categoria: normalizeCostCategory(cost.categoria), descricao: cost.descricao, quantidade: cost.quantidade == null ? '' : String(cost.quantidade), unidade: cost.unidade ?? '', custoUnitario: String(cost.custo_unitario) })),
       })));
       document.getElementById('budget-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch (error) {
@@ -579,15 +579,15 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
       setEditingBudgetId(null); setEditingSourceState(null); setTipoOrcamento('alternativo');
       setTitulo((budget.titulo ?? 'Orçamento') + ' — alternativa');
       setEntidade(budget.entidade_proponente ?? '');
-      setModo(version.modo_preco); setTaxaId(version.taxa_iva_predefinida_id ?? '');
+      setModo(normalizePriceMode(version.modo_preco)); setTaxaId(version.taxa_iva_predefinida_id ?? '');
       setLinhas((savedLines ?? []).map((line: SavedBudgetLine) => ({
-        key: crypto.randomUUID(), referencia: line.referencia ?? '', descricao: line.descricao, rubrica: line.rubrica ?? '', tipo: line.tipo_linha,
+        key: crypto.randomUUID(), referencia: line.referencia ?? '', descricao: line.descricao, rubrica: line.rubrica ?? '', tipo: normalizeLineType(line.tipo_linha),
         quantidade: line.quantidade == null ? '1' : String(line.quantidade), unidade: line.unidade ?? 'un',
         precoUnitario: line.preco_unitario == null ? '' : String(line.preco_unitario),
         valorGlobal: line.valor_global == null ? '' : String(line.valor_global),
-        descontoTipo: line.desconto_tipo ?? 'nenhum', descontoValor: line.desconto_valor == null ? '' : String(line.desconto_valor),
-        taxaId: line.taxa_iva_id ?? 'predefinida', modo: line.modo_preco ?? 'predefinido',
-        custos: (costsByLine.get(line.id) ?? []).map((cost: BudgetCostRecord) => ({ key: crypto.randomUUID(), categoria: cost.categoria, descricao: cost.descricao, quantidade: cost.quantidade == null ? '' : String(cost.quantidade), unidade: cost.unidade ?? '', custoUnitario: String(cost.custo_unitario) })),
+        descontoTipo: normalizeDiscountType(line.desconto_tipo), descontoValor: line.desconto_valor == null ? '' : String(line.desconto_valor),
+        taxaId: line.taxa_iva_id ?? 'predefinida', modo: normalizeLinePriceMode(line.modo_preco),
+        custos: (costsByLine.get(line.id) ?? []).map((cost: BudgetCostRecord) => ({ key: crypto.randomUUID(), categoria: normalizeCostCategory(cost.categoria), descricao: cost.descricao, quantidade: cost.quantidade == null ? '' : String(cost.quantidade), unidade: cost.unidade ?? '', custoUnitario: String(cost.custo_unitario) })),
       })));
       document.getElementById('budget-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch (error) {
