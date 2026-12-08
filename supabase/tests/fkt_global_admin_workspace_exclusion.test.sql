@@ -111,6 +111,7 @@ SELECT set_config(
   'f5761000-0000-4000-8000-000000000001',
   true
 );
+SELECT diag('actor=' || COALESCE(auth.uid()::text,'NULL') || '; global=' || private.is_fkt_global_admin()::text || '; owner_access=' || private.workspace_has_owner_access('f5761000-0000-4000-8000-000000000010'::uuid)::text || '; write=' || private.workspace_can_write('f5761000-0000-4000-8000-000000000010'::uuid)::text || '; manage_members=' || private.workspace_can_manage_members('f5761000-0000-4000-8000-000000000010'::uuid)::text);
 
 SELECT is(
   private.workspace_role_for_current_user('f5761000-0000-4000-8000-000000000010'::uuid),
