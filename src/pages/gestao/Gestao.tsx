@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
+import { useFktGlobalAdmin } from '@/hooks/useFktGlobalAdmin';
 import { supabase } from '@/integrations/supabase/client';
 import { modulos } from '@/data/modulos';
 import { useToast } from '@/hooks/use-toast';
@@ -17,6 +18,8 @@ import { Building2, Users, ShieldCheck, Save, Mail, RefreshCw, XCircle, Send } f
 export default function Gestao() {
   const { workspace, activeModules } = useModuloActivo();
   const { role, isOwner, isLegacyAdmin, isLoading: roleLoading } = useWorkspaceRole();
+  const { isGlobalAdmin, isLoading: adminLoading } = useFktGlobalAdmin();
+  const canManageInvites = isOwner || isGlobalAdmin;
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [name, setName] = useState(workspace?.name ?? '');
@@ -25,7 +28,7 @@ export default function Gestao() {
 
   const invitations = useQuery({
     queryKey: ['workspace-invitations', workspace?.id],
-    enabled: !!workspace?.id && isOwner && !roleLoading,
+    enabled: !!workspace?.id && canManageInvites && !roleLoading && !adminLoading,
     queryFn: async () => {
       const { data, error } = await supabase.functions.invoke('core-workspace-invitations', {
         body: { action: 'list', workspace_id: workspace!.id },
@@ -125,7 +128,7 @@ export default function Gestao() {
               <Input id="workspace-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={120} disabled={!isOwner || roleLoading} />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-muted-foreground">Permissão actual: {role === 'owner' ? 'Subscritor do módulo' : isLegacyAdmin ? 'Papel legado — acesso em reconciliação' : role === 'editor' ? 'Utilizador com edição' : role === 'viewer' ? 'Utilizador de consulta' : 'Sem acesso atribuído'}</p>
+              <p className="text-sm text-muted-foreground">Permissão actual: {isGlobalAdmin ? 'Administrador global' : role === 'owner' ? 'Subscritor do módulo' : isLegacyAdmin ? 'Papel legado — acesso em reconciliação' : role === 'editor' ? 'Utilizador com edição' : role === 'viewer' ? 'Utilizador de consulta' : 'Sem acesso atribuído'}</p>
               <Button onClick={() => saveWorkspace.mutate()} disabled={!isOwner || roleLoading || saveWorkspace.isPending || !name.trim() || name.trim() === workspace.name}>
                 <Save className="mr-2 h-4 w-4" />Guardar alterações
               </Button>
@@ -206,7 +209,7 @@ export default function Gestao() {
                 <p className="text-xs text-muted-foreground">Os convites são válidos durante 7 dias. A pessoa convidada tem de iniciar sessão ou criar uma conta com o mesmo endereço de email. Os convites só são enviados quando o serviço de email estiver configurado.</p>
               </>
             ) : (
-              <p className="text-sm text-muted-foreground">Só o titular do workspace pode gerir os convites da equipa.</p>
+              <p className="text-sm text-muted-foreground">Só o titular do workspace ou o administrador global pode gerir os convites da equipa.</p>
             )}
           </CardContent>
         </Card>
