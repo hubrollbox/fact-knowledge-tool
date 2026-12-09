@@ -76,6 +76,25 @@ export function useModuloActivo() {
     enabled: !!workspace && !!user,
   });
 
+  const { data: workMode = 'office', isLoading: workModeLoading } = useQuery({
+    queryKey: ['workspace-work-mode', workspace?.id, user?.id],
+    queryFn: async () => {
+      if (!workspace || !user) return 'office' as const;
+      const { data, error } = await supabase
+        .from('user_workspace_preferences')
+        .select('work_mode')
+        .eq('workspace_id', workspace.id)
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (error) throw error;
+      // The generated Supabase types predate the work_mode migration.
+      const preferenceData = data as unknown as { work_mode?: string } | null;
+      return preferenceData?.work_mode === 'field' ? 'field' as const : 'office' as const;
+    },
+    enabled: !!workspace && !!user,
+  });
+
   const preferredSlug = preference ?? (workspace?.modulo as ModuloSlug | undefined) ?? null;
   const moduloSlug = preferredSlug && activeModules.includes(preferredSlug)
     ? preferredSlug
@@ -176,10 +195,11 @@ export function useModuloActivo() {
     isChangingWorkspace: selectWorkspace.isPending,
     moduloActivo,
     activeModules,
+    workMode,
     createWorkspace: createWorkspace.mutateAsync,
     isCreatingWorkspace: createWorkspace.isPending,
     moduloSlug,
-    isLoading: workspaceLoading || (!!workspace && (modulesLoading || preferenceLoading)),
+    isLoading: workspaceLoading || (!!workspace && (modulesLoading || preferenceLoading || workModeLoading)),
     setModulo: setModulo.mutateAsync,
     isChanging: setModulo.isPending,
   };
