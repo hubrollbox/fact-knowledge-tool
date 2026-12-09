@@ -1,5 +1,5 @@
 import { PageHeader } from '@/modules/experience/components/PageHeader';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppLayout } from '@/components/layout/AppLayout';
@@ -16,7 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
-import { ArrowLeft, ClipboardCheck, Loader2, Plus, Truck } from 'lucide-react';
+import { ArrowLeft, ClipboardCheck, FileText, Loader2, Plus, Truck } from 'lucide-react';
 
 // Supabase client and legacy row payloads are not fully represented in the generated Inspect types.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -43,6 +43,13 @@ function InspectReceivingWorkspace() {
   const [deliveryReference, setDeliveryReference] = useState('');
   const [receiptNotes, setReceiptNotes] = useState('');
   const [selectedReceipt, setSelectedReceipt] = useState('');
+  const [showPrintReport, setShowPrintReport] = useState(false);
+
+  useEffect(() => {
+    if (!showPrintReport) return;
+    window.print();
+    setShowPrintReport(false);
+  }, [showPrintReport]);
   const [selectedProduct, setSelectedProduct] = useState('');
   const [quantity, setQuantity] = useState('');
   const [unitCode, setUnitCode] = useState('kg');
@@ -265,7 +272,28 @@ function InspectReceivingWorkspace() {
   if (moduloSlug !== 'inspect') return <div className="mx-auto max-w-3xl p-8"><h1 className="text-xl font-semibold">Recepção alimentar</h1><p className="mt-2 text-sm text-muted-foreground">Esta área só está disponível quando o módulo Inspect está activo no workspace.</p><Button asChild className="mt-4" variant="outline"><Link to="/modulos">Ver módulos</Link></Button></div>;
 
   return (
-    <div className="w-full space-y-6">
+    <>
+      {showPrintReport && currentReceipt && (
+        <section className="hidden print:block space-y-4 p-6 text-black">
+          <header className="border-b pb-3">
+            <h1 className="text-2xl font-semibold">Relatório de recepção alimentar</h1>
+            <p className="text-sm">FKT Inspect · Documento de consulta</p>
+            <p className="text-sm">Data da recepção: {new Date(currentReceipt.received_at).toLocaleString('pt-PT')}</p>
+            <p className="text-sm">Fornecedor: {currentReceipt.inspect_suppliers?.display_name || 'Não identificado'}</p>
+            <p className="text-sm">Referência da guia: {currentReceipt.delivery_reference || 'Não indicada'}</p>
+            <p className="text-sm">Estado: {statusLabel[currentReceipt.overall_status] || currentReceipt.overall_status}</p>
+          </header>
+          <table className="w-full border-collapse text-sm"><thead><tr><th className="border p-2 text-left">Produto</th><th className="border p-2 text-left">Quantidade</th><th className="border p-2 text-left">Temperatura</th><th className="border p-2 text-left">Decisão</th><th className="border p-2 text-left">Motivo / lotes</th></tr></thead>
+            <tbody>{items.map(item => { const linked = lotLinks.filter(link => link.receipt_item_id === item.id); return <tr key={item.id}>
+              <td className="border p-2">{item.inspect_food_products?.name || 'Produto'}</td><td className="border p-2">{item.quantity ?? '—'} {item.unit_code || ''}</td>
+              <td className="border p-2">{item.temperature_value !== null ? item.temperature_value + ' ' + (item.temperature_unit || '') : '—'}</td>
+              <td className="border p-2">{item.condition_status === 'accepted' ? 'Aceite' : item.condition_status === 'rejected' ? 'Rejeitado' : 'Pendente'}</td>
+              <td className="border p-2">{[item.rejection_reason, ...linked.map(link => 'Lote ' + (link.inspect_lots?.internal_lot_code || '—') + ' (' + link.quantity + ' ' + link.unit_code + ') · Fornecedor: ' + (link.inspect_lots?.supplier_lot_code || '—') + ' · Validade: ' + (link.inspect_lots?.expiry_date || '—'))].filter(Boolean).join('; ') || '—'}</td>
+            </tr>; })}</tbody></table>
+          <p className="text-xs border-t pt-3">Relatório gerado a partir dos registos visíveis ao utilizador no momento da impressão. Não substitui o histórico original da recepção.</p>
+        </section>
+      )}
+    <div className="w-full space-y-6 print:hidden">
       <div className="space-y-2">
         <Button variant="ghost" size="sm" asChild><Link to="/inspect"><ArrowLeft className="mr-2 h-4 w-4" />Voltar à carteira</Link></Button>
         <p className="text-sm font-medium text-muted-foreground">FKT Inspect</p>
@@ -330,7 +358,7 @@ function InspectReceivingWorkspace() {
             </CardContent></Card>
 
             <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><ClipboardCheck className="h-5 w-5" />Artigos e decisão</CardTitle></CardHeader><CardContent className="space-y-4">
-              {selectedReceipt && <InspectRecordEvidenceList recordKind="receipt" records={receipts.filter(receipt => receipt.id === selectedReceipt).map(receipt => ({ id: receipt.id, date: receipt.received_at }))} />}
+              {selectedReceipt && <div className="flex flex-wrap items-center justify-between gap-2"><InspectRecordEvidenceList recordKind="receipt" records={receipts.filter(receipt => receipt.id === selectedReceipt).map(receipt => ({ id: receipt.id, date: receipt.received_at }))} /><Button type="button" size="sm" variant="outline" onClick={() => setShowPrintReport(true)}><FileText className="mr-2 h-4 w-4" />Relatório / PDF</Button></div>}
               {!selectedReceipt && <p className="text-sm text-muted-foreground">Seleccione uma recepção ou crie uma nova para registar os artigos entregues.</p>}
               {selectedReceipt && currentReceipt?.overall_status === 'pending_review' && canReceive && (
                 <form onSubmit={addReceiptItem} className="space-y-3 rounded-md border p-3">
@@ -388,6 +416,7 @@ function InspectReceivingWorkspace() {
         </>
       )}
     </div>
+    </>
   );
 }
 
