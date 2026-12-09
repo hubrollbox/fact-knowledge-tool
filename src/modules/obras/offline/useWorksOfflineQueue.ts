@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { revalidarAcessoWorksWorkspace } from './offlineAuthorization';
+import { runOfflineSync } from '@/core/offline/offlineSyncRuntime';
 import {
   actualizarOperacaoOffline,
   compararCamposOffline,
@@ -57,6 +58,8 @@ async function inserirSeAindaNaoExiste(
 
 async function sincronizarAtualizacao(operation: WorksOfflineOperation) {
   const table = operation.entity === 'visita' ? 'obras_visitas' : 'obras_ocorrencias';
+  // The generated Supabase schema does not yet expose this legacy dynamic-table union.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
   const { data: remote, error } = await client.from(table).select('*').eq('id', operation.id).maybeSingle();
   if (error) throw error;
@@ -123,6 +126,8 @@ export function useWorksOfflineQueue(workspaceId: string | null) {
   const running = useRef(false);
   const activeWorkspaceId = useRef(workspaceId);
   activeWorkspaceId.current = workspaceId;
+  const activeUserId = useRef(user?.id ?? null);
+  activeUserId.current = user?.id ?? null;
 
   const refresh = useCallback(async () => {
     if (!user?.id || !workspaceId) { setOperations([]); setQueueLoaded(false); setStorageError(null); return; }
@@ -144,50 +149,73 @@ export function useWorksOfflineQueue(workspaceId: string | null) {
     setSyncing(true);
     setQueueBusy(true);
     let synchronized = false;
+    let failureMessage: string | null = null;
     try {
-      await revalidarAcessoWorksWorkspace(supabase, user.id, workspaceId, () => navigator.onLine);
-      setSyncError(null);
       const pending = await listarOperacoesOffline(user.id, workspaceId);
-      for (const operation of pending) {
-        if (activeWorkspaceId.current !== workspaceId) break;
-        if (operation.userId !== user.id || operation.workspaceId !== workspaceId) continue;
-        try {
-          if (operation.entity === 'visita' || operation.entity === 'ocorrencia') {
-            if (operation.operationType === 'update') {
-              await sincronizarAtualizacao(operation);
+      const result = await runOfflineSync({
+        userId: user.id,
+        workspaceId,
+        operations: pending,
+        isContextCurrent: () =>
+          activeWorkspaceId.current === workspaceId &&
+          activeUserId.current === user.id,
+        adapter: {
+          authorize: async ({ userId, workspaceId: scopedWorkspaceId }) => {
+            await revalidarAcessoWorksWorkspace(
+              supabase, userId, scopedWorkspaceId, () => navigator.onLine,
+            );
+            setSyncError(null);
+          },
+          synchronize: async (operation) => {
+            if (operation.entity === 'visita' || operation.entity === 'ocorrencia') {
+              if (operation.operationType === 'update') {
+                await sincronizarAtualizacao(operation);
+              } else {
+                const table = operation.entity === 'visita' ? 'obras_visitas' : 'obras_ocorrencias';
+                await inserirSeAindaNaoExiste(
+                  table,
+                  String(operation.payload.id ?? operation.id),
+                  operation.workspaceId,
+                  operation.payload,
+                );
+              }
             } else {
-              const table = operation.entity === 'visita' ? 'obras_visitas' : 'obras_ocorrencias';
-              await inserirSeAindaNaoExiste(table, String(operation.payload.id ?? operation.id), operation.workspaceId, operation.payload);
+              await sincronizarFoto(operation);
             }
-          } else {
-            await sincronizarFoto(operation);
-          }
-          await removerOperacaoOffline(operation.id);
-          synchronized = true;
-          if (activeWorkspaceId.current !== workspaceId) break;
-        } catch (error) {
-          let conflictRemote: Record<string, unknown> | null = null;
-          const isRecordConflict = error instanceof Error && (
-            error.message.includes('Conflito de edição') ||
-            error.message.includes('Conflito de sincronização')
-          );
-          if (isRecordConflict && (operation.entity === 'visita' || operation.entity === 'ocorrencia')) {
-            const table = operation.entity === 'visita' ? 'obras_visitas' : 'obras_ocorrencias';
-            const { data } = await (supabase as any)
-              .from(table)
-              .select('*')
-              .eq('workspace_id', operation.workspaceId)
-              .eq('id', operation.id)
-              .maybeSingle();
-            conflictRemote = data ?? null;
-          }
-          await actualizarOperacaoOffline(operation.id, {
-            attempts: operation.attempts + 1,
-            lastError: error instanceof Error ? error.message : 'Falha de sincronização.',
-            conflictRemote,
-          });
-          break;
-        }
+          },
+          markSynchronized: async (operation) => {
+            await removerOperacaoOffline(operation.id);
+            synchronized = true;
+          },
+          markFailed: async (operation, error) => {
+            let conflictRemote: Record<string, unknown> | null = null;
+            const isRecordConflict = error instanceof Error && (
+              error.message.includes('Conflito de edição') ||
+              error.message.includes('Conflito de sincronização')
+            );
+            if (isRecordConflict && (operation.entity === 'visita' || operation.entity === 'ocorrencia')) {
+              const table = operation.entity === 'visita' ? 'obras_visitas' : 'obras_ocorrencias';
+              // Dynamic table selection is constrained to the two Works record tables above.
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              const { data } = await (supabase as any)
+                .from(table)
+                .select('*')
+                .eq('workspace_id', operation.workspaceId)
+                .eq('id', operation.id)
+                .maybeSingle();
+              conflictRemote = data ?? null;
+            }
+            failureMessage = error instanceof Error ? error.message : 'Falha de sincronização.';
+            await actualizarOperacaoOffline(operation.id, {
+              attempts: operation.attempts + 1,
+              lastError: failureMessage,
+              conflictRemote,
+            });
+          },
+        },
+      });
+      if (result.failedOperationId) {
+        setSyncError(failureMessage ?? 'Uma operação ficou pendente e requer nova tentativa ou intervenção.');
       }
     } catch (error) {
       setSyncError(error instanceof Error ? error.message : 'Não foi possível validar o acesso antes da sincronização.');

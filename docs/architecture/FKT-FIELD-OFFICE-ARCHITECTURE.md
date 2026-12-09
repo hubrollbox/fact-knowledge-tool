@@ -289,3 +289,19 @@ Não se deve implementar Campo-only com base apenas em workspace_members, nem re
 4. testes de isolamento por módulo, incluindo acesso por UUID directo, endpoints/RPC e Storage.
 
 **Estado da auditoria:** leitura de esquema e policies na BD oficial; não foram alterados dados, policies ou migrations. O inventário é inicial e não substitui a revisão de todas as tabelas, RPCs, Edge Functions, buckets e rotas de cada módulo.
+
+
+## Direcção de implementação confirmada — Campo transversal (09/12/2026)
+
+A implementação deve seguir esta especificação transversal. A actual rota protegida e o encaminhamento automático limitados a Works são uma tranche inicial, não a definição do produto.
+
+- O modo Campo pertence à plataforma FKT e deve ter shell, navegação e serviços Core comuns, independentemente do módulo activo.
+- Cada módulo só expõe no Campo as operações que o seu domínio suporta e para as quais existe autorização server-side comprovada. Não se presume que todos os módulos tenham de funcionar offline.
+- A infraestrutura partilhada não conhece tabelas nem regras de negócio dos módulos. Persistência, fila, estados, retry, idempotência e diagnóstico são comuns; leitura, escrita, anexos, conflitos e autorização de domínio são fornecidos por adaptadores.
+- Works é o primeiro adaptador a migrar. A fila específica actual deve manter compatibilidade e operações pendentes durante a extracção; não acrescentar mais lógica exclusiva de Campo ao hook/fila Works.
+- A preferência de entrada recolhida no onboarding continua a determinar o destino inicial. Esta decisão não cria um selector no dashboard nem concede permissões.
+- A expansão para Inspect, Perito, Vet, Lex e Compliance depende de inventário e validação próprios. Em particular, dados clínicos, jurídicos e de Compliance não devem ser cacheados ou enfileirados sem classificação, retenção e autorização adequadas.
+
+**Sequência técnica:** (1) inventariar dependências e testes da fila Works; (2) definir interfaces e serviço Core sem mudar o schema IndexedDB existente; (3) introduzir adaptador Works e provar paridade; (4) migrar o encaminhamento/shell para o contexto Campo transversal; (5) só depois implementar adaptadores adicionais, um módulo de cada vez.
+
+Esta direcção substitui qualquer trabalho isolado de extensão da fila de fotografias Campo em Works. Não autoriza migrations remotas nem alterações à Supabase oficial.
