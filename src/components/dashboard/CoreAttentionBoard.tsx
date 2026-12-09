@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -20,7 +20,7 @@ type AttentionItem = {
   responsible?: string | null;
 };
 
-const db = supabase as any;
+const db = supabase;
 
 function localDateKey() {
   const now = new Date();
@@ -64,7 +64,7 @@ export function CoreAttentionBoard() {
         .order('prazo', { ascending: true, nullsFirst: false })
         .limit(50);
       if (error) throw error;
-      return (data ?? []) as any[];
+      return (data ?? []);
     },
   });
 
@@ -79,7 +79,7 @@ export function CoreAttentionBoard() {
         .order('data_limite', { ascending: true })
         .limit(50);
       if (error) throw error;
-      return (data ?? []) as any[];
+      return (data ?? []);
     },
   });
 
@@ -116,9 +116,9 @@ export function CoreAttentionBoard() {
       if (tasksError) throw tasksError;
       if (nonconformitiesError) throw nonconformitiesError;
 
-      const establishmentNames = new Map((establishments ?? []).map((row: any) => [row.id, row.display_name]));
+      const establishmentNames = new Map((establishments ?? []).map((row) => [row.id, row.display_name]));
       return {
-        tasks: (tasks ?? []).map((row: any) => ({
+        tasks: (tasks ?? []).map((row) => ({
           ...row,
           establishmentName: establishmentNames.get(row.establishment_id) ?? 'Estabelecimento',
         })),
@@ -127,7 +127,7 @@ export function CoreAttentionBoard() {
     },
   });
 
-  const worksItems: AttentionItem[] = (works.data ?? []).map((row: any) => ({
+  const worksItems: AttentionItem[] = (works.data ?? []).map((row) => ({
     id: row.id, module: 'obras', title: row.descricao,
     context: row.obras?.nome ?? 'Obra',
     status: row.estado, dueDate: row.prazo ?? null,
@@ -135,7 +135,7 @@ export function CoreAttentionBoard() {
     severity: row.prioridade ?? null,
     responsible: row.responsavel ?? null,
   }));
-  const lexItems: AttentionItem[] = (lex.data ?? []).map((row: any) => ({
+  const lexItems: AttentionItem[] = (lex.data ?? []).map((row) => ({
     id: row.id, module: 'juridico', title: row.descricao,
     context: row.juridico_processos?.titulo ?? 'Processo',
     status: row.estado, dueDate: row.data_limite ?? null,
@@ -143,13 +143,13 @@ export function CoreAttentionBoard() {
     responsible: row.responsavel_id ? 'Responsável atribuído' : null,
   }));
   const inspectItems: AttentionItem[] = [
-    ...(inspect.data?.tasks ?? []).map((row: any) => ({
+    ...(inspect.data?.tasks ?? []).map((row) => ({
       id: row.id, module: 'inspect' as const, title: 'Tarefa de monitorização',
       context: row.establishmentName, status: row.status,
       dueDate: row.scheduled_for?.slice(0, 10) ?? null,
       href: `/inspect/estabelecimento/${row.establishment_id}/controlos`,
     })),
-    ...(inspect.data?.nonconformities ?? []).map((row: any) => ({
+    ...(inspect.data?.nonconformities ?? []).map((row) => ({
       id: row.id, module: 'inspect' as const, title: row.title,
       context: row.inspect_establishments?.display_name ?? 'Estabelecimento',
       status: row.status, dueDate: row.due_at?.slice(0, 10) ?? null,
@@ -157,18 +157,18 @@ export function CoreAttentionBoard() {
     })),
   ];
 
-  const sortedItems = useMemo(() => [...worksItems, ...lexItems, ...inspectItems].sort((a, b) => {
+  const sortedItems = [...worksItems, ...lexItems, ...inspectItems].sort((a, b) => {
     if (!a.dueDate && !b.dueDate) return 0;
     if (!a.dueDate) return 1;
     if (!b.dueDate) return -1;
     return a.dueDate.localeCompare(b.dueDate);
-  }), [works.data, lex.data, inspect.data]);
+  });
 
   const modules = [
     { slug: 'obras', title: 'Works', query: works, items: worksItems },
     { slug: 'juridico', title: 'Lex', query: lex, items: lexItems },
     { slug: 'inspect', title: 'Inspect', query: inspect, items: inspectItems },
-  ].filter((entry) => activeModules.includes(entry.slug as any));
+  ].filter((entry) => activeModules.includes(entry.slug as 'obras' | 'juridico' | 'inspect'));
 
   const loading = workspaceLoading || modules.some((entry) => entry.query.isLoading);
   const errors = modules.filter((entry) => entry.query.isError);
@@ -180,7 +180,7 @@ export function CoreAttentionBoard() {
           <h2 className="text-lg font-semibold">O que exige a minha atenção</h2>
           <p className="text-sm text-muted-foreground">Pendências dos módulos activos a que tem acesso. Os registos permanecem nos módulos de origem.</p>
         </div>
-        <Badge variant="outline">{loading ? 'A carregar' : errors.length > 0 ? 'Resultados parciais' : sortedItems.length + ' pendências'}</Badge>
+        <Badge variant="outline">{loading ? 'A carregar' : errors.length > 0 ? 'Resultados parciais' : sortedItems.length + ' itens carregados'}</Badge>
       </div>
 
       {!workspaceLoading && modules.length === 0 && (
@@ -224,6 +224,10 @@ export function CoreAttentionBoard() {
           </CardContent>
         </Card>
       ))}
+
+      {modules.some((entry) => entry.items.length >= 50) && (
+        <p className="text-xs text-muted-foreground">A consulta apresenta, no máximo, 50 registos por módulo. A contagem refere-se apenas aos itens carregados; podem existir outras pendências.</p>
+      )}
 
       {errors.length > 0 && <p className="text-xs text-muted-foreground">Uma ou mais fontes não puderam ser consultadas. Os resultados parciais não representam o total de pendências.</p>}
       {!loading && modules.length > 0 && errors.length === 0 && sortedItems.length === 0 && (
