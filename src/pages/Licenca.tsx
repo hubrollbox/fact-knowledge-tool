@@ -7,7 +7,7 @@ export default function Licenca() {
       <PublicHeader />
       <main className="flex-1 max-w-3xl mx-auto px-6 py-12 space-y-6">
         <h1 className="text-2xl font-bold text-foreground">Licença de Utilização</h1>
-        <p className="text-sm text-muted-foreground">Última atualização: 5 de dezembro de 2026</p>
+        <p className="text-sm text-muted-foreground">Última revisão: 5 de dezembro de 2026</p>
 
         <div className="prose prose-sm text-foreground space-y-4">
           <p>A presente Licença de Utilização regula o acesso e a utilização do software FKT — Fatual Knowledge Tool. Aplica-se à plataforma enquanto produto único, incluindo os módulos e funcionalidades que sejam disponibilizados ao utilizador.</p>
