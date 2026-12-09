@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const authState = vi.hoisted(() => ({
@@ -12,7 +13,11 @@ const clearPersistedAuthSession = vi.hoisted(() => vi.fn());
 const contarOperacoesPendentesDoUtilizador = vi.hoisted(() => vi.fn());
 const limparCacheOfflineDoUtilizador = vi.hoisted(() => vi.fn());
 const toast = vi.hoisted(() => vi.fn());
-const authListener = vi.hoisted(() => ({ current: null as null | ((event: any, session: any) => void) }));
+const clearServerQueryCache = vi.hoisted(() => vi.fn());
+const queryClientMock = vi.hoisted(() => ({ clear: clearServerQueryCache }));
+const authListener = vi.hoisted(() => ({ current: null as null | ((event: AuthChangeEvent, session: Session | null) => void) }));
+
+vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => queryClientMock }));
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: { auth: authState },
@@ -47,7 +52,7 @@ describe('AuthContext logout', () => {
     limparCacheOfflineDoUtilizador.mockResolvedValue(undefined);
     authState.getSession.mockResolvedValue({ data: { session }, error: null });
     authListener.current = null;
-    authState.onAuthStateChange.mockImplementation((callback: (event: string, session: any) => void) => {
+    authState.onAuthStateChange.mockImplementation((callback: (event: AuthChangeEvent, session: Session | null) => void) => {
       authListener.current = callback;
       return { data: { subscription: { unsubscribe: vi.fn() } } };
     });
@@ -63,6 +68,7 @@ describe('AuthContext logout', () => {
 
     await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('anonymous'));
     expect(authState.signOut).toHaveBeenCalledWith({ scope: 'local' });
+    expect(clearServerQueryCache).toHaveBeenCalledOnce();
     expect(limparCacheOfflineDoUtilizador).toHaveBeenCalledWith('admin-id');
     expect(clearPersistedAuthSession).not.toHaveBeenCalled();
   });
@@ -135,11 +141,14 @@ describe('AuthContext logout', () => {
     render(<AuthProvider><AuthProbe /></AuthProvider>);
     await screen.findByText('brandadministration@gmail.com');
 
-    authListener.current?.('SIGNED_IN', {
-      user: { id: 'second-user-id', email: 'second@example.test' },
-    } as never);
+    act(() => {
+      authListener.current?.('SIGNED_IN', {
+        user: { id: 'second-user-id', email: 'second@example.test' },
+      } as never);
+    });
 
     await waitFor(() => {
+      expect(clearServerQueryCache).toHaveBeenCalledOnce();
       expect(contarOperacoesPendentesDoUtilizador).toHaveBeenCalledWith('admin-id');
       expect(limparCacheOfflineDoUtilizador).toHaveBeenCalledWith('admin-id');
       expect(toast).toHaveBeenCalledWith(expect.objectContaining({
@@ -153,8 +162,11 @@ describe('AuthContext logout', () => {
     render(<AuthProvider><AuthProbe /></AuthProvider>);
     await screen.findByText('brandadministration@gmail.com');
 
-    authListener.current?.('TOKEN_REFRESHED', session);
+    act(() => {
+      authListener.current?.('TOKEN_REFRESHED', session);
+    });
 
+    expect(clearServerQueryCache).not.toHaveBeenCalled();
     expect(contarOperacoesPendentesDoUtilizador).not.toHaveBeenCalled();
     expect(limparCacheOfflineDoUtilizador).not.toHaveBeenCalled();
   });

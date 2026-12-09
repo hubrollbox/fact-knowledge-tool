@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
+import { useQueryClient } from '@tanstack/react-query';
 import { clearPersistedAuthSession, supabase } from '@/integrations/supabase/client';
 import { getEmailConfirmationRedirect } from '@/contexts/authRedirect';
 import { contarOperacoesPendentesDoUtilizador, limparCacheOfflineDoUtilizador } from '@/modules/obras/offline/offlineLifecycle';
@@ -22,6 +23,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const offlineCleanupPromises = useRef(new Map<string, Promise<void>>());
 
   const limparCacheDoUtilizador = useCallback((userId: string): Promise<void> => {
@@ -59,6 +61,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!isMounted) return;
       const nextUserId = nextSession?.user?.id ?? null;
       if (previousUserId && previousUserId !== nextUserId) {
+        // Server query results belong to the previous identity; never reuse them
+        // after an account switch. Works offline data lives in its separate store.
+        queryClient.clear();
         // An Auth event can arrive after another tab has already changed the
         // session. Preserve pending work; only discard read caches here.
         const previousId = previousUserId;
@@ -117,7 +122,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isMounted = false;
       subscription.unsubscribe();
     };
-  }, [limparCacheDoUtilizador]);
+  }, [limparCacheDoUtilizador, queryClient]);
 
   const signIn = async (email: string, password: string) => {
     if (user?.id) {
@@ -202,6 +207,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       }
 
+      queryClient.clear();
       setSession(null);
       setUser(null);
     }
