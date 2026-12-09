@@ -426,6 +426,7 @@ function MonitoringWorkspace() {
             const value = correction?.new_value?.observed_value ?? correction?.new_value?.observed_text ?? record.observed_value ?? record.observed_text ?? '';
             return [new Date(record.observed_at).toISOString(), control?.title ?? record.parameter_snapshot?.parameter_name ?? 'Controlo', control ? controlLocation(control) : '', String(value), record.unit_code ?? '', correction?.new_value?.result_status ?? record.result_status ?? '', correction?.new_value?.comment ?? record.comment ?? '', correction?.reason ?? '', record.recorded_by ?? ''];
           }))} disabled={records.length === 0}><Download className="mr-2 h-4 w-4" />Exportar CSV</Button></div></CardHeader><CardContent className="space-y-3">
+        <p className="text-xs text-muted-foreground">O relatório e o CSV incluem apenas os últimos 30 registos carregados, sujeitos às permissões de acesso.</p>
         {records.map(record => {
           const correction = latestCorrection(record.id);
           const effectiveStatus = correction?.new_value?.result_status ?? record.result_status;
