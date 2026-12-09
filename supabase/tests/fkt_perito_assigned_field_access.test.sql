@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(16);
+SELECT plan(21);
 
 SELECT ok(
   to_regprocedure('private.perito_user_can_read_inspection(uuid,uuid)') IS NOT NULL
@@ -130,6 +130,52 @@ SELECT ok(
   AND NOT has_table_privilege('authenticated','public.perito_observations','INSERT')
   AND NOT has_table_privilege('authenticated','public.perito_measurements','INSERT'),
   'Assignment grants no direct write privileges'
+);
+
+SELECT ok(
+  to_regprocedure('public.perito_field_create_observation(uuid,uuid,text,text,text,text,timestamptz)') IS NOT NULL
+  AND to_regprocedure('public.perito_field_create_measurement(uuid,uuid,text,numeric,text,text,text,timestamptz)') IS NOT NULL
+  AND to_regprocedure('public.perito_field_register_evidence(uuid,uuid,text,text,text,timestamptz,text)') IS NOT NULL,
+  'Assigned Field capture RPCs exist'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='storage' AND tablename='objects'
+      AND policyname='FKT Perito evidence upload' AND cmd='INSERT'
+      AND with_check ILIKE '%workspace_modules%'
+      AND with_check ILIKE '%perito_user_can_read_observation%'
+  ),
+  'Evidence upload is module-gated and limited to assigned observations'
+);
+
+SELECT lives_ok(
+ $test$SELECT public.perito_field_create_observation(
+  'b6900000-0000-4000-8000-000000000001',
+  'e6900000-0000-4000-8000-000000000001',
+  'Registo Campo', 'Observação criada pelo técnico atribuído.', 'fissure', 'moderate', now()
+ )$test$,
+ 'Assigned technician can create an observation'
+);
+
+SELECT lives_ok(
+ $test$SELECT public.perito_field_create_measurement(
+  'b6900000-0000-4000-8000-000000000001',
+  'f6900000-0000-4000-8000-000000000001',
+  'Largura', 1.8, 'mm', 'Medição directa', 'Fissurómetro', now()
+ )$test$,
+ 'Assigned technician can create a measurement on an assigned observation'
+);
+
+SELECT throws_ok(
+ $test$SELECT public.perito_field_create_observation(
+  'b6900000-0000-4000-8000-000000000001',
+  'e6900000-0000-4000-8000-000000000002',
+  'Acesso indevido', 'Tentativa de registo numa vistoria não atribuída.'
+ )$test$,
+ '42501', NULL,
+ 'Assigned technician cannot create observations on an unassigned inspection'
 );
 
 SELECT set_config('request.jwt.claim.sub','a6900000-0000-4000-8000-000000000001',true);
