@@ -17,7 +17,7 @@ import { Loader2, Plus, Building2, Users, Link2, XCircle, Search, ClipboardCheck
 
 function InspectPortfolio() {
   const { workspace, moduloSlug, isLoading: workspaceLoading } = useModuloActivo();
-  const { canWrite, isOwner, isLoading: roleLoading } = useWorkspaceRole();
+  const { canWrite, hasOwnerAccess, isLoading: roleLoading } = useWorkspaceRole();
   const queryClient = useQueryClient();
   const [organisationType, setOrganisationType] = useState<'consultant' | 'operator' | 'hybrid'>('consultant');
   const [organisationName, setOrganisationName] = useState('');
@@ -159,8 +159,8 @@ function InspectPortfolio() {
     return <p className="p-8 text-destructive">Não foi possível carregar a carteira Inspect. Verifica as permissões e a migração da base de dados e tenta novamente.</p>;
   }
 
-  if (!organisation && !isOwner) return (
-    <div className="mx-auto max-w-xl p-6"><Card><CardHeader><CardTitle>Organização Inspect por configurar</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Apenas o proprietário do workspace pode criar a organização Inspect. Solicita ao proprietário que conclua esta configuração.</p></CardContent></Card>
+  if (!organisation && !hasOwnerAccess) return (
+    <div className="mx-auto max-w-xl p-6"><Card><CardHeader><CardTitle>Organização Inspect por configurar</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">O titular do workspace ou o Administrador Global pode criar a organização Inspect. Solicita a um deles que conclua esta configuração.</p></CardContent></Card>
     </div>
   );
 
