@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions,public;
 
 BEGIN;
-SELECT plan(30);
+SELECT plan(34);
 
 SELECT has_table('public','inspect_nonconformities','Tabela central de não conformidades existe');
 SELECT has_table('public','inspect_nonconformity_events','Histórico de não conformidades existe');
@@ -133,6 +133,61 @@ SELECT ok(EXISTS(SELECT 1 FROM pg_policies WHERE schemaname='public'
  AND tablename='inspect_nonconformity_events' AND policyname='inspect_nonconformity_events_select_management'
  AND cmd='SELECT'),
  'leitura do histórico limitada a manager/responsável HACCP');
+
+-- Behavioural boundary: only establishment management roles can create/read NCs.
+INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
+VALUES
+ ('a1651000-0000-4000-8000-000000000001','authenticated','authenticated','inspect-nc-owner@example.test','{}'::jsonb,now(),now()),
+ ('a1651000-0000-4000-8000-000000000002','authenticated','authenticated','inspect-nc-manager@example.test','{}'::jsonb,now(),now()),
+ ('a1651000-0000-4000-8000-000000000003','authenticated','authenticated','inspect-nc-staff@example.test','{}'::jsonb,now(),now());
+
+INSERT INTO public.workspaces (id,user_id,modulo,name)
+VALUES ('b1651000-0000-4000-8000-000000000001','a1651000-0000-4000-8000-000000000001','inspect','Inspect NC role boundary');
+
+INSERT INTO public.workspace_members (workspace_id,user_id,role)
+VALUES
+ ('b1651000-0000-4000-8000-000000000001','a1651000-0000-4000-8000-000000000002','editor'),
+ ('b1651000-0000-4000-8000-000000000001','a1651000-0000-4000-8000-000000000003','editor');
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1651000-0000-4000-8000-000000000001',true);
+INSERT INTO public.inspect_organisations (id,workspace_id,organisation_type,display_name)
+VALUES ('c1651000-0000-4000-8000-000000000001','b1651000-0000-4000-8000-000000000001','operator','Organização NC role boundary');
+INSERT INTO public.inspect_establishments (id,inspect_organisation_id,display_name)
+VALUES ('d1651000-0000-4000-8000-000000000001','c1651000-0000-4000-8000-000000000001','Estabelecimento NC role boundary');
+INSERT INTO public.inspect_establishment_memberships (inspect_organisation_id,establishment_id,user_id,role)
+VALUES
+ ('c1651000-0000-4000-8000-000000000001','d1651000-0000-4000-8000-000000000001','a1651000-0000-4000-8000-000000000002','manager'),
+ ('c1651000-0000-4000-8000-000000000001','d1651000-0000-4000-8000-000000000001','a1651000-0000-4000-8000-000000000003','staff');
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1651000-0000-4000-8000-000000000003',true);
+SELECT throws_ok(
+ $q$ INSERT INTO public.inspect_nonconformities
+   (inspect_organisation_id,establishment_id,reference_code,title,description,severity_code)
+   VALUES ('c1651000-0000-4000-8000-000000000001','d1651000-0000-4000-8000-000000000001',
+           'NC-STAFF-DENIED','Não conformidade por staff','Tentativa não autorizada','minor') $q$,
+ '42501', NULL, 'Staff não pode criar não conformidades');
+SELECT is(
+ (SELECT count(*)::bigint FROM public.inspect_nonconformities
+  WHERE inspect_organisation_id='c1651000-0000-4000-8000-000000000001'),
+ 0::bigint, 'Staff não consegue consultar NC do estabelecimento');
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1651000-0000-4000-8000-000000000002',true);
+SELECT lives_ok(
+ $q$ INSERT INTO public.inspect_nonconformities
+   (inspect_organisation_id,establishment_id,reference_code,title,description,severity_code)
+   VALUES ('c1651000-0000-4000-8000-000000000001','d1651000-0000-4000-8000-000000000001',
+           'NC-MANAGER-ALLOWED','Não conformidade por manager','Criação autorizada','minor') $q$,
+ 'Manager pode criar não conformidade no estabelecimento');
+SELECT is(
+ (SELECT count(*)::bigint FROM public.inspect_nonconformities
+  WHERE inspect_organisation_id='c1651000-0000-4000-8000-000000000001'),
+ 1::bigint, 'Manager consegue consultar a não conformidade criada');
+RESET ROLE;
 
 SELECT * FROM finish();
 ROLLBACK;
