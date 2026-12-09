@@ -53,6 +53,7 @@ export function useOfflineQueue<TOperation extends OfflineScopedOperation>({
   const [storageError, setStorageError] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [queueLoaded, setQueueLoaded] = useState(false);
+  const [loadedScope, setLoadedScope] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [queueBusy, setQueueBusy] = useState(false);
   const running = useRef(false);
@@ -60,23 +61,37 @@ export function useOfflineQueue<TOperation extends OfflineScopedOperation>({
   const activeUserId = useRef(userId);
   activeWorkspaceId.current = workspaceId;
   activeUserId.current = userId;
+  const currentScope = userId && workspaceId ? JSON.stringify([userId, workspaceId]) : null;
 
   const refresh = useCallback(async () => {
     if (!userId || !workspaceId) {
       setOperations([]);
+      setLoadedScope(null);
       setQueueLoaded(false);
       setStorageError(null);
       return;
     }
+    const requestedUserId = userId;
+    const requestedWorkspaceId = workspaceId;
+    const requestedScope = JSON.stringify([requestedUserId, requestedWorkspaceId]);
+    const isRequestedScopeCurrent = () =>
+      activeUserId.current === requestedUserId &&
+      activeWorkspaceId.current === requestedWorkspaceId;
+
     setQueueLoaded(false);
     try {
-      setOperations(await store.list(userId, workspaceId));
+      const nextOperations = await store.list(requestedUserId, requestedWorkspaceId);
+      if (!isRequestedScopeCurrent()) return;
+      setOperations(nextOperations);
+      setLoadedScope(requestedScope);
       setStorageError(null);
     } catch (error) {
+      if (!isRequestedScopeCurrent()) return;
       setOperations([]);
+      setLoadedScope(requestedScope);
       setStorageError(error instanceof Error ? error.message : 'Não foi possível consultar a fila offline.');
     } finally {
-      setQueueLoaded(true);
+      if (isRequestedScopeCurrent()) setQueueLoaded(true);
     }
   }, [userId, workspaceId, store]);
 
@@ -175,13 +190,16 @@ export function useOfflineQueue<TOperation extends OfflineScopedOperation>({
     };
   }, [sync, refresh]);
 
+  const scopeIsLoaded = currentScope !== null && loadedScope === currentScope;
+  const visibleOperations = scopeIsLoaded ? operations : [];
+
   return {
-    operations,
-    pendingCount: operations.length,
+    operations: visibleOperations,
+    pendingCount: visibleOperations.length,
     syncing,
     queueBusy,
-    queueLoaded,
-    storageError,
+    queueLoaded: scopeIsLoaded && queueLoaded,
+    storageError: scopeIsLoaded ? storageError : null,
     syncError,
     refresh,
     sync,
