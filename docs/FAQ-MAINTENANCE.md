@@ -407,3 +407,23 @@ A contagem de 52 registos publicados sem `reviewed_at` é apenas um indicador in
 ### Precisão sobre o estado de publicação — 09-12-2026
 
 Os valores `is_published = true` consultados na BD indicam apenas que os registos estão marcados para publicação na configuração da aplicação. Não demonstram que a V1 tenha sido apresentada, lançada ou utilizada por clientes. O FKT continua em construção e a preparação editorial/funcional da V1 ainda está em curso. A contagem anterior deve ser lida como inventário interno da BD, não como métricas de utilização ou prova de exposição pública.
+
+
+## Correcção Core — papéis e acesso V1 (09/12/2026)
+
+A consulta read-only a `public.fkt_support_faq` identificou respostas Core que ainda confundiam piloto com disponibilidade comercial e usavam nomenclatura de papéis desactualizada.
+
+Foi preparada a migração `20261209190000_reconcile_core_faq_v1_roles_and_access.sql` e o teste pgTAP `supabase/tests/fkt_core_faq_roles_access.test.sql`.
+
+A correcção cobre oito respostas:
+- configuração inicial e acesso a módulos;
+- abertura/activação e mudança de módulo;
+- motivos para não conseguir activar um módulo;
+- organização da plataforma;
+- escolha entre vários workspaces;
+- permissões de operações;
+- gestão editorial das FAQ.
+
+A redacção distingue FKT Core gratuito, acesso a módulos sujeito ao estado e gate de piloto, e ausência de checkout/pagamentos/activação comercial automática na V1. Usa a matriz aprovada: Administrador Global, Owner, Editor e Viewer; não apresenta um papel de administrador de workspace.
+
+**Limites:** a migração altera apenas respostas; preserva `is_published` e `reviewed_at`. Não foi aplicada à Supabase oficial. A validação CI/pgTAP ainda não está confirmada; o check Vercel do commit do teste falhou por `build-rate-limit`. A revisão funcional em browser permanece pendente.
