@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Download, Smartphone } from 'lucide-react';
+import { Download, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 
@@ -117,9 +117,6 @@ export default function CampoEntry() {
             ? 'A experiência Campo deste módulo ainda não está ligada a este ponto de entrada. O acesso continua sujeito às permissões e atribuições definidas no módulo.'
             : 'O FKT Core está disponível. Para executar trabalho no terreno, é necessário que um módulo esteja activo e que existam recursos atribuídos à sua conta.'}
         </p>
-        <Button variant="outline" className="w-full" onClick={() => navigate('/dashboard')}>
-          Continuar para o FKT Core <ArrowRight className="ml-2 h-4 w-4" />
-        </Button>
       </section>
     </main>
   );
