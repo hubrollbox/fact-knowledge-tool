@@ -14,7 +14,7 @@ import { getCampoModuleRoute, isCampoRoute, isInspectFieldTaskRoute } from '@/co
 export function ProtectedRoute({ children, module, allowNoWorkspace = false, requireWorkspaceOwner = false }: { children: React.ReactNode; module?: ModuloSlug; allowNoWorkspace?: boolean; requireWorkspaceOwner?: boolean }) {
   const location = useLocation();
   const { user, loading: authLoading } = useAuth();
-  const { workspace, moduloSlug, workMode, isLoading: workspaceLoading } = useModuloActivo();
+  const { workspace, moduloSlug, activeModules, workMode, isLoading: workspaceLoading } = useModuloActivo();
   const { isOwner: isWorkspaceOwner, isLoading: roleLoading } = useWorkspaceRole();
   const { isGlobalAdmin, isLoading: adminLoading } = useFktGlobalAdmin();
   const isTermsAcceptancePage = location.pathname === '/aceitar-termos';
@@ -60,7 +60,7 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
     return <Navigate to="/dashboard" replace />;
   }
 
-  if (module && moduloSlug !== module) {
+  if (module && !activeModules.includes(module)) {
     const activeModule = modulos.find((item) => item.slug === moduloSlug);
     return <Navigate to={activeModule?.rotaPrincipal ?? '/dashboard'} replace />;
   }
