@@ -199,13 +199,7 @@ export async function guardarSnapshotOffline(input: Omit<WorksOfflineSnapshot, '
   };
   const db = await openDatabase();
   try {
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(SNAPSHOTS, 'readwrite');
-      tx.objectStore(SNAPSHOTS).put(snapshot);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error ?? new Error('Não foi possível guardar a cache offline.'));
-      tx.onabort = () => reject(tx.error ?? new Error('Cache offline cancelada.'));
-    });
+    await runIndexedDbStoreRequest(db, SNAPSHOTS, 'readwrite', (store) => store.put(snapshot));
   } finally { db.close(); }
 }
 
@@ -217,15 +211,13 @@ export async function obterSnapshotOffline<T>(
 ): Promise<T | null> {
   const db = await openDatabase();
   try {
-    return await new Promise<T | null>((resolve, reject) => {
-      const tx = db.transaction(SNAPSHOTS, 'readonly');
-      const request = tx.objectStore(SNAPSHOTS).get(snapshotId(userId, workspaceId, obraId, entity));
-      request.onsuccess = () => {
-        const snapshot = request.result as WorksOfflineSnapshot | undefined;
-        resolve(snapshot && isWorksOfflineSnapshotFresh(snapshot) ? (snapshot.data as T) : null);
-      };
-      request.onerror = () => reject(request.error ?? new Error('Não foi possível ler a cache offline.'));
-    });
+    const snapshot = await runIndexedDbStoreRequest<WorksOfflineSnapshot | undefined>(
+      db,
+      SNAPSHOTS,
+      'readonly',
+      (store) => store.get(snapshotId(userId, workspaceId, obraId, entity)),
+    );
+    return snapshot && isWorksOfflineSnapshotFresh(snapshot) ? (snapshot.data as T) : null;
   } finally { db.close(); }
 }
 
@@ -235,14 +227,13 @@ export async function listarSnapshotsOffline(
 ): Promise<WorksOfflineSnapshot[]> {
   const db = await openDatabase();
   try {
-    return await new Promise<WorksOfflineSnapshot[]>((resolve, reject) => {
-      const tx = db.transaction(SNAPSHOTS, 'readonly');
-      const request = tx.objectStore(SNAPSHOTS).index('scope').getAll(IDBKeyRange.only([userId, workspaceId]));
-      request.onsuccess = () => resolve(
-        ((request.result ?? []) as WorksOfflineSnapshot[]).filter(isWorksOfflineSnapshotFresh),
-      );
-      request.onerror = () => reject(request.error ?? new Error('Não foi possível consultar a cache offline.'));
-    });
+    const snapshots = await runIndexedDbStoreRequest<WorksOfflineSnapshot[]>(
+      db,
+      SNAPSHOTS,
+      'readonly',
+      (store) => store.index('scope').getAll(IDBKeyRange.only([userId, workspaceId])),
+    );
+    return (snapshots ?? []).filter(isWorksOfflineSnapshotFresh);
   } finally { db.close(); }
 }
 
