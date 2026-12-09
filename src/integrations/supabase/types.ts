@@ -283,6 +283,8 @@ export type Database = {
           created_at?: string
           data_saida?: string | null
           estado?: string
+          identificador_provisorio?: string | null
+          observacoes?: string | null
           id?: string
           ninhada_id?: string
           preco_venda?: number | null
