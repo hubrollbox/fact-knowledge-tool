@@ -109,15 +109,15 @@ BEGIN
     RAISE EXCEPTION 'Um campo da visita excede 4000 caracteres' USING ERRCODE = '22023';
   END IF;
   IF p_payload ? 'data_visita' AND NULLIF(p_payload->>'data_visita','') IS NOT NULL
-     AND (p_payload->>'data_visita') !~ '^\\d{4}-\\d{2}-\\d{2}$' THEN
+     AND (p_payload->>'data_visita') !~ '^\d{4}-\d{2}-\d{2}$' THEN
     RAISE EXCEPTION 'Data de visita inválida' USING ERRCODE = '22023';
   END IF;
   IF p_payload ? 'hora_inicio' AND NULLIF(p_payload->>'hora_inicio','') IS NOT NULL
-     AND (p_payload->>'hora_inicio') !~ '^([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?$' THEN
+     AND (p_payload->>'hora_inicio') !~ '^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$' THEN
     RAISE EXCEPTION 'Hora de início inválida' USING ERRCODE = '22023';
   END IF;
   IF p_payload ? 'hora_fim' AND NULLIF(p_payload->>'hora_fim','') IS NOT NULL
-     AND (p_payload->>'hora_fim') !~ '^([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?$' THEN
+     AND (p_payload->>'hora_fim') !~ '^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$' THEN
     RAISE EXCEPTION 'Hora de fim inválida' USING ERRCODE = '22023';
   END IF;
 
