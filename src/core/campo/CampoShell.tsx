@@ -22,6 +22,7 @@ export function CampoShell({ moduleName, workspaceName, onSignOut, children }: C
             {workspaceName ? <p className="truncate text-xs text-muted-foreground">{workspaceName}</p> : null}
           </div>
           <div className="flex shrink-0 items-center gap-2">
+            <Link to="/campo/hoje" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Hoje</Link>
             <Link to="/ajuda-suporte" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
               Ajuda
             </Link>
