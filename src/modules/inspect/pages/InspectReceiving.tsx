@@ -356,6 +356,7 @@ function InspectReceivingWorkspace() {
                     <div><p className="font-medium">{item.inspect_food_products?.name || 'Produto'}</p><p className="text-xs text-muted-foreground">{item.quantity ?? 'Quantidade não indicada'} {item.unit_code || ''}{item.temperature_value !== null ? ' · ' + item.temperature_value + ' ' + item.temperature_unit : ''}</p>{item.rejection_reason && <p className="text-xs text-destructive">Motivo: {item.rejection_reason}</p>}</div>
                     <Badge variant={item.condition_status === 'rejected' ? 'destructive' : 'secondary'}>{item.condition_status === 'accepted' ? 'Aceite' : item.condition_status === 'rejected' ? 'Rejeitado' : 'Pendente'}</Badge>
                   </div>
+                  {item.condition_status === 'rejected' && <Link className="inline-flex text-sm font-medium text-destructive underline underline-offset-4" to={`/inspect/nao-conformidades?establishmentId=${encodeURIComponent(establishmentId)}&sourceKind=receipt_item&sourceRecordId=${encodeURIComponent(item.id)}`}>Registar não conformidade deste artigo</Link>}
                   {linked.map(link => <div key={link.id} className="rounded-md bg-muted/40 px-3 py-2 text-xs">
                     <p className="font-medium">Lote interno: {link.inspect_lots?.internal_lot_code}</p>
                     <p className="text-muted-foreground">Lote fornecedor: {link.inspect_lots?.supplier_lot_code || 'Não indicado'} · Quantidade: {link.quantity} {link.unit_code}{link.inspect_lots?.expiry_date ? ' · Validade: ' + link.inspect_lots.expiry_date : ''}</p>
