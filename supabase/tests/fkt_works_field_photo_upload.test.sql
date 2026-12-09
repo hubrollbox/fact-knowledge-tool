@@ -14,10 +14,6 @@ INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activat
 VALUES ('b9300000-0000-4000-8000-000000000001','obras',true,'a9300000-0000-4000-8000-000000000001');
 INSERT INTO public.obras (id,workspace_id,nome)
 VALUES ('c9300000-0000-4000-8000-000000000001','b9300000-0000-4000-8000-000000000001','Obra Campo foto');
-INSERT INTO public.obras_acoes (id,workspace_id,obra_id,descricao,responsavel_user_id)
-VALUES ('d9300000-0000-4000-8000-000000000001','b9300000-0000-4000-8000-000000000001',
-        'c9300000-0000-4000-8000-000000000001','Fotografar execução',
-        'a9300000-0000-4000-8000-000000000002');
 INSERT INTO storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
 VALUES ('obras-fotos','obras-fotos',false,20971520,ARRAY['image/jpeg','image/png','image/webp']::text[])
 ON CONFLICT (id) DO UPDATE SET public=false,file_size_limit=20971520,
@@ -28,11 +24,16 @@ SELECT plan(7);
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a9300000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
-  $$SELECT public.obras_campo_conceder_acesso(
+  $SELECT public.obras_campo_conceder_acesso(
     'b9300000-0000-4000-8000-000000000001','a9300000-0000-4000-8000-000000000002'
-  )$$,
+  )$,
   'Owner autoriza identidade Campo sem membership geral'
 );
+
+INSERT INTO public.obras_acoes (id,workspace_id,obra_id,descricao,responsavel_user_id)
+VALUES ('d9300000-0000-4000-8000-000000000001','b9300000-0000-4000-8000-000000000001',
+        'c9300000-0000-4000-8000-000000000001','Fotografar execução',
+        'a9300000-0000-4000-8000-000000000002');
 
 SELECT set_config('request.jwt.claim.sub','a9300000-0000-4000-8000-000000000002',true);
 SELECT lives_ok(
