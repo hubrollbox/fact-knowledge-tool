@@ -69,7 +69,8 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
   // until their own authorised field workflows are implemented.
   if (!isGlobalAdmin && workspace && workMode === 'field'
     && !location.pathname.startsWith('/campo')
-    && !location.pathname.startsWith('/obras/campo')) {
+    && !location.pathname.startsWith('/obras/campo')
+    && !location.pathname.startsWith('/inspect/campo')) {
     return <Navigate to={moduloSlug === 'obras' ? '/obras/campo' : '/campo'} replace />;
   }
 
