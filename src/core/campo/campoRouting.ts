@@ -7,7 +7,7 @@ const CAMPO_MODULE_ROUTES: Record<CampoModuleSlug, string> = {
 };
 
 export function getCampoModuleRoute(moduleSlug: string | null): string | null {
-  if (!moduleSlug || !(moduleSlug in CAMPO_MODULE_ROUTES)) return null;
+  if (!moduleSlug || !Object.prototype.hasOwnProperty.call(CAMPO_MODULE_ROUTES, moduleSlug)) return null;
   return CAMPO_MODULE_ROUTES[moduleSlug as CampoModuleSlug];
 }
 
