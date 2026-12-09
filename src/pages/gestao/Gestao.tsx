@@ -176,7 +176,7 @@ export default function Gestao() {
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="workspace-name">Nome da organização</Label>
-              <Input id="workspace-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={120} disabled={!isOwner || roleLoading} />
+              <Input id="workspace-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={120} disabled={!canManageWorkspace || roleLoading || adminLoading} />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted-foreground">Permissão actual: {isGlobalAdmin ? 'Administrador global' : role === 'owner' ? 'Subscritor do módulo' : isLegacyAdmin ? 'Papel legado — acesso em reconciliação' : role === 'editor' ? 'Utilizador com edição' : role === 'viewer' ? 'Utilizador de consulta' : 'Sem acesso atribuído'}</p>
