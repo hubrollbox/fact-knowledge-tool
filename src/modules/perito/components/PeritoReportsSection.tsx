@@ -8,11 +8,130 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
+import { Printer } from 'lucide-react';
 
 type Report = { id: string; title: string; status: string; created_at: string };
 type Version = { id: string; report_id: string; version_number: number; status: string; issued_at: string | null; created_at: string; content_snapshot: Record<string, unknown> };
 
 const reportStatus: Record<string, string> = { draft: 'Rascunho', in_review: 'Em revisão', issued: 'Emitido', superseded: 'Substituído' };
+
+
+type SnapshotRow = Record<string, unknown>;
+
+function snapshotRow(value: unknown): SnapshotRow {
+  return value && typeof value === 'object' && !Array.isArray(value) ? value as SnapshotRow : {};
+}
+
+function snapshotRows(value: unknown): SnapshotRow[] {
+  return Array.isArray(value) ? value.map(snapshotRow) : [];
+}
+
+function snapshotText(value: unknown): string {
+  return typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+}
+
+function escapeReportHtml(value: unknown): string {
+  return snapshotText(value).replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[character] ?? character);
+}
+
+function reportDate(value: unknown): string {
+  const raw = snapshotText(value);
+  if (!raw) return '—';
+  const date = new Date(raw);
+  return Number.isNaN(date.getTime()) ? escapeReportHtml(raw) : escapeReportHtml(date.toLocaleString('pt-PT'));
+}
+
+function printSnapshot(version: Version) {
+  const reportWindow = window.open('', '_blank');
+  if (!reportWindow) {
+    toast.error('O relatório foi bloqueado pelo browser. Permita janelas para imprimir.');
+    return;
+  }
+
+  const snapshot = snapshotRow(version.content_snapshot);
+  const report = snapshotRow(snapshot.report);
+  const properties = snapshotRows(snapshot.properties);
+  const inspections = snapshotRows(snapshot.inspections);
+  const analysisLabels: Record<string, string> = {
+    hypothesis: 'Hipótese', analysis: 'Análise', conclusion: 'Conclusão', recommendation: 'Recomendação',
+  };
+  const propertyHtml = properties.map((property) =>
+    '<article class="block"><h3>Imóvel</h3><p><strong>' + escapeReportHtml(property.address) + '</strong></p>' +
+    '<p>' + [property.postal_code, property.locality, property.property_type].map(escapeReportHtml).filter(Boolean).join(' · ') + '</p>' +
+    '<p>' + escapeReportHtml(property.description) + '</p></article>'
+  ).join('');
+
+  const inspectionHtml = inspections.map((entry, index) => {
+    const inspection = snapshotRow(entry.inspection);
+    const areas = snapshotRows(entry.areas);
+    const observations = snapshotRows(entry.observations);
+    const observationsHtml = observations.map((observationEntry) => {
+      const observation = snapshotRow(observationEntry.observation);
+      const area = areas.find((item) => snapshotText(item.id) === snapshotText(observation.area_id));
+      const evidence = snapshotRows(observationEntry.evidence);
+      const measurements = snapshotRows(observationEntry.measurements);
+      const analysis = snapshotRows(observationEntry.analysis);
+      const evidenceHtml = evidence.map((item) =>
+        '<li>' + escapeReportHtml(item.caption || 'Evidência sem legenda') + ' · ' +
+        escapeReportHtml(item.media_type) + ' · ' + reportDate(item.captured_at) + '</li>'
+      ).join('');
+      const measurementsHtml = measurements.map((item) =>
+        '<li>' + escapeReportHtml(item.metric) + ': <strong>' + escapeReportHtml(item.measured_value) +
+        ' ' + escapeReportHtml(item.unit) + '</strong> · ' + escapeReportHtml(item.method) +
+        ' · ' + reportDate(item.measured_at) + '</li>'
+      ).join('');
+      const analysisHtml = analysis.map((item) =>
+        '<article class="analysis"><strong>' + escapeReportHtml(analysisLabels[snapshotText(item.entry_type)] || item.entry_type) +
+        '</strong><p>' + escapeReportHtml(item.content) + '</p><p class="muted">' +
+        escapeReportHtml(item.rationale) + '</p><p class="muted">' + escapeReportHtml(item.limitations) + '</p></article>'
+      ).join('');
+      return '<article class="observation"><h4>' + escapeReportHtml(observation.title) + '</h4>' +
+        '<p class="muted">' + escapeReportHtml(area?.name || 'Zona não identificada') + ' · ' +
+        escapeReportHtml(observation.anomaly_type) + ' · Gravidade: ' + escapeReportHtml(observation.severity) +
+        ' · ' + reportDate(observation.observed_at) + '</p><p>' + escapeReportHtml(observation.description) + '</p>' +
+        (evidenceHtml ? '<h5>Evidências registadas</h5><ul>' + evidenceHtml + '</ul>' : '') +
+        (measurementsHtml ? '<h5>Medições</h5><ul>' + measurementsHtml + '</ul>' : '') +
+        (analysisHtml ? '<h5>Análise técnica</h5>' + analysisHtml : '') + '</article>';
+    }).join('');
+    const areaHtml = areas.map((area) =>
+      '<li>' + escapeReportHtml(area.name) + ' · ' + escapeReportHtml(area.area_type) +
+      (snapshotText(area.description) ? ' — ' + escapeReportHtml(area.description) : '') + '</li>'
+    ).join('');
+    return '<section><h2>Vistoria ' + (index + 1) + '</h2><p class="muted">Realizada em ' +
+      reportDate(inspection.performed_at) + ' · Estado: ' + escapeReportHtml(inspection.status) +
+      '</p><p>' + escapeReportHtml(inspection.methodology) + '</p>' +
+      (snapshotText(inspection.limitations) ? '<p><strong>Limitações:</strong> ' + escapeReportHtml(inspection.limitations) + '</p>' : '') +
+      (areaHtml ? '<h3>Zonas e elementos</h3><ul>' + areaHtml + '</ul>' : '') +
+      (observationsHtml || '<p class="muted">Sem observações registadas.</p>') + '</section>';
+  }).join('');
+
+  const issued = version.status === 'issued';
+  const title = snapshotText(report.title) || 'Relatório técnico';
+  reportWindow.document.open();
+  reportWindow.document.write(
+    '<!doctype html><html lang="pt"><head><meta charset="utf-8"><title>' + escapeReportHtml(title) +
+    ' — versão ' + version.version_number + '</title><style>' +
+    'body{font:12px Arial,sans-serif;color:#202a33;line-height:1.5;margin:28px}h1{font-size:22px}h2{font-size:17px;border-bottom:1px solid #aab4bd;padding-bottom:5px;margin-top:28px}h3{font-size:14px}h4{font-size:13px;margin-bottom:4px}h5{font-size:11px;margin-bottom:3px}.muted{color:#596875}.block,.observation,.analysis{border:1px solid #d5dce2;padding:10px;margin:10px 0;break-inside:avoid}.analysis{margin-left:14px}.notice{padding:10px;background:#f1f4f6;margin:14px 0}.toolbar{margin-bottom:20px}@media print{body{margin:15mm}.toolbar{display:none}}' +
+    '</style></head><body><div class="toolbar"><button onclick="window.print()">Imprimir / Guardar PDF</button></div>' +
+    '<header><p>FKT PERITO · RELATÓRIO TÉCNICO</p><h1>' + escapeReportHtml(title) + '</h1>' +
+    '<p><strong>Processo:</strong> ' + escapeReportHtml(report.case_title) + ' · ' +
+    escapeReportHtml(report.reference) + '</p><p><strong>Versão:</strong> ' + version.version_number +
+    ' · ' + (issued ? 'Emitida — snapshot imutável' : 'Rascunho — não emitido') +
+    '</p><p><strong>Gerado no snapshot:</strong> ' + reportDate(snapshot.generated_at) + '</p></header>' +
+    (issued ? '' : '<p class="notice"><strong>RASCUNHO:</strong> Este conteúdo ainda não foi emitido como versão final.</p>') +
+    '<section><h2>Âmbito do trabalho</h2><p>' + escapeReportHtml(report.scope) + '</p></section>' +
+    '<section><h2>Imóveis</h2>' + (propertyHtml || '<p class="muted">Sem imóveis no snapshot.</p>') + '</section>' +
+    '<section><h2>Vistorias e observações</h2>' + (inspectionHtml || '<p class="muted">Sem vistorias no snapshot.</p>') + '</section>' +
+    '<footer class="muted"><p>Documento preparado a partir do snapshot da versão ' + version.version_number +
+    '. As evidências são identificadas pelos metadados registados; os ficheiros originais não são incorporados neste documento. ' +
+    'A impressão cria uma cópia de consulta e não altera o snapshot guardado no FKT.</p></footer></body></html>'
+  );
+  reportWindow.document.close();
+  reportWindow.focus();
+  reportWindow.print();
+}
 
 export function PeritoReportsSection({ caseId }: { caseId: string }) {
   const { workspace } = useModuloActivo();
@@ -85,13 +204,13 @@ export function PeritoReportsSection({ caseId }: { caseId: string }) {
         const versions = (versionsQuery.data ?? []).filter((v) => v.report_id === report.id);
         const latest = versions[0];
         return <Card key={report.id}><CardHeader className="pb-2"><div className="flex flex-wrap items-center justify-between gap-2"><CardTitle className="text-base">{report.title}</CardTitle><Badge variant="outline">{reportStatus[report.status] ?? report.status}</Badge></div></CardHeader><CardContent className="space-y-3">
-          {versionsQuery.isLoading ? <p className="text-sm text-muted-foreground">A carregar versões…</p> : versions.map((version) => <div key={version.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3"><div><p className="text-sm font-medium">Versão {version.version_number}</p><p className="text-xs text-muted-foreground">{version.status === 'issued' ? `Emitida em ${new Date(version.issued_at!).toLocaleString('pt-PT')}` : `Rascunho criado em ${new Date(version.created_at).toLocaleString('pt-PT')}`}</p></div><Badge variant={version.status === 'issued' ? 'default' : 'secondary'}>{version.status === 'issued' ? 'Imutável' : 'Rascunho'}</Badge></div>)}
+          {versionsQuery.isLoading ? <p className="text-sm text-muted-foreground">A carregar versões…</p> : versions.map((version) => <div key={version.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3"><div><p className="text-sm font-medium">Versão {version.version_number}</p><p className="text-xs text-muted-foreground">{version.status === 'issued' ? `Emitida em ${new Date(version.issued_at!).toLocaleString('pt-PT')}` : `Rascunho criado em ${new Date(version.created_at).toLocaleString('pt-PT')}`}</p></div><div className="flex flex-wrap items-center gap-2"><Badge variant={version.status === 'issued' ? 'default' : 'secondary'}>{version.status === 'issued' ? 'Imutável' : 'Rascunho'}</Badge><Button type="button" size="sm" variant="outline" onClick={() => printSnapshot(version)}><Printer className="mr-2 h-4 w-4" />Imprimir / Guardar PDF</Button></div></div>)}
           {canWrite && <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" disabled={action.isPending || report.status === 'in_review'} onClick={() => action.mutate({ name: 'perito_create_report_draft_version', reportId: report.id })}>Gerar nova versão</Button>
             {latest?.status === 'draft' && report.status !== 'in_review' && <Button size="sm" variant="outline" disabled={action.isPending} onClick={() => action.mutate({ name: 'perito_submit_report_for_review', reportId: report.id, versionId: latest.id })}>Submeter a revisão</Button>}
             {latest?.status === 'draft' && report.status === 'in_review' && <Button size="sm" disabled={action.isPending} onClick={() => action.mutate({ name: 'perito_issue_report_version', reportId: report.id, versionId: latest.id })}>Emitir versão</Button>}
           </div>}
-          <p className="text-xs text-muted-foreground">O snapshot é gerado a partir dos registos existentes. Ainda não corresponde a um PDF nem a uma assinatura electrónica.</p>
+          <p className="text-xs text-muted-foreground">Cada versão conserva um snapshot próprio. A impressão cria uma cópia de consulta; não altera a versão emitida nem incorpora os ficheiros originais de evidência.</p>
         </CardContent></Card>;
       })}
     </section>
