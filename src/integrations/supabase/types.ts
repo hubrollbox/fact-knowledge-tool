@@ -11857,6 +11857,13 @@ export type Database = {
         }
         Returns: Json
       }
+      fkt_global_admin_entity_detail: {
+        Args: {
+          _user_id?: string | null
+          _workspace_id?: string | null
+        }
+        Returns: Json
+      }
       fkt_global_admin_overview: {
         Args: Record<PropertyKey, never>
         Returns: Json

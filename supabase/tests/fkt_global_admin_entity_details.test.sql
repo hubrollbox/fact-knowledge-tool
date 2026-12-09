@@ -1,0 +1,81 @@
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
+SET search_path TO extensions, public;
+BEGIN;
+
+INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at) VALUES
+ ('a4900000-0000-4000-8000-000000000021','authenticated','authenticated','entity-admin@example.test','{}'::jsonb,now(),now()),
+ ('a4900000-0000-4000-8000-000000000022','authenticated','authenticated','entity-owner@example.test','{}'::jsonb,now(),now()),
+ ('a4900000-0000-4000-8000-000000000023','authenticated','authenticated','entity-editor@example.test','{}'::jsonb,now(),now()),
+ ('a4900000-0000-4000-8000-000000000024','authenticated','authenticated','entity-outsider@example.test','{}'::jsonb,now(),now());
+
+UPDATE auth.users SET email_confirmed_at = now() WHERE id = 'a4900000-0000-4000-8000-000000000021';
+
+INSERT INTO public.fkt_global_admins (user_id,created_by,note)
+VALUES ('a4900000-0000-4000-8000-000000000021','a4900000-0000-4000-8000-000000000021','pgTAP entity detail test');
+
+INSERT INTO public.workspaces (id,name,modulo,user_id)
+VALUES ('a4900000-0000-4000-8000-000000000031','Workspace detalhe teste','obras','a4900000-0000-4000-8000-000000000022');
+
+INSERT INTO public.workspace_members (workspace_id,user_id,role)
+VALUES ('a4900000-0000-4000-8000-000000000031','a4900000-0000-4000-8000-000000000023','editor');
+
+SELECT plan(8);
+
+SELECT ok(
+  EXISTS (SELECT 1 FROM pg_proc WHERE oid='private.fkt_global_admin_entity_detail(uuid,uuid)'::regprocedure),
+  'A função privada de detalhe existe'
+);
+
+SELECT ok(
+  (SELECT prosecdef FROM pg_proc WHERE oid='private.fkt_global_admin_entity_detail(uuid,uuid)'::regprocedure)
+  AND NOT (SELECT prosecdef FROM pg_proc WHERE oid='public.fkt_global_admin_entity_detail(uuid,uuid)'::regprocedure),
+  'A função privilegiada é privada e a RPC pública é invoker'
+);
+
+SELECT ok(
+  has_function_privilege('authenticated','public.fkt_global_admin_entity_detail(uuid,uuid)','EXECUTE')
+  AND NOT has_function_privilege('anon','public.fkt_global_admin_entity_detail(uuid,uuid)','EXECUTE'),
+  'A RPC está limitada a sessões autenticadas'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a4900000-0000-4000-8000-000000000024',true);
+SELECT set_config('request.jwt.claims','{"sub":"a4900000-0000-4000-8000-000000000024","role":"authenticated"}',true);
+SELECT throws_ok(
+  $$select public.fkt_global_admin_entity_detail('a4900000-0000-4000-8000-000000000022',null)$$,
+  '42501','Acesso reservado ao Administrador Global',
+  'Utilizador comum não consulta detalhes globais'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a4900000-0000-4000-8000-000000000021',true);
+SELECT set_config('request.jwt.claims','{"sub":"a4900000-0000-4000-8000-000000000021","role":"authenticated"}',true);
+
+SELECT is(
+  public.fkt_global_admin_entity_detail('a4900000-0000-4000-8000-000000000022',null)->'workspaces'->0->>'role',
+  'Owner',
+  'O detalhe de utilizador identifica a titularidade do workspace'
+);
+
+SELECT is(
+  public.fkt_global_admin_entity_detail(null,'a4900000-0000-4000-8000-000000000031')->'members'->1->>'role',
+  'editor',
+  'O detalhe de workspace apresenta o papel do membro'
+);
+
+SELECT throws_ok(
+  $$select public.fkt_global_admin_entity_detail('a4900000-0000-4000-8000-000000000022','a4900000-0000-4000-8000-000000000031')$$,
+  '22023','Indique exactamente um utilizador ou workspace',
+  'A RPC rejeita pedidos ambíguos'
+);
+
+SELECT throws_ok(
+  $$select public.fkt_global_admin_entity_detail('a4900000-0000-4000-8000-000000000099',null)$$,
+  'P0002','Utilizador não encontrado',
+  'A RPC não revela detalhes de identificadores inexistentes'
+);
+RESET ROLE;
+
+SELECT * FROM finish();
+ROLLBACK;
