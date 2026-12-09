@@ -10,6 +10,41 @@ ALTER TABLE private.obras_campo_idempotencia
   ADD CONSTRAINT obras_campo_idempotencia_resultado_tipo_check
     CHECK (resultado_tipo IN ('visita','ocorrencia','fotografia'));
 
+-- SECURITY DEFINER helper keeps the private access-grant table inaccessible to clients.
+CREATE OR REPLACE FUNCTION private.obras_campo_pode_carregar_foto(
+  p_workspace_id uuid,
+  p_obra_id uuid,
+  p_acao_id uuid
+)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT (SELECT auth.uid()) IS NOT NULL
+    AND EXISTS (
+      SELECT 1
+      FROM public.obras_acoes a
+      JOIN public.obras_acessos_campo ac
+        ON ac.workspace_id = a.workspace_id
+       AND ac.user_id = (SELECT auth.uid())
+       AND ac.estado = 'active'
+       AND (ac.valid_until IS NULL OR ac.valid_until > now())
+      WHERE a.workspace_id = p_workspace_id
+        AND a.obra_id = p_obra_id
+        AND a.id = p_acao_id
+        AND a.responsavel_user_id = (SELECT auth.uid())
+        AND a.estado IN ('pendente','em_curso')
+        AND private.workspace_module_is_active(a.workspace_id, 'obras')
+    );
+$$;
+
+REVOKE ALL ON FUNCTION private.obras_campo_pode_carregar_foto(uuid,uuid,uuid)
+  FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.obras_campo_pode_carregar_foto(uuid,uuid,uuid)
+  TO authenticated;
+
 -- Keep existing Office uploads; Campo uploads must use
 -- <workspace>/<obra>/<acao>/<photo-id>.<jpg|jpeg|png|webp>.
 DROP POLICY IF EXISTS obras_fotos_storage_insert ON storage.objects;
@@ -21,20 +56,10 @@ CREATE POLICY obras_fotos_storage_insert
       private.obras_can_write(((storage.foldername(name))[1])::uuid)
       OR (
         cardinality(storage.foldername(name)) = 3
-        AND EXISTS (
-          SELECT 1
-          FROM public.obras_acoes a
-          JOIN public.obras_acessos_campo ac
-            ON ac.workspace_id = a.workspace_id
-           AND ac.user_id = (SELECT auth.uid())
-           AND ac.estado = 'active'
-           AND (ac.valid_until IS NULL OR ac.valid_until > now())
-          WHERE a.workspace_id = ((storage.foldername(name))[1])::uuid
-            AND a.obra_id = ((storage.foldername(name))[2])::uuid
-            AND a.id = ((storage.foldername(name))[3])::uuid
-            AND a.responsavel_user_id = (SELECT auth.uid())
-            AND a.estado IN ('pendente','em_curso')
-            AND private.workspace_module_is_active(a.workspace_id, 'obras')
+        AND private.obras_campo_pode_carregar_foto(
+          ((storage.foldername(name))[1])::uuid,
+          ((storage.foldername(name))[2])::uuid,
+          ((storage.foldername(name))[3])::uuid
         )
       )
     )
