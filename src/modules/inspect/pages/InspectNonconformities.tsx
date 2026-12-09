@@ -16,7 +16,10 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
 import { AlertTriangle, ClipboardList, Loader2, Plus, RefreshCw, ShieldCheck } from 'lucide-react';
 
+// The Inspect schema is not yet fully represented in generated Supabase types.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = inspectDb as any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
 const statusLabels: Record<string,string> = {
   open: 'Aberta', contained: 'Contida', action_assigned: 'Acção atribuída',
