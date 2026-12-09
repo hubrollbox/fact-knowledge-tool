@@ -1,5 +1,5 @@
 import { FormEvent, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
@@ -38,18 +38,19 @@ const outcomeLabels: Record<string,string> = {
 };
 
 function NonconformityWorkspace() {
+  const [searchParams] = useSearchParams();
   const { workspace, moduloSlug, isLoading: workspaceLoading } = useModuloActivo();
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState('');
   const [busy, setBusy] = useState(false);
-  const [establishmentId, setEstablishmentId] = useState('');
+  const [establishmentId, setEstablishmentId] = useState(() => searchParams.get('establishmentId') ?? '');
   const [referenceCode, setReferenceCode] = useState('');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [severity, setSeverity] = useState('');
   const [dueAt, setDueAt] = useState('');
-  const [sourceKind, setSourceKind] = useState('audit_result');
-  const [sourceRecordId, setSourceRecordId] = useState('');
+  const [sourceKind, setSourceKind] = useState(() => searchParams.get('sourceKind') ?? 'audit_result');
+  const [sourceRecordId, setSourceRecordId] = useState(() => searchParams.get('sourceRecordId') ?? '');
   const [evidenceId, setEvidenceId] = useState('');
   const [actionType, setActionType] = useState('corrective');
   const [actionTitle, setActionTitle] = useState('');
