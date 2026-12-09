@@ -114,7 +114,7 @@ export default function InspectCampo() {
                 <p className="text-sm text-muted-foreground">{establishment}</p>
                 <p className="text-xs text-muted-foreground">Prevista: {new Date(task.scheduled_for).toLocaleString('pt-PT')}</p>
               </div>
-              <Button asChild className="shrink-0"><Link to={`/inspect/estabelecimento/${task.establishment_id}/controlos?campo=1`}>Abrir tarefa</Link></Button>
+              <Button asChild className="shrink-0"><Link to={`/inspect/estabelecimento/${task.establishment_id}/${task.taskKind === 'cleaning' ? 'higienizacao' : 'controlos'}?campo=1`}>Abrir tarefa</Link></Button>
             </CardContent>
           </Card>
         );
