@@ -18,7 +18,10 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
 import { ArrowLeft, ClipboardCheck, FileText, Loader2, Plus, Truck } from 'lucide-react';
 
+// Supabase client and legacy row payloads are not fully represented in the generated Inspect types.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = inspectDb as any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
 
 function localDateTimeValue() {
