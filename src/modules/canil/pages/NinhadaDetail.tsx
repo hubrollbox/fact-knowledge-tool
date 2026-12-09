@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { QueryState } from '@/components/common/QueryState';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
@@ -23,10 +22,31 @@ export function NinhadaDetail() {
   const create = useCreateCachorro();
   const updatePup = useUpdateCachorro();
   const updateLitter = useUpdateNinhada();
+  const [editingLitter, setEditingLitter] = useState(false);
+  const [litterForm, setLitterForm] = useState({ mae_id: '', pai_id: '', data_cobertura: '', data_parto: '', observacoes: '' });
   const [editingCounts, setEditingCounts] = useState(false);
   const [counts, setCounts] = useState({ numero_cachorros: '', numero_sobreviventes: '' });
   const [adding, setAdding] = useState(false);
   const [pupForm, setPupForm] = useState({ sexo: '', cor: '', estado: 'disponivel', comprador_nome: '', comprador_contacto: '', preco_venda: '', data_saida: '' });
+
+  const saveLitter = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!id) return;
+    try {
+      await updateLitter.mutateAsync({
+        id,
+        mae_id: litterForm.mae_id || null,
+        pai_id: litterForm.pai_id || null,
+        data_cobertura: litterForm.data_cobertura || null,
+        data_parto: litterForm.data_parto || null,
+        observacoes: litterForm.observacoes.trim() || null,
+      });
+      setEditingLitter(false);
+      toast({ title: 'Ninhada actualizada' });
+    } catch (error) {
+      toast({ title: 'Não foi possível actualizar a ninhada', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
+    }
+  };
 
   const saveCounts = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -89,7 +109,15 @@ export function NinhadaDetail() {
     <div className="space-y-6">
       <PageHeader title="Ninhada" description={`Mãe: ${ninhada.mae?.nome ?? '—'} · Pai: ${ninhada.pai?.nome ?? '—'}`} backTo="/canil/ninhadas" breadcrumbs={[{ label: 'FKT Vet', href: '/canil' }, { label: 'Ninhadas', href: '/canil/ninhadas' }, { label: 'Detalhe' }]} />
       <Card><CardContent className="space-y-3 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2"><div className="font-medium">Resumo da ninhada</div>{canWrite && <Button size="sm" variant="outline" onClick={() => { setCounts({ numero_cachorros: ninhada.numero_cachorros?.toString() ?? '', numero_sobreviventes: ninhada.numero_sobreviventes?.toString() ?? '' }); setEditingCounts((v) => !v); }}>Editar totais</Button>}</div>
+        <div className="flex flex-wrap items-center justify-between gap-2"><div className="font-medium">Resumo da ninhada</div>{canWrite && <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => { setLitterForm({ mae_id: ninhada.mae_id ?? '', pai_id: ninhada.pai_id ?? '', data_cobertura: ninhada.data_cobertura ?? '', data_parto: ninhada.data_parto ?? '', observacoes: ninhada.observacoes ?? '' }); setEditingLitter((v) => !v); }}>Editar ninhada</Button><Button size="sm" variant="outline" onClick={() => { setCounts({ numero_cachorros: ninhada.numero_cachorros?.toString() ?? '', numero_sobreviventes: ninhada.numero_sobreviventes?.toString() ?? '' }); setEditingCounts((v) => !v); }}>Editar totais</Button></div>}</div>
+        {editingLitter && <form onSubmit={saveLitter} className="grid gap-3 sm:grid-cols-2">
+          <div><Label>Mãe</Label><Select value={litterForm.mae_id || 'none'} onValueChange={(v) => setLitterForm((f) => ({ ...f, mae_id: v === 'none' ? '' : v }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Não indicada</SelectItem>{(animais ?? []).filter((a) => a.sexo === 'femea').map((a) => <SelectItem key={a.id} value={a.id}>{a.nome}</SelectItem>)}</SelectContent></Select></div>
+          <div><Label>Pai</Label><Select value={litterForm.pai_id || 'none'} onValueChange={(v) => setLitterForm((f) => ({ ...f, pai_id: v === 'none' ? '' : v }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Não indicado</SelectItem>{(animais ?? []).filter((a) => a.sexo === 'macho').map((a) => <SelectItem key={a.id} value={a.id}>{a.nome}</SelectItem>)}</SelectContent></Select></div>
+          <div><Label>Data de cobertura</Label><Input type="date" value={litterForm.data_cobertura} onChange={(e) => setLitterForm((f) => ({ ...f, data_cobertura: e.target.value }))} /></div>
+          <div><Label>Data de parto</Label><Input type="date" value={litterForm.data_parto} onChange={(e) => setLitterForm((f) => ({ ...f, data_parto: e.target.value }))} /></div>
+          <div className="sm:col-span-2"><Label>Observações</Label><Input value={litterForm.observacoes} onChange={(e) => setLitterForm((f) => ({ ...f, observacoes: e.target.value }))} maxLength={4000} /></div>
+          <div className="sm:col-span-2 flex justify-end gap-2"><Button type="button" variant="outline" onClick={() => setEditingLitter(false)}>Cancelar</Button><Button type="submit" disabled={updateLitter.isPending}>Guardar ninhada</Button></div>
+        </form>}
         <div className="grid gap-2 text-sm sm:grid-cols-4"><div>Cobertura: {ninhada.data_cobertura ?? '—'}</div><div>Parto: {ninhada.data_parto ?? '—'}</div><div>Total declarado: {ninhada.numero_cachorros ?? '—'}</div><div>Sobreviventes declarados: {ninhada.numero_sobreviventes ?? '—'}</div></div>
         {mismatch && <p className="text-sm text-amber-700">Atenção: os totais declarados não coincidem com os registos individuais ({actualCount} registados, {aliveCount} não assinalados como óbito). Reveja os valores antes de fechar o registo.</p>}
         {editingCounts && <form onSubmit={saveCounts} className="grid gap-3 sm:grid-cols-2"><div><Label>Total de cachorros</Label><Input type="number" min="0" step="1" value={counts.numero_cachorros} onChange={(e) => setCounts((v) => ({ ...v, numero_cachorros: e.target.value }))} /></div><div><Label>Sobreviventes</Label><Input type="number" min="0" step="1" value={counts.numero_sobreviventes} onChange={(e) => setCounts((v) => ({ ...v, numero_sobreviventes: e.target.value }))} /></div><div className="sm:col-span-2 flex justify-end gap-2"><Button type="button" variant="outline" onClick={() => setEditingCounts(false)}>Cancelar</Button><Button type="submit" disabled={updateLitter.isPending}>Guardar</Button></div></form>}
