@@ -46,3 +46,14 @@ export function isInspectFieldTaskRoute(pathname: string, search: string): boole
     && (pathname.endsWith('/controlos') || pathname.endsWith('/higienizacao'))
     && new URLSearchParams(search).get('campo') === '1';
 }
+
+export function resolveWorkspaceEntryDestination(input: {
+  nextPath: string | null;
+  workMode: 'field' | 'office';
+  moduleRoute: string | null;
+}): string {
+  const { nextPath, workMode, moduleRoute } = input;
+  if (nextPath) return nextPath;
+  if (workMode === 'field') return '/campo';
+  return moduleRoute ?? '/dashboard';
+}

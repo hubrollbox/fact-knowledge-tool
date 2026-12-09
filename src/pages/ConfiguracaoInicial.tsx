@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Footer } from '@/components/layout/Footer';
+import { resolveWorkspaceEntryDestination } from '@/core/campo/campoRouting';
 import { toast } from '@/hooks/use-toast';
 
 export default function ConfiguracaoInicial() {
@@ -22,7 +23,7 @@ export default function ConfiguracaoInicial() {
     ? requestedNext
     : null;
   const { user, loading: authLoading } = useAuth();
-  const { workspace, workspaceChoices, activeModules, setWorkspace, isChangingWorkspace, moduloSlug, isLoading, createWorkspace, isCreatingWorkspace, setModulo, isChanging } = useModuloActivo();
+  const { workspace, workspaceChoices, activeModules, setWorkspace, isChangingWorkspace, moduloSlug, workMode, isLoading, createWorkspace, isCreatingWorkspace, setModulo, isChanging } = useModuloActivo();
   const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -31,12 +32,26 @@ export default function ConfiguracaoInicial() {
   const [modoTrabalho, setModoTrabalho] = useState<'field' | 'office'>('office');
 
   if (!authLoading && !user) return <Navigate to="/login?next=%2Fconfiguracao-inicial" replace />;
-  if (!authLoading && !isLoading && workspace && moduloSlug) return <Navigate to={nextPath ?? modulos.find(m => m.slug === moduloSlug)?.rotaPrincipal ?? '/dashboard'} replace />;
+  if (!authLoading && !isLoading && workspace && moduloSlug) return <Navigate to={resolveWorkspaceEntryDestination({ nextPath, workMode, moduleRoute: modulos.find(m => m.slug === moduloSlug)?.rotaPrincipal ?? null })} replace />;
 
   const chooseWorkspace = async (workspaceId: string) => {
     try {
+      const { data: savedPreference, error: preferenceError } = await supabase
+        .from('user_workspace_preferences')
+        .select('work_mode')
+        .eq('workspace_id', workspaceId)
+        .eq('user_id', user?.id ?? '')
+        .maybeSingle();
+      if (preferenceError) throw preferenceError;
+      const savedMode = (savedPreference as unknown as { work_mode?: string } | null)?.work_mode === 'field'
+        ? 'field'
+        : 'office';
       await setWorkspace(workspaceId);
-      navigate(nextPath ?? '/dashboard', { replace: true });
+      navigate(resolveWorkspaceEntryDestination({
+        nextPath,
+        workMode: savedMode,
+        moduleRoute: '/dashboard',
+      }), { replace: true });
     } catch {
       toast({ title: 'Não foi possível seleccionar o workspace', variant: 'destructive' });
     }
@@ -68,7 +83,11 @@ export default function ConfiguracaoInicial() {
           queryKey: ['workspace-work-mode', workspaceId, user.id],
         });
       }
-      const destination = nextPath ?? (modoTrabalho === 'field' ? '/campo' : modulos.find(m => m.slug === modulo)?.rotaPrincipal ?? '/dashboard');
+      const destination = resolveWorkspaceEntryDestination({
+        nextPath,
+        workMode: workspace ? workMode : modoTrabalho,
+        moduleRoute: modulos.find(m => m.slug === modulo)?.rotaPrincipal ?? null,
+      });
       navigate(destination, { replace: true });
     } catch {
       // A mensagem de erro é apresentada pelo hook.
