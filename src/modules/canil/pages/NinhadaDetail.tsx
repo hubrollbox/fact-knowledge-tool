@@ -167,10 +167,11 @@ export function NinhadaDetail() {
             {p.observacoes && <p className="text-sm text-muted-foreground">{p.observacoes}</p>}
             <div className="space-y-2 rounded-md border p-3">
               <div className="text-sm font-medium">Crescimento e peso</div>
-              {(pesagens ?? []).filter((x) => x.cachorro_id === p.id).slice(0, 5).map((x) => <div key={x.id} className="flex justify-between gap-2 text-xs text-muted-foreground"><span>{x.data_registo}</span><span>{(x.peso_gramas / 1000).toFixed(3)} kg</span></div>)}
-              <div className="grid gap-2 sm:grid-cols-3">
+              {(pesagens ?? []).filter((x) => x.cachorro_id === p.id).slice(0, 5).map((x) => <div key={x.id} className="flex justify-between gap-2 text-xs text-muted-foreground"><span>{x.data_registo}{x.observacoes ? ` · ${x.observacoes}` : ''}</span><span>{(x.peso_gramas / 1000).toFixed(3)} kg</span></div>)}
+              <div className="grid gap-2 sm:grid-cols-2">
                 <Input type="date" aria-label="Data da pesagem" value={(pesagemForms[p.id]?.data_registo ?? new Date().toISOString().slice(0, 10))} onChange={(e) => setPesagemForms((f) => ({ ...f, [p.id]: { data_registo: e.target.value, peso_gramas: f[p.id]?.peso_gramas ?? '', observacoes: f[p.id]?.observacoes ?? '' } }))} />
                 <Input type="number" min="1" step="1" aria-label="Peso em gramas" placeholder="Peso (g)" value={pesagemForms[p.id]?.peso_gramas ?? ''} onChange={(e) => setPesagemForms((f) => ({ ...f, [p.id]: { data_registo: f[p.id]?.data_registo ?? new Date().toISOString().slice(0, 10), peso_gramas: e.target.value, observacoes: f[p.id]?.observacoes ?? '' } }))} />
+                <Input aria-label="Observações da pesagem" placeholder="Observações (opcional)" value={pesagemForms[p.id]?.observacoes ?? ''} onChange={(e) => setPesagemForms((f) => ({ ...f, [p.id]: { data_registo: f[p.id]?.data_registo ?? new Date().toISOString().slice(0, 10), peso_gramas: f[p.id]?.peso_gramas ?? '', observacoes: e.target.value } }))} />
                 <Button type="button" size="sm" variant="outline" onClick={() => void savePesagem(p.id)} disabled={addPesagem.isPending}>Registar peso</Button>
               </div>
             </div>
