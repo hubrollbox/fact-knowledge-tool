@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(8);
+SELECT plan(12);
 
 SELECT ok(
   EXISTS (
@@ -95,6 +95,54 @@ SELECT ok(
       AND answer NOT ILIKE '%administradores dos espaços de trabalho%'
   ),
   'FAQ management permissions use the approved role names'
+);
+
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fkt_support_faq
+    WHERE module = 'core'
+      AND question = 'Qual é a diferença entre Owner, Editor e Viewer no workspace?'
+      AND answer ILIKE '%O Owner é o titular%'
+      AND answer ILIKE '%O Viewer tem acesso de consulta%'
+      AND answer ILIKE '%O Administrador Global%'
+  ),
+  'workspace role FAQ describes Owner, Editor, Viewer and Global Admin'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fkt_support_faq
+    WHERE module = 'core'
+      AND question = 'Como convido alguém para o workspace?'
+      AND answer ILIKE '%Gestão da organização%'
+      AND answer ILIKE '%válido durante 7 dias%'
+      AND answer ILIKE '%mesmo endereço de email%'
+  ),
+  'workspace invitation FAQ follows the implemented invitation flow'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fkt_support_faq
+    WHERE module = 'core'
+      AND question = 'Como altero a permissão ou removo um membro do workspace?'
+      AND answer ILIKE '%Editor ou Viewer%'
+      AND answer ILIKE '%titular Owner não pode ser removido%'
+  ),
+  'workspace member role change and removal FAQ matches the UI'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fkt_support_faq
+    WHERE module = 'core'
+      AND question = 'O que faço se não receber o convite para o workspace?'
+      AND answer ILIKE '%Pendente de envio%'
+      AND answer ILIKE '%revogar o convite pendente%'
+      AND answer ILIKE '%7 dias%'
+  ),
+  'workspace invitation recovery FAQ covers delivery and expiry states'
 );
 
 SELECT * FROM finish();
