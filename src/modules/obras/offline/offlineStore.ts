@@ -1,4 +1,5 @@
 import { openIndexedDatabase } from '@/core/offline/indexedDb';
+
 export type WorksOfflineEntity = 'visita' | 'ocorrencia' | 'foto';
 
 export interface WorksOfflineOperation {
