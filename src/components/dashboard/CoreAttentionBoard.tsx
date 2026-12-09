@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -157,12 +157,12 @@ export function CoreAttentionBoard() {
     })),
   ];
 
-  const sortedItems = useMemo(() => [...worksItems, ...lexItems, ...inspectItems].sort((a, b) => {
+  const sortedItems = [...worksItems, ...lexItems, ...inspectItems].sort((a, b) => {
     if (!a.dueDate && !b.dueDate) return 0;
     if (!a.dueDate) return 1;
     if (!b.dueDate) return -1;
     return a.dueDate.localeCompare(b.dueDate);
-  }), [worksItems, lexItems, inspectItems]);
+  });
 
   const modules = [
     { slug: 'obras', title: 'Works', query: works, items: worksItems },
