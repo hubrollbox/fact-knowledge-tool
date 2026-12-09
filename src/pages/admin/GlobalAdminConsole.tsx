@@ -11,6 +11,7 @@ import { AdminShell } from '@/components/admin/AdminShell';
 import { GlobalAdminOverview } from '@/components/admin/GlobalAdminOverview';
 import { GlobalAdminDirectory } from '@/components/admin/GlobalAdminDirectory';
 import { GlobalAdminVatAudit } from '@/components/admin/GlobalAdminVatAudit';
+import { GlobalAdminAccountAudit } from '@/components/admin/GlobalAdminAccountAudit';
 import { Loader2, History, Users } from 'lucide-react';
 
 type GlobalAdmin = { user_id: string; email: string; created_at: string; created_by: string | null; note: string | null };
@@ -322,15 +323,7 @@ export default function GlobalAdminConsole() {
           </CardContent>
         </Card>
         <GlobalAdminVatAudit entries={vatAudit.data} isLoading={vatAudit.isLoading} isError={vatAudit.isError} />
-        <Card id="audit" className="scroll-mt-24">
-          <CardHeader><CardTitle className="flex items-center gap-2"><History className="h-5 w-5" />Histórico administrativo</CardTitle></CardHeader>
-          <CardContent>
-            {audit.isLoading ? <p className="text-sm text-muted-foreground">A carregar histórico…</p> : audit.error ? <p className="text-sm text-destructive">Não foi possível carregar o histórico.</p> : (audit.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem operações registadas.</p> : (
-              <div className="space-y-3">{audit.data?.map(entry => <div key={entry.id} className="border-b pb-3 text-sm last:border-0"><p className="font-medium">{entry.action === 'admin_added' ? 'Administrador adicionado' : 'Administrador removido'}: {entry.target_email}</p><p className="text-muted-foreground">Por {entry.actor_email} · {new Date(entry.created_at).toLocaleString('pt-PT')}</p>{entry.note && <p className="text-muted-foreground">{entry.note}</p>}</div>)}</div>
-            )}
-            <p className="mt-3 text-xs text-muted-foreground">São apresentadas as 100 operações mais recentes de gestão de administradores. O histórico é append-only para os papéis da aplicação.</p>
-          </CardContent>
-        </Card>
+        <GlobalAdminAccountAudit entries={audit.data} isLoading={audit.isLoading} isError={audit.isError} />
       </div>
     </AdminShell>
   );
