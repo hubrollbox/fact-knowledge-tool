@@ -64,10 +64,13 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
     return <Navigate to={activeModule?.rotaPrincipal ?? '/dashboard'} replace />;
   }
 
-  // Campo is a Works-only experience. The preference changes navigation only;
-  // assignment checks remain enforced by the Works Campo RPCs.
-  if (!isGlobalAdmin && workspace && moduloSlug === 'obras' && workMode === 'field' && !location.pathname.startsWith('/obras/campo')) {
-    return <Navigate to="/obras/campo" replace />;
+  // Campo is a platform-wide experience. Works currently supplies the first
+  // operational adapter; other modules stay behind the shared Campo entry
+  // until their own authorised field workflows are implemented.
+  if (!isGlobalAdmin && workspace && workMode === 'field'
+    && !location.pathname.startsWith('/campo')
+    && !location.pathname.startsWith('/obras/campo')) {
+    return <Navigate to={moduloSlug === 'obras' ? '/obras/campo' : '/campo'} replace />;
   }
 
   return <>{children}</>;
