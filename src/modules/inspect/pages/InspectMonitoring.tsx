@@ -334,7 +334,7 @@ function MonitoringWorkspace() {
         <Badge variant="outline">{canManage ? 'Gestão HACCP' : canRecord ? 'Colaborador' : 'Consulta (só leitura)'}</Badge>
       </div>
 
-      {canManage && !fieldMode && <Card><CardHeader><CardTitle className="flex items-center gap-2"><Plus className="h-5 w-5" />Configurar controlo</CardHeader></CardHeader><CardContent>
+      {canManage && !fieldMode && <Card><CardHeader><CardTitle className="flex items-center gap-2"><Plus className="h-5 w-5" />Configurar controlo</CardTitle></CardHeader><CardContent>
         <form onSubmit={createControl} className="grid gap-3 md:grid-cols-2">
           <div className="space-y-1 md:col-span-2"><Label>Versão HACCP publicada</Label><Select value={selectedVersionId} onValueChange={v => { setSelectedVersionId(v); setSelectedMeasureId(''); setSelectedParameterId(''); }}><SelectTrigger><SelectValue placeholder="Seleccionar versão publicada" /></SelectTrigger><SelectContent>{versions.map(v => <SelectItem key={v.id} value={v.id}>{planTitle(v.plan_id)} · v{v.version_number}</SelectItem>)}</SelectContent></Select></div>
           <div className="space-y-1"><Label>Medida de controlo</Label><Select value={selectedMeasureId} onValueChange={v => { setSelectedMeasureId(v); setSelectedParameterId(''); }} disabled={!selectedVersionId}><SelectTrigger><SelectValue placeholder="Seleccionar medida" /></SelectTrigger><SelectContent>{measures.map(m => <SelectItem key={m.id} value={m.id}>{m.description}</SelectItem>)}</SelectContent></Select></div>
