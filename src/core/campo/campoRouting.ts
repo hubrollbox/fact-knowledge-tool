@@ -28,10 +28,8 @@ export function resolveCampoEntryRoute(input: {
   }
   if (workMode !== 'field') return '/dashboard';
 
-  const moduleRoute = getCampoModuleRoute(moduleSlug);
-  return moduleRoute && activeModules.includes(moduleSlug!)
-    ? '/campo/hoje'
-    : null;
+  const hasActiveCampoModule = activeModules.some((slug) => getCampoModuleRoute(slug) !== null);
+  return hasActiveCampoModule ? '/campo/hoje' : null;
 }
 
 export function isCampoRoute(pathname: string): boolean {
