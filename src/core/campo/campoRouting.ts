@@ -21,16 +21,16 @@ export function resolveCampoEntryRoute(input: {
   const { workMode, moduleSlug, activeModules, hasWorkspace, hasAssignedPerito } = input;
 
   if (moduleSlug === 'perito' && activeModules.includes('perito')) {
-    return CAMPO_MODULE_ROUTES.perito;
+    return '/campo/hoje';
   }
   if (!hasWorkspace && hasAssignedPerito) {
-    return CAMPO_MODULE_ROUTES.perito;
+    return '/campo/hoje';
   }
   if (workMode !== 'field') return '/dashboard';
 
   const moduleRoute = getCampoModuleRoute(moduleSlug);
-  return moduleRoute && activeModules.includes(moduleSlug!) && moduleSlug !== 'perito'
-    ? moduleRoute
+  return moduleRoute && activeModules.includes(moduleSlug!)
+    ? '/campo/hoje'
     : null;
 }
 
