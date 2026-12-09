@@ -12,7 +12,7 @@ import { filterKnowledgeFaqs, getPublicKnowledgeFaqs } from '@/lib/supportFaq';
 type ModuleKey = 'core' | 'works' | 'lex' | 'vet' | 'inspect' | 'perito' | 'compliance';
 type FAQ = {
   id: string;
-  module: ModuleKey;
+  module: string;
   category: string;
   question: string;
   answer: string;
@@ -30,7 +30,7 @@ const modules: { value: ModuleKey; label: string }[] = [
   { value: 'compliance', label: 'FKT Compliance' },
 ];
 
-const moduleName = (key: ModuleKey) => modules.find(item => item.value === key)?.label ?? key;
+const moduleName = (key: string) => modules.find(item => item.value === key)?.label ?? key;
 
 export default function BaseConhecimento() {
   const { user } = useAuth();
@@ -43,25 +43,25 @@ export default function BaseConhecimento() {
 
   useEffect(() => {
     let active = true;
-    supabase.from('fkt_support_faq')
-      .select('id,module,category,question,answer,is_published,sort_order')
-      .eq('is_published', true)
-      .neq('module', 'dev')
-      .order('sort_order')
-      .order('created_at', { ascending: false })
-      .then(({ data, error }: { data: FAQ[] | null; error: { message: string } | null }) => {
-        if (!active) return;
+    const loadFaqs = async () => {
+      try {
+        const { data, error } = await supabase.from('fkt_support_faq')
+          .select('id,module,category,question,answer,is_published,sort_order')
+          .eq('is_published', true)
+          .neq('module', 'dev')
+          .order('sort_order')
+          .order('created_at', { ascending: false });
         if (error) throw error;
-        setFaqs(getPublicKnowledgeFaqs(data ?? []));
-      })
-      .catch((error: unknown) => {
+        if (active) setFaqs(getPublicKnowledgeFaqs(data ?? []));
+      } catch (error) {
         if (!active) return;
         console.error('Não foi possível carregar a Base de Conhecimento:', error);
         setLoadError(true);
-      })
-      .finally(() => {
+      } finally {
         if (active) setLoading(false);
-      });
+      }
+    };
+    void loadFaqs();
     return () => { active = false; };
   }, []);
 
