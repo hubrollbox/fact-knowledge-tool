@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { useObrasWorkspace } from './useObrasWorkspace';
@@ -146,6 +146,102 @@ function getPosicao(): Promise<{ lat: number; lng: number } | null> {
       { timeout: 5000, maximumAge: 60000 },
     ),
   );
+}
+
+
+type CampoPhotoAttempt = {
+  photoId: string;
+  idempotencyKey: string;
+  storagePath: string;
+  capturedAt: string;
+};
+
+const CAMPO_PHOTO_MIME: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+
+/**
+ * Campo upload is intentionally online-only. The Storage object is uploaded
+ * first; the idempotent RPC then commits its metadata and action association.
+ * A retry with the same File object reuses the same object path and key.
+ */
+export function useUploadFotoCampo() {
+  const ws = useObrasWorkspace();
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const attempts = useRef(new WeakMap<File, CampoPhotoAttempt>());
+
+  return useMutation({
+    mutationFn: async ({
+      file, acaoId, obraId, visitaId, ocorrenciaId, legenda,
+    }: {
+      file: File;
+      acaoId: string;
+      obraId: string;
+      visitaId?: string;
+      ocorrenciaId?: string;
+      legenda?: string;
+    }) => {
+      if (!ws || !user?.id) throw new Error('Sem espaço de trabalho ou sessão válida.');
+      if (!navigator.onLine) throw new Error('A fotografia só pode ser submetida com ligação à Internet. A captura local não foi marcada como enviada.');
+      if (!acaoId || !obraId) throw new Error('A fotografia tem de estar ligada a uma acção e obra.');
+      if ((visitaId ? 1 : 0) + (ocorrenciaId ? 1 : 0) !== 1) {
+        throw new Error('Associe a fotografia a uma visita ou ocorrência.');
+      }
+      const extension = CAMPO_PHOTO_MIME[file.type];
+      if (!extension) throw new Error('Formato não permitido. Utilize JPEG, PNG ou WebP.');
+      if (file.size <= 0 || file.size > MAX) throw new Error('A fotografia tem de ter até 20 MB.');
+
+      let attempt = attempts.current.get(file);
+      if (!attempt) {
+        const photoId = crypto.randomUUID();
+        attempt = {
+          photoId,
+          idempotencyKey: crypto.randomUUID(),
+          storagePath: ws + '/' + obraId + '/' + acaoId + '/' + photoId + '.' + extension,
+          capturedAt: new Date().toISOString(),
+        };
+        attempts.current.set(file, attempt);
+      }
+
+      const pos = await getPosicao();
+      const { error: uploadError } = await supabase.storage.from('obras-fotos').upload(
+        attempt.storagePath,
+        file,
+        { contentType: file.type, upsert: false },
+      );
+      if (uploadError && !/already exists|duplicate/i.test(uploadError.message)) {
+        throw uploadError;
+      }
+
+      const { data, error } = await supabase.rpc('obras_campo_registar_fotografia', {
+        p_acao_id: acaoId,
+        p_photo_id: attempt.photoId,
+        p_visita_id: visitaId ?? null,
+        p_ocorrencia_id: ocorrenciaId ?? null,
+        p_storage_path: attempt.storagePath,
+        p_idempotency_key: attempt.idempotencyKey,
+        p_legenda: legenda?.trim() || null,
+        p_capturada_em: attempt.capturedAt,
+        p_latitude: pos?.lat ?? null,
+        p_longitude: pos?.lng ?? null,
+      });
+      if (error) throw error;
+      attempts.current.delete(file);
+      return { id: data, storagePath: attempt.storagePath };
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['obras_fotos'] });
+      toast({ title: 'Fotografia submetida', description: 'A fotografia ficou associada à acção e ao respectivo registo.' });
+    },
+    onError: (error: Error) => toast({
+      title: 'A fotografia não foi submetida',
+      description: error.message,
+      variant: 'destructive',
+    }),
+  });
 }
 
 export function useUploadFoto() {
