@@ -9,6 +9,7 @@ const routeState = vi.hoisted(() => ({
   authLoading: false,
   workspace: { id: 'demo-workspace' } as { id: string } | null,
   moduloSlug: 'inspect' as string | null,
+  activeModules: ['inspect'] as string[],
   workMode: 'office' as 'field' | 'office',
   workspaceLoading: false,
   globalAdmin: false,
@@ -27,6 +28,7 @@ vi.mock('@/hooks/useModuloActivo', () => ({
   useModuloActivo: () => ({
     workspace: routeState.workspace,
     moduloSlug: routeState.moduloSlug,
+    activeModules: routeState.activeModules,
     workMode: routeState.workMode,
     isLoading: routeState.workspaceLoading,
   }),
@@ -52,6 +54,10 @@ function renderInspectRoute(initialEntry = '/inspect?tab=haccp#plan') {
           path="/inspect"
           element={<ProtectedRoute module="inspect"><div>Inspect content</div></ProtectedRoute>}
         />
+        <Route
+          path="/inspect/campo"
+          element={<ProtectedRoute module="inspect"><div>Inspect Campo content</div></ProtectedRoute>}
+        />
         <Route path="/admin" element={<ProtectedRoute allowNoWorkspace><div>Admin console</div></ProtectedRoute>} />
         <Route path="/dashboard" element={<ProtectedRoute><div>Dashboard</div></ProtectedRoute>} />
         <Route path="/campo" element={<div>Campo entry</div>} />
@@ -71,6 +77,7 @@ describe('ProtectedRoute module guard for FKT Inspect', () => {
     routeState.authLoading = false;
     routeState.workspace = { id: 'demo-workspace' };
     routeState.moduloSlug = 'inspect';
+    routeState.activeModules = ['inspect'];
     routeState.workMode = 'office';
     routeState.workspaceLoading = false;
     routeState.globalAdmin = false;
@@ -125,10 +132,10 @@ describe('ProtectedRoute module guard for FKT Inspect', () => {
   });
 
 
-  it('redirects an Inspect user in Field mode to the Inspect Campo adapter', () => {
+  it('renders the Inspect Campo adapter for an Inspect user in Field mode', () => {
     routeState.workMode = 'field';
     renderInspectRoute('/inspect');
-    expect(screen.getByTestId('location')).toHaveTextContent('/inspect/campo');
+    expect(screen.getByText('Inspect Campo content')).toBeInTheDocument();
     expect(screen.queryByText('Inspect content')).not.toBeInTheDocument();
   });
 
@@ -140,8 +147,16 @@ describe('ProtectedRoute module guard for FKT Inspect', () => {
     expect(screen.queryByText('Inspect content')).not.toBeInTheDocument();
   });
 
-  it('redirects users whose active module is Works away from Inspect', () => {
+  it('allows Inspect when it is active even if Core is the preferred module', () => {
+    routeState.moduloSlug = 'core';
+    routeState.activeModules = ['core', 'inspect'];
+    renderInspectRoute('/inspect/campo');
+    expect(screen.getByText('Inspect Campo content')).toBeInTheDocument();
+  });
+
+  it('redirects users whose active modules do not include Inspect', () => {
     routeState.moduloSlug = 'obras';
+    routeState.activeModules = ['obras'];
     renderInspectRoute('/inspect');
     expect(screen.getByTestId('location')).toHaveTextContent('/obras');
     expect(screen.queryByText('Inspect content')).not.toBeInTheDocument();
