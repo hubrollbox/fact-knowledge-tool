@@ -3,6 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+
+// Perito schema is not yet included in generated Supabase types.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const peritoDb = supabase as any;
 import { Download, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -29,7 +33,7 @@ export default function CampoEntry() {
     queryKey: ['campo-entry-perito-assignment', user?.id],
     enabled: !!user?.id && !isLoading && !moduloSlug,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_inspections')
+      const { data, error } = await peritoDb.from('perito_inspections')
         .select('id').eq('lead_technician_id', user!.id).limit(1);
       if (error) throw error;
       return data ?? [];
