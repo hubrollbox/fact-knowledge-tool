@@ -14,11 +14,11 @@ describe('Campo routing', () => {
     expect(getCampoModuleRoute('compliance')).toBeNull();
   });
 
-  it('routes field users to the active module adapter', () => {
+  it('routes field users to the shared Today screen when a module is active', () => {
     expect(resolveCampoEntryRoute({
       workMode: 'field', moduleSlug: 'inspect', activeModules: ['inspect'],
       hasWorkspace: true, hasAssignedPerito: false,
-    })).toBe('/inspect/campo');
+    })).toBe('/campo/hoje');
   });
 
   it('does not route to a module adapter that is not active', () => {
@@ -32,7 +32,7 @@ describe('Campo routing', () => {
     expect(resolveCampoEntryRoute({
       workMode: 'office', moduleSlug: null, activeModules: [],
       hasWorkspace: false, hasAssignedPerito: true,
-    })).toBe('/campo/perito');
+    })).toBe('/campo/hoje');
   });
 
   it('sends office users to the dashboard unless they have the Perito assignment route', () => {

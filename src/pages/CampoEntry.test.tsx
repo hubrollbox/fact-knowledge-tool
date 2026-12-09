@@ -33,6 +33,7 @@ function renderPage() {
     <MemoryRouter initialEntries={['/campo']}>
       <Routes>
         <Route path="/campo" element={<CampoEntry />} />
+        <Route path="/campo/hoje" element={<LocationProbe />} />
         <Route path="/obras/campo" element={<LocationProbe />} />
         <Route path="/campo/perito" element={<LocationProbe />} />
         <Route path="/dashboard" element={<LocationProbe />} />
@@ -50,19 +51,19 @@ describe('Campo PWA entry', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   });
 
-  it('routes a Field user with Works active to the existing assigned-actions experience', async () => {
+  it('routes a Field user with Works active to the shared Today experience', async () => {
     state.activeModules = ['obras'];
     state.moduloSlug = 'obras';
     renderPage();
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/obras/campo'));
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/campo/hoje'));
   });
 
 
-  it('routes a Perito Field user to assigned inspections', async () => {
+  it('routes a Perito Field user to the shared Today experience', async () => {
     state.activeModules = ['perito'];
     state.moduloSlug = 'perito';
     renderPage();
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/campo/perito'));
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/campo/hoje'));
   });
 
   it('routes an Office user to the existing Core dashboard', async () => {

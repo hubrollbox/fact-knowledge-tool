@@ -33,7 +33,9 @@ export default function CampoHoje() {
   });
 
   const available = destinations.filter((item) =>
-    activeModules.includes(item.slug) || (item.slug === 'perito' && (peritoAssignments.data?.length ?? 0) > 0),
+    item.slug === 'perito'
+      ? (peritoAssignments.data?.length ?? 0) > 0
+      : activeModules.includes(item.slug),
   );
 
   if (isLoading || peritoAssignments.isLoading) {
