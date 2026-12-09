@@ -49,7 +49,7 @@ export default function InspectCampo() {
       // with an active assignment to the corresponding cleaning plan.
       const { data, error } = await db.from('inspect_cleaning_tasks')
         .select('id,establishment_id,scheduled_for,due_until,status,instruction_snapshot')
-        .in('status', ['pending', 'missed'])
+        .eq('status', 'pending')
         .gte('scheduled_for', new Date(Date.now() - 14 * 86400000).toISOString())
         .lte('scheduled_for', new Date(Date.now() + 14 * 86400000).toISOString())
         .order('scheduled_for', { ascending: true });
