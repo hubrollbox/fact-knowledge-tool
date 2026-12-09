@@ -97,8 +97,12 @@ export default function InspectCampo() {
         <Card><CardContent className="py-8 text-center"><ClipboardCheck className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><p className="font-medium">Sem tarefas atribuídas neste período</p><p className="mt-1 text-sm text-muted-foreground">As novas tarefas aparecem aqui quando forem atribuídas e geradas no estabelecimento.</p></CardContent></Card>
       ) : allTasks.map(task => {
         const snapshot = task.instruction_snapshot ?? {};
-        const title = typeof snapshot.title === 'string' ? snapshot.title : task.taskKind === 'cleaning' ? 'Higienização' : 'Monitorização HACCP';
-        const code = typeof snapshot.control_code === 'string' ? snapshot.control_code : null;
+        const title = task.taskKind === 'cleaning'
+          ? (typeof snapshot.name === 'string' ? snapshot.name : 'Higienização')
+          : (typeof snapshot.title === 'string' ? snapshot.title : 'Monitorização HACCP');
+        const code = task.taskKind === 'cleaning'
+          ? (typeof snapshot.code === 'string' ? snapshot.code : null)
+          : (typeof snapshot.control_code === 'string' ? snapshot.control_code : null);
         const establishment = names.get(task.establishment_id) ?? 'Estabelecimento';
         const overdue = task.status === 'missed' || (!!task.due_until && new Date(task.due_until).getTime() < Date.now());
         return (
