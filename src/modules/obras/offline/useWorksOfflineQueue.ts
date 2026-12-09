@@ -58,6 +58,8 @@ async function inserirSeAindaNaoExiste(
 
 async function sincronizarAtualizacao(operation: WorksOfflineOperation) {
   const table = operation.entity === 'visita' ? 'obras_visitas' : 'obras_ocorrencias';
+  // The generated Supabase schema does not yet expose this legacy dynamic-table union.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
   const { data: remote, error } = await client.from(table).select('*').eq('id', operation.id).maybeSingle();
   if (error) throw error;
@@ -147,8 +149,8 @@ export function useWorksOfflineQueue(workspaceId: string | null) {
     setSyncing(true);
     setQueueBusy(true);
     let synchronized = false;
+    let failureMessage: string | null = null;
     try {
-
       const pending = await listarOperacoesOffline(user.id, workspaceId);
       const result = await runOfflineSync({
         userId: user.id,
@@ -193,6 +195,8 @@ export function useWorksOfflineQueue(workspaceId: string | null) {
             );
             if (isRecordConflict && (operation.entity === 'visita' || operation.entity === 'ocorrencia')) {
               const table = operation.entity === 'visita' ? 'obras_visitas' : 'obras_ocorrencias';
+              // Dynamic table selection is constrained to the two Works record tables above.
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
               const { data } = await (supabase as any)
                 .from(table)
                 .select('*')
@@ -201,17 +205,17 @@ export function useWorksOfflineQueue(workspaceId: string | null) {
                 .maybeSingle();
               conflictRemote = data ?? null;
             }
+            failureMessage = error instanceof Error ? error.message : 'Falha de sincronização.';
             await actualizarOperacaoOffline(operation.id, {
               attempts: operation.attempts + 1,
-              lastError: error instanceof Error ? error.message : 'Falha de sincronização.',
+              lastError: failureMessage,
               conflictRemote,
             });
           },
         },
       });
       if (result.failedOperationId) {
-        const failed = pending.find((operation) => operation.id === result.failedOperationId);
-        setSyncError(failed?.lastError ?? 'Uma operação ficou pendente e requer nova tentativa ou intervenção.');
+        setSyncError(failureMessage ?? 'Uma operação ficou pendente e requer nova tentativa ou intervenção.');
       }
     } catch (error) {
       setSyncError(error instanceof Error ? error.message : 'Não foi possível validar o acesso antes da sincronização.');
