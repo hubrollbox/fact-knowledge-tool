@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
+import { setSelectedWorkspaceId } from '@/hooks/workspaceSelection';
 
 export default function AceitarConviteWorkspace() {
   const [searchParams] = useSearchParams();
@@ -25,6 +26,10 @@ export default function AceitarConviteWorkspace() {
       });
       if (functionError) throw functionError;
       if (data?.error) throw new Error(data.error);
+      if (!user?.id || typeof data?.workspace_id !== 'string' || !data.workspace_id) {
+        throw new Error('O convite foi aceite, mas não foi possível identificar o workspace associado.');
+      }
+      setSelectedWorkspaceId(user.id, data.workspace_id);
       setAccepted(true);
     } catch (acceptError) {
       setError(acceptError instanceof Error ? acceptError.message : 'Não foi possível aceitar o convite.');
