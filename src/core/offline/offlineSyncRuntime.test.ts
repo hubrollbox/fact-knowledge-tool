@@ -107,4 +107,48 @@ describe('Core offline sync runtime', () => {
 
     expect(domain.authorize).not.toHaveBeenCalled();
   });
+
+  it('does not authorize an account/workspace context that is already stale', async () => {
+    const domain = adapter();
+
+    const result = await runOfflineSync({
+      userId: 'user-1',
+      workspaceId: 'workspace-1',
+      operations: [operation('a')],
+      isContextCurrent: () => false,
+      adapter: domain,
+    });
+
+    expect(domain.authorize).not.toHaveBeenCalled();
+    expect(domain.synchronize).not.toHaveBeenCalled();
+    expect(domain.markSynchronized).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      synchronized: 0,
+      failedOperationId: null,
+      stoppedForContextChange: true,
+    });
+  });
+
+  it('re-checks the context after authorization and before remote effects', async () => {
+    const domain = adapter();
+    let current = true;
+    domain.authorize.mockImplementation(async () => { current = false; });
+
+    const result = await runOfflineSync({
+      userId: 'user-1',
+      workspaceId: 'workspace-1',
+      operations: [operation('a')],
+      isContextCurrent: () => current,
+      adapter: domain,
+    });
+
+    expect(domain.authorize).toHaveBeenCalledOnce();
+    expect(domain.synchronize).not.toHaveBeenCalled();
+    expect(domain.markSynchronized).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      synchronized: 0,
+      failedOperationId: null,
+      stoppedForContextChange: true,
+    });
+  });
 });
