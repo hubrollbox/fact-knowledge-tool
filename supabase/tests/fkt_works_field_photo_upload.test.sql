@@ -6,12 +6,15 @@ BEGIN;
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
 VALUES
  ('a9300000-0000-4000-8000-000000000001','authenticated','authenticated','photo-capture-owner@example.test','{}'::jsonb,now(),now()),
- ('a9300000-0000-4000-8000-000000000002','authenticated','authenticated','photo-capture-field@example.test','{"full_name":"Campo Foto"}'::jsonb,now(),now());
+ ('a9300000-0000-4000-8000-000000000002','authenticated','authenticated','photo-capture-field@example.test','{"full_name":"Campo Foto"}'::jsonb,now(),now()),
+ ('a9300000-0000-4000-8000-000000000003','authenticated','authenticated','photo-capture-viewer@example.test','{}'::jsonb,now(),now());
 
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES ('b9300000-0000-4000-8000-000000000001','a9300000-0000-4000-8000-000000000001','obras','Works Campo photo test');
 INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_by)
 VALUES ('b9300000-0000-4000-8000-000000000001','obras',true,'a9300000-0000-4000-8000-000000000001');
+INSERT INTO public.workspace_members (workspace_id,user_id,role)
+VALUES ('b9300000-0000-4000-8000-000000000001','a9300000-0000-4000-8000-000000000003','viewer');
 INSERT INTO public.obras (id,workspace_id,nome)
 VALUES ('c9300000-0000-4000-8000-000000000001','b9300000-0000-4000-8000-000000000001','Obra Campo foto');
 INSERT INTO storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
@@ -19,7 +22,7 @@ VALUES ('obras-fotos','obras-fotos',false,20971520,ARRAY['image/jpeg','image/png
 ON CONFLICT (id) DO UPDATE SET public=false,file_size_limit=20971520,
   allowed_mime_types=ARRAY['image/jpeg','image/png','image/webp']::text[];
 
-SELECT plan(7);
+SELECT plan(8);
 
 CREATE TEMP TABLE test_visita_fotografia (id uuid);
 GRANT SELECT, INSERT ON test_visita_fotografia TO authenticated;
@@ -37,6 +40,16 @@ INSERT INTO public.obras_acoes (id,workspace_id,obra_id,descricao,responsavel_us
 VALUES ('d9300000-0000-4000-8000-000000000001','b9300000-0000-4000-8000-000000000001',
         'c9300000-0000-4000-8000-000000000001','Fotografar execução',
         'a9300000-0000-4000-8000-000000000002');
+
+SELECT set_config('request.jwt.claim.sub','a9300000-0000-4000-8000-000000000003',true);
+SELECT throws_ok(
+  $tag$INSERT INTO storage.objects(bucket_id,name,metadata)
+    VALUES ('obras-fotos',
+      'b9300000-0000-4000-8000-000000000001/c9300000-0000-4000-8000-000000000001/d9300000-0000-4000-8000-000000000001/f9300000-0000-4000-8000-000000000004.jpg',
+      '{"mimetype":"image/jpeg","size":12345}'::jsonb)$tag$,
+  '42501', NULL,
+  'Viewer não pode carregar fotografias Works directamente no Storage'
+);
 
 SELECT set_config('request.jwt.claim.sub','a9300000-0000-4000-8000-000000000002',true);
 SELECT lives_ok(
