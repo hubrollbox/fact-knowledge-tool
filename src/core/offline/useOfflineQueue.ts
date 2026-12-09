@@ -156,8 +156,14 @@ export function useOfflineQueue<TOperation extends OfflineScopedOperation>({
     running.current = true;
     setQueueBusy(true);
     try {
+      const isRequestedScopeCurrent = () =>
+        activeUserId.current === userId &&
+        activeWorkspaceId.current === workspaceId;
       const pending = await store.list(userId, workspaceId);
-      if (pending.length === 0 || !confirm(pending)) return false;
+      // A context switch while IndexedDB is being read must not trigger a
+      // stale confirmation dialog or discard the previous account's queue.
+      if (!isRequestedScopeCurrent() || pending.length === 0) return false;
+      if (!confirm(pending) || !isRequestedScopeCurrent()) return false;
       await store.discard(userId, workspaceId, pending.map((operation) => operation.id));
       return true;
     } finally {
