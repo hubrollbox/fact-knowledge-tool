@@ -11329,6 +11329,7 @@ export type Database = {
       user_workspace_preferences: {
         Row: {
           active_module_slug: string | null
+          work_mode: string
           created_at: string
           updated_at: string
           user_id: string
@@ -11337,6 +11338,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           active_module_slug?: string | null
+          work_mode?: string
           created_at?: string
           updated_at?: string
           user_id: string
@@ -11344,6 +11346,7 @@ export type Database = {
         }
         Update: {
           active_module_slug?: string | null
+          work_mode?: string
           created_at?: string
           updated_at?: string
           user_id?: string
