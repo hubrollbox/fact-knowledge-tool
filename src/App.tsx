@@ -18,6 +18,7 @@ const AceitarTermos = lazy(() => import("./pages/AceitarTermos"));
 const RedefinirPalavraPasse = lazy(() => import("./pages/RedefinirPalavraPasse"));
 const CoreDashboard = lazy(() => import("./pages/CoreDashboard"));
 const ConfiguracaoInicial = lazy(() => import("./pages/ConfiguracaoInicial"));
+const CampoEntry = lazy(() => import("./pages/CampoEntry"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const AjudaSuporte = lazy(() => import("./pages/AjudaSuporte"));
 
@@ -108,6 +109,7 @@ const App = () => (
             <Route path="/redefinir-palavra-passe" element={<RedefinirPalavraPasse />} />
             <Route path="/precos" element={<PrecosUtilizacao />} />
             <Route path="/admin" element={<ProtectedRoute allowNoWorkspace><GlobalAdminConsole /></ProtectedRoute>} />
+            <Route path="/campo" element={<ProtectedRoute allowNoWorkspace><CampoEntry /></ProtectedRoute>} />
             <Route path="/dashboard" element={<ProtectedRoute><CoreDashboard /></ProtectedRoute>} />
             <Route path="/configuracao-inicial" element={<ProtectedRoute allowNoWorkspace><ConfiguracaoInicial /></ProtectedRoute>} />
             <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
