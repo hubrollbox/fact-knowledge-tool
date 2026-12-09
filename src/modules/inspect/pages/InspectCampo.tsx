@@ -31,7 +31,7 @@ export default function InspectCampo() {
       // authenticated user is authorised to read (including active assignment).
       const { data, error } = await db.from('inspect_monitoring_tasks')
         .select('id,establishment_id,scheduled_for,due_until,status,instruction_snapshot')
-        .in('status', ['pending', 'missed'])
+        .eq('status', 'pending')
         .gte('scheduled_for', new Date(Date.now() - 14 * 86400000).toISOString())
         .lte('scheduled_for', new Date(Date.now() + 14 * 86400000).toISOString())
         .order('scheduled_for', { ascending: true });
@@ -104,7 +104,7 @@ export default function InspectCampo() {
           ? (typeof snapshot.code === 'string' ? snapshot.code : null)
           : (typeof snapshot.control_code === 'string' ? snapshot.control_code : null);
         const establishment = names.get(task.establishment_id) ?? 'Estabelecimento';
-        const overdue = task.status === 'missed' || (!!task.due_until && new Date(task.due_until).getTime() < Date.now());
+        const overdue = new Date(task.due_until ?? task.scheduled_for).getTime() < Date.now();
         return (
           <Card key={task.id}>
             <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
