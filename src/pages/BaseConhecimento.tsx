@@ -143,16 +143,16 @@ export default function BaseConhecimento() {
           {hasContext && categories.map(category => <button key={category} onClick={() => setSelectedCategory(category)} className={'rounded-full border px-3 py-1.5 text-sm ' + (selectedCategory === category ? 'border-primary bg-primary text-primary-foreground' : 'border-input hover:bg-accent')}>{category}</button>)}
         </div>
 
-        {!hasContext ? null : loading ? <div className="rounded-lg border border-border p-8 text-center text-sm text-muted-foreground">A carregar a Base de Conhecimento…</div> : loadError ? (
-          <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-8 text-center">
-            <p className="font-medium">Não foi possível carregar a Base de Conhecimento.</p>
-            <p className="mt-1 text-sm text-muted-foreground">Tente novamente mais tarde ou contacte o suporte se o problema persistir.</p>
-          </div>
-        ) : !hasContext ? (
+        {!hasContext ? (
           <div className="rounded-lg border border-dashed border-border p-8 text-center">
             <Search className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
             <p className="font-medium">O que pretende saber?</p>
             <p className="mt-1 text-sm text-muted-foreground">Escreva uma pergunta ou seleccione um módulo para consultar os artigos relacionados.</p>
+          </div>
+        ) : loading ? <div className="rounded-lg border border-border p-8 text-center text-sm text-muted-foreground">A carregar a Base de Conhecimento…</div> : loadError ? (
+          <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-8 text-center">
+            <p className="font-medium">Não foi possível carregar a Base de Conhecimento.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Tente novamente mais tarde ou contacte o suporte se o problema persistir.</p>
           </div>
         ) : visibleFaqs.length ? (
           <div className="space-y-3">
