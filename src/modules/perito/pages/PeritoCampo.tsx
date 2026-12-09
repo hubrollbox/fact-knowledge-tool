@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Perito schema is not yet included in generated Supabase types.
 const db = supabase as any;
 
 type AssignedInspection = {
