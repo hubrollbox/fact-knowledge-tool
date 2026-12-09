@@ -204,6 +204,49 @@ function NonconformityWorkspace() {
     },
   });
 
+  const printReport = () => {
+    if (!selected) return;
+    const escapeHtml = (value: unknown) => String(value ?? '—').replace(/[&<>"']/g, (char) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    })[char] ?? char);
+    const date = (value: unknown) => value ? new Date(String(value)).toLocaleString('pt-PT') : '—';
+    const reportWindow = window.open('', '_blank');
+    if (!reportWindow) {
+      toast({ title: 'Relatório bloqueado', description: 'Permite a abertura de janelas para imprimir o relatório.', variant: 'destructive' });
+      return;
+    }
+    const sourceRows = selectedSources.map((source: Row) => `<tr><td>${escapeHtml(kindLabels[source.source_kind] ?? source.source_kind)}</td><td>${escapeHtml(source.source_audit_result_id ?? source.source_monitoring_record_id ?? source.source_cleaning_record_id ?? source.source_receipt_item_id ?? source.source_lot_event_id)}</td><td>${escapeHtml(source.link_note)}</td><td>${escapeHtml(date(source.created_at))}</td></tr>`).join('');
+    const actionRows = selectedActions.map((action: Row) => {
+      const verifications = selectedVerifications.filter((item: Row) => item.action_id === action.id);
+      const verificationText = verifications.length
+        ? verifications.map((item: Row) => `${outcomeLabels[item.outcome] ?? item.outcome} · ${date(item.verified_at)} · ${item.verified_by} · ${item.justification}`).join('<br>')
+        : 'Sem verificação registada';
+      return `<tr><td>${escapeHtml(action.title)}<br>${escapeHtml(action.description)}</td><td>${escapeHtml(actionStatusLabels[action.status] ?? action.status)}<br>Responsável: ${escapeHtml(action.responsible_user_id)}<br>Prazo: ${escapeHtml(date(action.due_at))}</td><td>${escapeHtml(action.completion_note)}<br>Concluída em: ${escapeHtml(date(action.completed_at))}</td><td>${verificationText}</td></tr>`;
+    }).join('');
+    const evidenceRows = linkedEvidenceQuery.data?.map((item: Row) => `<tr><td>${escapeHtml(item.source_kind === 'audit_evidence' ? 'Evidência de auditoria' : 'Evidência operacional')}</td><td>${escapeHtml(item.audit_evidence_id ?? item.record_evidence_id)}</td><td>${escapeHtml(item.link_note)}</td><td>${escapeHtml(date(item.created_at))}</td></tr>`).join('') ?? '';
+    reportWindow.document.write(`<!doctype html><html lang="pt"><head><meta charset="utf-8"><title>Relatório NC ${escapeHtml(selected.reference_code)}</title><style>
+      body{font:12px Arial,sans-serif;color:#17212b;margin:32px;line-height:1.45}h1{font-size:20px;margin-bottom:4px}h2{font-size:14px;margin:24px 0 8px;border-bottom:1px solid #9aa5af;padding-bottom:5px}p{white-space:pre-wrap}table{width:100%;border-collapse:collapse;margin:8px 0 16px;table-layout:fixed}th,td{border:1px solid #cbd2d9;padding:7px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#edf1f4}.meta{color:#46525e}.notice{font-size:10px;color:#46525e;margin-top:28px}@media print{body{margin:15mm}button{display:none}}
+      </style></head><body>
+      <h1>FKT Inspect · Relatório de acompanhamento de não conformidade</h1>
+      <p class="meta">Gerado em ${escapeHtml(date(new Date().toISOString()))} · Documento de acompanhamento do estado consultado; não substitui nem altera relatórios de auditoria ou os respectivos snapshots.</p>
+      <h2>Identificação</h2><table><tbody>
+      <tr><th>Referência</th><td>${escapeHtml(selected.reference_code)}</td><th>Estado</th><td>${escapeHtml(statusLabels[selected.status] ?? selected.status)}</td></tr>
+      <tr><th>Título</th><td colspan="3">${escapeHtml(selected.title)}</td></tr>
+      <tr><th>Estabelecimento</th><td>${escapeHtml(selected.inspect_establishments?.display_name)}</td><th>Classificação</th><td>${escapeHtml(selected.severity_code)}</td></tr>
+      <tr><th>Detectada em</th><td>${escapeHtml(date(selected.detected_at))}</td><th>Prazo</th><td>${escapeHtml(date(selected.due_at))}</td></tr>
+      <tr><th>Descrição factual</th><td colspan="3">${escapeHtml(selected.description)}</td></tr>
+      <tr><th>Encerrada em</th><td>${escapeHtml(date(selected.closed_at))}</td><th>Justificação</th><td>${escapeHtml(selected.closure_reason)}</td></tr>
+      </tbody></table>
+      <h2>Origem do desvio</h2><table><thead><tr><th>Tipo</th><th>Identificador do registo original</th><th>Nota de ligação</th><th>Ligada em</th></tr></thead><tbody>${sourceRows || '<tr><td colspan="4">Sem origem ligada.</td></tr>'}</tbody></table>
+      <h2>Acções, respostas e verificação de eficácia</h2><table><thead><tr><th>Acção</th><th>Estado e responsabilidade</th><th>Resposta / execução</th><th>Verificação independente</th></tr></thead><tbody>${actionRows || '<tr><td colspan="4">Sem acções registadas.</td></tr>'}</tbody></table>
+      <h2>Evidências associadas</h2><table><thead><tr><th>Tipo</th><th>Identificador</th><th>Nota</th><th>Associada em</th></tr></thead><tbody>${evidenceRows || '<tr><td colspan="4">Sem evidências ligadas.</td></tr>'}</tbody></table>
+      <p class="notice">Os identificadores apresentados permitem rastrear os registos no FKT Inspect. Este relatório reflecte os dados acessíveis ao utilizador no momento da emissão e não constitui um artefacto imutável nem um relatório de auditoria.</p>
+      </body></html>`);
+    reportWindow.document.close();
+    reportWindow.focus();
+    reportWindow.print();
+  };
+
   const refresh = async () => {
     await Promise.all([
       queryClient.invalidateQueries({queryKey:['inspect-nonconformities',org?.id]}),
@@ -323,7 +366,7 @@ function NonconformityWorkspace() {
     <div className="mx-auto w-full max-w-7xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <PageHeader title="Não conformidades" description="Um único fluxo para desvios operacionais e resultados de auditoria." breadcrumbs={[{label:'FKT Inspect',href:'/inspect'},{label:'Não conformidades'}]} />
-        <div className="flex gap-2"><Button asChild variant="outline"><Link to="/inspect/auditorias">Auditorias</Link></Button><Button variant="outline" onClick={()=>void refresh()} disabled={busy}><RefreshCw className="mr-2 h-4 w-4" />Actualizar</Button></div>
+        <div className="flex gap-2"><Button asChild variant="outline"><Link to="/inspect/auditorias">Auditorias</Link></Button><Button variant="outline" onClick={()=>void refresh()} disabled={busy}><RefreshCw className="mr-2 h-4 w-4" />Actualizar</Button>{selected && <Button variant="outline" onClick={printReport} disabled={busy || sourcesQuery.isLoading || actionsQuery.isLoading || verificationsQuery.isLoading || linkedEvidenceQuery.isLoading}>Imprimir relatório</Button>}</div>
       </div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <Card>
