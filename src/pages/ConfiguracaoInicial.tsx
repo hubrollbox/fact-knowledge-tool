@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Loader2 } from 'lucide-react';
@@ -24,6 +25,7 @@ export default function ConfiguracaoInicial() {
   const { workspace, workspaceChoices, activeModules, setWorkspace, isChangingWorkspace, moduloSlug, isLoading, createWorkspace, isCreatingWorkspace, setModulo, isChanging } = useModuloActivo();
   const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [nome, setNome] = useState('');
   const [modulo, setModuloEscolhido] = useState<ModuloSlug | ''>('core');
   const [modoTrabalho, setModoTrabalho] = useState<'field' | 'office'>('office');
@@ -59,6 +61,12 @@ export default function ConfiguracaoInicial() {
           work_mode: modoTrabalho,
         }, { onConflict: 'workspace_id,user_id' });
         if (preferenceError) throw preferenceError;
+        // The workspace creation mutation may have loaded the default "office"
+        // preference before this upsert completed. Refresh the persisted mode
+        // before navigating so ProtectedRoute sees the onboarding choice.
+        await queryClient.invalidateQueries({
+          queryKey: ['workspace-work-mode', workspaceId, user.id],
+        });
       }
       navigate(nextPath ?? modulos.find(m => m.slug === modulo)?.rotaPrincipal ?? '/dashboard', { replace: true });
     } catch {
