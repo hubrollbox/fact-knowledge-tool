@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Camera, CheckCircle2, ClipboardList, Loader2, MapPin, Send } from 'lucide-react';
@@ -164,11 +164,6 @@ export function WorksCampo() {
     setLegenda('');
   };
 
-  const selectedAction = useMemo(
-    () => acoes.data?.find((item) => item.acao_id === acaoId) ?? null,
-    [acoes.data, acaoId],
-  );
-
   if (!acaoId) {
     return (
       <main className="mx-auto min-h-screen w-full max-w-3xl space-y-5 px-4 py-6 sm:px-6">
@@ -249,7 +244,7 @@ export function WorksCampo() {
             <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Camera className="h-4 w-4" />Fotografia de evidência</CardTitle></CardHeader>
             <CardContent>
               <form className="space-y-3" onSubmit={submeterFoto}>
-                <div className="space-y-1"><Label>Associar a</Label><Select value={alvoFoto} onValueChange={(value: 'visita' | 'ocorrencia') => setAlvoFoto(value)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="visita" disabled={!visitaId}>Visita registada</SelectItem><SelectItem value="ocorrencia" disabled={!ocorrenciaId}>Ocorrência registada</SelectItem></SelectContent></Select></div>
+                <div className="space-y-1"><Label>Associar a</Label><Select value={alvoFoto} onValueChange={(value) => setAlvoFoto(value as 'visita' | 'ocorrencia')}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="visita" disabled={!visitaId}>Visita registada</SelectItem><SelectItem value="ocorrencia" disabled={!ocorrenciaId}>Ocorrência registada</SelectItem></SelectContent></Select></div>
                 <div className="space-y-1"><Label htmlFor="campo-foto">Fotografia (JPEG, PNG ou WebP; máximo 20 MB)</Label><Input id="campo-foto" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={(event) => setFicheiro(event.target.files?.[0] ?? null)} /></div>
                 <div className="space-y-1"><Label htmlFor="campo-foto-legenda">Legenda (opcional)</Label><Input id="campo-foto-legenda" value={legenda} onChange={(event) => setLegenda(event.target.value)} maxLength={1000} /></div>
                 <Button type="submit" disabled={!ficheiro || uploadFoto.isPending || !contexto.data || (alvoFoto === 'visita' ? !visitaId : !ocorrenciaId)} className="w-full min-h-11">
