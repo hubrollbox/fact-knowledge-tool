@@ -143,6 +143,7 @@ export function PeritoReportsSection({ caseId }: { caseId: string }) {
     queryKey: ['perito-reports', workspace?.id, caseId],
     enabled: !!workspace?.id && !!caseId,
     queryFn: async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Perito tables are not yet represented in generated Supabase types.
       const { data, error } = await (supabase as any).from('perito_reports')
         .select('id,title,status,created_at').eq('workspace_id', workspace!.id)
         .eq('case_id', caseId).order('created_at', { ascending: false });
@@ -156,6 +157,7 @@ export function PeritoReportsSection({ caseId }: { caseId: string }) {
     enabled: !!workspace?.id && !!reportsQuery.data?.length,
     queryFn: async () => {
       const ids = (reportsQuery.data ?? []).map((r) => r.id);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Perito tables are not yet represented in generated Supabase types.
       const { data, error } = await (supabase as any).from('perito_report_versions')
         .select('id,report_id,version_number,status,issued_at,created_at,content_snapshot')
         .eq('workspace_id', workspace!.id).in('report_id', ids).order('version_number', { ascending: false });
@@ -172,6 +174,7 @@ export function PeritoReportsSection({ caseId }: { caseId: string }) {
   const createReport = useMutation({
     mutationFn: async () => {
       if (!workspace?.id) throw new Error('Workspace não seleccionado.');
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Perito RPC signatures are not yet represented in generated Supabase types.
       const { error } = await (supabase as any).rpc('perito_create_report', {
         _workspace_id: workspace.id, _case_id: caseId, _title: title.trim(),
       });
@@ -185,6 +188,7 @@ export function PeritoReportsSection({ caseId }: { caseId: string }) {
     if (!workspace?.id) throw new Error('Workspace não seleccionado.');
     const args: Record<string, string> = { _workspace_id: workspace.id, _report_id: reportId };
     if (versionId) args._version_id = versionId;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Perito RPC signatures are not yet represented in generated Supabase types.
     const { error } = await (supabase as any).rpc(name, name === 'perito_create_report_draft_version'
       ? { ...args, _template_version: '1' } : args);
     if (error) throw error;
