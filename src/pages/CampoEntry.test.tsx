@@ -13,6 +13,14 @@ vi.mock('@/hooks/useModuloActivo', () => ({
   useModuloActivo: () => state,
 }));
 
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({ user: null }),
+}));
+
+vi.mock('@tanstack/react-query', () => ({
+  useQuery: () => ({ data: [], isLoading: false, isError: false }),
+}));
+
 import CampoEntry from '@/pages/CampoEntry';
 
 function LocationProbe() {
