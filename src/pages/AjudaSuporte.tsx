@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { LifeBuoy, MessageSquare, Plus, Send, ShieldCheck, Ticket, ChevronLeft, RefreshCw, Search, BookOpen } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { useAuth } from '@/contexts/AuthContext';
 import { openPrivateStorageFile } from '@/lib/openPrivateStorageFile';
 import { Link } from 'react-router-dom';
@@ -31,7 +32,7 @@ type SupportTicket = {
 type SupportMessage = { id: string; ticket_id: string; author_id: string; body: string; created_at: string };
 type TicketEvent = { id: string; ticket_id: string; actor_id: string | null; event_type: 'created' | 'status_changed'; old_status: TicketStatus | null; new_status: TicketStatus; created_at: string };
 
-const db = supabase as any;
+const db = supabase as unknown as SupabaseClient;
 const modules: { value: ModuleKey; label: string; description: string; status: string }[] = [
   { value: 'core', label: 'Geral / Plataforma', description: 'Conta, workspace, equipa, permissões e utilização da plataforma.', status: 'Base comum' },
   { value: 'works', label: 'FKT Works', description: 'Diário da obra, ocorrências, fotografias, decisões e ações de fiscalização.', status: 'Piloto prioritário · acesso sujeito a confirmação' },
@@ -116,8 +117,8 @@ export default function AjudaSuporte() {
       if (adminError) throw adminError;
       setIsAdmin(adminValue === true);
       await Promise.all([loadFaqs(), loadTickets()]);
-    } catch (error: any) {
-      toast.error(error.message || 'Não foi possível carregar a área de suporte.');
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível carregar a área de suporte.');
     } finally {
       setLoading(false);
     }
@@ -126,7 +127,7 @@ export default function AjudaSuporte() {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    void loadFaqs().catch((error: any) => toast.error(error.message || 'Não foi possível carregar as FAQ.')).finally(() => { if (active) setLoading(false); });
+    void loadFaqs().catch((error: unknown) => toast.error(error instanceof Error ? error.message : 'Não foi possível carregar as FAQ.')).finally(() => { if (active) setLoading(false); });
     if (user) {
       void (async () => {
         try {
@@ -134,8 +135,8 @@ export default function AjudaSuporte() {
           if (error) throw error;
           if (active) setIsAdmin(data === true);
           await loadTickets();
-        } catch (error: any) {
-          if (active) toast.error(error.message || 'Não foi possível carregar os pedidos de suporte.');
+        } catch (error: unknown) {
+          if (active) toast.error(error instanceof Error ? error.message : 'Não foi possível carregar os pedidos de suporte.');
         }
       })();
     } else {
