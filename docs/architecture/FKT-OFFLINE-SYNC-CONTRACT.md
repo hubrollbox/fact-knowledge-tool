@@ -298,3 +298,21 @@ A auditoria operacional posterior confirmou:
 **Consequência:** não generalizar já o código existente como contrato aprovado. Antes de acrescentar módulos, implementar e testar ciclo de vida de dados locais (logout, troca de conta, revogação, retenção e dispositivo partilhado) e decidir explicitamente se updates offline de registos sincronizados continuam permitidos. Operações pendentes não podem ser apagadas silenciosamente; snapshots e caches sem pendências podem ter política de limpeza mais restritiva.
 
 A implementação Inspect não deve usar esta fila sem um adaptador próprio: a submissão passa por RPCs que validam tarefa pendente, atribuição activa, papel, hora observada e justificação retroactiva. Uma submissão offline pode deixar de ser válida quando regressar a rede.
+
+
+## Direcção de implementação confirmada — serviço Core e adaptadores (09/12/2026)
+
+O contrato passa a orientar a implementação incremental da arquitectura transversal. A fila Works existente é a primeira implementação a adaptar, não o serviço partilhado final.
+
+Regras de implementação:
+- Extrair primeiro interfaces estáveis para armazenamento, persistência de operações/anexos, consulta por identidade/workspace, actualização de estado e remoção confirmada.
+- Preservar a IndexedDB `fkt-works-offline` e as stores/índices actuais durante a primeira tranche. Não renomear a base de dados nem migrar operações pendentes sem uma migração local testada.
+- A camada Core recebe operações tipadas por módulo, mas não importa tabelas, RPCs, buckets, nomes de colunas nem políticas de conflito de Works.
+- O adaptador Works conserva as regras existentes de visitas, ocorrências, fotografias, contexto de acção, chave idempotente e autorização. A captura Campo não deve ser ligada à fila até existir um adaptador testado que preserve estas garantias.
+- O ciclo de vida comum deve continuar a respeitar logout, troca de conta/workspace, sessão expirada, quota, retenção e revogação. A revogação bloqueia sincronização e preserva pendências para decisão segura.
+- Um módulo só declara uma operação offline quando o respectivo servidor suporta idempotência e revalidação da autorização. Caso contrário, a operação permanece online-first ou rascunho local, conforme decisão do domínio.
+- Não activar offline para Inspect, Perito, Vet, Lex ou Compliance por simples reutilização da infraestrutura. Cada adaptador exige classificação de dados, testes negativos RLS/RPC/Storage e estratégia de conflito.
+
+**Primeiro resultado de código esperado:** extracção de um runtime Core mínimo + adaptador Works sem alteração funcional observável, com testes de contrato e migração/compatibilidade IndexedDB. A extensão de fotografias Campo é posterior a esta extracção.
+
+Não são autorizadas migrations remotas, alteração de RLS/Storage na Supabase oficial ou activação de módulos nesta fase.
