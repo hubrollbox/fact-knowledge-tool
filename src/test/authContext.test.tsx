@@ -24,7 +24,10 @@ vi.mock('@/integrations/supabase/client', () => ({
   clearPersistedAuthSession,
 }));
 
-vi.mock('@/modules/obras/offline/offlineLifecycle', () => ({ contarOperacoesPendentesDoUtilizador, limparCacheOfflineDoUtilizador }));
+vi.mock('@/core/offline/offlineLifecycleRegistry', () => ({
+  countPendingOfflineOperationsForUser: contarOperacoesPendentesDoUtilizador,
+  clearOfflineReadCachesForUser: limparCacheOfflineDoUtilizador,
+}));
 vi.mock('@/hooks/use-toast', () => ({ toast }));
 
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
@@ -91,7 +94,7 @@ describe('AuthContext logout', () => {
     await waitFor(() => expect(authState.updateUser).toHaveBeenCalledWith({ password: 'New-password-123' }));
   });
 
-  it('blocks explicit logout while unsynchronized Works operations exist', async () => {
+  it('blocks explicit logout while unsynchronized offline operations exist', async () => {
     contarOperacoesPendentesDoUtilizador.mockResolvedValue(2);
 
     render(<AuthProvider><AuthProbe /></AuthProvider>);
