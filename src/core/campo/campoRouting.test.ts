@@ -21,6 +21,13 @@ describe('Campo routing', () => {
     })).toBe('/campo/hoje');
   });
 
+  it('routes to shared Today when a supported module is active alongside the preferred Core module', () => {
+    expect(resolveCampoEntryRoute({
+      workMode: 'field', moduleSlug: 'core', activeModules: ['core', 'obras'],
+      hasWorkspace: true, hasAssignedPerito: false,
+    })).toBe('/campo/hoje');
+  });
+
   it('does not route to a module adapter that is not active', () => {
     expect(resolveCampoEntryRoute({
       workMode: 'field', moduleSlug: 'inspect', activeModules: [],
