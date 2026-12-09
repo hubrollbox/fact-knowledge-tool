@@ -36,6 +36,9 @@ VALUES
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES ('b6900000-0000-4000-8000-000000000001','a6900000-0000-4000-8000-000000000001','inspect','Perito field access workspace');
 
+UPDATE auth.users SET email_confirmed_at = now()
+WHERE id = 'a6900000-0000-4000-8000-000000000004';
+
 INSERT INTO public.fkt_global_admins (user_id,created_by,note)
 VALUES ('a6900000-0000-4000-8000-000000000004','a6900000-0000-4000-8000-000000000004','fixture perito field access tests');
 
