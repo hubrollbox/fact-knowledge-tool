@@ -126,3 +126,90 @@ export function useUpdateCachorro() {
     },
   });
 }
+
+export function usePesagensDaNinhada(ninhadaId: string | undefined) {
+  const workspaceId = useWorkspaceId();
+  return useQuery({
+    queryKey: ['canil_cachorro_pesagens_ninhada', workspaceId, ninhadaId],
+    enabled: !!workspaceId && !!ninhadaId,
+    queryFn: async () => {
+      const { data: pups, error: pupsError } = await supabase
+        .from('canil_cachorros')
+        .select('id')
+        .eq('workspace_id', workspaceId!)
+        .eq('ninhada_id', ninhadaId!);
+      if (pupsError) throw pupsError;
+      const ids = (pups ?? []).map((p) => p.id);
+      if (!ids.length) return [];
+      const { data, error } = await supabase
+        .from('canil_cachorro_pesagens')
+        .select('*')
+        .eq('workspace_id', workspaceId!)
+        .in('cachorro_id', ids)
+        .order('data_registo', { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export function useHistoricoCachorro(cachorroId: string | undefined) {
+  const workspaceId = useWorkspaceId();
+  return useQuery({
+    queryKey: ['canil_cachorro_historico', workspaceId, cachorroId],
+    enabled: !!workspaceId && !!cachorroId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('canil_cachorro_historico')
+        .select('*')
+        .eq('workspace_id', workspaceId!)
+        .eq('cachorro_id', cachorroId!)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export function useCreatePesagem() {
+  const workspaceId = useWorkspaceId();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { cachorro_id: string; data_registo: string; peso_gramas: number; observacoes?: string | null; ninhada_id: string }) => {
+      if (!workspaceId) throw new Error('Sem workspace activo');
+      const { ninhada_id, ...values } = input;
+      const { data, error } = await supabase
+        .from('canil_cachorro_pesagens')
+        .insert({ ...values, workspace_id: workspaceId })
+        .select('id')
+        .single();
+      if (error) throw error;
+      return { ...data, ninhada_id };
+    },
+    onSuccess: (data) => {
+      qc.invalidateQueries({ queryKey: ['canil_cachorro_pesagens_ninhada', workspaceId, data.ninhada_id] });
+    },
+  });
+}
+
+export function useConverterCachorro() {
+  const workspaceId = useWorkspaceId();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { cachorro_id: string; nome: string; ninhada_id: string }) => {
+      if (!workspaceId) throw new Error('Sem workspace activo');
+      const { data, error } = await supabase.rpc('canil_converter_cachorro_em_animal', {
+        p_cachorro_id: input.cachorro_id,
+        p_nome: input.nome,
+      });
+      if (error) throw error;
+      return { animalId: data, ninhadaId: input.ninhada_id };
+    },
+    onSuccess: (data) => {
+      qc.invalidateQueries({ queryKey: ['canil_cachorros', workspaceId, data.ninhadaId] });
+      qc.invalidateQueries({ queryKey: ['canil_ninhada', workspaceId, data.ninhadaId] });
+      qc.invalidateQueries({ queryKey: ['canil_animais', workspaceId] });
+      qc.invalidateQueries({ queryKey: ['canil_animal', workspaceId, data.animalId] });
+    },
+  });
+}
