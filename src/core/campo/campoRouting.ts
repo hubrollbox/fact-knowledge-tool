@@ -20,13 +20,16 @@ export function resolveCampoEntryRoute(input: {
 }): string | null {
   const { workMode, moduleSlug, activeModules, hasWorkspace, hasAssignedPerito } = input;
 
-  if (moduleSlug === 'perito' && activeModules.includes('perito')) {
-    return '/campo/hoje';
-  }
+  // An explicitly assigned Perito guest can enter Campo without a Core workspace.
   if (!hasWorkspace && hasAssignedPerito) {
     return '/campo/hoje';
   }
+  // For workspace members, the onboarding preference is authoritative.
+  // An active Perito module must not override an Office choice.
   if (workMode !== 'field') return '/dashboard';
+  if (moduleSlug === 'perito' && activeModules.includes('perito')) {
+    return '/campo/hoje';
+  }
 
   const hasActiveCampoModule = activeModules.some((slug) => getCampoModuleRoute(slug) !== null);
   return hasActiveCampoModule ? '/campo/hoje' : null;
