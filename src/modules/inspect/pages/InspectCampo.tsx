@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { CampoHeader } from '@/core/campo/CampoHeader';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { inspectDb } from '@/modules/inspect/types';
 import { Badge } from '@/components/ui/badge';
@@ -88,11 +89,11 @@ export default function InspectCampo() {
 
   return (
     <main className="mx-auto min-h-screen w-full max-w-3xl space-y-5 px-4 py-6">
-      <header className="space-y-1">
-        <p className="text-xs font-semibold tracking-widest text-muted-foreground">FKT · INSPECT</p>
-        <h1 className="text-2xl font-bold">Campo · Tarefas atribuídas</h1>
-        <p className="text-sm text-muted-foreground">Monitorizações pendentes e atrasadas. A lista depende das permissões e atribuições validadas pelo servidor.</p>
-      </header>
+      <CampoHeader
+        moduleName="FKT Inspect"
+        title="Tarefas atribuídas"
+        description="Monitorizações pendentes e atrasadas. A lista depende das permissões e atribuições validadas pelo servidor."
+      />
       {allTasks.length === 0 ? (
         <Card><CardContent className="py-8 text-center"><ClipboardCheck className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><p className="font-medium">Sem tarefas atribuídas neste período</p><p className="mt-1 text-sm text-muted-foreground">As novas tarefas aparecem aqui quando forem atribuídas e geradas no estabelecimento.</p></CardContent></Card>
       ) : allTasks.map(task => {
