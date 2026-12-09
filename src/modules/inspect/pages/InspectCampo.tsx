@@ -41,7 +41,29 @@ export default function InspectCampo() {
     refetchInterval: 60000,
   });
   const tasks = tasksQuery.data ?? [];
-  const establishmentIds = [...new Set(tasks.map(task => task.establishment_id))];
+  const cleaningQuery = useQuery({
+    queryKey: ['inspect-campo-cleaning-tasks', user?.id],
+    enabled: !!user?.id && moduloSlug === 'inspect',
+    queryFn: async () => {
+      // RLS restricts cleaning tasks to active managers/responsibles or users
+      // with an active assignment to the corresponding cleaning plan.
+      const { data, error } = await db.from('inspect_cleaning_tasks')
+        .select('id,establishment_id,scheduled_for,due_until,status,instruction_snapshot')
+        .in('status', ['pending', 'missed'])
+        .gte('scheduled_for', new Date(Date.now() - 14 * 86400000).toISOString())
+        .lte('scheduled_for', new Date(Date.now() + 14 * 86400000).toISOString())
+        .order('scheduled_for', { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as Task[];
+    },
+    refetchInterval: 60000,
+  });
+  const cleaningTasks = cleaningQuery.data ?? [];
+  const allTasks = [
+    ...tasks.map(task => ({ ...task, taskKind: 'monitoring' as const })),
+    ...cleaningTasks.map(task => ({ ...task, taskKind: 'cleaning' as const })),
+  ].sort((a, b) => new Date(a.scheduled_for).getTime() - new Date(b.scheduled_for).getTime());
+  const establishmentIds = [...new Set(allTasks.map(task => task.establishment_id))];
   const establishmentsQuery = useQuery({
     queryKey: ['inspect-campo-establishments', establishmentIds.join(',')],
     enabled: establishmentIds.length > 0,
@@ -54,14 +76,14 @@ export default function InspectCampo() {
   });
   const names = new Map((establishmentsQuery.data ?? []).map(item => [item.id, item.display_name]));
 
-  if (tasksQuery.isLoading || establishmentsQuery.isLoading) {
+  if (tasksQuery.isLoading || cleaningQuery.isLoading || establishmentsQuery.isLoading) {
     return <main className="flex min-h-screen items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></main>;
   }
   if (moduloSlug !== 'inspect') {
     return <main className="mx-auto max-w-xl p-6"><Card><CardHeader><CardTitle>Inspect Campo indisponível</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">O módulo Inspect não está activo nesta sessão.</p></CardContent></Card></main>;
   }
-  if (tasksQuery.isError || establishmentsQuery.isError) {
-    return <main className="mx-auto max-w-xl p-6"><Card><CardHeader><CardTitle>Não foi possível carregar as tarefas</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">A consulta foi recusada ou ocorreu um erro. Confirme a ligação e as atribuições activas no estabelecimento.</p><Button variant="outline" className="mt-3" onClick={() => void tasksQuery.refetch()}>Tentar novamente</Button></CardContent></Card></main>;
+  if (tasksQuery.isError || cleaningQuery.isError || establishmentsQuery.isError) {
+    return <main className="mx-auto max-w-xl p-6"><Card><CardHeader><CardTitle>Não foi possível carregar as tarefas</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">A consulta foi recusada ou ocorreu um erro. Confirme a ligação e as atribuições activas no estabelecimento.</p><Button variant="outline" className="mt-3" onClick={() => { void tasksQuery.refetch(); void cleaningQuery.refetch(); }}>Tentar novamente</Button></CardContent></Card></main>;
   }
 
   return (
@@ -71,11 +93,11 @@ export default function InspectCampo() {
         <h1 className="text-2xl font-bold">Campo · Tarefas atribuídas</h1>
         <p className="text-sm text-muted-foreground">Monitorizações pendentes e atrasadas. A lista depende das permissões e atribuições validadas pelo servidor.</p>
       </header>
-      {tasks.length === 0 ? (
+      {allTasks.length === 0 ? (
         <Card><CardContent className="py-8 text-center"><ClipboardCheck className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><p className="font-medium">Sem tarefas atribuídas neste período</p><p className="mt-1 text-sm text-muted-foreground">As novas tarefas aparecem aqui quando forem atribuídas e geradas no estabelecimento.</p></CardContent></Card>
-      ) : tasks.map(task => {
+      ) : allTasks.map(task => {
         const snapshot = task.instruction_snapshot ?? {};
-        const title = typeof snapshot.title === 'string' ? snapshot.title : 'Monitorização HACCP';
+        const title = typeof snapshot.title === 'string' ? snapshot.title : task.taskKind === 'cleaning' ? 'Higienização' : 'Monitorização HACCP';
         const code = typeof snapshot.control_code === 'string' ? snapshot.control_code : null;
         const establishment = names.get(task.establishment_id) ?? 'Estabelecimento';
         const overdue = task.status === 'missed' || (!!task.due_until && new Date(task.due_until).getTime() < Date.now());
@@ -83,7 +105,7 @@ export default function InspectCampo() {
           <Card key={task.id}>
             <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-2"><Badge variant={overdue ? 'destructive' : 'secondary'}>{overdue ? 'Atrasada' : 'Pendente'}</Badge>{code ? <span className="text-xs text-muted-foreground">{code}</span> : null}</div>
+                <div className="flex flex-wrap items-center gap-2"><Badge variant={overdue ? 'destructive' : 'secondary'}>{overdue ? 'Atrasada' : 'Pendente'}</Badge><Badge variant="outline">{task.taskKind === 'cleaning' ? 'Higienização' : 'Monitorização'}</Badge>{code ? <span className="text-xs text-muted-foreground">{code}</span> : null}</div>
                 <p className="font-semibold">{title}</p>
                 <p className="text-sm text-muted-foreground">{establishment}</p>
                 <p className="text-xs text-muted-foreground">Prevista: {new Date(task.scheduled_for).toLocaleString('pt-PT')}</p>
