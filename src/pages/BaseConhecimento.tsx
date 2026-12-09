@@ -74,7 +74,7 @@ export default function BaseConhecimento() {
   }), [moduleFaqs, selectedCategory, query]);
 
   const groupedFaqs = useMemo(() => {
-    const groups = new Map<string, { module: ModuleKey; category: string; items: FAQ[] }>();
+    const groups = new Map<string, { module: string; category: string; items: FAQ[] }>();
     visibleFaqs.forEach(faq => {
       const key = `${faq.module}::${faq.category}`;
       const group = groups.get(key) ?? { module: faq.module, category: faq.category, items: [] };
