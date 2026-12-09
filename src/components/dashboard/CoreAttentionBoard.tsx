@@ -180,7 +180,7 @@ export function CoreAttentionBoard() {
           <h2 className="text-lg font-semibold">O que exige a minha atenção</h2>
           <p className="text-sm text-muted-foreground">Pendências dos módulos activos a que tem acesso. Os registos permanecem nos módulos de origem.</p>
         </div>
-        <Badge variant="outline">{loading ? 'A carregar' : errors.length > 0 ? 'Resultados parciais' : sortedItems.length + ' pendências'}</Badge>
+        <Badge variant="outline">{loading ? 'A carregar' : errors.length > 0 ? 'Resultados parciais' : sortedItems.length + ' itens carregados'}</Badge>
       </div>
 
       {!workspaceLoading && modules.length === 0 && (
@@ -224,6 +224,10 @@ export function CoreAttentionBoard() {
           </CardContent>
         </Card>
       ))}
+
+      {modules.some((entry) => entry.items.length >= 50) && (
+        <p className="text-xs text-muted-foreground">A consulta apresenta, no máximo, 50 registos por módulo. A contagem refere-se apenas aos itens carregados; podem existir outras pendências.</p>
+      )}
 
       {errors.length > 0 && <p className="text-xs text-muted-foreground">Uma ou mais fontes não puderam ser consultadas. Os resultados parciais não representam o total de pendências.</p>}
       {!loading && modules.length > 0 && errors.length === 0 && sortedItems.length === 0 && (
