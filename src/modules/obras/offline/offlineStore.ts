@@ -1,3 +1,4 @@
+import { openIndexedDatabase } from '@/core/offline/indexedDb';
 export type WorksOfflineEntity = 'visita' | 'ocorrencia' | 'foto';
 
 export interface WorksOfflineOperation {
@@ -21,28 +22,20 @@ const STORE = 'operations';
 const SNAPSHOTS = 'snapshots';
 const PHOTOS = 'photos';
 function openDatabase(): Promise<IDBDatabase> {
-  if (typeof indexedDB === 'undefined') return Promise.reject(new Error('Este navegador não suporta armazenamento offline.'));
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      if (!db.objectStoreNames.contains(STORE)) {
-        const store = db.createObjectStore(STORE, { keyPath: 'id' });
-        store.createIndex('scope', ['userId', 'workspaceId'], { unique: false });
-        store.createIndex('createdAt', 'createdAt', { unique: false });
-      }
-      if (!db.objectStoreNames.contains(SNAPSHOTS)) {
-        const snapshots = db.createObjectStore(SNAPSHOTS, { keyPath: 'id' });
-        snapshots.createIndex('scope', ['userId', 'workspaceId'], { unique: false });
-      }
-      if (!db.objectStoreNames.contains(PHOTOS)) {
-        const photos = db.createObjectStore(PHOTOS, { keyPath: 'id' });
-        photos.createIndex('scope', ['userId', 'workspaceId'], { unique: false });
-      }
-    };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error('Não foi possível abrir o armazenamento offline.'));
-    request.onblocked = () => reject(new Error('O armazenamento offline está ocupado noutra janela.'));
+  return openIndexedDatabase(DB_NAME, DB_VERSION, (db) => {
+    if (!db.objectStoreNames.contains(STORE)) {
+      const store = db.createObjectStore(STORE, { keyPath: 'id' });
+      store.createIndex('scope', ['userId', 'workspaceId'], { unique: false });
+      store.createIndex('createdAt', 'createdAt', { unique: false });
+    }
+    if (!db.objectStoreNames.contains(SNAPSHOTS)) {
+      const snapshots = db.createObjectStore(SNAPSHOTS, { keyPath: 'id' });
+      snapshots.createIndex('scope', ['userId', 'workspaceId'], { unique: false });
+    }
+    if (!db.objectStoreNames.contains(PHOTOS)) {
+      const photos = db.createObjectStore(PHOTOS, { keyPath: 'id' });
+      photos.createIndex('scope', ['userId', 'workspaceId'], { unique: false });
+    }
   });
 }
 
