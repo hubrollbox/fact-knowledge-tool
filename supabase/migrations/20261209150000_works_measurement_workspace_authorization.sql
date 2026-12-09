@@ -4,8 +4,8 @@
 -- No data migration and no change to the official Supabase database is performed here.
 
 -- FKT Works #139 — transactional measurement and execution workflows.
--- Physical measurements are submitted by the assigned contractor and decided by
--- the assigned fiscal. Reported execution is separately confirmed by the fiscal.
+-- Creation and submission require workspace write permission and record authorship.
+-- Decisions require explicit approver assignment and workspace write permission.
 -- No invoice, certification or payment is implied by these states.
 
 CREATE OR REPLACE FUNCTION private.works_create_measurement(
@@ -126,7 +126,7 @@ BEGIN
     p_medicao_id,p_workspace_id,p_obra_id,'submetida',v_actor,
     jsonb_build_object('estado','rascunho'),
     jsonb_build_object('estado','submetida','submetida_por',v_actor),
-    'Medição submetida para validação do Fiscal'
+    'Medição submetida para validação do aprovador designado'
   );
   RETURN p_medicao_id;
 END;
@@ -141,7 +141,6 @@ AS $function$
 DECLARE
   v_actor uuid := auth.uid();
   v_row public.obras_medicoes%ROWTYPE;
-  v_profile text;
   v_state text;
 BEGIN
   IF v_actor IS NULL OR NOT private.obras_can_write(p_workspace_id) THEN
@@ -174,7 +173,7 @@ BEGIN
     p_medicao_id,p_workspace_id,p_obra_id,p_decisao,v_actor,
     jsonb_build_object('estado','submetida'),
     jsonb_build_object('estado',v_state,'observacao',NULLIF(btrim(p_observacao),'')),
-    CASE WHEN p_decisao='aprovada' THEN 'Medição aprovada pelo Fiscal' ELSE 'Medição rejeitada pelo Fiscal' END
+    CASE WHEN p_decisao='aprovada' THEN 'Medição aprovada pelo aprovador designado' ELSE 'Medição rejeitada pelo aprovador designado' END
   );
   RETURN p_medicao_id;
 END;
@@ -320,7 +319,7 @@ BEGIN
     p_execucao_id,p_workspace_id,p_obra_id,p_decisao,v_actor,
     jsonb_build_object('estado','submetida'),
     jsonb_build_object('estado',p_decisao,'observacao',NULLIF(btrim(p_observacao),'')),
-    CASE WHEN p_decisao='confirmada' THEN 'Execução reportada confirmada pelo Fiscal' ELSE 'Execução reportada rejeitada pelo Fiscal' END
+    CASE WHEN p_decisao='confirmada' THEN 'Execução reportada confirmada pelo aprovador designado' ELSE 'Execução reportada rejeitada pelo aprovador designado' END
   );
   RETURN p_execucao_id;
 END;
