@@ -333,7 +333,7 @@ function CleaningWorkspace() {
           return <div key={task.id} className="space-y-2 rounded-lg border p-3">
             <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="font-medium">{snapshot.name ?? plan?.name ?? 'Higienização'}</p><p className="text-xs text-muted-foreground">{locationName(plan ?? {})} · {new Date(task.scheduled_for).toLocaleString('pt-PT')}</p></div><Badge variant={task.status === 'pending' ? 'secondary' : task.status === 'completed' ? 'default' : 'destructive'}>{task.status === 'pending' ? 'Pendente' : task.status === 'completed' ? 'Executada' : task.status === 'missed' ? 'Atrasada' : task.status}</Badge></div>
             <p className="text-sm text-muted-foreground">{snapshot.method ?? plan?.method}</p>
-            {task.status === 'pending' && canRecord && <Button size="sm" onClick={() => { setActiveTask(task); setPerformedAt(new Date().toISOString().slice(0,16)); }}>Registar execução</Button>}
+            {task.status === 'pending' && canRecord && <Button size="sm" className="min-h-11 w-full sm:w-auto" onClick={() => { setActiveTask(task); setPerformedAt(new Date().toISOString().slice(0,16)); }}>Registar execução</Button>}
             {open && canRecord && <form onSubmit={submitRecord} className="grid gap-2 rounded-md bg-muted/40 p-3">
               <Label>Resultado</Label><Select value={resultStatus} onValueChange={setResultStatus}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="completed">Concluída</SelectItem><SelectItem value="incomplete">Incompleta</SelectItem><SelectItem value="failed">Falhada</SelectItem></SelectContent></Select>
               <div className="space-y-1"><Label>Produto utilizado (opcional)</Label><Input value={productsUsed} onChange={e => setProductsUsed(e.target.value)} /></div>
@@ -342,7 +342,7 @@ function CleaningWorkspace() {
               <div className="space-y-1"><Label>Observações {resultStatus !== 'completed' ? '(obrigatórias)' : '(opcional)'}</Label><Textarea value={comment} onChange={e => setComment(e.target.value)} required={resultStatus !== 'completed'} /></div>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={retroactive} onChange={e => setRetroactive(e.target.checked)} />Registo retroactivo</label>
               {retroactive && <div className="space-y-1"><Label>Motivo</Label><Input value={retroactiveReason} onChange={e => setRetroactiveReason(e.target.value)} minLength={3} required /></div>}
-              <div className="flex flex-wrap gap-2"><Button type="submit" disabled={busy || !performedAt || (resultStatus !== 'completed' && comment.trim().length < 3) || (retroactive && retroactiveReason.trim().length < 3)}>Submeter</Button><Button type="button" variant="outline" onClick={() => setActiveTask(null)}>Cancelar</Button></div>
+              <div className="flex flex-col-reverse gap-2 sm:flex-row"><Button className="min-h-11 w-full sm:w-auto" type="submit" disabled={busy || !performedAt || (resultStatus !== 'completed' && comment.trim().length < 3) || (retroactive && retroactiveReason.trim().length < 3)}>Submeter</Button><Button className="min-h-11 w-full sm:w-auto" type="button" variant="outline" onClick={() => setActiveTask(null)}>Cancelar</Button></div>
             </form>}
           </div>;
         })}
