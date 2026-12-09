@@ -395,6 +395,7 @@ function CleaningWorkspace() {
             const plan = plans.find(item => item.id === record.cleaning_plan_id);
             return [new Date(record.performed_at).toISOString(), plan?.name ?? record.instruction_snapshot?.name ?? 'Higienização', plan ? locationName(plan) : '', effective.result_status ?? record.result_status ?? '', effective.products_used ?? record.products_used ?? '', effective.dilution_or_method ?? record.dilution_or_method ?? '', effective.comment ?? record.comment ?? '', correction?.reason ?? '', record.performed_by ?? ''];
           }))} disabled={records.length === 0}><Download className="mr-2 h-4 w-4" />Exportar CSV</Button></div></CardHeader><CardContent className="space-y-3">
+        <p className="text-xs text-muted-foreground">O relatório e o CSV incluem apenas os últimos 30 registos carregados, sujeitos às permissões de acesso.</p>
         {records.map(record => {
           const effective = effectiveRecord(record) as Row;
           const correction = latestCorrection(record.id);
