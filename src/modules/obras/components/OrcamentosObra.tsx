@@ -4,7 +4,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
-import { useFktGlobalAdmin } from '@/hooks/useFktGlobalAdmin';
 import { toast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -178,9 +177,7 @@ function compareBudgetVersions(previous: BudgetVersionWithLines, current: Budget
 
 export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: string; workspaceId: string; canWrite: boolean }) {
   const qc = useQueryClient();
-  const { isOwner } = useWorkspaceRole();
-  const { isGlobalAdmin, isLoading: isGlobalAdminLoading, isError: isGlobalAdminError } = useFktGlobalAdmin();
-  const canManageApprover = isOwner || (isGlobalAdmin && !isGlobalAdminLoading && !isGlobalAdminError);
+  const { hasOwnerAccess: canManageApprover } = useWorkspaceRole();
   const [titulo, setTitulo] = useState('');
   const [entidade, setEntidade] = useState('');
   const [modo, setModo] = useState<'sem_iva' | 'com_iva'>('sem_iva');
