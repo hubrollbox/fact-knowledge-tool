@@ -7,7 +7,7 @@ export default function Privacidade() {
       <PublicHeader />
       <main className="flex-1 max-w-3xl mx-auto px-6 py-12 space-y-6">
         <h1 className="text-2xl font-bold text-foreground">Política de Privacidade</h1>
-        <p className="text-sm text-muted-foreground">Última atualização: 5 de dezembro de 2026</p>
+        <p className="text-sm text-muted-foreground">Última revisão: 5 de dezembro de 2026</p>
 
         <div className="prose prose-sm text-foreground space-y-4">
           <h2 className="text-lg font-semibold">1. Responsável pelo tratamento</h2>
