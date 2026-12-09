@@ -159,15 +159,16 @@ describe('useOfflineQueue', () => {
 
     let confirmCalled = false;
     let discarded = false;
-    const discardPromise = act(async () => {
-      discarded = await result.current.discard(() => {
+    let discardPromise!: Promise<boolean>;
+    act(() => {
+      discardPromise = result.current.discard(() => {
         confirmCalled = true;
         return true;
       });
     });
-    rerender({ userId: 'user-2', workspaceId: 'workspace-2' });
+    act(() => { rerender({ userId: 'user-2', workspaceId: 'workspace-2' }); });
     await act(async () => { resolveOldRead([operation]); });
-    await discardPromise;
+    discarded = await discardPromise;
 
     expect(confirmCalled).toBe(false);
     expect(store.discard).not.toHaveBeenCalled();
