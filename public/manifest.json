@@ -2,7 +2,7 @@
   "name": "FKT — Factual Knowledge Tool",
   "short_name": "FKT",
   "description": "Ferramenta de gestão de processos e análise factual estruturada",
-  "start_url": "/dashboard",
+  "start_url": "/campo",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#000000",

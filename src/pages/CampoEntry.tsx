@@ -1,0 +1,123 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Download, Smartphone } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
+
+type InstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+};
+
+function isStandaloneApp() {
+  return (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches)
+    || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+}
+
+function isIosDevice() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+}
+
+export default function CampoEntry() {
+  const navigate = useNavigate();
+  const { activeModules, moduloSlug, workMode, isLoading } = useModuloActivo();
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
+  const [installed, setInstalled] = useState(isStandaloneApp);
+  const [installResult, setInstallResult] = useState<string | null>(null);
+
+  useEffect(() => {
+    const handleBeforeInstall = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as InstallPromptEvent);
+    };
+    const handleInstalled = () => {
+      setInstalled(true);
+      setInstallPrompt(null);
+      setInstallResult('A aplicação foi instalada. Abra-a através do ícone FKT.');
+    };
+    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+    window.addEventListener('appinstalled', handleInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+      window.removeEventListener('appinstalled', handleInstalled);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isLoading) return;
+    if (workMode !== 'field') {
+      navigate('/dashboard', { replace: true });
+      return;
+    }
+    if (moduloSlug === 'obras' && activeModules.includes('obras')) {
+      navigate('/obras/campo', { replace: true });
+    }
+  }, [activeModules, isLoading, moduloSlug, navigate, workMode]);
+
+  const install = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const choice = await installPrompt.userChoice;
+    setInstallPrompt(null);
+    if (choice.outcome === 'accepted') {
+      setInstallResult('Instalação iniciada. Quando terminar, abra a aplicação pelo ícone FKT.');
+    }
+  };
+
+  if (isLoading || workMode !== 'field' || (moduloSlug === 'obras' && activeModules.includes('obras'))) {
+    return <main className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">A preparar a experiência Campo…</main>;
+  }
+
+  const hasActiveModule = activeModules.length > 0;
+  const ios = isIosDevice();
+
+  return (
+    <main className="mx-auto flex min-h-screen w-full max-w-xl flex-col justify-center gap-6 px-5 py-10">
+      <div className="flex items-center gap-3">
+        <div className="rounded-xl bg-primary/10 p-3"><Smartphone className="h-7 w-7 text-primary" /></div>
+        <div>
+          <p className="text-xs font-semibold tracking-widest text-muted-foreground">FKT · EXPERIÊNCIA MÓVEL</p>
+          <h1 className="text-2xl font-bold tracking-tight">FKT Campo</h1>
+        </div>
+      </div>
+
+      {installed ? (
+        <section className="space-y-2">
+          <h2 className="text-lg font-semibold">Está na aplicação FKT</h2>
+          <p className="text-sm text-muted-foreground">A aplicação está aberta em modo instalado. A experiência disponível depende dos módulos activos e das atribuições da sua conta.</p>
+        </section>
+      ) : (
+        <section className="space-y-2">
+          <h2 className="text-lg font-semibold">Instale o FKT no telemóvel</h2>
+          <p className="text-sm text-muted-foreground">A aplicação pode ser instalada no ecrã principal. A instalação não concede permissões nem acesso a obras, processos ou tarefas.</p>
+          {installPrompt ? (
+            <Button onClick={install} className="w-full"><Download className="mr-2 h-4 w-4" />Instalar aplicação</Button>
+          ) : ios ? (
+            <div className="rounded-lg border p-4 text-sm">
+              <p className="font-medium">No iPhone ou iPad</p>
+              <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted-foreground">
+                <li>Abra esta página no Safari.</li>
+                <li>Toque em Partilhar.</li>
+                <li>Escolha «Adicionar ao ecrã principal».</li>
+                <li>Abra o FKT através do novo ícone.</li>
+              </ol>
+            </div>
+          ) : (
+            <p className="rounded-lg border p-4 text-sm text-muted-foreground">No menu do navegador, escolha «Instalar aplicação» ou «Adicionar ao ecrã principal». Depois, abra o FKT pelo ícone instalado.</p>
+          )}
+        </section>
+      )}
+
+      {installResult ? <p role="status" className="text-sm text-muted-foreground">{installResult}</p> : null}
+
+      <section className="space-y-2 rounded-lg border p-4">
+        <h2 className="font-semibold">{hasActiveModule ? 'Acesso ao módulo activo' : 'Ainda sem módulo operacional activo'}</h2>
+        <p className="text-sm text-muted-foreground">
+          {hasActiveModule
+            ? 'A experiência Campo deste módulo ainda não está ligada a este ponto de entrada. O acesso continua sujeito às permissões e atribuições definidas no módulo.'
+            : 'O FKT Core está disponível. Para executar trabalho no terreno, é necessário que um módulo esteja activo e que existam recursos atribuídos à sua conta.'}
+        </p>
+      </section>
+    </main>
+  );
+}

@@ -68,7 +68,7 @@ export default function ConfiguracaoInicial() {
           queryKey: ['workspace-work-mode', workspaceId, user.id],
         });
       }
-      const destination = nextPath ?? (modulo === 'core' && modoTrabalho === 'field' ? '/modulos/obras#pedido-piloto' : modulos.find(m => m.slug === modulo)?.rotaPrincipal ?? '/dashboard');
+      const destination = nextPath ?? (modoTrabalho === 'field' ? '/campo' : modulos.find(m => m.slug === modulo)?.rotaPrincipal ?? '/dashboard');
       navigate(destination, { replace: true });
     } catch {
       // A mensagem de erro é apresentada pelo hook.

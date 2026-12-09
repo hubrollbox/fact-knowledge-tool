@@ -9,6 +9,7 @@ const routeState = vi.hoisted(() => ({
   authLoading: false,
   workspace: { id: 'demo-workspace' } as { id: string } | null,
   moduloSlug: 'inspect' as string | null,
+  workMode: 'office' as 'field' | 'office',
   workspaceLoading: false,
   globalAdmin: false,
   adminLoading: false,
@@ -26,6 +27,7 @@ vi.mock('@/hooks/useModuloActivo', () => ({
   useModuloActivo: () => ({
     workspace: routeState.workspace,
     moduloSlug: routeState.moduloSlug,
+    workMode: routeState.workMode,
     isLoading: routeState.workspaceLoading,
   }),
 }));
@@ -52,6 +54,8 @@ function renderInspectRoute(initialEntry = '/inspect?tab=haccp#plan') {
         />
         <Route path="/admin" element={<ProtectedRoute allowNoWorkspace><div>Admin console</div></ProtectedRoute>} />
         <Route path="/dashboard" element={<ProtectedRoute><div>Dashboard</div></ProtectedRoute>} />
+        <Route path="/campo" element={<div>Campo entry</div>} />
+        <Route path="/obras/campo" element={<div>Works Campo</div>} />
         <Route path="/configuracao-inicial" element={<ProtectedRoute allowNoWorkspace><div>Workspace setup</div></ProtectedRoute>} />
         <Route path="/aceitar-termos" element={<ProtectedRoute allowNoWorkspace><div>Terms page</div></ProtectedRoute>} />
         <Route path="*" element={<LocationProbe />} />
@@ -67,6 +71,7 @@ describe('ProtectedRoute module guard for FKT Inspect', () => {
     routeState.authLoading = false;
     routeState.workspace = { id: 'demo-workspace' };
     routeState.moduloSlug = 'inspect';
+    routeState.workMode = 'office';
     routeState.workspaceLoading = false;
     routeState.globalAdmin = false;
     routeState.adminLoading = false;
@@ -117,6 +122,14 @@ describe('ProtectedRoute module guard for FKT Inspect', () => {
     expect(screen.getByTestId('location')).toHaveTextContent(
       '/login?next=%2Finspect%3Ftab%3Dhaccp%23plan',
     );
+  });
+
+
+  it('redirects an Inspect user in Field mode to the shared Campo entry', () => {
+    routeState.workMode = 'field';
+    renderInspectRoute('/inspect');
+    expect(screen.getByText('Campo entry')).toBeInTheDocument();
+    expect(screen.queryByText('Inspect content')).not.toBeInTheDocument();
   });
 
   it('redirects users without a workspace to initial setup', () => {
