@@ -61,6 +61,7 @@ function renderInspectRoute(initialEntry = '/inspect?tab=haccp#plan') {
         <Route path="/admin" element={<ProtectedRoute allowNoWorkspace><div>Admin console</div></ProtectedRoute>} />
         <Route path="/dashboard" element={<ProtectedRoute><div>Dashboard</div></ProtectedRoute>} />
         <Route path="/campo" element={<div>Campo entry</div>} />
+        <Route path="/campo/hoje" element={<div>Campo hoje</div>} />
         <Route path="/obras/campo" element={<div>Works Campo</div>} />
         <Route path="/configuracao-inicial" element={<ProtectedRoute allowNoWorkspace><div>Workspace setup</div></ProtectedRoute>} />
         <Route path="/aceitar-termos" element={<ProtectedRoute allowNoWorkspace><div>Terms page</div></ProtectedRoute>} />
@@ -131,6 +132,15 @@ describe('ProtectedRoute module guard for FKT Inspect', () => {
     );
   });
 
+
+  it('sends a Field workspace with multiple active modules to the shared Campo entry', () => {
+    routeState.workMode = 'field';
+    routeState.moduloSlug = 'core';
+    routeState.activeModules = ['core', 'inspect', 'obras'];
+    renderInspectRoute('/inspect');
+    expect(screen.getByText('Campo hoje')).toBeInTheDocument();
+    expect(screen.queryByText('Inspect content')).not.toBeInTheDocument();
+  });
 
   it('renders the Inspect Campo adapter for an Inspect user in Field mode', () => {
     routeState.workMode = 'field';
