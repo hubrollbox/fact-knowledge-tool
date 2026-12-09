@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -11,11 +11,11 @@ import { QueryState } from '@/components/common/QueryState';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { toast } from '@/hooks/use-toast';
 import { useNinhada, useCachorrosDaNinhada, useCreateCachorro, useUpdateCachorro, useUpdateNinhada } from '../hooks/useGestaoNinhadas';
+import type { CachorroUpdate } from '../types/canil';
 import { useAnimais } from '../hooks/useAnimais';
 
 export function NinhadaDetail() {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const { canWrite } = useWorkspaceRole();
   const { data: ninhada, isLoading } = useNinhada(id);
   const { data: cachorros } = useCachorrosDaNinhada(id);
@@ -68,7 +68,7 @@ export function NinhadaDetail() {
     }
   };
 
-  const savePuppy = async (pup: NonNullable<typeof cachorros>[number], patch: Record<string, unknown>) => {
+  const savePuppy = async (pup: NonNullable<typeof cachorros>[number], patch: Partial<CachorroUpdate>) => {
     if (!id) return;
     try {
       await updatePup.mutateAsync({ id: pup.id, ninhada_id: id, ...patch });
