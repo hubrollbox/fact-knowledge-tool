@@ -352,3 +352,38 @@ Commit `7bc7aa8429f882355f75268d8c2374d31ea8e3da` actualiza `src/pages/BaseConhe
 - Validar a nova experiência em desktop e telemóvel e confirmar CI/Database Tests do commit.
 
 A alteração de interface não modifica a tabela de FAQ, os estados de publicação, as permissões nem o ledger de migrações Supabase. A divergência Works da PR #542 continua pendente de reconciliação e aplicação versionada.
+
+
+## Reconciliação read-only da FAQ de produção — 09-12-2026
+
+Consulta read-only à tabela `public.fkt_support_faq` da BD oficial. Não foram alterados registos.
+
+| Módulo | Total | Publicadas | Rascunhos | Publicadas sem data de revisão |
+|---|---:|---:|---:|---:|
+| Core | 35 | 29 | 6 | 10 |
+| Works | 60 | 42 | 18 | 38 |
+| Inspect | 19 | 7 | 12 | 1 |
+| Lex | 16 | 3 | 13 | 1 |
+| Vet | 18 | 2 | 16 | 1 |
+| Perito | 8 | 1 | 7 | 1 |
+| Compliance | 5 | 5 | 0 | 0 |
+| Dev | 12 | 0 | 12 | 0 |
+| **Total** | **173** | **89** | **84** | **52** |
+
+### Divergências e decisões
+
+- **Core — papéis:** uma resposta publicada sobre selecção de workspace ainda usa «Proprietário» e «Membro», nomenclatura insuficiente face ao modelo #576. Deve passar a distinguir Owner, Editor e Viewer, sem inventar permissões ainda não validadas em runtime.
+- **Core — acesso aos módulos:** uma resposta publicada afirma que Works é o único módulo aberto à activação normal. Rever a formulação à luz do modelo de pilotos de #511; não anunciar activação de Inspect, Perito ou Compliance antes de cada gate ser cumprido.
+- **Core — revisão:** 10 das 29 FAQ publicadas não têm `reviewed_at`. A ausência da data não prova erro, mas não permite afirmar que houve revisão registada.
+- **Works — revisão:** 38 das 42 FAQ publicadas não têm `reviewed_at`. Não preencher datas em lote. As respostas sobre Diário, sincronização, fotografias e acções devem ser revistas nos fluxos reais, sem presumir que a publicação anterior prova a exactidão actual.
+- **Inspect, Lex, Vet e Perito:** existem respostas publicadas sobre âmbito/disponibilidade e conteúdo operacional maioritariamente em rascunho. Confirmar o estado de cada módulo antes de promover rascunhos; a existência de FAQ não prova que o módulo esteja disponível para piloto.
+- **Compliance:** as cinco FAQ publicadas são descritivas e a resposta de estado declara que o módulo ainda não está disponível para activação/utilização geral. Manter esta distinção até o gate de piloto estar efectivamente cumprido.
+- **Dev:** 12 registos preservados como rascunho e zero publicados.
+
+### Próximo trabalho seguro
+
+1. Corrigir a nomenclatura de papéis nas FAQ Core afectadas.
+2. Rever a resposta Core sobre acesso/activação para distinguir piloto de release comercial e reflectir o gate de #511.
+3. Rever as respostas Works publicadas sem alterar `reviewed_at` antes de validação efectiva.
+4. Não promover em lote os rascunhos de Inspect, Lex, Vet, Perito, Works ou Compliance.
+5. Preparar alterações em migração versionada; não executar SQL de escrita directamente na BD oficial sem autorização específica.
