@@ -225,12 +225,13 @@ WITH CHECK (
       AND split_part(name, '/', 2) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
       AND split_part(name, '/', 3) ~ '^[A-Za-z0-9][A-Za-z0-9._-]{0,180}$'
       AND split_part(name, '/', 4) = ''
-    THEN (
-      private.workspace_can_write(split_part(name, '/', 1)::uuid)
-      OR private.perito_user_can_read_observation(
-        split_part(name, '/', 2)::uuid, split_part(name, '/', 1)::uuid
+    THEN private.workspace_module_is_active(split_part(name, '/', 1)::uuid, 'perito')
+      AND (
+        private.workspace_can_write(split_part(name, '/', 1)::uuid)
+        OR private.perito_user_can_read_observation(
+          split_part(name, '/', 2)::uuid, split_part(name, '/', 1)::uuid
+        )
       )
-    )
     ELSE false
   END
 );
