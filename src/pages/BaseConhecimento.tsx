@@ -18,7 +18,6 @@ type FAQ = {
   answer: string;
   is_published: boolean;
   sort_order: number;
-  reviewed_at: string | null;
 };
 
 const db = supabase as any;
@@ -46,7 +45,7 @@ export default function BaseConhecimento() {
   useEffect(() => {
     let active = true;
     db.from('fkt_support_faq')
-      .select('id,module,category,question,answer,is_published,sort_order,reviewed_at')
+      .select('id,module,category,question,answer,is_published,sort_order')
       .eq('is_published', true)
       .neq('module', 'dev')
       .order('sort_order')
@@ -66,11 +65,6 @@ export default function BaseConhecimento() {
       });
     return () => { active = false; };
   }, []);
-
-  const latestReview = useMemo(() => {
-    const dates = faqs.map(faq => faq.reviewed_at).filter((value): value is string => !!value).map(value => new Date(value).getTime()).filter(Number.isFinite);
-    return dates.length ? new Date(Math.max(...dates)) : null;
-  }, [faqs]);
 
   const moduleFaqs = useMemo(() => filterKnowledgeFaqs(faqs, { module: selectedModule }), [faqs, selectedModule]);
   const categories = useMemo(() => Array.from(new Set(moduleFaqs.map(faq => faq.category))).sort((a, b) => a.localeCompare(b, 'pt-PT')), [moduleFaqs]);
@@ -106,7 +100,6 @@ export default function BaseConhecimento() {
           <div className="max-w-3xl space-y-2">
             <h1 className="text-3xl font-semibold tracking-tight">Ajuda e Suporte</h1>
             <p className="text-base leading-7 text-muted-foreground">Encontre respostas e orientações para utilizar o FKT e compreender os seus módulos. Pesquise uma questão ou seleccione um módulo para consultar a informação publicada.</p>
-            <p className="text-xs text-muted-foreground">{latestReview ? 'Última revisão registada: ' + new Intl.DateTimeFormat('pt-PT', { dateStyle: 'long' }).format(latestReview) : 'Ainda não existe uma data de revisão registada.'}</p>
           </div>
           <Link to={user ? '/suporte' : '/login'} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-input px-4 py-2 text-sm font-medium hover:bg-accent">
             <LifeBuoy className="h-4 w-4" /> Contactar o suporte <ArrowRight className="h-4 w-4" />
