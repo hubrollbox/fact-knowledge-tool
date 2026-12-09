@@ -213,3 +213,29 @@ export function useConverterCachorro() {
     },
   });
 }
+
+export function useHistoricoDaNinhada(ninhadaId: string | undefined) {
+  const workspaceId = useWorkspaceId();
+  return useQuery({
+    queryKey: ['canil_cachorro_historico_ninhada', workspaceId, ninhadaId],
+    enabled: !!workspaceId && !!ninhadaId,
+    queryFn: async () => {
+      const { data: pups, error: pupsError } = await supabase
+        .from('canil_cachorros')
+        .select('id')
+        .eq('workspace_id', workspaceId!)
+        .eq('ninhada_id', ninhadaId!);
+      if (pupsError) throw pupsError;
+      const ids = (pups ?? []).map((p) => p.id);
+      if (!ids.length) return [];
+      const { data, error } = await supabase
+        .from('canil_cachorro_historico')
+        .select('*')
+        .eq('workspace_id', workspaceId!)
+        .in('cachorro_id', ids)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+}
