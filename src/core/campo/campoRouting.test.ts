@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import {
+  getCampoModuleRoute,
+  isCampoRoute,
+  isInspectFieldTaskRoute,
+  resolveCampoEntryRoute,
+} from './campoRouting';
+
+describe('Campo routing', () => {
+  it('resolves only the supported module adapters', () => {
+    expect(getCampoModuleRoute('obras')).toBe('/obras/campo');
+    expect(getCampoModuleRoute('inspect')).toBe('/inspect/campo');
+    expect(getCampoModuleRoute('perito')).toBe('/campo/perito');
+    expect(getCampoModuleRoute('compliance')).toBeNull();
+  });
+
+  it('routes field users to the active module adapter', () => {
+    expect(resolveCampoEntryRoute({
+      workMode: 'field', moduleSlug: 'inspect', activeModules: ['inspect'],
+      hasWorkspace: true, hasAssignedPerito: false,
+    })).toBe('/inspect/campo');
+  });
+
+  it('does not route to a module adapter that is not active', () => {
+    expect(resolveCampoEntryRoute({
+      workMode: 'field', moduleSlug: 'inspect', activeModules: [],
+      hasWorkspace: true, hasAssignedPerito: false,
+    })).toBeNull();
+  });
+
+  it('preserves assigned Perito access without a workspace', () => {
+    expect(resolveCampoEntryRoute({
+      workMode: 'office', moduleSlug: null, activeModules: [],
+      hasWorkspace: false, hasAssignedPerito: true,
+    })).toBe('/campo/perito');
+  });
+
+  it('sends office users to the dashboard unless they have the Perito assignment route', () => {
+    expect(resolveCampoEntryRoute({
+      workMode: 'office', moduleSlug: 'obras', activeModules: ['obras'],
+      hasWorkspace: true, hasAssignedPerito: false,
+    })).toBe('/dashboard');
+  });
+
+  it('recognises only explicit Campo route prefixes', () => {
+    expect(isCampoRoute('/campo/perito')).toBe(true);
+    expect(isCampoRoute('/obras/campo/acao-1')).toBe(true);
+    expect(isCampoRoute('/inspect/campo')).toBe(true);
+    expect(isCampoRoute('/obras/campoXYZ')).toBe(false);
+    expect(isCampoRoute('/obras/123')).toBe(false);
+  });
+
+  it('recognises Inspect task routes only with the Campo query flag', () => {
+    expect(isInspectFieldTaskRoute('/inspect/estabelecimento/e1/controlos', '?campo=1')).toBe(true);
+    expect(isInspectFieldTaskRoute('/inspect/estabelecimento/e1/higienizacao', '?campo=1')).toBe(true);
+    expect(isInspectFieldTaskRoute('/inspect/estabelecimento/e1/controlos', '')).toBe(false);
+    expect(isInspectFieldTaskRoute('/inspect/estabelecimento/e1/haccp', '?campo=1')).toBe(false);
+  });
+});
