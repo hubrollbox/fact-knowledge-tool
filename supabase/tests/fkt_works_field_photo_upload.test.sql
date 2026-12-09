@@ -24,9 +24,9 @@ SELECT plan(7);
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a9300000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
-  $SELECT public.obras_campo_conceder_acesso(
+  $tag$SELECT public.obras_campo_conceder_acesso(
     'b9300000-0000-4000-8000-000000000001','a9300000-0000-4000-8000-000000000002'
-  )$,
+  )$tag$,
   'Owner autoriza identidade Campo sem membership geral'
 );
 
