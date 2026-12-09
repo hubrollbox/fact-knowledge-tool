@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { useObrasWorkspace } from './useObrasWorkspace';
@@ -147,6 +147,116 @@ function getPosicao(): Promise<{ lat: number; lng: number } | null> {
     ),
   );
 }
+
+
+type CampoPhotoAttempt = {
+  photoId: string;
+  idempotencyKey: string;
+  storagePath: string;
+  capturedAt: string;
+  latitude: number | null;
+  longitude: number | null;
+};
+
+const CAMPO_PHOTO_MIME: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+
+/**
+ * Campo upload is intentionally online-only. The Storage object is uploaded
+ * first; the idempotent RPC then commits its metadata and action association.
+ * A retry with the same File object reuses the same object path and key.
+ */
+export function useUploadFotoCampo() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const attempts = useRef(new WeakMap<File, Map<string, CampoPhotoAttempt>>());
+
+  return useMutation({
+    mutationFn: async ({
+      file, workspaceId, acaoId, obraId, visitaId, ocorrenciaId, legenda,
+    }: {
+      file: File;
+      workspaceId: string;
+      acaoId: string;
+      obraId: string;
+      visitaId?: string;
+      ocorrenciaId?: string;
+      legenda?: string;
+    }) => {
+      if (!workspaceId || !user?.id) throw new Error('Sem contexto autorizado de workspace ou sessão válida.');
+      if (!navigator.onLine) throw new Error('A fotografia só pode ser submetida com ligação à Internet. A captura local não foi marcada como enviada.');
+      if (!acaoId || !obraId) throw new Error('A fotografia tem de estar ligada a uma acção e obra.');
+      if ((visitaId ? 1 : 0) + (ocorrenciaId ? 1 : 0) !== 1) {
+        throw new Error('Associe a fotografia a uma visita ou ocorrência.');
+      }
+      const extension = CAMPO_PHOTO_MIME[file.type];
+      if (!extension) throw new Error('Formato não permitido. Utilize JPEG, PNG ou WebP.');
+      if (file.size <= 0 || file.size > MAX) throw new Error('A fotografia tem de ter até 20 MB.');
+
+      const signature = JSON.stringify({
+        workspaceId, obraId, acaoId, visitaId: visitaId ?? null,
+        ocorrenciaId: ocorrenciaId ?? null, legenda: legenda?.trim() || null,
+      });
+      let fileAttempts = attempts.current.get(file);
+      if (!fileAttempts) {
+        fileAttempts = new Map<string, CampoPhotoAttempt>();
+        attempts.current.set(file, fileAttempts);
+      }
+      let attempt = fileAttempts.get(signature);
+      if (!attempt) {
+        const photoId = crypto.randomUUID();
+        const pos = await getPosicao();
+        attempt = {
+          photoId,
+          idempotencyKey: crypto.randomUUID(),
+          storagePath: workspaceId + '/' + obraId + '/' + acaoId + '/' + photoId + '.' + extension,
+          capturedAt: new Date().toISOString(),
+          latitude: pos?.lat ?? null,
+          longitude: pos?.lng ?? null,
+        };
+        fileAttempts.set(signature, attempt);
+      }
+      const { error: uploadError } = await supabase.storage.from('obras-fotos').upload(
+        attempt.storagePath,
+        file,
+        { contentType: file.type, upsert: false },
+      );
+      if (uploadError && !/already exists|duplicate/i.test(uploadError.message)) {
+        throw uploadError;
+      }
+
+      const { data, error } = await supabase.rpc('obras_campo_registar_fotografia', {
+        p_acao_id: acaoId,
+        p_photo_id: attempt.photoId,
+        p_visita_id: visitaId ?? null,
+        p_ocorrencia_id: ocorrenciaId ?? null,
+        p_storage_path: attempt.storagePath,
+        p_idempotency_key: attempt.idempotencyKey,
+        p_legenda: legenda?.trim() || null,
+        p_capturada_em: attempt.capturedAt,
+        p_latitude: attempt.latitude,
+        p_longitude: attempt.longitude,
+      });
+      if (error) throw error;
+      fileAttempts.delete(signature);
+      if (fileAttempts.size === 0) attempts.current.delete(file);
+      return { id: data, storagePath: attempt.storagePath };
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['obras_fotos'] });
+      toast({ title: 'Fotografia submetida', description: 'A fotografia ficou associada à acção e ao respectivo registo.' });
+    },
+    onError: (error: Error) => toast({
+      title: 'A fotografia não foi submetida',
+      description: error.message,
+      variant: 'destructive',
+    }),
+  });
+}
+
 
 export function useUploadFoto() {
   const ws = useObrasWorkspace();

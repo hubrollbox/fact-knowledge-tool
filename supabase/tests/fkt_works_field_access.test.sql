@@ -21,7 +21,7 @@ VALUES ('b8200000-0000-4000-8000-000000000001','a8200000-0000-4000-8000-00000000
 INSERT INTO public.obras (id,workspace_id,nome)
 VALUES ('c8200000-0000-4000-8000-000000000001','b8200000-0000-4000-8000-000000000001','Obra Campo atribuída');
 
-SELECT plan(13);
+SELECT plan(14);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a8200000-0000-4000-8000-000000000001',true);
@@ -81,6 +81,13 @@ SELECT is(
   )),
   1,
   'Campo obtém contexto apenas para a acção atribuída'
+);
+SELECT is(
+  (SELECT workspace_id FROM public.obras_campo_contexto_acao(
+    'd8200000-0000-4000-8000-000000000001'
+  )),
+  'b8200000-0000-4000-8000-000000000001'::uuid,
+  'O contexto devolve apenas o workspace da acção autorizada'
 );
 SELECT is(
   (SELECT count(*)::integer FROM public.obras),

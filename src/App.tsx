@@ -66,6 +66,7 @@ const MeasurementReport = lazy(() => import("./modules/obras/measurements/Measur
 const ExecutionReport = lazy(() => import("./modules/obras/measurements/ExecutionReport").then((module) => ({ default: module.ExecutionReport })));
 const OcorrenciaDetail = lazy(() => import("./modules/obras/pages/OcorrenciaDetail").then((module) => ({ default: module.OcorrenciaDetail })));
 const FilaAcoes = lazy(() => import("./modules/obras/pages/FilaAcoes").then((module) => ({ default: module.FilaAcoes })));
+const WorksCampo = lazy(() => import("./modules/obras/pages/WorksCampo").then((module) => ({ default: module.WorksCampo })));
 const InspectDashboard = lazy(() => import("./modules/inspect/pages/InspectDashboard"));
 const InspectAudits = lazy(() => import("./modules/inspect/pages/InspectAudits"));
 const InspectNonconformities = lazy(() => import("./modules/inspect/pages/InspectNonconformities"));
@@ -140,6 +141,8 @@ const App = () => (
             <Route path="/perito/processo/:id/vistoria/:inspectionId" element={<ProtectedRoute module="perito"><AppLayout><PeritoInspectionDetail /></AppLayout></ProtectedRoute>} />
             <Route path="/dev/*" element={<Navigate to="/dashboard" replace />} />
             <Route path="/obras" element={<ProtectedRoute module="obras"><AppLayout><ObrasDashboard /></AppLayout></ProtectedRoute>} />
+            <Route path="/obras/campo" element={<ProtectedRoute allowNoWorkspace><WorksCampo /></ProtectedRoute>} />
+            <Route path="/obras/campo/:acaoId" element={<ProtectedRoute allowNoWorkspace><WorksCampo /></ProtectedRoute>} />
             <Route path="/inspect" element={<ProtectedRoute module="inspect"><InspectDashboard /></ProtectedRoute>} />
             <Route path="/inspect/auditorias" element={<ProtectedRoute module="inspect"><InspectAudits /></ProtectedRoute>} />
             <Route path="/inspect/nao-conformidades" element={<ProtectedRoute module="inspect"><AppLayout><InspectNonconformities /></AppLayout></ProtectedRoute>} />

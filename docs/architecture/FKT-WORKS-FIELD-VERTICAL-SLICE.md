@@ -215,3 +215,12 @@ A proposta passou a ser uma identidade operacional Works separada, sem membershi
 - gestão do acesso por owner/admin e revogação imediata no servidor.
 
 A especificação detalhada, incluindo matriz negativa de testes, está em `FKT-WORKS-FIELD-ACCESS-MODEL.md`. Esta substitui a formulação genérica anterior de «capacidade de captura» como mera extensão de papel. Não foi implementada nem aplicada à BD.
+
+
+### Fotografia Campo — upload recuperável
+
+- O upload usa o bucket privado `obras-fotos` e um caminho limitado a workspace/obra/acção.
+- O cliente mantém o mesmo ID e chave idempotente durante as tentativas da mesma captura.
+- Primeiro carrega o objecto; depois chama a RPC de finalização. Só após confirmação da RPC apresenta a fotografia como submetida.
+- Se a ligação falhar depois do upload, repetir a mesma captura reutiliza caminho e chave. Não criar um novo ID para a mesma tentativa.
+- Esta operação exige ligação. Não a colocar na fila offline como se estivesse submetida; a política de operações offline continua a exigir autorização própria e revalidação no servidor.
