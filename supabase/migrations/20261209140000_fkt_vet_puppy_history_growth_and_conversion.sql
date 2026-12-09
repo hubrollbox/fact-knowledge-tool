@@ -8,6 +8,20 @@ ALTER TABLE public.canil_cachorros
 CREATE UNIQUE INDEX IF NOT EXISTS canil_cachorros_workspace_id_id_uidx
   ON public.canil_cachorros (workspace_id, id);
 
+DO $
+BEGIN
+  IF EXISTS (
+    SELECT 1
+      FROM public.canil_cachorros
+     WHERE animal_id IS NOT NULL
+     GROUP BY workspace_id, animal_id
+    HAVING count(*) > 1
+  ) THEN
+    RAISE EXCEPTION 'FKT Vet migration stopped: duplicate puppy-to-animal links must be reconciled before adding uniqueness';
+  END IF;
+END;
+$;
+
 CREATE UNIQUE INDEX IF NOT EXISTS canil_cachorros_workspace_animal_uidx
   ON public.canil_cachorros (workspace_id, animal_id)
   WHERE animal_id IS NOT NULL;
