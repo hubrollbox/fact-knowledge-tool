@@ -20,6 +20,7 @@ export default function Gestao() {
   const { role, isOwner, isLegacyAdmin, isLoading: roleLoading } = useWorkspaceRole();
   const { isGlobalAdmin, isLoading: adminLoading } = useFktGlobalAdmin();
   const canManageInvites = isOwner || isGlobalAdmin;
+  const canManageWorkspace = isOwner || isGlobalAdmin;
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [name, setName] = useState(workspace?.name ?? '');
@@ -179,7 +180,7 @@ export default function Gestao() {
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted-foreground">Permissão actual: {isGlobalAdmin ? 'Administrador global' : role === 'owner' ? 'Subscritor do módulo' : isLegacyAdmin ? 'Papel legado — acesso em reconciliação' : role === 'editor' ? 'Utilizador com edição' : role === 'viewer' ? 'Utilizador de consulta' : 'Sem acesso atribuído'}</p>
-              <Button onClick={() => saveWorkspace.mutate()} disabled={!isOwner || roleLoading || saveWorkspace.isPending || !name.trim() || name.trim() === workspace.name}>
+              <Button onClick={() => saveWorkspace.mutate()} disabled={!canManageWorkspace || roleLoading || adminLoading || saveWorkspace.isPending || !name.trim() || name.trim() === workspace.name}>
                 <Save className="mr-2 h-4 w-4" />Guardar alterações
               </Button>
             </div>
