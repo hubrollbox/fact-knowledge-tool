@@ -50,6 +50,13 @@ describe('Campo routing', () => {
     })).toBe('/dashboard');
   });
 
+  it('respects Office preference even when Perito is the active module', () => {
+    expect(resolveCampoEntryRoute({
+      workMode: 'office', moduleSlug: 'perito', activeModules: ['perito'],
+      hasWorkspace: true, hasAssignedPerito: true,
+    })).toBe('/dashboard');
+  });
+
   it('sends an existing Field workspace to the shared Campo entry', () => {
     expect(resolveWorkspaceEntryDestination({
       nextPath: null, workMode: 'field', moduleRoute: '/works',
