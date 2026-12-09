@@ -11365,7 +11365,6 @@ export type Database = {
       user_workspace_preferences: {
         Row: {
           active_module_slug: string | null
-          work_mode: string
           created_at: string
           updated_at: string
           user_id: string
@@ -11374,7 +11373,6 @@ export type Database = {
         ComputedFields: never
         Insert: {
           active_module_slug?: string | null
-          work_mode?: string
           created_at?: string
           updated_at?: string
           user_id: string
@@ -11382,7 +11380,6 @@ export type Database = {
         }
         Update: {
           active_module_slug?: string | null
-          work_mode?: string
           created_at?: string
           updated_at?: string
           user_id?: string
@@ -11698,6 +11695,36 @@ export type Database = {
       }
       obras_campo_registar_ocorrencia: {
         Args: { p_acao_id: string; p_visita_id: string | null; p_idempotency_key: string; p_payload: Json }
+        Returns: string
+      }
+      obras_campo_registar_fotografia: {
+        Args: {
+          p_acao_id: string
+          p_photo_id: string
+          p_visita_id: string | null
+          p_ocorrencia_id: string | null
+          p_storage_path: string
+          p_idempotency_key: string
+          p_legenda?: string | null
+          p_capturada_em?: string | null
+          p_latitude?: number | null
+          p_longitude?: number | null
+        }
+        Returns: string
+      }
+      obras_campo_registar_fotografia: {
+        Args: {
+          p_acao_id: string
+          p_photo_id: string
+          p_visita_id: string | null
+          p_ocorrencia_id: string | null
+          p_storage_path: string
+          p_idempotency_key: string
+          p_legenda?: string | null
+          p_capturada_em?: string | null
+          p_latitude?: number | null
+          p_longitude?: number | null
+        }
         Returns: string
       }
       obras_campo_revogar_acesso: {
