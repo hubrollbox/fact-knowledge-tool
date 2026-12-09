@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
 
@@ -42,7 +43,10 @@ export function PeritoInspectionAssignment({ workspaceId, inspectionId, assigned
 
   const assign = useMutation({
     mutationFn: async () => {
-      if (!selectedId) throw new Error('Seleccione um técnico.');
+      if (!selectedId) throw new Error('Seleccione um técnico ou indique o ID de uma conta FKT existente.');
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(selectedId)) {
+        throw new Error('O ID da conta não tem um formato UUID válido.');
+      }
       const { error } = await (supabase as any).rpc('perito_assign_inspection', {
         _workspace_id: workspaceId,
         _inspection_id: inspectionId,
@@ -78,6 +82,7 @@ export function PeritoInspectionAssignment({ workspaceId, inspectionId, assigned
   return (
     <div className="mt-3 space-y-2 border-t pt-3">
       <p className="text-xs font-medium text-foreground">Técnico responsável</p>
+      <p className="text-xs text-muted-foreground">Seleccione um membro ou indique o ID de uma conta FKT já registada. A atribuição a uma conta externa não a adiciona ao workspace.</p>
       {membersQuery.isError ? <p className="text-xs text-destructive">Não foi possível carregar os membros do workspace.</p> : (
         <>
           <Select value={selectedId} onValueChange={setSelectedId} disabled={membersQuery.isLoading || assign.isPending || unassign.isPending}>
@@ -90,7 +95,14 @@ export function PeritoInspectionAssignment({ workspaceId, inspectionId, assigned
               ))}
             </SelectContent>
           </Select>
-          {assignedTechnicianId && <p className="text-xs text-muted-foreground">{assignedMember ? 'Atribuído a membro deste workspace.' : 'O utilizador atribuído já não consta da lista de membros.'}</p>}
+          <Input
+            aria-label="ID de uma conta FKT existente"
+            placeholder="ID da conta FKT (UUID)"
+            value={selectedId}
+            onChange={(event) => setSelectedId(event.target.value.trim())}
+            disabled={assign.isPending || unassign.isPending}
+          />
+          {assignedTechnicianId && <p className="text-xs text-muted-foreground">{assignedMember ? 'Atribuído a membro deste workspace.' : 'Conta externa ao workspace: acesso limitado à vistoria atribuída.'}</p>}
           <div className="flex flex-wrap gap-2">
             <Button size="sm" onClick={() => assign.mutate()} disabled={!selectedId || selectedId === assignedTechnicianId || assign.isPending || unassign.isPending}>
               {assign.isPending ? 'A atribuir…' : 'Guardar atribuição'}
