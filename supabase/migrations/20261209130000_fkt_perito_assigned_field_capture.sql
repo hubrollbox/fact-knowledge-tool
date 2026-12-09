@@ -226,6 +226,11 @@ WITH CHECK (
       AND split_part(name, '/', 3) ~ '^[A-Za-z0-9][A-Za-z0-9._-]{0,180}$'
       AND split_part(name, '/', 4) = ''
     THEN private.workspace_module_is_active(split_part(name, '/', 1)::uuid, 'perito')
+      AND EXISTS (
+        SELECT 1 FROM public.workspace_modules wm
+        WHERE wm.workspace_id = split_part(name, '/', 1)::uuid
+          AND wm.module_slug = 'perito' AND wm.is_active = true
+      )
       AND (
         private.workspace_can_write(split_part(name, '/', 1)::uuid)
         OR private.perito_user_can_read_observation(
