@@ -206,9 +206,10 @@ function NonconformityWorkspace() {
 
   const printReport = () => {
     if (!selected) return;
-    const escapeHtml = (value: unknown) => String(value ?? '—').replace(/[&<>"']/g, (char) => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-    })[char] ?? char);
+    const escapeHtml = (value: unknown) => {
+      const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+      return String(value ?? '—').replace(/[&<>"']/g, (char) => entities[char] ?? char);
+    };
     const date = (value: unknown) => value ? new Date(String(value)).toLocaleString('pt-PT') : '—';
     const reportWindow = window.open('', '_blank');
     if (!reportWindow) {
