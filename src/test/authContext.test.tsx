@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const authState = vi.hoisted(() => ({
@@ -13,7 +14,7 @@ const contarOperacoesPendentesDoUtilizador = vi.hoisted(() => vi.fn());
 const limparCacheOfflineDoUtilizador = vi.hoisted(() => vi.fn());
 const toast = vi.hoisted(() => vi.fn());
 const clearServerQueryCache = vi.hoisted(() => vi.fn());
-const authListener = vi.hoisted(() => ({ current: null as null | ((event: any, session: any) => void) }));
+const authListener = vi.hoisted(() => ({ current: null as null | ((event: AuthChangeEvent, session: Session | null) => void) }));
 
 vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ clear: clearServerQueryCache }) }));
 
@@ -50,7 +51,7 @@ describe('AuthContext logout', () => {
     limparCacheOfflineDoUtilizador.mockResolvedValue(undefined);
     authState.getSession.mockResolvedValue({ data: { session }, error: null });
     authListener.current = null;
-    authState.onAuthStateChange.mockImplementation((callback: (event: string, session: any) => void) => {
+    authState.onAuthStateChange.mockImplementation((callback: (event: AuthChangeEvent, session: Session | null) => void) => {
       authListener.current = callback;
       return { data: { subscription: { unsubscribe: vi.fn() } } };
     });
