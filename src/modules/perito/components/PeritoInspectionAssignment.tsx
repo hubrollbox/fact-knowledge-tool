@@ -42,7 +42,7 @@ export function PeritoInspectionAssignment({ workspaceId, inspectionId, assigned
   const assign = useMutation({
     mutationFn: async () => {
       if (!selectedId) throw new Error('Seleccione um técnico.');
-      const { error } = await supabase.rpc('perito_assign_inspection', {
+      const { error } = await (supabase as any).rpc('perito_assign_inspection', {
         _workspace_id: workspaceId,
         _inspection_id: inspectionId,
         _technician_id: selectedId,
@@ -58,7 +58,7 @@ export function PeritoInspectionAssignment({ workspaceId, inspectionId, assigned
 
   const unassign = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.rpc('perito_unassign_inspection', {
+      const { error } = await (supabase as any).rpc('perito_unassign_inspection', {
         _workspace_id: workspaceId,
         _inspection_id: inspectionId,
       });
