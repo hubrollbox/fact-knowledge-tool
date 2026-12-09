@@ -144,7 +144,7 @@ export default function GlobalAdminConsole() {
       setActivationNote('');
       await Promise.all([
         qc.invalidateQueries({ queryKey: ['global-admin-module-workspaces'] }),
-        qc.invalidateQueries({ queryKey: ['global-admin-overview'] }),
+        qc.invalidateQueries({ queryKey: ['global-admin-directory'] }),
         qc.invalidateQueries({ queryKey: ['workspace-modules'] }),
       ]);
     },
@@ -172,7 +172,10 @@ export default function GlobalAdminConsole() {
     onSuccess: async () => {
       toast.success('Taxa de IVA registada.');
       setVatCodigo(''); setVatDesignacao(''); setVatTaxa(''); setVatRegiao(''); setVatInicio(''); setVatFim('');
-      await qc.invalidateQueries({ queryKey: ['global-admin-vat-rates'] });
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['global-admin-vat-rates'] }),
+        qc.invalidateQueries({ queryKey: ['global-admin-vat-audit'] }),
+      ]);
     },
     onError: (error: Error) => toast.error(error.message || 'Não foi possível registar a taxa.'),
   });
