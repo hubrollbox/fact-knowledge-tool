@@ -1,4 +1,9 @@
 import { openIndexedDatabase } from '@/core/offline/indexedDb';
+import {
+  countIndexedDbRecordsByIndexRange,
+  deleteIndexedDbRecordsByIndexRanges,
+} from '@/core/offline/indexedDbScopedCursor';
+
 /**
  * Counts user-scoped pending Works operations before an explicit logout.
  * Pending operations are work, not cache: they must never be removed by a
@@ -16,6 +21,11 @@ async function openOfflineDatabase(): Promise<IDBDatabase> {
   return openIndexedDatabase(DB_NAME);
 }
 
+function userScopeRange(userId: string): IDBKeyRange {
+  // The existing compound scope index is [userId, workspaceId].
+  return IDBKeyRange.bound([userId, ''], [userId, '\\uffff']);
+}
+
 export async function contarOperacoesPendentesDoUtilizador(userId: string): Promise<number> {
   if (!userId.trim()) throw new Error('É necessário identificar o utilizador para consultar a fila offline.');
 
@@ -23,25 +33,13 @@ export async function contarOperacoesPendentesDoUtilizador(userId: string): Prom
   try {
     if (!db.objectStoreNames.contains('operations')) return 0;
 
-    return await new Promise<number>((resolve, reject) => {
-      const transaction = db.transaction('operations', 'readonly');
-      const request = transaction.objectStore('operations').openCursor();
-      let count = 0;
-
-      request.onsuccess = () => {
-        const cursor = request.result;
-        if (!cursor) return;
-        if (pertenceAoUtilizadorOffline(cursor.value, userId)) count += 1;
-        cursor.continue();
-      };
-      request.onerror = () => {
-        transaction.abort();
-        reject(request.error ?? new Error('Não foi possível consultar a fila offline.'));
-      };
-      transaction.oncomplete = () => resolve(count);
-      transaction.onerror = () => reject(transaction.error ?? new Error('Não foi possível consultar a fila offline.'));
-      transaction.onabort = () => reject(transaction.error ?? new Error('A consulta da fila offline foi cancelada.'));
-    });
+    return await countIndexedDbRecordsByIndexRange(
+      db,
+      'operations',
+      'scope',
+      userScopeRange(userId),
+      (value) => pertenceAoUtilizadorOffline(value, userId),
+    );
   } finally {
     db.close();
   }
@@ -50,6 +48,7 @@ export async function contarOperacoesPendentesDoUtilizador(userId: string): Prom
 /**
  * Removes only read caches for one user. The operations store is deliberately
  * excluded because it may contain visits, occurrences or photos awaiting sync.
+ * Both cache stores are cleaned in one transaction to avoid partial cleanup.
  */
 export async function limparCacheOfflineDoUtilizador(userId: string): Promise<void> {
   if (!userId.trim()) throw new Error('É necessário identificar o utilizador para limpar a cache offline.');
@@ -59,30 +58,15 @@ export async function limparCacheOfflineDoUtilizador(userId: string): Promise<vo
     const stores = USER_SCOPED_CACHE_STORES.filter((name) => db.objectStoreNames.contains(name));
     if (stores.length === 0) return;
 
-    await new Promise<void>((resolve, reject) => {
-      const transaction = db.transaction([...stores], 'readwrite');
-
-      for (const storeName of stores) {
-        const request = transaction.objectStore(storeName).openCursor();
-
-        request.onsuccess = () => {
-          const cursor = request.result;
-          if (!cursor) return;
-
-          if (pertenceAoUtilizadorOffline(cursor.value, userId)) cursor.delete();
-          cursor.continue();
-        };
-
-        request.onerror = () => {
-          transaction.abort();
-          reject(request.error ?? new Error(`Não foi possível limpar a cache offline (${storeName}).`));
-        };
-      }
-
-      transaction.oncomplete = () => resolve();
-      transaction.onerror = () => reject(transaction.error ?? new Error('Não foi possível concluir a limpeza da cache offline.'));
-      transaction.onabort = () => reject(transaction.error ?? new Error('A limpeza da cache offline foi cancelada.'));
-    });
+    await deleteIndexedDbRecordsByIndexRanges(
+      db,
+      stores.map((storeName) => ({
+        storeName,
+        indexName: 'scope',
+        range: userScopeRange(userId),
+        shouldDelete: (value) => pertenceAoUtilizadorOffline(value, userId),
+      })),
+    );
   } finally {
     db.close();
   }
