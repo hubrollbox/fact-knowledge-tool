@@ -73,7 +73,7 @@ VALUES
  ('a7500000-0000-4000-8000-000000000001','a6500000-0000-4000-8000-000000000001','b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','f1500000-0000-4000-8000-000000000001',8,'m2','Aplicação de revestimento','a1500000-0000-4000-8000-000000000001'),
  ('a7500000-0000-4000-8000-000000000002','a6500000-0000-4000-8000-000000000002','b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','f1500000-0000-4000-8000-000000000001',5,'m2','Aplicação de revestimento','a1500000-0000-4000-8000-000000000001');
 
-SELECT plan(52);
+SELECT plan(56);
 SELECT has_table('public','obras_medicao_execucao_reconciliacoes','Reconciliation facts table exists');
 SELECT has_table('public','obras_medicao_execucao_reconciliacao_eventos','Append-only reconciliation events table exists');
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.obras_medicao_execucao_reconciliacoes'::regclass),'Reconciliation facts enforce RLS');
@@ -82,6 +82,40 @@ SELECT has_function('public','works_create_measurement_execution_reconciliation'
 SELECT has_function('public','works_submit_measurement_execution_reconciliation',ARRAY['uuid','uuid','uuid']);
 SELECT has_function('public','works_decide_measurement_execution_reconciliation',ARRAY['uuid','uuid','uuid','text','text']);
 SELECT has_function('public','works_get_contract_line_reconciliation_summary',ARRAY['uuid','uuid','uuid']);
+
+
+SELECT ok(
+  pg_get_functiondef('private.works_create_measurement_execution_reconciliation(uuid,uuid,uuid,uuid,numeric,text,uuid,uuid)'::regprocedure)
+    NOT LIKE '%obras_perfis_profissionais%'
+    AND pg_get_functiondef('private.works_create_measurement_execution_reconciliation(uuid,uuid,uuid,uuid,numeric,text,uuid,uuid)'::regprocedure)
+      LIKE '%obras_can_write%',
+  'Reconciliation creation uses Core workspace write permission, not a Fiscal/Empreiteiro security profile'
+);
+SELECT ok(
+  pg_get_functiondef('private.works_create_no_overlap_measurement_execution_reconciliation(uuid,uuid,uuid,uuid,text,uuid)'::regprocedure)
+    NOT LIKE '%obras_perfis_profissionais%'
+    AND pg_get_functiondef('private.works_create_no_overlap_measurement_execution_reconciliation(uuid,uuid,uuid,uuid,text,uuid)'::regprocedure)
+      LIKE '%obras_can_write%',
+  'No-overlap declarations use Core workspace write permission'
+);
+SELECT ok(
+  pg_get_functiondef('private.works_submit_measurement_execution_reconciliation(uuid,uuid,uuid)'::regprocedure)
+    NOT LIKE '%obras_perfis_profissionais%'
+    AND pg_get_functiondef('private.works_submit_measurement_execution_reconciliation(uuid,uuid,uuid)'::regprocedure)
+      LIKE '%created_by%',
+  'Reconciliation submission uses Core write permission and record authorship'
+);
+SELECT ok(
+  pg_get_functiondef('private.works_decide_measurement_execution_reconciliation(uuid,uuid,uuid,text,text)'::regprocedure)
+    NOT LIKE '%obras_perfis_profissionais%'
+    AND pg_get_functiondef('private.works_decide_measurement_execution_reconciliation(uuid,uuid,uuid,text,text)'::regprocedure)
+      LIKE '%obras_orcamento_aprovadores%'
+    AND pg_get_functiondef('private.works_decide_measurement_execution_reconciliation(uuid,uuid,uuid,text,text)'::regprocedure)
+      LIKE '%created_by = v_actor%',
+  'Reconciliation decisions require an assigned approver different from the author'
+);
+
+
 SELECT ok((SELECT prosecdef AND proconfig @> ARRAY['search_path=""'] FROM pg_proc WHERE oid='private.works_decide_measurement_execution_reconciliation(uuid,uuid,uuid,text,text)'::regprocedure),'Decision RPC is SECURITY DEFINER with an empty search_path');
 SELECT ok((SELECT count(*)=2 FROM pg_trigger WHERE tgname IN ('obras_medicao_execucao_reconciliacoes_immutable','obras_medicao_execucao_reconciliacao_eventos_immutable') AND NOT tgisinternal),'Both reconciliation tables have immutable triggers');
 SELECT ok(NOT has_table_privilege('authenticated','public.obras_medicao_execucao_reconciliacoes','INSERT'),'Authenticated clients cannot insert reconciliation facts directly');
@@ -124,7 +158,7 @@ SELECT lives_ok(
    'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
    current_setting('test.rec1')::uuid,'aprovada','Sobreposição confirmada'
  ) $$,
- 'Designated fiscal approver can approve a submitted reconciliation'
+ 'Designated workspace approver can approve a submitted reconciliation'
 );
 SELECT is(
  (SELECT tipo_evento FROM public.obras_medicao_execucao_reconciliacao_eventos

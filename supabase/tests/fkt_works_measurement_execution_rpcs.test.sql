@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(25);
+SELECT plan(31);
 
 SELECT has_function('public','works_create_measurement',ARRAY['uuid','uuid','uuid','uuid','date','date','date','text','jsonb','jsonb']);
 SELECT has_function('public','works_submit_measurement',ARRAY['uuid','uuid','uuid']);
@@ -40,6 +40,42 @@ SELECT ok(NOT has_table_privilege('authenticated','public.obras_medicoes','INSER
  AND NOT has_table_privilege('authenticated','public.obras_medicao_eventos','INSERT')
  AND NOT has_table_privilege('authenticated','public.obras_execucao_eventos','INSERT'),
  'Direct client writes remain blocked; transactional RPCs are the write surface');
+
+
+SELECT ok(
+  pg_get_functiondef('private.works_create_measurement(uuid,uuid,uuid,uuid,date,date,date,text,jsonb,jsonb)'::regprocedure)
+    NOT LIKE '%obras_perfis_profissionais%',
+  'Measurement creation uses Core write permission, not a legacy professional role'
+);
+SELECT ok(
+  pg_get_functiondef('private.works_submit_measurement(uuid,uuid,uuid)'::regprocedure)
+    NOT LIKE '%obras_perfis_profissionais%',
+  'Measurement submission relies on workspace write permission and authorship'
+);
+SELECT ok(
+  pg_get_functiondef('private.works_decide_measurement(uuid,uuid,uuid,text,text)'::regprocedure)
+    NOT LIKE '%obras_perfis_profissionais%'
+    AND pg_get_functiondef('private.works_decide_measurement(uuid,uuid,uuid,text,text)'::regprocedure)
+      LIKE '%obras_orcamento_aprovadores%',
+  'Measurement decision requires explicit approver assignment, not a Fiscal profile'
+);
+SELECT ok(
+  pg_get_functiondef('private.works_create_execution(uuid,uuid,uuid,uuid,date,date,date,text,jsonb)'::regprocedure)
+    NOT LIKE '%obras_perfis_profissionais%',
+  'Execution creation uses Core write permission, not a legacy professional role'
+);
+SELECT ok(
+  pg_get_functiondef('private.works_submit_execution(uuid,uuid,uuid)'::regprocedure)
+    NOT LIKE '%obras_perfis_profissionais%',
+  'Execution submission relies on workspace write permission and authorship'
+);
+SELECT ok(
+  pg_get_functiondef('private.works_decide_execution(uuid,uuid,uuid,text,text)'::regprocedure)
+    NOT LIKE '%obras_perfis_profissionais%'
+    AND pg_get_functiondef('private.works_decide_execution(uuid,uuid,uuid,text,text)'::regprocedure)
+      LIKE '%obras_orcamento_aprovadores%',
+  'Execution decision requires explicit approver assignment, not a Fiscal profile'
+);
 
 SELECT * FROM finish();
 ROLLBACK;
