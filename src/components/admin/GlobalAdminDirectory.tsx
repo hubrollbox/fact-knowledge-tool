@@ -1,4 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Users } from 'lucide-react';
 
 type UserRow = {
@@ -18,38 +20,85 @@ type WorkspaceRow = {
   created_at: string;
   member_count: number;
 };
+type DirectoryData = {
+  users: UserRow[];
+  users_total: number;
+  workspaces: WorkspaceRow[];
+  workspaces_total: number;
+};
 type Props = {
-  data: { users: UserRow[]; workspaces: WorkspaceRow[] } | undefined;
+  data: DirectoryData | undefined;
   isLoading: boolean;
   isError: boolean;
+  usersSearch: string;
+  onUsersSearchChange: (value: string) => void;
+  usersPage: number;
+  onUsersPageChange: (page: number) => void;
+  workspacesSearch: string;
+  onWorkspacesSearchChange: (value: string) => void;
+  workspacesPage: number;
+  onWorkspacesPageChange: (page: number) => void;
 };
 
-export function GlobalAdminDirectory({ data, isLoading, isError }: Props) {
+const PAGE_SIZE = 25;
+
+function Pagination({ page, total, onPageChange }: { page: number; total: number; onPageChange: (page: number) => void }) {
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+      <p className="text-muted-foreground">Página {page + 1} de {pageCount} · {total} registos</p>
+      <div className="flex gap-2">
+        <Button type="button" size="sm" variant="outline" disabled={page === 0} onClick={() => onPageChange(page - 1)}>Anterior</Button>
+        <Button type="button" size="sm" variant="outline" disabled={(page + 1) * PAGE_SIZE >= total} onClick={() => onPageChange(page + 1)}>Seguinte</Button>
+      </div>
+    </div>
+  );
+}
+
+export function GlobalAdminDirectory({
+  data, isLoading, isError,
+  usersSearch, onUsersSearchChange, usersPage, onUsersPageChange,
+  workspacesSearch, onWorkspacesSearchChange, workspacesPage, onWorkspacesPageChange,
+}: Props) {
   return (
     <Card id="users-workspaces" className="scroll-mt-24">
       <CardHeader><CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Utilizadores e workspaces</CardTitle></CardHeader>
       <CardContent className="space-y-6">
         {isLoading ? <p className="text-sm text-muted-foreground">A carregar dados…</p> : isError ? <p className="text-sm text-destructive">Não foi possível carregar os dados.</p> : (
           <>
-            <section className="space-y-2">
-              <h3 className="font-medium">Utilizadores</h3>
+            <section className="space-y-3">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <h3 className="font-medium">Utilizadores</h3>
+                <Input aria-label="Pesquisar utilizadores por email ou identificador" placeholder="Pesquisar utilizadores…" value={usersSearch} onChange={event => onUsersSearchChange(event.target.value)} className="sm:max-w-xs" />
+              </div>
               <div className="overflow-x-auto rounded-md border">
                 <table className="w-full text-sm">
                   <thead className="bg-muted/50 text-left"><tr><th className="p-3">Conta</th><th className="p-3">Registo</th><th className="p-3">Último acesso</th><th className="p-3">Workspaces</th><th className="p-3">Papel global</th></tr></thead>
-                  <tbody className="divide-y">{data?.users.map(u => <tr key={u.user_id}><td className="p-3">{u.email ?? 'Email indisponível'}</td><td className="p-3 whitespace-nowrap">{new Date(u.created_at).toLocaleDateString('pt-PT')}</td><td className="p-3 whitespace-nowrap">{u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleString('pt-PT') : 'Nunca'}</td><td className="p-3">{u.workspace_count}</td><td className="p-3">{u.is_global_admin ? 'Administrador Global' : 'Utilizador'}</td></tr>)}</tbody>
+                  <tbody className="divide-y">
+                    {data?.users.map(u => <tr key={u.user_id}><td className="p-3">{u.email ?? 'Email indisponível'}</td><td className="p-3 whitespace-nowrap">{new Date(u.created_at).toLocaleDateString('pt-PT')}</td><td className="p-3 whitespace-nowrap">{u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleString('pt-PT') : 'Nunca'}</td><td className="p-3">{u.workspace_count}</td><td className="p-3">{u.is_global_admin ? 'Administrador Global' : 'Utilizador'}</td></tr>)}
+                    {data?.users.length === 0 && <tr><td className="p-4 text-center text-muted-foreground" colSpan={5}>Não foram encontrados utilizadores.</td></tr>}
+                  </tbody>
                 </table>
               </div>
+              <Pagination page={usersPage} total={data?.users_total ?? 0} onPageChange={onUsersPageChange} />
             </section>
-            <section className="space-y-2">
-              <h3 className="font-medium">Workspaces</h3>
+            <section className="space-y-3">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <h3 className="font-medium">Workspaces</h3>
+                <Input aria-label="Pesquisar workspaces por nome, responsável ou identificador" placeholder="Pesquisar workspaces…" value={workspacesSearch} onChange={event => onWorkspacesSearchChange(event.target.value)} className="sm:max-w-xs" />
+              </div>
               <div className="overflow-x-auto rounded-md border">
                 <table className="w-full text-sm">
                   <thead className="bg-muted/50 text-left"><tr><th className="p-3">Workspace</th><th className="p-3">Módulo</th><th className="p-3">Responsável</th><th className="p-3">Membros associados</th><th className="p-3">Criado</th></tr></thead>
-                  <tbody className="divide-y">{data?.workspaces.map(w => <tr key={w.workspace_id}><td className="p-3">{w.name || 'Sem nome'}</td><td className="p-3">{w.module}</td><td className="p-3">{w.owner_email ?? 'Conta indisponível'}</td><td className="p-3">{w.member_count}</td><td className="p-3 whitespace-nowrap">{new Date(w.created_at).toLocaleDateString('pt-PT')}</td></tr>)}</tbody>
+                  <tbody className="divide-y">
+                    {data?.workspaces.map(w => <tr key={w.workspace_id}><td className="p-3">{w.name || 'Sem nome'}</td><td className="p-3">{w.module}</td><td className="p-3">{w.owner_email ?? 'Conta indisponível'}</td><td className="p-3">{w.member_count}</td><td className="p-3 whitespace-nowrap">{new Date(w.created_at).toLocaleDateString('pt-PT')}</td></tr>)}
+                    {data?.workspaces.length === 0 && <tr><td className="p-4 text-center text-muted-foreground" colSpan={5}>Não foram encontrados workspaces.</td></tr>}
+                  </tbody>
                 </table>
               </div>
+              <Pagination page={workspacesPage} total={data?.workspaces_total ?? 0} onPageChange={onWorkspacesPageChange} />
             </section>
-            <p className="text-xs text-muted-foreground">Consulta apenas metadados de contas e workspaces. Não apresenta documentos, processos, ocorrências ou outros dados operacionais dos módulos.</p>
+            <p className="text-xs text-muted-foreground">Consulta apenas metadados de contas e workspaces. Os resultados são pesquisados e paginados no servidor; não são descarregadas listas completas para o browser.</p>
           </>
         )}
       </CardContent>

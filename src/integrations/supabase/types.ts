@@ -11846,6 +11846,17 @@ export type Database = {
           workspace_name: string
         }[]
       }
+      fkt_global_admin_directory: {
+        Args: {
+          _users_limit?: number
+          _users_offset?: number
+          _users_search?: string | null
+          _workspaces_limit?: number
+          _workspaces_offset?: number
+          _workspaces_search?: string | null
+        }
+        Returns: Json
+      }
       fkt_global_admin_overview: {
         Args: Record<PropertyKey, never>
         Returns: Json

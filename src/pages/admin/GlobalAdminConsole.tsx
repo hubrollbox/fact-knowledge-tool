@@ -24,6 +24,10 @@ export default function GlobalAdminConsole() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [adminModule, setAdminModule] = useState<AdminModuleSlug>('obras');
+  const [usersPage, setUsersPage] = useState(0);
+  const [workspacesPage, setWorkspacesPage] = useState(0);
+  const [usersSearch, setUsersSearch] = useState('');
+  const [workspacesSearch, setWorkspacesSearch] = useState('');
   const [activationNote, setActivationNote] = useState('');
   const [vatPais, setVatPais] = useState('PT');
   const [vatRegiao, setVatRegiao] = useState('');
@@ -93,14 +97,23 @@ export default function GlobalAdminConsole() {
   });
 
   const overview = useQuery({
-    queryKey: ['global-admin-overview'],
+    queryKey: ['global-admin-directory', usersPage, usersSearch, workspacesPage, workspacesSearch],
     enabled: access.data === true,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('fkt_global_admin_overview');
+      const { data, error } = await supabase.rpc('fkt_global_admin_directory', {
+        _users_limit: 25,
+        _users_offset: usersPage * 25,
+        _users_search: usersSearch.trim() || null,
+        _workspaces_limit: 25,
+        _workspaces_offset: workspacesPage * 25,
+        _workspaces_search: workspacesSearch.trim() || null,
+      });
       if (error) throw error;
       return data as unknown as {
         users: { user_id: string; email: string | null; created_at: string; last_sign_in_at: string | null; is_global_admin: boolean; workspace_count: number }[];
+        users_total: number;
         workspaces: { workspace_id: string; name: string | null; module: string; owner_user_id: string; owner_email: string | null; created_at: string; member_count: number }[];
+        workspaces_total: number;
       };
     },
   });
@@ -187,8 +200,20 @@ export default function GlobalAdminConsole() {
   return (
     <AdminShell onSignOut={async () => { await signOut(); }}>
         <div className="space-y-6">
-        <GlobalAdminOverview data={overview.data} isLoading={overview.isLoading} isError={overview.isError} />
-        <GlobalAdminDirectory data={overview.data} isLoading={overview.isLoading} isError={overview.isError} />
+        <GlobalAdminOverview usersTotal={overview.data?.users_total} workspacesTotal={overview.data?.workspaces_total} isLoading={overview.isLoading} isError={overview.isError} />
+        <GlobalAdminDirectory
+          data={overview.data}
+          isLoading={overview.isLoading}
+          isError={overview.isError}
+          usersSearch={usersSearch}
+          onUsersSearchChange={(value) => { setUsersSearch(value); setUsersPage(0); }}
+          usersPage={usersPage}
+          onUsersPageChange={setUsersPage}
+          workspacesSearch={workspacesSearch}
+          onWorkspacesSearchChange={(value) => { setWorkspacesSearch(value); setWorkspacesPage(0); }}
+          workspacesPage={workspacesPage}
+          onWorkspacesPageChange={setWorkspacesPage}
+        />
 
         <Card id="demo" className="scroll-mt-24">
           <CardHeader><CardTitle>Contas de demonstração FKT</CardTitle></CardHeader>
