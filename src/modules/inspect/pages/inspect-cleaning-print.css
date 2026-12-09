@@ -1,0 +1,88 @@
+.inspect-cleaning-print-report {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .inspect-cleaning-print-report,
+  .inspect-cleaning-print-report * {
+    visibility: visible !important;
+  }
+
+  .inspect-cleaning-print-report {
+    display: block !important;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    color: #111;
+    background: #fff;
+    font: 9pt/1.35 Arial, sans-serif;
+  }
+
+  .inspect-cleaning-print-report .no-print {
+    display: none !important;
+  }
+
+  .inspect-cleaning-print-header {
+    margin-bottom: 16px;
+    border-bottom: 1px solid #888;
+    padding-bottom: 10px;
+  }
+
+  .inspect-cleaning-print-header > p:first-child {
+    font-size: 8pt;
+    letter-spacing: .08em;
+    font-weight: 700;
+  }
+
+  .inspect-cleaning-print-header h1 {
+    margin: 6px 0;
+    font-size: 19pt;
+    font-weight: 700;
+  }
+
+  .inspect-cleaning-print-header h2 {
+    margin: 4px 0;
+    font-size: 12pt;
+    font-weight: 600;
+  }
+
+  .inspect-cleaning-print-note,
+  .inspect-cleaning-print-footer {
+    margin-top: 9px;
+    font-size: 8pt;
+    color: #444;
+  }
+
+  .inspect-cleaning-print-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.5pt;
+  }
+
+  .inspect-cleaning-print-table th,
+  .inspect-cleaning-print-table td {
+    border: 1px solid #aaa;
+    padding: 4px;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  .inspect-cleaning-print-table th {
+    background: #eee !important;
+    font-weight: 700;
+  }
+
+  .inspect-cleaning-print-table tr {
+    break-inside: avoid;
+  }
+}
