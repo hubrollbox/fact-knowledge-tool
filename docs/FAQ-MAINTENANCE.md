@@ -6,12 +6,25 @@ As FAQ são documentação funcional da plataforma. Não devem ser atualizadas a
 
 As páginas públicas e a área Ajuda e Suporte devem usar a mesma descrição do produto e os mesmos estados de acesso. A disponibilidade comercial e a possibilidade técnica de activar um módulo são conceitos separados.
 
-- **FKT Works:** inscrição disponível e activação técnica permitida. O formulário recolhe manifestações de interesse; não cria uma conta nem garante admissão.
-- **FKT Inspect, FKT Perito, FKT Lex, FKT Vet e FKT Compliance:** acesso ainda não aberto. As páginas podem explicar público, problemas e âmbito funcional, mas não devem anunciar subscrição, convite ou lista de espera sem um fluxo real de inscrição e destino de dados.
+- **FKT Core:** gratuito e transversal. Documentar apenas capacidades comuns efectivamente disponíveis.
+- **FKT Works, FKT Inspect, FKT Perito e FKT Compliance:** são MVP destinados a piloto individual, nos termos de #511. Cada módulo só pode entrar em piloto depois de cumprir o respectivo gate; piloto não equivale a release comercial 1.0. Não anunciar como disponível qualquer fluxo que não tenha sido validado.
+- **FKT Lex e FKT Vet:** confirmar o estado de acesso e os fluxos nas respectivas decisões/issues de produto antes de publicar instruções operacionais. Não inferir que estão em piloto nem que estão indisponíveis com base em notas antigas deste documento.
 - **FKT Dev:** fora do catálogo comercial e da navegação pública dos módulos. Preservar código e registos históricos; as FAQ Dev devem permanecer despublicadas.
-- **FKT Core:** explicar a estrutura comum sem lhe atribuir funcionalidades específicas que só existam num módulo.
 
 A ordem pública do catálogo é: Works, Inspect, Perito, Lex, Vet e Compliance. O catálogo público é uma lista própria; não deve ser inferido da lista interna usada pelos selectors da aplicação.
+
+**Campo e Escritório** são modos de trabalho da mesma aplicação e devem ser documentados transversalmente, sem os apresentar como módulos ou produtos separados.
+
+### Papéis e permissões — nomenclatura vinculativa
+
+Usar exclusivamente a matriz aprovada em #576:
+- **Administrador Global:** identidade única, administração transversal da plataforma; único papel autorizado a gerir FAQ e pedidos de suporte.
+- **Owner:** titular do workspace do cliente; gere os membros do seu workspace, atribuindo apenas Editor ou Viewer.
+- **Editor:** membro com permissões de edição autorizadas; não gere membros, titularidade, subscrição ou configurações exclusivas do Owner.
+- **Viewer:** membro estritamente de consulta.
+- Não existe papel `admin` de workspace. O Administrador Global não é Owner nem membro dos workspaces dos clientes.
+
+Na V1 não existem pagamentos, checkout, cobranças nem activação comercial automática. Não publicar instruções sobre subscrição/cancelamento como se existisse esse fluxo.
 
 Em cada revisão pública, confirmar a página inicial, o catálogo de módulos, as páginas individuais, o início de sessão, os preços, a Ajuda e Suporte, os Termos, a Política de Privacidade e a Licença.
 
@@ -35,7 +48,7 @@ Se a alteração não afectar a experiência do utilizador, registar «Sem impac
 No primeiro dia útil de cada mês, o responsável pelo produto deve percorrer a área Ajuda e Suporte e:
 
 - testar as instruções de acesso, conta, workspaces, módulos e permissões;
-- verificar os percursos principais de FKT Works, Lex, Vet, Inspect e Perito;
+- verificar os percursos principais de FKT Works, Inspect, Perito e Compliance, e confirmar o estado/âmbito de Lex e Vet nas respectivas decisões de produto;
 - pesquisar respostas duplicadas, contraditórias ou sem percurso de navegação;
 - confirmar que as limitações conhecidas continuam actuais;
 - rever a data de revisão apenas depois de validar o conteúdo;
