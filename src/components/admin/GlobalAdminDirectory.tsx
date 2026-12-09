@@ -93,10 +93,10 @@ export function GlobalAdminDirectory({
               </div>
               <div className="overflow-x-auto rounded-md border">
                 <table className="w-full text-sm">
-                  <thead className="bg-muted/50 text-left"><tr><th className="p-3">Conta</th><th className="p-3">Registo</th><th className="p-3">Último acesso</th><th className="p-3">Workspaces</th><th className="p-3">Papel global</th></tr></thead>
+                  <thead className="bg-muted/50 text-left"><tr><th className="p-3">Conta</th><th className="p-3">Registo</th><th className="p-3">Último acesso</th><th className="p-3">Workspaces</th><th className="p-3">Papel global</th><th className="p-3">Detalhe</th></tr></thead>
                   <tbody className="divide-y">
-                    {data?.users.map(u => <tr key={u.user_id}><td className="p-3">{u.email ?? 'Email indisponível'}</td><td className="p-3 whitespace-nowrap">{new Date(u.created_at).toLocaleDateString('pt-PT')}</td><td className="p-3 whitespace-nowrap">{u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleString('pt-PT') : 'Nunca'}</td><td className="p-3">{u.workspace_count}</td><td className="p-3">{u.is_global_admin ? 'Administrador Global' : 'Utilizador'}</td></tr>)}
-                    {data?.users.length === 0 && <tr><td className="p-4 text-center text-muted-foreground" colSpan={5}>Não foram encontrados utilizadores.</td></tr>}
+                    {data?.users.map(u => <tr key={u.user_id}><td className="p-3">{u.email ?? 'Email indisponível'}</td><td className="p-3 whitespace-nowrap">{new Date(u.created_at).toLocaleDateString('pt-PT')}</td><td className="p-3 whitespace-nowrap">{u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleString('pt-PT') : 'Nunca'}</td><td className="p-3">{u.workspace_count}</td><td className="p-3">{u.is_global_admin ? 'Administrador Global' : 'Utilizador'}</td><td className="p-3"><Button type="button" size="sm" variant="outline" onClick={() => setSelectedEntity({ type: 'user', id: u.user_id })}>Ver detalhe</Button></td></tr>)}
+                    {data?.users.length === 0 && <tr><td className="p-4 text-center text-muted-foreground" colSpan={6}>Não foram encontrados utilizadores.</td></tr>}
                   </tbody>
                 </table>
               </div>
@@ -109,10 +109,10 @@ export function GlobalAdminDirectory({
               </div>
               <div className="overflow-x-auto rounded-md border">
                 <table className="w-full text-sm">
-                  <thead className="bg-muted/50 text-left"><tr><th className="p-3">Workspace</th><th className="p-3">Módulo</th><th className="p-3">Responsável</th><th className="p-3">Membros associados</th><th className="p-3">Criado</th></tr></thead>
+                  <thead className="bg-muted/50 text-left"><tr><th className="p-3">Workspace</th><th className="p-3">Módulo</th><th className="p-3">Responsável</th><th className="p-3">Membros associados</th><th className="p-3">Criado</th><th className="p-3">Detalhe</th></tr></thead>
                   <tbody className="divide-y">
-                    {data?.workspaces.map(w => <tr key={w.workspace_id}><td className="p-3">{w.name || 'Sem nome'}</td><td className="p-3">{w.module}</td><td className="p-3">{w.owner_email ?? 'Conta indisponível'}</td><td className="p-3">{w.member_count}</td><td className="p-3 whitespace-nowrap">{new Date(w.created_at).toLocaleDateString('pt-PT')}</td></tr>)}
-                    {data?.workspaces.length === 0 && <tr><td className="p-4 text-center text-muted-foreground" colSpan={5}>Não foram encontrados workspaces.</td></tr>}
+                    {data?.workspaces.map(w => <tr key={w.workspace_id}><td className="p-3">{w.name || 'Sem nome'}</td><td className="p-3">{w.module}</td><td className="p-3">{w.owner_email ?? 'Conta indisponível'}</td><td className="p-3">{w.member_count}</td><td className="p-3 whitespace-nowrap">{new Date(w.created_at).toLocaleDateString('pt-PT')}</td><td className="p-3"><Button type="button" size="sm" variant="outline" onClick={() => setSelectedEntity({ type: 'workspace', id: w.workspace_id })}>Ver detalhe</Button></td></tr>)}
+                    {data?.workspaces.length === 0 && <tr><td className="p-4 text-center text-muted-foreground" colSpan={6}>Não foram encontrados workspaces.</td></tr>}
                   </tbody>
                 </table>
               </div>
