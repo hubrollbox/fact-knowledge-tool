@@ -10,6 +10,7 @@ const peritoDb = supabase as any;
 import { Download, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { resolveCampoEntryRoute } from '@/core/campo/campoRouting';
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -61,29 +62,18 @@ export default function CampoEntry() {
     };
   }, []);
 
+  const campoDestination = resolveCampoEntryRoute({
+    workMode,
+    moduleSlug: moduloSlug,
+    activeModules,
+    hasWorkspace: !!workspace,
+    hasAssignedPerito: !!assignedPeritoQuery.data?.length,
+  });
+
   useEffect(() => {
-    if (isLoading) return;
-    if (!workspace && assignedPeritoQuery.isLoading) return;
-    if (moduloSlug === 'perito' && activeModules.includes('perito')) {
-      navigate('/campo/perito', { replace: true });
-      return;
-    }
-    if (!workspace && assignedPeritoQuery.data?.length) {
-      navigate('/campo/perito', { replace: true });
-      return;
-    }
-    if (workMode !== 'field') {
-      navigate('/dashboard', { replace: true });
-      return;
-    }
-    if (moduloSlug === 'obras' && activeModules.includes('obras')) {
-      navigate('/obras/campo', { replace: true });
-      return;
-    }
-    if (moduloSlug === 'inspect' && activeModules.includes('inspect')) {
-      navigate('/inspect/campo', { replace: true });
-    }
-  }, [activeModules, assignedPeritoQuery.data, assignedPeritoQuery.isLoading, isLoading, moduloSlug, navigate, workMode, workspace]);
+    if (isLoading || (!workspace && assignedPeritoQuery.isLoading) || !campoDestination) return;
+    navigate(campoDestination, { replace: true });
+  }, [assignedPeritoQuery.isLoading, campoDestination, isLoading, navigate, workspace]);
 
   const install = async () => {
     if (!installPrompt) return;
@@ -95,7 +85,7 @@ export default function CampoEntry() {
     }
   };
 
-  if (isLoading || assignedPeritoQuery.isLoading || workMode !== 'field' || (moduloSlug === 'obras' && activeModules.includes('obras')) || (moduloSlug === 'inspect' && activeModules.includes('inspect')) || (moduloSlug === 'perito' && activeModules.includes('perito'))) {
+  if (isLoading || assignedPeritoQuery.isLoading || !!campoDestination) {
     return <main className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">A preparar a experiência Campo…</main>;
   }
 
