@@ -8,6 +8,7 @@ import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useAuth } from '@/contexts/AuthContext';
 import { inspectDb } from '../types';
 import { InspectRecordEvidenceList } from '../components/InspectRecordEvidenceList';
+import { downloadOperationalCsv } from '../utils/exportOperationalCsv';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,7 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
-import { ArrowLeft, ClipboardCheck, Loader2, Plus, History, ShieldAlert, FileText } from 'lucide-react';
+import { ArrowLeft, ClipboardCheck, Loader2, Plus, History, ShieldAlert, FileText, Download } from 'lucide-react';
 import './inspect-monitoring-print.css';
 
 // Supabase client and legacy row payloads are not fully represented in the generated Inspect types.
@@ -419,7 +420,13 @@ function MonitoringWorkspace() {
         {tasks.length === 0 && <p className="text-sm text-muted-foreground">Não existem tarefas previstas nesta janela. Confirma se há controlos activos e uma versão HACCP publicada.</p>}
       </CardContent></Card>
 
-      <Card><CardHeader><div className="flex flex-wrap items-center justify-between gap-2"><CardTitle className="flex items-center gap-2"><History className="h-5 w-5" />Registos recentes</CardTitle><Button type="button" size="sm" variant="outline" onClick={() => setShowPrintReport(true)} disabled={records.length === 0}><FileText className="mr-2 h-4 w-4" />Relatório / PDF</Button></div></CardHeader><CardContent className="space-y-3">
+      <Card><CardHeader><div className="flex flex-wrap items-center justify-between gap-2"><CardTitle className="flex items-center gap-2"><History className="h-5 w-5" />Registos recentes</CardTitle><Button type="button" size="sm" variant="outline" onClick={() => setShowPrintReport(true)} disabled={records.length === 0}><FileText className="mr-2 h-4 w-4" />Relatório / PDF</Button><Button type="button" size="sm" variant="outline" onClick={() => downloadOperationalCsv(`monitorizacao-${establishmentId}-${new Date().toISOString().slice(0, 10)}`, ['Data / hora', 'Controlo', 'Local', 'Valor observado', 'Unidade', 'Estado', 'Observações', 'Motivo da correcção', 'Registado por'], records.map(record => {
+            const correction = latestCorrection(record.id);
+            const control = controls.find(item => item.id === record.monitoring_control_id);
+            const value = correction?.new_value?.observed_value ?? correction?.new_value?.observed_text ?? record.observed_value ?? record.observed_text ?? '';
+            return [new Date(record.observed_at).toISOString(), control?.title ?? record.parameter_snapshot?.parameter_name ?? 'Controlo', control ? controlLocation(control) : '', String(value), record.unit_code ?? '', correction?.new_value?.result_status ?? record.result_status ?? '', correction?.new_value?.comment ?? record.comment ?? '', correction?.reason ?? '', record.recorded_by ?? ''];
+          }))} disabled={records.length === 0}><Download className="mr-2 h-4 w-4" />Exportar CSV</Button></div></CardHeader><CardContent className="space-y-3">
+        <p className="text-xs text-muted-foreground">O relatório e o CSV incluem apenas os últimos 30 registos carregados, sujeitos às permissões de acesso.</p>
         {records.map(record => {
           const correction = latestCorrection(record.id);
           const effectiveStatus = correction?.new_value?.result_status ?? record.result_status;

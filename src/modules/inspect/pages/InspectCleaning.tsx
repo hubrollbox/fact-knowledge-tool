@@ -8,6 +8,7 @@ import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useAuth } from '@/contexts/AuthContext';
 import { inspectDb } from '../types';
 import { InspectRecordEvidenceList } from '../components/InspectRecordEvidenceList';
+import { downloadOperationalCsv } from '../utils/exportOperationalCsv';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,7 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
-import { ArrowLeft, Loader2, Plus, ClipboardList, History, ShieldAlert, FileText } from 'lucide-react';
+import { ArrowLeft, Loader2, Plus, ClipboardList, History, ShieldAlert, FileText, Download } from 'lucide-react';
 import './inspect-cleaning-print.css';
 
 // Supabase client and legacy row payloads are not fully represented in the generated Inspect types.
@@ -388,7 +389,13 @@ function CleaningWorkspace() {
         {tasks.length === 0 && <p className="text-sm text-muted-foreground">Não existem tarefas nesta janela. Confirma se há planos activos.</p>}
       </CardContent></Card>
 
-      <Card><CardHeader><div className="flex flex-wrap items-center justify-between gap-2"><CardTitle className="flex items-center gap-2 text-lg"><History className="h-5 w-5" />Execuções recentes</CardTitle><Button type="button" size="sm" variant="outline" onClick={() => setShowPrintReport(true)} disabled={records.length === 0}><FileText className="mr-2 h-4 w-4" />Relatório / PDF</Button></div></CardHeader><CardContent className="space-y-3">
+      <Card><CardHeader><div className="flex flex-wrap items-center justify-between gap-2"><CardTitle className="flex items-center gap-2 text-lg"><History className="h-5 w-5" />Execuções recentes</CardTitle><Button type="button" size="sm" variant="outline" onClick={() => setShowPrintReport(true)} disabled={records.length === 0}><FileText className="mr-2 h-4 w-4" />Relatório / PDF</Button><Button type="button" size="sm" variant="outline" onClick={() => downloadOperationalCsv(`higienizacao-${establishmentId}-${new Date().toISOString().slice(0, 10)}`, ['Data / hora', 'Plano', 'Local', 'Resultado', 'Produto', 'Método / diluição', 'Observações', 'Motivo da correcção', 'Executante'], records.map(record => {
+            const effective = effectiveRecord(record) as Row;
+            const correction = latestCorrection(record.id);
+            const plan = plans.find(item => item.id === record.cleaning_plan_id);
+            return [new Date(record.performed_at).toISOString(), plan?.name ?? record.instruction_snapshot?.name ?? 'Higienização', plan ? locationName(plan) : '', effective.result_status ?? record.result_status ?? '', effective.products_used ?? record.products_used ?? '', effective.dilution_or_method ?? record.dilution_or_method ?? '', effective.comment ?? record.comment ?? '', correction?.reason ?? '', record.performed_by ?? ''];
+          }))} disabled={records.length === 0}><Download className="mr-2 h-4 w-4" />Exportar CSV</Button></div></CardHeader><CardContent className="space-y-3">
+        <p className="text-xs text-muted-foreground">O relatório e o CSV incluem apenas os últimos 30 registos carregados, sujeitos às permissões de acesso.</p>
         {records.map(record => {
           const effective = effectiveRecord(record) as Row;
           const correction = latestCorrection(record.id);
