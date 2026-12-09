@@ -1,4 +1,5 @@
 import { openIndexedDatabase } from '@/core/offline/indexedDb';
+import { runIndexedDbStoreRequest } from '@/core/offline/indexedDbTransaction';
 
 export type WorksOfflineEntity = 'visita' | 'ocorrencia' | 'foto';
 
@@ -43,15 +44,10 @@ function openDatabase(): Promise<IDBDatabase> {
 async function withStore<T>(mode: IDBTransactionMode, action: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const db = await openDatabase();
   try {
-    return await new Promise<T>((resolve, reject) => {
-      const transaction = db.transaction(STORE, mode);
-      const request = action(transaction.objectStore(STORE));
-      request.onerror = () => reject(request.error ?? new Error('Falha no armazenamento offline.'));
-      transaction.oncomplete = () => resolve(request.result);
-      transaction.onerror = () => reject(transaction.error ?? new Error('Falha na transação offline.'));
-      transaction.onabort = () => reject(transaction.error ?? new Error('Operação offline cancelada.'));
-    });
-  } finally { db.close(); }
+    return await runIndexedDbStoreRequest(db, STORE, mode, action);
+  } finally {
+    db.close();
+  }
 }
 
 export async function guardarOperacaoOffline(operation: WorksOfflineOperation): Promise<void> {
