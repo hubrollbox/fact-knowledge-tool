@@ -154,6 +154,8 @@ type CampoPhotoAttempt = {
   idempotencyKey: string;
   storagePath: string;
   capturedAt: string;
+  latitude: number | null;
+  longitude: number | null;
 };
 
 const CAMPO_PHOTO_MIME: Record<string, string> = {
@@ -197,16 +199,17 @@ export function useUploadFotoCampo() {
       let attempt = attempts.current.get(file);
       if (!attempt) {
         const photoId = crypto.randomUUID();
+        const pos = await getPosicao();
         attempt = {
           photoId,
           idempotencyKey: crypto.randomUUID(),
           storagePath: ws + '/' + obraId + '/' + acaoId + '/' + photoId + '.' + extension,
           capturedAt: new Date().toISOString(),
+          latitude: pos?.lat ?? null,
+          longitude: pos?.lng ?? null,
         };
         attempts.current.set(file, attempt);
       }
-
-      const pos = await getPosicao();
       const { error: uploadError } = await supabase.storage.from('obras-fotos').upload(
         attempt.storagePath,
         file,
@@ -225,8 +228,8 @@ export function useUploadFotoCampo() {
         p_idempotency_key: attempt.idempotencyKey,
         p_legenda: legenda?.trim() || null,
         p_capturada_em: attempt.capturedAt,
-        p_latitude: pos?.lat ?? null,
-        p_longitude: pos?.lng ?? null,
+        p_latitude: attempt.latitude,
+        p_longitude: attempt.longitude,
       });
       if (error) throw error;
       attempts.current.delete(file);
