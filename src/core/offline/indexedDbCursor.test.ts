@@ -42,7 +42,7 @@ describe('deleteIndexedDbRecordsByIndexRange', () => {
 
     request.onsuccess?.(new Event('success'));
     cursor = null;
-    request.onsuccess?.();
+    request.onsuccess?.(new Event('success'));
     expect(deleted).toEqual(['keep']);
     expect(transaction.oncomplete).not.toBeNull();
     transaction.oncomplete?.(new Event('complete'));
