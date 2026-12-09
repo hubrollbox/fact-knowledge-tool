@@ -10,6 +10,7 @@ import { BrowserRouter, Routes, Route, Navigate, useParams, useNavigate } from "
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { CampoAppLayout } from "@/core/campo/CampoShell";
 
 const LandingPage = lazy(() => import("./pages/LandingPage"));
 const PrecosUtilizacao = lazy(() => import("./pages/PrecosUtilizacao"));
@@ -113,8 +114,8 @@ const App = () => (
             <Route path="/precos" element={<PrecosUtilizacao />} />
             <Route path="/admin" element={<ProtectedRoute allowNoWorkspace><GlobalAdminConsole /></ProtectedRoute>} />
             <Route path="/campo" element={<ProtectedRoute allowNoWorkspace><CampoEntry /></ProtectedRoute>} />
-            <Route path="/campo/perito" element={<ProtectedRoute allowNoWorkspace><PeritoCampo /></ProtectedRoute>} />
-            <Route path="/campo/perito/:inspectionId" element={<ProtectedRoute allowNoWorkspace><PeritoCampoVistoria /></ProtectedRoute>} />
+            <Route path="/campo/perito" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Perito"><PeritoCampo /></CampoAppLayout></ProtectedRoute>} />
+            <Route path="/campo/perito/:inspectionId" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Perito"><PeritoCampoVistoria /></CampoAppLayout></ProtectedRoute>} />
             <Route path="/dashboard" element={<ProtectedRoute><CoreDashboard /></ProtectedRoute>} />
             <Route path="/configuracao-inicial" element={<ProtectedRoute allowNoWorkspace><ConfiguracaoInicial /></ProtectedRoute>} />
             <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
@@ -148,10 +149,10 @@ const App = () => (
             <Route path="/perito/processo/:id/vistoria/:inspectionId" element={<ProtectedRoute module="perito"><AppLayout><PeritoInspectionDetail /></AppLayout></ProtectedRoute>} />
             <Route path="/dev/*" element={<Navigate to="/dashboard" replace />} />
             <Route path="/obras" element={<ProtectedRoute module="obras"><AppLayout><ObrasDashboard /></AppLayout></ProtectedRoute>} />
-            <Route path="/obras/campo" element={<ProtectedRoute allowNoWorkspace><WorksCampo /></ProtectedRoute>} />
-            <Route path="/obras/campo/:acaoId" element={<ProtectedRoute allowNoWorkspace><WorksCampo /></ProtectedRoute>} />
+            <Route path="/obras/campo" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Works"><WorksCampo /></CampoAppLayout></ProtectedRoute>} />
+            <Route path="/obras/campo/:acaoId" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Works"><WorksCampo /></CampoAppLayout></ProtectedRoute>} />
             <Route path="/inspect" element={<ProtectedRoute module="inspect"><InspectDashboard /></ProtectedRoute>} />
-            <Route path="/inspect/campo" element={<ProtectedRoute module="inspect"><InspectCampo /></ProtectedRoute>} />
+            <Route path="/inspect/campo" element={<ProtectedRoute module="inspect"><CampoAppLayout moduleName="FKT Inspect"><InspectCampo /></CampoAppLayout></ProtectedRoute>} />
             <Route path="/inspect/auditorias" element={<ProtectedRoute module="inspect"><InspectAudits /></ProtectedRoute>} />
             <Route path="/inspect/nao-conformidades" element={<ProtectedRoute module="inspect"><AppLayout><InspectNonconformities /></AppLayout></ProtectedRoute>} />
             <Route path="/inspect/auditorias/:auditId" element={<ProtectedRoute module="inspect"><InspectAudits /></ProtectedRoute>} />
