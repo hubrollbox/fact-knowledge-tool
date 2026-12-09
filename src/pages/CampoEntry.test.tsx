@@ -34,6 +34,7 @@ function renderPage() {
       <Routes>
         <Route path="/campo" element={<CampoEntry />} />
         <Route path="/obras/campo" element={<LocationProbe />} />
+        <Route path="/campo/perito" element={<LocationProbe />} />
         <Route path="/dashboard" element={<LocationProbe />} />
       </Routes>
     </MemoryRouter>,
@@ -54,6 +55,14 @@ describe('Campo PWA entry', () => {
     state.moduloSlug = 'obras';
     renderPage();
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/obras/campo'));
+  });
+
+
+  it('routes a Perito Field user to assigned inspections', async () => {
+    state.activeModules = ['perito'];
+    state.moduloSlug = 'perito';
+    renderPage();
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/campo/perito'));
   });
 
   it('routes an Office user to the existing Core dashboard', async () => {
