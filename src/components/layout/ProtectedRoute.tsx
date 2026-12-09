@@ -64,13 +64,18 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
     return <Navigate to={activeModule?.rotaPrincipal ?? '/dashboard'} replace />;
   }
 
+  const isInspectFieldTaskRoute = location.pathname.startsWith('/inspect/estabelecimento/')
+    && location.pathname.endsWith('/controlos')
+    && new URLSearchParams(location.search).get('campo') === '1';
+
   // Campo is a platform-wide experience. Works currently supplies the first
   // operational adapter; other modules stay behind the shared Campo entry
   // until their own authorised field workflows are implemented.
   if (!isGlobalAdmin && workspace && workMode === 'field'
     && !location.pathname.startsWith('/campo')
     && !location.pathname.startsWith('/obras/campo')
-    && !location.pathname.startsWith('/inspect/campo')) {
+    && !location.pathname.startsWith('/inspect/campo')
+    && !isInspectFieldTaskRoute) {
     return <Navigate to={moduloSlug === 'obras' ? '/obras/campo' : '/campo'} replace />;
   }
 
