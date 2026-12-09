@@ -1,0 +1,101 @@
+-- Verify Core FAQ follows the V1 access model and approved workspace roles.
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
+SET search_path TO extensions, public;
+BEGIN;
+SELECT plan(8);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fkt_support_faq
+    WHERE module = 'core'
+      AND question = 'Como configuro o meu primeiro workspace e escolho um módulo?'
+      AND answer ILIKE '%FKT Core é gratuito%'
+      AND answer ILIKE '%confirmação de acesso ao piloto%'
+      AND answer NOT ILIKE '%único módulo aberto à activação normal%'
+  ),
+  'workspace setup FAQ distinguishes free Core from pilot module access'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fkt_support_faq
+    WHERE module = 'core'
+      AND question = 'Como escolho ou altero o módulo activo?'
+      AND answer ILIKE '%acesso correspondente tiver sido autorizado e activado%'
+      AND answer NOT ILIKE '%apenas o FKT Works%'
+  ),
+  'module switching FAQ does not claim Works is the only generally available module'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fkt_support_faq
+    WHERE module = 'core'
+      AND question = 'Porque não consigo activar outro módulo?'
+      AND answer ILIKE '%gate de piloto%'
+      AND answer ILIKE '%não por checkout ou pagamento automático%'
+  ),
+  'module activation FAQ reflects the V1 pilot process'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fkt_support_faq
+    WHERE module = 'core'
+      AND question = 'Como abro ou activo um módulo?'
+      AND answer ILIKE '%FKT Core é gratuito%'
+      AND answer ILIKE '%confirmação de acesso ao piloto%'
+  ),
+  'module navigation FAQ distinguishes catalogue visibility from access'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fkt_support_faq
+    WHERE module = 'core'
+      AND question = 'Como estão organizadas as ferramentas do FKT?'
+      AND answer ILIKE '%Owner%'
+      AND answer ILIKE '%Editor%'
+      AND answer ILIKE '%Viewer%'
+      AND answer ILIKE '%Administrador Global%'
+  ),
+  'platform and workspace roles are distinguished'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fkt_support_faq
+    WHERE module = 'core'
+      AND question = 'Tenho acesso a vários workspaces. Como escolho onde trabalhar?'
+      AND answer ILIKE '%Owner, Editor e Viewer%'
+      AND answer ILIKE '%não altera as permissões%'
+  ),
+  'workspace selector FAQ explains role labels without conflating them'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fkt_support_faq
+    WHERE module = 'core'
+      AND question = 'Porque não vejo uma opção ou não consigo executar uma operação?'
+      AND answer ILIKE '%O Owner gere os membros%'
+      AND answer ILIKE '%O Administrador Global%'
+      AND answer NOT ILIKE '%administrador do workspace%'
+  ),
+  'permissions FAQ uses the approved workspace and platform roles'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fkt_support_faq
+    WHERE module = 'core'
+      AND question = 'Quem pode criar ou alterar perguntas frequentes?'
+      AND answer ILIKE '%Administrador Global%'
+      AND answer ILIKE '%Owner, Editor e Viewer%'
+      AND answer NOT ILIKE '%administradores dos espaços de trabalho%'
+  ),
+  'FAQ management permissions use the approved role names'
+);
+
+SELECT * FROM finish();
+ROLLBACK;
