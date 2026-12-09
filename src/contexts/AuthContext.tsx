@@ -3,7 +3,10 @@ import { User, Session } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
 import { clearPersistedAuthSession, supabase } from '@/integrations/supabase/client';
 import { getEmailConfirmationRedirect } from '@/contexts/authRedirect';
-import { contarOperacoesPendentesDoUtilizador, limparCacheOfflineDoUtilizador } from '@/modules/obras/offline/offlineLifecycle';
+import {
+  clearOfflineReadCachesForUser,
+  countPendingOfflineOperationsForUser,
+} from '@/core/offline/offlineLifecycleRegistry';
 import { toast } from '@/hooks/use-toast';
 
 interface AuthContextType {
@@ -26,16 +29,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const offlineCleanupPromises = useRef(new Map<string, Promise<void>>());
 
-  const limparCacheDoUtilizador = useCallback((userId: string): Promise<void> => {
+  const limparCachesDoUtilizador = useCallback((userId: string): Promise<void> => {
     const existing = offlineCleanupPromises.current.get(userId);
     if (existing) return existing;
 
-    const cleanup = limparCacheOfflineDoUtilizador(userId)
+    const cleanup = clearOfflineReadCachesForUser(userId)
       .catch((cleanupError) => {
         console.error('offline_user_cache_cleanup_failed');
         toast({
           title: 'Limpeza da cache incompleta',
-          description: 'A cache local não pôde ser totalmente limpa. As operações ainda não sincronizadas foram preservadas.',
+          description: 'As caches locais não puderam ser totalmente limpas. As operações ainda não sincronizadas foram preservadas.',
           variant: 'destructive',
         });
         throw cleanupError;
@@ -62,15 +65,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const nextUserId = nextSession?.user?.id ?? null;
       if (previousUserId && previousUserId !== nextUserId) {
         // Server query results belong to the previous identity; never reuse them
-        // after an account switch. Works offline data lives in its separate store.
+        // after an account switch. Offline domains retain their own local stores.
         queryClient.clear();
         // An Auth event can arrive after another tab has already changed the
         // session. Preserve pending work; only discard read caches here.
         const previousId = previousUserId;
         void (async () => {
           try {
-            const pending = await contarOperacoesPendentesDoUtilizador(previousId);
-            await limparCacheDoUtilizador(previousId);
+            const pending = await countPendingOfflineOperationsForUser(previousId);
+            await limparCachesDoUtilizador(previousId);
             if (pending > 0) {
               toast({
                 title: 'Alterações offline preservadas',
@@ -82,7 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             console.error('offline_queue_check_after_account_change_failed');
             toast({
               title: 'Dados offline preservados',
-              description: 'Não foi possível confirmar a limpeza da cache. A fila de trabalho da conta anterior não foi eliminada.',
+              description: 'Não foi possível confirmar a limpeza das caches. As operações pendentes da conta anterior não foram eliminadas.',
               variant: 'destructive',
             });
           }
@@ -122,17 +125,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isMounted = false;
       subscription.unsubscribe();
     };
-  }, [limparCacheDoUtilizador, queryClient]);
+  }, [limparCachesDoUtilizador, queryClient]);
 
   const signIn = async (email: string, password: string) => {
     if (user?.id) {
       try {
-        const pending = await contarOperacoesPendentesDoUtilizador(user.id);
+        const pending = await countPendingOfflineOperationsForUser(user.id);
         if (pending > 0) {
-          return { error: new Error('Existem alterações Works por sincronizar. Sincronize-as ou descarte-as explicitamente antes de mudar de conta.') };
+          return { error: new Error('Existem alterações offline por sincronizar. Sincronize-as ou descarte-as explicitamente antes de mudar de conta.') };
         }
       } catch {
-        return { error: new Error('Não foi possível confirmar se existem alterações Works por sincronizar. A mudança de conta foi bloqueada por segurança.') };
+        return { error: new Error('Não foi possível confirmar se existem operações offline por sincronizar. A mudança de conta foi bloqueada por segurança.') };
       }
     }
 
@@ -168,11 +171,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (userIdAtLogout) {
       try {
-        const pending = await contarOperacoesPendentesDoUtilizador(userIdAtLogout);
+        const pending = await countPendingOfflineOperationsForUser(userIdAtLogout);
         if (pending > 0) {
           toast({
             title: 'Existem alterações por sincronizar',
-            description: `A fila Works contém ${pending} operação(ões) pendentes. Sincronize-as ou descarte-as explicitamente na área Works antes de terminar sessão.`,
+            description: `A fila offline contém ${pending} operação(ões) pendentes. Sincronize-as ou descarte-as explicitamente antes de terminar sessão.`,
             variant: 'destructive',
           });
           return false;
@@ -201,7 +204,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       if (userIdAtLogout) {
         try {
-          await limparCacheDoUtilizador(userIdAtLogout);
+          await limparCachesDoUtilizador(userIdAtLogout);
         } catch {
           // The cache cleanup helper has already notified the user.
         }
