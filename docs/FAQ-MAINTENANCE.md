@@ -387,3 +387,18 @@ Consulta read-only à tabela `public.fkt_support_faq` da BD oficial. Não foram 
 3. Rever as respostas Works publicadas sem alterar `reviewed_at` antes de validação efectiva.
 4. Não promover em lote os rascunhos de Inspect, Lex, Vet, Perito, Works ou Compliance.
 5. Preparar alterações em migração versionada; não executar SQL de escrita directamente na BD oficial sem autorização específica.
+
+
+## Política editorial de datas — páginas públicas
+
+As páginas públicas do FKT devem ter apresentação intemporal. Não mostrar datas de publicação, revisão ou actualização na Ajuda e Suporte, FAQ ou manual público. Os campos internos de controlo editorial, incluindo `reviewed_at`, podem continuar a existir e a ser usados na administração, mas nunca devem ser apresentados como metadados públicos.
+
+O rodapé apresenta apenas o ano corrente, calculado automaticamente, e a menção «© [ano] FKT. Todos os direitos reservados.» Não fixar o ano manualmente.
+
+As páginas de natureza legal mantêm a identificação de versão e/ou a data efectiva da última revisão/actualização, conforme aplicável. Exemplos: Termos e Condições e Política de Privacidade. A data só deve ser alterada quando o documento for realmente revisto; não usar datas automáticas nestes documentos.
+
+As datas de pedidos de suporte, mensagens e histórico de actividade permanecem visíveis dentro da área autenticada do próprio utilizador, por serem dados operacionais necessários ao acompanhamento do pedido. Não são datas editoriais de conteúdo público.
+
+### Correcção da interpretação da consulta FAQ de 09-12-2026
+
+A contagem de 52 registos publicados sem `reviewed_at` é apenas um indicador interno de metadados. Não constitui defeito de apresentação pública nem obriga a preencher datas. O produto está em construção e ainda não foi apresentado a utilizadores; a revisão de conteúdo deve ocorrer como parte da preparação da V1, sem simular histórico de publicação ou revisão.
