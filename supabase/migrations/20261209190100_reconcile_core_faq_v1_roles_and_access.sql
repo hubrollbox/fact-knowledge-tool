@@ -3,22 +3,22 @@
 BEGIN;
 
 UPDATE public.fkt_support_faq
-SET answer = 'O FKT Core é gratuito e transversal. Depois de criar a conta e iniciar sessão, configure o seu workspace. O acesso aos módulos especializados é separado: depende do estado de cada módulo, do cumprimento do respectivo gate e da confirmação de acesso ao piloto. A presença de um módulo no catálogo não significa que esteja activado na sua conta. Na V1 não existem checkout, pagamentos ou activação comercial automática.'
+SET answer = 'O FKT Core é gratuito e transversal. Depois de criar a conta e iniciar sessão, configure o seu workspace. O FKT Works é o primeiro módulo especializado disponível. Os restantes módulos serão disponibilizados quando estiverem concluídos; a sua presença no catálogo não significa que já estejam activos na sua conta. Para esclarecer o acesso ao seu workspace, utilize «Ajuda e Suporte».'
 WHERE module = 'core'
   AND question = 'Como configuro o meu primeiro workspace e escolho um módulo?';
 
 UPDATE public.fkt_support_faq
-SET answer = 'O FKT Core é gratuito e transversal. Os módulos especializados só podem ser abertos quando o acesso correspondente tiver sido autorizado e activado no workspace. O acesso a um piloto não equivale a lançamento comercial. Depois de o módulo estar activo, utilize a navegação da plataforma para o abrir. Não é necessário criar outro workspace apenas para mudar de módulo.'
+SET answer = 'O FKT Core é gratuito e transversal. Actualmente, apenas o FKT Works está disponível para utilização. Quando existir mais do que um módulo activo no workspace, seleccione o pretendido na navegação da plataforma; não é necessário criar outro workspace para mudar de módulo. O acesso aos restantes módulos será disponibilizado quando estiverem concluídos.'
 WHERE module = 'core'
   AND question = 'Como escolho ou altero o módulo activo?';
 
 UPDATE public.fkt_support_faq
-SET answer = 'A existência de um módulo no catálogo não significa que esteja disponível para a sua conta. O FKT Core é gratuito; os módulos especializados dependem do respectivo estado, do cumprimento do gate de piloto e da confirmação de acesso. Na V1, a activação de acesso a pilotos é feita manualmente pelo Administrador Global, não por checkout ou pagamento automático. Se considera que já deveria ter acesso, consulte a confirmação que recebeu ou abra um pedido em «Ajuda e Suporte».'
+SET answer = 'A existência de um módulo no catálogo não significa que esteja disponível para a sua conta. O FKT Core é gratuito e transversal. Os módulos especializados são disponibilizados quando estiverem concluídos e o acesso correspondente estiver activo no workspace. Se considera que já deveria ter acesso, abra um pedido em «Ajuda e Suporte».'
 WHERE module = 'core'
   AND question = 'Porque não consigo activar outro módulo?';
 
 UPDATE public.fkt_support_faq
-SET answer = 'Consulte o catálogo para conhecer o âmbito de cada módulo. O FKT Core é gratuito e transversal. O acesso aos módulos especializados depende do respectivo estado e da confirmação de acesso ao piloto, quando aplicável. Ver a página de um módulo não garante que esteja activo no seu workspace. Na V1 não existem checkout, pagamentos ou activação comercial automática.'
+SET answer = 'Consulte o catálogo para conhecer o âmbito de cada módulo. O FKT Core é gratuito e transversal. A página de um módulo apresenta a informação disponível, mas não significa que o módulo esteja activo no seu workspace. O acesso é disponibilizado quando o módulo estiver concluído e a activação estiver confirmada.'
 WHERE module = 'core'
   AND question = 'Como abro ou activo um módulo?';
 
