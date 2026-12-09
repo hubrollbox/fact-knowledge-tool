@@ -12,7 +12,10 @@ const clearPersistedAuthSession = vi.hoisted(() => vi.fn());
 const contarOperacoesPendentesDoUtilizador = vi.hoisted(() => vi.fn());
 const limparCacheOfflineDoUtilizador = vi.hoisted(() => vi.fn());
 const toast = vi.hoisted(() => vi.fn());
+const clearServerQueryCache = vi.hoisted(() => vi.fn());
 const authListener = vi.hoisted(() => ({ current: null as null | ((event: any, session: any) => void) }));
+
+vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ clear: clearServerQueryCache }) }));
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: { auth: authState },
@@ -63,6 +66,7 @@ describe('AuthContext logout', () => {
 
     await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('anonymous'));
     expect(authState.signOut).toHaveBeenCalledWith({ scope: 'local' });
+    expect(clearServerQueryCache).toHaveBeenCalledOnce();
     expect(limparCacheOfflineDoUtilizador).toHaveBeenCalledWith('admin-id');
     expect(clearPersistedAuthSession).not.toHaveBeenCalled();
   });
@@ -140,6 +144,7 @@ describe('AuthContext logout', () => {
     } as never);
 
     await waitFor(() => {
+      expect(clearServerQueryCache).toHaveBeenCalledOnce();
       expect(contarOperacoesPendentesDoUtilizador).toHaveBeenCalledWith('admin-id');
       expect(limparCacheOfflineDoUtilizador).toHaveBeenCalledWith('admin-id');
       expect(toast).toHaveBeenCalledWith(expect.objectContaining({
@@ -155,6 +160,7 @@ describe('AuthContext logout', () => {
 
     authListener.current?.('TOKEN_REFRESHED', session);
 
+    expect(clearServerQueryCache).not.toHaveBeenCalled();
     expect(contarOperacoesPendentesDoUtilizador).not.toHaveBeenCalled();
     expect(limparCacheOfflineDoUtilizador).not.toHaveBeenCalled();
   });
