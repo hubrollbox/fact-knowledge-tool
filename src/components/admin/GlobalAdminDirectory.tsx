@@ -1,7 +1,11 @@
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Users } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 type UserRow = {
   user_id: string;
@@ -40,6 +44,8 @@ type Props = {
   onWorkspacesPageChange: (page: number) => void;
 };
 
+type EntityDetail = { type: 'user' | 'workspace'; user?: { user_id: string; email: string | null; created_at: string; last_sign_in_at: string | null; is_global_admin: boolean }; workspaces?: { workspace_id: string; name: string | null; module: string; role: string; created_at: string }[]; workspace?: { workspace_id: string; name: string | null; module: string; owner_user_id: string; owner_email: string | null; created_at: string; updated_at: string }; members?: { user_id: string; email: string | null; role: string; created_at: string }[]; member_count?: number };
+
 const PAGE_SIZE = 25;
 
 function Pagination({ page, total, onPageChange }: { page: number; total: number; onPageChange: (page: number) => void }) {
@@ -60,7 +66,21 @@ export function GlobalAdminDirectory({
   usersSearch, onUsersSearchChange, usersPage, onUsersPageChange,
   workspacesSearch, onWorkspacesSearchChange, workspacesPage, onWorkspacesPageChange,
 }: Props) {
+  const [selectedEntity, setSelectedEntity] = useState<{ type: 'user' | 'workspace'; id: string } | null>(null);
+  const detail = useQuery({
+    queryKey: ['global-admin-entity-detail', selectedEntity],
+    enabled: selectedEntity !== null,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('fkt_global_admin_entity_detail', {
+        _user_id: selectedEntity?.type === 'user' ? selectedEntity.id : null,
+        _workspace_id: selectedEntity?.type === 'workspace' ? selectedEntity.id : null,
+      });
+      if (error) throw error;
+      return data as unknown as EntityDetail;
+    },
+  });
   return (
+    <>
     <Card id="users-workspaces" className="scroll-mt-24">
       <CardHeader><CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Utilizadores e workspaces</CardTitle></CardHeader>
       <CardContent className="space-y-6">
