@@ -15,9 +15,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { PeritoReportsSection } from '@/modules/perito/components/PeritoReportsSection';
+import { PeritoInspectionAssignment } from '@/modules/perito/components/PeritoInspectionAssignment';
 
 type CaseRecord = { id: string; reference: string; title: string; status: string; scope: string | null; received_at: string | null; due_at: string | null; created_at: string };
-type Inspection = { id: string; status: string; scheduled_at: string | null; performed_at: string | null; methodology: string | null; limitations: string | null; created_at: string };
+type Inspection = { id: string; lead_technician_id: string | null; status: string; scheduled_at: string | null; performed_at: string | null; methodology: string | null; limitations: string | null; created_at: string };
 type PropertyRecord = { id: string; address: string; locality: string | null; postal_code: string | null; property_type: string };
 type CaseProperty = { id: string; property_id: string; is_primary: boolean };
 type Participant = { id: string; display_name: string; participant_role: string; organisation: string | null; email: string | null; phone: string | null; notes: string | null; created_at: string };
@@ -121,7 +122,7 @@ export function PeritoCaseDetail() {
     enabled: !!workspace?.id && !!id,
     queryFn: async () => {
       const { data, error } = await (supabase as any).from('perito_inspections')
-        .select('id, status, scheduled_at, performed_at, methodology, limitations, created_at')
+        .select('id, lead_technician_id, status, scheduled_at, performed_at, methodology, limitations, created_at')
         .eq('workspace_id', workspace!.id).eq('case_id', id!)
         .order('created_at', { ascending: false });
       if (error) throw error;
@@ -202,7 +203,7 @@ export function PeritoCaseDetail() {
         </CardContent></Card>}
         {inspectionsQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> : inspectionsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as vistorias.</p> : !inspectionsQuery.data?.length ? (
           <Card><CardContent className="py-8 text-center"><ClipboardList className="mx-auto mb-2 h-8 w-8 text-muted-foreground/50" /><p className="text-sm text-muted-foreground">Ainda não existem vistorias neste processo.</p></CardContent></Card>
-        ) : <div className="grid gap-3 md:grid-cols-2">{inspectionsQuery.data.map((inspection) => <Link key={inspection.id} to={`/perito/processo/${id}/vistoria/${inspection.id}`} className="block"><Card className="h-full transition-colors hover:border-primary/50"><CardHeader className="pb-2"><div className="flex items-center justify-between gap-2"><CardTitle className="text-base">Vistoria</CardTitle><Badge variant="outline">{inspectionLabels[inspection.status] ?? inspection.status}</Badge></div></CardHeader><CardContent className="space-y-2 text-sm text-muted-foreground">{inspection.scheduled_at && <p className="flex items-center gap-2"><CalendarClock className="h-4 w-4" />Agendada para {new Date(inspection.scheduled_at).toLocaleString('pt-PT')}</p>}{inspection.methodology && <p><strong className="text-foreground">Metodologia:</strong> {inspection.methodology}</p>}{inspection.limitations && <p><strong className="text-foreground">Limitações:</strong> {inspection.limitations}</p>}</CardContent></Card></Link>)}</div>}
+        ) : <div className="grid gap-3 md:grid-cols-2">{inspectionsQuery.data.map((inspection) => <Link key={inspection.id} to={`/perito/processo/${id}/vistoria/${inspection.id}`} className="block"><Card className="h-full transition-colors hover:border-primary/50"><CardHeader className="pb-2"><div className="flex items-center justify-between gap-2"><CardTitle className="text-base">Vistoria</CardTitle><Badge variant="outline">{inspectionLabels[inspection.status] ?? inspection.status}</Badge></div></CardHeader><CardContent className="space-y-2 text-sm text-muted-foreground">{inspection.scheduled_at && <p className="flex items-center gap-2"><CalendarClock className="h-4 w-4" />Agendada para {new Date(inspection.scheduled_at).toLocaleString('pt-PT')}</p>}{inspection.methodology && <p><strong className="text-foreground">Metodologia:</strong> {inspection.methodology}</p>}{inspection.limitations && <p><strong className="text-foreground">Limitações:</strong> {inspection.limitations}</p>}<PeritoInspectionAssignment workspaceId={workspace!.id} inspectionId={inspection.id} assignedTechnicianId={inspection.lead_technician_id} canWrite={canWrite} /></CardContent></Card></Link>)}</div>}
       </section>
     </div>
   );
