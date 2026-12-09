@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/hooks/use-toast';
+import { agruparAcoesCampo } from './worksCampoUtils';
 
 type CampoAcao = {
   acao_id: string;
@@ -173,20 +174,31 @@ export function WorksCampo() {
         {!acoes.isLoading && !acoes.isError && !acoes.data?.length ? (
           <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">Não existem acções atribuídas e activas.</CardContent></Card>
         ) : null}
-        <div className="space-y-3">
-          {(acoes.data ?? []).map((action) => (
-            <Link key={action.acao_id} to={`/obras/campo/${action.acao_id}`} className="block">
-              <Card className="transition-colors hover:border-primary/50">
-                <CardContent className="flex items-start justify-between gap-3 p-4">
-                  <div className="min-w-0 space-y-1">
-                    <p className="font-medium">{action.descricao}</p>
-                    <p className="text-sm text-muted-foreground">{action.obra_nome}</p>
-                    <p className="text-xs text-muted-foreground">Prazo: {action.prazo ? new Date(action.prazo + 'T00:00:00').toLocaleDateString('pt-PT') : 'Sem prazo'}</p>
-                  </div>
-                  <ClipboardList className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />
-                </CardContent>
-              </Card>
-            </Link>
+        <div className="space-y-6">
+          {agruparAcoesCampo(acoes.data ?? [], hoje()).map((group) => (
+            <section key={group.key} aria-labelledby={`campo-grupo-${group.key}`} className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 id={`campo-grupo-${group.key}`} className="text-sm font-semibold">{group.titulo}</h2>
+                <span className="text-xs text-muted-foreground">{group.acoes.length}</span>
+              </div>
+              <div className="space-y-3">
+                {group.acoes.map((action) => (
+                  <Link key={action.acao_id} to={`/obras/campo/${action.acao_id}`} className="block">
+                    <Card className="transition-colors hover:border-primary/50">
+                      <CardContent className="flex items-start justify-between gap-3 p-4">
+                        <div className="min-w-0 space-y-1">
+                          <p className="font-medium">{action.descricao}</p>
+                          <p className="text-sm text-muted-foreground">{action.obra_nome}</p>
+                          <p className="text-xs text-muted-foreground">Prazo: {action.prazo ? new Date(action.prazo + 'T00:00:00').toLocaleDateString('pt-PT') : 'Sem prazo'}</p>
+                          <p className="text-xs text-muted-foreground">Prioridade: {action.prioridade} · Estado: {action.estado}</p>
+                        </div>
+                        <ClipboardList className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />
+                      </CardContent>
+                    </Card>
+                  </Link>
+                ))}
+              </div>
+            </section>
           ))}
         </div>
       </main>
