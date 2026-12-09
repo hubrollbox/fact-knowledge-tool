@@ -158,5 +158,6 @@ export function GlobalAdminDirectory({
         ) : null}
       </DialogContent>
     </Dialog>
+    </>
   );
 }
