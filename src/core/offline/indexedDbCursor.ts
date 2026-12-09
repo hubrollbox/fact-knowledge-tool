@@ -8,6 +8,7 @@ export function deleteIndexedDbRecordsByIndexRange(
   storeName: string,
   indexName: string,
   range: IDBKeyRange,
+  shouldDelete: (value: unknown) => boolean = () => true,
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     let transaction: IDBTransaction;
@@ -38,7 +39,7 @@ export function deleteIndexedDbRecordsByIndexRange(
       const cursor = request.result;
       if (!cursor) return;
       try {
-        cursor.delete();
+        if (shouldDelete(cursor.value)) cursor.delete();
         cursor.continue();
       } catch (error) {
         transaction.abort();
