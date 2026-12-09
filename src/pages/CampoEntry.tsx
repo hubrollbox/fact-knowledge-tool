@@ -63,6 +63,7 @@ export default function CampoEntry() {
 
   useEffect(() => {
     if (isLoading) return;
+    if (!workspace && assignedPeritoQuery.isLoading) return;
     if (moduloSlug === 'perito' && activeModules.includes('perito')) {
       navigate('/campo/perito', { replace: true });
       return;
@@ -82,7 +83,7 @@ export default function CampoEntry() {
     if (moduloSlug === 'inspect' && activeModules.includes('inspect')) {
       navigate('/inspect/campo', { replace: true });
     }
-  }, [activeModules, assignedPeritoQuery.data, isLoading, moduloSlug, navigate, workMode, workspace]);
+  }, [activeModules, assignedPeritoQuery.data, assignedPeritoQuery.isLoading, isLoading, moduloSlug, navigate, workMode, workspace]);
 
   const install = async () => {
     if (!installPrompt) return;
