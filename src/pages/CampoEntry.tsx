@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
+
+// Perito schema is not yet included in generated Supabase types.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const peritoDb = supabase as any;
 import { Download, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -20,7 +27,18 @@ function isIosDevice() {
 
 export default function CampoEntry() {
   const navigate = useNavigate();
-  const { activeModules, moduloSlug, workMode, isLoading } = useModuloActivo();
+  const { user } = useAuth();
+  const { activeModules, moduloSlug, workMode, workspace, isLoading } = useModuloActivo();
+  const assignedPeritoQuery = useQuery({
+    queryKey: ['campo-entry-perito-assignment', user?.id],
+    enabled: !!user?.id && !isLoading && !moduloSlug,
+    queryFn: async () => {
+      const { data, error } = await peritoDb.from('perito_inspections')
+        .select('id').eq('lead_technician_id', user!.id).limit(1);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState(isStandaloneApp);
   const [installResult, setInstallResult] = useState<string | null>(null);
@@ -45,6 +63,15 @@ export default function CampoEntry() {
 
   useEffect(() => {
     if (isLoading) return;
+    if (!workspace && assignedPeritoQuery.isLoading) return;
+    if (moduloSlug === 'perito' && activeModules.includes('perito')) {
+      navigate('/campo/perito', { replace: true });
+      return;
+    }
+    if (!workspace && assignedPeritoQuery.data?.length) {
+      navigate('/campo/perito', { replace: true });
+      return;
+    }
     if (workMode !== 'field') {
       navigate('/dashboard', { replace: true });
       return;
@@ -56,7 +83,7 @@ export default function CampoEntry() {
     if (moduloSlug === 'inspect' && activeModules.includes('inspect')) {
       navigate('/inspect/campo', { replace: true });
     }
-  }, [activeModules, isLoading, moduloSlug, navigate, workMode]);
+  }, [activeModules, assignedPeritoQuery.data, assignedPeritoQuery.isLoading, isLoading, moduloSlug, navigate, workMode, workspace]);
 
   const install = async () => {
     if (!installPrompt) return;
@@ -68,7 +95,7 @@ export default function CampoEntry() {
     }
   };
 
-  if (isLoading || workMode !== 'field' || (moduloSlug === 'obras' && activeModules.includes('obras')) || (moduloSlug === 'inspect' && activeModules.includes('inspect'))) {
+  if (isLoading || assignedPeritoQuery.isLoading || workMode !== 'field' || (moduloSlug === 'obras' && activeModules.includes('obras')) || (moduloSlug === 'inspect' && activeModules.includes('inspect')) || (moduloSlug === 'perito' && activeModules.includes('perito'))) {
     return <main className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">A preparar a experiência Campo…</main>;
   }
 

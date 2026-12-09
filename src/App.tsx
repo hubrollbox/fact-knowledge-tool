@@ -84,6 +84,8 @@ const FormTemplatesListPage = lazy(() => import("./modules/obras/pages/FormTempl
 const PeritoDashboard = lazy(() => import("./modules/perito/pages/PeritoDashboard").then((module) => ({ default: module.PeritoDashboard })));
 const PeritoCaseDetail = lazy(() => import("./modules/perito/pages/PeritoCaseDetail").then((module) => ({ default: module.PeritoCaseDetail })));
 const PeritoInspectionDetail = lazy(() => import("./modules/perito/pages/PeritoInspectionDetail").then((module) => ({ default: module.PeritoInspectionDetail })));
+const PeritoCampo = lazy(() => import("./modules/perito/pages/PeritoCampo").then((module) => ({ default: module.PeritoCampo })));
+const PeritoCampoVistoria = lazy(() => import("./modules/perito/pages/PeritoCampo").then((module) => ({ default: module.PeritoCampoVistoria })));
 const ComplianceDashboard = lazy(() => import("./modules/compliance/pages/ComplianceDashboard"));
 
 const queryClient = new QueryClient();
@@ -111,6 +113,8 @@ const App = () => (
             <Route path="/precos" element={<PrecosUtilizacao />} />
             <Route path="/admin" element={<ProtectedRoute allowNoWorkspace><GlobalAdminConsole /></ProtectedRoute>} />
             <Route path="/campo" element={<ProtectedRoute allowNoWorkspace><CampoEntry /></ProtectedRoute>} />
+            <Route path="/campo/perito" element={<ProtectedRoute allowNoWorkspace><PeritoCampo /></ProtectedRoute>} />
+            <Route path="/campo/perito/:inspectionId" element={<ProtectedRoute allowNoWorkspace><PeritoCampoVistoria /></ProtectedRoute>} />
             <Route path="/dashboard" element={<ProtectedRoute><CoreDashboard /></ProtectedRoute>} />
             <Route path="/configuracao-inicial" element={<ProtectedRoute allowNoWorkspace><ConfiguracaoInicial /></ProtectedRoute>} />
             <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
