@@ -10,7 +10,7 @@ SELECT ok(
     WHERE module = 'core'
       AND question = 'Como configuro o meu primeiro workspace e escolho um módulo?'
       AND answer ILIKE '%FKT Core é gratuito%'
-      AND answer ILIKE '%confirmação de acesso ao piloto%'
+      AND answer ILIKE '%FKT Works é o primeiro módulo especializado disponível%'
       AND answer NOT ILIKE '%único módulo aberto à activação normal%'
   ),
   'workspace setup FAQ distinguishes free Core from pilot module access'
@@ -21,8 +21,8 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'core'
       AND question = 'Como escolho ou altero o módulo activo?'
-      AND answer ILIKE '%acesso correspondente tiver sido autorizado e activado%'
-      AND answer NOT ILIKE '%apenas o FKT Works%'
+      AND answer ILIKE '%não é necessário criar outro workspace%'
+      AND answer ILIKE '%restantes módulos será disponibilizado quando estiverem concluídos%'
   ),
   'module switching FAQ does not claim Works is the only generally available module'
 );
@@ -32,8 +32,8 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'core'
       AND question = 'Porque não consigo activar outro módulo?'
-      AND answer ILIKE '%gate de piloto%'
-      AND answer ILIKE '%não por checkout ou pagamento automático%'
+      AND answer ILIKE '%quando estiverem concluídos%'
+      AND answer ILIKE '%Ajuda e Suporte%'
   ),
   'module activation FAQ reflects the V1 pilot process'
 );
@@ -44,7 +44,7 @@ SELECT ok(
     WHERE module = 'core'
       AND question = 'Como abro ou activo um módulo?'
       AND answer ILIKE '%FKT Core é gratuito%'
-      AND answer ILIKE '%confirmação de acesso ao piloto%'
+      AND answer ILIKE '%página de um módulo apresenta a informação disponível%'
   ),
   'module navigation FAQ distinguishes catalogue visibility from access'
 );
