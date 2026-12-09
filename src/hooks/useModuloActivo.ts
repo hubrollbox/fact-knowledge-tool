@@ -88,7 +88,9 @@ export function useModuloActivo() {
         .maybeSingle();
 
       if (error) throw error;
-      return data?.work_mode === 'field' ? 'field' as const : 'office' as const;
+      // The generated Supabase types predate the work_mode migration.
+      const preferenceData = data as unknown as { work_mode?: string } | null;
+      return preferenceData?.work_mode === 'field' ? 'field' as const : 'office' as const;
     },
     enabled: !!workspace && !!user,
   });
