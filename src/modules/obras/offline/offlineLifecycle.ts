@@ -23,7 +23,7 @@ async function openOfflineDatabase(): Promise<IDBDatabase> {
 
 function userScopeRange(userId: string): IDBKeyRange {
   // The existing compound scope index is [userId, workspaceId].
-  return IDBKeyRange.bound([userId, ''], [userId, '\\uffff']);
+  return IDBKeyRange.bound([userId, ''], [userId, '\uffff']);
 }
 
 export async function contarOperacoesPendentesDoUtilizador(userId: string): Promise<number> {
