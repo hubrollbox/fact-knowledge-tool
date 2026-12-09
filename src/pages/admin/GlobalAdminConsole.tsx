@@ -12,14 +12,13 @@ import { GlobalAdminOverview } from '@/components/admin/GlobalAdminOverview';
 import { GlobalAdminDirectory } from '@/components/admin/GlobalAdminDirectory';
 import { GlobalAdminVatAudit } from '@/components/admin/GlobalAdminVatAudit';
 import { GlobalAdminAccountAudit } from '@/components/admin/GlobalAdminAccountAudit';
+import { GlobalAdminModuleActivation, type AdminModuleSlug, type AdminModuleWorkspace } from '@/components/admin/GlobalAdminModuleActivation';
 import { Loader2, History, Users } from 'lucide-react';
 
 type GlobalAdmin = { user_id: string; email: string; created_at: string; created_by: string | null; note: string | null };
 type AuditEntry = { id: string; actor_email: string; action: string; target_email: string; note: string | null; created_at: string };
 type VatRate = { id: string; pais: string; regiao: string; codigo: string; designacao: string; taxa: number; vigente_desde: string; vigente_ate: string | null; activa: boolean; created_at: string };
 type VatRateAudit = { id: string; taxa_id: string; actor_user_id: string | null; actor_email: string; action: 'created' | 'activated' | 'deactivated'; previous_data: unknown; new_data: unknown; created_at: string };
-type AdminModuleSlug = 'juridico' | 'canil' | 'obras' | 'inspect' | 'perito';
-type AdminModuleWorkspace = { workspace_id: string; workspace_name: string | null; owner_email: string | null; module_active: boolean; activated_at: string | null; activated_by_email: string | null };
 
 export default function GlobalAdminConsole() {
   const { user, loading: authLoading, signOut } = useAuth();
@@ -230,49 +229,21 @@ export default function GlobalAdminConsole() {
             <Button type="button" variant="outline" onClick={() => navigate("/gestao/utilizadores-demo")}>Gerir contas Demo</Button>
           </CardContent>
         </Card>
-        <Card id="modules" className="scroll-mt-24">
-          <CardHeader><CardTitle>Activação manual de módulos</CardTitle></CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">A activação é individual, manual e fica registada no histórico administrativo. Só o Administrador Global pode disponibilizar módulos para demonstração, piloto ou teste.</p>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1">
-                <label htmlFor="admin-module" className="text-sm font-medium">Módulo</label>
-                <select id="admin-module" value={adminModule} onChange={e => setAdminModule(e.target.value as AdminModuleSlug)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
-                  <option value="obras">FKT Works</option>
-                  <option value="inspect">FKT Inspect</option>
-                  <option value="perito">FKT Perito</option>
-                  <option value="juridico">FKT Lex</option>
-                  <option value="canil">FKT Vet</option>
-                </select>
-              </div>
-              <div className="space-y-1">
-                <label htmlFor="admin-module-note" className="text-sm font-medium">Nota de activação (opcional)</label>
-                <Input id="admin-module-note" maxLength={500} value={activationNote} onChange={e => setActivationNote(e.target.value)} placeholder="Demonstração, piloto ou teste" />
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground">O FKT Compliance ainda não está disponível para activação: a fundação de dados e as operações do módulo estão por implementar e validar.</p>
-            {moduleWorkspaces.isLoading ? <p className="text-sm text-muted-foreground">A carregar workspaces…</p> : moduleWorkspaces.error ? <p className="text-sm text-destructive">Não foi possível carregar os workspaces.</p> : (moduleWorkspaces.data ?? []).length === 0 ? (
-              <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">Não existem workspaces disponíveis para este módulo. Confirme que já foi criado um workspace e que a consulta administrativa devolve resultados. Não foi feita qualquer activação.</p>
-            ) : (
-              <div className="divide-y rounded-md border">
-                {moduleWorkspaces.data?.map(workspace => (
-                  <div key={workspace.workspace_id} className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <p className="font-medium">{workspace.workspace_name || 'Workspace sem nome'}</p>
-                      <p className="text-xs text-muted-foreground">Responsável: {workspace.owner_email || 'Conta indisponível'}</p>
-                      <p className="text-xs text-muted-foreground">{workspace.module_active ? `Activo desde ${workspace.activated_at ? new Date(workspace.activated_at).toLocaleString('pt-PT') : 'data indisponível'} · por ${workspace.activated_by_email || 'Administração Global'}` : 'Não activo'}</p>
-                    </div>
-                    <Button size="sm" disabled={workspace.module_active || activateModule.isPending} onClick={() => {
-                      if (window.confirm(`Activar FKT ${adminModule} no workspace "${workspace.workspace_name || workspace.workspace_id}"? A operação ficará registada.`)) {
-                        activateModule.mutate({ workspaceId: workspace.workspace_id, note: activationNote.trim() || null });
-                      }
-                    }}>{workspace.module_active ? 'Já activo' : activateModule.isPending ? 'A activar…' : 'Activar módulo'}</Button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <GlobalAdminModuleActivation
+          moduleSlug={adminModule}
+          onModuleChange={setAdminModule}
+          activationNote={activationNote}
+          onActivationNoteChange={setActivationNote}
+          workspaces={moduleWorkspaces.data}
+          isLoading={moduleWorkspaces.isLoading}
+          isError={moduleWorkspaces.isError}
+          isActivating={activateModule.isPending}
+          onActivate={(workspace) => {
+            if (window.confirm(`Activar FKT ${adminModule} no workspace "${workspace.workspace_name || workspace.workspace_id}"? A operação ficará registada.`)) {
+              activateModule.mutate({ workspaceId: workspace.workspace_id, note: activationNote.trim() || null });
+            }
+          }}
+        />
         <Card id="account" className="scroll-mt-24">
           <CardHeader><CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Conta de Administração Global</CardTitle></CardHeader>
           <CardContent className="space-y-4">
