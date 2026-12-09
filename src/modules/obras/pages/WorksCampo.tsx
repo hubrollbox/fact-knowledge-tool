@@ -124,8 +124,8 @@ export function WorksCampo() {
     event.preventDefault();
     if (!acaoId) return;
     const payload = { data_visita: dataVisita, notas: notasVisita.trim() || null };
-    const { key } = keyFor('visita', payload);
-    await criarVisita.mutateAsync({ key, signature: keyFor('visita', payload).signature, payload });
+    const { key, signature } = keyFor('visita', payload);
+    await criarVisita.mutateAsync({ key, signature, payload });
   };
 
   const submeterOcorrencia = async (event: React.FormEvent) => {
