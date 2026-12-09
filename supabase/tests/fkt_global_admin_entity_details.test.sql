@@ -17,7 +17,7 @@ INSERT INTO public.workspaces (id,name,modulo,user_id)
 VALUES ('a4900000-0000-4000-8000-000000000031','Workspace detalhe teste','obras','a4900000-0000-4000-8000-000000000022');
 
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
-VALUES ('a4900000-0000-4000-8000-000000000031','a4900000-0000-4000-8000-000000000023','Editor');
+VALUES ('a4900000-0000-4000-8000-000000000031','a4900000-0000-4000-8000-000000000023','editor');
 
 SELECT plan(8);
 
