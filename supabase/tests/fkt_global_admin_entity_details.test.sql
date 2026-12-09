@@ -60,7 +60,7 @@ SELECT is(
 
 SELECT is(
   public.fkt_global_admin_entity_detail(null,'a4900000-0000-4000-8000-000000000031')->'members'->1->>'role',
-  'Editor',
+  'editor',
   'O detalhe de workspace apresenta o papel do membro'
 );
 
