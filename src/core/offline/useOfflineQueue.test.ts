@@ -105,4 +105,36 @@ describe('useOfflineQueue', () => {
     expect(store.discard).not.toHaveBeenCalled();
     expect(getPending()).toEqual([operation]);
   });
+  it('does not expose a stale queue when the user or workspace changes during a read', async () => {
+    vi.stubGlobal('navigator', { onLine: false });
+    let resolveOldRead!: (value: Operation[]) => void;
+    const oldRead = new Promise<Operation[]>((resolve) => { resolveOldRead = resolve; });
+    const store: OfflineQueueStore<Operation> = {
+      list: vi.fn((userId: string, _workspaceId: string) =>
+        userId === 'user-1' ? oldRead : Promise.resolve([]),
+      ),
+      remove: vi.fn(async () => undefined),
+      discard: vi.fn(async () => undefined),
+    };
+    const adapter: OfflineQueueDomainAdapter<Operation> = {
+      authorize: vi.fn(async () => undefined),
+      synchronize: vi.fn(async () => undefined),
+      markFailed: vi.fn(async () => undefined),
+    };
+    const { result, rerender } = renderHook(
+      ({ userId, workspaceId }) => useOfflineQueue({ userId, workspaceId, store, adapter }),
+      { initialProps: { userId: 'user-1', workspaceId: 'workspace-1' } },
+    );
+
+    await waitFor(() => expect(store.list).toHaveBeenCalledWith('user-1', 'workspace-1'));
+    rerender({ userId: 'user-2', workspaceId: 'workspace-2' });
+    await waitFor(() => expect(result.current.queueLoaded).toBe(true));
+    expect(result.current.operations).toEqual([]);
+
+    await act(async () => { resolveOldRead([operation]); });
+
+    expect(result.current.operations).toEqual([]);
+    expect(result.current.pendingCount).toBe(0);
+  });
+
 });
