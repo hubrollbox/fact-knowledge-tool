@@ -65,7 +65,7 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
   }
 
   const isInspectFieldTaskRoute = location.pathname.startsWith('/inspect/estabelecimento/')
-    && location.pathname.endsWith('/controlos')
+    && (location.pathname.endsWith('/controlos') || location.pathname.endsWith('/higienizacao'))
     && new URLSearchParams(location.search).get('campo') === '1';
 
   // Campo is a platform-wide experience. Works currently supplies the first
