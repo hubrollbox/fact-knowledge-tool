@@ -1,5 +1,5 @@
 import { PageHeader } from '@/modules/experience/components/PageHeader';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppLayout } from '@/components/layout/AppLayout';
@@ -44,6 +44,12 @@ function InspectReceivingWorkspace() {
   const [receiptNotes, setReceiptNotes] = useState('');
   const [selectedReceipt, setSelectedReceipt] = useState('');
   const [showPrintReport, setShowPrintReport] = useState(false);
+
+  useEffect(() => {
+    if (!showPrintReport) return;
+    window.print();
+    setShowPrintReport(false);
+  }, [showPrintReport]);
   const [selectedProduct, setSelectedProduct] = useState('');
   const [quantity, setQuantity] = useState('');
   const [unitCode, setUnitCode] = useState('kg');
