@@ -16,7 +16,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
-import { ArrowLeft, ClipboardCheck, Loader2, Plus, History, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, ClipboardCheck, Loader2, Plus, History, ShieldAlert, FileText } from 'lucide-react';
+import './inspect-monitoring-print.css';
 
 // Supabase client and legacy row payloads are not fully represented in the generated Inspect types.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -58,6 +59,7 @@ function MonitoringWorkspace() {
   const [correctionText, setCorrectionText] = useState('');
   const [correctionComment, setCorrectionComment] = useState('');
   const [correctionReason, setCorrectionReason] = useState('');
+  const [showPrintReport, setShowPrintReport] = useState(false);
 
   const establishmentQuery = useQuery({
     queryKey: ['inspect-monitoring-establishment', establishmentId],
@@ -330,6 +332,41 @@ function MonitoringWorkspace() {
   if (roles.length === 0) return <div className="mx-auto max-w-2xl p-6"><Card><CardHeader><CardTitle>Acesso não atribuído</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">É necessária uma atribuição activa de gerente, responsável HACCP ou colaborador neste estabelecimento.</p></CardContent></Card></div>;
 
   const numeric = (operator: string) => ['lt','lte','eq','gte','gt','between'].includes(operator);
+  if (showPrintReport) {
+    return <main className="inspect-print-report">
+      <div className="no-print flex flex-wrap gap-2">
+        <Button variant="outline" onClick={() => setShowPrintReport(false)}><ArrowLeft className="mr-2 h-4 w-4" />Voltar aos registos</Button>
+        <Button onClick={() => window.print()}><FileText className="mr-2 h-4 w-4" />Imprimir / Guardar PDF</Button>
+      </div>
+      <header className="inspect-print-header">
+        <p>FKT INSPECT · REGISTOS OPERACIONAIS</p>
+        <h1>Relatório de monitorização</h1>
+        <h2>{establishment.display_name}</h2>
+        <p>Emitido em {new Date().toLocaleString('pt-PT')}</p>
+        <p className="inspect-print-note">Este relatório apresenta os últimos {records.length} registos carregados (máximo de 30), sujeitos às permissões de acesso do utilizador. Não representa um arquivo integral do estabelecimento.</p>
+      </header>
+      <table className="inspect-print-table">
+        <thead><tr><th>Data / hora</th><th>Controlo</th><th>Local</th><th>Resultado observado</th><th>Estado</th><th>Observações</th><th>Registado por</th></tr></thead>
+        <tbody>{records.map(record => {
+          const correction = latestCorrection(record.id);
+          const effectiveValue = correction?.new_value?.observed_value ?? correction?.new_value?.observed_text ?? record.observed_value ?? record.observed_text ?? '—';
+          const effectiveStatus = correction?.new_value?.result_status ?? record.result_status;
+          const control = controls.find(item => item.id === record.monitoring_control_id);
+          return <tr key={record.id}>
+            <td>{new Date(record.observed_at).toLocaleString('pt-PT')}</td>
+            <td>{control?.title ?? record.parameter_snapshot?.parameter_name ?? 'Controlo'}</td>
+            <td>{control ? controlLocation(control) : '—'}</td>
+            <td>{String(effectiveValue)} {record.unit_code ?? ''}</td>
+            <td>{effectiveStatus ?? '—'}</td>
+            <td>{correction ? `Correcção: ${correction.reason ?? 'motivo registado'} · ` : ''}{correction?.new_value?.comment ?? record.comment ?? '—'}</td>
+            <td>{record.recorded_by ?? '—'}</td>
+          </tr>;
+        })}</tbody>
+      </table>
+      {records.length === 0 && <p>Não existem registos disponíveis para este relatório.</p>}
+      <footer className="inspect-print-footer">Documento de consulta dos registos de monitorização visíveis ao utilizador. As correcções posteriores são apresentadas como estado efectivo, sem apagar o registo original.</footer>
+    </main>;
+  }
   return (
     <div className="w-full space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -382,7 +419,7 @@ function MonitoringWorkspace() {
         {tasks.length === 0 && <p className="text-sm text-muted-foreground">Não existem tarefas previstas nesta janela. Confirma se há controlos activos e uma versão HACCP publicada.</p>}
       </CardContent></Card>
 
-      <Card><CardHeader><CardTitle className="flex items-center gap-2"><History className="h-5 w-5" />Registos recentes</CardTitle></CardHeader><CardContent className="space-y-3">
+      <Card><CardHeader><div className="flex flex-wrap items-center justify-between gap-2"><CardTitle className="flex items-center gap-2"><History className="h-5 w-5" />Registos recentes</CardTitle><Button type="button" size="sm" variant="outline" onClick={() => setShowPrintReport(true)} disabled={records.length === 0}><FileText className="mr-2 h-4 w-4" />Relatório / PDF</Button></div></CardHeader><CardContent className="space-y-3">
         {records.map(record => {
           const correction = latestCorrection(record.id);
           const effectiveStatus = correction?.new_value?.result_status ?? record.result_status;
