@@ -146,10 +146,10 @@ Foi criada a migração `supabase/migrations/20261204000400_align_public_faq_wit
 - A rota pública `/ajuda-suporte` é o Centro de Conhecimento do produto. Deve reunir onboarding, informação transversal do FKT e artigos/FAQ por módulo e assunto.
 - A rota `/suporte` é dedicada à abertura e acompanhamento de pedidos. Não duplicar aqui a navegação de artigos.
 - Os artigos públicos são lidos de `public.fkt_support_faq`; a gestão editorial continua reservada ao Administrador Global.
-- A data de atualização apresentada ao utilizador é única e global: corresponde à data mais recente de revisão entre os artigos publicados. Não mostrar data/hora em cada artigo.
-- A data global só é fiável se as datas `reviewed_at` forem actualizadas após revisão efectiva. Não actualizar em lote sem verificação do conteúdo.
+- Não apresentar datas de revisão, datas de atualização editorial ou carimbos temporais dos artigos nas páginas públicas de Ajuda e Suporte. A experiência pública deve manter-se intemporal.
+- Manter `reviewed_at` como metadado interno de controlo editorial; só actualizar após revisão funcional efectiva. Não actualizar em lote sem verificação do conteúdo.
 - Organizar os artigos por módulo e categoria, manter pesquisa transversal e não apresentar estados internos de desenvolvimento ou disponibilidade nas descrições públicas dos módulos.
-- O formulário de suporte e o histórico dos pedidos conservam os respectivos carimbos temporais operacionais; a regra de não mostrar data/hora individual aplica-se aos artigos da Base de Conhecimento, não ao histórico de pedidos.
+- O formulário de suporte e o histórico dos pedidos conservam os respectivos carimbos temporais operacionais, necessários ao acompanhamento dos pedidos. Esta excepção não autoriza datas editoriais nas páginas de artigos.
 
 ## Comportamento contextual da Base de Conhecimento
 
