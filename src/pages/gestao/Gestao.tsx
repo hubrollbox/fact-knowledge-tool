@@ -204,7 +204,7 @@ export default function Gestao() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" /> Equipa e permissões</CardTitle>
-            <CardDescription>O subscritor é o titular do workspace. Os restantes acessos são utilizadores da equipa, não administradores da plataforma.</CardDescription>
+            <CardDescription>O Owner é o titular do workspace e gere os membros e convites da equipa. Os restantes acessos são membros da equipa, não administradores da plataforma.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
             {canManageInvites ? (
@@ -315,7 +315,7 @@ export default function Gestao() {
                 <p className="text-xs text-muted-foreground">Os convites são válidos durante 7 dias. A pessoa convidada tem de iniciar sessão ou criar uma conta com o mesmo endereço de email. Os convites só são enviados quando o serviço de email estiver configurado.</p>
               </>
             ) : (
-              <p className="text-sm text-muted-foreground">Só o titular do workspace ou o administrador global pode gerir os convites da equipa.</p>
+              <p className="text-sm text-muted-foreground">Só o titular (Owner) do workspace pode gerir os membros e convites da equipa nesta área.</p>
             )}
           </CardContent>
         </Card>

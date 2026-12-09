@@ -44,7 +44,32 @@ Não existe um papel de «Administrador» de workspace. O Owner não é Administ
 
 O **Administrador Global FKT** é uma função única de administração da plataforma, separada dos papéis de cliente. Não é titular nem membro dos workspaces dos clientes. Só o Administrador Global pode gerir e publicar FAQ ou gerir pedidos na área Ajuda e Suporte.
 
-### 1.6 Pesquisa transversal
+### 1.6 Gerir membros e convites
+
+A gestão da equipa está disponível ao Owner (titular do workspace), em «Gestão da organização» > «Equipa e permissões».
+
+**Convidar uma pessoa**
+
+1. Introduza o endereço de email da pessoa.
+2. Escolha o papel «Editor» ou «Viewer».
+3. Seleccione «Convidar».
+4. Consulte o estado do convite na lista.
+
+Os convites são válidos durante 7 dias. A pessoa convidada deve iniciar sessão ou criar uma conta FKT com o mesmo endereço de email, confirmar esse endereço e aceitar o convite através da ligação recebida.
+
+Se o estado indicar «Pendente de envio», o convite foi registado, mas a mensagem ainda não foi entregue. A entrega depende da configuração e disponibilidade do serviço de email; não considere o convite enviado só porque foi criado na plataforma.
+
+**Gerir a equipa**
+
+- O Owner pode alterar o papel de um membro entre «Editor» e «Viewer».
+- O Owner pode remover o acesso de um membro ao workspace.
+- Os convites ainda pendentes podem ser revogados.
+- A opção «Reenviar» surge para convites pendentes de envio; a operação depende de o serviço de email estar correctamente configurado.
+- Editor e Viewer não gerem membros nem convites.
+
+A alteração de papel ou a remoção de acesso afecta as permissões no workspace. Não transforma o membro em Owner nem em Administrador Global.
+
+### 1.7 Pesquisa transversal
 
 1. Na barra superior, escolha «Pesquisar». Também pode usar Ctrl+K (Windows/Linux) ou Command+K (Mac).
 2. Escreva pelo menos dois caracteres.
@@ -53,7 +78,7 @@ O **Administrador Global FKT** é uma função única de administração da plat
 
 A pesquisa transversal procura texto nos registos e metadados acessíveis. Não indexa o conteúdo interno de ficheiros PDF ou documentos Office.
 
-### 1.7 Terminar sessão
+### 1.8 Terminar sessão
 
 Abra o menu lateral e, junto à informação da conta na parte inferior, escolha «Sair».
 
