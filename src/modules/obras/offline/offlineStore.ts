@@ -1,5 +1,6 @@
 import { openIndexedDatabase } from '@/core/offline/indexedDb';
 import { runIndexedDbStoreRequest } from '@/core/offline/indexedDbTransaction';
+import { deleteIndexedDbRecordsByIndexRange } from '@/core/offline/indexedDbCursor';
 
 export type WorksOfflineEntity = 'visita' | 'ocorrencia' | 'foto';
 
@@ -126,25 +127,13 @@ export async function limparOperacoesOfflineDoWorkspace(userId: string, workspac
 
   const db = await openDatabase();
   try {
-    await new Promise<void>((resolve, reject) => {
-      const transaction = db.transaction(STORE, 'readwrite');
-      const request = transaction.objectStore(STORE).index('scope')
-        .openCursor(IDBKeyRange.only([userId, workspaceId]));
-
-      request.onsuccess = () => {
-        const cursor = request.result;
-        if (!cursor) return;
-        if (confirmedIds.has((cursor.value as WorksOfflineOperation).id)) cursor.delete();
-        cursor.continue();
-      };
-      request.onerror = () => {
-        transaction.abort();
-        reject(request.error ?? new Error('Não foi possível descartar as operações offline.'));
-      };
-      transaction.oncomplete = () => resolve();
-      transaction.onerror = () => reject(transaction.error ?? new Error('Não foi possível descartar as operações offline.'));
-      transaction.onabort = () => reject(transaction.error ?? new Error('O descarte das operações offline foi cancelado.'));
-    });
+    await deleteIndexedDbRecordsByIndexRange(
+      db,
+      STORE,
+      'scope',
+      IDBKeyRange.only([userId, workspaceId]),
+      (value) => confirmedIds.has((value as WorksOfflineOperation).id),
+    );
   } finally {
     db.close();
   }
@@ -240,20 +229,12 @@ export async function listarSnapshotsOffline(
 export async function limparFotosCacheOffline(userId: string, workspaceId: string): Promise<void> {
   const db = await openDatabase();
   try {
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(PHOTOS, 'readwrite');
-      const request = tx.objectStore(PHOTOS).index('scope')
-        .openCursor(IDBKeyRange.only([userId, workspaceId]));
-      request.onsuccess = () => {
-        const cursor = request.result;
-        if (!cursor) return;
-        cursor.delete();
-        cursor.continue();
-      };
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error ?? new Error('Não foi possível limpar a cache de fotografias.'));
-      tx.onabort = () => reject(tx.error ?? new Error('Limpeza da cache de fotografias cancelada.'));
-    });
+    await deleteIndexedDbRecordsByIndexRange(
+      db,
+      PHOTOS,
+      'scope',
+      IDBKeyRange.only([userId, workspaceId]),
+    );
   } finally {
     db.close();
   }
