@@ -39,9 +39,9 @@ SELECT ok(
 );
 
 SELECT ok(
-  (SELECT answer ILIKE '%apenas o FKT Works%'
-       AND answer ILIKE '%mais do que um módulo activo%'
-       AND answer ILIKE '%não é necessário criar outro workspace%'
+  (SELECT answer ILIKE '%não é necessário criar outro workspace%'
+       AND answer ILIKE '%restantes módulos será disponibilizado quando estiverem concluídos%'
+       AND answer NOT ILIKE '%piloto%'
    FROM public.fkt_support_faq
    WHERE module='core' AND is_published
      AND question='Como escolho ou altero o módulo activo?')
