@@ -26,3 +26,7 @@ export type NinhadaComProgenitores = Ninhada & {
   mae: Pick<Animal, 'id' | 'nome'> | null;
   pai: Pick<Animal, 'id' | 'nome'> | null;
 };
+
+export type CachorroPesagem = Database['public']['Tables']['canil_cachorro_pesagens']['Row'];
+export type CachorroPesagemInsert = Omit<Database['public']['Tables']['canil_cachorro_pesagens']['Insert'], 'workspace_id' | 'created_by'>;
+export type CachorroHistorico = Database['public']['Tables']['canil_cachorro_historico']['Row'];

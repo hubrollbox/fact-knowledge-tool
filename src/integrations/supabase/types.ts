@@ -250,6 +250,8 @@ export type Database = {
           created_at: string
           data_saida: string | null
           estado: string
+          identificador_provisorio: string | null
+          observacoes: string | null
           id: string
           ninhada_id: string
           preco_venda: number | null
@@ -265,6 +267,8 @@ export type Database = {
           created_at?: string
           data_saida?: string | null
           estado?: string
+          identificador_provisorio?: string | null
+          observacoes?: string | null
           id?: string
           ninhada_id: string
           preco_venda?: number | null
@@ -279,6 +283,8 @@ export type Database = {
           created_at?: string
           data_saida?: string | null
           estado?: string
+          identificador_provisorio?: string | null
+          observacoes?: string | null
           id?: string
           ninhada_id?: string
           preco_venda?: number | null
@@ -298,6 +304,88 @@ export type Database = {
             columns: ["workspace_id", "ninhada_id"]
             isOneToOne: false
             referencedRelation: "canil_ninhadas"
+            referencedColumns: ["workspace_id", "id"]
+          },
+        ]
+      }
+      canil_cachorro_pesagens: {
+        Row: {
+          id: string
+          workspace_id: string
+          cachorro_id: string
+          data_registo: string
+          peso_gramas: number
+          observacoes: string | null
+          created_by: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          workspace_id: string
+          cachorro_id: string
+          data_registo?: string
+          peso_gramas: number
+          observacoes?: string | null
+          created_by?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          workspace_id?: string
+          cachorro_id?: string
+          data_registo?: string
+          peso_gramas?: number
+          observacoes?: string | null
+          created_by?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "canil_cachorro_pesagens_workspace_cachorro_fkey"
+            columns: ["workspace_id", "cachorro_id"]
+            isOneToOne: false
+            referencedRelation: "canil_cachorros"
+            referencedColumns: ["workspace_id", "id"]
+          },
+        ]
+      }
+      canil_cachorro_historico: {
+        Row: {
+          id: string
+          workspace_id: string
+          cachorro_id: string
+          evento: string
+          valores_anteriores: Json | null
+          valores_novos: Json
+          actor_id: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          workspace_id: string
+          cachorro_id: string
+          evento: string
+          valores_anteriores?: Json | null
+          valores_novos: Json
+          actor_id?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          workspace_id?: string
+          cachorro_id?: string
+          evento?: string
+          valores_anteriores?: Json | null
+          valores_novos?: Json
+          actor_id?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "canil_cachorro_historico_workspace_cachorro_fkey"
+            columns: ["workspace_id", "cachorro_id"]
+            isOneToOne: false
+            referencedRelation: "canil_cachorros"
             referencedColumns: ["workspace_id", "id"]
           },
         ]
@@ -11582,6 +11670,10 @@ export type Database = {
       }
     }
     Functions: {
+      canil_converter_cachorro_em_animal: {
+        Args: { p_cachorro_id: string; p_nome: string }
+        Returns: string
+      }
       accept_current_terms: {
         Args: { _terms_version: string }
         Returns: undefined
