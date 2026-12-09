@@ -496,3 +496,13 @@ Não impor unicidade sobre `corrige_foto_id`: pode ser necessário anexar mais d
 Uma tabela autónoma de relações entre fotografias permitiria metadados de relação mais complexos, mas acrescentaria joins, policies e superfície de autorização sem necessidade demonstrada para a regra actual. Reavaliar apenas se surgirem relações muitos-para-muitos ou vários tipos de derivação de evidência.
 
 A decisão sobre o modelo SQL final deve ser validada na revisão técnica e nos testes de integridade antes de qualquer migração. Esta proposta não autoriza alterações à BD, Storage, RLS, código ou deployment.
+
+
+### 10.5 Fotografias Campo — decisão de implementação (09-12-2026)
+
+- A fotografia é carregada para o bucket privado `obras-fotos` num caminho exclusivo da acção: `<workspace>/<obra>/<acao>/<photo-id>.<jpg|jpeg|png|webp>`.
+- O Storage permite INSERT a um utilizador Campo apenas se o actor autenticado tiver acesso Campo activo, a acção estiver atribuída ao próprio, a acção estiver executável e o módulo Works estiver activo. O acesso Office existente mantém-se.
+- Após o upload, a RPC `obras_campo_registar_fotografia` valida a associação à visita ou ocorrência da mesma acção, confirma a existência do objecto e valida MIME/tamanho; só então cria metadados e associação em transacção.
+- O fluxo é recuperável, não uma transacção distribuída: se o upload terminar e a RPC falhar por ligação, a repetição usa o mesmo identificador/caminho/chave idempotente e finaliza os metadados sem duplicar a fotografia. Objectos sem metadados podem ficar órfãos se a repetição nunca ocorrer; a limpeza automática fica para rotina de manutenção com período de retenção explícito.
+- Campo aceita JPEG, PNG e WebP até 20 MB. Fotografias submetidas não são sincronizadas offline; a interface não pode apresentá-las como enviadas sem confirmação da RPC.
+- O acesso de leitura continua a depender dos metadados activos em `obras_fotos` e das políticas privadas existentes.
