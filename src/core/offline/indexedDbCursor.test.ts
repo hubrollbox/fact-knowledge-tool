@@ -14,7 +14,7 @@ describe('deleteIndexedDbRecordsByIndexRange', () => {
       error: null,
       onsuccess: null as (() => void) | null,
       onerror: null as (() => void) | null,
-    } as IDBRequest<IDBCursorWithValue | null>;
+    } as unknown as IDBRequest<IDBCursorWithValue | null>;
     const cursorValue = cursor;
     vi.mocked(cursorValue!.delete).mockImplementation(() => {
       deleted.push('keep');
@@ -40,12 +40,12 @@ describe('deleteIndexedDbRecordsByIndexRange', () => {
       (value) => (value as { id: string }).id === 'keep',
     );
 
-    request.onsuccess?.();
+    request.onsuccess?.(new Event('success'));
     cursor = null;
     request.onsuccess?.();
     expect(deleted).toEqual(['keep']);
     expect(transaction.oncomplete).not.toBeNull();
-    transaction.oncomplete?.();
+    transaction.oncomplete?.(new Event('complete'));
     await expect(result).resolves.toBeUndefined();
     expect(database.transaction).toHaveBeenCalledWith('photos', 'readwrite');
   });
