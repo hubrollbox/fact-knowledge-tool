@@ -138,15 +138,14 @@ SELECT throws_ok(
 
 SELECT set_config('request.jwt.claim.sub','a6800000-0000-4000-8000-000000000001',true);
 SELECT set_config('request.jwt.claims','{"sub":"a6800000-0000-4000-8000-000000000001","role":"authenticated"}',true);
-SELECT throws_ok(
+SELECT lives_ok(
  $test$SELECT public.perito_assign_inspection(
   'b6800000-0000-4000-8000-000000000001',
   (SELECT id FROM public.perito_inspections
    WHERE case_id=(SELECT id FROM public.perito_cases WHERE reference='ASSIGN-001')),
   'a6800000-0000-4000-8000-000000000004'
  )$test$,
- '42501', NULL,
- 'A non-member cannot be assigned as the lead technician'
+ 'Workspace owner can assign an inspection to an existing non-member account'
 );
 
 SELECT lives_ok(
