@@ -16,7 +16,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
-import { ArrowLeft, Loader2, Plus, ClipboardList, History, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, Loader2, Plus, ClipboardList, History, ShieldAlert, FileText } from 'lucide-react';
+import './inspect-cleaning-print.css';
 
 // Supabase client and legacy row payloads are not fully represented in the generated Inspect types.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -59,6 +60,7 @@ function CleaningWorkspace() {
   const [correctionMethod, setCorrectionMethod] = useState('');
   const [correctionComment, setCorrectionComment] = useState('');
   const [correctionReason, setCorrectionReason] = useState('');
+  const [showPrintReport, setShowPrintReport] = useState(false);
 
   const establishmentQuery = useQuery({
     queryKey: ['inspect-cleaning-establishment', establishmentId],
@@ -287,6 +289,43 @@ function CleaningWorkspace() {
     }, 'Correcção guardada no histórico');
   };
 
+  if (showPrintReport) {
+    return <main className="inspect-cleaning-print-report">
+      <div className="no-print flex flex-wrap gap-2">
+        <Button variant="outline" onClick={() => setShowPrintReport(false)}><ArrowLeft className="mr-2 h-4 w-4" />Voltar às execuções</Button>
+        <Button onClick={() => window.print()}><FileText className="mr-2 h-4 w-4" />Imprimir / Guardar PDF</Button>
+      </div>
+      <header className="inspect-cleaning-print-header">
+        <p>FKT INSPECT · REGISTOS OPERACIONAIS</p>
+        <h1>Relatório de higienização</h1>
+        <h2>{establishment?.display_name}</h2>
+        <p>Emitido em {new Date().toLocaleString('pt-PT')}</p>
+        <p className="inspect-cleaning-print-note">Este relatório apresenta as últimas {records.length} execuções carregadas (máximo de 30), sujeitas às permissões de acesso do utilizador. Não representa um arquivo integral do estabelecimento.</p>
+      </header>
+      <table className="inspect-cleaning-print-table">
+        <thead><tr><th>Data / hora</th><th>Plano</th><th>Local</th><th>Resultado</th><th>Produto</th><th>Método / diluição</th><th>Observações / correcção</th><th>Executante</th></tr></thead>
+        <tbody>{records.map(record => {
+          const effective = effectiveRecord(record) as Row;
+          const correction = latestCorrection(record.id);
+          const plan = plans.find(item => item.id === record.cleaning_plan_id);
+          const status = effective.result_status ?? record.result_status;
+          return <tr key={record.id}>
+            <td>{new Date(record.performed_at).toLocaleString('pt-PT')}</td>
+            <td>{plan?.name ?? record.instruction_snapshot?.name ?? 'Higienização'}</td>
+            <td>{plan ? locationName(plan) : '—'}</td>
+            <td>{status === 'completed' ? 'Concluída' : status === 'incomplete' ? 'Incompleta' : status === 'failed' ? 'Falhada' : status ?? '—'}</td>
+            <td>{effective.products_used ?? record.products_used ?? '—'}</td>
+            <td>{effective.dilution_or_method ?? record.dilution_or_method ?? '—'}</td>
+            <td>{correction ? `Correcção: ${correction.reason ?? 'motivo registado'} · ` : ''}{effective.comment ?? record.comment ?? '—'}</td>
+            <td>{record.performed_by ?? '—'}</td>
+          </tr>;
+        })}</tbody>
+      </table>
+      {records.length === 0 && <p>Não existem execuções disponíveis para este relatório.</p>}
+      <footer className="inspect-cleaning-print-footer">Documento de consulta das execuções de higienização visíveis ao utilizador. As correcções posteriores são apresentadas como estado efectivo, sem apagar a execução original.</footer>
+    </main>;
+  }
+
   if (establishmentQuery.isLoading || membershipQuery.isLoading || taskGenerationQuery.isLoading) return <div className="flex justify-center p-8"><Loader2 className="h-6 w-6 animate-spin" /></div>;
   if (establishmentQuery.isError || membershipQuery.isError || !establishment || roles.length === 0) return <div className="mx-auto max-w-2xl p-4"><Card><CardHeader><CardTitle>Acesso à higienização indisponível</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Confirma a função activa neste estabelecimento. Não foram alterados dados.</p><Button className="mt-4" variant="outline" asChild><Link to={`/inspect/estabelecimento/${establishmentId}`}>Voltar ao estabelecimento</Link></Button></CardContent></Card></div>;
 
@@ -349,7 +388,7 @@ function CleaningWorkspace() {
         {tasks.length === 0 && <p className="text-sm text-muted-foreground">Não existem tarefas nesta janela. Confirma se há planos activos.</p>}
       </CardContent></Card>
 
-      <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><History className="h-5 w-5" />Execuções recentes</CardTitle></CardHeader><CardContent className="space-y-3">
+      <Card><CardHeader><div className="flex flex-wrap items-center justify-between gap-2"><CardTitle className="flex items-center gap-2 text-lg"><History className="h-5 w-5" />Execuções recentes</CardTitle><Button type="button" size="sm" variant="outline" onClick={() => setShowPrintReport(true)} disabled={records.length === 0}><FileText className="mr-2 h-4 w-4" />Relatório / PDF</Button></div></CardHeader><CardContent className="space-y-3">
         {records.map(record => {
           const effective = effectiveRecord(record) as Row;
           const correction = latestCorrection(record.id);
