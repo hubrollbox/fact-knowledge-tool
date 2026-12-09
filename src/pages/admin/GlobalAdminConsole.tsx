@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { GlobalAdminOverview } from '@/components/admin/GlobalAdminOverview';
 import { GlobalAdminDirectory } from '@/components/admin/GlobalAdminDirectory';
+import { GlobalAdminVatAudit } from '@/components/admin/GlobalAdminVatAudit';
 import { Loader2, History, Users } from 'lucide-react';
 
 type GlobalAdmin = { user_id: string; email: string; created_at: string; created_by: string | null; note: string | null };
@@ -320,19 +321,7 @@ export default function GlobalAdminConsole() {
             <p className="text-xs text-muted-foreground">A desactivação preserva o registo e a respectiva referência histórica. Não se alteram automaticamente taxas já associadas a orçamentos.</p>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader><CardTitle className="flex items-center gap-2">Histórico imutável — taxas de IVA</CardTitle></CardHeader>
-          <CardContent>
-            {vatAudit.isLoading ? <p className="text-sm text-muted-foreground">A carregar histórico fiscal…</p> : vatAudit.error ? <p className="text-sm text-destructive">Não foi possível carregar o histórico fiscal.</p> : (vatAudit.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem alterações registadas às taxas.</p> : (
-              <div className="space-y-3">{vatAudit.data?.map(entry => <div key={entry.id} className="border-b pb-3 text-sm last:border-0">
-                <p className="font-medium">{entry.action === 'created' ? 'Taxa criada' : entry.action === 'activated' ? 'Taxa activada' : 'Taxa desactivada'}</p>
-                <p className="text-muted-foreground">Taxa {entry.taxa_id} · Por {entry.actor_email} · {new Date(entry.created_at).toLocaleString('pt-PT')}</p>
-                {entry.new_data && <pre className="mt-1 overflow-x-auto rounded bg-muted p-2 text-xs">{JSON.stringify(entry.new_data, null, 2)}</pre>}
-              </div>)}</div>
-            )}
-            <p className="mt-3 text-xs text-muted-foreground">Histórico append-only; os registos fiscais não podem ser eliminados nem ter os seus dados alterados. São apresentadas as 100 operações mais recentes.</p>
-          </CardContent>
-        </Card>
+        <GlobalAdminVatAudit entries={vatAudit.data} isLoading={vatAudit.isLoading} isError={vatAudit.isError} />
         <Card id="audit" className="scroll-mt-24">
           <CardHeader><CardTitle className="flex items-center gap-2"><History className="h-5 w-5" />Histórico administrativo</CardTitle></CardHeader>
           <CardContent>
