@@ -225,72 +225,13 @@ Distinga observação directa, evidência, hipótese, análise, conclusão e rec
 
 Âmbito previsto: fichas de animais, identificação, histórico e registos relacionados com a actividade. A informação registada não substitui actos clínicos nem a responsabilidade médico-veterinária.
 
-### 3.5 FKT Compliance — registo de actividades de tratamento (F1)
+### 3.5 FKT Compliance
 
-A primeira entrega funcional do módulo contempla o perfil da organização e o registo de actividades de tratamento. Este percurso só fica disponível depois de o módulo ser activado no espaço de trabalho e de a versão correspondente ser publicada. Enquanto isso não acontecer, esta secção é documentação antecipada e não uma indicação de acesso disponível.
+Âmbito previsto: apoio à organização da informação de privacidade, começando pelo perfil da organização e pelo registo de actividades de tratamento, no enquadramento do RGPD (Regulamento (UE) 2016/679) e da Lei n.º 58/2019.
 
-**Configurar o perfil da organização**
+O módulo não está disponível para utilização geral. Esta secção descreve apenas o âmbito previsto; não constitui um guia de utilização nem confirma que os fluxos estejam activados, publicados ou validados.
 
-1. Abra «FKT Compliance».
-2. Na área «Perfil da organização», preencha a denominação social e o código de país ISO de duas letras (por exemplo, PT).
-3. Se aplicável, indique nome comercial, NIF, morada registada, email e telefone.
-4. Escolha «Guardar perfil».
-
-O perfil é associado ao espaço de trabalho. Confirme os dados antes de os guardar; a ferramenta não valida a situação jurídica ou fiscal da entidade.
-
-**Criar uma actividade de tratamento**
-
-1. Na área «Actividades de tratamento», escolha «Nova actividade».
-2. Introduza uma referência única no espaço de trabalho e um nome identificativo.
-3. Seleccione o papel da organização: «Responsável pelo tratamento» ou «Subcontratante».
-4. Escolha o estado inicial: «Rascunho», «Activa» ou «Arquivada».
-5. Preencha a descrição, finalidades, categorias de titulares, categorias de dados pessoais e categorias de destinatários, conforme aplicável.
-6. Indique se existem transferências para países terceiros. Se responder «Sim», registe os destinos e as garantias aplicáveis.
-7. Registe o prazo de conservação e as medidas de segurança, de acordo com a informação validada pela organização.
-8. Se a organização invocar uma excepção à obrigação de manter o registo previsto no artigo 30.º do RGPD, assinale essa opção e registe o fundamento. Não seleccione uma excepção sem avaliação adequada.
-9. Indique o motivo da criação/revisão e escolha «Guardar actividade».
-
-Na F1, as finalidades são obrigatórias quando o papel seleccionado é «Responsável pelo tratamento». Quando são indicadas transferências para países terceiros, os destinos e as garantias devem ser coerentes com essa indicação. O fundamento de uma excepção ao artigo 30.º é obrigatório quando a opção é assinalada.
-
-**Consultar e editar**
-
-- Seleccione uma actividade na lista para consultar o resumo.
-- O histórico apresenta o número de revisão, data/hora e motivo registado.
-- Para alterar uma actividade, escolha «Editar», actualize os campos e indique o motivo da nova revisão antes de guardar.
-- Cada gravação cria uma nova revisão. O histórico é acrescentado, não substitui as revisões anteriores.
-- A possibilidade de editar depende das permissões de escrita no espaço de trabalho.
-
-**Exportar**
-
-Escolha «Exportar CSV» na área das actividades. O ficheiro permite trabalhar os registos numa folha de cálculo. Não é uma declaração oficial, uma certificação, nem uma exportação legal validada para qualquer autoridade. Confirme o conteúdo e a adequação antes de o partilhar.
-
-**Limites da F1**
-
-A F1 não inclui ainda gestão de intervenientes, catálogo de controlos, recolha de evidências, avaliação de risco, plano de acções ou validação jurídica automática. Não conclua que a organização cumpre o RGPD por ter preenchido o registo.
-
-O módulo não garante conformidade, não certifica e não substitui aconselhamento jurídico ou profissionais de privacidade. A aplicabilidade e a avaliação de requisitos são decisões humanas. O âmbito inicial documentado está limitado ao RGPD (Regulamento (UE) 2016/679) e à Lei n.º 58/2019; NIS2, DORA, AI Act e outras frameworks não fazem parte desta F1.
-
-**Perguntas frequentes**
-
-**Preencher o registo significa que a organização cumpre o RGPD?**
-
-Não. O registo é um instrumento de organização documental. Não certifica conformidade, não substitui uma análise jurídica e não confirma, por si só, que todas as obrigações aplicáveis foram cumpridas.
-
-**Posso registar os subcontratantes e outros intervenientes nesta versão?**
-
-Não como entidades relacionadas com a actividade. A F1 permite indicar categorias de destinatários, mas ainda não inclui um registo próprio de intervenientes nem a gestão de contratos ou instruções dirigidas a subcontratantes.
-
-**O módulo já permite gerir controlos, riscos e evidências?**
-
-Não. A F1 ainda não inclui catálogo de controlos, avaliação de risco, recolha de evidências ou plano de acções. Estes elementos não devem ser simulados através de campos livres como se existisse uma gestão estruturada.
-
-**O FKT Compliance cobre NIS2, DORA ou o AI Act?**
-
-Não nesta F1. O âmbito documentado está limitado ao RGPD e à Lei n.º 58/2019. Não utilize o registo como prova de cumprimento de outros regimes.
-
-**O CSV exportado é um registo oficial ou uma declaração para a CNPD?**
-
-Não. É uma exportação de trabalho dos dados guardados no FKT. Deve ser revisto pela organização e não deve ser apresentado como formulário oficial ou declaração validada para uma autoridade.
+O registo de actividades, por si só, não demonstra conformidade com o RGPD. O FKT não certifica conformidade, não substitui avaliação jurídica ou profissional e não determina automaticamente a aplicabilidade de obrigações. NIS2, DORA e AI Act não devem ser considerados abrangidos por este âmbito inicial.
 
 ## 4. Ajuda e suporte
 
