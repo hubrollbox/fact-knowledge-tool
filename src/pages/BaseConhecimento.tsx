@@ -12,7 +12,7 @@ import { filterKnowledgeFaqs, getPublicKnowledgeFaqs } from '@/lib/supportFaq';
 type ModuleKey = 'core' | 'works' | 'lex' | 'vet' | 'inspect' | 'perito' | 'compliance';
 type FAQ = {
   id: string;
-  module: ModuleKey;
+  module: string;
   category: string;
   question: string;
   answer: string;
@@ -20,7 +20,6 @@ type FAQ = {
   sort_order: number;
 };
 
-const db = supabase as any;
 const modules: { value: ModuleKey; label: string }[] = [
   { value: 'core', label: 'FKT Core' },
   { value: 'works', label: 'FKT Works' },
@@ -31,7 +30,7 @@ const modules: { value: ModuleKey; label: string }[] = [
   { value: 'compliance', label: 'FKT Compliance' },
 ];
 
-const moduleName = (key: ModuleKey) => modules.find(item => item.value === key)?.label ?? key;
+const moduleName = (key: string) => modules.find(item => item.value === key)?.label ?? key;
 
 export default function BaseConhecimento() {
   const { user } = useAuth();
@@ -44,25 +43,25 @@ export default function BaseConhecimento() {
 
   useEffect(() => {
     let active = true;
-    db.from('fkt_support_faq')
-      .select('id,module,category,question,answer,is_published,sort_order')
-      .eq('is_published', true)
-      .neq('module', 'dev')
-      .order('sort_order')
-      .order('created_at', { ascending: false })
-      .then(({ data, error }: { data: FAQ[] | null; error: { message: string } | null }) => {
-        if (!active) return;
+    const loadFaqs = async () => {
+      try {
+        const { data, error } = await supabase.from('fkt_support_faq')
+          .select('id,module,category,question,answer,is_published,sort_order')
+          .eq('is_published', true)
+          .neq('module', 'dev')
+          .order('sort_order')
+          .order('created_at', { ascending: false });
         if (error) throw error;
-        setFaqs(getPublicKnowledgeFaqs(data ?? []));
-      })
-      .catch((error: unknown) => {
+        if (active) setFaqs(getPublicKnowledgeFaqs(data ?? []));
+      } catch (error) {
         if (!active) return;
         console.error('Não foi possível carregar a Base de Conhecimento:', error);
         setLoadError(true);
-      })
-      .finally(() => {
+      } finally {
         if (active) setLoading(false);
-      });
+      }
+    };
+    void loadFaqs();
     return () => { active = false; };
   }, []);
 
@@ -75,7 +74,7 @@ export default function BaseConhecimento() {
   }), [moduleFaqs, selectedCategory, query]);
 
   const groupedFaqs = useMemo(() => {
-    const groups = new Map<string, { module: ModuleKey; category: string; items: FAQ[] }>();
+    const groups = new Map<string, { module: string; category: string; items: FAQ[] }>();
     visibleFaqs.forEach(faq => {
       const key = `${faq.module}::${faq.category}`;
       const group = groups.get(key) ?? { module: faq.module, category: faq.category, items: [] };
@@ -143,16 +142,16 @@ export default function BaseConhecimento() {
           {hasContext && categories.map(category => <button key={category} onClick={() => setSelectedCategory(category)} className={'rounded-full border px-3 py-1.5 text-sm ' + (selectedCategory === category ? 'border-primary bg-primary text-primary-foreground' : 'border-input hover:bg-accent')}>{category}</button>)}
         </div>
 
-        {!hasContext ? null : loading ? <div className="rounded-lg border border-border p-8 text-center text-sm text-muted-foreground">A carregar a Base de Conhecimento…</div> : loadError ? (
-          <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-8 text-center">
-            <p className="font-medium">Não foi possível carregar a Base de Conhecimento.</p>
-            <p className="mt-1 text-sm text-muted-foreground">Tente novamente mais tarde ou contacte o suporte se o problema persistir.</p>
-          </div>
-        ) : !hasContext ? (
+        {!hasContext ? (
           <div className="rounded-lg border border-dashed border-border p-8 text-center">
             <Search className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
             <p className="font-medium">O que pretende saber?</p>
             <p className="mt-1 text-sm text-muted-foreground">Escreva uma pergunta ou seleccione um módulo para consultar os artigos relacionados.</p>
+          </div>
+        ) : loading ? <div className="rounded-lg border border-border p-8 text-center text-sm text-muted-foreground">A carregar a Base de Conhecimento…</div> : loadError ? (
+          <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-8 text-center">
+            <p className="font-medium">Não foi possível carregar a Base de Conhecimento.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Tente novamente mais tarde ou contacte o suporte se o problema persistir.</p>
           </div>
         ) : visibleFaqs.length ? (
           <div className="space-y-3">
