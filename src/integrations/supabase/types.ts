@@ -11678,6 +11678,7 @@ export type Database = {
       obras_campo_contexto_acao: {
         Args: { p_acao_id: string }
         Returns: {
+          workspace_id: string
           acao_id: string
           obra_id: string
           obra_nome: string
