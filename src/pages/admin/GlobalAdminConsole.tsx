@@ -16,7 +16,7 @@ type GlobalAdmin = { user_id: string; email: string; created_at: string; created
 type AuditEntry = { id: string; actor_email: string; action: string; target_email: string; note: string | null; created_at: string };
 type VatRate = { id: string; pais: string; regiao: string; codigo: string; designacao: string; taxa: number; vigente_desde: string; vigente_ate: string | null; activa: boolean; created_at: string };
 type VatRateAudit = { id: string; taxa_id: string; actor_user_id: string | null; actor_email: string; action: 'created' | 'activated' | 'deactivated'; previous_data: unknown; new_data: unknown; created_at: string };
-type AdminModuleSlug = 'juridico' | 'canil' | 'obras' | 'inspect' | 'perito';
+type AdminModuleSlug = 'juridico' | 'canil' | 'obras' | 'inspect' | 'perito' | 'compliance';
 type AdminModuleWorkspace = { workspace_id: string; workspace_name: string | null; owner_email: string | null; module_active: boolean; activated_at: string | null; activated_by_email: string | null };
 
 export default function GlobalAdminConsole() {
@@ -241,6 +241,7 @@ export default function GlobalAdminConsole() {
                   <option value="perito">FKT Perito</option>
                   <option value="juridico">FKT Lex</option>
                   <option value="canil">FKT Vet</option>
+                  <option value="compliance">FKT Compliance</option>
                 </select>
               </div>
               <div className="space-y-1">
