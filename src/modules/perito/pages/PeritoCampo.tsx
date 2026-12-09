@@ -229,7 +229,8 @@ export function PeritoCampo() {
   );
 }
 
-export function PeritoCampoVistoria() {\n  const queryClient = useQueryClient();
+export function PeritoCampoVistoria() {
+  const queryClient = useQueryClient();
   const { inspectionId } = useParams<{ inspectionId: string }>();
   const { user } = useAuth();
   const inspectionQuery = useQuery({
