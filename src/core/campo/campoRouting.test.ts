@@ -4,6 +4,7 @@ import {
   isCampoRoute,
   isInspectFieldTaskRoute,
   resolveCampoEntryRoute,
+  resolveWorkspaceEntryDestination,
 } from './campoRouting';
 
 describe('Campo routing', () => {
@@ -46,6 +47,30 @@ describe('Campo routing', () => {
     expect(resolveCampoEntryRoute({
       workMode: 'office', moduleSlug: 'obras', activeModules: ['obras'],
       hasWorkspace: true, hasAssignedPerito: false,
+    })).toBe('/dashboard');
+  });
+
+  it('sends an existing Field workspace to the shared Campo entry', () => {
+    expect(resolveWorkspaceEntryDestination({
+      nextPath: null, workMode: 'field', moduleRoute: '/works',
+    })).toBe('/campo');
+  });
+
+  it('keeps Office workspaces in the web application', () => {
+    expect(resolveWorkspaceEntryDestination({
+      nextPath: null, workMode: 'office', moduleRoute: '/works',
+    })).toBe('/works');
+  });
+
+  it('preserves a validated destination requested before onboarding', () => {
+    expect(resolveWorkspaceEntryDestination({
+      nextPath: '/inspect', workMode: 'field', moduleRoute: '/works',
+    })).toBe('/inspect');
+  });
+
+  it('falls back to the Core dashboard when no module route exists', () => {
+    expect(resolveWorkspaceEntryDestination({
+      nextPath: null, workMode: 'office', moduleRoute: null,
     })).toBe('/dashboard');
   });
 
