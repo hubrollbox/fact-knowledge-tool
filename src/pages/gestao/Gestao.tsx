@@ -17,10 +17,10 @@ import { Building2, Users, ShieldCheck, Save, Mail, RefreshCw, XCircle, Send, Us
 
 export default function Gestao() {
   const { workspace, activeModules } = useModuloActivo();
-  const { role, isOwner, isLegacyAdmin, isLoading: roleLoading } = useWorkspaceRole();
+  const { role, hasOwnerAccess, isLegacyAdmin, isLoading: roleLoading } = useWorkspaceRole();
   const { isGlobalAdmin, isLoading: adminLoading } = useFktGlobalAdmin();
-  const canManageInvites = isOwner || isGlobalAdmin;
-  const canManageWorkspace = isOwner || isGlobalAdmin;
+  const canManageInvites = hasOwnerAccess;
+  const canManageWorkspace = hasOwnerAccess;
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [name, setName] = useState(workspace?.name ?? '');
