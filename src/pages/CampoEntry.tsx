@@ -49,8 +49,12 @@ export default function CampoEntry() {
       navigate('/dashboard', { replace: true });
       return;
     }
-    if (moduloSlug === 'obras' && activeModules.includes('obras')) {
+    if ((moduloSlug === 'obras' && activeModules.includes('obras')) || (moduloSlug === 'inspect' && activeModules.includes('inspect'))) {
       navigate('/obras/campo', { replace: true });
+      return;
+    }
+    if (moduloSlug === 'inspect' && activeModules.includes('inspect')) {
+      navigate('/inspect/campo', { replace: true });
     }
   }, [activeModules, isLoading, moduloSlug, navigate, workMode]);
 
