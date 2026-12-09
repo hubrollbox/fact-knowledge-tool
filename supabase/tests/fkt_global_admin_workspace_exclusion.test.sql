@@ -10,7 +10,8 @@ VALUES
   ('f5761000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'global-admin-legacy@example.test', now(), now()),
   ('f5761000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'workspace-owner@example.test', now(), now()),
   ('f5761000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'legacy-admin-member@example.test', now(), now()),
-  ('f5761000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'workspace-editor@example.test', now(), now());
+  ('f5761000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'workspace-editor@example.test', now(), now()),
+  ('f5761000-0000-4000-8000-000000000005', 'authenticated', 'authenticated', 'workspace-viewer@example.test', now(), now());
 
 UPDATE auth.users SET email_confirmed_at = now() WHERE id = 'f5761000-0000-4000-8000-000000000001';
 
@@ -47,7 +48,9 @@ ALTER TABLE public.workspace_members
 ALTER TABLE public.workspace_members ENABLE TRIGGER enforce_workspace_member_role_model;
 
 INSERT INTO public.workspace_members (workspace_id, user_id, role)
-VALUES ('f5761000-0000-4000-8000-000000000010', 'f5761000-0000-4000-8000-000000000004', 'editor');
+VALUES
+  ('f5761000-0000-4000-8000-000000000010', 'f5761000-0000-4000-8000-000000000004', 'editor'),
+  ('f5761000-0000-4000-8000-000000000010', 'f5761000-0000-4000-8000-000000000005', 'viewer');
 
 INSERT INTO public.workspace_modules (
   workspace_id, module_slug, is_active, activated_by
@@ -77,7 +80,7 @@ DELETE FROM public.user_workspace_preferences
 WHERE workspace_id = 'f5761000-0000-4000-8000-000000000010'
   AND user_id = 'f5761000-0000-4000-8000-000000000001';
 
-SELECT plan(29);
+SELECT plan(34);
 
 SELECT is(
   (SELECT role FROM public.workspace_members
@@ -296,6 +299,42 @@ SELECT throws_ok(
   '42501',
   NULL,
   'Editor não consegue activar um módulo por INSERT directo'
+);
+
+-- A Viewer can read operational workspace data but cannot write or manage settings.
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config(
+  'request.jwt.claim.sub',
+  'f5761000-0000-4000-8000-000000000005',
+  true
+);
+SELECT ok(
+  private.workspace_can_read('f5761000-0000-4000-8000-000000000010'::uuid),
+  'Viewer mantém leitura no workspace'
+);
+SELECT ok(
+  NOT private.workspace_can_write('f5761000-0000-4000-8000-000000000010'::uuid),
+  'Viewer não recebe permissão de escrita'
+);
+SELECT ok(
+  NOT private.workspace_can_manage_members('f5761000-0000-4000-8000-000000000010'::uuid),
+  'Viewer não pode gerir membros'
+);
+UPDATE public.workspaces SET name = 'Viewer must not rename workspace'
+WHERE id = 'f5761000-0000-4000-8000-000000000010';
+SELECT is(
+  (SELECT name FROM public.workspaces WHERE id = 'f5761000-0000-4000-8000-000000000010'),
+  'Workspace actualizado pelo Administrador Global',
+  'Viewer não consegue alterar a configuração do workspace'
+);
+SELECT throws_ok(
+  $q$INSERT INTO public.workspace_modules (workspace_id, module_slug, is_active, activated_by)
+     VALUES ('f5761000-0000-4000-8000-000000000010', 'inspect', true,
+             'f5761000-0000-4000-8000-000000000005')$q$,
+  '42501',
+  NULL,
+  'Viewer não consegue activar módulos por INSERT directo'
 );
 
 RESET ROLE;
