@@ -12,13 +12,9 @@ O utilizador trabalha no contexto do espaço de trabalho seleccionado e num mód
 
 ### 1.1 Criar conta e iniciar sessão
 
-1. Abra a página pública do FKT.
-2. Escolha a opção de registo, quando disponível, ou «Iniciar sessão» se já tiver conta.
-3. Introduza os dados pedidos no formulário.
-4. Confirme o endereço de correio electrónico, se a aplicação o solicitar.
-5. Depois de autenticado, siga o percurso de configuração apresentado pela aplicação.
+O registo público de novas contas não está actualmente aberto. O acesso é disponibilizado de forma controlada; quando receber um convite, utilize a ligação enviada e siga os passos de aceitação e autenticação apresentados pela aplicação. Se já tiver conta, escolha «Iniciar sessão».
 
-O registo de interesse no FKT Works não equivale à criação automática de uma conta nem garante admissão no programa de acesso.
+A criação de uma conta Core não activa automaticamente módulos especializados. A disponibilidade de acesso depende do convite, das permissões do workspace e, quando aplicável, da autorização do Administrador Global para o módulo.
 
 ### 1.2 Recuperar o acesso
 
@@ -32,9 +28,9 @@ Antes de criar ou consultar informação, confirme o espaço de trabalho activo.
 
 ### 1.4 Módulos
 
-Abra «Módulos» no menu lateral. Em telemóvel, se a opção não estiver visível, abra «Mais» e depois «Módulos». Seleccione o módulo para consultar a respectiva página de detalhe. Quando o módulo está disponível e o seu papel o permite, utilize «Activar este módulo»; se já estiver activo, a opção passa a «Abrir módulo».
+O FKT Core é a área transversal gratuita da plataforma. Os módulos especializados só ficam acessíveis quando a respectiva activação tiver sido autorizada para o workspace pelo Administrador Global. A escolha ou visualização de um módulo não concede, por si só, acesso. Quando tiver acesso, entre no módulo através da navegação disponível na sua conta.
 
-Os módulos assinalados como indisponíveis ou em preparação não podem ser activados para utilização geral.
+Campo e Escritório são modos de trabalho da mesma aplicação. Não correspondem a módulos ou contas separados; a experiência apresentada depende da preferência definida para o utilizador.
 
 ### 1.5 Papéis e permissões
 
