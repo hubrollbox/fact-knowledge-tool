@@ -9,7 +9,7 @@ import { ModuloSlug } from '@/types/modulos';
 import { modulos } from '@/data/modulos';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { useFktGlobalAdmin } from '@/hooks/useFktGlobalAdmin';
-import { getCampoModuleRoute, isCampoRoute, isInspectFieldTaskRoute } from '@/core/campo/campoRouting';
+import { isCampoRoute, isInspectFieldTaskRoute, resolveCampoEntryRoute } from '@/core/campo/campoRouting';
 
 export function ProtectedRoute({ children, module, allowNoWorkspace = false, requireWorkspaceOwner = false }: { children: React.ReactNode; module?: ModuloSlug; allowNoWorkspace?: boolean; requireWorkspaceOwner?: boolean }) {
   const location = useLocation();
@@ -65,13 +65,20 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
     return <Navigate to={activeModule?.rotaPrincipal ?? '/dashboard'} replace />;
   }
 
-  // Campo is a platform-wide experience. Works currently supplies the first
-  // operational adapter; other modules stay behind the shared Campo entry
-  // until their own authorised field workflows are implemented.
-  if (!isGlobalAdmin && workspace && workMode === 'field'
-    && !isCampoRoute(location.pathname)
+  // The workspace preference selects the shared Campo entry. Module-specific
+  // adapters remain reachable after the user enters the common Campo area.
+  if (!isGlobalAdmin && workspace && !isCampoRoute(location.pathname)
     && !isInspectFieldTaskRoute(location.pathname, location.search)) {
-    return <Navigate to={getCampoModuleRoute(moduloSlug) ?? '/campo'} replace />;
+    const destination = resolveCampoEntryRoute({
+      workMode,
+      moduleSlug: moduloSlug,
+      activeModules,
+      hasWorkspace: true,
+      hasAssignedPerito: false,
+    });
+    if (destination && destination !== '/dashboard') {
+      return <Navigate to={destination} replace />;
+    }
   }
 
   return <>{children}</>;
