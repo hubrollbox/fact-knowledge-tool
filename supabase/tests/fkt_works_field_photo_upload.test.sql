@@ -43,10 +43,10 @@ VALUES ('d9300000-0000-4000-8000-000000000001','b9300000-0000-4000-8000-00000000
 
 SELECT set_config('request.jwt.claim.sub','a9300000-0000-4000-8000-000000000003',true);
 SELECT throws_ok(
-  $INSERT INTO storage.objects(bucket_id,name,metadata)
+  $tag$INSERT INTO storage.objects(bucket_id,name,metadata)
     VALUES ('obras-fotos',
       'b9300000-0000-4000-8000-000000000001/c9300000-0000-4000-8000-000000000001/d9300000-0000-4000-8000-000000000001/f9300000-0000-4000-8000-000000000004.jpg',
-      '{"mimetype":"image/jpeg","size":12345}'::jsonb)$,
+      '{"mimetype":"image/jpeg","size":12345}'::jsonb)$tag$,
   '42501', NULL,
   'Viewer não pode carregar fotografias Works directamente no Storage'
 );
