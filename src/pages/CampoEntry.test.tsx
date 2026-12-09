@@ -59,6 +59,13 @@ describe('Campo PWA entry', () => {
   });
 
 
+  it('routes a Field user to Today when Core is preferred but Works is also active', async () => {
+    state.activeModules = ['core', 'obras'];
+    state.moduloSlug = 'core';
+    renderPage();
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/campo/hoje'));
+  });
+
   it('routes a Perito Field user to the shared Today experience', async () => {
     state.activeModules = ['perito'];
     state.moduloSlug = 'perito';
