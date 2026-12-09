@@ -1,12 +1,15 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ClipboardList, Loader2, MapPin } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft, Camera, ClipboardList, Loader2, MapPin, Plus, Ruler } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { toast } from 'sonner';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Perito schema is not yet included in generated Supabase types.
 const db = supabase as any;
@@ -46,6 +49,116 @@ type Analysis = {
   limitations: string | null;
 };
 type Evidence = { id: string; observation_id: string; storage_path: string; media_type: string; caption: string | null; signedUrl: string };
+
+
+type CaptureProps = { workspaceId: string; inspectionId: string; onCreated: () => void };
+
+function FieldObservationForm({ workspaceId, inspectionId, onCreated }: CaptureProps) {
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [anomaly, setAnomaly] = useState('');
+  const [severity, setSeverity] = useState('not_assessed');
+  const mutation = useMutation({
+    mutationFn: async () => {
+      if (title.trim().length < 2 || description.trim().length < 2) throw new Error('Preencha o título e a descrição.');
+      const { error } = await db.rpc('perito_field_create_observation', {
+        _workspace_id: workspaceId, _inspection_id: inspectionId,
+        _title: title.trim(), _description: description.trim(),
+        _anomaly_type: anomaly.trim() || null, _severity: severity,
+        _observed_at: new Date().toISOString(),
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => { setTitle(''); setDescription(''); setAnomaly(''); setSeverity('not_assessed'); onCreated(); toast.success('Observação registada.'); },
+    onError: (error: Error) => toast.error(error.message || 'Não foi possível registar a observação.'),
+  });
+  return (
+    <Card>
+      <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Plus className="h-4 w-4" />Nova observação</CardTitle></CardHeader>
+      <CardContent className="space-y-3">
+        <Input aria-label="Título da observação" placeholder="Título (ex.: Fissura na parede norte)" maxLength={200} value={title} onChange={event => setTitle(event.target.value)} />
+        <Textarea aria-label="Descrição da observação" placeholder="Descreva apenas o que foi observado, sem presumir causas." maxLength={5000} value={description} onChange={event => setDescription(event.target.value)} />
+        <Input aria-label="Tipo de anomalia" placeholder="Tipo de anomalia (opcional)" maxLength={120} value={anomaly} onChange={event => setAnomaly(event.target.value)} />
+        <label className="block space-y-1 text-sm"><span className="font-medium">Gravidade</span><select className="h-10 w-full rounded-md border bg-background px-3" value={severity} onChange={event => setSeverity(event.target.value)}><option value="not_assessed">Por avaliar</option><option value="low">Baixa</option><option value="moderate">Moderada</option><option value="high">Elevada</option><option value="critical">Crítica</option></select></label>
+        <Button className="w-full" onClick={() => mutation.mutate()} disabled={mutation.isPending || title.trim().length < 2 || description.trim().length < 2}>{mutation.isPending ? 'A guardar…' : 'Guardar observação'}</Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+function FieldMeasurementForm({ workspaceId, observationId, onCreated }: { workspaceId: string; observationId: string; onCreated: () => void }) {
+  const [metric, setMetric] = useState('');
+  const [value, setValue] = useState('');
+  const [unit, setUnit] = useState('');
+  const [method, setMethod] = useState('');
+  const [instrument, setInstrument] = useState('');
+  const mutation = useMutation({
+    mutationFn: async () => {
+      const numericValue = Number(value.replace(',', '.'));
+      if (!metric.trim() || !unit.trim() || !value.trim() || !Number.isFinite(numericValue)) throw new Error('Indique parâmetro, valor numérico e unidade.');
+      const { error } = await db.rpc('perito_field_create_measurement', {
+        _workspace_id: workspaceId, _observation_id: observationId,
+        _metric: metric.trim(), _measured_value: numericValue, _unit: unit.trim(),
+        _method: method.trim() || null, _instrument: instrument.trim() || null,
+        _measured_at: new Date().toISOString(),
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => { setMetric(''); setValue(''); setUnit(''); setMethod(''); setInstrument(''); onCreated(); toast.success('Medição registada.'); },
+    onError: (error: Error) => toast.error(error.message || 'Não foi possível registar a medição.'),
+  });
+  return (
+    <div className="space-y-2 rounded-md border p-3">
+      <p className="flex items-center gap-2 text-sm font-medium"><Ruler className="h-4 w-4" />Nova medição</p>
+      <div className="grid grid-cols-2 gap-2"><Input aria-label="Parâmetro" placeholder="Parâmetro" maxLength={120} value={metric} onChange={event => setMetric(event.target.value)} /><Input aria-label="Valor medido" inputMode="decimal" placeholder="Valor" value={value} onChange={event => setValue(event.target.value)} /></div>
+      <Input aria-label="Unidade" placeholder="Unidade (mm, cm, m…)" maxLength={32} value={unit} onChange={event => setUnit(event.target.value)} />
+      <Input aria-label="Método de medição" placeholder="Método (opcional)" maxLength={500} value={method} onChange={event => setMethod(event.target.value)} />
+      <Input aria-label="Instrumento de medição" placeholder="Instrumento (opcional)" maxLength={200} value={instrument} onChange={event => setInstrument(event.target.value)} />
+      <Button size="sm" className="w-full" onClick={() => mutation.mutate()} disabled={mutation.isPending}>{mutation.isPending ? 'A guardar…' : 'Guardar medição'}</Button>
+    </div>
+  );
+}
+
+function FieldEvidenceUpload({ workspaceId, observationId, onUploaded }: { workspaceId: string; observationId: string; onUploaded: () => void }) {
+  const [uploading, setUploading] = useState(false);
+  const handleFile = async (file?: File) => {
+    if (!file) return;
+    const allowed = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+    if (!allowed.includes(file.type)) { toast.error('Formato não permitido. Use JPEG, PNG, WebP ou PDF.'); return; }
+    if (file.size > 10 * 1024 * 1024) { toast.error('O ficheiro excede o limite de 10 MiB.'); return; }
+    setUploading(true);
+    let uploaded = false;
+    try {
+      const checksumBuffer = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+      const checksum = Array.from(new Uint8Array(checksumBuffer)).map(byte => byte.toString(16).padStart(2, '0')).join('');
+      const extension = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' } as Record<string, string>)[file.type];
+      const storagePath = `${workspaceId}/${observationId}/${crypto.randomUUID()}.${extension}`;
+      const { error: uploadError } = await supabase.storage.from('fkt-perito-evidence').upload(storagePath, file, { contentType: file.type, upsert: false });
+      if (uploadError) throw uploadError;
+      uploaded = true;
+      const { error: registerError } = await db.rpc('perito_field_register_evidence', {
+        _workspace_id: workspaceId, _observation_id: observationId,
+        _storage_path: storagePath, _media_type: file.type,
+        _caption: file.name, _captured_at: new Date().toISOString(),
+        _checksum_sha256: checksum,
+      });
+      if (registerError) throw registerError;
+      onUploaded();
+      toast.success('Evidência carregada e registada.');
+    } catch (error) {
+      toast.error(uploaded
+        ? 'O ficheiro foi carregado, mas não foi possível registar a evidência. Ficou privado e sem ligação ao processo; será necessária reconciliação.'
+        : (error instanceof Error ? error.message : 'Não foi possível carregar o ficheiro.'));
+    } finally { setUploading(false); }
+  };
+  return (
+    <label className="flex cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed p-3 text-sm hover:bg-muted/40">
+      {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+      {uploading ? 'A carregar…' : 'Fotografar ou anexar ficheiro'}
+      <input className="sr-only" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" capture="environment" disabled={uploading} onChange={event => { void handleFile(event.target.files?.[0]); event.currentTarget.value = ''; }} />
+    </label>
+  );
+}
 
 const statusLabels: Record<string, string> = {
   planned: 'Planeada',
@@ -116,7 +229,7 @@ export function PeritoCampo() {
   );
 }
 
-export function PeritoCampoVistoria() {
+export function PeritoCampoVistoria() {\n  const queryClient = useQueryClient();
   const { inspectionId } = useParams<{ inspectionId: string }>();
   const { user } = useAuth();
   const inspectionQuery = useQuery({
@@ -221,6 +334,11 @@ export function PeritoCampoVistoria() {
       </header>
       {inspection.methodology && <Card><CardHeader><CardTitle className="text-base">Metodologia</CardTitle></CardHeader><CardContent><p className="whitespace-pre-wrap text-sm">{inspection.methodology}</p></CardContent></Card>}
       {inspection.limitations && <Card><CardHeader><CardTitle className="text-base">Limitações</CardTitle></CardHeader><CardContent><p className="whitespace-pre-wrap text-sm">{inspection.limitations}</p></CardContent></Card>}
+      <FieldObservationForm
+        workspaceId={inspection.workspace_id}
+        inspectionId={inspection.id}
+        onCreated={() => { void queryClient.invalidateQueries({ queryKey: ['perito-field-observations', inspection.workspace_id, inspectionId] }); }}
+      />
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Observações e evidências</h2>
         {(observationsQuery.data ?? []).length === 0 ? <Card><CardContent className="py-5 text-sm text-muted-foreground">Ainda não existem observações registadas.</CardContent></Card> : (observationsQuery.data ?? []).map(observation => (
@@ -229,13 +347,23 @@ export function PeritoCampoVistoria() {
             <CardContent className="space-y-3">
               {observation.description && <p className="whitespace-pre-wrap text-sm">{observation.description}</p>}
               {measurements.filter(item => item.observation_id === observation.id).map(item => <div key={item.id} className="rounded-md border p-3 text-sm"><p className="font-medium">Medição · {item.metric}</p><p>{item.measured_value} {item.unit}</p></div>)}
+              <FieldMeasurementForm
+                workspaceId={inspection.workspace_id}
+                observationId={observation.id}
+                onCreated={() => { void queryClient.invalidateQueries({ queryKey: ['perito-field-measurements', inspection.workspace_id, observationIds.join(',')] }); }}
+              />
+              <FieldEvidenceUpload
+                workspaceId={inspection.workspace_id}
+                observationId={observation.id}
+                onUploaded={() => { void queryClient.invalidateQueries({ queryKey: ['perito-field-evidence', inspection.workspace_id, observationIds.join(',')] }); }}
+              />
               {analyses.filter(item => item.observation_id === observation.id).map(item => <div key={item.id} className="rounded-md border p-3 text-sm"><p className="font-medium">{item.entry_type}</p><p className="whitespace-pre-wrap">{item.content}</p>{item.rationale && <p className="mt-1 text-muted-foreground">Fundamentação: {item.rationale}</p>}{item.limitations && <p className="mt-1 text-muted-foreground">Limitações: {item.limitations}</p>}</div>)}
               {evidence.filter(item => item.observation_id === observation.id).map(item => item.media_type.startsWith('image/') ? <a key={item.id} href={item.signedUrl} target="_blank" rel="noreferrer" className="block"><img src={item.signedUrl} alt={item.caption ?? 'Evidência fotográfica'} className="max-h-80 w-full rounded-md border object-contain" /><span className="text-xs text-muted-foreground">{item.caption ?? 'Evidência fotográfica'}</span></a> : <a key={item.id} href={item.signedUrl} target="_blank" rel="noreferrer" className="text-sm underline">{item.caption ?? 'Abrir documento'}</a>)}
             </CardContent>
           </Card>
         ))}
       </section>
-      <Card><CardContent className="py-4 text-xs text-muted-foreground">Modo de consulta. O registo e a alteração de dados ainda não estão disponíveis nesta versão Campo.</CardContent></Card>
+      <Card><CardContent className="py-4 text-xs text-muted-foreground">Os registos são acrescentados sem alterar os anteriores. A correção de registos e a análise técnica continuam reservadas ao Escritório.</CardContent></Card>
     </main>
   );
 }
