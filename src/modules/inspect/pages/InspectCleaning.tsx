@@ -1,6 +1,6 @@
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { FormEvent, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
@@ -23,6 +23,8 @@ type Row = Record<string, any>;
 
 function CleaningWorkspace() {
   const { establishmentId = '' } = useParams();
+  const [searchParams] = useSearchParams();
+  const fieldMode = searchParams.get('campo') === '1';
   const { moduloSlug } = useModuloActivo();
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -288,12 +290,12 @@ function CleaningWorkspace() {
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <Button variant="ghost" size="sm" asChild><Link to={`/inspect/estabelecimento/${establishmentId}`}><ArrowLeft className="mr-2 h-4 w-4" />Voltar ao estabelecimento</Link></Button>
+        <Button variant="ghost" size="sm" asChild><Link to={fieldMode ? '/inspect/campo' : `/inspect/estabelecimento/${establishmentId}`}><ArrowLeft className="mr-2 h-4 w-4" />{fieldMode ? 'Campo' : 'Voltar ao estabelecimento'}</Link></Button>
         <p className="text-sm font-medium text-muted-foreground">FKT Inspect · Higienização</p>
-        <div className="flex flex-wrap items-center justify-between gap-3"><PageHeader title={<>{establishment.display_name}</>} description={<>Planos, tarefas e registos de higienização definidos para este estabelecimento.</>} /><Badge variant="outline">{canManage ? 'Gestão HACCP' : canRecord ? 'Colaborador' : 'Consulta (só leitura)'}</Badge></div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><PageHeader title={<>{establishment.display_name}</>} description={fieldMode ? <>Executar tarefas de higienização atribuídas.</> : <>Planos, tarefas e registos de higienização definidos para este estabelecimento.</>} /><Badge variant="outline">{canManage ? 'Gestão HACCP' : canRecord ? 'Colaborador' : 'Consulta (só leitura)'}</Badge></div>
       </div>
 
-      {canManage && <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Plus className="h-5 w-5" />Novo plano</CardTitle></CardHeader><CardContent>
+      {canManage && !fieldMode && <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Plus className="h-5 w-5" />Novo plano</CardTitle></CardHeader><CardContent>
         <form onSubmit={createPlan} className="grid gap-3 md:grid-cols-2">
           <div className="space-y-1 md:col-span-2"><Label>Versão HACCP publicada</Label><Select value={planVersionId} onValueChange={setPlanVersionId}><SelectTrigger><SelectValue placeholder="Seleccionar versão publicada" /></SelectTrigger><SelectContent>{versions.map(v => <SelectItem key={v.id} value={v.id}>Versão {v.version_number}</SelectItem>)}</SelectContent></Select></div>
           <div className="space-y-1"><Label>Código</Label><Input value={code} onChange={e => setCode(e.target.value)} maxLength={40} required /></div>
@@ -316,7 +318,7 @@ function CleaningWorkspace() {
         {plans.filter(p => p.is_active).length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem planos activos.</p>}
       </CardContent></Card>
 
-      {isManager && <Card><CardHeader><CardTitle className="text-lg">Atribuir responsável</CardTitle></CardHeader><CardContent><form onSubmit={assignMember} className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
+      {isManager && !fieldMode && <Card><CardHeader><CardTitle className="text-lg">Atribuir responsável</CardTitle></CardHeader><CardContent><form onSubmit={assignMember} className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
         <Select value={assignmentPlan} onValueChange={setAssignmentPlan}><SelectTrigger><SelectValue placeholder="Plano" /></SelectTrigger><SelectContent>{plans.filter(p => p.is_active).map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select>
         <Select value={assignmentUser} onValueChange={setAssignmentUser}><SelectTrigger><SelectValue placeholder="Colaborador" /></SelectTrigger><SelectContent>{members.map(m => <SelectItem key={m.user_id} value={m.user_id}>{m.role} · {m.user_id.slice(0,8)}…</SelectItem>)}</SelectContent></Select>
         <Button type="submit" disabled={busy || !assignmentPlan || !assignmentUser}>Atribuir</Button>
