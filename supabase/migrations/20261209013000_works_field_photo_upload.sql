@@ -51,18 +51,22 @@ DROP POLICY IF EXISTS obras_fotos_storage_insert ON storage.objects;
 CREATE POLICY obras_fotos_storage_insert
   ON storage.objects FOR INSERT TO authenticated
   WITH CHECK (
-    bucket_id = 'obras-fotos'
-    AND (
-      private.obras_can_write(((storage.foldername(name))[1])::uuid)
-      OR (
-        cardinality(storage.foldername(name)) = 3
-        AND private.obras_campo_pode_carregar_foto(
-          ((storage.foldername(name))[1])::uuid,
-          ((storage.foldername(name))[2])::uuid,
-          ((storage.foldername(name))[3])::uuid
+    CASE
+      -- Storage combines policies with OR; keep this policy inert for every
+      -- other bucket so its Campo authorization helper is never evaluated.
+      WHEN bucket_id <> 'obras-fotos' THEN false
+      ELSE (
+        private.obras_can_write(((storage.foldername(name))[1])::uuid)
+        OR (
+          cardinality(storage.foldername(name)) = 3
+          AND private.obras_campo_pode_carregar_foto(
+            ((storage.foldername(name))[1])::uuid,
+            ((storage.foldername(name))[2])::uuid,
+            ((storage.foldername(name))[3])::uuid
+          )
         )
       )
-    )
+    END
   );
 
 -- Restrict new and existing uploads in this bucket to common photo formats.
