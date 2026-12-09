@@ -74,6 +74,7 @@ const InspectNonconformities = lazy(() => import("./modules/inspect/pages/Inspec
 const InspectEstablishmentSetup = lazy(() => import("./modules/inspect/pages/InspectEstablishmentSetup"));
 const InspectHaccpPlanEditor = lazy(() => import("./modules/inspect/pages/InspectHaccpPlanEditor"));
 const InspectMonitoring = lazy(() => import("./modules/inspect/pages/InspectMonitoring"));
+const InspectCampo = lazy(() => import("./modules/inspect/pages/InspectCampo"));
 const InspectCleaning = lazy(() => import("./modules/inspect/pages/InspectCleaning"));
 const InspectTraceability = lazy(() => import("./modules/inspect/pages/InspectTraceability"));
 const InspectReceiving = lazy(() => import("./modules/inspect/pages/InspectReceiving"));
@@ -146,6 +147,7 @@ const App = () => (
             <Route path="/obras/campo" element={<ProtectedRoute allowNoWorkspace><WorksCampo /></ProtectedRoute>} />
             <Route path="/obras/campo/:acaoId" element={<ProtectedRoute allowNoWorkspace><WorksCampo /></ProtectedRoute>} />
             <Route path="/inspect" element={<ProtectedRoute module="inspect"><InspectDashboard /></ProtectedRoute>} />
+            <Route path="/inspect/campo" element={<ProtectedRoute module="inspect"><InspectCampo /></ProtectedRoute>} />
             <Route path="/inspect/auditorias" element={<ProtectedRoute module="inspect"><InspectAudits /></ProtectedRoute>} />
             <Route path="/inspect/nao-conformidades" element={<ProtectedRoute module="inspect"><AppLayout><InspectNonconformities /></AppLayout></ProtectedRoute>} />
             <Route path="/inspect/auditorias/:auditId" element={<ProtectedRoute module="inspect"><InspectAudits /></ProtectedRoute>} />
