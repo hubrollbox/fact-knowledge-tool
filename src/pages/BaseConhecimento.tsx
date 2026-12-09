@@ -20,7 +20,6 @@ type FAQ = {
   sort_order: number;
 };
 
-const db = supabase as any;
 const modules: { value: ModuleKey; label: string }[] = [
   { value: 'core', label: 'FKT Core' },
   { value: 'works', label: 'FKT Works' },
@@ -44,7 +43,7 @@ export default function BaseConhecimento() {
 
   useEffect(() => {
     let active = true;
-    db.from('fkt_support_faq')
+    supabase.from('fkt_support_faq')
       .select('id,module,category,question,answer,is_published,sort_order')
       .eq('is_published', true)
       .neq('module', 'dev')
