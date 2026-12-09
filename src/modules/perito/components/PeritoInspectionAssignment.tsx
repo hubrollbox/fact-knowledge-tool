@@ -83,9 +83,9 @@ export function PeritoInspectionAssignment({ workspaceId, inspectionId, assigned
     <div className="mt-3 space-y-2 border-t pt-3">
       <p className="text-xs font-medium text-foreground">Técnico responsável</p>
       <p className="text-xs text-muted-foreground">Seleccione um membro ou indique o ID de uma conta FKT já registada. A atribuição a uma conta externa não a adiciona ao workspace.</p>
-      {membersQuery.isError ? <p className="text-xs text-destructive">Não foi possível carregar os membros do workspace.</p> : (
-        <>
-          <Select value={selectedId} onValueChange={setSelectedId} disabled={membersQuery.isLoading || assign.isPending || unassign.isPending}>
+      {membersQuery.isError && <p className="text-xs text-destructive">Não foi possível carregar a lista de membros; ainda pode indicar o ID de uma conta FKT existente.</p>}
+      <>
+          {!membersQuery.isError && <Select value={selectedId} onValueChange={setSelectedId} disabled={membersQuery.isLoading || assign.isPending || unassign.isPending}>
             <SelectTrigger aria-label="Técnico responsável"><SelectValue placeholder={membersQuery.isLoading ? 'A carregar membros…' : 'Seleccionar técnico'} /></SelectTrigger>
             <SelectContent>
               {(membersQuery.data ?? []).map((member) => (
@@ -94,7 +94,7 @@ export function PeritoInspectionAssignment({ workspaceId, inspectionId, assigned
                 </SelectItem>
               ))}
             </SelectContent>
-          </Select>
+          </Select>}
           <Input
             aria-label="ID de uma conta FKT existente"
             placeholder="ID da conta FKT (UUID)"
@@ -109,8 +109,7 @@ export function PeritoInspectionAssignment({ workspaceId, inspectionId, assigned
             </Button>
             {assignedTechnicianId && <Button size="sm" variant="outline" onClick={() => unassign.mutate()} disabled={assign.isPending || unassign.isPending}>Remover</Button>}
           </div>
-        </>
-      )}
+      </>
     </div>
   );
 }
