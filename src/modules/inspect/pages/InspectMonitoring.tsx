@@ -1,6 +1,6 @@
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { FormEvent, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
@@ -23,6 +23,8 @@ type Row = Record<string, any>;
 
 function MonitoringWorkspace() {
   const { establishmentId = '' } = useParams();
+  const [searchParams] = useSearchParams();
+  const fieldMode = searchParams.get('campo') === '1';
   const { moduloSlug } = useModuloActivo();
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -328,11 +330,11 @@ function MonitoringWorkspace() {
   return (
     <div className="w-full space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><Button variant="ghost" size="sm" asChild><Link to={`/inspect/estabelecimento/${establishmentId}`}><ArrowLeft className="mr-1 h-4 w-4" />Estabelecimento</Link></Button><PageHeader title="Controlos diários" description={<>{establishment.display_name}</>} /></div>
+        <div><Button variant="ghost" size="sm" asChild><Link to={fieldMode ? '/inspect/campo' : `/inspect/estabelecimento/${establishmentId}`}><ArrowLeft className="mr-1 h-4 w-4" />{fieldMode ? 'Campo' : 'Estabelecimento'}</Link></Button><PageHeader title={fieldMode ? 'Executar monitorizações' : 'Controlos diários'} description={<>{establishment.display_name}</>} /></div>
         <Badge variant="outline">{canManage ? 'Gestão HACCP' : canRecord ? 'Colaborador' : 'Consulta (só leitura)'}</Badge>
       </div>
 
-      {canManage && <Card><CardHeader><CardTitle className="flex items-center gap-2"><Plus className="h-5 w-5" />Configurar controlo</CardTitle></CardHeader><CardContent>
+      {canManage && !fieldMode && <Card><CardHeader><CardTitle className="flex items-center gap-2"><Plus className="h-5 w-5" />Configurar controlo</CardHeader></CardHeader><CardContent>
         <form onSubmit={createControl} className="grid gap-3 md:grid-cols-2">
           <div className="space-y-1 md:col-span-2"><Label>Versão HACCP publicada</Label><Select value={selectedVersionId} onValueChange={v => { setSelectedVersionId(v); setSelectedMeasureId(''); setSelectedParameterId(''); }}><SelectTrigger><SelectValue placeholder="Seleccionar versão publicada" /></SelectTrigger><SelectContent>{versions.map(v => <SelectItem key={v.id} value={v.id}>{planTitle(v.plan_id)} · v{v.version_number}</SelectItem>)}</SelectContent></Select></div>
           <div className="space-y-1"><Label>Medida de controlo</Label><Select value={selectedMeasureId} onValueChange={v => { setSelectedMeasureId(v); setSelectedParameterId(''); }} disabled={!selectedVersionId}><SelectTrigger><SelectValue placeholder="Seleccionar medida" /></SelectTrigger><SelectContent>{measures.map(m => <SelectItem key={m.id} value={m.id}>{m.description}</SelectItem>)}</SelectContent></Select></div>
@@ -349,7 +351,7 @@ function MonitoringWorkspace() {
         </form>
       </CardContent></Card>}
 
-      {isManager && <Card><CardHeader><CardTitle>Atribuir controlo a colaborador</CardTitle></CardHeader><CardContent><form onSubmit={createAssignment} className="grid gap-3 md:grid-cols-3">
+      {isManager && !fieldMode && <Card><CardHeader><CardTitle>Atribuir controlo a colaborador</CardTitle></CardHeader><CardContent><form onSubmit={createAssignment} className="grid gap-3 md:grid-cols-3">
         <Select value={assignmentControl} onValueChange={setAssignmentControl}><SelectTrigger><SelectValue placeholder="Controlo" /></SelectTrigger><SelectContent>{controls.map(c => <SelectItem key={c.id} value={c.id}>{c.control_code} · {c.title}</SelectItem>)}</SelectContent></Select>
         <Select value={assignmentUser} onValueChange={setAssignmentUser}><SelectTrigger><SelectValue placeholder="Membro da equipa" /></SelectTrigger><SelectContent>{(membershipsQuery.data ?? []).map(m => <SelectItem key={m.user_id} value={m.user_id}>{m.user_id.slice(0,8)}… · {m.role}</SelectItem>)}</SelectContent></Select>
         <Button type="submit" disabled={busy || !assignmentControl || !assignmentUser}>Atribuir</Button>
