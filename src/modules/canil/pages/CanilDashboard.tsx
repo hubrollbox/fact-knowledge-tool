@@ -8,6 +8,7 @@ import { pt } from 'date-fns/locale';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAnimais, useAnimaisArquivados } from '../hooks/useAnimais';
 import { useReservasHoje } from '../hooks/useReservas';
@@ -62,6 +63,7 @@ export function CanilDashboard() {
   return (
     <div className="space-y-6">
       <PageHeader title="FKT Vet" description={<>Gestão de animais, reservas e alertas clínicos</>} />
+      <div className="flex flex-wrap justify-end gap-2"><Button variant="outline" onClick={() => navigate("/canil/ninhadas")}>Gerir ninhadas</Button></div>
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
