@@ -23,7 +23,7 @@ VALUES ('obras-fotos','obras-fotos',false,20971520,ARRAY['image/jpeg','image/png
 ON CONFLICT (id) DO UPDATE SET public=false,file_size_limit=20971520,
   allowed_mime_types=ARRAY['image/jpeg','image/png','image/webp']::text[];
 
-SELECT plan(8);
+SELECT plan(7);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a9300000-0000-4000-8000-000000000001',true);
@@ -57,15 +57,11 @@ VALUES ('obras-fotos',
   'b9300000-0000-4000-8000-000000000001/c9300000-0000-4000-8000-000000000001/d9300000-0000-4000-8000-000000000001/e9300000-0000-4000-8000-000000000003.jpg',
   '{"mimetype":"image/jpeg","size":12345}'::jsonb);
 
-INSERT INTO public.obras_acoes_registos(workspace_id,obra_id,acao_id,visita_id,criado_por)
-SELECT 'b9300000-0000-4000-8000-000000000001','c9300000-0000-4000-8000-000000000001',
-       'd9300000-0000-4000-8000-000000000001',
-       public.obras_campo_registar_visita(
-         'd9300000-0000-4000-8000-000000000001',
-         'e9300000-0000-4000-8000-000000000010',
-         '{"notas":"Visita para fotografia"}'::jsonb
-       ),
-       'a9300000-0000-4000-8000-000000000002';
+SELECT public.obras_campo_registar_visita(
+  'd9300000-0000-4000-8000-000000000001',
+  'e9300000-0000-4000-8000-000000000010',
+  '{"notas":"Visita para fotografia"}'::jsonb
+);
 
 SELECT is(
   public.obras_campo_registar_fotografia(
