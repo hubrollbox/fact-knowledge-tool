@@ -248,20 +248,6 @@ export function useUploadFotoCampo() {
 }
 
 
-type CampoPhotoAttempt = {
-  photoId: string;
-  idempotencyKey: string;
-  storagePath: string;
-  capturedAt: string;
-};
-
-const CAMPO_PHOTO_MIME: Record<string, string> = {
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-  'image/webp': 'webp',
-};
-
-/** Upload first, then idempotent metadata finalization. Retries reuse the same File identity. */
 export function useUploadFoto() {
   const ws = useObrasWorkspace();
   const { user } = useAuth();
