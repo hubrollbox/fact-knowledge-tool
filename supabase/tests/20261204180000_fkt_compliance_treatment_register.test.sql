@@ -99,13 +99,27 @@ SELECT ok(
 );
 
 SELECT ok(
-  NOT EXISTS (
+  EXISTS (
     SELECT 1 FROM pg_constraint
     WHERE conrelid='public.workspace_modules'::regclass
       AND conname='workspace_modules_slug_check'
       AND pg_get_constraintdef(oid) ILIKE '%compliance%'
-  ),
-  'F1 does not activate or enable the Compliance module'
+  )
+  AND EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid='public.workspaces'::regclass
+      AND conname='workspaces_modulo_check'
+      AND pg_get_constraintdef(oid) ILIKE '%compliance%'
+  )
+  AND EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid='public.fkt_global_admin_module_audit'::regclass
+      AND conname='fkt_global_admin_module_audit_module_slug_check'
+      AND pg_get_constraintdef(oid) ILIKE '%compliance%'
+  )
+  AND position('compliance' in pg_get_functiondef('private.fkt_global_admin_activate_module(uuid,text,text)'::regprocedure)) > 0
+  AND position('compliance' in pg_get_functiondef('private.fkt_global_admin_module_workspaces(text)'::regprocedure)) > 0,
+  'Compliance can be activated manually by the Global Administrator after the F1 schema migration'
 );
 
 SELECT * FROM finish();
