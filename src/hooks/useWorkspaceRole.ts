@@ -57,11 +57,14 @@ export function useWorkspaceRole() {
   // be verified never inherit a workspace role in the client.
   const role = isGlobalAdminLoading || isGlobalAdmin || isGlobalAdminError ? null : data?.role ?? null;
   const isOwner = role === 'owner';
-  const canWrite = isOwner || role === 'editor';
+  // Global Admin has Owner-equivalent operational access without becoming the workspace Owner.
+  const hasOwnerAccess = isOwner || isGlobalAdmin;
+  const canWrite = hasOwnerAccess || role === 'editor';
 
   return {
     role,
     isOwner,
+    hasOwnerAccess,
     isLegacyAdmin: data?.isLegacyAdmin ?? false,
     canWrite,
     isLoading: isGlobalAdminLoading || (!isGlobalAdmin && !isGlobalAdminError && isRoleLoading),

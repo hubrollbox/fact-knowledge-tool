@@ -27,7 +27,7 @@ export function FotosGaleria({ visitaId, ocorrenciaId, canWrite }: Props) {
   const ref = useRef<HTMLInputElement>(null);
   const { data: fotos, isLoading, isOnline } = useFotos({ visitaId, ocorrenciaId });
   const upload = useUploadFoto();
-  const { isOwner } = useWorkspaceRole();
+  const { hasOwnerAccess } = useWorkspaceRole();
   const queryClient = useQueryClient();
   const [localUrls, setLocalUrls] = useState<Record<string, string>>({});
   const [legenda, setLegenda] = useState('');
@@ -128,7 +128,7 @@ export function FotosGaleria({ visitaId, ocorrenciaId, canWrite }: Props) {
                 </div>
                 {f.capturada_em && <div>{new Date(f.capturada_em).toLocaleString('pt-PT')}</div>}
                 {f.latitude != null && <div className="flex items-center gap-1"><MapPin className="h-3 w-3" />{f.latitude.toFixed(5)}, {f.longitude?.toFixed(5)}</div>}
-                {isOwner && !f.pending && (
+                {hasOwnerAccess && !f.pending && (
                   <Button
                     type="button"
                     size="sm"

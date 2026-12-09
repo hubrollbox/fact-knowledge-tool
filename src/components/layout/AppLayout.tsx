@@ -97,7 +97,10 @@ export function AppLayout({ children }: AppLayoutProps) {
     ? [{ label: 'Formulários', href: '/obras/formularios', icon: ClipboardCheck }]
     : [];
   const adminItems: NavigationItem[] = isGlobalAdmin
-    ? [{ label: 'Dados de demonstração', href: '/gestao/utilizadores-demo', icon: Users }]
+    ? [
+        { label: 'Gestão', href: '/gestao', icon: Settings },
+        { label: 'Dados de demonstração', href: '/gestao/utilizadores-demo', icon: Users },
+      ]
     : isWorkspaceOwner
       ? [{ label: 'Gestão', href: '/gestao', icon: Settings }]
       : [];
