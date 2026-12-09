@@ -123,5 +123,40 @@ export function GlobalAdminDirectory({
         )}
       </CardContent>
     </Card>
+    <Dialog open={selectedEntity !== null} onOpenChange={open => { if (!open) setSelectedEntity(null); }}>
+      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{selectedEntity?.type === 'user' ? 'Detalhe do utilizador' : 'Detalhe do workspace'}</DialogTitle>
+          <DialogDescription>Metadados operacionais. Não são apresentados tokens ou credenciais.</DialogDescription>
+        </DialogHeader>
+        {detail.isLoading ? <p className="text-sm text-muted-foreground">A carregar detalhe…</p> : detail.isError ? <p role="alert" className="text-sm text-destructive">Não foi possível carregar o detalhe.</p> : detail.data?.type === 'user' && detail.data.user ? (
+          <div className="space-y-4 text-sm">
+            <dl className="grid gap-3 sm:grid-cols-2">
+              <div><dt className="text-muted-foreground">Email</dt><dd className="font-medium">{detail.data.user.email ?? 'Indisponível'}</dd></div>
+              <div><dt className="text-muted-foreground">Papel global</dt><dd>{detail.data.user.is_global_admin ? 'Administrador Global' : 'Utilizador'}</dd></div>
+              <div><dt className="text-muted-foreground">Criado</dt><dd>{new Date(detail.data.user.created_at).toLocaleString('pt-PT')}</dd></div>
+              <div><dt className="text-muted-foreground">Último acesso</dt><dd>{detail.data.user.last_sign_in_at ? new Date(detail.data.user.last_sign_in_at).toLocaleString('pt-PT') : 'Nunca'}</dd></div>
+            </dl>
+            <section className="space-y-2"><h4 className="font-semibold">Workspaces associados</h4>
+              {(detail.data.workspaces ?? []).length === 0 ? <p className="text-muted-foreground">Sem workspaces associados.</p> : <div className="divide-y rounded-md border">{detail.data.workspaces?.map(w => <div key={w.workspace_id} className="flex flex-wrap justify-between gap-2 p-3"><span>{w.name || 'Sem nome'} · {w.module}</span><span className="text-muted-foreground">{w.role}</span></div>)}</div>}
+            </section>
+          </div>
+        ) : detail.data?.type === 'workspace' && detail.data.workspace ? (
+          <div className="space-y-4 text-sm">
+            <dl className="grid gap-3 sm:grid-cols-2">
+              <div><dt className="text-muted-foreground">Workspace</dt><dd className="font-medium">{detail.data.workspace.name || 'Sem nome'}</dd></div>
+              <div><dt className="text-muted-foreground">Módulo</dt><dd>{detail.data.workspace.module}</dd></div>
+              <div><dt className="text-muted-foreground">Responsável</dt><dd>{detail.data.workspace.owner_email ?? 'Conta indisponível'}</dd></div>
+              <div><dt className="text-muted-foreground">Membros</dt><dd>{detail.data.member_count ?? 0}</dd></div>
+              <div><dt className="text-muted-foreground">Criado</dt><dd>{new Date(detail.data.workspace.created_at).toLocaleString('pt-PT')}</dd></div>
+              <div><dt className="text-muted-foreground">Actualizado</dt><dd>{new Date(detail.data.workspace.updated_at).toLocaleString('pt-PT')}</dd></div>
+            </dl>
+            <section className="space-y-2"><h4 className="font-semibold">Membros e papéis</h4>
+              {(detail.data.members ?? []).length === 0 ? <p className="text-muted-foreground">Sem membros associados.</p> : <div className="divide-y rounded-md border">{detail.data.members?.map(m => <div key={m.user_id} className="flex flex-wrap justify-between gap-2 p-3"><span>{m.email ?? m.user_id}</span><span className="text-muted-foreground">{m.role}</span></div>)}</div>}
+            </section>
+          </div>
+        ) : null}
+      </DialogContent>
+    </Dialog>
   );
 }
