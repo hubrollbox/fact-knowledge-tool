@@ -137,4 +137,41 @@ describe('useOfflineQueue', () => {
     expect(result.current.pendingCount).toBe(0);
   });
 
+  it('does not discard or request confirmation when the context changes during the queue read', async () => {
+    vi.stubGlobal('navigator', { onLine: false });
+    let resolveOldRead!: (value: Operation[]) => void;
+    const oldRead = new Promise<Operation[]>((resolve) => { resolveOldRead = resolve; });
+    const store: OfflineQueueStore<Operation> = {
+      list: vi.fn((userId: string) => userId === 'user-1' ? oldRead : Promise.resolve([])),
+      remove: vi.fn(async () => undefined),
+      discard: vi.fn(async () => undefined),
+    };
+    const adapter: OfflineQueueDomainAdapter<Operation> = {
+      authorize: vi.fn(async () => undefined),
+      synchronize: vi.fn(async () => undefined),
+      markFailed: vi.fn(async () => undefined),
+    };
+    const { result, rerender } = renderHook(
+      ({ userId, workspaceId }) => useOfflineQueue({ userId, workspaceId, store, adapter }),
+      { initialProps: { userId: 'user-1', workspaceId: 'workspace-1' } },
+    );
+    await waitFor(() => expect(store.list).toHaveBeenCalledWith('user-1', 'workspace-1'));
+
+    let confirmCalled = false;
+    let discarded = false;
+    const discardPromise = act(async () => {
+      discarded = await result.current.discard(() => {
+        confirmCalled = true;
+        return true;
+      });
+    });
+    rerender({ userId: 'user-2', workspaceId: 'workspace-2' });
+    await act(async () => { resolveOldRead([operation]); });
+    await discardPromise;
+
+    expect(confirmCalled).toBe(false);
+    expect(store.discard).not.toHaveBeenCalled();
+    expect(discarded).toBe(false);
+  });
+
 });
