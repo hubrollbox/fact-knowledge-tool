@@ -56,7 +56,8 @@ CREATE POLICY obras_fotos_storage_insert
       private.obras_can_write(((storage.foldername(name))[1])::uuid)
       OR (
         cardinality(storage.foldername(name)) = 3
-        AND storage.filename(name) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|jpeg|png|webp)
+        AND storage.filename(name) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|jpeg|png|webp)$'
+        AND private.obras_campo_pode_carregar_foto(
           ((storage.foldername(name))[1])::uuid,
           ((storage.foldername(name))[2])::uuid,
           ((storage.foldername(name))[3])::uuid
