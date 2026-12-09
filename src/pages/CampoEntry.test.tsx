@@ -1,0 +1,62 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+
+const state = vi.hoisted(() => ({
+  activeModules: [] as string[],
+  moduloSlug: null as string | null,
+  workMode: 'field' as 'field' | 'office',
+  isLoading: false,
+}));
+
+vi.mock('@/hooks/useModuloActivo', () => ({
+  useModuloActivo: () => state,
+}));
+
+import CampoEntry from '@/pages/CampoEntry';
+
+function LocationProbe() {
+  const location = useLocation();
+  return <output data-testid="location">{location.pathname}</output>;
+}
+
+function renderPage() {
+  return render(
+    <MemoryRouter initialEntries={['/campo']}>
+      <Routes>
+        <Route path="/campo" element={<CampoEntry />} />
+        <Route path="/obras/campo" element={<LocationProbe />} />
+        <Route path="/dashboard" element={<LocationProbe />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+describe('Campo PWA entry', () => {
+  beforeEach(() => {
+    state.activeModules = [];
+    state.moduloSlug = null;
+    state.workMode = 'field';
+    state.isLoading = false;
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  });
+
+  it('routes a Field user with Works active to the existing assigned-actions experience', async () => {
+    state.activeModules = ['obras'];
+    state.moduloSlug = 'obras';
+    renderPage();
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/obras/campo'));
+  });
+
+  it('routes an Office user to the existing Core dashboard', async () => {
+    state.workMode = 'office';
+    renderPage();
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/dashboard'));
+  });
+
+  it('does not grant module access to a Core-only Field user', () => {
+    renderPage();
+    expect(screen.getByText('Ainda sem módulo operacional activo')).toBeInTheDocument();
+    expect(screen.getByText(/A instalação não concede permissões/i)).toBeInTheDocument();
+  });
+});
