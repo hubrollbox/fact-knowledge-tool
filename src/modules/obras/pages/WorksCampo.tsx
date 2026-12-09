@@ -73,7 +73,7 @@ export function WorksCampo() {
   });
 
   const criarVisita = useMutation({
-    mutationFn: async ({ key, payload }: { key: string; payload: Record<string, string | null> }) => {
+    mutationFn: async ({ key, signature, payload }: { key: string; signature: string; payload: Record<string, string | null> }) => {
       const { data, error } = await supabase.rpc('obras_campo_registar_visita', {
         p_acao_id: acaoId!,
         p_idempotency_key: key,
@@ -84,7 +84,7 @@ export function WorksCampo() {
     },
     onSuccess: async (id, variables) => {
       setVisitaId(id);
-      pendingKeys.current.delete('visita:' + JSON.stringify(variables.payload));
+      pendingKeys.current.delete(variables.signature);
       await queryClient.invalidateQueries({ queryKey: ['obras_campo_minhas_acoes', user?.id] });
       toast({ title: 'Visita registada', description: 'O registo ficou associado à acção.' });
     },
@@ -104,15 +104,15 @@ export function WorksCampo() {
     },
     onSuccess: async (id, variables) => {
       setOcorrenciaId(id);
-      pendingKeys.current.delete('ocorrencia:' + JSON.stringify(variables.payload));
+      pendingKeys.current.delete(variables.signature);
       await queryClient.invalidateQueries({ queryKey: ['obras_campo_minhas_acoes', user?.id] });
       toast({ title: 'Ocorrência registada', description: 'O registo ficou associado à acção.' });
     },
     onError: (error: Error) => toast({ title: 'Não foi possível registar a ocorrência', description: error.message, variant: 'destructive' }),
   });
 
-  const keyFor = (operation: string, payload: Record<string, string | null>) => {
-    const signature = operation + ':' + JSON.stringify(payload);
+  const keyFor = (operation: string, payload: Record<string, string | null>, extra?: string | null) => {
+    const signature = JSON.stringify({ operation, payload, extra: extra ?? null });
     const existing = pendingKeys.current.get(signature);
     if (existing) return { key: existing, signature };
     const key = crypto.randomUUID();
@@ -125,7 +125,7 @@ export function WorksCampo() {
     if (!acaoId) return;
     const payload = { data_visita: dataVisita, notas: notasVisita.trim() || null };
     const { key } = keyFor('visita', payload);
-    await criarVisita.mutateAsync({ key, payload });
+    await criarVisita.mutateAsync({ key, signature: keyFor('visita', payload).signature, payload });
   };
 
   const submeterOcorrencia = async (event: React.FormEvent) => {
@@ -136,8 +136,8 @@ export function WorksCampo() {
       descricao: descricaoOcorrencia.trim() || null,
       gravidade,
     };
-    const { key } = keyFor('ocorrencia', payload);
-    await criarOcorrencia.mutateAsync({ key, payload });
+    const { key, signature } = keyFor('ocorrencia', payload, visitaId);
+    await criarOcorrencia.mutateAsync({ key, signature, payload });
   };
 
   const submeterFoto = async (event: React.FormEvent) => {
