@@ -13,7 +13,7 @@ WHERE module = 'core'
   AND question = 'Como escolho ou altero o módulo activo?';
 
 UPDATE public.fkt_support_faq
-SET answer = 'A existência de um módulo no catálogo não significa que esteja disponível para a sua conta. O FKT Core é gratuito; os módulos especializados dependem do respectivo estado, do cumprimento do gate de piloto e da confirmação de acesso. Na V1, a activação de acesso a pilotos é tratada pela equipa FKT, não por checkout ou pagamento automático. Se considera que já deveria ter acesso, consulte a confirmação que recebeu ou abra um pedido em «Ajuda e Suporte».'
+SET answer = 'A existência de um módulo no catálogo não significa que esteja disponível para a sua conta. O FKT Core é gratuito; os módulos especializados dependem do respectivo estado, do cumprimento do gate de piloto e da confirmação de acesso. Na V1, a activação de acesso a pilotos é feita manualmente pelo Administrador Global, não por checkout ou pagamento automático. Se considera que já deveria ter acesso, consulte a confirmação que recebeu ou abra um pedido em «Ajuda e Suporte».'
 WHERE module = 'core'
   AND question = 'Porque não consigo activar outro módulo?';
 
