@@ -361,6 +361,7 @@ function CleaningWorkspace() {
             {(effective.dilution_or_method ?? record.dilution_or_method) && <p className="text-xs text-muted-foreground">Método: {effective.dilution_or_method ?? record.dilution_or_method}</p>}
             {(effective.comment ?? record.comment) && <p className="text-xs text-muted-foreground">{effective.comment ?? record.comment}</p>}
             {correction && <p className="text-xs text-amber-700">Correcção registada em {new Date(correction.occurred_at).toLocaleString('pt-PT')}: {correction.reason}</p>}
+            {(status === 'incomplete' || status === 'failed') && <Link className="mt-2 inline-flex text-sm font-medium text-destructive underline underline-offset-4" to={`/inspect/nao-conformidades?establishmentId=${encodeURIComponent(establishmentId)}&sourceKind=cleaning_record&sourceRecordId=${encodeURIComponent(record.id)}`}>Registar não conformidade</Link>}
           </div>{canManage && <Button size="sm" variant="outline" onClick={() => { setCorrectionRecord(record); setCorrectionStatus(status); setCorrectionProducts(effective.products_used ?? record.products_used ?? ''); setCorrectionMethod(effective.dilution_or_method ?? record.dilution_or_method ?? ''); setCorrectionComment(effective.comment ?? record.comment ?? ''); setCorrectionReason(''); }}>Corrigir com histórico</Button>}</div>;
         })}
         <InspectRecordEvidenceList recordKind="cleaning" records={records.map(record => ({ id: record.id, performed_at: record.performed_at }))} />
