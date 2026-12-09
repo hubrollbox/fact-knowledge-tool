@@ -1,0 +1,108 @@
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useOfflineQueue, type OfflineQueueStore, type OfflineQueueDomainAdapter } from './useOfflineQueue';
+import type { OfflineScopedOperation } from './offlineSyncRuntime';
+
+type Operation = OfflineScopedOperation & { createdAt: string; payload: string };
+
+const operation: Operation = {
+  id: 'op-1',
+  userId: 'user-1',
+  workspaceId: 'workspace-1',
+  attempts: 0,
+  createdAt: '2026-12-09T10:00:00Z',
+  payload: 'pending',
+};
+
+function setup(options?: { failSync?: boolean }) {
+  let pending = [operation];
+  const store: OfflineQueueStore<Operation> = {
+    list: vi.fn(async () => pending),
+    remove: vi.fn(async (item) => { pending = pending.filter((entry) => entry.id !== item.id); }),
+    discard: vi.fn(async (_userId, _workspaceId, ids) => {
+      pending = pending.filter((entry) => !ids.includes(entry.id));
+    }),
+  };
+  const adapter: OfflineQueueDomainAdapter<Operation> = {
+    authorize: vi.fn(async () => undefined),
+    synchronize: vi.fn(async () => {
+      if (options?.failSync) throw new Error('Falha remota de teste.');
+    }),
+    markFailed: vi.fn(async () => undefined),
+    afterSync: vi.fn(async () => undefined),
+  };
+  const hook = renderHook(() => useOfflineQueue({
+    userId: 'user-1',
+    workspaceId: 'workspace-1',
+    store,
+    adapter,
+  }));
+  return { ...hook, store, adapter, getPending: () => pending };
+}
+
+describe('useOfflineQueue', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('loads the scoped queue and synchronizes through the domain adapter', async () => {
+    vi.stubGlobal('navigator', { onLine: false });
+    const { result, store, adapter, getPending } = setup();
+
+    await waitFor(() => expect(result.current.queueLoaded).toBe(true));
+    expect(result.current.pendingCount).toBe(1);
+
+    vi.stubGlobal('navigator', { onLine: true });
+    await act(async () => { await result.current.sync(); });
+
+    expect(adapter.authorize).toHaveBeenCalledWith({ userId: 'user-1', workspaceId: 'workspace-1' });
+    expect(adapter.synchronize).toHaveBeenCalledWith(operation);
+    expect(store.remove).toHaveBeenCalledWith(operation);
+    expect(adapter.afterSync).toHaveBeenCalledWith([operation]);
+    expect(getPending()).toEqual([]);
+    expect(result.current.pendingCount).toBe(0);
+    expect(result.current.syncError).toBeNull();
+  });
+
+  it('preserves a failed operation and delegates diagnostics to its domain adapter', async () => {
+    vi.stubGlobal('navigator', { onLine: false });
+    const { result, adapter, getPending } = setup({ failSync: true });
+
+    await waitFor(() => expect(result.current.queueLoaded).toBe(true));
+    vi.stubGlobal('navigator', { onLine: true });
+    await act(async () => { await result.current.sync(); });
+
+    expect(adapter.markFailed).toHaveBeenCalledWith(operation, expect.any(Error));
+    expect(getPending()).toEqual([operation]);
+    expect(result.current.pendingCount).toBe(1);
+    expect(result.current.syncError).toBe('Falha remota de teste.');
+    expect(adapter.afterSync).not.toHaveBeenCalled();
+  });
+
+  it('discards only after explicit confirmation', async () => {
+    vi.stubGlobal('navigator', { onLine: false });
+    const { result, store, getPending } = setup();
+
+    await waitFor(() => expect(result.current.queueLoaded).toBe(true));
+    let discarded = false;
+    await act(async () => {
+      discarded = await result.current.discard(() => true);
+    });
+
+    expect(discarded).toBe(true);
+    expect(store.discard).toHaveBeenCalledWith('user-1', 'workspace-1', ['op-1']);
+    expect(getPending()).toEqual([]);
+    expect(result.current.pendingCount).toBe(0);
+  });
+
+  it('does not discard when confirmation is declined', async () => {
+    vi.stubGlobal('navigator', { onLine: false });
+    const { result, store, getPending } = setup();
+
+    await waitFor(() => expect(result.current.queueLoaded).toBe(true));
+    await act(async () => {
+      await result.current.discard(() => false);
+    });
+
+    expect(store.discard).not.toHaveBeenCalled();
+    expect(getPending()).toEqual([operation]);
+  });
+});

@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useMemo } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { revalidarAcessoWorksWorkspace } from './offlineAuthorization';
-import { runOfflineSync } from '@/core/offline/offlineSyncRuntime';
+import { useOfflineQueue } from '@/core/offline/useOfflineQueue';
 import {
   actualizarOperacaoOffline,
   compararCamposOffline,
@@ -117,166 +117,76 @@ async function sincronizarFoto(operation: WorksOfflineOperation) {
 export function useWorksOfflineQueue(workspaceId: string | null) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const [operations, setOperations] = useState<WorksOfflineOperation[]>([]);
-  const [storageError, setStorageError] = useState<string | null>(null);
-  const [syncError, setSyncError] = useState<string | null>(null);
-  const [queueLoaded, setQueueLoaded] = useState(false);
-  const [syncing, setSyncing] = useState(false);
-  const [queueBusy, setQueueBusy] = useState(false);
-  const running = useRef(false);
-  const activeWorkspaceId = useRef(workspaceId);
-  activeWorkspaceId.current = workspaceId;
-  const activeUserId = useRef(user?.id ?? null);
-  activeUserId.current = user?.id ?? null;
 
-  const refresh = useCallback(async () => {
-    if (!user?.id || !workspaceId) { setOperations([]); setQueueLoaded(false); setStorageError(null); return; }
-    setQueueLoaded(false);
-    try {
-      setOperations(await listarOperacoesOffline(user.id, workspaceId));
-      setStorageError(null);
-    } catch (error) {
-      setOperations([]);
-      setStorageError(error instanceof Error ? error.message : 'Não foi possível consultar a fila offline.');
-    } finally {
-      setQueueLoaded(true);
-    }
-  }, [user?.id, workspaceId]);
+  const store = useMemo(() => ({
+    list: listarOperacoesOffline,
+    remove: (operation: WorksOfflineOperation) => removerOperacaoOffline(operation.id),
+    discard: limparOperacoesOfflineDoWorkspace,
+  }), []);
 
-  const sync = useCallback(async () => {
-    if (!user?.id || !workspaceId || !navigator.onLine || running.current) return;
-    running.current = true;
-    setSyncing(true);
-    setQueueBusy(true);
-    let synchronized = false;
-    let failureMessage: string | null = null;
-    try {
-      const pending = await listarOperacoesOffline(user.id, workspaceId);
-      const result = await runOfflineSync({
-        userId: user.id,
-        workspaceId,
-        operations: pending,
-        isContextCurrent: () =>
-          activeWorkspaceId.current === workspaceId &&
-          activeUserId.current === user.id,
-        adapter: {
-          authorize: async ({ userId, workspaceId: scopedWorkspaceId }) => {
-            await revalidarAcessoWorksWorkspace(
-              supabase, userId, scopedWorkspaceId, () => navigator.onLine,
-            );
-            setSyncError(null);
-          },
-          synchronize: async (operation) => {
-            if (operation.entity === 'visita' || operation.entity === 'ocorrencia') {
-              if (operation.operationType === 'update') {
-                await sincronizarAtualizacao(operation);
-              } else {
-                const table = operation.entity === 'visita' ? 'obras_visitas' : 'obras_ocorrencias';
-                await inserirSeAindaNaoExiste(
-                  table,
-                  String(operation.payload.id ?? operation.id),
-                  operation.workspaceId,
-                  operation.payload,
-                );
-              }
-            } else {
-              await sincronizarFoto(operation);
-            }
-          },
-          markSynchronized: async (operation) => {
-            await removerOperacaoOffline(operation.id);
-            synchronized = true;
-          },
-          markFailed: async (operation, error) => {
-            let conflictRemote: Record<string, unknown> | null = null;
-            const isRecordConflict = error instanceof Error && (
-              error.message.includes('Conflito de edição') ||
-              error.message.includes('Conflito de sincronização')
-            );
-            if (isRecordConflict && (operation.entity === 'visita' || operation.entity === 'ocorrencia')) {
-              const table = operation.entity === 'visita' ? 'obras_visitas' : 'obras_ocorrencias';
-              // Dynamic table selection is constrained to the two Works record tables above.
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              const { data } = await (supabase as any)
-                .from(table)
-                .select('*')
-                .eq('workspace_id', operation.workspaceId)
-                .eq('id', operation.id)
-                .maybeSingle();
-              conflictRemote = data ?? null;
-            }
-            failureMessage = error instanceof Error ? error.message : 'Falha de sincronização.';
-            await actualizarOperacaoOffline(operation.id, {
-              attempts: operation.attempts + 1,
-              lastError: failureMessage,
-              conflictRemote,
-            });
-          },
-        },
-      });
-      if (result.failedOperationId) {
-        setSyncError(failureMessage ?? 'Uma operação ficou pendente e requer nova tentativa ou intervenção.');
-      }
-    } catch (error) {
-      setSyncError(error instanceof Error ? error.message : 'Não foi possível validar o acesso antes da sincronização.');
-    } finally {
-      running.current = false;
-      setSyncing(false);
-      setQueueBusy(false);
-      if (synchronized) {
-        await Promise.all([
-          queryClient.invalidateQueries({ queryKey: ['obras_visitas'] }),
-          queryClient.invalidateQueries({ queryKey: ['obras_ocorrencias'] }),
-          queryClient.invalidateQueries({ queryKey: ['obras_visita'] }),
-          queryClient.invalidateQueries({ queryKey: ['obras_ocorrencia'] }),
-          queryClient.invalidateQueries({ queryKey: ['obras_fotos'] }),
-          queryClient.invalidateQueries({ queryKey: ['obras_ocorrencias_abertas'] }),
-        ]);
-      }
-      await refresh();
-    }
-  }, [user?.id, workspaceId, refresh, queryClient]);
-
-  const discard = useCallback(async (confirm: (pending: WorksOfflineOperation[]) => boolean): Promise<boolean> => {
-    if (!user?.id || !workspaceId || running.current) return false;
-
-    // Share the same mutex as sync(): never delete an operation while its
-    // remote request may still be in flight.
-    running.current = true;
-    setQueueBusy(true);
-    try {
-      const pending = await listarOperacoesOffline(user.id, workspaceId);
-      if (pending.length === 0 || !confirm(pending)) return false;
-
-      await limparOperacoesOfflineDoWorkspace(
-        user.id,
-        workspaceId,
-        pending.map((operation) => operation.id),
+  const adapter = useMemo(() => ({
+    authorize: async ({ userId, workspaceId: scopedWorkspaceId }: { userId: string; workspaceId: string }) => {
+      await revalidarAcessoWorksWorkspace(
+        supabase, userId, scopedWorkspaceId, () => navigator.onLine,
       );
-      return true;
-    } finally {
-      running.current = false;
-      setQueueBusy(false);
-      await refresh();
-    }
-  }, [user?.id, workspaceId, refresh]);
+    },
+    synchronize: async (operation: WorksOfflineOperation) => {
+      if (operation.entity === 'visita' || operation.entity === 'ocorrencia') {
+        if (operation.operationType === 'update') {
+          await sincronizarAtualizacao(operation);
+        } else {
+          const table = operation.entity === 'visita' ? 'obras_visitas' : 'obras_ocorrencias';
+          await inserirSeAindaNaoExiste(
+            table,
+            String(operation.payload.id ?? operation.id),
+            operation.workspaceId,
+            operation.payload,
+          );
+        }
+      } else {
+        await sincronizarFoto(operation);
+      }
+    },
+    markFailed: async (operation: WorksOfflineOperation, error: unknown) => {
+      let conflictRemote: Record<string, unknown> | null = null;
+      const isRecordConflict = error instanceof Error && (
+        error.message.includes('Conflito de edição') ||
+        error.message.includes('Conflito de sincronização')
+      );
+      if (isRecordConflict && (operation.entity === 'visita' || operation.entity === 'ocorrencia')) {
+        const table = operation.entity === 'visita' ? 'obras_visitas' : 'obras_ocorrencias';
+        // Dynamic table selection is constrained to the two Works record tables above.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const { data } = await (supabase as any)
+          .from(table)
+          .select('*')
+          .eq('workspace_id', operation.workspaceId)
+          .eq('id', operation.id)
+          .maybeSingle();
+        conflictRemote = data ?? null;
+      }
+      await actualizarOperacaoOffline(operation.id, {
+        attempts: operation.attempts + 1,
+        lastError: error instanceof Error ? error.message : 'Falha de sincronização.',
+        conflictRemote,
+      });
+    },
+    afterSync: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['obras_visitas'] }),
+        queryClient.invalidateQueries({ queryKey: ['obras_ocorrencias'] }),
+        queryClient.invalidateQueries({ queryKey: ['obras_visita'] }),
+        queryClient.invalidateQueries({ queryKey: ['obras_ocorrencia'] }),
+        queryClient.invalidateQueries({ queryKey: ['obras_fotos'] }),
+        queryClient.invalidateQueries({ queryKey: ['obras_ocorrencias_abertas'] }),
+      ]);
+    },
+  }), [queryClient]);
 
-  useEffect(() => { void refresh(); if (navigator.onLine) void sync(); }, [refresh, sync]);
-  useEffect(() => {
-    const onOnline = () => { void sync(); };
-    const onVisible = () => { if (document.visibilityState === 'visible' && navigator.onLine) void sync(); };
-    const onQueueChanged = () => { void refresh(); };
-    window.addEventListener('online', onOnline);
-    window.addEventListener('focus', onOnline);
-    document.addEventListener('visibilitychange', onVisible);
-    window.addEventListener('fkt:offline-queue-changed', onQueueChanged);
-    return () => {
-      window.removeEventListener('online', onOnline);
-      window.removeEventListener('focus', onOnline);
-      document.removeEventListener('visibilitychange', onVisible);
-      window.removeEventListener('fkt:offline-queue-changed', onQueueChanged);
-    };
-  }, [sync, refresh]);
-
-  return { operations, pendingCount: operations.length, syncing, queueBusy, queueLoaded, storageError, syncError, refresh, sync, discard };
+  return useOfflineQueue<WorksOfflineOperation>({
+    userId: user?.id ?? null,
+    workspaceId,
+    store,
+    adapter,
+  });
 }
