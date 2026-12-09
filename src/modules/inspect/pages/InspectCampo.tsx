@@ -1,0 +1,96 @@
+import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { inspectDb } from '@/modules/inspect/types';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ClipboardCheck, Loader2 } from 'lucide-react';
+
+const db = inspectDb as any;
+type Task = {
+  id: string;
+  establishment_id: string;
+  scheduled_for: string;
+  due_until: string | null;
+  status: string;
+  instruction_snapshot: Record<string, unknown> | null;
+};
+
+export default function InspectCampo() {
+  const { user } = useAuth();
+  const { moduloSlug } = useModuloActivo();
+  const tasksQuery = useQuery({
+    queryKey: ['inspect-campo-monitoring-tasks', user?.id],
+    enabled: !!user?.id && moduloSlug === 'inspect',
+    queryFn: async () => {
+      // RLS on inspect_monitoring_tasks limits this result to tasks the
+      // authenticated user is authorised to read (including active assignment).
+      const { data, error } = await db.from('inspect_monitoring_tasks')
+        .select('id,establishment_id,scheduled_for,due_until,status,instruction_snapshot')
+        .in('status', ['pending', 'missed'])
+        .gte('scheduled_for', new Date(Date.now() - 14 * 86400000).toISOString())
+        .lte('scheduled_for', new Date(Date.now() + 14 * 86400000).toISOString())
+        .order('scheduled_for', { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as Task[];
+    },
+    refetchInterval: 60000,
+  });
+  const tasks = tasksQuery.data ?? [];
+  const establishmentIds = [...new Set(tasks.map(task => task.establishment_id))];
+  const establishmentsQuery = useQuery({
+    queryKey: ['inspect-campo-establishments', establishmentIds.join(',')],
+    enabled: establishmentIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await db.from('inspect_establishments')
+        .select('id,display_name').in('id', establishmentIds);
+      if (error) throw error;
+      return data as { id: string; display_name: string }[];
+    },
+  });
+  const names = new Map((establishmentsQuery.data ?? []).map(item => [item.id, item.display_name]));
+
+  if (tasksQuery.isLoading || establishmentsQuery.isLoading) {
+    return <main className="flex min-h-screen items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></main>;
+  }
+  if (moduloSlug !== 'inspect') {
+    return <main className="mx-auto max-w-xl p-6"><Card><CardHeader><CardTitle>Inspect Campo indisponível</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">O módulo Inspect não está activo nesta sessão.</p></CardContent></Card></main>;
+  }
+  if (tasksQuery.isError || establishmentsQuery.isError) {
+    return <main className="mx-auto max-w-xl p-6"><Card><CardHeader><CardTitle>Não foi possível carregar as tarefas</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">A consulta foi recusada ou ocorreu um erro. Confirme a ligação e as atribuições activas no estabelecimento.</p><Button variant="outline" className="mt-3" onClick={() => void tasksQuery.refetch()}>Tentar novamente</Button></CardContent></Card></main>;
+  }
+
+  return (
+    <main className="mx-auto min-h-screen w-full max-w-3xl space-y-5 px-4 py-6">
+      <header className="space-y-1">
+        <p className="text-xs font-semibold tracking-widest text-muted-foreground">FKT · INSPECT</p>
+        <h1 className="text-2xl font-bold">Campo · Tarefas atribuídas</h1>
+        <p className="text-sm text-muted-foreground">Monitorizações pendentes e atrasadas. A lista depende das permissões e atribuições validadas pelo servidor.</p>
+      </header>
+      {tasks.length === 0 ? (
+        <Card><CardContent className="py-8 text-center"><ClipboardCheck className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><p className="font-medium">Sem tarefas atribuídas neste período</p><p className="mt-1 text-sm text-muted-foreground">As novas tarefas aparecem aqui quando forem atribuídas e geradas no estabelecimento.</p></CardContent></Card>
+      ) : tasks.map(task => {
+        const snapshot = task.instruction_snapshot ?? {};
+        const title = typeof snapshot.title === 'string' ? snapshot.title : 'Monitorização HACCP';
+        const code = typeof snapshot.control_code === 'string' ? snapshot.control_code : null;
+        const establishment = names.get(task.establishment_id) ?? 'Estabelecimento';
+        const overdue = task.status === 'missed' || (!!task.due_until && new Date(task.due_until).getTime() < Date.now());
+        return (
+          <Card key={task.id}>
+            <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2"><Badge variant={overdue ? 'destructive' : 'secondary'}>{overdue ? 'Atrasada' : 'Pendente'}</Badge>{code ? <span className="text-xs text-muted-foreground">{code}</span> : null}</div>
+                <p className="font-semibold">{title}</p>
+                <p className="text-sm text-muted-foreground">{establishment}</p>
+                <p className="text-xs text-muted-foreground">Prevista: {new Date(task.scheduled_for).toLocaleString('pt-PT')}</p>
+              </div>
+              <Button asChild className="shrink-0"><Link to={`/inspect/estabelecimento/${task.establishment_id}/controlos?campo=1`}>Abrir tarefa</Link></Button>
+            </CardContent>
+          </Card>
+        );
+      })}
+    </main>
+  );
+}
