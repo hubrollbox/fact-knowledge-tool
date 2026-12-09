@@ -1,3 +1,4 @@
+import { openIndexedDatabase } from '@/core/offline/indexedDb';
 /**
  * Counts user-scoped pending Works operations before an explicit logout.
  * Pending operations are work, not cache: they must never be removed by a
@@ -12,16 +13,7 @@ export function pertenceAoUtilizadorOffline(value: unknown, userId: string): boo
 }
 
 async function openOfflineDatabase(): Promise<IDBDatabase> {
-  if (typeof indexedDB === 'undefined') {
-    throw new Error('Este navegador não permite confirmar os dados offline.');
-  }
-
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME);
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error('Não foi possível abrir o armazenamento offline.'));
-    request.onblocked = () => reject(new Error('O armazenamento offline está ocupado noutra janela.'));
-  });
+  return openIndexedDatabase(DB_NAME);
 }
 
 export async function contarOperacoesPendentesDoUtilizador(userId: string): Promise<number> {
