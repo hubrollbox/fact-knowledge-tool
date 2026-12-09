@@ -220,7 +220,7 @@ function NonconformityWorkspace() {
     const actionRows = selectedActions.map((action: Row) => {
       const verifications = selectedVerifications.filter((item: Row) => item.action_id === action.id);
       const verificationText = verifications.length
-        ? verifications.map((item: Row) => `${outcomeLabels[item.outcome] ?? item.outcome} · ${date(item.verified_at)} · ${item.verified_by} · ${item.justification}`).join('<br>')
+        ? verifications.map((item: Row) => `${escapeHtml(outcomeLabels[item.outcome] ?? item.outcome)} · ${escapeHtml(date(item.verified_at))} · ${escapeHtml(item.verified_by)} · ${escapeHtml(item.justification)}`).join('<br>')
         : 'Sem verificação registada';
       return `<tr><td>${escapeHtml(action.title)}<br>${escapeHtml(action.description)}</td><td>${escapeHtml(actionStatusLabels[action.status] ?? action.status)}<br>Responsável: ${escapeHtml(action.responsible_user_id)}<br>Prazo: ${escapeHtml(date(action.due_at))}</td><td>${escapeHtml(action.completion_note)}<br>Concluída em: ${escapeHtml(date(action.completed_at))}</td><td>${verificationText}</td></tr>`;
     }).join('');
