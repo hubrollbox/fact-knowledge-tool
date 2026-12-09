@@ -1,5 +1,5 @@
 -- Behavioural CRUD matrix for workspace owners and editors.
--- Each role exercises SELECT/INSERT/UPDATE/DELETE on all five Vet tables.
+-- Each role exercises SELECT/INSERT/UPDATE on all five Vet tables. Puppy deletion is blocked once audit history exists.
 -- Fixtures are isolated to this transaction and rolled back.
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
@@ -80,17 +80,18 @@ BEGIN
   DELETE FROM public.canil_reservas WHERE id='11000000-0000-4000-8000-000000000005';
   GET DIAGNOSTICS _count = ROW_COUNT;
   IF _count <> 1 THEN RAISE EXCEPTION 'workspace owner: cannot DELETE reservation'; END IF;
-  DELETE FROM public.canil_cachorros WHERE id='11000000-0000-4000-8000-000000000003';
-  GET DIAGNOSTICS _count = ROW_COUNT;
-  IF _count <> 1 THEN RAISE EXCEPTION 'workspace owner: cannot DELETE puppy'; END IF;
-  DELETE FROM public.canil_ninhadas WHERE id='11000000-0000-4000-8000-000000000002';
-  GET DIAGNOSTICS _count = ROW_COUNT;
-  IF _count <> 1 THEN RAISE EXCEPTION 'workspace owner: cannot DELETE litter'; END IF;
+  BEGIN
+    DELETE FROM public.canil_cachorros WHERE id='11000000-0000-4000-8000-000000000003';
+    RAISE EXCEPTION 'workspace owner: historical puppy was unexpectedly deleted';
+  EXCEPTION WHEN foreign_key_violation THEN
+    NULL;
+  END;
+  -- The litter is retained because its puppy history must remain reachable.
   DELETE FROM public.canil_animais WHERE id='11000000-0000-4000-8000-000000000001';
   GET DIAGNOSTICS _count = ROW_COUNT;
   IF _count <> 1 THEN RAISE EXCEPTION 'workspace owner: cannot DELETE animal'; END IF;
 END;
-$$ $test$, 'workspace owner can SELECT, INSERT, UPDATE and DELETE in all five FKT Vet tables');
+$$ $test$, 'workspace owner can SELECT, INSERT and UPDATE in all five FKT Vet tables and cannot delete audited puppies');
 RESET ROLE;
 
 
@@ -150,17 +151,18 @@ BEGIN
   DELETE FROM public.canil_reservas WHERE id='12000000-0000-4000-8000-000000000005';
   GET DIAGNOSTICS _count = ROW_COUNT;
   IF _count <> 1 THEN RAISE EXCEPTION 'workspace editor B: cannot DELETE reservation'; END IF;
-  DELETE FROM public.canil_cachorros WHERE id='12000000-0000-4000-8000-000000000003';
-  GET DIAGNOSTICS _count = ROW_COUNT;
-  IF _count <> 1 THEN RAISE EXCEPTION 'workspace editor B: cannot DELETE puppy'; END IF;
-  DELETE FROM public.canil_ninhadas WHERE id='12000000-0000-4000-8000-000000000002';
-  GET DIAGNOSTICS _count = ROW_COUNT;
-  IF _count <> 1 THEN RAISE EXCEPTION 'workspace editor B: cannot DELETE litter'; END IF;
+  BEGIN
+    DELETE FROM public.canil_cachorros WHERE id='12000000-0000-4000-8000-000000000003';
+    RAISE EXCEPTION 'workspace editor B: historical puppy was unexpectedly deleted';
+  EXCEPTION WHEN foreign_key_violation THEN
+    NULL;
+  END;
+  -- The litter is retained because its puppy history must remain reachable.
   DELETE FROM public.canil_animais WHERE id='12000000-0000-4000-8000-000000000001';
   GET DIAGNOSTICS _count = ROW_COUNT;
   IF _count <> 1 THEN RAISE EXCEPTION 'workspace editor B: cannot DELETE animal'; END IF;
 END;
-$$ $test$, 'workspace editor B can SELECT, INSERT, UPDATE and DELETE in all five FKT Vet tables');
+$$ $test$, 'workspace editor B can SELECT, INSERT and UPDATE in all five FKT Vet tables and cannot delete audited puppies');
 RESET ROLE;
 
 
@@ -220,17 +222,18 @@ BEGIN
   DELETE FROM public.canil_reservas WHERE id='13000000-0000-4000-8000-000000000005';
   GET DIAGNOSTICS _count = ROW_COUNT;
   IF _count <> 1 THEN RAISE EXCEPTION 'workspace editor: cannot DELETE reservation'; END IF;
-  DELETE FROM public.canil_cachorros WHERE id='13000000-0000-4000-8000-000000000003';
-  GET DIAGNOSTICS _count = ROW_COUNT;
-  IF _count <> 1 THEN RAISE EXCEPTION 'workspace editor: cannot DELETE puppy'; END IF;
-  DELETE FROM public.canil_ninhadas WHERE id='13000000-0000-4000-8000-000000000002';
-  GET DIAGNOSTICS _count = ROW_COUNT;
-  IF _count <> 1 THEN RAISE EXCEPTION 'workspace editor: cannot DELETE litter'; END IF;
+  BEGIN
+    DELETE FROM public.canil_cachorros WHERE id='13000000-0000-4000-8000-000000000003';
+    RAISE EXCEPTION 'workspace editor: historical puppy was unexpectedly deleted';
+  EXCEPTION WHEN foreign_key_violation THEN
+    NULL;
+  END;
+  -- The litter is retained because its puppy history must remain reachable.
   DELETE FROM public.canil_animais WHERE id='13000000-0000-4000-8000-000000000001';
   GET DIAGNOSTICS _count = ROW_COUNT;
   IF _count <> 1 THEN RAISE EXCEPTION 'workspace editor: cannot DELETE animal'; END IF;
 END;
-$$ $test$, 'workspace editor can SELECT, INSERT, UPDATE and DELETE in all five FKT Vet tables');
+$$ $test$, 'workspace editor can SELECT, INSERT and UPDATE in all five FKT Vet tables and cannot delete audited puppies');
 RESET ROLE;
 
 SELECT * FROM finish();
