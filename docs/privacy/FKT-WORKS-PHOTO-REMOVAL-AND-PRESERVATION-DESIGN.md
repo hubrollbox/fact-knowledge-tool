@@ -1,6 +1,6 @@
 # FKT Works — remoção excepcional e preservação de fotografias
 
-**Estado:** remoção lógica base aplicada em produção em 2026-12-04; a restrição a Owner-only está preparada na PR #578 e ainda não foi aplicada à BD oficial; validação funcional em browser/Storage pendente.  
+**Estado:** remoção lógica e autorização Owner-only aplicadas em produção; a função activa foi consultada directamente na BD oficial em 2026-12-09; validação funcional em browser/Storage pendente.  
 **Aprovação do produto:** 2026-12-04.  
 **Migrações de produção:** `20261204090657`, `20261204090712`, `20261204090746`, `20261204090833`.  
 **Reconciliação Git:** PR #481 integrada em `main` (commit `53c10cc363de923158e0cb5995136c6c4b80b778`).  
@@ -20,14 +20,14 @@
 
 - `obras_fotos` tem `removed_at`, `removed_by` e `removal_reason`, com constraint para exigir os três campos em conjunto.
 - A RPC pública `works_remove_photo(uuid,text)` chama uma função privilegiada privada.
-- Na versão actualmente em produção, a função valida sessão, motivo, estado e papel Owner/Admin. A PR #578 prepara a alteração para permitir apenas Owner; ainda não foi aplicada à BD oficial.
+- A função actualmente em produção valida sessão, motivo, estado e acesso Owner através de `private.workspace_has_owner_access(v_workspace_id)`. A definição activa foi consultada directamente na BD oficial em 2026-12-09. A migração `20261208161000_global_admin_owner_equivalent_workspace_access.sql` consolidou esta regra no helper de acesso Owner.
 - `authenticated` não tem UPDATE nem DELETE directo em `obras_fotos`; o INSERT está limitado às colunas de submissão.
 - A policy SELECT de `obras_fotos` exclui linhas removidas.
 - A policy SELECT do bucket `obras-fotos` exige uma linha de metadados activa e autorização no workspace.
 - Não existe policy de DELETE autenticado para o bucket.
 - As FKs das fotografias para visita, ocorrência e workspace, e da ocorrência para visita, usam RESTRICT para preservar as relações.
 - O trigger `obras_fotos_historico` continua ligado à tabela.
-- Na branch da PR #578, a galeria apresenta a acção apenas ao Owner e exige motivo.
+- A galeria apresenta a acção apenas ao Owner e exige motivo. A verificação visual e o fluxo completo continuam pendentes em browser real.
 
 As duas fotografias que já existiam na base de dados foram preservadas; na verificação efectuada, ambas permaneciam activas.
 
@@ -43,7 +43,7 @@ Cópias exportadas ou capturas de ecrã fora da aplicação não são revogávei
 
 - A consulta de fotografias submetidas exige ligação à Internet.
 - A cache local antiga é limpa pelo hook quando a funcionalidade é inicializada e nos eventos de conectividade.
-- Capturas ainda não submetidas continuam na fila offline até poderem ser enviadas.
+- Capturas ainda não submetidas através da galeria de visitas/ocorrências podem permanecer pendentes na fila offline até poderem ser enviadas. O ecrã Campo usa um percurso distinto e exige ligação à Internet para submeter fotografias.
 - A PR #476 limpa dados offline Works no logout, filtrando por utilizador e preservando dados de outras contas; falta ainda teste manual em browser com duas contas.
 - Um dispositivo desligado não recebe uma alteração feita noutro dispositivo. Nesta implementação, fotografias submetidas não devem permanecer disponíveis como cache offline.
 
