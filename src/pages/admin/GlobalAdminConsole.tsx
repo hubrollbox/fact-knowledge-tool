@@ -187,7 +187,10 @@ export default function GlobalAdminConsole() {
     },
     onSuccess: async () => {
       toast.success('Estado da taxa actualizado.');
-      await qc.invalidateQueries({ queryKey: ['global-admin-vat-rates'] });
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['global-admin-vat-rates'] }),
+        qc.invalidateQueries({ queryKey: ['global-admin-vat-audit'] }),
+      ]);
     },
     onError: (error: Error) => toast.error(error.message || 'Não foi possível alterar o estado da taxa.'),
   });
