@@ -125,10 +125,10 @@ describe('ProtectedRoute module guard for FKT Inspect', () => {
   });
 
 
-  it('redirects an Inspect user in Field mode to the shared Campo entry', () => {
+  it('redirects an Inspect user in Field mode to the Inspect Campo adapter', () => {
     routeState.workMode = 'field';
     renderInspectRoute('/inspect');
-    expect(screen.getByText('Campo entry')).toBeInTheDocument();
+    expect(screen.getByTestId('location')).toHaveTextContent('/inspect/campo');
     expect(screen.queryByText('Inspect content')).not.toBeInTheDocument();
   });
 
