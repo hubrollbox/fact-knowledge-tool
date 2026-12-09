@@ -17,7 +17,7 @@ export function NinhadaDetail() {
   const { id } = useParams<{ id: string }>();
   const { canWrite } = useWorkspaceRole();
   const { data: ninhada, isLoading } = useNinhada(id);
-  const { data: cachorros } = useCachorrosDaNinhada(id);
+  const { data: cachorros, isLoading: loadingCachorros } = useCachorrosDaNinhada(id);
   const { data: animais } = useAnimais();
   const create = useCreateCachorro();
   const updatePup = useUpdateCachorro();
@@ -103,7 +103,7 @@ export function NinhadaDetail() {
 
   const actualCount = cachorros?.length ?? 0;
   const aliveCount = (cachorros ?? []).filter((p) => p.estado !== 'obito').length;
-  const mismatch = ninhada.numero_cachorros !== null && ninhada.numero_cachorros !== actualCount || ninhada.numero_sobreviventes !== null && ninhada.numero_sobreviventes !== aliveCount;
+  const mismatch = !loadingCachorros && ((ninhada.numero_cachorros !== null && ninhada.numero_cachorros !== actualCount) || (ninhada.numero_sobreviventes !== null && ninhada.numero_sobreviventes !== aliveCount));
 
   return (
     <div className="space-y-6">
@@ -131,6 +131,8 @@ export function NinhadaDetail() {
             <div className="grid gap-2 text-sm sm:grid-cols-2"><div>Sexo: {p.sexo ?? '—'}</div><div>Cor: {p.cor ?? '—'}</div><div>Comprador: {p.comprador_nome ?? '—'}</div><div>Contacto: {p.comprador_contacto ?? '—'}</div><div>Preço: {p.preco_venda == null ? '—' : `${p.preco_venda} €`}</div><div>Saída: {p.data_saida ?? '—'}</div></div>
             {canWrite && <div className="grid gap-2 sm:grid-cols-2">
               <div><Label className="text-xs">Estado</Label><Select value={p.estado} onValueChange={(v) => void savePuppy(p, { estado: v })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="disponivel">Disponível</SelectItem><SelectItem value="reservado">Reservado</SelectItem><SelectItem value="vendido">Vendido</SelectItem><SelectItem value="obito">Óbito</SelectItem></SelectContent></Select></div>
+              <div><Label className="text-xs">Sexo</Label><Select value={p.sexo ?? 'nao_definido'} onValueChange={(v) => void savePuppy(p, { sexo: v === 'nao_definido' ? null : v })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="nao_definido">Não indicado</SelectItem><SelectItem value="macho">Macho</SelectItem><SelectItem value="femea">Fêmea</SelectItem></SelectContent></Select></div>
+              <div><Label className="text-xs">Cor</Label><Input key={`${p.id}-color-${p.cor ?? ''}`} defaultValue={p.cor ?? ''} maxLength={100} onBlur={(e) => { const v = e.target.value.trim() || null; if (v !== p.cor) void savePuppy(p, { cor: v }); }} /></div>
               <div><Label className="text-xs">Comprador</Label><Input key={`${p.id}-buyer-${p.comprador_nome ?? ''}`} defaultValue={p.comprador_nome ?? ''} maxLength={160} onBlur={(e) => { if (e.target.value !== (p.comprador_nome ?? '')) void savePuppy(p, { comprador_nome: e.target.value.trim() || null }); }} /></div>
               <div><Label className="text-xs">Contacto</Label><Input key={`${p.id}-contact-${p.comprador_contacto ?? ''}`} defaultValue={p.comprador_contacto ?? ''} maxLength={80} onBlur={(e) => { if (e.target.value !== (p.comprador_contacto ?? '')) void savePuppy(p, { comprador_contacto: e.target.value.trim() || null }); }} /></div>
               <div><Label className="text-xs">Preço (€)</Label><Input key={`${p.id}-price-${p.preco_venda ?? ''}`} type="number" min="0" step="0.01" defaultValue={p.preco_venda ?? ''} onBlur={(e) => { const v = e.target.value === '' ? null : Number(e.target.value); if (v !== p.preco_venda) void savePuppy(p, { preco_venda: v }); }} /></div>
