@@ -16,7 +16,10 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
 import { AlertTriangle, ClipboardList, Loader2, Plus, RefreshCw, ShieldCheck } from 'lucide-react';
 
+// The Inspect schema is not yet fully represented in generated Supabase types.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = inspectDb as any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
 const statusLabels: Record<string,string> = {
   open: 'Aberta', contained: 'Contida', action_assigned: 'Acção atribuída',
@@ -366,7 +369,7 @@ function NonconformityWorkspace() {
                   <p className="text-sm">{action.description}</p>
                   {action.status!=='completed'&&action.status!=='cancelled'&&<div className="space-y-2"><Textarea value={completionNote} onChange={e=>setCompletionNote(e.target.value)} placeholder="Nota de execução (obrigatória para concluir)" /><Button type="button" size="sm" onClick={()=>completeAction(action)} disabled={busy||completionNote.trim().length<3}>Registar conclusão</Button></div>}
                   {action.status==='completed'&&<div className="space-y-2"><p className="text-xs text-muted-foreground">{action.completion_note}</p><div className="grid gap-2 sm:grid-cols-[1fr_1fr]"><Select value={verificationOutcome} onValueChange={setVerificationOutcome}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="effective">Eficaz</SelectItem><SelectItem value="partially_effective">Parcialmente eficaz</SelectItem><SelectItem value="ineffective">Ineficaz</SelectItem></SelectContent></Select><Textarea value={verificationNote} onChange={e=>setVerificationNote(e.target.value)} placeholder="Justificação da verificação independente" /></div><Button type="button" size="sm" variant="outline" onClick={()=>verifyAction(action)} disabled={busy||verificationNote.trim().length<3}>Registar verificação</Button></div>}
-                  <div className="space-y-1">{selectedVerifications.filter((v:Row)=>v.action_id===action.id).map((v:Row)=><p key={v.id} className="text-xs text-muted-foreground">{new Date(v.verified_at).toLocaleString('pt-PT')} · {outcomeLabels[v.outcome]} · {v.justification}</p>)}</div>
+                  <div className="space-y-1">{selectedVerifications.filter((v:Row)=>v.action_id===action.id).map((v:Row)=><p key={v.id} className="text-xs text-muted-foreground">{new Date(v.verified_at).toLocaleString('pt-PT')} · {outcomeLabels[v.outcome]} · Verificado por: {v.verified_by} · {v.justification}</p>)}</div>
                 </div>)}
                 <form onSubmit={createAction} className="space-y-2 border-t pt-4">
                   <h3 className="font-semibold">Atribuir acção</h3>
