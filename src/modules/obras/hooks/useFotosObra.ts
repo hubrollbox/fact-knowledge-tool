@@ -172,7 +172,7 @@ const CAMPO_PHOTO_MIME: Record<string, string> = {
 export function useUploadFotoCampo() {
   const { user } = useAuth();
   const qc = useQueryClient();
-  const attempts = useRef(new WeakMap<File, CampoPhotoAttempt>());
+  const attempts = useRef(new WeakMap<File, Map<string, CampoPhotoAttempt>>());
 
   return useMutation({
     mutationFn: async ({
@@ -196,7 +196,16 @@ export function useUploadFotoCampo() {
       if (!extension) throw new Error('Formato não permitido. Utilize JPEG, PNG ou WebP.');
       if (file.size <= 0 || file.size > MAX) throw new Error('A fotografia tem de ter até 20 MB.');
 
-      let attempt = attempts.current.get(file);
+      const signature = JSON.stringify({
+        workspaceId, obraId, acaoId, visitaId: visitaId ?? null,
+        ocorrenciaId: ocorrenciaId ?? null, legenda: legenda?.trim() || null,
+      });
+      let fileAttempts = attempts.current.get(file);
+      if (!fileAttempts) {
+        fileAttempts = new Map<string, CampoPhotoAttempt>();
+        attempts.current.set(file, fileAttempts);
+      }
+      let attempt = fileAttempts.get(signature);
       if (!attempt) {
         const photoId = crypto.randomUUID();
         const pos = await getPosicao();
@@ -208,7 +217,7 @@ export function useUploadFotoCampo() {
           latitude: pos?.lat ?? null,
           longitude: pos?.lng ?? null,
         };
-        attempts.current.set(file, attempt);
+        fileAttempts.set(signature, attempt);
       }
       const { error: uploadError } = await supabase.storage.from('obras-fotos').upload(
         attempt.storagePath,
@@ -232,7 +241,8 @@ export function useUploadFotoCampo() {
         p_longitude: attempt.longitude,
       });
       if (error) throw error;
-      attempts.current.delete(file);
+      fileAttempts.delete(signature);
+      if (fileAttempts.size === 0) attempts.current.delete(file);
       return { id: data, storagePath: attempt.storagePath };
     },
     onSuccess: () => {
