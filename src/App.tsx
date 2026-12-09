@@ -11,6 +11,10 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { CampoAppLayout } from "@/core/campo/CampoShell";
+import { registerOfflineDomainLifecycleAdapter } from "@/core/offline/offlineLifecycleRegistry";
+import { worksOfflineLifecycleAdapter } from "@/modules/obras/offline/offlineLifecycle";
+
+registerOfflineDomainLifecycleAdapter(worksOfflineLifecycleAdapter);
 
 const LandingPage = lazy(() => import("./pages/LandingPage"));
 const PrecosUtilizacao = lazy(() => import("./pages/PrecosUtilizacao"));
