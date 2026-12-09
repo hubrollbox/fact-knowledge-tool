@@ -1,3 +1,5 @@
+BEGIN;
+
 -- Enable FKT Compliance for Global Admin pilot/test activation.
 -- The public catalogue remains closed; activation is manual and audited.
 ALTER TABLE public.workspaces
@@ -221,3 +223,4 @@ $function$;
 REVOKE ALL ON FUNCTION private.fkt_global_admin_activate_module(uuid, text, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION private.fkt_global_admin_activate_module(uuid, text, text) TO authenticated;
 
+COMMIT;
