@@ -106,7 +106,7 @@ BEGIN
     RAISE EXCEPTION 'Acção não atribuída, não executável ou acesso Campo inactivo' USING ERRCODE='42501';
   END IF;
 
-  IF p_storage_path !~ ('^'||v_workspace::text||'/'||v_obra::text||'/'||p_acao_id::text||'/'||p_photo_id::text||'\\.(jpg|jpeg|png|webp)$') THEN
+  IF p_storage_path !~ ('^'||v_workspace::text||'/'||v_obra::text||'/'||p_acao_id::text||'/'||p_photo_id::text||'\.(jpg|jpeg|png|webp)$') THEN
     RAISE EXCEPTION 'Caminho da fotografia inválido para esta acção' USING ERRCODE='22023';
   END IF;
 
