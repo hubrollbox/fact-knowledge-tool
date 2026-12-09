@@ -13,7 +13,7 @@ import { useFktGlobalAdmin } from '@/hooks/useFktGlobalAdmin';
 export function ProtectedRoute({ children, module, allowNoWorkspace = false, requireWorkspaceOwner = false }: { children: React.ReactNode; module?: ModuloSlug; allowNoWorkspace?: boolean; requireWorkspaceOwner?: boolean }) {
   const location = useLocation();
   const { user, loading: authLoading } = useAuth();
-  const { workspace, moduloSlug, isLoading: workspaceLoading } = useModuloActivo();
+  const { workspace, moduloSlug, workMode, isLoading: workspaceLoading } = useModuloActivo();
   const { isOwner: isWorkspaceOwner, isLoading: roleLoading } = useWorkspaceRole();
   const { isGlobalAdmin, isLoading: adminLoading } = useFktGlobalAdmin();
   const isTermsAcceptancePage = location.pathname === '/aceitar-termos';
@@ -62,6 +62,12 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
   if (module && moduloSlug !== module) {
     const activeModule = modulos.find((item) => item.slug === moduloSlug);
     return <Navigate to={activeModule?.rotaPrincipal ?? '/dashboard'} replace />;
+  }
+
+  // Campo is a Works-only experience. The preference changes navigation only;
+  // assignment checks remain enforced by the Works Campo RPCs.
+  if (!isGlobalAdmin && workspace && moduloSlug === 'obras' && workMode === 'field' && !location.pathname.startsWith('/obras/campo')) {
+    return <Navigate to="/obras/campo" replace />;
   }
 
   return <>{children}</>;
