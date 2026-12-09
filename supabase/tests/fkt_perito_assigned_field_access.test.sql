@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(18);
+SELECT plan(16);
 
 SELECT ok(
   to_regprocedure('private.perito_user_can_read_inspection(uuid,uuid)') IS NOT NULL
