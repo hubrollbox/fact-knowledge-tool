@@ -1,0 +1,122 @@
+-- FKT Works Campo: private photo upload policy and idempotent finalization.
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
+SET search_path TO extensions, public;
+BEGIN;
+
+INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
+VALUES
+ ('a9300000-0000-4000-8000-000000000001','authenticated','authenticated','photo-capture-owner@example.test','{}'::jsonb,now(),now()),
+ ('a9300000-0000-4000-8000-000000000002','authenticated','authenticated','photo-capture-field@example.test','{"full_name":"Campo Foto"}'::jsonb,now(),now());
+
+INSERT INTO public.workspaces (id,user_id,modulo,name)
+VALUES ('b9300000-0000-4000-8000-000000000001','a9300000-0000-4000-8000-000000000001','obras','Works Campo photo test');
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_by)
+VALUES ('b9300000-0000-4000-8000-000000000001','obras',true,'a9300000-0000-4000-8000-000000000001');
+INSERT INTO public.obras (id,workspace_id,nome)
+VALUES ('c9300000-0000-4000-8000-000000000001','b9300000-0000-4000-8000-000000000001','Obra Campo foto');
+INSERT INTO public.obras_acoes (id,workspace_id,obra_id,descricao,responsavel_user_id)
+VALUES ('d9300000-0000-4000-8000-000000000001','b9300000-0000-4000-8000-000000000001',
+        'c9300000-0000-4000-8000-000000000001','Fotografar execução',
+        'a9300000-0000-4000-8000-000000000002');
+INSERT INTO storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
+VALUES ('obras-fotos','obras-fotos',false,20971520,ARRAY['image/jpeg','image/png','image/webp']::text[])
+ON CONFLICT (id) DO UPDATE SET public=false,file_size_limit=20971520,
+  allowed_mime_types=ARRAY['image/jpeg','image/png','image/webp']::text[];
+
+SELECT plan(8);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a9300000-0000-4000-8000-000000000001',true);
+SELECT lives_ok(
+  $$SELECT public.obras_campo_conceder_acesso(
+    'b9300000-0000-4000-8000-000000000001','a9300000-0000-4000-8000-000000000002'
+  )$$,
+  'Owner autoriza identidade Campo sem membership geral'
+);
+
+SELECT set_config('request.jwt.claim.sub','a9300000-0000-4000-8000-000000000002',true);
+SELECT lives_ok(
+  $$INSERT INTO storage.objects(bucket_id,name,metadata)
+    VALUES ('obras-fotos',
+      'b9300000-0000-4000-8000-000000000001/c9300000-0000-4000-8000-000000000001/d9300000-0000-4000-8000-000000000001/e9300000-0000-4000-8000-000000000001.jpg',
+      '{"mimetype":"image/jpeg","size":12345}'::jsonb)$$,
+  'Campo pode carregar imagem apenas no caminho da acção atribuída'
+);
+SELECT throws_ok(
+  $$INSERT INTO storage.objects(bucket_id,name,metadata)
+    VALUES ('obras-fotos',
+      'b9300000-0000-4000-8000-000000000001/c9300000-0000-4000-8000-000000000001/f9300000-0000-4000-8000-000000000001/e9300000-0000-4000-8000-000000000002.jpg',
+      '{"mimetype":"image/jpeg","size":12345}'::jsonb)$$,
+  '42501',
+  NULL,
+  'Campo não pode carregar para outra acção'
+);
+
+INSERT INTO storage.objects(bucket_id,name,metadata)
+VALUES ('obras-fotos',
+  'b9300000-0000-4000-8000-000000000001/c9300000-0000-4000-8000-000000000001/d9300000-0000-4000-8000-000000000001/e9300000-0000-4000-8000-000000000003.jpg',
+  '{"mimetype":"image/jpeg","size":12345}'::jsonb);
+
+INSERT INTO public.obras_acoes_registos(workspace_id,obra_id,acao_id,visita_id,criado_por)
+SELECT 'b9300000-0000-4000-8000-000000000001','c9300000-0000-4000-8000-000000000001',
+       'd9300000-0000-4000-8000-000000000001',
+       public.obras_campo_registar_visita(
+         'd9300000-0000-4000-8000-000000000001',
+         'e9300000-0000-4000-8000-000000000010',
+         '{"notas":"Visita para fotografia"}'::jsonb
+       ),
+       'a9300000-0000-4000-8000-000000000002';
+
+SELECT is(
+  public.obras_campo_registar_fotografia(
+    'd9300000-0000-4000-8000-000000000001',
+    'e9300000-0000-4000-8000-000000000001',
+    (SELECT visita_id FROM public.obras_acoes_registos
+     WHERE acao_id='d9300000-0000-4000-8000-000000000001' LIMIT 1),
+    NULL,
+    'b9300000-0000-4000-8000-000000000001/c9300000-0000-4000-8000-000000000001/d9300000-0000-4000-8000-000000000001/e9300000-0000-4000-8000-000000000001.jpg',
+    'e9300000-0000-4000-8000-000000000020',
+    'Registo fotográfico',
+    now(),NULL,NULL
+  ),
+  'e9300000-0000-4000-8000-000000000001'::uuid,
+  'RPC finaliza fotografia e cria metadados ligados à acção'
+);
+SELECT is(
+  public.obras_campo_registar_fotografia(
+    'd9300000-0000-4000-8000-000000000001',
+    'e9300000-0000-4000-8000-000000000001',
+    (SELECT visita_id FROM public.obras_acoes_registos
+     WHERE acao_id='d9300000-0000-4000-8000-000000000001' LIMIT 1),
+    NULL,
+    'b9300000-0000-4000-8000-000000000001/c9300000-0000-4000-8000-000000000001/d9300000-0000-4000-8000-000000000001/e9300000-0000-4000-8000-000000000001.jpg',
+    'e9300000-0000-4000-8000-000000000020',
+    'Registo fotográfico',
+    now(),NULL,NULL
+  ),
+  'e9300000-0000-4000-8000-000000000001'::uuid,
+  'Repetir chave e payload devolve a mesma fotografia'
+);
+SELECT throws_ok(
+  $$SELECT public.obras_campo_registar_fotografia(
+    'd9300000-0000-4000-8000-000000000001',
+    'e9300000-0000-4000-8000-000000000001',
+    (SELECT visita_id FROM public.obras_acoes_registos
+     WHERE acao_id='d9300000-0000-4000-8000-000000000001' LIMIT 1),
+    NULL,
+    'b9300000-0000-4000-8000-000000000001/c9300000-0000-4000-8000-000000000001/d9300000-0000-4000-8000-000000000001/e9300000-0000-4000-8000-000000000001.jpg',
+    'e9300000-0000-4000-8000-000000000020',
+    'Legenda diferente',
+    now(),NULL,NULL
+  )$$,
+  '22023',
+  'Chave idempotente reutilizada com conteúdo diferente',
+  'Chave idempotente não pode ser reutilizada com payload diferente'
+);
+SELECT ok(
+  NOT has_table_privilege('authenticated','public.obras_fotos','INSERT'),
+  'Campo não tem INSERT directo nos metadados das fotografias'
+);
+
+SELECT * FROM finish();
+ROLLBACK;
