@@ -38,9 +38,15 @@ Os módulos assinalados como indisponíveis ou em preparação não podem ser ac
 
 ### 1.5 Papéis e permissões
 
-As permissões dependem do papel atribuído no espaço de trabalho e são aplicadas no servidor. A interface pode ocultar operações que o utilizador não pode executar. Se faltar uma opção, peça ao administrador do espaço de trabalho que confirme o seu papel; não tente contornar as permissões através de ligações directas.
+Existem três papéis de cliente no espaço de trabalho:
 
-A administração global da plataforma é distinta da administração de um espaço de trabalho. A gestão e publicação das FAQ públicas está reservada ao Administrador Global FKT.
+- **Owner (Proprietário):** é o titular do espaço de trabalho. Gere os membros desse espaço e pode convidar, alterar ou remover membros com os papéis Editor e Viewer.
+- **Editor:** é um membro com permissões de edição nas áreas que lhe estão autorizadas. Não gere membros, não altera a titularidade nem gere a subscrição ou as configurações exclusivas do Owner.
+- **Viewer:** é um membro com acesso de consulta, sem operações de escrita.
+
+Não existe um papel de «Administrador» de workspace. O Owner não é Administrador Global. As permissões são aplicadas no servidor; a interface pode ocultar operações que o utilizador não pode executar. Se faltar uma opção, confirme o papel e as permissões aplicáveis. Não tente contornar as permissões através de ligações directas.
+
+O **Administrador Global FKT** é uma função única de administração da plataforma, separada dos papéis de cliente. Não é titular nem membro dos workspaces dos clientes. Só o Administrador Global pode gerir e publicar FAQ ou gerir pedidos na área Ajuda e Suporte.
 
 ### 1.6 Pesquisa transversal
 
