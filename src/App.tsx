@@ -56,6 +56,8 @@ const CanilDashboard = lazy(() => import("./modules/canil/pages/CanilDashboard")
 const AnimalDetail = lazy(() => import("./modules/canil/pages/AnimalDetail").then((module) => ({ default: module.AnimalDetail })));
 const AgendaDiaria = lazy(() => import("./modules/canil/pages/AgendaDiaria").then((module) => ({ default: module.AgendaDiaria })));
 const NovoAnimal = lazy(() => import("./modules/canil/pages/NovoAnimal").then((module) => ({ default: module.NovoAnimal })));
+const Ninhadas = lazy(() => import("./modules/canil/pages/Ninhadas").then((module) => ({ default: module.Ninhadas })));
+const NinhadaDetail = lazy(() => import("./modules/canil/pages/NinhadaDetail").then((module) => ({ default: module.NinhadaDetail })));
 const NovaReserva = lazy(() => import("./modules/canil/pages/NovaReserva").then((module) => ({ default: module.NovaReserva })));
 
 const ObrasDashboard = lazy(() => import("./modules/obras/pages/ObrasDashboard").then((module) => ({ default: module.ObrasDashboard })));
@@ -142,6 +144,8 @@ const App = () => (
             <Route path="/juridico/:id" element={<ProtectedRoute module="juridico"><AppLayout><ProcessoDetailRoute /></AppLayout></ProtectedRoute>} />
             <Route path="/canil" element={<ProtectedRoute module="canil"><AppLayout><CanilDashboard /></AppLayout></ProtectedRoute>} />
             <Route path="/canil/agenda" element={<ProtectedRoute module="canil"><AppLayout><AgendaDiaria /></AppLayout></ProtectedRoute>} />
+            <Route path="/canil/ninhadas" element={<ProtectedRoute module="canil"><AppLayout><Ninhadas /></AppLayout></ProtectedRoute>} />
+            <Route path="/canil/ninhada/:id" element={<ProtectedRoute module="canil"><AppLayout><NinhadaDetail /></AppLayout></ProtectedRoute>} />
             <Route path="/canil/animal/novo" element={<ProtectedRoute module="canil"><AppLayout><NovoAnimal /></AppLayout></ProtectedRoute>} />
             <Route path="/canil/animal/:id" element={<ProtectedRoute module="canil"><AppLayout><AnimalDetail /></AppLayout></ProtectedRoute>} />
             <Route path="/canil/reserva/nova" element={<ProtectedRoute module="canil"><AppLayout><NovaReserva /></AppLayout></ProtectedRoute>} />
