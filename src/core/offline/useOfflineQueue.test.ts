@@ -105,6 +105,32 @@ describe('useOfflineQueue', () => {
     expect(store.discard).not.toHaveBeenCalled();
     expect(getPending()).toEqual([operation]);
   });
+  it('clears synchronization diagnostics when the account or workspace changes', async () => {
+    vi.stubGlobal('navigator', { onLine: false });
+    const store: OfflineQueueStore<Operation> = {
+      list: vi.fn(async () => [operation]),
+      remove: vi.fn(async () => undefined),
+      discard: vi.fn(async () => undefined),
+    };
+    const adapter: OfflineQueueDomainAdapter<Operation> = {
+      authorize: vi.fn(async () => undefined),
+      synchronize: vi.fn(async () => { throw new Error('Detalhe da conta anterior.'); }),
+      markFailed: vi.fn(async () => undefined),
+    };
+    const { result, rerender } = renderHook(
+      ({ userId, workspaceId }) => useOfflineQueue({ userId, workspaceId, store, adapter }),
+      { initialProps: { userId: 'user-1', workspaceId: 'workspace-1' } },
+    );
+
+    await waitFor(() => expect(result.current.queueLoaded).toBe(true));
+    await act(async () => { await result.current.sync(); });
+    expect(result.current.syncError).toBe('Detalhe da conta anterior.');
+
+    rerender({ userId: 'user-2', workspaceId: 'workspace-2' });
+    await waitFor(() => expect(result.current.syncError).toBeNull());
+    expect(result.current.operations).toEqual([]);
+  });
+
   it('does not expose a stale queue when the user or workspace changes during a read', async () => {
     vi.stubGlobal('navigator', { onLine: false });
     let resolveOldRead!: (value: Operation[]) => void;
