@@ -1,0 +1,118 @@
+import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { QueryState } from '@/components/common/QueryState';
+import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
+import { toast } from '@/hooks/use-toast';
+import { useNinhada, useCachorrosDaNinhada, useCreateCachorro, useUpdateCachorro, useUpdateNinhada } from '../hooks/useGestaoNinhadas';
+import { useAnimais } from '../hooks/useAnimais';
+
+export function NinhadaDetail() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { canWrite } = useWorkspaceRole();
+  const { data: ninhada, isLoading } = useNinhada(id);
+  const { data: cachorros } = useCachorrosDaNinhada(id);
+  const { data: animais } = useAnimais();
+  const create = useCreateCachorro();
+  const updatePup = useUpdateCachorro();
+  const updateLitter = useUpdateNinhada();
+  const [editingCounts, setEditingCounts] = useState(false);
+  const [counts, setCounts] = useState({ numero_cachorros: '', numero_sobreviventes: '' });
+  const [adding, setAdding] = useState(false);
+  const [pupForm, setPupForm] = useState({ sexo: '', cor: '', estado: 'disponivel', comprador_nome: '', comprador_contacto: '', preco_venda: '', data_saida: '' });
+
+  const saveCounts = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!id) return;
+    const total = counts.numero_cachorros === '' ? null : Number(counts.numero_cachorros);
+    const survivors = counts.numero_sobreviventes === '' ? null : Number(counts.numero_sobreviventes);
+    if (total !== null && (!Number.isInteger(total) || total < 0) || survivors !== null && (!Number.isInteger(survivors) || survivors < 0 || total !== null && survivors > total)) {
+      toast({ title: 'Totais inválidos', description: 'Os sobreviventes não podem exceder o total.', variant: 'destructive' }); return;
+    }
+    try {
+      await updateLitter.mutateAsync({ id, numero_cachorros: total, numero_sobreviventes: survivors });
+      setEditingCounts(false);
+      toast({ title: 'Totais actualizados' });
+    } catch (error) {
+      toast({ title: 'Não foi possível actualizar os totais', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
+    }
+  };
+
+  const addPuppy = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!id) return;
+    try {
+      await create.mutateAsync({
+        ninhada_id: id,
+        sexo: pupForm.sexo || null,
+        cor: pupForm.cor.trim() || null,
+        estado: 'disponivel',
+        comprador_nome: null,
+        comprador_contacto: null,
+        preco_venda: null,
+        data_saida: null,
+        animal_id: null,
+      });
+      setPupForm({ sexo: '', cor: '', estado: 'disponivel', comprador_nome: '', comprador_contacto: '', preco_venda: '', data_saida: '' });
+      setAdding(false);
+      toast({ title: 'Cachorro registado' });
+    } catch (error) {
+      toast({ title: 'Não foi possível registar o cachorro', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
+    }
+  };
+
+  const savePuppy = async (pup: NonNullable<typeof cachorros>[number], patch: Record<string, unknown>) => {
+    if (!id) return;
+    try {
+      await updatePup.mutateAsync({ id: pup.id, ninhada_id: id, ...patch });
+      toast({ title: 'Registo do cachorro actualizado' });
+    } catch (error) {
+      toast({ title: 'Não foi possível actualizar o cachorro', description: error instanceof Error ? error.message : 'Erro inesperado', variant: 'destructive' });
+    }
+  };
+
+  if (isLoading) return <QueryState loading skeletonRows={3}>{null}</QueryState>;
+  if (!ninhada) return <p className="text-sm text-muted-foreground">Ninhada não encontrada.</p>;
+
+  const actualCount = cachorros?.length ?? 0;
+  const aliveCount = (cachorros ?? []).filter((p) => p.estado !== 'obito').length;
+  const mismatch = ninhada.numero_cachorros !== null && ninhada.numero_cachorros !== actualCount || ninhada.numero_sobreviventes !== null && ninhada.numero_sobreviventes !== aliveCount;
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Ninhada" description={`Mãe: ${ninhada.mae?.nome ?? '—'} · Pai: ${ninhada.pai?.nome ?? '—'}`} backTo="/canil/ninhadas" breadcrumbs={[{ label: 'FKT Vet', href: '/canil' }, { label: 'Ninhadas', href: '/canil/ninhadas' }, { label: 'Detalhe' }]} />
+      <Card><CardContent className="space-y-3 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2"><div className="font-medium">Resumo da ninhada</div>{canWrite && <Button size="sm" variant="outline" onClick={() => { setCounts({ numero_cachorros: ninhada.numero_cachorros?.toString() ?? '', numero_sobreviventes: ninhada.numero_sobreviventes?.toString() ?? '' }); setEditingCounts((v) => !v); }}>Editar totais</Button>}</div>
+        <div className="grid gap-2 text-sm sm:grid-cols-4"><div>Cobertura: {ninhada.data_cobertura ?? '—'}</div><div>Parto: {ninhada.data_parto ?? '—'}</div><div>Total declarado: {ninhada.numero_cachorros ?? '—'}</div><div>Sobreviventes declarados: {ninhada.numero_sobreviventes ?? '—'}</div></div>
+        {mismatch && <p className="text-sm text-amber-700">Atenção: os totais declarados não coincidem com os registos individuais ({actualCount} registados, {aliveCount} não assinalados como óbito). Reveja os valores antes de fechar o registo.</p>}
+        {editingCounts && <form onSubmit={saveCounts} className="grid gap-3 sm:grid-cols-2"><div><Label>Total de cachorros</Label><Input type="number" min="0" step="1" value={counts.numero_cachorros} onChange={(e) => setCounts((v) => ({ ...v, numero_cachorros: e.target.value }))} /></div><div><Label>Sobreviventes</Label><Input type="number" min="0" step="1" value={counts.numero_sobreviventes} onChange={(e) => setCounts((v) => ({ ...v, numero_sobreviventes: e.target.value }))} /></div><div className="sm:col-span-2 flex justify-end gap-2"><Button type="button" variant="outline" onClick={() => setEditingCounts(false)}>Cancelar</Button><Button type="submit" disabled={updateLitter.isPending}>Guardar</Button></div></form>}
+      </CardContent></Card>
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold">Cachorros ({actualCount})</h2>{canWrite && <Button onClick={() => setAdding((v) => !v)}>{adding ? 'Fechar' : 'Registar cachorro'}</Button>}</div>
+        {adding && <Card><CardContent className="p-4"><form onSubmit={addPuppy} className="grid gap-3 sm:grid-cols-2"><div><Label>Sexo</Label><Select value={pupForm.sexo || 'nao_definido'} onValueChange={(v) => setPupForm((f) => ({ ...f, sexo: v === 'nao_definido' ? '' : v }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="nao_definido">Não indicado</SelectItem><SelectItem value="macho">Macho</SelectItem><SelectItem value="femea">Fêmea</SelectItem></SelectContent></Select></div><div><Label>Cor</Label><Input value={pupForm.cor} onChange={(e) => setPupForm((f) => ({ ...f, cor: e.target.value }))} maxLength={100} /></div><div className="sm:col-span-2 flex justify-end"><Button type="submit" disabled={create.isPending}>Guardar cachorro</Button></div></form></CardContent></Card>}
+        {!cachorros?.length ? <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">Ainda não foram registados cachorros nesta ninhada.</CardContent></Card> : <div className="grid gap-3 md:grid-cols-2">
+          {cachorros.map((p, index) => <Card key={p.id}><CardContent className="space-y-3 p-4">
+            <div className="flex items-center justify-between"><div className="font-medium">Cachorro {index + 1}</div><span className="text-xs text-muted-foreground">{p.animal_id ? 'Ficha individual associada' : 'Registo provisório'}</span></div>
+            <div className="grid gap-2 text-sm sm:grid-cols-2"><div>Sexo: {p.sexo ?? '—'}</div><div>Cor: {p.cor ?? '—'}</div><div>Comprador: {p.comprador_nome ?? '—'}</div><div>Contacto: {p.comprador_contacto ?? '—'}</div><div>Preço: {p.preco_venda == null ? '—' : `${p.preco_venda} €`}</div><div>Saída: {p.data_saida ?? '—'}</div></div>
+            {canWrite && <div className="grid gap-2 sm:grid-cols-2">
+              <div><Label className="text-xs">Estado</Label><Select value={p.estado} onValueChange={(v) => void savePuppy(p, { estado: v })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="disponivel">Disponível</SelectItem><SelectItem value="reservado">Reservado</SelectItem><SelectItem value="vendido">Vendido</SelectItem><SelectItem value="obito">Óbito</SelectItem></SelectContent></Select></div>
+              <div><Label className="text-xs">Comprador</Label><Input key={`${p.id}-buyer-${p.comprador_nome ?? ''}`} defaultValue={p.comprador_nome ?? ''} maxLength={160} onBlur={(e) => { if (e.target.value !== (p.comprador_nome ?? '')) void savePuppy(p, { comprador_nome: e.target.value.trim() || null }); }} /></div>
+              <div><Label className="text-xs">Contacto</Label><Input key={`${p.id}-contact-${p.comprador_contacto ?? ''}`} defaultValue={p.comprador_contacto ?? ''} maxLength={80} onBlur={(e) => { if (e.target.value !== (p.comprador_contacto ?? '')) void savePuppy(p, { comprador_contacto: e.target.value.trim() || null }); }} /></div>
+              <div><Label className="text-xs">Preço (€)</Label><Input key={`${p.id}-price-${p.preco_venda ?? ''}`} type="number" min="0" step="0.01" defaultValue={p.preco_venda ?? ''} onBlur={(e) => { const v = e.target.value === '' ? null : Number(e.target.value); if (v !== p.preco_venda) void savePuppy(p, { preco_venda: v }); }} /></div>
+              <div><Label className="text-xs">Data de saída</Label><Input key={`${p.id}-exit-${p.data_saida ?? ''}`} type="date" defaultValue={p.data_saida ?? ''} onBlur={(e) => { const v = e.target.value || null; if (v !== p.data_saida) void savePuppy(p, { data_saida: v }); }} /></div>
+              {p.animal_id && <div className="flex items-end"><Button asChild variant="outline" size="sm" className="w-full"><Link to={`/canil/animal/${p.animal_id}`}>Abrir ficha individual</Link></Button></div>}
+              {!p.animal_id && <div><Label className="text-xs">Associar ficha existente</Label><Select onValueChange={(v) => void savePuppy(p, { animal_id: v })}><SelectTrigger><SelectValue placeholder="Seleccionar animal" /></SelectTrigger><SelectContent>{(animais ?? []).map((a) => <SelectItem key={a.id} value={a.id}>{a.nome}</SelectItem>)}</SelectContent></Select></div>}
+            </div>}
+          </CardContent></Card>)}
+        </div>}
+      </section>
+    </div>
+  );
+}
