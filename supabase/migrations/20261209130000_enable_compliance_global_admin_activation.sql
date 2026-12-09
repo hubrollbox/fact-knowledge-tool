@@ -1,7 +1,5 @@
 -- Enable FKT Compliance for Global Admin pilot/test activation.
 -- The public catalogue remains closed; activation is manual and audited.
-BEGIN;
-
 ALTER TABLE public.workspaces
   DROP CONSTRAINT IF EXISTS workspaces_modulo_check;
 ALTER TABLE public.workspaces
@@ -21,9 +19,7 @@ ALTER TABLE public.fkt_global_admin_module_audit
   CHECK (module_slug IN ('obras', 'inspect', 'perito', 'juridico', 'canil', 'compliance'));
 
 -- FKT Global Admin: generic, audited activation for operational pilot modules.
--- Core is created automatically; Dev is retired; Compliance is not operational yet.
-BEGIN;
-
+-- Core is created automatically; Dev is retired; Compliance is available only for controlled pilots.
 CREATE OR REPLACE FUNCTION private.fkt_global_admin_module_workspaces(_module_slug text)
 RETURNS TABLE (
   workspace_id uuid,
@@ -175,7 +171,6 @@ GRANT EXECUTE ON FUNCTION public.fkt_global_admin_module_workspaces(text) TO aut
 GRANT EXECUTE ON FUNCTION public.fkt_global_admin_activate_module(uuid, text, text) TO authenticated;
 
 -- Activation remains restricted to the platform Global Admin; the audit note is optional for every module.
-BEGIN;
 CREATE OR REPLACE FUNCTION private.fkt_global_admin_activate_module(
   _workspace_id uuid,
   _module_slug text,
@@ -226,4 +221,3 @@ $function$;
 REVOKE ALL ON FUNCTION private.fkt_global_admin_activate_module(uuid, text, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION private.fkt_global_admin_activate_module(uuid, text, text) TO authenticated;
 
-COMMIT;
