@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -140,9 +140,11 @@ describe('AuthContext logout', () => {
     render(<AuthProvider><AuthProbe /></AuthProvider>);
     await screen.findByText('brandadministration@gmail.com');
 
-    authListener.current?.('SIGNED_IN', {
-      user: { id: 'second-user-id', email: 'second@example.test' },
-    } as never);
+    act(() => {
+      authListener.current?.('SIGNED_IN', {
+        user: { id: 'second-user-id', email: 'second@example.test' },
+      } as never);
+    });
 
     await waitFor(() => {
       expect(clearServerQueryCache).toHaveBeenCalledOnce();
@@ -159,7 +161,9 @@ describe('AuthContext logout', () => {
     render(<AuthProvider><AuthProbe /></AuthProvider>);
     await screen.findByText('brandadministration@gmail.com');
 
-    authListener.current?.('TOKEN_REFRESHED', session);
+    act(() => {
+      authListener.current?.('TOKEN_REFRESHED', session);
+    });
 
     expect(clearServerQueryCache).not.toHaveBeenCalled();
     expect(contarOperacoesPendentesDoUtilizador).not.toHaveBeenCalled();
