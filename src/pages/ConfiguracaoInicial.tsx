@@ -30,9 +30,10 @@ export default function ConfiguracaoInicial() {
   const [nome, setNome] = useState('');
   const [modulo, setModuloEscolhido] = useState<ModuloSlug | ''>('core');
   const [modoTrabalho, setModoTrabalho] = useState<'field' | 'office'>('office');
+  const [isSubmittingSetup, setIsSubmittingSetup] = useState(false);
 
   if (!authLoading && !user) return <Navigate to="/login?next=%2Fconfiguracao-inicial" replace />;
-  if (!authLoading && !isLoading && workspace && moduloSlug) return <Navigate to={resolveWorkspaceEntryDestination({ nextPath, workMode, moduleRoute: modulos.find(m => m.slug === moduloSlug)?.rotaPrincipal ?? null })} replace />;
+  if (!authLoading && !isLoading && !isSubmittingSetup && workspace && moduloSlug) return <Navigate to={resolveWorkspaceEntryDestination({ nextPath, workMode, moduleRoute: modulos.find(m => m.slug === moduloSlug)?.rotaPrincipal ?? null })} replace />;
 
   const chooseWorkspace = async (workspaceId: string) => {
     try {
@@ -60,11 +61,13 @@ export default function ConfiguracaoInicial() {
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!modulo) return;
+    setIsSubmittingSetup(true);
     try {
       if (!user) throw new Error('Sessão não autenticada.');
       if (workspace) {
         if (!canWrite) {
           toast({ title: 'Sem permissões', description: 'Apenas o subscritor do módulo pode alterar os módulos activos.', variant: 'destructive' });
+          setIsSubmittingSetup(false);
           return;
         }
         await setModulo(modulo);
@@ -91,6 +94,7 @@ export default function ConfiguracaoInicial() {
       navigate(destination, { replace: true });
     } catch {
       // A mensagem de erro é apresentada pelo hook.
+      setIsSubmittingSetup(false);
     }
   };
 
@@ -186,8 +190,8 @@ export default function ConfiguracaoInicial() {
             </div>
           )}
 
-          <Button type="submit" className="w-full" size="lg" disabled={!modulo || isCreatingWorkspace || isChanging || (workspace && (!canWrite || !moduloSlug))}>
-            {(isCreatingWorkspace || isChanging) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          <Button type="submit" className="w-full" size="lg" disabled={!modulo || isSubmittingSetup || isCreatingWorkspace || isChanging || (workspace && (!canWrite || !moduloSlug))}>
+            {(isSubmittingSetup || isCreatingWorkspace || isChanging) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {workspace ? 'Continuar' : 'Criar espaço gratuito'} <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </form>
