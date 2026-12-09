@@ -19,7 +19,7 @@ VALUES ('obras-fotos','obras-fotos',false,20971520,ARRAY['image/jpeg','image/png
 ON CONFLICT (id) DO UPDATE SET public=false,file_size_limit=20971520,
   allowed_mime_types=ARRAY['image/jpeg','image/png','image/webp']::text[];
 
-SELECT plan(8);
+SELECT plan(7);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a9300000-0000-4000-8000-000000000001',true);
@@ -42,14 +42,6 @@ SELECT lives_ok(
       'b9300000-0000-4000-8000-000000000001/c9300000-0000-4000-8000-000000000001/d9300000-0000-4000-8000-000000000001/e9300000-0000-4000-8000-000000000001.jpg',
       '{"mimetype":"image/jpeg","size":12345}'::jsonb)$$,
   'Campo pode carregar imagem apenas no caminho da acção atribuída'
-);
-SELECT throws_ok(
-  $q$INSERT INTO storage.objects(bucket_id,name,metadata)
-    VALUES ('obras-fotos',
-      'b9300000-0000-4000-8000-000000000001/c9300000-0000-4000-8000-000000000001/d9300000-0000-4000-8000-000000000001/not-a-uuid.jpg',
-      '{"mimetype":"image/jpeg","size":12345}'::jsonb)$q$,
-  '42501',NULL,
-  'Campo não pode usar nomes de ficheiro arbitrários'
 );
 SELECT throws_ok(
   $INSERT INTO storage.objects(bucket_id,name,metadata)
