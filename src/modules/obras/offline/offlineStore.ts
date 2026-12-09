@@ -1,6 +1,7 @@
 import { openIndexedDatabase } from '@/core/offline/indexedDb';
 import { runIndexedDbStoreRequest } from '@/core/offline/indexedDbTransaction';
 import { deleteIndexedDbRecordsByIndexRange } from '@/core/offline/indexedDbCursor';
+import { createScopedOfflineQueueStore } from '@/core/offline/scopedOfflineQueueStore';
 
 export type WorksOfflineEntity = 'visita' | 'ocorrencia' | 'foto';
 
@@ -42,17 +43,10 @@ function openDatabase(): Promise<IDBDatabase> {
   });
 }
 
-async function withStore<T>(mode: IDBTransactionMode, action: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  const db = await openDatabase();
-  try {
-    return await runIndexedDbStoreRequest(db, STORE, mode, action);
-  } finally {
-    db.close();
-  }
-}
+const operationQueue = createScopedOfflineQueueStore<WorksOfflineOperation>(openDatabase, STORE);
 
 export async function guardarOperacaoOffline(operation: WorksOfflineOperation): Promise<void> {
-  await withStore<IDBValidKey>('readwrite', (store) => store.put(operation));
+  await operationQueue.put(operation);
 }
 
 export function combinarEdicaoOffline(
@@ -75,7 +69,7 @@ export async function actualizarRegistoPendenteOffline(
     conflictRemote?: Record<string, unknown> | null;
   },
 ): Promise<void> {
-  const current = await withStore<WorksOfflineOperation | undefined>('readonly', (store) => store.get(input.id));
+  const current = await operationQueue.get(input.id);
   const operationType = current?.operationType === 'create' ? 'create' : 'update';
   const basePayload = current?.basePayload ?? input.basePayload ?? {};
   const combined = combinarEdicaoOffline(
@@ -100,43 +94,23 @@ export async function actualizarRegistoPendenteOffline(
 }
 
 export async function listarOperacoesOffline(userId: string, workspaceId: string): Promise<WorksOfflineOperation[]> {
-  const rows = await withStore<WorksOfflineOperation[]>('readonly', (store) =>
-    store.index('scope').getAll(IDBKeyRange.only([userId, workspaceId])),
-  );
-  return rows.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  return operationQueue.list(userId, workspaceId);
 }
 
 export async function actualizarOperacaoOffline(
   id: string,
   changes: Partial<Pick<WorksOfflineOperation, 'attempts' | 'lastError' | 'operationType' | 'basePayload' | 'conflictRemote' | 'changedFields'>>,
 ): Promise<void> {
-  const current = await withStore<WorksOfflineOperation | undefined>('readonly', (store) => store.get(id));
-  if (current) await guardarOperacaoOffline({ ...current, ...changes });
+  const current = await operationQueue.get(id);
+  if (current) await operationQueue.put({ ...current, ...changes });
 }
 
 export async function removerOperacaoOffline(id: string): Promise<void> {
-  await withStore<undefined>('readwrite', (store) => store.delete(id));
+  await operationQueue.remove(id);
 }
 
 export async function limparOperacoesOfflineDoWorkspace(userId: string, workspaceId: string, operationIds: string[]): Promise<void> {
-  if (!userId.trim() || !workspaceId.trim()) {
-    throw new Error('É necessário identificar o utilizador e o workspace para descartar operações offline.');
-  }
-  if (!Array.isArray(operationIds) || operationIds.length === 0) return;
-  const confirmedIds = new Set(operationIds);
-
-  const db = await openDatabase();
-  try {
-    await deleteIndexedDbRecordsByIndexRange(
-      db,
-      STORE,
-      'scope',
-      IDBKeyRange.only([userId, workspaceId]),
-      (value) => confirmedIds.has((value as WorksOfflineOperation).id),
-    );
-  } finally {
-    db.close();
-  }
+  await operationQueue.removeScoped(userId, workspaceId, operationIds);
 }
 
 export function criarOperacaoOffline(input: Omit<WorksOfflineOperation, 'createdAt' | 'attempts' | 'lastError'>): WorksOfflineOperation {
@@ -266,7 +240,7 @@ export async function resolverConflitoOffline(
   id: string,
   resolution: 'keep_local' | 'keep_remote',
 ): Promise<void> {
-  const current = await withStore<WorksOfflineOperation | undefined>('readonly', (store) => store.get(id));
+  const current = await operationQueue.get(id);
   if (!current || !current.conflictRemote) throw new Error('O conflito já não está disponível.');
   if (resolution === 'keep_remote') {
     await removerOperacaoOffline(id);
