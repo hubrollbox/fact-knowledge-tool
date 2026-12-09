@@ -402,3 +402,8 @@ As datas de pedidos de suporte, mensagens e histórico de actividade permanecem 
 ### Correcção da interpretação da consulta FAQ de 09-12-2026
 
 A contagem de 52 registos publicados sem `reviewed_at` é apenas um indicador interno de metadados. Não constitui defeito de apresentação pública nem obriga a preencher datas. O produto está em construção e ainda não foi apresentado a utilizadores; a revisão de conteúdo deve ocorrer como parte da preparação da V1, sem simular histórico de publicação ou revisão.
+
+
+### Precisão sobre o estado de publicação — 09-12-2026
+
+Os valores `is_published = true` consultados na BD indicam apenas que os registos estão marcados para publicação na configuração da aplicação. Não demonstram que a V1 tenha sido apresentada, lançada ou utilizada por clientes. O FKT continua em construção e a preparação editorial/funcional da V1 ainda está em curso. A contagem anterior deve ser lida como inventário interno da BD, não como métricas de utilização ou prova de exposição pública.
