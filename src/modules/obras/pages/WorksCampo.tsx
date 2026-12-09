@@ -92,7 +92,7 @@ export function WorksCampo() {
   });
 
   const criarOcorrencia = useMutation({
-    mutationFn: async ({ key, payload }: { key: string; payload: Record<string, string | null> }) => {
+    mutationFn: async ({ key, signature, payload }: { key: string; signature: string; payload: Record<string, string | null> }) => {
       const { data, error } = await supabase.rpc('obras_campo_registar_ocorrencia', {
         p_acao_id: acaoId!,
         p_visita_id: visitaId,
