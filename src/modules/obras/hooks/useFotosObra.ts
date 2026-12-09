@@ -170,23 +170,23 @@ const CAMPO_PHOTO_MIME: Record<string, string> = {
  * A retry with the same File object reuses the same object path and key.
  */
 export function useUploadFotoCampo() {
-  const ws = useObrasWorkspace();
   const { user } = useAuth();
   const qc = useQueryClient();
   const attempts = useRef(new WeakMap<File, CampoPhotoAttempt>());
 
   return useMutation({
     mutationFn: async ({
-      file, acaoId, obraId, visitaId, ocorrenciaId, legenda,
+      file, workspaceId, acaoId, obraId, visitaId, ocorrenciaId, legenda,
     }: {
       file: File;
+      workspaceId: string;
       acaoId: string;
       obraId: string;
       visitaId?: string;
       ocorrenciaId?: string;
       legenda?: string;
     }) => {
-      if (!ws || !user?.id) throw new Error('Sem espaço de trabalho ou sessão válida.');
+      if (!workspaceId || !user?.id) throw new Error('Sem contexto autorizado de workspace ou sessão válida.');
       if (!navigator.onLine) throw new Error('A fotografia só pode ser submetida com ligação à Internet. A captura local não foi marcada como enviada.');
       if (!acaoId || !obraId) throw new Error('A fotografia tem de estar ligada a uma acção e obra.');
       if ((visitaId ? 1 : 0) + (ocorrenciaId ? 1 : 0) !== 1) {
@@ -203,7 +203,7 @@ export function useUploadFotoCampo() {
         attempt = {
           photoId,
           idempotencyKey: crypto.randomUUID(),
-          storagePath: ws + '/' + obraId + '/' + acaoId + '/' + photoId + '.' + extension,
+          storagePath: workspaceId + '/' + obraId + '/' + acaoId + '/' + photoId + '.' + extension,
           capturedAt: new Date().toISOString(),
           latitude: pos?.lat ?? null,
           longitude: pos?.lng ?? null,
