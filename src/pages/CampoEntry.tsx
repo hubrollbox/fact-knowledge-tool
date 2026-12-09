@@ -49,7 +49,7 @@ export default function CampoEntry() {
       navigate('/dashboard', { replace: true });
       return;
     }
-    if ((moduloSlug === 'obras' && activeModules.includes('obras')) || (moduloSlug === 'inspect' && activeModules.includes('inspect'))) {
+    if (moduloSlug === 'obras' && activeModules.includes('obras')) {
       navigate('/obras/campo', { replace: true });
       return;
     }
@@ -68,7 +68,7 @@ export default function CampoEntry() {
     }
   };
 
-  if (isLoading || workMode !== 'field' || (moduloSlug === 'obras' && activeModules.includes('obras'))) {
+  if (isLoading || workMode !== 'field' || (moduloSlug === 'obras' && activeModules.includes('obras')) || (moduloSlug === 'inspect' && activeModules.includes('inspect'))) {
     return <main className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">A preparar a experiência Campo…</main>;
   }
 
