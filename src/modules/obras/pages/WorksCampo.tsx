@@ -5,7 +5,7 @@ import { ArrowLeft, Camera, CheckCircle2, ClipboardList, Loader2, MapPin, Send }
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUploadFotoCampo } from '../hooks/useFotosObra';
-import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { CampoHeader } from '@/core/campo/CampoHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -168,7 +168,7 @@ export function WorksCampo() {
   if (!acaoId) {
     return (
       <main className="mx-auto min-h-screen w-full max-w-3xl space-y-5 px-4 py-6 sm:px-6">
-        <PageHeader title="FKT Works — Campo" description="Acções atribuídas para executar no terreno." />
+        <CampoHeader moduleName="FKT Works" title="Acções atribuídas" description="Trabalho autorizado para executar no terreno." />
         {acoes.isLoading ? <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />A carregar acções…</div> : null}
         {acoes.isError ? <p role="alert" className="text-sm text-destructive">Não foi possível consultar as acções atribuídas.</p> : null}
         {!acoes.isLoading && !acoes.isError && !acoes.data?.length ? (
@@ -211,7 +211,7 @@ export function WorksCampo() {
       {contexto.isLoading ? <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />A carregar contexto…</div> : null}
       {contexto.isError || !contexto.data ? <Card><CardContent className="py-6 text-sm text-destructive">A acção não está atribuída ou o acesso Campo foi revogado.</CardContent></Card> : (
         <>
-          <PageHeader title={contexto.data.obra_nome} description={contexto.data.descricao} />
+          <CampoHeader moduleName="FKT Works" title={contexto.data.obra_nome} description={contexto.data.descricao} />
           <Card>
             <CardHeader><CardTitle className="flex items-center gap-2 text-base"><MapPin className="h-4 w-4" />Contexto da obra</CardTitle></CardHeader>
             <CardContent className="space-y-1 text-sm">

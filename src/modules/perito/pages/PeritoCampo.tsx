@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
+import { CampoHeader } from '@/core/campo/CampoHeader';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Perito schema is not yet included in generated Supabase types.
 const db = supabase as any;
@@ -203,11 +204,11 @@ export function PeritoCampo() {
 
   return (
     <main className="mx-auto min-h-screen w-full max-w-2xl space-y-5 px-4 py-6">
-      <header className="space-y-1">
-        <p className="text-xs font-semibold tracking-widest text-muted-foreground">FKT · PERITO</p>
-        <h1 className="text-2xl font-bold">As minhas vistorias</h1>
-        <p className="text-sm text-muted-foreground">Só são apresentadas vistorias atribuídas à sua conta. O acesso é validado no servidor.</p>
-      </header>
+      <CampoHeader
+        moduleName="FKT Perito"
+        title="As minhas vistorias"
+        description="Só são apresentadas vistorias atribuídas à sua conta. O acesso é validado no servidor."
+      />
       {inspectionsQuery.isError || casesQuery.isError ? (
         <Card><CardHeader><CardTitle>Não foi possível carregar as vistorias</CardTitle></CardHeader><CardContent className="space-y-3"><p className="text-sm text-muted-foreground">A ligação falhou ou a conta não tem autorização para consultar estes registos.</p><Button variant="outline" onClick={() => { void inspectionsQuery.refetch(); void casesQuery.refetch(); }}>Tentar novamente</Button></CardContent></Card>
       ) : (inspectionsQuery.data ?? []).length === 0 ? (
@@ -328,11 +329,11 @@ export function PeritoCampoVistoria() {
   return (
     <main className="mx-auto min-h-screen w-full max-w-2xl space-y-5 px-4 py-6">
       <Button asChild variant="ghost" className="-ml-3"><Link to="/campo/perito"><ArrowLeft className="mr-2 h-4 w-4" />As minhas vistorias</Link></Button>
-      <header className="space-y-1">
-        <p className="text-xs font-semibold tracking-widest text-muted-foreground">FKT · PERITO · CAMPO</p>
-        <h1 className="text-2xl font-bold">{record?.title ?? 'Vistoria atribuída'}</h1>
-        <p className="text-sm text-muted-foreground">{record?.reference ?? ''} · {statusLabels[inspection.status] ?? inspection.status}</p>
-      </header>
+      <CampoHeader
+        moduleName="FKT Perito"
+        title={record?.title ?? 'Vistoria atribuída'}
+        description={[record?.reference, statusLabels[inspection.status] ?? inspection.status].filter(Boolean).join(' · ')}
+      />
       {inspection.methodology && <Card><CardHeader><CardTitle className="text-base">Metodologia</CardTitle></CardHeader><CardContent><p className="whitespace-pre-wrap text-sm">{inspection.methodology}</p></CardContent></Card>}
       {inspection.limitations && <Card><CardHeader><CardTitle className="text-base">Limitações</CardTitle></CardHeader><CardContent><p className="whitespace-pre-wrap text-sm">{inspection.limitations}</p></CardContent></Card>}
       <FieldObservationForm
