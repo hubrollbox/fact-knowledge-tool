@@ -14,9 +14,10 @@ const contarOperacoesPendentesDoUtilizador = vi.hoisted(() => vi.fn());
 const limparCacheOfflineDoUtilizador = vi.hoisted(() => vi.fn());
 const toast = vi.hoisted(() => vi.fn());
 const clearServerQueryCache = vi.hoisted(() => vi.fn());
+const queryClientMock = vi.hoisted(() => ({ clear: clearServerQueryCache }));
 const authListener = vi.hoisted(() => ({ current: null as null | ((event: AuthChangeEvent, session: Session | null) => void) }));
 
-vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ clear: clearServerQueryCache }) }));
+vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => queryClientMock }));
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: { auth: authState },
