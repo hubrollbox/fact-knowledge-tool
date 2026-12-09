@@ -67,7 +67,20 @@ export async function runOfflineSync<TOperation extends OfflineScopedOperation>(
   let stoppedForContextChange = false;
 
   try {
+    // Do not even revalidate an obsolete account/workspace context.
+    if (!isContextCurrent()) {
+      stoppedForContextChange = true;
+      return { synchronized, failedOperationId, stoppedForContextChange };
+    }
+
     await adapter.authorize({ userId, workspaceId });
+
+    // Authorization may have taken long enough for logout or workspace switch.
+    // Re-check before allowing the adapter to perform any remote side effect.
+    if (!isContextCurrent()) {
+      stoppedForContextChange = true;
+      return { synchronized, failedOperationId, stoppedForContextChange };
+    }
 
     for (const operation of operations) {
       if (!isContextCurrent()) {
