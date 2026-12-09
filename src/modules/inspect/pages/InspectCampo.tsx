@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ClipboardCheck, Loader2 } from 'lucide-react';
 
+// Supabase client is narrowed here because this module's generated Inspect schema is not yet fully typed.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = inspectDb as any;
 type Task = {
   id: string;
