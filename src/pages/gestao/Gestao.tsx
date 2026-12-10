@@ -13,7 +13,7 @@ import { useFktGlobalAdmin } from '@/hooks/useFktGlobalAdmin';
 import { supabase } from '@/integrations/supabase/client';
 import { modulos } from '@/data/modulos';
 import { useToast } from '@/hooks/use-toast';
-import { Building2, Users, ShieldCheck, Save, Mail, RefreshCw, XCircle, Send, UserMinus } from 'lucide-react';
+import { Building2, Users, ShieldCheck, Save, Mail, RefreshCw, XCircle, Send, UserMinus, Settings2 } from 'lucide-react';
 
 export default function Gestao() {
   const { workspace, activeModules } = useModuloActivo();
@@ -167,8 +167,19 @@ export default function Gestao() {
   return (
     <AppLayout>
       <div className="space-y-6">
-        <PageHeader title="Gestão da organização" description="Dados e configuração do workspace, independentemente do módulo activo." />
-        <Card>
+        <PageHeader title="Gestão do workspace" description="Um único espaço partilhado por todos os módulos activos. Gere a organização, os módulos e a equipa neste local." />
+        <div className="grid gap-3 sm:grid-cols-3" aria-label="Secções de gestão do workspace">
+          <a href="#workspace-organization" className="flex items-center gap-3 rounded-lg border p-3 text-sm font-medium transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Building2 className="h-5 w-5 text-muted-foreground" /> Organização
+          </a>
+          <a href="#workspace-modules" className="flex items-center gap-3 rounded-lg border p-3 text-sm font-medium transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Settings2 className="h-5 w-5 text-muted-foreground" /> Módulos activos
+          </a>
+          <a href="#workspace-team" className="flex items-center gap-3 rounded-lg border p-3 text-sm font-medium transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Users className="h-5 w-5 text-muted-foreground" /> Equipa e acessos
+          </a>
+        </div>
+        <Card id="workspace-organization">
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><Building2 className="h-5 w-5" /> Organização</CardTitle>
             <CardDescription>Identificação do espaço de trabalho partilhado pelos módulos FKT.</CardDescription>
@@ -187,7 +198,7 @@ export default function Gestao() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card id="workspace-modules">
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><ShieldCheck className="h-5 w-5" /> Módulos activos</CardTitle>
             <CardDescription>Os módulos partilham a organização e as permissões do workspace.</CardDescription>
@@ -201,10 +212,10 @@ export default function Gestao() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card id="workspace-team">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" /> Equipa e permissões</CardTitle>
-            <CardDescription>O Owner é o titular do workspace e gere os membros e convites da equipa. Os restantes acessos são membros da equipa, não administradores da plataforma.</CardDescription>
+            <CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" /> Equipa e acessos</CardTitle>
+            <CardDescription>O titular do workspace gere os membros e convites. Editor e Viewer são permissões de trabalho; não conferem administração da plataforma.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
             {canManageInvites ? (
@@ -315,7 +326,7 @@ export default function Gestao() {
                 <p className="text-xs text-muted-foreground">Os convites são válidos durante 7 dias. A pessoa convidada tem de iniciar sessão ou criar uma conta com o mesmo endereço de email. Os convites só são enviados quando o serviço de email estiver configurado.</p>
               </>
             ) : (
-              <p className="text-sm text-muted-foreground">Só o titular (Owner) do workspace pode gerir os membros e convites da equipa nesta área.</p>
+              <p className="text-sm text-muted-foreground">A gestão de membros e convites está reservada ao titular do workspace e ao Administrador Global.</p>
             )}
           </CardContent>
         </Card>
