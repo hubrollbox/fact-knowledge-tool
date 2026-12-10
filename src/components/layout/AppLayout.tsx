@@ -86,7 +86,6 @@ export function AppLayout({ children }: AppLayoutProps) {
   const availableModuleChoices = modulos.filter(item => activeModules.includes(item.slug) && Boolean(moduleNavigation[item.slug]));
   const currentModuleSlug = resolveCurrentModuleSlug(location.pathname, activeModules, moduloSlug, moduleNavigation);
   const currentModule = modulos.find(item => item.slug === currentModuleSlug);
-  const moduleNav = currentModuleSlug ? moduleNavigation[currentModuleSlug] : undefined;
   const homeItem: NavigationItem = isGlobalAdmin
     ? { label: 'Administração Global', href: '/admin', icon: ShieldCheck, exact: true }
     : { label: 'Início', href: '/dashboard', icon: Home, exact: true };
