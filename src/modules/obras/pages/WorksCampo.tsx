@@ -5,6 +5,7 @@ import { ArrowLeft, Camera, CheckCircle2, ClipboardList, Loader2, MapPin, Send }
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUploadFotoCampo } from '../hooks/useFotosObra';
+import { useWorksOfflineQueue } from '../offline/useWorksOfflineQueue';
 import { CampoHeader } from '@/core/campo/CampoHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -52,6 +53,7 @@ export function WorksCampo() {
   const [ficheiro, setFicheiro] = useState<File | null>(null);
   const [legenda, setLegenda] = useState('');
   const uploadFoto = useUploadFotoCampo();
+  const offlineQueue = useWorksOfflineQueue(contexto.data?.workspace_id ?? null);
 
   const acoes = useQuery({
     queryKey: ['obras_campo_minhas_acoes', user?.id],
@@ -212,6 +214,21 @@ export function WorksCampo() {
       {contexto.isError || !contexto.data ? <Card><CardContent className="py-6 text-sm text-destructive">A acção não está atribuída ou o acesso Campo foi revogado.</CardContent></Card> : (
         <>
           <CampoHeader moduleName="FKT Works" title={contexto.data.obra_nome} description={contexto.data.descricao} />
+          {(offlineQueue.pendingCount > 0 || offlineQueue.syncError) ? (
+            <div role="status" className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-sm">
+              <p className="font-medium">
+                {offlineQueue.syncing
+                  ? 'A sincronizar operações pendentes…'
+                  : `${offlineQueue.pendingCount} fotografia(s)/operação(ões) por sincronizar`}
+              </p>
+              {offlineQueue.syncError ? <p className="mt-1 text-destructive">{offlineQueue.syncError}</p> : null}
+              {!offlineQueue.syncing && offlineQueue.pendingCount > 0 ? (
+                <Button type="button" size="sm" variant="outline" className="mt-2" onClick={() => void offlineQueue.sync()}>
+                  Tentar sincronizar
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
           <Card>
             <CardHeader><CardTitle className="flex items-center gap-2 text-base"><MapPin className="h-4 w-4" />Contexto da obra</CardTitle></CardHeader>
             <CardContent className="space-y-1 text-sm">
