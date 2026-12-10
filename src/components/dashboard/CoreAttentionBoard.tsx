@@ -86,12 +86,12 @@ export function CoreAttentionBoard() {
       const { data: organisation, error: organisationError } = await db.from('inspect_organisations')
         .select('id').eq('workspace_id', workspace!.id).maybeSingle();
       if (organisationError) throw organisationError;
-      if (!organisation) return {
-        tasks: [],
-        nonconformities: [],
-        sourceErrors: { establishments: false, tasks: false, nonconformities: false },
-        hasMore: { tasks: false, nonconformities: false },
-      };
+      if (!organisation) {
+        // An active Inspect module without a visible organisation is not an
+        // empty workload: it is an incomplete/inaccessible source. Surface it
+        // as a query error so Core cannot report a misleading zero state.
+        throw new Error('Não foi possível confirmar a organização Inspect deste workspace.');
+      }
 
       // Query each source directly. RLS decides which task/NC rows the current
       // role may read; the dashboard must not infer staff access by selecting
