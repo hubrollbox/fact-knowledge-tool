@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BriefcaseBusiness, Plus, Search, CalendarClock, ArrowUpRight } from 'lucide-react';
+import { BriefcaseBusiness, Plus, Search, CalendarClock, ArrowUpRight, ClipboardCheck, Clock3 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
 import { QueryState } from '@/components/common/QueryState';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -84,6 +85,10 @@ export function PeritoDashboard() {
     onError: (error: Error) => toast.error(error.message || 'Não foi possível criar o processo.'),
   });
 
+  const allCases = casesQuery.data ?? [];
+  const activeCases = allCases.filter(item => ['open', 'in_progress'].includes(item.status));
+  const reviewCases = allCases.filter(item => item.status === 'under_review');
+
   const cases = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-PT');
     return (casesQuery.data ?? []).filter((item) =>
@@ -99,6 +104,12 @@ export function PeritoDashboard() {
         <PageHeader title="FKT Perito" description="Processos de peritagem, imóveis e vistorias." />
         {canWrite && <Button onClick={() => setDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo processo</Button>}
       </div>
+
+      <section aria-label="Indicadores Perito" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <DashboardMetricCard title="Processos" value={allCases.length} description="Processos no workspace" icon={<BriefcaseBusiness className="h-5 w-5" />} loading={casesQuery.isLoading} />
+        <DashboardMetricCard title="Em curso" value={activeCases.length} description="Processos abertos ou em execução" icon={<Clock3 className="h-5 w-5" />} loading={casesQuery.isLoading} />
+        <DashboardMetricCard title="Em revisão" value={reviewCases.length} description="Processos à espera de revisão" icon={<ClipboardCheck className="h-5 w-5" />} loading={casesQuery.isLoading} />
+      </section>
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-[220px] flex-1">
