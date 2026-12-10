@@ -24,6 +24,27 @@ type CoreTask = {
 
 const priorityLabels = { low: 'Baixa', normal: 'Normal', high: 'Alta' };
 
+function formatTaskCountdown(dueDate: string, now: number) {
+  const [year, month, day] = dueDate.split('-').map(Number);
+  const deadline = new Date(year, month - 1, day, 23, 59, 59).getTime();
+  const difference = deadline - now;
+  const totalSeconds = Math.floor(Math.abs(difference) / 1000);
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const remaining = [
+    days > 0 ? days + 'd' : null,
+    String(hours).padStart(2, '0') + 'h',
+    String(minutes).padStart(2, '0') + 'm',
+    String(seconds).padStart(2, '0') + 's',
+  ].filter(Boolean).join(' ');
+
+  if (difference < 0) return 'Prazo ultrapassado há ' + remaining;
+  if (difference < 60000) return 'Prazo a terminar';
+  return 'Faltam ' + remaining;
+}
+
 export function CorePlanner() {
   const { workspace, isLoading: workspaceLoading } = useModuloActivo();
   const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
@@ -34,6 +55,12 @@ export function CorePlanner() {
   const [dueDate, setDueDate] = useState('');
   const [priority, setPriority] = useState<'low' | 'normal' | 'high'>('normal');
   const [saving, setSaving] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const interval = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   const loadTasks = useCallback(async () => {
     if (workspaceLoading) return;
@@ -105,8 +132,8 @@ export function CorePlanner() {
     <section className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Planner</h2>
-          <p className="text-sm text-muted-foreground">Tarefas comuns do workspace, sem dependência de dossiers ou de um módulo.</p>
+          <h2 className="text-lg font-semibold">Tarefas do workspace</h2>
+          <p className="text-sm text-muted-foreground">Tarefas partilhadas do Core, com prazos e contagem decrescente.</p>
         </div>
         <span className="text-sm text-muted-foreground">{pending.length} por concluir</span>
       </div>
@@ -159,7 +186,13 @@ export function CorePlanner() {
                 {task.description && <p className="whitespace-pre-wrap text-sm text-muted-foreground">{task.description}</p>}
                 <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
                   <span>Prioridade: {priorityLabels[task.priority]}</span>
-                  {task.due_date && <span>Prazo: {new Date(task.due_date + 'T12:00:00').toLocaleDateString('pt-PT')}</span>}
+                  {task.due_date && (
+                    <span className={task.status === 'done' ? '' : new Date(task.due_date + 'T23:59:59').getTime() < now ? 'font-medium text-destructive' : 'font-medium text-primary'}>
+                      {task.status === 'done'
+                        ? 'Prazo: ' + new Date(task.due_date + 'T12:00:00').toLocaleDateString('pt-PT')
+                        : formatTaskCountdown(task.due_date, now) + ' · ' + new Date(task.due_date + 'T12:00:00').toLocaleDateString('pt-PT')}
+                    </span>
+                  )}
                 </div>
               </div>
               {canWrite && <Button variant="ghost" size="icon" aria-label="Eliminar tarefa" onClick={() => void deleteTask(task)}><Trash2 className="h-4 w-4" /></Button>}
