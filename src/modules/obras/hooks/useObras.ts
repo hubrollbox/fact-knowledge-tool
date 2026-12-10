@@ -22,7 +22,9 @@ export function useObras() {
         return data;
       } catch (error) {
         if (!isFalhaDeLigacao(error) || !user?.id) throw error;
-        return await obterSnapshotOffline<any[]>(user.id, ws!, '__lista__', 'obra') ?? [];
+        const snapshot = await obterSnapshotOffline<any[]>(user.id, ws!, '__lista__', 'obra');
+        if (snapshot === null) throw error;
+        return snapshot;
       }
     },
   });
