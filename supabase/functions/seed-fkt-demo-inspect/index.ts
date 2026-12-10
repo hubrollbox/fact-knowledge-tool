@@ -891,10 +891,11 @@ Deno.serve(async (req: Request) => {
       templateId = String(existingTemplate.id);
     }
 
-    let { data: templateVersion, error: templateVersionReadError } = await ownerActor
+    const { data: initialTemplateVersion, error: templateVersionReadError } = await ownerActor
       .from("inspect_audit_template_versions").select("id,status,version_number")
       .eq("template_id", templateId).eq("version_number", 1).maybeSingle();
     if (templateVersionReadError) throw templateVersionReadError;
+    let templateVersion = initialTemplateVersion;
     let templateVersionAdded = false;
     if (!templateVersion) {
       const { data: createdVersion, error: createVersionError } = await ownerActor
