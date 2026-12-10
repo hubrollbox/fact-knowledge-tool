@@ -8,7 +8,7 @@
 
 O FKT é uma plataforma modular. O FKT Core fornece a conta, o espaço de trabalho, os membros, os papéis, as permissões e os elementos transversais. Cada módulo mantém os seus próprios processos e dados.
 
-O utilizador trabalha no contexto do espaço de trabalho seleccionado e num módulo de cada vez. A mudança de módulo não transforma nem mistura os registos de domínios diferentes.
+O utilizador trabalha num único espaço de trabalho, que pode ter vários módulos activos em simultâneo. A navegação apresenta as áreas disponíveis desses módulos no mesmo ambiente; não é necessário mudar o módulo activo para alternar entre tarefas de domínios diferentes. Cada módulo mantém os seus próprios processos, regras e registos: partilhar o workspace e o dashboard não mistura nem duplica os dados de origem.
 
 ### 1.1 Criar conta e iniciar sessão
 
@@ -28,9 +28,11 @@ Antes de criar ou consultar informação, confirme o espaço de trabalho activo.
 
 ### 1.4 Módulos
 
-O FKT Core é a área transversal gratuita da plataforma. Os módulos especializados só ficam acessíveis quando a respectiva activação tiver sido autorizada para o workspace pelo Administrador Global. A escolha ou visualização de um módulo não concede, por si só, acesso. Quando tiver acesso, entre no módulo através da navegação disponível na sua conta.
+O FKT Core é a área transversal gratuita da plataforma. Os módulos especializados só ficam acessíveis quando a respectiva activação tiver sido autorizada para o workspace pelo Administrador Global. A escolha ou visualização de um módulo não concede, por si só, acesso.
 
-Campo e Escritório são modos de trabalho da mesma aplicação. Não correspondem a módulos ou contas separados; a experiência apresentada depende da preferência definida para o utilizador.
+Quando um workspace tem vários módulos activos, as respectivas áreas ficam disponíveis na mesma navegação e no mesmo ambiente. O dashboard Core apresenta as pendências das fontes operacionais que já têm integração; não substitui os ecrãs próprios dos módulos nem afirma um total global quando a consulta é parcial. Os registos continuam no módulo de origem e sujeitos às respectivas permissões.
+
+Campo e Escritório são modos de trabalho da mesma aplicação. Não correspondem a módulos, workspaces ou contas separados; a experiência apresentada depende da preferência definida para o utilizador. A escolha do modo altera a navegação, não os papéis nem as permissões.
 
 ### 1.5 Papéis e permissões
 
@@ -81,6 +83,16 @@ A pesquisa transversal procura texto nos registos e metadados acessíveis. Não 
 ### 1.8 Terminar sessão
 
 Abra o menu lateral e, junto à informação da conta na parte inferior, escolha «Sair».
+
+## 1.9 Utilizar vários módulos no mesmo workspace
+
+Um workspace pode reunir mais do que um módulo activo. A organização, a equipa e o contexto de trabalho são partilhados; cada módulo conserva os seus próprios registos, regras e permissões.
+
+- Utilize a navegação para abrir directamente a área do módulo pretendido. Não é necessário seleccionar um módulo exclusivo para o workspace.
+- Regresse a «Início» para consultar o dashboard Core e as pendências agregadas das fontes operacionais integradas.
+- Uma pendência apresentada no dashboard abre o registo original no módulo correspondente. A agregação não cria uma cópia da tarefa.
+- Se uma fonte estiver indisponível ou só tiver carregado parte dos resultados, a interface deve indicar essa limitação; a contagem de itens carregados não equivale ao total de pendências.
+- A activação de um módulo e as permissões de cada utilizador continuam a ser verificadas separadamente. A presença de um módulo na navegação não concede permissões adicionais.
 
 ## 2. FKT Works — manual operacional
 
