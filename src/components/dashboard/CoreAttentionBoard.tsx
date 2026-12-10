@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -39,15 +39,6 @@ function urgency(value: string | null, today: string, status?: string) {
   if (value < today) return 'Atrasado';
   if (value === today) return 'Hoje';
   return 'Próximo';
-}
-
-function ModuleState({ title, loading, error, empty, children }: {
-  title: string; loading: boolean; error: boolean; empty: boolean; children: ReactNode;
-}) {
-  if (loading) return <p className="text-sm text-muted-foreground">A carregar {title.toLowerCase()}…</p>;
-  if (error) return <p className="text-sm text-destructive">Não foi possível consultar {title.toLowerCase()}. Os dados não foram contabilizados como zero.</p>;
-  if (empty) return <p className="text-sm text-muted-foreground">Sem pendências acessíveis nesta área.</p>;
-  return <div className="space-y-2">{children}</div>;
 }
 
 export function CoreAttentionBoard() {
@@ -215,65 +206,55 @@ export function CoreAttentionBoard() {
         <Card><CardContent className="py-6 text-sm text-muted-foreground">Não existem módulos operacionais activos neste workspace.</CardContent></Card>
       )}
 
-      {modules.map((entry) => (
-        <Card key={entry.slug}>
+      {modules.length > 0 && (
+        <Card>
           <CardContent className="space-y-3 p-4">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="font-medium">{entry.title}</h3>
-              <Badge variant="secondary">{entry.query.isLoading ? '…' : entry.query.isError ? 'Erro' : entry.partialError ? 'Parcial' : entry.items.length}</Badge>
-            </div>
-            {entry.slug === 'inspect' && inspect.data?.sourceErrors.establishments && (
-              <p className="text-xs text-muted-foreground">Não foi possível obter os nomes dos estabelecimentos; os registos acessíveis continuam disponíveis.</p>
-            )}
-            {entry.slug === 'inspect' && inspectSourcesFailed && (
-              <p className="text-xs text-muted-foreground">
-                {inspectSourcesAllFailed
-                  ? 'Não foi possível consultar as fontes de pendências Inspect.'
-                  : 'Algumas fontes Inspect não puderam ser consultadas; os resultados acessíveis são parciais.'}
-              </p>
-            )}
-            {entry.slug === 'inspect' && inspectSourcesAllFailed ? null : (
-            <ModuleState title={entry.title} loading={entry.query.isLoading} error={entry.query.isError}
-              empty={entry.items.length === 0}>
-              {entry.items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{entry.slug === 'inspect' ? 'Sem pendências acessíveis com as permissões actuais.' : 'Sem pendências acessíveis nesta área.'}</p>
-              ) : entry.items.map((item) => {
-                const state = urgency(item.dueDate, today, item.status);
-                return (
-                  <Link key={item.id} to={item.href} className="block rounded-md border p-3 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                    <div className="flex items-start gap-3">
-                      {state === 'Atrasado' ? <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" /> :
-                        state === 'Hoje' ? <CalendarClock className="mt-0.5 h-4 w-4 shrink-0" /> :
-                          <CircleHelp className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />}
-                      <div className="min-w-0 flex-1">
+            {loading ? (
+              <p className="text-sm text-muted-foreground">A carregar pendências dos módulos activos…</p>
+            ) : sortedItems.length === 0 && errors.length === 0 ? (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <CheckCircle2 className="h-4 w-4" />Não há pendências acessíveis neste momento.
+              </div>
+            ) : sortedItems.map((item) => {
+              const moduleTitle = modules.find((entry) => entry.slug === item.module)?.title ?? item.module;
+              const state = urgency(item.dueDate, today, item.status);
+              return (
+                <Link key={item.module + ':' + item.id} to={item.href} className="block rounded-md border p-3 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <div className="flex items-start gap-3">
+                    {state === 'Atrasado' ? <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" /> :
+                      state === 'Hoje' ? <CalendarClock className="mt-0.5 h-4 w-4 shrink-0" /> :
+                        <CircleHelp className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
                         <p className="text-sm font-medium">{item.title}</p>
-                        <p className="text-xs text-muted-foreground">{item.context}</p>
-                        <div className="mt-1 flex flex-wrap gap-2 text-xs text-muted-foreground">
-                          <span>Estado: {item.status}</span>
-                          {item.severity && <span>Prioridade/severidade: {item.severity}</span>}
-                          {item.responsible && <span>{item.responsible}</span>}
-                          <span>{item.dueDate ? `Prazo: ${dateLabel(item.dueDate)} · ${state}` : state}</span>
-                        </div>
+                        <Badge variant="outline">{moduleTitle}</Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground">{item.context}</p>
+                      <div className="mt-1 flex flex-wrap gap-2 text-xs text-muted-foreground">
+                        <span>Estado: {item.status}</span>
+                        {item.severity && <span>Prioridade/severidade: {item.severity}</span>}
+                        {item.responsible && <span>{item.responsible}</span>}
+                        <span>{item.dueDate ? `Prazo: ${dateLabel(item.dueDate)} · ${state}` : state}</span>
                       </div>
                     </div>
-                  </Link>
-                );
-              })}
-            </ModuleState>
-            )}
-            {hasMore[entry.slug as keyof typeof hasMore] && !entry.query.isError && (
-              <Button variant="outline" size="sm" onClick={() => {
+                  </div>
+                </Link>
+              );
+            })}
+            {modules.filter((entry) => hasMore[entry.slug as keyof typeof hasMore]).map((entry) => (
+              <Button key={entry.slug} variant="outline" size="sm" onClick={() => {
                 if (entry.slug === 'obras') setWorksPage((page) => page + 1);
                 if (entry.slug === 'juridico') setLexPage((page) => page + 1);
                 if (entry.slug === 'inspect') setInspectPage((page) => page + 1);
               }} disabled={entry.query.isFetching}>
-                {entry.query.isFetching ? 'A carregar…' : 'Carregar mais'}
+                {entry.query.isFetching ? 'A carregar…' : `Carregar mais · ${entry.title}`}
               </Button>
-            )}
+            ))}
           </CardContent>
         </Card>
-      ))}
+      )}
 
+      {errors.length > 0 && <p className="text-xs text-muted-foreground">Uma ou mais fontes não puderam ser consultadas. Os resultados parciais não representam o total de pendências.</p>}
       {modules.some((entry) => hasMore[entry.slug as keyof typeof hasMore]) && (
         <p className="text-xs text-muted-foreground">A lista apresenta os primeiros resultados por módulo. Use «Carregar mais» para consultar os restantes; a contagem corresponde apenas aos itens já carregados.</p>
       )}
