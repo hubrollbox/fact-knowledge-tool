@@ -253,13 +253,13 @@ jobs:
           # Reapply the new Global Admin exception after all legacy boundary migrations.
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261208161000_global_admin_owner_equivalent_workspace_access.sql
 
+      - name: Run pgTAP database tests
+        run: supabase test db --local
+
       - name: Verify Works budget submissions and decisions under concurrent sessions
         env:
           DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
         run: bash .github/scripts/test-works-budget-concurrency.sh
-
-      - name: Run pgTAP database tests
-        run: supabase test db --local
 
       - name: Stop local Supabase services
         if: always() && steps.setup_supabase.outcome == 'success'
