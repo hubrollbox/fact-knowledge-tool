@@ -13,7 +13,7 @@ WHERE module = 'core'
   AND question = 'Como escolho ou altero o módulo activo?';
 
 UPDATE public.fkt_support_faq
-SET answer = 'A activação dos módulos especializados não é feita directamente pelos membros do workspace. O Owner, o Editor e o Viewer utilizam os módulos que já estejam activos e de acordo com as permissões atribuídas. Para pedir acesso a um módulo ainda não activo, consulte a respectiva página no catálogo. A activação depende da autorização do Administrador Global.'
+SET answer = 'A activação dos módulos especializados não é feita directamente pelos membros do workspace. O Owner, o Editor e o Viewer utilizam os módulos que já estejam activos e de acordo com as permissões atribuídas. Para pedir acesso a um módulo ainda não activo, consulte a respectiva página no catálogo. A activação depende da autorização do Administrador Global. Se continuar sem acesso, contacte «Ajuda e Suporte».'
 WHERE module = 'core'
   AND question = 'Porque não consigo activar outro módulo?';
 
