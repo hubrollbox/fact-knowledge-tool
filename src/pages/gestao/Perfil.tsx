@@ -36,6 +36,22 @@ interface ProviderCredentials {
 
 type CredentialsMap = Record<string, ProviderCredentials>;
 type SavedCredentialsMap = Record<string, boolean>;
+type UserProfileQuery = {
+  select(columns: 'display_name'): {
+    eq(column: 'user_id', value: string): {
+      maybeSingle(): Promise<{ data: { display_name: string | null } | null; error: { message: string } | null }>;
+    };
+  };
+  upsert(
+    values: { user_id: string; display_name: string | null },
+    options: { onConflict: 'user_id' },
+  ): Promise<{ error: { message: string } | null }>;
+};
+
+const userProfiles = supabase as unknown as {
+  from(table: 'user_profiles'): UserProfileQuery;
+};
+
 
 export default function Perfil() {
   const { user, session, signOut } = useAuth();
@@ -54,7 +70,7 @@ export default function Perfil() {
   const fetchProfile = async () => {
     if (!user) return;
     try {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await userProfiles
         .from('user_profiles')
         .select('display_name')
         .eq('user_id', user.id)
@@ -62,7 +78,7 @@ export default function Perfil() {
       if (error) throw error;
       setDisplayName(data?.display_name ?? '');
     } catch (error) {
-      console.error('Erro ao carregar perfil:', error);
+      console.error('profile_load_failed');
       toast({ title: 'Erro ao carregar perfil', description: 'Não foi possível obter o nome de apresentação.', variant: 'destructive' });
     } finally {
       setProfileLoading(false);
@@ -78,7 +94,7 @@ export default function Perfil() {
     }
     setProfileSaving(true);
     try {
-      const { error } = await (supabase as any)
+      const { error } = await userProfiles
         .from('user_profiles')
         .upsert({ user_id: user.id, display_name: cleanName || null }, { onConflict: 'user_id' });
       if (error) throw error;
@@ -86,7 +102,7 @@ export default function Perfil() {
       setProfileSaved(true);
       toast({ title: 'Perfil actualizado' });
     } catch (error) {
-      console.error('Erro ao guardar perfil:', error);
+      console.error('profile_save_failed');
       toast({ title: 'Erro ao guardar perfil', description: 'Não foi possível guardar o nome de apresentação.', variant: 'destructive' });
     } finally {
       setProfileSaving(false);
@@ -154,7 +170,7 @@ export default function Perfil() {
         setSavedCredentials(newSaved);
       }
     } catch (error) {
-      console.error('Erro ao carregar credenciais:', error);
+      console.error('oauth_credentials_load_failed');
     } finally {
       setCredLoading(false);
     }
@@ -178,7 +194,7 @@ export default function Perfil() {
       setSavedCredentials(prev => ({ ...prev, [provider]: true }));
       toast({ title: `Credenciais ${provider} guardadas` });
     } catch (error) {
-      console.error('Erro ao guardar credenciais:', error);
+      console.error('oauth_credentials_save_failed');
       toast({ title: 'Erro ao guardar credenciais', variant: 'destructive' });
     } finally {
       setCredSaving(null);
@@ -222,7 +238,7 @@ export default function Perfil() {
       data?.forEach((s) => { map[s.service] = s.connected; });
       setServices(map);
     } catch (error) {
-      console.error('Erro ao carregar serviços:', error);
+      console.error('connected_services_load_failed');
       toast({ title: 'Erro ao carregar conexões', description: 'Não foi possível obter o estado dos serviços externos.', variant: 'destructive' });
     } finally {
       setLoading(false);
@@ -254,7 +270,7 @@ export default function Perfil() {
       });
 
       if (invokeError) {
-        console.error('Invoke error:', invokeError);
+        console.error('oauth_init_invoke_failed');
         const details = await invokeError.context?.json?.() || invokeError.message;
         toast({ 
           title: 'Erro ao iniciar conexão', 
@@ -270,11 +286,11 @@ export default function Perfil() {
       } else {
         throw new Error('URL de autenticação não recebida');
       }
-    } catch (error: any) {
-      console.error('OAuth error:', error);
+    } catch (error: unknown) {
+      console.error('oauth_init_unhandled_error');
       toast({ 
         title: 'Erro inesperado', 
-        description: error.message || 'Ocorreu um erro ao tentar conectar o serviço.', 
+        description: (error instanceof Error ? error.message : 'Ocorreu um erro ao tentar conectar o serviço.'), 
         variant: 'destructive' 
       });
       setToggling(null);
@@ -317,7 +333,7 @@ export default function Perfil() {
         toast({ title: 'Serviço desconectado' });
       }
     } catch (error) {
-      console.error('Erro ao desconectar:', error);
+      console.error('oauth_disconnect_failed');
       toast({ title: 'Erro ao desconectar', variant: 'destructive' });
     } finally {
       setToggling(null);

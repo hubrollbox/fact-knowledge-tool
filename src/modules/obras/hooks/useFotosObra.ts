@@ -18,7 +18,7 @@ export function useFotos(filtro: { visitaId?: string; ocorrenciaId?: string; oco
     const purgeLocalPhotoBlobs = () => {
       if (!user?.id || !ws) return;
       void limparFotosCacheOffline(user.id, ws).catch((cacheError) => {
-        console.warn('Não foi possível limpar a cache antiga de fotografias.', cacheError);
+        console.warn('legacy_photo_cache_cleanup_failed');
       });
     };
     purgeLocalPhotoBlobs();
@@ -49,7 +49,7 @@ export function useFotos(filtro: { visitaId?: string; ocorrenciaId?: string; oco
       // Submitted photos are deliberately not available offline. Purge legacy
       // blobs from earlier versions before resolving either online or offline.
       await limparFotosCacheOffline(user.id, ws).catch((cacheError) => {
-        console.warn('Não foi possível limpar a cache antiga de fotografias.', cacheError);
+        console.warn('legacy_photo_cache_cleanup_failed');
       });
       const pendingOperations = await listarOperacoesOffline(user.id, ws).catch(() => []);
       const pendingPhotos = pendingOperations
