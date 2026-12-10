@@ -352,7 +352,7 @@ Deno.serve(async (req: Request) => {
         workspace_id: auditWorkspaceId,
         created_accounts: createdAccountEmails,
       });
-      if (auditError) console.error("FKT demo failure audit could not be persisted:", auditError);
+      if (auditError) console.error("fkt_demo_failure_audit_persist_failed");
     }
     if (credentials.some((account) => account.password !== null)) {
       return json({
