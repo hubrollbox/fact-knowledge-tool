@@ -876,7 +876,7 @@ Deno.serve(async (req: Request) => {
       ],
     }, 200, requestOrigin);
   } catch (error) {
-    console.error("FKT Inspect demo seed failed:", error);
+    console.error("fkt_inspect_demo_seed_failed");
     return json({ error: error instanceof Error ? error.message : "Não foi possível gerar os dados fictícios Inspect." }, 500, requestOrigin);
   }
 });
