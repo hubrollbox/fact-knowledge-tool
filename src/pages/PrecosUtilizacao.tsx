@@ -92,8 +92,11 @@ export default function PrecosUtilizacao() {
               O preço depende do módulo, do nível contratado e das condições acordadas. Antes de qualquer contratação, são apresentados o preço, a periodicidade, o IVA, os limites, as funcionalidades, o suporte e as condições de cancelamento.
             </p>
             <p className="text-sm text-muted-foreground">
-              Os valores e limites comerciais serão publicados quando estiverem definidos e operacionalmente confirmados.
+              Os preços mantêm-se sob consulta. Os valores e limites comerciais serão comunicados individualmente quando estiverem definidos e confirmados para o módulo e nível pretendidos.
             </p>
+            <Button asChild>
+              <a href="mailto:brandadministration@gmail.com?subject=Pedido%20de%20condi%C3%A7%C3%B5es%20comerciais%20FKT">Solicitar condições comerciais <ArrowRight className="ml-2 h-4 w-4" /></a>
+            </Button>
           </div>
         </section>
 
