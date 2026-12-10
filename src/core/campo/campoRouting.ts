@@ -55,8 +55,10 @@ export function resolveWorkspaceEntryDestination(input: {
   workMode: 'field' | 'office';
   moduleRoute: string | null;
 }): string {
-  const { nextPath, workMode, moduleRoute } = input;
+  const { nextPath, workMode } = input;
   if (nextPath) return nextPath;
   if (workMode === 'field') return '/campo';
-  return moduleRoute ?? '/dashboard';
+  // Office users always enter the shared Core dashboard. Module-specific
+  // routes remain available through workspace navigation, not as the home.
+  return '/dashboard';
 }
