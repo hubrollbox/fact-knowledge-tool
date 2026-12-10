@@ -1109,19 +1109,20 @@ Deno.serve(async (req: Request) => {
         for (const offset of offsets.slice(1)) pdfSource += String(offset).padStart(10, "0") + " 00000 n \n";
         pdfSource += "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xrefOffset + "\n%%EOF";
         const evidenceBytes = encoder.encode(pdfSource);
-        const evidencePath = owner.id + "/" + organisation.id + "/" + primaryEstablishment.id +
-          "/audit/" + approvedAudit.id + "/" + evidenceName;
-        const { error: evidenceUploadError } = await ownerActor.storage.from("inspect-evidencias")
-          .upload(evidencePath, evidenceBytes, { contentType: "application/pdf", upsert: false });
-        if (evidenceUploadError) throw new Error("Upload da evidência Demo falhou: " + evidenceUploadError.message);
-        const { error: evidenceRegisterError } = await ownerActor.rpc("inspect_register_audit_evidence", {
-          _audit_id: approvedAudit.id,
-          _storage_path: evidencePath,
-          _original_name: evidenceName,
-          _mime_type: "application/pdf",
-          _size_bytes: evidenceBytes.byteLength,
+        const evidenceForm = new FormData();
+        evidenceForm.set("record_kind", "audit");
+        evidenceForm.set("record_id", approvedAudit.id);
+        evidenceForm.set("file", new File([evidenceBytes], evidenceName, { type: "application/pdf" }));
+        const { data: uploadedEvidence, error: evidenceUploadError } = await ownerActor.functions.invoke("upload-inspect-record-evidence", {
+          body: evidenceForm,
+          headers: {
+            "x-inspect-record-kind": "audit",
+            "x-inspect-record-id": approvedAudit.id,
+          },
         });
-        if (evidenceRegisterError) throw new Error("Registo da evidência Demo falhou: " + evidenceRegisterError.message);
+        if (evidenceUploadError || !uploadedEvidence?.id) {
+          throw new Error("Upload/registo da evidência Demo falhou: " + (evidenceUploadError?.message ?? "ID ausente"));
+        }
       }
 
       approvedAudit.status = await transitionDemoAudit(approvedAudit.id, "in_progress", "in_review", ownerActor);
