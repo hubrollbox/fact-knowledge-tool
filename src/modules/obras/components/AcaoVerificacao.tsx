@@ -44,7 +44,7 @@ export function AcaoVerificacao({ acaoId, ocorrenciaId, workspaceId, estado, can
   const { data: fotografias = [] } = useFotos({ ocorrenciaId: mostrarFotografias ? ocorrenciaId : undefined });
   const fotografiasDisponiveis = fotografias.filter((foto) => !foto.pending);
 
-  const { data: verificacoes = [], isLoading, isError } = useQuery<Verificacao[]>({
+  const { data: verificacoes = [], isLoading, isError, isFetching, refetch } = useQuery<Verificacao[]>({
     queryKey,
     enabled: !!workspaceId && !!acaoId,
     queryFn: async () => {
@@ -92,7 +92,7 @@ export function AcaoVerificacao({ acaoId, ocorrenciaId, workspaceId, estado, can
         <ClipboardCheck className="h-3.5 w-3.5" />Verificação da eficácia
       </div>
       {isLoading ? <p className="text-xs text-muted-foreground">A carregar verificações…</p>
-        : isError ? <p className="text-xs text-destructive">Não foi possível carregar as verificações.</p>
+        : isError ? <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-destructive"><span>Não foi possível carregar as verificações.</span><Button type="button" size="sm" variant="outline" disabled={isFetching} onClick={() => void refetch()}>{isFetching ? 'A tentar…' : 'Tentar novamente'}</Button></div>
         : verificacoes.length === 0 ? <p className="text-xs text-muted-foreground">Ainda não foi registada qualquer verificação.</p>
         : <ol className="space-y-2">{verificacoes.map((v) => (
           <li key={v.id} className="rounded-md bg-muted/40 p-3 text-xs">
