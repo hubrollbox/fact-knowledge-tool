@@ -175,4 +175,31 @@ describe('useOfflineQueue', () => {
     expect(discarded).toBe(false);
   });
 
+  it('clears synchronization errors when the authenticated scope changes', async () => {
+    vi.stubGlobal('navigator', { onLine: false });
+    const store: OfflineQueueStore<Operation> = {
+      list: vi.fn(async () => [operation]),
+      remove: vi.fn(async () => undefined),
+      discard: vi.fn(async () => undefined),
+    };
+    const adapter: OfflineQueueDomainAdapter<Operation> = {
+      authorize: vi.fn(async () => { throw new Error('membership revoked'); }),
+      synchronize: vi.fn(async () => undefined),
+      markFailed: vi.fn(async () => undefined),
+    };
+    const { result, rerender } = renderHook(
+      ({ userId, workspaceId }) => useOfflineQueue({ userId, workspaceId, store, adapter }),
+      { initialProps: { userId: 'user-1', workspaceId: 'workspace-1' } },
+    );
+
+    await waitFor(() => expect(result.current.queueLoaded).toBe(true));
+    vi.stubGlobal('navigator', { onLine: true });
+    await act(async () => { await result.current.sync(); });
+    expect(result.current.syncError).toBe('membership revoked');
+
+    vi.stubGlobal('navigator', { onLine: false });
+    rerender({ userId: 'user-2', workspaceId: 'workspace-2' });
+    await waitFor(() => expect(result.current.syncError).toBeNull());
+  });
+
 });
