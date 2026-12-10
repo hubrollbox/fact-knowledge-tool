@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Plus, TimerReset } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
@@ -40,10 +40,17 @@ export function CountdownWidgetsBoard() {
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(defaultForm);
+  const loadRequestId = useRef(0);
 
   const loadEvents = useCallback(async () => {
+    const requestId = ++loadRequestId.current;
     if (workspaceLoading) return;
-    if (!workspace?.id) { setEvents([]); setLoadError(null); setLoading(false); return; }
+    if (!workspace?.id) {
+      setEvents([]);
+      setLoadError(null);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setLoadError(null);
     try {
@@ -52,9 +59,11 @@ export function CountdownWidgetsBoard() {
         .select('id, title, target_date, settings')
         .eq('workspace_id', workspace.id)
         .order('target_date', { ascending: true });
+      if (requestId !== loadRequestId.current) return;
       if (error) throw error;
       setEvents((data as unknown as CountdownEvent[] | null) ?? []);
     } catch (error) {
+      if (requestId !== loadRequestId.current) return;
       setLoadError(error instanceof Error ? error.message : 'Ocorreu um erro inesperado.');
       toast({
         title: 'Não foi possível carregar as contagens',
@@ -62,12 +71,17 @@ export function CountdownWidgetsBoard() {
         variant: 'destructive',
       });
     } finally {
-      setLoading(false);
+      if (requestId === loadRequestId.current) setLoading(false);
     }
   }, [workspace?.id, workspaceLoading]);
 
   useEffect(() => {
     void loadEvents();
+    return () => {
+      // Invalidate any in-flight request when the workspace changes or the
+      // dashboard unmounts, so old data cannot overwrite the current scope.
+      loadRequestId.current += 1;
+    };
   }, [loadEvents]);
 
   const resetForm = () => {
