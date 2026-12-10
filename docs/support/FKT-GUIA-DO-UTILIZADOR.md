@@ -12,9 +12,9 @@ O utilizador trabalha num único espaço de trabalho, que pode ter vários módu
 
 ### 1.1 Criar conta e iniciar sessão
 
-O registo público de novas contas não está actualmente aberto. O acesso é disponibilizado de forma controlada; quando receber um convite, utilize a ligação enviada e siga os passos de aceitação e autenticação apresentados pela aplicação. Se já tiver conta, escolha «Iniciar sessão».
+O registo individual é público. Crie a sua conta e confirme o endereço de email, quando essa confirmação for exigida pela configuração de autenticação. Se já tiver conta, escolha «Iniciar sessão». Se foi convidado para um workspace existente, utilize a ligação recebida e aceite o convite depois de iniciar sessão com o mesmo endereço de email.
 
-A criação de uma conta Core não activa automaticamente módulos especializados. A disponibilidade de acesso depende do convite, das permissões do workspace e, quando aplicável, da autorização do Administrador Global para o módulo.
+A criação da conta disponibiliza o percurso de acesso ao FKT Core gratuito, após a aceitação dos Termos aplicáveis. Não activa automaticamente módulos especializados. Na V1, a activação de módulos para demos, pilotos e testes pode ser feita manualmente pelo Administrador Global; a activação não significa que exista checkout ou pagamento automático na plataforma. O acesso operacional continua sujeito às permissões do workspace e às condições específicas do módulo.
 
 ### 1.2 Recuperar o acesso
 
@@ -28,7 +28,7 @@ Antes de criar ou consultar informação, confirme o espaço de trabalho activo.
 
 ### 1.4 Módulos
 
-O FKT Core é a área transversal gratuita da plataforma. Os módulos especializados só ficam acessíveis quando a respectiva activação tiver sido autorizada para o workspace pelo Administrador Global. A escolha ou visualização de um módulo não concede, por si só, acesso.
+O FKT Core é a área transversal gratuita da plataforma. Os módulos especializados só ficam acessíveis quando estiverem activos no workspace. Na V1, o Administrador Global pode efectuar essa activação manualmente para demos, pilotos e testes. A escolha ou visualização de um módulo não concede, por si só, acesso.
 
 Quando um workspace tem vários módulos activos, as respectivas áreas ficam disponíveis na mesma navegação e no mesmo ambiente. O dashboard Core apresenta as pendências das fontes operacionais que já têm integração; não substitui os ecrãs próprios dos módulos nem afirma um total global quando a consulta é parcial. Os registos continuam no módulo de origem e sujeitos às respectivas permissões.
 
