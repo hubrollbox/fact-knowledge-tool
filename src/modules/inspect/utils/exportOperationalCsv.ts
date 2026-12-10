@@ -5,7 +5,7 @@ export function buildOperationalCsv(headers: string[], rows: CsvValue[][]): stri
     const raw = value === null || value === undefined ? '' : String(value);
     // Spreadsheet applications may interpret untrusted text as a formula.
     // Keep numeric values numeric, but neutralise formula-like string cells.
-    const text = typeof value === 'string' && /^[\u0000-\u0020]*[=+\-@]/.test(raw)
+    const text = typeof value === 'string' && /^[\s\uFEFF]*[=+\-@]/.test(raw)
       ? `'${raw}`
       : raw;
     return `"${text.replace(/"/g, '""')}"`;
