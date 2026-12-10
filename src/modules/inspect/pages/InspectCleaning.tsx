@@ -17,7 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
-import { ArrowLeft, Loader2, Plus, ClipboardList, History, ShieldAlert, FileText, Download } from 'lucide-react';
+import { ArrowLeft, Loader2, Plus, ClipboardList, History, ShieldAlert, FileText, Download, RefreshCw } from 'lucide-react';
 import './inspect-cleaning-print.css';
 
 // Supabase client and legacy row payloads are not fully represented in the generated Inspect types.
@@ -213,6 +213,15 @@ function CleaningWorkspace() {
   const locationName = (plan: Row) => equipment.find(e => e.id === plan.equipment_id)?.name ?? areas.find(a => a.id === plan.area_id)?.name ?? 'Local não identificado';
   const latestCorrection = (recordId: string) => (eventsQuery.data ?? []).find((e: Row) => e.cleaning_record_id === recordId && e.event_type === 'corrected');
   const effectiveRecord = (record: Row) => latestCorrection(record.id)?.new_value ?? record;
+  const pageQueries = [
+    establishmentQuery, membershipQuery, versionsQuery, plansQuery, areasQuery, equipmentQuery,
+    membersQuery, assignmentsQuery, taskGenerationQuery, tasksQuery, recordsQuery, eventsQuery,
+  ];
+  const failedQueries = pageQueries.filter((query) => query.isError);
+  const pageQueriesLoading = pageQueries.some((query) => query.isLoading || query.isFetching);
+  const retryFailedQueries = async () => {
+    await Promise.all(failedQueries.map((query) => query.refetch()));
+  };
 
   const refresh = async () => {
     await Promise.all([
@@ -290,6 +299,9 @@ function CleaningWorkspace() {
     }, 'Correcção guardada no histórico');
   };
 
+  if (failedQueries.length > 0) return <div className="mx-auto max-w-2xl p-6"><Card role="alert"><CardHeader><CardTitle>Não foi possível carregar a higienização</CardTitle></CardHeader><CardContent className="space-y-3"><p className="text-sm text-muted-foreground">Uma ou mais consultas falharam. Os dados em falta não serão apresentados como listas vazias e o relatório fica indisponível até recuperar.</p><Button type="button" onClick={() => void retryFailedQueries()} disabled={pageQueriesLoading}><RefreshCw className="mr-2 h-4 w-4" />Tentar novamente</Button></CardContent></Card></div>;
+  if (showPrintReport && pageQueriesLoading) return <div className="flex justify-center p-8"><Loader2 className="h-6 w-6 animate-spin" /></div>;
+
   if (showPrintReport) {
     return <main className="inspect-cleaning-print-report">
       <div className="no-print flex flex-wrap gap-2">
@@ -328,7 +340,7 @@ function CleaningWorkspace() {
   }
 
   if (establishmentQuery.isLoading || membershipQuery.isLoading || taskGenerationQuery.isLoading) return <div className="flex justify-center p-8"><Loader2 className="h-6 w-6 animate-spin" /></div>;
-  if (establishmentQuery.isError || membershipQuery.isError || !establishment || roles.length === 0) return <div className="mx-auto max-w-2xl p-4"><Card><CardHeader><CardTitle>Acesso à higienização indisponível</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Confirma a função activa neste estabelecimento. Não foram alterados dados.</p><Button className="mt-4" variant="outline" asChild><Link to={`/inspect/estabelecimento/${establishmentId}`}>Voltar ao estabelecimento</Link></Button></CardContent></Card></div>;
+  if (!establishment || roles.length === 0) return <div className="mx-auto max-w-2xl p-4"><Card><CardHeader><CardTitle>Acesso à higienização indisponível</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Confirma a função activa neste estabelecimento. Não foram alterados dados.</p><Button className="mt-4" variant="outline" asChild><Link to={`/inspect/estabelecimento/${establishmentId}`}>Voltar ao estabelecimento</Link></Button></CardContent></Card></div>;
 
   return (
     <div className="space-y-6">
@@ -389,7 +401,7 @@ function CleaningWorkspace() {
         {tasks.length === 0 && <p className="text-sm text-muted-foreground">Não existem tarefas nesta janela. Confirma se há planos activos.</p>}
       </CardContent></Card>
 
-      <Card><CardHeader><div className="flex flex-wrap items-center justify-between gap-2"><CardTitle className="flex items-center gap-2 text-lg"><History className="h-5 w-5" />Execuções recentes</CardTitle><Button type="button" size="sm" variant="outline" onClick={() => setShowPrintReport(true)} disabled={records.length === 0}><FileText className="mr-2 h-4 w-4" />Relatório / PDF</Button><Button type="button" size="sm" variant="outline" onClick={() => downloadOperationalCsv(`higienizacao-${establishmentId}-${new Date().toISOString().slice(0, 10)}`, ['Data / hora', 'Plano', 'Local', 'Resultado', 'Produto', 'Método / diluição', 'Observações', 'Motivo da correcção', 'Executante'], records.map(record => {
+      <Card><CardHeader><div className="flex flex-wrap items-center justify-between gap-2"><CardTitle className="flex items-center gap-2 text-lg"><History className="h-5 w-5" />Execuções recentes</CardTitle><Button type="button" size="sm" variant="outline" onClick={() => setShowPrintReport(true)} disabled={records.length === 0 || pageQueriesLoading || failedQueries.length > 0}><FileText className="mr-2 h-4 w-4" />Relatório / PDF</Button><Button type="button" size="sm" variant="outline" onClick={() => downloadOperationalCsv(`higienizacao-${establishmentId}-${new Date().toISOString().slice(0, 10)}`, ['Data / hora', 'Plano', 'Local', 'Resultado', 'Produto', 'Método / diluição', 'Observações', 'Motivo da correcção', 'Executante'], records.map(record => {
             const effective = effectiveRecord(record) as Row;
             const correction = latestCorrection(record.id);
             const plan = plans.find(item => item.id === record.cleaning_plan_id);
