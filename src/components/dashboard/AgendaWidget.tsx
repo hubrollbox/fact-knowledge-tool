@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Calendar, Clock, Link as LinkIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,11 +22,12 @@ export function AgendaWidget() {
   const [loading, setLoading] = useState(true);
   const [connected, setConnected] = useState(false);
 
-  const loadAgenda = async () => {
+  const loadAgenda = useCallback(async () => {
+    if (!user) return;
     const { data: svc } = await supabase
       .from('user_services')
       .select('connected')
-      .eq('user_id', user!.id)
+      .eq('user_id', user.id)
       .eq('service', 'google_calendar')
       .maybeSingle();
     
@@ -38,7 +39,7 @@ export function AgendaWidget() {
       supabase
         .from('documentos')
         .select('id, titulo, data_documento, dossier_id, dossiers!inner(user_id, titulo)')
-        .eq('dossiers.user_id', user!.id)
+        .eq('dossiers.user_id', user.id)
         .not('data_documento', 'is', null)
         .gte('data_documento', now)
         .order('data_documento', { ascending: true })
@@ -55,7 +56,7 @@ export function AgendaWidget() {
 
     const agenda: AgendaItem[] = [];
 
-    (docRes.data || []).forEach((d: any) => {
+    (docRes.data || []).forEach((d) => {
       agenda.push({
         id: d.id,
         titulo: d.titulo,
@@ -66,7 +67,7 @@ export function AgendaWidget() {
       });
     });
 
-    (factoRes.data || []).forEach((f: any) => {
+    (factoRes.data || []).forEach((f) => {
       agenda.push({
         id: f.id,
         titulo: f.descricao.substring(0, 60) + (f.descricao.length > 60 ? '…' : ''),
@@ -83,7 +84,7 @@ export function AgendaWidget() {
           body: { service: 'google_calendar', action: 'list_upcoming' },
         });
         if (res.data?.items) {
-          res.data.items.forEach((event: any) => {
+          res.data.items.forEach((event) => {
             const start = event.start.dateTime || event.start.date;
             agenda.push({
               id: event.id,
@@ -103,12 +104,12 @@ export function AgendaWidget() {
     agenda.sort((a, b) => a.data.localeCompare(b.data));
     setItems(agenda.slice(0, 6));
     setLoading(false);
-  };
+  }, [user]);
 
   useEffect(() => {
     if (!user) return;
     loadAgenda();
-  }, [user]);
+  }, [loadAgenda]);
 
   const formatDate = (dateStr: string) => {
     const d = new Date(dateStr + 'T00:00:00');
