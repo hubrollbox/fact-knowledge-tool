@@ -40,7 +40,7 @@ export function AcaoAnexos({ acaoId, workspaceId, canWrite }: Props) {
   const queryClient = useQueryClient();
   const queryKey = ['obras_acao_anexos', workspaceId, acaoId];
 
-  const { data: anexos = [], isLoading, isError } = useQuery<Anexo[]>({
+  const { data: anexos = [], isLoading, isError, isFetching, refetch } = useQuery<Anexo[]>({
     queryKey,
     enabled: !!acaoId && !!workspaceId,
     queryFn: async () => {
@@ -114,7 +114,7 @@ export function AcaoAnexos({ acaoId, workspaceId, canWrite }: Props) {
       </div>
 
       {isLoading ? <p className="text-xs text-muted-foreground">A carregar anexos…</p>
-        : isError ? <p className="text-xs text-destructive">Não foi possível carregar os anexos.</p>
+        : isError ? <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-destructive"><span>Não foi possível carregar os anexos.</span><Button type="button" size="sm" variant="outline" disabled={isFetching} onClick={() => void refetch()}>{isFetching ? 'A tentar…' : 'Tentar novamente'}</Button></div>
         : anexos.length === 0 ? <p className="text-xs text-muted-foreground">Ainda não existem ficheiros anexados.</p>
         : (
           <ul className="space-y-1">
