@@ -14,7 +14,7 @@ SELECT ok(
       AND answer ILIKE '%activação é feita separadamente pelo Administrador Global%'
       AND answer ILIKE '%Administrador Global%'
   ),
-  'workspace setup FAQ distinguishes free Core from pilot module access'
+  'workspace setup FAQ distinguishes free Core from separately authorised module access'
 );
 
 SELECT ok(
@@ -23,9 +23,10 @@ SELECT ok(
     WHERE module = 'core'
       AND question = 'Como escolho ou altero o módulo activo?'
       AND answer ILIKE '%não é necessário criar outro workspace%'
-      AND answer ILIKE '%restantes módulos será disponibilizado quando estiverem concluídos%'
+      AND answer ILIKE '%só pode seleccionar um módulo que já esteja activo%'
+      AND answer ILIKE '%Administrador Global%'
   ),
-  'module switching FAQ does not claim Works is the only generally available module'
+  'module switching FAQ limits selection to active modules and separates activation'
 );
 
 SELECT ok(
@@ -33,10 +34,11 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'core'
       AND question = 'Porque não consigo activar outro módulo?'
-      AND answer ILIKE '%quando estiverem concluídos%'
+      AND answer ILIKE '%não é feita directamente pelos membros do workspace%'
+      AND answer ILIKE '%autorização do Administrador Global%'
       AND answer ILIKE '%Ajuda e Suporte%'
   ),
-  'module activation FAQ reflects the V1 pilot process'
+  'module activation FAQ identifies the platform activation authority and support route'
 );
 
 SELECT ok(
@@ -45,9 +47,10 @@ SELECT ok(
     WHERE module = 'core'
       AND question = 'Como abro ou activo um módulo?'
       AND answer ILIKE '%FKT Core é gratuito%'
-      AND answer ILIKE '%página de um módulo apresenta a informação disponível%'
+      AND answer ILIKE '%página de cada módulo apresenta a informação disponível%'
+      AND answer ILIKE '%não activa o módulo automaticamente%'
   ),
-  'module navigation FAQ distinguishes catalogue visibility from access'
+  'module navigation FAQ distinguishes catalogue information from workspace access'
 );
 
 SELECT ok(
