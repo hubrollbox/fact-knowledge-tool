@@ -343,8 +343,8 @@ export function AppLayout({ children }: AppLayoutProps) {
               onValueChange={(value) => { void handleModuleChange(value); }}
               disabled={isChanging}
             >
-              <SelectTrigger className="h-9 w-[180px] max-w-[46vw]" aria-label="Área de trabalho activa">
-                <SelectValue placeholder="Área de trabalho" />
+              <SelectTrigger className="h-9 w-[180px] max-w-[46vw]" aria-label="Módulo activo">
+                <SelectValue placeholder="Módulo" />
               </SelectTrigger>
               <SelectContent align="end">
                 {availableModuleChoices.map((item) => (
