@@ -2,7 +2,12 @@ export type CsvValue = string | number | boolean | null | undefined;
 
 export function buildOperationalCsv(headers: string[], rows: CsvValue[][]): string {
   const encode = (value: CsvValue) => {
-    const text = value === null || value === undefined ? '' : String(value);
+    const raw = value === null || value === undefined ? '' : String(value);
+    // Spreadsheet applications may interpret untrusted text as a formula.
+    // Keep numeric values numeric, but neutralise formula-like string cells.
+    const text = typeof value === 'string' && /^[\\u0000-\\u0020]*[=+\\-@]/.test(raw)
+      ? `'${raw}`
+      : raw;
     return `"${text.replace(/"/g, '""')}"`;
   };
   return [headers, ...rows].map((row) => row.map(encode).join(';')).join('\r\n');
