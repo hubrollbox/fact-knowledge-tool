@@ -12,8 +12,9 @@ import { GlobalAdminDirectory } from '@/components/admin/GlobalAdminDirectory';
 import { GlobalAdminVatAudit } from '@/components/admin/GlobalAdminVatAudit';
 import { GlobalAdminVatRates } from '@/components/admin/GlobalAdminVatRates';
 import { GlobalAdminAccountAudit } from '@/components/admin/GlobalAdminAccountAudit';
+import { GlobalAdminAccountPanel } from '@/components/admin/GlobalAdminAccountPanel';
 import { GlobalAdminModuleActivation, type AdminModuleSlug, type AdminModuleWorkspace } from '@/components/admin/GlobalAdminModuleActivation';
-import { Loader2, Users } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 
 type GlobalAdmin = { user_id: string; email: string; created_at: string; created_by: string | null; note: string | null };
 type AuditEntry = { id: string; actor_email: string; action: string; target_email: string; note: string | null; created_at: string };
@@ -177,25 +178,12 @@ export default function GlobalAdminConsole() {
             }
           }}
         />
-        <Card id="account" className="scroll-mt-24">
-          <CardHeader><CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Conta de Administração Global</CardTitle></CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">A plataforma tem um único Administrador Global. A titularidade não pode ser atribuída, transferida ou removida através da aplicação.</p>
-            {admins.isLoading ? <p className="text-sm text-muted-foreground">A confirmar a conta global…</p> : admins.error ? <p className="text-sm text-destructive">Não foi possível confirmar a conta global.</p> : (
-              <>
-                {(admins.data?.length ?? 0) !== 1 && <p role="alert" className="text-sm text-destructive">Inconsistência: foram encontrados {admins.data?.length ?? 0} registos de Administração Global. É necessária reconciliação técnica controlada.</p>}
-                {currentAdmin ? (
-                  <div className="rounded-md border p-3">
-                    <p className="font-medium">{currentAdmin.email} (conta actual)</p>
-                    <p className="text-xs text-muted-foreground">Administrador Global único · desde {new Date(currentAdmin.created_at).toLocaleString('pt-PT')}</p>
-                  </div>
-                ) : (
-                  <p className="text-sm text-destructive">A sessão autenticada não corresponde à conta global registada.</p>
-                )}
-              </>
-            )}
-          </CardContent>
-        </Card>
+        <GlobalAdminAccountPanel
+          currentAdmin={currentAdmin}
+          adminCount={admins.data?.length ?? 0}
+          isLoading={admins.isLoading}
+          isError={admins.isError}
+        />
         <GlobalAdminVatRates isGlobalAdmin={access.data === true} />
         <GlobalAdminVatAudit entries={vatAudit.data} isLoading={vatAudit.isLoading} isError={vatAudit.isError} />
         <GlobalAdminAccountAudit entries={audit.data} isLoading={audit.isLoading} isError={audit.isError} />
