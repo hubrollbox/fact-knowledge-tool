@@ -215,13 +215,13 @@ As operações de edição de rascunhos de medições e execução reportada só
 
 ## 3. Módulos ainda sem acesso geral
 
-As áreas seguintes descrevem o âmbito do produto, não instruções de utilização. Enquanto o acesso não estiver aberto e os percursos não forem validados na aplicação publicada, não existem passos operacionais para utilizadores finais.
+As áreas seguintes distinguem o âmbito previsto do estado de acesso configurado no catálogo do produto. A presença de rotas ou código no repositório não comprova disponibilidade operacional. Consulte o estado apresentado no catálogo público e utilize apenas módulos efectivamente activados no seu workspace. Quando um módulo está em preparação ou sem acesso aberto, esta secção não constitui um guia de utilização; os percursos só devem ser documentados após validação na aplicação publicada.
 
 ### 3.1 FKT Inspect
 
 Âmbito previsto: gestão de segurança alimentar em restauração, incluindo planos HACCP, processos e etapas, perigos, medidas de controlo, parâmetros, monitorização, higienização, recepção, rastreabilidade, desvios e acções correctivas.
 
-O FKT Inspect encontra-se em piloto controlado, com acesso sujeito a activação. Esta indicação não significa disponibilidade geral. Utilize apenas os fluxos expressamente activados para o seu workspace e validados no âmbito do piloto; não presuma que todas as funcionalidades descritas estão disponíveis. O estabelecimento e os profissionais responsáveis continuam a determinar os limites, frequências e medidas aplicáveis. O FKT Inspect não certifica nem garante conformidade legal.
+No catálogo do produto, o FKT Inspect está actualmente marcado como «Em preparação» e com activação desactivada. Por isso, não deve ser apresentado como piloto activo nem utilizado como se estivesse disponível num workspace. O âmbito descrito acima é a direcção funcional do módulo, não uma lista de funcionalidades operacionais. O estabelecimento e os profissionais responsáveis continuam a determinar os limites, frequências e medidas aplicáveis. O FKT Inspect não certifica nem garante conformidade legal.
 
 ### 3.2 FKT Perito
 
