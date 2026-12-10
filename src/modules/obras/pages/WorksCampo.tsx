@@ -53,7 +53,6 @@ export function WorksCampo() {
   const [ficheiro, setFicheiro] = useState<File | null>(null);
   const [legenda, setLegenda] = useState('');
   const uploadFoto = useUploadFotoCampo();
-  const offlineQueue = useWorksOfflineQueue(contexto.data?.workspace_id ?? null);
 
   const acoes = useQuery({
     queryKey: ['obras_campo_minhas_acoes', user?.id],
@@ -74,6 +73,8 @@ export function WorksCampo() {
       return ((data ?? [])[0] ?? null) as CampoContexto | null;
     },
   });
+
+  const offlineQueue = useWorksOfflineQueue(contexto.data?.workspace_id ?? null);
 
   const criarVisita = useMutation({
     mutationFn: async ({ key, signature, payload }: { key: string; signature: string; payload: Record<string, string | null> }) => {
@@ -280,7 +281,7 @@ export function WorksCampo() {
                   {uploadFoto.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Camera className="mr-2 h-4 w-4" />}
                   Submeter fotografia
                 </Button>
-                <p className="text-xs text-muted-foreground">A fotografia só fica submetida depois da confirmação do servidor. É necessária ligação à Internet.</p>
+                <p className="text-xs text-muted-foreground">Sem ligação, a fotografia fica guardada neste dispositivo e aguarda sincronização. Só é considerada submetida após confirmação do servidor.</p>
               </form>
             </CardContent>
           </Card>
