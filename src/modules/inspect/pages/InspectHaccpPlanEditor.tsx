@@ -279,7 +279,7 @@ function HACCPPlanEditor() {
   });
   const saveEdit = (event: FormEvent) => {
     event.preventDefault();
-    if (!editing || !canEdit || selectedVersion?.status !== 'draft') return;
+    if (!editing || !canEdit || !organisationId || !establishmentId || selectedVersion?.status !== 'draft') return;
     void run(async () => {
       const fields = editFields[editing.table] ?? [];
       const values: Row = {};
@@ -287,7 +287,10 @@ function HACCPPlanEditor() {
         const raw = editing.values[field.key];
         values[field.key] = field.kind === 'number' ? (raw === '' ? null : Number(raw)) : (raw === '' ? null : raw);
       }
-      let query = db.from(editing.table).update(values).eq('id', editing.id);
+      let query = db.from(editing.table).update(values)
+        .eq('id', editing.id)
+        .eq('inspect_organisation_id', organisationId)
+        .eq('establishment_id', establishmentId);
       if (editing.table !== 'inspect_food_safety_plans') {
         query = query.eq(
           editing.table === 'inspect_food_safety_plan_versions' ? 'plan_id' : 'plan_version_id',
