@@ -62,7 +62,7 @@ export default function Perfil() {
       if (error) throw error;
       setDisplayName(data?.display_name ?? '');
     } catch (error) {
-      console.error('profile_load_failed');
+      console.error('Erro ao carregar perfil:', error);
       toast({ title: 'Erro ao carregar perfil', description: 'Não foi possível obter o nome de apresentação.', variant: 'destructive' });
     } finally {
       setProfileLoading(false);
@@ -86,7 +86,7 @@ export default function Perfil() {
       setProfileSaved(true);
       toast({ title: 'Perfil actualizado' });
     } catch (error) {
-      console.error('profile_save_failed');
+      console.error('Erro ao guardar perfil:', error);
       toast({ title: 'Erro ao guardar perfil', description: 'Não foi possível guardar o nome de apresentação.', variant: 'destructive' });
     } finally {
       setProfileSaving(false);
@@ -154,7 +154,7 @@ export default function Perfil() {
         setSavedCredentials(newSaved);
       }
     } catch (error) {
-      console.error('oauth_credentials_load_failed');
+      console.error('Erro ao carregar credenciais:', error);
     } finally {
       setCredLoading(false);
     }
@@ -178,7 +178,7 @@ export default function Perfil() {
       setSavedCredentials(prev => ({ ...prev, [provider]: true }));
       toast({ title: `Credenciais ${provider} guardadas` });
     } catch (error) {
-      console.error('oauth_credentials_save_failed');
+      console.error('Erro ao guardar credenciais:', error);
       toast({ title: 'Erro ao guardar credenciais', variant: 'destructive' });
     } finally {
       setCredSaving(null);
@@ -222,7 +222,7 @@ export default function Perfil() {
       data?.forEach((s) => { map[s.service] = s.connected; });
       setServices(map);
     } catch (error) {
-      console.error('connected_services_load_failed');
+      console.error('Erro ao carregar serviços:', error);
       toast({ title: 'Erro ao carregar conexões', description: 'Não foi possível obter o estado dos serviços externos.', variant: 'destructive' });
     } finally {
       setLoading(false);
@@ -254,7 +254,7 @@ export default function Perfil() {
       });
 
       if (invokeError) {
-        console.error('oauth_init_invoke_failed');
+        console.error('Invoke error:', invokeError);
         const details = await invokeError.context?.json?.() || invokeError.message;
         toast({ 
           title: 'Erro ao iniciar conexão', 
@@ -271,7 +271,7 @@ export default function Perfil() {
         throw new Error('URL de autenticação não recebida');
       }
     } catch (error: any) {
-      console.error('oauth_connection_failed');
+      console.error('OAuth error:', error);
       toast({ 
         title: 'Erro inesperado', 
         description: error.message || 'Ocorreu um erro ao tentar conectar o serviço.', 
@@ -317,7 +317,7 @@ export default function Perfil() {
         toast({ title: 'Serviço desconectado' });
       }
     } catch (error) {
-      console.error('oauth_disconnect_failed');
+      console.error('Erro ao desconectar:', error);
       toast({ title: 'Erro ao desconectar', variant: 'destructive' });
     } finally {
       setToggling(null);
