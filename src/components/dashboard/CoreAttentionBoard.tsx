@@ -176,8 +176,11 @@ export function CoreAttentionBoard() {
     return a.dueDate.localeCompare(b.dueDate);
   });
 
-  const inspectSourcesFailed = !!(inspect.data?.sourceErrors.tasks || inspect.data?.sourceErrors.nonconformities);
-  const inspectSourcesAllFailed = !!(inspect.data?.sourceErrors.tasks && inspect.data?.sourceErrors.nonconformities);
+  const inspectSourcesFailed = !!(
+    inspect.data?.sourceErrors.establishments ||
+    inspect.data?.sourceErrors.tasks ||
+    inspect.data?.sourceErrors.nonconformities
+  );
   const hasMore = {
     obras: (works.data ?? []).length > worksPage * PAGE_SIZE,
     juridico: (lex.data ?? []).length > lexPage * PAGE_SIZE,
