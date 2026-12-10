@@ -63,11 +63,17 @@ export function FilaAcoes() {
   const atrasadas = abertas.filter(a => a.prazo && a.prazo < hoje());
   const proximas = abertas.filter(a => a.prazo && a.prazo >= hoje() && a.prazo <= limiteProximos3Dias());
   const dataAtraso = (a: AcaoFila) => !!a.prazo && a.prazo < hoje() && !['concluida','cancelada'].includes(a.estado);
-  const nomeResponsavel = (a: AcaoFila) => a.responsavel || (a.responsavel_user_id ? 'Membro · ' + a.responsavel_user_id.slice(0, 8) : 'Não atribuído');
+  const nomeResponsavel = (a: AcaoFila) => a.responsavel_user_id
+    ? 'Membro · ' + a.responsavel_user_id.slice(0, 8)
+    : a.responsavel || 'Não atribuído';
 
   const alterarResponsavel = (a: AcaoFila, id: string) => {
-    const membro = membros.find(m => m.user_id === id);
-    atribuir.mutate({ id: a.id, responsavel_user_id: id === 'none' ? null : id, responsavel: id === 'none' ? null : (a.responsavel || (membro ? `Membro · ${membro.user_id.slice(0, 8)}` : null)) });
+    atribuir.mutate({
+      id: a.id,
+      responsavel_user_id: id === 'none' ? null : id,
+      // Do not retain a free-text label that may identify the previous assignee.
+      responsavel: null,
+    });
   };
 
   return (
