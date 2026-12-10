@@ -15,13 +15,15 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/hooks/use-toast';
-import { ArrowLeft, ClipboardList, Loader2, Plus, ShieldAlert, History, Send, BadgeCheck } from 'lucide-react';
+import { ArrowLeft, ClipboardList, Loader2, Plus, ShieldAlert, History, Send, BadgeCheck, RefreshCw } from 'lucide-react';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = inspectDb as any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
 
 function HACCPPlanEditor() {
@@ -176,7 +178,15 @@ function HACCPPlanEditor() {
   const selectedPlan = plans.find(p => p.id === planId);
   const selectedVersion = versions.find(v => v.id === versionId);
   const hasOpenVersionCycle = versions.some(v => ['draft', 'in_review', 'approved'].includes(v.status));
-  const contentLoading = [processesQuery, stepsQuery, hazardsQuery, measuresQuery, parametersQuery].some(q => q.isLoading);
+  const pageQueries = [
+    establishmentQuery, membershipQuery, plansQuery, versionsQuery, eventsQuery,
+    processesQuery, stepsQuery, hazardsQuery, measuresQuery, parametersQuery,
+  ];
+  const failedQueries = pageQueries.filter((query) => query.isError);
+  const pageQueriesLoading = pageQueries.some((query) => query.isLoading);
+  const retryFailedQueries = async () => {
+    await Promise.all(failedQueries.map((query) => query.refetch()));
+  };
   const refresh = async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['inspect-haccp-plans', establishmentId] }),
@@ -366,8 +376,8 @@ function HACCPPlanEditor() {
   }, 'Parâmetro registado', () => { setParameterCode(''); setParameterName(''); setLowerValue(''); setUpperValue(''); setTextValue(''); setUnitCode(''); setSourceReference(''); setSourceVersion(''); setApplicability(''); });
 
   if (moduloSlug !== 'inspect') return <div className="p-8">O FKT Inspect tem de estar activo para aceder a esta área.</div>;
-  if (establishmentQuery.isLoading || membershipQuery.isLoading || plansQuery.isLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
-  if (establishmentQuery.isError || plansQuery.isError) return <p className="p-8 text-destructive">Não foi possível carregar o estabelecimento ou os planos HACCP.</p>;
+  if (pageQueriesLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
+  if (failedQueries.length > 0) return <div className="mx-auto max-w-2xl p-6"><Card role="alert"><CardHeader><CardTitle>Não foi possível carregar o plano HACCP</CardTitle></CardHeader><CardContent className="space-y-3"><p className="text-sm text-muted-foreground">Uma ou mais consultas falharam. O conteúdo em falta não será apresentado como se estivesse vazio.</p><Button type="button" onClick={() => void retryFailedQueries()} disabled={pageQueries.some((query) => query.isFetching)}><RefreshCw className="mr-2 h-4 w-4" />Tentar novamente</Button></CardContent></Card></div>;
   if (!establishment) return <p className="p-8">Estabelecimento não encontrado ou sem acesso.</p>;
 
   return (
@@ -395,7 +405,7 @@ function HACCPPlanEditor() {
               {canEdit && <form onSubmit={createVersion} className="flex flex-wrap gap-2 border-t pt-3"><Input className="max-w-md" placeholder="Nota da nova versão (opcional)" value={versionNote} onChange={e => setVersionNote(e.target.value)} maxLength={500} /><Button type="submit" variant="outline" disabled={busy || versionsQuery.isLoading || hasOpenVersionCycle}><Plus className="mr-1 h-4 w-4" />Criar versão seguinte</Button></form>}
               <div className="rounded-md bg-muted/40 p-3 text-sm"><History className="mr-2 inline h-4 w-4" />Histórico: as versões são mantidas separadamente. Conteúdo de versões não rascunho não pode ser alterado. Aprovação/publicação ainda não está disponível nesta interface.</div>
             </CardContent></Card>
-            {!versionId ? <Card><CardContent className="p-6 text-sm text-muted-foreground">Selecciona uma versão para consultar o conteúdo.</CardContent></Card> : selectedVersion?.status !== 'draft' ? <Card><CardContent className="p-6 text-sm">Esta versão está em estado <strong>{selectedVersion?.status}</strong> e é apenas de consulta.</CardContent></Card> : contentLoading ? <div className="flex justify-center p-8"><Loader2 className="h-6 w-6 animate-spin" /></div> : <Tabs defaultValue="processos" className="space-y-4">
+            {!versionId ? <Card><CardContent className="p-6 text-sm text-muted-foreground">Selecciona uma versão para consultar o conteúdo.</CardContent></Card> : selectedVersion?.status !== 'draft' ? <Card><CardContent className="p-6 text-sm">Esta versão está em estado <strong>{selectedVersion?.status}</strong> e é apenas de consulta.</CardContent></Card> : pageQueriesLoading ? <div className="flex justify-center p-8"><Loader2 className="h-6 w-6 animate-spin" /></div> : <Tabs defaultValue="processos" className="space-y-4">
               <TabsList className="flex h-auto flex-wrap"><TabsTrigger value="processos">Processos e etapas</TabsTrigger><TabsTrigger value="perigos">Perigos</TabsTrigger><TabsTrigger value="medidas">Medidas</TabsTrigger><TabsTrigger value="parametros">Parâmetros</TabsTrigger></TabsList>
               <TabsContent value="processos" className="space-y-4">
                 <Card><CardHeader><CardTitle>Processos</CardTitle></CardHeader><CardContent className="space-y-3">
