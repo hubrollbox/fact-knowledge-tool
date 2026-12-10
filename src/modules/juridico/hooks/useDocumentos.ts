@@ -41,7 +41,7 @@ export function useUploadDocumento() {
       if (error) {
         const { error: cleanupError } = await supabase.storage.from('documentos').remove([path]);
         if (cleanupError) {
-          console.error('Falha ao limpar ficheiro após erro no registo do documento:', cleanupError);
+          console.error('document_cleanup_after_record_failure');
         }
         throw error;
       }

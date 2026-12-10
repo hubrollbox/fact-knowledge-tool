@@ -97,7 +97,7 @@ Deno.serve(async (req: Request) => {
       },
     });
   } catch (error) {
-    console.error("download-inspect-audit-report failed", error);
+    console.error("inspect_audit_report_download_failed");
     return jsonResponse({ error: "Não foi possível descarregar o relatório." }, 500);
   }
 });

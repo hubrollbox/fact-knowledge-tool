@@ -257,7 +257,7 @@ Deno.serve(async (req: Request) => {
           body: JSON.stringify({ from: fromEmail, to: [email], subject: "Convite para um workspace FKT", text: message }),
         });
       } catch (deliveryError) {
-        console.error("Invitation email transport failed", deliveryError);
+        console.error("workspace_invitation_email_transport_failed");
       }
 
       if (!delivery?.ok) {
@@ -322,7 +322,7 @@ Deno.serve(async (req: Request) => {
           body: JSON.stringify({ from: fromEmail, to: [invite.invited_email], subject: "Convite para um workspace FKT", text: message }),
         });
       } catch (deliveryError) {
-        console.error("Invitation email resend failed", deliveryError);
+        console.error("workspace_invitation_email_resend_failed");
       }
 
       if (!delivery?.ok) {

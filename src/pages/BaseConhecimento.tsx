@@ -55,7 +55,7 @@ export default function BaseConhecimento() {
         if (active) setFaqs(getPublicKnowledgeFaqs(data ?? []));
       } catch (error) {
         if (!active) return;
-        console.error('Não foi possível carregar a Base de Conhecimento:', error);
+        console.error('knowledge_base_load_failed');
         setLoadError(true);
       } finally {
         if (active) setLoading(false);
