@@ -41,13 +41,14 @@ export function AcaoVerificacao({ acaoId, ocorrenciaId, workspaceId, estado, can
   const [evidencia, setEvidencia] = useState('');
   const [evidenciaFotoId, setEvidenciaFotoId] = useState('none');
   const [mostrarFotografias, setMostrarFotografias] = useState(false);
-  const { data: fotografias = [] } = useFotos({ ocorrenciaId: mostrarFotografias ? ocorrenciaId : undefined });
+  const { data: fotografias = [], isError: fotografiasError, isFetching: fotografiasFetching, refetch: refetchFotografias } = useFotos({ ocorrenciaId: mostrarFotografias ? ocorrenciaId : undefined });
   const fotografiasDisponiveis = fotografias.filter((foto) => !foto.pending);
 
-  const { data: verificacoes = [], isLoading, isError } = useQuery<Verificacao[]>({
+  const { data: verificacoes = [], isLoading, isError, isFetching, refetch } = useQuery<Verificacao[]>({
     queryKey,
     enabled: !!workspaceId && !!acaoId,
     queryFn: async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- tabela ainda não consta nos tipos gerados do Supabase.
       const { data, error } = await (supabase as any)
         .from('obras_acoes_verificacoes')
         .select('id, resultado, descricao, evidencia, verificado_por, verificado_em')
@@ -64,6 +65,7 @@ export function AcaoVerificacao({ acaoId, ocorrenciaId, workspaceId, estado, can
       if (!user?.id) throw new Error('É necessário iniciar sessão.');
       if (estado !== 'concluida') throw new Error('A acção tem de estar concluída antes da verificação.');
       if (!descricao.trim()) throw new Error('Descreva o que foi verificado.');
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- tabela ainda não consta nos tipos gerados do Supabase.
       const { error } = await (supabase as any).from('obras_acoes_verificacoes').insert({
         acao_id: acaoId,
         ocorrencia_id: ocorrenciaId,
@@ -92,7 +94,7 @@ export function AcaoVerificacao({ acaoId, ocorrenciaId, workspaceId, estado, can
         <ClipboardCheck className="h-3.5 w-3.5" />Verificação da eficácia
       </div>
       {isLoading ? <p className="text-xs text-muted-foreground">A carregar verificações…</p>
-        : isError ? <p className="text-xs text-destructive">Não foi possível carregar as verificações.</p>
+        : isError ? <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-destructive"><span>Não foi possível carregar as verificações.</span><Button type="button" size="sm" variant="outline" disabled={isFetching} onClick={() => void refetch()}>{isFetching ? 'A tentar…' : 'Tentar novamente'}</Button></div>
         : verificacoes.length === 0 ? <p className="text-xs text-muted-foreground">Ainda não foi registada qualquer verificação.</p>
         : <ol className="space-y-2">{verificacoes.map((v) => (
           <li key={v.id} className="rounded-md bg-muted/40 p-3 text-xs">
@@ -126,6 +128,7 @@ export function AcaoVerificacao({ acaoId, ocorrenciaId, workspaceId, estado, can
           <div className="space-y-1">
             <Label>Fotografia da ocorrência (opcional)</Label>
             {!mostrarFotografias ? <Button type="button" variant="outline" className="min-h-10 w-full sm:w-auto" onClick={() => setMostrarFotografias(true)}>Escolher fotografia existente</Button>
+              : fotografiasError ? <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-destructive"><span>Não foi possível carregar as fotografias.</span><Button type="button" size="sm" variant="outline" disabled={fotografiasFetching} onClick={() => void refetchFotografias()}>{fotografiasFetching ? 'A tentar…' : 'Tentar novamente'}</Button></div>
               : <Select value={evidenciaFotoId} onValueChange={setEvidenciaFotoId}>
                   <SelectTrigger className="min-h-11"><SelectValue placeholder="Sem fotografia associada" /></SelectTrigger>
                   <SelectContent>
