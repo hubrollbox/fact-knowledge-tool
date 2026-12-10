@@ -33,7 +33,7 @@ const dataPt = (v: string | null) => v ? new Date(`${v}T00:00:00`).toLocaleDateS
 
 export function FilaAcoes() {
   const { data: acoes = [], isLoading, isError, error } = useFilaAcoes();
-  const { data: membros = [] } = useMembrosFilaAcoes();
+  const { data: membros = [], isLoading: membrosLoading, isError: membrosError } = useMembrosFilaAcoes();
   const { data: ocorrenciasLacunas = [], isLoading: lacunasLoading, isError: lacunasError } = useOcorrenciasComLacunas();
   const { canWrite } = useWorkspaceRole();
   const { user } = useAuth();
@@ -62,11 +62,11 @@ export function FilaAcoes() {
   const abertas = acoes.filter(a => !['concluida','cancelada'].includes(a.estado));
   const atrasadas = abertas.filter(a => a.prazo && a.prazo < hoje());
   const proximas = abertas.filter(a => a.prazo && a.prazo >= hoje() && a.prazo <= limiteProximos3Dias());
-  const dataAtraso = (a: AcaoFila) => !!a.prazo && a.prazo < hoje() && !['concluida','cancelada'].includes(a.estado);
+  const dataAtraso = (a: AcaoFila) => !!a.prazo && a.prazo < hoje() && !['concluida','cancelada'].includes(a.estado);\n  const nomeResponsavel = (a: AcaoFila) => a.responsavel || (a.responsavel_user_id ? 'Membro · ' + a.responsavel_user_id.slice(0, 8) : 'Não atribuído');
 
   const alterarResponsavel = (a: AcaoFila, id: string) => {
     const membro = membros.find(m => m.user_id === id);
-    atribuir.mutate({ id: a.id, responsavel_user_id: id === 'none' ? null : id, responsavel: id === 'none' ? null : (a.responsavel || (membro ? `Membro ${membro.user_id.slice(0, 8)}` : null)) });
+    atribuir.mutate({ id: a.id, responsavel_user_id: id === 'none' ? null : id, responsavel: id === 'none' ? null : (a.responsavel || (membro ? `Membro · ${membro.user_id.slice(0, 8)}` : null)) });
   };
 
   return (
@@ -126,8 +126,8 @@ export function FilaAcoes() {
                   <div className="flex flex-wrap items-center gap-2"><Badge variant={dataAtraso(a) ? 'destructive' : a.estado === 'concluida' ? 'secondary' : 'outline'}>{dataAtraso(a) ? 'Atrasada' : ESTADOS_ACAO[a.estado as keyof typeof ESTADOS_ACAO] ?? a.estado}</Badge><Badge variant="outline">Prioridade: {a.prioridade || 'normal'}</Badge>{a.prazo && <Badge variant="outline"><CalendarClock className="mr-1 h-3 w-3" />{dataPt(a.prazo)}</Badge>}{canWrite && <Select value={a.estado} onValueChange={estado => actualizarEstado.mutate({ table: 'obras_acoes', id: a.id, estado })}><SelectTrigger className="h-8 w-[130px]"><SelectValue /></SelectTrigger><SelectContent>{Object.entries(ESTADOS_ACAO).map(([k,v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent></Select>}</div>
                 </div>
                 <div className="flex flex-wrap items-end justify-between gap-3">
-                  <div className="text-xs text-muted-foreground">Responsável: {a.responsavel || 'Não atribuído'}</div>
-                  {canWrite && <div className="w-full max-w-xs space-y-1"><Label className="text-xs">Atribuir a membro</Label><Select value={a.responsavel_user_id ?? 'none'} onValueChange={v => alterarResponsavel(a,v)}><SelectTrigger className="h-9"><SelectValue placeholder="Seleccionar membro" /></SelectTrigger><SelectContent><SelectItem value="none">Sem atribuição</SelectItem>{membros.map(m => <SelectItem key={m.user_id} value={m.user_id}>Membro {m.user_id.slice(0,8)} · {m.role}</SelectItem>)}</SelectContent></Select></div>}
+                  <div className="text-xs text-muted-foreground">Responsável: {nomeResponsavel(a)}</div>
+                  {canWrite && <div className="w-full max-w-xs space-y-1"><Label className="text-xs">Atribuir a membro</Label>{membrosLoading ? <p role="status" className="text-xs text-muted-foreground">A carregar membros autorizados…</p> : membrosError ? <p role="alert" className="text-xs text-destructive">Não foi possível carregar os membros. A atribuição está temporariamente indisponível.</p> : <Select value={a.responsavel_user_id ?? 'none'} onValueChange={v => alterarResponsavel(a,v)}><SelectTrigger className="h-9"><SelectValue placeholder="Seleccionar membro" /></SelectTrigger><SelectContent><SelectItem value="none">Sem atribuição</SelectItem>{membros.map(m => <SelectItem key={m.user_id} value={m.user_id}>Membro · {m.user_id.slice(0,8)} · {m.role}</SelectItem>)}</SelectContent></Select>}</div>}
                 </div>
                 <AcaoComentarios acaoId={a.id} obraId={a.obra_id} workspaceId={a.workspace_id} />
                 <AcaoAnexos acaoId={a.id} obraId={a.obra_id} workspaceId={a.workspace_id} canWrite={canWrite} />
