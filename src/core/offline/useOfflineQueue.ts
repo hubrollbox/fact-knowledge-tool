@@ -62,6 +62,8 @@ export function useOfflineQueue<TOperation extends OfflineScopedOperation>({
   activeWorkspaceId.current = workspaceId;
   activeUserId.current = userId;
   const currentScope = userId && workspaceId ? JSON.stringify([userId, workspaceId]) : null;
+  const isScopeCurrent = () =>
+    activeUserId.current === userId && activeWorkspaceId.current === workspaceId;
 
   // Sync diagnostics belong to one account/workspace only; never carry them
   // into a different authenticated context.
@@ -117,7 +119,7 @@ export function useOfflineQueue<TOperation extends OfflineScopedOperation>({
       const runtimeAdapter: OfflineSyncAdapter<TOperation> = {
         authorize: async (context) => {
           await adapter.authorize(context);
-          setSyncError(null);
+          if (isScopeCurrent()) setSyncError(null);
         },
         synchronize: adapter.synchronize,
         markSynchronized: async (operation) => {
@@ -139,17 +141,17 @@ export function useOfflineQueue<TOperation extends OfflineScopedOperation>({
         adapter: runtimeAdapter,
       });
       if (result.failedOperationId) {
-        setSyncError(failureMessage ?? 'Uma operação ficou pendente e requer nova tentativa ou intervenção.');
+        if (isScopeCurrent()) setSyncError(failureMessage ?? 'Uma operação ficou pendente e requer nova tentativa ou intervenção.');
       }
       if (synchronizedOperations.length > 0) {
         try {
           await adapter.afterSync?.(synchronizedOperations);
         } catch (error) {
-          setSyncError(error instanceof Error ? error.message : 'Os dados foram sincronizados, mas a actualização da vista falhou.');
+          if (isScopeCurrent()) setSyncError(error instanceof Error ? error.message : 'Os dados foram sincronizados, mas a actualização da vista falhou.');
         }
       }
     } catch (error) {
-      setSyncError(error instanceof Error ? error.message : 'Não foi possível validar o acesso antes da sincronização.');
+      if (isScopeCurrent()) setSyncError(error instanceof Error ? error.message : 'Não foi possível validar o acesso antes da sincronização.');
     } finally {
       running.current = false;
       setSyncing(false);
