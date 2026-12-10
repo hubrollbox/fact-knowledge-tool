@@ -165,9 +165,9 @@ const CAMPO_PHOTO_MIME: Record<string, string> = {
 };
 
 /**
- * Campo upload is intentionally online-only. The Storage object is uploaded
- * first; the idempotent RPC then commits its metadata and action association.
- * A retry with the same File object reuses the same object path and key.
+ * Campo captures are persisted in the Works queue when offline. The adapter
+ * uploads the object and calls the idempotent RPC after revalidating access.
+ * The queue item retains the same path/key across reloads and retries.
  */
 export function useUploadFotoCampo() {
   const { user } = useAuth();
@@ -187,7 +187,6 @@ export function useUploadFotoCampo() {
       legenda?: string;
     }) => {
       if (!workspaceId || !user?.id) throw new Error('Sem contexto autorizado de workspace ou sessão válida.');
-      if (!navigator.onLine) throw new Error('A fotografia só pode ser submetida com ligação à Internet. A captura local não foi marcada como enviada.');
       if (!acaoId || !obraId) throw new Error('A fotografia tem de estar ligada a uma acção e obra.');
       if ((visitaId ? 1 : 0) + (ocorrenciaId ? 1 : 0) !== 1) {
         throw new Error('Associe a fotografia a uma visita ou ocorrência.');
@@ -219,35 +218,72 @@ export function useUploadFotoCampo() {
         };
         fileAttempts.set(signature, attempt);
       }
-      const { error: uploadError } = await supabase.storage.from('obras-fotos').upload(
-        attempt.storagePath,
-        file,
-        { contentType: file.type, upsert: false },
-      );
-      if (uploadError && !/already exists|duplicate/i.test(uploadError.message)) {
-        throw uploadError;
-      }
+      const queueCampoPhoto = async () => {
+        await guardarOperacaoOffline(criarOperacaoOffline({
+          id: attempt!.photoId,
+          userId: user.id,
+          workspaceId,
+          entity: 'foto',
+          payload: {
+            photoId: attempt!.photoId,
+            file,
+            campoActionId: acaoId,
+            obraId,
+            storagePath: attempt!.storagePath,
+            idempotencyKey: attempt!.idempotencyKey,
+            visitaId: visitaId ?? null,
+            ocorrenciaId: ocorrenciaId ?? null,
+            legenda: legenda?.trim() || null,
+            capturadaEm: attempt!.capturedAt,
+            latitude: attempt!.latitude,
+            longitude: attempt!.longitude,
+          },
+        }));
+        fileAttempts!.delete(signature);
+        if (fileAttempts!.size === 0) attempts.current.delete(file);
+        window.dispatchEvent(new Event('fkt:offline-queue-changed'));
+        return { queued: true as const };
+      };
 
-      const { data, error } = await supabase.rpc('obras_campo_registar_fotografia', {
-        p_acao_id: acaoId,
-        p_photo_id: attempt.photoId,
-        p_visita_id: visitaId ?? null,
-        p_ocorrencia_id: ocorrenciaId ?? null,
-        p_storage_path: attempt.storagePath,
-        p_idempotency_key: attempt.idempotencyKey,
-        p_legenda: legenda?.trim() || null,
-        p_capturada_em: attempt.capturedAt,
-        p_latitude: attempt.latitude,
-        p_longitude: attempt.longitude,
-      });
-      if (error) throw error;
-      fileAttempts.delete(signature);
-      if (fileAttempts.size === 0) attempts.current.delete(file);
-      return { id: data, storagePath: attempt.storagePath };
+      if (!navigator.onLine) return queueCampoPhoto();
+
+      try {
+        const { error: uploadError } = await supabase.storage.from('obras-fotos').upload(
+          attempt.storagePath,
+          file,
+          { contentType: file.type, upsert: false },
+        );
+        if (uploadError && !/already exists|duplicate/i.test(uploadError.message)) throw uploadError;
+
+        const { data, error } = await supabase.rpc('obras_campo_registar_fotografia', {
+          p_acao_id: acaoId,
+          p_photo_id: attempt.photoId,
+          p_visita_id: visitaId ?? null,
+          p_ocorrencia_id: ocorrenciaId ?? null,
+          p_storage_path: attempt.storagePath,
+          p_idempotency_key: attempt.idempotencyKey,
+          p_legenda: legenda?.trim() || null,
+          p_capturada_em: attempt.capturedAt,
+          p_latitude: attempt.latitude,
+          p_longitude: attempt.longitude,
+        });
+        if (error) throw error;
+        fileAttempts.delete(signature);
+        if (fileAttempts.size === 0) attempts.current.delete(file);
+        return { queued: false as const, id: data, storagePath: attempt.storagePath };
+      } catch (error) {
+        if (isFalhaDeLigacao(error)) return queueCampoPhoto();
+        throw error;
+      }
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
       qc.invalidateQueries({ queryKey: ['obras_fotos'] });
-      toast({ title: 'Fotografia submetida', description: 'A fotografia ficou associada à acção e ao respectivo registo.' });
+      toast({
+        title: result.queued ? 'Fotografia guardada no dispositivo' : 'Fotografia submetida',
+        description: result.queued
+          ? 'Ficou pendente e será enviada quando a ligação e a autorização forem confirmadas.'
+          : 'A fotografia ficou associada à acção e ao respectivo registo.',
+      });
     },
     onError: (error: Error) => toast({
       title: 'A fotografia não foi submetida',
