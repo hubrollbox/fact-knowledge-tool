@@ -129,11 +129,12 @@ function FieldEvidenceUpload({ workspaceId, observationId, onUploaded }: { works
     if (file.size > 10 * 1024 * 1024) { toast.error('O ficheiro excede o limite de 10 MiB.'); return; }
     setUploading(true);
     let uploaded = false;
+    let storagePath: string | null = null;
     try {
       const checksumBuffer = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
       const checksum = Array.from(new Uint8Array(checksumBuffer)).map(byte => byte.toString(16).padStart(2, '0')).join('');
       const extension = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' } as Record<string, string>)[file.type];
-      const storagePath = `${workspaceId}/${observationId}/${crypto.randomUUID()}.${extension}`;
+      storagePath = `${workspaceId}/${observationId}/${crypto.randomUUID()}.${extension}`;
       const { error: uploadError } = await supabase.storage.from('fkt-perito-evidence').upload(storagePath, file, { contentType: file.type, upsert: false });
       if (uploadError) throw uploadError;
       uploaded = true;
@@ -147,9 +148,15 @@ function FieldEvidenceUpload({ workspaceId, observationId, onUploaded }: { works
       onUploaded();
       toast.success('Evidência carregada e registada.');
     } catch (error) {
-      toast.error(uploaded
-        ? 'O ficheiro foi carregado, mas não foi possível registar a evidência. Ficou privado e sem ligação ao processo; será necessária reconciliação.'
-        : (error instanceof Error ? error.message : 'Não foi possível carregar o ficheiro.'));
+      if (uploaded && storagePath) {
+        const { error: cleanupError } = await supabase.storage
+          .from('fkt-perito-evidence').remove([storagePath]);
+        toast.error(cleanupError
+          ? 'O registo da evidência falhou e a limpeza automática também não foi possível. O ficheiro permanece privado para reconciliação.'
+          : 'O registo da evidência falhou; o ficheiro não registado foi removido.');
+      } else {
+        toast.error(error instanceof Error ? error.message : 'Não foi possível carregar o ficheiro.');
+      }
     } finally { setUploading(false); }
   };
   return (
