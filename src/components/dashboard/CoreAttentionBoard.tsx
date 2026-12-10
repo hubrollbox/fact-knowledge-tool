@@ -264,10 +264,6 @@ export function CoreAttentionBoard() {
         <p className="text-xs text-muted-foreground">A lista apresenta os primeiros resultados por módulo. Use «Carregar mais» para consultar os restantes; a contagem corresponde apenas aos itens já carregados.</p>
       )}
 
-      {errors.length > 0 && <p className="text-xs text-muted-foreground">Uma ou mais fontes não puderam ser consultadas. Os resultados parciais não representam o total de pendências.</p>}
-      {!loading && modules.length > 0 && errors.length === 0 && sortedItems.length === 0 && (
-        <div className="flex items-center gap-2 text-sm text-muted-foreground"><CheckCircle2 className="h-4 w-4" />Não há pendências acessíveis neste momento.</div>
-      )}
     </section>
   );
 }
