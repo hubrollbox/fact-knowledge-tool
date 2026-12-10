@@ -34,24 +34,33 @@ SELECT is(
   0,
   'Workspace A não recebe a tarefa do workspace B'
 );
+DO $$
+DECLARE
+  affected integer;
+BEGIN
+  UPDATE public.core_tasks SET title='Alteração indevida'
+  WHERE id='c9270000-0000-4000-8000-000000000002';
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  PERFORM set_config('test.core_task_update_count', affected::text, true);
+
+  DELETE FROM public.core_tasks
+  WHERE id='c9270000-0000-4000-8000-000000000002';
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  PERFORM set_config('test.core_task_delete_count', affected::text, true);
+END
+$$;
+
 SELECT is(
-  (WITH changed AS (
-    UPDATE public.core_tasks SET title='Alteração indevida'
-    WHERE id='c9270000-0000-4000-8000-000000000002'
-    RETURNING id
-  ) SELECT count(*)::integer FROM changed),
+  current_setting('test.core_task_update_count')::integer,
   0,
   'Workspace A não consegue alterar tarefas do workspace B'
 );
 SELECT is(
-  (WITH removed AS (
-    DELETE FROM public.core_tasks
-    WHERE id='c9270000-0000-4000-8000-000000000002'
-    RETURNING id
-  ) SELECT count(*)::integer FROM removed),
+  current_setting('test.core_task_delete_count')::integer,
   0,
   'Workspace A não consegue eliminar tarefas do workspace B'
 );
+
 SELECT throws_ok(
   $$INSERT INTO public.core_tasks (workspace_id,title)
     VALUES ('b9270000-0000-4000-8000-000000000002','Inserção cross-workspace')$$,
