@@ -11,7 +11,7 @@ SELECT ok(
       AND question = 'Como configuro o meu primeiro workspace e escolho um módulo?'
       AND answer ILIKE '%workspace com o FKT Core%'
       AND answer ILIKE '%Criar espaço gratuito%'
-      AND answer ILIKE '%activação dos módulos especializados é separada%'
+      AND answer ILIKE '%activação é feita separadamente pelo Administrador Global%'
       AND answer ILIKE '%Administrador Global%'
   ),
   'workspace setup FAQ distinguishes free Core from pilot module access'
