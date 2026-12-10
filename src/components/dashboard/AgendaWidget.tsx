@@ -96,7 +96,7 @@ export function AgendaWidget() {
           });
         }
       } catch (error) {
-        console.error('Erro ao carregar calendário Google:', error);
+        console.error('google_calendar_widget_load_failed');
       }
     }
 
