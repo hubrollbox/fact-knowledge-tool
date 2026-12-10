@@ -14,6 +14,7 @@ import { GlobalAdminAccountPanel } from '@/components/admin/GlobalAdminAccountPa
 import { GlobalAdminModuleActivation, type AdminModuleSlug } from '@/components/admin/GlobalAdminModuleActivation';
 import { useGlobalAdminConsoleData } from '@/hooks/useGlobalAdminConsoleData';
 import { Loader2 } from 'lucide-react';
+import DemoUsers from '@/pages/gestao/DemoUsers';
 
 export default function GlobalAdminConsole() {
   const { user, loading: authLoading, signOut } = useAuth();
@@ -122,6 +123,8 @@ export default function GlobalAdminConsole() {
           }}
         />
       )}
+
+      {activeArea === 'demos' && <DemoUsers embedded />}
 
       {activeArea === 'governance' && (
         <div className="space-y-6">
