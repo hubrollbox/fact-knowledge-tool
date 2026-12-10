@@ -15,7 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/hooks/use-toast';
-import { ArrowLeft, ClipboardList, Loader2, Plus, ShieldAlert, History, Send, BadgeCheck } from 'lucide-react';
+import { ArrowLeft, ClipboardList, Loader2, Plus, ShieldAlert, History, Send, BadgeCheck, RefreshCw } from 'lucide-react';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -176,7 +176,15 @@ function HACCPPlanEditor() {
   const selectedPlan = plans.find(p => p.id === planId);
   const selectedVersion = versions.find(v => v.id === versionId);
   const hasOpenVersionCycle = versions.some(v => ['draft', 'in_review', 'approved'].includes(v.status));
-  const contentLoading = [processesQuery, stepsQuery, hazardsQuery, measuresQuery, parametersQuery].some(q => q.isLoading);
+  const pageQueries = [
+    establishmentQuery, membershipQuery, plansQuery, versionsQuery, eventsQuery,
+    processesQuery, stepsQuery, hazardsQuery, measuresQuery, parametersQuery,
+  ];
+  const failedQueries = pageQueries.filter((query) => query.isError);
+  const pageQueriesLoading = pageQueries.some((query) => query.isLoading);
+  const retryFailedQueries = async () => {
+    await Promise.all(failedQueries.map((query) => query.refetch()));
+  };
   const refresh = async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['inspect-haccp-plans', establishmentId] }),
@@ -366,8 +374,8 @@ function HACCPPlanEditor() {
   }, 'Parâmetro registado', () => { setParameterCode(''); setParameterName(''); setLowerValue(''); setUpperValue(''); setTextValue(''); setUnitCode(''); setSourceReference(''); setSourceVersion(''); setApplicability(''); });
 
   if (moduloSlug !== 'inspect') return <div className="p-8">O FKT Inspect tem de estar activo para aceder a esta área.</div>;
-  if (establishmentQuery.isLoading || membershipQuery.isLoading || plansQuery.isLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
-  if (establishmentQuery.isError || plansQuery.isError) return <p className="p-8 text-destructive">Não foi possível carregar o estabelecimento ou os planos HACCP.</p>;
+  if (pageQueriesLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
+  if (failedQueries.length > 0) return <div className="mx-auto max-w-2xl p-6"><Card role="alert"><CardHeader><CardTitle>Não foi possível carregar o plano HACCP</CardTitle></CardHeader><CardContent className="space-y-3"><p className="text-sm text-muted-foreground">Uma ou mais consultas falharam. O conteúdo em falta não será apresentado como se estivesse vazio.</p><Button type="button" onClick={() => void retryFailedQueries()} disabled={pageQueries.some((query) => query.isFetching)}><RefreshCw className="mr-2 h-4 w-4" />Tentar novamente</Button></CardContent></Card></div>;
   if (!establishment) return <p className="p-8">Estabelecimento não encontrado ou sem acesso.</p>;
 
   return (
