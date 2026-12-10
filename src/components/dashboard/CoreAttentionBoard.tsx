@@ -182,7 +182,7 @@ export function CoreAttentionBoard() {
   ].filter((entry) => activeModules.includes(entry.slug as 'obras' | 'juridico' | 'inspect'));
 
   const loading = workspaceLoading || modules.some((entry) => entry.query.isLoading);
-  const errors = modules.filter((entry) => entry.query.isError);
+  const errors = modules.filter((entry) => entry.query.isError || entry.partialError);
 
   return (
     <section className="space-y-4">
