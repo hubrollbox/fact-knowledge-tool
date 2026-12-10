@@ -18,7 +18,6 @@ import { GlobalSearch } from '@/components/search/GlobalSearch';
 import { OfflineSyncStatus } from '@/modules/obras/components/OfflineSyncStatus';
 import { modulos } from '@/data/modulos';
 import { isDemoWorkspace } from '@/lib/demoAccess';
-import { resolveCurrentModuleSlug } from '@/core/navigation/activeModuleNavigation';
 
 interface NavigationItem {
   label: string;
@@ -67,7 +66,7 @@ function itemIsActive(pathname: string, item: NavigationItem) {
 
 export function AppLayout({ children }: AppLayoutProps) {
   const { user, signOut } = useAuth();
-  const { workspace, workspaceChoices, setWorkspace, moduloSlug, moduloActivo, activeModules } = useModuloActivo();
+  const { workspace, workspaceChoices, setWorkspace, activeModules } = useModuloActivo();
   const { isOwner: isWorkspaceOwner } = useWorkspaceRole();
   const { isGlobalAdmin } = useFktGlobalAdmin();
   const navigate = useNavigate();
@@ -84,8 +83,6 @@ export function AppLayout({ children }: AppLayoutProps) {
 
   const demoWorkspace = isDemoWorkspace(user, workspace?.id);
   const availableModuleChoices = modulos.filter(item => activeModules.includes(item.slug) && Boolean(moduleNavigation[item.slug]));
-  const currentModuleSlug = resolveCurrentModuleSlug(location.pathname, activeModules, moduloSlug, moduleNavigation);
-  const currentModule = modulos.find(item => item.slug === currentModuleSlug);
   const homeItem: NavigationItem = isGlobalAdmin
     ? { label: 'Administração Global', href: '/admin', icon: ShieldCheck, exact: true }
     : { label: 'Início', href: '/dashboard', icon: Home, exact: true };
@@ -199,8 +196,8 @@ export function AppLayout({ children }: AppLayoutProps) {
   return (
     <div className={cn(
       'flex h-dvh overflow-hidden bg-background',
-      currentModuleSlug === 'obras' && 'fkt-works-theme',
-      currentModuleSlug === 'canil' && 'fkt-vet-theme',
+      location.pathname.startsWith('/obras') && 'fkt-works-theme',
+      location.pathname.startsWith('/canil') && 'fkt-vet-theme',
       location.pathname.startsWith('/juridico') && 'fkt-lex-theme',
       location.pathname.startsWith('/inspect') && 'fkt-inspect-theme',
       location.pathname.startsWith('/perito') && 'fkt-perito-theme'
@@ -267,7 +264,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         <div className="flex h-16 items-center justify-between border-b px-4">
           <div>
             <p className="font-semibold">Mais</p>
-            <p className="max-w-[15rem] truncate text-xs text-muted-foreground">{currentModule?.nome ?? moduloActivo?.nome ?? user?.email}</p>
+            <p className="max-w-[15rem] truncate text-xs text-muted-foreground">{workspace?.name ?? 'FKT · Espaço de trabalho'}</p>
           </div>
           <Button type="button" variant="ghost" size="icon" onClick={() => setMoreOpen(false)} aria-label="Fechar menu">
             <X className="h-5 w-5" />
@@ -296,10 +293,10 @@ export function AppLayout({ children }: AppLayoutProps) {
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-border bg-background px-3 py-2 md:px-4">
           <div className="min-w-0 flex-1 md:hidden">
-            <p className="truncate text-sm font-semibold">{currentModule?.nome ?? moduloActivo?.nome ?? 'FKT'}</p>
+            <p className="truncate text-sm font-semibold">{workspace?.name ?? 'FKT · Espaço de trabalho'}</p>
           </div>
           <div className="hidden flex-1 md:block">
-            {(currentModule?.nome ?? moduloActivo?.nome) && <p className="text-sm font-medium text-muted-foreground">{currentModule?.nome ?? moduloActivo?.nome}</p>}
+            <p className="text-sm font-medium text-muted-foreground">{workspace?.name ?? 'FKT · Espaço de trabalho'}</p>
           </div>
           {workspaceChoices.length > 1 && workspace && (
             <Select value={workspace.id} onValueChange={(value) => { void setWorkspace(value).catch(() => undefined); }}>
@@ -326,9 +323,9 @@ export function AppLayout({ children }: AppLayoutProps) {
           </Button>
         </header>
 
-        <main className={cn('min-h-0 flex-1 overflow-y-auto pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0', currentModuleSlug === 'obras' && 'works-main')}>
+        <main className={cn('min-h-0 flex-1 overflow-y-auto pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0', location.pathname.startsWith('/obras') && 'works-main')}>
           <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-4 md:px-6 md:py-6">
-            {currentModuleSlug === 'obras' && <OfflineSyncStatus />}
+            {location.pathname.startsWith('/obras') && <OfflineSyncStatus />}
             {children}
           </div>
           <Footer />
