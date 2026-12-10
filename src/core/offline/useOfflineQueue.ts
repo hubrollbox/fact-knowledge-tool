@@ -76,20 +76,25 @@ export function useOfflineQueue<TOperation extends OfflineScopedOperation>({
   }, [currentScope]);
 
   const refresh = useCallback(async () => {
-    if (!userId || !workspaceId) {
+    const requestedUserId = userId;
+    const requestedWorkspaceId = workspaceId;
+    const isRequestedScopeCurrent = () =>
+      activeUserId.current === requestedUserId &&
+      activeWorkspaceId.current === requestedWorkspaceId;
+
+    // A callback retained by a previous render must not change the loading
+    // state or clear data after the authenticated scope has switched.
+    if (!isRequestedScopeCurrent()) return;
+
+    if (!requestedUserId || !requestedWorkspaceId) {
       setOperations([]);
       setLoadedScope(null);
       setQueueLoaded(false);
       setStorageError(null);
       return;
     }
-    const requestedUserId = userId;
-    const requestedWorkspaceId = workspaceId;
-    const requestedScope = JSON.stringify([requestedUserId, requestedWorkspaceId]);
-    const isRequestedScopeCurrent = () =>
-      activeUserId.current === requestedUserId &&
-      activeWorkspaceId.current === requestedWorkspaceId;
 
+    const requestedScope = JSON.stringify([requestedUserId, requestedWorkspaceId]);
     setQueueLoaded(false);
     try {
       const nextOperations = await store.list(requestedUserId, requestedWorkspaceId);
