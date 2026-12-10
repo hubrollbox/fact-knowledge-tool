@@ -26,7 +26,7 @@ Não. Deve manter separadas a observação factual, a evidência, a hipótese de
 A decisão de produto é suportar ambas sem alterar o registo original. A rectificação referencia o registo corrigido, exige motivo e mantém o original consultável. A adenda acrescenta informação ao registo anterior sem o invalidar. O percurso está implementado na BD: rectificações e adendas podem ser associadas a observações, medições e entradas de análise, com motivo, conteúdo, autoria e data server-side. O registo original mantém-se inalterado. Falta validar o fluxo na aplicação publicada com utilizadores autenticados.
 
 ### Permite emitir relatórios PDF ou assinar electronicamente?
-O código integrado contempla a preparação, revisão e emissão de snapshots/versionamentos de relatórios. Não foi confirmado um PDF técnico paginado nem assinatura electrónica. Não anunciar essas capacidades como disponíveis.
+O código integrado contempla a preparação, revisão e emissão de snapshots/versionamentos de relatórios, bem como a impressão do snapshot através do browser e a opção «Imprimir / Guardar PDF». Esta saída é uma cópia de consulta gerada pelo browser: não é um PDF técnico certificado nem inclui os ficheiros originais de evidência (apenas os respectivos metadados). Não existe confirmação de assinatura electrónica. Não anunciar certificação, assinatura ou incorporação dos ficheiros originais.
 
 ### Faz avaliações do valor de mercado dos imóveis?
 Não faz parte do âmbito inicial. A vistoria técnica ao estado de um imóvel é distinta da avaliação formal do seu valor de mercado.
