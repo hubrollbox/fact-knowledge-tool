@@ -120,7 +120,7 @@ export function AcompanhamentoOcorrencia({ ocorrenciaId, workspaceId, estado, ac
         <div><h3 className="text-sm font-semibold">Causas identificadas</h3><p className="text-xs text-muted-foreground">Registe causas como hipóteses até existir fundamentação para as confirmar.</p></div>
         {canWrite && <Button size="sm" variant="outline" onClick={() => setCausaOpen(true)}>Registar causa</Button>}
       </div>
-      {causas.isLoading ? <p className="text-xs text-muted-foreground">A carregar causas…</p> : causas.isError ? <p className="text-xs text-destructive">Não foi possível carregar as causas.</p> : !causas.data?.length ? <p className="text-xs text-muted-foreground">Ainda não foram registadas causas.</p> : (
+      {causas.isLoading ? <p className="text-xs text-muted-foreground">A carregar causas…</p> : causas.isError ? <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-destructive"><span>Não foi possível carregar as causas.</span><Button size="sm" variant="outline" disabled={causas.isFetching} onClick={() => void causas.refetch()}>{causas.isFetching ? 'A tentar…' : 'Tentar novamente'}</Button></div> : !causas.data?.length ? <p className="text-xs text-muted-foreground">Ainda não foram registadas causas.</p> : (
         <div className="space-y-2">
           {causas.data.map((causa) => <div key={causa.id} className="rounded-md border p-3 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-medium">{causa.descricao}</p><Badge variant={causa.estado === 'confirmada' ? 'default' : 'outline'}>{labels[causa.estado] ?? causa.estado}</Badge></div>
@@ -148,7 +148,7 @@ export function AcompanhamentoOcorrencia({ ocorrenciaId, workspaceId, estado, ac
           </div>;
         })}
         {!acoes.some((acao) => acao.estado === 'concluida') && <p className="text-xs text-muted-foreground">As acções concluídas surgirão aqui para verificação.</p>}
-        {verificacoes.isError && <p className="text-xs text-destructive">Não foi possível carregar as verificações.</p>}
+        {verificacoes.isError && <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-destructive"><span>Não foi possível carregar as verificações.</span><Button size="sm" variant="outline" disabled={verificacoes.isFetching} onClick={() => void verificacoes.refetch()}>{verificacoes.isFetching ? 'A tentar…' : 'Tentar novamente'}</Button></div>}
       </div>
 
       {estado === 'resolvida' && canWrite && <div className="border-t pt-4 flex flex-wrap items-center justify-between gap-2">
