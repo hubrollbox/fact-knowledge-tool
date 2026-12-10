@@ -1,5 +1,6 @@
 import { useEffect, type ComponentType } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
 import { ArrowRight, Boxes, FolderKanban, ShieldCheck, Network, FileText, HardHat, ClipboardList, Dog, ClipboardCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Footer } from '@/components/layout/Footer';
@@ -19,11 +20,15 @@ const corePillars = [
 ];
 
 export default function LandingPage() {
+  const { user, loading } = useAuth();
+
   useEffect(() => {
     document.title = 'FKT — Informação organizada. Evidência ligada. Decisões rastreáveis.';
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute('content', 'O FKT é uma plataforma modular que organiza informação, processos, evidências e decisões. Um Core comum e módulos especializados para diferentes actividades profissionais.');
   }, []);
+
+  if (!loading && user) return <Navigate to="/dashboard" replace />;
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
