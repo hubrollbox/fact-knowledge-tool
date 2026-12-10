@@ -146,7 +146,7 @@ export function CoreAttentionBoard() {
     queryKey: ['core-attention-perito', workspace?.id, activeModules.includes('perito'), peritoPage],
     enabled: !!workspace?.id && activeModules.includes('perito'),
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_cases')
+      const { data, error } = await db.from('perito_cases')
         .select('id,reference,title,status,due_at,workspace_id')
         .eq('workspace_id', workspace!.id)
         .in('status', ['open', 'in_progress', 'under_review'])
@@ -203,7 +203,7 @@ export function CoreAttentionBoard() {
     })),
   ];
 
-  const peritoItems: AttentionItem[] = (perito.data ?? []).slice(0, peritoPage * PAGE_SIZE).map((row: any) => ({
+  const peritoItems: AttentionItem[] = (perito.data ?? []).slice(0, peritoPage * PAGE_SIZE).map((row) => ({
     id: row.id, module: 'perito', title: row.title || row.reference,
     context: `Processo ${row.reference}`, status: row.status,
     dueDate: row.due_at?.slice(0, 10) ?? null,
