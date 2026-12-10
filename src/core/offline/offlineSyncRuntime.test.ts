@@ -151,8 +151,6 @@ describe('Core offline sync runtime', () => {
       stoppedForContextChange: true,
     });
   });
-});
-
 
   it('prevents overlapping runs for the same user/workspace scope', async () => {
     const domain = adapter();
