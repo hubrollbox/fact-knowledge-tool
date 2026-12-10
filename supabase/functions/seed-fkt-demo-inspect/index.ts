@@ -861,11 +861,330 @@ Deno.serve(async (req: Request) => {
     }
     const viewerValidation = { readChecks: viewerReadTables.length, traceability: true };
 
+
+    // 9. Versioned audit demonstration. All records are created only in this
+    // reserved Demo organisation, through authenticated user sessions and the
+    // official template/audit lifecycle RPCs. No normative references are used.
+    const demoNotice = "DEMONSTRAÇÃO — NÃO UTILIZAR COMO MODELO NORMATIVO";
+    const templateCode = "DEMO-AUDIT-BASE-01";
+    const { data: existingTemplate, error: templateReadError } = await ownerActor
+      .from("inspect_audit_templates").select("id,name,description,status")
+      .eq("inspect_organisation_id", organisation.id).eq("code", templateCode).maybeSingle();
+    if (templateReadError) throw templateReadError;
+    let templateId: string;
+    if (!existingTemplate) {
+      const { data: createdTemplate, error: createTemplateError } = await ownerActor
+        .from("inspect_audit_templates").insert({
+          inspect_organisation_id: organisation.id,
+          code: templateCode,
+          name: "Auditoria operacional fictícia — DEMONSTRAÇÃO",
+          description: demoNotice + ". Exemplo genérico de utilização da aplicação; não contém requisitos legais, técnicos ou normativos.",
+        }).select("id,name,description,status").single();
+      if (createTemplateError || !createdTemplate) throw new Error("Criação do modelo de auditoria Demo falhou: " + (createTemplateError?.message ?? "registo ausente"));
+      templateId = String(createdTemplate.id);
+    } else {
+      if (existingTemplate.status !== "active" ||
+          existingTemplate.name !== "Auditoria operacional fictícia — DEMONSTRAÇÃO" ||
+          !String(existingTemplate.description ?? "").includes(demoNotice)) {
+        throw new Error("O modelo de auditoria Demo existente diverge do conteúdo reservado; não foi alterado.");
+      }
+      templateId = String(existingTemplate.id);
+    }
+
+    const { data: initialTemplateVersion, error: templateVersionReadError } = await ownerActor
+      .from("inspect_audit_template_versions").select("id,status,version_number")
+      .eq("template_id", templateId).eq("version_number", 1).maybeSingle();
+    if (templateVersionReadError) throw templateVersionReadError;
+    let templateVersion = initialTemplateVersion;
+    let templateVersionAdded = false;
+    if (!templateVersion) {
+      const { data: createdVersion, error: createVersionError } = await ownerActor
+        .from("inspect_audit_template_versions").insert({
+          template_id: templateId,
+          change_summary: "Primeira versão de demonstração fictícia; sem valor normativo.",
+        }).select("id,status,version_number").single();
+      if (createVersionError || !createdVersion) throw new Error("Criação da versão Demo falhou: " + (createVersionError?.message ?? "registo ausente"));
+      templateVersion = createdVersion;
+      templateVersionAdded = true;
+    }
+    const templateVersionId = String(templateVersion.id);
+
+    const demoSections = [
+      { code: "DEMO-ORG", title: "Organização do trabalho", description: demoNotice + ". Secção ilustrativa." },
+      { code: "DEMO-REG", title: "Registos e acompanhamento", description: demoNotice + ". Secção ilustrativa." },
+    ];
+    const sectionIds = new Map<string, string>();
+    for (let index = 0; index < demoSections.length; index += 1) {
+      const section = demoSections[index];
+      await insertNatural(ownerActor, "inspect_audit_sections", {
+        template_version_id: templateVersionId, code: section.code,
+      }, {
+        inspect_organisation_id: organisation.id,
+        template_version_id: templateVersionId,
+        code: section.code, title: section.title, description: section.description, sort_order: index + 1,
+      }, ["inspect_organisation_id","template_version_id","code","title","description","sort_order"]);
+      const { data: persistedSection, error: persistedSectionError } = await ownerActor
+        .from("inspect_audit_sections").select("id").eq("template_version_id", templateVersionId)
+        .eq("code", section.code).single();
+      if (persistedSectionError || !persistedSection) throw new Error("Não foi possível resolver a secção " + section.code + ": " + (persistedSectionError?.message ?? "ausente"));
+      sectionIds.set(section.code, String(persistedSection.id));
+    }
+
+    const demoCriteria = [
+      { code: "DEMO-ORG-01", section: "DEMO-ORG", title: "As responsabilidades estão identificadas no exemplo?", guidance: demoNotice + ". Verificar apenas a coerência dos dados fictícios apresentados.", response_type: "binary" },
+      { code: "DEMO-REG-01", section: "DEMO-REG", title: "Existe um registo de acompanhamento no exemplo?", guidance: demoNotice + ". Não representa evidência de uma operação real.", response_type: "binary" },
+    ];
+    const criterionIds = new Map<string, string>();
+    for (const criterion of demoCriteria) {
+      const sectionId = sectionIds.get(criterion.section);
+      if (!sectionId) throw new Error("Secção Demo não resolvida para " + criterion.code);
+      await insertNatural(ownerActor, "inspect_audit_criteria", {
+        template_version_id: templateVersionId, code: criterion.code,
+      }, {
+        inspect_organisation_id: organisation.id,
+        template_version_id: templateVersionId,
+        section_id: sectionId,
+        code: criterion.code,
+        title: criterion.title,
+        guidance: criterion.guidance,
+        response_type: criterion.response_type,
+        is_mandatory: true,
+        applicability_note: demoNotice,
+      }, ["inspect_organisation_id","template_version_id","section_id","code","title","guidance","response_type","is_mandatory","applicability_note"]);
+      const { data: persistedCriterion, error: persistedCriterionError } = await ownerActor
+        .from("inspect_audit_criteria").select("id").eq("template_version_id", templateVersionId)
+        .eq("code", criterion.code).single();
+      if (persistedCriterionError || !persistedCriterion) throw new Error("Não foi possível resolver o critério " + criterion.code + ": " + (persistedCriterionError?.message ?? "ausente"));
+      criterionIds.set(criterion.code, String(persistedCriterion.id));
+    }
+
+    if (templateVersion.status === "draft") {
+      const { error } = await ownerActor.rpc("inspect_submit_audit_template_version", { _version_id: templateVersionId });
+      if (error) throw new Error("Submissão do modelo Demo para revisão falhou: " + error.message);
+      templateVersion.status = "in_review";
+    }
+    if (templateVersion.status === "in_review") {
+      const { error } = await ownerActor.rpc("inspect_publish_audit_template_version", { _version_id: templateVersionId });
+      if (error) throw new Error("Publicação formal do modelo Demo falhou: " + error.message);
+      templateVersion.status = "published";
+    }
+    if (templateVersion.status !== "published") {
+      throw new Error("A versão do modelo Demo não está publicada; estado actual: " + templateVersion.status);
+    }
+
+    async function resolveDemoAudit(title: string): Promise<{ id: string; status: string; added: boolean }> {
+      const { data: existing, error } = await ownerActor.from("inspect_audits")
+        .select("id,status,title,scope_description,operator_identity_pending_reason")
+        .eq("inspect_organisation_id", organisation.id)
+        .eq("establishment_id", primaryEstablishment.id)
+        .eq("template_version_id", templateVersionId)
+        .eq("title", title).maybeSingle();
+      if (error) throw error;
+      if (existing) {
+        if (existing.scope_description !== demoNotice ||
+            !String(existing.operator_identity_pending_reason ?? "").includes(demoNotice)) {
+          throw new Error("A auditoria Demo existente diverge do cenário reservado; não foi alterada: " + title);
+        }
+        return { id: String(existing.id), status: String(existing.status), added: false };
+      }
+      const { data: createdId, error: createError } = await ownerActor.rpc("inspect_create_audit_with_initial_assignment", {
+        _organisation_id: organisation.id,
+        _establishment_id: primaryEstablishment.id,
+        _template_version_id: templateVersionId,
+        _title: title,
+        _operator_identity_pending_reason: demoNotice + ". Operador não identificado neste cenário fictício.",
+        _scope_description: demoNotice,
+        _planned_at: null,
+      });
+      if (createError || !createdId) throw new Error("Criação da auditoria Demo falhou (" + title + "): " + (createError?.message ?? "ID ausente"));
+      return { id: String(createdId), status: "draft", added: true };
+    }
+
+    const draftAudit = await resolveDemoAudit("DEMONSTRAÇÃO — Auditoria por iniciar");
+    const inProgressAudit = await resolveDemoAudit("DEMONSTRAÇÃO — Auditoria em execução");
+    const approvedAudit = await resolveDemoAudit("DEMONSTRAÇÃO — Auditoria aprovada");
+    const auditRows = [draftAudit, inProgressAudit, approvedAudit];
+    if (draftAudit.status !== "draft") throw new Error("A auditoria Demo por iniciar já não está em draft; não foi alterada.");
+
+    // Assign the Editor as reviewer and Viewer as observer through the official
+    // RPC. Existing matching assignments are left untouched to avoid duplicate
+    // history events on repeated seed runs.
+    async function ensureDemoAssignment(auditId: string, userId: string, role: "reviewer" | "observer", reason: string) {
+      const { data: existing, error: readError } = await ownerActor.from("inspect_audit_assignments")
+        .select("assignment_role,status,valid_from,valid_until")
+        .eq("audit_id", auditId).eq("user_id", userId).maybeSingle();
+      if (readError) throw readError;
+      const validFrom = "2026-12-01T10:00:00.000Z";
+      if (existing) {
+        if (existing.assignment_role !== role || existing.status !== "active" ||
+            Date.parse(String(existing.valid_from)) !== Date.parse(validFrom) || existing.valid_until !== null) {
+          throw new Error("A atribuição Demo existente diverge do papel esperado; não foi alterada.");
+        }
+        return;
+      }
+      const { error: assignmentError } = await ownerActor.rpc("inspect_assign_audit_role", {
+        _audit_id: auditId, _user_id: userId, _assignment_role: role,
+        _valid_from: validFrom, _valid_until: null, _reason: reason,
+      });
+      if (assignmentError) throw new Error("Atribuição Demo falhou: " + assignmentError.message);
+    }
+    for (const audit of auditRows) {
+      await ensureDemoAssignment(audit.id, editor.id, "reviewer", "Atribuição inicial fictícia do revisor na demonstração.");
+      await ensureDemoAssignment(audit.id, viewer.id, "observer", "Atribuição inicial fictícia do observador na demonstração.");
+    }
+
+    async function transitionDemoAudit(auditId: string, currentStatus: string, target: string, actor: SupabaseClient): Promise<string> {
+      if (currentStatus === target) return currentStatus;
+      const { error } = await actor.rpc("inspect_transition_audit", {
+        _audit_id: auditId, _target_status: target,
+        _reason: target === "changes_requested" ? "Pedido fictício de demonstração." : null,
+      });
+      if (error) throw new Error("Transição Demo " + currentStatus + " → " + target + " falhou: " + error.message);
+      return target;
+    }
+
+    if (inProgressAudit.status === "draft") {
+      inProgressAudit.status = await transitionDemoAudit(inProgressAudit.id, "draft", "in_progress", ownerActor);
+    }
+    if (inProgressAudit.status !== "in_progress") {
+      throw new Error("A auditoria Demo em execução tem estado divergente: " + inProgressAudit.status);
+    }
+
+    async function ensureDemoResults(auditId: string, positive: boolean) {
+      const statuses = positive ? ["compliant","compliant"] : ["compliant","non_compliant"];
+      for (let index = 0; index < demoCriteria.length; index += 1) {
+        const criterion = demoCriteria[index];
+        const criterionId = criterionIds.get(criterion.code);
+        if (!criterionId) throw new Error("Critério Demo não resolvido: " + criterion.code);
+        const payload = {
+          inspect_organisation_id: organisation.id,
+          audit_id: auditId,
+          template_version_id: templateVersionId,
+          criterion_id: criterionId,
+          result_status: statuses[index],
+          observation: demoNotice + ". Resultado ilustrativo; não corresponde a observação real.",
+          justification: statuses[index] === "non_compliant" ? demoNotice + ". Não constitui constatação real nem orientação técnica." : null,
+        };
+        await insertNatural(ownerActor, "inspect_audit_results", {
+          audit_id: auditId, criterion_id: criterionId,
+        }, payload, ["inspect_organisation_id","audit_id","template_version_id","criterion_id","result_status","observation","justification"]);
+      }
+    }
+
+    await ensureDemoResults(inProgressAudit.id, false);
+    if (approvedAudit.status === "draft") {
+      approvedAudit.status = await transitionDemoAudit(approvedAudit.id, "draft", "in_progress", ownerActor);
+    }
+    if (approvedAudit.status !== "in_progress" && approvedAudit.status !== "in_review" && approvedAudit.status !== "approved" && approvedAudit.status !== "submitted") {
+      throw new Error("A auditoria Demo aprovada tem estado divergente: " + approvedAudit.status);
+    }
+    if (approvedAudit.status === "in_progress") {
+  
+      await ensureDemoResults(approvedAudit.id, true);
+
+      // Store one clearly labelled, synthetic PDF as audit evidence. The file
+      // is uploaded by the assigned auditor and registered through the
+      // permission-checked RPC; no real-world evidence is implied.
+      const evidenceName = "DEMO-EVIDENCIA-001.pdf";
+      const { data: existingEvidence, error: evidenceReadError } = await ownerActor
+        .from("inspect_audit_evidence").select("id,storage_path,mime_type,size_bytes,original_name")
+        .eq("audit_id", approvedAudit.id).eq("original_name", evidenceName).maybeSingle();
+      if (evidenceReadError) throw evidenceReadError;
+      if (existingEvidence) {
+        if (existingEvidence.mime_type !== "application/pdf" || existingEvidence.original_name !== evidenceName ||
+            !String(existingEvidence.storage_path).includes("/audit/" + approvedAudit.id + "/")) {
+          throw new Error("A evidência fictícia existente diverge do registo esperado; não foi alterada.");
+        }
+      } else {
+        const evidenceText = "DEMONSTRATION - NOT REAL EVIDENCE";
+        const evidenceObjects = [
+          "<< /Type /Catalog /Pages 2 0 R >>",
+          "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+          "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+          "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+          (() => {
+            const stream = "BT /F1 18 Tf 50 780 Td (" + evidenceText + ") Tj ET";
+            return "<< /Length " + new TextEncoder().encode(stream).length + " >>\nstream\n" + stream + "\nendstream";
+          })(),
+        ];
+        const encoder = new TextEncoder();
+        let pdfSource = "%PDF-1.4\n";
+        const offsets = [0];
+        for (let index = 0; index < evidenceObjects.length; index += 1) {
+          offsets.push(encoder.encode(pdfSource).length);
+          pdfSource += (index + 1) + " 0 obj\n" + evidenceObjects[index] + "\nendobj\n";
+        }
+        const xrefOffset = encoder.encode(pdfSource).length;
+        pdfSource += "xref\n0 6\n0000000000 65535 f \n";
+        for (const offset of offsets.slice(1)) pdfSource += String(offset).padStart(10, "0") + " 00000 n \n";
+        pdfSource += "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xrefOffset + "\n%%EOF";
+        const evidenceBytes = encoder.encode(pdfSource);
+        const evidenceForm = new FormData();
+        evidenceForm.set("record_kind", "audit");
+        evidenceForm.set("record_id", approvedAudit.id);
+        evidenceForm.set("file", new File([evidenceBytes], evidenceName, { type: "application/pdf" }));
+        const { data: uploadedEvidence, error: evidenceUploadError } = await ownerActor.functions.invoke("upload-inspect-record-evidence", {
+          body: evidenceForm,
+          headers: {
+            "x-inspect-record-kind": "audit",
+            "x-inspect-record-id": approvedAudit.id,
+          },
+        });
+        if (evidenceUploadError || !uploadedEvidence?.id) {
+          throw new Error("Upload/registo da evidência Demo falhou: " + (evidenceUploadError?.message ?? "ID ausente"));
+        }
+      }
+
+      approvedAudit.status = await transitionDemoAudit(approvedAudit.id, "in_progress", "in_review", ownerActor);
+    }
+    if (approvedAudit.status === "in_review") {
+      approvedAudit.status = await transitionDemoAudit(approvedAudit.id, "in_review", "approved", actorClients.get("editor")!);
+    }
+    if (approvedAudit.status !== "approved" && approvedAudit.status !== "submitted") throw new Error("A auditoria Demo não atingiu o estado aprovado.");
+
+    let submissionId: string;
+    if (approvedAudit.status === "approved") {
+      const { data: createdSubmission, error: submissionError } = await ownerActor.rpc("inspect_submit_audit", {
+        _audit_id: approvedAudit.id,
+      });
+      if (submissionError || !createdSubmission) throw new Error("Submissão imutável da auditoria Demo falhou: " + (submissionError?.message ?? "ID ausente"));
+      submissionId = String(createdSubmission);
+      approvedAudit.status = "submitted";
+    } else {
+      const { data: existingSubmission, error: submissionReadError } = await ownerActor
+        .from("inspect_audit_submissions").select("id").eq("audit_id", approvedAudit.id).maybeSingle();
+      if (submissionReadError || !existingSubmission) throw new Error("A auditoria Demo está submetida mas não tem snapshot: " + (submissionReadError?.message ?? "ausente"));
+      submissionId = String(existingSubmission.id);
+    }
+
+    const { data: reportResult, error: reportError } = await ownerActor.functions.invoke("generate-inspect-audit-report", {
+      body: { submission_id: submissionId },
+    });
+    if (reportError || !reportResult?.report_id) {
+      throw new Error("Geração/verificação do relatório PDF Demo falhou: " + (reportError?.message ?? "ID do relatório ausente"));
+    }
+
+    const auditDemo = {
+      notice: demoNotice,
+      template: { code: templateCode, version: 1, status: "published", added: templateVersionAdded },
+      audits: {
+        draft: draftAudit.added ? 1 : 0,
+        in_progress: inProgressAudit.added ? 1 : 0,
+        submitted: approvedAudit.added ? 1 : 0,
+        evidence: 1,
+        reports: 1,
+        report_id: reportResult.report_id,
+        results: 4,
+      },
+      lifecycle: "Modelos, atribuições, resultados e transições criados através dos fluxos oficiais.",
+    };
+
     return json({
       module: "inspect",
       phase: 2,
       counts,
       viewerValidation,
+      auditDemo,
       operationalDemo: true,
       idempotent: true,
       audit: "Todos os inserts foram executados com sessões Demo reais; created_by/updated_by/granted_by são derivados de auth.uid().",
