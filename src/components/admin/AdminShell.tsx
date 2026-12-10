@@ -1,77 +1,34 @@
-import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
   FlaskConical,
-  History,
   LayoutDashboard,
   LogOut,
   Puzzle,
-  ReceiptText,
-  ShieldCheck,
+  Settings2,
   Users,
+  ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+export type AdminArea = "overview" | "users" | "modules" | "governance";
+
 type AdminShellProps = {
   children: ReactNode;
+  activeArea: AdminArea;
+  onAreaChange: (area: AdminArea) => void;
   onSignOut: () => void | Promise<void>;
 };
 
-const sectionGroups = [
-  {
-    label: "Plataforma",
-    sections: [
-      { id: "overview", label: "Visão geral", icon: LayoutDashboard },
-    ],
-  },
-  {
-    label: "Gestão",
-    sections: [
-      { id: "users-workspaces", label: "Utilizadores e workspaces", icon: Users },
-      { id: "modules", label: "Módulos e pilotos", icon: Puzzle },
-      { id: "demo", label: "Contas Demo", icon: FlaskConical },
-    ],
-  },
-  {
-    label: "Governação",
-    sections: [
-      { id: "account", label: "Conta global", icon: ShieldCheck },
-      { id: "vat", label: "IVA", icon: ReceiptText },
-      { id: "audit", label: "Auditoria", icon: History },
-    ],
-  },
-];
-const sections = sectionGroups.flatMap((group) => group.sections);
+const areas = [
+  { id: "overview", label: "Painel", icon: LayoutDashboard },
+  { id: "users", label: "Utilizadores e workspaces", icon: Users },
+  { id: "modules", label: "Módulos e activações", icon: Puzzle },
+  { id: "governance", label: "Governação e sistema", icon: Settings2 },
+] as const;
 
-export function AdminShell({ children, onSignOut }: AdminShellProps) {
-  const [activeSection, setActiveSection] = useState(() => {
-    const hash = window.location.hash.slice(1);
-    return sections.some((section) => section.id === hash) ? hash : sections[0].id;
-  });
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visibleSections = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        const firstVisible = visibleSections[0];
-        if (firstVisible?.target.id) setActiveSection(firstVisible.target.id);
-      },
-      { rootMargin: "-112px 0px -65% 0px", threshold: 0 },
-    );
-
-    sections.forEach(({ id }) => {
-      const element = document.getElementById(id);
-      if (element) observer.observe(element);
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
-  const activeLabel =
-    sections.find((section) => section.id === activeSection)?.label ?? sections[0].label;
+export function AdminShell({ children, activeArea, onAreaChange, onSignOut }: AdminShellProps) {
+  const activeLabel = areas.find((area) => area.id === activeArea)?.label ?? "Painel";
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -83,65 +40,46 @@ export function AdminShell({ children, onSignOut }: AdminShellProps) {
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">FKT · Administração Global</p>
-              <p className="truncate text-xs text-muted-foreground">Centro de operações da plataforma</p>
+              <p className="truncate text-xs text-muted-foreground">Gestão central da plataforma</p>
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <Link to="/gestao" className="rounded-md border px-3 py-2 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Gestão</Link>
+            <Link to="/gestao/utilizadores-demo" className="inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <FlaskConical className="h-4 w-4" aria-hidden="true" />
+              Demonstrações
+            </Link>
             <Button variant="outline" size="sm" onClick={onSignOut}>
-            <LogOut className="mr-2 h-4 w-4" aria-hidden="true" />
-            Terminar sessão
+              <LogOut className="mr-2 h-4 w-4" aria-hidden="true" />
+              Terminar sessão
             </Button>
           </div>
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-screen-2xl gap-6 px-4 py-5 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8 lg:py-8">
-        <aside className="min-w-0">
-          <nav
-            aria-label="Navegação da Administração Global"
-            className="flex gap-1 overflow-x-auto pb-2 lg:sticky lg:top-24 lg:flex-col lg:overflow-visible lg:pb-0"
-          >
-            {sectionGroups.map((group) => (
-              <div key={group.label} className="flex shrink-0 gap-1 lg:flex-col">
-                <p className="hidden px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground lg:block">
-                  {group.label}
-                </p>
-                {group.sections.map(({ id, label, icon: Icon }) => {
-                  const isActive = activeSection === id;
-                  return (
-                    <a
-                      key={id}
-                      href={`#${id}`}
-                      aria-current={isActive ? "location" : undefined}
-                      onClick={() => setActiveSection(id)}
-                      className={`inline-flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                        isActive
-                          ? "bg-muted font-medium text-foreground"
-                          : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                      }`}
-                    >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                      {label}
-                    </a>
-                  );
-                })}
-              </div>
-            ))}
-          </nav>
-        </aside>
+      <div className="mx-auto max-w-screen-2xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+        <nav aria-label="Áreas da Administração Global" className="flex gap-2 overflow-x-auto border-b pb-3">
+          {areas.map(({ id, label, icon: Icon }) => (
+            <Button
+              key={id}
+              type="button"
+              size="sm"
+              variant={activeArea === id ? "default" : "ghost"}
+              aria-current={activeArea === id ? "page" : undefined}
+              onClick={() => onAreaChange(id)}
+              className="shrink-0"
+            >
+              <Icon className="mr-2 h-4 w-4" aria-hidden="true" />
+              {label}
+            </Button>
+          ))}
+        </nav>
 
         <section className="min-w-0 space-y-4">
-          <nav aria-label="Caminho de navegação" className="text-sm text-muted-foreground">
-            <ol className="flex flex-wrap items-center gap-2">
-              <li>FKT</li>
-              <li aria-hidden="true">/</li>
-              <li>Administração Global</li>
-              <li aria-hidden="true">/</li>
-              <li aria-current="page" className="font-medium text-foreground">{activeLabel}</li>
-            </ol>
-          </nav>
-          <div className="space-y-6">{children}</div>
+          <div className="text-sm text-muted-foreground">
+            FKT <span aria-hidden="true">/</span> Administração Global <span aria-hidden="true">/</span>{" "}
+            <span className="font-medium text-foreground">{activeLabel}</span>
+          </div>
+          <div>{children}</div>
         </section>
       </div>
     </main>
