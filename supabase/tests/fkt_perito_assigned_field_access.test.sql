@@ -156,7 +156,9 @@ SELECT ok(
     WHERE schemaname='storage' AND tablename='objects'
       AND policyname='FKT Perito evidence cleanup' AND cmd='DELETE'
       AND qual ILIKE '%perito_user_can_read_observation%'
-      AND qual ILIKE '%NOT EXISTS%'
+      AND qual ILIKE '%perito_evidence%'
+      AND qual ILIKE '%storage_path%'
+      AND qual ILIKE '%NOT (EXISTS%'
   ),
   'Assigned Field users can clean up only unregistered evidence uploads'
 );
