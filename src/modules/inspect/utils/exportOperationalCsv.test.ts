@@ -36,7 +36,7 @@ describe('buildOperationalCsv', () => {
     expect(buildOperationalCsv(
       ['Observações', 'Valor', 'Outra nota'],
       [['=1+1', -2, '  @SUM(A1:A2)']],
-    )).toBe('"Observações";"Valor";"Outra nota"\\r\\n"\'=1+1";"-2";"\'  @SUM(A1:A2)"');
+    )).toBe('"Observações";"Valor";"Outra nota"\r\n"\'=1+1";"-2";"\'  @SUM(A1:A2)"');
   });
 
 });
