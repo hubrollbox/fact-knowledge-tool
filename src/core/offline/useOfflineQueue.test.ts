@@ -202,4 +202,45 @@ describe('useOfflineQueue', () => {
     await waitFor(() => expect(result.current.syncError).toBeNull());
   });
 
+  it('does not publish a synchronization failure after the authenticated scope changes', async () => {
+    vi.stubGlobal('navigator', { onLine: false });
+    let rejectSynchronization!: (error: Error) => void;
+    let synchronizationStarted!: () => void;
+    const started = new Promise<void>((resolve) => { synchronizationStarted = resolve; });
+    const synchronization = new Promise<void>((_resolve, reject) => { rejectSynchronization = reject; });
+    const store: OfflineQueueStore<Operation> = {
+      list: vi.fn(async () => [operation]),
+      remove: vi.fn(async () => undefined),
+      discard: vi.fn(async () => undefined),
+    };
+    const adapter: OfflineQueueDomainAdapter<Operation> = {
+      authorize: vi.fn(async () => undefined),
+      synchronize: vi.fn(async () => {
+        synchronizationStarted();
+        await synchronization;
+      }),
+      markFailed: vi.fn(async () => undefined),
+    };
+    const { result, rerender } = renderHook(
+      ({ userId, workspaceId }) => useOfflineQueue({ userId, workspaceId, store, adapter }),
+      { initialProps: { userId: 'user-1', workspaceId: 'workspace-1' } },
+    );
+
+    await waitFor(() => expect(result.current.queueLoaded).toBe(true));
+    vi.stubGlobal('navigator', { onLine: true });
+    let syncPromise!: Promise<void>;
+    act(() => { syncPromise = result.current.sync(); });
+    await synchronizationStarted;
+
+    rerender({ userId: 'user-2', workspaceId: 'workspace-2' });
+    await waitFor(() => expect(result.current.syncError).toBeNull());
+    await act(async () => {
+      rejectSynchronization(new Error('late failure from previous scope'));
+      await syncPromise;
+    });
+
+    expect(result.current.syncError).toBeNull();
+    expect(adapter.markFailed).toHaveBeenCalledWith(operation, expect.any(Error));
+  });
+
 });
