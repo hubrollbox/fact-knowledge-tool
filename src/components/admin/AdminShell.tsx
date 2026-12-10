@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import {
   FlaskConical,
   History,
@@ -85,10 +86,13 @@ export function AdminShell({ children, onSignOut }: AdminShellProps) {
               <p className="truncate text-xs text-muted-foreground">Centro de operações da plataforma</p>
             </div>
           </div>
-          <Button variant="outline" size="sm" onClick={onSignOut}>
+          <div className="flex shrink-0 items-center gap-2">
+            <Link to="/gestao" className="rounded-md border px-3 py-2 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Gestão</Link>
+            <Button variant="outline" size="sm" onClick={onSignOut}>
             <LogOut className="mr-2 h-4 w-4" aria-hidden="true" />
             Terminar sessão
-          </Button>
+            </Button>
+          </div>
         </div>
       </header>
 
