@@ -5,7 +5,7 @@ import { CountdownWidgetsBoard } from '@/components/dashboard/CountdownWidgetsBo
 import { AppLayout } from '@/components/layout/AppLayout';
 
 export default function CoreDashboard() {
-  const { workspace, moduloActivo, isLoading, isError } = useModuloActivo();
+  const { workspace, isLoading, isError } = useModuloActivo();
 
   return (
     <AppLayout>
@@ -18,7 +18,7 @@ export default function CoreDashboard() {
           </p>
           {workspace?.name && (
             <p className="pt-2 text-sm font-medium">
-              {workspace.name}{moduloActivo?.nome ? ` · ${moduloActivo.nome}` : ''}
+              {workspace.name}
             </p>
           )}
         </header>
