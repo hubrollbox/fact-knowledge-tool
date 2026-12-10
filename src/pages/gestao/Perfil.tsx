@@ -36,6 +36,22 @@ interface ProviderCredentials {
 
 type CredentialsMap = Record<string, ProviderCredentials>;
 type SavedCredentialsMap = Record<string, boolean>;
+type UserProfileQuery = {
+  select(columns: 'display_name'): {
+    eq(column: 'user_id', value: string): {
+      maybeSingle(): Promise<{ data: { display_name: string | null } | null; error: { message: string } | null }>;
+    };
+  };
+  upsert(
+    values: { user_id: string; display_name: string | null },
+    options: { onConflict: 'user_id' },
+  ): Promise<{ error: { message: string } | null }>;
+};
+
+const userProfiles = supabase as unknown as {
+  from(table: 'user_profiles'): UserProfileQuery;
+};
+
 
 export default function Perfil() {
   const { user, session, signOut } = useAuth();
@@ -54,7 +70,7 @@ export default function Perfil() {
   const fetchProfile = async () => {
     if (!user) return;
     try {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await userProfiles
         .from('user_profiles')
         .select('display_name')
         .eq('user_id', user.id)
@@ -78,7 +94,7 @@ export default function Perfil() {
     }
     setProfileSaving(true);
     try {
-      const { error } = await (supabase as any)
+      const { error } = await userProfiles
         .from('user_profiles')
         .upsert({ user_id: user.id, display_name: cleanName || null }, { onConflict: 'user_id' });
       if (error) throw error;
@@ -270,11 +286,11 @@ export default function Perfil() {
       } else {
         throw new Error('URL de autenticação não recebida');
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('oauth_init_unhandled_error');
       toast({ 
         title: 'Erro inesperado', 
-        description: error.message || 'Ocorreu um erro ao tentar conectar o serviço.', 
+        description: (error instanceof Error ? error.message : 'Ocorreu um erro ao tentar conectar o serviço.'), 
         variant: 'destructive' 
       });
       setToggling(null);
