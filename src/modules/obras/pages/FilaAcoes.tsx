@@ -79,10 +79,10 @@ export function FilaAcoes() {
       </header>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">Acções abertas</div><div className="mt-1 text-2xl font-semibold">{abertas.length}</div></CardContent></Card>
-        <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">Atrasadas</div><div className="mt-1 flex items-center gap-2 text-2xl font-semibold text-destructive"><AlertTriangle className="h-5 w-5" />{atrasadas.length}</div></CardContent></Card>
-        <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">Prazo nos próximos 3 dias</div><div className="mt-1 text-2xl font-semibold">{proximas.length}</div></CardContent></Card>
-        <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">Ocorrências com lacunas de análise</div><div className="mt-1 text-2xl font-semibold">{ocorrenciasLacunas.length}</div></CardContent></Card>
+        <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">Acções abertas</div><div className="mt-1 text-2xl font-semibold">{isLoading || isError ? '—' : abertas.length}</div></CardContent></Card>
+        <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">Atrasadas</div><div className="mt-1 flex items-center gap-2 text-2xl font-semibold text-destructive"><AlertTriangle className="h-5 w-5" />{isLoading || isError ? '—' : atrasadas.length}</div></CardContent></Card>
+        <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">Prazo nos próximos 3 dias</div><div className="mt-1 text-2xl font-semibold">{isLoading || isError ? '—' : proximas.length}</div></CardContent></Card>
+        <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">Ocorrências com lacunas de análise</div><div className="mt-1 text-2xl font-semibold">{lacunasLoading || lacunasError ? '—' : ocorrenciasLacunas.length}</div></CardContent></Card>
       </section>
 
       <Card>
@@ -90,7 +90,7 @@ export function FilaAcoes() {
         <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <div className="space-y-1"><Label>Pesquisar</Label><Input value={pesquisa} onChange={e => setPesquisa(e.target.value)} placeholder="Acção, obra ou ocorrência" /></div>
           <div className="space-y-1"><Label>Estado</Label><Select value={estado} onValueChange={setEstado}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="todos">Todos</SelectItem>{Object.entries(ESTADOS_ACAO).map(([k,v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent></Select></div>
-          <div className="space-y-1"><Label>Responsável</Label><Select value={responsavel} onValueChange={setResponsavel}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="todos">Todos</SelectItem><SelectItem value="minhas">Atribuídas a mim</SelectItem><SelectItem value="sem">Sem responsável</SelectItem>{membros.map(m => <SelectItem key={m.user_id} value={m.user_id}>Membro {m.user_id.slice(0,8)} · {m.role}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-1"><Label>Responsável</Label>{membrosLoading ? <p role="status" className="text-xs text-muted-foreground">A carregar membros…</p> : membrosError ? <p role="alert" className="text-xs text-destructive">Não foi possível carregar os membros para filtrar.</p> : <Select value={responsavel} onValueChange={setResponsavel}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="todos">Todos</SelectItem><SelectItem value="minhas">Atribuídas a mim</SelectItem><SelectItem value="sem">Sem responsável</SelectItem>{membros.map(m => <SelectItem key={m.user_id} value={m.user_id}>Membro · {m.user_id.slice(0,8)} · {m.role}</SelectItem>)}</SelectContent></Select>}</div>
           <div className="space-y-1"><Label>Prazo</Label><Select value={prazo} onValueChange={setPrazo}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="todos">Todos</SelectItem><SelectItem value="atrasadas">Atrasadas</SelectItem><SelectItem value="proximas">Próximos 3 dias</SelectItem><SelectItem value="sem">Sem prazo</SelectItem></SelectContent></Select></div>
           <div className="space-y-1"><Label>Obra</Label><Select value={obra} onValueChange={setObra}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="todas">Todas as obras</SelectItem>{obras.map(o => <SelectItem key={o.id} value={o.id}>{o.nome}</SelectItem>)}</SelectContent></Select></div>
         </CardContent>
