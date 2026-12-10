@@ -128,21 +128,29 @@ export default function AjudaSuporte() {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    void loadFaqs().catch((error: unknown) => toast.error(error instanceof Error ? error.message : 'Não foi possível carregar as FAQ.')).finally(() => { if (active) setLoading(false); });
-    if (user) {
-      void (async () => {
-        try {
+    void (async () => {
+      try {
+        await loadFaqs();
+        if (user) {
           const { data, error } = await db.rpc('is_fkt_global_admin');
           if (error) throw error;
           if (active) setIsGlobalAdmin(data === true);
           await loadTickets();
-        } catch (error: unknown) {
-          if (active) toast.error(error instanceof Error ? error.message : 'Não foi possível carregar os pedidos de suporte.');
+        } else {
+          setIsGlobalAdmin(false);
+          setTickets([]);
+          setSelectedTicket(null);
+          setMessages([]);
+          setTicketEvents([]);
+          setAttachments([]);
+          setTab('tickets');
         }
-      })();
-    } else {
-      setIsGlobalAdmin(false); setTickets([]); setSelectedTicket(null); setMessages([]); setTicketEvents([]); setAttachments([]); setTab('tickets');
-    }
+      } catch (error: unknown) {
+        if (active) toast.error(error instanceof Error ? error.message : 'Não foi possível carregar a área de suporte.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
     return () => { active = false; };
   }, [user, loadFaqs, loadTickets]);
 
