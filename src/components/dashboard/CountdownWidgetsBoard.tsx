@@ -36,14 +36,16 @@ export function CountdownWidgetsBoard() {
   const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
   const [events, setEvents] = useState<CountdownEvent[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(defaultForm);
 
   const loadEvents = useCallback(async () => {
     if (workspaceLoading) return;
-    if (!workspace?.id) { setEvents([]); setLoading(false); return; }
+    if (!workspace?.id) { setEvents([]); setLoadError(null); setLoading(false); return; }
     setLoading(true);
+    setLoadError(null);
     try {
       const { data, error } = await supabase
         .from('countdown_events')
@@ -53,6 +55,7 @@ export function CountdownWidgetsBoard() {
       if (error) throw error;
       setEvents((data as unknown as CountdownEvent[] | null) ?? []);
     } catch (error) {
+      setLoadError(error instanceof Error ? error.message : 'Ocorreu um erro inesperado.');
       toast({
         title: 'Não foi possível carregar as contagens',
         description: error instanceof Error ? error.message : 'Tente novamente.',
@@ -161,7 +164,12 @@ export function CountdownWidgetsBoard() {
         <p className="text-xs text-muted-foreground">Apenas membros com permissões de edição podem gerir os contadores.</p>
       )}
 
-      {loading || workspaceLoading || roleLoading ? (
+      {loadError && !loading && !workspaceLoading ? (
+        <Card role="alert"><CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+          <p className="text-sm text-destructive">Não foi possível carregar as contagens. {loadError}</p>
+          <Button variant="outline" size="sm" onClick={() => void loadEvents()}>Tentar novamente</Button>
+        </CardContent></Card>
+      ) : loading || workspaceLoading || roleLoading ? (
         <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
           {[1, 2, 3].map((item) => (
             <div key={item} className="h-44 rounded-lg bg-muted animate-pulse" />
