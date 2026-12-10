@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(21);
+SELECT plan(22);
 
 SELECT ok(
   to_regprocedure('private.perito_user_can_read_inspection(uuid,uuid)') IS NOT NULL
@@ -148,6 +148,17 @@ SELECT ok(
       AND with_check ILIKE '%perito_user_can_read_observation%'
   ),
   'Evidence upload is module-gated and limited to assigned observations'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='storage' AND tablename='objects'
+      AND policyname='FKT Perito evidence cleanup' AND cmd='DELETE'
+      AND qual ILIKE '%perito_user_can_read_observation%'
+      AND qual ILIKE '%NOT EXISTS%'
+  ),
+  'Assigned Field users can clean up only unregistered evidence uploads'
 );
 
 SELECT lives_ok(
