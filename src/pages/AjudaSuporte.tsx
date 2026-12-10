@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { QueryState } from '@/components/common/QueryState';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { LifeBuoy, MessageSquare, Plus, Send, ShieldCheck, Ticket, ChevronLeft, RefreshCw, Search, BookOpen } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -84,6 +84,7 @@ export default function AjudaSuporte() {
   const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [selectedTicket, setSelectedTicket] = useState<SupportTicket | null>(null);
+  const ticketLoadRequest = useRef(0);
   const [messages, setMessages] = useState<SupportMessage[]>([]);
   const [ticketEvents, setTicketEvents] = useState<TicketEvent[]>([]);
   const [reply, setReply] = useState('');
@@ -146,18 +147,22 @@ export default function AjudaSuporte() {
   }, [user, loadFaqs, loadTickets]);
 
   const openTicket = async (ticket: SupportTicket) => {
-   
+    const requestId = ++ticketLoadRequest.current;
+    setMessages([]);
+    setTicketEvents([]);
     setAttachments([]);
     setSelectedTicket(ticket);
     const [{ data, error }, events] = await Promise.all([
       db.from('fkt_support_messages').select('*').eq('ticket_id', ticket.id).order('created_at'),
       db.from('fkt_support_ticket_events').select('*').eq('ticket_id', ticket.id).order('created_at'),
     ]);
+    if (requestId !== ticketLoadRequest.current) return;
     if (error) { toast.error('Não foi possível carregar as mensagens.'); return; }
     if (events.error) { toast.error('Não foi possível carregar o histórico do pedido.'); return; }
     setMessages((data ?? []) as SupportMessage[]);
     setTicketEvents((events.data ?? []) as TicketEvent[]);
     const { data: fileRows, error: fileError } = await db.from('fkt_support_attachments').select('*').eq('ticket_id', ticket.id).order('created_at');
+    if (requestId !== ticketLoadRequest.current) return;
     if (fileError) { toast.error('Não foi possível carregar os anexos.'); return; }
     const storedFiles = (fileRows ?? []) as Array<{id:string;file_name:string;storage_path:string;file_size:number}>;
     setAttachments(storedFiles);
