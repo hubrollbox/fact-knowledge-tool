@@ -246,8 +246,9 @@ describe('useOfflineQueue', () => {
 
   it('does not let a refresh callback from the previous scope reset the current queue loading state', async () => {
     vi.stubGlobal('navigator', { onLine: false });
+    const list = vi.fn(async (_userId: string, _workspaceId: string) => []);
     const store: OfflineQueueStore<Operation> = {
-      list: vi.fn(async () => []),
+      list,
       remove: vi.fn(async () => undefined),
       discard: vi.fn(async () => undefined),
     };
@@ -267,14 +268,14 @@ describe('useOfflineQueue', () => {
     rerender({ userId: 'user-2', workspaceId: 'workspace-2' });
     await waitFor(() => expect(result.current.queueLoaded).toBe(true));
     expect(store.list).toHaveBeenCalledWith('user-2', 'workspace-2');
-    const previousScopeReads = store.list.mock.calls.filter(
+    const previousScopeReads = list.mock.calls.filter(
       ([requestedUser]) => requestedUser === 'user-1',
     ).length;
 
     await act(async () => { await refreshPreviousScope(); });
 
     expect(result.current.queueLoaded).toBe(true);
-    expect(store.list.mock.calls.filter(
+    expect(list.mock.calls.filter(
       ([requestedUser]) => requestedUser === 'user-1',
     )).toHaveLength(previousScopeReads);
   });
