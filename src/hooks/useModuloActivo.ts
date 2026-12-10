@@ -200,7 +200,7 @@ export function useModuloActivo() {
     isCreatingWorkspace: createWorkspace.isPending,
     moduloSlug,
     isLoading: workspaceLoading || (!!workspace && (modulesLoading || preferenceLoading || workModeLoading)),
-    isError: workspaceIsError || modulesIsError || preferenceIsError || workModeIsError,
+    isError: workspaceIsError || modulesIsError,
     error: workspaceError ?? modulesError ?? preferenceError ?? workModeError ?? null,
     setModulo: setModulo.mutateAsync,
     isChanging: setModulo.isPending,
