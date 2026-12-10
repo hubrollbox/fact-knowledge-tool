@@ -202,16 +202,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     </NavLink>
   );
 
-  // Keep Global Admin's Gestão entry directly reachable in the mobile navigation.
-  // The full secondary menu remains available under “Mais” for other destinations.
-  const mobileItems = [
-    homeItem,
-    ...(moduleItem ? [moduleItem] : []),
-    ...(isGlobalAdmin ? [adminItems[0]] : shortcutItem ? [shortcutItem] : []),
-  ];
-  const mobileSecondaryItems = isGlobalAdmin
-    ? allSecondaryItems.filter(item => item.href !== '/gestao')
-    : allSecondaryItems;
+  const mobileItems = [homeItem, ...(moduleItem ? [moduleItem] : []), ...(shortcutItem ? [shortcutItem] : [])];
 
   return (
     <div className={cn(
@@ -293,7 +284,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           </Button>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {mobileSecondaryItems.map(item => (
+          {allSecondaryItems.map(item => (
             <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
               <item.icon className="h-4 w-4" />
               {item.label}
@@ -343,8 +334,8 @@ export function AppLayout({ children }: AppLayoutProps) {
               onValueChange={(value) => { void handleModuleChange(value); }}
               disabled={isChanging}
             >
-              <SelectTrigger className="h-9 w-[180px] max-w-[46vw]" aria-label="Módulo activo">
-                <SelectValue placeholder="Módulo" />
+              <SelectTrigger className="h-9 w-[180px] max-w-[46vw]" aria-label="Área de trabalho activa">
+                <SelectValue placeholder="Área de trabalho" />
               </SelectTrigger>
               <SelectContent align="end">
                 {availableModuleChoices.map((item) => (
