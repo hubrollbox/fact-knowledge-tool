@@ -1,4 +1,5 @@
 import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
 import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -185,6 +186,11 @@ function InspectPortfolio() {
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm font-medium text-muted-foreground">FKT Inspect</p><PageHeader title="Carteira de clientes e estabelecimentos" description={`${organisation.display_name} · gestão de relações e histórico`} /></div><div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link to="/inspect/auditorias"><ClipboardCheck className="mr-2 h-4 w-4" />Auditorias</Link></Button><Button asChild variant="outline"><Link to="/inspect/nao-conformidades">Não conformidades</Link></Button><Button asChild variant="outline"><Link to="/inspect/recepcao"><Plus className="mr-2 h-4 w-4" />Recepção alimentar</Link></Button><Button asChild variant="outline"><Link to="/inspect/rastreabilidade"><Search className="mr-2 h-4 w-4" />Rastreabilidade de lotes</Link></Button><Button asChild variant="outline"><Link to="/inspect/transformacao">Preparação e transformação</Link></Button></div></div>
+      <section aria-label="Indicadores Inspect" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <DashboardMetricCard title="Clientes" value={clients.length} description="Clientes registados" icon={<Users className="h-5 w-5" />} loading={loading} />
+        <DashboardMetricCard title="Estabelecimentos" value={establishments.length} description="Estabelecimentos registados" icon={<Building2 className="h-5 w-5" />} loading={loading} />
+        <DashboardMetricCard title="Relações activas" value={relations.filter(relation => !relation.valid_until).length} description="Associações cliente / estabelecimento em vigor" icon={<Link2 className="h-5 w-5" />} loading={loading} />
+      </section>
       {!canWrite && <div role="status" className="rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">Acesso de consulta: não tens permissões para criar, editar ou terminar associações nesta carteira.</div>}
       {loading ? <div className="flex justify-center p-8"><Loader2 className="h-6 w-6 animate-spin" /></div> : (
         <>

@@ -1,17 +1,18 @@
 import { QueryState } from '@/components/common/QueryState';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { HardHat, Loader2, Plus, MapPin, ListChecks, ClipboardList } from 'lucide-react';
+import { HardHat, Loader2, Plus, MapPin, ListChecks, ClipboardList, Building2, AlertCircle } from 'lucide-react';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { useObras, useOcorrenciasAbertas } from '../hooks/useObras';
 import { ESTADOS_OBRA, GRAVIDADES, gravidadeVariant } from '../types/obras';
 
 export function ObrasDashboard() {
   const { data: obras, isLoading, isError } = useObras();
-  const { data: abertas } = useOcorrenciasAbertas();
+  const { data: abertas, isLoading: ocorrenciasLoading, isError: ocorrenciasError } = useOcorrenciasAbertas();
   const { canWrite } = useWorkspaceRole();
 
   return (
@@ -20,6 +21,11 @@ export function ObrasDashboard() {
         <PageHeader title="FKT Works" description={<>Visitas, ocorrências, fotos e ações no terreno</>} />
         {canWrite && <Button asChild size="sm"><Link to="/obras/nova"><Plus className="h-4 w-4 mr-1" />Nova obra</Link></Button>}
       </div>
+
+      <section aria-label="Indicadores Works" className="grid gap-3 sm:grid-cols-2">
+        <DashboardMetricCard title="Obras" value={obras?.length ?? 0} description="Obras no workspace" icon={<Building2 className="h-5 w-5" />} loading={isLoading} />
+        <DashboardMetricCard title="Ocorrências por resolver" value={ocorrenciasError ? "—" : (abertas?.length ?? 0)} description={ocorrenciasError ? "Não foi possível carregar" : "Até 20 registos mais recentes"} icon={<AlertCircle className="h-5 w-5" />} loading={ocorrenciasLoading} />
+      </section>
 
       <section className="space-y-3">
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Ocorrências por resolver</h2>
