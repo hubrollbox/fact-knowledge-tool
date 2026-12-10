@@ -50,6 +50,7 @@ export function CorePlanner() {
   const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
   const [tasks, setTasks] = useState<CoreTask[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [dueDate, setDueDate] = useState('');
@@ -64,8 +65,9 @@ export function CorePlanner() {
 
   const loadTasks = useCallback(async () => {
     if (workspaceLoading) return;
-    if (!workspace?.id) { setTasks([]); setLoading(false); return; }
+    if (!workspace?.id) { setTasks([]); setLoadError(null); setLoading(false); return; }
     setLoading(true);
+    setLoadError(null);
     try {
       const { data, error } = await supabase
         .from('core_tasks')
@@ -77,6 +79,7 @@ export function CorePlanner() {
       if (error) throw error;
       setTasks((data as CoreTask[] | null) ?? []);
     } catch (error) {
+      setLoadError(error instanceof Error ? error.message : 'Ocorreu um erro inesperado.');
       toast({ title: 'Não foi possível carregar as tarefas', description: error instanceof Error ? error.message : 'Tente novamente.', variant: 'destructive' });
     } finally { setLoading(false); }
   }, [workspace?.id, workspaceLoading]);
@@ -168,7 +171,12 @@ export function CorePlanner() {
         </CardContent></Card>
       )}
 
-      {loading || workspaceLoading || roleLoading ? (
+      {loadError && !loading && !workspaceLoading ? (
+        <Card role="alert"><CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+          <p className="text-sm text-destructive">Não foi possível carregar as tarefas. {loadError}</p>
+          <Button variant="outline" size="sm" onClick={() => void loadTasks()}>Tentar novamente</Button>
+        </CardContent></Card>
+      ) : loading || workspaceLoading || roleLoading ? (
         <div className="h-24 animate-pulse rounded-lg bg-muted" />
       ) : tasks.length === 0 ? (
         <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">Ainda não existem tarefas neste workspace.</CardContent></Card>
