@@ -1004,19 +1004,20 @@ Deno.serve(async (req: Request) => {
     const inProgressAudit = await resolveDemoAudit("DEMONSTRAÇÃO — Auditoria em execução");
     const approvedAudit = await resolveDemoAudit("DEMONSTRAÇÃO — Auditoria aprovada");
     const auditRows = [draftAudit, inProgressAudit, approvedAudit];
+    if (draftAudit.status !== "draft") throw new Error("A auditoria Demo por iniciar já não está em draft; não foi alterada.");
 
     // Assign the Editor as reviewer and Viewer as observer through the official
     // assignment RPC. The creator remains the auditor assigned by atomic creation.
     for (const audit of auditRows) {
       const { error: reviewerError } = await ownerActor.rpc("inspect_assign_audit_role", {
         _audit_id: audit.id, _user_id: editor.id, _assignment_role: "reviewer",
-        _valid_from: new Date().toISOString(), _valid_until: null,
+        _valid_from: "2026-12-01T10:00:00.000Z", _valid_until: null,
         _reason: "Atribuição inicial fictícia do revisor na demonstração.",
       });
       if (reviewerError) throw new Error("Atribuição do revisor Demo falhou: " + reviewerError.message);
       const { error: observerError } = await ownerActor.rpc("inspect_assign_audit_role", {
         _audit_id: audit.id, _user_id: viewer.id, _assignment_role: "observer",
-        _valid_from: new Date().toISOString(), _valid_until: null,
+        _valid_from: "2026-12-01T10:00:00.000Z", _valid_until: null,
         _reason: "Atribuição inicial fictícia do observador na demonstração.",
       });
       if (observerError) throw new Error("Atribuição do observador Demo falhou: " + observerError.message);
