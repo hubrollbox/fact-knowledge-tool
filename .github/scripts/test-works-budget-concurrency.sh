@@ -70,7 +70,7 @@ FIRST_PID=$!
 sleep 0.5
 set +e
 psql "$DB_URL" --set ON_ERROR_STOP=1 <<'SQL' >/tmp/works-budget-submit-second.log 2>&1
-\\set VERBOSITY verbose
+\set VERBOSITY verbose
 BEGIN;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a7400000-0000-4000-8000-000000000003',true);
@@ -111,7 +111,7 @@ FIRST_PID=$!
 sleep 0.5
 set +e
 psql "$DB_URL" --set ON_ERROR_STOP=1 <<'SQL' >/tmp/works-budget-decision-second.log 2>&1
-\\set VERBOSITY verbose
+\set VERBOSITY verbose
 BEGIN;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a7400000-0000-4000-8000-000000000004',true);
