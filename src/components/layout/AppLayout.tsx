@@ -38,7 +38,6 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
   obras: {
     primary: { label: 'Works', href: '/obras', icon: HardHat, exact: true },
     links: [
-      { label: 'Obras', href: '/obras', icon: HardHat, exact: true },
       { label: 'Nova obra', href: '/obras/nova', icon: ClipboardList },
       { label: 'Ações', href: '/obras/acoes', icon: ListChecks },
       { label: 'Formulários', href: '/obras/formularios', icon: ClipboardCheck },
@@ -47,7 +46,6 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
   inspect: {
     primary: { label: 'Inspect', href: '/inspect', icon: ClipboardCheck, exact: true },
     links: [
-      { label: 'Painel Inspect', href: '/inspect', icon: ClipboardCheck, exact: true },
       { label: 'Auditorias', href: '/inspect/auditorias', icon: ClipboardList },
       { label: 'Não conformidades', href: '/inspect/nao-conformidades', icon: ListChecks },
       { label: 'Rastreabilidade', href: '/inspect/rastreabilidade', icon: Layers },
@@ -57,16 +55,15 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
   },
   juridico: {
     primary: { label: 'Lex', href: '/juridico', icon: Scale, exact: true },
-    links: [{ label: 'Processos', href: '/juridico', icon: Scale, exact: true }],
+    links: [],
   },
   perito: {
     primary: { label: 'Perito', href: '/perito', icon: ClipboardList, exact: true },
-    links: [{ label: 'Processos periciais', href: '/perito', icon: ClipboardList, exact: true }],
+    links: [],
   },
   canil: {
     primary: { label: 'Vet', href: '/canil', icon: Dog, exact: true },
     links: [
-      { label: 'Animais', href: '/canil', icon: Dog, exact: true },
       { label: 'Agenda', href: '/canil/agenda', icon: Calendar },
       { label: 'Ninhadas', href: '/canil/ninhadas', icon: Layers },
       { label: 'Novo animal', href: '/canil/animal/novo', icon: ClipboardList },
@@ -132,6 +129,16 @@ export function AppLayout({ children }: AppLayoutProps) {
   const toggleModule = (slug: string) => setOpenModules(current =>
     current.includes(slug) ? current.filter(item => item !== slug) : [...current, slug]
   );
+
+  useEffect(() => {
+    const current = moduleGroups.find(group =>
+      itemIsActive(location.pathname, group.primary) ||
+      group.links.some(item => itemIsActive(location.pathname, item))
+    );
+    if (current) {
+      setOpenModules(previous => previous.includes(current.slug) ? previous : [...previous, current.slug]);
+    }
+  }, [location.pathname]);
 
   useEffect(() => {
     setMoreOpen(false);
