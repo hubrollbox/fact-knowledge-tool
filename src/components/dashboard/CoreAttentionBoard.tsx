@@ -254,10 +254,28 @@ export function CoreAttentionBoard() {
       )}
 
       {errors.length > 0 && (
-        <p className="text-xs text-muted-foreground">
-          Não foi possível consultar integralmente: {errors.map((entry) => entry.title).join(', ')}.
-          Os resultados parciais não representam o total de pendências.
-        </p>
+        <Card role="alert">
+          <CardContent className="space-y-3 p-4">
+            <p className="text-sm text-muted-foreground">
+              Não foi possível consultar integralmente: {errors.map((entry) => entry.title).join(', ')}.
+              Os resultados parciais não representam o total de pendências.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {errors.map((entry) => (
+                <Button
+                  key={entry.slug}
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void entry.query.refetch()}
+                  disabled={entry.query.isFetching}
+                >
+                  {entry.query.isFetching ? 'A tentar…' : `Tentar novamente · ${entry.title}`}
+                </Button>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
       )}
       {modules.some((entry) => hasMore[entry.slug as keyof typeof hasMore]) && (
         <p className="text-xs text-muted-foreground">A lista apresenta os primeiros resultados por módulo. Use «Carregar mais» para consultar os restantes; a contagem corresponde apenas aos itens já carregados.</p>
