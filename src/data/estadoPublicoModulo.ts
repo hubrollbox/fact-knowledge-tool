@@ -15,7 +15,7 @@ export function getEstadoPublicoModulo(modulo: Pick<Modulo, 'availability' | 'ac
   if (modulo.activationStatus === 'disabled') {
     return {
       etiqueta: 'ACESSO NÃO ACTIVADO',
-      descricao: 'O módulo integra o catálogo FKT, mas o acesso ainda não está activado. A descrição apresenta o seu âmbito funcional e não garante disponibilidade operacional.'
+      descricao: 'O módulo integra o catálogo FKT, mas o acesso ainda não está activado. A descrição apresenta o seu âmbito funcional e não garante disponibilidade operacional.',
       tom: 'preparacao',
     };
   }
