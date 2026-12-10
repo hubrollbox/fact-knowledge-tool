@@ -186,7 +186,7 @@ Deno.serve(async (req: Request) => {
         });
     if (registerError) {
       const { error: cleanupError } = await admin.storage.from(BUCKET).remove([path]);
-      if (cleanupError) console.error("Inspect evidence cleanup failed", { path, message: cleanupError.message });
+      if (cleanupError) console.error("inspect_evidence_cleanup_failed", { code: typeof cleanupError.code === "string" && /^[0-9A-Z]{5}$/.test(cleanupError.code) ? cleanupError.code : "unknown" });
       if (registerError.code === "42501") return response({ error: "Sem permissão para anexar evidência a este registo." }, 403);
       throw registerError;
     }
