@@ -17,9 +17,17 @@ import { AcaoComentarios } from '../components/AcaoComentarios';
 import { AcaoAnexos } from '../components/AcaoAnexos';
 import { AcaoVerificacao } from '../components/AcaoVerificacao';
 
-const hoje = () => {
-  const d = new Date();
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const dataLocalISO = (date: Date) => {
+  const ano = date.getFullYear();
+  const mes = String(date.getMonth() + 1).padStart(2, '0');
+  const dia = String(date.getDate()).padStart(2, '0');
+  return `${ano}-${mes}-${dia}`;
+};
+const hoje = () => dataLocalISO(new Date());
+const limiteProximos3Dias = () => {
+  const limite = new Date();
+  limite.setDate(limite.getDate() + 3);
+  return dataLocalISO(limite);
 };
 const dataPt = (v: string | null) => v ? new Date(`${v}T00:00:00`).toLocaleDateString('pt-PT') : 'Sem prazo';
 
@@ -45,7 +53,7 @@ export function FilaAcoes() {
     if (responsavel !== 'todos' && responsavel !== 'minhas' && responsavel !== 'sem' && a.responsavel_user_id !== responsavel) return false;
     if (obra !== 'todas' && a.obra_id !== obra) return false;
     if (prazo === 'atrasadas' && !(a.prazo && a.prazo < hoje() && !['concluida','cancelada'].includes(a.estado))) return false;
-    if (prazo === 'proximas' && !(a.prazo && a.prazo >= hoje() && a.prazo <= new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10) && !['concluida','cancelada'].includes(a.estado))) return false;
+    if (prazo === 'proximas' && !(a.prazo && a.prazo >= hoje() && a.prazo <= limiteProximos3Dias() && !['concluida','cancelada'].includes(a.estado))) return false;
     if (prazo === 'sem' && a.prazo) return false;
     const term = pesquisa.trim().toLocaleLowerCase('pt-PT');
     return !term || [a.descricao, a.responsavel, a.obras?.nome, a.obras_ocorrencias?.titulo].some(v => v?.toLocaleLowerCase('pt-PT').includes(term));
@@ -53,7 +61,7 @@ export function FilaAcoes() {
 
   const abertas = acoes.filter(a => !['concluida','cancelada'].includes(a.estado));
   const atrasadas = abertas.filter(a => a.prazo && a.prazo < hoje());
-  const proximas = abertas.filter(a => a.prazo && a.prazo >= hoje() && a.prazo <= new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10));
+  const proximas = abertas.filter(a => a.prazo && a.prazo >= hoje() && a.prazo <= limiteProximos3Dias());
   const dataAtraso = (a: AcaoFila) => !!a.prazo && a.prazo < hoje() && !['concluida','cancelada'].includes(a.estado);
 
   const alterarResponsavel = (a: AcaoFila, id: string) => {
