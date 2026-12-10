@@ -35,13 +35,13 @@ type TicketEvent = { id: string; ticket_id: string; actor_id: string | null; eve
 const db = supabase as unknown as SupabaseClient;
 const modules: { value: ModuleKey; label: string; description: string; status: string }[] = [
   { value: 'core', label: 'Geral / Plataforma', description: 'Conta, workspace, equipa, permissões e utilização da plataforma.', status: 'Base comum' },
-  { value: 'works', label: 'FKT Works', description: 'Diário da obra, ocorrências, fotografias, decisões e ações de fiscalização.', status: 'Piloto prioritário · acesso sujeito a confirmação' },
-  { value: 'lex', label: 'FKT Lex', description: 'Processos, factos, documentos, análise jurídica e prazos.', status: 'Em preparação' },
-  { value: 'vet', label: 'FKT Vet', description: 'Fichas de animais, histórico sanitário, ninhadas e alojamento.', status: 'Em preparação' },
+  { value: 'works', label: 'FKT Works', description: 'Diário da obra, ocorrências, fotografias, decisões e ações de fiscalização.', status: 'Acesso mediante activação' },
+  { value: 'lex', label: 'FKT Lex', description: 'Processos, factos, documentos, análise jurídica e prazos.', status: 'Acesso ainda não activado' },
+  { value: 'vet', label: 'FKT Vet', description: 'Fichas de animais, histórico sanitário, ninhadas e alojamento.', status: 'Acesso ainda não activado' },
   { value: 'dev', label: 'FKT Dev (histórico)', description: 'Classificação preservada apenas para consultar pedidos e FAQ históricos.', status: 'Histórico · não disponível para novos pedidos' },
-  { value: 'perito', label: 'FKT Perito', description: 'Vistorias imobiliárias, observações, evidências e relatórios técnicos.', status: 'Em preparação · ainda indisponível' },
-  { value: 'inspect', label: 'FKT Inspect', description: 'Âmbito previsto de HACCP diário em restauração: temperaturas, higienização, receção, rastreabilidade, validades e ações corretivas.', status: 'Piloto controlado · acesso sujeito a activação' },
-  { value: 'compliance', label: 'FKT Compliance', description: 'Organização de obrigações, controlos, evidências e avaliações humanas no âmbito RGPD e Lei n.º 58/2019.', status: 'Em preparação · ainda indisponível' },
+  { value: 'perito', label: 'FKT Perito', description: 'Vistorias imobiliárias, observações, evidências e relatórios técnicos.', status: 'Acesso ainda não activado' },
+  { value: 'inspect', label: 'FKT Inspect', description: 'Organização e acompanhamento dos processos HACCP, procedimentos, monitorização, higienização, receção, rastreabilidade e ações corretivas.', status: 'Acesso ainda não activado' },
+  { value: 'compliance', label: 'FKT Compliance', description: 'Organização de obrigações, controlos, evidências e avaliações humanas no âmbito RGPD e Lei n.º 58/2019.', status: 'Acesso ainda não activado' },
 ];
 const ticketModules = modules.filter(item => item.value !== 'dev');
 
