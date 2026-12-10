@@ -63,6 +63,16 @@ export function useOfflineQueue<TOperation extends OfflineScopedOperation>({
   activeUserId.current = userId;
   const currentScope = userId && workspaceId ? JSON.stringify([userId, workspaceId]) : null;
 
+  // Sync diagnostics belong to one account/workspace only; never carry them
+  // into a different authenticated context.
+  const previousScope = useRef(currentScope);
+  useEffect(() => {
+    if (previousScope.current !== currentScope) {
+      previousScope.current = currentScope;
+      setSyncError(null);
+    }
+  }, [currentScope]);
+
   const refresh = useCallback(async () => {
     if (!userId || !workspaceId) {
       setOperations([]);
