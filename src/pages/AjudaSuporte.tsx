@@ -40,7 +40,7 @@ const modules: { value: ModuleKey; label: string; description: string; status: s
   { value: 'vet', label: 'FKT Vet', description: 'Fichas de animais, histórico sanitário, ninhadas e alojamento.', status: 'Em preparação' },
   { value: 'dev', label: 'FKT Dev (histórico)', description: 'Classificação preservada apenas para consultar pedidos e FAQ históricos.', status: 'Histórico · não disponível para novos pedidos' },
   { value: 'perito', label: 'FKT Perito', description: 'Vistorias imobiliárias, observações, evidências e relatórios técnicos.', status: 'Em preparação · ainda indisponível' },
-  { value: 'inspect', label: 'FKT Inspect', description: 'Âmbito previsto de HACCP diário em restauração: temperaturas, higienização, receção, rastreabilidade, validades e ações corretivas.', status: 'Próximo MVP · ainda indisponível' },
+  { value: 'inspect', label: 'FKT Inspect', description: 'Âmbito previsto de HACCP diário em restauração: temperaturas, higienização, receção, rastreabilidade, validades e ações corretivas.', status: 'Piloto controlado · acesso sujeito a activação' },
   { value: 'compliance', label: 'FKT Compliance', description: 'Organização de obrigações, controlos, evidências e avaliações humanas no âmbito RGPD e Lei n.º 58/2019.', status: 'Em preparação · ainda indisponível' },
 ];
 const ticketModules = modules.filter(item => item.value !== 'dev');
