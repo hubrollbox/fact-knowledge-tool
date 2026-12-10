@@ -84,4 +84,78 @@ describe('IndexedDB scoped cursor helpers', () => {
     expect(database.transaction).toHaveBeenCalledWith(['snapshots', 'photos'], 'readwrite');
     expect(deleted).toEqual(['snapshots', 'photos']);
   });
+
+  it('rejects a cursor read failure and aborts the transaction', async () => {
+    const failure = new Error('cursor read failed');
+    const request = {
+      result: null,
+      error: failure,
+      onsuccess: null as ((event: Event) => void) | null,
+      onerror: null as ((event: Event) => void) | null,
+    } as unknown as IDBRequest<IDBCursorWithValue | null>;
+    const transaction = {
+      objectStore: vi.fn(() => ({ index: vi.fn(() => ({ openCursor: vi.fn(() => request) })) })),
+      abort: vi.fn(),
+      error: null,
+      oncomplete: null,
+      onerror: null,
+      onabort: null,
+    } as unknown as IDBTransaction;
+    const database = { transaction: vi.fn(() => transaction) } as unknown as IDBDatabase;
+
+    const result = countIndexedDbRecordsByIndexRange(database, 'operations', 'scope', {} as IDBKeyRange);
+    request.onerror?.(new Event('error'));
+
+    await expect(result).rejects.toThrow('cursor read failed');
+    expect(transaction.abort).toHaveBeenCalledOnce();
+  });
+
+  it('rejects a cache cleanup when opening its transaction fails', async () => {
+    const failure = new Error('database is closing');
+    const database = {
+      transaction: vi.fn(() => { throw failure; }),
+    } as unknown as IDBDatabase;
+
+    await expect(deleteIndexedDbRecordsByIndexRanges(database, [
+      { storeName: 'snapshots', indexName: 'scope', range: {} as IDBKeyRange },
+    ])).rejects.toThrow('database is closing');
+  });
+
+  it('aborts cache cleanup when a cursor predicate throws', async () => {
+    const failure = new Error('invalid cached record');
+    const request = {
+      result: {
+        value: { id: 'snapshot-1' },
+        delete: vi.fn(),
+        continue: vi.fn(),
+      },
+      error: null,
+      onsuccess: null as ((event: Event) => void) | null,
+      onerror: null as ((event: Event) => void) | null,
+    } as unknown as IDBRequest<IDBCursorWithValue | null>;
+    const transaction = {
+      objectStore: vi.fn(() => ({ index: vi.fn(() => ({ openCursor: vi.fn(() => request) })) })),
+      abort: vi.fn(),
+      error: null,
+      oncomplete: null,
+      onerror: null,
+      onabort: null,
+    } as unknown as IDBTransaction;
+    const database = { transaction: vi.fn(() => transaction) } as unknown as IDBDatabase;
+
+    const result = deleteIndexedDbRecordsByIndexRanges(database, [
+      {
+        storeName: 'snapshots',
+        indexName: 'scope',
+        range: {} as IDBKeyRange,
+        shouldDelete: () => { throw failure; },
+      },
+    ]);
+    request.onsuccess?.(new Event('success'));
+
+    await expect(result).rejects.toThrow('invalid cached record');
+    expect(transaction.abort).toHaveBeenCalledOnce();
+    expect(request.result.delete).not.toHaveBeenCalled();
+  });
+
 });
