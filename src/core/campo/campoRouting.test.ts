@@ -43,7 +43,7 @@ describe('Campo routing', () => {
     })).toBe('/campo/hoje');
   });
 
-  it('sends office users to the dashboard unless they have the Perito assignment route', () => {
+  it('sends office users to the dashboard regardless of their preferred module', () => {
     expect(resolveCampoEntryRoute({
       workMode: 'office', moduleSlug: 'obras', activeModules: ['obras'],
       hasWorkspace: true, hasAssignedPerito: false,
@@ -63,10 +63,10 @@ describe('Campo routing', () => {
     })).toBe('/campo');
   });
 
-  it('keeps Office workspaces in the web application', () => {
+  it('sends Office workspaces to the shared Core dashboard, regardless of module preference', () => {
     expect(resolveWorkspaceEntryDestination({
       nextPath: null, workMode: 'office', moduleRoute: '/works',
-    })).toBe('/works');
+    })).toBe('/dashboard');
   });
 
   it('preserves a validated destination requested before onboarding', () => {
