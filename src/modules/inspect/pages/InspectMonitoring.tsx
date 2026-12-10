@@ -17,7 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
-import { ArrowLeft, ClipboardCheck, Loader2, Plus, History, ShieldAlert, FileText, Download } from 'lucide-react';
+import { ArrowLeft, ClipboardCheck, Loader2, Plus, History, ShieldAlert, FileText, Download, RefreshCw } from 'lucide-react';
 import './inspect-monitoring-print.css';
 
 // Supabase client and legacy row payloads are not fully represented in the generated Inspect types.
@@ -223,6 +223,16 @@ function MonitoringWorkspace() {
       return data as Row[];
     },
   });
+  const pageQueries = [
+    establishmentQuery, membershipQuery, versionsQuery, plansQuery, measuresQuery, parametersQuery,
+    areasQuery, equipmentQuery, membershipsQuery, controlsQuery, taskGenerationQuery, tasksQuery,
+    recordsQuery, eventsQuery,
+  ];
+  const failedQueries = pageQueries.filter((query) => query.isError);
+  const retryFailedQueries = async () => {
+    await Promise.all(failedQueries.map((query) => query.refetch()));
+  };
+
   const latestCorrection = (recordId: string) => (eventsQuery.data ?? []).find(e => e.monitoring_record_id === recordId && e.event_type === 'corrected');
   const activeVersion = versions.find(v => v.id === selectedVersionId);
   const selectedMeasure = measures.find(m => m.id === selectedMeasureId);
@@ -328,8 +338,8 @@ function MonitoringWorkspace() {
   };
 
   if (establishmentQuery.isLoading || membershipQuery.isLoading || taskGenerationQuery.isLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
+  if (failedQueries.length > 0) return <div className="mx-auto max-w-2xl p-6"><Card role="alert"><CardHeader><CardTitle>Não foi possível carregar a monitorização</CardTitle></CardHeader><CardContent className="space-y-3"><p className="text-sm text-muted-foreground">Uma ou mais consultas falharam. Os dados em falta não serão apresentados como listas vazias.</p><Button type="button" onClick={() => void retryFailedQueries()} disabled={pageQueries.some((query) => query.isFetching)}><RefreshCw className="mr-2 h-4 w-4" />Tentar novamente</Button></CardContent></Card></div>;
   if (!establishment || moduloSlug !== 'inspect') return <div className="mx-auto max-w-2xl p-8"><Card><CardHeader><CardTitle>Monitorização indisponível</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Confirma o estabelecimento, o módulo activo e a atribuição de equipa.</p><Button asChild className="mt-4" variant="outline"><Link to="/inspect">Voltar à carteira</Link></Button></CardContent></Card></div>;
-  if (membershipQuery.isError || controlsQuery.isError || taskGenerationQuery.isError || tasksQuery.isError || recordsQuery.isError || eventsQuery.isError) return <div className="mx-auto max-w-2xl p-6"><Card><CardHeader><CardTitle>Não foi possível carregar a monitorização</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Confirma se a migração de monitorização está aplicada e se tens uma atribuição activa neste estabelecimento.</p></CardContent></Card></div>;
   if (roles.length === 0) return <div className="mx-auto max-w-2xl p-6"><Card><CardHeader><CardTitle>Acesso não atribuído</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">É necessária uma atribuição activa de gerente, responsável HACCP ou colaborador neste estabelecimento.</p></CardContent></Card></div>;
 
   const numeric = (operator: string) => ['lt','lte','eq','gte','gt','between'].includes(operator);
