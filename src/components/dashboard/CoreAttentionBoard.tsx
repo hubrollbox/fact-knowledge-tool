@@ -90,7 +90,11 @@ export function CoreAttentionBoard() {
       const { data: organisation, error: organisationError } = await db.from('inspect_organisations')
         .select('id').eq('workspace_id', workspace!.id).maybeSingle();
       if (organisationError) throw organisationError;
-      if (!organisation) return { tasks: [], nonconformities: [] };
+      if (!organisation) return {
+        tasks: [],
+        nonconformities: [],
+        sourceErrors: { establishments: false, tasks: false, nonconformities: false },
+      };
 
       // Query each source directly. RLS decides which task/NC rows the current
       // role may read; the dashboard must not infer staff access by selecting
