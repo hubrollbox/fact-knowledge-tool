@@ -254,7 +254,12 @@ export function CoreAttentionBoard() {
         </Card>
       )}
 
-      {errors.length > 0 && <p className="text-xs text-muted-foreground">Uma ou mais fontes não puderam ser consultadas. Os resultados parciais não representam o total de pendências.</p>}
+      {errors.length > 0 && (
+        <p className="text-xs text-muted-foreground">
+          Não foi possível consultar integralmente: {errors.map((entry) => entry.title).join(', ')}.
+          Os resultados parciais não representam o total de pendências.
+        </p>
+      )}
       {modules.some((entry) => hasMore[entry.slug as keyof typeof hasMore]) && (
         <p className="text-xs text-muted-foreground">A lista apresenta os primeiros resultados por módulo. Use «Carregar mais» para consultar os restantes; a contagem corresponde apenas aos itens já carregados.</p>
       )}
