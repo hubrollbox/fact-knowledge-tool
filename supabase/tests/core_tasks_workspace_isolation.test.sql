@@ -34,6 +34,11 @@ SELECT is(
   0,
   'Workspace A não recebe a tarefa do workspace B'
 );
+CREATE TEMP TABLE core_task_isolation_dml_results (
+  operation text PRIMARY KEY,
+  affected integer NOT NULL
+);
+
 DO $$
 DECLARE
   affected integer;
@@ -41,22 +46,25 @@ BEGIN
   UPDATE public.core_tasks SET title='Alteração indevida'
   WHERE id='c9270000-0000-4000-8000-000000000002';
   GET DIAGNOSTICS affected = ROW_COUNT;
-  PERFORM is(
-    affected,
-    0,
-    'Workspace A não consegue alterar tarefas do workspace B'
-  );
+  INSERT INTO core_task_isolation_dml_results VALUES ('update', affected);
 
   DELETE FROM public.core_tasks
   WHERE id='c9270000-0000-4000-8000-000000000002';
   GET DIAGNOSTICS affected = ROW_COUNT;
-  PERFORM is(
-    affected,
-    0,
-    'Workspace A não consegue eliminar tarefas do workspace B'
-  );
+  INSERT INTO core_task_isolation_dml_results VALUES ('delete', affected);
 END
 $$;
+
+SELECT is(
+  (SELECT affected FROM core_task_isolation_dml_results WHERE operation='update'),
+  0,
+  'Workspace A não consegue alterar tarefas do workspace B'
+);
+SELECT is(
+  (SELECT affected FROM core_task_isolation_dml_results WHERE operation='delete'),
+  0,
+  'Workspace A não consegue eliminar tarefas do workspace B'
+);
 
 SELECT throws_ok(
   $$INSERT INTO public.core_tasks (workspace_id,title)
