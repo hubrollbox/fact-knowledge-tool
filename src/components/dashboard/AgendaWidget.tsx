@@ -47,7 +47,7 @@ export function AgendaWidget() {
       supabase
         .from('factos')
         .select('id, descricao, data_facto, dossier_id, dossiers!inner(user_id, titulo)')
-        .eq('dossiers.user_id', user!.id)
+        .eq('dossiers.user_id', user.id)
         .not('data_facto', 'is', null)
         .gte('data_facto', now)
         .order('data_facto', { ascending: true })
