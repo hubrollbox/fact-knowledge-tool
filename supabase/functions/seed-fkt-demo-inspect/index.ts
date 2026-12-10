@@ -1007,20 +1007,30 @@ Deno.serve(async (req: Request) => {
     if (draftAudit.status !== "draft") throw new Error("A auditoria Demo por iniciar já não está em draft; não foi alterada.");
 
     // Assign the Editor as reviewer and Viewer as observer through the official
-    // assignment RPC. The creator remains the auditor assigned by atomic creation.
+    // RPC. Existing matching assignments are left untouched to avoid duplicate
+    // history events on repeated seed runs.
+    async function ensureDemoAssignment(auditId: string, userId: string, role: "reviewer" | "observer", reason: string) {
+      const { data: existing, error: readError } = await ownerActor.from("inspect_audit_assignments")
+        .select("assignment_role,status,valid_from,valid_until")
+        .eq("audit_id", auditId).eq("user_id", userId).maybeSingle();
+      if (readError) throw readError;
+      const validFrom = "2026-12-01T10:00:00.000Z";
+      if (existing) {
+        if (existing.assignment_role !== role || existing.status !== "active" ||
+            Date.parse(String(existing.valid_from)) !== Date.parse(validFrom) || existing.valid_until !== null) {
+          throw new Error("A atribuição Demo existente diverge do papel esperado; não foi alterada.");
+        }
+        return;
+      }
+      const { error: assignmentError } = await ownerActor.rpc("inspect_assign_audit_role", {
+        _audit_id: auditId, _user_id: userId, _assignment_role: role,
+        _valid_from: validFrom, _valid_until: null, _reason: reason,
+      });
+      if (assignmentError) throw new Error("Atribuição Demo falhou: " + assignmentError.message);
+    }
     for (const audit of auditRows) {
-      const { error: reviewerError } = await ownerActor.rpc("inspect_assign_audit_role", {
-        _audit_id: audit.id, _user_id: editor.id, _assignment_role: "reviewer",
-        _valid_from: "2026-12-01T10:00:00.000Z", _valid_until: null,
-        _reason: "Atribuição inicial fictícia do revisor na demonstração.",
-      });
-      if (reviewerError) throw new Error("Atribuição do revisor Demo falhou: " + reviewerError.message);
-      const { error: observerError } = await ownerActor.rpc("inspect_assign_audit_role", {
-        _audit_id: audit.id, _user_id: viewer.id, _assignment_role: "observer",
-        _valid_from: "2026-12-01T10:00:00.000Z", _valid_until: null,
-        _reason: "Atribuição inicial fictícia do observador na demonstração.",
-      });
-      if (observerError) throw new Error("Atribuição do observador Demo falhou: " + observerError.message);
+      await ensureDemoAssignment(audit.id, editor.id, "reviewer", "Atribuição inicial fictícia do revisor na demonstração.");
+      await ensureDemoAssignment(audit.id, viewer.id, "observer", "Atribuição inicial fictícia do observador na demonstração.");
     }
 
     async function transitionDemoAudit(auditId: string, currentStatus: string, target: string, actor: SupabaseClient): Promise<string> {
