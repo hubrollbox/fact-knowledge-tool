@@ -5,12 +5,14 @@ describe('downloadOperationalCsv', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+    Reflect.deleteProperty(URL, 'createObjectURL');
+    Reflect.deleteProperty(URL, 'revokeObjectURL');
     document.body.innerHTML = '';
   });
 
   it('creates a UTF-8 CSV download, clicks the link and revokes the object URL', () => {
     const objectUrl = 'blob:inspect-export';
-    const createObjectURL = vi.fn(() => objectUrl);
+    const createObjectURL = vi.fn((_blob: Blob) => objectUrl);
     const revokeObjectURL = vi.fn();
     Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: createObjectURL });
     Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: revokeObjectURL });
@@ -28,7 +30,7 @@ describe('downloadOperationalCsv', () => {
   });
 
   it('preserves an existing CSV extension and removes the temporary link', () => {
-    const createObjectURL = vi.fn(() => 'blob:inspect-export');
+    const createObjectURL = vi.fn((_blob: Blob) => 'blob:inspect-export');
     Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: createObjectURL });
     Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
