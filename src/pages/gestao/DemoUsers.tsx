@@ -9,13 +9,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { supabase } from "@/integrations/supabase/client";
 import { Textarea } from "@/components/ui/textarea";
 
-type DemoCredential = { email: string; role: string; displayRole: string; password: string | null; passwordStatus: "created" | "initialized" };
+type DemoCredential = { email: string; role: string; displayRole: string; password: string | null; passwordStatus: "created" | "initialized" | "reset" };
 type ProvisionResult = { status?: "succeeded" | "partial_failure" | "completed_audit_failed"; message?: string; workspace: { id: string; name: string; module: string } | null; credentials: DemoCredential[]; warning: string };
 type SeedResult = { module: string; phase: number; counts: Record<string, { total: number; added: number; already_present: number }>; idempotent: boolean; note?: string; audit?: string; omitted?: string[] };
 
 export default function DemoUsers() {
   const [result, setResult] = useState<ProvisionResult | null>(null);
   const [pendingCredentials, setPendingCredentials] = useState<DemoCredential[] | null>(null);
+  const [pendingAction, setPendingAction] = useState<"prepare" | "reset_credentials">("prepare");
   const [savedCredentialsText, setSavedCredentialsText] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [running, setRunning] = useState(false);
@@ -79,6 +80,7 @@ export default function DemoUsers() {
       setErrorMessage("As credenciais têm de incluir uma única linha para cada conta Demo.");
       return;
     }
+    setPendingAction("prepare");
     setPendingCredentials(restored);
     setSavedCredentialsText("");
     setErrorMessage("Credenciais recuperadas. Confirme que correspondem às que guardou antes de repetir a operação.");
@@ -90,7 +92,10 @@ export default function DemoUsers() {
       setErrorMessage("Credenciais geradas localmente. Copie-as e guarde-as num local seguro antes de avançar. Nenhuma conta foi criada ainda.");
       return;
     }
-    if (!window.confirm("Confirma que guardou as credenciais? A operação só cria contas em falta e nunca altera palavras-passe existentes.")) return;
+    const confirmation = pendingAction === "reset_credentials"
+      ? "Confirma que guardou as três novas palavras-passe? As palavras-passe actuais das contas Demo serão substituídas e as sessões existentes poderão deixar de funcionar."
+      : "Confirma que guardou as credenciais? A operação só cria contas em falta e nunca altera palavras-passe existentes.";
+    if (!window.confirm(confirmation)) return;
     setRunning(true);
     setErrorMessage("");
     setResult(null);
@@ -101,7 +106,7 @@ export default function DemoUsers() {
     try {
       const { data, error } = await supabase.functions.invoke("provision-fkt-demo-users", {
         body: {
-          action: "prepare",
+          action: pendingAction,
           credentials: pendingCredentials.map(({ email, role, password }) => ({ email, role, password })),
         },
       });
@@ -114,11 +119,19 @@ export default function DemoUsers() {
       if (data?.error) throw new Error(data.error);
       setResult(data as ProvisionResult);
       setPendingCredentials(null);
+      setPendingAction("prepare");
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Não foi possível criar as contas demo. As credenciais pré-geradas foram mantidas para nova tentativa.");
     } finally {
       setRunning(false);
     }
+  };
+
+  const startPasswordReset = () => {
+    setResult(null);
+    setPendingAction("reset_credentials");
+    setPendingCredentials(generatePendingCredentials());
+    setErrorMessage("Foram geradas novas credenciais localmente. Copie-as e guarde-as antes de confirmar a reposição das palavras-passe das três contas Demo.");
   };
 
   const copyCredentials = async () => {
@@ -195,7 +208,7 @@ export default function DemoUsers() {
                 </div>
               ))}
             </div>
-            <p className="text-sm text-muted-foreground">A operação cria apenas contas em falta. Nunca repõe palavras-passe de contas existentes. Uma palavra-passe aleatória é apresentada uma única vez, apenas quando a respectiva conta é criada; guarde-a imediatamente. Os endereços .test não recebem emails. Works e Inspect ficam activos apenas no workspace Demo.</p>
+            <p className="text-sm text-muted-foreground">A preparação cria apenas contas em falta. A reposição de acesso é uma operação separada, explícita e auditada, que substitui as palavras-passe das três contas Demo. Os endereços .test não recebem emails. Works, Inspect e Perito estão activos apenas no workspace Demo.</p>
             {!pendingCredentials && (
               <div className="space-y-3 rounded-md border p-3">
                 <p className="text-sm font-medium">Recuperar credenciais guardadas</p>
@@ -213,7 +226,7 @@ export default function DemoUsers() {
             )}
             {pendingCredentials && (
               <div className="space-y-3 rounded-md border p-3">
-                <p className="text-sm font-medium">Credenciais geradas neste dispositivo — ainda não foram enviadas nem criadas contas. Só serão usadas para contas em falta; as contas existentes mantêm as palavras-passe actuais.</p>
+                <p className="text-sm font-medium">{pendingAction === "reset_credentials" ? "Novas palavras-passe geradas neste dispositivo — ainda não foram aplicadas. Só serão aplicadas às três contas Demo depois da confirmação." : "Credenciais geradas neste dispositivo — ainda não foram enviadas nem criadas contas. Só serão usadas para contas em falta; as contas existentes mantêm as palavras-passe actuais."}</p>
                 {pendingCredentials.map((item) => (
                   <div key={item.email} className="space-y-1">
                     <div className="text-xs text-muted-foreground">{item.displayRole} · {item.email}</div>
@@ -225,8 +238,9 @@ export default function DemoUsers() {
               </div>
             )}
             <Button onClick={provision} disabled={running} className="w-full sm:w-auto">
-              <Users className="h-4 w-4 mr-2" />{running ? "A preparar contas demo…" : pendingCredentials ? "Criar / verificar contas com estas credenciais" : "Gerar credenciais para preparação"}
+              <Users className="h-4 w-4 mr-2" />{running ? "A preparar contas demo…" : pendingCredentials ? pendingAction === "reset_credentials" ? "Confirmar reposição das três palavras-passe" : "Criar / verificar contas com estas credenciais" : "Gerar credenciais para preparação"}
             </Button>
+            {!pendingCredentials && <Button type="button" variant="destructive" onClick={startPasswordReset} disabled={running} className="w-full sm:w-auto">Repor acesso às três contas Demo</Button>}
             {errorMessage && <p role="alert" className="text-sm text-destructive">{errorMessage}</p>}
           </CardContent>
         </Card>
@@ -304,7 +318,7 @@ export default function DemoUsers() {
                       <span className="font-medium">{item.displayRole}</span>
                       <span className="text-xs text-muted-foreground">{item.email}</span>
                     </div>
-                    {item.password ? <><span className="text-xs text-muted-foreground">Conta criada agora — palavra-passe apresentada uma única vez</span><code className="block break-all select-all text-sm">{item.password}</code></> : <span className="text-xs text-muted-foreground">Conta já existente; palavra-passe preservada e não revelada.</span>}
+                    {item.password ? <><span className="text-xs text-muted-foreground">{item.passwordStatus === "reset" ? "Palavra-passe reposta agora — apresentada uma única vez" : "Conta criada agora — palavra-passe apresentada uma única vez"}</span><code className="block break-all select-all text-sm">{item.password}</code></> : <span className="text-xs text-muted-foreground">Conta já existente; palavra-passe não revelada nesta operação.</span>}
                   </div>
                 ))}
               </div>
