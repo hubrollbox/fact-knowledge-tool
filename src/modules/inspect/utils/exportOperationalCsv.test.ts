@@ -32,4 +32,11 @@ describe('buildOperationalCsv', () => {
       .toBe('"Valor"\r\n"1"\r\n"2"');
   });
 
+  it('neutralizes spreadsheet formulas in untrusted text without changing numeric values', () => {
+    expect(buildOperationalCsv(
+      ['Observações', 'Valor', 'Outra nota'],
+      [['=1+1', -2, '  @SUM(A1:A2)']],
+    )).toBe('"Observações";"Valor";"Outra nota"\r\n"\'=1+1";"-2";"\'  @SUM(A1:A2)"');
+  });
+
 });
