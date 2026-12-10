@@ -40,14 +40,15 @@ SELECT ok(
 
 SELECT ok(
   (SELECT answer ILIKE '%não é necessário criar outro workspace%'
-       AND answer ILIKE '%restantes módulos será disponibilizado quando estiverem concluídos%'
+       AND answer ILIKE '%só pode seleccionar um módulo que já esteja activo%'
+       AND answer ILIKE '%Administrador Global%'
        AND answer NOT ILIKE '%piloto%'
    FROM public.fkt_support_faq
    WHERE module='core' AND is_published
      AND question='Como escolho ou altero o módulo activo?')
   AND NOT (SELECT is_published FROM public.fkt_support_faq
        WHERE module='core' AND question='Como mudo o módulo activo do meu workspace?'),
-  'module switching has one complete canonical answer'
+  'module switching has one canonical answer consistent with the activation flow'
 );
 
 SELECT * FROM finish();
