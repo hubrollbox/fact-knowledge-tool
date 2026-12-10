@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -6,6 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { AlertCircle, CalendarClock, CheckCircle2, CircleHelp } from 'lucide-react';
 
 type AttentionItem = {
@@ -21,6 +22,7 @@ type AttentionItem = {
 };
 
 const db = supabase;
+const PAGE_SIZE = 50;
 
 function localDateKey() {
   const now = new Date();
@@ -52,39 +54,42 @@ export function CoreAttentionBoard() {
   const { workspace, activeModules, isLoading: workspaceLoading } = useModuloActivo();
   const { user } = useAuth();
   const today = localDateKey();
+  const [worksPage, setWorksPage] = useState(1);
+  const [lexPage, setLexPage] = useState(1);
+  const [inspectPage, setInspectPage] = useState(1);
 
   const works = useQuery({
-    queryKey: ['core-attention-works', workspace?.id, activeModules.includes('obras')],
+    queryKey: ['core-attention-works', workspace?.id, activeModules.includes('obras'), worksPage],
     enabled: !!workspace?.id && activeModules.includes('obras'),
     queryFn: async () => {
       const { data, error } = await db.from('obras_acoes')
         .select('id,obra_id,descricao,prazo,estado,prioridade,responsavel,workspace_id,obras(nome)')
         .eq('workspace_id', workspace!.id)
         .not('estado', 'in', '("concluida","cancelada")')
-        .order('prazo', { ascending: true, nullsFirst: false })
-        .limit(50);
+        .order('prazo', { ascending: true, nullsFirst: false }).order('id', { ascending: true })
+        .range(0, worksPage * PAGE_SIZE);
       if (error) throw error;
       return (data ?? []);
     },
   });
 
   const lex = useQuery({
-    queryKey: ['core-attention-lex', workspace?.id, activeModules.includes('juridico')],
+    queryKey: ['core-attention-lex', workspace?.id, activeModules.includes('juridico'), lexPage],
     enabled: !!workspace?.id && activeModules.includes('juridico'),
     queryFn: async () => {
       const { data, error } = await db.from('juridico_prazos')
         .select('id,processo_id,descricao,data_limite,estado,responsavel_id,workspace_id,juridico_processos!inner(titulo)')
         .eq('workspace_id', workspace!.id)
         .eq('estado', 'pendente')
-        .order('data_limite', { ascending: true })
-        .limit(50);
+        .order('data_limite', { ascending: true }).order('id', { ascending: true })
+        .range(0, lexPage * PAGE_SIZE);
       if (error) throw error;
       return (data ?? []);
     },
   });
 
   const inspect = useQuery({
-    queryKey: ['core-attention-inspect', workspace?.id, user?.id, activeModules.includes('inspect')],
+    queryKey: ['core-attention-inspect', workspace?.id, user?.id, activeModules.includes('inspect'), inspectPage],
     enabled: !!workspace?.id && !!user?.id && activeModules.includes('inspect'),
     queryFn: async () => {
       const { data: organisation, error: organisationError } = await db.from('inspect_organisations')
@@ -94,6 +99,7 @@ export function CoreAttentionBoard() {
         tasks: [],
         nonconformities: [],
         sourceErrors: { establishments: false, tasks: false, nonconformities: false },
+        hasMore: { tasks: false, nonconformities: false },
       };
 
       // Query each source directly. RLS decides which task/NC rows the current
@@ -109,12 +115,14 @@ export function CoreAttentionBoard() {
         db.from('inspect_monitoring_tasks').select('id,establishment_id,scheduled_for,status')
           .eq('inspect_organisation_id', organisation.id)
           .in('status', ['pending', 'missed'])
-          .order('scheduled_for', { ascending: true }).limit(50),
+          .order('scheduled_for', { ascending: true }).order('id', { ascending: true })
+          .range(0, inspectPage * PAGE_SIZE),
         db.from('inspect_nonconformities')
           .select('id,establishment_id,title,severity_code,status,due_at,inspect_establishments(display_name)')
           .eq('inspect_organisation_id', organisation.id)
           .not('status', 'in', '("closed","cancelled")')
-          .order('due_at', { ascending: true, nullsFirst: false }).limit(50),
+          .order('due_at', { ascending: true, nullsFirst: false }).order('id', { ascending: true })
+          .range(0, inspectPage * PAGE_SIZE),
       ]);
 
       // These sources have different RLS visibility: staff may read assigned
@@ -132,11 +140,15 @@ export function CoreAttentionBoard() {
           tasks: !!tasksError,
           nonconformities: !!nonconformitiesError,
         },
+        hasMore: {
+          tasks: (tasks ?? []).length > inspectPage * PAGE_SIZE,
+          nonconformities: (nonconformities ?? []).length > inspectPage * PAGE_SIZE,
+        },
       };
     },
   });
 
-  const worksItems: AttentionItem[] = (works.data ?? []).map((row) => ({
+  const worksItems: AttentionItem[] = (works.data ?? []).slice(0, worksPage * PAGE_SIZE).map((row) => ({
     id: row.id, module: 'obras', title: row.descricao,
     context: row.obras?.nome ?? 'Obra',
     status: row.estado, dueDate: row.prazo ?? null,
@@ -144,7 +156,7 @@ export function CoreAttentionBoard() {
     severity: row.prioridade ?? null,
     responsible: row.responsavel ?? null,
   }));
-  const lexItems: AttentionItem[] = (lex.data ?? []).map((row) => ({
+  const lexItems: AttentionItem[] = (lex.data ?? []).slice(0, lexPage * PAGE_SIZE).map((row) => ({
     id: row.id, module: 'juridico', title: row.descricao,
     context: row.juridico_processos?.titulo ?? 'Processo',
     status: row.estado, dueDate: row.data_limite ?? null,
@@ -152,13 +164,13 @@ export function CoreAttentionBoard() {
     responsible: row.responsavel_id ? 'Responsável atribuído' : null,
   }));
   const inspectItems: AttentionItem[] = [
-    ...(inspect.data?.tasks ?? []).map((row) => ({
+    ...(inspect.data?.tasks ?? []).slice(0, inspectPage * PAGE_SIZE).map((row) => ({
       id: row.id, module: 'inspect' as const, title: 'Tarefa de monitorização',
       context: row.establishmentName, status: row.status,
       dueDate: row.scheduled_for?.slice(0, 10) ?? null,
       href: `/inspect/estabelecimento/${row.establishment_id}/controlos`,
     })),
-    ...(inspect.data?.nonconformities ?? []).map((row) => ({
+    ...(inspect.data?.nonconformities ?? []).slice(0, inspectPage * PAGE_SIZE).map((row) => ({
       id: row.id, module: 'inspect' as const, title: row.title,
       context: row.inspect_establishments?.display_name ?? 'Estabelecimento',
       status: row.status, dueDate: row.due_at?.slice(0, 10) ?? null,
@@ -175,6 +187,11 @@ export function CoreAttentionBoard() {
 
   const inspectSourcesFailed = !!(inspect.data?.sourceErrors.tasks || inspect.data?.sourceErrors.nonconformities);
   const inspectSourcesAllFailed = !!(inspect.data?.sourceErrors.tasks && inspect.data?.sourceErrors.nonconformities);
+  const hasMore = {
+    obras: (works.data ?? []).length > worksPage * PAGE_SIZE,
+    juridico: (lex.data ?? []).length > lexPage * PAGE_SIZE,
+    inspect: !!(inspect.data?.hasMore.tasks || inspect.data?.hasMore.nonconformities),
+  };
   const modules = [
     { slug: 'obras', title: 'Works', query: works, items: worksItems, partialError: false },
     { slug: 'juridico', title: 'Lex', query: lex, items: lexItems, partialError: false },
@@ -244,12 +261,21 @@ export function CoreAttentionBoard() {
               })}
             </ModuleState>
             )}
+            {hasMore[entry.slug as keyof typeof hasMore] && !entry.query.isError && (
+              <Button variant="outline" size="sm" onClick={() => {
+                if (entry.slug === 'obras') setWorksPage((page) => page + 1);
+                if (entry.slug === 'juridico') setLexPage((page) => page + 1);
+                if (entry.slug === 'inspect') setInspectPage((page) => page + 1);
+              }} disabled={entry.query.isFetching}>
+                {entry.query.isFetching ? 'A carregar…' : 'Carregar mais'}
+              </Button>
+            )}
           </CardContent>
         </Card>
       ))}
 
-      {modules.some((entry) => entry.items.length >= 50) && (
-        <p className="text-xs text-muted-foreground">A consulta apresenta, no máximo, 50 registos por módulo. A contagem refere-se apenas aos itens carregados; podem existir outras pendências.</p>
+      {modules.some((entry) => hasMore[entry.slug as keyof typeof hasMore]) && (
+        <p className="text-xs text-muted-foreground">A lista apresenta os primeiros resultados por módulo. Use «Carregar mais» para consultar os restantes; a contagem corresponde apenas aos itens já carregados.</p>
       )}
 
       {errors.length > 0 && <p className="text-xs text-muted-foreground">Uma ou mais fontes não puderam ser consultadas. Os resultados parciais não representam o total de pendências.</p>}
