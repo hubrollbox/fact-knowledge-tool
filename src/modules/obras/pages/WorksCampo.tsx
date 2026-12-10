@@ -5,6 +5,7 @@ import { ArrowLeft, Camera, CheckCircle2, ClipboardList, Loader2, MapPin, Send }
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUploadFotoCampo } from '../hooks/useFotosObra';
+import { useWorksOfflineQueue } from '../offline/useWorksOfflineQueue';
 import { CampoHeader } from '@/core/campo/CampoHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -72,6 +73,8 @@ export function WorksCampo() {
       return ((data ?? [])[0] ?? null) as CampoContexto | null;
     },
   });
+
+  const offlineQueue = useWorksOfflineQueue(contexto.data?.workspace_id ?? null);
 
   const criarVisita = useMutation({
     mutationFn: async ({ key, signature, payload }: { key: string; signature: string; payload: Record<string, string | null> }) => {
@@ -212,6 +215,21 @@ export function WorksCampo() {
       {contexto.isError || !contexto.data ? <Card><CardContent className="py-6 text-sm text-destructive">A acção não está atribuída ou o acesso Campo foi revogado.</CardContent></Card> : (
         <>
           <CampoHeader moduleName="FKT Works" title={contexto.data.obra_nome} description={contexto.data.descricao} />
+          {(offlineQueue.pendingCount > 0 || offlineQueue.syncError) ? (
+            <div role="status" className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-sm">
+              <p className="font-medium">
+                {offlineQueue.syncing
+                  ? 'A sincronizar operações pendentes…'
+                  : `${offlineQueue.pendingCount} fotografia(s)/operação(ões) por sincronizar`}
+              </p>
+              {offlineQueue.syncError ? <p className="mt-1 text-destructive">{offlineQueue.syncError}</p> : null}
+              {!offlineQueue.syncing && offlineQueue.pendingCount > 0 ? (
+                <Button type="button" size="sm" variant="outline" className="mt-2" onClick={() => void offlineQueue.sync()}>
+                  Tentar sincronizar
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
           <Card>
             <CardHeader><CardTitle className="flex items-center gap-2 text-base"><MapPin className="h-4 w-4" />Contexto da obra</CardTitle></CardHeader>
             <CardContent className="space-y-1 text-sm">
@@ -263,7 +281,7 @@ export function WorksCampo() {
                   {uploadFoto.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Camera className="mr-2 h-4 w-4" />}
                   Submeter fotografia
                 </Button>
-                <p className="text-xs text-muted-foreground">A fotografia só fica submetida depois da confirmação do servidor. É necessária ligação à Internet.</p>
+                <p className="text-xs text-muted-foreground">Sem ligação, a fotografia fica guardada neste dispositivo e aguarda sincronização. Só é considerada submetida após confirmação do servidor.</p>
               </form>
             </CardContent>
           </Card>
