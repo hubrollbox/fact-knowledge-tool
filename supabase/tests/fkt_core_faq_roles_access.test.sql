@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT ok(
   EXISTS (
@@ -143,6 +143,18 @@ SELECT ok(
       AND answer ILIKE '%7 dias%'
   ),
   'workspace invitation recovery FAQ covers delivery and expiry states'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fkt_support_faq
+    WHERE module = 'core'
+      AND question = 'O que devo fazer no primeiro acesso ao FKT?'
+      AND answer ILIKE '%Criar espaço gratuito%'
+      AND answer ILIKE '%não activa módulos especializados%'
+      AND answer ILIKE '%Administrador Global%'
+  ),
+  'first access FAQ matches Core-only workspace creation and separate module activation'
 );
 
 SELECT * FROM finish();
