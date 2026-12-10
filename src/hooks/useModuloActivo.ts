@@ -11,7 +11,7 @@ export function useModuloActivo() {
   const queryClient = useQueryClient();
   const selectedWorkspaceId = useSelectedWorkspaceId(user?.id);
 
-  const { data: workspaceContext, isLoading: workspaceLoading } = useQuery({
+  const { data: workspaceContext, isLoading: workspaceLoading, error: workspaceError, isError: workspaceIsError } = useQuery({
     queryKey: ['workspace-context', user?.id, selectedWorkspaceId],
     queryFn: async () => {
       if (!user) return { workspace: null, choices: [] };
@@ -43,7 +43,7 @@ export function useModuloActivo() {
   const workspace = workspaceContext?.workspace ?? null;
   const workspaceChoices = workspaceContext?.choices ?? [];
 
-  const { data: activeModules = [], isLoading: modulesLoading } = useQuery({
+  const { data: activeModules = [], isLoading: modulesLoading, error: modulesError, isError: modulesIsError } = useQuery({
     queryKey: ['workspace-modules', workspace?.id],
     queryFn: async () => {
       if (!workspace) return [];
@@ -59,7 +59,7 @@ export function useModuloActivo() {
     enabled: !!workspace,
   });
 
-  const { data: preference, isLoading: preferenceLoading } = useQuery({
+  const { data: preference, isLoading: preferenceLoading, error: preferenceError, isError: preferenceIsError } = useQuery({
     queryKey: ['workspace-module-preference', workspace?.id, user?.id],
     queryFn: async () => {
       if (!workspace || !user) return null;
@@ -76,7 +76,7 @@ export function useModuloActivo() {
     enabled: !!workspace && !!user,
   });
 
-  const { data: workMode = 'office', isLoading: workModeLoading } = useQuery({
+  const { data: workMode = 'office', isLoading: workModeLoading, error: workModeError, isError: workModeIsError } = useQuery({
     queryKey: ['workspace-work-mode', workspace?.id, user?.id],
     queryFn: async () => {
       if (!workspace || !user) return 'office' as const;
@@ -200,6 +200,8 @@ export function useModuloActivo() {
     isCreatingWorkspace: createWorkspace.isPending,
     moduloSlug,
     isLoading: workspaceLoading || (!!workspace && (modulesLoading || preferenceLoading || workModeLoading)),
+    isError: workspaceIsError || modulesIsError || preferenceIsError || workModeIsError,
+    error: workspaceError ?? modulesError ?? preferenceError ?? workModeError ?? null,
     setModulo: setModulo.mutateAsync,
     isChanging: setModulo.isPending,
   };
