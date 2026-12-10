@@ -185,7 +185,7 @@ Os formatos documentados incluem PDF, ficheiros Office, TXT, JPG e PNG, até 25 
 
 O modo offline não corresponde a uma cópia integral da aplicação. A fila offline documentada abrange operações de Diário/visitas, ocorrências e novas fotografias pendentes de envio.
 
-Documentos, acções, planeamento e formulários não devem ser considerados disponíveis offline. Fotografias já submetidas exigem ligação à Internet e não ficam disponíveis em cache offline.
+A consulta offline pode apresentar dados previamente consultados e guardados neste dispositivo — obra, visitas, ocorrências e acções — durante, no máximo, 24 horas desde a última gravação local. Esta consulta é apenas de leitura para as acções: não é possível criar ou editar acções sem ligação. A fila offline permite criar e editar registos de visitas e ocorrências e guardar novas fotografias pendentes de envio. Documentos, planeamento e formulários não devem ser considerados disponíveis offline. Fotografias já submetidas exigem ligação à Internet e não ficam disponíveis em cache offline.
 
 Quando a ligação regressar:
 1. Abra o painel de estado de sincronização apresentado abaixo da barra superior.

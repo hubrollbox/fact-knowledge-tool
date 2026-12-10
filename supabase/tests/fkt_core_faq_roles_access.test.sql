@@ -2,16 +2,17 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT ok(
   EXISTS (
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'core'
       AND question = 'Como configuro o meu primeiro workspace e escolho um módulo?'
-      AND answer ILIKE '%FKT Core é gratuito%'
-      AND answer ILIKE '%FKT Works é o primeiro módulo especializado disponível%'
-      AND answer NOT ILIKE '%único módulo aberto à activação normal%'
+      AND answer ILIKE '%workspace com o FKT Core%'
+      AND answer ILIKE '%Criar espaço gratuito%'
+      AND answer ILIKE '%activação é feita separadamente pelo Administrador Global%'
+      AND answer ILIKE '%Administrador Global%'
   ),
   'workspace setup FAQ distinguishes free Core from pilot module access'
 );
@@ -143,6 +144,18 @@ SELECT ok(
       AND answer ILIKE '%7 dias%'
   ),
   'workspace invitation recovery FAQ covers delivery and expiry states'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM public.fkt_support_faq
+    WHERE module = 'core'
+      AND question = 'O que devo fazer no primeiro acesso ao FKT?'
+      AND answer ILIKE '%Criar espaço gratuito%'
+      AND answer ILIKE '%não activa módulos especializados%'
+      AND answer ILIKE '%Administrador Global%'
+  ),
+  'first access FAQ matches Core-only workspace creation and separate module activation'
 );
 
 SELECT * FROM finish();
