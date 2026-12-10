@@ -18,7 +18,6 @@ import { GlobalSearch } from '@/components/search/GlobalSearch';
 import { OfflineSyncStatus } from '@/modules/obras/components/OfflineSyncStatus';
 import { modulos } from '@/data/modulos';
 import { isDemoWorkspace } from '@/lib/demoAccess';
-import { ModuloSlug } from '@/types/modulos';
 import { resolveCurrentModuleSlug } from '@/core/navigation/activeModuleNavigation';
 
 interface NavigationItem {
@@ -68,7 +67,7 @@ function itemIsActive(pathname: string, item: NavigationItem) {
 
 export function AppLayout({ children }: AppLayoutProps) {
   const { user, signOut } = useAuth();
-  const { workspace, workspaceChoices, setWorkspace, moduloSlug, moduloActivo, activeModules, setModulo, isChanging } = useModuloActivo();
+  const { workspace, workspaceChoices, setWorkspace, moduloSlug, moduloActivo, activeModules } = useModuloActivo();
   const { isOwner: isWorkspaceOwner } = useWorkspaceRole();
   const { isGlobalAdmin } = useFktGlobalAdmin();
   const navigate = useNavigate();
@@ -87,13 +86,16 @@ export function AppLayout({ children }: AppLayoutProps) {
   const availableModuleChoices = modulos.filter(item => activeModules.includes(item.slug) && Boolean(moduleNavigation[item.slug]));
   const currentModuleSlug = resolveCurrentModuleSlug(location.pathname, activeModules, moduloSlug, moduleNavigation);
   const currentModule = modulos.find(item => item.slug === currentModuleSlug);
-  const moduleNav = currentModuleSlug ? moduleNavigation[currentModuleSlug] : undefined;
   const homeItem: NavigationItem = isGlobalAdmin
     ? { label: 'Administração Global', href: '/admin', icon: ShieldCheck, exact: true }
     : { label: 'Início', href: '/dashboard', icon: Home, exact: true };
-  const moduleItem = moduleNav?.primary;
-  const shortcutItem = moduleNav?.shortcut;
-  const contextualItems: NavigationItem[] = currentModuleSlug === 'obras'
+  const activeModuleItems: NavigationItem[] = availableModuleChoices
+    .map(item => moduleNavigation[item.slug]?.primary)
+    .filter((item): item is NavigationItem => Boolean(item));
+  const activeModuleShortcutItems: NavigationItem[] = availableModuleChoices
+    .map(item => moduleNavigation[item.slug]?.shortcut)
+    .filter((item): item is NavigationItem => Boolean(item));
+  const contextualItems: NavigationItem[] = activeModules.includes('obras')
     ? [{ label: 'Formulários', href: '/obras/formularios', icon: ClipboardCheck }]
     : [];
   const adminItems: NavigationItem[] = isGlobalAdmin
@@ -105,6 +107,8 @@ export function AppLayout({ children }: AppLayoutProps) {
       ? [{ label: 'Gestão', href: '/gestao', icon: Settings }]
       : [];
   const allSecondaryItems = [
+    ...activeModuleItems,
+    ...activeModuleShortcutItems,
     ...contextualItems,
     ...adminItems,
     ...secondaryItems,
@@ -168,18 +172,6 @@ export function AppLayout({ children }: AppLayoutProps) {
     localStorage.setItem('fkt-theme', dark ? 'dark' : 'light');
   }, [dark]);
 
-  const handleModuleChange = async (slug: string) => {
-    if (!activeModules.includes(slug as ModuloSlug)) return;
-    const target = moduleNavigation[slug];
-    if (!target) return;
-    try {
-      await setModulo(slug as ModuloSlug);
-      navigate(target.primary.href);
-    } catch {
-      // useModuloActivo presents the database error.
-    }
-  };
-
   const handleSignOut = async () => {
     const signedOut = await signOut();
     if (signedOut) navigate('/');
@@ -202,16 +194,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     </NavLink>
   );
 
-  // Keep Global Admin's Gestão entry directly reachable in the mobile navigation.
-  // The full secondary menu remains available under “Mais” for other destinations.
-  const mobileItems = [
-    homeItem,
-    ...(moduleItem ? [moduleItem] : []),
-    ...(isGlobalAdmin ? [adminItems[0]] : shortcutItem ? [shortcutItem] : []),
-  ];
-  const mobileSecondaryItems = isGlobalAdmin
-    ? allSecondaryItems.filter(item => item.href !== '/gestao')
-    : allSecondaryItems;
+  const mobileItems = [homeItem];
 
   return (
     <div className={cn(
@@ -240,8 +223,6 @@ export function AppLayout({ children }: AppLayoutProps) {
 
         <nav aria-label="Navegação principal" className="flex-1 space-y-1 overflow-y-auto p-3">
           <DesktopLink item={homeItem} />
-          {moduleItem && <DesktopLink item={moduleItem} />}
-          {shortcutItem && <DesktopLink item={shortcutItem} />}
           <div className="my-3 border-t border-sidebar-border" />
           {allSecondaryItems.map(item => <DesktopLink key={item.href} item={item} />)}
         </nav>
@@ -293,7 +274,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           </Button>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {mobileSecondaryItems.map(item => (
+          {allSecondaryItems.map(item => (
             <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
               <item.icon className="h-4 w-4" />
               {item.label}
@@ -337,22 +318,7 @@ export function AppLayout({ children }: AppLayoutProps) {
               DEMO
             </span>
           )}
-          {availableModuleChoices.length > 1 && (
-            <Select
-              value={currentModuleSlug ?? undefined}
-              onValueChange={(value) => { void handleModuleChange(value); }}
-              disabled={isChanging}
-            >
-              <SelectTrigger className="h-9 w-[180px] max-w-[46vw]" aria-label="Módulo activo">
-                <SelectValue placeholder="Módulo" />
-              </SelectTrigger>
-              <SelectContent align="end">
-                {availableModuleChoices.map((item) => (
-                  <SelectItem key={item.slug} value={item.slug}>{item.nome}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
+
           <GlobalSearch />
           <AlertasBadge />
           <Button type="button" variant="ghost" size="icon" className="hidden md:inline-flex" onClick={() => setDark(value => !value)} aria-label="Alternar modo escuro">

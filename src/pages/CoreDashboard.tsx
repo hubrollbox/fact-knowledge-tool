@@ -13,7 +13,7 @@ export default function CoreDashboard() {
           <p className="text-sm text-muted-foreground">FKT Core</p>
           <h1 className="text-2xl font-semibold tracking-tight">O seu espaço de trabalho</h1>
           <p className="text-sm text-muted-foreground">
-            Ferramentas comuns ao workspace, independentemente do módulo activo.
+            Um único ambiente de trabalho, com as tarefas e pendências de todos os módulos activos.
           </p>
           {workspace?.name && (
             <p className="pt-2 text-sm font-medium">
