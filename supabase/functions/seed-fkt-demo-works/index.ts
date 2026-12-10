@@ -794,9 +794,10 @@ Deno.serve(async (req: Request) => {
       created_by: owner.id, updated_by: owner.id,
     }, ["descricao","tipo","created_by","updated_by"]);
     const formId = String(formResult.data.id);
-    let { data: formRecord, error: formReadError } = await ownerActor.from("obras_formularios")
+    const { data: initialFormRecord, error: formReadError } = await ownerActor.from("obras_formularios")
       .select("id,estado,current_version_id,draft_definicao").eq("id", formId).single();
     if (formReadError) throw formReadError;
+    let formRecord = initialFormRecord;
     if (!formRecord) throw new Error("O formulário Demo não foi encontrado após a criação.");
     if (formRecord.estado === "rascunho") {
       if (!sameSeedValue(formRecord.draft_definicao, formDefinition)) {
