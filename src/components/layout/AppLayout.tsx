@@ -78,7 +78,7 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
 
 function itemIsActive(pathname: string, item: NavigationItem) {
   if (item.href === '/dashboard') return pathname === '/dashboard';
-  if (item.href === '/obras') return pathname.startsWith('/obras') && !pathname.startsWith('/obras/acoes') && !pathname.startsWith('/obras/formularios');
+  if (item.href === '/obras') return pathname === '/obras' || (pathname.startsWith('/obras/') && !pathname.startsWith('/obras/acoes') && !pathname.startsWith('/obras/formularios') && !pathname.startsWith('/obras/nova'));
   if (item.href === '/canil') return pathname.startsWith('/canil') && !pathname.startsWith('/canil/agenda');
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
