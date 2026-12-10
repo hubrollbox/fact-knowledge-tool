@@ -152,3 +152,86 @@ describe('Core offline sync runtime', () => {
     });
   });
 });
+
+
+  it('prevents overlapping runs for the same user/workspace scope', async () => {
+    const domain = adapter();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    let started!: () => void;
+    const synchronizationStarted = new Promise<void>((resolve) => { started = resolve; });
+    domain.synchronize.mockImplementation(async () => {
+      started();
+      await gate;
+    });
+
+    const firstRun = runOfflineSync({
+      userId: 'user-1',
+      workspaceId: 'workspace-1',
+      operations: [operation('a')],
+      isContextCurrent: () => true,
+      adapter: domain,
+    });
+    await synchronizationStarted;
+
+    const overlappingRun = await runOfflineSync({
+      userId: 'user-1',
+      workspaceId: 'workspace-1',
+      operations: [operation('a')],
+      isContextCurrent: () => true,
+      adapter: domain,
+    });
+
+    expect(overlappingRun).toEqual({
+      synchronized: 0,
+      failedOperationId: null,
+      stoppedForContextChange: false,
+    });
+    expect(domain.synchronize).toHaveBeenCalledOnce();
+
+    release();
+    await expect(firstRun).resolves.toEqual({
+      synchronized: 1,
+      failedOperationId: null,
+      stoppedForContextChange: false,
+    });
+    expect(domain.markSynchronized).toHaveBeenCalledOnce();
+  });
+
+  it('allows independent user/workspace scopes to synchronize concurrently', async () => {
+    const firstAdapter = adapter();
+    const secondAdapter = adapter();
+    let releaseFirst!: () => void;
+    let releaseSecond!: () => void;
+    const firstGate = new Promise<void>((resolve) => { releaseFirst = resolve; });
+    const secondGate = new Promise<void>((resolve) => { releaseSecond = resolve; });
+    firstAdapter.synchronize.mockImplementation(async () => firstGate);
+    secondAdapter.synchronize.mockImplementation(async () => secondGate);
+
+    const firstRun = runOfflineSync({
+      userId: 'user-1',
+      workspaceId: 'workspace-1',
+      operations: [operation('a')],
+      isContextCurrent: () => true,
+      adapter: firstAdapter,
+    });
+    const secondRun = runOfflineSync({
+      userId: 'user-2',
+      workspaceId: 'workspace-2',
+      operations: [operation('b', 'user-2', 'workspace-2')],
+      isContextCurrent: () => true,
+      adapter: secondAdapter,
+    });
+
+    await Promise.resolve();
+    expect(firstAdapter.synchronize).toHaveBeenCalledOnce();
+    expect(secondAdapter.synchronize).toHaveBeenCalledOnce();
+
+    releaseFirst();
+    releaseSecond();
+    await expect(Promise.all([firstRun, secondRun])).resolves.toEqual([
+      { synchronized: 1, failedOperationId: null, stoppedForContextChange: false },
+      { synchronized: 1, failedOperationId: null, stoppedForContextChange: false },
+    ]);
+  });
+});
