@@ -8,6 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { AlertCircle, CalendarClock, CheckCircle2, CircleHelp } from 'lucide-react';
+import { sortAttentionItems } from '@/components/dashboard/coreAttentionUtils';
 
 type AttentionItem = {
   id: string;
@@ -169,12 +170,7 @@ export function CoreAttentionBoard() {
     })),
   ];
 
-  const sortedItems = [...worksItems, ...lexItems, ...inspectItems].sort((a, b) => {
-    if (!a.dueDate && !b.dueDate) return 0;
-    if (!a.dueDate) return 1;
-    if (!b.dueDate) return -1;
-    return a.dueDate.localeCompare(b.dueDate);
-  });
+  const sortedItems = sortAttentionItems([...worksItems, ...lexItems, ...inspectItems]);
 
   const inspectSourcesFailed = !!(
     inspect.data?.sourceErrors.establishments ||
