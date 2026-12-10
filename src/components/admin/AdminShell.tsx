@@ -1,17 +1,16 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
 import {
-  FlaskConical,
   LayoutDashboard,
   LogOut,
   Puzzle,
   Settings2,
   Users,
+  FlaskConical,
   ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export type AdminArea = "overview" | "users" | "modules" | "governance";
+export type AdminArea = "overview" | "users" | "modules" | "demos" | "governance";
 
 type AdminShellProps = {
   children: ReactNode;
@@ -24,6 +23,7 @@ const areas = [
   { id: "overview", label: "Painel", icon: LayoutDashboard },
   { id: "users", label: "Utilizadores e workspaces", icon: Users },
   { id: "modules", label: "Módulos e activações", icon: Puzzle },
+  { id: "demos", label: "Demonstrações", icon: FlaskConical },
   { id: "governance", label: "Governação e sistema", icon: Settings2 },
 ] as const;
 
@@ -44,10 +44,6 @@ export function AdminShell({ children, activeArea, onAreaChange, onSignOut }: Ad
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <Link to="/gestao/utilizadores-demo" className="inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <FlaskConical className="h-4 w-4" aria-hidden="true" />
-              Demonstrações
-            </Link>
             <Button variant="outline" size="sm" onClick={onSignOut}>
               <LogOut className="mr-2 h-4 w-4" aria-hidden="true" />
               Terminar sessão
