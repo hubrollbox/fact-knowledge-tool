@@ -124,7 +124,7 @@ export default function GlobalAdminConsole() {
         />
       )}
 
-      {activeArea === 'demos' && <DemoUsers embedded />}
+      <div hidden={activeArea !== 'demos'}><DemoUsers embedded /></div>
 
       {activeArea === 'governance' && (
         <div className="space-y-6">
