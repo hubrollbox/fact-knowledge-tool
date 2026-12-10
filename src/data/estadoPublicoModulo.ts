@@ -14,8 +14,8 @@ export type EstadoPublicoModulo = {
 export function getEstadoPublicoModulo(modulo: Pick<Modulo, 'availability' | 'activationStatus'>): EstadoPublicoModulo {
   if (modulo.activationStatus === 'disabled') {
     return {
-      etiqueta: 'EM PREPARAÇÃO',
-      descricao: 'Sem acesso aberto. A descrição apresenta o âmbito previsto e não significa que o módulo esteja operacional.',
+      etiqueta: 'ACESSO NÃO ACTIVADO',
+      descricao: 'O módulo integra o catálogo FKT, mas o acesso ainda não está activado. A descrição apresenta o seu âmbito funcional e não garante disponibilidade operacional.'
       tom: 'preparacao',
     };
   }
