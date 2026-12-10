@@ -9,9 +9,9 @@ describe('public module availability', () => {
     });
   });
 
-  it('keeps disabled modules in preparation regardless of public availability value', () => {
+  it('identifies disabled access without presenting the module as unavailable preparation work', () => {
     expect(getEstadoPublicoModulo({ availability: 'open', activationStatus: 'disabled' })).toMatchObject({
-      etiqueta: 'EM PREPARAÇÃO',
+      etiqueta: 'ACESSO NÃO ACTIVADO',
       tom: 'preparacao',
     });
   });
