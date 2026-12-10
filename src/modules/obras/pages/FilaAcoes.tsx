@@ -26,7 +26,7 @@ const dataPt = (v: string | null) => v ? new Date(`${v}T00:00:00`).toLocaleDateS
 export function FilaAcoes() {
   const { data: acoes = [], isLoading, isError, error } = useFilaAcoes();
   const { data: membros = [] } = useMembrosFilaAcoes();
-  const { data: ocorrenciasLacunas = [] } = useOcorrenciasComLacunas();
+  const { data: ocorrenciasLacunas = [], isLoading: lacunasLoading, isError: lacunasError } = useOcorrenciasComLacunas();
   const { canWrite } = useWorkspaceRole();
   const { user } = useAuth();
   const atribuir = useAtribuirAcao();
@@ -90,7 +90,13 @@ export function FilaAcoes() {
       <Card>
         <CardHeader><CardTitle className="text-base">Ocorrências com lacunas de análise</CardTitle></CardHeader>
         <CardContent className="space-y-2">
-          {!ocorrenciasLacunas.length ? <p className="text-sm text-muted-foreground">Não existem ocorrências abertas com lacunas de análise identificadas.</p> : ocorrenciasLacunas.map(o => (
+          {lacunasLoading ? (
+            <p role="status" className="text-sm text-muted-foreground">A carregar ocorrências com lacunas de análise…</p>
+          ) : lacunasError ? (
+            <p role="alert" className="text-sm text-destructive">Não foi possível carregar as ocorrências com lacunas de análise. Tente recarregar a página.</p>
+          ) : !ocorrenciasLacunas.length ? (
+            <p className="text-sm text-muted-foreground">Não existem ocorrências abertas com lacunas de análise identificadas.</p>
+          ) : ocorrenciasLacunas.map(o => (
             <div key={o.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
               <div><div className="text-sm font-medium">{o.titulo}</div><div className="text-xs text-muted-foreground">{o.obras?.nome ?? 'Obra'}</div></div>
               <div className="flex flex-wrap items-center gap-2">
