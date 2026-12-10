@@ -62,7 +62,8 @@ export function FilaAcoes() {
   const abertas = acoes.filter(a => !['concluida','cancelada'].includes(a.estado));
   const atrasadas = abertas.filter(a => a.prazo && a.prazo < hoje());
   const proximas = abertas.filter(a => a.prazo && a.prazo >= hoje() && a.prazo <= limiteProximos3Dias());
-  const dataAtraso = (a: AcaoFila) => !!a.prazo && a.prazo < hoje() && !['concluida','cancelada'].includes(a.estado);\n  const nomeResponsavel = (a: AcaoFila) => a.responsavel || (a.responsavel_user_id ? 'Membro · ' + a.responsavel_user_id.slice(0, 8) : 'Não atribuído');
+  const dataAtraso = (a: AcaoFila) => !!a.prazo && a.prazo < hoje() && !['concluida','cancelada'].includes(a.estado);
+  const nomeResponsavel = (a: AcaoFila) => a.responsavel || (a.responsavel_user_id ? 'Membro · ' + a.responsavel_user_id.slice(0, 8) : 'Não atribuído');
 
   const alterarResponsavel = (a: AcaoFila, id: string) => {
     const membro = membros.find(m => m.user_id === id);
