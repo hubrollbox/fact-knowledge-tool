@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LogOut, Menu, X, Layers, Scale, Sun, Moon, UserCircle,
@@ -101,16 +101,17 @@ export function AppLayout({ children }: AppLayoutProps) {
   });
 
   const demoWorkspace = isDemoWorkspace(user, workspace?.id);
-  const availableModuleChoices = modulos.filter(item => activeModules.includes(item.slug) && Boolean(moduleNavigation[item.slug]));
+  const moduleGroups = useMemo(() => modulos
+    .filter(item => activeModules.includes(item.slug) && Boolean(moduleNavigation[item.slug]))
+    .map(module => ({
+      slug: module.slug,
+      label: moduleNavigation[module.slug].primary.label,
+      primary: moduleNavigation[module.slug].primary,
+      links: moduleNavigation[module.slug].links,
+    })), [activeModules]);
   const homeItem: NavigationItem = isGlobalAdmin
     ? { label: 'Administração Global', href: '/admin', icon: ShieldCheck, exact: true }
     : { label: 'Início', href: '/dashboard', icon: Home, exact: true };
-  const moduleGroups = availableModuleChoices.map(module => ({
-    slug: module.slug,
-    label: moduleNavigation[module.slug].primary.label,
-    primary: moduleNavigation[module.slug].primary,
-    links: moduleNavigation[module.slug].links,
-  }));
   const adminItems: NavigationItem[] = isGlobalAdmin
     ? [
         { label: 'Gestão', href: '/gestao', icon: Settings },
@@ -138,7 +139,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     if (current) {
       setOpenModules(previous => previous.includes(current.slug) ? previous : [...previous, current.slug]);
     }
-  }, [location.pathname]);
+  }, [location.pathname, moduleGroups]);
 
   useEffect(() => {
     setMoreOpen(false);
