@@ -1,6 +1,6 @@
 # FKT — Modelo comercial
 
-**Estado:** orientação comercial aprovada para estruturar a oferta; preços, limites e direitos concretos de cada plano ainda carecem de definição e validação antes da publicação.
+**Estado:** orientação comercial aprovada para estruturar a oferta. Os preços mantêm-se sob consulta; limites e direitos concretos de cada plano são comunicados antes de qualquer contratação.
 
 ## 1. Princípio
 
@@ -63,7 +63,7 @@ A estrutura Solo, Pro e Enterprise é transversal à plataforma. A oferta concre
 - as funcionalidades e os limites são descritos por módulo e por nível;
 - o cliente não é obrigado a contratar módulos que não utiliza;
 - a contratação de um módulo não concede acesso automático aos restantes;
-- cada espaço de trabalho utiliza o módulo que tiver activo, mantendo separados os processos e dados específicos de cada domínio.
+- um espaço de trabalho pode reunir vários módulos activos; o FKT Core agrega o acompanhamento transversal, mantendo cada módulo os seus processos e dados específicos.
 
 A adaptação às necessidades do cliente é um princípio comercial, mas não equivale a personalização ilimitada. Alterações de configuração, desenvolvimento específico, integrações e suporte adicional devem ser avaliados e contratados de forma explícita.
 
