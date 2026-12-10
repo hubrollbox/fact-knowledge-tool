@@ -77,7 +77,7 @@ function formatDate(value: string) {
 
 export default function AjudaSuporte() {
   const { user } = useAuth();
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [isGlobalAdmin, setIsGlobalAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<'tickets' | 'manage'>('tickets');
   const [knowledgeQuery, setKnowledgeQuery] = useState('');
@@ -115,7 +115,7 @@ export default function AjudaSuporte() {
         db.rpc('is_fkt_global_admin'),
       ]);
       if (adminError) throw adminError;
-      setIsAdmin(adminValue === true);
+      setIsGlobalAdmin(adminValue === true);
       await Promise.all([loadFaqs(), loadTickets()]);
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : 'Não foi possível carregar a área de suporte.');
@@ -133,14 +133,14 @@ export default function AjudaSuporte() {
         try {
           const { data, error } = await db.rpc('is_fkt_global_admin');
           if (error) throw error;
-          if (active) setIsAdmin(data === true);
+          if (active) setIsGlobalAdmin(data === true);
           await loadTickets();
         } catch (error: unknown) {
           if (active) toast.error(error instanceof Error ? error.message : 'Não foi possível carregar os pedidos de suporte.');
         }
       })();
     } else {
-      setIsAdmin(false); setTickets([]); setSelectedTicket(null); setMessages([]); setTicketEvents([]); setAttachments([]); setTab('tickets');
+      setIsGlobalAdmin(false); setTickets([]); setSelectedTicket(null); setMessages([]); setTicketEvents([]); setAttachments([]); setTab('tickets');
     }
     return () => { active = false; };
   }, [user, loadFaqs, loadTickets]);
@@ -222,7 +222,7 @@ export default function AjudaSuporte() {
   };
 
   const changeStatus = async (status: TicketStatus) => {
-    if (!isAdmin || !selectedTicket) return;
+    if (!isGlobalAdmin || !selectedTicket) return;
     const { error } = await db.from('fkt_support_tickets').update({ status }).eq('id', selectedTicket.id);
     if (error) { toast.error(error.message || 'Não foi possível alterar o estado.'); return; }
     const updated = { ...selectedTicket, status };
@@ -233,7 +233,7 @@ export default function AjudaSuporte() {
 
   const saveFaq = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!isAdmin || !user || !faqForm.question.trim() || !faqForm.answer.trim() || !faqForm.category.trim()) return;
+    if (!isGlobalAdmin || !user || !faqForm.question.trim() || !faqForm.answer.trim() || !faqForm.category.trim()) return;
     if (faqForm.module === 'dev' && faqForm.is_published) { toast.error('As FAQ históricas do FKT Dev não podem voltar a ser publicadas.'); return; }
     setSaving(true);
     const payload = {
@@ -259,7 +259,7 @@ export default function AjudaSuporte() {
   };
 
   const deleteFaq = async (faq: FAQ) => {
-    if (!isAdmin) return;
+    if (!isGlobalAdmin) return;
     if (faq.module === 'dev') { toast.error('As FAQ históricas do FKT Dev são preservadas e não podem ser eliminadas.'); return; }
     if (!window.confirm('Eliminar definitivamente esta FAQ?')) return;
     const { error } = await db.from('fkt_support_faq').delete().eq('id', faq.id);
@@ -290,7 +290,7 @@ export default function AjudaSuporte() {
       <QueryState loading={loading} skeletonRows={3}>
       <nav className="flex flex-wrap gap-2 border-b border-border pb-3">
         {user && <Button type="button" variant={tab === 'tickets' ? 'default' : 'outline'} onClick={() => setTab('tickets')}><Ticket className="h-4 w-4" /> Os meus pedidos</Button>}
-        {isAdmin && <Button type="button" variant={tab === 'manage' ? 'default' : 'outline'} onClick={() => { setTab('manage'); setSelectedTicket(null); }}><ShieldCheck className="h-4 w-4" /> Administração</Button>}
+        {isGlobalAdmin && <Button type="button" variant={tab === 'manage' ? 'default' : 'outline'} onClick={() => { setTab('manage'); setSelectedTicket(null); }}><ShieldCheck className="h-4 w-4" /> Administração</Button>}
       </nav>
 
       {tab === 'tickets' && (
@@ -307,7 +307,7 @@ export default function AjudaSuporte() {
                 <p className="mt-4 whitespace-pre-wrap text-sm leading-6">{selectedTicket.description}</p>
                 <p className="mt-3 text-xs text-muted-foreground">Criado em {formatDate(selectedTicket.created_at)}</p>
                 {attachments.length > 0 && <div className="mt-4 border-t border-border pt-4"><h3 className="mb-2 text-sm font-medium">Anexos</h3><ul className="space-y-2">{attachments.map(file => <li key={file.id} className="text-sm"><button type="button" className="text-primary underline" onClick={() => void openPrivateStorageFile('fkt-support-attachments', file.storage_path)}>{file.file_name}</button> <span className="text-xs text-muted-foreground">({(file.file_size / 1024).toFixed(0)} KB)</span></li>)}</ul></div>}
-                {isAdmin && <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4"><label htmlFor="ticket-status" className="text-sm font-medium">Estado:</label><select id="ticket-status" className={inputClass + ' max-w-xs'} value={selectedTicket.status} onChange={event => void changeStatus(event.target.value as TicketStatus)}>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>}
+                {isGlobalAdmin && <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4"><label htmlFor="ticket-status" className="text-sm font-medium">Estado:</label><select id="ticket-status" className={inputClass + ' max-w-xs'} value={selectedTicket.status} onChange={event => void changeStatus(event.target.value as TicketStatus)}>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>}
               </div>
               <div className="space-y-3">
                 <h3 className="font-semibold">Histórico do pedido</h3>
@@ -349,7 +349,7 @@ export default function AjudaSuporte() {
         </section>
       )}
 
-      {tab === 'manage' && isAdmin && (
+      {tab === 'manage' && isGlobalAdmin && (
         <section className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">Gestão central</h2><p className="text-sm text-muted-foreground">Apenas o Administrador Global pode gerir FAQ e pedidos.</p></div><Button type="button" variant="outline" onClick={() => void refresh()}><RefreshCw className="h-4 w-4" /> Actualizar</Button></div>
           <form onSubmit={saveFaq} className="space-y-4 rounded-lg border border-border bg-card p-5">
