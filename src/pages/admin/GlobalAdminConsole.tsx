@@ -195,7 +195,7 @@ export default function GlobalAdminConsole() {
             )}
           </CardContent>
         </Card>
-        <GlobalAdminVatRates />
+        <GlobalAdminVatRates isGlobalAdmin={access.data === true} />
         <GlobalAdminVatAudit entries={vatAudit.data} isLoading={vatAudit.isLoading} isError={vatAudit.isError} />
         <GlobalAdminAccountAudit entries={audit.data} isLoading={audit.isLoading} isError={audit.isError} />
       </div>
