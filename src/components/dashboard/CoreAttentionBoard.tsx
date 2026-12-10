@@ -90,7 +90,11 @@ export function CoreAttentionBoard() {
       const { data: organisation, error: organisationError } = await db.from('inspect_organisations')
         .select('id').eq('workspace_id', workspace!.id).maybeSingle();
       if (organisationError) throw organisationError;
-      if (!organisation) return { tasks: [], nonconformities: [] };
+      if (!organisation) return {
+        tasks: [],
+        nonconformities: [],
+        sourceErrors: { establishments: false, tasks: false, nonconformities: false },
+      };
 
       // Query each source directly. RLS decides which task/NC rows the current
       // role may read; the dashboard must not infer staff access by selecting
@@ -112,10 +116,10 @@ export function CoreAttentionBoard() {
           .not('status', 'in', '("closed","cancelled")')
           .order('due_at', { ascending: true, nullsFirst: false }).limit(50),
       ]);
-      if (establishmentsError) throw establishmentsError;
-      if (tasksError) throw tasksError;
-      if (nonconformitiesError) throw nonconformitiesError;
 
+      // These sources have different RLS visibility: staff may read assigned
+      // monitoring tasks without being allowed to read nonconformities.
+      // Keep successful sources visible when another source is denied/fails.
       const establishmentNames = new Map((establishments ?? []).map((row) => [row.id, row.display_name]));
       return {
         tasks: (tasks ?? []).map((row) => ({
@@ -123,6 +127,11 @@ export function CoreAttentionBoard() {
           establishmentName: establishmentNames.get(row.establishment_id) ?? 'Estabelecimento',
         })),
         nonconformities: nonconformities ?? [],
+        sourceErrors: {
+          establishments: !!establishmentsError,
+          tasks: !!tasksError,
+          nonconformities: !!nonconformitiesError,
+        },
       };
     },
   });
@@ -164,10 +173,12 @@ export function CoreAttentionBoard() {
     return a.dueDate.localeCompare(b.dueDate);
   });
 
+  const inspectSourcesFailed = !!(inspect.data?.sourceErrors.tasks || inspect.data?.sourceErrors.nonconformities);
+  const inspectSourcesAllFailed = !!(inspect.data?.sourceErrors.tasks && inspect.data?.sourceErrors.nonconformities);
   const modules = [
-    { slug: 'obras', title: 'Works', query: works, items: worksItems },
-    { slug: 'juridico', title: 'Lex', query: lex, items: lexItems },
-    { slug: 'inspect', title: 'Inspect', query: inspect, items: inspectItems },
+    { slug: 'obras', title: 'Works', query: works, items: worksItems, partialError: false },
+    { slug: 'juridico', title: 'Lex', query: lex, items: lexItems, partialError: false },
+    { slug: 'inspect', title: 'Inspect', query: inspect, items: inspectItems, partialError: inspectSourcesFailed },
   ].filter((entry) => activeModules.includes(entry.slug as 'obras' | 'juridico' | 'inspect'));
 
   const loading = workspaceLoading || modules.some((entry) => entry.query.isLoading);
@@ -192,8 +203,19 @@ export function CoreAttentionBoard() {
           <CardContent className="space-y-3 p-4">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-medium">{entry.title}</h3>
-              <Badge variant="secondary">{entry.query.isLoading ? '…' : entry.query.isError ? 'Erro' : entry.items.length}</Badge>
+              <Badge variant="secondary">{entry.query.isLoading ? '…' : entry.query.isError ? 'Erro' : entry.partialError ? 'Parcial' : entry.items.length}</Badge>
             </div>
+            {entry.slug === 'inspect' && inspect.data?.sourceErrors.establishments && (
+              <p className="text-xs text-muted-foreground">Não foi possível obter os nomes dos estabelecimentos; os registos acessíveis continuam disponíveis.</p>
+            )}
+            {entry.slug === 'inspect' && inspectSourcesFailed && (
+              <p className="text-xs text-muted-foreground">
+                {inspectSourcesAllFailed
+                  ? 'Não foi possível consultar as fontes de pendências Inspect.'
+                  : 'Algumas fontes Inspect não puderam ser consultadas; os resultados acessíveis são parciais.'}
+              </p>
+            )}
+            {entry.slug === 'inspect' && inspectSourcesAllFailed ? null : (
             <ModuleState title={entry.title} loading={entry.query.isLoading} error={entry.query.isError}
               empty={entry.items.length === 0}>
               {entry.items.length === 0 ? (
@@ -221,6 +243,7 @@ export function CoreAttentionBoard() {
                 );
               })}
             </ModuleState>
+            )}
           </CardContent>
         </Card>
       ))}
