@@ -439,7 +439,7 @@ Deno.serve(async (req: Request) => {
       row.establishment_id === primaryEstablishment.id && row.code === "FRI"
     )!;
     const planCode = "DEMO-HACCP-001";
-    let { data: plan, error: planReadError } = await ownerActor.from("inspect_food_safety_plans")
+    const { data: plan, error: planReadError } = await ownerActor.from("inspect_food_safety_plans")
       .select("id,status").eq("establishment_id", primaryEstablishment.id)
       .eq("plan_code", planCode).maybeSingle();
     if (planReadError) throw planReadError;
