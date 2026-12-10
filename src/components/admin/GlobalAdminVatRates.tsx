@@ -20,7 +20,7 @@ type VatRate = {
   created_at: string;
 };
 
-export function GlobalAdminVatRates() {
+export function GlobalAdminVatRates({ isGlobalAdmin }: { isGlobalAdmin: boolean }) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [vatPais, setVatPais] = useState('PT');
@@ -33,7 +33,7 @@ export function GlobalAdminVatRates() {
 
   const vatRates = useQuery({
     queryKey: ['global-admin-vat-rates'],
-    enabled: !!user,
+    enabled: isGlobalAdmin && !!user,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('obras_taxas_iva')
