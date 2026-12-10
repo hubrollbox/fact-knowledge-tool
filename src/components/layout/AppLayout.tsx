@@ -40,17 +40,17 @@ const moduleNavigation: Record<string, { primary: NavigationItem; shortcut?: Nav
     shortcut: { label: 'Ações', href: '/obras/acoes', icon: ListChecks },
   },
   juridico: {
-    primary: { label: 'Processos', href: '/juridico', icon: Scale, exact: true },
+    primary: { label: 'Lex · Processos', href: '/juridico', icon: Scale, exact: true },
   },
   canil: {
     primary: { label: 'Animais', href: '/canil', icon: Dog, exact: true },
     shortcut: { label: 'Agenda', href: '/canil/agenda', icon: Calendar },
   },
   perito: {
-    primary: { label: 'Processos', href: '/perito', icon: ClipboardList, exact: true },
+    primary: { label: 'Perito · Processos', href: '/perito', icon: ClipboardList, exact: true },
   },
   inspect: {
-    primary: { label: 'Carteira', href: '/inspect', icon: ClipboardCheck, exact: true },
+    primary: { label: 'Inspect · Carteira', href: '/inspect', icon: ClipboardCheck, exact: true },
   },
   compliance: {
     primary: { label: 'Tratamentos', href: '/compliance', icon: ShieldCheck, exact: true },
@@ -103,13 +103,8 @@ export function AppLayout({ children }: AppLayoutProps) {
     : isWorkspaceOwner
       ? [{ label: 'Gestão', href: '/gestao', icon: Settings }]
       : [];
-  const allSecondaryItems = [
-    ...activeModuleItems,
-    ...activeModuleShortcutItems,
-    ...contextualItems,
-    ...adminItems,
-    ...secondaryItems,
-  ];
+  const shortcutItems = [...activeModuleShortcutItems, ...contextualItems];
+  const allSecondaryItems = [...activeModuleItems, ...shortcutItems, ...adminItems, ...secondaryItems];
   const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item));
 
   useEffect(() => {
@@ -220,8 +215,29 @@ export function AppLayout({ children }: AppLayoutProps) {
 
         <nav aria-label="Navegação principal" className="flex-1 space-y-1 overflow-y-auto p-3">
           <DesktopLink item={homeItem} />
+          {activeModuleItems.length > 0 && (
+            <>
+              <div className="my-3 border-t border-sidebar-border" />
+              {!sidebarCollapsed && <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Módulos</p>}
+              {activeModuleItems.map(item => <DesktopLink key={item.href} item={item} />)}
+            </>
+          )}
+          {shortcutItems.length > 0 && (
+            <>
+              <div className="my-3 border-t border-sidebar-border" />
+              {!sidebarCollapsed && <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Atalhos</p>}
+              {shortcutItems.map(item => <DesktopLink key={item.href} item={item} />)}
+            </>
+          )}
+          {adminItems.length > 0 && (
+            <>
+              <div className="my-3 border-t border-sidebar-border" />
+              {!sidebarCollapsed && <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Gestão</p>}
+              {adminItems.map(item => <DesktopLink key={item.href} item={item} />)}
+            </>
+          )}
           <div className="my-3 border-t border-sidebar-border" />
-          {allSecondaryItems.map(item => <DesktopLink key={item.href} item={item} />)}
+          {secondaryItems.map(item => <DesktopLink key={item.href} item={item} />)}
         </nav>
 
         <div className="space-y-1 border-t border-sidebar-border p-3">
@@ -271,11 +287,21 @@ export function AppLayout({ children }: AppLayoutProps) {
           </Button>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {allSecondaryItems.map(item => (
-            <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
-              <item.icon className="h-4 w-4" />
-              {item.label}
-            </NavLink>
+          {[
+            { title: 'Módulos', items: activeModuleItems },
+            { title: 'Atalhos', items: shortcutItems },
+            { title: 'Gestão', items: adminItems },
+            { title: 'Ajuda', items: secondaryItems },
+          ].filter(group => group.items.length > 0).map(group => (
+            <section key={group.title} className="space-y-1">
+              <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{group.title}</p>
+              {group.items.map(item => (
+                <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+                  <item.icon className="h-4 w-4" />
+                  {item.label}
+                </NavLink>
+              ))}
+            </section>
           ))}
           <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
             <UserCircle className="h-4 w-4" />Perfil
