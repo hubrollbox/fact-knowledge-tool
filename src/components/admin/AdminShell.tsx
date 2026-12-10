@@ -17,15 +17,31 @@ type AdminShellProps = {
   onSignOut: () => void | Promise<void>;
 };
 
-const sections = [
-  { id: "overview", label: "Visão geral", icon: LayoutDashboard },
-  { id: "users-workspaces", label: "Utilizadores e workspaces", icon: Users },
-  { id: "modules", label: "Módulos e pilotos", icon: Puzzle },
-  { id: "account", label: "Conta global", icon: ShieldCheck },
-  { id: "demo", label: "Contas Demo", icon: FlaskConical },
-  { id: "vat", label: "IVA", icon: ReceiptText },
-  { id: "audit", label: "Auditoria", icon: History },
+const sectionGroups = [
+  {
+    label: "Plataforma",
+    sections: [
+      { id: "overview", label: "Visão geral", icon: LayoutDashboard },
+    ],
+  },
+  {
+    label: "Gestão",
+    sections: [
+      { id: "users-workspaces", label: "Utilizadores e workspaces", icon: Users },
+      { id: "modules", label: "Módulos e pilotos", icon: Puzzle },
+      { id: "demo", label: "Contas Demo", icon: FlaskConical },
+    ],
+  },
+  {
+    label: "Governação",
+    sections: [
+      { id: "account", label: "Conta global", icon: ShieldCheck },
+      { id: "vat", label: "IVA", icon: ReceiptText },
+      { id: "audit", label: "Auditoria", icon: History },
+    ],
+  },
 ];
+const sections = sectionGroups.flatMap((group) => group.sections);
 
 export function AdminShell({ children, onSignOut }: AdminShellProps) {
   const [activeSection, setActiveSection] = useState(() => {
@@ -82,25 +98,32 @@ export function AdminShell({ children, onSignOut }: AdminShellProps) {
             aria-label="Navegação da Administração Global"
             className="flex gap-1 overflow-x-auto pb-2 lg:sticky lg:top-24 lg:flex-col lg:overflow-visible lg:pb-0"
           >
-            {sections.map(({ id, label, icon: Icon }) => {
-              const isActive = activeSection === id;
-              return (
-                <a
-                  key={id}
-                  href={`#${id}`}
-                  aria-current={isActive ? "location" : undefined}
-                  onClick={() => setActiveSection(id)}
-                  className={`inline-flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                    isActive
-                      ? "bg-muted font-medium text-foreground"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  }`}
-                >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                  {label}
-                </a>
-              );
-            })}
+            {sectionGroups.map((group) => (
+              <div key={group.label} className="flex shrink-0 gap-1 lg:flex-col">
+                <p className="hidden px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground lg:block">
+                  {group.label}
+                </p>
+                {group.sections.map(({ id, label, icon: Icon }) => {
+                  const isActive = activeSection === id;
+                  return (
+                    <a
+                      key={id}
+                      href={`#${id}`}
+                      aria-current={isActive ? "location" : undefined}
+                      onClick={() => setActiveSection(id)}
+                      className={`inline-flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                        isActive
+                          ? "bg-muted font-medium text-foreground"
+                          : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                      {label}
+                    </a>
+                  );
+                })}
+              </div>
+            ))}
           </nav>
         </aside>
 
