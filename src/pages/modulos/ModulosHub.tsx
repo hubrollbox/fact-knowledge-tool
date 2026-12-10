@@ -115,9 +115,9 @@ export default function ModulosHub() {
         </section>
 
         <section className="text-center max-w-3xl mx-auto mt-16 space-y-3">
-          <h2 className="text-2xl font-semibold tracking-tight">Um módulo de cada vez. A mesma plataforma.</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Vários módulos. Um só espaço de trabalho.</h2>
           <p className="text-muted-foreground leading-relaxed">
-            Cada espaço de trabalho utiliza o módulo adequado à actividade. O FKT Core assegura a base comum, enquanto os processos e a informação específica permanecem organizados de acordo com cada área profissional.
+            Um espaço de trabalho pode reunir vários módulos activos, de acordo com a actividade e as permissões do utilizador. O FKT Core agrega o acompanhamento e as pendências num dashboard comum, enquanto cada módulo mantém os seus processos, páginas e informação específicos.
           </p>
         </section>
       </main>
