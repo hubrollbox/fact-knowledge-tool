@@ -3,6 +3,7 @@ import { downloadOperationalCsv } from './exportOperationalCsv';
 
 describe('downloadOperationalCsv', () => {
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     Reflect.deleteProperty(URL, 'createObjectURL');
@@ -10,7 +11,8 @@ describe('downloadOperationalCsv', () => {
     document.body.innerHTML = '';
   });
 
-  it('creates a UTF-8 CSV download, clicks the link and revokes the object URL', () => {
+  it('creates a UTF-8 CSV download and revokes the object URL after the browser can consume it', () => {
+    vi.useFakeTimers();
     const objectUrl = 'blob:inspect-export';
     const createObjectURL = vi.fn((_blob: Blob) => objectUrl);
     const revokeObjectURL = vi.fn();
@@ -25,6 +27,8 @@ describe('downloadOperationalCsv', () => {
     expect(blob).toBeInstanceOf(Blob);
     expect(blob.type).toBe('text/csv;charset=utf-8');
     expect(click).toHaveBeenCalledOnce();
+    expect(revokeObjectURL).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1000);
     expect(revokeObjectURL).toHaveBeenCalledWith(objectUrl);
     expect(document.querySelector('a[download]')).toBeNull();
   });
