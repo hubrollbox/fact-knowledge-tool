@@ -55,6 +55,7 @@ Deno.serve(async (req: Request) => {
   const createdAccountEmails: string[] = [];
   let provisioningCompleted = false;
   const credentials: Array<{ id: string; email: string; role: string; password: string | null; passwordStatus: "created" | "initialized" | "reset" }> = [];
+  let auditAction: "prepare" | "reset_credentials" = "prepare";
   const requestOrigin = req.headers.get("Origin") ?? "";
   if (!ALLOWED_ORIGINS.has(requestOrigin)) return json({ error: "Origem não autorizada." }, 403, "https://fact-knowledge-tool.lovable.app");
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: {
@@ -75,6 +76,7 @@ Deno.serve(async (req: Request) => {
     if (requestedAction !== "prepare" && requestedAction !== "reset_credentials") {
       return json({ error: "É necessária uma acção explícita de preparação ou reposição de credenciais." }, 400, requestOrigin);
     }
+    auditAction = requestedAction;
     const submittedCredentials = requestBody.credentials;
     if (!Array.isArray(submittedCredentials) || submittedCredentials.length !== ACCOUNTS.length) {
       return json({ error: "É necessário fornecer as credenciais pré-geradas para as três contas Demo." }, 400, requestOrigin);
@@ -344,7 +346,7 @@ Deno.serve(async (req: Request) => {
     if (actorUserId && adminClient) {
       const { error: auditError } = await adminClient.from("fkt_demo_provision_audit").insert({
         actor_user_id: actorUserId,
-        action: requestedAction,
+        action: auditAction,
         status: "failed",
         target_emails: ACCOUNTS.map((account) => account.email),
         workspace_id: auditWorkspaceId,
