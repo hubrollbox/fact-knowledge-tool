@@ -2,37 +2,49 @@
 
 **Informação organizada. Evidência ligada. Decisões rastreáveis.**
 
-O FKT é uma plataforma modular para profissionais e pequenas organizações que precisam de estruturar informação, acompanhar trabalho e fundamentar decisões. Reúne registos, documentos, evidências, responsáveis e ações num contexto de trabalho coerente.
+O FKT é uma plataforma modular de trabalho para profissionais e organizações que precisam de estruturar informação, acompanhar processos e fundamentar decisões. O FKT Core reúne as capacidades comuns da plataforma; os módulos especializados aplicam-nas a diferentes áreas profissionais.
 
-A plataforma combina um núcleo comum — **FKT Core** — com módulos especializados. Cada módulo responde a um domínio profissional próprio, sem impor a todos os setores os mesmos processos ou modelos de informação.
+A versão 1 estabelece uma experiência integrada: uma conta, um espaço de trabalho e um dashboard comum, onde o utilizador acompanha o trabalho e as pendências dos módulos a que tem acesso.
 
-## O produto
+## A plataforma
 
-O FKT pretende acompanhar o percurso completo de um assunto: organizar o contexto, registar o que aconteceu, associar evidências, analisar informação, fundamentar decisões e acompanhar as ações resultantes.
+O FKT liga o percurso entre contexto, registo, evidência, análise, decisão e acompanhamento.
 
-O FKT Core assegura as capacidades transversais:
+O **FKT Core** assegura as capacidades transversais:
 
-- conta, espaço de trabalho, membros, papéis e permissões;
-- registos e documentos associados ao respetivo contexto;
-- fotografias, ficheiros, fontes e outras evidências;
+- conta, autenticação e espaço de trabalho;
+- membros, papéis e permissões;
+- organização de registos e documentos por contexto;
+- associação de fotografias, ficheiros, fontes e evidências;
 - histórico, autoria e rastreabilidade;
-- tarefas, responsáveis e prazos, quando aplicáveis;
-- consulta e exportação de informação autorizada.
+- tarefas, responsáveis e prazos;
+- dashboard comum com pendências e informação dos módulos activos.
 
-Cada espaço de trabalho utiliza um módulo de cada vez. A mudança de módulo não mistura dados nem elimina as regras específicas de cada domínio.
+Um espaço de trabalho pode reunir vários módulos. O utilizador não precisa de mudar de ambiente para acompanhar áreas diferentes da sua actividade: o Core agrega a visão transversal, enquanto cada módulo mantém as suas páginas, regras e processos próprios.
+
+## Terreno e Escritório
+
+O FKT acompanha duas dimensões complementares do trabalho:
+
+- **Terreno:** experiência móvel para consultar informação, executar operações autorizadas e recolher registos e evidências no local.
+- **Escritório:** experiência para organizar e rever informação, analisar, decidir, acompanhar responsabilidades e preparar relatórios.
+
+Não são produtos nem espaços de trabalho separados. A disponibilidade de operações móveis e offline depende das capacidades concretas de cada módulo.
 
 ## Módulos
 
-| Módulo | O que permite organizar |
+| Módulo | Área de aplicação |
 |---|---|
 | **FKT Works** | Fiscalização e acompanhamento de obras: visitas, diário, ocorrências, evidências, orçamentos, medições, execução reportada, ações e relatórios. |
-| **FKT Inspect** | Segurança alimentar: planos HACCP, etapas, perigos, controlos, monitorização, higienização, rastreabilidade, desvios e ações corretivas. |
-| **FKT Compliance** | Conformidade de PME: requisitos RGPD e Lei n.º 58/2019, controlos, evidências, avaliações humanas, lacunas e ações. |
+| **FKT Inspect** | Segurança alimentar: HACCP, procedimentos, monitorização, higienização, receção, lotes, rastreabilidade, desvios e ações corretivas. |
+| **FKT Compliance** | Organização da conformidade, inicialmente centrada no RGPD e na Lei n.º 58/2019: requisitos, controlos, evidências, avaliações humanas e ações. |
 | **FKT Perito** | Vistorias técnicas imobiliárias: processos, imóveis, zonas, observações, evidências, medições, análise, conclusões e relatórios. |
 | **FKT Lex** | Organização de processos jurídicos: factos, intervenientes, documentos, fontes, prazos e análise estruturada, incluindo FIRAC. |
-| **FKT Vet** | Informação e acompanhamento de animais, com os respetivos registos e operações. |
+| **FKT Vet** | Informação e operações relacionadas com animais, ninhadas, agenda, alojamento e histórico. |
 
-O FKT Dev é legado e não integra o catálogo atual. A sua existência histórica no repositório não o torna um módulo comercial.
+O catálogo público da aplicação apresenta o estado de acesso de cada módulo. A descrição de uma área funcional não significa, por si só, que todas as operações estejam disponíveis em todos os módulos.
+
+O FKT Dev é legado e não integra o catálogo actual.
 
 ## Princípios do produto
 
@@ -41,6 +53,7 @@ O FKT Dev é legado e não integra o catálogo atual. A sua existência históri
 - **Rastreabilidade:** autoria, alterações e decisões relevantes devem manter histórico.
 - **Responsabilidade:** ações, responsáveis e prazos devem ser claros.
 - **Autonomia dos módulos:** cada área mantém a sua linguagem, regras e fluxos.
+- **Continuidade:** o trabalho iniciado no terreno pode ser tratado e acompanhado no escritório.
 - **Controlo humano:** o sistema organiza e apoia o trabalho; não substitui o juízo nem a responsabilidade profissional.
 
 O FKT não é um ERP universal, não substitui sistemas especializados por definição e não promete certificação ou conformidade automática. As funcionalidades e os limites de cada módulo devem ser avaliados no respetivo âmbito.
@@ -55,31 +68,29 @@ O FKT não é um ERP universal, não substitui sistemas especializados por defin
 - [Definição do FKT Compliance](docs/product/FKT-COMPLIANCE-PRODUCT-BRIEF.md)
 - [Arquitetura de registo e onboarding modular](docs/architecture/FKT-MODULAR-ONBOARDING.md)
 
-O âmbito descrito apresenta a finalidade do produto. Não constitui, por si só, uma declaração de que todas as funcionalidades estão implementadas, validadas ou disponíveis.
-
 ## Desenvolvimento
 
 ### Requisitos
 
 - Node.js 22
-- npm (gestor de pacotes oficial; `package-lock.json` é o único lockfile mantido)
+- npm (package-lock.json é o lockfile mantido)
 - Git
 
 ### Instalação
 
-```bash
+~~~bash
 git clone https://github.com/hubrollbox/fact-knowledge-tool.git
 cd fact-knowledge-tool
 npm ci
-```
+~~~
 
-Copie `.env.example` para `.env.local` e configure `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` com os valores do projeto autorizado. Nunca coloque chaves privilegiadas ou segredos no frontend ou em ficheiros versionados.
+Copie .env.example para .env.local e configure VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY com os valores do projecto autorizado. Nunca coloque chaves privilegiadas ou segredos no frontend ou em ficheiros versionados.
 
-```bash
+~~~bash
 npm run dev
 npm run build
 npm run lint
 npm test
-```
+~~~
 
 As alterações à base de dados devem ser versionadas em migrações e acompanhadas por testes. Não execute comandos dirigidos à Supabase remota sem revisão e autorização explícitas.
