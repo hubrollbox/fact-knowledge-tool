@@ -221,7 +221,7 @@ As áreas seguintes descrevem o âmbito do produto, não instruções de utiliza
 
 Âmbito previsto: gestão de segurança alimentar em restauração, incluindo planos HACCP, processos e etapas, perigos, medidas de controlo, parâmetros, monitorização, higienização, recepção, rastreabilidade, desvios e acções correctivas.
 
-O estabelecimento e os profissionais responsáveis continuam a determinar os limites, frequências e medidas aplicáveis. O FKT Inspect não certifica nem garante conformidade legal. O módulo não deve ser utilizado como sistema operacional até a activação e os percursos estarem formalmente disponibilizados.
+O FKT Inspect encontra-se em piloto controlado, com acesso sujeito a activação. Esta indicação não significa disponibilidade geral. Utilize apenas os fluxos expressamente activados para o seu workspace e validados no âmbito do piloto; não presuma que todas as funcionalidades descritas estão disponíveis. O estabelecimento e os profissionais responsáveis continuam a determinar os limites, frequências e medidas aplicáveis. O FKT Inspect não certifica nem garante conformidade legal.
 
 ### 3.2 FKT Perito
 
