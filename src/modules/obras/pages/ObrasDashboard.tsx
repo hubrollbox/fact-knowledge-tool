@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { HardHat, Loader2, Plus, MapPin, ListChecks, ClipboardList, Building2, AlertCircle } from 'lucide-react';
+import { HardHat, Plus, MapPin, ListChecks, ClipboardList, Building2, AlertCircle } from 'lucide-react';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { useObras, useOcorrenciasAbertas } from '../hooks/useObras';
 import { ESTADOS_OBRA, GRAVIDADES, gravidadeVariant } from '../types/obras';
@@ -29,7 +29,13 @@ export function ObrasDashboard() {
 
       <section className="space-y-3">
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Ocorrências por resolver</h2>
-        {!abertas?.length ? <p className="text-sm text-muted-foreground">Nenhuma ocorrência por resolver.</p> : (
+        {ocorrenciasLoading ? (
+          <p role="status" className="text-sm text-muted-foreground">A carregar ocorrências…</p>
+        ) : ocorrenciasError ? (
+          <p role="alert" className="text-sm text-destructive">Não foi possível carregar as ocorrências. Tente recarregar a página.</p>
+        ) : !abertas?.length ? (
+          <p className="text-sm text-muted-foreground">Nenhuma ocorrência por resolver.</p>
+        ) : (
           <div className="space-y-2">
             {abertas.map((oc) => (
               <Link key={oc.id} to={`/obras/${oc.obra_id}/ocorrencia/${oc.id}`} className="flex items-center justify-between gap-2 border border-border rounded-md p-3 hover:bg-muted/50">
