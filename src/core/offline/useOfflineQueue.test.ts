@@ -267,11 +267,16 @@ describe('useOfflineQueue', () => {
     rerender({ userId: 'user-2', workspaceId: 'workspace-2' });
     await waitFor(() => expect(result.current.queueLoaded).toBe(true));
     expect(store.list).toHaveBeenCalledWith('user-2', 'workspace-2');
+    const previousScopeReads = store.list.mock.calls.filter(
+      ([requestedUser]) => requestedUser === 'user-1',
+    ).length;
 
     await act(async () => { await refreshPreviousScope(); });
 
     expect(result.current.queueLoaded).toBe(true);
-    expect(store.list).not.toHaveBeenCalledWith('user-1', 'workspace-1');
+    expect(store.list.mock.calls.filter(
+      ([requestedUser]) => requestedUser === 'user-1',
+    )).toHaveLength(previousScopeReads);
   });
 
 });
