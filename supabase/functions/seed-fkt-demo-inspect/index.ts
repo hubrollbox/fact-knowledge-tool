@@ -1065,17 +1065,93 @@ Deno.serve(async (req: Request) => {
     if (approvedAudit.status === "draft") {
       approvedAudit.status = await transitionDemoAudit(approvedAudit.id, "draft", "in_progress", ownerActor);
     }
-    if (approvedAudit.status !== "in_progress" && approvedAudit.status !== "in_review" && approvedAudit.status !== "approved") {
+    if (approvedAudit.status !== "in_progress" && approvedAudit.status !== "in_review" && approvedAudit.status !== "approved" && approvedAudit.status !== "submitted") {
       throw new Error("A auditoria Demo aprovada tem estado divergente: " + approvedAudit.status);
     }
     if (approvedAudit.status === "in_progress") {
+  
       await ensureDemoResults(approvedAudit.id, true);
+
+      // Store one clearly labelled, synthetic PDF as audit evidence. The file
+      // is uploaded by the assigned auditor and registered through the
+      // permission-checked RPC; no real-world evidence is implied.
+      const evidenceName = "DEMO-EVIDENCIA-001.pdf";
+      const { data: existingEvidence, error: evidenceReadError } = await ownerActor
+        .from("inspect_audit_evidence").select("id,storage_path,mime_type,size_bytes,original_name")
+        .eq("audit_id", approvedAudit.id).eq("original_name", evidenceName).maybeSingle();
+      if (evidenceReadError) throw evidenceReadError;
+      if (existingEvidence) {
+        if (existingEvidence.mime_type !== "application/pdf" || existingEvidence.original_name !== evidenceName ||
+            !String(existingEvidence.storage_path).includes("/audit/" + approvedAudit.id + "/")) {
+          throw new Error("A evidência fictícia existente diverge do registo esperado; não foi alterada.");
+        }
+      } else {
+        const evidenceText = "DEMONSTRATION - NOT REAL EVIDENCE";
+        const evidenceObjects = [
+          "<< /Type /Catalog /Pages 2 0 R >>",
+          "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+          "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+          "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+          (() => {
+            const stream = "BT /F1 18 Tf 50 780 Td (" + evidenceText + ") Tj ET";
+            return "<< /Length " + new TextEncoder().encode(stream).length + " >>\nstream\n" + stream + "\nendstream";
+          })(),
+        ];
+        const encoder = new TextEncoder();
+        let pdfSource = "%PDF-1.4\n";
+        const offsets = [0];
+        for (let index = 0; index < evidenceObjects.length; index += 1) {
+          offsets.push(encoder.encode(pdfSource).length);
+          pdfSource += (index + 1) + " 0 obj\n" + evidenceObjects[index] + "\nendobj\n";
+        }
+        const xrefOffset = encoder.encode(pdfSource).length;
+        pdfSource += "xref\n0 6\n0000000000 65535 f \n";
+        for (const offset of offsets.slice(1)) pdfSource += String(offset).padStart(10, "0") + " 00000 n \n";
+        pdfSource += "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xrefOffset + "\n%%EOF";
+        const evidenceBytes = encoder.encode(pdfSource);
+        const evidencePath = owner.id + "/" + organisation.id + "/" + primaryEstablishment.id +
+          "/audit/" + approvedAudit.id + "/" + evidenceName;
+        const { error: evidenceUploadError } = await ownerActor.storage.from("inspect-evidencias")
+          .upload(evidencePath, evidenceBytes, { contentType: "application/pdf", upsert: false });
+        if (evidenceUploadError) throw new Error("Upload da evidência Demo falhou: " + evidenceUploadError.message);
+        const { error: evidenceRegisterError } = await ownerActor.rpc("inspect_register_audit_evidence", {
+          _audit_id: approvedAudit.id,
+          _storage_path: evidencePath,
+          _original_name: evidenceName,
+          _mime_type: "application/pdf",
+          _size_bytes: evidenceBytes.byteLength,
+        });
+        if (evidenceRegisterError) throw new Error("Registo da evidência Demo falhou: " + evidenceRegisterError.message);
+      }
+
       approvedAudit.status = await transitionDemoAudit(approvedAudit.id, "in_progress", "in_review", ownerActor);
     }
     if (approvedAudit.status === "in_review") {
       approvedAudit.status = await transitionDemoAudit(approvedAudit.id, "in_review", "approved", actorClients.get("editor")!);
     }
-    if (approvedAudit.status !== "approved") throw new Error("A auditoria Demo não atingiu o estado aprovado.");
+    if (approvedAudit.status !== "approved" && approvedAudit.status !== "submitted") throw new Error("A auditoria Demo não atingiu o estado aprovado.");
+
+    let submissionId: string;
+    if (approvedAudit.status === "approved") {
+      const { data: createdSubmission, error: submissionError } = await ownerActor.rpc("inspect_submit_audit", {
+        _audit_id: approvedAudit.id,
+      });
+      if (submissionError || !createdSubmission) throw new Error("Submissão imutável da auditoria Demo falhou: " + (submissionError?.message ?? "ID ausente"));
+      submissionId = String(createdSubmission);
+      approvedAudit.status = "submitted";
+    } else {
+      const { data: existingSubmission, error: submissionReadError } = await ownerActor
+        .from("inspect_audit_submissions").select("id").eq("audit_id", approvedAudit.id).maybeSingle();
+      if (submissionReadError || !existingSubmission) throw new Error("A auditoria Demo está submetida mas não tem snapshot: " + (submissionReadError?.message ?? "ausente"));
+      submissionId = String(existingSubmission.id);
+    }
+
+    const { data: reportResult, error: reportError } = await ownerActor.functions.invoke("generate-inspect-audit-report", {
+      body: { submission_id: submissionId },
+    });
+    if (reportError || !reportResult?.report_id) {
+      throw new Error("Geração/verificação do relatório PDF Demo falhou: " + (reportError?.message ?? "ID do relatório ausente"));
+    }
 
     const auditDemo = {
       notice: demoNotice,
@@ -1084,6 +1160,10 @@ Deno.serve(async (req: Request) => {
         draft: draftAudit.added ? 1 : 0,
         in_progress: inProgressAudit.added ? 1 : 0,
         approved: approvedAudit.added ? 1 : 0,
+        submitted: 1,
+        evidence: 1,
+        reports: 1,
+        report_id: reportResult.report_id,
         results: 4,
       },
       lifecycle: "Modelos, atribuições, resultados e transições criados através dos fluxos oficiais.",
