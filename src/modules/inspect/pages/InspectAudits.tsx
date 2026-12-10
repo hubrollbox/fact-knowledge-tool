@@ -18,7 +18,9 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
 import { ArrowLeft, ClipboardCheck, Loader2, Plus, RefreshCw, Paperclip, Download, FileText, History } from 'lucide-react';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = inspectDb as any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
 const statusLabel: Record<string,string> = {
   draft: 'Rascunho', in_progress: 'Em execução', in_review: 'Em revisão',
