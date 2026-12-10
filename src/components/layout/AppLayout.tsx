@@ -325,7 +325,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
         <main className={cn('min-h-0 flex-1 overflow-y-auto pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0', location.pathname.startsWith('/obras') && 'works-main')}>
           <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-4 md:px-6 md:py-6">
-            {currentModuleSlug === 'obras' && <OfflineSyncStatus />}
+            {location.pathname.startsWith('/obras') && <OfflineSyncStatus />}
             {children}
           </div>
           <Footer />
