@@ -16,7 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
-import { ArrowLeft, ClipboardCheck, FileText, Loader2, Plus, Truck } from 'lucide-react';
+import { ArrowLeft, ClipboardCheck, FileText, Loader2, Plus, Truck, RefreshCw } from 'lucide-react';
 
 // Supabase client and legacy row payloads are not fully represented in the generated Inspect types.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -45,11 +45,6 @@ function InspectReceivingWorkspace() {
   const [selectedReceipt, setSelectedReceipt] = useState('');
   const [showPrintReport, setShowPrintReport] = useState(false);
 
-  useEffect(() => {
-    if (!showPrintReport) return;
-    window.print();
-    setShowPrintReport(false);
-  }, [showPrintReport]);
   const [selectedProduct, setSelectedProduct] = useState('');
   const [quantity, setQuantity] = useState('');
   const [unitCode, setUnitCode] = useState('kg');
@@ -268,6 +263,27 @@ function InspectReceivingWorkspace() {
   const currentReceipt = receipts.find(receipt => receipt.id === selectedReceipt);
   const canFinalize = items.length > 0 && items.every(item => item.condition_status === 'accepted' || item.condition_status === 'rejected');
   const statusLabel: Record<string, string> = { pending_review: 'Em revisão', accepted: 'Aceite', partially_accepted: 'Parcialmente aceite', rejected: 'Rejeitada' };
+  const pageQueries = [
+    organisationQuery, establishmentsQuery, membershipQuery, suppliersQuery, productsQuery,
+    receiptsQuery, itemsQuery, lotLinksQuery,
+  ];
+  const failedQueries = pageQueries.filter((query) => query.isError);
+  const pageQueriesLoading = pageQueries.some((query) => query.isLoading || query.isFetching);
+  const retryFailedQueries = async () => {
+    await Promise.all(failedQueries.map((query) => query.refetch()));
+  };
+
+  useEffect(() => {
+    if (!showPrintReport || pageQueriesLoading) return;
+    if (failedQueries.length > 0 || !currentReceipt) {
+      setShowPrintReport(false);
+      return;
+    }
+    window.print();
+    setShowPrintReport(false);
+  }, [showPrintReport, pageQueriesLoading, failedQueries.length, currentReceipt]);
+
+  if (failedQueries.length > 0) return <div className="mx-auto max-w-2xl p-6"><Card role="alert"><CardHeader><CardTitle>Não foi possível carregar a recepção</CardTitle></CardHeader><CardContent className="space-y-3"><p className="text-sm text-muted-foreground">Uma ou mais consultas falharam. Os dados em falta não serão apresentados como listas vazias e a impressão fica bloqueada até recuperar.</p><Button type="button" onClick={() => void retryFailedQueries()} disabled={pageQueriesLoading}><RefreshCw className="mr-2 h-4 w-4" />Tentar novamente</Button></CardContent></Card></div>;
 
   if (moduloSlug !== 'inspect') return <div className="mx-auto max-w-3xl p-8"><h1 className="text-xl font-semibold">Recepção alimentar</h1><p className="mt-2 text-sm text-muted-foreground">Esta área só está disponível quando o módulo Inspect está activo no workspace.</p><Button asChild className="mt-4" variant="outline"><Link to="/modulos">Ver módulos</Link></Button></div>;
 
@@ -358,7 +374,7 @@ function InspectReceivingWorkspace() {
             </CardContent></Card>
 
             <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><ClipboardCheck className="h-5 w-5" />Artigos e decisão</CardTitle></CardHeader><CardContent className="space-y-4">
-              {selectedReceipt && <div className="flex flex-wrap items-center justify-between gap-2"><InspectRecordEvidenceList recordKind="receipt" records={receipts.filter(receipt => receipt.id === selectedReceipt).map(receipt => ({ id: receipt.id, date: receipt.received_at }))} /><Button type="button" size="sm" variant="outline" onClick={() => setShowPrintReport(true)}><FileText className="mr-2 h-4 w-4" />Relatório / PDF</Button></div>}
+              {selectedReceipt && <div className="flex flex-wrap items-center justify-between gap-2"><InspectRecordEvidenceList recordKind="receipt" records={receipts.filter(receipt => receipt.id === selectedReceipt).map(receipt => ({ id: receipt.id, date: receipt.received_at }))} /><Button type="button" size="sm" variant="outline" onClick={() => setShowPrintReport(true)} disabled={pageQueriesLoading || failedQueries.length > 0}><FileText className="mr-2 h-4 w-4" />Relatório / PDF</Button></div>}
               {!selectedReceipt && <p className="text-sm text-muted-foreground">Seleccione uma recepção ou crie uma nova para registar os artigos entregues.</p>}
               {selectedReceipt && currentReceipt?.overall_status === 'pending_review' && canReceive && (
                 <form onSubmit={addReceiptItem} className="space-y-3 rounded-md border p-3">
