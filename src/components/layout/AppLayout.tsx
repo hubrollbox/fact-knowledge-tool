@@ -3,7 +3,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LogOut, Menu, X, Layers, Scale, Sun, Moon, UserCircle,
   Dog, Calendar, HardHat, LifeBuoy, ListChecks, ClipboardCheck, Users,
-  MoreHorizontal, Home, Settings, ClipboardList, ShieldCheck
+  MoreHorizontal, Home, Settings, ClipboardList, ShieldCheck, ChevronDown, ChevronRight
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -34,26 +34,48 @@ const secondaryItems: NavigationItem[] = [
   { label: 'Ajuda e suporte', href: '/ajuda-suporte', icon: LifeBuoy },
 ];
 
-const moduleNavigation: Record<string, { primary: NavigationItem; shortcut?: NavigationItem }> = {
+const moduleNavigation: Record<string, { primary: NavigationItem; links: NavigationItem[] }> = {
   obras: {
-    primary: { label: 'Obras', href: '/obras', icon: HardHat, exact: true },
-    shortcut: { label: 'Ações', href: '/obras/acoes', icon: ListChecks },
-  },
-  juridico: {
-    primary: { label: 'Lex · Processos', href: '/juridico', icon: Scale, exact: true },
-  },
-  canil: {
-    primary: { label: 'Animais', href: '/canil', icon: Dog, exact: true },
-    shortcut: { label: 'Agenda', href: '/canil/agenda', icon: Calendar },
-  },
-  perito: {
-    primary: { label: 'Perito · Processos', href: '/perito', icon: ClipboardList, exact: true },
+    primary: { label: 'Works', href: '/obras', icon: HardHat, exact: true },
+    links: [
+      { label: 'Obras', href: '/obras', icon: HardHat, exact: true },
+      { label: 'Nova obra', href: '/obras/nova', icon: ClipboardList },
+      { label: 'Ações', href: '/obras/acoes', icon: ListChecks },
+      { label: 'Formulários', href: '/obras/formularios', icon: ClipboardCheck },
+    ],
   },
   inspect: {
-    primary: { label: 'Inspect · Carteira', href: '/inspect', icon: ClipboardCheck, exact: true },
+    primary: { label: 'Inspect', href: '/inspect', icon: ClipboardCheck, exact: true },
+    links: [
+      { label: 'Painel Inspect', href: '/inspect', icon: ClipboardCheck, exact: true },
+      { label: 'Auditorias', href: '/inspect/auditorias', icon: ClipboardList },
+      { label: 'Não conformidades', href: '/inspect/nao-conformidades', icon: ListChecks },
+      { label: 'Rastreabilidade', href: '/inspect/rastreabilidade', icon: Layers },
+      { label: 'Recepção', href: '/inspect/recepcao', icon: ClipboardCheck },
+      { label: 'Transformação', href: '/inspect/transformacao', icon: Settings },
+    ],
+  },
+  juridico: {
+    primary: { label: 'Lex', href: '/juridico', icon: Scale, exact: true },
+    links: [{ label: 'Processos', href: '/juridico', icon: Scale, exact: true }],
+  },
+  perito: {
+    primary: { label: 'Perito', href: '/perito', icon: ClipboardList, exact: true },
+    links: [{ label: 'Processos periciais', href: '/perito', icon: ClipboardList, exact: true }],
+  },
+  canil: {
+    primary: { label: 'Vet', href: '/canil', icon: Dog, exact: true },
+    links: [
+      { label: 'Animais', href: '/canil', icon: Dog, exact: true },
+      { label: 'Agenda', href: '/canil/agenda', icon: Calendar },
+      { label: 'Ninhadas', href: '/canil/ninhadas', icon: Layers },
+      { label: 'Novo animal', href: '/canil/animal/novo', icon: ClipboardList },
+      { label: 'Nova reserva', href: '/canil/reserva/nova', icon: Calendar },
+    ],
   },
   compliance: {
-    primary: { label: 'Tratamentos', href: '/compliance', icon: ShieldCheck, exact: true },
+    primary: { label: 'Compliance', href: '/compliance', icon: ShieldCheck, exact: true },
+    links: [{ label: 'Painel Compliance', href: '/compliance', icon: ShieldCheck, exact: true }],
   },
 };
 
@@ -86,15 +108,12 @@ export function AppLayout({ children }: AppLayoutProps) {
   const homeItem: NavigationItem = isGlobalAdmin
     ? { label: 'Administração Global', href: '/admin', icon: ShieldCheck, exact: true }
     : { label: 'Início', href: '/dashboard', icon: Home, exact: true };
-  const activeModuleItems: NavigationItem[] = availableModuleChoices
-    .map(item => moduleNavigation[item.slug]?.primary)
-    .filter((item): item is NavigationItem => Boolean(item));
-  const activeModuleShortcutItems: NavigationItem[] = availableModuleChoices
-    .map(item => moduleNavigation[item.slug]?.shortcut)
-    .filter((item): item is NavigationItem => Boolean(item));
-  const contextualItems: NavigationItem[] = activeModules.includes('obras')
-    ? [{ label: 'Formulários', href: '/obras/formularios', icon: ClipboardCheck }]
-    : [];
+  const moduleGroups = availableModuleChoices.map(module => ({
+    slug: module.slug,
+    label: moduleNavigation[module.slug].primary.label,
+    primary: moduleNavigation[module.slug].primary,
+    links: moduleNavigation[module.slug].links,
+  }));
   const adminItems: NavigationItem[] = isGlobalAdmin
     ? [
         { label: 'Gestão', href: '/gestao', icon: Settings },
@@ -103,9 +122,16 @@ export function AppLayout({ children }: AppLayoutProps) {
     : isWorkspaceOwner
       ? [{ label: 'Gestão', href: '/gestao', icon: Settings }]
       : [];
-  const shortcutItems = [...activeModuleShortcutItems, ...contextualItems];
-  const allSecondaryItems = [...activeModuleItems, ...shortcutItems, ...adminItems, ...secondaryItems];
+  const allModuleItems = moduleGroups.flatMap(group => [group.primary, ...group.links]);
+  const allSecondaryItems = [...allModuleItems, ...adminItems, ...secondaryItems];
   const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item));
+  const [openModules, setOpenModules] = useState<string[]>(() => {
+    const current = moduleGroups.find(group => group.links.some(item => itemIsActive(location.pathname, item)) || itemIsActive(location.pathname, group.primary));
+    return current ? [current.slug] : [];
+  });
+  const toggleModule = (slug: string) => setOpenModules(current =>
+    current.includes(slug) ? current.filter(item => item !== slug) : [...current, slug]
+  );
 
   useEffect(() => {
     setMoreOpen(false);
@@ -215,18 +241,41 @@ export function AppLayout({ children }: AppLayoutProps) {
 
         <nav aria-label="Navegação principal" className="flex-1 space-y-1 overflow-y-auto p-3">
           <DesktopLink item={homeItem} />
-          {activeModuleItems.length > 0 && (
+          {moduleGroups.length > 0 && (
             <>
               <div className="my-3 border-t border-sidebar-border" />
               {!sidebarCollapsed && <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Módulos</p>}
-              {activeModuleItems.map(item => <DesktopLink key={item.href} item={item} />)}
-            </>
-          )}
-          {shortcutItems.length > 0 && (
-            <>
-              <div className="my-3 border-t border-sidebar-border" />
-              {!sidebarCollapsed && <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Atalhos</p>}
-              {shortcutItems.map(item => <DesktopLink key={item.href} item={item} />)}
+              {moduleGroups.map(group => {
+                const expanded = openModules.includes(group.slug);
+                const active = itemIsActive(location.pathname, group.primary) || group.links.some(item => itemIsActive(location.pathname, item));
+                return (
+                  <section key={group.slug} className="space-y-1">
+                    <div className="flex items-center">
+                      {sidebarCollapsed ? (
+                        <NavLink to={group.primary.href} title={group.label} className={cn('flex flex-1 items-center justify-center rounded-md px-2 py-2.5 text-sm', active ? 'bg-primary text-primary-foreground' : 'text-sidebar-foreground hover:bg-sidebar-accent')}>
+                          <group.primary.icon className="h-4 w-4" />
+                          <span className="sr-only">{group.label}</span>
+                        </NavLink>
+                      ) : (
+                        <>
+                          <NavLink to={group.primary.href} end={group.primary.exact} className={cn('flex min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium', active ? 'bg-primary/10 text-primary' : 'text-sidebar-foreground hover:bg-sidebar-accent')}>
+                            <group.primary.icon className="h-4 w-4 shrink-0" />
+                            <span className="truncate">{group.label}</span>
+                          </NavLink>
+                          <Button type="button" variant="ghost" size="icon" aria-label={expanded ? 'Recolher '+group.label : 'Expandir '+group.label} aria-expanded={expanded} onClick={() => toggleModule(group.slug)} className="h-9 w-9 shrink-0">
+                            {expanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                    {!sidebarCollapsed && expanded && (
+                      <div className="ml-4 space-y-1 border-l border-sidebar-border pl-3">
+                        {group.links.map(item => <DesktopLink key={item.href} item={item} />)}
+                      </div>
+                    )}
+                  </section>
+                );
+              })}
             </>
           )}
           {adminItems.length > 0 && (
@@ -287,18 +336,41 @@ export function AppLayout({ children }: AppLayoutProps) {
           </Button>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+          <NavLink to={homeItem.href} end={homeItem.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+            <homeItem.icon className="h-4 w-4" />{homeItem.label}
+          </NavLink>
+          {moduleGroups.map(group => {
+            const expanded = openModules.includes(group.slug);
+            const active = itemIsActive(location.pathname, group.primary) || group.links.some(item => itemIsActive(location.pathname, item));
+            return (
+              <section key={group.slug} className="space-y-1">
+                <div className="flex items-center">
+                  <NavLink to={group.primary.href} end={group.primary.exact} className={cn('flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm', active ? 'bg-primary/10 text-primary' : 'hover:bg-muted')}>
+                    <group.primary.icon className="h-4 w-4" />{group.label}
+                  </NavLink>
+                  <Button type="button" variant="ghost" size="icon" aria-label={expanded ? 'Recolher '+group.label : 'Expandir '+group.label} aria-expanded={expanded} onClick={() => toggleModule(group.slug)} className="h-10 w-10 shrink-0">
+                    {expanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                  </Button>
+                </div>
+                {expanded && <div className="ml-4 space-y-1 border-l pl-3">
+                  {group.links.map(item => (
+                    <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+                      <item.icon className="h-4 w-4" />{item.label}
+                    </NavLink>
+                  ))}
+                </div>}
+              </section>
+            );
+          })}
           {[
-            { title: 'Módulos', items: activeModuleItems },
-            { title: 'Atalhos', items: shortcutItems },
             { title: 'Gestão', items: adminItems },
             { title: 'Ajuda', items: secondaryItems },
           ].filter(group => group.items.length > 0).map(group => (
             <section key={group.title} className="space-y-1">
               <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{group.title}</p>
               {group.items.map(item => (
-                <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
-                  <item.icon className="h-4 w-4" />
-                  {item.label}
+                <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+                  <item.icon className="h-4 w-4" />{item.label}
                 </NavLink>
               ))}
             </section>
