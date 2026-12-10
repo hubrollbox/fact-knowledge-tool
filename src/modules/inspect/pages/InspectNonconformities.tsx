@@ -249,6 +249,13 @@ function NonconformityWorkspace() {
     reportWindow.print();
   };
 
+  const relatedQueries = [sourcesQuery, actionsQuery, verificationsQuery, linkedEvidenceQuery];
+  const relatedQueriesLoading = relatedQueries.some((query) => query.isLoading || query.isFetching);
+  const relatedQueriesError = relatedQueries.some((query) => query.isError);
+  const retryRelatedQueries = async () => {
+    await Promise.all(relatedQueries.map((query) => query.refetch()));
+  };
+
   const refresh = async () => {
     await Promise.all([
       queryClient.invalidateQueries({queryKey:['inspect-nonconformities',org?.id]}),
@@ -319,7 +326,8 @@ function NonconformityWorkspace() {
   const completeAction = (action:Row) => void run(async()=>{
     const {error}=await db.from('inspect_nonconformity_actions').update({
       status:'completed',completion_note:completionNote.trim(),
-    }).eq('id',action.id);
+    }).eq('id',action.id).eq('inspect_organisation_id',org!.id)
+      .eq('establishment_id',selected!.establishment_id).eq('nonconformity_id',selected!.id);
     if(error) throw error;
     setCompletionNote('');
   },'Execução registada; falta verificar a eficácia');
@@ -368,7 +376,7 @@ function NonconformityWorkspace() {
     <div className="mx-auto w-full max-w-7xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <PageHeader title="Não conformidades" description="Um único fluxo para desvios operacionais e resultados de auditoria." breadcrumbs={[{label:'FKT Inspect',href:'/inspect'},{label:'Não conformidades'}]} />
-        <div className="flex gap-2"><Button asChild variant="outline"><Link to="/inspect/auditorias">Auditorias</Link></Button><Button variant="outline" onClick={()=>void refresh()} disabled={busy}><RefreshCw className="mr-2 h-4 w-4" />Actualizar</Button>{selected && <Button variant="outline" onClick={printReport} disabled={busy || sourcesQuery.isLoading || actionsQuery.isLoading || verificationsQuery.isLoading || linkedEvidenceQuery.isLoading}>Imprimir relatório</Button>}</div>
+        <div className="flex gap-2"><Button asChild variant="outline"><Link to="/inspect/auditorias">Auditorias</Link></Button><Button variant="outline" onClick={()=>void refresh()} disabled={busy}><RefreshCw className="mr-2 h-4 w-4" />Actualizar</Button>{selected && <Button variant="outline" onClick={printReport} disabled={busy || relatedQueriesLoading || relatedQueriesError}>Imprimir relatório</Button>}</div>
       </div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <Card>
@@ -398,6 +406,14 @@ function NonconformityWorkspace() {
         </Card>
         <div className="space-y-4">
           {!selected ? <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">Selecciona uma não conformidade para consultar origem, evidências e acções.</CardContent></Card> : <>
+            {relatedQueriesError && <Card role="alert" className="border-destructive">
+              <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+                <p className="text-sm text-destructive">Não foi possível carregar toda a informação de origem, evidências, acções ou verificações. O relatório fica indisponível até recuperar os dados.</p>
+                <Button type="button" size="sm" variant="outline" onClick={() => void retryRelatedQueries()} disabled={relatedQueriesLoading}>
+                  <RefreshCw className="mr-2 h-4 w-4" />Tentar novamente
+                </Button>
+              </CardContent>
+            </Card>}
             <Card>
               <CardHeader><CardTitle>{selected.reference_code} · {selected.title}</CardTitle><p className="text-sm text-muted-foreground">{selected.inspect_establishments?.display_name} · {statusLabels[selected.status]??selected.status}</p></CardHeader>
               <CardContent className="space-y-3">
