@@ -9,7 +9,7 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'core'
       AND question = 'Como configuro o meu primeiro workspace e escolho um módulo?'
-      AND answer ILIKE '%FKT Core é gratuito%'
+      AND answer ILIKE '%workspace com o FKT Core%'
       AND answer ILIKE '%Criar espaço gratuito%'
       AND answer ILIKE '%activação dos módulos especializados é separada%'
       AND answer ILIKE '%Administrador Global%'
