@@ -77,7 +77,8 @@ export function AcompanhamentoOcorrencia({ ocorrenciaId, workspaceId, estado, ac
 
   const actualizarCausa = useMutation({
     mutationFn: async ({ id, estado }: { id: string; estado: string }) => {
-      const { error } = await supabase.from('obras_ocorrencia_causas').update({ estado }).eq('id', id);
+      const { error } = await supabase.from('obras_ocorrencia_causas').update({ estado })
+        .eq('id', id).eq('workspace_id', workspaceId).eq('ocorrencia_id', ocorrenciaId);
       if (error) throw error;
     },
     onSuccess: refresh,
