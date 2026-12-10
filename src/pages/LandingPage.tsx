@@ -97,7 +97,7 @@ export default function LandingPage() {
                 </article>
               ))}
             </div>
-            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">Cada workspace utiliza um módulo activo de cada vez. A mudança de módulo não cria outro workspace; os dados e processos específicos de cada actividade mantêm-se separados. A disponibilidade depende do estado do módulo e das permissões atribuídas.</p>
+            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">Um mesmo workspace pode reunir vários módulos activos. O FKT Core apresenta uma visão integrada do trabalho e das pendências, sem obrigar o utilizador a mudar de ambiente. Cada módulo mantém as suas páginas, regras e processos próprios; o acesso depende dos módulos activos e das permissões atribuídas.</p>
           </div>
         </section>
 
