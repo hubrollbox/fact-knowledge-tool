@@ -13,7 +13,7 @@ describe('Preços e utilização — FKT', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
 
     const content = screen.getByRole('main');
-    expect(content).toHaveTextContent(/valores e limites comerciais serão publicados quando estiverem definidos e operacionalmente confirmados/i);
+    expect(content).toHaveTextContent(/Os preços mantêm-se sob consulta\. Os valores e limites comerciais serão comunicados individualmente quando estiverem definidos e confirmados/i);
     expect(content.textContent).not.toMatch(/(?:\d[\d.,\s]*\s*(?:€|EUR\b)|(?:€|EUR\b)\s*\d)/i);
   });
 
