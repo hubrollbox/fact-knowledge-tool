@@ -359,14 +359,11 @@ Deno.serve(async (req: Request) => {
         .maybeSingle();
 
       if (lookupError) {
-        console.error("Could not determine attachment persistence state", {
-          storagePath,
-          message: lookupError.message,
-        });
+        console.error("works_action_attachment_persistence_lookup_failed", { code: typeof lookupError.code === "string" ? lookupError.code : "unknown" });
       } else if (!persistedVersion) {
         const { error: cleanupError } = await admin.storage.from(BUCKET).remove([storagePath]);
         if (cleanupError) {
-          console.error("Attachment cleanup failed", { storagePath, message: cleanupError.message });
+          console.error("works_action_attachment_cleanup_failed", { code: typeof cleanupError.code === "string" ? cleanupError.code : "unknown" });
         }
       } else {
         console.error("Attachment RPC returned an error after persistence; retained object", {
