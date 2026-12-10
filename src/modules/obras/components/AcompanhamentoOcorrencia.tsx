@@ -33,19 +33,19 @@ export function AcompanhamentoOcorrencia({ ocorrenciaId, workspaceId, estado, ac
   const [motivo, setMotivo] = useState('');
 
   const causas = useQuery({
-    queryKey: ['obras_ocorrencia_causas', ocorrenciaId],
+    queryKey: ['obras_ocorrencia_causas', workspaceId, ocorrenciaId],
     queryFn: async () => {
       const { data, error } = await supabase.from('obras_ocorrencia_causas')
-        .select('*').eq('ocorrencia_id', ocorrenciaId).order('created_at', { ascending: false });
+        .select('*').eq('workspace_id', workspaceId).eq('ocorrencia_id', ocorrenciaId).order('created_at', { ascending: false });
       if (error) throw error;
       return (data ?? []) as Causa[];
     },
   });
   const verificacoes = useQuery({
-    queryKey: ['obras_acoes_verificacoes', ocorrenciaId],
+    queryKey: ['obras_acoes_verificacoes', workspaceId, ocorrenciaId],
     queryFn: async () => {
       const { data, error } = await supabase.from('obras_acoes_verificacoes')
-        .select('*').eq('ocorrencia_id', ocorrenciaId).order('verificado_em', { ascending: false });
+        .select('*').eq('workspace_id', workspaceId).eq('ocorrencia_id', ocorrenciaId).order('verificado_em', { ascending: false });
       if (error) throw error;
       return (data ?? []) as Verificacao[];
     },
@@ -53,8 +53,8 @@ export function AcompanhamentoOcorrencia({ ocorrenciaId, workspaceId, estado, ac
 
   const refresh = async () => {
     await Promise.all([
-      qc.invalidateQueries({ queryKey: ['obras_ocorrencia_causas', ocorrenciaId] }),
-      qc.invalidateQueries({ queryKey: ['obras_acoes_verificacoes', ocorrenciaId] }),
+      qc.invalidateQueries({ queryKey: ['obras_ocorrencia_causas', workspaceId, ocorrenciaId] }),
+      qc.invalidateQueries({ queryKey: ['obras_acoes_verificacoes', workspaceId, ocorrenciaId] }),
       qc.invalidateQueries({ queryKey: ['obras_historico_ocorrencia', ocorrenciaId] }),
       qc.invalidateQueries({ queryKey: ['obras_ocorrencia'] }),
       qc.invalidateQueries({ queryKey: ['obras_ocorrencias'] }),
@@ -141,14 +141,16 @@ export function AcompanhamentoOcorrencia({ ocorrenciaId, workspaceId, estado, ac
           const items = verificacoes.data?.filter((v) => v.acao_id === acao.id) ?? [];
           return <div key={acao.id} className="rounded-md border p-3 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-medium">{acao.descricao}</p>{canWrite && <Button size="sm" variant="outline" onClick={() => setVerificacaoAcao(acao)}><ShieldCheck className="mr-1 h-4 w-4" />Verificar eficácia</Button>}</div>
-            {!items.length ? <p className="text-xs text-muted-foreground">Ainda não foi verificada.</p> : items.map((item) => <div key={item.id} className="border-t pt-2 text-xs space-y-1">
-              <div className="flex flex-wrap items-center gap-2"><Badge variant={item.resultado === 'eficaz' ? 'default' : 'outline'}>{labels[item.resultado] ?? item.resultado}</Badge><span className="text-muted-foreground">{dataPt(item.verificado_em)}</span></div>
-              <p>{item.descricao}</p>{item.evidencia && <p className="text-muted-foreground">Evidência: {item.evidencia}</p>}
-            </div>)}
+            {verificacoes.isLoading ? <p className="text-xs text-muted-foreground">A carregar verificações…</p>
+              : verificacoes.isError ? <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-destructive"><span>Não foi possível carregar as verificações.</span><Button size="sm" variant="outline" disabled={verificacoes.isFetching} onClick={() => void verificacoes.refetch()}>{verificacoes.isFetching ? 'A tentar…' : 'Tentar novamente'}</Button></div>
+              : !items.length ? <p className="text-xs text-muted-foreground">Ainda não foi verificada.</p>
+              : items.map((item) => <div key={item.id} className="border-t pt-2 text-xs space-y-1">
+                <div className="flex flex-wrap items-center gap-2"><Badge variant={item.resultado === 'eficaz' ? 'default' : 'outline'}>{labels[item.resultado] ?? item.resultado}</Badge><span className="text-muted-foreground">{dataPt(item.verificado_em)}</span></div>
+                <p>{item.descricao}</p>{item.evidencia && <p className="text-muted-foreground">Evidência: {item.evidencia}</p>}
+              </div>)}
           </div>;
         })}
         {!acoes.some((acao) => acao.estado === 'concluida') && <p className="text-xs text-muted-foreground">As acções concluídas surgirão aqui para verificação.</p>}
-        {verificacoes.isError && <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-destructive"><span>Não foi possível carregar as verificações.</span><Button size="sm" variant="outline" disabled={verificacoes.isFetching} onClick={() => void verificacoes.refetch()}>{verificacoes.isFetching ? 'A tentar…' : 'Tentar novamente'}</Button></div>}
       </div>
 
       {estado === 'resolvida' && canWrite && <div className="border-t pt-4 flex flex-wrap items-center justify-between gap-2">
