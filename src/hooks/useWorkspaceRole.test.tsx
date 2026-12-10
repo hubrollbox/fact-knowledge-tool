@@ -8,7 +8,6 @@ const mocks = vi.hoisted(() => ({
   user: { id: 'user-1' as string | null },
   workspace: { id: 'workspace-1', user_id: 'owner-1' as string | null },
   globalAdmin: { isGlobalAdmin: false, isLoading: false, isError: false },
-  membership: { role: 'editor' as string | null },
 }));
 
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: mocks.user.id ? { id: mocks.user.id } : null }) }));
@@ -41,7 +40,6 @@ describe('useWorkspaceRole — workspace authority boundaries', () => {
     mocks.user.id = 'user-1';
     mocks.workspace = { id: 'workspace-1', user_id: 'owner-1' };
     mocks.globalAdmin = { isGlobalAdmin: false, isLoading: false, isError: false };
-    mocks.membership = { role: 'editor' };
     mocks.from.mockReset();
   });
 
