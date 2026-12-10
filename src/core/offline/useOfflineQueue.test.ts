@@ -244,4 +244,34 @@ describe('useOfflineQueue', () => {
     expect(result.current.syncError).toBeNull();
   });
 
+  it('does not let a refresh callback from the previous scope reset the current queue loading state', async () => {
+    vi.stubGlobal('navigator', { onLine: false });
+    const store: OfflineQueueStore<Operation> = {
+      list: vi.fn(async () => []),
+      remove: vi.fn(async () => undefined),
+      discard: vi.fn(async () => undefined),
+    };
+    const adapter: OfflineQueueDomainAdapter<Operation> = {
+      authorize: vi.fn(async () => undefined),
+      synchronize: vi.fn(async () => undefined),
+      markFailed: vi.fn(async () => undefined),
+    };
+    const { result, rerender } = renderHook(
+      ({ userId, workspaceId }) => useOfflineQueue({ userId, workspaceId, store, adapter }),
+      { initialProps: { userId: 'user-1', workspaceId: 'workspace-1' } },
+    );
+
+    await waitFor(() => expect(result.current.queueLoaded).toBe(true));
+    const refreshPreviousScope = result.current.refresh;
+
+    rerender({ userId: 'user-2', workspaceId: 'workspace-2' });
+    await waitFor(() => expect(result.current.queueLoaded).toBe(true));
+    expect(store.list).toHaveBeenCalledWith('user-2', 'workspace-2');
+
+    await act(async () => { await refreshPreviousScope(); });
+
+    expect(result.current.queueLoaded).toBe(true);
+    expect(store.list).not.toHaveBeenCalledWith('user-1', 'workspace-1');
+  });
+
 });
