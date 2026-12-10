@@ -73,7 +73,7 @@ Deno.serve(async (req: Request) => {
       credentials?: Array<{ email: string; role: string; password: string }>;
     } | null;
     const requestedAction = requestBody?.action;
-    if (requestedAction !== "prepare" && requestedAction !== "reset_credentials") {
+    if (!requestBody || (requestedAction !== "prepare" && requestedAction !== "reset_credentials")) {
       return json({ error: "É necessária uma acção explícita de preparação ou reposição de credenciais." }, 400, requestOrigin);
     }
     auditAction = requestedAction;
