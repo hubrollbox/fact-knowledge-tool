@@ -82,7 +82,51 @@ async function sincronizarAtualizacao(operation: WorksOfflineOperation) {
   if (!updated) throw new Error('Conflito de edição: o registo mudou durante a sincronização.');
 }
 
+async function sincronizarFotoCampo(operation: WorksOfflineOperation) {
+  const payload = operation.payload;
+  const file = payload.file;
+  if (!(file instanceof Blob)) throw new Error('A fotografia Campo pendente não contém um ficheiro válido.');
+  const actionId = typeof payload.campoActionId === 'string' ? payload.campoActionId : '';
+  const photoId = typeof payload.photoId === 'string' ? payload.photoId : operation.id;
+  const idempotencyKey = typeof payload.idempotencyKey === 'string' ? payload.idempotencyKey : '';
+  const path = typeof payload.storagePath === 'string' ? payload.storagePath : '';
+  if (!actionId || !idempotencyKey || !path.startsWith(operation.workspaceId + '/')) {
+    throw new Error('A fotografia Campo não contém a associação ou a chave de sincronização necessárias.');
+  }
+
+  const { error: uploadError } = await supabase.storage.from('obras-fotos').upload(path, file, {
+    contentType: file.type || 'image/jpeg',
+    upsert: false,
+  });
+  if (uploadError) {
+    if (!/already exists|duplicate/i.test(uploadError.message)) throw uploadError;
+    const separator = path.lastIndexOf('/');
+    const folder = path.slice(0, separator);
+    const filename = path.slice(separator + 1);
+    const { data: existing, error: listError } = await supabase.storage.from('obras-fotos').list(folder, { search: filename });
+    if (listError || !existing?.some((item) => item.name === filename)) throw uploadError;
+  }
+
+  const { error } = await supabase.rpc('obras_campo_registar_fotografia', {
+    p_acao_id: actionId,
+    p_photo_id: photoId,
+    p_visita_id: (payload.visitaId as string | null) ?? null,
+    p_ocorrencia_id: (payload.ocorrenciaId as string | null) ?? null,
+    p_storage_path: path,
+    p_idempotency_key: idempotencyKey,
+    p_legenda: (payload.legenda as string | null) ?? null,
+    p_capturada_em: String(payload.capturadaEm ?? operation.createdAt),
+    p_latitude: (payload.latitude as number | null) ?? null,
+    p_longitude: (payload.longitude as number | null) ?? null,
+  });
+  if (error) throw error;
+}
+
 async function sincronizarFoto(operation: WorksOfflineOperation) {
+  if (typeof operation.payload.campoActionId === 'string') {
+    await sincronizarFotoCampo(operation);
+    return;
+  }
   const file = operation.payload.file;
   if (!(file instanceof Blob)) throw new Error('A fotografia pendente não contém um ficheiro válido.');
   const id = String(operation.payload.photoId ?? operation.id);
