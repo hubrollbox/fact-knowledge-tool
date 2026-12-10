@@ -18,7 +18,9 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
 import { ArrowLeft, ClipboardCheck, Loader2, Plus, RefreshCw, Paperclip, Download, FileText, History } from 'lucide-react';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = inspectDb as any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
 const statusLabel: Record<string,string> = {
   draft: 'Rascunho', in_progress: 'Em execução', in_review: 'Em revisão',
@@ -193,20 +195,19 @@ function AuditWorkspace() {
     if(!org || !establishmentId || !templateVersionId || !user?.id) { toast({title:'Dados em falta',description:'Confirma a sessão, o estabelecimento e o modelo publicado.',variant:'destructive'}); return; }
     void run(async()=>{
       const relation = clientRelationId ? (relationsQuery.data??[]).find((r:Row)=>r.id===clientRelationId) : null;
-      const {data,error}=await db.from('inspect_audits').insert({
-        inspect_organisation_id:org.id,establishment_id:establishmentId,
-        contract_client_id:relation?.client_id??null,client_establishment_id:relation?.id??null,
-        template_version_id:templateVersionId,title:title.trim(),scope_description:scope.trim()||null,
-        planned_at:plannedAt?new Date(plannedAt).toISOString():null,
-        operator_identity_pending_reason:operatorReason.trim(),
-      }).select('id').single();
-      if(error) throw error;
-      const {error:assignError}=await db.rpc('inspect_assign_audit_role',{
-        _audit_id:data.id,_user_id:user?.id,_assignment_role:'auditor',
-        _valid_from:new Date().toISOString(),_valid_until:null,_reason:null,
+      const {data,error}=await db.rpc('inspect_create_audit_with_initial_assignment',{
+        _organisation_id:org.id,
+        _establishment_id:establishmentId,
+        _template_version_id:templateVersionId,
+        _title:title.trim(),
+        _operator_identity_pending_reason:operatorReason.trim(),
+        _client_establishment_id:relation?.id??null,
+        _scope_description:scope.trim()||null,
+        _planned_at:plannedAt?new Date(plannedAt).toISOString():null,
       });
-      if(assignError) throw new Error('A auditoria foi criada, mas a atribuição automática falhou: '+assignError.message);
-      navigate('/inspect/auditorias/'+data.id);
+      if(error) throw error;
+      if(typeof data!=='string' || !data) throw new Error('A operação foi concluída sem devolver o identificador da auditoria.');
+      navigate('/inspect/auditorias/'+data);
     },'Auditoria criada');
   };
   const persistResult = useCallback(async (criterion:Row) => {

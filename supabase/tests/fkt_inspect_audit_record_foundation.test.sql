@@ -34,7 +34,7 @@ VALUES
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000003','editor'),
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000004','viewer');
 
-SELECT plan(181);
+SELECT plan(186);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audits'::regclass),
@@ -1766,6 +1766,100 @@ SELECT throws_ok(
   '42501',NULL,'Utilizador sem atribuição nem gestão não obtém o snapshot do relatório'
 );
 RESET ROLE;
+
+-- Atomic audit creation: the creator's initial auditor assignment is part of the same transaction.
+SELECT ok(
+  has_function_privilege(
+    'authenticated',
+    'public.inspect_create_audit_with_initial_assignment(uuid,uuid,uuid,text,text,uuid,text,timestamp with time zone)',
+    'EXECUTE'
+  )
+  AND NOT has_function_privilege(
+    'anon',
+    'public.inspect_create_audit_with_initial_assignment(uuid,uuid,uuid,text,text,uuid,text,timestamp with time zone)',
+    'EXECUTE'
+  ),
+  'Criação atómica de auditoria disponível apenas a authenticated'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT lives_ok(
+ $q$SELECT set_config(
+      'test.audit_atomic',
+      public.inspect_create_audit_with_initial_assignment(
+        current_setting('test.audit_org_a')::uuid,
+        'c5600000-0000-4000-8000-000000000001',
+        current_setting('test.audit_version')::uuid,
+        'Auditoria atómica',
+        'Identificação do operador pendente',
+        'c5700000-0000-4000-8000-000000000001',
+        'Âmbito de teste',
+        NULL
+      )::text,
+      true
+    )$q$,
+ 'A auditoria e a atribuição inicial são criadas numa única operação'
+);
+RESET ROLE;
+
+SELECT is(
+  (SELECT count(*)::integer
+   FROM public.inspect_audit_assignments
+   WHERE audit_id=current_setting('test.audit_atomic')::uuid
+     AND user_id='c5200000-0000-4000-8000-000000000001'
+     AND assignment_role='auditor'
+     AND status='active'),
+  1,
+  'O criador fica atribuído como auditor na mesma transacção'
+);
+
+-- Force the assignment insert to fail and prove the audit insert is rolled back.
+CREATE OR REPLACE FUNCTION public.test_fail_inspect_audit_assignment()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $function$
+BEGIN
+  IF pg_catalog.current_setting('test.fail_inspect_assignment',true)='on' THEN
+    RAISE EXCEPTION 'forced failure' USING ERRCODE='P0001';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE TRIGGER test_fail_inspect_audit_assignment
+BEFORE INSERT ON public.inspect_audit_assignments
+FOR EACH ROW EXECUTE FUNCTION public.test_fail_inspect_audit_assignment();
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','c5200000-0000-4000-8000-000000000001',true);
+SELECT set_config('test.fail_inspect_assignment','on',true);
+SELECT throws_ok(
+ $q$SELECT public.inspect_create_audit_with_initial_assignment(
+      current_setting('test.audit_org_a')::uuid,
+      'c5600000-0000-4000-8000-000000000001',
+      current_setting('test.audit_version')::uuid,
+      'Auditoria rollback transaccional',
+      'Identificação do operador pendente',
+      NULL,
+      NULL,
+      NULL
+    )$q$,
+ 'P0001','forced failure',
+ 'Falha ao criar a atribuição aborta a operação completa'
+);
+RESET ROLE;
+
+SELECT is(
+  (SELECT count(*)::integer FROM public.inspect_audits
+   WHERE title='Auditoria rollback transaccional'),
+  0,
+  'Falha na atribuição reverte a criação da auditoria sem deixar registo parcial'
+);
+
+DROP TRIGGER test_fail_inspect_audit_assignment ON public.inspect_audit_assignments;
+DROP FUNCTION public.test_fail_inspect_audit_assignment();
 
 SELECT * FROM finish();
 ROLLBACK;
