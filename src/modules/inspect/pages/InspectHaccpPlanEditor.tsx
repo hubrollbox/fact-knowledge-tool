@@ -21,7 +21,9 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = inspectDb as any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
 
 function HACCPPlanEditor() {
