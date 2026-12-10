@@ -439,7 +439,7 @@ Deno.serve(async (req: Request) => {
       row.establishment_id === primaryEstablishment.id && row.code === "FRI"
     )!;
     const planCode = "DEMO-HACCP-001";
-    let { data: plan, error: planReadError } = await ownerActor.from("inspect_food_safety_plans")
+    const { data: plan, error: planReadError } = await ownerActor.from("inspect_food_safety_plans")
       .select("id,status").eq("establishment_id", primaryEstablishment.id)
       .eq("plan_code", planCode).maybeSingle();
     if (planReadError) throw planReadError;
@@ -876,7 +876,7 @@ Deno.serve(async (req: Request) => {
       ],
     }, 200, requestOrigin);
   } catch (error) {
-    console.error("FKT Inspect demo seed failed:", error);
+    console.error("fkt_inspect_demo_seed_failed");
     return json({ error: error instanceof Error ? error.message : "Não foi possível gerar os dados fictícios Inspect." }, 500, requestOrigin);
   }
 });

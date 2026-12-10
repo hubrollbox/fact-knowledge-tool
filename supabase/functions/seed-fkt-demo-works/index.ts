@@ -30,7 +30,7 @@ function json(body: unknown, status: number, origin: string): Response {
   });
 }
 
-async function listAllUsers(admin: SupabaseClient<any, "public", "public", any, any>) {
+async function listAllUsers(admin: SupabaseClient) {
   const users = [];
   for (let page = 1; page <= 100; page += 1) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
@@ -44,11 +44,11 @@ async function listAllUsers(admin: SupabaseClient<any, "public", "public", any, 
 type SeedRow = Record<string, unknown> & { id: string; workspace_id: string; obra_id?: string };
 
 async function createDemoActor(
-  admin: SupabaseClient<any, "public", "public", any, any>,
+  admin: SupabaseClient,
   url: string,
   anonKey: string,
   email: string,
-): Promise<SupabaseClient<any, "public", "public", any, any>> {
+): Promise<SupabaseClient> {
   const { data: link, error: linkError } = await admin.auth.admin.generateLink({ type: "magiclink", email });
   if (linkError) throw linkError;
   const tokenHash = link.properties?.hashed_token;
@@ -72,7 +72,7 @@ async function createDemoActor(
 }
 
 async function insertMissing(
-  actor: SupabaseClient<any, "public", "public", any, any>,
+  actor: SupabaseClient,
   table: "obras" | "obras_visitas" | "obras_ocorrencias" | "obras_acoes",
   rows: SeedRow[],
 ) {
@@ -125,7 +125,7 @@ function sameSeedValue(left: unknown, right: unknown): boolean {
 }
 
 async function insertNatural(
-  actor: SupabaseClient<any, "public", "public", any, any>,
+  actor: SupabaseClient,
   table: string,
   filters: Record<string, unknown>,
   row: Record<string, unknown>,
@@ -794,9 +794,10 @@ Deno.serve(async (req: Request) => {
       created_by: owner.id, updated_by: owner.id,
     }, ["descricao","tipo","created_by","updated_by"]);
     const formId = String(formResult.data.id);
-    let { data: formRecord, error: formReadError } = await ownerActor.from("obras_formularios")
+    const { data: initialFormRecord, error: formReadError } = await ownerActor.from("obras_formularios")
       .select("id,estado,current_version_id,draft_definicao").eq("id", formId).single();
     if (formReadError) throw formReadError;
+    let formRecord = initialFormRecord;
     if (!formRecord) throw new Error("O formulário Demo não foi encontrado após a criação.");
     if (formRecord.estado === "rascunho") {
       if (!sameSeedValue(formRecord.draft_definicao, formDefinition)) {
@@ -914,7 +915,7 @@ Deno.serve(async (req: Request) => {
       note: "Fase 2 acrescenta fotografias sintéticas, documentos privados, anexos e comentários de acção, verificações, análise de ocorrências, causas, relações, planeamento, recepção, formulários e relatório de visita. Orçamento, medição e execução reportada são criados quando existe taxa normal de IVA do Continente activa e vigente, previamente configurada por Administrador Global; sem essa configuração, os três fluxos são omitidos e a razão surge nos contadores.",
     }, 200, requestOrigin);
   } catch (error) {
-    console.error("FKT Works demo seed failed:", error);
+    console.error("fkt_works_demo_seed_failed");
     return json({ error: error instanceof Error ? error.message : "Não foi possível gerar os dados fictícios Works." }, 500, requestOrigin);
   }
 });

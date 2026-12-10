@@ -13,6 +13,8 @@ const PAGE_WIDTH = 595.28;
 const PAGE_HEIGHT = 841.89;
 const MARGIN = 48;
 
+// The report payload mirrors a versioned JSON snapshot whose shape is validated by the caller.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Json = Record<string, any>;
 
 function response(body: unknown, status = 200) {
@@ -27,7 +29,12 @@ function cleanText(value: unknown): string {
     .normalize("NFC")
     .replace(/[—–]/g, "-")
     .replace(/[\r\n\t]+/g, " ")
-    .replace(/[\u0000-\u001f\u007f]/g, "")
+    .split("")
+    .filter((character) => {
+      const code = character.charCodeAt(0);
+      return code >= 32 && code !== 127;
+    })
+    .join("")
     .replace(/[^\x20-\x7e\u00a0-\u00ff\u20ac]/g, " ")
     .replace(/\s{2,}/g, " ")
     .trim() || "-";
@@ -401,7 +408,7 @@ Deno.serve(async (req: Request) => {
       reused,
     });
   } catch (error) {
-    console.error("generate-inspect-audit-report failed", error);
+    console.error("generate_inspect_audit_report_failed");
     return response({ error: "Não foi possível gerar ou abrir o relatório." }, 500);
   }
 });

@@ -327,7 +327,7 @@ Deno.serve(async (req: Request) => {
       warning: "As palavras-passe só são apresentadas nesta resposta quando uma conta é criada agora. Contas já existentes nunca têm a palavra-passe revelada ou reposta por esta operação. Guarde imediatamente as credenciais novas; não são enviadas por email. Use apenas dados fictícios.",
     }, 200, requestOrigin);
   } catch (error) {
-    console.error("FKT demo provisioning failed:", error);
+    console.error("fkt_demo_provisioning_failed");
     if (provisioningCompleted) {
       return json({
         status: "completed_audit_failed",
@@ -352,7 +352,7 @@ Deno.serve(async (req: Request) => {
         workspace_id: auditWorkspaceId,
         created_accounts: createdAccountEmails,
       });
-      if (auditError) console.error("FKT demo failure audit could not be persisted:", auditError);
+      if (auditError) console.error("fkt_demo_failure_audit_persist_failed");
     }
     if (credentials.some((account) => account.password !== null)) {
       return json({
