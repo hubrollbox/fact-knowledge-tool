@@ -915,7 +915,7 @@ Deno.serve(async (req: Request) => {
     const sectionIds = new Map<string, string>();
     for (let index = 0; index < demoSections.length; index += 1) {
       const section = demoSections[index];
-      const result = await insertNatural(ownerActor, "inspect_audit_sections", {
+      await insertNatural(ownerActor, "inspect_audit_sections", {
         template_version_id: templateVersionId, code: section.code,
       }, {
         inspect_organisation_id: organisation.id,
@@ -927,7 +927,6 @@ Deno.serve(async (req: Request) => {
         .eq("code", section.code).single();
       if (persistedSectionError || !persistedSection) throw new Error("Não foi possível resolver a secção " + section.code + ": " + (persistedSectionError?.message ?? "ausente"));
       sectionIds.set(section.code, String(persistedSection.id));
-      if (result === "added") templateVersionAdded = true;
     }
 
     const demoCriteria = [
@@ -1170,8 +1169,7 @@ Deno.serve(async (req: Request) => {
       audits: {
         draft: draftAudit.added ? 1 : 0,
         in_progress: inProgressAudit.added ? 1 : 0,
-        approved: approvedAudit.added ? 1 : 0,
-        submitted: 1,
+        submitted: approvedAudit.added ? 1 : 0,
         evidence: 1,
         reports: 1,
         report_id: reportResult.report_id,
