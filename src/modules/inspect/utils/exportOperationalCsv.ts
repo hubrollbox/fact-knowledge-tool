@@ -24,5 +24,6 @@ export function downloadOperationalCsv(filename: string, headers: string[], rows
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  URL.revokeObjectURL(url);
+  // Let the browser consume the download URL before releasing it.
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
