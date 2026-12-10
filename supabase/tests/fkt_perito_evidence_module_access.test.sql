@@ -54,7 +54,7 @@ SELECT ok(
     SELECT 1 FROM pg_policies
     WHERE schemaname='storage' AND tablename='objects'
       AND policyname='FKT Perito evidence cleanup' AND cmd='DELETE'
-      AND qual ILIKE '%workspace_modules%'
+      AND qual ILIKE '%workspace_module_is_active%'
       AND qual ILIKE '%perito%'
   ),
   'Existing cleanup policy remains gated by active Perito module'
