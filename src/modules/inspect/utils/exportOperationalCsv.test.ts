@@ -14,12 +14,12 @@ describe('buildOperationalCsv', () => {
   });
   it('serializes undefined, zero and false without losing their meaning', () => {
     expect(buildOperationalCsv(['Vazio', 'Zero', 'Estado'], [[undefined, 0, false]]))
-      .toBe('"Vazio";"Zero";"Estado"\\r\\n"";"0";"false"');
+      .toBe('"Vazio";"Zero";"Estado"\r\n"";"0";"false"');
   });
 
   it('keeps line breaks inside a quoted field', () => {
-    expect(buildOperationalCsv(['Observações'], [['Primeira linha\\nSegunda linha']]))
-      .toBe('"Observações"\\r\\n"Primeira linha\\nSegunda linha"');
+    expect(buildOperationalCsv(['Observações'], [['Primeira linha\nSegunda linha']]))
+      .toBe('"Observações"\r\n"Primeira linha\nSegunda linha"');
   });
 
   it('returns a valid header-only CSV when there are no records', () => {
@@ -29,7 +29,7 @@ describe('buildOperationalCsv', () => {
 
   it('uses CRLF between records', () => {
     expect(buildOperationalCsv(['Valor'], [[1], [2]]))
-      .toBe('"Valor"\\r\\n"1"\\r\\n"2"');
+      .toBe('"Valor"\r\n"1"\r\n"2"');
   });
 
 });
