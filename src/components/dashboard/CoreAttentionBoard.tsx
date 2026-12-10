@@ -12,7 +12,7 @@ import { sortAttentionItems } from '@/components/dashboard/coreAttentionUtils';
 
 type AttentionItem = {
   id: string;
-  module: 'obras' | 'juridico' | 'inspect';
+  module: 'obras' | 'juridico' | 'inspect' | 'perito' | 'canil';
   title: string;
   context: string;
   status: string;
@@ -49,6 +49,8 @@ export function CoreAttentionBoard() {
   const [worksPage, setWorksPage] = useState(1);
   const [lexPage, setLexPage] = useState(1);
   const [inspectPage, setInspectPage] = useState(1);
+  const [peritoPage, setPeritoPage] = useState(1);
+  const [vetPage, setVetPage] = useState(1);
 
   const works = useQuery({
     queryKey: ['core-attention-works', workspace?.id, activeModules.includes('obras'), worksPage],
@@ -140,6 +142,37 @@ export function CoreAttentionBoard() {
     },
   });
 
+  const perito = useQuery({
+    queryKey: ['core-attention-perito', workspace?.id, activeModules.includes('perito'), peritoPage],
+    enabled: !!workspace?.id && activeModules.includes('perito'),
+    queryFn: async () => {
+      const { data, error } = await db.from('perito_cases')
+        .select('id,reference,title,status,due_at,workspace_id')
+        .eq('workspace_id', workspace!.id)
+        .in('status', ['open', 'in_progress', 'under_review'])
+        .order('due_at', { ascending: true, nullsFirst: false }).order('id', { ascending: true })
+        .range(0, peritoPage * PAGE_SIZE);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const vet = useQuery({
+    queryKey: ['core-attention-vet', workspace?.id, activeModules.includes('canil'), vetPage],
+    enabled: !!workspace?.id && activeModules.includes('canil'),
+    queryFn: async () => {
+      const { data, error } = await db.from('canil_registos_clinicos')
+        .select('id,animal_id,tipo,produto,data_proxima,estado_acompanhamento,animal:canil_animais(id,nome)')
+        .eq('workspace_id', workspace!.id)
+        .eq('estado_acompanhamento', 'pending')
+        .not('data_proxima', 'is', null)
+        .order('data_proxima', { ascending: true }).order('id', { ascending: true })
+        .range(0, vetPage * PAGE_SIZE);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
   const worksItems: AttentionItem[] = (works.data ?? []).slice(0, worksPage * PAGE_SIZE).map((row) => ({
     id: row.id, module: 'obras', title: row.descricao,
     context: row.obras?.nome ?? 'Obra',
@@ -170,7 +203,21 @@ export function CoreAttentionBoard() {
     })),
   ];
 
-  const sortedItems = sortAttentionItems([...worksItems, ...lexItems, ...inspectItems]);
+  const peritoItems: AttentionItem[] = (perito.data ?? []).slice(0, peritoPage * PAGE_SIZE).map((row) => ({
+    id: row.id, module: 'perito', title: row.title || row.reference,
+    context: `Processo ${row.reference}`, status: row.status,
+    dueDate: row.due_at?.slice(0, 10) ?? null,
+    href: `/perito/processo/${row.id}`,
+  }));
+  const vetItems: AttentionItem[] = (vet.data ?? []).slice(0, vetPage * PAGE_SIZE).map((row) => ({
+    id: row.id, module: 'canil', title: [row.tipo, row.produto].filter(Boolean).join(' · ') || 'Cuidado clínico',
+    context: row.animal?.nome ?? 'Animal',
+    status: row.estado_acompanhamento,
+    dueDate: row.data_proxima ?? null,
+    href: `/canil/animal/${row.animal_id}`,
+  }));
+
+  const sortedItems = sortAttentionItems([...worksItems, ...lexItems, ...inspectItems, ...peritoItems, ...vetItems]);
 
   const inspectSourcesFailed = !!(
     inspect.data?.sourceErrors.establishments ||
@@ -181,11 +228,15 @@ export function CoreAttentionBoard() {
     obras: (works.data ?? []).length > worksPage * PAGE_SIZE,
     juridico: (lex.data ?? []).length > lexPage * PAGE_SIZE,
     inspect: !!(inspect.data?.hasMore.tasks || inspect.data?.hasMore.nonconformities),
+    perito: (perito.data ?? []).length > peritoPage * PAGE_SIZE,
+    canil: (vet.data ?? []).length > vetPage * PAGE_SIZE,
   };
   const modules = [
     { slug: 'obras', title: 'Works', query: works, items: worksItems, partialError: false },
     { slug: 'juridico', title: 'Lex', query: lex, items: lexItems, partialError: false },
     { slug: 'inspect', title: 'Inspect', query: inspect, items: inspectItems, partialError: inspectSourcesFailed },
+    { slug: 'perito', title: 'Perito', query: perito, items: peritoItems, partialError: false },
+    { slug: 'canil', title: 'Vet', query: vet, items: vetItems, partialError: false },
   ].filter((entry) => activeModules.includes(entry.slug as 'obras' | 'juridico' | 'inspect'));
 
   const loading = workspaceLoading || modules.some((entry) => entry.query.isLoading);
@@ -245,6 +296,8 @@ export function CoreAttentionBoard() {
                 if (entry.slug === 'obras') setWorksPage((page) => page + 1);
                 if (entry.slug === 'juridico') setLexPage((page) => page + 1);
                 if (entry.slug === 'inspect') setInspectPage((page) => page + 1);
+                if (entry.slug === 'perito') setPeritoPage((page) => page + 1);
+                if (entry.slug === 'canil') setVetPage((page) => page + 1);
               }} disabled={entry.query.isFetching}>
                 {entry.query.isFetching ? 'A carregar…' : `Carregar mais · ${entry.title}`}
               </Button>
