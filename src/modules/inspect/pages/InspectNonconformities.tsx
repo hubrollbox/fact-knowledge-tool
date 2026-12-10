@@ -127,6 +127,15 @@ function NonconformityWorkspace() {
     enabled: !!org && !!establishmentId && sourceKind==='lot_event',
     queryFn: async () => { const {data,error}=await db.from('inspect_lot_events').select('id,event_at,event_type,payload').eq('inspect_organisation_id',org!.id).eq('establishment_id',establishmentId).order('event_at',{ascending:false}).limit(100); if(error) throw error; return data as Row[]; },
   });
+  const activeSourceQuery = sourceKind === 'audit_result' ? auditResultsQuery
+    : sourceKind === 'monitoring_record' ? monitoringQuery
+    : sourceKind === 'cleaning_record' ? cleaningQuery
+    : sourceKind === 'receipt_item' ? receiptQuery
+    : lotEventQuery;
+  const sourceOptionsLoading = activeSourceQuery.isLoading || activeSourceQuery.isFetching;
+  const sourceOptionsError = activeSourceQuery.isError;
+  const retrySourceOptions = () => void activeSourceQuery.refetch();
+
   const selected = (ncQuery.data ?? []).find((item:Row) => item.id === selectedId) ?? null;
   const selectedEstablishment = selected?.establishment_id;
   const sourcesQuery = useQuery({
@@ -193,6 +202,11 @@ function NonconformityWorkspace() {
       return data as Row[];
     },
   });
+  const evidenceOptionsQueries = [evidenceQuery, recordEvidenceQuery];
+  const evidenceOptionsLoading = evidenceOptionsQueries.some((query) => query.isLoading || query.isFetching);
+  const evidenceOptionsError = evidenceOptionsQueries.some((query) => query.isError);
+  const retryEvidenceOptions = () => void Promise.all(evidenceOptionsQueries.map((query) => query.refetch()));
+
   const linkedEvidenceQuery = useQuery({
     queryKey: ['inspect-nc-linked-evidence',selectedId],
     enabled: !!selected,
@@ -394,12 +408,14 @@ function NonconformityWorkspace() {
               <form onSubmit={createNc} className="space-y-3">
                 <div className="space-y-1"><Label>Estabelecimento</Label><Select value={establishmentId} onValueChange={v=>{setEstablishmentId(v);setSourceRecordId('');}}><SelectTrigger><SelectValue placeholder="Seleccionar estabelecimento" /></SelectTrigger><SelectContent>{(establishmentsQuery.data??[]).map((e:Row)=><SelectItem key={e.id} value={e.id}>{e.display_name}</SelectItem>)}</SelectContent></Select></div>
                 <div className="space-y-1"><Label>Tipo de origem</Label><Select value={sourceKind} onValueChange={v=>{setSourceKind(v);setSourceRecordId('');}}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="audit_result">Resultado de auditoria</SelectItem><SelectItem value="monitoring_record">Monitorização</SelectItem><SelectItem value="cleaning_record">Higienização</SelectItem><SelectItem value="receipt_item">Recepção alimentar</SelectItem><SelectItem value="lot_event">Evento de lote</SelectItem></SelectContent></Select></div>
-                <div className="space-y-1"><Label>Registo de origem</Label><Select value={sourceRecordId} onValueChange={setSourceRecordId}><SelectTrigger><SelectValue placeholder="Seleccionar registo que documenta o desvio" /></SelectTrigger><SelectContent>{sourceOptions.map((r:{id:string;label:string})=><SelectItem key={r.id} value={r.id}>{r.label}</SelectItem>)}</SelectContent></Select></div>
+                {sourceOptionsError && <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-destructive p-3 text-sm text-destructive"><span>Não foi possível carregar os registos de origem. A lista não pode ser considerada vazia.</span><Button type="button" size="sm" variant="outline" onClick={retrySourceOptions} disabled={sourceOptionsLoading}><RefreshCw className="mr-2 h-4 w-4" />Tentar novamente</Button></div>}
+                {sourceOptionsLoading && <p className="text-sm text-muted-foreground">A carregar registos de origem…</p>}
+                <div className="space-y-1"><Label>Registo de origem</Label><Select value={sourceRecordId} onValueChange={setSourceRecordId} disabled={sourceOptionsLoading || sourceOptionsError || !establishmentId}><SelectTrigger><SelectValue placeholder="Seleccionar registo que documenta o desvio" /></SelectTrigger><SelectContent>{sourceOptions.map((r:{id:string;label:string})=><SelectItem key={r.id} value={r.id}>{r.label}</SelectItem>)}</SelectContent></Select>{!sourceOptionsLoading && !sourceOptionsError && establishmentId && sourceOptions.length===0 && <p className="text-xs text-muted-foreground">Não existem registos elegíveis deste tipo para o estabelecimento.</p>}</div>
                 <div className="grid gap-2 sm:grid-cols-2"><div className="space-y-1"><Label>Referência</Label><Input value={referenceCode} onChange={e=>setReferenceCode(e.target.value)} maxLength={80} required /></div><div className="space-y-1"><Label>Classificação interna</Label><Input value={severity} onChange={e=>setSeverity(e.target.value)} maxLength={50} placeholder="Opcional" /></div></div>
                 <div className="space-y-1"><Label>Título</Label><Input value={title} onChange={e=>setTitle(e.target.value)} minLength={3} maxLength={240} required /></div>
                 <div className="space-y-1"><Label>Descrição factual</Label><Textarea value={description} onChange={e=>setDescription(e.target.value)} minLength={3} maxLength={10000} required /></div>
                 <div className="space-y-1"><Label>Prazo (opcional)</Label><Input type="date" value={dueAt} onChange={e=>setDueAt(e.target.value)} /></div>
-                <Button type="submit" disabled={busy || !establishmentId || !sourceRecordId || referenceCode.trim().length<1 || title.trim().length<3 || description.trim().length<3}><Plus className="mr-2 h-4 w-4" />Criar não conformidade</Button>
+                <Button type="submit" disabled={busy || sourceOptionsLoading || sourceOptionsError || !establishmentId || !sourceRecordId || referenceCode.trim().length<1 || title.trim().length<3 || description.trim().length<3}><Plus className="mr-2 h-4 w-4" />Criar não conformidade</Button>
               </form>
             </div>
           </CardContent>
@@ -419,7 +435,13 @@ function NonconformityWorkspace() {
               <CardContent className="space-y-3">
                 <p className="whitespace-pre-wrap text-sm">{selected.description}</p>
                 <div className="space-y-2"><h3 className="font-semibold">Origem tipada</h3>{selectedSources.map((source:Row)=><div key={source.id} className="rounded-md border p-3 text-sm">{kindLabels[source.source_kind]??source.source_kind} · {source.source_audit_result_id??source.source_monitoring_record_id??source.source_cleaning_record_id??source.source_receipt_item_id??source.source_lot_event_id}</div>)}{selectedSources.length===0&&<p className="text-sm text-muted-foreground">Sem origem ligada.</p>}</div>
-                <div className="space-y-2"><h3 className="font-semibold">Evidência privada</h3>{(linkedEvidenceQuery.data??[]).map((e:Row)=><div key={e.id} className="rounded-md border p-2 text-sm">{e.source_kind==='audit_evidence'?'Evidência de auditoria':'Evidência operacional'} · {e.audit_evidence_id??e.record_evidence_id}</div>)}<div className="flex flex-wrap gap-2"><Select value={evidenceId} onValueChange={setEvidenceId}><SelectTrigger className="min-w-[220px] flex-1"><SelectValue placeholder="Seleccionar evidência privada" /></SelectTrigger><SelectContent>{matchingAuditEvidence.map((e:Row)=><SelectItem key={'audit:'+e.id} value={'audit:'+e.id}>Auditoria · {new Date(e.uploaded_at).toLocaleString('pt-PT')}</SelectItem>)}{matchingOperationalEvidence.map((e:Row)=><SelectItem key={'operational:'+e.id} value={'operational:'+e.id}>Operacional · {new Date(e.uploaded_at).toLocaleString('pt-PT')}</SelectItem>)}</SelectContent></Select><Button type="button" variant="outline" onClick={linkEvidence} disabled={busy||!evidenceId}>Ligar evidência</Button></div></div>
+                <div className="space-y-2"><h3 className="font-semibold">Evidência privada</h3>
+                  {evidenceOptionsError && <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-destructive p-3 text-sm text-destructive"><span>Não foi possível carregar as evidências disponíveis.</span><Button type="button" size="sm" variant="outline" onClick={retryEvidenceOptions} disabled={evidenceOptionsLoading}><RefreshCw className="mr-2 h-4 w-4" />Tentar novamente</Button></div>}
+                  {evidenceOptionsLoading && <p className="text-sm text-muted-foreground">A carregar evidências…</p>}
+                  {(linkedEvidenceQuery.data??[]).map((e:Row)=><div key={e.id} className="rounded-md border p-2 text-sm">{e.source_kind==='audit_evidence'?'Evidência de auditoria':'Evidência operacional'} · {e.audit_evidence_id??e.record_evidence_id}</div>)}
+                  <div className="flex flex-wrap gap-2"><Select value={evidenceId} onValueChange={setEvidenceId} disabled={evidenceOptionsLoading || evidenceOptionsError}><SelectTrigger className="min-w-[220px] flex-1"><SelectValue placeholder="Seleccionar evidência privada" /></SelectTrigger><SelectContent>{matchingAuditEvidence.map((e:Row)=><SelectItem key={'audit:'+e.id} value={'audit:'+e.id}>Auditoria · {new Date(e.uploaded_at).toLocaleString('pt-PT')}</SelectItem>)}{matchingOperationalEvidence.map((e:Row)=><SelectItem key={'operational:'+e.id} value={'operational:'+e.id}>Operacional · {new Date(e.uploaded_at).toLocaleString('pt-PT')}</SelectItem>)}</SelectContent></Select><Button type="button" variant="outline" onClick={linkEvidence} disabled={busy||evidenceOptionsLoading||evidenceOptionsError||!evidenceId}>Ligar evidência</Button></div>
+                  {!evidenceOptionsLoading && !evidenceOptionsError && matchingAuditEvidence.length===0 && matchingOperationalEvidence.length===0 && <p className="text-xs text-muted-foreground">Não existem evidências elegíveis para a origem seleccionada.</p>}
+                </div>
               </CardContent>
             </Card>
             <Card>
@@ -434,11 +456,13 @@ function NonconformityWorkspace() {
                 </div>)}
                 <form onSubmit={createAction} className="space-y-2 border-t pt-4">
                   <h3 className="font-semibold">Atribuir acção</h3>
-                  <div className="grid gap-2 sm:grid-cols-2"><Select value={actionType} onValueChange={setActionType}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="containment">Contenção</SelectItem><SelectItem value="cause_analysis">Análise de causa</SelectItem><SelectItem value="corrective">Correctiva</SelectItem><SelectItem value="preventive">Preventiva</SelectItem></SelectContent></Select><Select value={responsibleId} onValueChange={setResponsibleId}><SelectTrigger><SelectValue placeholder="Responsável" /></SelectTrigger><SelectContent>{(membershipsQuery.data??[]).map((m:Row)=><SelectItem key={m.user_id} value={m.user_id}>{m.role} · {m.user_id.slice(0,8)}</SelectItem>)}</SelectContent></Select></div>
+                  {membershipsQuery.isError && <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-destructive p-3 text-sm text-destructive"><span>Não foi possível carregar os responsáveis autorizados.</span><Button type="button" size="sm" variant="outline" onClick={() => void membershipsQuery.refetch()} disabled={membershipsQuery.isFetching}><RefreshCw className="mr-2 h-4 w-4" />Tentar novamente</Button></div>}
+                  {membershipsQuery.isLoading && <p className="text-sm text-muted-foreground">A carregar responsáveis…</p>}
+                  <div className="grid gap-2 sm:grid-cols-2"><Select value={actionType} onValueChange={setActionType}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="containment">Contenção</SelectItem><SelectItem value="cause_analysis">Análise de causa</SelectItem><SelectItem value="corrective">Correctiva</SelectItem><SelectItem value="preventive">Preventiva</SelectItem></SelectContent></Select><Select value={responsibleId} onValueChange={setResponsibleId} disabled={membershipsQuery.isLoading || membershipsQuery.isError}><SelectTrigger><SelectValue placeholder="Responsável" /></SelectTrigger><SelectContent>{(membershipsQuery.data??[]).map((m:Row)=><SelectItem key={m.user_id} value={m.user_id}>{m.role} · {m.user_id.slice(0,8)}</SelectItem>)}</SelectContent></Select></div>
                   <Input value={actionTitle} onChange={e=>setActionTitle(e.target.value)} placeholder="Título da acção" minLength={3} maxLength={240} required />
                   <Textarea value={actionDescription} onChange={e=>setActionDescription(e.target.value)} placeholder="Descrição da acção" minLength={3} maxLength={5000} required />
                   <Input type="date" value={actionDueAt} onChange={e=>setActionDueAt(e.target.value)} />
-                  <Button type="submit" disabled={busy||!responsibleId||actionTitle.trim().length<3||actionDescription.trim().length<3}>Atribuir acção</Button>
+                  <Button type="submit" disabled={busy||membershipsQuery.isLoading||membershipsQuery.isError||!responsibleId||actionTitle.trim().length<3||actionDescription.trim().length<3}>Atribuir acção</Button>
                 </form>
               </CardContent>
             </Card>
