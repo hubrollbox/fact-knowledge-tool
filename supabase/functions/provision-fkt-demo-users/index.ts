@@ -54,7 +54,7 @@ Deno.serve(async (req: Request) => {
   let adminClient: SupabaseClient | null = null;
   const createdAccountEmails: string[] = [];
   let provisioningCompleted = false;
-  const credentials: Array<{ id: string; email: string; role: string; password: string | null; passwordStatus: "created" | "initialized" }> = [];
+  const credentials: Array<{ id: string; email: string; role: string; password: string | null; passwordStatus: "created" | "initialized" | "reset" }> = [];
   const requestOrigin = req.headers.get("Origin") ?? "";
   if (!ALLOWED_ORIGINS.has(requestOrigin)) return json({ error: "Origem não autorizada." }, 403, "https://fact-knowledge-tool.lovable.app");
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: {
@@ -71,8 +71,9 @@ Deno.serve(async (req: Request) => {
       action?: string;
       credentials?: Array<{ email: string; role: string; password: string }>;
     } | null;
-    if (requestBody?.action !== "prepare") {
-      return json({ error: "É necessária a acção explícita 'prepare'." }, 400, requestOrigin);
+    const requestedAction = requestBody?.action;
+    if (requestedAction !== "prepare" && requestedAction !== "reset_credentials") {
+      return json({ error: "É necessária uma acção explícita de preparação ou reposição de credenciais." }, 400, requestOrigin);
     }
     const submittedCredentials = requestBody.credentials;
     if (!Array.isArray(submittedCredentials) || submittedCredentials.length !== ACCOUNTS.length) {
@@ -119,6 +120,54 @@ Deno.serve(async (req: Request) => {
         return json({ error: `A conta ${account.email} já existe e não está marcada como demo. Não foi alterada.` }, 409, requestOrigin);
       }
       if (existing) existingByEmail.set(account.email, existing);
+    }
+
+    if (requestedAction === "reset_credentials") {
+      const existingAccounts = ACCOUNTS.map((account) => ({ account, existing: existingByEmail.get(account.email) }));
+      if (existingAccounts.some(({ existing }) => !existing)) {
+        return json({ error: "As três contas Demo têm de existir antes de repor as credenciais. Nenhuma palavra-passe foi alterada." }, 409, requestOrigin);
+      }
+      for (const { account, existing } of existingAccounts) {
+        if (existing!.app_metadata?.fkt_demo_role !== account.role) {
+          return json({ error: `A conta ${account.email} não tem o papel Demo esperado. Nenhuma palavra-passe foi alterada.` }, 409, requestOrigin);
+        }
+      }
+      const ownerAccount = existingAccounts.find(({ account }) => account.role === "owner")!.existing!;
+      const workspaceId = ownerAccount.app_metadata?.fkt_demo_workspace_id;
+      if (typeof workspaceId !== "string" || !workspaceId || existingAccounts.some(({ existing }) => existing!.app_metadata?.fkt_demo_workspace_id !== workspaceId)) {
+        return json({ error: "As contas Demo não partilham o mesmo workspace reservado. Nenhuma palavra-passe foi alterada." }, 409, requestOrigin);
+      }
+      const { data: workspace, error: workspaceError } = await admin.from("workspaces")
+        .select("id,user_id,name").eq("id", workspaceId).eq("user_id", ownerAccount.id).eq("name", WORKSPACE_NAME).maybeSingle();
+      if (workspaceError) throw workspaceError;
+      if (!workspace) return json({ error: "O workspace reservado não corresponde à conta Owner. Nenhuma palavra-passe foi alterada." }, 409, requestOrigin);
+      auditWorkspaceId = workspaceId;
+      for (const { account, existing } of existingAccounts) {
+        const password = submittedByEmail.get(account.email)!.password;
+        const { error: passwordError } = await admin.auth.admin.updateUserById(existing!.id, { password });
+        if (passwordError) throw new Error(`Não foi possível repor a palavra-passe de ${account.email}: ${passwordError.message}`);
+        credentials.push({ id: existing!.id, email: account.email, role: account.role, password, passwordStatus: "reset" });
+      }
+      provisioningCompleted = true;
+      const { error: auditError } = await admin.from("fkt_demo_provision_audit").insert({
+        actor_user_id: actorUserId,
+        action: "reset_credentials",
+        status: "succeeded",
+        target_emails: ACCOUNTS.map((account) => account.email),
+        created_accounts: [],
+        workspace_id: workspaceId,
+      });
+      if (auditError) throw new Error(`As palavras-passe foram repostas, mas a auditoria falhou: ${auditError.message}`);
+      return json({
+        workspace: { id: workspaceId, name: WORKSPACE_NAME, module: PRIMARY_MODULE },
+        modules: DEMO_MODULES,
+        credentials: credentials.map(({ email, role, password, passwordStatus }) => ({
+          email, role,
+          displayRole: role === "owner" ? "Owner" : role === "editor" ? "Editor Core · Gestor Inspect" : "Viewer",
+          password, passwordStatus,
+        })),
+        warning: "As três palavras-passe foram substituídas. Guarde as novas credenciais; são apresentadas uma única vez e não são enviadas por email.",
+      }, 200, requestOrigin);
     }
 
     for (const account of ACCOUNTS) {
@@ -255,7 +304,7 @@ Deno.serve(async (req: Request) => {
 
     const { error: auditError } = await admin.from("fkt_demo_provision_audit").insert({
       actor_user_id: actorUserId,
-      action: "prepare",
+      action: requestedAction,
       status: "succeeded",
       target_emails: ACCOUNTS.map((account) => account.email),
       workspace_id: workspaceId,
@@ -295,7 +344,7 @@ Deno.serve(async (req: Request) => {
     if (actorUserId && adminClient) {
       const { error: auditError } = await adminClient.from("fkt_demo_provision_audit").insert({
         actor_user_id: actorUserId,
-        action: "prepare",
+        action: requestedAction,
         status: "failed",
         target_emails: ACCOUNTS.map((account) => account.email),
         workspace_id: auditWorkspaceId,
