@@ -401,7 +401,7 @@ Deno.serve(async (req: Request) => {
       reused,
     });
   } catch (error) {
-    console.error("inspect_audit_report_generation_failed");
+    console.error("generate-inspect-audit-report failed", error);
     return response({ error: "Não foi possível gerar ou abrir o relatório." }, 500);
   }
 });
