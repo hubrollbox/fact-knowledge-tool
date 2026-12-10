@@ -23,7 +23,7 @@ export function ObrasDashboard() {
       </div>
 
       <section aria-label="Indicadores Works" className="grid gap-3 sm:grid-cols-2">
-        <DashboardMetricCard title="Obras" value={obras?.length ?? 0} description="Obras no workspace" icon={<Building2 className="h-5 w-5" />} loading={isLoading} />
+        <DashboardMetricCard title="Obras" value={isError ? "—" : (obras?.length ?? 0)} description={isError ? "Não foi possível carregar" : "Obras no workspace"} icon={<Building2 className="h-5 w-5" />} loading={isLoading} />
         <DashboardMetricCard title="Ocorrências por resolver" value={ocorrenciasError ? "—" : (abertas?.length ?? 0)} description={ocorrenciasError ? "Não foi possível carregar" : "Até 20 registos mais recentes"} icon={<AlertCircle className="h-5 w-5" />} loading={ocorrenciasLoading} />
       </section>
 
