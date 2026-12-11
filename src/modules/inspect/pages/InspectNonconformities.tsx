@@ -39,7 +39,7 @@ const outcomeLabels: Record<string,string> = {
 
 function NonconformityWorkspace() {
   const [searchParams] = useSearchParams();
-  const { workspace, moduloSlug, activeModules, isLoading: workspaceLoading } = useModuloActivo();
+  const { workspace, activeModules, isLoading: workspaceLoading } = useModuloActivo();
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState('');
   const [busy, setBusy] = useState(false);
