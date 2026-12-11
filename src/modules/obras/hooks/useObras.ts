@@ -4,6 +4,7 @@ import { toast } from '@/hooks/use-toast';
 import { useObrasWorkspace } from './useObrasWorkspace';
 import type { ObraInsert, VisitaInsert, OcorrenciaInsert, AcaoInsert } from '../types/obras';
 import { useAuth } from '@/contexts/AuthContext';
+import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { criarOperacaoOffline, guardarOperacaoOffline, actualizarRegistoPendenteOffline, isFalhaDeLigacao, listarOperacoesOffline, guardarSnapshotOffline, obterSnapshotOffline, listarSnapshotsOffline, compararCamposOffline } from '../offline/offlineStore';
 
 const onErr = (e: Error) => toast({ title: 'Não foi guardado', description: e.message, variant: 'destructive' });
