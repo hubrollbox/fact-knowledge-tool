@@ -80,7 +80,7 @@ export default function AjudaSuporte() {
   const [searchParams] = useSearchParams();
   const [isGlobalAdmin, setIsGlobalAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<'help' | 'tickets' | 'manage'>(() => user && searchParams.get('tab') === 'tickets' ? 'tickets' : 'help');
+  const [tab, setTab] = useState<'help' | 'tickets' | 'manage'>(() => user && searchParams.get('tab') === 'manage' ? 'manage' : user && searchParams.get('tab') === 'tickets' ? 'tickets' : 'help');
   const [knowledgeQuery, setKnowledgeQuery] = useState('');
   const [knowledgeModule, setKnowledgeModule] = useState<'all' | ModuleKey>('all');
   const [faqs, setFaqs] = useState<FAQ[]>([]);
@@ -136,7 +136,10 @@ export default function AjudaSuporte() {
         if (user) {
           const { data, error } = await db.rpc('is_fkt_global_admin');
           if (error) throw error;
-          if (active) setIsGlobalAdmin(data === true);
+          if (active) {
+            setIsGlobalAdmin(data === true);
+            if (data !== true && searchParams.get('tab') === 'manage') setTab('help');
+          }
           await loadTickets();
         } else {
           setIsGlobalAdmin(false);
