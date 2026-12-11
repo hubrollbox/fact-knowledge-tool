@@ -23,10 +23,10 @@ type Task = {
 
 export default function InspectCampo() {
   const { user } = useAuth();
-  const { moduloSlug } = useModuloActivo();
+  const { moduloSlug, activeModules } = useModuloActivo();
   const tasksQuery = useQuery({
     queryKey: ['inspect-campo-monitoring-tasks', user?.id],
-    enabled: !!user?.id && moduloSlug === 'inspect',
+    enabled: !!user?.id && activeModules.includes('inspect'),
     queryFn: async () => {
       // RLS on inspect_monitoring_tasks limits this result to tasks the
       // authenticated user is authorised to read (including active assignment).
@@ -44,7 +44,7 @@ export default function InspectCampo() {
   const tasks = tasksQuery.data ?? [];
   const cleaningQuery = useQuery({
     queryKey: ['inspect-campo-cleaning-tasks', user?.id],
-    enabled: !!user?.id && moduloSlug === 'inspect',
+    enabled: !!user?.id && activeModules.includes('inspect'),
     queryFn: async () => {
       // RLS restricts cleaning tasks to active managers/responsibles or users
       // with an active assignment to the corresponding cleaning plan.
@@ -80,7 +80,7 @@ export default function InspectCampo() {
   if (tasksQuery.isLoading || cleaningQuery.isLoading || establishmentsQuery.isLoading) {
     return <main className="flex min-h-screen items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></main>;
   }
-  if (moduloSlug !== 'inspect') {
+  if (!activeModules.includes('inspect')) {
     return <main className="mx-auto max-w-xl p-6"><Card><CardHeader><CardTitle>Inspect Campo indisponível</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">O módulo Inspect não está activo nesta sessão.</p></CardContent></Card></main>;
   }
   if (tasksQuery.isError || cleaningQuery.isError || establishmentsQuery.isError) {
