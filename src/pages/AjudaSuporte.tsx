@@ -5,7 +5,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { QueryState } from '@/components/common/QueryState';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { LifeBuoy, MessageSquare, Plus, Send, ShieldCheck, Ticket, ChevronLeft, RefreshCw, Search, BookOpen } from 'lucide-react';
+import { MessageSquare, Plus, Send, ShieldCheck, Ticket, ChevronLeft, RefreshCw, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import type { SupabaseClient } from '@supabase/supabase-js';
