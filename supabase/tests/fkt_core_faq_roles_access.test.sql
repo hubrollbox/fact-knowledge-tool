@@ -34,7 +34,7 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'core'
       AND question = 'Porque não consigo activar outro módulo?'
-      AND answer ILIKE '%não é feita directamente pelos membros do workspace%'
+      AND answer ILIKE '%não é necessário desactivar um módulo%'
       AND answer ILIKE '%autorização do Administrador Global%'
       AND answer ILIKE '%Ajuda e Suporte%'
   ),
