@@ -36,7 +36,7 @@ function AuditWorkspace() {
   const { auditId } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { workspace, moduloSlug, isLoading: workspaceLoading } = useModuloActivo();
+  const { workspace, moduloSlug, activeModules, isLoading: workspaceLoading } = useModuloActivo();
   const { role, isLoading: roleLoading } = useWorkspaceRole();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -71,7 +71,7 @@ function AuditWorkspace() {
 
   const orgQuery = useQuery({
     queryKey: ['inspect-audit-org-context', workspace?.id],
-    enabled: !!workspace && moduloSlug === 'inspect',
+    enabled: !!workspace && activeModules.includes('inspect'),
     queryFn: async () => {
       const { data: org, error } = await db.from('inspect_organisations')
         .select('*').eq('workspace_id', workspace!.id).maybeSingle();
@@ -421,7 +421,7 @@ function AuditWorkspace() {
   },'Nota interna registada');};
 
   if(workspaceLoading || roleLoading || orgQuery.isLoading || !orgQuery.isFetched) return <div className="flex min-h-[40vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin"/></div>;
-  if(moduloSlug !== 'inspect') return <div className="p-8 text-destructive">O workspace activo não tem o módulo Inspect seleccionado.</div>;
+  if(!activeModules.includes('inspect')) return <div className="p-8 text-destructive">O workspace activo não tem o módulo Inspect seleccionado.</div>;
   if(orgQuery.isError || !org) return <div className="p-8 text-destructive">Não foi possível carregar a organização Inspect. Confirma a activação do módulo e as permissões.</div>;
 
   if(!auditId) {
