@@ -63,7 +63,7 @@ export default function Licenca() {
           <h2 className="text-lg font-semibold">9. Lei aplicável e contacto</h2>
           <p>A presente licença rege-se pela lei portuguesa, sem prejuízo das normas imperativas aplicáveis.</p>
           <p>Para questões relacionadas com esta licença, pode ser utilizado o seguinte contacto:</p>
-          <p><strong>Obtainssuccess, Lda.</strong><br />NIF: 515811165<br />Rua Brito Capelo, Edifício Diplomata, n.º 663<br />4450-075 Matosinhos, Portugal<br />Email: <a href="mailto:brunomiguelpinto@icloud.com">brunomiguelpinto@icloud.com</a></p>
+          <p><strong>Obtainssuccess, Lda.</strong><br />NIF: 515811165<br />Rua Brito Capelo, Edifício Diplomata, n.º 663<br />4450-075 Matosinhos, Portugal<br />Email: <a href="mailto:brandadministration@gmail.com">brandadministration@gmail.com</a></p>
         </div>
       </main>
       <Footer />
