@@ -12,7 +12,7 @@ describe('FKT public user manual', () => {
 
     fireEvent.click(worksChapter);
     expect(screen.getByRole('article')).toBeInTheDocument();
-    expect(screen.getByText(/2\\.1 Abrir uma obra/)).toBeInTheDocument();
+    expect(screen.getByText(/2[.]1 Abrir uma obra/)).toBeInTheDocument();
   });
 
   it('searches inside chapter content, not only chapter titles', () => {
