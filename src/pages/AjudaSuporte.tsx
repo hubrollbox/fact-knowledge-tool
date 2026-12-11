@@ -295,6 +295,11 @@ export default function AjudaSuporte() {
       <PageHeader title="Ajuda e Suporte" description="Pesquise no manual e nas respostas frequentes. Para questões que exijam intervenção da equipa, abra um pedido de suporte."
         actions={user ? (tab === 'help' ? <Button onClick={() => setTab('tickets')}><Ticket className="h-4 w-4" />Pedidos de suporte</Button> : <Button onClick={() => { setNewTicketOpen(true); setTab('tickets'); }}><Plus className="h-4 w-4" />Novo pedido</Button>) : <Button asChild><Link to="/login">Entrar para pedir suporte</Link></Button>}
       />
+      {user && <nav className="flex flex-wrap gap-2 border-b border-border pb-3">
+        {user && <Button type="button" variant={tab === 'help' ? 'default' : 'outline'} onClick={() => setTab('help')}><Search className="h-4 w-4" /> Ajuda e manual</Button>}
+        {user && <Button type="button" variant={tab === 'tickets' ? 'default' : 'outline'} onClick={() => setTab('tickets')}><Ticket className="h-4 w-4" /> Os meus pedidos</Button>}
+        {isGlobalAdmin && <Button type="button" variant={tab === 'manage' ? 'default' : 'outline'} onClick={() => { setTab('manage'); setSelectedTicket(null); }}><ShieldCheck className="h-4 w-4" /> Administração</Button>}
+      </nav>}
       {tab === 'help' && <section aria-label="Pesquisa de ajuda" className="space-y-4">
         <div className="rounded-lg border border-border bg-card p-4 sm:p-5">
           <label htmlFor="knowledge-search" className="mb-2 block text-sm font-medium">Pesquisar no manual e nas respostas</label>
@@ -320,12 +325,7 @@ export default function AjudaSuporte() {
         <UserManual query={knowledgeQuery} />
       </section>}
       <QueryState loading={loading} skeletonRows={3}>
-      <nav className="flex flex-wrap gap-2 border-b border-border pb-3">
-        {user && <Button type="button" variant={tab === 'help' ? 'default' : 'outline'} onClick={() => setTab('help')}><Search className="h-4 w-4" /> Ajuda e manual</Button>}
-        {user && <Button type="button" variant={tab === 'tickets' ? 'default' : 'outline'} onClick={() => setTab('tickets')}><Ticket className="h-4 w-4" /> Os meus pedidos</Button>}
-        {isGlobalAdmin && <Button type="button" variant={tab === 'manage' ? 'default' : 'outline'} onClick={() => { setTab('manage'); setSelectedTicket(null); }}><ShieldCheck className="h-4 w-4" /> Administração</Button>}
-      </nav>
-
+      
       {tab === 'tickets' && user && (
         <section className="space-y-4">
           {!user && <div className="rounded-lg border border-border bg-card p-5"><h2 className="font-semibold">Precisa de ajuda da equipa FKT?</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Entre na sua conta para criar pedidos de suporte e acompanhar as respostas. Para consultar instruções e respostas sobre o produto, consulte o manual e as respostas publicadas acima.</p><Button asChild className="mt-4"><Link to="/login">Entrar na conta</Link></Button></div>}
