@@ -28,7 +28,7 @@ type Row = Record<string, any>;
 
 function HACCPPlanEditor() {
   const { establishmentId = '' } = useParams();
-  const { moduloSlug, activeModules } = useModuloActivo();
+  const { activeModules } = useModuloActivo();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
