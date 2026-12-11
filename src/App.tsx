@@ -164,7 +164,7 @@ const App = () => (
             <Route path="/inspect" element={<ProtectedRoute module="inspect"><InspectDashboard /></ProtectedRoute>} />
             <Route path="/inspect/campo" element={<ProtectedRoute module="inspect"><CampoAppLayout moduleName="FKT Inspect"><InspectCampo /></CampoAppLayout></ProtectedRoute>} />
             <Route path="/inspect/auditorias" element={<ProtectedRoute module="inspect"><InspectAudits /></ProtectedRoute>} />
-            <Route path="/inspect/nao-conformidades" element={<ProtectedRoute module="inspect"><AppLayout><InspectNonconformities /></AppLayout></ProtectedRoute>} />
+            <Route path="/inspect/nao-conformidades" element={<ProtectedRoute module="inspect"><InspectNonconformities /></ProtectedRoute>} />
             <Route path="/inspect/auditorias/:auditId" element={<ProtectedRoute module="inspect"><InspectAudits /></ProtectedRoute>} />
             <Route path="/inspect/rastreabilidade" element={<ProtectedRoute module="inspect"><InspectTraceability /></ProtectedRoute>} />
             <Route path="/inspect/recepcao" element={<ProtectedRoute module="inspect"><InspectReceiving /></ProtectedRoute>} />
