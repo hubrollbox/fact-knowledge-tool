@@ -1,16 +1,4 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
 User-agent: *
 Allow: /
 
-Sitemap: https://fact-knowledge-tool.lovable.app/sitemap.xml
+Sitemap: https://fkt-fact-knowledge-tool-rollbox.vercel.app/sitemap.xml
