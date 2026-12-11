@@ -13,6 +13,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { openPrivateStorageFile } from '@/lib/openPrivateStorageFile';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
+import { AdminShell } from '@/components/admin/AdminShell';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
 import { UserManual } from '@/components/support/UserManual';
@@ -76,7 +77,7 @@ function formatDate(value: string) {
 }
 
 export default function AjudaSuporte() {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const [searchParams] = useSearchParams();
   const [isGlobalAdmin, setIsGlobalAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -406,6 +407,20 @@ export default function AjudaSuporte() {
       </QueryState>
     </div>
   );
+
+  const adminSupportMode = Boolean(user && searchParams.get('tab') === 'manage');
+
+  if (adminSupportMode && loading && !isGlobalAdmin) {
+    return <main className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">A carregar a gestão de suporte…</main>;
+  }
+
+  if (adminSupportMode && isGlobalAdmin && tab === 'manage') {
+    return (
+      <AdminShell onSignOut={async () => { await signOut(); }}>
+        <div id="support" className="scroll-mt-24">{page}</div>
+      </AdminShell>
+    );
+  }
 
   return user ? <AppLayout>{page}</AppLayout> : (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
