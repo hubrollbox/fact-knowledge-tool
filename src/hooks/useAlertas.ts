@@ -9,14 +9,14 @@ export type AlertaModulo = 'juridico' | 'canil' | 'dev' | 'obras' | 'inspect';
 type AlertaModuloActivo = Exclude<AlertaModulo, 'dev'>;
 
 export function useAlertas() {
-  const { workspace, moduloSlug } = useModuloActivo();
+  const { workspace, moduloSlug, activeModules } = useModuloActivo();
   const workspaceId = workspace?.id ?? null;
   const { user } = useAuth();
   const query = useQuery({
     queryKey: ['alertas', workspaceId, moduloSlug],
     queryFn: async () => {
       if (!workspaceId || !user?.id) return [] as Alerta[];
-      if (moduloSlug === 'inspect') {
+      if (activeModules.includes('inspect')) {
         const { error: syncError } = await supabase.rpc('sincronizar_alertas_inspect');
         if (syncError) throw syncError;
       }
