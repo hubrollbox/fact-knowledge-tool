@@ -13,7 +13,7 @@ type DemoCredential = { email: string; role: string; displayRole: string; passwo
 type ProvisionResult = { status?: "succeeded" | "partial_failure" | "completed_audit_failed"; message?: string; workspace: { id: string; name: string; module: string } | null; credentials: DemoCredential[]; warning: string };
 type SeedResult = { module: string; phase: number; counts: Record<string, { total: number; added: number; already_present: number }>; idempotent: boolean; note?: string; audit?: string; omitted?: string[] };
 
-export default function DemoUsers({ embedded = false }: { embedded?: boolean } = {}) {
+export default function DemoUsers() {
   const [result, setResult] = useState<ProvisionResult | null>(null);
   const [pendingCredentials, setPendingCredentials] = useState<DemoCredential[] | null>(null);
   const [pendingAction, setPendingAction] = useState<"prepare" | "reset_credentials">("prepare");
@@ -178,17 +178,18 @@ export default function DemoUsers({ embedded = false }: { embedded?: boolean } =
     }
   };
 
-  if (adminLoading) return embedded ? <div className="p-6 text-sm text-muted-foreground">A verificar permissões…</div> : <AppLayout><div className="p-6 text-sm text-muted-foreground">A verificar permissões…</div></AppLayout>;
+  if (adminLoading) return <AppLayout><div className="p-6 text-sm text-muted-foreground">A verificar permissões…</div></AppLayout>;
   if (adminError || !isGlobalAdmin) return <Navigate to="/" replace />;
 
-  const content = (
+  return (
+    <AppLayout>
       <div className="space-y-6 max-w-3xl">
-        {!embedded && <PageHeader
+        <PageHeader
           title="Utilizadores de demonstração"
           description="Provisionamento controlado de contas de teste para validar os papéis e permissões do FKT."
           breadcrumbs={[{ label: "Administração Global", href: "/admin" }, { label: "Utilizadores demo" }]}
           backTo="/admin"
-        />}
+        />
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><ShieldCheck className="h-5 w-5" /> Ambiente isolado</CardTitle>
@@ -328,6 +329,6 @@ export default function DemoUsers({ embedded = false }: { embedded?: boolean } =
           </Card>
         )}
       </div>
-    );
-    return embedded ? content : <AppLayout>{content}</AppLayout>;
+    </AppLayout>
+  );
 }

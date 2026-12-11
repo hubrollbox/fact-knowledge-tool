@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
-import { AdminShell, type AdminArea } from '@/components/admin/AdminShell';
+import { AdminShell } from '@/components/admin/AdminShell';
 import { GlobalAdminOverview } from '@/components/admin/GlobalAdminOverview';
 import { GlobalAdminDirectory } from '@/components/admin/GlobalAdminDirectory';
 import { GlobalAdminVatAudit } from '@/components/admin/GlobalAdminVatAudit';
@@ -14,12 +16,11 @@ import { GlobalAdminAccountPanel } from '@/components/admin/GlobalAdminAccountPa
 import { GlobalAdminModuleActivation, type AdminModuleSlug } from '@/components/admin/GlobalAdminModuleActivation';
 import { useGlobalAdminConsoleData } from '@/hooks/useGlobalAdminConsoleData';
 import { Loader2 } from 'lucide-react';
-import DemoUsers from '@/pages/gestao/DemoUsers';
 
 export default function GlobalAdminConsole() {
   const { user, loading: authLoading, signOut } = useAuth();
   const qc = useQueryClient();
-  const [activeArea, setActiveArea] = useState<AdminArea>('overview');
+  const navigate = useNavigate();
   const [adminModule, setAdminModule] = useState<AdminModuleSlug>('obras');
   const [usersPage, setUsersPage] = useState(0);
   const [workspacesPage, setWorkspacesPage] = useState(0);
@@ -76,21 +77,9 @@ export default function GlobalAdminConsole() {
   if (access.isError || access.data !== true) return <Navigate to="/" replace />;
 
   return (
-    <AdminShell
-      activeArea={activeArea}
-      onAreaChange={setActiveArea}
-      onSignOut={async () => { await signOut(); }}
-    >
-      {activeArea === 'overview' && (
-        <GlobalAdminOverview
-          usersTotal={overview.data?.users_total}
-          workspacesTotal={overview.data?.workspaces_total}
-          isLoading={overview.isLoading}
-          isError={overview.isError}
-        />
-      )}
-
-      {activeArea === 'users' && (
+    <AdminShell onSignOut={async () => { await signOut(); }}>
+        <div className="space-y-6">
+        <GlobalAdminOverview usersTotal={overview.data?.users_total} workspacesTotal={overview.data?.workspaces_total} isLoading={overview.isLoading} isError={overview.isError} />
         <GlobalAdminDirectory
           data={overview.data}
           isLoading={overview.isLoading}
@@ -104,9 +93,14 @@ export default function GlobalAdminConsole() {
           workspacesPage={workspacesPage}
           onWorkspacesPageChange={setWorkspacesPage}
         />
-      )}
 
-      {activeArea === 'modules' && (
+        <Card id="demo" className="scroll-mt-24">
+          <CardHeader><CardTitle>Contas de demonstração FKT</CardTitle></CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-sm text-muted-foreground">O painel principal não cria contas nem altera palavras-passe. A preparação e verificação das contas Demo só pode ser iniciada na área operacional própria.</p>
+            <Button type="button" variant="outline" onClick={() => navigate("/gestao/utilizadores-demo")}>Gerir contas Demo</Button>
+          </CardContent>
+        </Card>
         <GlobalAdminModuleActivation
           moduleSlug={adminModule}
           onModuleChange={setAdminModule}
@@ -122,23 +116,16 @@ export default function GlobalAdminConsole() {
             }
           }}
         />
-      )}
-
-      <div hidden={activeArea !== 'demos'}><DemoUsers embedded /></div>
-
-      {activeArea === 'governance' && (
-        <div className="space-y-6">
-          <GlobalAdminAccountPanel
-            currentAdmin={currentAdmin}
-            adminCount={admins.data?.length ?? 0}
-            isLoading={admins.isLoading}
-            isError={admins.isError}
-          />
-          <GlobalAdminVatRates isGlobalAdmin={access.data === true} />
-          <GlobalAdminVatAudit entries={vatAudit.data} isLoading={vatAudit.isLoading} isError={vatAudit.isError} />
-          <GlobalAdminAccountAudit entries={audit.data} isLoading={audit.isLoading} isError={audit.isError} />
-        </div>
-      )}
+        <GlobalAdminAccountPanel
+          currentAdmin={currentAdmin}
+          adminCount={admins.data?.length ?? 0}
+          isLoading={admins.isLoading}
+          isError={admins.isError}
+        />
+        <GlobalAdminVatRates isGlobalAdmin={access.data === true} />
+        <GlobalAdminVatAudit entries={vatAudit.data} isLoading={vatAudit.isLoading} isError={vatAudit.isError} />
+        <GlobalAdminAccountAudit entries={audit.data} isLoading={audit.isLoading} isError={audit.isError} />
+      </div>
     </AdminShell>
   );
 }
