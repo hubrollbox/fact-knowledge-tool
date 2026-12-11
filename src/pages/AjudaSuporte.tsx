@@ -247,6 +247,9 @@ export default function AjudaSuporte() {
     const updated = { ...selectedTicket, status };
     setSelectedTicket(updated);
     setTickets(current => current.map(ticket => ticket.id === updated.id ? updated : ticket));
+    // The database trigger records the status transition; reload the ticket
+    // so its history reflects the event immediately.
+    await openTicket(updated);
     toast.success('Estado actualizado.');
   };
 
