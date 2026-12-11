@@ -17,7 +17,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/hooks/use-toast';
 import { ArrowLeft, Download, FileSearch, Loader2, Search, Printer } from 'lucide-react';
 
+// The generated Supabase types do not yet include the Inspect schema.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = inspectDb as any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
 
 function lotEventLabel(type: string) {
@@ -52,7 +55,7 @@ function downloadCsv(filename: string, rows: unknown[][]) {
 }
 
 function TraceabilityWorkspace() {
-  const { moduloSlug, workspace } = useModuloActivo();
+  const { workspace, activeModules } = useModuloActivo();
   const { user } = useAuth();
   const [establishmentId, setEstablishmentId] = useState('');
   const [lotCode, setLotCode] = useState('');
@@ -68,7 +71,7 @@ function TraceabilityWorkspace() {
 
   const establishmentsQuery = useQuery({
     queryKey: ['inspect-traceability-establishments', workspace?.id],
-    enabled: moduloSlug === 'inspect' && !!workspace?.id,
+    enabled: activeModules.includes('inspect') && !!workspace?.id,
     queryFn: async () => {
       const { data: organisation, error: organisationError } = await db.from('inspect_organisations')
         .select('id').eq('workspace_id', workspace!.id).maybeSingle();
@@ -85,7 +88,7 @@ function TraceabilityWorkspace() {
 
   const lotQuery = useQuery({
     queryKey: ['inspect-traceability-lot', establishmentId, submittedCode],
-    enabled: !!establishmentId && submittedCode.length > 0 && moduloSlug === 'inspect',
+    enabled: !!establishmentId && submittedCode.length > 0 && activeModules.includes('inspect'),
     queryFn: async () => {
       const { data, error } = await db.from('inspect_lots')
         .select('id,internal_lot_code')
@@ -101,7 +104,7 @@ function TraceabilityWorkspace() {
 
   const traceQuery = useQuery({
     queryKey: ['inspect-traceability-result', selectedLotId],
-    enabled: !!selectedLotId && moduloSlug === 'inspect',
+    enabled: !!selectedLotId && activeModules.includes('inspect'),
     queryFn: async () => {
       const { data, error } = await db.rpc('inspect_get_lot_traceability', { _lot_id: selectedLotId });
       if (error) throw error;
@@ -111,7 +114,7 @@ function TraceabilityWorkspace() {
 
   const capabilitiesQuery = useQuery({
     queryKey: ['inspect-lot-capabilities', user?.id, selectedLotId],
-    enabled: !!selectedLotId && moduloSlug === 'inspect',
+    enabled: !!selectedLotId && activeModules.includes('inspect'),
     queryFn: async () => {
       const { data, error } = await db.rpc('inspect_get_lot_capabilities', { _lot_id: selectedLotId });
       if (error) throw error;
@@ -196,7 +199,7 @@ function TraceabilityWorkspace() {
     downloadCsv('fkt-inspect-rastreabilidade-' + root.internal_lot_code.replace(/[^a-zA-Z0-9_-]/g, '_') + '.csv', rows);
   };
 
-  if (moduloSlug !== 'inspect') return <div className="mx-auto max-w-3xl p-8"><h1 className="text-xl font-semibold">Rastreabilidade alimentar</h1><p className="mt-2 text-sm text-muted-foreground">Esta área só está disponível quando o módulo Inspect está activo no workspace.</p><Button asChild className="mt-4" variant="outline"><Link to="/modulos">Ver módulos</Link></Button></div>;
+  if (!activeModules.includes('inspect')) return <div className="mx-auto max-w-3xl p-8"><h1 className="text-xl font-semibold">Rastreabilidade alimentar</h1><p className="mt-2 text-sm text-muted-foreground">Esta área só está disponível quando o módulo Inspect está activo no workspace.</p><Button asChild className="mt-4" variant="outline"><Link to="/modulos">Ver módulos</Link></Button></div>;
 
   return (
     <div className="w-full space-y-6">

@@ -17,7 +17,7 @@ import { toast } from '@/hooks/use-toast';
 import { Loader2, Plus, Building2, Users, Link2, XCircle, Search, ClipboardCheck } from 'lucide-react';
 
 function InspectPortfolio() {
-  const { workspace, moduloSlug, isLoading: workspaceLoading } = useModuloActivo();
+  const { workspace, activeModules, isLoading: workspaceLoading } = useModuloActivo();
   const { canWrite, hasOwnerAccess, isLoading: roleLoading } = useWorkspaceRole();
   const queryClient = useQueryClient();
   const [organisationType, setOrganisationType] = useState<'consultant' | 'operator' | 'hybrid'>('consultant');
@@ -38,7 +38,7 @@ function InspectPortfolio() {
 
   const organisationQuery = useQuery({
     queryKey: ['inspect-organisation', workspace?.id],
-    enabled: !!workspace && moduloSlug === 'inspect',
+    enabled: !!workspace && activeModules.includes('inspect'),
     queryFn: async () => {
       const { data, error } = await inspectDb.from('inspect_organisations').select('*').eq('workspace_id', workspace!.id).maybeSingle();
       if (error) throw error;
@@ -153,7 +153,7 @@ function InspectPortfolio() {
 
   if (workspaceLoading || roleLoading || organisationQuery.isLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
   if (!workspace) return <p className="p-8">Não existe um workspace associado a esta conta.</p>;
-  if (moduloSlug !== 'inspect') return <div className="mx-auto max-w-3xl p-8"><h1 className="text-2xl font-semibold">FKT Inspect</h1><p className="mt-2 text-muted-foreground">A gestão de carteira só está disponível quando o workspace tiver o módulo Inspect activo. Não alterámos o módulo activo desta conta.</p></div>;
+  if (!activeModules.includes('inspect')) return <div className="mx-auto max-w-3xl p-8"><h1 className="text-2xl font-semibold">FKT Inspect</h1><p className="mt-2 text-muted-foreground">A gestão de carteira só está disponível quando o workspace tiver o módulo Inspect activo. Não alterámos o módulo activo desta conta.</p></div>;
   if (organisationQuery.isError) return <p className="p-8 text-destructive">Não foi possível carregar a organização Inspect. Verifica as permissões e a migração da base de dados.</p>;
 
   if (clientsQuery.isError || establishmentsQuery.isError || relationsQuery.isError) {

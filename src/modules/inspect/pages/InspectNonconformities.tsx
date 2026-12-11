@@ -39,7 +39,7 @@ const outcomeLabels: Record<string,string> = {
 
 function NonconformityWorkspace() {
   const [searchParams] = useSearchParams();
-  const { workspace, moduloSlug, isLoading: workspaceLoading } = useModuloActivo();
+  const { workspace, activeModules, isLoading: workspaceLoading } = useModuloActivo();
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState('');
   const [busy, setBusy] = useState(false);
@@ -64,7 +64,7 @@ function NonconformityWorkspace() {
 
   const orgQuery = useQuery({
     queryKey: ['inspect-nc-org', workspace?.id],
-    enabled: !!workspace && moduloSlug === 'inspect',
+    enabled: !!workspace && activeModules.includes('inspect'),
     queryFn: async () => {
       const { data, error } = await db.from('inspect_organisations').select('id,display_name')
         .eq('workspace_id', workspace!.id).maybeSingle();
@@ -382,7 +382,7 @@ function NonconformityWorkspace() {
   },[sourceKind,establishmentId,auditResultsQuery.data,monitoringQuery.data,cleaningQuery.data,receiptQuery.data,lotEventQuery.data]);
 
   if(allLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
-  if(!workspace || moduloSlug!=='inspect') return <div className="p-8">O FKT Inspect tem de estar activo neste workspace.</div>;
+  if(!workspace || !activeModules.includes('inspect')) return <div className="p-8">O FKT Inspect tem de estar activo neste workspace.</div>;
   if(!org) return <div className="p-8">Configura primeiro a organização Inspect na <Link className="underline" to="/inspect">carteira</Link>.</div>;
   if(orgQuery.isError || ncQuery.isError || establishmentsQuery.isError) return <div className="p-8 text-destructive">Não foi possível carregar as não conformidades. Confirma as permissões e o estado das migrações.</div>;
 

@@ -30,7 +30,7 @@ function MonitoringWorkspace() {
   const { establishmentId = '' } = useParams();
   const [searchParams] = useSearchParams();
   const fieldMode = searchParams.get('campo') === '1';
-  const { moduloSlug } = useModuloActivo();
+  const { activeModules } = useModuloActivo();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -64,7 +64,7 @@ function MonitoringWorkspace() {
 
   const establishmentQuery = useQuery({
     queryKey: ['inspect-monitoring-establishment', establishmentId],
-    enabled: !!establishmentId && moduloSlug === 'inspect',
+    enabled: !!establishmentId && activeModules.includes('inspect'),
     queryFn: async () => {
       const { data, error } = await db.from('inspect_establishments').select('*').eq('id', establishmentId).maybeSingle();
       if (error) throw error;
@@ -339,7 +339,7 @@ function MonitoringWorkspace() {
 
   if (establishmentQuery.isLoading || membershipQuery.isLoading || taskGenerationQuery.isLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
   if (failedQueries.length > 0) return <div className="mx-auto max-w-2xl p-6"><Card role="alert"><CardHeader><CardTitle>Não foi possível carregar a monitorização</CardTitle></CardHeader><CardContent className="space-y-3"><p className="text-sm text-muted-foreground">Uma ou mais consultas falharam. Os dados em falta não serão apresentados como listas vazias.</p><Button type="button" onClick={() => void retryFailedQueries()} disabled={pageQueries.some((query) => query.isFetching)}><RefreshCw className="mr-2 h-4 w-4" />Tentar novamente</Button></CardContent></Card></div>;
-  if (!establishment || moduloSlug !== 'inspect') return <div className="mx-auto max-w-2xl p-8"><Card><CardHeader><CardTitle>Monitorização indisponível</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Confirma o estabelecimento, o módulo activo e a atribuição de equipa.</p><Button asChild className="mt-4" variant="outline"><Link to="/inspect">Voltar à carteira</Link></Button></CardContent></Card></div>;
+  if (!establishment || !activeModules.includes('inspect')) return <div className="mx-auto max-w-2xl p-8"><Card><CardHeader><CardTitle>Monitorização indisponível</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Confirma o estabelecimento, o módulo activo e a atribuição de equipa.</p><Button asChild className="mt-4" variant="outline"><Link to="/inspect">Voltar à carteira</Link></Button></CardContent></Card></div>;
   if (roles.length === 0) return <div className="mx-auto max-w-2xl p-6"><Card><CardHeader><CardTitle>Acesso não atribuído</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">É necessária uma atribuição activa de gerente, responsável HACCP ou colaborador neste estabelecimento.</p></CardContent></Card></div>;
 
   const numeric = (operator: string) => ['lt','lte','eq','gte','gt','between'].includes(operator);
