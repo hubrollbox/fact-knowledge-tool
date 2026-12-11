@@ -36,7 +36,7 @@ function AuditWorkspace() {
   const { auditId } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { workspace, moduloSlug, activeModules, isLoading: workspaceLoading } = useModuloActivo();
+  const { workspace, activeModules, isLoading: workspaceLoading } = useModuloActivo();
   const { role, isLoading: roleLoading } = useWorkspaceRole();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
