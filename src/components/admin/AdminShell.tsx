@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
+  ChevronDown,
   FlaskConical,
   History,
   LayoutDashboard,
@@ -51,6 +52,13 @@ export function AdminShell({ children, onSignOut }: AdminShellProps) {
     const hash = window.location.hash.slice(1);
     return sections.some((section) => section.id === hash) ? hash : sections[0].id;
   });
+  const [expandedGroups, setExpandedGroups] = useState<string[]>(() => {
+    const hash = window.location.hash.slice(1);
+    const activeGroup = sectionGroups.find((group) =>
+      group.sections.some((section) => section.id === hash),
+    );
+    return [activeGroup?.label ?? sectionGroups[0].label];
+  });
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -72,6 +80,17 @@ export function AdminShell({ children, onSignOut }: AdminShellProps) {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const activeGroup = sectionGroups.find((group) =>
+      group.sections.some((section) => section.id === activeSection),
+    );
+    if (activeGroup) {
+      setExpandedGroups((current) =>
+        current.includes(activeGroup.label) ? current : [...current, activeGroup.label],
+      );
+    }
+  }, [activeSection]);
+
   const activeLabel =
     sections.find((section) => section.id === activeSection)?.label ?? sections[0].label;
 
@@ -91,8 +110,8 @@ export function AdminShell({ children, onSignOut }: AdminShellProps) {
           <div className="flex shrink-0 items-center gap-2">
             <Link to="/gestao" className="rounded-md border px-3 py-2 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Gestão</Link>
             <Button variant="outline" size="sm" onClick={onSignOut}>
-            <LogOut className="mr-2 h-4 w-4" aria-hidden="true" />
-            Terminar sessão
+              <LogOut className="mr-2 h-4 w-4" aria-hidden="true" />
+              Terminar sessão
             </Button>
           </div>
         </div>
@@ -102,34 +121,55 @@ export function AdminShell({ children, onSignOut }: AdminShellProps) {
         <aside className="min-w-0">
           <nav
             aria-label="Navegação da Administração Global"
-            className="flex gap-1 overflow-x-auto pb-2 lg:sticky lg:top-24 lg:flex-col lg:overflow-visible lg:pb-0"
+            className="space-y-2 lg:sticky lg:top-24"
           >
-            {sectionGroups.map((group) => (
-              <div key={group.label} className="flex shrink-0 gap-1 lg:flex-col">
-                <p className="hidden px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground lg:block">
-                  {group.label}
-                </p>
-                {group.sections.map(({ id, label, icon: Icon }) => {
-                  const isActive = activeSection === id;
-                  return (
-                    <a
-                      key={id}
-                      href={`#${id}`}
-                      aria-current={isActive ? "location" : undefined}
-                      onClick={() => setActiveSection(id)}
-                      className={`inline-flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                        isActive
-                          ? "bg-muted font-medium text-foreground"
-                          : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                      }`}
-                    >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                      {label}
-                    </a>
-                  );
-                })}
-              </div>
-            ))}
+            {sectionGroups.map((group) => {
+              const isExpanded = expandedGroups.includes(group.label);
+              return (
+                <details
+                  key={group.label}
+                  open={isExpanded}
+                  onToggle={(event) => {
+                    const isOpen = event.currentTarget.open;
+                    setExpandedGroups((current) =>
+                      isOpen
+                        ? current.includes(group.label) ? current : [...current, group.label]
+                        : current.filter((label) => label !== group.label),
+                    );
+                  }}
+                  className="rounded-lg border bg-card"
+                >
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-3 py-3 text-sm font-semibold hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                    <span>{group.label}</span>
+                    <ChevronDown
+                      className={`h-4 w-4 text-muted-foreground transition-transform ${isExpanded ? "rotate-180" : ""}`}
+                      aria-hidden="true"
+                    />
+                  </summary>
+                  <div className="space-y-1 px-2 pb-2">
+                    {group.sections.map(({ id, label, icon: Icon }) => {
+                      const isActive = activeSection === id;
+                      return (
+                        <a
+                          key={id}
+                          href={`#${id}`}
+                          aria-current={isActive ? "location" : undefined}
+                          onClick={() => setActiveSection(id)}
+                          className={`flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                            isActive
+                              ? "bg-muted font-medium text-foreground"
+                              : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                          }`}
+                        >
+                          <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>{label}</span>
+                        </a>
+                      );
+                    })}
+                  </div>
+                </details>
+              );
+            })}
           </nav>
         </aside>
 
