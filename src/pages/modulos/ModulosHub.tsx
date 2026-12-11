@@ -5,7 +5,6 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { ModuloIcon } from '@/components/modulos/ModuloIcon';
-import { ModuloEstadoPublico } from '@/components/modulos/ModuloEstadoPublico';
 import { useEffect } from 'react';
 
 const moduleThemeClasses: Record<string, string> = {
@@ -88,9 +87,8 @@ export default function ModulosHub() {
               <Link key={mod.slug} to={`/modulos/${mod.slug}`} className="group">
                 <Card className={`h-full transition-all group-hover:shadow-md group-hover:border-primary/40 ${moduleThemeClasses[mod.slug] ?? ''}`}>
                   <CardHeader className="space-y-3">
-                    <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
                       <ModuloIcon name={mod.icone} className="h-8 w-8 text-primary" />
-                      <ModuloEstadoPublico modulo={mod} />
                     </div>
                     <CardTitle className="flex items-center justify-between">
                       {mod.nome}
