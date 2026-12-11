@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
@@ -22,7 +22,7 @@ export default function ConfiguracaoInicial() {
     ? requestedNext
     : null;
   const { user, loading: authLoading } = useAuth();
-  const { workspace, workspaceChoices, activeModules, setWorkspace, isChangingWorkspace, workMode, isLoading, createWorkspace, isCreatingWorkspace, setModulo, isChanging } = useModuloActivo();
+  const { workspace, workspaceChoices, activeModules, preferredModuloSlug, setWorkspace, isChangingWorkspace, workMode, isLoading, createWorkspace, isCreatingWorkspace, setModulo, isChanging } = useModuloActivo();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [nome, setNome] = useState('');
@@ -36,6 +36,15 @@ export default function ConfiguracaoInicial() {
       .filter(item => item.activationStatus === 'enabled' || activeModules.includes(item.slug))
       .map(item => ({ slug: item.slug, nome: item.nome, descricao: item.descricao, activo: activeModules.includes(item.slug) })),
   ];
+
+  useEffect(() => {
+    if (preferredModuloSlug && (
+      preferredModuloSlug === 'core'
+      || modulos.some(item => item.slug === preferredModuloSlug && (item.activationStatus === 'enabled' || activeModules.includes(item.slug)))
+    )) {
+      setModuloEscolhido(preferredModuloSlug);
+    }
+  }, [preferredModuloSlug, activeModules]);
 
   if (!authLoading && !user) return <Navigate to="/login?next=%2Fconfiguracao-inicial" replace />;
 
@@ -68,11 +77,10 @@ export default function ConfiguracaoInicial() {
     setIsSubmittingSetup(true);
     try {
       if (!user) throw new Error('Sessão não autenticada.');
-      let workspaceId = workspace?.id ?? null;
       if (workspace) {
         await setModulo(modulo);
       } else {
-        workspaceId = await createWorkspace({ slug: 'core', name: nome.trim() || 'O meu espaço FKT' });
+        const workspaceId = await createWorkspace({ slug: 'core', name: nome.trim() || 'O meu espaço FKT' });
         if (modulo !== 'core') {
           const { error: selectionError } = await supabase.rpc('select_workspace_module', {
             _workspace_id: workspaceId,
