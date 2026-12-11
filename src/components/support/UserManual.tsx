@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BookOpen, ChevronDown, ChevronRight } from 'lucide-react';
 import manualMarkdown from '../../../docs/support/FKT-GUIA-DO-UTILIZADOR.md?raw';
 import { normalizeFaqSearchText } from '@/lib/supportFaq';
@@ -72,6 +72,10 @@ function renderMarkdown(content: string) {
 export function UserManual({ query = '' }: { query?: string }) {
   const [selectedChapter, setSelectedChapter] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    if (query.trim()) setExpanded(true);
+  }, [query]);
 
   const visibleChapters = useMemo(() => {
     const terms = normalizeFaqSearchText(query.trim()).split(/\s+/).filter(Boolean);
