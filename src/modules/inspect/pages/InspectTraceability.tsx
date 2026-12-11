@@ -52,7 +52,7 @@ function downloadCsv(filename: string, rows: unknown[][]) {
 }
 
 function TraceabilityWorkspace() {
-  const { moduloSlug, workspace, activeModules } = useModuloActivo();
+  const { workspace, activeModules } = useModuloActivo();
   const { user } = useAuth();
   const [establishmentId, setEstablishmentId] = useState('');
   const [lotCode, setLotCode] = useState('');
