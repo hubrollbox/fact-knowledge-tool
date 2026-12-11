@@ -6,12 +6,13 @@ describe('FKT public user manual', () => {
   it('shows the manual chapters and lets the reader open one', () => {
     render(<UserManual />);
 
+    fireEvent.click(screen.getByRole('button', { name: /Mostrar capítulos/i }));
     const worksChapter = screen.getByRole('button', { name: /FKT Works — manual operacional/i });
     expect(worksChapter).toBeInTheDocument();
 
     fireEvent.click(worksChapter);
     expect(screen.getByRole('article')).toBeInTheDocument();
-    expect(screen.getByText(/2\.1 Abrir uma obra/)).toBeInTheDocument();
+    expect(screen.getByText(/2[.]1 Abrir uma obra/)).toBeInTheDocument();
   });
 
   it('searches inside chapter content, not only chapter titles', () => {

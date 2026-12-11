@@ -247,7 +247,7 @@ O registo de actividades, por si só, não demonstra conformidade com o RGPD. O 
 
 ## 4. Ajuda e suporte
 
-1. Consulte primeiro a Base de Conhecimento e pesquise por palavra, expressão ou módulo.
+1. Consulte primeiro a Ajuda e Suporte e pesquise por palavra, expressão ou módulo.
 2. Se não encontrar resposta, inicie sessão.
 3. Abra «Ajuda e Suporte» e escolha «Novo pedido».
 4. Indique o módulo, o assunto, o que estava a tentar fazer e os passos que executou.
@@ -270,4 +270,4 @@ Nunca envie palavras-passe, códigos de autenticação, chaves secretas ou docum
 
 As instruções operacionais só devem ser publicadas quando o percurso correspondente estiver implementado, integrado, publicado e validado com os perfis e permissões relevantes. Os capítulos de módulos indisponíveis explicam o âmbito e as limitações, não autorizam a sua utilização.
 
-Sempre que a interface mudar, este manual e as FAQ da Base de Conhecimento devem ser revistos em conjunto. A data de revisão só deve ser actualizada após validação funcional efectiva.
+Sempre que a interface mudar, este manual e as FAQ da Ajuda e Suporte devem ser revistos em conjunto. A data de revisão só deve ser actualizada após validação funcional efectiva.
