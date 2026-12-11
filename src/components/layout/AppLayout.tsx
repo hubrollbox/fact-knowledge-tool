@@ -86,7 +86,7 @@ function itemIsActive(pathname: string, item: NavigationItem) {
 export function AppLayout({ children }: AppLayoutProps) {
   const { user, signOut } = useAuth();
   const { workspace, workspaceChoices, setWorkspace, activeModules } = useModuloActivo();
-  const { isOwner: isWorkspaceOwner } = useWorkspaceRole();
+  const { isOwner: isWorkspaceOwner, canWrite } = useWorkspaceRole();
   const { isGlobalAdmin } = useFktGlobalAdmin();
   const navigate = useNavigate();
   const location = useLocation();
@@ -107,8 +107,10 @@ export function AppLayout({ children }: AppLayoutProps) {
       slug: module.slug,
       label: moduleNavigation[module.slug].primary.label,
       primary: moduleNavigation[module.slug].primary,
-      links: moduleNavigation[module.slug].links,
-    })), [activeModules]);
+      links: moduleNavigation[module.slug].links.filter(item =>
+        item.href !== '/obras/nova' || canWrite
+      ),
+    })), [activeModules, canWrite]);
   const homeItem: NavigationItem = isGlobalAdmin
     ? { label: 'Administração Global', href: '/admin', icon: ShieldCheck, exact: true }
     : { label: 'Início', href: '/dashboard', icon: Home, exact: true };
