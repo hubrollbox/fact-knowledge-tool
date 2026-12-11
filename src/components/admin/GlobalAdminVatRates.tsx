@@ -112,6 +112,7 @@ export function GlobalAdminVatRates({ isGlobalAdmin }: { isGlobalAdmin: boolean 
           <div className="flex items-end sm:col-span-2 xl:col-span-1"><Button type="submit" disabled={addVatRate.isPending || !vatPais.trim() || !vatCodigo.trim() || !vatDesignacao.trim() || !vatTaxa || !vatInicio} className="w-full">{addVatRate.isPending ? 'A registar…' : 'Registar taxa'}</Button></div>
         </form>
         {vatRates.isLoading ? <p className="text-sm text-muted-foreground">A carregar taxas…</p> : vatRates.error ? <p className="text-sm text-destructive">Não foi possível carregar as taxas de IVA.</p> : (vatRates.data ?? []).length === 0 ? <p className="rounded-md border p-4 text-sm text-muted-foreground">Ainda não existem taxas configuradas. A criação de orçamentos que exija IVA continuará bloqueada até existir uma taxa activa e vigente.</p> : (
+          <>
           <div className="hidden overflow-x-auto rounded-md border md:block"><table className="w-full text-sm">
             <thead className="bg-muted/50 text-left"><tr><th className="p-3">Jurisdição</th><th className="p-3">Código / designação</th><th className="p-3">Taxa</th><th className="p-3">Vigência</th><th className="p-3">Estado</th><th className="p-3">Acção</th></tr></thead>
             <tbody className="divide-y">{vatRates.data?.map(rate => <tr key={rate.id}>
@@ -142,6 +143,7 @@ export function GlobalAdminVatRates({ isGlobalAdmin }: { isGlobalAdmin: boolean 
               </article>
             ))}
           </div>
+          </>
         )}
         <p className="text-xs text-muted-foreground">A desactivação preserva o registo e a respectiva referência histórica. Não se alteram automaticamente taxas já associadas a orçamentos.</p>
       </CardContent>
