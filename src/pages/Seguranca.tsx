@@ -40,7 +40,7 @@ export default function Seguranca() {
             <article className="rounded-lg border border-border p-5 md:p-6 space-y-3">
               <h2 className="font-semibold">Comunicar uma vulnerabilidade ou suspeita</h2>
               <p className="text-sm leading-relaxed text-muted-foreground">Contacte-nos através do endereço actualmente utilizado para assuntos da plataforma. Indique o módulo, uma descrição do problema e passos de reprodução, se possível. Não envie palavras-passe, tokens, chaves ou outros segredos.</p>
-              <a className="inline-flex items-center gap-2 text-sm font-medium underline underline-offset-4" href="mailto:brandadministration@gmail.com"><Mail className="h-4 w-4" /> brandadministration@gmail.com</a>
+              <a className="inline-flex items-center gap-2 text-sm font-medium underline underline-offset-4" href="mailto:brunomiguelpinto@icloud.com"><Mail className="h-4 w-4" /> brunomiguelpinto@icloud.com</a>
             </article>
             <p className="text-xs leading-relaxed text-muted-foreground">Esta página não constitui uma certificação independente, uma garantia de segurança absoluta ou uma declaração de conformidade integral com o RGPD ou outra norma. As medidas e a sua validação podem variar consoante o módulo e a fase de disponibilização. Consulte também a <Link className="underline" to="/privacidade">Política de Privacidade</Link> e os <Link className="underline" to="/termos">Termos e Condições</Link>.</p>
           </div>

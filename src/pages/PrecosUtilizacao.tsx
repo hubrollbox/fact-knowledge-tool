@@ -95,7 +95,7 @@ export default function PrecosUtilizacao() {
               Os preços mantêm-se sob consulta. Os valores e limites comerciais serão comunicados individualmente quando estiverem definidos e confirmados para o módulo e nível pretendidos.
             </p>
             <Button asChild>
-              <a href="mailto:brandadministration@gmail.com?subject=Pedido%20de%20condi%C3%A7%C3%B5es%20comerciais%20FKT">Solicitar condições comerciais <ArrowRight className="ml-2 h-4 w-4" /></a>
+              <a href="mailto:brunomiguelpinto@icloud.com?subject=Pedido%20de%20condi%C3%A7%C3%B5es%20comerciais%20FKT">Solicitar condições comerciais <ArrowRight className="ml-2 h-4 w-4" /></a>
             </Button>
           </div>
         </section>
