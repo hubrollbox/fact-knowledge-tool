@@ -5,6 +5,7 @@ import {
   FlaskConical,
   History,
   LayoutDashboard,
+  MessageSquare,
   LogOut,
   Puzzle,
   ReceiptText,
@@ -29,6 +30,7 @@ const sectionGroups = [
     label: "Gestão",
     sections: [
       { id: "users-workspaces", label: "Utilizadores e workspaces", icon: Users },
+      { id: "support", label: "Pedidos de suporte", icon: MessageSquare },
       { id: "modules", label: "Módulos e pilotos", icon: Puzzle },
       { id: "demo", label: "Contas Demo", icon: FlaskConical },
     ],
