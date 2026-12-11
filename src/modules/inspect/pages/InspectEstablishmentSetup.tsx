@@ -26,7 +26,7 @@ const inspectRoleLabel = (role: InspectRole) => role === 'manager' ? 'Gerente' :
 function EstablishmentSetup() {
   const { establishmentId = '' } = useParams();
   const navigate = useNavigate();
-  const { workspace, moduloSlug, activeModules, isLoading: workspaceLoading } = useModuloActivo();
+  const { workspace, activeModules, isLoading: workspaceLoading } = useModuloActivo();
   const { user } = useAuth();
   const { hasOwnerAccess, isLoading: roleLoading } = useWorkspaceRole();
   const queryClient = useQueryClient();
