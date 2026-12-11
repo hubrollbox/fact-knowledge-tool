@@ -17,7 +17,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/hooks/use-toast';
 import { ArrowLeft, Loader2, Plus, Trash2, GitBranch } from 'lucide-react';
 
+// The generated Supabase types do not yet include the Inspect schema.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = inspectDb as any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
 type InputLot = { rowId: number; lotId: string; quantity: string; unitCode: string };
 
