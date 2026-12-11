@@ -224,11 +224,6 @@ export default function ConfiguracaoInicial() {
               ))}
             </div>
             {selectionNotice && <p role="status" className="rounded-lg border p-3 text-sm text-muted-foreground">{selectionNotice}</p>}
-            {workspace && modulo === 'obras' && !activeModules.includes('obras') && (
-              <Button type="button" variant="outline" className="w-full" onClick={() => navigate('/modulos/obras#pedido-piloto')}>
-                Pedir acesso ao FKT Works
-              </Button>
-            )}
           </section>
 
           <Button type="submit" className="w-full" size="lg" disabled={!modulo || isSubmittingSetup || isCreatingWorkspace || isChanging}>
