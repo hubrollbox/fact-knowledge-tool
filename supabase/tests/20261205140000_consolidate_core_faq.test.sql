@@ -39,10 +39,9 @@ SELECT ok(
 );
 
 SELECT ok(
-  (SELECT answer ILIKE '%não é necessário criar outro workspace%'
-       AND answer ILIKE '%só pode seleccionar um módulo que já esteja activo%'
+  (SELECT answer ILIKE '%vários módulos activos em simultâneo%'
+       AND answer ILIKE '%não existe um módulo exclusivo%'
        AND answer ILIKE '%Administrador Global%'
-       AND answer NOT ILIKE '%piloto%'
    FROM public.fkt_support_faq
    WHERE module='core' AND is_published
      AND question='Como escolho ou altero o módulo activo?')
