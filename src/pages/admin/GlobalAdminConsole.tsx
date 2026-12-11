@@ -78,61 +78,90 @@ export default function GlobalAdminConsole() {
 
   return (
     <AdminShell onSignOut={async () => { await signOut(); }}>
-        <div className="space-y-6">
-        <GlobalAdminOverview usersTotal={overview.data?.users_total} workspacesTotal={overview.data?.workspaces_total} isLoading={overview.isLoading} isError={overview.isError} />
-        <GlobalAdminDirectory
-          data={overview.data}
+      <div className="space-y-8">
+        <GlobalAdminOverview
+          usersTotal={overview.data?.users_total}
+          workspacesTotal={overview.data?.workspaces_total}
           isLoading={overview.isLoading}
           isError={overview.isError}
-          usersSearch={usersSearch}
-          onUsersSearchChange={(value) => { setUsersSearch(value); setUsersPage(0); }}
-          usersPage={usersPage}
-          onUsersPageChange={setUsersPage}
-          workspacesSearch={workspacesSearch}
-          onWorkspacesSearchChange={(value) => { setWorkspacesSearch(value); setWorkspacesPage(0); }}
-          workspacesPage={workspacesPage}
-          onWorkspacesPageChange={setWorkspacesPage}
         />
 
-        <Card id="support" className="scroll-mt-24">
-          <CardHeader><CardTitle>Pedidos de suporte</CardTitle></CardHeader>
-          <CardContent className="space-y-3">
-            <p className="text-sm text-muted-foreground">Consulte e responda aos pedidos de suporte submetidos pelos utilizadores, acompanhe os respectivos estados e gira as FAQ.</p>
-            <Button type="button" variant="outline" onClick={() => navigate("/ajuda-suporte?tab=manage")}>Gerir pedidos de suporte</Button>
-          </CardContent>
-        </Card>
+        <section aria-labelledby="admin-management-heading" className="space-y-4">
+          <header className="border-b pb-3">
+            <h2 id="admin-management-heading" className="text-lg font-semibold tracking-tight">Gestão operacional</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Contas, workspaces, suporte, demonstrações e disponibilização de módulos.</p>
+          </header>
 
-        <Card id="demo" className="scroll-mt-24">
-          <CardHeader><CardTitle>Contas de demonstração FKT</CardTitle></CardHeader>
-          <CardContent className="space-y-3">
-            <p className="text-sm text-muted-foreground">O painel principal não cria contas nem altera palavras-passe. A preparação e verificação das contas Demo só pode ser iniciada na área operacional própria.</p>
-            <Button type="button" variant="outline" onClick={() => navigate("/gestao/utilizadores-demo")}>Gerir contas Demo</Button>
-          </CardContent>
-        </Card>
-        <GlobalAdminModuleActivation
-          moduleSlug={adminModule}
-          onModuleChange={setAdminModule}
-          activationNote={activationNote}
-          onActivationNoteChange={setActivationNote}
-          workspaces={moduleWorkspaces.data}
-          isLoading={moduleWorkspaces.isLoading}
-          isError={moduleWorkspaces.isError}
-          isActivating={activateModule.isPending}
-          onActivate={(workspace) => {
-            if (window.confirm(`Activar FKT ${adminModule} no workspace "${workspace.workspace_name || workspace.workspace_id}"? A operação ficará registada.`)) {
-              activateModule.mutate({ workspaceId: workspace.workspace_id, note: activationNote.trim() || null });
-            }
-          }}
-        />
-        <GlobalAdminAccountPanel
-          currentAdmin={currentAdmin}
-          adminCount={admins.data?.length ?? 0}
-          isLoading={admins.isLoading}
-          isError={admins.isError}
-        />
-        <GlobalAdminVatRates isGlobalAdmin={access.data === true} />
-        <GlobalAdminVatAudit entries={vatAudit.data} isLoading={vatAudit.isLoading} isError={vatAudit.isError} />
-        <GlobalAdminAccountAudit entries={audit.data} isLoading={audit.isLoading} isError={audit.isError} />
+          <GlobalAdminDirectory
+            data={overview.data}
+            isLoading={overview.isLoading}
+            isError={overview.isError}
+            usersSearch={usersSearch}
+            onUsersSearchChange={(value) => { setUsersSearch(value); setUsersPage(0); }}
+            usersPage={usersPage}
+            onUsersPageChange={setUsersPage}
+            workspacesSearch={workspacesSearch}
+            onWorkspacesSearchChange={(value) => { setWorkspacesSearch(value); setWorkspacesPage(0); }}
+            workspacesPage={workspacesPage}
+            onWorkspacesPageChange={setWorkspacesPage}
+          />
+
+          <div className="grid gap-4 xl:grid-cols-2">
+            <Card id="support" className="scroll-mt-24">
+              <CardHeader><CardTitle>Pedidos de suporte</CardTitle></CardHeader>
+              <CardContent className="space-y-3">
+                <p className="text-sm text-muted-foreground">Consulte e responda aos pedidos de suporte submetidos pelos utilizadores, acompanhe os respectivos estados e gira as FAQ.</p>
+                <Button type="button" variant="outline" onClick={() => navigate("/ajuda-suporte?tab=manage")}>Gerir pedidos de suporte</Button>
+              </CardContent>
+            </Card>
+
+            <Card id="demo" className="scroll-mt-24">
+              <CardHeader><CardTitle>Contas de demonstração FKT</CardTitle></CardHeader>
+              <CardContent className="space-y-3">
+                <p className="text-sm text-muted-foreground">O painel principal não cria contas nem altera palavras-passe. A preparação e verificação das contas Demo só pode ser iniciada na área operacional própria.</p>
+                <Button type="button" variant="outline" onClick={() => navigate("/gestao/utilizadores-demo")}>Gerir contas Demo</Button>
+              </CardContent>
+            </Card>
+          </div>
+
+          <GlobalAdminModuleActivation
+            moduleSlug={adminModule}
+            onModuleChange={setAdminModule}
+            activationNote={activationNote}
+            onActivationNoteChange={setActivationNote}
+            workspaces={moduleWorkspaces.data}
+            isLoading={moduleWorkspaces.isLoading}
+            isError={moduleWorkspaces.isError}
+            isActivating={activateModule.isPending}
+            onActivate={(workspace) => {
+              if (window.confirm(`Activar FKT ${adminModule} no workspace "${workspace.workspace_name || workspace.workspace_id}"? A operação ficará registada.`)) {
+                activateModule.mutate({ workspaceId: workspace.workspace_id, note: activationNote.trim() || null });
+              }
+            }}
+          />
+        </section>
+
+        <section aria-labelledby="admin-governance-heading" className="space-y-4">
+          <header className="border-b pb-3">
+            <h2 id="admin-governance-heading" className="text-lg font-semibold tracking-tight">Governação e controlo</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Titularidade administrativa, configuração fiscal e registos de auditoria.</p>
+          </header>
+
+          <GlobalAdminAccountPanel
+            currentAdmin={currentAdmin}
+            adminCount={admins.data?.length ?? 0}
+            isLoading={admins.isLoading}
+            isError={admins.isError}
+          />
+
+          <section aria-labelledby="admin-vat-heading" className="space-y-3">
+            <h3 id="admin-vat-heading" className="text-base font-semibold">Configuração fiscal</h3>
+            <GlobalAdminVatRates isGlobalAdmin={access.data === true} />
+            <GlobalAdminVatAudit entries={vatAudit.data} isLoading={vatAudit.isLoading} isError={vatAudit.isError} />
+          </section>
+
+          <GlobalAdminAccountAudit entries={audit.data} isLoading={audit.isLoading} isError={audit.isError} />
+        </section>
       </div>
     </AdminShell>
   );
