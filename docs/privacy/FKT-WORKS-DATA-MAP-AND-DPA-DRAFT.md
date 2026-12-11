@@ -195,7 +195,7 @@ A região da base de dados não prova que todos os metadados, logs, suporte ou s
 
 ### Anexo D — Contactos e incidentes
 
-- Contacto de privacidade do operador FKT: brunomiguelpinto@icloud.com (contacto institucional indicado pelo responsável; confirmar identidade jurídica do prestador antes da assinatura).
+- Contacto de privacidade do operador FKT: brandadministration@gmail.com (contacto institucional indicado pelo responsável; confirmar identidade jurídica do prestador antes da assinatura).
 - Contacto do Responsável: [preencher].
 - Canal de incidentes: [preencher e testar].
 - Prazo operacional de comunicação pelo Subcontratante: [definir e validar].
@@ -234,7 +234,7 @@ A região da base de dados não prova que todos os metadados, logs, suporte ou s
 ## 8. Decisões ainda necessárias do operador FKT
 
 1. Qual é a entidade jurídica que será parte no contrato e responsável pelo serviço?
-2. O contacto institucional indicado para privacidade e incidentes é brunomiguelpinto@icloud.com. Confirmar que está operacional e que a identidade jurídica contratante fica correctamente identificada.
+2. O contacto institucional indicado para privacidade e incidentes é brandadministration@gmail.com. Confirmar que está operacional e que a identidade jurídica contratante fica correctamente identificada.
 3. Qual o prazo de retenção por categoria e quem executa/revê a eliminação?
 4. O piloto inclui fotografias com geolocalização? A proposta é desactivar por defeito e permitir activação consciente.
 5. Qual o prazo interno de comunicação de incidentes que a equipa consegue realmente cumprir?
