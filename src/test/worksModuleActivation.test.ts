@@ -78,6 +78,11 @@ describe('Works server-side activation (isolated PostgreSQL, no production fixtu
     await expect(db.query('SELECT public.select_workspace_module($1, $2)', [otherWorkspace, 'core']))
       .rejects.toMatchObject({ code: '42501' });
   });
+  it('retired Dev cannot be saved as a module preference', async () => {
+    await signIn(users.owner);
+    await expect(db.query('SELECT public.select_workspace_module($1, $2)', [workspace, 'dev']))
+      .rejects.toMatchObject({ code: '22023' });
+  });
   it('anonymous callers cannot select a module', async () => {
     await db.exec('SET LOCAL ROLE anon');
     await expect(db.query('SELECT public.select_workspace_module($1, $2)', [workspace, 'core']))
