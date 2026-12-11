@@ -3,7 +3,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(10);
+SELECT plan(11);
 
 SELECT has_column('public', 'pilot_access_requests', 'last_contact_at',
   'pilot requests record the latest contact timestamp');
