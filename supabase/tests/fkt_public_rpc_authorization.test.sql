@@ -226,6 +226,9 @@ SELECT lives_ok(
  'O Owner pode criar uma obra directamente na tabela'
 );
 
+SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000003',true);
+SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000003","role":"authenticated"}',true);
+
 -- A read-only Works member cannot issue a report for a visit in its workspace.
 SELECT throws_ok(
  $$ SELECT public.emitir_relatorio_visita('d1331000-0000-4000-8000-000000000001') $$,
