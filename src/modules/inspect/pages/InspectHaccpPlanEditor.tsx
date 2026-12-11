@@ -28,7 +28,7 @@ type Row = Record<string, any>;
 
 function HACCPPlanEditor() {
   const { establishmentId = '' } = useParams();
-  const { moduloSlug } = useModuloActivo();
+  const { moduloSlug, activeModules } = useModuloActivo();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -72,7 +72,7 @@ function HACCPPlanEditor() {
 
   const establishmentQuery = useQuery({
     queryKey: ['inspect-establishment', establishmentId],
-    enabled: !!establishmentId && moduloSlug === 'inspect',
+    enabled: !!establishmentId && activeModules.includes('inspect'),
     queryFn: async () => {
       const { data, error } = await db.from('inspect_establishments').select('*').eq('id', establishmentId).maybeSingle();
       if (error) throw error;
@@ -378,7 +378,7 @@ function HACCPPlanEditor() {
     source_version: sourceVersion.trim() || null, applicability: applicability.trim() || null,
   }, 'Parâmetro registado', () => { setParameterCode(''); setParameterName(''); setLowerValue(''); setUpperValue(''); setTextValue(''); setUnitCode(''); setSourceReference(''); setSourceVersion(''); setApplicability(''); });
 
-  if (moduloSlug !== 'inspect') return <div className="p-8">O FKT Inspect tem de estar activo para aceder a esta área.</div>;
+  if (!activeModules.includes('inspect')) return <div className="p-8">O FKT Inspect tem de estar activo para aceder a esta área.</div>;
   if (pageQueriesLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
   if (failedQueries.length > 0) return <div className="mx-auto max-w-2xl p-6"><Card role="alert"><CardHeader><CardTitle>Não foi possível carregar o plano HACCP</CardTitle></CardHeader><CardContent className="space-y-3"><p className="text-sm text-muted-foreground">Uma ou mais consultas falharam. O conteúdo em falta não será apresentado como se estivesse vazio.</p><Button type="button" onClick={() => void retryFailedQueries()} disabled={pageQueries.some((query) => query.isFetching)}><RefreshCw className="mr-2 h-4 w-4" />Tentar novamente</Button></CardContent></Card></div>;
   if (!establishment) return <p className="p-8">Estabelecimento não encontrado ou sem acesso.</p>;
