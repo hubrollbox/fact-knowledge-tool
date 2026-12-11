@@ -23,7 +23,7 @@ type Task = {
 
 export default function InspectCampo() {
   const { user } = useAuth();
-  const { moduloSlug, activeModules } = useModuloActivo();
+  const { activeModules } = useModuloActivo();
   const tasksQuery = useQuery({
     queryKey: ['inspect-campo-monitoring-tasks', user?.id],
     enabled: !!user?.id && activeModules.includes('inspect'),
