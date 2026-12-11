@@ -30,7 +30,7 @@ function CleaningWorkspace() {
   const { establishmentId = '' } = useParams();
   const [searchParams] = useSearchParams();
   const fieldMode = searchParams.get('campo') === '1';
-  const { moduloSlug } = useModuloActivo();
+  const { moduloSlug, activeModules } = useModuloActivo();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -65,7 +65,7 @@ function CleaningWorkspace() {
 
   const establishmentQuery = useQuery({
     queryKey: ['inspect-cleaning-establishment', establishmentId],
-    enabled: !!establishmentId && moduloSlug === 'inspect',
+    enabled: !!establishmentId && activeModules.includes('inspect'),
     queryFn: async () => {
       const { data, error } = await db.from('inspect_establishments').select('id,inspect_organisation_id,display_name,status').eq('id', establishmentId).maybeSingle();
       if (error) throw error;
