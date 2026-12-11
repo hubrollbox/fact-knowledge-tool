@@ -101,7 +101,7 @@ export function GlobalAdminVatRates({ isGlobalAdmin }: { isGlobalAdmin: boolean 
       <CardHeader><CardTitle>Taxas de IVA — FKT Works</CardTitle></CardHeader>
       <CardContent className="space-y-5">
         <p className="text-sm text-muted-foreground">Configuração por país, região e período de vigência. Introduza apenas taxas confirmadas em fonte oficial. Os registos não são apagados; podem ser desactivados.</p>
-        <form className="grid gap-3 md:grid-cols-2 lg:grid-cols-4" onSubmit={e => { e.preventDefault(); if (vatFim && vatFim < vatInicio) { toast.error('A data final não pode anteceder a data inicial.'); return; } addVatRate.mutate(); }}>
+        <form className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" onSubmit={e => { e.preventDefault(); if (vatFim && vatFim < vatInicio) { toast.error('A data final não pode anteceder a data inicial.'); return; } addVatRate.mutate(); }}>
           <div className="space-y-1"><label className="text-sm font-medium" htmlFor="vat-country">País (ISO 2)</label><Input id="vat-country" required minLength={2} maxLength={2} value={vatPais} onChange={e => setVatPais(e.target.value.toUpperCase())} /></div>
           <div className="space-y-1"><label className="text-sm font-medium" htmlFor="vat-region">Região</label><Input id="vat-region" maxLength={80} placeholder="Ex.: Continente" value={vatRegiao} onChange={e => setVatRegiao(e.target.value)} /></div>
           <div className="space-y-1"><label className="text-sm font-medium" htmlFor="vat-code">Código</label><Input id="vat-code" required maxLength={40} value={vatCodigo} onChange={e => setVatCodigo(e.target.value)} /></div>
@@ -109,10 +109,10 @@ export function GlobalAdminVatRates({ isGlobalAdmin }: { isGlobalAdmin: boolean 
           <div className="space-y-1"><label className="text-sm font-medium" htmlFor="vat-rate">Taxa (%)</label><Input id="vat-rate" type="number" required min="0" max="100" step="0.0001" value={vatTaxa} onChange={e => setVatTaxa(e.target.value)} /></div>
           <div className="space-y-1"><label className="text-sm font-medium" htmlFor="vat-from">Vigente desde</label><Input id="vat-from" type="date" required value={vatInicio} onChange={e => setVatInicio(e.target.value)} /></div>
           <div className="space-y-1"><label className="text-sm font-medium" htmlFor="vat-until">Vigente até (opcional)</label><Input id="vat-until" type="date" value={vatFim} onChange={e => setVatFim(e.target.value)} /></div>
-          <div className="flex items-end"><Button type="submit" disabled={addVatRate.isPending || !vatPais.trim() || !vatCodigo.trim() || !vatDesignacao.trim() || !vatTaxa || !vatInicio} className="w-full">{addVatRate.isPending ? 'A registar…' : 'Registar taxa'}</Button></div>
+          <div className="flex items-end sm:col-span-2 xl:col-span-1"><Button type="submit" disabled={addVatRate.isPending || !vatPais.trim() || !vatCodigo.trim() || !vatDesignacao.trim() || !vatTaxa || !vatInicio} className="w-full">{addVatRate.isPending ? 'A registar…' : 'Registar taxa'}</Button></div>
         </form>
         {vatRates.isLoading ? <p className="text-sm text-muted-foreground">A carregar taxas…</p> : vatRates.error ? <p className="text-sm text-destructive">Não foi possível carregar as taxas de IVA.</p> : (vatRates.data ?? []).length === 0 ? <p className="rounded-md border p-4 text-sm text-muted-foreground">Ainda não existem taxas configuradas. A criação de orçamentos que exija IVA continuará bloqueada até existir uma taxa activa e vigente.</p> : (
-          <div className="overflow-x-auto rounded-md border"><table className="w-full text-sm">
+          <div className="hidden overflow-x-auto rounded-md border md:block"><table className="w-full text-sm">
             <thead className="bg-muted/50 text-left"><tr><th className="p-3">Jurisdição</th><th className="p-3">Código / designação</th><th className="p-3">Taxa</th><th className="p-3">Vigência</th><th className="p-3">Estado</th><th className="p-3">Acção</th></tr></thead>
             <tbody className="divide-y">{vatRates.data?.map(rate => <tr key={rate.id}>
               <td className="p-3">{rate.pais}{rate.regiao ? ' · ' + rate.regiao : ''}</td>
@@ -123,6 +123,25 @@ export function GlobalAdminVatRates({ isGlobalAdmin }: { isGlobalAdmin: boolean 
               <td className="p-3"><Button size="sm" variant="outline" disabled={toggleVatRate.isPending} onClick={() => toggleVatRate.mutate({ id: rate.id, active: !rate.activa })}>{rate.activa ? 'Desactivar' : 'Activar'}</Button></td>
             </tr>)}</tbody>
           </table></div>
+          <div className="space-y-2 md:hidden">
+            {vatRates.data?.map(rate => (
+              <article key={rate.id} className="space-y-3 rounded-md border p-3 text-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-medium">{rate.pais}{rate.regiao ? ' · ' + rate.regiao : ''}</p>
+                    <p className="break-words">{rate.codigo} · {rate.designacao}</p>
+                  </div>
+                  <span className="shrink-0 font-semibold">{Number(rate.taxa).toLocaleString('pt-PT', { maximumFractionDigits: 4 })}%</span>
+                </div>
+                <dl className="grid grid-cols-2 gap-3">
+                  <div><dt className="text-xs text-muted-foreground">Vigente desde</dt><dd>{new Date(rate.vigente_desde + 'T00:00:00').toLocaleDateString('pt-PT')}</dd></div>
+                  <div><dt className="text-xs text-muted-foreground">Vigente até</dt><dd>{rate.vigente_ate ? new Date(rate.vigente_ate + 'T00:00:00').toLocaleDateString('pt-PT') : 'Sem data final'}</dd></div>
+                  <div className="col-span-2"><dt className="text-xs text-muted-foreground">Estado</dt><dd>{rate.activa ? 'Activa' : 'Inactiva'}</dd></div>
+                </dl>
+                <Button type="button" size="sm" variant="outline" className="min-h-11 w-full" disabled={toggleVatRate.isPending} onClick={() => toggleVatRate.mutate({ id: rate.id, active: !rate.activa })}>{rate.activa ? 'Desactivar' : 'Activar'}</Button>
+              </article>
+            ))}
+          </div>
         )}
         <p className="text-xs text-muted-foreground">A desactivação preserva o registo e a respectiva referência histórica. Não se alteram automaticamente taxas já associadas a orçamentos.</p>
       </CardContent>
