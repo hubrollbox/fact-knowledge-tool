@@ -94,6 +94,14 @@ export default function GlobalAdminConsole() {
           onWorkspacesPageChange={setWorkspacesPage}
         />
 
+        <Card id="support" className="scroll-mt-24">
+          <CardHeader><CardTitle>Ajuda e Suporte</CardTitle></CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-sm text-muted-foreground">Consulte e responda aos pedidos de suporte submetidos pelos utilizadores, acompanhe os respectivos estados e gira as FAQ.</p>
+            <Button type="button" variant="outline" onClick={() => navigate("/ajuda-suporte?tab=manage")}>Gerir pedidos de suporte</Button>
+          </CardContent>
+        </Card>
+
         <Card id="demo" className="scroll-mt-24">
           <CardHeader><CardTitle>Contas de demonstração FKT</CardTitle></CardHeader>
           <CardContent className="space-y-3">
