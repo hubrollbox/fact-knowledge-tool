@@ -27,7 +27,7 @@ function localDateTimeValue() {
 }
 
 function LotTransformationWorkspace() {
-  const { moduloSlug, workspace, activeModules } = useModuloActivo();
+  const { workspace, activeModules } = useModuloActivo();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [establishmentId, setEstablishmentId] = useState('');
