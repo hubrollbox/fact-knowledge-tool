@@ -1,15 +1,17 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, Navigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ArrowLeft } from 'lucide-react';
 import { useCriarObra } from '../hooks/useObras';
+import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 
 export function NovaObra() {
   const nav = useNavigate();
   const criar = useCriarObra();
+  const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
   const [f, setF] = useState({ nome: '', codigo: '', morada: '', dono_obra: '', data_inicio: '', data_prevista_fim: '' });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
   const submit = async (e: React.FormEvent) => {
@@ -20,6 +22,9 @@ export function NovaObra() {
     });
     nav(`/obras/${o.id}`);
   };
+  if (roleLoading) return <p role="status" className="text-sm text-muted-foreground">A verificar permissões…</p>;
+  if (!canWrite) return <Navigate to="/obras" replace />;
+
   return (
     <div className="max-w-xl space-y-4">
       <Button variant="ghost" size="sm" asChild><Link to="/obras"><ArrowLeft className="h-4 w-4 mr-1" />Voltar</Link></Button>

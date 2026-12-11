@@ -73,7 +73,7 @@ SELECT public.create_juridico_conclusao_version(
 );
 
 RESET ROLE;
-SELECT plan(27);
+SELECT plan(30);
 
 -- The Lex subscription is a server-side prerequisite for both owner and editor.
 UPDATE public.workspace_modules
@@ -195,6 +195,40 @@ SELECT throws_ok(
  '42501', 'Sem permissões para rever esta conclusão',
  'A RPC de transição Lex rejeita um membro viewer'
 );
+
+-- Core role boundary: Viewer cannot create Works entities; Editor and Owner can.
+SET LOCAL ROLE authenticated;
+SELECT throws_ok(
+ $test$ INSERT INTO public.obras (id,workspace_id,nome)
+    VALUES ('c1331000-0000-4000-8000-000000000003',
+            'b1331000-0000-4000-8000-000000000001',
+            'Obra criada por Viewer') $test$,
+ '42501', 'new row violates row-level security policy for table "obras"',
+ 'A policy RLS impede um Viewer de criar uma obra directamente'
+);
+
+SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000002","role":"authenticated"}',true);
+SELECT lives_ok(
+ $test$ INSERT INTO public.obras (id,workspace_id,nome)
+    VALUES ('c1331000-0000-4000-8000-000000000004',
+            'b1331000-0000-4000-8000-000000000001',
+            'Obra criada por Editor') $test$,
+ 'Um Editor pode criar uma obra directamente na tabela'
+);
+
+SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+SELECT lives_ok(
+ $test$ INSERT INTO public.obras (id,workspace_id,nome)
+    VALUES ('c1331000-0000-4000-8000-000000000005',
+            'b1331000-0000-4000-8000-000000000001',
+            'Obra criada por Owner') $test$,
+ 'O Owner pode criar uma obra directamente na tabela'
+);
+
+SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000003',true);
+SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000003","role":"authenticated"}',true);
 
 -- A read-only Works member cannot issue a report for a visit in its workspace.
 SELECT throws_ok(
