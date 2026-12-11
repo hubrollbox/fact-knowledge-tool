@@ -124,7 +124,7 @@ export function GlobalAdminDirectory({
                 <h3 className="font-medium">Workspaces</h3>
                 <Input aria-label="Pesquisar workspaces por nome, responsável ou identificador" placeholder="Pesquisar workspaces…" value={workspacesSearch} onChange={event => onWorkspacesSearchChange(event.target.value)} className="sm:max-w-xs" />
               </div>
-              <div className="overflow-x-auto rounded-md border">
+              <div className="hidden overflow-x-auto rounded-md border md:block">
                 <table className="w-full text-sm">
                   <thead className="bg-muted/50 text-left"><tr><th className="p-3">Workspace</th><th className="p-3">Módulo</th><th className="p-3">Responsável</th><th className="p-3">Membros associados</th><th className="p-3">Criado</th><th className="p-3">Detalhe</th></tr></thead>
                   <tbody className="divide-y">
