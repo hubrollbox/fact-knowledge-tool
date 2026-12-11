@@ -80,7 +80,7 @@ export default function AjudaSuporte() {
   const [searchParams] = useSearchParams();
   const [isGlobalAdmin, setIsGlobalAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<'help' | 'tickets' | 'manage'>(() => searchParams.get('tab') === 'tickets' ? 'tickets' : 'help');
+  const [tab, setTab] = useState<'help' | 'tickets' | 'manage'>(() => user && searchParams.get('tab') === 'tickets' ? 'tickets' : 'help');
   const [knowledgeQuery, setKnowledgeQuery] = useState('');
   const [knowledgeModule, setKnowledgeModule] = useState<'all' | ModuleKey>('all');
   const [faqs, setFaqs] = useState<FAQ[]>([]);
