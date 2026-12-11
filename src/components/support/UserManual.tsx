@@ -71,7 +71,7 @@ function renderMarkdown(content: string) {
 
 export function UserManual({ query = '' }: { query?: string }) {
   const [selectedChapter, setSelectedChapter] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(false);
 
   const visibleChapters = useMemo(() => {
     const terms = normalizeFaqSearchText(query.trim()).split(/\s+/).filter(Boolean);
