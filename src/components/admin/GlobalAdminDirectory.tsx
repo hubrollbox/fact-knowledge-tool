@@ -91,7 +91,7 @@ export function GlobalAdminDirectory({
                 <h3 className="font-medium">Utilizadores</h3>
                 <Input aria-label="Pesquisar utilizadores por email ou identificador" placeholder="Pesquisar utilizadores…" value={usersSearch} onChange={event => onUsersSearchChange(event.target.value)} className="sm:max-w-xs" />
               </div>
-              <div className="overflow-x-auto rounded-md border">
+              <div className="hidden overflow-x-auto rounded-md border md:block">
                 <table className="w-full text-sm">
                   <thead className="bg-muted/50 text-left"><tr><th className="p-3">Conta</th><th className="p-3">Registo</th><th className="p-3">Último acesso</th><th className="p-3">Workspaces</th><th className="p-3">Papel global</th><th className="p-3">Detalhe</th></tr></thead>
                   <tbody className="divide-y">
@@ -99,6 +99,23 @@ export function GlobalAdminDirectory({
                     {data?.users.length === 0 && <tr><td className="p-4 text-center text-muted-foreground" colSpan={6}>Não foram encontrados utilizadores.</td></tr>}
                   </tbody>
                 </table>
+              </div>
+              <div className="space-y-2 md:hidden">
+                {data?.users.map(u => (
+                  <article key={u.user_id} className="space-y-2 rounded-md border p-3 text-sm">
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="min-w-0 break-all font-medium">{u.email ?? 'Email indisponível'}</p>
+                      <span className="shrink-0 text-xs text-muted-foreground">{u.is_global_admin ? 'Administrador Global' : 'Utilizador'}</span>
+                    </div>
+                    <dl className="grid grid-cols-2 gap-x-3 gap-y-2">
+                      <div><dt className="text-xs text-muted-foreground">Registo</dt><dd>{new Date(u.created_at).toLocaleDateString('pt-PT')}</dd></div>
+                      <div><dt className="text-xs text-muted-foreground">Workspaces</dt><dd>{u.workspace_count}</dd></div>
+                      <div className="col-span-2"><dt className="text-xs text-muted-foreground">Último acesso</dt><dd>{u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleString('pt-PT') : 'Nunca'}</dd></div>
+                    </dl>
+                    <Button type="button" size="sm" variant="outline" className="min-h-11 w-full" onClick={() => setSelectedEntity({ type: 'user', id: u.user_id })}>Ver detalhe</Button>
+                  </article>
+                ))}
+                {data?.users.length === 0 && <p className="rounded-md border p-4 text-center text-sm text-muted-foreground">Não foram encontrados utilizadores.</p>}
               </div>
               <Pagination page={usersPage} total={data?.users_total ?? 0} onPageChange={onUsersPageChange} />
             </section>
@@ -115,6 +132,23 @@ export function GlobalAdminDirectory({
                     {data?.workspaces.length === 0 && <tr><td className="p-4 text-center text-muted-foreground" colSpan={6}>Não foram encontrados workspaces.</td></tr>}
                   </tbody>
                 </table>
+              </div>
+              <div className="space-y-2 md:hidden">
+                {data?.workspaces.map(w => (
+                  <article key={w.workspace_id} className="space-y-2 rounded-md border p-3 text-sm">
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="min-w-0 font-medium">{w.name || 'Sem nome'}</p>
+                      <span className="shrink-0 rounded bg-muted px-2 py-1 text-xs">{w.module}</span>
+                    </div>
+                    <dl className="grid grid-cols-2 gap-x-3 gap-y-2">
+                      <div className="col-span-2"><dt className="text-xs text-muted-foreground">Responsável</dt><dd className="break-all">{w.owner_email ?? 'Conta indisponível'}</dd></div>
+                      <div><dt className="text-xs text-muted-foreground">Membros associados</dt><dd>{w.member_count}</dd></div>
+                      <div><dt className="text-xs text-muted-foreground">Criado</dt><dd>{new Date(w.created_at).toLocaleDateString('pt-PT')}</dd></div>
+                    </dl>
+                    <Button type="button" size="sm" variant="outline" className="min-h-11 w-full" onClick={() => setSelectedEntity({ type: 'workspace', id: w.workspace_id })}>Ver detalhe</Button>
+                  </article>
+                ))}
+                {data?.workspaces.length === 0 && <p className="rounded-md border p-4 text-center text-sm text-muted-foreground">Não foram encontrados workspaces.</p>}
               </div>
               <Pagination page={workspacesPage} total={data?.workspaces_total ?? 0} onPageChange={onWorkspacesPageChange} />
             </section>
