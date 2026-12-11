@@ -410,13 +410,13 @@ export default function AjudaSuporte() {
 
   const adminSupportMode = Boolean(user && searchParams.get('tab') === 'manage');
 
-  if (adminSupportMode && loading) {
+  if (adminSupportMode && loading && !isGlobalAdmin) {
     return <main className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">A carregar a gestão de suporte…</main>;
   }
 
   if (adminSupportMode && isGlobalAdmin && tab === 'manage') {
     return (
-      <AdminShell onSignOut={signOut}>
+      <AdminShell onSignOut={async () => { await signOut(); }}>
         <div id="support" className="scroll-mt-24">{page}</div>
       </AdminShell>
     );
