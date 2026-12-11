@@ -198,10 +198,10 @@ SELECT throws_ok(
 
 -- Core role boundary: Viewer cannot create Works entities; Editor and Owner can.
 SELECT throws_ok(
- $ INSERT INTO public.obras (id,workspace_id,nome)
+ $test$ INSERT INTO public.obras (id,workspace_id,nome)
     VALUES ('c1331000-0000-4000-8000-000000000003',
             'b1331000-0000-4000-8000-000000000001',
-            'Obra criada por Viewer') $,
+            'Obra criada por Viewer') $test$,
  '42501', 'new row violates row-level security policy for table "obras"',
  'A policy RLS impede um Viewer de criar uma obra directamente'
 );
@@ -209,20 +209,20 @@ SELECT throws_ok(
 SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000002',true);
 SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 SELECT lives_ok(
- $ INSERT INTO public.obras (id,workspace_id,nome)
+ $test$ INSERT INTO public.obras (id,workspace_id,nome)
     VALUES ('c1331000-0000-4000-8000-000000000004',
             'b1331000-0000-4000-8000-000000000001',
-            'Obra criada por Editor') $,
+            'Obra criada por Editor') $test$,
  'Um Editor pode criar uma obra directamente na tabela'
 );
 
 SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000001',true);
 SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 SELECT lives_ok(
- $ INSERT INTO public.obras (id,workspace_id,nome)
+ $test$ INSERT INTO public.obras (id,workspace_id,nome)
     VALUES ('c1331000-0000-4000-8000-000000000005',
             'b1331000-0000-4000-8000-000000000001',
-            'Obra criada por Owner') $,
+            'Obra criada por Owner') $test$,
  'O Owner pode criar uma obra directamente na tabela'
 );
 
