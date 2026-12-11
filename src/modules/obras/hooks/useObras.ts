@@ -4,7 +4,6 @@ import { toast } from '@/hooks/use-toast';
 import { useObrasWorkspace } from './useObrasWorkspace';
 import type { ObraInsert, VisitaInsert, OcorrenciaInsert, AcaoInsert } from '../types/obras';
 import { useAuth } from '@/contexts/AuthContext';
-import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { criarOperacaoOffline, guardarOperacaoOffline, actualizarRegistoPendenteOffline, isFalhaDeLigacao, listarOperacoesOffline, guardarSnapshotOffline, obterSnapshotOffline, listarSnapshotsOffline, compararCamposOffline } from '../offline/offlineStore';
 
 const onErr = (e: Error) => toast({ title: 'Não foi guardado', description: e.message, variant: 'destructive' });
@@ -207,11 +206,9 @@ export function useOcorrenciasAbertas() {
 
 export function useCriarObra() {
   const ws = useObrasWorkspace();
-  const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (v: Omit<ObraInsert, 'workspace_id'>) => {
-      if (roleLoading || !canWrite) throw new Error('Sem permissões para criar obras.');
       if (!ws) throw new Error('Sem espaço de trabalho');
       const { data, error } = await supabase.from('obras').insert({ ...v, workspace_id: ws }).select().single();
       if (error) throw error;
