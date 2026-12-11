@@ -17,7 +17,7 @@ import { toast } from '@/hooks/use-toast';
 import { Loader2, Plus, Building2, Users, Link2, XCircle, Search, ClipboardCheck } from 'lucide-react';
 
 function InspectPortfolio() {
-  const { workspace, moduloSlug, activeModules, isLoading: workspaceLoading } = useModuloActivo();
+  const { workspace, activeModules, isLoading: workspaceLoading } = useModuloActivo();
   const { canWrite, hasOwnerAccess, isLoading: roleLoading } = useWorkspaceRole();
   const queryClient = useQueryClient();
   const [organisationType, setOrganisationType] = useState<'consultant' | 'operator' | 'hybrid'>('consultant');
