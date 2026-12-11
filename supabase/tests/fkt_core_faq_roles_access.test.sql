@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(13);
+SELECT plan(14);
 
 SELECT ok(
   EXISTS (
@@ -22,11 +22,11 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'core'
       AND question = 'Como escolho ou altero o módulo activo?'
-      AND answer ILIKE '%não é necessário criar outro workspace%'
-      AND answer ILIKE '%só pode seleccionar um módulo que já esteja activo%'
+      AND answer ILIKE '%vários módulos activos em simultâneo%'
+      AND answer ILIKE '%não existe um módulo exclusivo%'
       AND answer ILIKE '%Administrador Global%'
   ),
-  'module switching FAQ limits selection to active modules and separates activation'
+  'module navigation FAQ supports several active modules in one workspace'
 );
 
 SELECT ok(
@@ -34,7 +34,7 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'core'
       AND question = 'Porque não consigo activar outro módulo?'
-      AND answer ILIKE '%não é feita directamente pelos membros do workspace%'
+      AND answer ILIKE '%não é necessário desactivar um módulo%'
       AND answer ILIKE '%autorização do Administrador Global%'
       AND answer ILIKE '%Ajuda e Suporte%'
   ),
@@ -159,6 +159,16 @@ SELECT ok(
       AND answer ILIKE '%Administrador Global%'
   ),
   'first access FAQ matches Core-only workspace creation and separate module activation'
+);
+
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1 FROM public.fkt_support_faq
+    WHERE module = 'core' AND is_published
+      AND answer ILIKE '%num módulo de cada vez%'
+  ),
+  'published Core FAQ do not claim users work in one module at a time'
 );
 
 SELECT * FROM finish();
