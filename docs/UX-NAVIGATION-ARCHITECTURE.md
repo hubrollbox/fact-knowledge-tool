@@ -30,8 +30,8 @@ A barra respeita a safe area do dispositivo e o conteúdo reserva espaço inferi
 Concentra opções transversais e secundárias:
 - Dossiers, Conhecimento e Gestão.
 - Formulários, quando o módulo activo é Works.
-- Módulos, Analytics e Ajuda e suporte.
-- Perfil, preferência de tema e terminar sessão.
+- Módulos e Analytics.
+- Perfil, Ajuda e suporte, preferência de tema e terminar sessão, nesta ordem.
 
 O painel fecha ao seleccionar um destino, tocar fora ou premir Escape. O foco entra no painel, fica contido durante a navegação por teclado e regressa ao botão de abertura quando fecha.
 

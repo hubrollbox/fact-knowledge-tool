@@ -295,8 +295,6 @@ export function AppLayout({ children }: AppLayoutProps) {
               {adminItems.map(item => <DesktopLink key={item.href} item={item} />)}
             </>
           )}
-          <div className="my-3 border-t border-sidebar-border" />
-          {secondaryItems.map(item => <DesktopLink key={item.href} item={item} />)}
         </nav>
 
         <div className="space-y-1 border-t border-sidebar-border p-3">
@@ -305,6 +303,11 @@ export function AppLayout({ children }: AppLayoutProps) {
             <UserCircle className="h-4 w-4 shrink-0" />
             {!sidebarCollapsed && 'Perfil'}
             {sidebarCollapsed && <span className="sr-only">Perfil</span>}
+          </NavLink>
+          <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent', isActive && 'bg-sidebar-accent')}>
+            <LifeBuoy className="h-4 w-4 shrink-0" />
+            {!sidebarCollapsed && 'Ajuda e suporte'}
+            {sidebarCollapsed && <span className="sr-only">Ajuda e suporte</span>}
           </NavLink>
           <Button variant="ghost" type="button" onClick={handleSignOut} className="flex w-full justify-start gap-3 rounded-md px-3 py-2 text-left text-sm text-sidebar-foreground hover:bg-sidebar-accent">
             <LogOut className="h-4 w-4 shrink-0" />
@@ -374,7 +377,6 @@ export function AppLayout({ children }: AppLayoutProps) {
           })}
           {[
             { title: 'Gestão', items: adminItems },
-            { title: 'Ajuda', items: secondaryItems },
           ].filter(group => group.items.length > 0).map(group => (
             <section key={group.title} className="space-y-1">
               <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{group.title}</p>
@@ -387,6 +389,9 @@ export function AppLayout({ children }: AppLayoutProps) {
           ))}
           <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
             <UserCircle className="h-4 w-4" />Perfil
+          </NavLink>
+          <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, secondaryItems[0]) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+            <LifeBuoy className="h-4 w-4" />Ajuda e suporte
           </NavLink>
           <Button variant="ghost" type="button" onClick={() => setDark(value => !value)} className="flex min-h-11 w-full justify-start gap-3 rounded-md px-3 py-2.5 text-left text-sm hover:bg-muted">
             {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
