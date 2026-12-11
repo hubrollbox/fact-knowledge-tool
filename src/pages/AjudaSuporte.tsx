@@ -302,7 +302,7 @@ export default function AjudaSuporte() {
             <Input id="knowledge-search" aria-label="Pesquisar no manual e nas respostas" className="pl-9" placeholder="Escreva uma dúvida, palavra ou expressão…" value={knowledgeQuery} onChange={event => setKnowledgeQuery(event.target.value)} />
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <label htmlFor="knowledge-module" className="text-sm text-muted-foreground">Módulo</label>
+            <label htmlFor="knowledge-module" className="text-sm text-muted-foreground">Filtrar respostas por módulo</label>
             <select id="knowledge-module" className={inputClass + ' max-w-xs'} value={knowledgeModule} onChange={event => setKnowledgeModule(event.target.value as 'all' | ModuleKey)}>
               <option value="all">Todos os módulos</option>
               {modules.filter(item => item.value !== 'dev').map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
@@ -311,7 +311,7 @@ export default function AjudaSuporte() {
           </div>
         </div>
         <div className="space-y-3">
-          <div><h2 className="font-semibold">Respostas frequentes</h2><p className="mt-1 text-sm text-muted-foreground">As respostas publicadas são filtradas pela pesquisa e pelo módulo seleccionado.</p></div>
+          <div><h2 className="font-semibold">Respostas frequentes</h2><p className="mt-1 text-sm text-muted-foreground">A pesquisa procura no manual e nas respostas. O filtro por módulo aplica-se às respostas frequentes.</p></div>
           {hasKnowledgeFilter ? (
             visibleKnowledgeFaqs.length ? <div className="space-y-2">{visibleKnowledgeFaqs.map(faq => <details key={faq.id} className="rounded-md border border-border bg-card p-3"><summary className="cursor-pointer text-sm font-medium">{faq.question}<span className="ml-2 text-xs font-normal text-muted-foreground">{modules.find(item => item.value === faq.module)?.label ?? faq.module} · {faq.category}</span></summary><p className="mt-3 whitespace-pre-wrap border-t border-border pt-3 text-sm leading-6 text-muted-foreground">{faq.answer}</p></details>)}</div> : <p className="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">Não foram encontradas respostas publicadas com estes critérios.</p>
           ) : <p className="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">Introduza um termo de pesquisa ou seleccione um módulo para consultar os conteúdos relevantes.</p>}
