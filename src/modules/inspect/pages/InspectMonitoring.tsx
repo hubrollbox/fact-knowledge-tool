@@ -30,7 +30,7 @@ function MonitoringWorkspace() {
   const { establishmentId = '' } = useParams();
   const [searchParams] = useSearchParams();
   const fieldMode = searchParams.get('campo') === '1';
-  const { moduloSlug, activeModules } = useModuloActivo();
+  const { activeModules } = useModuloActivo();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
