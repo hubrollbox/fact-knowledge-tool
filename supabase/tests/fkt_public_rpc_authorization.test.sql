@@ -197,6 +197,7 @@ SELECT throws_ok(
 );
 
 -- Core role boundary: Viewer cannot create Works entities; Editor and Owner can.
+SET LOCAL ROLE authenticated;
 SELECT throws_ok(
  $test$ INSERT INTO public.obras (id,workspace_id,nome)
     VALUES ('c1331000-0000-4000-8000-000000000003',
