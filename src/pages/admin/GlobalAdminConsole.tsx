@@ -95,7 +95,7 @@ export default function GlobalAdminConsole() {
         />
 
         <Card id="support" className="scroll-mt-24">
-          <CardHeader><CardTitle>Ajuda e Suporte</CardTitle></CardHeader>
+          <CardHeader><CardTitle>Pedidos de suporte</CardTitle></CardHeader>
           <CardContent className="space-y-3">
             <p className="text-sm text-muted-foreground">Consulte e responda aos pedidos de suporte submetidos pelos utilizadores, acompanhe os respectivos estados e gira as FAQ.</p>
             <Button type="button" variant="outline" onClick={() => navigate("/ajuda-suporte?tab=manage")}>Gerir pedidos de suporte</Button>
