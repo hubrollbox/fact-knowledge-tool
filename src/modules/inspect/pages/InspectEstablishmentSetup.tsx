@@ -26,7 +26,7 @@ const inspectRoleLabel = (role: InspectRole) => role === 'manager' ? 'Gerente' :
 function EstablishmentSetup() {
   const { establishmentId = '' } = useParams();
   const navigate = useNavigate();
-  const { workspace, moduloSlug, isLoading: workspaceLoading } = useModuloActivo();
+  const { workspace, moduloSlug, activeModules, isLoading: workspaceLoading } = useModuloActivo();
   const { user } = useAuth();
   const { hasOwnerAccess, isLoading: roleLoading } = useWorkspaceRole();
   const queryClient = useQueryClient();
@@ -49,7 +49,7 @@ function EstablishmentSetup() {
 
   const establishmentQuery = useQuery({
     queryKey: ['inspect-establishment', establishmentId],
-    enabled: !!establishmentId && moduloSlug === 'inspect',
+    enabled: !!establishmentId && activeModules.includes('inspect'),
     queryFn: async () => {
       const { data, error } = await inspectDb.from('inspect_establishments').select('*').eq('id', establishmentId).maybeSingle();
       if (error) throw error;
@@ -179,7 +179,7 @@ function EstablishmentSetup() {
   };
 
   if (workspaceLoading || roleLoading || establishmentQuery.isLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div>;
-  if (!workspace || moduloSlug !== 'inspect') return <div className="mx-auto max-w-2xl p-8"><h1 className="text-xl font-semibold">FKT Inspect</h1><p className="mt-2 text-sm text-muted-foreground">Esta área só está disponível num workspace com o módulo Inspect activo.</p></div>;
+  if (!workspace || !activeModules.includes('inspect')) return <div className="mx-auto max-w-2xl p-8"><h1 className="text-xl font-semibold">FKT Inspect</h1><p className="mt-2 text-sm text-muted-foreground">Esta área só está disponível num workspace com o módulo Inspect activo.</p></div>;
   if (establishmentQuery.isError) return <div className="mx-auto max-w-2xl p-6"><Card><CardHeader><CardTitle>Configuração indisponível</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Não foi possível carregar o estabelecimento. Confirma se a migração de estrutura Inspect está aplicada e se tens acesso a este estabelecimento.</p><Button className="mt-4" variant="outline" onClick={() => navigate('/inspect')}>Voltar à carteira</Button></CardContent></Card></div>;
   if (!establishment) return <div className="p-8">Estabelecimento não encontrado.</div>;
   if (membershipsQuery.isError || areasQuery.isError || equipmentQuery.isError) return <div className="mx-auto max-w-2xl p-6"><Card><CardHeader><CardTitle>Estrutura Inspect ainda indisponível</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">A gestão de equipa, áreas e equipamentos depende da migração de estrutura Inspect. Não foram alterados dados.</p><Button className="mt-4" variant="outline" onClick={() => navigate('/inspect')}>Voltar à carteira</Button></CardContent></Card></div>;
