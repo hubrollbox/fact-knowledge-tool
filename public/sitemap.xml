@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://fact-knowledge-tool.lovable.app/</loc></url>
-  <url><loc>https://fact-knowledge-tool.lovable.app/modulos</loc></url>
-  <url><loc>https://fact-knowledge-tool.lovable.app/modulos/obras</loc></url>
-  <url><loc>https://fact-knowledge-tool.lovable.app/modulos/inspect</loc></url>
-  <url><loc>https://fact-knowledge-tool.lovable.app/modulos/perito</loc></url>
-  <url><loc>https://fact-knowledge-tool.lovable.app/modulos/juridico</loc></url>
-  <url><loc>https://fact-knowledge-tool.lovable.app/modulos/canil</loc></url>
-  <url><loc>https://fact-knowledge-tool.lovable.app/modulos/compliance</loc></url>
-  <url><loc>https://fact-knowledge-tool.lovable.app/precos</loc></url>
-  <url><loc>https://fact-knowledge-tool.lovable.app/ajuda-suporte</loc></url>
-  <url><loc>https://fact-knowledge-tool.lovable.app/termos</loc></url>
-  <url><loc>https://fact-knowledge-tool.lovable.app/privacidade</loc></url>
-  <url><loc>https://fact-knowledge-tool.lovable.app/licenca</loc></url>
-  <url><loc>https://fact-knowledge-tool.lovable.app/seguranca</loc></url>
+  <url><loc>https://fkt-fact-knowledge-tool-rollbox.vercel.app/</loc></url>
+  <url><loc>https://fkt-fact-knowledge-tool-rollbox.vercel.app/modulos</loc></url>
+  <url><loc>https://fkt-fact-knowledge-tool-rollbox.vercel.app/modulos/obras</loc></url>
+  <url><loc>https://fkt-fact-knowledge-tool-rollbox.vercel.app/modulos/inspect</loc></url>
+  <url><loc>https://fkt-fact-knowledge-tool-rollbox.vercel.app/modulos/perito</loc></url>
+  <url><loc>https://fkt-fact-knowledge-tool-rollbox.vercel.app/modulos/juridico</loc></url>
+  <url><loc>https://fkt-fact-knowledge-tool-rollbox.vercel.app/modulos/canil</loc></url>
+  <url><loc>https://fkt-fact-knowledge-tool-rollbox.vercel.app/modulos/compliance</loc></url>
+  <url><loc>https://fkt-fact-knowledge-tool-rollbox.vercel.app/precos</loc></url>
+  <url><loc>https://fkt-fact-knowledge-tool-rollbox.vercel.app/ajuda-suporte</loc></url>
+  <url><loc>https://fkt-fact-knowledge-tool-rollbox.vercel.app/seguranca</loc></url>
+  <url><loc>https://fkt-fact-knowledge-tool-rollbox.vercel.app/termos</loc></url>
+  <url><loc>https://fkt-fact-knowledge-tool-rollbox.vercel.app/privacidade</loc></url>
+  <url><loc>https://fkt-fact-knowledge-tool-rollbox.vercel.app/licenca</loc></url>
 </urlset>
