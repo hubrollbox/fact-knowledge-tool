@@ -142,7 +142,7 @@ const App = () => (
             <Route path="/gestao/utilizadores-demo" element={<ProtectedRoute allowNoWorkspace><DemoUsers /></ProtectedRoute>} />
             <Route path="/gestao/perfil" element={<ProtectedRoute><Perfil /></ProtectedRoute>} />
             <Route path="/ajuda-suporte" element={<AjudaSuporte />} />
-            <Route path="/suporte" element={<Navigate to="/ajuda-suporte" replace />} />
+            <Route path="/suporte" element={<Navigate to="/ajuda-suporte?tab=tickets" replace />} />
             <Route path="/juridico" element={<ProtectedRoute module="juridico"><AppLayout><JuridicoDashboard /></AppLayout></ProtectedRoute>} />
             <Route path="/juridico/:id/relatorio" element={<ProtectedRoute module="juridico"><RelatorioFIRAC /></ProtectedRoute>} />
             <Route path="/juridico/:id" element={<ProtectedRoute module="juridico"><AppLayout><ProcessoDetailRoute /></AppLayout></ProtectedRoute>} />
