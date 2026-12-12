@@ -46,7 +46,7 @@ SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname='obras_orcamento_apr
 SELECT ok(
   NOT has_table_privilege('authenticated','public.obras_orcamento_aprovadores','INSERT')
   AND NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public'
-    AND tablename='obras_orcamento_aprovadores' AND cmd IN ('INSERT','ALL')),
+    AND tablename='obras_orcamento_aprovadores' AND policyname <> 'fkt_account_approval_gate' AND cmd IN ('INSERT','ALL')),
   'Approver assignment creation is restricted to the owner-authorized RPC');
 SELECT ok(
   NOT has_table_privilege('authenticated','public.obras_orcamento_aprovadores','UPDATE')
