@@ -10,6 +10,12 @@ VALUES
  ('d6200000-0000-4000-8000-000000000001','authenticated','authenticated','support-requester-a@example.test','{}'::jsonb,now(),now(),now()),
  ('d6200000-0000-4000-8000-000000000002','authenticated','authenticated','support-requester-b@example.test','{}'::jsonb,now(),now(),now()),
  ('d6200000-0000-4000-8000-000000000003','authenticated','authenticated','support-global-admin@example.test','{}'::jsonb,now(),now(),now());
+-- Test fixtures are approved explicitly; the dedicated approval test covers pending accounts.
+UPDATE public.fkt_account_approvals
+SET status = 'approved', reviewed_at = clock_timestamp(), reviewed_by = user_id,
+    review_note = 'Aprovação da fixture de teste'
+WHERE status = 'pending'
+  AND user_id IN (SELECT id FROM auth.users WHERE email LIKE '%@example.test');
 
 INSERT INTO public.fkt_global_admins(user_id,created_by,note)
 VALUES ('d6200000-0000-4000-8000-000000000003',
