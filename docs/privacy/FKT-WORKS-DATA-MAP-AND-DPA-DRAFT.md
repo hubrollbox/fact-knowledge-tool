@@ -441,3 +441,36 @@ Fontes públicas:
 - https://stripe.com/legal/dta
 
 **Conclusão contratual:** existem DPAs públicos para Resend e Stripe, mas isso não demonstra que a Obtainssuccess, Lda. tenha celebrado/aceitado os acordos aplicáveis, que seja titular das contas ou que as integrações estejam activas. Para fechar a diligência, é necessário verificar nas contas de fornecedor apenas: entidade legal e país da conta, plano/produtos activos, estado dos termos/DPA, região/configurações relevantes e lista de subprocessadores aplicável. Não recolher nem registar chaves API ou outros segredos.
+
+
+### 10.7 Verificação directa dos planos e configuração das plataformas — 12/12/2026
+
+Consultas read-only às contas ligadas, sem alterar planos, projectos, deployments ou configurações.
+
+**Supabase**
+- Organização `rollbox`: plano `free` (`tier_free`).
+- Projecto `FKT - Facts Knowledge Tool`: estado `ACTIVE_HEALTHY`, região `eu-west-1`, PostgreSQL 17.6.1.063.
+- O DPA público Supabase declara que complementa os Termos de Serviço e produz efeitos a partir da data efectiva do acordo. Prevê que Supabase actue como subcontratante e o cliente como responsável pelo tratamento (ou Supabase como sub-subcontratante quando aplicável), lista de subcontratantes autorizados e SCC para transferências aplicáveis. A aceitação dos Termos/âmbito contratual pela entidade Obtainssuccess não foi confirmada nesta consulta.
+- A página pública de preços identifica limitações do Free, incluindo ausência de backups automáticos, sem suporte por email e retenção de logs inferior à dos planos pagos. A página de billing indica que a subscrição é por organização.
+- **Não confirmado:** entidade legal titular da organização, termos efectivamente aceites, configuração de backups, retenção efectiva dos logs por fonte, subcontratantes aplicáveis a cada serviço e mecanismos de exportação/eliminação efectivamente disponíveis.
+
+Fontes públicas:
+- https://supabase.com/legal/customer-resources/data-processing-addendum
+- https://supabase.com/docs/guides/platform/billing-on-supabase
+- https://supabase.com/pricing
+- https://supabase.com/terms
+
+**Vercel**
+- Equipa `rollbox`: plano `hobby`.
+- Projecto `fkt-fact-knowledge-tool`: framework Vite; repositório GitHub `hubrollbox/fact-knowledge-tool`; sem domínio próprio listado. Os domínios devolvidos são subdomínios `vercel.app`.
+- A configuração devolvida indica SSO protection activa para `all_except_custom_domains`; password protection desactivada. Não inferir que isto substitui autenticação da aplicação.
+- O deployment mais recente devolvido está `READY`, mas o campo `target` veio nulo; não o classificar como deployment de produção sem confirmar o alvo/alias.
+- Os Termos Vercel e as Fair Use Guidelines restringem o plano Hobby a uso pessoal/não comercial. As guidelines definem uso comercial de forma ampla, incluindo deployments usados para ganho financeiro de qualquer interveniente na produção do projecto. A finalidade comercial do FKT torna o plano Hobby incompatível com a utilização pretendida.
+- **Conclusão:** a incompatibilidade contratual do plano Vercel Hobby está confirmada pela regra pública e pelo plano observado na equipa. Não foi feito upgrade nem alteração de fornecedor.
+
+Fontes públicas:
+- https://vercel.com/legal/terms
+- https://vercel.com/docs/limits/fair-use-guidelines
+- https://vercel.com/docs/plans/hobby
+
+**Conclusão operacional:** Supabase Free está activo e não foi encontrada nas páginas públicas consultadas uma restrição equivalente à proibição comercial expressa da Vercel Hobby. Isto não equivale a uma avaliação de adequação para produção: backups automáticos, retenção de logs, suporte, entidade contratante e aceitação do DPA carecem de confirmação. A Vercel Hobby é um bloqueio contratual para o uso comercial planeado. Não foi feita qualquer alteração de plano.
