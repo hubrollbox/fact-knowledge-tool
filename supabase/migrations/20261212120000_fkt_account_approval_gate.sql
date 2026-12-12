@@ -456,7 +456,7 @@ BEGIN
     RETURN;
   END IF;
 
-  IF _request_path ~ '(^|/)rpc/fkt_account_access_status$' THEN
+  IF regexp_replace(_request_path, '^(/rest/v1)?/?', '') = 'rpc/fkt_account_access_status' THEN
     RETURN;
   END IF;
 
