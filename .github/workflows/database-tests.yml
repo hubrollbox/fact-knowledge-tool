@@ -255,6 +255,7 @@ jobs:
           done
           # Reapply the new Global Admin exception after all legacy boundary migrations.
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261208161000_global_admin_owner_equivalent_workspace_access.sql
+          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261212130000_fkt_account_approval_storage_helpers.sql
 
       - name: Run pgTAP database tests
         run: supabase test db --local
