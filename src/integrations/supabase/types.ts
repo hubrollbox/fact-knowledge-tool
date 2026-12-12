@@ -11948,6 +11948,19 @@ export type Database = {
           is_legacy_workspace: boolean
         }[]
       }
+      fkt_global_admin_core_trial_audit_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          workspace_id: string
+          workspace_name: string | null
+          actor_email: string | null
+          previous_expiry: string
+          new_expiry: string
+          note: string
+          created_at: string
+        }[]
+      }
       fkt_global_admin_core_trials_list: {
         Args: Record<PropertyKey, never>
         Returns: {
