@@ -8,6 +8,12 @@ INSERT INTO auth.users (id,aud,role,email,created_at,updated_at)
 VALUES
  ('a2400000-0000-4000-8000-000000000001','authenticated','authenticated','owner-membership@example.test',now(),now()),
  ('a2400000-0000-4000-8000-000000000002','authenticated','authenticated','new-owner-membership@example.test',now(),now());
+-- Test fixtures are approved explicitly; the dedicated approval test covers pending accounts.
+UPDATE public.fkt_account_approvals
+SET status = 'approved', reviewed_at = clock_timestamp(), reviewed_by = user_id,
+    review_note = 'Aprovação da fixture de teste'
+WHERE status = 'pending'
+  AND user_id IN (SELECT id FROM auth.users WHERE email LIKE '%@example.test');
 
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES ('b2400000-0000-4000-8000-000000000001','a2400000-0000-4000-8000-000000000001','obras','Owner membership trigger test');
