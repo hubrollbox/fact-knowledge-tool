@@ -11976,6 +11976,28 @@ export type Database = {
         Args: { _workspace_id: string; _new_expiry: string; _note: string }
         Returns: undefined
       }
+      fkt_request_module_activation: {
+        Args: { _workspace_id: string; _module_slug: string; _request_note?: string | null }
+        Returns: string
+      }
+      fkt_global_admin_module_activation_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          request_id: string
+          workspace_id: string
+          workspace_name: string | null
+          owner_email: string | null
+          module_slug: string
+          requested_by_email: string | null
+          request_note: string | null
+          status: string
+          created_at: string
+        }[]
+      }
+      fkt_global_admin_process_module_activation_request: {
+        Args: { _request_id: string; _decision: string; _review_note?: string | null }
+        Returns: undefined
+      }
       fkt_global_admin_module_workspaces: {
         Args: { _module_slug: string }
         Returns: {
