@@ -71,6 +71,14 @@ Deno.serve(async (req) => {
     returnOrigin = resolveOAuthReturnOrigin(nonceRecord.return_origin);
     const { user_id: userId, service, provider, service_email: serviceEmail } = nonceRecord;
 
+    const [{ data: approval, error: approvalError }, { data: globalAdmin, error: globalAdminError }] = await Promise.all([
+      supabase.from("fkt_account_approvals").select("status").eq("user_id", userId).maybeSingle(),
+      supabase.from("fkt_global_admins").select("user_id").eq("user_id", userId).maybeSingle(),
+    ]);
+    if (approvalError || globalAdminError || (!globalAdmin && approval?.status !== "approved")) {
+      return redirectError("account_not_approved");
+    }
+
     if (url.searchParams.has("error")) return redirectError("provider_authorization_denied");
     if (!code) return redirectError("missing_params");
     if (!PROVIDER_TOKEN_URLS[provider]) return redirectError("unsupported_provider");
