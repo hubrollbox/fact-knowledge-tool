@@ -18,10 +18,10 @@ SELECT ok(
 
 SELECT ok(
   has_table_privilege('authenticated', 'public.workspace_registration_profiles', 'SELECT')
-  AND has_table_privilege('authenticated', 'public.workspace_registration_profiles', 'INSERT')
-  AND has_table_privilege('authenticated', 'public.workspace_registration_profiles', 'UPDATE')
+  AND NOT has_table_privilege('authenticated', 'public.workspace_registration_profiles', 'INSERT')
+  AND NOT has_table_privilege('authenticated', 'public.workspace_registration_profiles', 'UPDATE')
   AND NOT has_table_privilege('authenticated', 'public.workspace_registration_profiles', 'DELETE'),
-  'Permissões autenticadas limitadas a consultar e manter o perfil'
+  'Utilizadores autenticados só podem consultar o perfil; alterações passam pela RPC de criação'
 );
 
 SELECT ok(
@@ -36,8 +36,8 @@ SELECT ok(
 );
 
 SELECT ok(
-  NOT (SELECT prosecdef FROM pg_proc WHERE oid = 'public.create_fkt_workspace_with_profile(text,text,text,text,text,text,text)'::regprocedure),
-  'RPC usa SECURITY INVOKER'
+  (SELECT prosecdef FROM pg_proc WHERE oid = 'public.create_fkt_workspace_with_profile(text,text,text,text,text,text,text)'::regprocedure),
+  'RPC usa SECURITY DEFINER para impedir escrita directa na tabela'
 );
 
 SELECT ok(
