@@ -176,6 +176,19 @@ BEGIN
     _trial_started_at, _trial_started_at + interval '12 months'
   );
 
+  INSERT INTO public.countdown_events (workspace_id, title, target_date, settings)
+  VALUES (
+    _workspace_id,
+    'Período gratuito do FKT Core',
+    _trial_started_at + interval '12 months',
+    jsonb_build_object(
+      'colorTheme', '#2563eb',
+      'showSeconds', true,
+      'modeAfterEnd', 'finished',
+      'systemEvent', 'core_trial'
+    )
+  );
+
   RETURN _workspace_id;
 END;
 $function$;
