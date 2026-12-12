@@ -673,3 +673,198 @@ Até existir funcionalidade própria, deve ser aprovado um procedimento operacio
 - Decidir se o produto necessita de uma área de administração para registo e acompanhamento de pedidos, sem criar um novo módulo de suporte duplicado.
 
 **Estado:** capacidade central de exercício de direitos não demonstrada pelas pesquisas dirigidas; procedimento operacional e validação jurídica pendentes. Não foi criado nem alterado qualquer fluxo de utilizador, página pública, tabela ou endpoint.
+
+
+## 10.13 Especificação operacional transversal para pedidos de titulares
+
+**Estado:** proposta técnica e operacional para validação interna e jurídica. Não constitui procedimento jurídico aprovado nem funcionalidade já disponível no produto. Não altera os direitos previstos no RGPD, não fixa prazos legais diferentes dos previstos na lei e não autoriza apagar dados enquanto a política D6 e as excepções de preservação não estiverem aprovadas.
+
+### 10.13.1 Âmbito e classificação inicial
+
+O procedimento deve abranger pedidos relativos a dados tratados no Core, Works, Inspect, Perito, Lex, Vet, Compliance e Ajuda/Suporte, bem como dados transversais de autenticação, workspace, auditoria, Storage, exportações, logs e fornecedores.
+
+Cada pedido deve ser classificado por:
+- titular que exerce o direito e identidade/legitimidade de quem o representa;
+- direito invocado: acesso, rectificação, apagamento, limitação, oposição ou portabilidade, ou combinação;
+- conta, workspace, módulos e períodos potencialmente abrangidos;
+- finalidade concreta e papel da Obtainssuccess nessa finalidade;
+- presença provável de dados de terceiros, dados sujeitos a sigilo ou registos que possam ter de ser preservados;
+- necessidade de encaminhamento para o cliente empresarial responsável pelo tratamento.
+
+Um pedido não deve ser recusado apenas por não usar a designação jurídica exacta do direito. Deve ser esclarecido quando o resultado pretendido não seja suficientemente compreensível.
+
+### 10.13.2 Canal de recepção e registo
+
+Até ser aprovado um canal próprio, o canal institucional indicado pelo responsável é uma opção provisória a validar antes de ser publicado como canal formal de direitos: `brunomiguelpinto@icloud.com`. A sua indicação nesta minuta não altera a página pública nem substitui a decisão sobre quem exerce efectivamente a função de coordenação.
+
+O registo interno mínimo de cada pedido deverá conter:
+- identificador interno não significativo;
+- data e hora de recepção e canal;
+- contacto de resposta e método de comunicação preferido, quando fornecido;
+- descrição original do pedido, preservada sem reformulação que altere o seu sentido;
+- direito(s) e âmbito preliminar;
+- entidade/função responsável pela triagem e estado actual;
+- verificações efectuadas e motivo de qualquer pedido adicional de informação;
+- decisões, encaminhamentos, resposta, datas e prova de execução.
+
+O registo deve conter apenas os dados necessários à gestão e demonstração do pedido. Não deve guardar cópias integrais de documentos de identificação por defeito. O canal de recepção não deve ser confundido com o sistema de tickets de suporte: pedidos de direitos exigem classificação, controlo de acesso e tratamento próprios, ainda que no futuro possam reutilizar infraestrutura existente.
+
+### 10.13.3 Verificação de identidade e legitimidade
+
+A verificação deve ser proporcional ao risco e à sensibilidade dos dados pedidos:
+1. confirmar se o pedido provém de um endereço ou sessão já associado à conta, quando isso seja suficiente;
+2. quando existam dúvidas razoáveis, solicitar informação adicional estritamente necessária para confirmar a identidade ou a representação;
+3. para representantes, confirmar a legitimidade e o âmbito dos poderes sem recolher mais informação do que a necessária;
+4. não enviar dados pessoais, documentos ou ligações de exportação para um endereço novo sem validação adequada;
+5. registar o método e o resultado da verificação, evitando guardar credenciais, palavras-passe, tokens ou cópias excessivas.
+
+A verificação não deve criar obstáculos desproporcionados nem ser usada para atrasar um pedido legítimo. O procedimento concreto e os meios aceitáveis carecem de validação jurídica.
+
+### 10.13.4 Determinação dos papéis e encaminhamento
+
+A Obtainssuccess não deve assumir que é responsável pelo tratamento de todos os dados existentes no FKT, nem que é sempre subcontratante.
+
+Para cada finalidade:
+- **Tratamento próprio da plataforma** — quando a Obtainssuccess determina a finalidade, como gestão da própria conta comercial, segurança ou pedidos de acesso ao piloto, deve avaliar e responder na qualidade de responsável, se essa qualificação se confirmar.
+- **Dados operacionais de workspace empresarial** — quando o cliente determina finalidade e meios essenciais, a Obtainssuccess deve encaminhar o pedido ao cliente responsável e prestar a assistência contratualmente devida, sem decidir autonomamente sobre a legitimidade da conservação ou eliminação desses dados.
+- **Tratamento com papéis conjuntos ou ambíguos** — suspender a execução irreversível, documentar a finalidade e obter decisão jurídica/contratual antes de responder em nome de qualquer entidade.
+- **Dados de terceiros incluídos em registos** — identificar o titular e os direitos potencialmente afectados; o pedido de um utilizador não confere automaticamente poder para apagar dados de outros titulares.
+
+O encaminhamento ao cliente empresarial deve ser registado com data, destinatário funcional, âmbito transmitido e confirmação de recepção. A resposta ao titular deve deixar claro qual a entidade responsável pelo tratamento em causa, sem revelar dados de outros utilizadores ou workspaces.
+
+### 10.13.5 Pesquisa e recolha de dados
+
+A pesquisa deve ser executada por pessoal autorizado, com princípio do menor privilégio e isolamento por tenant. A identificação deve usar os identificadores internos necessários e confirmados, sem pesquisas indiscriminadas por nomes semelhantes.
+
+A recolha deve considerar, conforme a finalidade:
+- **Core/Auth:** perfil, email, estado de aprovação, aceitação de termos, convites, associações a workspaces e registos administrativos relevantes;
+- **Works:** obras, acções, comentários, visitas, ocorrências, formulários, medições, fotografias, documentos, versões, relatórios, histórico e fila/cache offline quando tecnicamente acessível;
+- **Inspect:** perfis, estabelecimentos, planos e versões, tarefas, recepções, lotes, auditorias, não conformidades, evidências e relatórios;
+- **Perito:** casos, participantes, propriedades, observações, medições, evidências, anexos e respectivos hashes;
+- **Lex:** processos, partes, mandatários, factos, actos, conclusões, versões e documentos, salvaguardando sigilo e direitos de terceiros;
+- **Vet:** animais, contactos de proprietários, registos clínicos, produtos, custos e histórico;
+- **Compliance:** perfis de organização, avaliações, controlos, riscos, incidentes, evidências e documentos;
+- **Ajuda/Suporte:** tickets, mensagens, eventos, anexos e metadados;
+- **Transversal:** tabelas de auditoria, snapshots, registos de aprovação, eventos de acesso, objectos nos oito buckets identificados, exportações, logs e dados tratados por fornecedores.
+
+A lista é um roteiro de pesquisa, não uma afirmação de que cada categoria contém dados de cada titular. O resultado deve indicar fontes pesquisadas, fontes não acessíveis, critérios usados, intervalo temporal e limitações.
+
+### 10.13.6 Preparação da resposta por direito
+
+**Acesso**
+- Reunir os dados pessoais relativos ao requerente e a informação legalmente devida sobre o tratamento.
+- Organizar a resposta por finalidade, categoria, fonte, destinatário/fornecedor, localização quando conhecida e prazo ou critério de conservação quando aprovado.
+- Separar dados do requerente de dados de terceiros e avaliar redacções necessárias.
+- Não tratar exportações CSV parciais existentes como resposta completa sem reconciliação com tabelas, Storage, snapshots e fornecedores.
+- Usar formato estruturado, comum e legível; confirmar identidade e canal seguro antes da entrega.
+
+**Rectificação**
+- Corrigir dados factuais inexactos nos sistemas de origem, identificando registos derivados, versões e destinatários que devam ser informados.
+- Distinguir rectificação de uma opinião técnica, conclusão profissional ou registo histórico cuja alteração destrua a integridade probatória.
+- Quando a correcção directa não seja adequada, acrescentar nota/adenda ligada ao registo original e preservar a trilha de auditoria, sujeita à decisão jurídica.
+- Registar valor/campo corrigido, fonte da instrução, actor, data e sistemas sincronizados, sem duplicar dados desnecessários no log.
+
+**Apagamento**
+- Não executar uma eliminação global apenas com base no email ou no pedido inicial.
+- Identificar finalidade, papel, obrigações de conservação, litígios, direitos de terceiros, sigilo profissional e decisão do cliente responsável.
+- Distinguir conta, dados operacionais, metadados, binários Storage, snapshots, exportações, cache local, logs e backups.
+- Aplicar apenas a decisão aprovada: apagar, anonimizar, restringir, devolver ou conservar com fundamento documentado.
+- Confirmar separadamente a eliminação de metadados e de objectos Storage. Remoção lógica não prova eliminação binária; eliminação de metadados não prova eliminação do objecto.
+- Registar falhas parciais e não declarar o pedido concluído enquanto os destinos abrangidos não forem verificados ou a limitação não for explicada.
+
+**Limitação**
+- Identificar os dados abrangidos e bloquear operações incompatíveis com a limitação, sem impedir conservação, segurança ou outras operações legalmente permitidas.
+- Definir tecnicamente o estado de limitação por registo/finalidade e garantir que os utilizadores autorizados compreendem o seu efeito.
+- Não presumir que a simples desactivação da conta limita todos os tratamentos.
+
+**Oposição**
+- Identificar a finalidade e o fundamento jurídico concretos, em especial quando seja invocado interesse legítimo.
+- Suspender o tratamento contestado enquanto se avaliam os pressupostos legais, quando aplicável.
+- Documentar a decisão e a eventual demonstração de motivos legítimos prevalecentes ou necessidade de defesa de direitos.
+- Não aplicar uma recusa genérica a todos os módulos ou finalidades.
+
+**Portabilidade**
+- Confirmar que o pedido respeita a dados fornecidos pelo titular e a tratamento baseado em consentimento ou contrato, realizado por meios automatizados, nos termos legais.
+- Não incluir automaticamente avaliações, inferências, dados de terceiros ou conteúdos profissionais de outros titulares.
+- Produzir formato estruturado, de uso corrente e legível por máquina, quando o direito se aplique.
+- Distinguir portabilidade de acesso: os âmbitos e pressupostos não são iguais.
+
+### 10.13.7 Preservação, terceiros e dados profissionais
+
+Antes de alterar ou eliminar registos, avaliar:
+- direitos e liberdades de outros titulares;
+- obrigações legais, contratuais, regulatórias ou deontológicas de conservação;
+- segredo profissional e confidencialidade;
+- litígios, reclamações, auditorias ou necessidade de defesa de direitos;
+- integridade de evidências, versões, snapshots e cadeias de auditoria;
+- instruções do cliente responsável e limites do contrato de subcontratação.
+
+A preservação deve ser limitada ao que for necessário, com acesso restrito, fundamento e revisão documentados. Não deve ser usada como justificação genérica para conservar tudo indefinidamente. A decisão D6 continua a impedir a criação de prazos universais ou purgas automáticas sem política aprovada.
+
+### 10.13.8 Execução técnica e controlo de qualidade
+
+Quando exista decisão autorizada para executar uma operação:
+1. criar plano de execução por sistema, tabela, workspace, bucket e fornecedor;
+2. identificar dependências e relações de integridade antes de modificar dados;
+3. validar o âmbito e a autorização por uma segunda pessoa quando o risco o justifique;
+4. executar com credenciais e permissões mínimas, sem conceder poderes de serviço a utilizadores finais;
+5. registar cada operação e o resultado, sem copiar desnecessariamente o conteúdo pessoal para o registo;
+6. verificar os dados e objectos abrangidos, incluindo falhas, órfãos, réplicas e limites de backup;
+7. manter a trilha de auditoria compatível com a decisão de rectificação/apagamento;
+8. documentar o que não foi possível executar e porquê;
+9. obter confirmação dos fornecedores quando a operação dependa deles;
+10. comunicar ao titular o resultado, as limitações e os encaminhamentos aplicáveis.
+
+Nenhum endpoint, tabela, job, policy DELETE, rotina de Storage ou mecanismo de exportação transversal fica aprovado por esta especificação. A implementação exige desenho técnico separado, testes de isolamento multi-tenant, testes de falhas e aprovação das regras de conservação.
+
+### 10.13.9 Prazos, resposta e escalonamento
+
+Os prazos legais devem ser calculados a partir da recepção do pedido nos termos do RGPD e da legislação aplicável, incluindo regras de extensão quando legalmente permitidas. Esta especificação não substitui esse cálculo nem cria um prazo contratual diferente.
+
+A operação deve:
+- registar imediatamente a data de recepção;
+- encaminhar sem demora pedidos relativos a dados de clientes empresariais;
+- escalar dúvidas sobre identidade, papéis, sigilo, conservação ou terceiros para a função responsável e aconselhamento jurídico;
+- controlar a data limite legal e qualquer extensão fundamentada;
+- conservar prova da resposta e da comunicação ao titular.
+
+A pessoa/função responsável, suplente, níveis de escalonamento e tempos internos de serviço continuam por nomear/aprovar. Não declarar que existe actualmente um DPO ou responsável formal designado sem prova documental.
+
+### 10.13.10 Evidência de conclusão e indicadores
+
+O processo deve terminar com um registo de fecho contendo:
+- pedido e âmbito confirmados;
+- identidade/legitimidade verificada;
+- papel da Obtainssuccess e papel do cliente determinados por finalidade;
+- fontes pesquisadas e limitações;
+- decisão por direito e fundamento;
+- operações executadas, recusadas, limitadas ou encaminhadas;
+- verificação de metadados e binários quando aplicável;
+- comunicações enviadas e datas;
+- responsável pelo fecho e evidência mínima de execução.
+
+Indicadores operacionais úteis, sem expor conteúdo dos pedidos:
+- pedidos recebidos por período e tipo;
+- pedidos dentro/fora do prazo legal;
+- pedidos encaminhados a clientes;
+- pedidos com execução parcial ou dependências de fornecedor;
+- falhas de pesquisa, exportação ou eliminação;
+- pedidos reabertos e causas.
+
+Os indicadores não devem incluir nomes, emails, conteúdo de pedidos ou dados pessoais em dashboards de acesso geral.
+
+### 10.13.11 Condições para passar a implementação
+
+Antes de desenvolver o fluxo no produto, devem estar aprovados:
+1. canal institucional e pessoa/função responsável;
+2. matriz de papéis por finalidade e módulo;
+3. política D6 por categoria, incluindo backups e logs;
+4. regras de preservação para Lex, Vet, Inspect, Perito, Works e dados de terceiros;
+5. inventário final de tabelas, buckets, exportações e fornecedores efectivamente utilizados;
+6. formato de exportação, autorização e isolamento multi-tenant;
+7. sequência de eliminação de metadados e binários e tratamento de falhas;
+8. contrato/DPA e processo de instruções dos clientes empresariais;
+9. revisão jurídica do procedimento e dos textos destinados aos titulares;
+10. plano de testes e evidência de aceitação.
+
+**Conclusão:** fica especificado o processo transversal proposto, mas a capacidade operacional continua por implementar e validar. Não foram criadas páginas, formulários, tabelas, endpoints, jobs, policies, purgas ou alterações à Política de Privacidade/Termos. A issue #473 permanece aberta até resolução documental, contratual, técnica e jurídica dos blockers.
