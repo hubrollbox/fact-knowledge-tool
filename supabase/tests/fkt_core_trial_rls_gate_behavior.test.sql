@@ -54,7 +54,7 @@ VALUES
  ('c9270000-0000-4000-8000-000000000013','b9270000-0000-4000-8000-000000000013','Tarefa módulo activo','a9270000-0000-4000-8000-000000000013'),
  ('c9270000-0000-4000-8000-000000000014','b9270000-0000-4000-8000-000000000014','Tarefa workspace legacy','a9270000-0000-4000-8000-000000000014');
 
-SELECT plan(17);
+SELECT plan(18);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a9270000-0000-4000-8000-000000000011',true);
@@ -139,6 +139,12 @@ SELECT is(
      AND note='Extensão administrativa de teste'),
   1,
   'A prorrogação fica registada no histórico de auditoria'
+);
+SELECT is(
+  (SELECT count(*)::integer FROM public.core_tasks
+   WHERE id='c9270000-0000-4000-8000-000000000012'),
+  1,
+  'Administrador Global consulta tarefas Core através da RLS após a prorrogação'
 );
 SELECT is(
   (SELECT count(*)::integer
