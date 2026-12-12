@@ -30,30 +30,29 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
     }
     if (modulo.slug === 'obras') {
       return (
-        <Button size={size} onClick={() => navigate('/modulos/obras#pedido-piloto')}>
-          Pedir acesso <ArrowRight className="h-4 w-4 ml-2" />
+        <Button asChild size={size}>
+          <a href="mailto:brunomiguelpinto@icloud.com?subject=FKT%20Works%20-%20Pedido%20de%20informa%C3%A7%C3%A3o">
+            Solicitar informações <ArrowRight className="h-4 w-4 ml-2" />
+          </a>
         </Button>
       );
     }
-    return (
-      <Button size={size} variant="outline" onClick={() => navigate('/modulos/obras#pedido-piloto')}>
-        Acesso ainda não aberto
-      </Button>
-    );
+    return <Button size={size} variant="outline" disabled>Acesso não disponível nesta fase</Button>;
   }
 
   const moduleIsActive = activeModules.includes(modulo.slug);
   const moduleHome = modulo.rotaPrincipal ?? (modulo.slug === 'inspect' ? '/inspect' : '/dashboard');
 
   if (!moduleIsActive) {
-    if (modulo.slug === 'obras' && modulo.activationStatus === 'enabled') {
+    const requestableModules = ['obras', 'inspect', 'perito', 'juridico', 'canil'];
+    if (requestableModules.includes(modulo.slug)) {
       return (
-        <Button size={size} onClick={() => navigate('/modulos/obras#pedido-piloto')}>
-          Pedir acesso ao piloto <ArrowRight className="h-4 w-4 ml-2" />
+        <Button size={size} onClick={() => navigate('/onboarding/modulos')}>
+          Pedir activação <ArrowRight className="h-4 w-4 ml-2" />
         </Button>
       );
     }
-    return <Button size={size} variant="outline" disabled>Acesso ainda não aberto</Button>;
+    return <Button size={size} variant="outline" disabled>Pedido de activação não disponível</Button>;
   }
 
   if (moduloSlug === modulo.slug) {
