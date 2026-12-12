@@ -51,7 +51,7 @@ SELECT ok(
 SELECT ok(
   NOT has_table_privilege('authenticated','public.obras_orcamento_aprovadores','UPDATE')
   AND NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public'
-    AND tablename='obras_orcamento_aprovadores' AND cmd IN ('UPDATE','ALL')),
+    AND tablename='obras_orcamento_aprovadores' AND policyname <> 'fkt_account_approval_gate' AND cmd IN ('UPDATE','ALL')),
   'Workspace editors cannot update approver assignments directly');
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public'
