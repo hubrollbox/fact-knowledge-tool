@@ -72,7 +72,7 @@ export default function PrecosUtilizacao() {
               <CardHeader><CardTitle>O FKT Core está incluído</CardTitle></CardHeader>
               <CardContent className="space-y-3 text-sm leading-6 text-muted-foreground">
                 <p>O FKT Core é a fundação comum da plataforma: contas, espaços de trabalho, membros, permissões e capacidades transversais.</p>
-                <p>O acesso básico ao Core é gratuito. As capacidades comuns necessárias à utilização de um módulo estão incluídas na respectiva subscrição. Não existe uma subscrição autónoma do Core.</p>
+                <p>O acesso ao FKT Core é gratuito durante os primeiros 12 meses após a criação do espaço de trabalho. Após esse período, mantém-se disponível quando existir pelo menos um módulo operacional activo. Não existe uma subscrição autónoma do Core.</p>
               </CardContent>
             </Card>
             <Card>
@@ -125,7 +125,7 @@ export default function PrecosUtilizacao() {
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">A criação de conta implica pagamento?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. A criação de conta e o acesso básico ao FKT Core são gratuitos. Não é cobrado qualquer valor sem apresentação prévia e aceitação das condições comerciais do módulo contratado.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. A criação de conta não implica pagamento. O acesso ao FKT Core é gratuito durante 12 meses; depois desse período, exige a activação de pelo menos um módulo operacional ou uma prorrogação autorizada pelo Administrador Global. Não é cobrado qualquer valor sem apresentação prévia e aceitação das condições comerciais do módulo contratado.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Como são tratados os meus dados e onde obtenho ajuda?</summary>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
@@ -6,7 +6,6 @@ import { ArrowRight, Loader2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { modulos } from '@/data/modulos';
-import { ModuloSlug } from '@/types/modulos';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,31 +21,22 @@ export default function ConfiguracaoInicial() {
     ? requestedNext
     : null;
   const { user, loading: authLoading } = useAuth();
-  const { workspace, workspaceChoices, activeModules, preferredModuloSlug, setWorkspace, isChangingWorkspace, workMode, isLoading, createWorkspace, isCreatingWorkspace, setModulo, isChanging } = useModuloActivo();
+  const { workspace, workspaceChoices, activeModules, setWorkspace, isChangingWorkspace, moduloSlug, workMode, isLoading, createWorkspace, isCreatingWorkspace, setModulo, isChanging } = useModuloActivo();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [nome, setNome] = useState('');
-  const [modulo, setModuloEscolhido] = useState<ModuloSlug | ''>('core');
+  const [setupStep, setSetupStep] = useState<1 | 2>(1);
+  const [profileType, setProfileType] = useState<'company' | 'professional' | 'individual' | ''>('');
+  const [taxId, setTaxId] = useState('');
+  const [legalRepresentativeName, setLegalRepresentativeName] = useState('');
+  const [professionalName, setProfessionalName] = useState('');
+  const [professionalCategory, setProfessionalCategory] = useState('');
+  const [professionalCertification, setProfessionalCertification] = useState('');
   const [modoTrabalho, setModoTrabalho] = useState<'field' | 'office'>('office');
   const [isSubmittingSetup, setIsSubmittingSetup] = useState(false);
-  const [selectionNotice, setSelectionNotice] = useState('');
-  const moduleChoices = [
-    { slug: 'core' as ModuloSlug, nome: 'FKT Core', descricao: 'O espaço de trabalho base, gratuito e sem pagamento.', activo: activeModules.includes('core') },
-    ...modulos
-      .filter(item => item.activationStatus === 'enabled' || activeModules.includes(item.slug))
-      .map(item => ({ slug: item.slug, nome: item.nome, descricao: item.descricao, activo: activeModules.includes(item.slug) })),
-  ];
-
-  useEffect(() => {
-    if (preferredModuloSlug && (
-      preferredModuloSlug === 'core'
-      || modulos.some(item => item.slug === preferredModuloSlug && (item.activationStatus === 'enabled' || activeModules.includes(item.slug)))
-    )) {
-      setModuloEscolhido(preferredModuloSlug);
-    }
-  }, [preferredModuloSlug, activeModules]);
 
   if (!authLoading && !user) return <Navigate to="/login?next=%2Fconfiguracao-inicial" replace />;
+  if (!authLoading && !isLoading && !isSubmittingSetup && workspace && moduloSlug) return <Navigate to={resolveWorkspaceEntryDestination({ nextPath, workMode, moduleRoute: modulos.find(m => m.slug === moduloSlug)?.rotaPrincipal ?? null })} replace />;
 
   const chooseWorkspace = async (workspaceId: string) => {
     try {
@@ -71,55 +61,68 @@ export default function ConfiguracaoInicial() {
     }
   };
 
+  const continueToWorkspace = () => {
+    if (!profileType) {
+      toast({ title: 'Seleccione o tipo de utilização', variant: 'destructive' });
+      return;
+    }
+    if (profileType === 'company' && (!taxId.trim() || !legalRepresentativeName.trim())) {
+      toast({ title: 'Preencha o NIF e o nome do responsável legal', variant: 'destructive' });
+      return;
+    }
+    if (profileType === 'professional' && (!professionalName.trim() || !professionalCategory.trim())) {
+      toast({ title: 'Preencha o nome e a categoria profissional', variant: 'destructive' });
+      return;
+    }
+    setSetupStep(2);
+  };
+
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!modulo) return;
+    if (workspace && !moduloSlug) return;
+    if (!workspace && setupStep !== 2) return;
+    if (!workspace && !nome.trim()) {
+      toast({ title: 'Indique o nome do espaço de trabalho', variant: 'destructive' });
+      return;
+    }
     setIsSubmittingSetup(true);
     try {
       if (!user) throw new Error('Sessão não autenticada.');
       if (workspace) {
-        await setModulo(modulo);
+        await setModulo(moduloSlug!);
       } else {
-        const workspaceId = await createWorkspace({ slug: 'core', name: nome.trim() || 'O meu espaço FKT' });
-        if (modulo !== 'core') {
-          const { error: selectionError } = await supabase.rpc('select_workspace_module', {
-            _workspace_id: workspaceId,
-            _module_slug: modulo,
-          });
-          if (selectionError) throw selectionError;
-        }
+        if (!profileType) throw new Error('Seleccione o tipo de utilização.');
+        const workspaceId = await createWorkspace({
+          slug: 'core',
+          name: nome.trim(),
+          profile: {
+            type: profileType,
+            taxId: profileType === 'company' ? taxId : null,
+            legalRepresentativeName: profileType === 'company' ? legalRepresentativeName : null,
+            professionalName: profileType === 'professional' ? professionalName : null,
+            professionalCategory: profileType === 'professional' ? professionalCategory : null,
+            professionalCertification: profileType === 'professional' ? professionalCertification : null,
+          },
+        });
         const { error: preferenceError } = await supabase.from('user_workspace_preferences').upsert({
           workspace_id: workspaceId,
           user_id: user.id,
           work_mode: modoTrabalho,
         }, { onConflict: 'workspace_id,user_id' });
         if (preferenceError) throw preferenceError;
+        // The workspace creation mutation may have loaded the default "office"
+        // preference before this upsert completed. Refresh the persisted mode
+        // before navigating so ProtectedRoute sees the onboarding choice.
         await queryClient.invalidateQueries({
           queryKey: ['workspace-work-mode', workspaceId, user.id],
         });
+        navigate('/onboarding/modulos', { replace: true });
+        return;
       }
-
-      const selectedModuleIsActive = workspace
-        ? activeModules.includes(modulo)
-        : modulo === 'core';
-      if (!selectedModuleIsActive) {
-        toast({
-          title: 'Preferência guardada',
-          description: 'O módulo escolhido ficou associado ao workspace. O acesso só será disponibilizado após activação pelo Administrador Global.',
-        });
-        if (workspace) {
-          setSelectionNotice('A preferência ficou guardada. Este módulo ainda não está activo neste workspace; a escolha não concede acesso.');
-          setIsSubmittingSetup(false);
-          return;
-        }
-      }
-
       const destination = resolveWorkspaceEntryDestination({
-        nextPath: selectedModuleIsActive ? nextPath : null,
+        nextPath,
         workMode: workspace ? workMode : modoTrabalho,
-        moduleRoute: selectedModuleIsActive
-          ? (modulo === 'core' ? '/dashboard' : modulos.find(m => m.slug === modulo)?.rotaPrincipal ?? '/dashboard')
-          : '/dashboard',
+        moduleRoute: workspace ? (modulos.find(m => m.slug === moduloSlug)?.rotaPrincipal ?? null) : '/dashboard',
       });
       navigate(destination, { replace: true });
     } catch {
@@ -160,76 +163,135 @@ export default function ConfiguracaoInicial() {
       <main className="flex-1 w-full max-w-3xl mx-auto px-4 py-12">
         <div className="mb-8 text-center">
           <p className="text-sm font-semibold tracking-widest text-muted-foreground">FKT · CONFIGURAÇÃO INICIAL</p>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight">{workspace ? 'Escolha o módulo de trabalho' : 'Crie o seu espaço FKT Core'}</h1>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight">
+            {workspace ? 'Escolha um módulo activo' : setupStep === 1 ? 'Como pretende utilizar o FKT?' : 'Crie o seu espaço de trabalho'}
+          </h1>
           <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
-            {workspace ? 'Escolha o módulo que pretende utilizar neste workspace.' : 'O FKT Core é gratuito. Pode indicar desde já o módulo de trabalho pretendido, sem activar o respectivo acesso.'}
+            {workspace
+              ? 'Seleccione um dos módulos já activos neste workspace.'
+              : setupStep === 1
+                ? 'A informação solicitada depende de se registar como empresa, profissional ou particular.'
+                : 'O espaço gratuito FKT Core será criado depois de concluir esta configuração.'}
           </p>
+          {!workspace && (
+            <p className="mt-3 text-xs font-medium text-muted-foreground">Passo {setupStep} de 2</p>
+          )}
         </div>
 
         <form onSubmit={submit} className="space-y-6">
-          {!workspace && (
-            <div className="space-y-2">
-              <Label htmlFor="workspace-name">Nome do espaço de trabalho</Label>
-              <Input id="workspace-name" value={nome} onChange={e => setNome(e.target.value)} placeholder="Ex.: Escritório, Empresa ou Nome próprio" maxLength={100} />
-              <p className="text-xs text-muted-foreground">Pode alterar este nome mais tarde.</p>
-            </div>
-          )}
+          {!workspace && setupStep === 1 && (
+            <section className="space-y-5">
+              <div className="grid gap-3 sm:grid-cols-3">
+                {[
+                  { value: 'company' as const, label: 'Empresa', description: 'Registo em nome de uma empresa.' },
+                  { value: 'professional' as const, label: 'Profissional', description: 'Utilização no âmbito de uma actividade profissional.' },
+                  { value: 'individual' as const, label: 'Particular', description: 'Utilização a título individual.' },
+                ].map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => setProfileType(option.value)}
+                    aria-pressed={profileType === option.value}
+                    className={`rounded-lg border p-4 text-left transition-colors ${profileType === option.value ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border hover:border-primary/50'}`}
+                  >
+                    <span className="block font-semibold">{option.label}</span>
+                    <span className="mt-1 block text-sm text-muted-foreground">{option.description}</span>
+                  </button>
+                ))}
+              </div>
 
-          {!workspace && (
-            <section className="space-y-3">
-              <div className="space-y-1">
-                <Label>Como pretende trabalhar?</Label>
-                <p className="text-sm text-muted-foreground">Esta escolha define apenas a entrada inicial. Não altera funções nem permissões.</p>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <button type="button" onClick={() => setModoTrabalho('field')} aria-pressed={modoTrabalho === 'field'} className={`rounded-lg border p-4 text-left transition-colors ${modoTrabalho === 'field' ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border hover:border-primary/50'}`}>
-                  <span className="block font-semibold">Campo</span>
-                  <span className="mt-1 block text-sm text-muted-foreground">Acesso móvel para consultar e executar apenas o trabalho atribuído.</span>
-                </button>
-                <button type="button" onClick={() => setModoTrabalho('office')} aria-pressed={modoTrabalho === 'office'} className={`rounded-lg border p-4 text-left transition-colors ${modoTrabalho === 'office' ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border hover:border-primary/50'}`}>
-                  <span className="block font-semibold">Escritório</span>
-                  <span className="mt-1 block text-sm text-muted-foreground">Continuar na aplicação web e nas ferramentas de gestão.</span>
-                </button>
-              </div>
-              {modoTrabalho === 'field' && (
-                <p className="rounded-lg border p-3 text-sm text-muted-foreground">
-                  O FKT é instalável no telemóvel através do menu do navegador («Instalar aplicação» ou «Adicionar ao ecrã principal»). Depois da instalação, abra-o pelo ícone FKT. A preferência Campo não concede acesso adicional: só serão apresentados recursos atribuídos e autorizados.
-                </p>
+              {profileType === 'company' && (
+                <div className="space-y-4 rounded-lg border p-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="registration-tax-id">NIF da empresa</Label>
+                    <Input id="registration-tax-id" value={taxId} onChange={e => setTaxId(e.target.value)} maxLength={32} autoComplete="off" required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="legal-representative-name">Nome do responsável legal</Label>
+                    <Input id="legal-representative-name" value={legalRepresentativeName} onChange={e => setLegalRepresentativeName(e.target.value)} maxLength={200} autoComplete="name" required />
+                  </div>
+                  <p className="text-xs text-muted-foreground">A validação automática do NIF e a obtenção dos dados da empresa ficam fora desta fase.</p>
+                </div>
               )}
+
+              {profileType === 'professional' && (
+                <div className="space-y-4 rounded-lg border p-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="professional-name">Nome profissional</Label>
+                    <Input id="professional-name" value={professionalName} onChange={e => setProfessionalName(e.target.value)} maxLength={200} autoComplete="name" required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="professional-category">Categoria ou actividade profissional</Label>
+                    <Input id="professional-category" value={professionalCategory} onChange={e => setProfessionalCategory(e.target.value)} maxLength={200} placeholder="Ex.: Engenheiro Civil" required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="professional-certification">Certificação profissional (quando aplicável)</Label>
+                    <Input id="professional-certification" value={professionalCertification} onChange={e => setProfessionalCertification(e.target.value)} maxLength={200} placeholder="Opcional" />
+                  </div>
+                </div>
+              )}
+
+              <Button type="button" className="w-full" size="lg" onClick={continueToWorkspace}>
+                Continuar <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
             </section>
           )}
 
-          <section className="space-y-3">
-            <div className="space-y-1">
-              <Label>Módulo de trabalho</Label>
-              <p className="text-sm text-muted-foreground">A selecção guarda uma preferência. Não activa módulos nem concede permissões.</p>
-            </div>
-            <div className="grid gap-3">
-              {moduleChoices.map(choice => (
-                <button
-                  key={choice.slug}
-                  type="button"
-                  onClick={() => { setModuloEscolhido(choice.slug); setSelectionNotice(''); }}
-                  aria-pressed={modulo === choice.slug}
-                  className={`rounded-lg border p-4 text-left transition-colors ${modulo === choice.slug ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border hover:border-primary/50'}`}
-                >
-                  <span className="flex flex-wrap items-center gap-2 font-semibold">
-                    {choice.nome}
-                    {choice.slug === 'core' && <span className="rounded-full border px-2 py-0.5 text-xs font-normal">Gratuito</span>}
-                    {choice.activo && <span className="rounded-full border px-2 py-0.5 text-xs font-normal">Activo neste workspace</span>}
-                    {!choice.activo && choice.slug !== 'core' && <span className="rounded-full border px-2 py-0.5 text-xs font-normal">Sujeito a activação</span>}
-                  </span>
-                  <span className="mt-2 block text-sm text-muted-foreground">{choice.descricao}</span>
-                </button>
-              ))}
-            </div>
-            {selectionNotice && <p role="status" className="rounded-lg border p-3 text-sm text-muted-foreground">{selectionNotice}</p>}
-          </section>
+          {!workspace && setupStep === 2 && (
+            <section className="space-y-5">
+              <div className="space-y-2">
+                <Label htmlFor="workspace-name">Nome do espaço de trabalho</Label>
+                <Input id="workspace-name" value={nome} onChange={e => setNome(e.target.value)} placeholder="Nome da empresa, actividade ou espaço" maxLength={100} required />
+              </div>
 
-          <Button type="submit" className="w-full" size="lg" disabled={!modulo || isSubmittingSetup || isCreatingWorkspace || isChanging}>
-            {(isSubmittingSetup || isCreatingWorkspace || isChanging) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {workspace ? 'Guardar preferência' : 'Criar espaço gratuito'} <ArrowRight className="ml-2 h-4 w-4" />
-          </Button>
+              <section className="space-y-3">
+                <div className="space-y-1">
+                  <Label>Como pretende trabalhar?</Label>
+                  <p className="text-sm text-muted-foreground">Esta preferência define apenas a entrada inicial. Não altera funções nem permissões.</p>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <button type="button" onClick={() => setModoTrabalho('field')} aria-pressed={modoTrabalho === 'field'} className={`rounded-lg border p-4 text-left transition-colors ${modoTrabalho === 'field' ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border hover:border-primary/50'}`}>
+                    <span className="block font-semibold">Campo</span>
+                    <span className="mt-1 block text-sm text-muted-foreground">Acesso móvel para consultar e executar apenas o trabalho atribuído.</span>
+                  </button>
+                  <button type="button" onClick={() => setModoTrabalho('office')} aria-pressed={modoTrabalho === 'office'} className={`rounded-lg border p-4 text-left transition-colors ${modoTrabalho === 'office' ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border hover:border-primary/50'}`}>
+                    <span className="block font-semibold">Escritório</span>
+                    <span className="mt-1 block text-sm text-muted-foreground">Continuar na aplicação web e nas ferramentas de gestão.</span>
+                  </button>
+                </div>
+                {modoTrabalho === 'field' && (
+                  <p className="rounded-lg border p-3 text-sm text-muted-foreground">
+                    O FKT é instalável no telemóvel através do menu do navegador («Instalar aplicação» ou «Adicionar ao ecrã principal»). Depois da instalação, abra-o pelo ícone FKT. A preferência Campo não concede acesso adicional: só serão apresentados recursos atribuídos e autorizados.
+                  </p>
+                )}
+              </section>
+
+              <div className="rounded-lg border p-4 text-sm text-muted-foreground">
+                O FKT Core será criado gratuitamente. O período inicial de utilização é de 12 meses e começa quando esta configuração estiver concluída.
+              </div>
+
+              <div className="flex gap-3">
+                <Button type="button" variant="outline" className="flex-1" onClick={() => setSetupStep(1)}>Voltar</Button>
+                <Button type="submit" className="flex-1" size="lg" disabled={isSubmittingSetup || isCreatingWorkspace}>
+                  {(isSubmittingSetup || isCreatingWorkspace) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Criar espaço gratuito <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+              </div>
+            </section>
+          )}
+
+          {workspace && activeModules.length === 0 && (
+            <div className="rounded-lg border p-4 text-sm text-muted-foreground">
+              Este workspace ainda não tem módulos operacionais activos. A disponibilidade e o acesso são tratados no processo de onboarding e activação do módulo.
+            </div>
+          )}
+
+          {workspace && (
+            <Button type="submit" className="w-full" size="lg" disabled={!moduloSlug || isSubmittingSetup || isCreatingWorkspace || isChanging}>
+              {(isSubmittingSetup || isCreatingWorkspace || isChanging) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Continuar <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
+          )}
         </form>
       </main>
       <Footer />

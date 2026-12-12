@@ -6,6 +6,15 @@ import { modulos } from '@/data/modulos';
 import { toast } from '@/hooks/use-toast';
 import { resolveWorkspaceId, setSelectedWorkspaceId, useSelectedWorkspaceId } from '@/hooks/workspaceSelection';
 
+type RegistrationProfile = {
+  type: 'company' | 'professional' | 'individual';
+  taxId?: string | null;
+  legalRepresentativeName?: string | null;
+  professionalName?: string | null;
+  professionalCategory?: string | null;
+  professionalCertification?: string | null;
+};
+
 export function useModuloActivo() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -129,13 +138,19 @@ export function useModuloActivo() {
   });
 
   const createWorkspace = useMutation({
-    mutationFn: async ({ slug, name }: { slug: ModuloSlug; name: string }) => {
+    mutationFn: async ({ slug, name, profile }: { slug: ModuloSlug; name: string; profile: RegistrationProfile }) => {
       if (!user) throw new Error('Não autenticado');
       if (workspace) throw new Error('A conta já está associada a um workspace.');
+      if (slug !== 'core') throw new Error('A configuração inicial cria apenas o FKT Core.');
 
-      const { data, error } = await supabase.rpc('create_workspace_with_module', {
-        _name: name.trim() || 'O meu espaço FKT',
-        _module_slug: slug,
+      const { data, error } = await supabase.rpc('create_fkt_workspace_with_profile', {
+        _name: name.trim(),
+        _profile_type: profile.type,
+        _tax_id: profile.taxId?.trim() || null,
+        _legal_representative_name: profile.legalRepresentativeName?.trim() || null,
+        _professional_name: profile.professionalName?.trim() || null,
+        _professional_category: profile.professionalCategory?.trim() || null,
+        _professional_certification: profile.professionalCertification?.trim() || null,
       });
 
       if (error) throw error;

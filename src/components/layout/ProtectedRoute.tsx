@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { CURRENT_TERMS_VERSION } from '@/constants/terms';
@@ -18,6 +18,20 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
   const { isOwner: isWorkspaceOwner, isLoading: roleLoading } = useWorkspaceRole();
   const { isGlobalAdmin, isLoading: adminLoading } = useFktGlobalAdmin();
   const isTermsAcceptancePage = location.pathname === '/aceitar-termos';
+  const coreAccess = useQuery({
+    queryKey: ['fkt-core-access', workspace?.id],
+    queryFn: async () => {
+      if (!workspace?.id) throw new Error('Workspace não disponível');
+      const { data, error } = await supabase.rpc('fkt_core_access_status', {
+        _workspace_id: workspace.id,
+      });
+      if (error) throw error;
+      return data?.[0] ?? null;
+    },
+    enabled: !!user && !!workspace?.id && !isGlobalAdmin && !adminLoading,
+    retry: 1,
+  });
+  const isModuleActivationRequest = location.pathname === '/onboarding/modulos';
   const termsAcceptance = useQuery({
     queryKey: ['terms-acceptance', user?.id, CURRENT_TERMS_VERSION],
     queryFn: async () => {
@@ -31,7 +45,7 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
     retry: 1,
   });
 
-  if (authLoading || (user && adminLoading) || (user && workspaceLoading) || (user && requireWorkspaceOwner && roleLoading) || (user && !isGlobalAdmin && !isTermsAcceptancePage && termsAcceptance.isLoading)) {
+  if (authLoading || (user && adminLoading) || (user && workspaceLoading) || (user && requireWorkspaceOwner && roleLoading) || (user && !isGlobalAdmin && !isTermsAcceptancePage && termsAcceptance.isLoading) || (user && workspace && !isGlobalAdmin && coreAccess.isLoading)) {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-foreground" />
@@ -56,6 +70,30 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
     return <Navigate to={`/configuracao-inicial?next=${encodeURIComponent(next)}`} replace />;
   }
 
+  if (!isGlobalAdmin && workspace && coreAccess.isError) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background px-6">
+        <div className="max-w-lg space-y-3 text-center">
+          <h1 className="text-xl font-semibold">Não foi possível confirmar o acesso ao FKT Core</h1>
+          <p className="text-sm text-muted-foreground">Tente novamente. O acesso não será alterado enquanto a validação não estiver disponível.</p>
+          <button type="button" className="text-sm underline" onClick={() => void coreAccess.refetch()}>Tentar novamente</button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isGlobalAdmin && workspace && coreAccess.data?.allowed === false && !isModuleActivationRequest) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background px-6">
+        <div className="max-w-lg space-y-4 text-center">
+          <h1 className="text-2xl font-semibold">O período gratuito do FKT Core terminou</h1>
+          <p className="text-muted-foreground">O acesso ao Core terminou após 12 meses. Para continuar a utilizar a plataforma, solicite a activação de um módulo ou contacte o Administrador Global.</p>
+          <Link className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground" to="/onboarding/modulos">Consultar módulos e solicitar activação</Link>
+        </div>
+      </div>
+    );
+  }
+
   if (requireWorkspaceOwner && !isWorkspaceOwner && !isGlobalAdmin) {
     return <Navigate to="/dashboard" replace />;
   }
@@ -67,7 +105,7 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
 
   // The workspace preference selects the shared Campo entry. Module-specific
   // adapters remain reachable after the user enters the common Campo area.
-  if (!isGlobalAdmin && workspace && !isCampoRoute(location.pathname)
+  if (!isGlobalAdmin && workspace && !isModuleActivationRequest && !isCampoRoute(location.pathname)
     && !isInspectFieldTaskRoute(location.pathname, location.search)) {
     const destination = resolveCampoEntryRoute({
       workMode,

@@ -11813,6 +11813,18 @@ export type Database = {
         Args: { _module_slug: string; _name: string }
         Returns: string
       }
+      create_fkt_workspace_with_profile: {
+        Args: {
+          _name: string
+          _profile_type: string
+          _tax_id?: string | null
+          _legal_representative_name?: string | null
+          _professional_name?: string | null
+          _professional_category?: string | null
+          _professional_certification?: string | null
+        }
+        Returns: string
+      }
       criar_obras_formulario_resposta: {
         Args: {
           p_formulario_id: string
@@ -11926,6 +11938,77 @@ export type Database = {
           note: string
           user_id: string
         }[]
+      }
+      fkt_core_access_status: {
+        Args: { _workspace_id: string }
+        Returns: {
+          allowed: boolean
+          trial_expires_at: string | null
+          has_active_operational_module: boolean
+          is_legacy_workspace: boolean
+        }[]
+      }
+      fkt_global_admin_core_trial_audit_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          workspace_id: string
+          workspace_name: string | null
+          actor_email: string | null
+          previous_expiry: string
+          new_expiry: string
+          note: string
+          created_at: string
+        }[]
+      }
+      fkt_global_admin_core_trials_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          workspace_id: string
+          workspace_name: string | null
+          owner_email: string | null
+          trial_expires_at: string
+          has_active_operational_module: boolean
+          core_access_allowed: boolean
+        }[]
+      }
+      fkt_global_admin_extend_core_trial: {
+        Args: { _workspace_id: string; _new_expiry: string; _note: string }
+        Returns: undefined
+      }
+      fkt_workspace_module_activation_requests: {
+        Args: { _workspace_id: string }
+        Returns: {
+          request_id: string
+          module_slug: string
+          status: string
+          request_note: string | null
+          review_note: string | null
+          created_at: string
+          reviewed_at: string | null
+        }[]
+      }
+      fkt_request_module_activation: {
+        Args: { _workspace_id: string; _module_slug: string; _request_note?: string | null }
+        Returns: string
+      }
+      fkt_global_admin_module_activation_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          request_id: string
+          workspace_id: string
+          workspace_name: string | null
+          owner_email: string | null
+          module_slug: string
+          requested_by_email: string | null
+          request_note: string | null
+          status: string
+          created_at: string
+        }[]
+      }
+      fkt_global_admin_process_module_activation_request: {
+        Args: { _request_id: string; _decision: string; _review_note?: string | null }
+        Returns: undefined
       }
       fkt_global_admin_module_workspaces: {
         Args: { _module_slug: string }
