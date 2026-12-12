@@ -223,7 +223,7 @@ As áreas seguintes distinguem o âmbito previsto do estado de acesso configurad
 
 Âmbito previsto: gestão de segurança alimentar em restauração, incluindo planos HACCP, processos e etapas, perigos, medidas de controlo, parâmetros, monitorização, higienização, recepção, rastreabilidade, desvios e acções correctivas.
 
-No catálogo do produto, o FKT Inspect está actualmente marcado como «Em preparação» e com activação desactivada. Por isso, não deve ser apresentado como piloto activo nem utilizado como se estivesse disponível num workspace. O âmbito descrito acima é a direcção funcional do módulo, não uma lista de funcionalidades operacionais. O estabelecimento e os profissionais responsáveis continuam a determinar os limites, frequências e medidas aplicáveis. O FKT Inspect não certifica nem garante conformidade legal.
+O FKT Inspect integra o catálogo público, mas o acesso geral ainda não está aberto. O âmbito descrito acima é informação sobre o módulo, não uma lista de funcionalidades operacionais disponíveis. O estabelecimento e os profissionais responsáveis continuam a determinar os limites, frequências e medidas aplicáveis. O FKT Inspect não certifica nem garante conformidade legal.
 
 ### 3.2 FKT Perito
 
