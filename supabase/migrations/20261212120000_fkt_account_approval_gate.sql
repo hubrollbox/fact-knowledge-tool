@@ -456,7 +456,7 @@ BEGIN
     RETURN;
   END IF;
 
-  IF _request_path ~ '(^|/)rpc/fkt_account_access_status
+  IF _request_path ~ '(^|/)rpc/fkt_account_access_status$' THEN
     RETURN;
   END IF;
 
