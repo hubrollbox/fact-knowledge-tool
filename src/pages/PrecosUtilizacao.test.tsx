@@ -21,7 +21,7 @@ describe('Preços e utilização — FKT', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
 
     expect(screen.getByText(/Serão apresentados antes de qualquer adesão paga/i)).toBeInTheDocument();
-    const conditions = screen.getByText(/Antes de qualquer contratação/i);
+    const conditions = screen.getAllByText(/Antes de qualquer contratação/i).find(element => element.textContent?.includes('periodicidade'));
     for (const requirement of ['preço', 'periodicidade', 'IVA', 'limites', 'funcionalidades', 'suporte', 'cancelamento']) {
       expect(conditions).toHaveTextContent(requirement);
     }
