@@ -65,17 +65,6 @@ CREATE TRIGGER fkt_account_approval_audit_immutable
   BEFORE UPDATE OR DELETE ON public.fkt_account_approval_audit
   FOR EACH ROW EXECUTE FUNCTION private.fkt_account_approval_audit_immutable();
 
--- Existing accounts are pending, except the provisioned Global Administrator.
-INSERT INTO public.fkt_account_approvals (user_id, status, reviewed_at, reviewed_by, review_note)
-SELECT u.id,
-       CASE WHEN ga.user_id IS NOT NULL THEN 'approved' ELSE 'pending' END,
-       CASE WHEN ga.user_id IS NOT NULL THEN clock_timestamp() ELSE NULL END,
-       CASE WHEN ga.user_id IS NOT NULL THEN ga.user_id ELSE NULL END,
-       CASE WHEN ga.user_id IS NOT NULL THEN 'Excepção da conta Administrador Global' ELSE NULL END
-FROM auth.users u
-LEFT JOIN public.fkt_global_admins ga ON ga.user_id = u.id
-ON CONFLICT (user_id) DO NOTHING;
-
 CREATE OR REPLACE FUNCTION private.fkt_account_approval_on_auth_user_created()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -107,6 +96,17 @@ DROP TRIGGER IF EXISTS fkt_account_approval_on_auth_user_created ON auth.users;
 CREATE TRIGGER fkt_account_approval_on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION private.fkt_account_approval_on_auth_user_created();
+
+-- Existing accounts are pending, except the provisioned Global Administrator.
+INSERT INTO public.fkt_account_approvals (user_id, status, reviewed_at, reviewed_by, review_note)
+SELECT u.id,
+       CASE WHEN ga.user_id IS NOT NULL THEN 'approved' ELSE 'pending' END,
+       CASE WHEN ga.user_id IS NOT NULL THEN clock_timestamp() ELSE NULL END,
+       CASE WHEN ga.user_id IS NOT NULL THEN ga.user_id ELSE NULL END,
+       CASE WHEN ga.user_id IS NOT NULL THEN 'Excepção da conta Administrador Global' ELSE NULL END
+FROM auth.users u
+LEFT JOIN public.fkt_global_admins ga ON ga.user_id = u.id
+ON CONFLICT (user_id) DO NOTHING;
 
 CREATE OR REPLACE FUNCTION private.fkt_account_is_approved()
 RETURNS boolean
