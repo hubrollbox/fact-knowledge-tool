@@ -5,7 +5,6 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
-import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { modulos } from '@/data/modulos';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,7 +22,6 @@ export default function ConfiguracaoInicial() {
     : null;
   const { user, loading: authLoading } = useAuth();
   const { workspace, workspaceChoices, activeModules, setWorkspace, isChangingWorkspace, moduloSlug, workMode, isLoading, createWorkspace, isCreatingWorkspace, setModulo, isChanging } = useModuloActivo();
-  const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [nome, setNome] = useState('');
@@ -91,11 +89,6 @@ export default function ConfiguracaoInicial() {
     try {
       if (!user) throw new Error('Sessão não autenticada.');
       if (workspace) {
-        if (!canWrite) {
-          toast({ title: 'Sem permissões', description: 'Apenas o subscritor do módulo pode alterar os módulos activos.', variant: 'destructive' });
-          setIsSubmittingSetup(false);
-          return;
-        }
         await setModulo(moduloSlug!);
       } else {
         if (!profileType) throw new Error('Seleccione o tipo de utilização.');
@@ -138,7 +131,7 @@ export default function ConfiguracaoInicial() {
     }
   };
 
-  if (authLoading || isLoading || roleLoading) {
+  if (authLoading || isLoading) {
     return <div className="min-h-screen flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div>;
   }
 
@@ -294,7 +287,7 @@ export default function ConfiguracaoInicial() {
           )}
 
           {workspace && (
-            <Button type="submit" className="w-full" size="lg" disabled={!moduloSlug || isSubmittingSetup || isCreatingWorkspace || isChanging || !canWrite}>
+            <Button type="submit" className="w-full" size="lg" disabled={!moduloSlug || isSubmittingSetup || isCreatingWorkspace || isChanging}>
               {(isSubmittingSetup || isCreatingWorkspace || isChanging) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Continuar <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
