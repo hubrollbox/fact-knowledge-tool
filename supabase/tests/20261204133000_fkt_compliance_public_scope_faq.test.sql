@@ -36,7 +36,7 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'compliance'
       AND question = 'O FKT Compliance já está disponível?'
-      AND answer ILIKE 'Ainda não.%'
+      AND answer ILIKE '%não está actualmente disponível%'
       AND is_published = true
   ),
   'public FAQ accurately states that the module is unavailable'
