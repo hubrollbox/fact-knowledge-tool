@@ -557,3 +557,55 @@ Assim, a observação anterior sobre registo do objecto de erro completo em `for
 - [ ] Só depois da validação jurídica, actualizar Política de Privacidade, formulário e DPA, e executar testes de aceitação da versão publicada.
 
 **Estado:** o âmbito pretendido foi alargado documentalmente a todos os módulos e a declaração de dados de teste foi registada com a sua limitação probatória. A issue #473 mantém-se aberta. Não foram alterados dados, políticas RLS, funções, secrets, fornecedores, planos, formulários ou conteúdo jurídico público.
+
+
+## 10.10 Matriz preliminar de conservação e eliminação — âmbito de todos os módulos
+
+**Natureza desta matriz:** instrumento de decisão e implementação, não uma política de conservação aprovada. Os prazos permanecem por definir. Não foram inferidos prazos legais a partir do tipo de módulo. A matriz não autoriza eliminação automática de registos nem altera o comportamento actual da plataforma.
+
+| Categoria / módulo | Dados e objectos abrangidos | Evento que deve iniciar a análise de conservação | Acção de ciclo de vida a especificar | Estado / limite conhecido |
+|---|---|---|---|---|
+| Core — conta e perfil | Identidade Auth, email, perfil, aprovação, aceitação de Termos, preferências e associação a workspace | Encerramento da conta, revogação de acesso ou fim da relação com o workspace | Distinguir dados de conta, prova de consentimento/aceitação, segurança e obrigações de conservação; definir exportação, anonimização e eliminação | Prazo e procedimento global não aprovados |
+| Core — organização e workspace | Denominação, contactos, NIF, moradas, perfis profissionais, convites e associações | Encerramento do workspace, substituição de dados ou fim da relação contratual | Definir quem instrui a eliminação, como tratar convites pendentes e dados de terceiros, e que prova mínima deve permanecer | Prazo e papéis por finalidade por definir |
+| Works | Obras, visitas, acções, ocorrências, comentários, medições, relatórios, documentos e fotografias | Conclusão/encerramento da obra, fim da finalidade documental ou término da relação com o cliente | Separar registos operacionais, documentos contratuais e prova técnica; definir arquivo, exportação, remoção lógica e purga binária | Fotografias em `obras-fotos` podem ficar no Storage após remoção lógica; não há purga física automática comprovada |
+| Inspect | Estabelecimentos, planos HACCP, versões, perigos, controlos, parâmetros, tarefas, auditorias, não conformidades, evidências e relatórios PDF | Fecho da auditoria, substituição de versão, encerramento da não conformidade ou fim da relação | Definir ciclo de vida por registo, versão, evidência e relatório; preservar cadeia de auditoria quando necessário; documentar remoção e retenção dos objectos | Bucket `inspect-evidencias` privado; não foi confirmada policy DELETE. Bucket `inspect-relatorios` privado; rotina de purga não comprovada. Fluxo remoto de relatórios não está totalmente demonstrado |
+| Perito | Casos, participantes, propriedades, observações, medições, fotografias, anexos e evidências com hash | Fecho do caso, emissão/entrega do relatório ou fim da finalidade pericial | Separar rascunhos/uploads órfãos de evidências registadas; definir arquivo, exportação, rectificação e destino de evidências | Evidências registadas são concebidas como imutáveis no MVP; policy DELETE só cobre certos objectos ainda não registados; não há retenção aprovada |
+| Lex | Processos, partes, NIF, contactos, mandatários, factos, actos, documentos e conclusões | Encerramento/arquivo do processo, fim do mandato ou instrução do responsável pelo processo | Definir papéis do cliente e profissional, sigilo, arquivo, exportação e eliminação de documentos e metadados; tratar separadamente obrigações legais e deontológicas | Bucket `documentos` contém fluxos Lex e legados; cascata processo → metadados → objecto não comprovada |
+| Vet | Animais, proprietários, contactos, identificadores, registos clínicos, produtos, veterinários, custos e acompanhamento | Fim do acompanhamento, transferência do animal ou encerramento da relação com o titular | Definir conservação dos registos clínicos e contactos por finalidade e requisitos aplicáveis; separar dados do animal dos dados pessoais do proprietário | Prazo, regras de transferência e eliminação por validar |
+| Compliance | Perfis de organização, NIF, moradas, contactos, controlos, riscos, evidências, incidentes e documentos | Fim da avaliação, substituição da avaliação ou término da relação com a organização | Definir retenção por obrigação/controlo, versões e prova de execução; separar dados de representantes, trabalhadores e terceiros | Inventário de dados existe; prazos e papéis por finalidade por validar |
+| Ajuda/Suporte | Tickets, descrições, mensagens, eventos, anexos, nomes de ficheiro e metadados | Resolução/fecho do ticket ou fim da necessidade de suporte | Definir período por tipo de pedido; separar texto do ticket e binários; estabelecer processo de remoção física e tratamento de anexos órfãos | FK elimina metadados em cascata quando ticket é eliminado, mas não prova eliminação do objecto Storage; não foi identificada policy DELETE do bucket |
+| Auditoria e snapshots transversais | Eventos de actor, alterações, snapshots, versões, logs de acesso e prova de operações | Criação do evento e fim da necessidade de prova, defesa ou segurança | Definir retenção por tipo de evento, acesso restrito, imutabilidade quando necessária, expurgo/anonimização e prova da operação | Decisão D6 não permite eliminação indiscriminada no MVP; prazo não aprovado |
+| Exportações e relatórios gerados | PDFs, exportações, ficheiros temporários, URLs assinadas e cópias descarregadas | Geração, expiração da finalidade, substituição ou revogação | Definir prazo de disponibilidade, expiração de links, limpeza de temporários e instruções ao destinatário para cópias descarregadas | URLs assinadas Inspect observadas podem durar até 5 minutos; ciclo de vida completo de todos os tipos de exportação não confirmado |
+| Logs e telemetria | Logs de aplicação, Edge Functions, Postgres, fornecedor de email, hosting e serviços integrados | Geração do evento | Inventariar por fornecedor/fonte; definir campos, minimização, acessos, retenção, localização e procedimento de resposta a incidentes | Retenção e subprocessadores concretos não confirmados para todos os serviços |
+| Backups e recuperação | Backups automáticos, snapshots, PITR e cópias de recuperação dos fornecedores | Criação, rotação e fim do ciclo de backup | Registar frequência, retenção, localização, controlo de acesso, restauração, expiração e limites de apagamento de dados em backup | Plano Supabase Free; retenção, disponibilidade de PITR e eliminação efectiva têm de ser confirmadas no plano/contrato. Não prometer apagamento imediato |
+| Pedidos de acesso ao piloto | Registos de interesse/acesso ao piloto e metadados de contacto | Último contacto registado | Eliminação automática ao atingir 12 meses desde o último contacto, conforme migração aplicada | Regra específica implementada em produção com job diário; não se estende às outras categorias |
+
+### Regras de implementação obrigatórias antes de aprovar qualquer prazo
+
+Para cada linha e subcategoria, registar numa decisão aprovada:
+1. finalidade concreta e base jurídica validada;
+2. responsável pelo tratamento e, quando aplicável, instruções do cliente responsável;
+3. titulares e campos efectivamente tratados;
+4. evento inicial objectivo e regra para suspender o prazo por litígio, obrigação ou preservação legítima;
+5. prazo aprovado e justificação, sem copiar automaticamente prazos de outro módulo;
+6. destino no fim do prazo: apagar, anonimizar, devolver, arquivar ou restringir;
+7. objectos e metadados abrangidos, incluindo Storage, exportações, réplicas e fornecedores;
+8. comportamento de backups, logs e cópias fora do controlo directo da aplicação;
+9. mecanismo de execução, permissões, registo de auditoria e prova de conclusão;
+10. testes de que o apagamento não remove prova que deva ser preservada nem deixa ficheiros órfãos acessíveis.
+
+### Decisões que não devem ser tomadas automaticamente
+
+- Não usar os 12 meses dos pedidos piloto como prazo para contas, processos, evidências, tickets ou dados operacionais.
+- Não definir prazos universais para todos os módulos.
+- Não prometer que a remoção lógica elimina o binário.
+- Não afirmar que a eliminação de metadados elimina ficheiros em Storage.
+- Não prometer eliminação imediata de backups, logs ou cópias já descarregadas por utilizadores.
+- Não permitir que um cliente apague unilateralmente registos que o profissional tenha obrigação legítima de conservar, sem definir primeiro os papéis e o processo de instrução.
+- Não activar purgas automáticas de evidências, snapshots ou auditoria antes da decisão D6 e de testes de recuperação.
+
+### Próximo entregável verificável
+
+O passo seguinte é transformar esta matriz numa especificação técnica de ciclo de vida por tabela e bucket, começando pelos objectos com remoção lógica ou sem política DELETE confirmada: `obras-fotos`, `inspect-evidencias`, `inspect-relatorios`, `fkt-support-attachments` e `documentos`. A especificação deve continuar sem DDL até existir decisão de produto, base jurídica, prazo e comportamento de backup aprovados.
+
+**Estado:** matriz preliminar documentada; nenhum prazo novo aprovado; nenhuma purga, alteração de Storage, DDL, RLS ou código executada.
