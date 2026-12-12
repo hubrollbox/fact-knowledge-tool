@@ -2,7 +2,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(15);
+SELECT plan(17);
 
 SELECT has_table('public', 'fkt_account_approvals', 'A tabela de estado de aprovação existe');
 SELECT has_table('public', 'fkt_account_approval_audit', 'O histórico de decisões existe');
@@ -33,6 +33,22 @@ SELECT ok(
     WHERE a.user_id IS NULL
   ),
   'Todas as contas existentes têm um estado de aprovação persistido'
+);
+
+SELECT set_config('request.jwt.claims', '{"sub":"a5760000-0000-4000-8000-000000000091","role":"authenticated"}', true);
+SELECT set_config('request.jwt.claim.sub', 'a5760000-0000-4000-8000-000000000091', true);
+SELECT set_config('request.jwt.claim.role', 'authenticated', true);
+SELECT set_config('request.path', '/rest/v1/rpc/fkt_account_access_status', true);
+SELECT lives_ok(
+  $SELECT public.fkt_enforce_account_approval()$,
+  'A conta pendente pode consultar o próprio estado de aprovação'
+);
+SELECT set_config('request.path', '/rest/v1/rpc/fkt_global_admin_review_account', true);
+SELECT throws_ok(
+  $SELECT public.fkt_enforce_account_approval()$,
+  '42501',
+  'A conta aguarda aprovação do Administrador Global',
+  'A conta pendente não pode chamar outras RPCs'
 );
 SELECT has_trigger('public', 'fkt_account_approval_audit', 'fkt_account_approval_audit_immutable', 'O histórico não pode ser alterado ou apagado');
 
