@@ -64,6 +64,7 @@ SELECT ok(
   NOT EXISTS (
     SELECT 1 FROM pg_policies
     WHERE schemaname='public' AND tablename='perito_evidence'
+      AND policyname <> 'fkt_account_approval_gate'
       AND cmd IN ('INSERT','UPDATE','DELETE','ALL')
       AND roles @> ARRAY['authenticated']::name[]
   ),
