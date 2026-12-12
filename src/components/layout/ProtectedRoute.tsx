@@ -30,7 +30,7 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
       if (error) throw error;
       return data?.[0] ?? null;
     },
-    enabled: !!user && !!workspace?.id && !isGlobalAdmin && !adminLoading,
+    enabled: !!user && accountApproval.isApproved && !!workspace?.id && !isGlobalAdmin && !adminLoading,
     retry: 1,
   });
   const isModuleActivationRequest = location.pathname === '/onboarding/modulos';
@@ -43,7 +43,7 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
       if (error) throw error;
       return data === true;
     },
-    enabled: !!user && !isGlobalAdmin && !adminLoading && !isTermsAcceptancePage,
+    enabled: !!user && accountApproval.isApproved && !isGlobalAdmin && !adminLoading && !isTermsAcceptancePage,
     retry: 1,
   });
 
