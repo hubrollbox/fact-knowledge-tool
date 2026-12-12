@@ -34,37 +34,37 @@ SELECT ok(
 );
 
 SELECT ok(
-  to_regprocedure('public.create_workspace_with_module(text,text)') IS NOT NULL
+  to_regprocedure('public.create_fkt_workspace_with_profile(text,text,text,text,text,text,text)') IS NOT NULL
   AND to_regprocedure('public.select_workspace_module(uuid,text)') IS NOT NULL,
   'RPCs de criação e selecção de módulo existem'
 );
 
 SELECT ok(
-  NOT (SELECT prosecdef FROM pg_proc WHERE oid='public.create_workspace_with_module(text,text)'::regprocedure)
+  NOT (SELECT prosecdef FROM pg_proc WHERE oid='public.create_fkt_workspace_with_profile(text,text,text,text,text,text,text)'::regprocedure)
   AND NOT (SELECT prosecdef FROM pg_proc WHERE oid='public.select_workspace_module(uuid,text)'::regprocedure),
   'RPCs usam SECURITY INVOKER'
 );
 
 SELECT ok(
-  NOT has_function_privilege('anon','public.create_workspace_with_module(text,text)','EXECUTE')
+  NOT has_function_privilege('anon','public.create_fkt_workspace_with_profile(text,text,text,text,text,text,text)','EXECUTE')
   AND NOT has_function_privilege('anon','public.select_workspace_module(uuid,text)','EXECUTE'),
   'Utilizadores anónimos não executam RPCs de onboarding'
 );
 
 SELECT ok(
-  has_function_privilege('authenticated','public.create_workspace_with_module(text,text)','EXECUTE')
+  has_function_privilege('authenticated','public.create_fkt_workspace_with_profile(text,text,text,text,text,text,text)','EXECUTE')
   AND has_function_privilege('authenticated','public.select_workspace_module(uuid,text)','EXECUTE'),
   'Utilizadores autenticados podem executar RPCs sujeitas a RLS'
 );
 
 SELECT ok(
-  position('IS DISTINCT FROM' in pg_get_functiondef('public.create_workspace_with_module(text,text)'::regprocedure)) > 0
-  AND position('core' in pg_get_functiondef('public.create_workspace_with_module(text,text)'::regprocedure)) > 0,
+  position('_profile_type' in pg_get_functiondef('public.create_fkt_workspace_with_profile(text,text,text,text,text,text,text)'::regprocedure)) > 0
+  AND position('core' in pg_get_functiondef('public.create_fkt_workspace_with_profile(text,text,text,text,text,text,text)'::regprocedure)) > 0,
   'Criação inicial limita-se ao workspace Core gratuito'
 );
 
 SELECT ok(
-  position('workspace_module_onboarding' in pg_get_functiondef('public.create_workspace_with_module(text,text)'::regprocedure)) > 0,
+  position('workspace_module_onboarding' in pg_get_functiondef('public.create_fkt_workspace_with_profile(text,text,text,text,text,text,text)'::regprocedure)) > 0,
   'Criação inicial regista o onboarding do Core'
 );
 
