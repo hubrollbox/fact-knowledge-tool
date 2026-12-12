@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -39,7 +39,15 @@ export default function OnboardingModulos() {
       if (error) throw error;
       return (data ?? []) as RequestStatus[];
     },
+    refetchInterval: (query) =>
+      query.state.data?.some(request => request.status === 'pending') ? 10_000 : false,
   });
+
+  useEffect(() => {
+    if (requests.data?.some(request => request.status === 'approved') && workspace?.id) {
+      void qc.invalidateQueries({ queryKey: ['workspace-modules', workspace.id] });
+    }
+  }, [requests.data, workspace?.id, qc]);
 
   const submitRequest = useMutation({
     mutationFn: async (moduleSlug: string) => {
