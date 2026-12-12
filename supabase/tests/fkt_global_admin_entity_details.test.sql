@@ -7,6 +7,12 @@ INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_
  ('a4900000-0000-4000-8000-000000000022','authenticated','authenticated','entity-owner@example.test','{}'::jsonb,now(),now()),
  ('a4900000-0000-4000-8000-000000000023','authenticated','authenticated','entity-editor@example.test','{}'::jsonb,now(),now()),
  ('a4900000-0000-4000-8000-000000000024','authenticated','authenticated','entity-outsider@example.test','{}'::jsonb,now(),now());
+-- Test fixtures are approved explicitly; the dedicated approval test covers pending accounts.
+UPDATE public.fkt_account_approvals
+SET status = 'approved', reviewed_at = clock_timestamp(), reviewed_by = user_id,
+    review_note = 'Aprovação da fixture de teste'
+WHERE status = 'pending'
+  AND user_id IN (SELECT id FROM auth.users WHERE email LIKE '%@example.test');
 
 UPDATE auth.users SET email_confirmed_at = now() WHERE id = 'a4900000-0000-4000-8000-000000000021';
 
