@@ -7,6 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 
+type CoreTrialAuditRow = { id: string; workspace_id: string; workspace_name: string | null; actor_email: string | null; previous_expiry: string; new_expiry: string; note: string; created_at: string };
+
 type CoreTrialRow = {
   workspace_id: string;
   workspace_name: string | null;
@@ -33,6 +35,15 @@ export function GlobalAdminCoreTrialManagement() {
       const { data, error } = await supabase.rpc('fkt_global_admin_core_trials_list');
       if (error) throw error;
       return (data ?? []) as CoreTrialRow[];
+    },
+  });
+
+  const audit = useQuery({
+    queryKey: ['global-admin-core-trial-audit'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('fkt_global_admin_core_trial_audit_list');
+      if (error) throw error;
+      return (data ?? []) as CoreTrialAuditRow[];
     },
   });
 
@@ -107,6 +118,26 @@ export function GlobalAdminCoreTrialManagement() {
             </div>
           </div>
         ))}
+        <div className="space-y-2 border-t pt-4">
+          <h3 className="text-sm font-semibold">Histórico de prorrogações</h3>
+          {audit.isLoading ? (
+            <p className="text-xs text-muted-foreground">A carregar histórico…</p>
+          ) : audit.isError ? (
+            <p className="text-xs text-destructive">Não foi possível carregar o histórico.</p>
+          ) : (audit.data ?? []).length === 0 ? (
+            <p className="text-xs text-muted-foreground">Ainda não existem prorrogações registadas.</p>
+          ) : (
+            <div className="divide-y rounded-md border">
+              {audit.data?.map(item => (
+                <div key={item.id} className="space-y-1 p-3 text-xs">
+                  <p className="font-medium">{item.workspace_name || item.workspace_id} · {new Date(item.created_at).toLocaleString('pt-PT')}</p>
+                  <p className="text-muted-foreground">Por {item.actor_email || 'Administrador Global'} · {new Date(item.previous_expiry).toLocaleString('pt-PT')} → {new Date(item.new_expiry).toLocaleString('pt-PT')}</p>
+                  <p>{item.note}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </CardContent>
     </Card>
   );
