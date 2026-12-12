@@ -50,6 +50,7 @@ jobs:
           psql "$DB_URL" --set ON_ERROR_STOP=1 <<'SQL'
           INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
           VALUES ('a4900000-0000-4000-8000-000000000001','authenticated','authenticated','fkt-works-author-backfill@example.test','{"full_name":"Autor Migração CI"}'::jsonb,now(),now());
+          UPDATE public.fkt_account_approvals SET status='approved', reviewed_at=now(), reviewed_by='a4900000-0000-4000-8000-000000000001' WHERE user_id='a4900000-0000-4000-8000-000000000001';
           INSERT INTO public.workspaces (id,user_id,modulo,name)
           VALUES ('b4900000-0000-4000-8000-000000000001','a4900000-0000-4000-8000-000000000001','obras','FKT Works author migration test');
           INSERT INTO public.obras (id,workspace_id,nome)
@@ -77,6 +78,7 @@ jobs:
           psql "$DB_URL" --set ON_ERROR_STOP=1 <<'SQL'
           INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
           VALUES ('a6300000-0000-4000-8000-000000000001','authenticated','authenticated','inspect-concurrency@example.test','{}'::jsonb,now(),now());
+          UPDATE public.fkt_account_approvals SET status='approved', reviewed_at=now(), reviewed_by='a6300000-0000-4000-8000-000000000001' WHERE user_id='a6300000-0000-4000-8000-000000000001';
           SELECT set_config('request.jwt.claim.sub','a6300000-0000-4000-8000-000000000001',false);
           INSERT INTO public.workspaces (id,user_id,modulo,name)
           VALUES ('b6300000-0000-4000-8000-000000000001','a6300000-0000-4000-8000-000000000001','inspect','Inspect concurrency test');
@@ -139,6 +141,7 @@ jobs:
           psql "$DB_URL" --set ON_ERROR_STOP=1 <<'SQL'
           INSERT INTO auth.users (id,aud,role,email,created_at,updated_at)
           VALUES ('99000000-0000-4000-8000-000000000001','authenticated','authenticated','works-reconciliation-concurrency@example.test',now(),now());
+          UPDATE public.fkt_account_approvals SET status='approved', reviewed_at=now(), reviewed_by='99000000-0000-4000-8000-000000000001' WHERE user_id='99000000-0000-4000-8000-000000000001';
           INSERT INTO public.workspaces (id,user_id,modulo,name)
           VALUES ('99000001-0000-4000-8000-000000000001','99000000-0000-4000-8000-000000000001','obras','Works reconciliation concurrency');
           INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_by)
