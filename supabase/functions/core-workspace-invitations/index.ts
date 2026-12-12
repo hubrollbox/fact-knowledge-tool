@@ -83,13 +83,69 @@ Deno.serve(async (req: Request) => {
     if (typeof body.workspace_id !== "string") return json({ error: "Workspace inválido." }, 400);
     const { data: workspace, error: workspaceError } = await admin
       .from("workspaces")
-      .select("id, user_id")
+      .select("id, user_id, name")
       .eq("id", body.workspace_id)
       .maybeSingle();
     if (workspaceError) throw workspaceError;
     if (!workspace) return json({ error: "Workspace não encontrado." }, 404);
     const isOwner = workspace.user_id === authData.user.id;
     if (!isOwner && !isGlobalAdmin) return json({ error: "Só o titular ou o administrador global pode gerir os convites deste workspace." }, 403);
+
+    if (body.action === "send_setup_confirmation") {
+      if (!isOwner) return json({ error: "Só o titular pode concluir a configuração deste workspace." }, 403);
+      if (!authData.user.email || !authData.user.email_confirmed_at) {
+        return json({ error: "É necessário confirmar o endereço de email antes de concluir a configuração." }, 403);
+      }
+
+      const resendKey = Deno.env.get("RESEND_API_KEY");
+      const fromEmail = Deno.env.get("INVITATIONS_FROM_EMAIL");
+      const appUrl = Deno.env.get("APP_URL");
+      if (!resendKey || !fromEmail || !appUrl) {
+        return json({ error: "O serviço de envio de email não está configurado." }, 503);
+      }
+
+      const loginUrl = new URL("/login", appUrl).toString();
+      const workspaceName = typeof workspace.name === "string" && workspace.name.trim()
+        ? workspace.name.trim()
+        : "o seu workspace";
+      const message = [
+        "A configuração do seu espaço de trabalho FKT está concluída.",
+        "",
+        `Workspace: ${workspaceName}`,
+        "",
+        "Para iniciar sessão:",
+        `1. Aceda a ${loginUrl}`,
+        `2. Utilize o endereço de email: ${authData.user.email}`,
+        "3. Introduza a palavra-passe que definiu durante o registo.",
+        "",
+        "Por segurança, o FKT nunca envia a sua palavra-passe por email.",
+        "",
+        "Se não solicitou esta configuração, contacte o suporte do FKT.",
+      ].join("\n");
+
+      let delivery: Response | null = null;
+      try {
+        delivery = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            from: fromEmail,
+            to: [authData.user.email],
+            subject: "Configuração do FKT concluída",
+            text: message,
+          }),
+        });
+      } catch {
+        console.error("workspace_setup_email_transport_failed");
+      }
+
+      if (!delivery?.ok) {
+        console.error("workspace_setup_email_provider_rejected");
+        return json({ error: "O fornecedor de email não aceitou o envio. Pode continuar a utilizar o FKT." }, 502);
+      }
+
+      return json({ sent: true, email: authData.user.email });
+    }
 
     if (body.action === "list") {
       const { data, error } = await admin
