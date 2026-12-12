@@ -1,7 +1,7 @@
 type ApprovalRpcResult = { data: unknown; error: unknown };
 
 export async function hasApprovedFktAccount(
-  checkApproval: () => Promise<ApprovalRpcResult>,
+  checkApproval: () => PromiseLike<ApprovalRpcResult>,
 ): Promise<boolean> {
   try {
     const { data, error } = await checkApproval();
