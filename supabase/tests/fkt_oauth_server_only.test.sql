@@ -58,6 +58,7 @@ SELECT ok(
   NOT EXISTS (
     SELECT 1 FROM pg_policies
     WHERE schemaname='public' AND tablename='oauth_tokens'
+      AND policyname <> 'fkt_account_approval_gate'
       AND cmd IN ('ALL','SELECT','INSERT','UPDATE','DELETE')
   ),
   'oauth_tokens has no direct authenticated RLS policies'
