@@ -23,6 +23,7 @@ const AceitarTermos = lazy(() => import("./pages/AceitarTermos"));
 const RedefinirPalavraPasse = lazy(() => import("./pages/RedefinirPalavraPasse"));
 const CoreDashboard = lazy(() => import("./pages/CoreDashboard"));
 const ConfiguracaoInicial = lazy(() => import("./pages/ConfiguracaoInicial"));
+const OnboardingModulos = lazy(() => import("./pages/OnboardingModulos"));
 const CampoEntry = lazy(() => import("./pages/CampoEntry"));
 const CampoHoje = lazy(() => import("./pages/CampoHoje"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -126,6 +127,7 @@ const App = () => (
             <Route path="/campo/perito/:inspectionId" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Perito"><PeritoCampoVistoria /></CampoAppLayout></ProtectedRoute>} />
             <Route path="/dashboard" element={<ProtectedRoute><CoreDashboard /></ProtectedRoute>} />
             <Route path="/configuracao-inicial" element={<ProtectedRoute allowNoWorkspace><ConfiguracaoInicial /></ProtectedRoute>} />
+            <Route path="/onboarding/modulos" element={<ProtectedRoute requireWorkspaceOwner><OnboardingModulos /></ProtectedRoute>} />
             <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
             <Route path="/dossiers" element={<ProtectedRoute><DossiersList /></ProtectedRoute>} />
             <Route path="/dossiers/novo" element={<ProtectedRoute><DossierNovo /></ProtectedRoute>} />
