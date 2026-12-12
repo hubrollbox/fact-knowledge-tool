@@ -290,8 +290,11 @@ AS $function$
 DECLARE
   _request_path text := COALESCE(current_setting('request.path', true), '');
 BEGIN
-  IF auth.role() IS DISTINCT FROM 'authenticated' OR auth.uid() IS NULL THEN
+  IF auth.role() IS DISTINCT FROM 'authenticated' THEN
     RETURN;
+  END IF;
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Sessão autenticada sem identidade válida' USING ERRCODE = '42501';
   END IF;
 
   IF private.fkt_account_is_approved() THEN
