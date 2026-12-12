@@ -12817,7 +12817,6 @@ export type Database = {
         Args: { _uid: string; _ws: string }
         Returns: string
       }
-    }
       fkt_account_access_status: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -12852,6 +12851,7 @@ export type Database = {
           created_at: string
         }[]
       }
+    }
     Enums: {
       [_ in never]: never
     }
