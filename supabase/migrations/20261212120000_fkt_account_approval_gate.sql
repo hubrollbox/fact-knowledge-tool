@@ -441,7 +441,7 @@ GRANT EXECUTE ON FUNCTION public.fkt_global_admin_account_approval_audit_list() 
 CREATE OR REPLACE FUNCTION public.fkt_enforce_account_approval()
 RETURNS void
 LANGUAGE plpgsql
-SECURITY DEFINER
+SECURITY INVOKER
 SET search_path = ''
 AS $function$
 DECLARE
