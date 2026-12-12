@@ -442,26 +442,23 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
 AS $function$
-DECLARE
-  _request_path text := COALESCE(current_setting('request.path', true), '');
 BEGIN
-  IF auth.role() IS DISTINCT FROM 'authenticated' THEN
-    RETURN;
+  IF auth.role() = 'authenticated'
+     AND (
+       auth.uid() IS NULL
+       OR (
+         NOT private.fkt_account_is_approved()
+         AND COALESCE(current_setting('request.path', true), '') NOT IN (
+           'rpc/fkt_account_access_status',
+           '/rpc/fkt_account_access_status',
+           '/rest/v1/rpc/fkt_account_access_status'
+         )
+       )
+     )
+  THEN
+    RAISE EXCEPTION 'A conta aguarda aprovação do Administrador Global'
+      USING ERRCODE = '42501';
   END IF;
-  IF auth.uid() IS NULL THEN
-    RAISE EXCEPTION 'Sessão autenticada sem identidade válida' USING ERRCODE = '42501';
-  END IF;
-
-  IF private.fkt_account_is_approved() THEN
-    RETURN;
-  END IF;
-
-  IF _request_path IN ('rpc/fkt_account_access_status', '/rpc/fkt_account_access_status', '/rest/v1/rpc/fkt_account_access_status') THEN
-    RETURN;
-  END IF;
-
-  RAISE EXCEPTION 'A conta aguarda aprovação do Administrador Global'
-    USING ERRCODE = '42501';
 END;
 $function$;
 
