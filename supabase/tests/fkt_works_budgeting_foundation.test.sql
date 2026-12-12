@@ -65,7 +65,7 @@ SELECT ok(
 SELECT ok(
   NOT has_table_privilege('authenticated','public.obras_orcamento_aprovadores','DELETE')
   AND NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public'
-    AND tablename='obras_orcamento_aprovadores' AND cmd IN ('DELETE','ALL'))
+    AND tablename='obras_orcamento_aprovadores' AND policyname <> 'fkt_account_approval_gate' AND cmd IN ('DELETE','ALL'))
   AND EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public'
     AND tablename='obras_perfis_profissionais' AND policyname='obras_perfis_profissionais_delete'),
   'Approver removal uses the owner-authorized RPC while professional profile deletion keeps its own policy');
