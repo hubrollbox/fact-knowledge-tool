@@ -41,12 +41,12 @@ SELECT set_config('request.jwt.claim.role', 'authenticated', true);
 SELECT set_config('request.path', '/rest/v1/rpc/fkt_account_access_status', true);
 SELECT is(private.fkt_account_is_approved(), false, 'A função central considera pendente uma conta sem aprovação');
 SELECT lives_ok(
-  $SELECT public.fkt_enforce_account_approval()$,
+  $$SELECT public.fkt_enforce_account_approval()$$,
   'A conta pendente pode consultar o próprio estado de aprovação'
 );
 SELECT set_config('request.path', '/rest/v1/rpc/fkt_global_admin_review_account', true);
 SELECT throws_ok(
-  $SELECT public.fkt_enforce_account_approval()$,
+  $$SELECT public.fkt_enforce_account_approval()$$,
   '42501',
   'A conta aguarda aprovação do Administrador Global',
   'A conta pendente não pode chamar outras RPCs'
