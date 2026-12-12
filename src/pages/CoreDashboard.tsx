@@ -34,7 +34,7 @@ export default function CoreDashboard() {
             <div className="space-y-1">
               <h2 className="font-semibold">Módulos e activações</h2>
               <p className="text-sm text-muted-foreground">
-                Consulte os módulos disponíveis, acompanhe os pedidos e solicite novas activaçōes.
+                Consulte os módulos disponíveis, acompanhe os pedidos e solicite novas activações.
               </p>
             </div>
           </div>
