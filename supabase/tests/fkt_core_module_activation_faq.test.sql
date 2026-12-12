@@ -8,8 +8,8 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'core'
       AND question = 'Como abro ou activo um módulo?'
-      AND answer ILIKE '%pedido de acesso indicado na respectiva página%'
-      AND answer ILIKE '%não activa o módulo automaticamente%'
+      AND answer ILIKE '%página de configuração de módulos%'
+      AND answer ILIKE '%Pedir activação%'
       AND answer ILIKE '%Administrador Global%'
   ),
   'module catalogue FAQ distinguishes access requests from activation'
@@ -20,7 +20,7 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'core'
       AND question = 'Como escolho ou altero o módulo activo?'
-      AND answer ILIKE '%vários módulos activos em simultâneo%'
+      AND answer ILIKE '%vários módulos estiverem activos%'
       AND answer ILIKE '%não existe um módulo exclusivo%'
       AND answer ILIKE '%Administrador Global%'
   ),
@@ -33,7 +33,7 @@ SELECT ok(
     WHERE module = 'core'
       AND question = 'Porque não consigo activar outro módulo?'
       AND answer ILIKE '%não é necessário desactivar um módulo%'
-      AND answer ILIKE '%autorização do Administrador Global%'
+      AND answer ILIKE '%analisado pelo Administrador Global%'
       AND answer ILIKE '%Ajuda e Suporte%'
   ),
   'module activation FAQ identifies the platform activation authority and support route'
