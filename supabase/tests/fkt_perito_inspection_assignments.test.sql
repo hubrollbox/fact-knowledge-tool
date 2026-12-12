@@ -42,6 +42,12 @@ VALUES
  ('a6800000-0000-4000-8000-000000000003','authenticated','authenticated','perito-assign-viewer@example.test','{}'::jsonb,now(),now()),
  ('a6800000-0000-4000-8000-000000000004','authenticated','authenticated','perito-assign-external@example.test','{}'::jsonb,now(),now()),
  ('a6800000-0000-4000-8000-000000000005','authenticated','authenticated','perito-assign-global-admin@example.test','{}'::jsonb,now(),now());
+-- Test fixtures are approved explicitly; the dedicated approval test covers pending accounts.
+UPDATE public.fkt_account_approvals
+SET status = 'approved', reviewed_at = clock_timestamp(), reviewed_by = user_id,
+    review_note = 'Aprovação da fixture de teste'
+WHERE status = 'pending'
+  AND user_id IN (SELECT id FROM auth.users WHERE email LIKE '%@example.test');
 
 UPDATE auth.users SET email_confirmed_at = now()
 WHERE id = 'a6800000-0000-4000-8000-000000000005';
