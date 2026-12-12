@@ -3,6 +3,9 @@ import { CoreAttentionBoard } from '@/components/dashboard/CoreAttentionBoard';
 import { CorePlanner } from '@/components/dashboard/CorePlanner';
 import { CountdownWidgetsBoard } from '@/components/dashboard/CountdownWidgetsBoard';
 import { AppLayout } from '@/components/layout/AppLayout';
+import { Button } from '@/components/ui/button';
+import { ArrowRight, Layers } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export default function CoreDashboard() {
   const { workspace, isLoading, isError } = useModuloActivo();
@@ -22,6 +25,25 @@ export default function CoreDashboard() {
             </p>
           )}
         </header>
+
+        <section className="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5 rounded-md bg-primary/10 p-2 text-primary">
+              <Layers className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div className="space-y-1">
+              <h2 className="font-semibold">Módulos e activações</h2>
+              <p className="text-sm text-muted-foreground">
+                Consulte os módulos disponíveis, acompanhe os pedidos e solicite novas activações.
+              </p>
+            </div>
+          </div>
+          <Button asChild className="shrink-0">
+            <Link to="/onboarding/modulos">
+              Consultar módulos <ArrowRight className="ml-2 h-4 w-4" />
+            </Link>
+          </Button>
+        </section>
 
         {isError ? (
           <section role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-4">
