@@ -308,7 +308,7 @@ END;
 $function$;
 
 REVOKE ALL ON FUNCTION public.fkt_enforce_account_approval() FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.fkt_enforce_account_approval() TO authenticator;
+GRANT EXECUTE ON FUNCTION public.fkt_enforce_account_approval() TO anon, authenticated;
 
 -- Defence in depth for direct table and Storage access. The pre-request hook
 -- also protects RPCs, which do not necessarily execute under table RLS.
