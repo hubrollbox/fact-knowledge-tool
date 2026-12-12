@@ -204,7 +204,7 @@ BEGIN
   IF _user_id IS NULL OR _user_id = _actor THEN
     RAISE EXCEPTION 'A conta Administrador Global não pode ser revista' USING ERRCODE = '22023';
   END IF;
-  IF _decision NOT IN ('approved', 'rejected') THEN
+  IF _decision IS NULL OR _decision NOT IN ('approved', 'rejected') THEN
     RAISE EXCEPTION 'Decisão de aprovação inválida' USING ERRCODE = '22023';
   END IF;
 
@@ -294,11 +294,71 @@ BEGIN
     RETURN;
   END IF;
 
-  IF regexp_replace(_request_path, '^/+', '') IN (
-    'rpc/fkt_account_access_status',
-    'rpc/fkt_has_accepted_current_terms',
-    'rpc/accept_current_terms'
+  IF _request_path ~ '(^|/)rpc/(fkt_account_access_status|fkt_has_accepted_current_terms|accept_current_terms)
+    RETURN;
+  END IF;
+
+  RAISE EXCEPTION 'A conta aguarda aprovação do Administrador Global'
+    USING ERRCODE = '42501';
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.fkt_enforce_account_approval() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.fkt_enforce_account_approval() TO anon, authenticated;
+
+-- Defence in depth for direct table and Storage access. The pre-request hook
+-- also protects RPCs, which do not necessarily execute under table RLS.
+DO $account_gate_policies$
+DECLARE
+  _table record;
+  _policy_name text := 'fkt_account_approval_gate';
+BEGIN
+  FOR _table IN
+    SELECT n.nspname, c.relname
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE c.relkind = 'r'
+      AND c.relrowsecurity
+      AND (
+        n.nspname = 'public'
+        OR (n.nspname = 'storage' AND c.relname = 'objects')
+      )
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON %I.%I', _policy_name, _table.nspname, _table.relname);
+    EXECUTE format(
+      'CREATE POLICY %I ON %I.%I AS RESTRICTIVE FOR ALL TO authenticated USING (private.fkt_account_is_approved()) WITH CHECK (private.fkt_account_is_approved())',
+      _policy_name, _table.nspname, _table.relname
+    );
+  END LOOP;
+END;
+$account_gate_policies$;
+
+-- No existing pre-request hook was configured for authenticator at the time
+-- this migration was prepared. Fail closed if one appears before deployment.
+DO $install_pre_request_hook$
+DECLARE
+  _config text[];
+BEGIN
+  SELECT rolconfig INTO _config FROM pg_roles WHERE rolname = 'authenticator';
+  IF EXISTS (
+    SELECT 1 FROM unnest(COALESCE(_config, ARRAY[]::text[])) setting
+    WHERE setting LIKE 'pgrst.db_pre_request=%'
   ) THEN
+    RAISE EXCEPTION 'Já existe um pgrst.db_pre_request configurado; integrar os hooks antes de aplicar esta migração';
+  END IF;
+END;
+$install_pre_request_hook$;
+
+ALTER ROLE authenticator SET pgrst.db_pre_request = 'public.fkt_enforce_account_approval';
+NOTIFY pgrst, 'reload config';
+
+COMMENT ON TABLE public.fkt_account_approvals IS
+  'Estado de aprovação administrativa obrigatório para todas as contas, excepto o Administrador Global.';
+COMMENT ON TABLE public.fkt_account_approval_audit IS
+  'Histórico append-only das decisões administrativas de aprovação/rejeição de contas.';
+
+COMMIT;
+ THEN
     RETURN;
   END IF;
 
