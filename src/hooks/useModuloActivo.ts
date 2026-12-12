@@ -141,8 +141,8 @@ export function useModuloActivo() {
     mutationFn: async ({ slug, name, profile }: { slug: ModuloSlug; name: string; profile: RegistrationProfile }) => {
       if (!user) throw new Error('Não autenticado');
       if (workspace) throw new Error('A conta já está associada a um workspace.');
-
       if (slug !== 'core') throw new Error('A configuração inicial cria apenas o FKT Core.');
+
       const { data, error } = await supabase.rpc('create_fkt_workspace_with_profile', {
         _name: name.trim(),
         _profile_type: profile.type,
@@ -214,6 +214,7 @@ export function useModuloActivo() {
     createWorkspace: createWorkspace.mutateAsync,
     isCreatingWorkspace: createWorkspace.isPending,
     moduloSlug,
+    preferredModuloSlug: preference,
     isLoading: workspaceLoading || (!!workspace && (modulesLoading || preferenceLoading || workModeLoading)),
     isError: workspaceIsError || modulesIsError,
     error: workspaceError ?? modulesError ?? preferenceError ?? workModeError ?? null,
