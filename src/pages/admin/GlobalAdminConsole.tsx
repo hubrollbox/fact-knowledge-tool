@@ -16,6 +16,7 @@ import { GlobalAdminAccountPanel } from '@/components/admin/GlobalAdminAccountPa
 import { GlobalAdminModuleActivation, type AdminModuleSlug } from '@/components/admin/GlobalAdminModuleActivation';
 import { useGlobalAdminConsoleData } from '@/hooks/useGlobalAdminConsoleData';
 import { Loader2 } from 'lucide-react';
+import { GlobalAdminCoreTrialManagement } from '@/components/admin/GlobalAdminCoreTrialManagement';
 
 export default function GlobalAdminConsole() {
   const { user, loading: authLoading, signOut } = useAuth();
@@ -139,6 +140,14 @@ export default function GlobalAdminConsole() {
               }
             }}
           />
+        </section>
+
+        <section aria-labelledby="admin-core-trial-heading" className="space-y-4">
+          <header className="border-b pb-3">
+            <h2 id="admin-core-trial-heading" className="text-lg font-semibold tracking-tight">Gestão do FKT Core</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Validade do período gratuito e prorrogações administrativas.</p>
+          </header>
+          <GlobalAdminCoreTrialManagement />
         </section>
 
         <section aria-labelledby="admin-governance-heading" className="space-y-4">
