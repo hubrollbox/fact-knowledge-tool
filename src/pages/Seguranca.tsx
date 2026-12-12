@@ -5,7 +5,7 @@ import { PublicHeader } from '@/components/layout/PublicHeader';
 
 const sections = [
   { icon: Layers3, title: 'Workspaces e separação de dados', body: 'O FKT organiza o trabalho num workspace principal por organização. Os dados de cada módulo mantêm o seu contexto próprio. A separação efectiva depende das regras de autorização aplicadas na aplicação, no servidor e na base de dados; não basta ocultar opções na interface.' },
-  { icon: KeyRound, title: 'Autenticação e permissões', body: 'O acesso às áreas reservadas requer autenticação. Os papéis distinguem a administração global da plataforma, a administração do workspace e os restantes utilizadores. Cada operação deve validar no servidor se o utilizador tem autorização para o recurso e a acção pretendidos.' },
+  { icon: KeyRound, title: 'Autenticação e permissões', body: 'O acesso às áreas reservadas requer autenticação, confirmação do endereço de email e aprovação do Administrador Global. A confirmação do email, por si só, não concede acesso ao FKT Core. Os papéis distinguem o Administrador Global dos papéis de cliente no workspace: Owner (Proprietário), Editor e Viewer. Não existe um papel de administrador de workspace. Cada operação deve validar no servidor se o utilizador tem autorização para o recurso e a acção pretendidos.' },
   { icon: Database, title: 'Base de dados', body: 'O FKT utiliza PostgreSQL através de Supabase. A arquitectura inclui Row Level Security (RLS), privilégios SQL e migrações versionadas. A existência destas tecnologias não significa, por si só, que todas as políticas e percursos estejam integralmente validados em produção.' },
   { icon: FileLock2, title: 'Documentos e anexos', body: 'O acesso a documentos, fotografias e outros ficheiros deve respeitar as permissões do registo e do workspace a que estão associados. Os caminhos dos ficheiros não são, por si só, uma autorização. As regras de Storage e a duração dos mecanismos de acesso têm de ser verificadas por módulo.' },
   { icon: ShieldCheck, title: 'Histórico e rastreabilidade', body: 'O produto procura relacionar registos, evidências, decisões, responsáveis e alterações. A cobertura do histórico, a possibilidade de correcção e a retenção variam consoante o tipo de registo e o módulo; não se presume que todas as operações sejam imutáveis ou append-only.' },
@@ -33,6 +33,10 @@ export default function Seguranca() {
                 <div className="space-y-2"><h2 className="font-semibold">{title}</h2><p className="text-sm leading-relaxed text-muted-foreground">{body}</p></div>
               </article>
             ))}
+            <article className="rounded-lg border border-border p-5 md:p-6 space-y-3">
+              <h2 className="font-semibold">Versões do produto</h2>
+              <p className="text-sm leading-relaxed text-muted-foreground">O FKT utiliza Versionamento Semântico (MAJOR.MINOR.PATCH). Uma versão só é apresentada como actual depois de disponibilizada e validada no âmbito anunciado. O FKT Core 1.0.0 encontra-se em validação funcional e ainda não foi declarado como versão estável disponibilizada. Para o Core, não existe ainda uma versão estável formalizada. As versões actuais dos módulos Works, Inspect, Perito, Lex, Vet e Compliance também não estão formalizadas publicamente; não é anunciada uma data para as próximas versões.</p>
+            </article>
             <article className="rounded-lg border border-border p-5 md:p-6 space-y-3">
               <h2 className="font-semibold">Segurança específica por módulo</h2>
               <p className="text-sm leading-relaxed text-muted-foreground">O Core é comum, mas os riscos, os dados e as regras funcionais diferem entre Works, Inspect, Perito, Lex, Vet e Compliance. As capacidades de partilha externa, auditoria, retenção e gestão de ficheiros devem ser confirmadas no módulo concreto; não devem ser presumidas como uniformes.</p>
