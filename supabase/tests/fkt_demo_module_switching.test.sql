@@ -48,7 +48,7 @@ SELECT is(
 );
 
 SELECT lives_ok(
-  $SELECT public.select_workspace_module('b7400000-0000-4000-8000-000000000001','compliance')$,
+  $$SELECT public.select_workspace_module('b7400000-0000-4000-8000-000000000001','compliance')$$,
   'Viewer can save a preference for a valid module without activating it'
 );
 
