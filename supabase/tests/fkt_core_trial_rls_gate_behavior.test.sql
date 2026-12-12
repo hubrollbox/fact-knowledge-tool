@@ -100,6 +100,7 @@ SELECT is(
   0,
   'RLS oculta o countdown após expiração do trial'
 );
+SELECT set_config('request.jwt.claim.sub','a9270000-0000-4000-8000-000000000013',true);
 SELECT is(
   (SELECT count(*)::integer FROM public.countdown_events
    WHERE workspace_id='b9270000-0000-4000-8000-000000000013'
