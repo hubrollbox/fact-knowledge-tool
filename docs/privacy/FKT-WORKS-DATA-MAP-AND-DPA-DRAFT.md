@@ -379,3 +379,20 @@ Estado: alternativa candidata, não aprovada nem implementada. Não substituir V
 7. **Revisão jurídica:** validar bases jurídicas, informação aos titulares, geolocalização, dados potencialmente confidenciais/sigilosos, direitos, retenção e anexos contratuais antes de qualquer piloto com dados pessoais reais.
 
 **Conclusão:** o inventário técnico já ultrapassa o âmbito Works e identifica tratamentos relevantes em Core, Works, Inspect, Perito, Lex, Vet, Compliance e Suporte. Não fecha a avaliação de conformidade: continuam por confirmar a configuração e utilização real de integrações externas, contratos/DPA, subprocessadores, retenção de logs/backups, ciclo de vida documental e revisão jurídica. Mantém-se o bloqueio de abertura pública e de pilotos com dados pessoais reais até resolução destas pendências.
+
+
+### 10.4 Verificação read-only de variáveis do projecto Vercel — 12/12/2026
+
+Foi consultada a lista de variáveis do projecto Vercel `fkt-fact-knowledge-tool`, equipa `rollbox`, com desencriptação explicitamente desactivada.
+
+A API devolveu apenas duas variáveis, ambas destinadas a `production`, `preview` e `development`:
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+Não foram devolvidas outras variáveis de ambiente do projecto, nem variáveis de produção ocultas (`hiddenProductionEnvCount: 0`). Os valores cifrados devolvidos pela API não foram descodificados, consultados nem reproduzidos.
+
+**Conclusão limitada:** na configuração de variáveis Vercel consultada, não estão registadas variáveis próprias para Resend, Stripe ou credenciais OAuth. Isto não permite concluir que essas integrações estejam inactivas: os segredos podem estar configurados directamente como secrets da plataforma Supabase, ou as funções podem falhar quando chamadas.
+
+**Limite de ferramenta:** a ligação Supabase disponível permite listar funções e consultar o projecto, mas não disponibiliza nesta sessão uma operação para enumerar os nomes dos secrets de Edge Functions sem ler valores. Por isso, não foi possível confirmar presença/ausência de `RESEND_API_KEY`, `STRIPE_SECRET_KEY` ou credenciais OAuth na configuração Supabase. Não foram solicitados nem expostos segredos.
+
+**Estado:** Vercel — inventário de variáveis concluído (duas variáveis públicas de configuração Supabase); Supabase Edge Function secrets — pendente de verificação na consola/CLI com listagem apenas de nomes, sem revelar valores. A publicação das funções como `ACTIVE` continua a não provar chamadas bem-sucedidas nem utilização efectiva.
