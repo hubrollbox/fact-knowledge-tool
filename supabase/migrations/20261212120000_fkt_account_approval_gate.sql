@@ -1,0 +1,364 @@
+-- FKT V1: require Global Administrator approval before any authenticated account
+-- can access Core or module data. Email confirmation remains a separate Auth step.
+BEGIN;
+
+CREATE TABLE public.fkt_account_approvals (
+  user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  status text NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending', 'approved', 'rejected')),
+  requested_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  reviewed_at timestamptz,
+  reviewed_by uuid REFERENCES auth.users(id) ON DELETE RESTRICT,
+  review_note text,
+  CONSTRAINT fkt_account_approvals_review_state CHECK (
+    (status = 'pending' AND reviewed_at IS NULL AND reviewed_by IS NULL)
+    OR
+    (status IN ('approved', 'rejected') AND reviewed_at IS NOT NULL AND reviewed_by IS NOT NULL)
+  )
+);
+
+CREATE INDEX fkt_account_approvals_status_requested_idx
+  ON public.fkt_account_approvals (status, requested_at);
+
+CREATE TABLE public.fkt_account_approval_audit (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  actor_user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
+  target_user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
+  target_email text NOT NULL,
+  action text NOT NULL CHECK (action IN ('approved', 'rejected')),
+  note text,
+  created_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+
+CREATE INDEX fkt_account_approval_audit_created_at_idx
+  ON public.fkt_account_approval_audit (created_at DESC);
+
+ALTER TABLE public.fkt_account_approvals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.fkt_account_approval_audit ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.fkt_account_approvals FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON public.fkt_account_approval_audit FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON public.fkt_account_approvals TO authenticated;
+GRANT SELECT ON public.fkt_account_approval_audit TO authenticated;
+
+CREATE POLICY fkt_account_approvals_admin_read
+  ON public.fkt_account_approvals FOR SELECT TO authenticated
+  USING (private.is_fkt_global_admin());
+
+CREATE POLICY fkt_account_approval_audit_admin_read
+  ON public.fkt_account_approval_audit FOR SELECT TO authenticated
+  USING (private.is_fkt_global_admin());
+
+CREATE OR REPLACE FUNCTION private.fkt_account_approval_audit_immutable()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  RAISE EXCEPTION 'O histórico de aprovação de contas é imutável'
+    USING ERRCODE = '42501';
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.fkt_account_approval_audit_immutable() FROM PUBLIC, anon, authenticated;
+CREATE TRIGGER fkt_account_approval_audit_immutable
+  BEFORE UPDATE OR DELETE ON public.fkt_account_approval_audit
+  FOR EACH ROW EXECUTE FUNCTION private.fkt_account_approval_audit_immutable();
+
+-- Existing accounts are pending, except the provisioned Global Administrator.
+INSERT INTO public.fkt_account_approvals (user_id, status, reviewed_at, reviewed_by, review_note)
+SELECT u.id,
+       CASE WHEN ga.user_id IS NOT NULL THEN 'approved' ELSE 'pending' END,
+       CASE WHEN ga.user_id IS NOT NULL THEN clock_timestamp() ELSE NULL END,
+       CASE WHEN ga.user_id IS NOT NULL THEN ga.user_id ELSE NULL END,
+       CASE WHEN ga.user_id IS NOT NULL THEN 'Excepção da conta Administrador Global' ELSE NULL END
+FROM auth.users u
+LEFT JOIN public.fkt_global_admins ga ON ga.user_id = u.id
+ON CONFLICT (user_id) DO NOTHING;
+
+CREATE OR REPLACE FUNCTION private.fkt_account_approval_on_auth_user_created()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  INSERT INTO public.fkt_account_approvals (user_id, status, reviewed_at, reviewed_by, review_note)
+  SELECT NEW.id,
+         CASE WHEN EXISTS (
+           SELECT 1 FROM public.fkt_global_admins ga WHERE ga.user_id = NEW.id
+         ) THEN 'approved' ELSE 'pending' END,
+         CASE WHEN EXISTS (
+           SELECT 1 FROM public.fkt_global_admins ga WHERE ga.user_id = NEW.id
+         ) THEN clock_timestamp() ELSE NULL END,
+         CASE WHEN EXISTS (
+           SELECT 1 FROM public.fkt_global_admins ga WHERE ga.user_id = NEW.id
+         ) THEN NEW.id ELSE NULL END,
+         CASE WHEN EXISTS (
+           SELECT 1 FROM public.fkt_global_admins ga WHERE ga.user_id = NEW.id
+         ) THEN 'Excepção da conta Administrador Global' ELSE NULL END
+  ON CONFLICT (user_id) DO NOTHING;
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.fkt_account_approval_on_auth_user_created() FROM PUBLIC, anon, authenticated;
+DROP TRIGGER IF EXISTS fkt_account_approval_on_auth_user_created ON auth.users;
+CREATE TRIGGER fkt_account_approval_on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW EXECUTE FUNCTION private.fkt_account_approval_on_auth_user_created();
+
+CREATE OR REPLACE FUNCTION private.fkt_account_is_approved()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT auth.uid() IS NOT NULL
+     AND (
+       private.is_fkt_global_admin()
+       OR EXISTS (
+         SELECT 1 FROM public.fkt_account_approvals a
+         WHERE a.user_id = auth.uid() AND a.status = 'approved'
+       )
+     );
+$function$;
+
+REVOKE ALL ON FUNCTION private.fkt_account_is_approved() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.fkt_account_is_approved() TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.fkt_account_access_status()
+RETURNS TABLE (
+  status text,
+  review_note text,
+  requested_at timestamptz,
+  reviewed_at timestamptz
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Autenticação necessária' USING ERRCODE = '42501';
+  END IF;
+
+  RETURN QUERY
+  SELECT
+    CASE WHEN private.is_fkt_global_admin() THEN 'approved' ELSE COALESCE(a.status, 'pending') END,
+    a.review_note,
+    a.requested_at,
+    a.reviewed_at
+  FROM (SELECT auth.uid() AS user_id) current_user_row
+  LEFT JOIN public.fkt_account_approvals a ON a.user_id = current_user_row.user_id;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.fkt_global_admin_account_approvals_list()
+RETURNS TABLE (
+  user_id uuid,
+  email text,
+  created_at timestamptz,
+  email_confirmed_at timestamptz,
+  requested_at timestamptz
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF auth.uid() IS NULL OR NOT private.is_fkt_global_admin() THEN
+    RAISE EXCEPTION 'Acesso reservado ao Administrador Global' USING ERRCODE = '42501';
+  END IF;
+
+  RETURN QUERY
+  SELECT u.id, u.email::text, u.created_at, u.email_confirmed_at, a.requested_at
+  FROM public.fkt_account_approvals a
+  JOIN auth.users u ON u.id = a.user_id
+  WHERE a.status = 'pending'
+    AND NOT EXISTS (SELECT 1 FROM public.fkt_global_admins ga WHERE ga.user_id = u.id)
+  ORDER BY a.requested_at ASC, u.id;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.fkt_global_admin_review_account(
+  _user_id uuid,
+  _decision text,
+  _note text DEFAULT NULL
+)
+RETURNS text
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  _actor uuid := auth.uid();
+  _email text;
+  _current_status text;
+  _clean_note text := nullif(btrim(_note), '');
+BEGIN
+  IF _actor IS NULL OR NOT private.is_fkt_global_admin() THEN
+    RAISE EXCEPTION 'Acesso reservado ao Administrador Global' USING ERRCODE = '42501';
+  END IF;
+  IF _user_id IS NULL OR _user_id = _actor THEN
+    RAISE EXCEPTION 'A conta Administrador Global não pode ser revista' USING ERRCODE = '22023';
+  END IF;
+  IF _decision NOT IN ('approved', 'rejected') THEN
+    RAISE EXCEPTION 'Decisão de aprovação inválida' USING ERRCODE = '22023';
+  END IF;
+
+  SELECT a.status, lower(u.email)::text
+    INTO _current_status, _email
+  FROM public.fkt_account_approvals a
+  JOIN auth.users u ON u.id = a.user_id
+  WHERE a.user_id = _user_id
+  FOR UPDATE OF a;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Conta não encontrada' USING ERRCODE = 'P0002';
+  END IF;
+  IF _current_status <> 'pending' THEN
+    RAISE EXCEPTION 'A conta já foi revista' USING ERRCODE = '23514';
+  END IF;
+
+  UPDATE public.fkt_account_approvals
+  SET status = _decision,
+      reviewed_at = clock_timestamp(),
+      reviewed_by = _actor,
+      review_note = _clean_note
+  WHERE user_id = _user_id;
+
+  INSERT INTO public.fkt_account_approval_audit
+    (actor_user_id, target_user_id, target_email, action, note)
+  VALUES (_actor, _user_id, _email, _decision, _clean_note);
+
+  RETURN _decision;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.fkt_global_admin_account_approval_audit_list()
+RETURNS TABLE (
+  id uuid,
+  actor_email text,
+  target_email text,
+  action text,
+  note text,
+  created_at timestamptz
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF auth.uid() IS NULL OR NOT private.is_fkt_global_admin() THEN
+    RAISE EXCEPTION 'Acesso reservado ao Administrador Global' USING ERRCODE = '42501';
+  END IF;
+
+  RETURN QUERY
+  SELECT a.id, actor.email::text, a.target_email, a.action, a.note, a.created_at
+  FROM public.fkt_account_approval_audit a
+  JOIN auth.users actor ON actor.id = a.actor_user_id
+  ORDER BY a.created_at DESC
+  LIMIT 100;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.fkt_account_access_status() FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.fkt_global_admin_account_approvals_list() FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.fkt_global_admin_review_account(uuid, text, text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.fkt_global_admin_account_approval_audit_list() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.fkt_account_access_status() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fkt_global_admin_account_approvals_list() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fkt_global_admin_review_account(uuid, text, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fkt_global_admin_account_approval_audit_list() TO authenticated;
+
+-- The PostgREST pre-request hook blocks every authenticated API request made by
+-- an unapproved account, including RPCs implemented with SECURITY DEFINER.
+-- Only the account-status and current-terms endpoints remain available while
+-- pending. The Global Administrator is always allowed.
+CREATE OR REPLACE FUNCTION public.fkt_enforce_account_approval()
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  _request_path text := COALESCE(current_setting('request.path', true), '');
+BEGIN
+  IF auth.role() IS DISTINCT FROM 'authenticated' OR auth.uid() IS NULL THEN
+    RETURN;
+  END IF;
+
+  IF private.fkt_account_is_approved() THEN
+    RETURN;
+  END IF;
+
+  IF regexp_replace(_request_path, '^/+', '') IN (
+    'rpc/fkt_account_access_status',
+    'rpc/fkt_has_accepted_current_terms',
+    'rpc/accept_current_terms'
+  ) THEN
+    RETURN;
+  END IF;
+
+  RAISE EXCEPTION 'A conta aguarda aprovação do Administrador Global'
+    USING ERRCODE = '42501';
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.fkt_enforce_account_approval() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.fkt_enforce_account_approval() TO authenticator;
+
+-- Defence in depth for direct table and Storage access. The pre-request hook
+-- also protects RPCs, which do not necessarily execute under table RLS.
+DO $account_gate_policies$
+DECLARE
+  _table record;
+  _policy_name text := 'fkt_account_approval_gate';
+BEGIN
+  FOR _table IN
+    SELECT n.nspname, c.relname
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE c.relkind = 'r'
+      AND c.relrowsecurity
+      AND (
+        n.nspname = 'public'
+        OR (n.nspname = 'storage' AND c.relname = 'objects')
+      )
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON %I.%I', _policy_name, _table.nspname, _table.relname);
+    EXECUTE format(
+      'CREATE POLICY %I ON %I.%I AS RESTRICTIVE FOR ALL TO authenticated USING (private.fkt_account_is_approved()) WITH CHECK (private.fkt_account_is_approved())',
+      _policy_name, _table.nspname, _table.relname
+    );
+  END LOOP;
+END;
+$account_gate_policies$;
+
+-- No existing pre-request hook was configured for authenticator at the time
+-- this migration was prepared. Fail closed if one appears before deployment.
+DO $install_pre_request_hook$
+DECLARE
+  _config text[];
+BEGIN
+  SELECT rolconfig INTO _config FROM pg_roles WHERE rolname = 'authenticator';
+  IF EXISTS (
+    SELECT 1 FROM unnest(COALESCE(_config, ARRAY[]::text[])) setting
+    WHERE setting LIKE 'pgrst.db_pre_request=%'
+  ) THEN
+    RAISE EXCEPTION 'Já existe um pgrst.db_pre_request configurado; integrar os hooks antes de aplicar esta migração';
+  END IF;
+END;
+$install_pre_request_hook$;
+
+ALTER ROLE authenticator SET pgrst.db_pre_request = 'public.fkt_enforce_account_approval';
+NOTIFY pgrst, 'reload config';
+
+COMMENT ON TABLE public.fkt_account_approvals IS
+  'Estado de aprovação administrativa obrigatório para todas as contas, excepto o Administrador Global.';
+COMMENT ON TABLE public.fkt_account_approval_audit IS
+  'Histórico append-only das decisões administrativas de aprovação/rejeição de contas.';
+
+COMMIT;
