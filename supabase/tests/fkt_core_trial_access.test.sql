@@ -2,9 +2,12 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(13);
+SELECT plan(16);
 
 SELECT has_table('private', 'workspace_core_trial_audit', 'Histórico privado de prorrogações do Core existe');
+SELECT has_function('public', 'fkt_global_admin_core_trial_audit_list', ARRAY[]::text[], 'RPC de consulta do histórico de prorrogações existe');
+SELECT has_function('private', 'create_workspace_core_trial_countdown', ARRAY[]::text[], 'Função protegida de criação do countdown existe');
+SELECT has_trigger('public', 'workspace_registration_profiles', 'workspace_core_trial_countdown_insert', 'A criação do perfil cria o countdown de sistema');
 SELECT has_function('private', 'workspace_core_access_allowed', ARRAY['uuid'], 'Verificação de acesso ao Core existe');
 SELECT has_function('public', 'fkt_core_access_status', ARRAY['uuid'], 'RPC de estado de acesso do Core existe');
 SELECT has_function('public', 'fkt_global_admin_core_trials_list', ARRAY[]::text[], 'RPC de consulta administrativa dos períodos existe');
