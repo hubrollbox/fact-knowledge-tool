@@ -11813,6 +11813,18 @@ export type Database = {
         Args: { _module_slug: string; _name: string }
         Returns: string
       }
+      create_fkt_workspace_with_profile: {
+        Args: {
+          _name: string
+          _profile_type: string
+          _tax_id?: string | null
+          _legal_representative_name?: string | null
+          _professional_name?: string | null
+          _professional_category?: string | null
+          _professional_certification?: string | null
+        }
+        Returns: string
+      }
       criar_obras_formulario_resposta: {
         Args: {
           p_formulario_id: string
