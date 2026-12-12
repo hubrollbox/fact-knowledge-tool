@@ -121,7 +121,7 @@ Deno.serve(async (req: Request) => {
         "Por segurança, o FKT nunca envia a sua palavra-passe por email.",
         "",
         "Se não solicitou esta configuração, contacte o suporte do FKT.",
-      ].join("\\n");
+      ].join("\n");
 
       let delivery: Response | null = null;
       try {
