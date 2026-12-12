@@ -11976,6 +11976,18 @@ export type Database = {
         Args: { _workspace_id: string; _new_expiry: string; _note: string }
         Returns: undefined
       }
+      fkt_workspace_module_activation_requests: {
+        Args: { _workspace_id: string }
+        Returns: {
+          request_id: string
+          module_slug: string
+          status: string
+          request_note: string | null
+          review_note: string | null
+          created_at: string
+          reviewed_at: string | null
+        }[]
+      }
       fkt_request_module_activation: {
         Args: { _workspace_id: string; _module_slug: string; _request_note?: string | null }
         Returns: string
