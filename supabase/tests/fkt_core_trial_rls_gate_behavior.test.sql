@@ -79,8 +79,8 @@ SELECT is(
   'RLS oculta tarefas após expiração do trial'
 );
 SELECT throws_ok(
-  $INSERT INTO public.core_tasks (workspace_id,title)
-    VALUES ('b9270000-0000-4000-8000-000000000012','Inserção após expiração')$,
+  $q$INSERT INTO public.core_tasks (workspace_id,title)
+    VALUES ('b9270000-0000-4000-8000-000000000012','Inserção após expiração')$q$,
   '42501',
   NULL,
   'RLS impede criar tarefas após expiração do trial'
@@ -120,7 +120,7 @@ SELECT ok(private.workspace_core_access_allowed('b9270000-0000-4000-8000-0000000
   'Administrador Global mantém acesso apesar do trial expirado');
 
 SELECT lives_ok(
-  $SELECT public.fkt_global_admin_extend_core_trial(
+  $q$SELECT public.fkt_global_admin_extend_core_trial(
     'b9270000-0000-4000-8000-000000000012',
     clock_timestamp() + interval '30 days',
     'Extensão administrativa de teste'
@@ -150,11 +150,11 @@ SELECT is(
 );
 SELECT set_config('request.jwt.claim.sub','a9270000-0000-4000-8000-000000000011',true);
 SELECT throws_ok(
-  $SELECT public.fkt_global_admin_extend_core_trial(
+  $q$SELECT public.fkt_global_admin_extend_core_trial(
     'b9270000-0000-4000-8000-000000000012',
     clock_timestamp() + interval '60 days',
     'Tentativa não autorizada'
-  )$,
+  )$q$,
   '42501',
   NULL,
   'Utilizador normal não pode prorrogar o trial'
