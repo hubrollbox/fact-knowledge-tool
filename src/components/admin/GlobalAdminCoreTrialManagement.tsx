@@ -62,7 +62,10 @@ export function GlobalAdminCoreTrialManagement() {
     onSuccess: async (_data, row) => {
       toast.success('Prazo do FKT Core actualizado.');
       setNotes(current => ({ ...current, [row.workspace_id]: '' }));
-      await qc.invalidateQueries({ queryKey: ['global-admin-core-trials'] });
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['global-admin-core-trials'] }),
+        qc.invalidateQueries({ queryKey: ['global-admin-core-trial-audit'] }),
+      ]);
     },
     onError: (error: Error) => toast.error(error.message || 'Não foi possível prorrogar o prazo.'),
   });
