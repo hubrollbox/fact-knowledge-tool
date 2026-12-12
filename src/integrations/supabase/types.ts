@@ -12818,6 +12818,40 @@ export type Database = {
         Returns: string
       }
     }
+      fkt_account_access_status: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          status: string
+          review_note: string | null
+          requested_at: string | null
+          reviewed_at: string | null
+        }[]
+      }
+      fkt_global_admin_account_approvals_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          user_id: string
+          email: string
+          created_at: string
+          email_confirmed_at: string | null
+          requested_at: string
+        }[]
+      }
+      fkt_global_admin_review_account: {
+        Args: { _user_id: string; _decision: string; _note?: string | null }
+        Returns: string
+      }
+      fkt_global_admin_account_approval_audit_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          actor_email: string
+          target_email: string
+          action: string
+          note: string | null
+          created_at: string
+        }[]
+      }
     Enums: {
       [_ in never]: never
     }
