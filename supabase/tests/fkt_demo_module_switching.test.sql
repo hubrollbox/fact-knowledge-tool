@@ -6,7 +6,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(4);
+SELECT plan(5);
 
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
 VALUES
@@ -29,7 +29,7 @@ VALUES
  ('b7400000-0000-4000-8000-000000000001','inspect',true,'a7400000-0000-4000-8000-000000000001'),
  ('b7400000-0000-4000-8000-000000000001','juridico',true,'a7400000-0000-4000-8000-000000000001'),
  ('b7400000-0000-4000-8000-000000000001','canil',true,'a7400000-0000-4000-8000-000000000001'),
- ('b7400000-0000-4000-8000-000000000001','dev',false,'a7400000-0000-4000-8000-000000000001');
+ ('b7400000-0000-4000-8000-000000000001','compliance',false,'a7400000-0000-4000-8000-000000000001');
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a7400000-0000-4000-8000-000000000002',true);
@@ -47,10 +47,18 @@ SELECT is(
   'Module preference is persisted for the current member'
 );
 
-SELECT throws_ok(
-  $$SELECT public.select_workspace_module('b7400000-0000-4000-8000-000000000001','dev')$$,
-  '42501', NULL,
-  'Viewer cannot activate an inactive prepared module'
+SELECT lives_ok(
+  $SELECT public.select_workspace_module('b7400000-0000-4000-8000-000000000001','compliance')$,
+  'Viewer can save a preference for a valid module without activating it'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1 FROM public.workspace_modules
+    WHERE workspace_id='b7400000-0000-4000-8000-000000000001'
+      AND module_slug='compliance' AND is_active
+  ),
+  'Saving a module preference does not activate that module'
 );
 
 SELECT throws_ok(
