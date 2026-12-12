@@ -1,11 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
-import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { modulos } from '@/data/modulos';
 import { ModuloSlug } from '@/types/modulos';
 import { Button } from '@/components/ui/button';
@@ -23,17 +22,31 @@ export default function ConfiguracaoInicial() {
     ? requestedNext
     : null;
   const { user, loading: authLoading } = useAuth();
-  const { workspace, workspaceChoices, activeModules, setWorkspace, isChangingWorkspace, moduloSlug, workMode, isLoading, createWorkspace, isCreatingWorkspace, setModulo, isChanging } = useModuloActivo();
-  const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
+  const { workspace, workspaceChoices, activeModules, preferredModuloSlug, setWorkspace, isChangingWorkspace, workMode, isLoading, createWorkspace, isCreatingWorkspace, setModulo, isChanging } = useModuloActivo();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [nome, setNome] = useState('');
   const [modulo, setModuloEscolhido] = useState<ModuloSlug | ''>('core');
   const [modoTrabalho, setModoTrabalho] = useState<'field' | 'office'>('office');
   const [isSubmittingSetup, setIsSubmittingSetup] = useState(false);
+  const [selectionNotice, setSelectionNotice] = useState('');
+  const moduleChoices = [
+    { slug: 'core' as ModuloSlug, nome: 'FKT Core', descricao: 'O espaço de trabalho base, gratuito e sem pagamento.', activo: activeModules.includes('core') },
+    ...modulos
+      .filter(item => item.activationStatus === 'enabled' || activeModules.includes(item.slug))
+      .map(item => ({ slug: item.slug, nome: item.nome, descricao: item.descricao, activo: activeModules.includes(item.slug) })),
+  ];
+
+  useEffect(() => {
+    if (preferredModuloSlug && (
+      preferredModuloSlug === 'core'
+      || modulos.some(item => item.slug === preferredModuloSlug && (item.activationStatus === 'enabled' || activeModules.includes(item.slug)))
+    )) {
+      setModuloEscolhido(preferredModuloSlug);
+    }
+  }, [preferredModuloSlug, activeModules]);
 
   if (!authLoading && !user) return <Navigate to="/login?next=%2Fconfiguracao-inicial" replace />;
-  if (!authLoading && !isLoading && !isSubmittingSetup && workspace && moduloSlug) return <Navigate to={resolveWorkspaceEntryDestination({ nextPath, workMode, moduleRoute: modulos.find(m => m.slug === moduloSlug)?.rotaPrincipal ?? null })} replace />;
 
   const chooseWorkspace = async (workspaceId: string) => {
     try {
@@ -65,31 +78,48 @@ export default function ConfiguracaoInicial() {
     try {
       if (!user) throw new Error('Sessão não autenticada.');
       if (workspace) {
-        if (!canWrite) {
-          toast({ title: 'Sem permissões', description: 'Apenas o subscritor do módulo pode alterar os módulos activos.', variant: 'destructive' });
-          setIsSubmittingSetup(false);
-          return;
-        }
         await setModulo(modulo);
       } else {
-        const workspaceId = await createWorkspace({ slug: modulo, name: nome.trim() || 'O meu espaço FKT' });
+        const workspaceId = await createWorkspace({ slug: 'core', name: nome.trim() || 'O meu espaço FKT' });
+        if (modulo !== 'core') {
+          const { error: selectionError } = await supabase.rpc('select_workspace_module', {
+            _workspace_id: workspaceId,
+            _module_slug: modulo,
+          });
+          if (selectionError) throw selectionError;
+        }
         const { error: preferenceError } = await supabase.from('user_workspace_preferences').upsert({
           workspace_id: workspaceId,
           user_id: user.id,
           work_mode: modoTrabalho,
         }, { onConflict: 'workspace_id,user_id' });
         if (preferenceError) throw preferenceError;
-        // The workspace creation mutation may have loaded the default "office"
-        // preference before this upsert completed. Refresh the persisted mode
-        // before navigating so ProtectedRoute sees the onboarding choice.
         await queryClient.invalidateQueries({
           queryKey: ['workspace-work-mode', workspaceId, user.id],
         });
       }
+
+      const selectedModuleIsActive = workspace
+        ? activeModules.includes(modulo)
+        : modulo === 'core';
+      if (!selectedModuleIsActive) {
+        toast({
+          title: 'Preferência guardada',
+          description: 'O módulo escolhido ficou associado ao workspace. O acesso só será disponibilizado após activação pelo Administrador Global.',
+        });
+        if (workspace) {
+          setSelectionNotice('A preferência ficou guardada. Este módulo ainda não está activo neste workspace; a escolha não concede acesso.');
+          setIsSubmittingSetup(false);
+          return;
+        }
+      }
+
       const destination = resolveWorkspaceEntryDestination({
-        nextPath,
+        nextPath: selectedModuleIsActive ? nextPath : null,
         workMode: workspace ? workMode : modoTrabalho,
-        moduleRoute: modulos.find(m => m.slug === modulo)?.rotaPrincipal ?? null,
+        moduleRoute: selectedModuleIsActive
+          ? (modulo === 'core' ? '/dashboard' : modulos.find(m => m.slug === modulo)?.rotaPrincipal ?? '/dashboard')
+          : '/dashboard',
       });
       navigate(destination, { replace: true });
     } catch {
@@ -98,7 +128,7 @@ export default function ConfiguracaoInicial() {
     }
   };
 
-  if (authLoading || isLoading || roleLoading) {
+  if (authLoading || isLoading) {
     return <div className="min-h-screen flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div>;
   }
 
@@ -130,9 +160,9 @@ export default function ConfiguracaoInicial() {
       <main className="flex-1 w-full max-w-3xl mx-auto px-4 py-12">
         <div className="mb-8 text-center">
           <p className="text-sm font-semibold tracking-widest text-muted-foreground">FKT · CONFIGURAÇÃO INICIAL</p>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight">{workspace ? 'Escolha um módulo activo' : 'Crie o seu espaço FKT Core'}</h1>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight">{workspace ? 'Escolha o módulo de trabalho' : 'Crie o seu espaço FKT Core'}</h1>
           <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
-            {workspace ? 'Seleccione um dos módulos já activos neste workspace.' : 'O FKT Core é gratuito. Os módulos de trabalho são disponibilizados separadamente, mediante activação manual pelo Administrador Global.'}
+            {workspace ? 'Escolha o módulo que pretende utilizar neste workspace.' : 'O FKT Core é gratuito. Pode indicar desde já o módulo de trabalho pretendido, sem activar o respectivo acesso.'}
           </p>
         </div>
 
@@ -169,30 +199,36 @@ export default function ConfiguracaoInicial() {
             </section>
           )}
 
-          {!workspace && (
+          <section className="space-y-3">
+            <div className="space-y-1">
+              <Label>Módulo de trabalho</Label>
+              <p className="text-sm text-muted-foreground">A selecção guarda uma preferência. Não activa módulos nem concede permissões.</p>
+            </div>
             <div className="grid gap-3">
-              <button type="button" onClick={() => setModuloEscolhido('core')} className={`rounded-lg border p-5 text-left transition-colors ${modulo === 'core' ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border hover:border-primary/50'}`} aria-pressed={modulo === 'core'}>
-                <div className="flex items-center gap-3">
-                  <span className="font-semibold">FKT Core</span>
-                  <span className="rounded-full border px-2 py-0.5 text-xs">Gratuito</span>
-                </div>
-                <p className="mt-2 text-sm text-muted-foreground">O espaço de trabalho base, com acesso às ferramentas comuns da plataforma. Sem subscrição nem pagamento.</p>
-              </button>
+              {moduleChoices.map(choice => (
+                <button
+                  key={choice.slug}
+                  type="button"
+                  onClick={() => { setModuloEscolhido(choice.slug); setSelectionNotice(''); }}
+                  aria-pressed={modulo === choice.slug}
+                  className={`rounded-lg border p-4 text-left transition-colors ${modulo === choice.slug ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border hover:border-primary/50'}`}
+                >
+                  <span className="flex flex-wrap items-center gap-2 font-semibold">
+                    {choice.nome}
+                    {choice.slug === 'core' && <span className="rounded-full border px-2 py-0.5 text-xs font-normal">Gratuito</span>}
+                    {choice.activo && <span className="rounded-full border px-2 py-0.5 text-xs font-normal">Activo neste workspace</span>}
+                    {!choice.activo && choice.slug !== 'core' && <span className="rounded-full border px-2 py-0.5 text-xs font-normal">Sujeito a activação</span>}
+                  </span>
+                  <span className="mt-2 block text-sm text-muted-foreground">{choice.descricao}</span>
+                </button>
+              ))}
             </div>
-          )}
-          {workspace && activeModules.length === 0 && (
-            <div className="rounded-lg border p-4 text-sm text-muted-foreground space-y-3">
-              <p>Este workspace ainda não tem módulos operacionais activos. A activação de piloto é feita pelo Administrador Global.</p>
-              <Button type="button" variant="outline" className="w-full" onClick={() => navigate('/modulos/obras#pedido-piloto')}>
-                Pedir acesso ao FKT Works
-              </Button>
-              <p className="text-xs">O pedido não activa automaticamente o módulo.</p>
-            </div>
-          )}
+            {selectionNotice && <p role="status" className="rounded-lg border p-3 text-sm text-muted-foreground">{selectionNotice}</p>}
+          </section>
 
-          <Button type="submit" className="w-full" size="lg" disabled={!modulo || isSubmittingSetup || isCreatingWorkspace || isChanging || (workspace && (!canWrite || !moduloSlug))}>
+          <Button type="submit" className="w-full" size="lg" disabled={!modulo || isSubmittingSetup || isCreatingWorkspace || isChanging}>
             {(isSubmittingSetup || isCreatingWorkspace || isChanging) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {workspace ? 'Continuar' : 'Criar espaço gratuito'} <ArrowRight className="ml-2 h-4 w-4" />
+            {workspace ? 'Guardar preferência' : 'Criar espaço gratuito'} <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </form>
       </main>
