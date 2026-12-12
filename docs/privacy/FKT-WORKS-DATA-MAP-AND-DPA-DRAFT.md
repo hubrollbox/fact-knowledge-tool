@@ -609,3 +609,32 @@ Para cada linha e subcategoria, registar numa decisão aprovada:
 O passo seguinte é transformar esta matriz numa especificação técnica de ciclo de vida por tabela e bucket, começando pelos objectos com remoção lógica ou sem política DELETE confirmada: `obras-fotos`, `inspect-evidencias`, `inspect-relatorios`, `fkt-support-attachments` e `documentos`. A especificação deve continuar sem DDL até existir decisão de produto, base jurídica, prazo e comportamento de backup aprovados.
 
 **Estado:** matriz preliminar documentada; nenhum prazo novo aprovado; nenhuma purga, alteração de Storage, DDL, RLS ou código executada.
+
+
+## 10.11 Matriz técnica de ciclo de vida do Storage — estado observado
+
+Esta matriz consolida o inventário read-only de buckets e policies registado nesta issue. "Não identificada" significa que a consulta realizada não encontrou a policy/rotina indicada; não equivale a prova de inexistência de qualquer mecanismo externo ou administrativo.
+
+| Bucket | Conteúdo conhecido | Limites/policies observados | Eliminação física / retenção | Trabalho necessário |
+|---|---|---|---|---|
+| `obras-fotos` | Fotografias de obra, com metadados em `obras_fotos`, incluindo captura e coordenadas opcionais | Leitura depende de registo associado e `removed_at IS NULL`; `works_remove_photo` marca remoção lógica e motivo; não remove `storage.objects`; não foi identificada policy DELETE | Binário permanece no bucket após remoção lógica; rotina automática de purga não comprovada | Definir período de quarentena, quem pode purgar, como tratar fotografias ligadas a visita/ocorrência e como registar prova de eliminação; só depois desenhar função/policy |
+| `obras-documentos` | Documentos associados a obras | Bucket privado; limite configurado 25 MiB e tipos PDF/Office/texto/imagens; políticas específicas de acesso por workspace | Não foi comprovada política de retenção nem rotina de purga | Identificar tabela(s) de metadados e fluxos de remoção; mapear documentos órfãos e downloads/URLs |
+| `obras-acoes-anexos` | Anexos de acções Works | Bucket privado; limite 25 MiB e tipos PDF/Office/texto/imagens; acesso associado a workspace/acção | Não foi comprovada política de retenção nem rotina de purga | Identificar metadados, cascatas e política de eliminação; testar remoção de anexo sem apagar prova operacional indevida |
+| `inspect-evidencias` | Evidências de registos e auditorias Inspect | Bucket privado; limite 10 MiB e PDF/imagens; leitura validada contra evidência/registo e acesso; funções de registo validam actor, path, MIME, tamanho e objecto; não foi identificada policy DELETE | Não há purga de evidência registada comprovada; fluxo de limpeza em erro de upload tenta remover objecto, mas isso não é política de retenção | Separar uploads órfãos de evidências registadas; definir regra de retenção e preservar cadeia de auditoria; desenhar purga controlada apenas para objectos elegíveis |
+| `inspect-relatorios` | Relatórios PDF gerados | Bucket privado; limite 20 MiB; Edge Function de geração/descarga existe no código, mas fluxo remoto/tabela `inspect_reports` não foi totalmente demonstrado; não foi identificada policy Storage na consulta | Rotina de purga e ciclo de vida remoto não comprovados | Confirmar deployment/uso real, metadados, autorização, URLs, retenção e mecanismo de remoção antes de alterar |
+| `fkt-perito-evidence` | Evidências de casos Perito, incluindo media e checksum SHA-256 | Bucket privado; limite 10 MiB; JPEG/PNG/WebP/PDF; policy DELETE permite limpar apenas objectos órfãos ainda não referenciados; evidências registadas são concebidas como imutáveis no MVP | Não existe retenção aprovada nem rotina automática de purga de evidências registadas | Definir processo de encerramento/arquivo; distinguir upload órfão de evidência formal; não criar DELETE para evidência registada sem rever D6 |
+| `documentos` | Documentos Lex e fluxos legados | Bucket privado; Lex SELECT/INSERT/UPDATE/DELETE exige workspace, módulo activo e processo associado; DELETE exige processo ainda existente; políticas legadas limitam operações à pasta do próprio utilizador aprovado | Cascata processo → metadados → objecto não comprovada; apagar processo pode dificultar remoção posterior do ficheiro | Mapear tabelas de metadados e dependências; definir sequência segura de arquivo/eliminação e resolver objectos órfãos sem enfraquecer isolamento |
+| `fkt-support-attachments` | Anexos de tickets de suporte | Bucket privado; limite 10 MiB e PDF/imagens/texto; SELECT limitado ao uploader ou Global Admin e conta aprovada; INSERT ligado a ticket criado pelo utilizador; não foi identificada policy DELETE/UPDATE | FK `ON DELETE CASCADE` elimina metadados da tabela, não o objecto Storage; não há fluxo de eliminação de ticket/anexo comprovado | Criar processo administrativo de retenção e purga de objectos, com autorização restrita, auditoria e tratamento de falhas/órfãos |
+
+### Condições técnicas comuns antes de qualquer purga
+
+1. A operação deve começar por um inventário de objectos candidatos, com contagem e identificadores não sensíveis, sem descarregar conteúdos.
+2. A elegibilidade deve ser validada contra metadados e relações de negócio, não apenas pela idade do objecto.
+3. Objectos ligados a evidências, auditorias, processos, relatórios ou litígios devem respeitar a política de preservação aprovada.
+4. A operação deve ser idempotente, limitada por lotes, auditável e recuperável sempre que tecnicamente possível.
+5. O processo deve distinguir falha ao apagar binário de falha ao apagar metadados; não deve declarar sucesso parcial como eliminação concluída.
+6. O acesso de execução deve ficar restrito a uma função de serviço controlada; não conceder permissões DELETE amplas a utilizadores finais.
+7. Devem existir testes para objectos referenciados, órfãos, caminhos inválidos, concorrência, repetição, falhas do Storage e isolamento entre workspaces.
+8. O comportamento de backups e réplicas deve ser documentado separadamente; purgar o objecto activo não prova a sua remoção imediata de backups.
+
+**Sem execução:** não foi criada função de purga, policy DELETE, cron adicional, trigger, DDL, alteração de bucket nem remoção de objectos. A matriz é uma especificação preparatória sujeita a aprovação de finalidade, prazo, preservação e revisão jurídica.
