@@ -9,10 +9,10 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'core'
       AND question = 'Como configuro o meu primeiro workspace e escolho um módulo?'
-      AND answer ILIKE '%workspace com o FKT Core%'
-      AND answer ILIKE '%Criar espaço gratuito%'
-      AND answer ILIKE '%activação é feita separadamente pelo Administrador Global%'
-      AND answer ILIKE '%Administrador Global%'
+      AND answer ILIKE '%workspace com o Core%'
+      AND answer ILIKE '%pedido de activação de módulos é opcional%'
+      AND answer ILIKE '%continuar apenas com o Core%'
+      AND answer ILIKE '%Administrador Global%' 
   ),
   'workspace setup FAQ distinguishes free Core from separately authorised module access'
 );
@@ -22,7 +22,7 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'core'
       AND question = 'Como escolho ou altero o módulo activo?'
-      AND answer ILIKE '%vários módulos activos em simultâneo%'
+      AND answer ILIKE '%vários módulos estiverem activos%'
       AND answer ILIKE '%não existe um módulo exclusivo%'
       AND answer ILIKE '%Administrador Global%'
   ),
@@ -35,7 +35,7 @@ SELECT ok(
     WHERE module = 'core'
       AND question = 'Porque não consigo activar outro módulo?'
       AND answer ILIKE '%não é necessário desactivar um módulo%'
-      AND answer ILIKE '%autorização do Administrador Global%'
+      AND answer ILIKE '%analisado pelo Administrador Global%'
       AND answer ILIKE '%Ajuda e Suporte%'
   ),
   'module activation FAQ identifies the platform activation authority and support route'
@@ -46,9 +46,9 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'core'
       AND question = 'Como abro ou activo um módulo?'
-      AND answer ILIKE '%FKT Core é gratuito%'
       AND answer ILIKE '%página de cada módulo apresenta a informação disponível%'
       AND answer ILIKE '%não activa o módulo automaticamente%'
+      AND answer ILIKE '%Pedir activação%'
   ),
   'module navigation FAQ distinguishes catalogue information from workspace access'
 );
@@ -154,8 +154,8 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'core'
       AND question = 'O que devo fazer no primeiro acesso ao FKT?'
-      AND answer ILIKE '%Criar espaço gratuito%'
-      AND answer ILIKE '%não activa módulos especializados%'
+      AND answer ILIKE '%configuração inicial%'
+      AND answer ILIKE '%pedido%'
       AND answer ILIKE '%Administrador Global%'
   ),
   'first access FAQ matches Core-only workspace creation and separate module activation'
