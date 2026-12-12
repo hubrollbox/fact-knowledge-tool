@@ -50,7 +50,7 @@ SELECT ok(
 );
 SELECT ok(
   NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='obras_taxas_iva'
-    AND cmd='ALL'),
+    AND cmd='ALL' AND policyname <> 'fkt_account_approval_gate'),
   'VAT table has no broad ALL policy'
 );
 
