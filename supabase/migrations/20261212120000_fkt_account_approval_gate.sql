@@ -37,8 +37,6 @@ ALTER TABLE public.fkt_account_approvals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.fkt_account_approval_audit ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.fkt_account_approvals FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON public.fkt_account_approval_audit FROM PUBLIC, anon, authenticated;
-GRANT SELECT ON public.fkt_account_approvals TO authenticated;
-GRANT SELECT ON public.fkt_account_approval_audit TO authenticated;
 
 CREATE POLICY fkt_account_approvals_admin_read
   ON public.fkt_account_approvals FOR SELECT TO authenticated
