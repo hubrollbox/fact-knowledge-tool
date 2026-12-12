@@ -2,10 +2,29 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(19);
+SELECT plan(22);
 
 SELECT has_table('public', 'fkt_account_approvals', 'A tabela de estado de aprovação existe');
 SELECT has_table('public', 'fkt_account_approval_audit', 'O histórico de decisões existe');
+SELECT has_column('public', 'fkt_account_approval_audit', 'actor_email', 'O histórico guarda o email do autor como snapshot');
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1 FROM pg_constraint c
+    WHERE c.conrelid = 'public.fkt_account_approvals'::regclass
+      AND c.contype = 'f'
+      AND c.conkey @> ARRAY[(SELECT attnum FROM pg_attribute WHERE attrelid = c.conrelid AND attname = 'reviewed_by')]
+  ),
+  'A referência histórica ao revisor não impede a eliminação da conta'
+);
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1 FROM pg_constraint c
+    WHERE c.conrelid = 'public.fkt_account_approval_audit'::regclass
+      AND c.contype = 'f'
+      AND c.confrelid = 'auth.users'::regclass
+  ),
+  'O histórico não tem chaves estrangeiras para auth.users e sobrevive à eliminação das contas'
+);
 SELECT has_function('private', 'fkt_account_is_approved', ARRAY[]::text[], 'Existe o helper de autorização da conta');
 SELECT has_function('public', 'fkt_account_access_status', ARRAY[]::text[], 'Existe a RPC de consulta do próprio estado');
 SELECT has_function('public', 'fkt_global_admin_account_approvals_list', ARRAY[]::text[], 'Existe a listagem administrativa de contas pendentes');
