@@ -493,3 +493,67 @@ Fontes oficiais:
 - https://vercel.com/pricing
 
 **Não executado:** não foi iniciado período de teste, upgrade, alteração de billing, método de pagamento ou limite de despesa. Qualquer alteração exige decisão expressa do titular da conta.
+
+
+## 10.9 Decisão de âmbito e reconciliação do estado actual — 12/12/2026
+
+### Declaração do responsável sobre os dados existentes e o âmbito pretendido
+
+O responsável pelo projecto declarou em 12/12/2026 que:
+- os dados actualmente existentes no FKT são dados de teste;
+- a primeira disponibilização pretendida deve abranger todos os módulos, e não apenas Works.
+
+Esta é uma declaração do responsável, não uma verificação independente de cada registo, ficheiro, log, conta ou sistema externo. Não deve ser convertida numa afirmação de que a produção está vazia ou de que nunca foram tratados dados pessoais reais.
+
+Para efeitos de preparação, o âmbito funcional a considerar é Core, Works, Inspect, Perito, Lex, Vet, Compliance e Ajuda/Suporte. A intenção de disponibilizar todos os módulos não significa que todos estejam validados para produção, nem autoriza a introdução de dados reais antes do fecho das condições desta issue.
+
+### Reconciliação com a Política de Privacidade actualmente publicada no código
+
+A leitura de `src/pages/Privacidade.tsx` em `main` confirma que a versão pública ainda:
+- descreve de forma genérica os dados introduzidos nos módulos, sem identificar as categorias relevantes por módulo;
+- descreve o formulário de acesso ao piloto Works e apresenta o consentimento como fundamento para analisar/contactar os interessados;
+- deixa por determinar o fundamento jurídico da segurança e do funcionamento técnico;
+- refere prestadores técnicos genericamente, sem identificar os fornecedores efectivamente contratados, as entidades jurídicas, os serviços utilizados ou as transferências aplicáveis;
+- não explica de forma suficiente os papéis da Obtainssuccess e dos clientes empresariais quando estes introduzem dados de trabalhadores, clientes, fornecedores ou outros terceiros;
+- não define regras de conservação por categoria para contas, dados operacionais, evidências, documentos, auditoria/snapshots, suporte, exportações, logs e backups.
+
+A política não deve ser editada para simular que estas decisões estão resolvidas. A proposta de fundamento pré-contratual para pedidos iniciados pelo próprio interessado e a proposta de interesse legítimo para segurança continuam sujeitas a confirmação dos factos e validação jurídica. A caixa e o texto do formulário não devem ser alterados antes dessa decisão.
+
+### Retenção e eliminação — limite de arquitectura que se mantém
+
+A decisão D6 em `docs/architecture/fkt-compliance-f0-decisions-and-test-matrix.md` continua aplicável:
+- não adoptar um prazo universal;
+- definir finalidade, evento inicial, arquivo, eliminação/anonimização, excepções e prova de execução por categoria;
+- não prometer eliminação imediata de backups;
+- não disponibilizar no MVP inicial eliminação definitiva de evidências, snapshots ou eventos sem desenho e aprovação próprios.
+
+A retenção automática de 12 meses dos pedidos de acesso ao piloto é uma regra específica já aplicada em produção. Não pode ser extrapolada para os restantes dados ou módulos.
+
+Antes de qualquer piloto com dados pessoais reais, a matriz de retenção tem de cobrir explicitamente todos os módulos pretendidos e os respectivos objectos Storage. A remoção lógica de um registo não prova a eliminação do ficheiro binário, nem a eliminação de metadados prova a eliminação do objecto no fornecedor de armazenamento.
+
+### Correcção de estado — logging de erros da aplicação
+
+A versão actual de `src/lib/error-utils.ts` em `main` já regista apenas o código de erro validado e uma etiqueta fixa (`database_operation_failed`); não serializa o objecto de erro. A versão actual de `supabase/functions/oauth-callback/index.ts` também usa etiquetas fixas e metadados limitados, como fornecedor, estado HTTP ou tipo de erro, nos caminhos consultados.
+
+Assim, a observação anterior sobre registo do objecto de erro completo em `formatDatabaseError` não descreve o código actualmente presente em `main` e deve ser tratada como evidência histórica, não como comportamento actual confirmado. Esta correcção de código não resolve a retenção, localização ou acesso aos logs geridos pelos fornecedores, nem prova que todos os pontos de logging do produto tenham sido revistos.
+
+### Bloqueios técnicos e contratuais que permanecem
+
+1. **Vercel Hobby:** a incompatibilidade com a utilização comercial pretendida está documentada. O responsável decidiu manter o plano e não autoriza upgrade, trial ou alteração de billing. A decisão de não alterar o plano é respeitada, mas não elimina a incompatibilidade contratual; a abertura comercial permanece bloqueada enquanto esta condição não for resolvida por decisão do titular.
+2. **Supabase:** o projecto está na região eu-west-1 e a organização está no plano Free. Continuam por confirmar a entidade titular da organização, os termos/DPA efectivamente aceites, os subprocessadores aplicáveis, a retenção de logs e os procedimentos de backup/exportação compatíveis com o plano.
+3. **Resend:** o responsável reportou que a configuração antiga associada ao domínio `keepla.pt` apresenta estado `Failed` e que desistiu dessa configuração. Não existe, nesta evidência, um remetente FKT validado nem prova de entrega dos emails de configuração. A titularidade da conta, aceitação do DPA e configuração contratual continuam por confirmar. Não reutilizar o domínio Keepla como remetente FKT.
+4. **Stripe:** existe código de integração publicado, mas a existência da conta contratante FKT, entidade titular, aceitação do DPA/termos, produtos activos e utilização real não estão confirmadas. A presença de código não prova tratamento efectivo.
+5. **OAuth:** as funções existem, mas as integrações Google/Microsoft/GitHub permanecem fora do piloto até decisão expressa; não as descrever como serviços operacionais disponíveis.
+6. **Papéis e DPA empresarial:** a minuta existente continua por completar com instruções, categorias de dados, medidas, subprocessadores, transferências e regras de devolução/eliminação. A qualificação de responsável/subcontratante deve ser feita por finalidade e por módulo, não por uma declaração global.
+
+### Próximas acções documentais e técnicas
+
+- [ ] Completar a matriz de tratamento por módulo, associando cada categoria a finalidade, titulares, papel, base jurídica proposta, destinatários, localização, retenção e mecanismo de eliminação.
+- [ ] Completar a matriz de Storage por bucket: objectos, metadados, operações de leitura/escrita/remoção, existência de purga e limitações.
+- [ ] Confirmar por evidência de conta os titulares, termos/DPA e subprocessadores de Supabase, Vercel, Resend e Stripe, sem recolher segredos.
+- [ ] Rever os logs por fonte e fornecedor, com retenção, perfis de acesso, categorias de campos e minimização.
+- [ ] Definir e testar procedimentos de exercício de direitos e resposta a pedidos de titulares, incluindo exportação, rectificação, limitação e apagamento quando aplicável.
+- [ ] Preparar proposta de fundamentos por finalidade e avaliação de interesse legítimo, para revisão por profissional qualificado.
+- [ ] Só depois da validação jurídica, actualizar Política de Privacidade, formulário e DPA, e executar testes de aceitação da versão publicada.
+
+**Estado:** o âmbito pretendido foi alargado documentalmente a todos os módulos e a declaração de dados de teste foi registada com a sua limitação probatória. A issue #473 mantém-se aberta. Não foram alterados dados, políticas RLS, funções, secrets, fornecedores, planos, formulários ou conteúdo jurídico público.
