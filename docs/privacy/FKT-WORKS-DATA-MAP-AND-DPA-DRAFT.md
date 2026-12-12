@@ -474,3 +474,22 @@ Fontes públicas:
 - https://vercel.com/docs/plans/hobby
 
 **Conclusão operacional:** Supabase Free está activo e não foi encontrada nas páginas públicas consultadas uma restrição equivalente à proibição comercial expressa da Vercel Hobby. Isto não equivale a uma avaliação de adequação para produção: backups automáticos, retenção de logs, suporte, entidade contratante e aceitação do DPA carecem de confirmação. A Vercel Hobby é um bloqueio contratual para o uso comercial planeado. Não foi feita qualquer alteração de plano.
+
+
+### 10.8 Custo mínimo publicado para remover o bloqueio Vercel Hobby — 12/12/2026
+
+A equipa Vercel `rollbox` tem actualmente um único membro confirmado com papel `OWNER`. A documentação oficial do plano Pro indica:
+- plataforma Pro: USD 20/mês;
+- inclui uma licença de membro com capacidade de deployment;
+- inclui USD 20/mês de crédito de utilização;
+- membros adicionais com permissões de deployment: USD 20/mês cada;
+- utilização acima do crédito incluído pode gerar custos adicionais;
+- preços excluem IVA e outros impostos aplicáveis.
+
+Assim, com a composição actual de um único membro, o custo base publicado para passar de Hobby para Pro é USD 20/mês, acrescido dos impostos aplicáveis e de eventual utilização excedente. O crédito de USD 20 não deve ser interpretado como garantia de custo total limitado a USD 20: depende dos consumos facturáveis e das regras de billing.
+
+Fontes oficiais:
+- https://vercel.com/docs/plans/pro-plan
+- https://vercel.com/pricing
+
+**Não executado:** não foi iniciado período de teste, upgrade, alteração de billing, método de pagamento ou limite de despesa. Qualquer alteração exige decisão expressa do titular da conta.
