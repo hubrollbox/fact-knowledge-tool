@@ -396,3 +396,16 @@ Não foram devolvidas outras variáveis de ambiente do projecto, nem variáveis 
 **Limite de ferramenta:** a ligação Supabase disponível permite listar funções e consultar o projecto, mas não disponibiliza nesta sessão uma operação para enumerar os nomes dos secrets de Edge Functions sem ler valores. Por isso, não foi possível confirmar presença/ausência de `RESEND_API_KEY`, `STRIPE_SECRET_KEY` ou credenciais OAuth na configuração Supabase. Não foram solicitados nem expostos segredos.
 
 **Estado:** Vercel — inventário de variáveis concluído (duas variáveis públicas de configuração Supabase); Supabase Edge Function secrets — pendente de verificação na consola/CLI com listagem apenas de nomes, sem revelar valores. A publicação das funções como `ACTIVE` continua a não provar chamadas bem-sucedidas nem utilização efectiva.
+
+
+### 10.5 Campos de metadados dos logs de Edge Functions — verificação agregada — 12/12/2026
+
+Consulta read-only ao fluxo unificado de logs Supabase:
+- A consulta agregada devolveu 12 entradas em `function_edge_logs` na janela móvel predefinida de 24 horas.
+- Foram consultados apenas os nomes dos campos e respectivas frequências, sem seleccionar valores de IP, URL, identificadores, cabeçalhos, tokens ou conteúdo de pedidos/respostas.
+
+**Nomes de campos presentes:** IP de origem (`cf_connecting_ip`, `x_real_ip`), user-agent, host, URL/caminho/método, país/região/cidade/código postal/fuso horário, organização de rede, request ID, identificadores de execução/função/deployment, estado HTTP, metadados de autenticação (`auth_user`, subject, session ID, issuer, role, timestamps e prefixos de assinatura), cabeçalhos e metadados de resposta.
+
+**Conclusão:** a telemetria de Edge Functions inclui categorias que podem identificar ou individualizar utilizadores/dispositivos e revelar contexto de acesso. Os nomes de campos não demonstram que todos os valores estejam preenchidos em cada evento, nem que os valores de tokens ou credenciais completos sejam registados. Não foram lidos valores individuais.
+
+**Limites:** a amostra de 12 eventos não permite concluir volume ou retenção histórica. O prazo de retenção e os perfis de acesso aos logs continuam por confirmar. A consulta não identifica chamadas bem-sucedidas a Resend/Stripe/OAuth, porque não foi feita correlação por endpoint nem leitura de payloads.
