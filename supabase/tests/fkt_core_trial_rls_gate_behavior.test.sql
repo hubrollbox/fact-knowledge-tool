@@ -54,7 +54,7 @@ VALUES
  ('c9270000-0000-4000-8000-000000000013','b9270000-0000-4000-8000-000000000013','Tarefa módulo activo','a9270000-0000-4000-8000-000000000013'),
  ('c9270000-0000-4000-8000-000000000014','b9270000-0000-4000-8000-000000000014','Tarefa workspace legacy','a9270000-0000-4000-8000-000000000014');
 
-SELECT plan(12);
+SELECT plan(17);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a9270000-0000-4000-8000-000000000011',true);
@@ -118,6 +118,47 @@ SELECT is(
 SELECT set_config('request.jwt.claim.sub','a9270000-0000-4000-8000-000000000015',true);
 SELECT ok(private.workspace_core_access_allowed('b9270000-0000-4000-8000-000000000012'),
   'Administrador Global mantém acesso apesar do trial expirado');
+
+SELECT lives_ok(
+  $SELECT public.fkt_global_admin_extend_core_trial(
+    'b9270000-0000-4000-8000-000000000012',
+    clock_timestamp() + interval '30 days',
+    'Extensão administrativa de teste'
+  )$,
+  'Administrador Global consegue prorrogar o trial expirado'
+);
+SELECT ok(
+  private.workspace_core_access_allowed('b9270000-0000-4000-8000-000000000012'),
+  'A prorrogação restabelece o acesso ao Core'
+);
+SELECT is(
+  (SELECT count(*)::integer
+   FROM public.fkt_global_admin_core_trial_audit_list()
+   WHERE workspace_id='b9270000-0000-4000-8000-000000000012'
+     AND note='Extensão administrativa de teste'),
+  1,
+  'A prorrogação fica registada no histórico de auditoria'
+);
+SELECT is(
+  (SELECT count(*)::integer
+   FROM public.countdown_events
+   WHERE workspace_id='b9270000-0000-4000-8000-000000000012'
+     AND settings ->> 'systemEvent' = 'core_trial'
+     AND target_date > clock_timestamp()),
+  1,
+  'A data do countdown é actualizada com a prorrogação'
+);
+SELECT set_config('request.jwt.claim.sub','a9270000-0000-4000-8000-000000000011',true);
+SELECT throws_ok(
+  $SELECT public.fkt_global_admin_extend_core_trial(
+    'b9270000-0000-4000-8000-000000000012',
+    clock_timestamp() + interval '60 days',
+    'Tentativa não autorizada'
+  )$,
+  '42501',
+  NULL,
+  'Utilizador normal não pode prorrogar o trial'
+);
 
 SELECT * FROM finish();
 ROLLBACK;
