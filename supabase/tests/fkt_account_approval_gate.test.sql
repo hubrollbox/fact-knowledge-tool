@@ -2,7 +2,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(18);
+SELECT plan(19);
 
 SELECT has_table('public', 'fkt_account_approvals', 'A tabela de estado de aprovação existe');
 SELECT has_table('public', 'fkt_account_approval_audit', 'O histórico de decisões existe');
@@ -89,10 +89,21 @@ SELECT ok(
      AND p.policyname = 'fkt_account_approval_gate'
     WHERE c.relkind = 'r'
       AND c.relrowsecurity
-      AND (n.nspname = 'public' OR n.nspname = 'storage')
+      AND n.nspname = 'public'
       AND p.policyname IS NULL
   ),
-  'Todas as tabelas RLS públicas e Storage têm a política restritiva de aprovação'
+  'Todas as tabelas RLS públicas têm a política restritiva de aprovação'
+);
+
+SELECT ok(
+  position('fkt_account_is_approved' in pg_get_functiondef('private.workspace_can_read(uuid)'::regprocedure)) > 0
+  AND position('fkt_account_is_approved' in pg_get_functiondef('private.workspace_can_write(uuid)'::regprocedure)) > 0
+  AND position('fkt_account_is_approved' in pg_get_functiondef('private.obras_can_read(uuid)'::regprocedure)) > 0
+  AND position('fkt_account_is_approved' in pg_get_functiondef('private.obras_can_write(uuid)'::regprocedure)) > 0
+  AND position('fkt_account_is_approved' in pg_get_functiondef('private.inspect_has_active_establishment_role(uuid,uuid,text[])'::regprocedure)) > 0
+  AND position('fkt_account_is_approved' in pg_get_functiondef('private.inspect_has_active_audit_assignment(uuid,text[])'::regprocedure)) > 0
+  AND position('fkt_account_is_approved' in pg_get_functiondef('private.obras_campo_pode_carregar_foto(uuid,uuid,uuid)'::regprocedure)) > 0,
+  'Os helpers usados pelas políticas Storage dos módulos exigem aprovação'
 );
 
 SELECT * FROM finish();
