@@ -10,6 +10,12 @@ INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_
  ('a6080000-0000-4000-8000-000000000003','authenticated','authenticated','works-approver-editor-two@example.test','{}'::jsonb,now(),now()),
  ('a6080000-0000-4000-8000-000000000004','authenticated','authenticated','works-approver-outsider@example.test','{}'::jsonb,now(),now()),
  ('a6080000-0000-4000-8000-000000000005','authenticated','authenticated','works-approver-admin-fixture@example.test','{}'::jsonb,now(),now());
+-- Test fixtures are approved explicitly; the dedicated approval test covers pending accounts.
+UPDATE public.fkt_account_approvals
+SET status = 'approved', reviewed_at = clock_timestamp(), reviewed_by = user_id,
+    review_note = 'Aprovação da fixture de teste'
+WHERE status = 'pending'
+  AND user_id IN (SELECT id FROM auth.users WHERE email LIKE '%@example.test');
 
 -- Reuse the provisioned singleton if the local test database already has one.
 DO $admin_fixture$
@@ -59,6 +65,7 @@ SELECT ok(
     SELECT 1 FROM pg_policies
     WHERE schemaname='public'
       AND tablename='obras_orcamento_aprovadores'
+      AND policyname <> 'fkt_account_approval_gate'
       AND cmd IN ('INSERT','UPDATE','DELETE','ALL')
   ),
   'No direct write RLS policy remains for approver assignments'

@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { hasApprovedFktAccount } from "../_shared/account-approval.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -48,6 +49,8 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    if (!await hasApprovedFktAccount(() => supabaseAuth.rpc("fkt_account_access_status"))) return new Response(JSON.stringify({ error: "A conta aguarda aprovação do Administrador Global." }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
     const userId = user.id;
     const { service, action, params } = await req.json();
@@ -163,19 +166,19 @@ Deno.serve(async (req) => {
         const res = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=5&q=is:unread", {
           headers: { Authorization: `Bearer ${accessToken}` },
         });
-        const listData = await res.json();
-        const messages = await Promise.all((listData.messages || []).map(async (msg: any) => {
+        const listData = await res.json() as { messages?: Array<{ id: string }> };
+        const messages = await Promise.all((listData.messages ?? []).map(async (msg) => {
           const detailRes = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${msg.id}`, {
             headers: { Authorization: `Bearer ${accessToken}` },
           });
-          const detail = await detailRes.json();
+          const detail = await detailRes.json() as { payload?: { headers?: Array<{ name?: string; value?: string }> }; snippet?: string };
           const headers = detail.payload?.headers || [];
           return {
             id: msg.id,
-            from: headers.find((h: any) => h.name === "From")?.value || "Unknown",
-            subject: headers.find((h: any) => h.name === "Subject")?.value || "(No Subject)",
+            from: headers.find((h) => h.name === "From")?.value || "Unknown",
+            subject: headers.find((h) => h.name === "Subject")?.value || "(No Subject)",
             snippet: detail.snippet,
-            date: headers.find((h: any) => h.name === "Date")?.value,
+            date: headers.find((h) => h.name === "Date")?.value,
           };
         }));
         result = messages;

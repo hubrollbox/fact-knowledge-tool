@@ -35,6 +35,12 @@ INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_
 VALUES
  ('a6200000-0000-4000-8000-000000000001','authenticated','authenticated','inspect-phase2-a@example.test','{}'::jsonb,now(),now()),
  ('a6200000-0000-4000-8000-000000000002','authenticated','authenticated','inspect-phase2-b@example.test','{}'::jsonb,now(),now());
+-- Test fixtures are approved explicitly; the dedicated approval test covers pending accounts.
+UPDATE public.fkt_account_approvals
+SET status = 'approved', reviewed_at = clock_timestamp(), reviewed_by = user_id,
+    review_note = 'Aprovação da fixture de teste'
+WHERE status = 'pending'
+  AND user_id IN (SELECT id FROM auth.users WHERE email LIKE '%@example.test');
 
 SELECT set_config('request.jwt.claim.sub','a6200000-0000-4000-8000-000000000001',true);
 INSERT INTO public.workspaces (id,user_id,modulo,name)

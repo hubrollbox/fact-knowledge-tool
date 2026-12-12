@@ -14,6 +14,9 @@ const routeState = vi.hoisted(() => ({
   workspaceLoading: false,
   globalAdmin: false,
   adminLoading: false,
+  approvalStatus: 'approved' as 'pending' | 'approved' | 'rejected',
+  approvalLoading: false,
+  approvalError: false,
 }));
 
 vi.mock('@/contexts/AuthContext', () => ({
@@ -22,6 +25,16 @@ vi.mock('@/contexts/AuthContext', () => ({
 
 vi.mock('@/hooks/useFktGlobalAdmin', () => ({
   useFktGlobalAdmin: () => ({ isGlobalAdmin: routeState.globalAdmin, isLoading: routeState.adminLoading, isError: false }),
+}));
+
+vi.mock('@/hooks/useFktAccountApproval', () => ({
+  useFktAccountApproval: () => ({
+    approval: { status: routeState.approvalStatus, review_note: null, requested_at: null, reviewed_at: null },
+    isApproved: routeState.approvalStatus === 'approved',
+    isLoading: routeState.approvalLoading,
+    isError: routeState.approvalError,
+    refetch: vi.fn(),
+  }),
 }));
 
 vi.mock('@/hooks/useModuloActivo', () => ({
@@ -86,6 +99,9 @@ describe('ProtectedRoute module guard for FKT Inspect', () => {
     routeState.workspaceLoading = false;
     routeState.globalAdmin = false;
     routeState.adminLoading = false;
+    routeState.approvalStatus = 'approved';
+    routeState.approvalLoading = false;
+    routeState.approvalError = false;
   });
 
   it('allows the Global Administrator into the admin console without terms acceptance or a workspace', () => {
@@ -120,6 +136,20 @@ describe('ProtectedRoute module guard for FKT Inspect', () => {
     renderInspectRoute('/aceitar-termos');
     expect(screen.getByText('Admin console')).toBeInTheDocument();
     expect(screen.queryByText('Terms page')).not.toBeInTheDocument();
+  });
+
+  it('redirects an authenticated account pending approval before workspace or module checks', () => {
+    routeState.approvalStatus = 'pending';
+    renderInspectRoute('/inspect?tab=haccp#plan');
+    expect(screen.getByTestId('location')).toHaveTextContent('/conta-pendente');
+    expect(screen.queryByText('Inspect content')).not.toBeInTheDocument();
+  });
+
+  it('fails closed when the account approval state cannot be confirmed', () => {
+    routeState.approvalError = true;
+    renderInspectRoute('/inspect');
+    expect(screen.getByText('Não foi possível confirmar a aprovação da conta')).toBeInTheDocument();
+    expect(screen.queryByText('Inspect content')).not.toBeInTheDocument();
   });
 
   it('renders Inspect when the authenticated workspace has Inspect active', () => {

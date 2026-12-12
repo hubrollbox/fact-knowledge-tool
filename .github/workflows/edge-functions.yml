@@ -27,6 +27,10 @@ jobs:
           deno-version: v2.x
       - name: Test OAuth return-origin allow-list
         run: deno test supabase/functions/_shared/oauth-return-origin.test.ts
+      - name: Test account approval helper
+        run: deno test supabase/functions/_shared/account-approval.test.ts
+      - name: Type-check legacy OAuth endpoint retirement
+        run: deno check --node-modules-dir=auto supabase/functions/oauth-google/index.ts
       - name: Type-check OAuth initialization function
         run: deno check --node-modules-dir=auto supabase/functions/oauth-init/index.ts
       - name: Type-check OAuth callback function
@@ -45,6 +49,8 @@ jobs:
         run: deno check --node-modules-dir=auto supabase/functions/seed-fkt-demo-inspect/index.ts
       - name: Type-check Inspect evidence upload function
         run: deno check --node-modules-dir=auto supabase/functions/upload-inspect-record-evidence/index.ts
+      - name: Type-check Works action attachment upload function
+        run: deno check --node-modules-dir=auto supabase/functions/upload-works-action-attachment/index.ts
       - name: Type-check Inspect audit PDF report function
         run: deno check --node-modules-dir=auto supabase/functions/generate-inspect-audit-report/index.ts
       - name: Type-check Inspect audit PDF download function

@@ -13,6 +13,12 @@ VALUES
  ('a2000000-0000-4000-8000-000000000004','authenticated','authenticated','inspect-haccp-responsible@example.test','{}'::jsonb,now(),now()),
  ('a2000000-0000-4000-8000-000000000005','authenticated','authenticated','inspect-haccp-staff@example.test','{}'::jsonb,now(),now()),
  ('a2000000-0000-4000-8000-000000000006','authenticated','authenticated','inspect-haccp-outsider@example.test','{}'::jsonb,now(),now());
+-- Test fixtures are approved explicitly; the dedicated approval test covers pending accounts.
+UPDATE public.fkt_account_approvals
+SET status = 'approved', reviewed_at = clock_timestamp(), reviewed_by = user_id,
+    review_note = 'Aprovação da fixture de teste'
+WHERE status = 'pending'
+  AND user_id IN (SELECT id FROM auth.users WHERE email LIKE '%@example.test');
 
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES ('b2000000-0000-4000-8000-000000000001','a2000000-0000-4000-8000-000000000001','inspect','Inspect HACCP plan test');

@@ -5,6 +5,12 @@ BEGIN;
 
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at) VALUES
  ('a3900000-0000-4000-8000-000000000001','authenticated','authenticated','fkt-works-diary-owner@example.test','{"full_name":"Autor Diário Teste"}'::jsonb,now(),now());
+-- Test fixtures are approved explicitly; the dedicated approval test covers pending accounts.
+UPDATE public.fkt_account_approvals
+SET status = 'approved', reviewed_at = clock_timestamp(), reviewed_by = user_id,
+    review_note = 'Aprovação da fixture de teste'
+WHERE status = 'pending'
+  AND user_id IN (SELECT id FROM auth.users WHERE email LIKE '%@example.test');
 INSERT INTO public.workspaces (id,user_id,modulo,name) VALUES
  ('b3900000-0000-4000-8000-000000000001','a3900000-0000-4000-8000-000000000001','obras','FKT Works diary test');
 INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_by) VALUES

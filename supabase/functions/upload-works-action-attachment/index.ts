@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.95.0";
+import { hasApprovedFktAccount } from "../_shared/account-approval.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -223,6 +224,7 @@ Deno.serve(async (req: Request) => {
     const token = authorization.slice("Bearer ".length);
     const { data: userData, error: authError } = await userClient.auth.getUser(token);
     if (authError || !userData.user) return response({ error: "Sessão inválida ou expirada." }, 401);
+    if (!await hasApprovedFktAccount(() => userClient.rpc("fkt_account_access_status"))) return response({ error: "A conta aguarda aprovação do Administrador Global." }, 403);
     const userId = userData.user.id;
 
     const contentType = req.headers.get("content-type") ?? "";
@@ -255,10 +257,12 @@ Deno.serve(async (req: Request) => {
 
     const boundedHeaders = new Headers(req.headers);
     boundedHeaders.delete("content-length");
+    const boundedBody = new ArrayBuffer(requestBody.byteLength);
+    new Uint8Array(boundedBody).set(requestBody);
     const boundedRequest = new Request(req.url, {
       method: "POST",
       headers: boundedHeaders,
-      body: requestBody,
+      body: boundedBody,
     });
     const form = await boundedRequest.formData();
     const formEntries = [...form.entries()];
@@ -363,7 +367,7 @@ Deno.serve(async (req: Request) => {
       } else if (!persistedVersion) {
         const { error: cleanupError } = await admin.storage.from(BUCKET).remove([storagePath]);
         if (cleanupError) {
-          console.error("works_action_attachment_cleanup_failed", { code: typeof cleanupError.code === "string" ? cleanupError.code : "unknown" });
+          console.error("works_action_attachment_cleanup_failed", { message: cleanupError.message });
         }
       } else {
         console.error("Attachment RPC returned an error after persistence; retained object", {

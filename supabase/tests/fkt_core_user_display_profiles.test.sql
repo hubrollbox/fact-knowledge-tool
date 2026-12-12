@@ -9,6 +9,12 @@ INSERT INTO auth.users (id, aud, role, email, raw_user_meta_data, created_at, up
 VALUES
   ('a1f00000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'profile-one@example.test', '{}'::jsonb, now(), now()),
   ('a1f00000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'profile-two@example.test', '{}'::jsonb, now(), now());
+-- Test fixtures are approved explicitly; the dedicated approval test covers pending accounts.
+UPDATE public.fkt_account_approvals
+SET status = 'approved', reviewed_at = clock_timestamp(), reviewed_by = user_id,
+    review_note = 'Aprovação da fixture de teste'
+WHERE status = 'pending'
+  AND user_id IN (SELECT id FROM auth.users WHERE email LIKE '%@example.test');
 
 SELECT has_table('public', 'user_profiles', 'A tabela de perfis Core existe');
 SELECT ok(

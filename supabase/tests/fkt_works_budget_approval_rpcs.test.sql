@@ -71,7 +71,7 @@ SELECT ok(position('NEW.user_id = auth.uid()' IN pg_get_functiondef(
 SELECT ok(
   NOT has_table_privilege('authenticated','public.obras_orcamento_aprovadores','INSERT')
   AND NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public'
-    AND tablename='obras_orcamento_aprovadores' AND cmd IN ('INSERT','ALL')),
+    AND tablename='obras_orcamento_aprovadores' AND policyname <> 'fkt_account_approval_gate' AND cmd IN ('INSERT','ALL')),
   'Direct approver assignment is disabled; the owner-authorized RPC is the only write path');
 SELECT ok(position('v_budget_created_by' IN pg_get_functiondef(
   'private.works_decide_budget(uuid,uuid,uuid,text,text)'::regprocedure

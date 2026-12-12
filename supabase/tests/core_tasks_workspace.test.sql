@@ -64,6 +64,7 @@ BEGIN
   FOR _policy IN
     SELECT policyname FROM pg_policies
     WHERE schemaname = 'public' AND tablename = 'core_tasks'
+      AND policyname <> 'fkt_account_approval_gate'
   LOOP
     IF _policy.policyname NOT IN (
       'core_tasks_select_workspace', 'core_tasks_insert_workspace',

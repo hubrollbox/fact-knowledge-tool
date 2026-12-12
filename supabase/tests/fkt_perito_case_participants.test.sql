@@ -19,7 +19,14 @@ SELECT ok(
   NOT has_table_privilege('anon','public.perito_case_participants','SELECT')
   AND NOT has_table_privilege('anon','public.perito_case_participants','INSERT'),
   'Anon has no table access');
-SELECT policies_are('public','perito_case_participants',ARRAY['perito_case_participants_workspace_select']);
+SELECT ok(
+  (SELECT array_agg(policyname::text ORDER BY policyname)
+   FROM pg_policies
+   WHERE schemaname='public' AND tablename='perito_case_participants'
+     AND policyname <> 'fkt_account_approval_gate')
+    = ARRAY['perito_case_participants_workspace_select']::text[],
+  'A tabela mantém apenas a política de leitura do workspace'
+);
 SELECT ok(
   (SELECT qual LIKE '%workspace_can_read%' FROM pg_policies
    WHERE schemaname='public' AND tablename='perito_case_participants'

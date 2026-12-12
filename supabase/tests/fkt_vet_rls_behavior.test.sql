@@ -15,6 +15,12 @@ VALUES
   ('a0000000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'fkt-vet-viewer-a@example.test', now(), now()),
   ('a0000000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'fkt-vet-editor-a@example.test', now(), now()),
   ('a0000000-0000-4000-8000-000000000005', 'authenticated', 'authenticated', 'fkt-vet-editor-b@example.test', now(), now());
+-- Test fixtures are approved explicitly; the dedicated approval test covers pending accounts.
+UPDATE public.fkt_account_approvals
+SET status = 'approved', reviewed_at = clock_timestamp(), reviewed_by = user_id,
+    review_note = 'Aprovação da fixture de teste'
+WHERE status = 'pending'
+  AND user_id IN (SELECT id FROM auth.users WHERE email LIKE '%@example.test');
 
 INSERT INTO public.workspaces (id, user_id, modulo, name)
 VALUES

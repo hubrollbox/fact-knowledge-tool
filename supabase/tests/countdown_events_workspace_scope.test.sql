@@ -43,6 +43,7 @@ BEGIN
     FROM pg_policies
     WHERE schemaname = 'public'
       AND tablename = 'countdown_events'
+      AND policyname <> 'fkt_account_approval_gate'
   LOOP
     IF _policy.policyname NOT IN (
       'countdown_events_select_workspace',

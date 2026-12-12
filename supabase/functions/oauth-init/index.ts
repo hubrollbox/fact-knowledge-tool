@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { hasApprovedFktAccount } from "../_shared/account-approval.ts";
 import { resolveOAuthReturnOrigin } from "../_shared/oauth-return-origin.ts";
 
 const corsHeaders = {
@@ -55,6 +56,7 @@ Deno.serve(async (req) => {
     }
 
     const userId = claimsData.claims.sub as string;
+    if (!await hasApprovedFktAccount(() => supabaseAuth.rpc("fkt_account_access_status"))) return new Response(JSON.stringify({ error: "A conta aguarda aprovação do Administrador Global." }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
     const requestOrigin = req.headers.get("Origin");
     const returnOrigin = resolveOAuthReturnOrigin(requestOrigin);

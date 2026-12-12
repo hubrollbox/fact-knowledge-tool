@@ -10,6 +10,15 @@ INSERT INTO auth.users (id,aud,role,email,created_at,updated_at) VALUES
  ('a7490000-0000-4000-8000-000000000002','authenticated','authenticated','works-budget-concurrency-author@example.test',now(),now()),
  ('a7490000-0000-4000-8000-000000000003','authenticated','authenticated','works-budget-concurrency-submitter@example.test',now(),now()),
  ('a7490000-0000-4000-8000-000000000004','authenticated','authenticated','works-budget-concurrency-approver@example.test',now(),now());
+UPDATE public.fkt_account_approvals
+SET status='approved', reviewed_at=clock_timestamp(), reviewed_by=user_id,
+    review_note='Aprovação da fixture de teste'
+WHERE user_id IN (
+  'a7490000-0000-4000-8000-000000000001',
+  'a7490000-0000-4000-8000-000000000002',
+  'a7490000-0000-4000-8000-000000000003',
+  'a7490000-0000-4000-8000-000000000004'
+);
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES ('b7490000-0000-4000-8000-000000000001','a7490000-0000-4000-8000-000000000001','obras','Works budget concurrency');
 INSERT INTO public.workspace_members (workspace_id,user_id,role) VALUES

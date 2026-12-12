@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { useFktAccountApproval } from '@/hooks/useFktAccountApproval';
 import { ModuloSlug } from '@/types/modulos';
 import { modulos } from '@/data/modulos';
 import { toast } from '@/hooks/use-toast';
@@ -17,6 +18,7 @@ type RegistrationProfile = {
 
 export function useModuloActivo() {
   const { user } = useAuth();
+  const accountApproval = useFktAccountApproval();
   const queryClient = useQueryClient();
   const selectedWorkspaceId = useSelectedWorkspaceId(user?.id);
 
@@ -45,7 +47,7 @@ export function useModuloActivo() {
       const activeId = resolveWorkspaceId(choices, selectedWorkspaceId, user.id);
       return { workspace: choices.find((item) => item.id === activeId) ?? null, choices };
     },
-    enabled: !!user,
+    enabled: !!user && accountApproval.isApproved,
     refetchInterval: 30 * 1000,
     refetchOnWindowFocus: true,
   });
@@ -215,7 +217,7 @@ export function useModuloActivo() {
     isCreatingWorkspace: createWorkspace.isPending,
     moduloSlug,
     preferredModuloSlug: preference,
-    isLoading: workspaceLoading || (!!workspace && (modulesLoading || preferenceLoading || workModeLoading)),
+    isLoading: accountApproval.isLoading || workspaceLoading || (!!workspace && (modulesLoading || preferenceLoading || workModeLoading)),
     isError: workspaceIsError || modulesIsError,
     error: workspaceError ?? modulesError ?? preferenceError ?? workModeError ?? null,
     setModulo: setModulo.mutateAsync,

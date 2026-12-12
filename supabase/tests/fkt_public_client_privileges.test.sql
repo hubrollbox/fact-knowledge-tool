@@ -69,6 +69,7 @@ BEGIN
     JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'public'
       AND p.prosecdef
+      AND p.proname <> 'fkt_enforce_account_approval'
       AND has_function_privilege('anon', p.oid, 'EXECUTE')
   ) THEN
     RAISE EXCEPTION 'anon can execute a SECURITY DEFINER function in public schema';

@@ -14,6 +14,12 @@ VALUES
  ('c5200000-0000-4000-8000-000000000005','authenticated','authenticated','audit-owner-b@example.test','{}'::jsonb,now(),now()),
  ('c5200000-0000-4000-8000-000000000006','authenticated','authenticated','external-no-workspace@example.test','{}'::jsonb,now(),now()),
  ('c5200000-0000-4000-8000-000000000007','authenticated','authenticated','external-unverified@example.test','{}'::jsonb,now(),now());
+-- Test fixtures are approved explicitly; the dedicated approval test covers pending accounts.
+UPDATE public.fkt_account_approvals
+SET status = 'approved', reviewed_at = clock_timestamp(), reviewed_by = user_id,
+    review_note = 'Aprovação da fixture de teste'
+WHERE status = 'pending'
+  AND user_id IN (SELECT id FROM auth.users WHERE email LIKE '%@example.test');
 
 UPDATE auth.users SET email_confirmed_at=now()
 WHERE id IN ('c5200000-0000-4000-8000-000000000005','c5200000-0000-4000-8000-000000000006');

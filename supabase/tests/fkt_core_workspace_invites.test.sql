@@ -7,6 +7,12 @@ VALUES
   ('a6090000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'invite-owner@example.test', now(), now(), now()),
   ('a6090000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'invite-accept@example.test', now(), now(), now()),
   ('a6090000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'invite-other@example.test', now(), now(), now());
+-- Test fixtures are approved explicitly; the dedicated approval test covers pending accounts.
+UPDATE public.fkt_account_approvals
+SET status = 'approved', reviewed_at = clock_timestamp(), reviewed_by = user_id,
+    review_note = 'Aprovação da fixture de teste'
+WHERE status = 'pending'
+  AND user_id IN (SELECT id FROM auth.users WHERE email LIKE '%@example.test');
 
 INSERT INTO public.workspaces (id, user_id, modulo, name)
 VALUES (
@@ -38,6 +44,12 @@ VALUES
 INSERT INTO auth.users (id, aud, role, email, email_confirmed_at, created_at, updated_at)
 VALUES ('a6090000-0000-4000-8000-000000000004', 'authenticated', 'authenticated',
         'invite-member@example.test', now(), now(), now());
+-- Test fixtures are approved explicitly; the dedicated approval test covers pending accounts.
+UPDATE public.fkt_account_approvals
+SET status = 'approved', reviewed_at = clock_timestamp(), reviewed_by = user_id,
+    review_note = 'Aprovação da fixture de teste'
+WHERE status = 'pending'
+  AND user_id IN (SELECT id FROM auth.users WHERE email LIKE '%@example.test');
 
 INSERT INTO public.workspace_members (workspace_id, user_id, role)
 VALUES ('b6090000-0000-4000-8000-000000000001',
