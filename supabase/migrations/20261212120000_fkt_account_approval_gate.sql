@@ -195,6 +195,7 @@ AS $function$
 DECLARE
   _actor uuid := auth.uid();
   _email text;
+  _email_confirmed_at timestamptz;
   _current_status text;
   _clean_note text := nullif(btrim(_note), '');
 BEGIN
@@ -208,8 +209,8 @@ BEGIN
     RAISE EXCEPTION 'Decisão de aprovação inválida' USING ERRCODE = '22023';
   END IF;
 
-  SELECT a.status, lower(u.email)::text
-    INTO _current_status, _email
+  SELECT a.status, lower(u.email)::text, u.email_confirmed_at
+    INTO _current_status, _email, _email_confirmed_at
   FROM public.fkt_account_approvals a
   JOIN auth.users u ON u.id = a.user_id
   WHERE a.user_id = _user_id
@@ -220,6 +221,9 @@ BEGIN
   END IF;
   IF _current_status <> 'pending' THEN
     RAISE EXCEPTION 'A conta já foi revista' USING ERRCODE = '23514';
+  END IF;
+  IF _decision = 'approved' AND _email_confirmed_at IS NULL THEN
+    RAISE EXCEPTION 'A confirmação do email é obrigatória antes da aprovação' USING ERRCODE = '23514';
   END IF;
 
   UPDATE public.fkt_account_approvals
