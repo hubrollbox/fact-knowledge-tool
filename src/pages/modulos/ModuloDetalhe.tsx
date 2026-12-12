@@ -10,7 +10,6 @@ import { ModuloEstadoPublico } from '@/components/modulos/ModuloEstadoPublico';
 import { ModuloCTA } from '@/components/modulos/ModuloCTA';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { PilotAccessForm } from '@/components/modulos/PilotAccessForm';
 
 export default function ModuloDetalhe() {
   const { slug } = useParams();
@@ -21,9 +20,6 @@ export default function ModuloDetalhe() {
     document.title = `${modulo.nome} — Módulo FKT`;
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute('content', modulo.tagline ?? modulo.descricao);
-    if (window.location.hash === '#pedido-piloto') {
-      requestAnimationFrame(() => document.getElementById('pedido-piloto')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-    }
   }, [modulo]);
 
   if (!modulo) return <NotFound />;
@@ -141,29 +137,17 @@ export default function ModuloDetalhe() {
           </section>
         )}
 
-        {modulo.slug === 'obras' && (
-          <section id="pedido-piloto" className="max-w-2xl mx-auto px-6 py-20 border-t border-border scroll-mt-24">
-            <div className="space-y-6">
-              <div className="text-center space-y-3">
-                <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Fale connosco sobre o FKT Works</h2>
-                <p className="text-muted-foreground">Partilhe o contexto da sua actividade de fiscalização e as necessidades de acompanhamento de obra.</p>
-              </div>
-              <PilotAccessForm />
-            </div>
-          </section>
-        )}
-
         <section className="max-w-3xl mx-auto px-6 py-20 text-center space-y-6 border-t border-border">
           {modulo.slug === 'obras' ? (
             <>
               <h2 className="text-3xl font-bold tracking-tight">Conheça o FKT Works</h2>
-              <p className="text-muted-foreground">Fale connosco sobre a utilização do módulo no contexto da sua actividade de fiscalização.</p>
+              <p className="text-muted-foreground">Contacte a equipa para conhecer as condições de acesso e utilização do módulo.</p>
               <div className="flex justify-center"><ModuloCTA modulo={modulo} /></div>
             </>
           ) : (
             <>
               <h2 className="text-3xl font-bold tracking-tight">Conheça o {modulo.nome}</h2>
-              <p className="text-muted-foreground">O acesso a este módulo ainda não está aberto. Consulte os restantes módulos FKT para conhecer outras áreas de aplicação.</p>
+              <p className="text-muted-foreground">O acesso a este módulo não está aberto para utilização geral nesta fase. Consulte os restantes módulos FKT para conhecer as respectivas áreas de aplicação.</p>
               <div className="flex justify-center"><Link to="/modulos" className="text-sm font-medium underline underline-offset-4">Conhecer os módulos FKT</Link></div>
             </>
           )}

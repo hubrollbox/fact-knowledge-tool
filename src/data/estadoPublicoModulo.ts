@@ -3,7 +3,7 @@ import type { Modulo } from '@/types/modulos';
 export type EstadoPublicoModulo = {
   etiqueta: string;
   descricao: string;
-  tom: 'piloto' | 'preparacao' | 'disponivel' | 'informativo';
+  tom: 'disponivel' | 'informativo';
 };
 
 /**
@@ -14,18 +14,18 @@ export type EstadoPublicoModulo = {
 export function getEstadoPublicoModulo(modulo: Pick<Modulo, 'availability' | 'activationStatus'>): EstadoPublicoModulo {
   if (modulo.activationStatus === 'disabled') {
     return {
-      etiqueta: 'ACESSO NÃO ACTIVADO',
-      descricao: 'O módulo integra o catálogo FKT, mas o acesso ainda não está activado. A descrição apresenta o seu âmbito funcional e não garante disponibilidade operacional.',
-      tom: 'preparacao',
+      etiqueta: 'INFORMAÇÃO DO MÓDULO',
+      descricao: 'O módulo integra o catálogo público. Esta página descreve o seu âmbito; o acesso ainda não está aberto nesta fase.',
+      tom: 'informativo',
     };
   }
 
   switch (modulo.availability) {
     case 'invite':
       return {
-        etiqueta: 'PILOTO — ACESSO SUJEITO A CONFIRMAÇÃO',
-        descricao: 'O pedido manifesta interesse; não cria uma conta nem garante admissão no piloto.',
-        tom: 'piloto',
+        etiqueta: 'PEDIDO DE INFORMAÇÃO',
+        descricao: 'Pode contactar a equipa para obter informação sobre o módulo. O contacto não cria uma conta nem garante activação.',
+        tom: 'informativo',
       };
     case 'open':
       return {
@@ -35,21 +35,21 @@ export function getEstadoPublicoModulo(modulo: Pick<Modulo, 'availability' | 'ac
       };
     case 'signup':
       return {
-        etiqueta: 'INSCRIÇÃO ABERTA',
-        descricao: 'É possível iniciar o processo de inscrição.',
+        etiqueta: 'REGISTO SUJEITO A APROVAÇÃO',
+        descricao: 'Depois da confirmação do email, o acesso ao FKT Core depende de aprovação do Administrador Global.',
         tom: 'disponivel',
       };
     case 'waitlist':
       return {
-        etiqueta: 'LISTA DE ESPERA',
-        descricao: 'É possível manifestar interesse; a entrada depende de disponibilidade.',
+        etiqueta: 'PEDIDO DE INFORMAÇÃO',
+        descricao: 'O contacto manifesta interesse, mas não garante acesso ou activação.',
         tom: 'informativo',
       };
     case 'info':
     default:
       return {
-        etiqueta: 'INFORMAÇÃO',
-        descricao: 'Consulte o âmbito previsto. A disponibilidade deve ser confirmada.',
+        etiqueta: 'INFORMAÇÃO DO MÓDULO',
+        descricao: 'Consulte o âmbito descrito. O módulo não está aberto para utilização geral.',
         tom: 'informativo',
       };
   }

@@ -7,8 +7,6 @@ interface Props {
 }
 
 const toneClasses = {
-  piloto: 'border-primary/30 bg-primary/5 text-primary',
-  preparacao: 'border-border bg-muted text-muted-foreground',
   disponivel: 'border-emerald-600/30 bg-emerald-600/5 text-emerald-700 dark:text-emerald-400',
   informativo: 'border-border bg-secondary text-secondary-foreground',
 } as const;

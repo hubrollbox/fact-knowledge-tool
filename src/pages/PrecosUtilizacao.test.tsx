@@ -21,11 +21,12 @@ describe('Preços e utilização — FKT', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
 
     expect(screen.getByText(/Serão apresentados antes de qualquer adesão paga/i)).toBeInTheDocument();
-    const conditions = screen.getByText(/Antes de qualquer contratação/i);
+    const conditions = screen.getAllByText(/Antes de qualquer contratação/i).find(element => element.textContent?.includes('periodicidade'));
     for (const requirement of ['preço', 'periodicidade', 'IVA', 'limites', 'funcionalidades', 'suporte', 'cancelamento']) {
       expect(conditions).toHaveTextContent(requirement);
     }
-    expect(screen.getByText(/Não é cobrado qualquer valor sem apresentação prévia e aceitação/i)).toBeInTheDocument();
+    expect(screen.getByText(/Na V1 não existem pagamentos nem checkout/i)).toBeInTheDocument();
+    expect(screen.getByText(/Depois da confirmação do email, cada conta aguarda aprovação do Administrador Global/i)).toBeInTheDocument();
   });
 
   it('mantém ligações para privacidade, suporte e catálogo', () => {

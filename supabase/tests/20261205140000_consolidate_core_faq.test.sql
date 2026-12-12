@@ -39,7 +39,7 @@ SELECT ok(
 );
 
 SELECT ok(
-  (SELECT answer ILIKE '%vários módulos activos em simultâneo%'
+  (SELECT answer ILIKE '%vários módulos estiverem activos%'
        AND answer ILIKE '%não existe um módulo exclusivo%'
        AND answer ILIKE '%Administrador Global%'
    FROM public.fkt_support_faq
