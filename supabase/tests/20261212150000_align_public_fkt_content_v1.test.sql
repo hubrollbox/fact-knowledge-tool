@@ -1,0 +1,134 @@
+-- Verify public FAQ reflects the FKT Core V1 access and activation rules.
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
+SET search_path TO extensions, public;
+BEGIN;
+SELECT plan(13);
+
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.fkt_support_faq
+   WHERE module='core' AND is_published
+     AND question='Como funciona a aprovação do acesso ao FKT?'
+     AND answer ILIKE '%pendente%' AND answer ILIKE '%Administrador Global%'
+     AND answer ILIKE '%não concede acesso%'),
+  'public FAQ explains the administrative account approval gate'
+);
+
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.fkt_support_faq
+   WHERE module='core' AND is_published
+     AND question='Como crio uma conta no FKT?'
+     AND answer ILIKE '%confirmação%' AND answer ILIKE '%pendente%'
+     AND answer ILIKE '%Administrador Global%'),
+  'account creation FAQ distinguishes email confirmation from approval'
+);
+
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.fkt_support_faq
+   WHERE module='core' AND is_published
+     AND question='Como inicio sessão no FKT?'
+     AND answer ILIKE '%conta tem de ter sido aprovada%'),
+  'login FAQ requires an approved account'
+);
+
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.fkt_support_faq
+   WHERE module='core' AND is_published
+     AND question='O que devo fazer no primeiro acesso ao FKT?'
+     AND answer ILIKE '%configuração inicial%' AND answer ILIKE '%pedido%'
+     AND answer ILIKE '%Administrador Global%'),
+  'first access FAQ reflects the progressive onboarding flow'
+);
+
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.fkt_support_faq
+   WHERE module='core' AND is_published
+     AND question='Como configuro o meu primeiro workspace e escolho um módulo?'
+     AND answer ILIKE '%continua apenas com o Core%'),
+  'workspace setup FAQ allows continuing with Core only'
+);
+
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.fkt_support_faq
+   WHERE module='core' AND is_published
+     AND question='Como escolho ou altero o módulo activo?'
+     AND answer ILIKE '%pedido de activação%' AND answer ILIKE '%não concede acesso%'),
+  'module selection FAQ distinguishes request from activation'
+);
+
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.fkt_support_faq
+   WHERE module='core' AND is_published
+     AND question='Porque não consigo activar outro módulo?'
+     AND answer ILIKE '%Works%' AND answer ILIKE '%Inspect%'
+     AND answer ILIKE '%Perito%' AND answer ILIKE '%Lex%' AND answer ILIKE '%Vet%'
+     AND answer ILIKE '%Compliance%'),
+  'module activation FAQ identifies the current requestable module allowlist'
+);
+
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.fkt_support_faq
+   WHERE module='core' AND is_published
+     AND question='Como abro ou activo um módulo?'
+     AND answer ILIKE '%Administrador Global%' AND answer ILIKE '%Compliance%'),
+  'module opening FAQ explains administrative activation and Compliance exclusion'
+);
+
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.fkt_support_faq
+   WHERE module='core' AND is_published
+     AND question='Durante quanto tempo posso utilizar o FKT Core gratuitamente?'
+     AND answer ILIKE '%12 meses%' AND answer ILIKE '%prorrogação%'),
+  'Core trial FAQ states the 12-month period and administrative extension'
+);
+
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.fkt_support_faq
+   WHERE module='core' AND is_published
+     AND question='Durante quanto tempo posso utilizar o FKT Core gratuitamente?'
+     AND answer ILIKE '%diferente do Core%' AND answer ILIKE '%não conta%'),
+  'Core itself is not treated as an operational module subscription'
+);
+
+SELECT ok(
+  NOT EXISTS (SELECT 1 FROM public.fkt_support_faq
+   WHERE module='core' AND is_published
+     AND question IN (
+       'Como crio uma conta no FKT?',
+       'Como inicio sessão no FKT?',
+       'O que devo fazer no primeiro acesso ao FKT?',
+       'Como configuro o meu primeiro workspace e escolho um módulo?',
+       'Como escolho ou altero o módulo activo?',
+       'Porque não consigo activar outro módulo?',
+       'Como abro ou activo um módulo?'
+     )
+     AND (answer ILIKE '%em preparação%' OR answer ILIKE '%piloto%' OR answer ILIKE '%validação%')),
+  'updated Core access FAQ contain no stale preparation or pilot wording'
+);
+
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.fkt_support_faq
+   WHERE module='compliance' AND is_published
+     AND question='O que é o FKT Compliance?'
+     AND answer NOT ILIKE '%em preparação%'),
+  'Compliance scope FAQ no longer uses internal preparation wording'
+);
+
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.fkt_support_faq
+   WHERE module='compliance' AND is_published
+     AND question='O FKT Compliance já está disponível?'
+     AND answer ILIKE '%não está actualmente disponível para pedido de activação%'),
+  'Compliance availability FAQ reflects its exclusion from V1 activation requests'
+);
+
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.fkt_support_faq
+   WHERE module='core' AND is_published
+     AND question='Quem pode criar ou alterar perguntas frequentes?'
+     AND answer ILIKE '%Owner%' AND answer ILIKE '%Editor%'
+     AND answer NOT ILIKE '%administradores dos espaços de trabalho%'),
+  'FAQ permissions use the approved workspace role model'
+);
+
+SELECT * FROM finish();
+ROLLBACK;
