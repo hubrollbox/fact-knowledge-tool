@@ -123,6 +123,8 @@ export default function ConfiguracaoInicial() {
         await queryClient.invalidateQueries({
           queryKey: ['workspace-work-mode', workspaceId, user.id],
         });
+        navigate('/onboarding/modulos', { replace: true });
+        return;
       }
       const destination = resolveWorkspaceEntryDestination({
         nextPath,
