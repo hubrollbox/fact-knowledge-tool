@@ -18,6 +18,10 @@ SET status = 'approved', reviewed_at = clock_timestamp(), reviewed_by = user_id,
 WHERE status = 'pending'
   AND user_id IN (SELECT id FROM auth.users WHERE email LIKE 'core-trial-%@example.test');
 
+UPDATE auth.users
+SET email_confirmed_at = now()
+WHERE id = 'a9270000-0000-4000-8000-000000000015';
+
 INSERT INTO public.fkt_global_admins (user_id)
 VALUES ('a9270000-0000-4000-8000-000000000015');
 
