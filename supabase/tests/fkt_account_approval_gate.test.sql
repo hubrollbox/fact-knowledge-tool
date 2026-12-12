@@ -1,0 +1,53 @@
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
+SET search_path TO extensions, public;
+
+BEGIN;
+SELECT plan(12);
+
+SELECT has_table('public', 'fkt_account_approvals', 'A tabela de estado de aprovação existe');
+SELECT has_table('public', 'fkt_account_approval_audit', 'O histórico de decisões existe');
+SELECT has_function('private', 'fkt_account_is_approved', ARRAY[]::text[], 'Existe o helper de autorização da conta');
+SELECT has_function('public', 'fkt_account_access_status', ARRAY[]::text[], 'Existe a RPC de consulta do próprio estado');
+SELECT has_function('public', 'fkt_global_admin_account_approvals_list', ARRAY[]::text[], 'Existe a listagem administrativa de contas pendentes');
+SELECT has_function('public', 'fkt_global_admin_review_account', ARRAY['uuid', 'text', 'text'], 'Existe a RPC administrativa de aprovação/rejeição');
+SELECT has_function('public', 'fkt_global_admin_account_approval_audit_list', ARRAY[]::text[], 'Existe a consulta do histórico de decisões');
+SELECT has_trigger('auth', 'users', 'fkt_account_approval_on_auth_user_created', 'Novas contas ficam pendentes por omissão');
+SELECT has_trigger('public', 'fkt_account_approval_audit', 'fkt_account_approval_audit_immutable', 'O histórico não pode ser alterado ou apagado');
+
+SELECT ok(
+  has_function_privilege('anon', 'public.fkt_enforce_account_approval()', 'EXECUTE')
+  AND has_function_privilege('authenticated', 'public.fkt_enforce_account_approval()', 'EXECUTE')
+  AND NOT has_function_privilege('public', 'public.fkt_enforce_account_approval()', 'EXECUTE'),
+  'O hook PostgREST só é executável pelos papéis da API'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1
+    FROM pg_roles r
+    WHERE r.rolname = 'authenticator'
+      AND COALESCE(r.rolconfig, ARRAY[]::text[])
+        @> ARRAY['pgrst.db_pre_request=public.fkt_enforce_account_approval']
+  ),
+  'O hook de aprovação está configurado no PostgREST'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    LEFT JOIN pg_policies p
+      ON p.schemaname = n.nspname
+     AND p.tablename = c.relname
+     AND p.policyname = 'fkt_account_approval_gate'
+    WHERE c.relkind = 'r'
+      AND c.relrowsecurity
+      AND (n.nspname = 'public' OR (n.nspname = 'storage' AND c.relname = 'objects'))
+      AND p.policyname IS NULL
+  ),
+  'Todas as tabelas RLS públicas e os objectos Storage têm a política restritiva de aprovação'
+);
+
+SELECT * FROM finish();
+ROLLBACK;
