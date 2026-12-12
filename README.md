@@ -44,8 +44,6 @@ Não são produtos nem espaços de trabalho separados. A disponibilidade de oper
 
 O catálogo público da aplicação apresenta o estado de acesso de cada módulo. A descrição de uma área funcional não significa, por si só, que todas as operações estejam disponíveis em todos os módulos.
 
-O FKT Dev é legado e não integra o catálogo actual.
-
 ## Princípios do produto
 
 - **Contexto:** cada registo pertence a um assunto e a um espaço de trabalho identificáveis.
