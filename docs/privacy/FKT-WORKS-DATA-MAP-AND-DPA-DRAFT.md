@@ -493,3 +493,378 @@ Fontes oficiais:
 - https://vercel.com/pricing
 
 **Não executado:** não foi iniciado período de teste, upgrade, alteração de billing, método de pagamento ou limite de despesa. Qualquer alteração exige decisão expressa do titular da conta.
+
+
+## 10.9 Decisão de âmbito e reconciliação do estado actual — 12/12/2026
+
+### Declaração do responsável sobre os dados existentes e o âmbito pretendido
+
+O responsável pelo projecto declarou em 12/12/2026 que:
+- os dados actualmente existentes no FKT são dados de teste;
+- a primeira disponibilização pretendida deve abranger todos os módulos, e não apenas Works.
+
+Esta é uma declaração do responsável, não uma verificação independente de cada registo, ficheiro, log, conta ou sistema externo. Não deve ser convertida numa afirmação de que a produção está vazia ou de que nunca foram tratados dados pessoais reais.
+
+Para efeitos de preparação, o âmbito funcional a considerar é Core, Works, Inspect, Perito, Lex, Vet, Compliance e Ajuda/Suporte. A intenção de disponibilizar todos os módulos não significa que todos estejam validados para produção, nem autoriza a introdução de dados reais antes do fecho das condições desta issue.
+
+### Reconciliação com a Política de Privacidade actualmente publicada no código
+
+A leitura de `src/pages/Privacidade.tsx` em `main` confirma que a versão pública ainda:
+- descreve de forma genérica os dados introduzidos nos módulos, sem identificar as categorias relevantes por módulo;
+- descreve o formulário de acesso ao piloto Works e apresenta o consentimento como fundamento para analisar/contactar os interessados;
+- deixa por determinar o fundamento jurídico da segurança e do funcionamento técnico;
+- refere prestadores técnicos genericamente, sem identificar os fornecedores efectivamente contratados, as entidades jurídicas, os serviços utilizados ou as transferências aplicáveis;
+- não explica de forma suficiente os papéis da Obtainssuccess e dos clientes empresariais quando estes introduzem dados de trabalhadores, clientes, fornecedores ou outros terceiros;
+- não define regras de conservação por categoria para contas, dados operacionais, evidências, documentos, auditoria/snapshots, suporte, exportações, logs e backups.
+
+A política não deve ser editada para simular que estas decisões estão resolvidas. A proposta de fundamento pré-contratual para pedidos iniciados pelo próprio interessado e a proposta de interesse legítimo para segurança continuam sujeitas a confirmação dos factos e validação jurídica. A caixa e o texto do formulário não devem ser alterados antes dessa decisão.
+
+### Retenção e eliminação — limite de arquitectura que se mantém
+
+A decisão D6 em `docs/architecture/fkt-compliance-f0-decisions-and-test-matrix.md` continua aplicável:
+- não adoptar um prazo universal;
+- definir finalidade, evento inicial, arquivo, eliminação/anonimização, excepções e prova de execução por categoria;
+- não prometer eliminação imediata de backups;
+- não disponibilizar no MVP inicial eliminação definitiva de evidências, snapshots ou eventos sem desenho e aprovação próprios.
+
+A retenção automática de 12 meses dos pedidos de acesso ao piloto é uma regra específica já aplicada em produção. Não pode ser extrapolada para os restantes dados ou módulos.
+
+Antes de qualquer piloto com dados pessoais reais, a matriz de retenção tem de cobrir explicitamente todos os módulos pretendidos e os respectivos objectos Storage. A remoção lógica de um registo não prova a eliminação do ficheiro binário, nem a eliminação de metadados prova a eliminação do objecto no fornecedor de armazenamento.
+
+### Correcção de estado — logging de erros da aplicação
+
+A versão actual de `src/lib/error-utils.ts` em `main` já regista apenas o código de erro validado e uma etiqueta fixa (`database_operation_failed`); não serializa o objecto de erro. A versão actual de `supabase/functions/oauth-callback/index.ts` também usa etiquetas fixas e metadados limitados, como fornecedor, estado HTTP ou tipo de erro, nos caminhos consultados.
+
+Assim, a observação anterior sobre registo do objecto de erro completo em `formatDatabaseError` não descreve o código actualmente presente em `main` e deve ser tratada como evidência histórica, não como comportamento actual confirmado. Esta correcção de código não resolve a retenção, localização ou acesso aos logs geridos pelos fornecedores, nem prova que todos os pontos de logging do produto tenham sido revistos.
+
+### Bloqueios técnicos e contratuais que permanecem
+
+1. **Vercel Hobby:** a incompatibilidade com a utilização comercial pretendida está documentada. O responsável decidiu manter o plano e não autoriza upgrade, trial ou alteração de billing. A decisão de não alterar o plano é respeitada, mas não elimina a incompatibilidade contratual; a abertura comercial permanece bloqueada enquanto esta condição não for resolvida por decisão do titular.
+2. **Supabase:** o projecto está na região eu-west-1 e a organização está no plano Free. Continuam por confirmar a entidade titular da organização, os termos/DPA efectivamente aceites, os subprocessadores aplicáveis, a retenção de logs e os procedimentos de backup/exportação compatíveis com o plano.
+3. **Resend:** o responsável reportou que a configuração antiga associada ao domínio `keepla.pt` apresenta estado `Failed` e que desistiu dessa configuração. Não existe, nesta evidência, um remetente FKT validado nem prova de entrega dos emails de configuração. A titularidade da conta, aceitação do DPA e configuração contratual continuam por confirmar. Não reutilizar o domínio Keepla como remetente FKT.
+4. **Stripe:** existe código de integração publicado, mas a existência da conta contratante FKT, entidade titular, aceitação do DPA/termos, produtos activos e utilização real não estão confirmadas. A presença de código não prova tratamento efectivo.
+5. **OAuth:** as funções existem, mas as integrações Google/Microsoft/GitHub permanecem fora do piloto até decisão expressa; não as descrever como serviços operacionais disponíveis.
+6. **Papéis e DPA empresarial:** a minuta existente continua por completar com instruções, categorias de dados, medidas, subprocessadores, transferências e regras de devolução/eliminação. A qualificação de responsável/subcontratante deve ser feita por finalidade e por módulo, não por uma declaração global.
+
+### Próximas acções documentais e técnicas
+
+- [ ] Completar a matriz de tratamento por módulo, associando cada categoria a finalidade, titulares, papel, base jurídica proposta, destinatários, localização, retenção e mecanismo de eliminação.
+- [ ] Completar a matriz de Storage por bucket: objectos, metadados, operações de leitura/escrita/remoção, existência de purga e limitações.
+- [ ] Confirmar por evidência de conta os titulares, termos/DPA e subprocessadores de Supabase, Vercel, Resend e Stripe, sem recolher segredos.
+- [ ] Rever os logs por fonte e fornecedor, com retenção, perfis de acesso, categorias de campos e minimização.
+- [ ] Definir e testar procedimentos de exercício de direitos e resposta a pedidos de titulares, incluindo exportação, rectificação, limitação e apagamento quando aplicável.
+- [ ] Preparar proposta de fundamentos por finalidade e avaliação de interesse legítimo, para revisão por profissional qualificado.
+- [ ] Só depois da validação jurídica, actualizar Política de Privacidade, formulário e DPA, e executar testes de aceitação da versão publicada.
+
+**Estado:** o âmbito pretendido foi alargado documentalmente a todos os módulos e a declaração de dados de teste foi registada com a sua limitação probatória. A issue #473 mantém-se aberta. Não foram alterados dados, políticas RLS, funções, secrets, fornecedores, planos, formulários ou conteúdo jurídico público.
+
+
+## 10.10 Matriz preliminar de conservação e eliminação — âmbito de todos os módulos
+
+**Natureza desta matriz:** instrumento de decisão e implementação, não uma política de conservação aprovada. Os prazos permanecem por definir. Não foram inferidos prazos legais a partir do tipo de módulo. A matriz não autoriza eliminação automática de registos nem altera o comportamento actual da plataforma.
+
+| Categoria / módulo | Dados e objectos abrangidos | Evento que deve iniciar a análise de conservação | Acção de ciclo de vida a especificar | Estado / limite conhecido |
+|---|---|---|---|---|
+| Core — conta e perfil | Identidade Auth, email, perfil, aprovação, aceitação de Termos, preferências e associação a workspace | Encerramento da conta, revogação de acesso ou fim da relação com o workspace | Distinguir dados de conta, prova de consentimento/aceitação, segurança e obrigações de conservação; definir exportação, anonimização e eliminação | Prazo e procedimento global não aprovados |
+| Core — organização e workspace | Denominação, contactos, NIF, moradas, perfis profissionais, convites e associações | Encerramento do workspace, substituição de dados ou fim da relação contratual | Definir quem instrui a eliminação, como tratar convites pendentes e dados de terceiros, e que prova mínima deve permanecer | Prazo e papéis por finalidade por definir |
+| Works | Obras, visitas, acções, ocorrências, comentários, medições, relatórios, documentos e fotografias | Conclusão/encerramento da obra, fim da finalidade documental ou término da relação com o cliente | Separar registos operacionais, documentos contratuais e prova técnica; definir arquivo, exportação, remoção lógica e purga binária | Fotografias em `obras-fotos` podem ficar no Storage após remoção lógica; não há purga física automática comprovada |
+| Inspect | Estabelecimentos, planos HACCP, versões, perigos, controlos, parâmetros, tarefas, auditorias, não conformidades, evidências e relatórios PDF | Fecho da auditoria, substituição de versão, encerramento da não conformidade ou fim da relação | Definir ciclo de vida por registo, versão, evidência e relatório; preservar cadeia de auditoria quando necessário; documentar remoção e retenção dos objectos | Bucket `inspect-evidencias` privado; não foi confirmada policy DELETE. Bucket `inspect-relatorios` privado; rotina de purga não comprovada. Fluxo remoto de relatórios não está totalmente demonstrado |
+| Perito | Casos, participantes, propriedades, observações, medições, fotografias, anexos e evidências com hash | Fecho do caso, emissão/entrega do relatório ou fim da finalidade pericial | Separar rascunhos/uploads órfãos de evidências registadas; definir arquivo, exportação, rectificação e destino de evidências | Evidências registadas são concebidas como imutáveis no MVP; policy DELETE só cobre certos objectos ainda não registados; não há retenção aprovada |
+| Lex | Processos, partes, NIF, contactos, mandatários, factos, actos, documentos e conclusões | Encerramento/arquivo do processo, fim do mandato ou instrução do responsável pelo processo | Definir papéis do cliente e profissional, sigilo, arquivo, exportação e eliminação de documentos e metadados; tratar separadamente obrigações legais e deontológicas | Bucket `documentos` contém fluxos Lex e legados; cascata processo → metadados → objecto não comprovada |
+| Vet | Animais, proprietários, contactos, identificadores, registos clínicos, produtos, veterinários, custos e acompanhamento | Fim do acompanhamento, transferência do animal ou encerramento da relação com o titular | Definir conservação dos registos clínicos e contactos por finalidade e requisitos aplicáveis; separar dados do animal dos dados pessoais do proprietário | Prazo, regras de transferência e eliminação por validar |
+| Compliance | Perfis de organização, NIF, moradas, contactos, controlos, riscos, evidências, incidentes e documentos | Fim da avaliação, substituição da avaliação ou término da relação com a organização | Definir retenção por obrigação/controlo, versões e prova de execução; separar dados de representantes, trabalhadores e terceiros | Inventário de dados existe; prazos e papéis por finalidade por validar |
+| Ajuda/Suporte | Tickets, descrições, mensagens, eventos, anexos, nomes de ficheiro e metadados | Resolução/fecho do ticket ou fim da necessidade de suporte | Definir período por tipo de pedido; separar texto do ticket e binários; estabelecer processo de remoção física e tratamento de anexos órfãos | FK elimina metadados em cascata quando ticket é eliminado, mas não prova eliminação do objecto Storage; não foi identificada policy DELETE do bucket |
+| Auditoria e snapshots transversais | Eventos de actor, alterações, snapshots, versões, logs de acesso e prova de operações | Criação do evento e fim da necessidade de prova, defesa ou segurança | Definir retenção por tipo de evento, acesso restrito, imutabilidade quando necessária, expurgo/anonimização e prova da operação | Decisão D6 não permite eliminação indiscriminada no MVP; prazo não aprovado |
+| Exportações e relatórios gerados | PDFs, exportações, ficheiros temporários, URLs assinadas e cópias descarregadas | Geração, expiração da finalidade, substituição ou revogação | Definir prazo de disponibilidade, expiração de links, limpeza de temporários e instruções ao destinatário para cópias descarregadas | URLs assinadas Inspect observadas podem durar até 5 minutos; ciclo de vida completo de todos os tipos de exportação não confirmado |
+| Logs e telemetria | Logs de aplicação, Edge Functions, Postgres, fornecedor de email, hosting e serviços integrados | Geração do evento | Inventariar por fornecedor/fonte; definir campos, minimização, acessos, retenção, localização e procedimento de resposta a incidentes | Retenção e subprocessadores concretos não confirmados para todos os serviços |
+| Backups e recuperação | Backups automáticos, snapshots, PITR e cópias de recuperação dos fornecedores | Criação, rotação e fim do ciclo de backup | Registar frequência, retenção, localização, controlo de acesso, restauração, expiração e limites de apagamento de dados em backup | Plano Supabase Free; retenção, disponibilidade de PITR e eliminação efectiva têm de ser confirmadas no plano/contrato. Não prometer apagamento imediato |
+| Pedidos de acesso ao piloto | Registos de interesse/acesso ao piloto e metadados de contacto | Último contacto registado | Eliminação automática ao atingir 12 meses desde o último contacto, conforme migração aplicada | Regra específica implementada em produção com job diário; não se estende às outras categorias |
+
+### Regras de implementação obrigatórias antes de aprovar qualquer prazo
+
+Para cada linha e subcategoria, registar numa decisão aprovada:
+1. finalidade concreta e base jurídica validada;
+2. responsável pelo tratamento e, quando aplicável, instruções do cliente responsável;
+3. titulares e campos efectivamente tratados;
+4. evento inicial objectivo e regra para suspender o prazo por litígio, obrigação ou preservação legítima;
+5. prazo aprovado e justificação, sem copiar automaticamente prazos de outro módulo;
+6. destino no fim do prazo: apagar, anonimizar, devolver, arquivar ou restringir;
+7. objectos e metadados abrangidos, incluindo Storage, exportações, réplicas e fornecedores;
+8. comportamento de backups, logs e cópias fora do controlo directo da aplicação;
+9. mecanismo de execução, permissões, registo de auditoria e prova de conclusão;
+10. testes de que o apagamento não remove prova que deva ser preservada nem deixa ficheiros órfãos acessíveis.
+
+### Decisões que não devem ser tomadas automaticamente
+
+- Não usar os 12 meses dos pedidos piloto como prazo para contas, processos, evidências, tickets ou dados operacionais.
+- Não definir prazos universais para todos os módulos.
+- Não prometer que a remoção lógica elimina o binário.
+- Não afirmar que a eliminação de metadados elimina ficheiros em Storage.
+- Não prometer eliminação imediata de backups, logs ou cópias já descarregadas por utilizadores.
+- Não permitir que um cliente apague unilateralmente registos que o profissional tenha obrigação legítima de conservar, sem definir primeiro os papéis e o processo de instrução.
+- Não activar purgas automáticas de evidências, snapshots ou auditoria antes da decisão D6 e de testes de recuperação.
+
+### Próximo entregável verificável
+
+O passo seguinte é transformar esta matriz numa especificação técnica de ciclo de vida por tabela e bucket, começando pelos objectos com remoção lógica ou sem política DELETE confirmada: `obras-fotos`, `inspect-evidencias`, `inspect-relatorios`, `fkt-support-attachments` e `documentos`. A especificação deve continuar sem DDL até existir decisão de produto, base jurídica, prazo e comportamento de backup aprovados.
+
+**Estado:** matriz preliminar documentada; nenhum prazo novo aprovado; nenhuma purga, alteração de Storage, DDL, RLS ou código executada.
+
+
+## 10.11 Matriz técnica de ciclo de vida do Storage — estado observado
+
+Esta matriz consolida o inventário read-only de buckets e policies registado nesta issue. "Não identificada" significa que a consulta realizada não encontrou a policy/rotina indicada; não equivale a prova de inexistência de qualquer mecanismo externo ou administrativo.
+
+| Bucket | Conteúdo conhecido | Limites/policies observados | Eliminação física / retenção | Trabalho necessário |
+|---|---|---|---|---|
+| `obras-fotos` | Fotografias de obra, com metadados em `obras_fotos`, incluindo captura e coordenadas opcionais | Leitura depende de registo associado e `removed_at IS NULL`; `works_remove_photo` marca remoção lógica e motivo; não remove `storage.objects`; não foi identificada policy DELETE | Binário permanece no bucket após remoção lógica; rotina automática de purga não comprovada | Definir período de quarentena, quem pode purgar, como tratar fotografias ligadas a visita/ocorrência e como registar prova de eliminação; só depois desenhar função/policy |
+| `obras-documentos` | Documentos associados a obras | Bucket privado; limite configurado 25 MiB e tipos PDF/Office/texto/imagens; políticas específicas de acesso por workspace | Não foi comprovada política de retenção nem rotina de purga | Identificar tabela(s) de metadados e fluxos de remoção; mapear documentos órfãos e downloads/URLs |
+| `obras-acoes-anexos` | Anexos de acções Works | Bucket privado; limite 25 MiB e tipos PDF/Office/texto/imagens; acesso associado a workspace/acção | Não foi comprovada política de retenção nem rotina de purga | Identificar metadados, cascatas e política de eliminação; testar remoção de anexo sem apagar prova operacional indevida |
+| `inspect-evidencias` | Evidências de registos e auditorias Inspect | Bucket privado; limite 10 MiB e PDF/imagens; leitura validada contra evidência/registo e acesso; funções de registo validam actor, path, MIME, tamanho e objecto; não foi identificada policy DELETE | Não há purga de evidência registada comprovada; fluxo de limpeza em erro de upload tenta remover objecto, mas isso não é política de retenção | Separar uploads órfãos de evidências registadas; definir regra de retenção e preservar cadeia de auditoria; desenhar purga controlada apenas para objectos elegíveis |
+| `inspect-relatorios` | Relatórios PDF gerados | Bucket privado; limite 20 MiB; Edge Function de geração/descarga existe no código, mas fluxo remoto/tabela `inspect_reports` não foi totalmente demonstrado; não foi identificada policy Storage na consulta | Rotina de purga e ciclo de vida remoto não comprovados | Confirmar deployment/uso real, metadados, autorização, URLs, retenção e mecanismo de remoção antes de alterar |
+| `fkt-perito-evidence` | Evidências de casos Perito, incluindo media e checksum SHA-256 | Bucket privado; limite 10 MiB; JPEG/PNG/WebP/PDF; policy DELETE permite limpar apenas objectos órfãos ainda não referenciados; evidências registadas são concebidas como imutáveis no MVP | Não existe retenção aprovada nem rotina automática de purga de evidências registadas | Definir processo de encerramento/arquivo; distinguir upload órfão de evidência formal; não criar DELETE para evidência registada sem rever D6 |
+| `documentos` | Documentos Lex e fluxos legados | Bucket privado; Lex SELECT/INSERT/UPDATE/DELETE exige workspace, módulo activo e processo associado; DELETE exige processo ainda existente; políticas legadas limitam operações à pasta do próprio utilizador aprovado | Cascata processo → metadados → objecto não comprovada; apagar processo pode dificultar remoção posterior do ficheiro | Mapear tabelas de metadados e dependências; definir sequência segura de arquivo/eliminação e resolver objectos órfãos sem enfraquecer isolamento |
+| `fkt-support-attachments` | Anexos de tickets de suporte | Bucket privado; limite 10 MiB e PDF/imagens/texto; SELECT limitado ao uploader ou Global Admin e conta aprovada; INSERT ligado a ticket criado pelo utilizador; não foi identificada policy DELETE/UPDATE | FK `ON DELETE CASCADE` elimina metadados da tabela, não o objecto Storage; não há fluxo de eliminação de ticket/anexo comprovado | Criar processo administrativo de retenção e purga de objectos, com autorização restrita, auditoria e tratamento de falhas/órfãos |
+
+### Condições técnicas comuns antes de qualquer purga
+
+1. A operação deve começar por um inventário de objectos candidatos, com contagem e identificadores não sensíveis, sem descarregar conteúdos.
+2. A elegibilidade deve ser validada contra metadados e relações de negócio, não apenas pela idade do objecto.
+3. Objectos ligados a evidências, auditorias, processos, relatórios ou litígios devem respeitar a política de preservação aprovada.
+4. A operação deve ser idempotente, limitada por lotes, auditável e recuperável sempre que tecnicamente possível.
+5. O processo deve distinguir falha ao apagar binário de falha ao apagar metadados; não deve declarar sucesso parcial como eliminação concluída.
+6. O acesso de execução deve ficar restrito a uma função de serviço controlada; não conceder permissões DELETE amplas a utilizadores finais.
+7. Devem existir testes para objectos referenciados, órfãos, caminhos inválidos, concorrência, repetição, falhas do Storage e isolamento entre workspaces.
+8. O comportamento de backups e réplicas deve ser documentado separadamente; purgar o objecto activo não prova a sua remoção imediata de backups.
+
+**Sem execução:** não foi criada função de purga, policy DELETE, cron adicional, trigger, DDL, alteração de bucket nem remoção de objectos. A matriz é uma especificação preparatória sujeita a aprovação de finalidade, prazo, preservação e revisão jurídica.
+
+
+## 10.12 Exercício de direitos dos titulares — revisão preliminar de capacidade
+
+### Evidência técnica consultada
+
+Foram feitas pesquisas dirigidas no código de `main` por identificadores e termos de fluxo central de pedidos de titulares, incluindo `DSAR`, `data subject request`, `privacy request`, `delete account`, `delete profile`, `auth.admin.deleteUser` e `export_user`. Essas pesquisas não identificaram um fluxo central com esses identificadores.
+
+A pesquisa encontrou operações de remoção específicas de ficheiros em módulos (Works, Lex, Inspect, Perito e Ajuda/Suporte), mas operações pontuais de ficheiros não equivalem a um procedimento completo para receber, validar, encaminhar, responder e registar pedidos de titulares.
+
+**Limitação:** a pesquisa por texto não prova a inexistência de toda a funcionalidade. Esta conclusão é apenas que não foi identificado, nas pesquisas dirigidas, um mecanismo central e demonstrável para pedidos de acesso, rectificação, apagamento, limitação, oposição e portabilidade.
+
+### Procedimento mínimo a definir antes de dados reais
+
+Até existir funcionalidade própria, deve ser aprovado um procedimento operacional documentado que inclua:
+1. canal de recepção e responsável interno;
+2. registo da data de recepção e categoria do pedido;
+3. verificação proporcional da identidade e da legitimidade de quem pede, sem recolher documentos excessivos;
+4. identificação do papel da Obtainssuccess e do cliente empresarial para o tratamento em causa;
+5. pesquisa coordenada por utilizador, workspace, módulo, tabelas, Storage, exportações e fornecedores;
+6. avaliação de dados de terceiros, segredo profissional, obrigações de conservação, litígios e direitos de outros titulares;
+7. decisão fundamentada, resposta dentro do prazo legal aplicável e registo da resposta;
+8. execução técnica com verificação de metadados e objectos binários, quando a decisão determine rectificação ou apagamento;
+9. registo de limitações, recusas fundamentadas, extensões de prazo e prova de execução;
+10. processo separado para pedidos que devam ser encaminhados pelo cliente responsável, quando a Obtainssuccess actue como subcontratante.
+
+### Decisões pendentes
+
+- Definir se o canal inicial será o contacto institucional já indicado pelo responsável ou um formulário dedicado; não alterar a página pública nesta fase.
+- Nomear a pessoa/função que recebe e coordena os pedidos.
+- Definir o procedimento de encaminhamento para clientes empresariais.
+- Definir os prazos operacionais internos e o método de cálculo dos prazos legais, após validação jurídica.
+- Decidir se o produto necessita de uma área de administração para registo e acompanhamento de pedidos, sem criar um novo módulo de suporte duplicado.
+
+**Estado:** capacidade central de exercício de direitos não demonstrada pelas pesquisas dirigidas; procedimento operacional e validação jurídica pendentes. Não foi criado nem alterado qualquer fluxo de utilizador, página pública, tabela ou endpoint.
+
+
+## 10.13 Especificação operacional transversal para pedidos de titulares
+
+**Estado:** proposta técnica e operacional para validação interna e jurídica. Não constitui procedimento jurídico aprovado nem funcionalidade já disponível no produto. Não altera os direitos previstos no RGPD, não fixa prazos legais diferentes dos previstos na lei e não autoriza apagar dados enquanto a política D6 e as excepções de preservação não estiverem aprovadas.
+
+### 10.13.1 Âmbito e classificação inicial
+
+O procedimento deve abranger pedidos relativos a dados tratados no Core, Works, Inspect, Perito, Lex, Vet, Compliance e Ajuda/Suporte, bem como dados transversais de autenticação, workspace, auditoria, Storage, exportações, logs e fornecedores.
+
+Cada pedido deve ser classificado por:
+- titular que exerce o direito e identidade/legitimidade de quem o representa;
+- direito invocado: acesso, rectificação, apagamento, limitação, oposição ou portabilidade, ou combinação;
+- conta, workspace, módulos e períodos potencialmente abrangidos;
+- finalidade concreta e papel da Obtainssuccess nessa finalidade;
+- presença provável de dados de terceiros, dados sujeitos a sigilo ou registos que possam ter de ser preservados;
+- necessidade de encaminhamento para o cliente empresarial responsável pelo tratamento.
+
+Um pedido não deve ser recusado apenas por não usar a designação jurídica exacta do direito. Deve ser esclarecido quando o resultado pretendido não seja suficientemente compreensível.
+
+### 10.13.2 Canal de recepção e registo
+
+Até ser aprovado um canal próprio, o canal institucional indicado pelo responsável é uma opção provisória a validar antes de ser publicado como canal formal de direitos: `brunomiguelpinto@icloud.com`. A sua indicação nesta minuta não altera a página pública nem substitui a decisão sobre quem exerce efectivamente a função de coordenação.
+
+O registo interno mínimo de cada pedido deverá conter:
+- identificador interno não significativo;
+- data e hora de recepção e canal;
+- contacto de resposta e método de comunicação preferido, quando fornecido;
+- descrição original do pedido, preservada sem reformulação que altere o seu sentido;
+- direito(s) e âmbito preliminar;
+- entidade/função responsável pela triagem e estado actual;
+- verificações efectuadas e motivo de qualquer pedido adicional de informação;
+- decisões, encaminhamentos, resposta, datas e prova de execução.
+
+O registo deve conter apenas os dados necessários à gestão e demonstração do pedido. Não deve guardar cópias integrais de documentos de identificação por defeito. O canal de recepção não deve ser confundido com o sistema de tickets de suporte: pedidos de direitos exigem classificação, controlo de acesso e tratamento próprios, ainda que no futuro possam reutilizar infraestrutura existente.
+
+### 10.13.3 Verificação de identidade e legitimidade
+
+A verificação deve ser proporcional ao risco e à sensibilidade dos dados pedidos:
+1. confirmar se o pedido provém de um endereço ou sessão já associado à conta, quando isso seja suficiente;
+2. quando existam dúvidas razoáveis, solicitar informação adicional estritamente necessária para confirmar a identidade ou a representação;
+3. para representantes, confirmar a legitimidade e o âmbito dos poderes sem recolher mais informação do que a necessária;
+4. não enviar dados pessoais, documentos ou ligações de exportação para um endereço novo sem validação adequada;
+5. registar o método e o resultado da verificação, evitando guardar credenciais, palavras-passe, tokens ou cópias excessivas.
+
+A verificação não deve criar obstáculos desproporcionados nem ser usada para atrasar um pedido legítimo. O procedimento concreto e os meios aceitáveis carecem de validação jurídica.
+
+### 10.13.4 Determinação dos papéis e encaminhamento
+
+A Obtainssuccess não deve assumir que é responsável pelo tratamento de todos os dados existentes no FKT, nem que é sempre subcontratante.
+
+Para cada finalidade:
+- **Tratamento próprio da plataforma** — quando a Obtainssuccess determina a finalidade, como gestão da própria conta comercial, segurança ou pedidos de acesso ao piloto, deve avaliar e responder na qualidade de responsável, se essa qualificação se confirmar.
+- **Dados operacionais de workspace empresarial** — quando o cliente determina finalidade e meios essenciais, a Obtainssuccess deve encaminhar o pedido ao cliente responsável e prestar a assistência contratualmente devida, sem decidir autonomamente sobre a legitimidade da conservação ou eliminação desses dados.
+- **Tratamento com papéis conjuntos ou ambíguos** — suspender a execução irreversível, documentar a finalidade e obter decisão jurídica/contratual antes de responder em nome de qualquer entidade.
+- **Dados de terceiros incluídos em registos** — identificar o titular e os direitos potencialmente afectados; o pedido de um utilizador não confere automaticamente poder para apagar dados de outros titulares.
+
+O encaminhamento ao cliente empresarial deve ser registado com data, destinatário funcional, âmbito transmitido e confirmação de recepção. A resposta ao titular deve deixar claro qual a entidade responsável pelo tratamento em causa, sem revelar dados de outros utilizadores ou workspaces.
+
+### 10.13.5 Pesquisa e recolha de dados
+
+A pesquisa deve ser executada por pessoal autorizado, com princípio do menor privilégio e isolamento por tenant. A identificação deve usar os identificadores internos necessários e confirmados, sem pesquisas indiscriminadas por nomes semelhantes.
+
+A recolha deve considerar, conforme a finalidade:
+- **Core/Auth:** perfil, email, estado de aprovação, aceitação de termos, convites, associações a workspaces e registos administrativos relevantes;
+- **Works:** obras, acções, comentários, visitas, ocorrências, formulários, medições, fotografias, documentos, versões, relatórios, histórico e fila/cache offline quando tecnicamente acessível;
+- **Inspect:** perfis, estabelecimentos, planos e versões, tarefas, recepções, lotes, auditorias, não conformidades, evidências e relatórios;
+- **Perito:** casos, participantes, propriedades, observações, medições, evidências, anexos e respectivos hashes;
+- **Lex:** processos, partes, mandatários, factos, actos, conclusões, versões e documentos, salvaguardando sigilo e direitos de terceiros;
+- **Vet:** animais, contactos de proprietários, registos clínicos, produtos, custos e histórico;
+- **Compliance:** perfis de organização, avaliações, controlos, riscos, incidentes, evidências e documentos;
+- **Ajuda/Suporte:** tickets, mensagens, eventos, anexos e metadados;
+- **Transversal:** tabelas de auditoria, snapshots, registos de aprovação, eventos de acesso, objectos nos oito buckets identificados, exportações, logs e dados tratados por fornecedores.
+
+A lista é um roteiro de pesquisa, não uma afirmação de que cada categoria contém dados de cada titular. O resultado deve indicar fontes pesquisadas, fontes não acessíveis, critérios usados, intervalo temporal e limitações.
+
+### 10.13.6 Preparação da resposta por direito
+
+**Acesso**
+- Reunir os dados pessoais relativos ao requerente e a informação legalmente devida sobre o tratamento.
+- Organizar a resposta por finalidade, categoria, fonte, destinatário/fornecedor, localização quando conhecida e prazo ou critério de conservação quando aprovado.
+- Separar dados do requerente de dados de terceiros e avaliar redacções necessárias.
+- Não tratar exportações CSV parciais existentes como resposta completa sem reconciliação com tabelas, Storage, snapshots e fornecedores.
+- Usar formato estruturado, comum e legível; confirmar identidade e canal seguro antes da entrega.
+
+**Rectificação**
+- Corrigir dados factuais inexactos nos sistemas de origem, identificando registos derivados, versões e destinatários que devam ser informados.
+- Distinguir rectificação de uma opinião técnica, conclusão profissional ou registo histórico cuja alteração destrua a integridade probatória.
+- Quando a correcção directa não seja adequada, acrescentar nota/adenda ligada ao registo original e preservar a trilha de auditoria, sujeita à decisão jurídica.
+- Registar valor/campo corrigido, fonte da instrução, actor, data e sistemas sincronizados, sem duplicar dados desnecessários no log.
+
+**Apagamento**
+- Não executar uma eliminação global apenas com base no email ou no pedido inicial.
+- Identificar finalidade, papel, obrigações de conservação, litígios, direitos de terceiros, sigilo profissional e decisão do cliente responsável.
+- Distinguir conta, dados operacionais, metadados, binários Storage, snapshots, exportações, cache local, logs e backups.
+- Aplicar apenas a decisão aprovada: apagar, anonimizar, restringir, devolver ou conservar com fundamento documentado.
+- Confirmar separadamente a eliminação de metadados e de objectos Storage. Remoção lógica não prova eliminação binária; eliminação de metadados não prova eliminação do objecto.
+- Registar falhas parciais e não declarar o pedido concluído enquanto os destinos abrangidos não forem verificados ou a limitação não for explicada.
+
+**Limitação**
+- Identificar os dados abrangidos e bloquear operações incompatíveis com a limitação, sem impedir conservação, segurança ou outras operações legalmente permitidas.
+- Definir tecnicamente o estado de limitação por registo/finalidade e garantir que os utilizadores autorizados compreendem o seu efeito.
+- Não presumir que a simples desactivação da conta limita todos os tratamentos.
+
+**Oposição**
+- Identificar a finalidade e o fundamento jurídico concretos, em especial quando seja invocado interesse legítimo.
+- Suspender o tratamento contestado enquanto se avaliam os pressupostos legais, quando aplicável.
+- Documentar a decisão e a eventual demonstração de motivos legítimos prevalecentes ou necessidade de defesa de direitos.
+- Não aplicar uma recusa genérica a todos os módulos ou finalidades.
+
+**Portabilidade**
+- Confirmar que o pedido respeita a dados fornecidos pelo titular e a tratamento baseado em consentimento ou contrato, realizado por meios automatizados, nos termos legais.
+- Não incluir automaticamente avaliações, inferências, dados de terceiros ou conteúdos profissionais de outros titulares.
+- Produzir formato estruturado, de uso corrente e legível por máquina, quando o direito se aplique.
+- Distinguir portabilidade de acesso: os âmbitos e pressupostos não são iguais.
+
+### 10.13.7 Preservação, terceiros e dados profissionais
+
+Antes de alterar ou eliminar registos, avaliar:
+- direitos e liberdades de outros titulares;
+- obrigações legais, contratuais, regulatórias ou deontológicas de conservação;
+- segredo profissional e confidencialidade;
+- litígios, reclamações, auditorias ou necessidade de defesa de direitos;
+- integridade de evidências, versões, snapshots e cadeias de auditoria;
+- instruções do cliente responsável e limites do contrato de subcontratação.
+
+A preservação deve ser limitada ao que for necessário, com acesso restrito, fundamento e revisão documentados. Não deve ser usada como justificação genérica para conservar tudo indefinidamente. A decisão D6 continua a impedir a criação de prazos universais ou purgas automáticas sem política aprovada.
+
+### 10.13.8 Execução técnica e controlo de qualidade
+
+Quando exista decisão autorizada para executar uma operação:
+1. criar plano de execução por sistema, tabela, workspace, bucket e fornecedor;
+2. identificar dependências e relações de integridade antes de modificar dados;
+3. validar o âmbito e a autorização por uma segunda pessoa quando o risco o justifique;
+4. executar com credenciais e permissões mínimas, sem conceder poderes de serviço a utilizadores finais;
+5. registar cada operação e o resultado, sem copiar desnecessariamente o conteúdo pessoal para o registo;
+6. verificar os dados e objectos abrangidos, incluindo falhas, órfãos, réplicas e limites de backup;
+7. manter a trilha de auditoria compatível com a decisão de rectificação/apagamento;
+8. documentar o que não foi possível executar e porquê;
+9. obter confirmação dos fornecedores quando a operação dependa deles;
+10. comunicar ao titular o resultado, as limitações e os encaminhamentos aplicáveis.
+
+Nenhum endpoint, tabela, job, policy DELETE, rotina de Storage ou mecanismo de exportação transversal fica aprovado por esta especificação. A implementação exige desenho técnico separado, testes de isolamento multi-tenant, testes de falhas e aprovação das regras de conservação.
+
+### 10.13.9 Prazos, resposta e escalonamento
+
+Os prazos legais devem ser calculados a partir da recepção do pedido nos termos do RGPD e da legislação aplicável, incluindo regras de extensão quando legalmente permitidas. Esta especificação não substitui esse cálculo nem cria um prazo contratual diferente.
+
+A operação deve:
+- registar imediatamente a data de recepção;
+- encaminhar sem demora pedidos relativos a dados de clientes empresariais;
+- escalar dúvidas sobre identidade, papéis, sigilo, conservação ou terceiros para a função responsável e aconselhamento jurídico;
+- controlar a data limite legal e qualquer extensão fundamentada;
+- conservar prova da resposta e da comunicação ao titular.
+
+A pessoa/função responsável, suplente, níveis de escalonamento e tempos internos de serviço continuam por nomear/aprovar. Não declarar que existe actualmente um DPO ou responsável formal designado sem prova documental.
+
+### 10.13.10 Evidência de conclusão e indicadores
+
+O processo deve terminar com um registo de fecho contendo:
+- pedido e âmbito confirmados;
+- identidade/legitimidade verificada;
+- papel da Obtainssuccess e papel do cliente determinados por finalidade;
+- fontes pesquisadas e limitações;
+- decisão por direito e fundamento;
+- operações executadas, recusadas, limitadas ou encaminhadas;
+- verificação de metadados e binários quando aplicável;
+- comunicações enviadas e datas;
+- responsável pelo fecho e evidência mínima de execução.
+
+Indicadores operacionais úteis, sem expor conteúdo dos pedidos:
+- pedidos recebidos por período e tipo;
+- pedidos dentro/fora do prazo legal;
+- pedidos encaminhados a clientes;
+- pedidos com execução parcial ou dependências de fornecedor;
+- falhas de pesquisa, exportação ou eliminação;
+- pedidos reabertos e causas.
+
+Os indicadores não devem incluir nomes, emails, conteúdo de pedidos ou dados pessoais em dashboards de acesso geral.
+
+### 10.13.11 Condições para passar a implementação
+
+Antes de desenvolver o fluxo no produto, devem estar aprovados:
+1. canal institucional e pessoa/função responsável;
+2. matriz de papéis por finalidade e módulo;
+3. política D6 por categoria, incluindo backups e logs;
+4. regras de preservação para Lex, Vet, Inspect, Perito, Works e dados de terceiros;
+5. inventário final de tabelas, buckets, exportações e fornecedores efectivamente utilizados;
+6. formato de exportação, autorização e isolamento multi-tenant;
+7. sequência de eliminação de metadados e binários e tratamento de falhas;
+8. contrato/DPA e processo de instruções dos clientes empresariais;
+9. revisão jurídica do procedimento e dos textos destinados aos titulares;
+10. plano de testes e evidência de aceitação.
+
+**Conclusão:** fica especificado o processo transversal proposto, mas a capacidade operacional continua por implementar e validar. Não foram criadas páginas, formulários, tabelas, endpoints, jobs, policies, purgas ou alterações à Política de Privacidade/Termos. A issue #473 permanece aberta até resolução documental, contratual, técnica e jurídica dos blockers.
