@@ -1,0 +1,108 @@
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { toast } from 'sonner';
+import { Loader2 } from 'lucide-react';
+
+type RequestRow = {
+  request_id: string;
+  workspace_id: string;
+  workspace_name: string | null;
+  owner_email: string | null;
+  module_slug: string;
+  requested_by_email: string | null;
+  request_note: string | null;
+  status: string;
+  created_at: string;
+};
+
+const moduleNames: Record<string, string> = {
+  obras: 'FKT Works',
+  inspect: 'FKT Inspect',
+  perito: 'FKT Perito',
+  juridico: 'FKT Lex',
+  canil: 'FKT Vet',
+};
+
+export function GlobalAdminModuleActivationRequests() {
+  const qc = useQueryClient();
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const requests = useQuery({
+    queryKey: ['global-admin-module-activation-requests'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('fkt_global_admin_module_activation_requests');
+      if (error) throw error;
+      return (data ?? []) as RequestRow[];
+    },
+  });
+
+  const process = useMutation({
+    mutationFn: async ({ row, decision }: { row: RequestRow; decision: 'approve' | 'reject' }) => {
+      const { error } = await supabase.rpc('fkt_global_admin_process_module_activation_request', {
+        _request_id: row.request_id,
+        _decision: decision,
+        _review_note: notes[row.request_id]?.trim() || null,
+      });
+      if (error) throw error;
+    },
+    onSuccess: async (_data, variables) => {
+      toast.success(variables.decision === 'approve' ? 'Pedido aprovado e módulo activado.' : 'Pedido recusado.');
+      setNotes(current => ({ ...current, [variables.row.request_id]: '' }));
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['global-admin-module-activation-requests'] }),
+        qc.invalidateQueries({ queryKey: ['global-admin-module-workspaces'] }),
+        qc.invalidateQueries({ queryKey: ['workspace-modules'] }),
+        qc.invalidateQueries({ queryKey: ['global-admin-directory'] }),
+      ]);
+    },
+    onError: (error: Error) => toast.error(error.message || 'Não foi possível tratar o pedido.'),
+  });
+
+  return (
+    <Card id="module-activation-requests" className="scroll-mt-24">
+      <CardHeader>
+        <CardTitle>Pedidos de activação de módulos</CardTitle>
+        <p className="text-sm text-muted-foreground">Os pedidos são analisados pelo Administrador Global. A aprovação activa o módulo no workspace e fica registada no histórico administrativo.</p>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {requests.isLoading ? (
+          <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />A carregar pedidos…</div>
+        ) : requests.isError ? (
+          <p role="alert" className="text-sm text-destructive">Não foi possível carregar os pedidos.</p>
+        ) : requests.data?.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Não existem pedidos pendentes.</p>
+        ) : requests.data?.map(row => (
+          <div key={row.request_id} className="space-y-3 rounded-md border p-3">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <p className="font-medium">{moduleNames[row.module_slug] ?? row.module_slug}</p>
+                <p className="text-sm">{row.workspace_name || 'Workspace sem nome'}</p>
+                <p className="text-xs text-muted-foreground">Responsável: {row.owner_email || 'Indisponível'} · Pedido por: {row.requested_by_email || 'Indisponível'}</p>
+                <p className="text-xs text-muted-foreground">{new Date(row.created_at).toLocaleString('pt-PT')}</p>
+              </div>
+            </div>
+            {row.request_note && <p className="whitespace-pre-wrap text-sm">{row.request_note}</p>}
+            <Input
+              maxLength={1000}
+              aria-label={`Nota administrativa para ${moduleNames[row.module_slug] ?? row.module_slug}`}
+              placeholder="Nota de decisão (opcional)"
+              value={notes[row.request_id] ?? ''}
+              onChange={event => setNotes(current => ({ ...current, [row.request_id]: event.target.value }))}
+            />
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" disabled={process.isPending} onClick={() => process.mutate({ row, decision: 'approve' })}>
+                {process.isPending ? 'A processar…' : 'Aprovar e activar'}
+              </Button>
+              <Button size="sm" variant="outline" disabled={process.isPending} onClick={() => process.mutate({ row, decision: 'reject' })}>
+                Recusar
+              </Button>
+            </div>
+          </div>
+        ))}
+      </CardContent>
+    </Card>
+  );
+}
