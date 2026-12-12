@@ -17,6 +17,37 @@ CREATE TABLE IF NOT EXISTS private.workspace_core_trial_audit (
 
 REVOKE ALL ON TABLE private.workspace_core_trial_audit FROM PUBLIC, anon, authenticated;
 
+CREATE OR REPLACE FUNCTION private.create_workspace_core_trial_countdown()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  INSERT INTO public.countdown_events (workspace_id, title, target_date, settings)
+  VALUES (
+    NEW.workspace_id,
+    'Período gratuito do FKT Core',
+    NEW.trial_expires_at,
+    jsonb_build_object(
+      'colorTheme', '#2563eb',
+      'showSeconds', true,
+      'modeAfterEnd', 'finished',
+      'systemEvent', 'core_trial'
+    )
+  );
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.create_workspace_core_trial_countdown() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS workspace_core_trial_countdown_insert ON public.workspace_registration_profiles;
+CREATE TRIGGER workspace_core_trial_countdown_insert
+AFTER INSERT ON public.workspace_registration_profiles
+FOR EACH ROW
+EXECUTE FUNCTION private.create_workspace_core_trial_countdown();
+
 CREATE OR REPLACE FUNCTION private.workspace_core_access_allowed(_workspace_id uuid)
 RETURNS boolean
 LANGUAGE sql
