@@ -11,6 +11,12 @@ INSERT INTO auth.users (id,aud,role,email,created_at,updated_at) VALUES
  ('a7180000-0000-4000-8000-000000000004','authenticated','authenticated','works-budget-approver@example.test',now(),now()),
  ('a7180000-0000-4000-8000-000000000005','authenticated','authenticated','works-budget-editor@example.test',now(),now()),
  ('a7180000-0000-4000-8000-000000000006','authenticated','authenticated','works-budget-member@example.test',now(),now());
+-- Test fixtures are approved explicitly; the dedicated approval test covers pending accounts.
+UPDATE public.fkt_account_approvals
+SET status = 'approved', reviewed_at = clock_timestamp(), reviewed_by = user_id,
+    review_note = 'Aprovação da fixture de teste'
+WHERE status = 'pending'
+  AND user_id IN (SELECT id FROM auth.users WHERE email LIKE '%@example.test');
 
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES ('b7180000-0000-4000-8000-000000000001','a7180000-0000-4000-8000-000000000001','obras','Works budget separation test');
