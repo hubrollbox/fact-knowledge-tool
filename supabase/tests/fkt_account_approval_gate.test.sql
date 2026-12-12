@@ -2,7 +2,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(22);
+SELECT plan(24);
 
 SELECT has_table('public', 'fkt_account_approvals', 'A tabela de estado de aprovação existe');
 SELECT has_table('public', 'fkt_account_approval_audit', 'O histórico de decisões existe');
@@ -123,6 +123,31 @@ SELECT ok(
   AND position('fkt_account_is_approved' in pg_get_functiondef('private.inspect_has_active_audit_assignment(uuid,text[])'::regprocedure)) > 0
   AND position('fkt_account_is_approved' in pg_get_functiondef('private.obras_campo_pode_carregar_foto(uuid,uuid,uuid)'::regprocedure)) > 0,
   'Os helpers usados pelas políticas Storage dos módulos exigem aprovação'
+);
+
+SELECT ok(
+  (SELECT count(*) = 4 AND bool_and(
+    position('fkt_account_is_approved' in COALESCE(qual, '') || COALESCE(with_check, '')) > 0
+  )
+   FROM pg_policies
+   WHERE schemaname = 'storage' AND tablename = 'objects'
+     AND policyname IN (
+       'documentos_legacy_delete',
+       'documentos_legacy_insert',
+       'documentos_legacy_select',
+       'documentos_legacy_update'
+     )),
+  'Todas as políticas legacy do bucket documentos exigem aprovação'
+);
+
+SELECT ok(
+  (SELECT count(*) = 2 AND bool_and(
+    position('fkt_account_is_approved' in COALESCE(qual, '') || COALESCE(with_check, '')) > 0
+  )
+   FROM pg_policies
+   WHERE schemaname = 'storage' AND tablename = 'objects'
+     AND policyname IN ('fkt_support_files_insert', 'fkt_support_files_read')),
+  'As políticas de anexos de suporte exigem aprovação'
 );
 
 SELECT * FROM finish();
