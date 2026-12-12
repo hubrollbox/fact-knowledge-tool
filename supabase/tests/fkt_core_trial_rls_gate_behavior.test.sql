@@ -73,6 +73,7 @@ SELECT is(
   1,
   'RLS permite consultar tarefas durante o trial válido'
 );
+SELECT set_config('request.jwt.claim.sub','a9270000-0000-4000-8000-000000000012',true);
 SELECT is(
   (SELECT count(*)::integer FROM public.core_tasks WHERE id='c9270000-0000-4000-8000-000000000012'),
   0,
@@ -86,6 +87,7 @@ SELECT throws_ok(
   'RLS impede criar tarefas após expiração do trial'
 );
 
+SELECT set_config('request.jwt.claim.sub','a9270000-0000-4000-8000-000000000011',true);
 SELECT is(
   (SELECT count(*)::integer FROM public.countdown_events
    WHERE workspace_id='b9270000-0000-4000-8000-000000000011'
@@ -93,6 +95,7 @@ SELECT is(
   1,
   'RLS permite consultar o countdown do trial válido'
 );
+SELECT set_config('request.jwt.claim.sub','a9270000-0000-4000-8000-000000000012',true);
 SELECT is(
   (SELECT count(*)::integer FROM public.countdown_events
    WHERE workspace_id='b9270000-0000-4000-8000-000000000012'
