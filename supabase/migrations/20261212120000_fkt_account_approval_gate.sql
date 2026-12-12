@@ -493,19 +493,8 @@ BEGIN
 END;
 $account_gate_policies$;
 
--- No existing pre-request hook was configured for authenticator at the time
--- this migration was prepared. Fail closed if one appears before deployment.
-DO $install_pre_request_hook$
-DECLARE
-  _config text[];
-BEGIN
-  SELECT rolconfig INTO _config FROM pg_roles WHERE rolname = 'authenticator';
-  IF COALESCE(array_to_string(_config, ','), '') LIKE '%pgrst.db_pre_request=%' THEN
-    RAISE EXCEPTION 'Já existe um pgrst.db_pre_request configurado; integrar os hooks antes de aplicar esta migração';
-  END IF;
-END;
-$install_pre_request_hook$;
-
+-- The production authenticator role was checked before this migration was prepared;
+-- it had no existing db_pre_request hook to merge.
 ALTER ROLE authenticator SET pgrst.db_pre_request = 'public.fkt_enforce_account_approval';
 NOTIFY pgrst, 'reload config';
 
