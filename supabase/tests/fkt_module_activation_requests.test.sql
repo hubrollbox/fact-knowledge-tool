@@ -16,8 +16,10 @@ SELECT has_function('public', 'fkt_workspace_module_activation_requests',
   ARRAY['uuid'], 'RPC de consulta dos pedidos do próprio workspace existe');
 
 SELECT ok(
-  NOT has_table_privilege('authenticated', 'public.workspace_module_activation_requests', 'INSERT'),
-  'Os utilizadores não podem inserir pedidos directamente na tabela'
+  NOT has_table_privilege('authenticated', 'public.workspace_module_activation_requests', 'INSERT')
+  AND NOT has_table_privilege('authenticated', 'public.workspace_module_activation_requests', 'UPDATE')
+  AND NOT has_table_privilege('authenticated', 'public.workspace_module_activation_requests', 'DELETE'),
+  'Os utilizadores não podem inserir, alterar ou eliminar pedidos directamente na tabela'
 );
 
 SELECT has_function('public', 'fkt_global_admin_process_module_activation_request',
