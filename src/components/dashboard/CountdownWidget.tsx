@@ -12,6 +12,7 @@ export interface CountdownSettings {
   colorTheme: string;
   showSeconds: boolean;
   modeAfterEnd: CountdownMode;
+  systemEvent?: string;
 }
 
 export interface CountdownEvent {
