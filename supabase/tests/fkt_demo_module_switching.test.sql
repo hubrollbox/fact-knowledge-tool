@@ -48,7 +48,7 @@ SELECT is(
 );
 
 SELECT throws_ok(
-  $SELECT public.select_workspace_module('b7400000-0000-4000-8000-000000000001','compliance')$,
+  $$SELECT public.select_workspace_module('b7400000-0000-4000-8000-000000000001','compliance')$$,
   '23514', NULL,
   'Viewer cannot select a valid module that is inactive in this workspace'
 );
