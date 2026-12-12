@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(13);
+SELECT plan(14);
 
 SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
