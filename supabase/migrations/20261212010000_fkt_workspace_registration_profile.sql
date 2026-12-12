@@ -55,24 +55,13 @@ CREATE TABLE public.workspace_registration_profiles (
 
 ALTER TABLE public.workspace_registration_profiles ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.workspace_registration_profiles FROM PUBLIC, anon, authenticated;
-GRANT SELECT, INSERT, UPDATE ON public.workspace_registration_profiles TO authenticated;
+GRANT SELECT ON public.workspace_registration_profiles TO authenticated;
 GRANT ALL ON public.workspace_registration_profiles TO service_role;
 
 CREATE POLICY workspace_registration_profiles_select_owner
   ON public.workspace_registration_profiles
   FOR SELECT TO authenticated
   USING (private.workspace_is_owner(workspace_id));
-
-CREATE POLICY workspace_registration_profiles_insert_owner
-  ON public.workspace_registration_profiles
-  FOR INSERT TO authenticated
-  WITH CHECK (private.workspace_is_owner(workspace_id));
-
-CREATE POLICY workspace_registration_profiles_update_owner
-  ON public.workspace_registration_profiles
-  FOR UPDATE TO authenticated
-  USING (private.workspace_is_owner(workspace_id))
-  WITH CHECK (private.workspace_is_owner(workspace_id));
 
 CREATE OR REPLACE FUNCTION public.create_fkt_workspace_with_profile(
   _name text,
@@ -85,7 +74,7 @@ CREATE OR REPLACE FUNCTION public.create_fkt_workspace_with_profile(
 )
 RETURNS uuid
 LANGUAGE plpgsql
-SECURITY INVOKER
+SECURITY DEFINER
 SET search_path = ''
 AS $function$
 DECLARE
