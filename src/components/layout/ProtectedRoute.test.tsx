@@ -46,6 +46,9 @@ function renderInspectRoute(initialEntry = '/inspect?tab=haccp#plan') {
   if (routeState.user) {
     queryClient.setQueryData(['terms-acceptance', routeState.user.id, CURRENT_TERMS_VERSION], true);
   }
+  if (routeState.user && routeState.workspace) {
+    queryClient.setQueryData(['fkt-core-access', routeState.workspace.id], { allowed: true });
+  }
   return render(
     <QueryClientProvider client={queryClient}>
     <MemoryRouter initialEntries={[initialEntry]}>
