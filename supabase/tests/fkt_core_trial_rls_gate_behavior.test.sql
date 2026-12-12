@@ -54,7 +54,7 @@ VALUES
  ('c9270000-0000-4000-8000-000000000013','b9270000-0000-4000-8000-000000000013','Tarefa módulo activo','a9270000-0000-4000-8000-000000000013'),
  ('c9270000-0000-4000-8000-000000000014','b9270000-0000-4000-8000-000000000014','Tarefa workspace legacy','a9270000-0000-4000-8000-000000000014');
 
-SELECT plan(9);
+SELECT plan(12);
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a9270000-0000-4000-8000-000000000011',true);
@@ -79,11 +79,33 @@ SELECT is(
   'RLS oculta tarefas após expiração do trial'
 );
 SELECT throws_ok(
-  $$INSERT INTO public.core_tasks (workspace_id,title)
-    VALUES ('b9270000-0000-4000-8000-000000000012','Inserção após expiração')$$,
+  $INSERT INTO public.core_tasks (workspace_id,title)
+    VALUES ('b9270000-0000-4000-8000-000000000012','Inserção após expiração')$,
   '42501',
   NULL,
   'RLS impede criar tarefas após expiração do trial'
+);
+
+SELECT is(
+  (SELECT count(*)::integer FROM public.countdown_events
+   WHERE workspace_id='b9270000-0000-4000-8000-000000000011'
+     AND settings ->> 'systemEvent' = 'core_trial'),
+  1,
+  'RLS permite consultar o countdown do trial válido'
+);
+SELECT is(
+  (SELECT count(*)::integer FROM public.countdown_events
+   WHERE workspace_id='b9270000-0000-4000-8000-000000000012'
+     AND settings ->> 'systemEvent' = 'core_trial'),
+  0,
+  'RLS oculta o countdown após expiração do trial'
+);
+SELECT is(
+  (SELECT count(*)::integer FROM public.countdown_events
+   WHERE workspace_id='b9270000-0000-4000-8000-000000000013'
+     AND settings ->> 'systemEvent' = 'core_trial'),
+  1,
+  'RLS mantém visível o countdown quando existe módulo operacional activo'
 );
 
 SELECT set_config('request.jwt.claim.sub','a9270000-0000-4000-8000-000000000013',true);
