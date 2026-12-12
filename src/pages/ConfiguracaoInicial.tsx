@@ -127,7 +127,7 @@ export default function ConfiguracaoInicial() {
       const destination = resolveWorkspaceEntryDestination({
         nextPath,
         workMode: workspace ? workMode : modoTrabalho,
-        moduleRoute: modulos.find(m => m.slug === modulo)?.rotaPrincipal ?? null,
+        moduleRoute: workspace ? (modulos.find(m => m.slug === moduloSlug)?.rotaPrincipal ?? null) : '/dashboard',
       });
       navigate(destination, { replace: true });
     } catch {
