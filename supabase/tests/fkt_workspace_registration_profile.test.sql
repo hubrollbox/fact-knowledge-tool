@@ -2,7 +2,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(12);
+SELECT plan(14);
 
 SELECT has_table('public', 'workspace_registration_profiles', 'Perfil de registo do workspace existe');
 SELECT has_column('public', 'workspace_registration_profiles', 'profile_type', 'Tipo de utilizador guardado');
