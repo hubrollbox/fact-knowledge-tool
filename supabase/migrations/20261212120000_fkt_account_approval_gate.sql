@@ -173,7 +173,7 @@ BEGIN
   END IF;
 
   RETURN QUERY
-  SELECT u.id, u.email::text, u.created_at, u.email_confirmed_at, a.requested_at
+  SELECT u.id, COALESCE(u.email::text, '[sem email]'), u.created_at, u.email_confirmed_at, a.requested_at
   FROM public.fkt_account_approvals a
   JOIN auth.users u ON u.id = a.user_id
   WHERE a.status = 'pending'
@@ -208,8 +208,11 @@ BEGIN
   IF _decision IS NULL OR _decision NOT IN ('approved', 'rejected') THEN
     RAISE EXCEPTION 'Decisão de aprovação inválida' USING ERRCODE = '22023';
   END IF;
+  IF _note IS NOT NULL AND char_length(_note) > 1000 THEN
+    RAISE EXCEPTION 'A nota administrativa não pode exceder 1000 caracteres' USING ERRCODE = '22023';
+  END IF;
 
-  SELECT a.status, lower(u.email)::text, u.email_confirmed_at
+  SELECT a.status, COALESCE(lower(u.email)::text, '[sem email]'), u.email_confirmed_at
     INTO _current_status, _email, _email_confirmed_at
   FROM public.fkt_account_approvals a
   JOIN auth.users u ON u.id = a.user_id
