@@ -262,4 +262,47 @@ CREATE POLICY countdown_events_delete_workspace
     AND settings ->> 'systemEvent' IS DISTINCT FROM 'core_trial'
   );
 
+CREATE OR REPLACE FUNCTION public.fkt_global_admin_core_trial_audit_list()
+RETURNS TABLE (
+  id uuid,
+  workspace_id uuid,
+  workspace_name text,
+  actor_email text,
+  previous_expiry timestamptz,
+  new_expiry timestamptz,
+  note text,
+  created_at timestamptz
+)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF auth.uid() IS NULL OR NOT private.is_fkt_global_admin() THEN
+    RAISE EXCEPTION 'Acesso reservado ao Administrador Global'
+      USING ERRCODE = '42501';
+  END IF;
+
+  RETURN QUERY
+  SELECT
+    a.id,
+    a.workspace_id,
+    w.name,
+    u.email::text,
+    a.previous_expiry,
+    a.new_expiry,
+    a.note,
+    a.created_at
+  FROM private.workspace_core_trial_audit a
+  JOIN public.workspaces w ON w.id = a.workspace_id
+  LEFT JOIN auth.users u ON u.id = a.actor_user_id
+  ORDER BY a.created_at DESC
+  LIMIT 100;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.fkt_global_admin_core_trial_audit_list() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.fkt_global_admin_core_trial_audit_list() TO authenticated;
+
 COMMIT;
