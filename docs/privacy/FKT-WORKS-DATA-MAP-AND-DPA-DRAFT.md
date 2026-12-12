@@ -638,3 +638,38 @@ Esta matriz consolida o inventário read-only de buckets e policies registado ne
 8. O comportamento de backups e réplicas deve ser documentado separadamente; purgar o objecto activo não prova a sua remoção imediata de backups.
 
 **Sem execução:** não foi criada função de purga, policy DELETE, cron adicional, trigger, DDL, alteração de bucket nem remoção de objectos. A matriz é uma especificação preparatória sujeita a aprovação de finalidade, prazo, preservação e revisão jurídica.
+
+
+## 10.12 Exercício de direitos dos titulares — revisão preliminar de capacidade
+
+### Evidência técnica consultada
+
+Foram feitas pesquisas dirigidas no código de `main` por identificadores e termos de fluxo central de pedidos de titulares, incluindo `DSAR`, `data subject request`, `privacy request`, `delete account`, `delete profile`, `auth.admin.deleteUser` e `export_user`. Essas pesquisas não identificaram um fluxo central com esses identificadores.
+
+A pesquisa encontrou operações de remoção específicas de ficheiros em módulos (Works, Lex, Inspect, Perito e Ajuda/Suporte), mas operações pontuais de ficheiros não equivalem a um procedimento completo para receber, validar, encaminhar, responder e registar pedidos de titulares.
+
+**Limitação:** a pesquisa por texto não prova a inexistência de toda a funcionalidade. Esta conclusão é apenas que não foi identificado, nas pesquisas dirigidas, um mecanismo central e demonstrável para pedidos de acesso, rectificação, apagamento, limitação, oposição e portabilidade.
+
+### Procedimento mínimo a definir antes de dados reais
+
+Até existir funcionalidade própria, deve ser aprovado um procedimento operacional documentado que inclua:
+1. canal de recepção e responsável interno;
+2. registo da data de recepção e categoria do pedido;
+3. verificação proporcional da identidade e da legitimidade de quem pede, sem recolher documentos excessivos;
+4. identificação do papel da Obtainssuccess e do cliente empresarial para o tratamento em causa;
+5. pesquisa coordenada por utilizador, workspace, módulo, tabelas, Storage, exportações e fornecedores;
+6. avaliação de dados de terceiros, segredo profissional, obrigações de conservação, litígios e direitos de outros titulares;
+7. decisão fundamentada, resposta dentro do prazo legal aplicável e registo da resposta;
+8. execução técnica com verificação de metadados e objectos binários, quando a decisão determine rectificação ou apagamento;
+9. registo de limitações, recusas fundamentadas, extensões de prazo e prova de execução;
+10. processo separado para pedidos que devam ser encaminhados pelo cliente responsável, quando a Obtainssuccess actue como subcontratante.
+
+### Decisões pendentes
+
+- Definir se o canal inicial será o contacto institucional já indicado pelo responsável ou um formulário dedicado; não alterar a página pública nesta fase.
+- Nomear a pessoa/função que recebe e coordena os pedidos.
+- Definir o procedimento de encaminhamento para clientes empresariais.
+- Definir os prazos operacionais internos e o método de cálculo dos prazos legais, após validação jurídica.
+- Decidir se o produto necessita de uma área de administração para registo e acompanhamento de pedidos, sem criar um novo módulo de suporte duplicado.
+
+**Estado:** capacidade central de exercício de direitos não demonstrada pelas pesquisas dirigidas; procedimento operacional e validação jurídica pendentes. Não foi criado nem alterado qualquer fluxo de utilizador, página pública, tabela ou endpoint.
