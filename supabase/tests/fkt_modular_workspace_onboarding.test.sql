@@ -40,9 +40,9 @@ SELECT ok(
 );
 
 SELECT ok(
-  NOT (SELECT prosecdef FROM pg_proc WHERE oid='public.create_fkt_workspace_with_profile(text,text,text,text,text,text,text)'::regprocedure)
+  (SELECT prosecdef FROM pg_proc WHERE oid='public.create_fkt_workspace_with_profile(text,text,text,text,text,text,text)'::regprocedure)
   AND NOT (SELECT prosecdef FROM pg_proc WHERE oid='public.select_workspace_module(uuid,text)'::regprocedure),
-  'RPCs usam SECURITY INVOKER'
+  'RPC de criação usa SECURITY DEFINER para escrita controlada do perfil; selecção de módulo mantém SECURITY INVOKER'
 );
 
 SELECT ok(
@@ -54,7 +54,7 @@ SELECT ok(
 SELECT ok(
   has_function_privilege('authenticated','public.create_fkt_workspace_with_profile(text,text,text,text,text,text,text)','EXECUTE')
   AND has_function_privilege('authenticated','public.select_workspace_module(uuid,text)','EXECUTE'),
-  'Utilizadores autenticados podem executar RPCs sujeitas a RLS'
+  'Utilizadores autenticados podem executar RPCs sujeitas às respectivas validações'
 );
 
 SELECT ok(
