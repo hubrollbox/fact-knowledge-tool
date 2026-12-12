@@ -9,21 +9,39 @@ const plans = [
   {
     name: 'Solo',
     audience: 'Para profissionais individuais',
-    description: 'Uma solução simples e funcional para quem trabalha individualmente.',
-    details: 'Ferramentas essenciais, organização do trabalho e utilização em mobilidade.',
+    description: 'Para quem trabalha individualmente e precisa de ferramentas claras para organizar e executar o seu trabalho.',
+    details: 'Utilização individual, experiência simples e directa e capacidades adequadas ao trabalho autónomo.',
   },
   {
     name: 'Pro',
-    audience: 'Para empresas e PME',
-    description: 'Uma solução para equipas e organizações que precisam de trabalhar em conjunto.',
-    details: 'Colaboração, gestão de membros e permissões, acompanhamento e análise.',
+    audience: 'Para profissionais em equipa, empresas e PME',
+    description: 'Para equipas que precisam de colaborar, distribuir responsabilidades e acompanhar a actividade.',
+    details: 'Gestão de membros, papéis e permissões, colaboração e acompanhamento da actividade.',
   },
   {
     name: 'Enterprise',
-    audience: 'Para grandes empresas',
-    description: 'Uma solução ajustada à realidade e às necessidades específicas da organização.',
-    details: 'Configuração específica, integrações quando viáveis, implementação acompanhada e suporte especializado.',
+    audience: 'Para organizações de maior dimensão',
+    description: 'Para organizações com necessidades operacionais, técnicas ou de governação específicas.',
+    details: 'Gestão organizacional, múltiplas equipas, configuração acompanhada e suporte especializado acordado.',
   },
+];
+
+const moduleAddons = [
+  { name: 'Works', description: 'Gestão e acompanhamento de trabalhos e obras.' },
+  { name: 'Inspect', description: 'Processos de inspecção, controlo e conformidade operacional.' },
+  { name: 'Perito', description: 'Ferramentas especializadas para actividade pericial.' },
+  { name: 'Lex', description: 'Apoio a processos de análise e trabalho jurídico.' },
+  { name: 'Vet', description: 'Ferramentas especializadas para actividade veterinária.' },
+  { name: 'Compliance', description: 'Organização e acompanhamento de obrigações de conformidade.' },
+];
+
+const plannedAddons = [
+  { name: 'Capacidade adicional', description: 'Possibilidade de ampliar limites de utilização ou de membros, quando aplicável.' },
+  { name: 'Armazenamento adicional', description: 'Capacidade suplementar para ficheiros e evidências.' },
+  { name: 'Relatórios e análise avançada', description: 'Funcionalidades adicionais de análise e exportação.' },
+  { name: 'Automatizações', description: 'Regras e fluxos automáticos para tarefas repetitivas.' },
+  { name: 'Integrações externas', description: 'Ligações a serviços de terceiros, sujeitas a avaliação técnica e de segurança.' },
+  { name: 'Serviços especializados', description: 'Implementação acompanhada, configuração específica e suporte adicional, mediante acordo.' },
 ];
 
 export default function PrecosUtilizacao() {
@@ -34,9 +52,9 @@ export default function PrecosUtilizacao() {
         <section className="px-6 py-20 md:py-24">
           <div className="mx-auto max-w-4xl space-y-6 text-center">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">FKT · Planos e utilização</p>
-            <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Uma plataforma. Um plano adequado à sua realidade.</h1>
+            <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Uma plataforma. Um plano à medida da sua organização.</h1>
             <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground">
-              O FKT organiza a oferta por módulo e por nível de serviço. Os níveis Solo, Pro e Enterprise identificam perfis de utilização; as condições concretas dependem do módulo e são apresentadas antes de qualquer contratação.
+              O FKT combina uma subscrição transversal — Solo, Pro ou Enterprise — com os módulos e serviços adicionais de que cada cliente necessita. O FKT Core é a base comum da plataforma.
             </p>
           </div>
         </section>
@@ -58,28 +76,88 @@ export default function PrecosUtilizacao() {
 
         <section className="border-y border-border bg-secondary/30 px-6 py-16">
           <div className="mx-auto max-w-4xl space-y-5 text-center">
-            <h2 className="text-2xl font-bold tracking-tight">Um modelo transversal aos módulos</h2>
+            <h2 className="text-2xl font-bold tracking-tight">Uma subscrição transversal. Módulos à escolha.</h2>
             <p className="leading-relaxed text-muted-foreground">
-              O cliente escolhe o módulo adequado à sua actividade e o nível de serviço correspondente. As opções, funcionalidades e limites variam consoante o módulo. A activação de um módulo na V1 depende de pedido e decisão do Administrador Global; a selecção ou o pedido não concedem acesso por si só.
+              O cliente escolhe o nível de subscrição adequado à sua forma de trabalhar e acrescenta os módulos de que necessita como add-ons. Todos os módulos seguem esta mesma arquitectura comercial; não é necessário contratar módulos que não utiliza.
+            </p>
+            <p className="leading-relaxed text-muted-foreground">
+              Os add-ons de módulos são contratados separadamente da subscrição base. A disponibilidade, os limites e as condições de cada módulo são apresentados antes da contratação. A activação na V1 continua sujeita a pedido e decisão do Administrador Global.
             </p>
             <Button asChild variant="outline"><Link to="/modulos">Conhecer os módulos FKT <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
           </div>
         </section>
 
         <section className="px-6 py-16">
+          <div className="mx-auto max-w-6xl space-y-7">
+            <div className="mx-auto max-w-3xl space-y-3 text-center">
+              <h2 className="text-2xl font-bold tracking-tight">Add-ons de módulos</h2>
+              <p className="leading-relaxed text-muted-foreground">Os módulos especializados são add-ons à subscrição FKT. O cliente activa apenas os que correspondem à sua actividade.</p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {moduleAddons.map((addon) => (
+                <Card key={addon.name}>
+                  <CardHeader className="pb-2"><CardTitle className="text-lg">{addon.name}</CardTitle></CardHeader>
+                  <CardContent className="text-sm leading-6 text-muted-foreground">{addon.description}</CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="border-y border-border bg-secondary/30 px-6 py-16">
+          <div className="mx-auto max-w-6xl space-y-7">
+            <div className="mx-auto max-w-3xl space-y-3 text-center">
+              <h2 className="text-2xl font-bold tracking-tight">Integrações incluídas sem custo adicional</h2>
+              <p className="leading-relaxed text-muted-foreground">As integrações Google e iCloud estão previstas como add-ons gratuitos. Encontram-se em desenvolvimento e ainda não estão disponíveis para utilização.</p>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Card>
+                <CardHeader className="space-y-2">
+                  <div className="flex items-center justify-between gap-3"><CardTitle className="text-lg">Google</CardTitle><span className="rounded-full border px-2.5 py-1 text-xs font-medium text-muted-foreground">Em desenvolvimento</span></div>
+                </CardHeader>
+                <CardContent className="text-sm leading-6 text-muted-foreground">Integração com serviços Google. Add-on previsto sem custo adicional, sujeito à definição do âmbito funcional e à disponibilização.</CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="space-y-2">
+                  <div className="flex items-center justify-between gap-3"><CardTitle className="text-lg">iCloud</CardTitle><span className="rounded-full border px-2.5 py-1 text-xs font-medium text-muted-foreground">Em desenvolvimento</span></div>
+                </CardHeader>
+                <CardContent className="text-sm leading-6 text-muted-foreground">Integração com serviços iCloud. Add-on previsto sem custo adicional, sujeito à definição do âmbito funcional e à disponibilização.</CardContent>
+              </Card>
+            </div>
+          </div>
+        </section>
+
+        <section className="px-6 py-16">
+          <div className="mx-auto max-w-6xl space-y-7">
+            <div className="mx-auto max-w-3xl space-y-3 text-center">
+              <h2 className="text-2xl font-bold tracking-tight">Outros add-ons previstos</h2>
+              <p className="leading-relaxed text-muted-foreground">A oferta poderá crescer com capacidades complementares. Os itens abaixo são propostas de evolução, não funcionalidades actualmente disponíveis nem preços aprovados.</p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {plannedAddons.map((addon) => (
+                <Card key={addon.name}>
+                  <CardHeader className="pb-2"><CardTitle className="text-lg">{addon.name}</CardTitle></CardHeader>
+                  <CardContent className="text-sm leading-6 text-muted-foreground">{addon.description}</CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="border-t border-border px-6 py-16">
           <div className="mx-auto grid max-w-5xl gap-5 md:grid-cols-2">
             <Card>
-              <CardHeader><CardTitle>O FKT Core está incluído</CardTitle></CardHeader>
+              <CardHeader><CardTitle>O FKT Core é a base comum</CardTitle></CardHeader>
               <CardContent className="space-y-3 text-sm leading-6 text-muted-foreground">
-                <p>O FKT Core é a fundação comum da plataforma: contas, espaços de trabalho, membros, permissões e capacidades transversais.</p>
-                <p>O acesso ao FKT Core é gratuito durante 12 meses, contados a partir da conclusão da configuração inicial do workspace. No termo desse prazo, o acesso mantém-se se existir pelo menos um módulo operacional — diferente do próprio Core — efectivamente activado pelo Administrador Global. Se não existir, o acesso ao Core é bloqueado, salvo prorrogação concedida pelo Administrador Global. O Core não tem subscrição autónoma.</p>
+                <p>O FKT Core assegura a fundação comum da plataforma, incluindo contas, espaços de trabalho e capacidades transversais necessárias à utilização dos módulos.</p>
+                <p>O Core não tem uma subscrição autónoma. As condições de acesso e continuidade são reguladas pelos Termos e Condições.</p>
               </CardContent>
             </Card>
             <Card>
-              <CardHeader><CardTitle>Adaptado às necessidades da organização</CardTitle></CardHeader>
+              <CardHeader><CardTitle>Adaptação e serviços especializados</CardTitle></CardHeader>
               <CardContent className="space-y-3 text-sm leading-6 text-muted-foreground">
-                <p>A configuração normal faz parte da utilização do produto. Necessidades específicas podem ser avaliadas e acordadas com o cliente.</p>
-                <p>Integrações, desenvolvimento adicional e suporte especializado dependem de análise de viabilidade, âmbito, orçamento e acordo.</p>
+                <p>A configuração normal disponível no produto faz parte da utilização. Necessidades específicas podem ser avaliadas e acordadas com o cliente.</p>
+                <p>Desenvolvimento adicional, integrações específicas, implementação e suporte especializado dependem de análise de viabilidade, âmbito, orçamento e acordo.</p>
               </CardContent>
             </Card>
           </div>
@@ -89,11 +167,9 @@ export default function PrecosUtilizacao() {
           <div className="mx-auto max-w-3xl space-y-4 text-center">
             <h2 className="text-2xl font-bold tracking-tight">Preços e condições</h2>
             <p className="leading-relaxed text-muted-foreground">
-              O preço depende do módulo, do nível contratado e das condições acordadas. Antes de qualquer contratação, são apresentados o preço, a periodicidade, o IVA, os limites, as funcionalidades, o suporte e as condições de cancelamento.
+              O preço será composto pela subscrição transversal escolhida e pelos add-ons contratados. Os valores definitivos, periodicidade, IVA, limites, funcionalidades, suporte e condições de cancelamento serão apresentados antes de qualquer contratação.
             </p>
-            <p className="text-sm text-muted-foreground">
-              Os preços mantêm-se sob consulta. Os valores e limites comerciais serão comunicados individualmente quando estiverem definidos e confirmados para o módulo e nível pretendidos.
-            </p>
+            <p className="text-sm text-muted-foreground">Os preços mantêm-se sob consulta enquanto a grelha comercial não estiver definida e aprovada. Não existe cobrança automática na V1.</p>
             <Button asChild>
               <a href="mailto:brunomiguelpinto@icloud.com?subject=Pedido%20de%20condi%C3%A7%C3%B5es%20comerciais%20FKT">Solicitar condições comerciais <ArrowRight className="ml-2 h-4 w-4" /></a>
             </Button>
@@ -109,27 +185,31 @@ export default function PrecosUtilizacao() {
             <div className="divide-y divide-border rounded-lg border border-border">
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Qual é a diferença entre Solo, Pro e Enterprise?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Solo destina-se a profissionais individuais; Pro a empresas e PME; Enterprise a grandes organizações que necessitam de adaptação e suporte especializado. A oferta concreta depende também do módulo escolhido.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Solo destina-se a profissionais individuais; Pro a equipas, empresas e PME; Enterprise a organizações com necessidades de gestão, integração, adaptação e suporte especializado. Os limites concretos serão definidos para cada nível.</p>
               </details>
               <details className="p-4">
-                <summary className="cursor-pointer font-medium">Posso adaptar o FKT às necessidades da minha actividade?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Sim. A configuração disponível depende do módulo e do plano. Adaptações específicas, integrações e desenvolvimento adicional são avaliados e acordados separadamente, de acordo com a sua viabilidade e âmbito.</p>
+                <summary className="cursor-pointer font-medium">Como contrato os módulos?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Os módulos são add-ons à subscrição transversal. Pode contratar os módulos de que necessita, sem ficar obrigado a adquirir os restantes. Na V1, a activação depende de pedido e decisão do Administrador Global.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">O FKT Core tem uma subscrição própria?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. O Core é a base comum da plataforma e tem um período gratuito de 12 meses a partir da conclusão da configuração inicial. Depois desse prazo, mantém-se desbloqueado se existir pelo menos um módulo operacional activo ou uma prorrogação administrativa válida.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. O Core é a base comum da plataforma e não é vendido como subscrição autónoma. As condições de acesso e continuidade constam dos Termos e Condições.</p>
+              </details>
+              <details className="p-4">
+                <summary className="cursor-pointer font-medium">As integrações Google e iCloud já estão disponíveis?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Ainda não. Estão em desenvolvimento e previstas como add-ons gratuitos, sem custo adicional quando forem disponibilizadas.</p>
+              </details>
+              <details className="p-4">
+                <summary className="cursor-pointer font-medium">Que outros add-ons poderão existir?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Estão em avaliação capacidades adicionais, armazenamento, relatórios avançados, automatizações, integrações externas e serviços especializados. A sua disponibilização e preço dependerão de definição e aprovação próprias.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Os preços já estão disponíveis?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Os valores definitivos e os limites comerciais ainda não estão publicados. Serão apresentados antes de qualquer adesão paga, juntamente com as condições aplicáveis.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. Os valores e limites comerciais ainda não estão definidos. Serão apresentados antes de qualquer adesão paga, juntamente com as condições aplicáveis.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">A criação de conta implica pagamento?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. Na V1 não existem pagamentos nem checkout. Depois da confirmação do email, cada conta aguarda aprovação do Administrador Global antes de aceder ao Core. O período gratuito de 12 meses começa quando termina a configuração inicial do workspace. A activação de módulos é feita pelo Administrador Global após pedido; não existe cobrança automática.</p>
-              </details>
-              <details className="p-4">
-                <summary className="cursor-pointer font-medium">Como funciona a aprovação de uma conta?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">A confirmação do endereço de email valida o endereço, mas não aprova o acesso. Depois dessa confirmação, a conta fica pendente até decisão do Administrador Global. Só após aprovação é possível entrar no FKT Core e concluir a configuração inicial.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. Na V1 não existem pagamentos nem checkout. Depois da confirmação do email, cada conta aguarda aprovação do Administrador Global antes de aceder ao Core. A activação de módulos é feita pelo Administrador Global após pedido; não existe cobrança automática.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Como são tratados os meus dados e onde obtenho ajuda?</summary>
