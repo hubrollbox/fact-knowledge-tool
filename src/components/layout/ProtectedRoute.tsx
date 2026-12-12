@@ -86,7 +86,7 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
     return <Navigate to={`/configuracao-inicial?next=${encodeURIComponent(next)}`} replace />;
   }
 
-  if (!isGlobalAdmin && workspace && coreAccess.isError) {
+  if (!isGlobalAdmin && workspace && (coreAccess.isError || !coreAccess.data)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-6">
         <div className="max-w-lg space-y-3 text-center">
