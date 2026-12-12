@@ -11939,6 +11939,30 @@ export type Database = {
           user_id: string
         }[]
       }
+      fkt_core_access_status: {
+        Args: { _workspace_id: string }
+        Returns: {
+          allowed: boolean
+          trial_expires_at: string | null
+          has_active_operational_module: boolean
+          is_legacy_workspace: boolean
+        }[]
+      }
+      fkt_global_admin_core_trials_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          workspace_id: string
+          workspace_name: string | null
+          owner_email: string | null
+          trial_expires_at: string
+          has_active_operational_module: boolean
+          core_access_allowed: boolean
+        }[]
+      }
+      fkt_global_admin_extend_core_trial: {
+        Args: { _workspace_id: string; _new_expiry: string; _note: string }
+        Returns: undefined
+      }
       fkt_global_admin_module_workspaces: {
         Args: { _module_slug: string }
         Returns: {
