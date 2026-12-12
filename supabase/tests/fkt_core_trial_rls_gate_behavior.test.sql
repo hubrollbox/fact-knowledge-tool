@@ -124,7 +124,7 @@ SELECT lives_ok(
     'b9270000-0000-4000-8000-000000000012',
     clock_timestamp() + interval '30 days',
     'Extensão administrativa de teste'
-  )$,
+  )$q$,
   'Administrador Global consegue prorrogar o trial expirado'
 );
 SELECT ok(
