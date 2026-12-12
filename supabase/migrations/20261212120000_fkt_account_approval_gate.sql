@@ -325,7 +325,7 @@ BEGIN
       AND c.relrowsecurity
       AND (
         n.nspname = 'public'
-        OR (n.nspname = 'storage' AND c.relname = 'objects')
+        OR n.nspname = 'storage'
       )
   LOOP
     EXECUTE format('DROP POLICY IF EXISTS %I ON %I.%I', _policy_name, _table.nspname, _table.relname);
