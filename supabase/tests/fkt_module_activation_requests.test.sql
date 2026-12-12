@@ -2,7 +2,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(10);
+SELECT plan(12);
 
 SELECT has_table('public', 'workspace_module_activation_requests',
   'A tabela de pedidos de activação existe');
@@ -12,6 +12,13 @@ SELECT has_function('public', 'fkt_request_module_activation',
 
 SELECT has_function('public', 'fkt_global_admin_module_activation_requests',
   ARRAY[]::text[], 'RPC administrativa de listagem existe');
+SELECT has_function('public', 'fkt_workspace_module_activation_requests',
+  ARRAY['uuid'], 'RPC de consulta dos pedidos do próprio workspace existe');
+
+SELECT ok(
+  NOT has_table_privilege('authenticated', 'public.workspace_module_activation_requests', 'INSERT'),
+  'Os utilizadores não podem inserir pedidos directamente na tabela'
+);
 
 SELECT has_function('public', 'fkt_global_admin_process_module_activation_request',
   ARRAY['uuid', 'text', 'text'], 'RPC administrativa de decisão existe');
