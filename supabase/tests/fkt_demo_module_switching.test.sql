@@ -47,9 +47,10 @@ SELECT is(
   'Module preference is persisted for the current member'
 );
 
-SELECT lives_ok(
-  $$SELECT public.select_workspace_module('b7400000-0000-4000-8000-000000000001','compliance')$$,
-  'Viewer can save a preference for a valid module without activating it'
+SELECT throws_ok(
+  $SELECT public.select_workspace_module('b7400000-0000-4000-8000-000000000001','compliance')$,
+  '23514', NULL,
+  'Viewer cannot select a valid module that is inactive in this workspace'
 );
 
 SELECT ok(
