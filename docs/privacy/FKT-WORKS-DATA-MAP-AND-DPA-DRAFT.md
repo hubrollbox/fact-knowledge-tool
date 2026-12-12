@@ -334,3 +334,162 @@ Fontes oficiais:
 - Cloudflare Pages SPA serving: https://developers.cloudflare.com/pages/configuration/serving-pages/
 
 Estado: alternativa candidata, não aprovada nem implementada. Não substituir Vercel sem decisão expressa e validação funcional.
+
+
+## Inventário transversal FKT — reconciliação técnica por módulo e integrações — 12/12/2026
+
+**Natureza:** complemento técnico à matriz Works existente. Não constitui aprovação jurídica, inventário contratual completo nem prova de que todas as funcionalidades estão activas em produção. Distingue esquema confirmado na base oficial, código existente no repositório e utilização efectiva ainda por confirmar.
+
+### 10.1 Módulos e categorias de dados
+
+| Área | Dados/categorias identificados | Titulares possíveis | Evidência e limite |
+|---|---|---|---|
+| Core — conta, aprovação e administração | Email/identificador de conta, IDs de utilizador, estado de aprovação, actor/target, notas de decisão e eventos administrativos | Utilizadores e administradores | Tabelas de auditoria de aprovação/admin confirmadas no esquema de produção. Dados Auth e logs carecem de inventário integral por fonte. |
+| Works | Identificação e contactos profissionais, obra/morada, papéis, acções, visitas, ocorrências, comentários, fotografias, coordenadas, documentos, formulários, histórico e snapshots | Utilizadores, trabalhadores, técnicos, representantes de clientes/fornecedores e pessoas fotografadas/mencionadas | Esquema, código e buckets de produção consultados. Fotografias podem conter latitude/longitude; remoção lógica não apaga o binário. |
+| Inspect | Organizações, auditorias, convites/permissões, eventos de acesso, evidências e relatórios PDF | Utilizadores, trabalhadores, auditores e pessoas mencionadas nas evidências | Tabelas/eventos e buckets identificados; fluxos de upload validados em código. A activação e o ciclo de vida de relatórios/evidências em produção não estão integralmente demonstrados. |
+| Perito | Participantes (nome, organização, email, telefone), propriedades/moradas, observações, medições, método/instrumento, análises, alterações justificadas, fotografias/PDF e checksum | Clientes, proprietários, técnicos/peritos e terceiros mencionados | Tabelas e bucket de evidências confirmados no esquema/Storage. Evidências registadas são desenhadas como imutáveis; retenção final por definir. |
+| Lex | Processos, referências, tribunal, partes, NIF, contactos, mandatários, factos, actos, contexto, análise e documentos | Clientes, partes, mandatários, testemunhas e outros intervenientes | Tabelas jurídicas e bucket documental identificados. Pode existir informação confidencial ou sujeita a sigilo; papéis, base jurídica, acessos e eliminação exigem análise específica. |
+| Vet | Dados de animais (nome, raça, nascimento, sexo, chip, LOP, fotografia, observações), proprietário/contactos e registos clínicos, veterinário, produto, custo e acompanhamento | Proprietários/contactos e, indirectamente, profissionais; os dados do animal não são por si dados pessoais, mas podem estar associados a uma pessoa | Tabelas `canil_animais` e `canil_registos_clinicos` confirmadas no esquema de produção. |
+| Compliance | Perfil empresarial (denominação, nome comercial, país, NIF, morada, email, telefone), controlos, evidências e informação de conformidade | Empresários em nome individual, representantes, trabalhadores e contactos | Modelo e código identificados; não assumir que todos os registos/configurações estão preenchidos em produção sem consulta específica. |
+| Ajuda e Suporte | Tickets, assunto, descrição, categoria/módulo, mensagens, autor, eventos de estado e anexos (nome, MIME, dimensão, caminho) | Utilizadores e pessoas mencionadas no pedido/anexo | Tabelas e bucket de suporte confirmados em produção. Metadados têm cascata para ticket, mas isso não elimina automaticamente o objecto Storage. |
+
+**Nota de minimização:** os campos livres, fotografias, PDFs, anexos e snapshots podem conter dados pessoais, dados confidenciais ou categorias especiais não inferíveis do esquema. O produto não deve ser descrito como detectando ou bloqueando automaticamente esses conteúdos.
+
+### 10.2 Integrações e fornecedores — estado observado no código
+
+| Serviço/fornecedor | Evidência técnica no repositório | Estado factual / diligência em falta |
+|---|---|---|
+| Supabase | Cliente de aplicação, Auth, PostgreSQL, Storage e Edge Functions; projecto oficial identificado em documentação operacional | Utilização efectiva confirmada. Confirmar entidade contratante, aceitação/âmbito do DPA, subprocessadores aplicáveis, transferências, acessos e retenção por serviço. |
+| Vercel | Projecto web ligado ao repositório e deployments consultados | Alojamento/deployment efectivamente utilizado. Plano Hobby anteriormente confirmado; compatibilidade com uso comercial e cobertura DPA permanecem pendentes. |
+| Resend | Edge Function `core-workspace-invitations` chama `https://api.resend.com/emails` e lê `RESEND_API_KEY` / `INVITATIONS_FROM_EMAIL`; a função consta como `ACTIVE` na lista de Edge Functions da Supabase oficial | Código e função remota activa confirmados. Não foi inspeccionado o valor nem a presença dos segredos, nem confirmada entrega efectiva de emails, entidade contratante, DPA, subprocessadores, localização ou retenção. |
+| Stripe | Edge Functions `create-module-checkout` e `stripe-webhook` constam como `ACTIVE` na lista de Edge Functions da Supabase oficial; código usa `STRIPE_SECRET_KEY`, preços e tabela de eventos/subscrições | Funções remotas activas e integração implementada confirmadas. Não foi inspeccionada a presença/configuração do segredo, nem confirmados checkouts/pagamentos reais, entidade contratante, DPA, subprocessadores ou transferências. |
+| Google, Microsoft e GitHub | Funções remotas `oauth-init`, `oauth-callback`, `oauth-disconnect` e `save-oauth-credentials` constam como `ACTIVE`; `oauth-google` também consta como `ACTIVE`. Código prevê Gmail, Google Drive, Calendar, OneDrive e GitHub | Funções OAuth remotas activas confirmadas. Isto não prova que existam contas de terceiros ligadas, tokens válidos ou utilização efectiva. A decisão de produto mantém estas integrações fora do piloto até decisão expressa. |
+| Cloudflare | Configuração de alojamento alternativo discutida em documentação | Alternativa candidata, não aprovada; não tratar como fornecedor actualmente utilizado com base nesta evidência. |
+| Google Cloud Run | Referência a possível serviço futuro de antivirus | Não foi identificada evidência nesta passagem de utilização activa; não incluir como subprocessador actual. |
+| Analytics, publicidade e monitorização externa | Pesquisas de código por Sentry e PostHog não encontraram integração de aplicação correspondente; Sentry surge apenas na lista geral de subprocessadores da Supabase | Não afirmar ausência absoluta de telemetria dos fornecedores. Confirmar configurações efectivas de cada conta e SDKs indirectos antes de fechar o inventário. |
+
+### 10.3 Registo de decisões e verificações ainda necessárias
+
+1. **Separar código, deployment e utilização real:** a consulta à lista de Edge Functions do projecto Supabase oficial confirmou como `ACTIVE` as funções `core-workspace-invitations`, `create-module-checkout`, `stripe-webhook`, `oauth-init`, `oauth-callback`, `oauth-disconnect`, `save-oauth-credentials` e `oauth-google`. O estado `ACTIVE` prova que a função está publicada na plataforma, não que os respectivos segredos estejam configurados, que chamadas tenham sido efectuadas, que emails/pagamentos tenham sido processados ou que existam contas OAuth ligadas. A presença de uma variável no código também não prova o seu valor ou configuração.
+2. **Confirmar configuração sem revelar segredos:** verificar apenas presença/ausência e finalidade das variáveis de ambiente de Resend, Stripe e OAuth nas contas de produção; nunca copiar valores secretos para a issue ou documentação.
+3. **Confirmar contratos por entidade:** para cada fornecedor efectivamente utilizado, identificar a entidade contratante, termos aceites, DPA aplicável ao plano, lista de subprocessadores, localizações e mecanismo de transferência.
+4. **Mapear retenção por fonte:** contas/Auth, dados operacionais por módulo, evidências, relatórios, auditoria/snapshots, suporte/anexos, logs de cada fornecedor e backups. A regra de 12 meses aplicada em produção é exclusivamente para pedidos de acesso ao piloto.
+5. **Fechar ciclos de eliminação:** Works mantém deliberadamente fotografias após remoção lógica; Perito preserva evidências registadas; Inspect, Lex e Suporte carecem de validação do ciclo completo de metadados e objectos Storage. Não criar purga transversal sem decisão por categoria.
+6. **Validar papéis por finalidade:** a Obtainssuccess, Lda. pode ser responsável autónomo em tratamentos próprios e subcontratante em operações feitas por instrução do cliente. Não classificar globalmente a empresa num único papel.
+7. **Revisão jurídica:** validar bases jurídicas, informação aos titulares, geolocalização, dados potencialmente confidenciais/sigilosos, direitos, retenção e anexos contratuais antes de qualquer piloto com dados pessoais reais.
+
+**Conclusão:** o inventário técnico já ultrapassa o âmbito Works e identifica tratamentos relevantes em Core, Works, Inspect, Perito, Lex, Vet, Compliance e Suporte. Não fecha a avaliação de conformidade: continuam por confirmar a configuração e utilização real de integrações externas, contratos/DPA, subprocessadores, retenção de logs/backups, ciclo de vida documental e revisão jurídica. Mantém-se o bloqueio de abertura pública e de pilotos com dados pessoais reais até resolução destas pendências.
+
+
+### 10.4 Verificação read-only de variáveis do projecto Vercel — 12/12/2026
+
+Foi consultada a lista de variáveis do projecto Vercel `fkt-fact-knowledge-tool`, equipa `rollbox`, com desencriptação explicitamente desactivada.
+
+A API devolveu apenas duas variáveis, ambas destinadas a `production`, `preview` e `development`:
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+Não foram devolvidas outras variáveis de ambiente do projecto, nem variáveis de produção ocultas (`hiddenProductionEnvCount: 0`). Os valores cifrados devolvidos pela API não foram descodificados, consultados nem reproduzidos.
+
+**Conclusão limitada:** na configuração de variáveis Vercel consultada, não estão registadas variáveis próprias para Resend, Stripe ou credenciais OAuth. Isto não permite concluir que essas integrações estejam inactivas: os segredos podem estar configurados directamente como secrets da plataforma Supabase, ou as funções podem falhar quando chamadas.
+
+**Limite de ferramenta:** a ligação Supabase disponível permite listar funções e consultar o projecto, mas não disponibiliza nesta sessão uma operação para enumerar os nomes dos secrets de Edge Functions sem ler valores. Por isso, não foi possível confirmar presença/ausência de `RESEND_API_KEY`, `STRIPE_SECRET_KEY` ou credenciais OAuth na configuração Supabase. Não foram solicitados nem expostos segredos.
+
+**Estado:** Vercel — inventário de variáveis concluído (duas variáveis públicas de configuração Supabase); Supabase Edge Function secrets — pendente de verificação na consola/CLI com listagem apenas de nomes, sem revelar valores. A publicação das funções como `ACTIVE` continua a não provar chamadas bem-sucedidas nem utilização efectiva.
+
+
+### 10.5 Campos de metadados dos logs de Edge Functions — verificação agregada — 12/12/2026
+
+Consulta read-only ao fluxo unificado de logs Supabase:
+- A consulta agregada devolveu 12 entradas em `function_edge_logs` na janela móvel predefinida de 24 horas.
+- Foram consultados apenas os nomes dos campos e respectivas frequências, sem seleccionar valores de IP, URL, identificadores, cabeçalhos, tokens ou conteúdo de pedidos/respostas.
+
+**Nomes de campos presentes:** IP de origem (`cf_connecting_ip`, `x_real_ip`), user-agent, host, URL/caminho/método, país/região/cidade/código postal/fuso horário, organização de rede, request ID, identificadores de execução/função/deployment, estado HTTP, metadados de autenticação (`auth_user`, subject, session ID, issuer, role, timestamps e prefixos de assinatura), cabeçalhos e metadados de resposta.
+
+**Conclusão:** a telemetria de Edge Functions inclui categorias que podem identificar ou individualizar utilizadores/dispositivos e revelar contexto de acesso. Os nomes de campos não demonstram que todos os valores estejam preenchidos em cada evento, nem que os valores de tokens ou credenciais completos sejam registados. Não foram lidos valores individuais.
+
+**Limites:** a amostra de 12 eventos não permite concluir volume ou retenção histórica. O prazo de retenção e os perfis de acesso aos logs continuam por confirmar. A consulta não identifica chamadas bem-sucedidas a Resend/Stripe/OAuth, porque não foi feita correlação por endpoint nem leitura de payloads.
+
+
+### 10.6 Verificação das condições públicas Resend e Stripe — 12/12/2026
+
+Consulta das páginas legais públicas dos fornecedores, sem acesso às contas comerciais nem aos contratos/termos aceites pela Obtainssuccess, Lda.
+
+**Resend**
+- O DPA público identifica a entidade contratante como Plus Five Five, Inc. e declara que o DPA é incorporado nos Termos de Serviço e se torna vinculativo com a aceitação desses Termos ou execução do DPA.
+- O DPA público prevê SCC para transferências internacionais e autorização geral de subprocessadores, com lista pública sujeita a actualização.
+- A página oficial de segurança indica que os dados armazenados ficam nos Estados Unidos; a região de envio de email não altera a localização do armazenamento.
+- A mesma página indica retenção de dados de email e logs durante 30 dias nos planos Free, Pro e Scale.
+- **Não confirmado:** existência/estado da conta Resend FKT, entidade titular, plano, aceitação dos Termos/DPA, região/domínio configurado, volumes, subprocessadores efectivamente envolvidos ou configuração de RESEND_API_KEY. A documentação pública não prova que o serviço esteja operacional no FKT.
+
+Fontes públicas:
+- https://resend.com/legal/dpa
+- https://resend.com/security
+- https://resend.com/legal/subprocessors
+
+**Stripe**
+- O DPA público, actualizado em 28/09/2026, declara que complementa e é incorporado no acordo aplicável entre a entidade Stripe indicada nesse acordo e o utilizador.
+- O DPA distingue tratamentos em que Stripe actua como subcontratante dos tratamentos em que actua como responsável autónomo.
+- A lista pública de subprocessadores consultada está actualizada em 09/12/2026 e identifica fornecedores, finalidades e países, incluindo prestadores fora do EEE.
+- A documentação Stripe para a região EMEA aponta para Stripe Payments Europe Limited (Irlanda) como entidade contratante do DPA em muitos casos, mas a entidade efectiva depende do acordo e dos serviços/conta. Não atribuir essa entidade à conta FKT sem consultar o contrato da conta.
+- **Não confirmado:** existência/estado de conta Stripe FKT, entidade contratante efectiva, aceitação/âmbito do acordo, produtos activos, subprocessadores relevantes para os produtos usados, transferências concretas ou configuração de STRIPE_SECRET_KEY. As funções Supabase publicadas não provam pagamentos nem processamento efectivo.
+
+Fontes públicas:
+- https://stripe.com/legal/dpa
+- https://stripe.com/legal/service-providers
+- https://stripe.com/legal/privacy-center
+- https://stripe.com/legal/dta
+
+**Conclusão contratual:** existem DPAs públicos para Resend e Stripe, mas isso não demonstra que a Obtainssuccess, Lda. tenha celebrado/aceitado os acordos aplicáveis, que seja titular das contas ou que as integrações estejam activas. Para fechar a diligência, é necessário verificar nas contas de fornecedor apenas: entidade legal e país da conta, plano/produtos activos, estado dos termos/DPA, região/configurações relevantes e lista de subprocessadores aplicável. Não recolher nem registar chaves API ou outros segredos.
+
+
+### 10.7 Verificação directa dos planos e configuração das plataformas — 12/12/2026
+
+Consultas read-only às contas ligadas, sem alterar planos, projectos, deployments ou configurações.
+
+**Supabase**
+- Organização `rollbox`: plano `free` (`tier_free`).
+- Projecto `FKT - Facts Knowledge Tool`: estado `ACTIVE_HEALTHY`, região `eu-west-1`, PostgreSQL 17.6.1.063.
+- O DPA público Supabase declara que complementa os Termos de Serviço e produz efeitos a partir da data efectiva do acordo. Prevê que Supabase actue como subcontratante e o cliente como responsável pelo tratamento (ou Supabase como sub-subcontratante quando aplicável), lista de subcontratantes autorizados e SCC para transferências aplicáveis. A aceitação dos Termos/âmbito contratual pela entidade Obtainssuccess não foi confirmada nesta consulta.
+- A página pública de preços identifica limitações do Free, incluindo ausência de backups automáticos, sem suporte por email e retenção de logs inferior à dos planos pagos. A página de billing indica que a subscrição é por organização.
+- **Não confirmado:** entidade legal titular da organização, termos efectivamente aceites, configuração de backups, retenção efectiva dos logs por fonte, subcontratantes aplicáveis a cada serviço e mecanismos de exportação/eliminação efectivamente disponíveis.
+
+Fontes públicas:
+- https://supabase.com/legal/customer-resources/data-processing-addendum
+- https://supabase.com/docs/guides/platform/billing-on-supabase
+- https://supabase.com/pricing
+- https://supabase.com/terms
+
+**Vercel**
+- Equipa `rollbox`: plano `hobby`.
+- Projecto `fkt-fact-knowledge-tool`: framework Vite; repositório GitHub `hubrollbox/fact-knowledge-tool`; sem domínio próprio listado. Os domínios devolvidos são subdomínios `vercel.app`.
+- A configuração devolvida indica SSO protection activa para `all_except_custom_domains`; password protection desactivada. Não inferir que isto substitui autenticação da aplicação.
+- O deployment mais recente devolvido está `READY`, mas o campo `target` veio nulo; não o classificar como deployment de produção sem confirmar o alvo/alias.
+- Os Termos Vercel e as Fair Use Guidelines restringem o plano Hobby a uso pessoal/não comercial. As guidelines definem uso comercial de forma ampla, incluindo deployments usados para ganho financeiro de qualquer interveniente na produção do projecto. A finalidade comercial do FKT torna o plano Hobby incompatível com a utilização pretendida.
+- **Conclusão:** a incompatibilidade contratual do plano Vercel Hobby está confirmada pela regra pública e pelo plano observado na equipa. Não foi feito upgrade nem alteração de fornecedor.
+
+Fontes públicas:
+- https://vercel.com/legal/terms
+- https://vercel.com/docs/limits/fair-use-guidelines
+- https://vercel.com/docs/plans/hobby
+
+**Conclusão operacional:** Supabase Free está activo e não foi encontrada nas páginas públicas consultadas uma restrição equivalente à proibição comercial expressa da Vercel Hobby. Isto não equivale a uma avaliação de adequação para produção: backups automáticos, retenção de logs, suporte, entidade contratante e aceitação do DPA carecem de confirmação. A Vercel Hobby é um bloqueio contratual para o uso comercial planeado. Não foi feita qualquer alteração de plano.
+
+
+### 10.8 Custo mínimo publicado para remover o bloqueio Vercel Hobby — 12/12/2026
+
+A equipa Vercel `rollbox` tem actualmente um único membro confirmado com papel `OWNER`. A documentação oficial do plano Pro indica:
+- plataforma Pro: USD 20/mês;
+- inclui uma licença de membro com capacidade de deployment;
+- inclui USD 20/mês de crédito de utilização;
+- membros adicionais com permissões de deployment: USD 20/mês cada;
+- utilização acima do crédito incluído pode gerar custos adicionais;
+- preços excluem IVA e outros impostos aplicáveis.
+
+Assim, com a composição actual de um único membro, o custo base publicado para passar de Hobby para Pro é USD 20/mês, acrescido dos impostos aplicáveis e de eventual utilização excedente. O crédito de USD 20 não deve ser interpretado como garantia de custo total limitado a USD 20: depende dos consumos facturáveis e das regras de billing.
+
+Fontes oficiais:
+- https://vercel.com/docs/plans/pro-plan
+- https://vercel.com/pricing
+
+**Não executado:** não foi iniciado período de teste, upgrade, alteração de billing, método de pagamento ou limite de despesa. Qualquer alteração exige decisão expressa do titular da conta.
