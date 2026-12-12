@@ -105,7 +105,7 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
 
   // The workspace preference selects the shared Campo entry. Module-specific
   // adapters remain reachable after the user enters the common Campo area.
-  if (!isGlobalAdmin && workspace && !isCampoRoute(location.pathname)
+  if (!isGlobalAdmin && workspace && !isModuleActivationRequest && !isCampoRoute(location.pathname)
     && !isInspectFieldTaskRoute(location.pathname, location.search)) {
     const destination = resolveCampoEntryRoute({
       workMode,
