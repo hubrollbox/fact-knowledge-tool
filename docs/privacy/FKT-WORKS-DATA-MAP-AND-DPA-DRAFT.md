@@ -409,3 +409,35 @@ Consulta read-only ao fluxo unificado de logs Supabase:
 **Conclusão:** a telemetria de Edge Functions inclui categorias que podem identificar ou individualizar utilizadores/dispositivos e revelar contexto de acesso. Os nomes de campos não demonstram que todos os valores estejam preenchidos em cada evento, nem que os valores de tokens ou credenciais completos sejam registados. Não foram lidos valores individuais.
 
 **Limites:** a amostra de 12 eventos não permite concluir volume ou retenção histórica. O prazo de retenção e os perfis de acesso aos logs continuam por confirmar. A consulta não identifica chamadas bem-sucedidas a Resend/Stripe/OAuth, porque não foi feita correlação por endpoint nem leitura de payloads.
+
+
+### 10.6 Verificação das condições públicas Resend e Stripe — 12/12/2026
+
+Consulta das páginas legais públicas dos fornecedores, sem acesso às contas comerciais nem aos contratos/termos aceites pela Obtainssuccess, Lda.
+
+**Resend**
+- O DPA público identifica a entidade contratante como Plus Five Five, Inc. e declara que o DPA é incorporado nos Termos de Serviço e se torna vinculativo com a aceitação desses Termos ou execução do DPA.
+- O DPA público prevê SCC para transferências internacionais e autorização geral de subprocessadores, com lista pública sujeita a actualização.
+- A página oficial de segurança indica que os dados armazenados ficam nos Estados Unidos; a região de envio de email não altera a localização do armazenamento.
+- A mesma página indica retenção de dados de email e logs durante 30 dias nos planos Free, Pro e Scale.
+- **Não confirmado:** existência/estado da conta Resend FKT, entidade titular, plano, aceitação dos Termos/DPA, região/domínio configurado, volumes, subprocessadores efectivamente envolvidos ou configuração de RESEND_API_KEY. A documentação pública não prova que o serviço esteja operacional no FKT.
+
+Fontes públicas:
+- https://resend.com/legal/dpa
+- https://resend.com/security
+- https://resend.com/legal/subprocessors
+
+**Stripe**
+- O DPA público, actualizado em 28/09/2026, declara que complementa e é incorporado no acordo aplicável entre a entidade Stripe indicada nesse acordo e o utilizador.
+- O DPA distingue tratamentos em que Stripe actua como subcontratante dos tratamentos em que actua como responsável autónomo.
+- A lista pública de subprocessadores consultada está actualizada em 09/12/2026 e identifica fornecedores, finalidades e países, incluindo prestadores fora do EEE.
+- A documentação Stripe para a região EMEA aponta para Stripe Payments Europe Limited (Irlanda) como entidade contratante do DPA em muitos casos, mas a entidade efectiva depende do acordo e dos serviços/conta. Não atribuir essa entidade à conta FKT sem consultar o contrato da conta.
+- **Não confirmado:** existência/estado de conta Stripe FKT, entidade contratante efectiva, aceitação/âmbito do acordo, produtos activos, subprocessadores relevantes para os produtos usados, transferências concretas ou configuração de STRIPE_SECRET_KEY. As funções Supabase publicadas não provam pagamentos nem processamento efectivo.
+
+Fontes públicas:
+- https://stripe.com/legal/dpa
+- https://stripe.com/legal/service-providers
+- https://stripe.com/legal/privacy-center
+- https://stripe.com/legal/dta
+
+**Conclusão contratual:** existem DPAs públicos para Resend e Stripe, mas isso não demonstra que a Obtainssuccess, Lda. tenha celebrado/aceitado os acordos aplicáveis, que seja titular das contas ou que as integrações estejam activas. Para fechar a diligência, é necessário verificar nas contas de fornecedor apenas: entidade legal e país da conta, plano/produtos activos, estado dos termos/DPA, região/configurações relevantes e lista de subprocessadores aplicável. Não recolher nem registar chaves API ou outros segredos.
