@@ -456,7 +456,7 @@ BEGIN
     RETURN;
   END IF;
 
-  IF regexp_replace(_request_path, '^(/rest/v1)?/?', '') = 'rpc/fkt_account_access_status' THEN
+  IF _request_path IN ('rpc/fkt_account_access_status', '/rpc/fkt_account_access_status', '/rest/v1/rpc/fkt_account_access_status') THEN
     RETURN;
   END IF;
 
@@ -500,10 +500,7 @@ DECLARE
   _config text[];
 BEGIN
   SELECT rolconfig INTO _config FROM pg_roles WHERE rolname = 'authenticator';
-  IF EXISTS (
-    SELECT 1 FROM unnest(COALESCE(_config, ARRAY[]::text[])) setting
-    WHERE setting LIKE 'pgrst.db_pre_request=%'
-  ) THEN
+  IF COALESCE(array_to_string(_config, ','), '') LIKE '%pgrst.db_pre_request=%' THEN
     RAISE EXCEPTION 'Já existe um pgrst.db_pre_request configurado; integrar os hooks antes de aplicar esta migração';
   END IF;
 END;
