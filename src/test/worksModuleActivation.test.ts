@@ -23,6 +23,7 @@ describe('Works server-side activation (isolated PostgreSQL, no production fixtu
     await db.exec(sqlFile('supabase/migrations/20261206131021_052d6458-6cd1-4fec-b5a4-5d7c2b472711.sql'));
     await db.exec(sqlFile('supabase/migrations/20261206140000_fix_workspace_module_selection_without_update_privilege.sql'));
     await db.exec(sqlFile('supabase/migrations/20261207140000_unify_global_module_activation.sql'));
+    await db.exec(sqlFile('supabase/migrations/20261211180000_separate_module_preference_from_activation.sql'));
     await db.exec(`CREATE POLICY workspace_modules_insert_owner ON public.workspace_modules
       FOR INSERT TO authenticated WITH CHECK (
         private.workspace_can_write(workspace_id)
@@ -33,11 +34,23 @@ describe('Works server-side activation (isolated PostgreSQL, no production fixtu
   afterAll(async () => { await db?.close(); });
 
   for (const [role, suffix] of Object.entries(users).filter(([role]) => role !== 'globalAdmin')) {
-    it(`${role} cannot activate inactive Works through selection`, async () => {
-      await signIn(suffix);
-      await expect(db.query('SELECT public.select_workspace_module($1, $2)', [workspace, 'obras']))
-        .rejects.toMatchObject({ code: '42501' });
-    });
+    if (role === 'outsider') {
+      it(`${role} cannot select a module in another workspace`, async () => {
+        await signIn(suffix);
+        await expect(db.query('SELECT public.select_workspace_module($1, $2)', [workspace, 'obras']))
+          .rejects.toMatchObject({ code: '42501' });
+      });
+    } else {
+      it(`${role} can save an inactive Works preference without activating it`, async () => {
+        await signIn(suffix);
+        await db.query('SELECT public.select_workspace_module($1, $2)', [workspace, 'obras']);
+        await db.exec('RESET ROLE');
+        const preference = await db.query('SELECT active_module_slug FROM public.user_workspace_preferences WHERE workspace_id = $1 AND user_id = $2', [workspace, userId(suffix)]);
+        expect(preference.rows).toEqual([{ active_module_slug: 'obras' }]);
+        const activation = await db.query("SELECT is_active FROM public.workspace_modules WHERE workspace_id = $1 AND module_slug = 'obras'", [workspace]);
+        expect(activation.rows).toEqual([{ is_active: false }]);
+      });
+    }
     it(`${role} cannot insert Works directly`, async () => {
       await signIn(suffix);
       await expect(db.query('INSERT INTO public.workspace_modules (workspace_id, module_slug) VALUES ($1, $2)', [workspace, 'obras']))
@@ -64,6 +77,11 @@ describe('Works server-side activation (isolated PostgreSQL, no production fixtu
     await signIn(users.owner);
     await expect(db.query('SELECT public.select_workspace_module($1, $2)', [otherWorkspace, 'core']))
       .rejects.toMatchObject({ code: '42501' });
+  });
+  it('retired Dev cannot be saved as a module preference', async () => {
+    await signIn(users.owner);
+    await expect(db.query('SELECT public.select_workspace_module($1, $2)', [workspace, 'dev']))
+      .rejects.toMatchObject({ code: '22023' });
   });
   it('anonymous callers cannot select a module', async () => {
     await db.exec('SET LOCAL ROLE anon');
