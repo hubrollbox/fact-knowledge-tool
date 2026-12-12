@@ -203,8 +203,8 @@ export function CountdownWidgetsBoard() {
               key={event.id}
               event={event}
               variant={variants[idx % variants.length]}
-              onEdit={canWrite ? openEdit : undefined}
-              onDelete={canWrite ? removeEvent : undefined}
+              onEdit={canWrite && !event.settings.systemEvent ? openEdit : undefined}
+              onDelete={canWrite && !event.settings.systemEvent ? removeEvent : undefined}
             />
           ))}
         </div>
