@@ -30,16 +30,14 @@ VALUES
  ('b9270000-0000-4000-8000-000000000011','a9270000-0000-4000-8000-000000000011','core','Core trial valid'),
  ('b9270000-0000-4000-8000-000000000012','a9270000-0000-4000-8000-000000000012','core','Core trial expired'),
  ('b9270000-0000-4000-8000-000000000013','a9270000-0000-4000-8000-000000000013','core','Core trial operational module'),
- ('b9270000-0000-4000-8000-000000000014','a9270000-0000-4000-8000-000000000014','core','Core legacy workspace'),
- ('b9270000-0000-4000-8000-000000000015','a9270000-0000-4000-8000-000000000015','core','Core trial global admin');
+ ('b9270000-0000-4000-8000-000000000014','a9270000-0000-4000-8000-000000000014','core','Core legacy workspace');
 
 INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_by)
 VALUES
  ('b9270000-0000-4000-8000-000000000011','core',true,'a9270000-0000-4000-8000-000000000011'),
  ('b9270000-0000-4000-8000-000000000012','core',true,'a9270000-0000-4000-8000-000000000012'),
  ('b9270000-0000-4000-8000-000000000013','core',true,'a9270000-0000-4000-8000-000000000013'),
- ('b9270000-0000-4000-8000-000000000013','inspect',true,'a9270000-0000-4000-8000-000000000013'),
- ('b9270000-0000-4000-8000-000000000015','core',true,'a9270000-0000-4000-8000-000000000015');
+ ('b9270000-0000-4000-8000-000000000013','inspect',true,'a9270000-0000-4000-8000-000000000013');
 
 INSERT INTO public.workspace_registration_profiles (
   workspace_id,profile_type,trial_started_at,trial_expires_at
@@ -47,8 +45,7 @@ INSERT INTO public.workspace_registration_profiles (
 VALUES
  ('b9270000-0000-4000-8000-000000000011','individual',now() - interval '1 day',now() + interval '1 day'),
  ('b9270000-0000-4000-8000-000000000012','individual',now() - interval '2 days',now() - interval '1 day'),
- ('b9270000-0000-4000-8000-000000000013','individual',now() - interval '2 days',now() - interval '1 day'),
- ('b9270000-0000-4000-8000-000000000015','individual',now() - interval '2 days',now() - interval '1 day');
+ ('b9270000-0000-4000-8000-000000000013','individual',now() - interval '2 days',now() - interval '1 day');
 
 INSERT INTO public.core_tasks (id,workspace_id,title,created_by)
 VALUES
@@ -97,7 +94,7 @@ SELECT is(
 );
 
 SELECT set_config('request.jwt.claim.sub','a9270000-0000-4000-8000-000000000015',true);
-SELECT ok(private.workspace_core_access_allowed('b9270000-0000-4000-8000-000000000015'),
+SELECT ok(private.workspace_core_access_allowed('b9270000-0000-4000-8000-000000000012'),
   'Administrador Global mantém acesso apesar do trial expirado');
 
 SELECT * FROM finish();
