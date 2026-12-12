@@ -7,7 +7,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { modulos } from '@/data/modulos';
-import { ModuloSlug } from '@/types/modulos';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -35,7 +34,6 @@ export default function ConfiguracaoInicial() {
   const [professionalName, setProfessionalName] = useState('');
   const [professionalCategory, setProfessionalCategory] = useState('');
   const [professionalCertification, setProfessionalCertification] = useState('');
-  const [modulo, setModuloEscolhido] = useState<ModuloSlug | ''>('core');
   const [modoTrabalho, setModoTrabalho] = useState<'field' | 'office'>('office');
   const [isSubmittingSetup, setIsSubmittingSetup] = useState(false);
 
@@ -83,7 +81,7 @@ export default function ConfiguracaoInicial() {
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (workspace && !modulo) return;
+    if (workspace && !moduloSlug) return;
     if (!workspace && setupStep !== 2) return;
     if (!workspace && !nome.trim()) {
       toast({ title: 'Indique o nome do espaço de trabalho', variant: 'destructive' });
@@ -98,7 +96,7 @@ export default function ConfiguracaoInicial() {
           setIsSubmittingSetup(false);
           return;
         }
-        await setModulo(modulo);
+        await setModulo(moduloSlug!);
       } else {
         if (!profileType) throw new Error('Seleccione o tipo de utilização.');
         const workspaceId = await createWorkspace({
@@ -294,7 +292,7 @@ export default function ConfiguracaoInicial() {
           )}
 
           {workspace && (
-            <Button type="submit" className="w-full" size="lg" disabled={!modulo || isSubmittingSetup || isCreatingWorkspace || isChanging || !canWrite || !moduloSlug}>
+            <Button type="submit" className="w-full" size="lg" disabled={!moduloSlug || isSubmittingSetup || isCreatingWorkspace || isChanging || !canWrite}>
               {(isSubmittingSetup || isCreatingWorkspace || isChanging) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Continuar <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
