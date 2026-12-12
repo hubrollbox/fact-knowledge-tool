@@ -8,7 +8,8 @@ CREATE TABLE public.fkt_account_approvals (
     CHECK (status IN ('pending', 'approved', 'rejected')),
   requested_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   reviewed_at timestamptz,
-  reviewed_by uuid REFERENCES auth.users(id) ON DELETE RESTRICT,
+  -- Keep the reviewer UUID as historical metadata; account deletion must remain possible.
+  reviewed_by uuid,
   review_note text,
   CONSTRAINT fkt_account_approvals_review_state CHECK (
     (status = 'pending' AND reviewed_at IS NULL AND reviewed_by IS NULL)
@@ -22,8 +23,11 @@ CREATE INDEX fkt_account_approvals_status_requested_idx
 
 CREATE TABLE public.fkt_account_approval_audit (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  actor_user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
-  target_user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
+  -- Audit identities are immutable snapshots, not foreign keys: deleting either
+  -- account must not erase or prevent retention of the decision history.
+  actor_user_id uuid NOT NULL,
+  actor_email text NOT NULL,
+  target_user_id uuid NOT NULL,
   target_email text NOT NULL,
   action text NOT NULL CHECK (action IN ('approved', 'rejected')),
   note text,
@@ -347,6 +351,7 @@ AS $function$
 DECLARE
   _actor uuid := auth.uid();
   _email text;
+  _actor_email text;
   _email_confirmed_at timestamptz;
   _current_status text;
   _clean_note text := nullif(btrim(_note), '');
@@ -354,6 +359,8 @@ BEGIN
   IF _actor IS NULL OR NOT private.is_fkt_global_admin() THEN
     RAISE EXCEPTION 'Acesso reservado ao Administrador Global' USING ERRCODE = '42501';
   END IF;
+  SELECT COALESCE(lower(u.email)::text, '[sem email]') INTO _actor_email
+  FROM auth.users u WHERE u.id = _actor;
   IF _user_id IS NULL OR _user_id = _actor THEN
     RAISE EXCEPTION 'A conta Administrador Global não pode ser revista' USING ERRCODE = '22023';
   END IF;
@@ -389,8 +396,8 @@ BEGIN
   WHERE user_id = _user_id;
 
   INSERT INTO public.fkt_account_approval_audit
-    (actor_user_id, target_user_id, target_email, action, note)
-  VALUES (_actor, _user_id, _email, _decision, _clean_note);
+    (actor_user_id, actor_email, target_user_id, target_email, action, note)
+  VALUES (_actor, _actor_email, _user_id, _email, _decision, _clean_note);
 
   RETURN _decision;
 END;
@@ -415,9 +422,8 @@ BEGIN
   END IF;
 
   RETURN QUERY
-  SELECT a.id, actor.email::text, a.target_email, a.action, a.note, a.created_at
+  SELECT a.id, a.actor_email, a.target_email, a.action, a.note, a.created_at
   FROM public.fkt_account_approval_audit a
-  JOIN auth.users actor ON actor.id = a.actor_user_id
   ORDER BY a.created_at DESC
   LIMIT 100;
 END;
