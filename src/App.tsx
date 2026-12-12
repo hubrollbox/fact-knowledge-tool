@@ -127,7 +127,7 @@ const App = () => (
             <Route path="/campo/perito/:inspectionId" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Perito"><PeritoCampoVistoria /></CampoAppLayout></ProtectedRoute>} />
             <Route path="/dashboard" element={<ProtectedRoute><CoreDashboard /></ProtectedRoute>} />
             <Route path="/configuracao-inicial" element={<ProtectedRoute allowNoWorkspace><ConfiguracaoInicial /></ProtectedRoute>} />
-            <Route path="/onboarding/modulos" element={<ProtectedRoute requireWorkspaceOwner><OnboardingModulos /></ProtectedRoute>} />
+const OnboardingModulos = lazy(() => import("./pages/OnboardingModulos"));
             <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
             <Route path="/dossiers" element={<ProtectedRoute><DossiersList /></ProtectedRoute>} />
             <Route path="/dossiers/novo" element={<ProtectedRoute><DossierNovo /></ProtectedRoute>} />
