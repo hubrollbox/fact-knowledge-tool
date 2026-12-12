@@ -2,7 +2,7 @@
 
 **Finalidade:** orientar a utilização da plataforma e dos módulos, com passos concretos apenas para percursos confirmados.  
 **Idioma:** português europeu.  
-**Nota de disponibilidade:** o catálogo público não significa que todos os módulos estejam activados. Este manual distingue instruções operacionais confirmadas de módulos ainda indisponíveis.
+**Nota de disponibilidade:** o catálogo público não significa que todos os módulos estejam activados. A confirmação do email não concede acesso: cada conta aguarda aprovação do Administrador Global antes de entrar no FKT Core. Este manual distingue instruções operacionais confirmadas de informação de âmbito.
 
 ## 1. Conhecer a plataforma
 
@@ -12,9 +12,11 @@ O utilizador trabalha num único espaço de trabalho, que pode ter vários módu
 
 ### 1.1 Criar conta e iniciar sessão
 
-O registo individual é público. Crie a sua conta e confirme o endereço de email, quando essa confirmação for exigida pela configuração de autenticação. Se já tiver conta, escolha «Iniciar sessão». Se foi convidado para um workspace existente, utilize a ligação recebida e aceite o convite depois de iniciar sessão com o mesmo endereço de email.
+Crie a conta com o endereço de email e a palavra-passe que pretende utilizar. Confirme o endereço através da ligação enviada por email. A confirmação valida o endereço, mas não aprova o acesso à plataforma: depois da confirmação, a conta fica pendente até decisão do Administrador Global.
 
-A criação da conta disponibiliza o percurso de acesso ao FKT Core gratuito, após a aceitação dos Termos aplicáveis. Não activa automaticamente módulos especializados. Na V1, a activação de módulos para demos, pilotos e testes pode ser feita manualmente pelo Administrador Global; a activação não significa que exista checkout ou pagamento automático na plataforma. O acesso operacional continua sujeito às permissões do workspace e às condições específicas do módulo.
+Só depois da aprovação é permitido entrar no FKT Core e concluir a configuração inicial. Se a conta ainda estiver pendente, aguarde a decisão administrativa; não crie uma segunda conta para contornar o processo. Se já tiver conta aprovada, escolha «Iniciar sessão». Se foi convidado para um workspace existente, utilize o mesmo endereço de email do convite e aceite-o depois de iniciar sessão.
+
+Na V1 não existem pagamentos nem checkout. A criação da conta não activa módulos especializados. O Owner pode solicitar a activação de módulos tecnicamente elegíveis; cada pedido é analisado e executado pelo Administrador Global. O pedido, por si só, não concede acesso.
 
 ### 1.2 Recuperar o acesso
 
@@ -28,7 +30,7 @@ Antes de criar ou consultar informação, confirme o espaço de trabalho activo.
 
 ### 1.4 Módulos
 
-O FKT Core é a área transversal gratuita da plataforma. Os módulos especializados só ficam acessíveis quando estiverem activos no workspace. Na V1, o Administrador Global pode efectuar essa activação manualmente para demos, pilotos e testes. A escolha ou visualização de um módulo não concede, por si só, acesso.
+O FKT Core é a base transversal da plataforma e tem um período gratuito de 12 meses, contado a partir da conclusão da configuração inicial do workspace. No termo do prazo, o Core mantém-se desbloqueado se existir pelo menos um módulo operacional — diferente do próprio Core — efectivamente activado pelo Administrador Global. Sem módulo operacional activo, o acesso ao Core é bloqueado, salvo prorrogação concedida pelo Administrador Global. Os módulos especializados só ficam acessíveis depois de activação efectiva; a escolha ou o pedido não concedem, por si só, acesso.
 
 Quando um workspace tem vários módulos activos, as respectivas áreas ficam disponíveis na mesma navegação e no mesmo ambiente. O dashboard Core apresenta as pendências das fontes operacionais que já têm integração; não substitui os ecrãs próprios dos módulos nem afirma um total global quando a consulta é parcial. Os registos continuam no módulo de origem e sujeitos às respectivas permissões.
 
@@ -215,7 +217,7 @@ As operações de edição de rascunhos de medições e execução reportada só
 
 ## 3. Módulos ainda sem acesso geral
 
-As áreas seguintes distinguem o âmbito previsto do estado de acesso configurado no catálogo do produto. A presença de rotas ou código no repositório não comprova disponibilidade operacional. Consulte o estado apresentado no catálogo público e utilize apenas módulos efectivamente activados no seu workspace. Quando um módulo está em preparação ou sem acesso aberto, esta secção não constitui um guia de utilização; os percursos só devem ser documentados após validação na aplicação publicada.
+As áreas seguintes distinguem o âmbito previsto do estado de acesso configurado no catálogo do produto. A presença de rotas ou código no repositório não comprova disponibilidade operacional. Consulte o estado apresentado no catálogo público e utilize apenas módulos efectivamente activados no seu workspace. Quando um módulo não tem acesso aberto, esta secção não constitui um guia de utilização; os percursos só devem ser documentados após validação na aplicação publicada.
 
 ### 3.1 FKT Inspect
 
@@ -241,7 +243,7 @@ Distinga observação directa, evidência, hipótese, análise, conclusão e rec
 
 Âmbito previsto: apoio à organização da informação de privacidade, começando pelo perfil da organização e pelo registo de actividades de tratamento, no enquadramento do RGPD (Regulamento (UE) 2016/679) e da Lei n.º 58/2019.
 
-O módulo não está disponível para utilização geral. Esta secção descreve apenas o âmbito previsto; não constitui um guia de utilização nem confirma que os fluxos estejam activados, publicados ou validados.
+O FKT Compliance integra o catálogo público, mas não está disponível para pedido de activação na V1. Esta secção descreve apenas o âmbito do módulo; não constitui um guia de utilização nem confirma que os fluxos estejam activados, publicados ou validados.
 
 O registo de actividades, por si só, não demonstra conformidade com o RGPD. O FKT não certifica conformidade, não substitui avaliação jurídica ou profissional e não determina automaticamente a aplicabilidade de obrigações. NIS2, DORA e AI Act não devem ser considerados abrangidos por este âmbito inicial.
 
