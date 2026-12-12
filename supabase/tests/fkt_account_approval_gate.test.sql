@@ -2,7 +2,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT has_table('public', 'fkt_account_approvals', 'A tabela de estado de aprovação existe');
 SELECT has_table('public', 'fkt_account_approval_audit', 'O histórico de decisões existe');
@@ -11,6 +11,10 @@ SELECT has_function('public', 'fkt_account_access_status', ARRAY[]::text[], 'Exi
 SELECT has_function('public', 'fkt_global_admin_account_approvals_list', ARRAY[]::text[], 'Existe a listagem administrativa de contas pendentes');
 SELECT has_function('public', 'fkt_global_admin_review_account', ARRAY['uuid', 'text', 'text'], 'Existe a RPC administrativa de aprovação/rejeição');
 SELECT has_function('public', 'fkt_global_admin_account_approval_audit_list', ARRAY[]::text[], 'Existe a consulta do histórico de decisões');
+SELECT ok(
+  position('email_confirmed_at IS NULL' in pg_get_functiondef('public.fkt_global_admin_review_account(uuid,text,text)'::regprocedure)) > 0,
+  'A aprovação exige confirmação prévia do email'
+);
 SELECT has_trigger('auth', 'users', 'fkt_account_approval_on_auth_user_created', 'Novas contas ficam pendentes por omissão');
 SELECT has_trigger('public', 'fkt_account_approval_audit', 'fkt_account_approval_audit_immutable', 'O histórico não pode ser alterado ou apagado');
 
