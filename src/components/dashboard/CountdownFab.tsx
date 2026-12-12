@@ -120,7 +120,7 @@ export function CountdownFab({ className, contentSide = 'top' }: CountdownFabPro
                     <p className="text-sm font-medium truncate">{event.title}</p>
                     <p className="text-xs text-muted-foreground">{timeLeft(event.target_date)}</p>
                   </div>
-                  {canWrite && <Button
+                  {canWrite && !event.settings.systemEvent && <Button
                     variant="ghost"
                     size="icon"
                     className="h-7 w-7 opacity-0 group-hover:opacity-100 text-destructive"
