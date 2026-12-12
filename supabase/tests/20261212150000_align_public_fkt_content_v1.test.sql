@@ -43,7 +43,7 @@ SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
    WHERE module='core' AND is_published
      AND question='Como configuro o meu primeiro workspace e escolho um módulo?'
-     AND answer ILIKE '%continua apenas com o Core%'),
+     AND answer ILIKE '%continuar apenas com o Core%'),
   'workspace setup FAQ allows continuing with Core only'
 );
 
