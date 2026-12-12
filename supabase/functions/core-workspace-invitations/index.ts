@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.95.0";
+import { hasApprovedFktAccount } from "../_shared/account-approval.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -49,6 +50,7 @@ Deno.serve(async (req: Request) => {
     });
     const { data: authData, error: authError } = await userClient.auth.getUser(token);
     if (authError || !authData.user) return json({ error: "Sessão inválida ou expirada." }, 401);
+    if (!await hasApprovedFktAccount(() => userClient.rpc("fkt_account_access_status"))) return json({ error: "A conta aguarda aprovação do Administrador Global." }, 403);
 
     const { data: isGlobalAdmin, error: globalAdminError } = await userClient.rpc("is_fkt_global_admin");
     if (globalAdminError) throw globalAdminError;
