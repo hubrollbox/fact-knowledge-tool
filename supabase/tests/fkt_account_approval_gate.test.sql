@@ -2,7 +2,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(13);
+SELECT plan(15);
 
 SELECT has_table('public', 'fkt_account_approvals', 'A tabela de estado de aprovação existe');
 SELECT has_table('public', 'fkt_account_approval_audit', 'O histórico de decisões existe');
@@ -16,6 +16,24 @@ SELECT ok(
   'A aprovação exige confirmação prévia do email'
 );
 SELECT has_trigger('auth', 'users', 'fkt_account_approval_on_auth_user_created', 'Novas contas ficam pendentes por omissão');
+
+INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at,email_confirmed_at)
+VALUES ('a5760000-0000-4000-8000-000000000091','authenticated','authenticated','account-approval-trigger@example.test','{}'::jsonb,now(),now(),now());
+
+SELECT is(
+  (SELECT status FROM public.fkt_account_approvals WHERE user_id = 'a5760000-0000-4000-8000-000000000091'),
+  'pending',
+  'Uma conta recém-criada fica pendente mesmo com email confirmado'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1 FROM auth.users u
+    LEFT JOIN public.fkt_account_approvals a ON a.user_id = u.id
+    WHERE a.user_id IS NULL
+  ),
+  'Todas as contas existentes têm um estado de aprovação persistido'
+);
 SELECT has_trigger('public', 'fkt_account_approval_audit', 'fkt_account_approval_audit_immutable', 'O histórico não pode ser alterado ou apagado');
 
 SELECT ok(
@@ -57,7 +75,7 @@ SELECT ok(
       AND (n.nspname = 'public' OR n.nspname = 'storage')
       AND p.policyname IS NULL
   ),
-  'Todas as tabelas RLS públicas e os objectos Storage têm a política restritiva de aprovação'
+  'Todas as tabelas RLS públicas e Storage têm a política restritiva de aprovação'
 );
 
 SELECT * FROM finish();
