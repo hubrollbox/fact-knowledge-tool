@@ -56,7 +56,6 @@ Deno.serve(async (req) => {
     }
 
     const userId = claimsData.claims.sub as string;
-    const userId = claimsData.claims.sub as string;
     if (!await hasApprovedFktAccount(() => supabaseAuth.rpc("fkt_account_access_status"))) return new Response(JSON.stringify({ error: "A conta aguarda aprovação do Administrador Global." }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
     const requestOrigin = req.headers.get("Origin");
