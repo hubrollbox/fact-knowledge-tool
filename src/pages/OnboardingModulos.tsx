@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -28,6 +28,7 @@ export default function OnboardingModulos() {
   const { workspace, activeModules, isLoading } = useModuloActivo();
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const [completionEmailStatus, setCompletionEmailStatus] = useState<'sent' | 'failed' | null>(null);
 
   const requests = useQuery({
     queryKey: ['workspace-module-activation-requests', workspace?.id],
@@ -67,6 +68,20 @@ export default function OnboardingModulos() {
     onError: (error: Error) => toast.error(error.message || 'Não foi possível enviar o pedido.'),
   });
 
+  const sendCompletionEmail = useMutation({
+    mutationFn: async () => {
+      if (!workspace?.id) throw new Error('Workspace não seleccionado.');
+      const { data, error } = await supabase.functions.invoke('core-workspace-invitations', {
+        body: { action: 'send_setup_confirmation', workspace_id: workspace.id },
+      });
+      if (error) throw error;
+      if (!data?.sent) throw new Error(data?.error || 'O serviço não confirmou o envio do email.');
+      return data;
+    },
+    onSuccess: () => setCompletionEmailStatus('sent'),
+    onError: () => setCompletionEmailStatus('failed'),
+  });
+
   const availableModules = useMemo(
     () => modulos.filter(module => technicallyActivatable.includes(module.slug as typeof technicallyActivatable[number])),
     [],
@@ -74,6 +89,34 @@ export default function OnboardingModulos() {
 
   const latestRequest = (slug: string) => requests.data?.find(request => request.module_slug === slug);
   const isOwner = !!workspace && !!user && workspace.user_id === user.id;
+
+  if (completionEmailStatus) {
+    const email = user?.email ?? 'o endereço de email utilizado no registo';
+    return (
+      <div className="min-h-screen flex flex-col bg-background">
+        <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-4 py-12 text-center">
+          <CheckCircle2 className="mb-5 h-12 w-12 text-primary" />
+          <h1 className="text-3xl font-bold tracking-tight">Configuração concluída</h1>
+          {completionEmailStatus === 'sent' ? (
+            <p className="mt-4 text-muted-foreground">
+              O pedido de envio do email com as indicações de acesso foi aceite para <strong>{email}</strong>.
+              Verifique a caixa de entrada e, se necessário, a pasta de spam. Para iniciar sessão, utilize este endereço
+              e a palavra-passe que definiu durante o registo.
+            </p>
+          ) : (
+            <p role="alert" className="mt-4 text-muted-foreground">
+              A configuração ficou concluída, mas não foi possível confirmar o envio do email para <strong>{email}</strong>.
+              Pode iniciar sessão com este endereço e a palavra-passe que definiu durante o registo.
+            </p>
+          )}
+          <Button type="button" size="lg" className="mt-8" onClick={() => navigate('/dashboard')}>
+            Entrar no FKT Core <ArrowRight className="ml-2 h-4 w-4" />
+          </Button>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   if (isLoading || !workspace) {
     return <main className="min-h-screen flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></main>;
@@ -140,8 +183,17 @@ export default function OnboardingModulos() {
           <p className="text-center text-sm text-muted-foreground">
             A activação técnica não significa que o módulo esteja declarado pronto para piloto. O acesso só é concedido depois da decisão do Administrador Global.
           </p>
-          <Button type="button" size="lg" onClick={() => navigate('/dashboard')}>
-            Continuar com o FKT Core <ArrowRight className="ml-2 h-4 w-4" />
+          <Button
+            type="button"
+            size="lg"
+            disabled={sendCompletionEmail.isPending}
+            onClick={() => {
+              if (isOwner) sendCompletionEmail.mutate();
+              else navigate('/dashboard');
+            }}
+          >
+            {sendCompletionEmail.isPending ? 'A enviar confirmação…' : 'Concluir configuração'}
+            {!sendCompletionEmail.isPending && <ArrowRight className="ml-2 h-4 w-4" />}
           </Button>
         </div>
       </main>
