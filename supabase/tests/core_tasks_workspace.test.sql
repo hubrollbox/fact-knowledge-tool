@@ -68,7 +68,8 @@ BEGIN
   LOOP
     IF _policy.policyname NOT IN (
       'core_tasks_select_workspace', 'core_tasks_insert_workspace',
-      'core_tasks_update_workspace', 'core_tasks_delete_workspace'
+      'core_tasks_update_workspace', 'core_tasks_delete_workspace',
+      'core_tasks_trial_access_gate'
     ) THEN RAISE EXCEPTION 'Unexpected policy on core_tasks: %', _policy.policyname; END IF;
   END LOOP;
 

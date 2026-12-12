@@ -49,7 +49,8 @@ BEGIN
       'countdown_events_select_workspace',
       'countdown_events_insert_workspace',
       'countdown_events_update_workspace',
-      'countdown_events_delete_workspace'
+      'countdown_events_delete_workspace',
+      'countdown_events_trial_access_gate'
     ) THEN
       RAISE EXCEPTION 'Unexpected Countdown policy remains: %', _policy.policyname;
     END IF;
