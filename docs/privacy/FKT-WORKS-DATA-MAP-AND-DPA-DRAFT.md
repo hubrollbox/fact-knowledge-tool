@@ -334,3 +334,48 @@ Fontes oficiais:
 - Cloudflare Pages SPA serving: https://developers.cloudflare.com/pages/configuration/serving-pages/
 
 Estado: alternativa candidata, não aprovada nem implementada. Não substituir Vercel sem decisão expressa e validação funcional.
+
+
+## Inventário transversal FKT — reconciliação técnica por módulo e integrações — 12/12/2026
+
+**Natureza:** complemento técnico à matriz Works existente. Não constitui aprovação jurídica, inventário contratual completo nem prova de que todas as funcionalidades estão activas em produção. Distingue esquema confirmado na base oficial, código existente no repositório e utilização efectiva ainda por confirmar.
+
+### 10.1 Módulos e categorias de dados
+
+| Área | Dados/categorias identificados | Titulares possíveis | Evidência e limite |
+|---|---|---|---|
+| Core — conta, aprovação e administração | Email/identificador de conta, IDs de utilizador, estado de aprovação, actor/target, notas de decisão e eventos administrativos | Utilizadores e administradores | Tabelas de auditoria de aprovação/admin confirmadas no esquema de produção. Dados Auth e logs carecem de inventário integral por fonte. |
+| Works | Identificação e contactos profissionais, obra/morada, papéis, acções, visitas, ocorrências, comentários, fotografias, coordenadas, documentos, formulários, histórico e snapshots | Utilizadores, trabalhadores, técnicos, representantes de clientes/fornecedores e pessoas fotografadas/mencionadas | Esquema, código e buckets de produção consultados. Fotografias podem conter latitude/longitude; remoção lógica não apaga o binário. |
+| Inspect | Organizações, auditorias, convites/permissões, eventos de acesso, evidências e relatórios PDF | Utilizadores, trabalhadores, auditores e pessoas mencionadas nas evidências | Tabelas/eventos e buckets identificados; fluxos de upload validados em código. A activação e o ciclo de vida de relatórios/evidências em produção não estão integralmente demonstrados. |
+| Perito | Participantes (nome, organização, email, telefone), propriedades/moradas, observações, medições, método/instrumento, análises, alterações justificadas, fotografias/PDF e checksum | Clientes, proprietários, técnicos/peritos e terceiros mencionados | Tabelas e bucket de evidências confirmados no esquema/Storage. Evidências registadas são desenhadas como imutáveis; retenção final por definir. |
+| Lex | Processos, referências, tribunal, partes, NIF, contactos, mandatários, factos, actos, contexto, análise e documentos | Clientes, partes, mandatários, testemunhas e outros intervenientes | Tabelas jurídicas e bucket documental identificados. Pode existir informação confidencial ou sujeita a sigilo; papéis, base jurídica, acessos e eliminação exigem análise específica. |
+| Vet | Dados de animais (nome, raça, nascimento, sexo, chip, LOP, fotografia, observações), proprietário/contactos e registos clínicos, veterinário, produto, custo e acompanhamento | Proprietários/contactos e, indirectamente, profissionais; os dados do animal não são por si dados pessoais, mas podem estar associados a uma pessoa | Tabelas `canil_animais` e `canil_registos_clinicos` confirmadas no esquema de produção. |
+| Compliance | Perfil empresarial (denominação, nome comercial, país, NIF, morada, email, telefone), controlos, evidências e informação de conformidade | Empresários em nome individual, representantes, trabalhadores e contactos | Modelo e código identificados; não assumir que todos os registos/configurações estão preenchidos em produção sem consulta específica. |
+| Ajuda e Suporte | Tickets, assunto, descrição, categoria/módulo, mensagens, autor, eventos de estado e anexos (nome, MIME, dimensão, caminho) | Utilizadores e pessoas mencionadas no pedido/anexo | Tabelas e bucket de suporte confirmados em produção. Metadados têm cascata para ticket, mas isso não elimina automaticamente o objecto Storage. |
+
+**Nota de minimização:** os campos livres, fotografias, PDFs, anexos e snapshots podem conter dados pessoais, dados confidenciais ou categorias especiais não inferíveis do esquema. O produto não deve ser descrito como detectando ou bloqueando automaticamente esses conteúdos.
+
+### 10.2 Integrações e fornecedores — estado observado no código
+
+| Serviço/fornecedor | Evidência técnica no repositório | Estado factual / diligência em falta |
+|---|---|---|
+| Supabase | Cliente de aplicação, Auth, PostgreSQL, Storage e Edge Functions; projecto oficial identificado em documentação operacional | Utilização efectiva confirmada. Confirmar entidade contratante, aceitação/âmbito do DPA, subprocessadores aplicáveis, transferências, acessos e retenção por serviço. |
+| Vercel | Projecto web ligado ao repositório e deployments consultados | Alojamento/deployment efectivamente utilizado. Plano Hobby anteriormente confirmado; compatibilidade com uso comercial e cobertura DPA permanecem pendentes. |
+| Resend | Edge Function `core-workspace-invitations` chama `https://api.resend.com/emails` e lê `RESEND_API_KEY` / `INVITATIONS_FROM_EMAIL` | Integração presente no código. Não foi confirmado nesta passagem que as variáveis estejam configuradas em produção, que a função tenha sido executada com sucesso, nem a entidade contratante/DPA/subprocessadores/localização/retensão. |
+| Stripe | Edge Functions `create-module-checkout` e `stripe-webhook`, variáveis `STRIPE_SECRET_KEY`, preços e tabela de eventos/subscrições | Integração implementada no código/migrações. Não foi confirmado que esteja configurada ou activa em produção, que existam pagamentos reais, nem a entidade contratante/DPA/subprocessadores/transferências. |
+| Google, Microsoft e GitHub | OAuth init/callback, gravação e revogação de credenciais; serviços previstos incluem Gmail, Google Drive, Calendar, OneDrive e GitHub | Código de integração existente. Não equivale a prova de ligações activas ou utilização no piloto. A documentação anterior regista a intenção de adiar estas integrações; manter excluídas do âmbito operacional até confirmação e decisão expressa. |
+| Cloudflare | Configuração de alojamento alternativo discutida em documentação | Alternativa candidata, não aprovada; não tratar como fornecedor actualmente utilizado com base nesta evidência. |
+| Google Cloud Run | Referência a possível serviço futuro de antivirus | Não foi identificada evidência nesta passagem de utilização activa; não incluir como subprocessador actual. |
+| Analytics, publicidade e monitorização externa | Pesquisas de código por Sentry e PostHog não encontraram integração de aplicação correspondente; Sentry surge apenas na lista geral de subprocessadores da Supabase | Não afirmar ausência absoluta de telemetria dos fornecedores. Confirmar configurações efectivas de cada conta e SDKs indirectos antes de fechar o inventário. |
+
+### 10.3 Registo de decisões e verificações ainda necessárias
+
+1. **Separar código de utilização real:** a presença de uma Edge Function, SDK, tabela ou variável de ambiente no repositório não prova configuração, execução ou tratamento efectivo em produção.
+2. **Confirmar configuração sem revelar segredos:** verificar apenas presença/ausência e finalidade das variáveis de ambiente de Resend, Stripe e OAuth nas contas de produção; nunca copiar valores secretos para a issue ou documentação.
+3. **Confirmar contratos por entidade:** para cada fornecedor efectivamente utilizado, identificar a entidade contratante, termos aceites, DPA aplicável ao plano, lista de subprocessadores, localizações e mecanismo de transferência.
+4. **Mapear retenção por fonte:** contas/Auth, dados operacionais por módulo, evidências, relatórios, auditoria/snapshots, suporte/anexos, logs de cada fornecedor e backups. A regra de 12 meses aplicada em produção é exclusivamente para pedidos de acesso ao piloto.
+5. **Fechar ciclos de eliminação:** Works mantém deliberadamente fotografias após remoção lógica; Perito preserva evidências registadas; Inspect, Lex e Suporte carecem de validação do ciclo completo de metadados e objectos Storage. Não criar purga transversal sem decisão por categoria.
+6. **Validar papéis por finalidade:** a Obtainssuccess, Lda. pode ser responsável autónomo em tratamentos próprios e subcontratante em operações feitas por instrução do cliente. Não classificar globalmente a empresa num único papel.
+7. **Revisão jurídica:** validar bases jurídicas, informação aos titulares, geolocalização, dados potencialmente confidenciais/sigilosos, direitos, retenção e anexos contratuais antes de qualquer piloto com dados pessoais reais.
+
+**Conclusão:** o inventário técnico já ultrapassa o âmbito Works e identifica tratamentos relevantes em Core, Works, Inspect, Perito, Lex, Vet, Compliance e Suporte. Não fecha a avaliação de conformidade: continuam por confirmar a configuração e utilização real de integrações externas, contratos/DPA, subprocessadores, retenção de logs/backups, ciclo de vida documental e revisão jurídica. Mantém-se o bloqueio de abertura pública e de pilotos com dados pessoais reais até resolução destas pendências.
