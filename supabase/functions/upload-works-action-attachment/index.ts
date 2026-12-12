@@ -257,10 +257,12 @@ Deno.serve(async (req: Request) => {
 
     const boundedHeaders = new Headers(req.headers);
     boundedHeaders.delete("content-length");
+    const boundedBody = new ArrayBuffer(requestBody.byteLength);
+    new Uint8Array(boundedBody).set(requestBody);
     const boundedRequest = new Request(req.url, {
       method: "POST",
       headers: boundedHeaders,
-      body: requestBody,
+      body: boundedBody,
     });
     const form = await boundedRequest.formData();
     const formEntries = [...form.entries()];
@@ -365,7 +367,7 @@ Deno.serve(async (req: Request) => {
       } else if (!persistedVersion) {
         const { error: cleanupError } = await admin.storage.from(BUCKET).remove([storagePath]);
         if (cleanupError) {
-          console.error("works_action_attachment_cleanup_failed", { code: typeof cleanupError.code === "string" ? cleanupError.code : "unknown" });
+          console.error("works_action_attachment_cleanup_failed", { message: cleanupError.message });
         }
       } else {
         console.error("Attachment RPC returned an error after persistence; retained object", {
