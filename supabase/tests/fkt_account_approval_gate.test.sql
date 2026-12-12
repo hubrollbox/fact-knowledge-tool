@@ -50,7 +50,7 @@ SELECT ok(
      AND p.policyname = 'fkt_account_approval_gate'
     WHERE c.relkind = 'r'
       AND c.relrowsecurity
-      AND (n.nspname = 'public' OR (n.nspname = 'storage' AND c.relname = 'objects'))
+      AND (n.nspname = 'public' OR n.nspname = 'storage')
       AND p.policyname IS NULL
   ),
   'Todas as tabelas RLS públicas e os objectos Storage têm a política restritiva de aprovação'
