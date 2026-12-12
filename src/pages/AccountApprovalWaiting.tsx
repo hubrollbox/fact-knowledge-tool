@@ -2,20 +2,17 @@ import { Navigate } from 'react-router-dom';
 import { Loader2, ShieldCheck, ShieldX, Clock3 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useFktAccountApproval } from '@/hooks/useFktAccountApproval';
-import { useFktGlobalAdmin } from '@/hooks/useFktGlobalAdmin';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function AccountApprovalWaiting() {
   const { user, loading: authLoading, signOut } = useAuth();
   const { approval, isLoading, isError, refetch } = useFktAccountApproval();
-  const { isGlobalAdmin, isLoading: adminLoading } = useFktGlobalAdmin();
 
-  if (authLoading || (user && (isLoading || adminLoading))) {
+  if (authLoading || (user && isLoading)) {
     return <main className="flex min-h-screen items-center justify-center bg-background"><Loader2 className="h-7 w-7 animate-spin" /></main>;
   }
   if (!user) return <Navigate to="/login" replace />;
-  if (isGlobalAdmin) return <Navigate to="/admin" replace />;
   if (approval?.status === 'approved') return <Navigate to="/dashboard" replace />;
 
   return (
@@ -25,11 +22,13 @@ export default function AccountApprovalWaiting() {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-muted">
             {approval?.status === 'rejected' ? <ShieldX className="h-6 w-6 text-destructive" /> : <Clock3 className="h-6 w-6" />}
           </div>
-          <CardTitle>{approval?.status === 'rejected' ? 'Acesso não autorizado' : 'A conta aguarda aprovação'}</CardTitle>
+          <CardTitle>{isError ? 'Não foi possível verificar o estado da conta' : approval?.status === 'rejected' ? 'Acesso não autorizado' : 'A conta aguarda aprovação'}</CardTitle>
           <CardDescription>
-            {approval?.status === 'rejected'
-              ? 'O Administrador Global não autorizou o acesso à plataforma.'
-              : 'O endereço de email foi confirmado. A entrada no FKT Core ficará disponível depois da aprovação pelo Administrador Global.'}
+            {isError
+              ? 'O acesso permanece bloqueado enquanto não for possível confirmar o estado da conta.'
+              : approval?.status === 'rejected'
+                ? 'O Administrador Global não autorizou o acesso à plataforma.'
+                : 'O endereço de email foi confirmado. A entrada no FKT Core ficará disponível depois da aprovação pelo Administrador Global.'}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 text-center">
