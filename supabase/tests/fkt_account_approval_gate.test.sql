@@ -17,7 +17,14 @@ SELECT has_trigger('public', 'fkt_account_approval_audit', 'fkt_account_approval
 SELECT ok(
   has_function_privilege('anon', 'public.fkt_enforce_account_approval()', 'EXECUTE')
   AND has_function_privilege('authenticated', 'public.fkt_enforce_account_approval()', 'EXECUTE')
-  AND NOT has_function_privilege('public', 'public.fkt_enforce_account_approval()', 'EXECUTE'),
+  AND NOT EXISTS (
+    SELECT 1
+    FROM pg_proc p,
+         LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) acl
+    WHERE p.oid = 'public.fkt_enforce_account_approval()'::regprocedure
+      AND acl.grantee = 0
+      AND acl.privilege_type = 'EXECUTE'
+  ),
   'O hook PostgREST só é executável pelos papéis da API'
 );
 
