@@ -149,7 +149,7 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a8580000-0000-4000-8000-000000000001',true);
 SELECT set_config('request.jwt.claims','{"sub":"a8580000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 
-SELECT extensions.lives_ok($test$ DO $
+SELECT extensions.lives_ok($test$ DO $$
 DECLARE
   _project_id uuid;
   _caught boolean := false;
@@ -202,7 +202,7 @@ BEGIN
     RAISE EXCEPTION 'Successful update did not replace project and entity association atomically';
   END IF;
 END;
-$ $test$, 'authenticated owner creates and updates projects atomically; failed association replacement rolls back');
+$$ $test$, 'authenticated owner creates and updates projects atomically; failed association replacement rolls back');
 
 RESET ROLE;
 
