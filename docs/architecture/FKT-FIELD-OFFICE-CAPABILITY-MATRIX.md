@@ -265,3 +265,14 @@ Requisitos de segurança:
 | Compliance | Não concluído o inventário de atribuições | Auditar antes de definir desenho |
 
 Este quadro é resultado de uma consulta inicial ao esquema e às policies, não uma certificação completa de segurança. A implementação não deve avançar para uma migração transversal até o inventário de tabelas filhas, Storage, RPCs e Edge Functions estar concluído.
+
+
+## Relação com o catálogo funcional do Core
+
+Esta matriz detalha a distribuição das operações entre Campo e Escritório. O âmbito funcional completo do Core — incluindo identidade, dados partilhados, trabalho, coordenação, entregáveis, gestão, conhecimento, confiança e extensibilidade — está consolidado em [FKT Core — catálogo funcional transversal](../product/FKT-CORE-FUNCTIONAL-CATALOG.md).
+
+Em caso de dúvida:
+- o catálogo define o âmbito funcional e as prioridades transversais;
+- esta matriz define a orientação de experiência Campo/Escritório;
+- as issues associadas mantêm os critérios de implementação e validação;
+- nenhuma destas especificações transforma capacidades planeadas em funcionalidades disponíveis.
