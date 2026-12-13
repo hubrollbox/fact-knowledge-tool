@@ -133,17 +133,17 @@ A oferta final deve evitar cobrar separadamente por capacidades que já façam p
 
 ## 7. FKT Core
 
-O FKT Core é a fundação comum da plataforma, não um módulo comercial autónomo nem um add-on que tenha de ser comprado separadamente.
+O FKT Core é um **produto operacional autónomo e gratuito no período de acesso definido**, além de ser a base comum da plataforma. Permite utilizar as capacidades transversais do FKT sem contratar um módulo especializado.
 
-O Core assegura as capacidades transversais necessárias à utilização da plataforma, incluindo contas e espaços de trabalho. As condições de acesso, continuidade, suspensão e eventual prorrogação são reguladas pelos Termos e Condições.
-
-A comunicação comercial pública não deve divulgar prazos ou mecanismos de controlo interno do Core. Esses aspectos pertencem aos Termos e Condições e às regras administrativas aplicáveis.
-
-A oferta deve distinguir claramente:
-- Core como base comum da plataforma;
-- subscrição transversal Solo, Pro ou Enterprise;
+A autonomia funcional do Core **não cria uma segunda subscrição, um novo plano comercial ou um add-on**. Mantém-se uma única arquitectura comercial:
+- FKT Core como produto operacional comum, sem preço ou subscrição própria;
+- uma subscrição base transversal — Solo, Pro ou Enterprise — quando aplicável;
 - módulos especializados contratados como add-ons;
-- add-ons complementares de integração, capacidade ou serviços.
+- add-ons complementares para integrações, capacidade ou serviços.
+
+Na V1, o acesso gratuito inicial ao Core tem a validade de 12 meses contada desde a conclusão da configuração inicial do workspace. Após esse período, mantém-se desbloqueado quando exista pelo menos um módulo operacional, diferente do próprio Core, efectivamente activo. Na ausência desse módulo, aplica-se o bloqueio previsto, salvo prorrogação administrativa. Esta regra interna não deve ser apresentada como gratuitidade ilimitada.
+
+A comunicação comercial pública não deve divulgar prazos ou mecanismos internos de controlo do Core. Esses aspectos pertencem aos Termos e Condições e às regras administrativas aplicáveis.
 
 ## 8. Adaptação, integrações e suporte
 
@@ -182,7 +182,7 @@ Nenhum valor indicativo deve ser apresentado como preço definitivo. Não deve s
 - o cliente contrata apenas os módulos de que necessita;
 - add-ons complementares podem acrescentar capacidades ou serviços;
 - Google e iCloud estão previstos como add-ons gratuitos, actualmente em desenvolvimento;
-- FKT Core não é vendido como subscrição autónoma;
+- FKT Core é um produto operacional autónomo, sem subscrição própria, sem preço separado e incluído como base comum da plataforma;
 - prazos e mecanismos internos de controlo do Core são matéria dos Termos e Condições, não da comunicação comercial pública.
 
 **Programa Fundador definido quanto ao benefício e âmbito:**
