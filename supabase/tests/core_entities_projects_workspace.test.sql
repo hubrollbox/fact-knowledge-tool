@@ -98,6 +98,30 @@ BEGIN
     RAISE EXCEPTION 'anon retains access to Core workspace data';
   END IF;
 
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public'
+      AND p.proname = 'save_core_project_with_entities'
+      AND NOT p.prosecdef
+      AND p.proconfig @> ARRAY['search_path=""']
+  ) THEN
+    RAISE EXCEPTION 'Atomic project save RPC must be SECURITY INVOKER with an empty search_path';
+  END IF;
+
+  IF NOT has_function_privilege(
+    'authenticated',
+    'public.save_core_project_with_entities(uuid,uuid,text,text,text,date,date,uuid[])',
+    'EXECUTE'
+  ) OR has_function_privilege(
+    'anon',
+    'public.save_core_project_with_entities(uuid,uuid,text,text,text,date,date,uuid[])',
+    'EXECUTE'
+  ) THEN
+    RAISE EXCEPTION 'Atomic project save RPC execute grants are incorrect';
+  END IF;
+
   IF NOT has_table_privilege('authenticated', 'public.core_entities', 'SELECT')
     OR NOT has_table_privilege('authenticated', 'public.core_projects', 'SELECT')
     OR NOT has_table_privilege('authenticated', 'public.core_project_entities', 'SELECT') THEN
