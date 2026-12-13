@@ -25,6 +25,8 @@ export default function CoreEntitiesPage() {
   const { canWrite } = useWorkspaceRole();
   const [items, setItems] = useState<Entity[]>([]);
   const loadRequestId = useRef(0);
+  const activeWorkspaceId = useRef(workspace?.id);
+  activeWorkspaceId.current = workspace?.id;
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
@@ -48,6 +50,7 @@ export default function CoreEntitiesPage() {
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!workspace?.id || !user || !form.name.trim()) return;
+    const workspaceId = workspace.id;
     setSaving(true);
     const payload = {
       name: form.name.trim(), entity_type: form.entity_type,
@@ -56,10 +59,13 @@ export default function CoreEntitiesPage() {
       notes: form.notes.trim() || null,
     };
     const result = editing
-      ? await supabase.from('core_entities').update(payload).eq('id', editing).eq('workspace_id', workspace.id)
-      : await supabase.from('core_entities').insert({ ...payload, workspace_id: workspace.id, created_by: user.id });
+      ? await supabase.from('core_entities').update(payload).eq('id', editing).eq('workspace_id', workspaceId)
+      : await supabase.from('core_entities').insert({ ...payload, workspace_id: workspaceId, created_by: user.id });
     if (result.error) toast.error('Não foi possível guardar a entidade: ' + result.error.message);
-    else { toast.success(editing ? 'Entidade actualizada.' : 'Entidade criada.'); reset(); await load(); }
+    else {
+      toast.success(editing ? 'Entidade actualizada.' : 'Entidade criada.');
+      if (activeWorkspaceId.current === workspaceId) { reset(); await load(); }
+    }
     setSaving(false);
   };
 
@@ -70,9 +76,10 @@ export default function CoreEntitiesPage() {
 
   const remove = async (id: string) => {
     if (!workspace?.id || !window.confirm('Eliminar esta entidade? As associações a projectos também serão eliminadas.')) return;
-    const { error } = await supabase.from('core_entities').delete().eq('id', id).eq('workspace_id', workspace.id);
+    const workspaceId = workspace.id;
+    const { error } = await supabase.from('core_entities').delete().eq('id', id).eq('workspace_id', workspaceId);
     if (error) toast.error('Não foi possível eliminar: ' + error.message);
-    else { toast.success('Entidade eliminada.'); await load(); }
+    else if (activeWorkspaceId.current === workspaceId) { toast.success('Entidade eliminada.'); await load(); }
   };
 
   return (
