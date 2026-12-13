@@ -4,6 +4,12 @@ BEGIN;
 -- The Edge Function must invoke this RPC with the end-user client, not service_role.
 DROP FUNCTION IF EXISTS public.manage_core_workspace_admin_operation(uuid, uuid, text, jsonb);
 
+ALTER TABLE private.fkt_workspace_admin_operation_audit
+  ADD COLUMN IF NOT EXISTS actor_authority text NOT NULL DEFAULT 'unknown'
+  CHECK (actor_authority IN ('owner', 'global_admin', 'invitee', 'unknown'));
+ALTER TABLE private.fkt_workspace_admin_operation_audit
+  ALTER COLUMN actor_authority DROP DEFAULT;
+
 CREATE OR REPLACE FUNCTION public.manage_core_workspace_admin_operation(
   _workspace_id uuid,
   _action text,
@@ -90,8 +96,8 @@ BEGIN
       WHERE id = v_invite.id
       RETURNING to_jsonb(workspace_invites) INTO v_new;
       INSERT INTO private.fkt_workspace_admin_operation_audit
-        (actor_user_id, workspace_id, target_type, target_id, operation, old_data, new_data)
-      VALUES (v_actor_id, _workspace_id, 'workspace_invite', v_invite.id::text, 'expire_on_accept', v_old - 'token_hash', v_new - 'token_hash');
+        (actor_user_id, actor_authority, workspace_id, target_type, target_id, operation, old_data, new_data)
+      VALUES (v_actor_id, 'invitee', _workspace_id, 'workspace_invite', v_invite.id::text, 'expire_on_accept', v_old - 'token_hash', v_new - 'token_hash');
       RETURN jsonb_build_object('workspace_id', NULL, 'accepted', false, 'expired', true);
     END IF;
     IF lower(btrim(v_invite.invited_email)) <> v_email THEN
@@ -118,11 +124,11 @@ BEGIN
     RETURNING to_jsonb(workspace_invites) INTO v_new;
 
     INSERT INTO private.fkt_workspace_admin_operation_audit
-      (actor_user_id, workspace_id, target_type, target_id, operation, old_data, new_data)
+      (actor_user_id, actor_authority, workspace_id, target_type, target_id, operation, old_data, new_data)
     VALUES
-      (v_actor_id, _workspace_id, 'workspace_member', v_actor_id::text, 'accept_invite_membership_created',
+      (v_actor_id, 'invitee', _workspace_id, 'workspace_member', v_actor_id::text, 'accept_invite_membership_created',
        NULL, jsonb_build_object('user_id', v_actor_id, 'role', v_invite.role)),
-      (v_actor_id, _workspace_id, 'workspace_invite', v_invite.id::text, 'accept', v_old - 'token_hash', v_new - 'token_hash');
+      (v_actor_id, 'invitee', _workspace_id, 'workspace_invite', v_invite.id::text, 'accept', v_old - 'token_hash', v_new - 'token_hash');
 
     RETURN jsonb_build_object('workspace_id', _workspace_id, 'accepted', true);
   END IF;
@@ -150,8 +156,8 @@ BEGIN
       UPDATE public.workspace_invites SET status = 'expired', token_hash = NULL, updated_at = clock_timestamp()
       WHERE id = v_invite.id RETURNING to_jsonb(workspace_invites) INTO v_new;
       INSERT INTO private.fkt_workspace_admin_operation_audit
-        (actor_user_id, workspace_id, target_type, target_id, operation, old_data, new_data)
-      VALUES (v_actor_id, _workspace_id, 'workspace_invite', v_invite.id::text, 'expire_before_create', v_old - 'token_hash', v_new - 'token_hash');
+        (actor_user_id, actor_authority, workspace_id, target_type, target_id, operation, old_data, new_data)
+      VALUES (v_actor_id, CASE WHEN v_is_global THEN 'global_admin' ELSE 'owner' END, _workspace_id, 'workspace_invite', v_invite.id::text, 'expire_before_create', v_old - 'token_hash', v_new - 'token_hash');
     END LOOP;
 
     IF EXISTS (
@@ -169,8 +175,8 @@ BEGIN
     VALUES (v_target_id::uuid, _workspace_id, v_email, v_role, v_actor_id, 'pending_delivery', v_expires_at)
     RETURNING to_jsonb(workspace_invites) INTO v_new;
     INSERT INTO private.fkt_workspace_admin_operation_audit
-      (actor_user_id, workspace_id, target_type, target_id, operation, old_data, new_data)
-    VALUES (v_actor_id, _workspace_id, 'workspace_invite', v_target_id, 'create_pending_delivery', NULL, v_new - 'token_hash');
+      (actor_user_id, actor_authority, workspace_id, target_type, target_id, operation, old_data, new_data)
+    VALUES (v_actor_id, CASE WHEN v_is_global THEN 'global_admin' ELSE 'owner' END, _workspace_id, 'workspace_invite', v_target_id, 'create_pending_delivery', NULL, v_new - 'token_hash');
     RETURN jsonb_build_object('id', v_target_id, 'status', 'pending_delivery');
   END IF;
 
@@ -197,8 +203,8 @@ BEGIN
       WHERE id = v_invite.id RETURNING to_jsonb(workspace_invites) INTO v_new;
     END IF;
     INSERT INTO private.fkt_workspace_admin_operation_audit
-      (actor_user_id, workspace_id, target_type, target_id, operation, old_data, new_data)
-    VALUES (v_actor_id, _workspace_id, 'workspace_invite', v_invite.id::text, _action, v_old - 'token_hash', v_new - 'token_hash');
+      (actor_user_id, actor_authority, workspace_id, target_type, target_id, operation, old_data, new_data)
+    VALUES (v_actor_id, CASE WHEN v_is_global THEN 'global_admin' ELSE 'owner' END, _workspace_id, 'workspace_invite', v_invite.id::text, _action, v_old - 'token_hash', v_new - 'token_hash');
     RETURN v_new;
   END IF;
 
@@ -220,8 +226,8 @@ BEGIN
       WHERE id = v_invite.id RETURNING to_jsonb(workspace_invites) INTO v_new;
     END IF;
     INSERT INTO private.fkt_workspace_admin_operation_audit
-      (actor_user_id, workspace_id, target_type, target_id, operation, old_data, new_data)
-    VALUES (v_actor_id, _workspace_id, 'workspace_invite', v_invite.id::text, _action, v_old - 'token_hash', v_new - 'token_hash');
+      (actor_user_id, actor_authority, workspace_id, target_type, target_id, operation, old_data, new_data)
+    VALUES (v_actor_id, CASE WHEN v_is_global THEN 'global_admin' ELSE 'owner' END, _workspace_id, 'workspace_invite', v_invite.id::text, _action, v_old - 'token_hash', v_new - 'token_hash');
     RETURN v_new;
   END IF;
 
@@ -240,8 +246,8 @@ BEGIN
     WHERE workspace_id = _workspace_id AND user_id = v_user_id
     RETURNING to_jsonb(workspace_members) INTO v_new;
     INSERT INTO private.fkt_workspace_admin_operation_audit
-      (actor_user_id, workspace_id, target_type, target_id, operation, old_data, new_data)
-    VALUES (v_actor_id, _workspace_id, 'workspace_member', v_user_id::text, 'set_member_role', v_old - 'token_hash', v_new - 'token_hash');
+      (actor_user_id, actor_authority, workspace_id, target_type, target_id, operation, old_data, new_data)
+    VALUES (v_actor_id, CASE WHEN v_is_global THEN 'global_admin' ELSE 'owner' END, _workspace_id, 'workspace_member', v_user_id::text, 'set_member_role', v_old - 'token_hash', v_new - 'token_hash');
     RETURN v_new;
   END IF;
 
@@ -256,8 +262,8 @@ BEGIN
     RETURNING to_jsonb(wm) INTO v_old;
     IF v_old IS NULL THEN RAISE EXCEPTION 'Membro não encontrado ou com papel não removível' USING ERRCODE = 'P0002'; END IF;
     INSERT INTO private.fkt_workspace_admin_operation_audit
-      (actor_user_id, workspace_id, target_type, target_id, operation, old_data, new_data)
-    VALUES (v_actor_id, _workspace_id, 'workspace_member', v_user_id::text, 'remove_member', v_old, NULL);
+      (actor_user_id, actor_authority, workspace_id, target_type, target_id, operation, old_data, new_data)
+    VALUES (v_actor_id, CASE WHEN v_is_global THEN 'global_admin' ELSE 'owner' END, _workspace_id, 'workspace_member', v_user_id::text, 'remove_member', v_old, NULL);
     RETURN jsonb_build_object('user_id', v_user_id, 'removed', true);
   END IF;
 
