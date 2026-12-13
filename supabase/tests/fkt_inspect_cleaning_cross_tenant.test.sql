@@ -31,6 +31,10 @@ VALUES
  ('b7300000-0000-4000-8000-000000000001','a7300000-0000-4000-8000-000000000001','inspect','Inspect isolation workspace A'),
  ('b7300000-0000-4000-8000-000000000002','a7300000-0000-4000-8000-000000000007','inspect','Inspect isolation workspace B');
 
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active)
+VALUES ('b7300000-0000-4000-8000-000000000001','inspect',true),
+('b7300000-0000-4000-8000-000000000002','inspect',true);
+
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES
  ('b7300000-0000-4000-8000-000000000001','a7300000-0000-4000-8000-000000000002','viewer'),
