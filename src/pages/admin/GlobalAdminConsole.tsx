@@ -18,7 +18,6 @@ import { useGlobalAdminConsoleData } from '@/hooks/useGlobalAdminConsoleData';
 import { Loader2 } from 'lucide-react';
 import { GlobalAdminCoreTrialManagement } from '@/components/admin/GlobalAdminCoreTrialManagement';
 import { GlobalAdminModuleActivationRequests } from '@/components/admin/GlobalAdminModuleActivationRequests';
-import { GlobalAdminAccountApprovals } from '@/components/admin/GlobalAdminAccountApprovals';
 
 export default function GlobalAdminConsole() {
   const { user, loading: authLoading, signOut } = useAuth();
@@ -126,8 +125,6 @@ export default function GlobalAdminConsole() {
               </CardContent>
             </Card>
           </div>
-
-          <GlobalAdminAccountApprovals />
 
           <GlobalAdminModuleActivationRequests />
 
