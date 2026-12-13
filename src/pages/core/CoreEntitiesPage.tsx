@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
 import { Building2, Pencil, Plus, Trash2, UserRound } from 'lucide-react';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -44,7 +45,7 @@ export default function CoreEntitiesPage() {
   useEffect(() => { void load(); }, [load]);
 
   const reset = () => { setEditing(null); setForm(emptyForm); };
-  const save = async (event: React.FormEvent<HTMLFormElement>) => {
+  const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!workspace?.id || !user || !form.name.trim()) return;
     setSaving(true);
