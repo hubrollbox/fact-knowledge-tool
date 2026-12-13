@@ -27,9 +27,9 @@ VALUES
  ('b7410000-0000-4000-8000-000000000002','obras',false,'a7410000-0000-4000-8000-000000000002');
 
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
-VALUES ('b7410000-0000-4000-8000-000000000002','a7410000-0000-4000-8000-000000000003','viewer');
+VALUES ('b7410000-0000-4000-8000-000000000001','a7410000-0000-4000-8000-000000000003','viewer');
 
-SELECT plan(13);
+SELECT plan(16);
 
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='private' AND p.proname='obras_can_write' AND p.prosrc LIKE '%workspace_module_is_active%' AND p.prosrc LIKE '%obras%'),
@@ -113,6 +113,41 @@ SELECT ok(
       AND p.prosrc LIKE '%workspace_members%'
   ),
   'Service-role action attachment writes recheck approval, role and active Works inside the database'
+);
+
+-- Exercise the actual trigger function with realistic actor claims. A probe
+-- table isolates the entitlement guard from unrelated document/action FKs;
+-- the preceding assertion verifies that the same function is attached to the
+-- production table.
+CREATE TEMP TABLE works_attachment_trigger_probe (workspace_id uuid);
+CREATE TRIGGER works_attachment_trigger_probe_guard
+  BEFORE INSERT ON works_attachment_trigger_probe
+  FOR EACH ROW
+  EXECUTE FUNCTION private.works_guard_action_attachment_entitlement();
+
+SELECT set_config('request.jwt.claim.sub','a7410000-0000-4000-8000-000000000001',true);
+SELECT lives_ok(
+  $ INSERT INTO works_attachment_trigger_probe(workspace_id)
+     VALUES ('b7410000-0000-4000-8000-000000000001') $,
+  'Attachment entitlement trigger permits an approved Owner when Works is active'
+);
+
+SELECT set_config('request.jwt.claim.sub','a7410000-0000-4000-8000-000000000002',true);
+SELECT throws_ok(
+  $ INSERT INTO works_attachment_trigger_probe(workspace_id)
+     VALUES ('b7410000-0000-4000-8000-000000000002') $,
+  '42501',
+  NULL,
+  'Attachment entitlement trigger rejects an Owner when Works is inactive'
+);
+
+SELECT set_config('request.jwt.claim.sub','a7410000-0000-4000-8000-000000000003',true);
+SELECT throws_ok(
+  $ INSERT INTO works_attachment_trigger_probe(workspace_id)
+     VALUES ('b7410000-0000-4000-8000-000000000001') $,
+  '42501',
+  NULL,
+  'Attachment entitlement trigger rejects a Viewer even when Works is active'
 );
 
 SELECT * FROM finish();
