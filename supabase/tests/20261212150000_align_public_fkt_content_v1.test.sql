@@ -7,27 +7,28 @@ SELECT plan(14);
 SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
    WHERE module='core' AND is_published
-     AND question='Como funciona a aprovação do acesso ao FKT?'
-     AND answer ILIKE '%pendente%' AND answer ILIKE '%Administrador Global%'
-     AND answer ILIKE '%não concede acesso%'),
-  'public FAQ explains the administrative account approval gate'
+     AND question='Como funciona a aprovação da activação de um módulo?'
+     AND answer ILIKE '%não dependem de aprovação manual%'
+     AND answer ILIKE '%Owner%' AND answer ILIKE '%Administrador Global%'),
+  'public FAQ explains administrative approval for module activation'
 );
 
 SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
    WHERE module='core' AND is_published
      AND question='Como crio uma conta no FKT?'
-     AND answer ILIKE '%confirmação%' AND answer ILIKE '%pendente%'
-     AND answer ILIKE '%Administrador Global%'),
-  'account creation FAQ distinguishes email confirmation from approval'
+     AND answer ILIKE '%confirme o endereço%' AND answer ILIKE '%não depende de aprovação manual%'
+     AND answer ILIKE '%FKT Core%'),
+  'account creation FAQ separates email confirmation from Core access'
 );
 
 SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
    WHERE module='core' AND is_published
      AND question='Como inicio sessão no FKT?'
-     AND answer ILIKE '%conta tem de ter sido aprovada%'),
-  'login FAQ requires an approved account'
+     AND answer ILIKE '%não depende de aprovação manual%'
+     AND answer NOT ILIKE '%conta tem de ter sido aprovada%'),
+  'login FAQ does not require manual account approval for Core'
 );
 
 SELECT ok(
