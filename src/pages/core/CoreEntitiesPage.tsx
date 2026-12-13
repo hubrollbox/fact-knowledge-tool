@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Building2, Pencil, Plus, Trash2, UserRound } from 'lucide-react';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -23,15 +23,19 @@ export default function CoreEntitiesPage() {
   const { workspace } = useModuloActivo();
   const { canWrite } = useWorkspaceRole();
   const [items, setItems] = useState<Entity[]>([]);
+  const loadRequestId = useRef(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
 
   const load = useCallback(async () => {
+    const requestId = ++loadRequestId.current;
     if (!workspace?.id) { setItems([]); setLoading(false); return; }
     setLoading(true);
+    setItems([]);
     const { data, error } = await supabase.from('core_entities').select('*').eq('workspace_id', workspace.id).order('name');
+    if (requestId !== loadRequestId.current) return;
     if (error) toast.error('Não foi possível carregar as entidades: ' + error.message);
     else setItems(data ?? []);
     setLoading(false);
