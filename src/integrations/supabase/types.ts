@@ -12027,6 +12027,21 @@ export type Database = {
         }
         Returns: string
       }
+      save_core_subject_with_links: {
+        Args: {
+          p_workspace_id: string
+          p_subject_id: string | null
+          p_title: string
+          p_description: string | null
+          p_subject_type: string
+          p_status: string
+          p_reference_code: string | null
+          p_entity_ids?: string[]
+          p_project_ids?: string[]
+          p_task_ids?: string[]
+        }
+        Returns: string
+      }
       canil_converter_cachorro_em_animal: {
         Args: { p_cachorro_id: string; p_nome: string }
         Returns: string
