@@ -31,7 +31,11 @@ DECLARE
 BEGIN
   v_actor_id := auth.uid();
 
-  IF v_actor_id IS NULL OR _workspace_id IS NULL OR _action IS NULL
+  IF v_actor_id IS NULL THEN
+    RAISE EXCEPTION 'É necessária uma sessão autenticada' USING ERRCODE = '42501';
+  END IF;
+
+  IF _workspace_id IS NULL OR _action IS NULL
      OR jsonb_typeof(COALESCE(_payload, '{}'::jsonb)) <> 'object' THEN
     RAISE EXCEPTION 'Parâmetros de auditoria inválidos' USING ERRCODE = '22023';
   END IF;
