@@ -209,7 +209,7 @@ export default function PrecosUtilizacao() {
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">A criação de conta implica pagamento?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. Na V1 não existem pagamentos nem checkout. Depois da confirmação do email, cada conta aguarda aprovação do Administrador Global antes de aceder ao Core. A activação de módulos é feita pelo Administrador Global após pedido; não existe cobrança automática.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. Na V1 não existem pagamentos nem checkout. Depois da confirmação do email, o utilizador pode aceder ao FKT Core gratuito. A activação de módulos operacionais é decidida pelo Administrador Global após pedido; não existe cobrança automática.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Como são tratados os meus dados e onde obtenho ajuda?</summary>
