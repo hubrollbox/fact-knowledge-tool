@@ -58,7 +58,7 @@ SELECT set_config('request.jwt.claims', '{"sub":"a5760000-0000-4000-8000-0000000
 SELECT set_config('request.jwt.claim.sub', 'a5760000-0000-4000-8000-000000000091', true);
 SELECT set_config('request.jwt.claim.role', 'authenticated', true);
 SELECT set_config('request.path', '/rest/v1/rpc/fkt_account_access_status', true);
-SELECT is(private.fkt_account_is_approved(), true, 'Uma conta pendente pode utilizar a plataforma');
+SELECT is(private.fkt_account_is_approved(), true, 'Uma conta pendente passa no gate de elegibilidade da conta');
 SELECT lives_ok(
   $q$SELECT public.fkt_enforce_account_approval()$q$,
   'A conta pendente pode consultar o próprio estado de aprovação'
