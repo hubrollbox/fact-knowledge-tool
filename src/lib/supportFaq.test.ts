@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { filterKnowledgeFaqs, getPublicKnowledgeFaqs } from './supportFaq';
 
 const faqs = [
-  { id: '1', module: 'core', category: 'Permissões', question: 'Como altero permissões?', answer: 'Aceda ao workspace.', is_published: true },
+  { id: '1', module: 'core', category: 'Permissões', question: 'Como altero permissões?', answer: 'Aceda ao workspace.', is_published: true, reviewed_at: '2026-12-01T10:00:00Z' },
   { id: '2', module: 'works', category: 'Diário', question: 'Como registo uma visita?', answer: 'Abra o Diário de obra.', is_published: true },
   { id: '3', module: 'dev', category: 'Legado', question: 'FAQ antiga', answer: 'Histórico Dev.', is_published: true },
   { id: '4', module: 'core', category: 'Conta', question: 'FAQ em rascunho', answer: 'Não publicada.', is_published: false },
@@ -11,6 +11,10 @@ const faqs = [
 describe('support knowledge FAQ helpers', () => {
   it('excludes unpublished and legacy Dev articles from the public knowledge base', () => {
     expect(getPublicKnowledgeFaqs(faqs).map((faq) => faq.id)).toEqual(['1', '2']);
+  });
+
+  it('preserves review metadata on public FAQ records', () => {
+    expect(getPublicKnowledgeFaqs(faqs)[0].reviewed_at).toBe('2026-12-01T10:00:00Z');
   });
 
   it('searches all terms across question, answer, category and module label', () => {
