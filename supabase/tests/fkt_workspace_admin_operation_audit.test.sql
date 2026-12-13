@@ -38,7 +38,7 @@ VALUES
    'a7090000-0000-4000-8000-000000000001',
    'pending', repeat('f', 64), now() + interval '1 day');
 
-SELECT plan(14);
+SELECT plan(15);
 
 SELECT ok(
   to_regclass('private.fkt_workspace_admin_operation_audit') IS NOT NULL,
@@ -47,9 +47,21 @@ SELECT ok(
 
 SELECT ok(
   NOT has_table_privilege('anon', 'private.fkt_workspace_admin_operation_audit', 'SELECT')
+  AND NOT has_table_privilege('anon', 'private.fkt_workspace_admin_operation_audit', 'INSERT')
+  AND NOT has_table_privilege('anon', 'private.fkt_workspace_admin_operation_audit', 'UPDATE')
+  AND NOT has_table_privilege('anon', 'private.fkt_workspace_admin_operation_audit', 'DELETE')
+  AND NOT has_table_privilege('anon', 'private.fkt_workspace_admin_operation_audit', 'TRUNCATE')
   AND NOT has_table_privilege('authenticated', 'private.fkt_workspace_admin_operation_audit', 'SELECT')
-  AND NOT has_table_privilege('service_role', 'private.fkt_workspace_admin_operation_audit', 'SELECT'),
-  'Nenhum papel de aplicação pode consultar directamente a auditoria'
+  AND NOT has_table_privilege('authenticated', 'private.fkt_workspace_admin_operation_audit', 'INSERT')
+  AND NOT has_table_privilege('authenticated', 'private.fkt_workspace_admin_operation_audit', 'UPDATE')
+  AND NOT has_table_privilege('authenticated', 'private.fkt_workspace_admin_operation_audit', 'DELETE')
+  AND NOT has_table_privilege('authenticated', 'private.fkt_workspace_admin_operation_audit', 'TRUNCATE')
+  AND NOT has_table_privilege('service_role', 'private.fkt_workspace_admin_operation_audit', 'SELECT')
+  AND NOT has_table_privilege('service_role', 'private.fkt_workspace_admin_operation_audit', 'INSERT')
+  AND NOT has_table_privilege('service_role', 'private.fkt_workspace_admin_operation_audit', 'UPDATE')
+  AND NOT has_table_privilege('service_role', 'private.fkt_workspace_admin_operation_audit', 'DELETE')
+  AND NOT has_table_privilege('service_role', 'private.fkt_workspace_admin_operation_audit', 'TRUNCATE'),
+  'Nenhum papel de aplicação pode consultar ou alterar directamente a auditoria'
 );
 
 SELECT ok(
@@ -236,6 +248,13 @@ SELECT throws_ok(
   '42501',
   'Só o titular ou o Administrador Global pode gerir membros e convites',
   'Um membro comum não pode executar operações administrativas'
+);
+
+SELECT throws_ok(
+  $q$TRUNCATE TABLE private.fkt_workspace_admin_operation_audit$q$,
+  '42501',
+  'O registo de auditoria é append-only',
+  'Nem o proprietário da tabela pode truncar a auditoria através de SQL normal'
 );
 
 SELECT * FROM finish();
