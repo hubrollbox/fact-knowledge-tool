@@ -27,10 +27,10 @@ vi.mock('@/hooks/useFktGlobalAdmin', () => ({
   useFktGlobalAdmin: () => ({ isGlobalAdmin: routeState.globalAdmin, isLoading: routeState.adminLoading, isError: false }),
 }));
 
-vi.mock('@/hooks/useFktAccountApproval', () => ({
-  useFktAccountApproval: () => ({
-    approval: { status: routeState.approvalStatus, review_note: null, requested_at: null, reviewed_at: null },
-    isApproved: routeState.approvalStatus === 'approved',
+vi.mock('@/hooks/useFktAccountAccess', () => ({
+  useFktAccountAccess: () => ({
+    accountStatus: { status: routeState.approvalStatus, review_note: null, requested_at: null, reviewed_at: null },
+    hasAccess: routeState.approvalStatus !== 'rejected',
     isLoading: routeState.approvalLoading,
     isError: routeState.approvalError,
     refetch: vi.fn(),
@@ -138,17 +138,23 @@ describe('ProtectedRoute module guard for FKT Inspect', () => {
     expect(screen.queryByText('Terms page')).not.toBeInTheDocument();
   });
 
-  it('redirects an authenticated account pending approval before workspace or module checks', () => {
+  it('allows a pending account when the target module is active', () => {
     routeState.approvalStatus = 'pending';
     renderInspectRoute('/inspect?tab=haccp#plan');
-    expect(screen.getByTestId('location')).toHaveTextContent('/conta-pendente');
-    expect(screen.queryByText('Inspect content')).not.toBeInTheDocument();
+    expect(screen.getByText('Inspect content')).toBeInTheDocument();
   });
 
   it('fails closed when the account approval state cannot be confirmed', () => {
     routeState.approvalError = true;
     renderInspectRoute('/inspect');
-    expect(screen.getByText('Não foi possível confirmar a aprovação da conta')).toBeInTheDocument();
+    expect(screen.getByText('Não foi possível confirmar o estado de acesso da conta')).toBeInTheDocument();
+    expect(screen.queryByText('Inspect content')).not.toBeInTheDocument();
+  });
+
+  it('blocks a rejected account even when the target module is active', () => {
+    routeState.approvalStatus = 'rejected';
+    renderInspectRoute();
+    expect(screen.getByText('Acesso não autorizado')).toBeInTheDocument();
     expect(screen.queryByText('Inspect content')).not.toBeInTheDocument();
   });
 
@@ -197,7 +203,8 @@ describe('ProtectedRoute module guard for FKT Inspect', () => {
     expect(screen.getByText('Inspect Campo content')).toBeInTheDocument();
   });
 
-  it('redirects users whose active modules do not include Inspect', () => {
+  it('redirects pending users whose active modules do not include Inspect', () => {
+    routeState.approvalStatus = 'pending';
     routeState.moduloSlug = 'obras';
     routeState.activeModules = ['obras'];
     renderInspectRoute('/inspect');

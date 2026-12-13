@@ -90,6 +90,10 @@ VALUES
  ('b6400000-0000-4000-8000-000000000001','a6400000-0000-4000-8000-000000000001','inspect','Perito workspace A'),
  ('b6400000-0000-4000-8000-000000000002','a6400000-0000-4000-8000-000000000002','inspect','Perito workspace B');
 
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active)
+VALUES ('b6400000-0000-4000-8000-000000000001','perito',true),
+('b6400000-0000-4000-8000-000000000002','perito',true);
+
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES
  ('b6400000-0000-4000-8000-000000000001','a6400000-0000-4000-8000-000000000003','viewer'),

@@ -22,6 +22,9 @@ INSERT INTO public.workspaces (id, user_id, modulo, name)
 VALUES ('b0000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000001','canil','FKT Vet CRUD matrix workspace')
 ON CONFLICT (id) DO NOTHING;
 
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active)
+VALUES ('b0000000-0000-4000-8000-000000000001','canil',true);
+
 INSERT INTO public.workspace_members (workspace_id, user_id, role)
 VALUES
  ('b0000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000004','editor'),

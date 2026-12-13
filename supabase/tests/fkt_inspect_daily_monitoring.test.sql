@@ -72,6 +72,9 @@ WHERE status = 'pending'
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000001','inspect','Inspect monitoring behaviour');
 
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active)
+VALUES ('b7100000-0000-4000-8000-000000000001','inspect',true);
+
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES
  ('b7100000-0000-4000-8000-000000000001','a7100000-0000-4000-8000-000000000002','editor'),

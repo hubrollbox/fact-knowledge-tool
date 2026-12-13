@@ -1,15 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { useFktAccountApproval } from '@/hooks/useFktAccountApproval';
+import { useFktAccountAccess } from '@/hooks/useFktAccountAccess';
 
 /** Platform-wide authority is independent from workspace ownership or membership. */
 export function useFktGlobalAdmin() {
   const { user } = useAuth();
-  const approval = useFktAccountApproval();
+  const accountAccess = useFktAccountAccess();
   const query = useQuery({
     queryKey: ['fkt-global-admin', user?.id],
-    enabled: !!user && approval.isApproved,
+    enabled: !!user && accountAccess.hasAccess,
     retry: false,
     queryFn: async () => {
       const { data, error } = await supabase.rpc('is_fkt_global_admin');
@@ -17,5 +17,5 @@ export function useFktGlobalAdmin() {
       return data === true;
     },
   });
-  return { isGlobalAdmin: query.data === true, isLoading: !!user && (approval.isLoading || (approval.isApproved && query.isLoading)), isError: query.isError };
+  return { isGlobalAdmin: query.data === true, isLoading: !!user && (accountAccess.isLoading || (accountAccess.hasAccess && query.isLoading)), isError: query.isError };
 }

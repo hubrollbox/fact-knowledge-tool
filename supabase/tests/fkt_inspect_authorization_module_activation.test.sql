@@ -49,8 +49,8 @@ SELECT ok(
   'explicitly inactive Inspect module is denied'
 );
 SELECT ok(
-  private.inspect_is_organisation_module_active('c6500000-0000-4000-8000-000000000003'),
-  'legacy Inspect workspace remains supported when no module row exists'
+  NOT private.inspect_is_organisation_module_active('c6500000-0000-4000-8000-000000000003'),
+  'legacy workspaces.modulo does not grant Inspect access without workspace_modules'
 );
 SELECT ok(
   NOT private.inspect_is_organisation_module_active('c6500000-0000-4000-8000-000000000004'),
@@ -88,7 +88,7 @@ SELECT is_empty(
       )
       AND pg_get_functiondef(p.oid) LIKE '%inspect_is_organisation_module_active%'
   $q$,
-  'historical read helpers remain available independently of module activation'
+  'historical read helpers preserve access for suspended organisations while still requiring an active workspace module'
 );
 
 SELECT * FROM finish();

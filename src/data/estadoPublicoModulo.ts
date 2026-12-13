@@ -35,8 +35,8 @@ export function getEstadoPublicoModulo(modulo: Pick<Modulo, 'availability' | 'ac
       };
     case 'signup':
       return {
-        etiqueta: 'REGISTO SUJEITO A APROVAÇÃO',
-        descricao: 'Depois da confirmação do email, o acesso ao FKT Core depende de aprovação do Administrador Global.',
+        etiqueta: 'REGISTO DO CORE',
+        descricao: 'O acesso inicial ao Core não exige aprovação manual da conta. A abertura do registo público continua sujeita às condições da plataforma; a activação de cada módulo é decidida pelo Administrador Global por workspace.',
         tom: 'disponivel',
       };
     case 'waitlist':

@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.95.0";
-import { hasApprovedFktAccount } from "../_shared/account-approval.ts";
+import { hasFktAccountAccess } from "../_shared/account-approval.ts";
 import Stripe from "npm:stripe@17.7.0";
 
 const corsHeaders = {
@@ -45,7 +45,7 @@ Deno.serve(async (req: Request) => {
     const token = authorization.slice("Bearer ".length);
     const { data: authData, error: authError } = await userClient.auth.getUser(token);
     if (authError || !authData.user) return response({ error: "Sessão inválida ou expirada." }, 401);
-    if (!await hasApprovedFktAccount(() => userClient.rpc("fkt_account_access_status"))) return response({ error: "A conta aguarda aprovação do Administrador Global." }, 403);
+    if (!await hasFktAccountAccess(() => userClient.rpc("fkt_account_access_status"))) return response({ error: "A conta não está autorizada a utilizar o FKT." }, 403);
 
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object" || Array.isArray(body) ||

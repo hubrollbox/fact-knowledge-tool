@@ -21,6 +21,10 @@ VALUES
  ('b1380000-0000-4000-8000-000000000001','a1380000-0000-4000-8000-000000000001','obras','Budget approval tenant A'),
  ('b1380000-0000-4000-8000-000000000002','a1380000-0000-4000-8000-000000000003','obras','Budget approval tenant B');
 
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active)
+VALUES ('b1380000-0000-4000-8000-000000000001','obras',true),
+('b1380000-0000-4000-8000-000000000002','obras',true);
+
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES
  ('b1380000-0000-4000-8000-000000000001','a1380000-0000-4000-8000-000000000002','editor');

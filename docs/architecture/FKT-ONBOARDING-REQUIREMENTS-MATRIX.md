@@ -3,8 +3,8 @@
 > - O FKT Core é gratuito, sem subscrição própria, preço ou pagamento. É um produto funcional autónomo e a base comum da plataforma.
 > - O período inicial gratuito do Core é de 12 meses, contado a partir da conclusão da configuração inicial do workspace. A Administração Global pode prorrogar/renovar a validade, com motivo obrigatório e histórico auditável.
 > - Após o período inicial, o acesso ao Core mantém-se quando existe um módulo operacional activo ou uma prorrogação administrativa válida, conforme a regra implementada.
-> - **Na V1, a conta aguarda aprovação manual do Administrador Global antes de aceder ao Core.** Esta aprovação é distinta da activação de módulos e não equivale a pagamento ou subscrição.
-> - A activação de módulos é individual por workspace e continua a depender de decisão do Administrador Global, com actor, motivo e data auditáveis. A conta aprovada pode continuar apenas com Core.
+> - O acesso inicial ao FKT Core não exige aprovação manual da conta: após registo, confirmação de email (quando exigida) e aceitação dos Termos aplicáveis, o utilizador pode concluir a configuração inicial. A aprovação manual na V1 aplica-se à activação dos módulos operacionais, por workspace.
+> - A activação de módulos é individual por workspace e continua a depender de decisão do Administrador Global, com actor, motivo e data auditáveis. A conta pode continuar apenas com Core.
 > - A V1 não tem pagamentos, checkout, cobranças ou activação comercial automática. A activação automática após pagamento só se aplica quando a integração futura estiver implementada e validada.
 > - A abertura do registo público continua condicionada à resolução do bloqueio de privacidade #473.
 >
@@ -200,120 +200,79 @@ Não marcar como `verified` um campo preenchido pelo próprio utilizador sem val
 - Declaração automática de conformidade legal pelo FKT.
 
 
-## 11. Decisão aprovada para o FKT 1.0 — aprovação de novos registos
+## 11. Decisão vigente — acesso inicial ao Core e activação de módulos (13/12/2026)
 
-**Esta secção prevalece sobre a proposta anterior da secção 10 que excluía a aprovação manual global.** Decisão confirmada pelo responsável do produto em 04-12-2026 e registada na issue #526.
+Esta secção substitui as decisões anteriores de aprovação global de novos registos.
 
-### Percurso único
-1. Cada pessoa cria a sua própria conta individual.
-2. Confirma o email, quando exigido pela configuração de autenticação.
-3. A conta fica em estado **pendente de aprovação administrativa**. Enquanto aguarda, não acede ao workspace nem aos dados operacionais.
-4. O Administrador Global aprova ou rejeita o novo registo. A decisão deve ficar auditada, com actor, data/hora e motivo quando aplicável.
-5. Após aprovação, a pessoa completa o onboarding progressivo: contexto profissional, empresa/actividade quando aplicável, relação com a organização, autoridade para os actos pretendidos, aceitação versionada dos Termos e informação de privacidade.
-6. Configura o workspace, membros e permissões. Os dados já recolhidos são reutilizados.
-7. O FKT Core básico fica disponível gratuitamente.
-8. O utilizador pode contratar módulos adicionais. Preço, condições e requisitos são apresentados antes da contratação; um módulo pago só fica activo após confirmação da contratação/pagamento.
-9. O acesso operacional respeita as permissões e os requisitos específicos efectivamente cumpridos.
+### Acesso à conta e ao Core
 
-### Limites da aprovação
-- A aprovação é uma decisão administrativa de acesso à plataforma. Não certifica identidade, empresa, poderes de representação, qualificação ou autorização profissional.
-- A aprovação global não substitui os papéis e permissões de cada workspace.
-- O papel global de utilizador, a função profissional na organização e o papel técnico no workspace são conceitos distintos.
-- Convites para workspaces existentes constituem um percurso separado: autenticação, aceitação do convite e aplicação das permissões atribuídas. Não devem criar contas duplicadas.
-- Não exigir documentos, NIF ou prova de representação a todos. Pedir apenas o que for necessário para a contratação, facturação, módulo ou operação concreta.
-- Termos, informação de privacidade, consentimentos opcionais e autorizações profissionais mantêm finalidades e registos distintos.
+1. A pessoa cria a sua própria conta e confirma o email, quando exigido pela configuração de autenticação.
+2. Depois de autenticada e de aceitar os Termos aplicáveis, pode concluir a configuração inicial e utilizar o FKT Core gratuito.
+3. O estado legado `pending` não bloqueia o acesso. O estado `rejected` continua a impedir o acesso à plataforma.
+4. A conta, por si só, não concede membership em workspaces alheios nem permissões de Owner, Editor ou Viewer.
+5. O Core tem período gratuito de 12 meses desde a conclusão da configuração inicial do workspace. A prorrogação administrativa exige motivo e histórico auditável.
+6. Após o termo, o acesso Core depende de módulo operacional activo ou prorrogação válida. A cobertura técnica actual do gate de trial está limitada às tabelas `core_tasks` e `countdown_events`; não declarar o bloqueio integral de todas as funcionalidades Core até inventário e testes próprios.
 
-### Requisitos técnicos para implementação
-- Auditar primeiro se já existe mecanismo de aprovação/estado de conta, incluindo Auth hooks, tabelas, RPCs, RLS e rotas.
-- Não criar uma segunda identidade nem duplicar estruturas existentes.
-- Garantir bloqueio no servidor/base de dados, não apenas esconder menus na interface.
-- O estado pendente/rejeitado deve impedir acesso aos dados operacionais; a aprovação deve permitir retomar o onboarding sem perder o progresso.
-- Registar actor, decisão, timestamps e motivo, com histórico auditável.
-- Testar conta pendente, aprovada, rejeitada, convidado e Administrador Global, incluindo acesso directo por URL e chamadas RPC.
-- Esta decisão não autoriza alterações à Supabase de produção. A implementação deve ser proposta em alterações versionadas e validada antes de qualquer operação remota.
+### Activação dos módulos
 
+- Na V1, cada pedido de activação de módulo é decidido manualmente pelo Administrador Global, por workspace, com actor, motivo e data auditáveis.
+- `workspace_modules.is_active` é a fonte de verdade para o acesso ao módulo. A selecção/preferência do utilizador ou o pedido de activação não concede acesso.
+- A aprovação de um módulo não é aprovação da conta e não altera automaticamente os direitos noutros workspaces.
+- Quando a integração de pagamentos estiver implementada e validada, a activação comercial dependerá da confirmação de pagamento válido pelo servidor. Até lá, mantém-se o processo manual.
 
-## 12. Matriz de autorização e testes de aprovação — baseline de produção
+### Limites obrigatórios
 
-**Fonte:** inventário read-only do catálogo Supabase de produção, efectuado em 04-12-2026. Esta matriz identifica superfícies e âncoras de policy confirmadas; não substitui a revisão individual de todas as 417 policies públicas, 20 policies de Storage e 160 funções `SECURITY DEFINER`.
+- A autorização de cada operação continua a depender de membership, papel, atribuição operacional, módulo activo e RLS/server-side.
+- A mesma conta pode participar em vários workspaces com permissões independentes.
+- A pertença a um workspace não concede acesso automático a todos os recursos.
+- A partilha entre workspaces exige autorização explícita e auditável.
+- O estado `pending` é mantido para compatibilidade/histórico; não é uma fila de aprovação de acesso. A fila de aprovação global foi retirada da consola; o histórico legado de decisões mantém-se apenas para consulta.
+- O estado `rejected` permanece um bloqueio de conta legado. Não existe nesta alteração um mecanismo novo de suspensão/reativação de contas.
+
+## 12. Matriz de autorização e testes — regra vigente em 13/12/2026
 
 ### 12.1. Regras transversais
 
-| Actor/estado | Dados operacionais | Gestão da própria conta/pedido | Convites | FAQ pública | Administração global |
-|---|---|---|---|---|---|
-| Pendente | Negado | Permitida apenas a informação mínima necessária ao estado do pedido e suporte | Aceitar convite não concede acesso operacional antes da aprovação global | Permitida | Negada |
-| Aprovado | Conforme workspace, módulo e papel | Permitida | Conforme convite e papel atribuído | Permitida | Negada |
-| Rejeitado | Negado | Consultar decisão, motivo comunicável e canal de reapreciação; sem dados operacionais | Sem acesso operacional | Permitida | Negada |
-| Administrador Global | Não é membro nem titular dos workspaces, mas tem autorização operacional equivalente à do Owner através de `private.workspace_has_owner_access(uuid)` e dos controlos que o utilizam | Administração e suporte dentro das operações autorizadas; sem apropriação do workspace | Gestão operacional equivalente ao Owner, sem criar membership nem alterar `workspaces.user_id` | Conforme policies e funções específicas | Permitida apenas pelas funções globais protegidas e auditadas |
+| Condição | Acesso permitido |
+|---|---|
+| Conta autenticada `pending` ou `approved` | Sim, sujeito a membership, papel, Core trial, módulo activo e autorização operacional |
+| Conta `rejected` | Não; apenas consulta do próprio estado de acesso |
+| Core trial válido | Recursos Core abrangidos pelo gate de trial, respeitando o workspace |
+| Core trial expirado sem módulo operacional activo | Bloqueio dos recursos Core abrangidos pelo gate actual; a cobertura integral permanece por validar |
+| Módulo operacional inactivo | Não concede acesso ao módulo, mesmo com conta autenticada e Core trial válido |
+| Módulo operacional activo | Acesso apenas aos recursos/operações autorizados para o membro no workspace |
+| Administrador Global | Operações administrativas globais previstas; não adquire propriedade dos dados do workspace |
 
-A equivalência operacional é derivada de `private.is_fkt_global_admin()` e não cria membership nem titularidade. Não substitui atribuições funcionais, papéis profissionais ou controlos específicos de cada módulo; cada operação continua sujeita aos seus próprios gates e à auditoria aplicável.
+### 12.2. Superfícies e controlos independentes
 
-### 12.2. Superfícies de dados e âncoras identificadas
+| Camada | Controlo | Regra |
+|---|---|---|
+| Conta | `fkt_account_approvals` e `private.fkt_account_is_approved()` (nome legado) | `pending` e `approved` permitem autenticação; `rejected` bloqueia |
+| Workspace | Membership, Owner/Editor/Viewer e helpers centrais | Isolamento por workspace; sem acesso por mera identidade |
+| Core | `private.workspace_core_access_allowed(uuid)` | Avalia validade de 12 meses, módulo operacional activo e excepção Global Admin |
+| Módulos | `workspace_modules.is_active` e policies/RPCs próprias | Activação manual por Administrador Global na V1; sem herança entre workspaces |
+| Storage | Policies por bucket, workspace, recurso e actor | A elegibilidade da conta não substitui a autorização sobre o ficheiro |
+| Edge Functions | Sessão validada e autorização específica da operação | Não usar service role para contornar membership, módulo activo ou atribuições |
 
-| Domínio | Superfície/policies confirmadas | Gate de aprovação a garantir | Teste mínimo |
-|---|---|---|---|
-| Core | `workspaces_select_authorized`, `workspaces_insert_owner`, `workspace_members_select_authorized`, policies de `workspace_modules` | Bloquear leitura/criação/alteração de workspace por conta pendente/rejeitada; permitir apenas o fluxo mínimo de pedido e decisão | Pendente não lista nem lê workspace; aprovado acede apenas ao seu; rejeitado não acede |
-| Works | `obras_*` e helpers `private.obras_can_read/write` → `public.workspace_can_read/write` | Gate no helper central efectivo e nos caminhos alternativos; manter papéis e isolamento por workspace | Pendente não lê obra, orçamento, medição, documento ou anexo; aprovado mantém permissões; outro workspace é sempre negado |
-| Vet | `canil_animais_*`, `canil_cachorros_*`, `canil_ninhadas_*`, `canil_registos_clinicos_*`, `canil_reservas_*` | Gate nas policies próprias por owner/membro/papel, não presumir cobertura Works | Pendente não lê nem altera registos; aprovado respeita papel e owner; utilizador de outro workspace negado |
-| Lex | `juridico_processos_*`, `juridico_partes_*`, `juridico_prazos_*`, `juridico_questoes_*`, `juridico_fontes_*`; Storage `fkt_lex_documents_workspace_*` e legado `documentos_legacy_*` | Cobrir modelo actual workspace e modelo legado por utilizador; verificar leitura e escrita de ficheiros | Pendente não lê processo/documento; aprovado lê só processos autorizados; legado não permite contornar o gate |
-| Inspect — operação | `inspect_areas_*`, `inspect_food_safety_plans_*`, `inspect_monitoring_records_select`, `inspect_cleaning_records_select`, `inspect_lots_*`, `inspect_nonconformities_*` | Gate sem substituir organização/estabelecimento activos, membership Core, papel Inspect, atribuição e validade temporal | Pendente não lê nem escreve; aprovado com papel válido acede; papel expirado/inactivo é negado |
-| Inspect — auditorias | `inspect_audits_select_authorized`, `inspect_audit_assignments_select`, `inspect_audit_results_*`, `inspect_audit_evidence_select`; helpers `inspect_can_read_audit`, `inspect_can_edit_audit_results` | Gate adicional nos helpers de atribuição e edição; preservar separação auditor/reviewer/observer | Pendente não acede; observer não edita; reviewer não executa acções exclusivas de auditor; auditor só edita nos estados permitidos |
-| Perito | `perito_cases_workspace_select`, `perito_evidence_workspace_select`, `perito_reports_workspace_select` e restantes policies `perito_*_workspace_select`; Storage `FKT Perito evidence read/upload/cleanup` | Gate de workspace mais validação das RPCs privilegiadas de escrita e evidência | Pendente não lê caso nem evidência; aprovado respeita papel; URL/storage path de outro workspace negado |
-| Suporte | `fkt_support_tickets_create_own`, `fkt_support_tickets_read_own_or_admin`, `fkt_support_messages_*`, `fkt_support_files_*` | Manter criação/consulta do próprio pedido e anexos necessários ao pedido; Admin Global consulta conforme policy | Pendente cria pedido e lê apenas o seu; não lê tickets de terceiros; admin consulta e fica auditado |
-| FAQ pública | `fkt_support_faq_public_read` | Não bloquear leitura pública por estado da conta | Anónimo e pendente conseguem ler FAQ publicada |
-| Administração | `fkt_global_admins_select_self`, `fkt_global_admin_audit_read`, `fkt_global_admin_module_audit_read` e `private.is_fkt_global_admin()` | A decisão de aprovação só é executável por Administrador Global verificado no servidor | Utilizador comum não lista fila nem decide; Admin Global decide e gera evento auditável |
+### 12.3. Testes obrigatórios
 
-### 12.3. Matriz de testes negativos e positivos obrigatórios
+- [ ] Conta nova em estado `pending`: consegue iniciar sessão, concluir configuração e aceder ao Core permitido.
+- [ ] Conta `rejected`: não acede a dados operacionais, RPCs ou Storage; pode consultar apenas o próprio estado.
+- [ ] Conta sem sessão: continua sem acesso.
+- [ ] Owner/Editor/Viewer: mantêm operações estritamente limitadas ao papel e workspace.
+- [ ] Conta com dois workspaces: mudança de contexto não mistura dados nem permissões.
+- [ ] Módulo inactivo: acesso negado mesmo quando a conta está `pending` ou `approved`.
+- [ ] Módulo activo: só permite recursos e operações autorizados no workspace.
+- [ ] Core trial válido/expirado/prorrogado: validar o comportamento das tabelas Core efectivamente protegidas e documentar as restantes lacunas.
+- [ ] Convites, notificações, Edge Functions, RPCs e Storage não contornam os controlos anteriores.
 
-| ID | Preparação | Acção | Resultado esperado |
-|---|---|---|---|
-| APR-01 | Conta nova pendente | Aceder directamente a rota operacional | Bloqueado no servidor; não basta esconder o menu |
-| APR-02 | Conta pendente | Consultar tabelas Core e tabelas de cada módulo via API | Sem dados operacionais |
-| APR-03 | Conta pendente | Invocar RPC de leitura/escrita privilegiada | Negado, sem efeitos laterais |
-| APR-04 | Conta pendente | Consultar estado do próprio pedido e abrir FAQ pública | Permitido, apenas dados mínimos |
-| APR-05 | Conta pendente | Criar ticket de suporte próprio e anexar ficheiro | Permitido segundo as policies de suporte |
-| APR-06 | Conta pendente | Consultar ticket/anexo de outro utilizador | Negado |
-| APR-07 | Conta pendente | Aceitar convite para workspace | Convite pode ficar aceite/registado, mas não abre dados operacionais antes da aprovação |
-| APR-08 | Conta aprovada | Retomar onboarding e aceder ao Core gratuito | Permitido; sem subscrição paga exigida para Core básico |
-| APR-09 | Conta aprovada | Aceder a módulo não contratado/inactivo | Negado pelo controlo de módulo, independentemente da aprovação global |
-| APR-10 | Conta aprovada | Aceder a workspace de que não é membro | Negado |
-| APR-11 | Conta rejeitada | Tentar rota, API, Storage e RPC operacional | Negado; consulta apenas da decisão própria e suporte |
-| APR-12 | Utilizador comum | Invocar operação de aprovar/rejeitar | Negado; sem alteração de estado |
-| APR-13 | Administrador Global | Aprovar conta pendente | Permitido; actor, instante, decisão e motivo ficam auditados |
-| APR-14 | Administrador Global | Rejeitar conta pendente | Permitido; utilizador não recebe acesso operacional |
-| APR-15 | Conta aprovada | Revogar aprovação durante sessão activa | Próxima operação protegida é negada; testar também sessão/token já emitido |
-| APR-16 | Qualquer estado | Consultar FAQ pública e fluxo de recuperação/confirmação de email | Fluxos públicos continuam funcionais |
-| APR-17 | Conta aprovada | Operar Works, Vet, Lex, Inspect e Perito com papéis válidos | A aprovação não contorna permissões, atribuições, estados nem isolamento existentes |
-| APR-18 | Utilizador pendente/rejeitado | Tentar usar URL assinada ou caminho Storage conhecido | Sem obter novos acessos; avaliar expiração/revogação de URLs já emitidas |
+### 12.4. Critério de fecho
 
-### 12.4. RPCs e funções privilegiadas
+A alteração só pode ser considerada concluída depois de CI/pgTAP, testes Edge Functions e validação autenticada positiva/negativa. Não aplicar migrations remotas nesta PR. A migration `20261213150000_separate_account_core_trial_and_module_access.sql` remove apenas a policy global de aprovação e preserva os controlos de workspace, módulos e trial.
 
-O inventário identificou 160 funções `SECURITY DEFINER`, das quais 114 são executáveis por `authenticated` (91 em `private` e 23 em `public`). A classificação por nome é apenas triagem. Antes de implementar o gate, cada função executável por `authenticated` deve ser registada num inventário com:
+## 13. Resultados da inspecção nominal — baseline histórico anterior a 13/12/2026
 
-- nome e assinatura exacta;
-- schema e grants efectivos;
-- operação: leitura sensível, mutação, administração, convite ou fluxo público;
-- actor obtido de `auth.uid()` ou parâmetro recebido;
-- helper/policy que valida workspace, módulo, papel e atribuição;
-- confirmação explícita do estado de aprovação;
-- efeitos laterais e transacção;
-- teste negativo e positivo associado.
-
-**Não é aceitável** considerar uma RPC coberta só porque o nome sugere um módulo ou porque a chamada vem de uma rota protegida. A função deve validar o actor e o estado no servidor, ou delegar num helper que o faça de forma demonstrável.
-
-### 12.5. Critério de fecho desta matriz
-
-A matriz só fica fechada quando:
-1. Cada policy das 417 policies públicas e 20 policies Storage estiver associada a um domínio, actor, decisão de gate e teste, ou marcada como excepção fundamentada.
-2. Cada função `SECURITY DEFINER` executável por `authenticated` estiver classificada individualmente e ligada a teste.
-3. Os fluxos de autenticação, confirmação, recuperação, convite, suporte e FAQ pública estiverem cobertos por testes de não-regressão.
-4. Os testes forem executados com identidades distintas (pendente, aprovado, rejeitado, membro convidado e Administrador Global), não apenas com mocks de frontend.
-5. O resultado for validado em CI/pgTAP e em sessão autenticada antes de propor qualquer migração de produção.
-
-**Estado desta secção:** plano de cobertura e testes definido; inventário nominal integral de policies/RPCs e execução dos testes continuam pendentes. Não constitui autorização para DDL remoto.
-
-
-## 13. Resultados da inspecção nominal — policies e funções privilegiadas
+> As observações desta secção e seguintes foram recolhidas antes da decisão vigente. Qualquer frase que descreva aprovação global obrigatória ou bloqueio de contas pendentes é histórica e fica substituída pelas secções 11 e 12 acima.
 
 **Fonte:** consultas read-only ao catálogo PostgreSQL de produção em 04-12-2026. Não foram executadas alterações.
 

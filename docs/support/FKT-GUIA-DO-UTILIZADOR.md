@@ -2,7 +2,7 @@
 
 **Finalidade:** orientar a utilização da plataforma e dos módulos, com passos concretos apenas para percursos confirmados.  
 **Idioma:** português europeu.  
-**Nota de disponibilidade:** o catálogo público não significa que todos os módulos estejam activados. A confirmação do email não concede acesso: cada conta aguarda aprovação do Administrador Global antes de entrar no FKT Core. Este manual distingue instruções operacionais confirmadas de informação de âmbito.
+**Nota de disponibilidade:** o catálogo público não significa que todos os módulos estejam activados. Após registo, confirmação de email (quando exigida) e aceitação dos Termos aplicáveis, o utilizador pode aceder ao Core e concluir a configuração. Os módulos operacionais exigem activação por workspace.
 
 ## 1. Conhecer a plataforma
 
@@ -12,9 +12,9 @@ O utilizador trabalha num único espaço de trabalho, que pode ter vários módu
 
 ### 1.1 Criar conta e iniciar sessão
 
-Crie a conta com o endereço de email e a palavra-passe que pretende utilizar. Confirme o endereço através da ligação enviada por email. A confirmação valida o endereço, mas não aprova o acesso à plataforma: depois da confirmação, a conta fica pendente até decisão do Administrador Global.
+Crie a conta com o endereço de email e a palavra-passe que pretende utilizar. Confirme o endereço através da ligação enviada por email, quando solicitado. Depois da confirmação e da aceitação dos Termos aplicáveis, pode iniciar sessão e configurar o FKT Core.
 
-Só depois da aprovação é permitido entrar no FKT Core e concluir a configuração inicial. Se a conta ainda estiver pendente, aguarde a decisão administrativa; não crie uma segunda conta para contornar o processo. Se já tiver conta aprovada, escolha «Iniciar sessão». Se foi convidado para um workspace existente, utilize o mesmo endereço de email do convite e aceite-o depois de iniciar sessão.
+Não é necessária aprovação administrativa da conta para aceder ao Core. Se foi convidado para um workspace existente, utilize o mesmo endereço de email do convite e aceite-o depois de iniciar sessão; o convite aplica apenas o papel e os acessos atribuídos.
 
 Na V1 não existem pagamentos nem checkout. A criação da conta não activa módulos especializados. O Owner pode solicitar a activação de módulos tecnicamente elegíveis; cada pedido é analisado e executado pelo Administrador Global. O pedido, por si só, não concede acesso.
 

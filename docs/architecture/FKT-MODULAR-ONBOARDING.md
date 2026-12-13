@@ -6,8 +6,8 @@ Esta secção prevalece sobre decisões e notas históricas incompatíveis abaix
 
 - **FKT Core:** gratuito, sem subscrição própria, sem preço e sem pagamento. É um produto funcional autónomo de gestão operacional e, simultaneamente, a base comum dos módulos especializados.
 - **Validade:** o período inicial gratuito é de 12 meses a partir da conclusão da configuração inicial do workspace. A Administração Global dispõe do mecanismo de prorrogação/renovação, com motivo obrigatório e registo auditável. A continuidade após o período inicial respeita a regra implementada: módulo operacional activo ou prorrogação administrativa válida.
-- **Aprovação da conta na V1:** enquanto não existir integração de pagamentos, a conta aguarda aprovação manual do Administrador Global antes de aceder ao Core. Esta aprovação não é uma subscrição, pagamento ou activação de módulo.
-- **Activação de módulos na V1:** continua a ser individual por workspace e executada pelo Administrador Global, com actor, motivo e data auditáveis. A criação/aprovação da conta não activa módulos.
+- **Acesso inicial ao Core:** após registo, confirmação de email (quando exigida) e aceitação dos Termos aplicáveis, a conta pode concluir a configuração e utilizar o Core sem aprovação manual. A decisão manual do Administrador Global aplica-se à activação de módulos operacionais por workspace.
+- **Activação de módulos na V1:** continua a ser individual por workspace e executada pelo Administrador Global, com actor, motivo e data auditáveis. A criação da conta não activa módulos.
 - **Pagamentos futuros:** só depois de a integração estar implementada e validada se aplica a activação comercial após confirmação de pagamento válido pelo servidor. Escolher um plano, iniciar checkout ou receber um callback não verificado não prova pagamento.
 - **Modelo comercial:** Solo, Pro e Enterprise permanecem os níveis comerciais transversais existentes; os módulos especializados continuam add-ons. O Core não ganha níveis comerciais nem uma subscrição própria.
 - **Registo público:** mantém-se condicionado à resolução do bloqueio de privacidade #473.
@@ -65,7 +65,9 @@ Esta secção é preservada para rastreabilidade. Não prevalece sobre a regra n
 ---
 
 
-## Regra comercial e de acesso vigente — 05-12-2026
+## Registo histórico — regra comercial e de acesso de 05-12-2026 (substituída em 13-12-2026)
+
+> A regra normativa no início deste documento prevalece. As formulações abaixo são preservadas para rastreabilidade e não substituem a decisão de 13-12-2026.
 
 - O registo é **público e aberto**, sem convite prévio obrigatório.
 - A confirmação do endereço de email segue a configuração de Supabase Auth.

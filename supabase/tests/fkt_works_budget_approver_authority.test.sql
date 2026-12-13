@@ -41,6 +41,9 @@ $admin_fixture$;
 INSERT INTO public.workspaces (id,user_id,modulo,name) VALUES
  ('b6080000-0000-4000-8000-000000000001','a6080000-0000-4000-8000-000000000001','obras','Works approver authority test');
 
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active)
+VALUES ('b6080000-0000-4000-8000-000000000001','obras',true);
+
 INSERT INTO public.workspace_members (workspace_id,user_id,role) VALUES
  ('b6080000-0000-4000-8000-000000000001','a6080000-0000-4000-8000-000000000002','editor'),
  ('b6080000-0000-4000-8000-000000000001','a6080000-0000-4000-8000-000000000003','editor');
@@ -66,6 +69,7 @@ SELECT ok(
     WHERE schemaname='public'
       AND tablename='obras_orcamento_aprovadores'
       AND policyname <> 'fkt_account_approval_gate'
+      AND permissive = 'PERMISSIVE'
       AND cmd IN ('INSERT','UPDATE','DELETE','ALL')
   ),
   'No direct write RLS policy remains for approver assignments'

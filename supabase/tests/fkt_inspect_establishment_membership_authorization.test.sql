@@ -25,6 +25,9 @@ VALUES ('b1000000-0000-4000-8000-000000000001',
         'a1000000-0000-4000-8000-000000000001',
         'inspect', 'Inspect membership authorization test');
 
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active)
+VALUES ('b1000000-0000-4000-8000-000000000001','inspect',true);
+
 INSERT INTO public.workspace_members (workspace_id, user_id, role)
 VALUES
   ('b1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000002', 'editor'),

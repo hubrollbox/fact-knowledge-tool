@@ -12,13 +12,13 @@ import { GlobalAdminDirectory } from '@/components/admin/GlobalAdminDirectory';
 import { GlobalAdminVatAudit } from '@/components/admin/GlobalAdminVatAudit';
 import { GlobalAdminVatRates } from '@/components/admin/GlobalAdminVatRates';
 import { GlobalAdminAccountAudit } from '@/components/admin/GlobalAdminAccountAudit';
+import { GlobalAdminAccountDecisionHistory } from '@/components/admin/GlobalAdminAccountDecisionHistory';
 import { GlobalAdminAccountPanel } from '@/components/admin/GlobalAdminAccountPanel';
 import { GlobalAdminModuleActivation, type AdminModuleSlug } from '@/components/admin/GlobalAdminModuleActivation';
 import { useGlobalAdminConsoleData } from '@/hooks/useGlobalAdminConsoleData';
 import { Loader2 } from 'lucide-react';
 import { GlobalAdminCoreTrialManagement } from '@/components/admin/GlobalAdminCoreTrialManagement';
 import { GlobalAdminModuleActivationRequests } from '@/components/admin/GlobalAdminModuleActivationRequests';
-import { GlobalAdminAccountApprovals } from '@/components/admin/GlobalAdminAccountApprovals';
 
 export default function GlobalAdminConsole() {
   const { user, loading: authLoading, signOut } = useAuth();
@@ -127,8 +127,6 @@ export default function GlobalAdminConsole() {
             </Card>
           </div>
 
-          <GlobalAdminAccountApprovals />
-
           <GlobalAdminModuleActivationRequests />
 
           <GlobalAdminModuleActivation
@@ -176,6 +174,7 @@ export default function GlobalAdminConsole() {
           </section>
 
           <GlobalAdminAccountAudit entries={audit.data} isLoading={audit.isLoading} isError={audit.isError} />
+          <GlobalAdminAccountDecisionHistory />
         </section>
       </div>
     </AdminShell>

@@ -27,6 +27,10 @@ VALUES
   ('b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'canil', 'FKT Vet test workspace A'),
   ('b0000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000002', 'canil', 'FKT Vet test workspace B');
 
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active)
+VALUES ('b0000000-0000-4000-8000-000000000001','canil',true),
+('b0000000-0000-4000-8000-000000000002','canil',true);
+
 INSERT INTO public.workspace_members (workspace_id, user_id, role)
 VALUES
   ('b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000003', 'viewer'),
