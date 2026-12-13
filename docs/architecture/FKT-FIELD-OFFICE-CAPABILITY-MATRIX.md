@@ -35,7 +35,7 @@ A matriz é orientação de produto. Não afirma que as operações estão imple
 
 O Core é um produto funcional, não uma camada neutra.
 
-**Estado:** não integra o catálogo activo, não tem rotas navegáveis nem é disponibilizado a novos workspaces. A tabela abaixo é apenas registo histórico de capacidades antigas; não representa produto suportado.
+**Estado funcional confirmado no código consultado em 13-12-2026:** o Core está disponível como base comum do workspace e produto operacional, com dashboard em `/dashboard`, configuração inicial em `/configuracao-inicial` e experiência Campo transversal em `/campo`. Não aparece como módulo especializado no array `src/data/modulos.ts`, porque é criado como base da plataforma e não contratado como add-on. A matriz abaixo descreve capacidades e limites; não declara todas as operações concluídas ou validadas em runtime.
 
 | Operação | Campo | Escritório | Notas |
 |---|---|---|---|
