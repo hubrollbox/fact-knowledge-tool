@@ -177,10 +177,10 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1500000-0000-4000-8000-000000000004',true);
 SELECT throws_ok(
- $ SELECT public.works_decide_measurement_execution_reconciliation(
+ $$ SELECT public.works_decide_measurement_execution_reconciliation(
    'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
    current_setting('test.rec1')::uuid,'aprovada',NULL
- ) $,
+ ) $$,
  '42501',NULL,'Designated approver without Fiscal profile cannot decide a reconciliation'
 );
 
@@ -193,10 +193,10 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1500000-0000-4000-8000-000000000003',true);
 SELECT throws_ok(
- $ SELECT public.works_decide_measurement_execution_reconciliation(
+ $$ SELECT public.works_decide_measurement_execution_reconciliation(
    'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
    current_setting('test.rec1')::uuid,'aprovada',NULL
- ) $,
+ ) $$,
  '42501',NULL,'Workspace writer without an explicit approver assignment cannot decide a reconciliation'
 );
 
@@ -204,7 +204,7 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1500000-0000-4000-8000-000000000002',true);
 SELECT lives_ok(
- $ SELECT public.works_decide_measurement_execution_reconciliation(
+ $$ SELECT public.works_decide_measurement_execution_reconciliation(
    'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
    current_setting('test.rec1')::uuid,'aprovada','Sobreposição confirmada'
  ) $$,
