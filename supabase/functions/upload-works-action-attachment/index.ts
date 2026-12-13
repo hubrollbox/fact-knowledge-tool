@@ -328,6 +328,18 @@ Deno.serve(async (req: Request) => {
     }
     if (!canWrite) return response({ error: "Não tem permissões para anexar ficheiros a esta acção." }, 403);
 
+    // Check module entitlement before accepting bytes or writing to Storage.
+    // The database trigger on obras_acoes_anexos repeats this check atomically.
+    const { data: activeWorks, error: moduleError } = await admin
+      .from("workspace_modules")
+      .select("workspace_id")
+      .eq("workspace_id", action.workspace_id)
+      .eq("module_slug", "obras")
+      .eq("is_active", true)
+      .maybeSingle();
+    if (moduleError) throw moduleError;
+    if (!activeWorks) return response({ error: "O módulo Works não está activo neste workspace." }, 403);
+
     const bytes = new Uint8Array(await file.arrayBuffer());
     const detected = detectFile(bytes, file.name);
     if (!detected) return response({ error: "O conteúdo do ficheiro não corresponde a um formato permitido." }, 415);

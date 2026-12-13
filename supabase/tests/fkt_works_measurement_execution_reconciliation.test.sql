@@ -18,6 +18,9 @@ WHERE status = 'pending'
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES ('b1500000-0000-4000-8000-000000000001','a1500000-0000-4000-8000-000000000001','obras','Reconciliation test');
 
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_by)
+VALUES ('b1500000-0000-4000-8000-000000000001','obras',true,'a1500000-0000-4000-8000-000000000001');
+
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES
  ('b1500000-0000-4000-8000-000000000001','a1500000-0000-4000-8000-000000000001','owner'),

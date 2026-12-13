@@ -23,6 +23,9 @@ VALUES
  ('b2390000-0000-4000-8000-000000000001','a2390000-0000-4000-8000-000000000001','obras','Works internal costs test'),
  ('b2390000-0000-4000-8000-000000000002','a2390000-0000-4000-8000-000000000005','obras','Works internal costs other tenant');
 
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_by)
+VALUES ('b2390000-0000-4000-8000-000000000001','obras',true,'a2390000-0000-4000-8000-000000000001');
+
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES
  ('b2390000-0000-4000-8000-000000000001','a2390000-0000-4000-8000-000000000002','editor'),

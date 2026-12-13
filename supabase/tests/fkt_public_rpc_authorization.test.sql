@@ -24,6 +24,11 @@ INSERT INTO public.workspaces (id,user_id,modulo,name) VALUES
  ('b1331000-0000-4000-8000-000000000003','a1331000-0000-4000-8000-000000000006','juridico','RPC Lex A');
 
 INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_by)
+VALUES
+ ('b1331000-0000-4000-8000-000000000001','obras',true,'a1331000-0000-4000-8000-000000000001'),
+ ('b1331000-0000-4000-8000-000000000002','obras',true,'a1331000-0000-4000-8000-000000000005');
+
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_by)
 VALUES ('b1331000-0000-4000-8000-000000000003','juridico',true,'a1331000-0000-4000-8000-000000000006');
 
 INSERT INTO public.workspace_members (workspace_id,user_id,role) VALUES
