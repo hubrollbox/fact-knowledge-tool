@@ -15,6 +15,9 @@ WHERE status = 'pending'
   AND user_id IN (SELECT id FROM auth.users WHERE email LIKE '%@example.test');
 INSERT INTO public.workspaces(id,user_id,modulo,name) VALUES
  ('b1780000-0000-4000-8000-000000000001','a1780000-0000-4000-8000-000000000001','inspect','Inspect lot transformation tests');
+
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active)
+VALUES ('b1780000-0000-4000-8000-000000000001','inspect',true);
 INSERT INTO public.workspace_members(workspace_id,user_id,role)
  VALUES('b1780000-0000-4000-8000-000000000001','a1780000-0000-4000-8000-000000000002','viewer');
 SELECT set_config('request.jwt.claim.sub','a1780000-0000-4000-8000-000000000001',true);
