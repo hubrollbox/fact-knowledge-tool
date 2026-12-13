@@ -51,10 +51,10 @@ export default function LandingPage() {
               O FKT Core é gratuito. Quando precisar de processos especializados, acrescente os módulos adequados à sua atividade. Profissionais técnicos independentes também podem utilizar o mesmo ecossistema.
             </p>
             <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
-              <Button asChild size="lg"><Link to="/login?mode=register">Pedir acesso <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+              <Button asChild size="lg"><Link to="/login?mode=register">Criar conta FKT <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
               <Button asChild size="lg" variant="outline"><a href="#como-funciona">Ver como funciona</a></Button>
             </div>
-            <p className="text-xs text-muted-foreground">Na versão atual, o acesso depende de confirmação do email e aprovação administrativa.</p>
+            <p className="text-xs text-muted-foreground">A criação de conta exige confirmação do email. A activação de cada módulo depende de aprovação administrativa.</p>
           </div>
         </section>
 
@@ -151,11 +151,11 @@ export default function LandingPage() {
 
         <section className="px-6 py-20 md:py-24">
           <div className="mx-auto max-w-3xl space-y-5 text-center">
-            <p className="text-xs uppercase tracking-wider text-muted-foreground">Começar pelo essencial</p>
-            <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Comece pelo Core. Especialize quando precisar.</h2>
-            <p className="leading-relaxed text-muted-foreground">Organize o trabalho da empresa com o FKT Core gratuito e acrescente os módulos adequados à sua atividade, sem perder o contexto comum.</p>
+            <p className="text-xs uppercase tracking-wider text-muted-foreground">Uma plataforma. Vários produtos especializados.</p>
+            <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Uma conta FKT. Módulos autónomos.</h2>
+            <p className="leading-relaxed text-muted-foreground">O FKT Core assegura a identidade, o workspace e as capacidades transversais. O Works, Inspect, Lex, Vet, Perito e Compliance são módulos autónomos, cada um com processos, dados e activação próprios, partilhando a mesma base comum.</p>
             <div className="flex flex-col justify-center gap-3 sm:flex-row">
-              <Button asChild size="lg"><Link to="/login?mode=register">Pedir acesso <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+              <Button asChild size="lg"><Link to="/login?mode=register">Criar conta FKT <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
               <Button asChild size="lg" variant="outline"><Link to="/modulos">Explorar os módulos</Link></Button>
             </div>
           </div>

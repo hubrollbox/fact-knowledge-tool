@@ -3,7 +3,7 @@
 > - O FKT Core é gratuito, sem subscrição própria, preço ou pagamento. É um produto funcional autónomo e a base comum da plataforma.
 > - O período inicial gratuito do Core é de 12 meses, contado a partir da conclusão da configuração inicial do workspace. A Administração Global pode prorrogar/renovar a validade, com motivo obrigatório e histórico auditável.
 > - Após o período inicial, o acesso ao Core mantém-se quando existe um módulo operacional activo ou uma prorrogação administrativa válida, conforme a regra implementada.
-> - **Na V1, a conta aguarda aprovação manual do Administrador Global antes de aceder ao Core.** Esta aprovação é distinta da activação de módulos e não equivale a pagamento ou subscrição.
+> - **Na V1, não existe aprovação manual da conta para aceder ao Core.** Após confirmação do email, quando exigida, e aceitação dos Termos aplicáveis, a conta pode concluir a configuração e utilizar o Core. Uma conta explicitamente rejeitada é bloqueada. Esta regra é distinta da activação de módulos.
 > - A activação de módulos é individual por workspace e continua a depender de decisão do Administrador Global, com actor, motivo e data auditáveis. A conta aprovada pode continuar apenas com Core.
 > - A V1 não tem pagamentos, checkout, cobranças ou activação comercial automática. A activação automática após pagamento só se aplica quando a integração futura estiver implementada e validada.
 > - A abertura do registo público continua condicionada à resolução do bloqueio de privacidade #473.
@@ -200,9 +200,9 @@ Não marcar como `verified` um campo preenchido pelo próprio utilizador sem val
 - Declaração automática de conformidade legal pelo FKT.
 
 
-## 11. Decisão aprovada para o FKT 1.0 — aprovação de novos registos
+## 11. Decisão histórica de 04-12-2026 — aprovação de novos registos (substituída)
 
-**Esta secção prevalece sobre a proposta anterior da secção 10 que excluía a aprovação manual global.** Decisão confirmada pelo responsável do produto em 04-12-2026 e registada na issue #526.
+**Esta decisão foi substituída pela regra normativa de 13-12-2026 no início deste documento e pela separação entre estado da conta e acesso aos módulos.** O texto seguinte é mantido apenas como histórico; não deve orientar a implementação actual. A conta não exige aprovação manual para aceder ao Core. A aprovação do Administrador Global aplica-se à activação de módulos por workspace.
 
 ### Percurso único
 1. Cada pessoa cria a sua própria conta individual.
@@ -233,7 +233,9 @@ Não marcar como `verified` um campo preenchido pelo próprio utilizador sem val
 - Esta decisão não autoriza alterações à Supabase de produção. A implementação deve ser proposta em alterações versionadas e validada antes de qualquer operação remota.
 
 
-## 12. Matriz de autorização e testes de aprovação — baseline de produção
+## 12. Matriz de autorização e testes de aprovação — baseline histórico de produção
+
+**Nota de supersessão:** esta matriz descreve o estado observado em 04-12-2026, antes da alteração de 13-12-2026 que separou aprovação da conta e acesso aos módulos. As linhas que indicam bloqueio de contas pendentes no Core são históricas e não representam a regra vigente. A regra actual consta no início deste documento e na migration `20261213180000_separate_account_core_trial_and_module_access.sql`.
 
 **Fonte:** inventário read-only do catálogo Supabase de produção, efectuado em 04-12-2026. Esta matriz identifica superfícies e âncoras de policy confirmadas; não substitui a revisão individual de todas as 417 policies públicas, 20 policies de Storage e 160 funções `SECURITY DEFINER`.
 

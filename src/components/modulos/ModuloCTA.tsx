@@ -28,10 +28,10 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
     if (modulo.activationStatus !== 'enabled') {
       return <Button size={size} variant="outline" disabled>Acesso ainda não aberto</Button>;
     }
-    if (modulo.slug === 'obras') {
+    if (modulo.availability === 'request') {
       return (
         <Button size={size} onClick={() => navigate('/login?mode=register')}>
-          Criar conta gratuita <ArrowRight className="h-4 w-4 ml-2" />
+          Criar conta FKT <ArrowRight className="h-4 w-4 ml-2" />
         </Button>
       );
     }
@@ -42,8 +42,7 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
   const moduleHome = modulo.rotaPrincipal ?? (modulo.slug === 'inspect' ? '/inspect' : '/dashboard');
 
   if (!moduleIsActive) {
-    const requestableModules = ['obras', 'inspect', 'perito', 'juridico', 'canil'];
-    if (requestableModules.includes(modulo.slug)) {
+    if (modulo.availability === 'request') {
       return (
         <Button size={size} onClick={() => navigate('/onboarding/modulos')}>
           Pedir activação <ArrowRight className="h-4 w-4 ml-2" />

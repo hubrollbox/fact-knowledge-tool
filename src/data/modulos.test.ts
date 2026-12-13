@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { getModulo, modulos } from './modulos';
 
 describe('public module catalogue', () => {
-  it('presents FKT Works as free-account entry followed by an activation request', () => {
+  it('presents FKT Works as an autonomous module with its own activation request', () => {
     const works = getModulo('obras');
 
     expect(works).toBeDefined();
-    expect(works?.availability).toBe('signup');
+    expect(works?.availability).toBe('request');
     expect(works?.activationStatus).toBe('enabled');
   });
 

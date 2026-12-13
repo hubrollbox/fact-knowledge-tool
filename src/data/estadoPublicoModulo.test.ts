@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { getEstadoPublicoModulo } from './estadoPublicoModulo';
+import { modulos } from './modulos';
 
 describe('public module availability', () => {
-  it('communicates Works as a request for information without promising pilot access', () => {
+  it('maps invitation-only module access to a request for information', () => {
     expect(getEstadoPublicoModulo({ availability: 'invite', activationStatus: 'enabled' })).toMatchObject({
       etiqueta: 'PEDIDO DE INFORMAÇÃO',
       tom: 'informativo',
@@ -16,8 +17,19 @@ describe('public module availability', () => {
     });
   });
 
-  it('distinguishes open signup, waiting list and public information states', () => {
-    expect(getEstadoPublicoModulo({ availability: 'signup', activationStatus: 'enabled' }).etiqueta).toBe('REGISTO DO CORE');
+  it('never describes a module as Core registration', () => {
+    for (const modulo of modulos) {
+      expect(getEstadoPublicoModulo(modulo).etiqueta).not.toContain('REGISTO DO CORE');
+    }
+  });
+
+  it('distinguishes module activation requests, waiting lists and public information', () => {
+    expect(getEstadoPublicoModulo({ availability: 'request', activationStatus: 'enabled' })).toMatchObject({
+      etiqueta: 'PEDIDO DE ACTIVAÇÃO',
+      tom: 'informativo',
+    });
+    expect(getEstadoPublicoModulo({ availability: 'request', activationStatus: 'enabled' }).descricao).toContain('módulo é autónomo');
+    expect(getEstadoPublicoModulo({ availability: 'request', activationStatus: 'enabled' }).etiqueta).not.toContain('CORE');
     expect(getEstadoPublicoModulo({ availability: 'waitlist', activationStatus: 'enabled' }).etiqueta).toBe('PEDIDO DE INFORMAÇÃO');
     expect(getEstadoPublicoModulo({ availability: 'info', activationStatus: 'enabled' }).etiqueta).toBe('INFORMAÇÃO DO MÓDULO');
   });

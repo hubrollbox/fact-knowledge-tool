@@ -33,11 +33,11 @@ export function getEstadoPublicoModulo(modulo: Pick<Modulo, 'availability' | 'ac
         descricao: 'O acesso está aberto, sujeito às condições e permissões da plataforma.',
         tom: 'disponivel',
       };
-    case 'signup':
+    case 'request':
       return {
-        etiqueta: 'REGISTO DO CORE',
-        descricao: 'O acesso inicial ao Core não exige aprovação manual da conta. A abertura do registo público continua sujeita às condições da plataforma; a activação de cada módulo é decidida pelo Administrador Global por workspace.',
-        tom: 'disponivel',
+        etiqueta: 'PEDIDO DE ACTIVAÇÃO',
+        descricao: 'Este módulo é autónomo e tem activação própria. A conta e o workspace FKT são comuns; o acesso ao módulo depende de pedido e aprovação do Administrador Global.',
+        tom: 'informativo',
       };
     case 'waitlist':
       return {

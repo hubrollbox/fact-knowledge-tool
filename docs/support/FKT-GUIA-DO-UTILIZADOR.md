@@ -16,7 +16,7 @@ Crie a conta com o endereço de email e a palavra-passe que pretende utilizar. C
 
 Não é necessária aprovação administrativa da conta para aceder ao Core. Se foi convidado para um workspace existente, utilize o mesmo endereço de email do convite e aceite-o depois de iniciar sessão; o convite aplica apenas o papel e os acessos atribuídos.
 
-Na V1 não existem pagamentos nem checkout. A criação da conta não activa módulos especializados. O Owner pode solicitar a activação de módulos tecnicamente elegíveis; cada pedido é analisado e executado pelo Administrador Global. O pedido, por si só, não concede acesso.
+Na V1 não existem pagamentos nem checkout. O registo cria uma conta FKT e o workspace comum; não é um registo no Works nem em qualquer outro módulo. Cada módulo especializado é autónomo e tem activação própria. A criação da conta não activa módulos. O Owner pode solicitar a activação de módulos tecnicamente elegíveis; cada pedido é analisado e executado pelo Administrador Global. O pedido, por si só, não concede acesso.
 
 ### 1.2 Recuperar o acesso
 
@@ -30,7 +30,7 @@ Antes de criar ou consultar informação, confirme o espaço de trabalho activo.
 
 ### 1.4 Módulos
 
-O FKT Core é a base transversal da plataforma e tem um período gratuito de 12 meses, contado a partir da conclusão da configuração inicial do workspace. No termo do prazo, o Core mantém-se desbloqueado se existir pelo menos um módulo operacional — diferente do próprio Core — efectivamente activado pelo Administrador Global. Sem módulo operacional activo, o acesso ao Core é bloqueado, salvo prorrogação concedida pelo Administrador Global. Os módulos especializados só ficam acessíveis depois de activação efectiva; a escolha ou o pedido não concedem, por si só, acesso.
+O FKT Core é a base transversal da plataforma e tem um período gratuito de 12 meses, contado a partir da conclusão da configuração inicial do workspace. O Works, tal como os restantes módulos especializados, é um produto autónomo: não é uma modalidade de registo do Core nem fica activo por criar uma conta ou workspace. A activação do Works é pedida separadamente e depende de aprovação do Administrador Global. No termo do prazo, o Core mantém-se desbloqueado se existir pelo menos um módulo operacional — diferente do próprio Core — efectivamente activado pelo Administrador Global. Sem módulo operacional activo, o acesso ao Core é bloqueado, salvo prorrogação concedida pelo Administrador Global. Os módulos especializados só ficam acessíveis depois de activação efectiva; a escolha ou o pedido não concedem, por si só, acesso.
 
 Quando um workspace tem vários módulos activos, as respectivas áreas ficam disponíveis na mesma navegação e no mesmo ambiente. O dashboard Core apresenta as pendências das fontes operacionais que já têm integração; não substitui os ecrãs próprios dos módulos nem afirma um total global quando a consulta é parcial. Os registos continuam no módulo de origem e sujeitos às respectivas permissões.
 
