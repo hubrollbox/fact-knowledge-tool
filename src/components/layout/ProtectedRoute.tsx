@@ -9,7 +9,7 @@ import { ModuloSlug } from '@/types/modulos';
 import { modulos } from '@/data/modulos';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { useFktGlobalAdmin } from '@/hooks/useFktGlobalAdmin';
-import { useFktAccountApproval } from '@/hooks/useFktAccountApproval';
+import { useFktAccountAccess } from '@/hooks/useFktAccountAccess';
 import { isCampoRoute, isInspectFieldTaskRoute, resolveCampoEntryRoute } from '@/core/campo/campoRouting';
 
 export function ProtectedRoute({ children, module, allowNoWorkspace = false, requireWorkspaceOwner = false }: { children: React.ReactNode; module?: ModuloSlug; allowNoWorkspace?: boolean; requireWorkspaceOwner?: boolean }) {
@@ -18,7 +18,7 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
   const { workspace, moduloSlug, activeModules, workMode, isLoading: workspaceLoading } = useModuloActivo();
   const { isOwner: isWorkspaceOwner, isLoading: roleLoading } = useWorkspaceRole();
   const { isGlobalAdmin, isLoading: adminLoading } = useFktGlobalAdmin();
-  const accountApproval = useFktAccountApproval();
+  const accountAccess = useFktAccountAccess();
   const isTermsAcceptancePage = location.pathname === '/aceitar-termos';
   const coreAccess = useQuery({
     queryKey: ['fkt-core-access', workspace?.id],
@@ -30,7 +30,7 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
       if (error) throw error;
       return data?.[0] ?? null;
     },
-    enabled: !!user && accountApproval.isApproved && !!workspace?.id && !isGlobalAdmin && !adminLoading,
+    enabled: !!user && accountApproval.hasAccess && !!workspace?.id && !isGlobalAdmin && !adminLoading,
     retry: 1,
   });
   const isModuleActivationRequest = location.pathname === '/onboarding/modulos';
@@ -43,7 +43,7 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
       if (error) throw error;
       return data === true;
     },
-    enabled: !!user && accountApproval.isApproved && !isGlobalAdmin && !adminLoading && !isTermsAcceptancePage,
+    enabled: !!user && accountApproval.hasAccess && !isGlobalAdmin && !adminLoading && !isTermsAcceptancePage,
     retry: 1,
   });
 
@@ -63,14 +63,14 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-6">
         <div className="max-w-lg space-y-3 text-center">
-          <h1 className="text-xl font-semibold">Não foi possível confirmar a aprovação da conta</h1>
+          <h1 className="text-xl font-semibold">Não foi possível confirmar o estado de acesso da conta</h1>
           <p className="text-sm text-muted-foreground">O acesso permanece bloqueado enquanto não for possível validar o estado da conta.</p>
           <button type="button" className="text-sm underline" onClick={() => void accountApproval.refetch()}>Tentar novamente</button>
         </div>
       </div>
     );
   }
-  if (!isGlobalAdmin && !accountApproval.isApproved) {
+  if (!isGlobalAdmin && !accountApproval.hasAccess) {
     return <Navigate to="/conta-pendente" replace state={{ from: location.pathname }} />;
   }
   if (isGlobalAdmin && (isTermsAcceptancePage || location.pathname === '/configuracao-inicial')) {
