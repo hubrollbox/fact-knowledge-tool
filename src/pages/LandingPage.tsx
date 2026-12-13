@@ -1,7 +1,7 @@
 import { useEffect, type ComponentType } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { ArrowRight, Boxes, FolderKanban, ShieldCheck, Network, FileText, HardHat, ClipboardList, Dog, ClipboardCheck } from 'lucide-react';
+import { ArrowRight, Boxes, FolderKanban, ShieldCheck, Network, FileText, HardHat, Dog, ClipboardCheck, ClipboardSearch, Scale } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
@@ -9,23 +9,23 @@ import { modulosPublicos } from '@/data/catalogoPublico';
 import { ModuloEstadoPublico } from '@/components/modulos/ModuloEstadoPublico';
 
 const icons: Record<string, ComponentType<{ className?: string }>> = {
-  HardHat, Scale: FileText, Dog, ClipboardCheck: ClipboardList, ClipboardSearch: ClipboardList, ShieldCheck,
+  HardHat, Scale, Dog, ClipboardCheck, ClipboardSearch, ShieldCheck,
 };
 
 const corePillars = [
-  { icon: FolderKanban, title: 'Um espaço de trabalho', description: 'Um contexto comum para a organização, os membros e a informação de trabalho.' },
-  { icon: ShieldCheck, title: 'Identidade e permissões', description: 'Papéis e autorizações definem quem pode consultar, registar, alterar ou validar informação.' },
-  { icon: Network, title: 'Informação relacionada', description: 'Registos, documentos, evidências, decisões e acções permanecem ligados ao respectivo contexto.' },
-  { icon: Boxes, title: 'Módulos especializados', description: 'Cada actividade mantém a sua linguagem, estrutura, regras e processos, sobre a mesma base.' },
+  { icon: FolderKanban, title: 'Trabalho organizado', description: 'Um contexto comum para acompanhar clientes, assuntos e atividade da empresa.' },
+  { icon: ShieldCheck, title: 'Responsabilidades claras', description: 'Papéis e permissões ajudam a definir quem consulta, regista, acompanha ou valida informação.' },
+  { icon: Network, title: 'Informação ligada', description: 'Registos, documentos e evidências mantêm a relação com o trabalho a que pertencem.' },
+  { icon: Boxes, title: 'Especialização por atividade', description: 'Os módulos acrescentam processos próprios sem separar a organização do trabalho.' },
 ];
 
 export default function LandingPage() {
   const { user, loading } = useAuth();
 
   useEffect(() => {
-    document.title = 'FKT — Informação organizada. Evidência ligada. Decisões rastreáveis.';
+    document.title = 'FKT — Gestão técnica com evidência';
     const meta = document.querySelector('meta[name="description"]');
-    if (meta) meta.setAttribute('content', 'O FKT é uma plataforma modular que organiza informação, processos, evidências e decisões. Um Core comum e módulos especializados para diferentes actividades profissionais.');
+    if (meta) meta.setAttribute('content', 'O FKT é software de gestão técnica com evidência para pequenas empresas e escritórios técnicos. Organize o trabalho, relacione informação e acompanhe decisões num só espaço.');
   }, []);
 
   if (!loading && user) return <Navigate to="/dashboard" replace />;
@@ -34,30 +34,31 @@ export default function LandingPage() {
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <PublicHeader />
       <main className="flex-1">
-        <section className="px-6 py-24 md:py-32">
-          <div className="mx-auto max-w-5xl text-center space-y-7">
+        <section className="px-6 py-20 md:py-28">
+          <div className="mx-auto max-w-5xl text-center space-y-6">
             <div className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
-              <ShieldCheck className="h-3 w-3" /> Uma plataforma. Diferentes áreas profissionais.
+              <ShieldCheck className="h-3 w-3" /> Para pequenas empresas e escritórios técnicos
             </div>
             <h1 className="text-4xl font-bold tracking-tight leading-tight md:text-6xl">
-              Informação organizada.
+              Gestão com prova.
               <br />
-              <span className="text-muted-foreground">Trabalho com contexto. Decisões rastreáveis.</span>
+              <span className="text-muted-foreground">O trabalho organizado. A evidência ligada.</span>
             </h1>
             <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground md:text-xl">
-              O FKT é uma plataforma modular para profissionais e organizações que precisam de estruturar informação, acompanhar actividades e fundamentar decisões. Reúne registos, documentos, fotografias, evidências, responsabilidades e histórico num contexto de trabalho coerente.
+              O FKT é software de gestão técnica com evidência. Organize clientes, trabalho, responsabilidades, documentos e acompanhamento num só espaço — mantendo o contexto do que foi feito e o fundamento das decisões.
             </p>
             <p className="mx-auto max-w-3xl leading-relaxed text-muted-foreground">
-              Um núcleo comum — FKT Core — liga diferentes módulos especializados, sem impor os mesmos processos a todas as actividades.
+              O FKT Core é gratuito. Quando precisar de processos especializados, acrescente os módulos adequados à sua atividade. Profissionais técnicos independentes também podem utilizar o mesmo ecossistema.
             </p>
             <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
-              <Button asChild size="lg"><a href="#modulos">Conhecer os módulos <ArrowRight className="ml-2 h-4 w-4" /></a></Button>
-              <Button asChild size="lg" variant="outline"><a href="#core">Conhecer o FKT Core</a></Button>
+              <Button asChild size="lg"><Link to="/login?mode=register">Pedir acesso <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+              <Button asChild size="lg" variant="outline"><a href="#como-funciona">Ver como funciona</a></Button>
             </div>
+            <p className="text-xs text-muted-foreground">Na versão atual, o acesso depende de confirmação do email e aprovação administrativa.</p>
           </div>
         </section>
 
-        <section className="border-y border-border bg-secondary/30 px-6 py-20 md:py-24">
+        <section id="como-funciona" className="border-y border-border bg-secondary/30 px-6 py-20 md:py-24">
           <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
             <div className="space-y-5">
               <p className="text-xs uppercase tracking-wider text-muted-foreground">O problema</p>
@@ -84,9 +85,9 @@ export default function LandingPage() {
         <section id="core" className="px-6 py-20 md:py-24">
           <div className="mx-auto max-w-6xl space-y-10">
             <div className="mx-auto max-w-3xl space-y-4 text-center">
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">A fundação funcional da plataforma</p>
-              <h2 className="text-2xl font-bold tracking-tight md:text-3xl">FKT Core — o núcleo comum do trabalho.</h2>
-              <p className="leading-relaxed text-muted-foreground">O FKT Core não é apenas infraestrutura. É a base funcional que assegura a identidade, o espaço de trabalho, os membros, as permissões e as capacidades transversais de organização e acompanhamento. Mantém a continuidade entre o trabalho realizado no terreno e o processamento desenvolvido no escritório.</p>
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">O ponto de partida</p>
+              <h2 className="text-2xl font-bold tracking-tight md:text-3xl">FKT Core. Gestão transversal, gratuita.</h2>
+              <p className="leading-relaxed text-muted-foreground">O FKT Core é o produto de entrada do ecossistema. Dá à empresa uma base comum para organizar e acompanhar o trabalho; os módulos especializados acrescentam os processos próprios de cada atividade. Não é necessário começar por contratar uma especialização.</p>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {corePillars.map(({ icon: Icon, title, description }) => (
@@ -97,7 +98,7 @@ export default function LandingPage() {
                 </article>
               ))}
             </div>
-            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">Um mesmo workspace pode reunir vários módulos activos. O FKT Core apresenta uma visão integrada do trabalho e das pendências, sem obrigar o utilizador a mudar de ambiente. Cada módulo mantém as suas páginas, regras e processos próprios; o acesso depende dos módulos activos e das permissões atribuídas.</p>
+            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">O mesmo ambiente pode reunir vários módulos. A visão transversal ajuda a acompanhar o trabalho e as pendências sem perder a ligação entre a gestão comum e os processos especializados. O acesso a cada capacidade depende das permissões e dos módulos ativados.</p>
           </div>
         </section>
 
@@ -151,11 +152,11 @@ export default function LandingPage() {
         <section className="px-6 py-20 md:py-24">
           <div className="mx-auto max-w-3xl space-y-5 text-center">
             <p className="text-xs uppercase tracking-wider text-muted-foreground">Começar pelo essencial</p>
-            <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Uma plataforma. Um módulo adequado à sua actividade.</h2>
-            <p className="leading-relaxed text-muted-foreground">Conheça o FKT, explore o núcleo comum e descubra como os módulos especializados procuram responder às necessidades concretas de cada área profissional.</p>
+            <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Comece pelo Core. Especialize quando precisar.</h2>
+            <p className="leading-relaxed text-muted-foreground">Organize o trabalho da empresa com o FKT Core gratuito e acrescente os módulos adequados à sua atividade, sem perder o contexto comum.</p>
             <div className="flex flex-col justify-center gap-3 sm:flex-row">
-              <Button asChild size="lg"><Link to="/modulos">Explorar os módulos <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
-              <Button asChild size="lg" variant="outline"><a href="#core">Conhecer o FKT Core</a></Button>
+              <Button asChild size="lg"><Link to="/login?mode=register">Pedir acesso <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+              <Button asChild size="lg" variant="outline"><Link to="/modulos">Explorar os módulos</Link></Button>
             </div>
           </div>
         </section>
