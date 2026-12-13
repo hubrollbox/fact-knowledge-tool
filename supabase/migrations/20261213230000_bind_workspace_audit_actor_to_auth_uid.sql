@@ -174,13 +174,13 @@ BEGIN
     RETURN jsonb_build_object('id', v_target_id, 'status', 'pending_delivery');
   END IF;
 
-  IF _action IN ('activate', 'delivery_failed', 'expire') THEN
+  IF _action IN ('activate', 'resend', 'delivery_failed', 'expire') THEN
     v_target_id := _payload ->> 'invite_id';
     SELECT * INTO v_invite FROM public.workspace_invites
     WHERE id = v_target_id::uuid AND workspace_id = _workspace_id FOR UPDATE;
     IF NOT FOUND THEN RAISE EXCEPTION 'Convite não encontrado' USING ERRCODE = 'P0002'; END IF;
     v_old := to_jsonb(v_invite);
-    IF _action = 'activate' THEN
+    IF _action IN ('activate', 'resend') THEN
       v_token_hash := _payload ->> 'token_hash';
       IF v_invite.status <> 'pending_delivery' OR v_token_hash IS NULL OR v_token_hash !~ '^[a-f0-9]{64}$' THEN
         RAISE EXCEPTION 'Transição de convite inválida' USING ERRCODE = '22023';
