@@ -60,6 +60,33 @@ GRANT EXECUTE ON FUNCTION private.workspace_module_access_allowed(uuid, text) TO
 COMMENT ON FUNCTION private.workspace_module_access_allowed(uuid, text) IS
   'Gate restritivo de módulo por workspace. workspace_modules é a única fonte de verdade; a ausência de registo ou is_active=false nega acesso. Membership e permissões continuam a ser verificadas pelas policies permissivas.';
 
+CREATE OR REPLACE FUNCTION private.inspect_workspace_module_access_allowed(_organisation_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT auth.uid() IS NOT NULL
+    AND (
+      private.is_fkt_global_admin()
+      OR EXISTS (
+        SELECT 1
+        FROM public.inspect_organisations io
+        JOIN public.workspace_modules wm ON wm.workspace_id = io.workspace_id
+        WHERE io.id = _organisation_id
+          AND wm.module_slug = 'inspect'
+          AND wm.is_active IS TRUE
+      )
+    );
+$function$;
+
+REVOKE ALL ON FUNCTION private.inspect_workspace_module_access_allowed(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.inspect_workspace_module_access_allowed(uuid) TO authenticated;
+
+COMMENT ON FUNCTION private.inspect_workspace_module_access_allowed(uuid) IS
+  'Confirma apenas a activação do módulo Inspect no workspace da organização, preservando leitura histórica de organizações suspensas/arquivadas.';
+
 -- Security-definer entry points must enforce module entitlements themselves;
 -- they do not inherit the caller's table RLS policies.
 CREATE OR REPLACE FUNCTION private.obras_can_read(_ws uuid)
@@ -362,33 +389,6 @@ BEGIN
   END IF;
 END;
 $function$;
-
-CREATE OR REPLACE FUNCTION private.inspect_workspace_module_access_allowed(_organisation_id uuid)
-RETURNS boolean
-LANGUAGE sql
-STABLE
-SECURITY DEFINER
-SET search_path = ''
-AS $function$
-  SELECT auth.uid() IS NOT NULL
-    AND (
-      private.is_fkt_global_admin()
-      OR EXISTS (
-        SELECT 1
-        FROM public.inspect_organisations io
-        JOIN public.workspace_modules wm ON wm.workspace_id = io.workspace_id
-        WHERE io.id = _organisation_id
-          AND wm.module_slug = 'inspect'
-          AND wm.is_active IS TRUE
-      )
-    );
-$function$;
-
-REVOKE ALL ON FUNCTION private.inspect_workspace_module_access_allowed(uuid) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION private.inspect_workspace_module_access_allowed(uuid) TO authenticated;
-
-COMMENT ON FUNCTION private.inspect_workspace_module_access_allowed(uuid) IS
-  'Confirma apenas a activação do módulo Inspect no workspace da organização, preservando leitura histórica de organizações suspensas/arquivadas.';
 
 CREATE OR REPLACE FUNCTION private.inspect_is_organisation_module_active(_organisation_id uuid)
 RETURNS boolean
