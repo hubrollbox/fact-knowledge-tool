@@ -253,7 +253,7 @@ Deno.serve(async (req: Request) => {
 
       const inviteId = crypto.randomUUID();
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
-      const { data: createdInvite, error: createError } = await mutate(body.workspace_id, "create", {
+      const { error: createError } = await mutate(body.workspace_id, "create", {
         invite_id: inviteId,
         email,
         role,
