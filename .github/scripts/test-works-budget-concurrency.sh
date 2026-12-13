@@ -21,6 +21,9 @@ WHERE user_id IN (
 );
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES ('b7490000-0000-4000-8000-000000000001','a7490000-0000-4000-8000-000000000001','obras','Works budget concurrency');
+
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_by)
+VALUES ('b7490000-0000-4000-8000-000000000001','obras',true,'a7490000-0000-4000-8000-000000000001');
 INSERT INTO public.workspace_members (workspace_id,user_id,role) VALUES
  ('b7490000-0000-4000-8000-000000000001','a7490000-0000-4000-8000-000000000003','editor'),
  ('b7490000-0000-4000-8000-000000000001','a7490000-0000-4000-8000-000000000004','editor');
