@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(26);
+SELECT plan(27);
 
 SELECT has_function('private', 'fkt_account_is_approved', ARRAY[]::text[],
   'O helper legado de elegibilidade da conta continua disponível');
@@ -98,6 +98,8 @@ SELECT has_function('private', 'workspace_module_is_active', ARRAY['uuid','text'
   'O helper de módulo activo existente continua disponível');
 SELECT has_function('private', 'inspect_is_organisation_module_active', ARRAY['uuid'],
   'O helper Inspect continua a validar organização e módulo activo');
+SELECT has_function('private', 'inspect_workspace_module_access_allowed', ARRAY['uuid'],
+  'Inspect tem um gate de módulo que preserva leitura histórica');
 SELECT ok(
   position('workspace_modules' in pg_get_functiondef('private.inspect_is_organisation_module_active(uuid)'::regprocedure)) > 0
   AND position('w.modulo' in pg_get_functiondef('private.inspect_is_organisation_module_active(uuid)'::regprocedure)) = 0,
