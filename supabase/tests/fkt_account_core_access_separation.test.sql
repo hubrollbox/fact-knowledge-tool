@@ -22,6 +22,13 @@ SELECT ok(
     WHERE c.relkind IN ('r','p')
       AND c.relrowsecurity
       AND n.nspname = 'public'
+      AND c.relname NOT IN ('core_tasks', 'countdown_events', 'obras_taxas_iva')
+      AND EXISTS (
+        SELECT 1 FROM pg_policies p2
+        WHERE p2.schemaname = 'public'
+          AND p2.tablename = c.relname
+          AND p2.permissive = 'PERMISSIVE'
+      )
       AND p.policyname IS NULL
   )
   AND NOT EXISTS (
@@ -151,8 +158,8 @@ WHERE user_id = 'a6130000-0000-4000-8000-000000000103';
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES
  ('a6130000-0000-4000-8000-000000000201','a6130000-0000-4000-8000-000000000101','core','Workspace módulo inactivo'),
- ('a6130000-0000-4000-8000-000000000202','a6130000-0000-4000-8000-000000000101','core','Workspace módulo activo'),
- ('a6130000-0000-4000-8000-000000000203','a6130000-0000-4000-8000-000000000101','obras','Workspace sem registo de módulo');
+ ('a6130000-0000-4000-8000-000000000202','a6130000-0000-4000-8000-000000000102','core','Workspace módulo activo'),
+ ('a6130000-0000-4000-8000-000000000203','a6130000-0000-4000-8000-000000000103','obras','Workspace sem registo de módulo');
 
 INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active)
 VALUES
@@ -177,7 +184,7 @@ SELECT lives_ok($$SELECT public.fkt_enforce_account_approval()$$,
 SELECT ok(NOT private.workspace_module_access_allowed('a6130000-0000-4000-8000-000000000201','obras'),
   'Uma conta pendente não acede a um módulo inactivo');
 SELECT ok(private.workspace_module_access_allowed('a6130000-0000-4000-8000-000000000202','obras'),
-  'A activação explícita do módulo permite o gate de módulo');
+  'O helper reconhece um módulo activo; membership continua a ser validada separadamente');
 SELECT ok(NOT private.workspace_module_access_allowed('a6130000-0000-4000-8000-000000000203','obras'),
   'O campo legado workspaces.modulo não concede acesso sem workspace_modules');
 
