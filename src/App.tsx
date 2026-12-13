@@ -23,6 +23,8 @@ const Login = lazy(() => import("./pages/Login"));
 const AceitarTermos = lazy(() => import("./pages/AceitarTermos"));
 const RedefinirPalavraPasse = lazy(() => import("./pages/RedefinirPalavraPasse"));
 const CoreDashboard = lazy(() => import("./pages/CoreDashboard"));
+const CoreTasksPage = lazy(() => import("./pages/core/CoreTasksPage"));
+const CoreAgendaPage = lazy(() => import("./pages/core/CoreAgendaPage"));
 const ConfiguracaoInicial = lazy(() => import("./pages/ConfiguracaoInicial"));
 const OnboardingModulos = lazy(() => import("./pages/OnboardingModulos"));
 const CampoEntry = lazy(() => import("./pages/CampoEntry"));
@@ -127,6 +129,8 @@ const App = () => (
             <Route path="/campo/perito" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Perito"><PeritoCampo /></CampoAppLayout></ProtectedRoute>} />
             <Route path="/campo/perito/:inspectionId" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Perito"><PeritoCampoVistoria /></CampoAppLayout></ProtectedRoute>} />
             <Route path="/dashboard" element={<ProtectedRoute><CoreDashboard /></ProtectedRoute>} />
+            <Route path="/tarefas" element={<ProtectedRoute><AppLayout><CoreTasksPage /></AppLayout></ProtectedRoute>} />
+            <Route path="/agenda" element={<ProtectedRoute><AppLayout><CoreAgendaPage /></AppLayout></ProtectedRoute>} />
             <Route path="/configuracao-inicial" element={<ProtectedRoute allowNoWorkspace><ConfiguracaoInicial /></ProtectedRoute>} />
             <Route path="/onboarding/modulos" element={<ProtectedRoute><OnboardingModulos /></ProtectedRoute>} />
             <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
