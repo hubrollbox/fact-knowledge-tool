@@ -84,7 +84,7 @@ O estado é prudente: **Existe** significa que há uma capacidade identificada; 
 | Membros e papéis | Owner, Editor e Viewer; gestão de membros e permissões coerentes entre módulos. | P0 | Parcial; modelo global em consolidação na #576. |
 | Funções de domínio | Atribuições por assunto, estabelecimento, obra ou caso, com permissões específicas do módulo. | P0 | Parcial e distribuído por módulos. |
 | Convites e acessos externos | Convites e concessões limitados por workspace, assunto, recurso, operação e validade. | P0 | Parcial; implementações específicas existentes. |
-| Administração global | Aprovação de contas, activação de módulos, suporte e operações administrativas auditáveis. | P0 | Existe; modelo e validações acompanhados em #576 e #808. |
+| Administração global | Activação de módulos, suporte e operações administrativas auditáveis. | P0 | Activação manual por workspace na V1; acesso inicial ao Core sem aprovação global da conta (#576, #808). |
 | Subscrições e entitlements | Estado comercial, módulos activos e direitos/limites efectivos por workspace. | P0 | Parcial; activação V1 manual, sem checkout/pagamentos operacionais. |
 | Preferências e internacionalização | Idioma, fuso horário, formatos, unidades e preferências de comunicação. | P1 | Por inventariar. |
 | Autenticação.gov/CMD e atributos profissionais | Autenticação/assinatura ou prova de atributos profissionais quando legal e tecnicamente aplicável. | P1 | Planeado; exige análise de fornecedor, requisitos e casos de uso. |
