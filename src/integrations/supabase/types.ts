@@ -11819,6 +11819,19 @@ export type Database = {
       }
     }
     Functions: {
+      save_core_project_with_entities: {
+        Args: {
+          p_workspace_id: string
+          p_project_id: string | null
+          p_name: string
+          p_description: string | null
+          p_status: string
+          p_start_date: string | null
+          p_due_date: string | null
+          p_entity_ids?: string[]
+        }
+        Returns: string
+      }
       canil_converter_cachorro_em_animal: {
         Args: { p_cachorro_id: string; p_nome: string }
         Returns: string
