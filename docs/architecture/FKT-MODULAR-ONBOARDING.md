@@ -1,31 +1,30 @@
 # FKT — Registo, acesso e onboarding modular
 
-## Direcção comercial Works pós-V1 — Solo e Pro (06-12-2026)
+## Modelo comercial e de produto transversal — decisão consolidada (13-12-2026)
 
-Esta é uma decisão de produto para uma fase comercial posterior à versão 1. Não integra o onboarding nem concede acesso na V1: Core gratuito, sem pagamentos, checkout, subscrições, cobranças ou Stripe. Não significa que checkout, cobrança ou entitlements estejam implementados.
+O FKT mantém **um único modelo comercial**. Não criar planos por módulo nem uma segunda família de planos para o Core.
 
-- Numa futura fase comercial, poderá ser apresentada a escolha entre **Solo (Fiscal)** e **Pro (Empreiteiro)**. Esta escolha não deve aparecer como subscrição operacional nem condicionar o onboarding da V1.
-- O subscritor de qualquer um dos planos é sempre o **Owner/Proprietário** do workspace. Fiscal e Empreiteiro não são papéis Core, não são memberships e não são atribuídos por obra.
-- Solo e Pro são planos comerciais. As diferenças funcionais devem ser expressas num catálogo de entitlements associado à subscrição e verificadas no servidor.
-- Editor e Viewer são convidados pelo Owner e mantêm os respectivos papéis de acesso, independentemente do plano.
-- Quando o modelo comercial for implementado após a V1, o plano escolhido não poderá, por si só, activar o módulo: a activação dependerá de subscrição válida e confirmação fiável do pagamento. Na V1, a activação de piloto é manual, individual, autorizada pelo Administrador Global e auditada.
-- A implementação actual ainda não comprova checkout/entitlements Solo e Pro para Works. Até essa entrega, apresentar os planos como decisão de produto, não como subscrições operacionais.
+- A subscrição base transversal é Solo, Pro ou Enterprise; estes níveis não são atribuídos por profissão, obra ou módulo.
+- O FKT Core é um produto operacional autónomo, gratuito no período de acesso definido, e a base comum da plataforma. Não tem subscrição nem preço próprios e não é um add-on.
+- Os módulos especializados são add-ons à subscrição base. A escolha ou o pedido não concede acesso; a activação V1 depende da decisão auditada do Administrador Global.
+- O Programa Fundador aplica-se apenas à subscrição base: 3 meses gratuitos e depois 50% de desconto enquanto se mantiver activa, sem interrupção. Não abrange módulos nem outros add-ons.
+- Os papéis técnicos continuam a ser Administrador Global, Owner, Editor e Viewer. Designações profissionais como Fiscal ou Empreiteiro não são papéis Core nem substituem os níveis comerciais.
+- Não existem preços gerais, limites comerciais completos, checkout ou pagamentos de clientes na V1. Não apresentar valores indicativos como preços aprovados.
 
-## Estado autoritativo — reconciliação de 05-12-2026
+## Estado autoritativo de acesso — reconciliação de 13-12-2026
 
-Esta secção prevalece sobre as notas históricas abaixo sempre que exista divergência.
+Esta secção prevalece sobre notas históricas incompatíveis abaixo.
 
-### Decisões vigentes da versão 1
+- Enquanto não existir integração de pagamentos validada, a criação da conta não concede acesso automático ao FKT Core: cada conta aguarda aprovação manual do Administrador Global. Esta é uma regra transitória da V1, não uma subscrição nem pagamento.
+- Os pedidos de activação de módulos são decididos pelo Administrador Global, com actor, motivo e data auditáveis. A activação manual não equivale a pagamento.
+- Depois de integrada e validada a cobrança, a activação aplicável dependerá da confirmação de pagamento válido pelo servidor. A escolha de plano, início de checkout ou callback não verificado nunca provam pagamento.
+- O período gratuito inicial do Core é de 12 meses, contado desde a conclusão da configuração inicial do workspace. Depois, o Core mantém-se desbloqueado se existir pelo menos um módulo operacional diferente do Core efectivamente activo; caso contrário, aplica-se o bloqueio previsto, salvo prorrogação administrativa.
+- O Core não conta como módulo operacional para efeitos de continuidade do acesso.
+- As regras internas de validade e prorrogação não devem ser publicitadas como gratuitidade ilimitada.
 
-- O FKT Core é gratuito; não há pagamentos, checkout, subscrições, cobranças ou Stripe na versão 1.
-- A conta é criada sem aprovação administrativa. O workspace Core é criado gratuitamente e não activa automaticamente módulos operacionais.
-- A preferência/seleção de módulo não concede acesso. A activação é individual por workspace, executada pelo Administrador Global e registada com actor, motivo e data.
-- Os MVP destinados a piloto são Works, Inspect, Perito e Compliance, cada um sujeito ao gate funcional, de segurança, privacidade e documentação definido na issue #511. A activação administrativa não substitui esse gate.
-- Dev está retirado do catálogo activo; preservar código e dados históricos sem o apresentar como módulo disponível.
-- O registo público permanece bloqueado até à resolução da issue #473. O código de registo existente não deve ser interpretado como autorização para abrir publicamente o registo.
-- A aceitação expressa e versionada dos Termos está implementada no formulário de registo, enviada com a versão corrente e persistida pela infraestrutura de Auth/trigger e pela tabela `user_terms_acceptances`. A aceitação não equivale a consentimento de privacidade.
-- A activação genérica auditada de módulos está instalada na Supabase oficial. A allowlist actual é Works (`obras`), Inspect, Perito, Lex (`juridico`) e Vet (`canil`). Core é criado automaticamente. Dev e Compliance não são activáveis por esta RPC nesta fase; Compliance só deve ser incluído depois de demonstrada a sua prontidão operacional e alinhada a allowlist com o gate #511.
-- As RPCs de Administrador Global existem em produção; a sua existência e os testes SQL não substituem a validação do percurso autenticado real na interface.
+### Estado técnico observado em `main` — manter apenas como fotografia histórica de 04-12-2026
+
+As afirmações de estado técnico abaixo têm de ser lidas à luz das reconciliações posteriores nas issues #511 e #808; não prevalecem sobre essas decisões.
 
 ### Estado técnico observado em `main`
 
