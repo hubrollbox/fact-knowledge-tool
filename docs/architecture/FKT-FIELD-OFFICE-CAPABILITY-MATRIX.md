@@ -182,7 +182,8 @@ Exemplo: uma ocorrência pode estar «aberta» no Works e «sincronizada» tecni
 ## 13. Pendências de inventário
 
 - [ ] Mapear cada rota para operação e componente de domínio.
-- [ ] Mapear tabelas, RPCs, Storage buckets e policies RLS.
+- [x] Inventário read-only dos oito buckets Storage, configurações, policies `storage.objects` e Edge Functions de ficheiros; ver `docs/privacy/FKT-WORKS-DATA-MAP-AND-DPA-DRAFT.md`, secção 10.11 (13/12/2026).
+- [ ] Completar o mapa das tabelas de metadados, RPCs, relações e fluxos de cada bucket; validar autorização e comportamento em sessões reais.
 - [ ] Confirmar tarefas atribuídas existentes por módulo.
 - [ ] Confirmar modelos de checklist e versionamento no Inspect.
 - [ ] Mapear evidências, medições e estados do Perito.
@@ -264,15 +265,4 @@ Requisitos de segurança:
 | Vet | Animais com leitura workspace-level | Criar atribuição autenticada à entidade/tarefa adequada e impor em todas as operações |
 | Compliance | Não concluído o inventário de atribuições | Auditar antes de definir desenho |
 
-Este quadro é resultado de uma consulta inicial ao esquema e às policies, não uma certificação completa de segurança. A implementação não deve avançar para uma migração transversal até o inventário de tabelas filhas, Storage, RPCs e Edge Functions estar concluído.
-
-
-## Relação com o catálogo funcional do Core
-
-Esta matriz detalha a distribuição das operações entre Campo e Escritório. O âmbito funcional completo do Core — incluindo identidade, dados partilhados, trabalho, coordenação, entregáveis, gestão, conhecimento, confiança e extensibilidade — está consolidado em [FKT Core — catálogo funcional transversal](../product/FKT-CORE-FUNCTIONAL-CATALOG.md).
-
-Em caso de dúvida:
-- o catálogo define o âmbito funcional e as prioridades transversais;
-- esta matriz define a orientação de experiência Campo/Escritório;
-- as issues associadas mantêm os critérios de implementação e validação;
-- nenhuma destas especificações transforma capacidades planeadas em funcionalidades disponíveis.
+Este quadro resulta de consultas ao esquema, policies e Edge Functions, não é uma certificação completa de segurança. O inventário read-only dos oito buckets e das policies Storage foi concluído em 13/12/2026; continuam pendentes o mapeamento completo das tabelas filhas/metadados, RPCs e restantes Edge Functions, bem como testes autenticados de isolamento e revogação. Não avançar para uma migração transversal antes de fechar esses pontos.

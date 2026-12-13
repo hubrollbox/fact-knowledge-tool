@@ -3,8 +3,8 @@
 > - O FKT Core é gratuito, sem subscrição própria, preço ou pagamento. É um produto funcional autónomo e a base comum da plataforma.
 > - O período inicial gratuito do Core é de 12 meses, contado a partir da conclusão da configuração inicial do workspace. A Administração Global pode prorrogar/renovar a validade, com motivo obrigatório e histórico auditável.
 > - Após o período inicial, o acesso ao Core mantém-se quando existe um módulo operacional activo ou uma prorrogação administrativa válida, conforme a regra implementada.
-> - O acesso inicial ao FKT Core não exige aprovação manual da conta: após registo, confirmação de email (quando exigida) e aceitação dos Termos aplicáveis, o utilizador pode concluir a configuração inicial. A aprovação manual na V1 aplica-se à activação dos módulos operacionais, por workspace.
-> - A activação de módulos é individual por workspace e continua a depender de decisão do Administrador Global, com actor, motivo e data auditáveis. A conta pode continuar apenas com Core.
+> - **Na V1, a conta aguarda aprovação manual do Administrador Global antes de aceder ao Core.** Esta aprovação é distinta da activação de módulos e não equivale a pagamento ou subscrição.
+> - A activação de módulos é individual por workspace e continua a depender de decisão do Administrador Global, com actor, motivo e data auditáveis. A conta aprovada pode continuar apenas com Core.
 > - A V1 não tem pagamentos, checkout, cobranças ou activação comercial automática. A activação automática após pagamento só se aplica quando a integração futura estiver implementada e validada.
 > - A abertura do registo público continua condicionada à resolução do bloqueio de privacidade #473.
 >
@@ -200,79 +200,120 @@ Não marcar como `verified` um campo preenchido pelo próprio utilizador sem val
 - Declaração automática de conformidade legal pelo FKT.
 
 
-## 11. Decisão vigente — acesso inicial ao Core e activação de módulos (13/12/2026)
+## 11. Decisão aprovada para o FKT 1.0 — aprovação de novos registos
 
-Esta secção substitui as decisões anteriores de aprovação global de novos registos.
+**Esta secção prevalece sobre a proposta anterior da secção 10 que excluía a aprovação manual global.** Decisão confirmada pelo responsável do produto em 04-12-2026 e registada na issue #526.
 
-### Acesso à conta e ao Core
+### Percurso único
+1. Cada pessoa cria a sua própria conta individual.
+2. Confirma o email, quando exigido pela configuração de autenticação.
+3. A conta fica em estado **pendente de aprovação administrativa**. Enquanto aguarda, não acede ao workspace nem aos dados operacionais.
+4. O Administrador Global aprova ou rejeita o novo registo. A decisão deve ficar auditada, com actor, data/hora e motivo quando aplicável.
+5. Após aprovação, a pessoa completa o onboarding progressivo: contexto profissional, empresa/actividade quando aplicável, relação com a organização, autoridade para os actos pretendidos, aceitação versionada dos Termos e informação de privacidade.
+6. Configura o workspace, membros e permissões. Os dados já recolhidos são reutilizados.
+7. O FKT Core básico fica disponível gratuitamente.
+8. O utilizador pode contratar módulos adicionais. Preço, condições e requisitos são apresentados antes da contratação; um módulo pago só fica activo após confirmação da contratação/pagamento.
+9. O acesso operacional respeita as permissões e os requisitos específicos efectivamente cumpridos.
 
-1. A pessoa cria a sua própria conta e confirma o email, quando exigido pela configuração de autenticação.
-2. Depois de autenticada e de aceitar os Termos aplicáveis, pode concluir a configuração inicial e utilizar o FKT Core gratuito.
-3. O estado legado `pending` não bloqueia o acesso. O estado `rejected` continua a impedir o acesso à plataforma.
-4. A conta, por si só, não concede membership em workspaces alheios nem permissões de Owner, Editor ou Viewer.
-5. O Core tem período gratuito de 12 meses desde a conclusão da configuração inicial do workspace. A prorrogação administrativa exige motivo e histórico auditável.
-6. Após o termo, o acesso Core depende de módulo operacional activo ou prorrogação válida. A cobertura técnica actual do gate de trial está limitada às tabelas `core_tasks` e `countdown_events`; não declarar o bloqueio integral de todas as funcionalidades Core até inventário e testes próprios.
+### Limites da aprovação
+- A aprovação é uma decisão administrativa de acesso à plataforma. Não certifica identidade, empresa, poderes de representação, qualificação ou autorização profissional.
+- A aprovação global não substitui os papéis e permissões de cada workspace.
+- O papel global de utilizador, a função profissional na organização e o papel técnico no workspace são conceitos distintos.
+- Convites para workspaces existentes constituem um percurso separado: autenticação, aceitação do convite e aplicação das permissões atribuídas. Não devem criar contas duplicadas.
+- Não exigir documentos, NIF ou prova de representação a todos. Pedir apenas o que for necessário para a contratação, facturação, módulo ou operação concreta.
+- Termos, informação de privacidade, consentimentos opcionais e autorizações profissionais mantêm finalidades e registos distintos.
 
-### Activação dos módulos
+### Requisitos técnicos para implementação
+- Auditar primeiro se já existe mecanismo de aprovação/estado de conta, incluindo Auth hooks, tabelas, RPCs, RLS e rotas.
+- Não criar uma segunda identidade nem duplicar estruturas existentes.
+- Garantir bloqueio no servidor/base de dados, não apenas esconder menus na interface.
+- O estado pendente/rejeitado deve impedir acesso aos dados operacionais; a aprovação deve permitir retomar o onboarding sem perder o progresso.
+- Registar actor, decisão, timestamps e motivo, com histórico auditável.
+- Testar conta pendente, aprovada, rejeitada, convidado e Administrador Global, incluindo acesso directo por URL e chamadas RPC.
+- Esta decisão não autoriza alterações à Supabase de produção. A implementação deve ser proposta em alterações versionadas e validada antes de qualquer operação remota.
 
-- Na V1, cada pedido de activação de módulo é decidido manualmente pelo Administrador Global, por workspace, com actor, motivo e data auditáveis.
-- `workspace_modules.is_active` é a fonte de verdade para o acesso ao módulo. A selecção/preferência do utilizador ou o pedido de activação não concede acesso.
-- A aprovação de um módulo não é aprovação da conta e não altera automaticamente os direitos noutros workspaces.
-- Quando a integração de pagamentos estiver implementada e validada, a activação comercial dependerá da confirmação de pagamento válido pelo servidor. Até lá, mantém-se o processo manual.
 
-### Limites obrigatórios
+## 12. Matriz de autorização e testes de aprovação — baseline de produção
 
-- A autorização de cada operação continua a depender de membership, papel, atribuição operacional, módulo activo e RLS/server-side.
-- A mesma conta pode participar em vários workspaces com permissões independentes.
-- A pertença a um workspace não concede acesso automático a todos os recursos.
-- A partilha entre workspaces exige autorização explícita e auditável.
-- O estado `pending` é mantido para compatibilidade/histórico; não é uma fila de aprovação de acesso. A fila de aprovação global foi retirada da consola; o histórico legado de decisões mantém-se apenas para consulta.
-- O estado `rejected` permanece um bloqueio de conta legado. Não existe nesta alteração um mecanismo novo de suspensão/reativação de contas.
-
-## 12. Matriz de autorização e testes — regra vigente em 13/12/2026
+**Fonte:** inventário read-only do catálogo Supabase de produção, efectuado em 04-12-2026. Esta matriz identifica superfícies e âncoras de policy confirmadas; não substitui a revisão individual de todas as 417 policies públicas, 20 policies de Storage e 160 funções `SECURITY DEFINER`.
 
 ### 12.1. Regras transversais
 
-| Condição | Acesso permitido |
-|---|---|
-| Conta autenticada `pending` ou `approved` | Sim, sujeito a membership, papel, Core trial, módulo activo e autorização operacional |
-| Conta `rejected` | Não; apenas consulta do próprio estado de acesso |
-| Core trial válido | Recursos Core abrangidos pelo gate de trial, respeitando o workspace |
-| Core trial expirado sem módulo operacional activo | Bloqueio dos recursos Core abrangidos pelo gate actual; a cobertura integral permanece por validar |
-| Módulo operacional inactivo | Não concede acesso ao módulo, mesmo com conta autenticada e Core trial válido |
-| Módulo operacional activo | Acesso apenas aos recursos/operações autorizados para o membro no workspace |
-| Administrador Global | Operações administrativas globais previstas; não adquire propriedade dos dados do workspace |
+| Actor/estado | Dados operacionais | Gestão da própria conta/pedido | Convites | FAQ pública | Administração global |
+|---|---|---|---|---|---|
+| Pendente | Negado | Permitida apenas a informação mínima necessária ao estado do pedido e suporte | Aceitar convite não concede acesso operacional antes da aprovação global | Permitida | Negada |
+| Aprovado | Conforme workspace, módulo e papel | Permitida | Conforme convite e papel atribuído | Permitida | Negada |
+| Rejeitado | Negado | Consultar decisão, motivo comunicável e canal de reapreciação; sem dados operacionais | Sem acesso operacional | Permitida | Negada |
+| Administrador Global | Não herda acesso automático aos dados de clientes; acesso apenas pelas funções administrativas autorizadas e auditadas | Gerir estado de aprovação | Gerir apenas nos limites administrativos previstos | Gestão conforme policy global | Permitida pelas funções já existentes |
 
-### 12.2. Superfícies e controlos independentes
+A aprovação não deve transformar o Administrador Global num membro implícito de todos os workspaces nem dispensar a auditoria de acessos privilegiados.
 
-| Camada | Controlo | Regra |
-|---|---|---|
-| Conta | `fkt_account_approvals` e `private.fkt_account_is_approved()` (nome legado) | `pending` e `approved` permitem autenticação; `rejected` bloqueia |
-| Workspace | Membership, Owner/Editor/Viewer e helpers centrais | Isolamento por workspace; sem acesso por mera identidade |
-| Core | `private.workspace_core_access_allowed(uuid)` | Avalia validade de 12 meses, módulo operacional activo e excepção Global Admin |
-| Módulos | `workspace_modules.is_active` e policies/RPCs próprias | Activação manual por Administrador Global na V1; sem herança entre workspaces |
-| Storage | Policies por bucket, workspace, recurso e actor | A elegibilidade da conta não substitui a autorização sobre o ficheiro |
-| Edge Functions | Sessão validada e autorização específica da operação | Não usar service role para contornar membership, módulo activo ou atribuições |
+### 12.2. Superfícies de dados e âncoras identificadas
 
-### 12.3. Testes obrigatórios
+| Domínio | Superfície/policies confirmadas | Gate de aprovação a garantir | Teste mínimo |
+|---|---|---|---|
+| Core | `workspaces_select_authorized`, `workspaces_insert_owner`, `workspace_members_select_authorized`, policies de `workspace_modules` | Bloquear leitura/criação/alteração de workspace por conta pendente/rejeitada; permitir apenas o fluxo mínimo de pedido e decisão | Pendente não lista nem lê workspace; aprovado acede apenas ao seu; rejeitado não acede |
+| Works | `obras_*` e helpers `private.obras_can_read/write` → `public.workspace_can_read/write` | Gate no helper central efectivo e nos caminhos alternativos; manter papéis e isolamento por workspace | Pendente não lê obra, orçamento, medição, documento ou anexo; aprovado mantém permissões; outro workspace é sempre negado |
+| Vet | `canil_animais_*`, `canil_cachorros_*`, `canil_ninhadas_*`, `canil_registos_clinicos_*`, `canil_reservas_*` | Gate nas policies próprias por owner/membro/papel, não presumir cobertura Works | Pendente não lê nem altera registos; aprovado respeita papel e owner; utilizador de outro workspace negado |
+| Lex | `juridico_processos_*`, `juridico_partes_*`, `juridico_prazos_*`, `juridico_questoes_*`, `juridico_fontes_*`; Storage `fkt_lex_documents_workspace_*` e legado `documentos_legacy_*` | Cobrir modelo actual workspace e modelo legado por utilizador; verificar leitura e escrita de ficheiros | Pendente não lê processo/documento; aprovado lê só processos autorizados; legado não permite contornar o gate |
+| Inspect — operação | `inspect_areas_*`, `inspect_food_safety_plans_*`, `inspect_monitoring_records_select`, `inspect_cleaning_records_select`, `inspect_lots_*`, `inspect_nonconformities_*` | Gate sem substituir organização/estabelecimento activos, membership Core, papel Inspect, atribuição e validade temporal | Pendente não lê nem escreve; aprovado com papel válido acede; papel expirado/inactivo é negado |
+| Inspect — auditorias | `inspect_audits_select_authorized`, `inspect_audit_assignments_select`, `inspect_audit_results_*`, `inspect_audit_evidence_select`; helpers `inspect_can_read_audit`, `inspect_can_edit_audit_results` | Gate adicional nos helpers de atribuição e edição; preservar separação auditor/reviewer/observer | Pendente não acede; observer não edita; reviewer não executa acções exclusivas de auditor; auditor só edita nos estados permitidos |
+| Perito | `perito_cases_workspace_select`, `perito_evidence_workspace_select`, `perito_reports_workspace_select` e restantes policies `perito_*_workspace_select`; Storage `FKT Perito evidence read/upload/cleanup` | Gate de workspace mais validação das RPCs privilegiadas de escrita e evidência | Pendente não lê caso nem evidência; aprovado respeita papel; URL/storage path de outro workspace negado |
+| Suporte | `fkt_support_tickets_create_own`, `fkt_support_tickets_read_own_or_admin`, `fkt_support_messages_*`, `fkt_support_files_*` | Manter criação/consulta do próprio pedido e anexos necessários ao pedido; Admin Global consulta conforme policy | Pendente cria pedido e lê apenas o seu; não lê tickets de terceiros; admin consulta e fica auditado |
+| FAQ pública | `fkt_support_faq_public_read` | Não bloquear leitura pública por estado da conta | Anónimo e pendente conseguem ler FAQ publicada |
+| Administração | `fkt_global_admins_select_self`, `fkt_global_admin_audit_read`, `fkt_global_admin_module_audit_read` e `private.is_fkt_global_admin()` | A decisão de aprovação só é executável por Administrador Global verificado no servidor | Utilizador comum não lista fila nem decide; Admin Global decide e gera evento auditável |
 
-- [ ] Conta nova em estado `pending`: consegue iniciar sessão, concluir configuração e aceder ao Core permitido.
-- [ ] Conta `rejected`: não acede a dados operacionais, RPCs ou Storage; pode consultar apenas o próprio estado.
-- [ ] Conta sem sessão: continua sem acesso.
-- [ ] Owner/Editor/Viewer: mantêm operações estritamente limitadas ao papel e workspace.
-- [ ] Conta com dois workspaces: mudança de contexto não mistura dados nem permissões.
-- [ ] Módulo inactivo: acesso negado mesmo quando a conta está `pending` ou `approved`.
-- [ ] Módulo activo: só permite recursos e operações autorizados no workspace.
-- [ ] Core trial válido/expirado/prorrogado: validar o comportamento das tabelas Core efectivamente protegidas e documentar as restantes lacunas.
-- [ ] Convites, notificações, Edge Functions, RPCs e Storage não contornam os controlos anteriores.
+### 12.3. Matriz de testes negativos e positivos obrigatórios
 
-### 12.4. Critério de fecho
+| ID | Preparação | Acção | Resultado esperado |
+|---|---|---|---|
+| APR-01 | Conta nova pendente | Aceder directamente a rota operacional | Bloqueado no servidor; não basta esconder o menu |
+| APR-02 | Conta pendente | Consultar tabelas Core e tabelas de cada módulo via API | Sem dados operacionais |
+| APR-03 | Conta pendente | Invocar RPC de leitura/escrita privilegiada | Negado, sem efeitos laterais |
+| APR-04 | Conta pendente | Consultar estado do próprio pedido e abrir FAQ pública | Permitido, apenas dados mínimos |
+| APR-05 | Conta pendente | Criar ticket de suporte próprio e anexar ficheiro | Permitido segundo as policies de suporte |
+| APR-06 | Conta pendente | Consultar ticket/anexo de outro utilizador | Negado |
+| APR-07 | Conta pendente | Aceitar convite para workspace | Convite pode ficar aceite/registado, mas não abre dados operacionais antes da aprovação |
+| APR-08 | Conta aprovada | Retomar onboarding e aceder ao Core gratuito | Permitido; sem subscrição paga exigida para Core básico |
+| APR-09 | Conta aprovada | Aceder a módulo não contratado/inactivo | Negado pelo controlo de módulo, independentemente da aprovação global |
+| APR-10 | Conta aprovada | Aceder a workspace de que não é membro | Negado |
+| APR-11 | Conta rejeitada | Tentar rota, API, Storage e RPC operacional | Negado; consulta apenas da decisão própria e suporte |
+| APR-12 | Utilizador comum | Invocar operação de aprovar/rejeitar | Negado; sem alteração de estado |
+| APR-13 | Administrador Global | Aprovar conta pendente | Permitido; actor, instante, decisão e motivo ficam auditados |
+| APR-14 | Administrador Global | Rejeitar conta pendente | Permitido; utilizador não recebe acesso operacional |
+| APR-15 | Conta aprovada | Revogar aprovação durante sessão activa | Próxima operação protegida é negada; testar também sessão/token já emitido |
+| APR-16 | Qualquer estado | Consultar FAQ pública e fluxo de recuperação/confirmação de email | Fluxos públicos continuam funcionais |
+| APR-17 | Conta aprovada | Operar Works, Vet, Lex, Inspect e Perito com papéis válidos | A aprovação não contorna permissões, atribuições, estados nem isolamento existentes |
+| APR-18 | Utilizador pendente/rejeitado | Tentar usar URL assinada ou caminho Storage conhecido | Sem obter novos acessos; avaliar expiração/revogação de URLs já emitidas |
 
-A alteração só pode ser considerada concluída depois de CI/pgTAP, testes Edge Functions e validação autenticada positiva/negativa. Não aplicar migrations remotas nesta PR. A migration `20261213150000_separate_account_core_trial_and_module_access.sql` remove apenas a policy global de aprovação e preserva os controlos de workspace, módulos e trial.
+### 12.4. RPCs e funções privilegiadas
 
-## 13. Resultados da inspecção nominal — baseline histórico anterior a 13/12/2026
+O inventário identificou 160 funções `SECURITY DEFINER`, das quais 114 são executáveis por `authenticated` (91 em `private` e 23 em `public`). A classificação por nome é apenas triagem. Antes de implementar o gate, cada função executável por `authenticated` deve ser registada num inventário com:
 
-> As observações desta secção e seguintes foram recolhidas antes da decisão vigente. Qualquer frase que descreva aprovação global obrigatória ou bloqueio de contas pendentes é histórica e fica substituída pelas secções 11 e 12 acima.
+- nome e assinatura exacta;
+- schema e grants efectivos;
+- operação: leitura sensível, mutação, administração, convite ou fluxo público;
+- actor obtido de `auth.uid()` ou parâmetro recebido;
+- helper/policy que valida workspace, módulo, papel e atribuição;
+- confirmação explícita do estado de aprovação;
+- efeitos laterais e transacção;
+- teste negativo e positivo associado.
+
+**Não é aceitável** considerar uma RPC coberta só porque o nome sugere um módulo ou porque a chamada vem de uma rota protegida. A função deve validar o actor e o estado no servidor, ou delegar num helper que o faça de forma demonstrável.
+
+### 12.5. Critério de fecho desta matriz
+
+A matriz só fica fechada quando:
+1. Cada policy das 417 policies públicas e 20 policies Storage estiver associada a um domínio, actor, decisão de gate e teste, ou marcada como excepção fundamentada.
+2. Cada função `SECURITY DEFINER` executável por `authenticated` estiver classificada individualmente e ligada a teste.
+3. Os fluxos de autenticação, confirmação, recuperação, convite, suporte e FAQ pública estiverem cobertos por testes de não-regressão.
+4. Os testes forem executados com identidades distintas (pendente, aprovado, rejeitado, membro convidado e Administrador Global), não apenas com mocks de frontend.
+5. O resultado for validado em CI/pgTAP e em sessão autenticada antes de propor qualquer migração de produção.
+
+**Estado desta secção:** plano de cobertura e testes definido; inventário nominal integral de policies/RPCs e execução dos testes continuam pendentes. Não constitui autorização para DDL remoto.
+
+
+## 13. Resultados da inspecção nominal — policies e funções privilegiadas
 
 **Fonte:** consultas read-only ao catálogo PostgreSQL de produção em 04-12-2026. Não foram executadas alterações.
 
@@ -293,7 +334,7 @@ Nova consulta read-only ao catálogo da BD oficial confirmou que o estado observ
 - Duas policies Inspect ainda continham referências ao papel Core `admin`; as funções de leitura histórica/gestão de memberships também precisavam de validar a membership Core efectiva.
 - Três validadores/triggers Works e a RPC de anexos de acções ainda aceitavam `admin` como papel de responsável/actor.
 
-A PR #585 acrescentou migrações forward-only para substituir esses caminhos pelo resolvedor Core Owner/Editor e retirar `admin` das verificações Works/Inspect. **Nota histórica:** a afirmação de que estas migrações ainda não estavam aplicadas ficou ultrapassada pela reconciliação read-only da BD oficial de 10/12/2026, que confirmou a aplicação das cinco migrations de consolidação do modelo global/workspace. Não usar esta observação datada como estado remoto actual.
+A PR #585 acrescenta migrações forward-only para substituir esses caminhos pelo resolvedor Core Owner/Editor e para retirar `admin` das verificações Works/Inspect. **Estas migrações ainda não foram aplicadas à BD oficial**; até à aprovação e aplicação, as constatações acima continuam a descrever o risco remoto.
 
 ### 13.2. Contagem confirmada de funções SECURITY DEFINER executáveis
 
@@ -308,7 +349,7 @@ A classificação por prefixo não é uma avaliação de segurança nem uma list
 
 ### 13.3. Exemplos de contratos privilegiados confirmados
 
-- Administração global: `fkt_global_admin_list`, `fkt_global_admin_audit_list`, `fkt_global_admin_overview` e `fkt_global_admin_activate_perito` são operações privilegiadas que verificam `private.is_fkt_global_admin()` e devem permanecer restritas e auditadas. As funções `fkt_global_admin_add/remove` continuam no catálogo por razões históricas/recuperação, mas a migration `20261206180000_enforce_global_admin_and_workspace_roles.sql` revoga EXECUTE a `PUBLIC`, `anon` e `authenticated`; não são operações disponíveis à aplicação autenticada nem à gestão normal da consola. A identidade única é protegida por mecanismo singleton e não pode ser multiplicada através da aplicação.
+- Administração global: `fkt_global_admin_add`, `fkt_global_admin_remove`, `fkt_global_admin_list`, `fkt_global_admin_audit_list`, `fkt_global_admin_overview` e `fkt_global_admin_activate_perito` verificam `private.is_fkt_global_admin()` no corpo consultado. A função de overview devolve informação global de contas e workspaces, pelo que o seu uso deve permanecer restrito ao Administrador Global e auditado.
 - Inspect: `inspect_approve_publish_haccp_version` verifica papel activo no estabelecimento e separa preparador/submissor de aprovador. `inspect_register_audit_evidence` valida a permissão de anexação e a correspondência do caminho Storage ao actor, organização, estabelecimento e auditoria. `inspect_submit_monitoring_record` e `inspect_submit_cleaning_record` verificam atribuição e papel activo. Estes controlos de domínio têm de ser preservados, acrescentando a condição global de aprovação sem os substituir.
 - Perito: existem RPCs privilegiadas de criação/edição de processos, propriedades, vistorias, observações, medições, relatórios e evidências. A revisão deve confirmar em cada corpo a validação do actor, workspace e papel de escrita, bem como módulo activo. A mera existência de policies de leitura `perito_*_workspace_select` não protege, por si só, estas RPCs de escrita.
 - Works: as RPCs de orçamento, execução, medição e decisão são privilegiadas e devem continuar a validar workspace, papel e estado do registo. `works_remove_photo` delega para uma função privada, pelo que a validação efectiva deve ser verificada no destino.
@@ -379,33 +420,33 @@ A ausência de texto `auth.uid()` não prova ausência de autorização: várias
 4. **Lex INSERT:** a policy exige a pasta do actor e workspace, mas as restantes operações usam o workspace/processo sem a mesma condição explícita de pasta. Confirmar que o caminho canónico e a associação ao processo impedem colisões/alterações de objectos alheios.
 5. **Inspect:** a policy de leitura depende de helpers próprios; auditar o corpo desses helpers e qualquer RPC de emissão de URL, não apenas a policy Storage.
 
-**Estado:** as 20 políticas Storage foram individualmente listadas e classificadas por bucket, operação e âncora de autorização. A revisão do código consumidor, geradores de URLs assinadas, helpers Inspect e compatibilidade do legado ainda está pendente. Nenhuma policy ou ficheiro foi alterado.
+**Estado actualizado em 13/12/2026:** as 20 policies Storage foram classificadas por bucket/operação e cruzadas com os consumidores do código e Edge Functions activas. A maioria dos downloads observados usa a sessão autenticada e RLS no momento do pedido; Perito mantém URLs assinadas de 300 s. Relatórios Inspect usam Edge Functions separadas de geração e descarga, sem URL reutilizável. Continuam pendentes testes E2E, revogação em runtime e cobertura de todos os fluxos legados. Nenhuma policy ou ficheiro foi alterado nesta revisão.
 
 
-## 16. Código consumidor de Storage e emissão de URLs — revisão dirigida
+## 16. Código consumidor de Storage e emissão/acesso a ficheiros — revisão dirigida
 
 A pesquisa no código do branch principal identificou estes consumidores concretos:
 
-| Ficheiro/área | Bucket | Emissão/acesso | Validade observada | Observação |
+| Ficheiro/área | Bucket | Emissão/acesso actual | Validade | Observação |
 |---|---|---|---:|---|
-| `src/pages/AjudaSuporte.tsx` | `fkt-support-attachments` | `createSignedUrl` ao abrir ticket | 3600 s | RLS limita o ticket ao criador/Admin Global; reduzir duração e confirmar leitura autorizada dos metadados. |
-| `src/components/processos/DocumentosTab.tsx` | `documentos` | `createSignedUrl` | 3600 s | Consome o bucket legado; a policy do bucket não verifica aprovação global nem workspace. |
-| `src/modules/juridico/hooks/useDocumentos.ts` | `documentos` | `createSignedUrls` | 600 s | Caminho Lex usa bucket partilhado com legado. A emissão em lote deve ser precedida pela leitura RLS dos metadados. |
-| `src/modules/perito/pages/PeritoInspectionDetail.tsx` | `fkt-perito-evidence` | `createSignedUrl` | 300 s | Policy valida workspace e evidência registada; manter gate global no helper. |
-| Componentes Works: `DocumentosAssociados.tsx`, `DocumentosObra.tsx`, `RelatorioDiario.tsx`, `AnaliseOcorrencia.tsx`, `useAnaliseOcorrencia.ts` | `obras-documentos` | `createSignedUrls` | 300 s | Consultam metadados antes da emissão; validade uniformizada para cinco minutos. |
-| Componentes Works: `AcaoAnexos.tsx`, `RelatorioDiario.tsx`, `useFotosObra.ts` | `obras-acoes-anexos` / `obras-fotos` | `createSignedUrls` | 300 s | Consultam metadados antes da emissão; validade uniformizada para cinco minutos. |
-| `supabase/functions/generate-inspect-audit-report/index.ts` | bucket de relatórios Inspect | Service role emite URL | 300 s | A função autentica o actor, obtém payload e regista o relatório por RPC autenticada antes de assinar. A autorização das RPCs é decisiva; service role não é autorização do utilizador. |
-| `src/modules/inspect/pages/InspectAudits.tsx` | `inspect-evidencias` | `download` directo | Sem URL assinada na chamada observada | Acesso depende da policy Storage e helper Inspect; manter controlo de atribuição/actor. |
+| `src/pages/AjudaSuporte.tsx` | `fkt-support-attachments` | `openPrivateStorageFile` → `storage.download` com sessão actual | Sem URL reutilizável | RLS é avaliada no download; não há URL assinada emitida pelo componente. |
+| `src/components/processos/DocumentosTab.tsx` | `documentos` | `openPrivateStorageFile` → `storage.download` | Sem URL reutilizável | Percurso legado de duas pastas; Storage exige pasta do actor e conta aprovada; RLS de `documentos`/`dossiers` limita o dossier ao titular. |
+| `src/modules/juridico/hooks/useDocumentos.ts` + `FIRACSections.tsx` | `documentos` | Upload directo; download por `openPrivateStorageFile` | Sem URL reutilizável | Path Lex de três pastas; metadados em `juridico_documentos`; RLS exige workspace legível/escrevível e módulo jurídico activo. O hook devolve `signed_url: null`, mas não valida explicitamente tamanho/MIME e o input não restringe tipos. |
+| `src/modules/perito/pages/PeritoInspectionDetail.tsx`, `PeritoCampo.tsx` | `fkt-perito-evidence` | `createSignedUrl` | 300 s | Único percurso de URL assinada observado; RLS é avaliada na emissão. Uma URL já emitida mantém-se válida até expirar. |
+| Componentes Works: `DocumentosAssociados.tsx`, `DocumentosObra.tsx`, `RelatorioDiario.tsx`, `AnaliseOcorrencia.tsx` | `obras-documentos` | `openPrivateStorageFile` → `storage.download` | Sem URL reutilizável | Download com sessão actual; RLS e módulo Works são reavaliados no pedido. |
+| Componentes Works: `AcaoAnexos.tsx`, `RelatorioDiario.tsx`, `useFotosObra.ts` | `obras-acoes-anexos` / `obras-fotos` | `openPrivateStorageFile` ou download directo | Sem URL reutilizável | Anexos de acção são carregados pela Edge Function v40; fotos usam policy Storage; leitura é feita com sessão actual. |
+| `generate-inspect-audit-report` / `download-inspect-audit-report` | `inspect-relatorios` | Geração v20 devolve metadados; descarga v11 transmite PDF após revalidar autorização | Sem URL reutilizável | Ambas ACTIVE com JWT obrigatório; download verifica tamanho e SHA-256 antes de devolver bytes. |
+| `src/modules/inspect/pages/InspectAudits.tsx` | `inspect-evidencias` | `storage.download` directo | Sem URL reutilizável | RLS e helper Inspect aplicam-se no download; atribuição/actor continuam obrigatórios para o conteúdo da auditoria. |
 
 ### 16.1. Achados prioritários
 
-- **Suporte (3600 s):** duração superior às restantes; reduzir para 300 s, mantendo anexos próprios de tickets pendentes.
-- **Documentos legados (3600 s):** policy apenas por pasta/actor. Rastrear origem do caminho e controlo da conta; não presumir que o componente protegido impede chamadas directas à API.
-- **Lex (600 s):** bucket partilhado com legado; confirmar que a leitura em lote usa apenas caminhos Lex e não mistura referências legadas.
-- **Works (300 s):** os percursos auditados emitem URLs assinados com validade de cinco minutos; a validade curta reduz a janela de exposição após revogação, sem substituir RLS.
-- **Inspect relatório (300 s):** a assinatura com service role nunca pode ser chamada com base apenas num ID fornecido pelo cliente.
+- **Suporte, legado e Works:** os componentes observados usam download directo com sessão autenticada (`openPrivateStorageFile` ou `storage.download`); não criam URL reutilizável. Confirmar autorização de metadados e testar pedidos directos.
+- **Lex:** upload directo com policy de workspace/módulo activo; download pelo helper com sessão actual. O hook não emite URL assinada.
+- **Perito (300 s):** emite URL assinada; a revogação posterior não invalida uma URL já emitida até ao fim do TTL.
+- **Inspect evidências:** download directo sujeito a RLS e atribuição activa.
+- **Inspect relatórios:** geração e download são Edge Functions separadas; a geração devolve metadados e a descarga revalida autorização e integridade, sem URL Storage reutilizável.
 
-**Estado:** consumidores encontrados e validades observadas registados. Falta rastrear todos os pontos de emissão/download, testar chamadas directas com contas pendentes/rejeitadas e decidir o destino do fluxo legado. Nenhum código ou configuração foi alterado.
+**Estado actualizado em 13/12/2026:** consumidores e mecanismos de acesso revistos. A matriz não demonstra, por si só, validação runtime de todos os downloads nem revogação imediata de URLs Perito já emitidas. Faltam testes E2E por perfil/workspace e confirmar todos os percursos legados. Nenhum código ou configuração foi alterado.
 
 
 ## 17. Edge Functions de upload com privilégios de serviço — revisão dos controlos
@@ -419,23 +460,24 @@ Fluxo observado no código:
 4. usa service role para consultar a organização/estabelecimento e carregar o objecto no bucket;
 5. chama novamente uma RPC autenticada para registar a evidência; em caso de falha remove o objecto através da service role.
 
-**Conclusão:** a função não confia apenas no ID enviado pelo cliente; existe preflight autenticado e validação final autenticada. Contudo, nenhuma das verificações pode confirmar aprovação global enquanto o estado não existir. O futuro gate deve ser aplicado nas duas RPCs de autorização/registo, ou num helper comum chamado por ambas. A leitura com service role deve continuar estritamente posterior ao preflight.
+**Estado actual — Supabase oficial, 13/12/2026:** `upload-inspect-record-evidence` está ACTIVE v33 com JWT obrigatório. Valida token/actor, aprovação global via `fkt_account_access_status`, preflight autenticado por RPC antes de ler o ficheiro, tamanho máximo 10 MiB e conteúdo real PDF/JPEG/PNG. Usa service role apenas após o preflight, regista pela RPC autenticada e remove o objecto temporário se o registo falhar. Não existe INSERT directo no bucket. O controlo está implementado; falta teste E2E com sessões reais, revogação/concorrência e falhas entre upload e registo.
 
 ### 17.2. Works — `upload-works-action-attachment`
 
 Fluxo observado:
 1. valida Bearer token através de `auth.getUser(token)`;
 2. obtém a acção através da service role;
-3. verifica, também com service role, se o actor é titular real do workspace, Administrador Global consultado em `fkt_global_admins`, ou membro com papel `editor`; não aceita a membership `admin` legada como autorização;
-4. carrega o ficheiro no bucket privado;
-5. chama `public.create_obras_acao_anexo` com `_actor_id` obtido do token;
-6. a RPC volta a validar owner/membro e papel, caminho Storage, metadados e relação da acção/obra antes de inserir documento, versão e anexo.
+3. verifica com service role se o actor é o titular real do workspace, Administrador Global ou membro com papel `editor`; não aceita `admin` legado;
+4. valida a aprovação global da conta e se o módulo Works está activo no workspace;
+5. carrega o ficheiro no bucket privado com service role;
+6. chama `public.create_obras_acao_anexo` com `_actor_id` obtido do token;
+7. a RPC valida actor/workspace, caminho Storage, metadados e relação da acção/obra antes de inserir documento, versão e anexo; se o registo falhar, a Edge Function tenta remover o objecto temporário.
 
-A RPC `create_obras_acao_anexo` está concedida apenas a `service_role`; por isso, o seu parâmetro `_actor_id` é fornecido pela Edge Function e não é uma autorização independente do cliente. A dupla validação owner/membro protege o papel e workspace, mas **não verifica aprovação global nem estado activo do módulo**. A Edge Function tem de validar aprovação antes do upload; a RPC deve manter a validação de actor/workspace e, idealmente, confirmar o estado de aprovação no servidor para evitar depender exclusivamente da camada Edge.
+A RPC `create_obras_acao_anexo` está concedida apenas a `service_role`; o parâmetro `_actor_id` é obtido pela Edge Function após `auth.getUser(token)`. A versão remota ACTIVE v40 valida aprovação global antes do upload, resolve Owner real/Administrador Global/Editor, confirma Works activo e só depois usa service role. A autorização da aplicação depende, por isso, da Edge Function como fronteira de confiança; não existe upload directo de utilizador autenticado no bucket. Os testes SQL existentes verificam a configuração/policies do bucket, mas não substituem testes E2E autenticados da Edge Function.
 
 ### 17.3. Legado — `DocumentosTab.tsx`
 
-O componente carrega e remove objectos no bucket `documentos` usando caminhos `{user.id}/{processoId}/{timestamp}.{ext}`, e gera URL assinada de 3600 segundos. Este é o formato legado de duas pastas abrangido pelas policies por actor. O código consultado não demonstra, por si só, que o registo de processo e o utilizador estão ligados ao mesmo workspace nem que a conta está aprovada. Antes de alterar o bucket, rastrear a tabela de metadados `documentos`, a policy RLS dessa tabela e a rota/componente que o monta.
+O componente usa caminhos `{user.id}/{processoId}/{timestamp}.{ext}` (duas pastas) no percurso legado, com metadados em `public.documentos` ligados a `dossiers`. A policy Storage exige pasta do próprio actor e conta aprovada; RLS de `documentos`/`dossiers` limita o registo ao dossier do utilizador. A abertura usa `openPrivateStorageFile` e download directo com a sessão actual, não URL assinada. O input restringe extensões, mas não valida tamanho; o bucket não define limite de tamanho/MIME. O fluxo Lex (`useDocumentos`/`FIRACSections`) também não valida explicitamente tamanho/MIME e o input não restringe tipos. O limite global de upload do projecto não foi verificado.
 
 ### 17.4. Critérios obrigatórios antes de implementação
 
