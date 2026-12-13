@@ -5,7 +5,7 @@ DO $migration$
 DECLARE
   v_rpc text;
   v_guard text;
-  v_rpc_legacy text := 'wm.role IN (''owner'', ''admin'', ''editor'')';
+  v_rpc_legacy text := 'wm.role IN (''owner'', ''__legacy_admin_disabled__'', ''editor'')';
   v_guard_legacy text := 'wm.role IN (''owner'', ''editor'')';
 BEGIN
   SELECT pg_get_functiondef(
