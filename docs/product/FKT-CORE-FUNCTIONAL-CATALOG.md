@@ -105,8 +105,8 @@ O estado é prudente: **Existe** significa que há uma capacidade identificada; 
 
 | Capacidade | Conteúdo funcional | Prioridade | Estado conhecido |
 |---|---|---:|---|
-| Registos e constatações | Registos tipados com autor, instante, assunto, estado, gravidade e relações. O módulo define a semântica. | P0 | Parcial por módulo. |
-| Evidências e documentos | Upload e consulta autorizados, metadados, versões, hash, pré-visualização e ciclo de vida comum. | P0 | Parcial e fragmentado; existem vários buckets, metadados e fluxos por módulo. |
+| Registos e constatações | Registos tipados com autor, instante, assunto, estado, gravidade e relações. O módulo define a semântica. | P0 | Parcial e específico por domínio: Works, Lex, Inspect e Perito têm registos e regras próprias. Não existe ainda contrato único de registo Core. |
+| Evidências e documentos | Upload e consulta autorizados, metadados, versões, hash, pré-visualização e ciclo de vida comum. | P0 | Parcial e fragmentado: 8 buckets privados, metadados por domínio e diferentes percursos directos/Edge Functions. Inspect e Works têm preflight/validações específicas; não há contrato de ficheiros comum. |
 | Formulários e checklists | Templates versionados, secções, campos obrigatórios, lógica condicional e respostas ligadas à versão usada. | P0 | Parcial e não transversal: Works tem templates/versões/respostas ligados a obra e visita; Inspect tem templates de auditoria próprios. Não há contrato/construtor comum comprovado. |
 | Acções e CAPA | Correcção, causa, responsável, prazo, verificação de eficácia e reabertura, mantendo regras do domínio. | P0 | Parcial e específico: Works e Inspect mantêm modelos e ciclos próprios. `core_tasks` não substitui CAPA nem acções de domínio. |
 | Decisões e aprovações | Fluxos configuráveis, aprovadores, separação de funções, sequência/paralelismo, delegação e histórico da decisão. | P0 | Parcial e específico: existem aprovações de orçamento/reconciliação em Works e transições/autorizações em Inspect; não foi identificado motor transversal configurável. |
@@ -167,8 +167,8 @@ O estado é prudente: **Existe** significa que há uma capacidade identificada; 
 | Pesquisa global | Pesquisa transversal autorizada por workspace, módulo, tipo e estado. | P1 | Parcial: RPC `fkt_global_search` com `SECURITY INVOKER` e RLS da origem; cobre Works, Lex, Vet e Core, com filtros e limite de apresentação de 50 resultados. Inspect, Perito e Compliance não aparecem na cobertura actual; binários de ficheiros não são indexados. |
 | Timeline transversal | Projecção de actividade com origem e autorização preservadas. | P1 | Contrato documentado; implementação transversal por validar. |
 | Vistas guardadas e acessibilidade | Preferências de apresentação, navegação e requisitos de acessibilidade. | P2 | Por inventariar. |
-| Auditoria, RGPD operacional e retenção | Responsabilidade, acesso, finalidade, retenção, eliminação, legal hold e evidência de operações. | P0 | Parcial; políticas e controlos variam por domínio. |
-| Segurança e continuidade | RLS, gestão de sessão, backups, recuperação, observabilidade e resposta a incidentes. | P0 | Parcial; gates acompanhados em #511/#579. |
+| Auditoria, RGPD operacional e retenção | Responsabilidade, acesso, finalidade, retenção, eliminação, legal hold e evidência de operações. | P0 | Parcial: há trilhos append-only em domínios concretos (Lex, Works, Perito e Inspect em migration local/CI), mas não um ledger transversal; retenção, eliminação e legal hold exigem inventário próprio. |
+| Segurança e continuidade | RLS, gestão de sessão, backups, recuperação, observabilidade e resposta a incidentes. | P0 | Parcial: RLS e permissões workspace/domain existem; o modelo Owner/Editor/Viewer foi endurecido. Backups, recuperação, observabilidade e resposta a incidentes não estão demonstrados como capacidade Core completa (#511/#579). |
 | Contratos e DPA | Condições de tratamento, subcontratantes, responsabilidades e informação ao cliente. | P0 | Parcial; documentação de privacidade em evolução. |
 | Manifesto de módulo e extensibilidade | Declaração de capacidades, rotas, permissões, eventos, dependências e entitlements de cada módulo. | P2 | Não comprovado como contrato único. |
 | Eventos, API, webhooks e integrações | Eventos de domínio e interfaces externas versionadas, autenticadas, auditáveis e limitadas por entitlement. | P2 | Parcial/por inventariar. |
@@ -176,6 +176,20 @@ O estado é prudente: **Existe** significa que há uma capacidade identificada; 
 ## 5. Reconciliação com a realidade actual
 
 A proposta original identificou duplicações entre módulos — entidades/partes, assuntos, evidências, eventos, acções, medições, formulários, relatórios, aprovações, retificações e offline. Estas duplicações são uma **hipótese de consolidação arquitectural sustentada por inventário**, não autorização para fundir tabelas ou apagar modelos existentes.
+
+### 5.2 Registos, evidências, auditoria e permissões
+
+A leitura das migrations em `main` confirma padrões úteis, mas separados por domínio:
+
+- **Lex:** conclusões versionadas e eventos de ciclo de vida; triggers impedem mutação/eliminação de conclusões e eventos. A tabela de eventos reserva INSERT aos triggers/RPCs e permite SELECT autenticado sujeito a RLS.
+- **Works:** existem históricos de eventos para documentos/fotografias e registos append-only específicos, como verificações e reaberturas. Isto não prova que todas as tabelas Works sejam imutáveis nem que exista um ledger comum a toda a plataforma.
+- **Perito:** existe migration para rectificações/adendas append-only de observações, medições e entradas de análise, com motivo, actor, timestamp, RLS por workspace e trigger contra UPDATE/DELETE. A presença da migration no repositório não foi usada como prova de aplicação na Supabase oficial.
+- **Inspect:** a migration de adendas imutáveis a submissões está explicitamente marcada **Local/CI only — não aplicar remotamente sem aprovação explícita**. Por isso, não é contabilizada como capacidade disponível em produção. A fundação de evidências e relatórios Inspect tem fluxos próprios, já inventariados na matriz Storage.
+- **Evidências:** os oito buckets privados e os seus metadados/consumidores estão descritos na matriz de dados e na reconciliação Storage da PR #826. Os mecanismos variam: downloads autenticados directos, URLs assinados temporários em Perito e transmissão PDF mediada por Edge Functions em Inspect.
+- **Permissões:** o modelo Core distingue Owner, Editor e Viewer; o papel legado `admin` é reduzido a Viewer na resolução de permissões de workspace. O Administrador Global é uma identidade de plataforma separada e não recebe automaticamente atribuições funcionais de domínio. Convites são geridos no servidor, com hash de token e sem acesso directo autenticado à tabela.
+- **Limite transversal:** há controlos de imutabilidade, auditoria e RLS robustos em percursos específicos, mas não um serviço único de registos, evidências, cadeia de custódia ou auditoria que todos os módulos consumam.
+
+**Cautela de deployment:** esta secção descreve o código/migrations existentes no repositório. Só se afirma aplicação na Supabase oficial quando existe confirmação explícita no ledger/catálogo remoto; não se presume deployment pela mera presença de um ficheiro de migration.
 
 ### 5.1 Evidência técnica P0 — revisão de código e migrations
 
