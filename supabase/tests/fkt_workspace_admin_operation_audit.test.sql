@@ -84,6 +84,19 @@ SELECT ok(
 );
 
 SET LOCAL ROLE authenticated;
+SELECT throws_ok(
+  $q$SELECT public.manage_core_workspace_admin_operation(
+    'b7090000-0000-4000-8000-000000000001',
+    'revoke',
+    jsonb_build_object('invite_id', 'c7090000-0000-4000-8000-000000000002')
+  )$q$,
+  '42501',
+  'A identidade do actor provém obrigatoriamente de auth.uid()',
+  'A RPC rejeita chamadas sem identidade autenticada'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000001', true);
 SELECT public.manage_core_workspace_admin_operation(
   'b7090000-0000-4000-8000-000000000001',
@@ -252,16 +265,7 @@ SELECT throws_ok(
 );
 RESET ROLE;
 
-SELECT throws_ok(
-  $q$SELECT public.manage_core_workspace_admin_operation(
-    'b7090000-0000-4000-8000-000000000001',
-    'revoke',
-    jsonb_build_object('invite_id', 'c7090000-0000-4000-8000-000000000002')
-  )$q$,
-  '42501',
-  'A identidade do actor provém obrigatoriamente de auth.uid()',
-  'A RPC rejeita chamadas sem identidade autenticada'
-);
+
 
 SELECT throws_ok(
   $q$TRUNCATE TABLE private.fkt_workspace_admin_operation_audit$q$,
