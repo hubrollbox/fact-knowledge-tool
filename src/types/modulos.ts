@@ -16,7 +16,7 @@ export interface ModuloFAQ {
   a: string;
 }
 
-export type ModuloAvailability = 'open' | 'signup' | 'invite' | 'waitlist' | 'info';
+export type ModuloAvailability = 'open' | 'request' | 'invite' | 'waitlist' | 'info';
 export type ModuloActivationStatus = 'enabled' | 'disabled';
 
 export interface Modulo {
