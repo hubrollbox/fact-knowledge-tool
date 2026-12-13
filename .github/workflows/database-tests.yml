@@ -266,6 +266,8 @@ jobs:
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261213180000_separate_account_core_trial_and_module_access.sql
           # Reapply the public Works RPC removal after the Core/module boundary migration recreates its legacy wrapper.
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261213181000_revoke_unused_public_obras_write_rpc.sql
+          # Reapply the final Works attachment owner authorization after the historical Core boundary replay.
+          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261213233100_align_works_attachment_owner_authorization.sql
 
       - name: Run pgTAP database tests
         run: supabase test db --local
