@@ -6,9 +6,7 @@ export function Footer() {
     <footer className="border-t border-border bg-background px-4 py-4 md:px-6">
       <div className="mx-auto flex w-full max-w-7xl flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
         <p className="text-center sm:text-left">
-          © {new Date().getFullYear()} FKT. Todos os direitos reservados.
-          <span className="mx-2" aria-hidden="true">·</span>
-          <span>Versão {packageJson.version}</span>
+          Versão {packageJson.version}@{new Date().getFullYear()} FKT. Todos os direitos reservados.
         </p>
         <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2" aria-label="Navegação institucional">
           <Link to="/seguranca" className="hover:text-foreground transition-colors">Segurança</Link>
