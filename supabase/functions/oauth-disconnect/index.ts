@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { hasApprovedFktAccount } from "../_shared/account-approval.ts";
+import { hasFktAccountAccess } from "../_shared/account-approval.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    if (!await hasApprovedFktAccount(() => authClient.rpc("fkt_account_access_status"))) return new Response(JSON.stringify({ error: "A conta aguarda aprovação do Administrador Global." }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    if (!await hasFktAccountAccess(() => authClient.rpc("fkt_account_access_status"))) return new Response(JSON.stringify({ error: "A conta não está autorizada a utilizar o FKT." }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
     const body = await req.json();
     const service = typeof body.service === "string" ? body.service.trim() : "";
