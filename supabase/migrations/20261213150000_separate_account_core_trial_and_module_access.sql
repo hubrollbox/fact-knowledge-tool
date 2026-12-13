@@ -184,6 +184,184 @@ BEGIN
 END;
 $workspace_module_gates$;
 
+-- Works photo uploads have a legacy permissive Storage policy that accepts
+-- workspace writers as well as assigned field users. Add an independent module
+-- gate so the writer branch cannot upload when Works is inactive.
+DROP POLICY IF EXISTS obras_fotos_module_access_gate ON storage.objects;
+CREATE POLICY obras_fotos_module_access_gate
+ON storage.objects
+AS RESTRICTIVE
+FOR ALL
+TO authenticated
+USING (
+  CASE
+    WHEN bucket_id <> 'obras-fotos' THEN true
+    WHEN split_part(name, '/', 1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+-- The helper validates organisation status and the owning workspace's active
+-- Inspect entitlement. The organisation root itself is gated by workspace_id.
+DO $inspect_module_gates$
+DECLARE
+  _table record;
+BEGIN
+  FOR _table IN
+    SELECT DISTINCT c.table_name AS tablename
+    FROM information_schema.columns c
+    JOIN pg_class pc ON pc.relname = c.table_name
+    JOIN pg_namespace pn ON pn.oid = pc.relnamespace AND pn.nspname = c.table_schema
+    WHERE c.table_schema = 'public'
+      AND c.column_name = 'inspect_organisation_id'
+      AND c.table_name LIKE 'inspect\_%' ESCAPE '\'
+      AND pc.relkind IN ('r', 'p')
+      AND pc.relrowsecurity
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I',
+      'fkt_module_access_gate', _table.tablename);
+    EXECUTE format(
+      'CREATE POLICY %I ON public.%I AS RESTRICTIVE FOR ALL TO authenticated USING (private.is_fkt_global_admin() OR private.inspect_is_organisation_module_active(inspect_organisation_id)) WITH CHECK (private.is_fkt_global_admin() OR private.inspect_is_organisation_module_active(inspect_organisation_id))',
+      'fkt_module_access_gate',
+      _table.tablename
+    );
+  END LOOP;
+
+  IF EXISTS (
+    SELECT 1 FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public' AND c.relname = 'inspect_organisations'
+      AND c.relrowsecurity
+  ) THEN
+    EXECUTE 'DROP POLICY IF EXISTS fkt_module_access_gate ON public.inspect_organisations';
+    EXECUTE 'CREATE POLICY fkt_module_access_gate ON public.inspect_organisations AS RESTRICTIVE FOR ALL TO authenticated USING (private.workspace_module_access_allowed(workspace_id, ''inspect'')) WITH CHECK (private.workspace_module_access_allowed(workspace_id, ''inspect''))';
+  END IF;
+END;
+$inspect_module_gates$;
+
+CREATE OR REPLACE FUNCTION public.fkt_account_access_status()
+RETURNS TABLE (
+  status text,
+  review_note text,
+  requested_at timestamptz,
+  reviewed_at timestamptz
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Autenticação necessária' USING ERRCODE = '42501';
+  END IF;
+
+  RETURN QUERY
+  SELECT
+    CASE
+      WHEN private.is_fkt_global_admin() THEN 'approved'
+      ELSE COALESCE(a.status, 'rejected')
+    END,
+    a.review_note,
+    a.requested_at,
+    a.reviewed_at
+  FROM (SELECT auth.uid() AS user_id) current_user_row
+  LEFT JOIN public.fkt_account_approvals a ON a.user_id = current_user_row.user_id;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.fkt_account_access_status() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.fkt_account_access_status() TO authenticated;
+
+COMMENT ON TABLE public.fkt_account_approvals IS
+  'Estado legado de elegibilidade da conta. pending e approved permitem acesso autenticado; rejected bloqueia a conta. Não representa subscrição nem aprovação de módulos.';
+
+COMMIT;
+
+      THEN private.workspace_module_access_allowed(split_part(name, '/', 1)::uuid, 'obras')
+    ELSE false
+  END
+)
+WITH CHECK (
+  CASE
+    WHEN bucket_id <> 'obras-fotos' THEN true
+    WHEN split_part(name, '/', 1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+-- The helper validates organisation status and the owning workspace's active
+-- Inspect entitlement. The organisation root itself is gated by workspace_id.
+DO $inspect_module_gates$
+DECLARE
+  _table record;
+BEGIN
+  FOR _table IN
+    SELECT DISTINCT c.table_name AS tablename
+    FROM information_schema.columns c
+    JOIN pg_class pc ON pc.relname = c.table_name
+    JOIN pg_namespace pn ON pn.oid = pc.relnamespace AND pn.nspname = c.table_schema
+    WHERE c.table_schema = 'public'
+      AND c.column_name = 'inspect_organisation_id'
+      AND c.table_name LIKE 'inspect\_%' ESCAPE '\'
+      AND pc.relkind IN ('r', 'p')
+      AND pc.relrowsecurity
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I',
+      'fkt_module_access_gate', _table.tablename);
+    EXECUTE format(
+      'CREATE POLICY %I ON public.%I AS RESTRICTIVE FOR ALL TO authenticated USING (private.is_fkt_global_admin() OR private.inspect_is_organisation_module_active(inspect_organisation_id)) WITH CHECK (private.is_fkt_global_admin() OR private.inspect_is_organisation_module_active(inspect_organisation_id))',
+      'fkt_module_access_gate',
+      _table.tablename
+    );
+  END LOOP;
+
+  IF EXISTS (
+    SELECT 1 FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public' AND c.relname = 'inspect_organisations'
+      AND c.relrowsecurity
+  ) THEN
+    EXECUTE 'DROP POLICY IF EXISTS fkt_module_access_gate ON public.inspect_organisations';
+    EXECUTE 'CREATE POLICY fkt_module_access_gate ON public.inspect_organisations AS RESTRICTIVE FOR ALL TO authenticated USING (private.workspace_module_access_allowed(workspace_id, ''inspect'')) WITH CHECK (private.workspace_module_access_allowed(workspace_id, ''inspect''))';
+  END IF;
+END;
+$inspect_module_gates$;
+
+CREATE OR REPLACE FUNCTION public.fkt_account_access_status()
+RETURNS TABLE (
+  status text,
+  review_note text,
+  requested_at timestamptz,
+  reviewed_at timestamptz
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Autenticação necessária' USING ERRCODE = '42501';
+  END IF;
+
+  RETURN QUERY
+  SELECT
+    CASE
+      WHEN private.is_fkt_global_admin() THEN 'approved'
+      ELSE COALESCE(a.status, 'rejected')
+    END,
+    a.review_note,
+    a.requested_at,
+    a.reviewed_at
+  FROM (SELECT auth.uid() AS user_id) current_user_row
+  LEFT JOIN public.fkt_account_approvals a ON a.user_id = current_user_row.user_id;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.fkt_account_access_status() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.fkt_account_access_status() TO authenticated;
+
+COMMENT ON TABLE public.fkt_account_approvals IS
+  'Estado legado de elegibilidade da conta. pending e approved permitem acesso autenticado; rejected bloqueia a conta. Não representa subscrição nem aprovação de módulos.';
+
+COMMIT;
+
+      THEN private.workspace_module_access_allowed(split_part(name, '/', 1)::uuid, 'obras')
+    ELSE false
+  END
+);
+
 -- Inspect is organised by inspect_organisation_id rather than workspace_id.
 -- The helper validates organisation status and the owning workspace's active
 -- Inspect entitlement. The organisation root itself is gated by workspace_id.
