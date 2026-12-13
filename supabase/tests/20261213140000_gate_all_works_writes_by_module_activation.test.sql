@@ -32,7 +32,7 @@ VALUES ('b7410000-0000-4000-8000-000000000001','a7410000-0000-4000-8000-00000000
 SELECT plan(16);
 
 SELECT ok(
-  EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='private' AND p.proname='obras_can_write' AND p.prosrc LIKE '%workspace_module_is_active%' AND p.prosrc LIKE '%obras%'),
+  EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='private' AND p.proname='obras_can_write' AND p.prosrc LIKE '%workspace_module_access_allowed%' AND p.prosrc LIKE '%obras%'),
   'Canonical Works write helper requires active module entitlement'
 );
 SELECT ok(
