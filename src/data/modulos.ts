@@ -6,7 +6,7 @@ export const modulos: Modulo[] = [
     nome: 'FKT Works',
     descricao: 'Fiscalização de obra, visitas, diário, ocorrências e acompanhamento de ações',
     icone: 'HardHat',
-    availability: 'invite',
+    availability: 'signup',
     activationStatus: 'enabled',
     tagline: 'Da visita à decisão. Tudo ligado à obra.',
     problemas: [
@@ -187,8 +187,8 @@ export const modulos: Modulo[] = [
     ],
     descricaoLonga: [
       'O FKT Inspect destina-se inicialmente a restaurantes e estabelecimentos de preparação de alimentos. Pretende reunir, num único contexto, a organização do plano HACCP e o acompanhamento dos controlos diários de cada estabelecimento.',
-      'No terreno, a equipa pode consultar os procedimentos aplicáveis e registar temperaturas, higienização, receção de mercadorias, desvios e evidências. No escritório, a gerência e o profissional responsável podem preparar e rever planos HACCP, organizar procedimentos, parâmetros e versões, analisar desvios, acompanhar ações corretivas e consultar históricos e documentação.',
-      'Cada estabelecimento mantém os seus próprios procedimentos, parâmetros, frequências e responsabilidades. Os limites e controlos devem ser definidos com base na avaliação de perigos, nos requisitos aplicáveis e no plano HACCP adequado à atividade; não devem ser tratados como valores universais impostos pela plataforma.',
+      'A experiência prevista para o terreno permitirá à equipa consultar os procedimentos aplicáveis e registar temperaturas, higienização, receção de mercadorias, desvios e evidências. No escritório, a gerência e o profissional responsável poderão preparar e rever planos HACCP, organizar procedimentos, parâmetros e versões, analisar desvios, acompanhar ações corretivas e consultar históricos e documentação.',
+      'Cada estabelecimento deverá manter os seus próprios procedimentos, parâmetros, frequências e responsabilidades. Os limites e controlos terão de ser definidos com base na avaliação de perigos, nos requisitos aplicáveis e no plano HACCP adequado à atividade; não serão valores universais impostos pela plataforma.',
       'O FKT Inspect é uma ferramenta de organização, registo e acompanhamento. Não garante, por si só, conformidade legal nem substitui a responsabilidade do operador alimentar ou o trabalho do profissional competente que concebe, implementa, verifica ou revê o sistema HACCP.',
     ],
     funcionalidades: [
@@ -208,7 +208,7 @@ export const modulos: Modulo[] = [
       { titulo: 'Consulta o histórico', descricao: 'A gerência e o profissional responsável consultam registos, documentos e evidências.' },
     ],
     faq: [
-      { q: 'O FKT Inspect serve apenas para auditorias?', a: 'Não. A sua finalidade é apoiar a gestão diária dos procedimentos de segurança alimentar. A consulta de histórico e a preparação de auditorias são consequências de manter os registos organizados ao longo da operação.' },
+      { q: 'O FKT Inspect serve apenas para auditorias?', a: 'Não. A finalidade prevista é apoiar a gestão diária dos procedimentos de segurança alimentar. A consulta de histórico e a preparação de auditorias serão apoiadas pela organização continuada dos registos.' },
       { q: 'Que áreas da segurança alimentar abrange?', a: 'O âmbito funcional previsto abrange plano HACCP, monitorização, higienização, receção, lotes e rastreabilidade, conservação, validades, desvios, ações corretivas, documentação e histórico.' },
       { q: 'Quem define os limites e a frequência dos controlos?', a: 'Os limites, frequências e controlos devem ser definidos para cada estabelecimento com base na avaliação de perigos, no plano HACCP e nas orientações técnicas aplicáveis. O sistema não deve impor um valor universal sem fundamento.' },
       { q: 'O FKT Inspect garante conformidade legal?', a: 'Não. Apoia o registo e o acompanhamento, mas não garante conformidade legal automática nem substitui a responsabilidade do operador alimentar ou o trabalho do profissional HACCP.' },

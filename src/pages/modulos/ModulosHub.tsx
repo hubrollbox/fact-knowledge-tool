@@ -19,9 +19,9 @@ const moduleThemeClasses: Record<string, string> = {
 
 export default function ModulosHub() {
   useEffect(() => {
-    document.title = 'Módulos FKT — Plataforma modular para diferentes actividades';
+    document.title = 'Módulos FKT — Especialização para o seu trabalho';
     const meta = document.querySelector('meta[name="description"]');
-    if (meta) meta.setAttribute('content', 'Conheça os módulos FKT: uma plataforma comum com ferramentas especializadas para organizar processos, informação, evidências e trabalho.');
+    if (meta) meta.setAttribute('content', 'Conheça os módulos especializados do FKT. O Core é gratuito; cada módulo acrescenta ferramentas próprias à atividade da sua organização.');
   }, []);
 
   return (
@@ -31,13 +31,13 @@ export default function ModulosHub() {
       <main className="flex-1 max-w-6xl mx-auto w-full px-6 py-16">
         <section className="text-center max-w-3xl mx-auto space-y-5 mb-16">
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-            Uma plataforma. Diferentes áreas profissionais.
+            FKT CORE GRATUITO · MÓDULOS ESPECIALIZADOS
           </p>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight">
-            Um núcleo comum. Módulos especializados para cada actividade.
+            Uma base comum para diferentes áreas de trabalho.
           </h1>
           <p className="text-lg text-muted-foreground leading-relaxed">
-            O FKT reúne ferramentas de trabalho numa única plataforma. O Core assegura a base comum; cada módulo adapta os processos, a informação e o acompanhamento às necessidades da sua actividade.
+            O FKT Core é gratuito e constitui a base comum da plataforma. Os módulos especializados acrescentam processos e ferramentas dirigidos a atividades concretas. Pode conhecer o âmbito de cada módulo antes de solicitar a sua ativação.
           </p>
         </section>
 
@@ -54,10 +54,10 @@ export default function ModulosHub() {
             <Card>
               <CardHeader>
                 <CardTitle>Terreno</CardTitle>
-                <CardDescription>Para o profissional individual, no local e em mobilidade.</CardDescription>
+                <CardDescription>Registo de informação no local e em mobilidade.</CardDescription>
               </CardHeader>
               <CardContent className="text-sm text-muted-foreground leading-relaxed">
-                Acesso através do telemóvel à informação necessária para executar o trabalho, consultar dados e registar observações, fotografias, medições e evidências.
+                A dimensão Terreno está orientada para consultar informação e registar observações e evidências no local, através de dispositivos móveis, de acordo com as capacidades de cada módulo.
               </CardContent>
             </Card>
             <Card>
@@ -66,7 +66,7 @@ export default function ModulosHub() {
                 <CardDescription>Para processar, analisar e acompanhar a informação.</CardDescription>
               </CardHeader>
               <CardContent className="text-sm text-muted-foreground leading-relaxed">
-                Preparação e revisão de processos, análise de registos e evidências, acompanhamento de actividade, tomada de decisão e produção de relatórios.
+                A dimensão Escritório apoia a preparação e revisão de processos, a análise de registos e o acompanhamento do trabalho, de acordo com as capacidades de cada módulo.
               </CardContent>
             </Card>
           </div>
@@ -77,9 +77,9 @@ export default function ModulosHub() {
 
         <section>
           <div className="text-center mb-8 space-y-3">
-            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Escolha a área de actividade</h2>
+            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Conheça os módulos especializados</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Cada módulo disponibiliza uma organização e ferramentas próprias, mantendo a base comum da plataforma.
+              O catálogo apresenta o âmbito de cada módulo e o respetivo estado de acesso. As funcionalidades descritas nas páginas de módulos ainda não abertos são âmbito previsto, não disponibilidade operacional.
             </p>
           </div>
 
@@ -100,8 +100,8 @@ export default function ModulosHub() {
                   </CardHeader>
                   <CardContent className="text-sm text-muted-foreground">
                     {mod.problemas?.[0] && <p className="mb-3 leading-relaxed">{mod.problemas[0]}</p>}
-                    {mod.funcionalidades?.length ? <p className="mb-2 text-xs font-medium uppercase tracking-wide">Áreas do módulo</p> : null}
-                    {mod.funcionalidades?.slice(0, 3).map((f) => (
+                    {mod.funcionalidades?.length && mod.activationStatus === 'enabled' ? <p className="mb-2 text-xs font-medium uppercase tracking-wide">Áreas do módulo</p> : null}
+                    {mod.activationStatus === 'enabled' && mod.funcionalidades?.slice(0, 3).map((f) => (
                       <div key={f.titulo} className="flex items-center gap-2 py-1">
                         <span className="h-1 w-1 rounded-full bg-muted-foreground/60" />
                         {f.titulo}
@@ -115,9 +115,9 @@ export default function ModulosHub() {
         </section>
 
         <section className="text-center max-w-3xl mx-auto mt-16 space-y-3">
-          <h2 className="text-2xl font-semibold tracking-tight">Vários módulos. Um só espaço de trabalho.</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">O Core mantém a base comum.</h2>
           <p className="text-muted-foreground leading-relaxed">
-            Um espaço de trabalho pode reunir vários módulos activos, de acordo com a actividade e as permissões do utilizador. O FKT Core agrega o acompanhamento e as pendências num dashboard comum, enquanto cada módulo mantém os seus processos, páginas e informação específicos.
+            Um espaço de trabalho pode reunir vários módulos ativos, de acordo com a atividade e as permissões do utilizador. O dashboard do Core reúne tarefas partilhadas e pendências dos módulos ativos a que o utilizador tem acesso; cada módulo mantém os seus processos e informação específicos.
           </p>
         </section>
       </main>
