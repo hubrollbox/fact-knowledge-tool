@@ -168,6 +168,7 @@ SELECT throws_ok(
 );
 
 -- A writer explicitly designated as approver still cannot decide without the Fiscal profile.
+RESET ROLE;
 UPDATE public.obras_orcamento_aprovadores
 SET user_id='a1500000-0000-4000-8000-000000000004'
 WHERE obra_id='c1500000-0000-4000-8000-000000000001';
