@@ -58,8 +58,8 @@ export const modulos: Modulo[] = [
     rotaPrincipal: '/juridico',
     descricaoLonga: [
       'O FKT Lex pretende apoiar a organização do trabalho jurídico, relacionando processos, intervenientes, factos, documentos, fontes e prazos num dossier estruturado. O objectivo é manter o contexto necessário para compreender o percurso entre os elementos do processo, a análise realizada e as conclusões alcançadas.',
-      'A análise pode ser estruturada através do método FIRAC — Factos, Issue (questão), Rule (regra), Application (aplicação) e Conclusion (conclusão). Esta estrutura distingue o que aconteceu, a questão jurídica a resolver, as normas e fontes relevantes, a aplicação ao caso e a conclusão fundamentada.',
-      'No terreno ou em mobilidade, a estrutura prevista permite consultar dossiers e registar factos e elementos relevantes. No escritório, permite organizar processos e intervenientes, associar documentos e fontes, desenvolver a análise FIRAC, acompanhar datas e diligências e preparar relatórios e conclusões.',
+      'O âmbito funcional prevê a estruturação da análise através do método FIRAC — Factos, Issue (questão), Rule (regra), Application (aplicação) e Conclusion (conclusão). Esta estrutura distingue o que aconteceu, a questão jurídica a resolver, as normas e fontes relevantes, a aplicação ao caso e a conclusão fundamentada.',
+      'A experiência prevista para mobilidade deverá permitir consultar dossiers e registar factos e elementos relevantes. No escritório, o âmbito funcional prevê organizar processos e intervenientes, associar documentos e fontes, desenvolver a análise FIRAC, acompanhar datas e diligências e preparar relatórios e conclusões.',
       'O FKT Lex é uma ferramenta de organização e apoio à estruturação da análise. Não substitui aconselhamento jurídico, não valida automaticamente a aplicação da lei e não anuncia cálculo automático de prazos legais. A interpretação, as decisões e a responsabilidade profissional permanecem no utilizador habilitado.',
     ],
     funcionalidades: [
@@ -80,7 +80,9 @@ export const modulos: Modulo[] = [
     faq: [
       { q: 'O que é o método FIRAC?', a: 'É uma estrutura de análise que separa Factos, Issue (questão), Rule (regra), Application (aplicação) e Conclusion (conclusão). Ajuda a tornar explícito o raciocínio jurídico, mas não substitui a análise do profissional.' },
       { q: 'O FKT Lex presta aconselhamento jurídico?', a: 'Não. É concebido como ferramenta de organização e apoio à estruturação de processos. Não substitui o aconselhamento nem a intervenção de um profissional habilitado.' },
-      { q: 'Calcula automaticamente prazos legais?', a: 'Não é anunciada essa capacidade. A proposta contempla o registo e acompanhamento de datas e diligências definidos pelo utilizador, sem presumir regras de contagem ou validação jurídica automática.' },
+      { q: 'Calcula automaticamente prazos legais?', a: 'Não. O âmbito actual contempla o registo e acompanhamento de datas e diligências definidos pelo utilizador. Não existe um motor de cálculo de prazos legais nem validação automática de regras de contagem.' },
+      { q: 'Os relatórios têm assinatura electrónica ou certificação?', a: 'Não. O código contempla um relatório de trabalho FIRAC que pode ser impresso ou guardado em PDF através do browser. Isso não corresponde a assinatura electrónica, certificação do documento ou validação jurídica das conclusões.' },
+      { q: 'As conclusões podem ser alteradas depois de aprovadas?', a: 'O modelo implementado prevê versões imutáveis e um histórico de revisão. Uma alteração deve originar uma nova versão, em vez de modificar silenciosamente uma conclusão anterior. Este percurso ainda carece de validação funcional autenticada ponta a ponta.' },
       { q: 'Permite associar documentos e fontes aos processos?', a: 'Essa relação faz parte do âmbito funcional previsto: documentos, factos, questões e fontes devem permanecer associados ao dossier relevante.' },
       { q: 'Já está disponível?', a: 'O acesso ainda não está aberto. Esta página descreve o âmbito funcional previsto, não uma declaração de disponibilidade operacional.' },
     ],
