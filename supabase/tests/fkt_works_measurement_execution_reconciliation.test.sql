@@ -7,7 +7,8 @@ BEGIN;
 INSERT INTO auth.users (id,aud,role,email,created_at,updated_at)
 VALUES
  ('a1500000-0000-4000-8000-000000000001','authenticated','authenticated','works-contractor-reconciliation@example.test',now(),now()),
- ('a1500000-0000-4000-8000-000000000002','authenticated','authenticated','works-fiscal-reconciliation@example.test',now(),now());
+ ('a1500000-0000-4000-8000-000000000002','authenticated','authenticated','works-fiscal-reconciliation@example.test',now(),now()),
+ ('a1500000-0000-4000-8000-000000000003','authenticated','authenticated','works-editor-unassigned-reconciliation@example.test',now(),now());
 -- Test fixtures are approved explicitly; the dedicated approval test covers pending accounts.
 UPDATE public.fkt_account_approvals
 SET status = 'approved', reviewed_at = clock_timestamp(), reviewed_by = user_id,
@@ -24,7 +25,8 @@ VALUES ('b1500000-0000-4000-8000-000000000001','obras',true,'a1500000-0000-4000-
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES
  ('b1500000-0000-4000-8000-000000000001','a1500000-0000-4000-8000-000000000001','owner'),
- ('b1500000-0000-4000-8000-000000000001','a1500000-0000-4000-8000-000000000002','editor')
+ ('b1500000-0000-4000-8000-000000000001','a1500000-0000-4000-8000-000000000002','editor'),
+ ('b1500000-0000-4000-8000-000000000001','a1500000-0000-4000-8000-000000000003','editor')
 ON CONFLICT (workspace_id,user_id) DO NOTHING;
 
 INSERT INTO public.obras (id,workspace_id,nome)
@@ -82,7 +84,7 @@ VALUES
  ('a7500000-0000-4000-8000-000000000001','a6500000-0000-4000-8000-000000000001','b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','f1500000-0000-4000-8000-000000000001',8,'m2','Aplicação de revestimento','a1500000-0000-4000-8000-000000000001'),
  ('a7500000-0000-4000-8000-000000000002','a6500000-0000-4000-8000-000000000002','b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001','f1500000-0000-4000-8000-000000000001',5,'m2','Aplicação de revestimento','a1500000-0000-4000-8000-000000000001');
 
-SELECT plan(56);
+SELECT plan(57);
 SELECT has_table('public','obras_medicao_execucao_reconciliacoes','Reconciliation facts table exists');
 SELECT has_table('public','obras_medicao_execucao_reconciliacao_eventos','Append-only reconciliation events table exists');
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.obras_medicao_execucao_reconciliacoes'::regclass),'Reconciliation facts enforce RLS');
@@ -161,9 +163,20 @@ SELECT throws_ok(
 
 RESET ROLE;
 SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','a1500000-0000-4000-8000-000000000003',true);
+SELECT throws_ok(
+ $ SELECT public.works_decide_measurement_execution_reconciliation(
+   'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
+   current_setting('test.rec1')::uuid,'aprovada',NULL
+ ) $,
+ '42501',NULL,'Workspace writer without an explicit approver assignment cannot decide a reconciliation'
+);
+
+RESET ROLE;
+SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a1500000-0000-4000-8000-000000000002',true);
 SELECT lives_ok(
- $$ SELECT public.works_decide_measurement_execution_reconciliation(
+ $ SELECT public.works_decide_measurement_execution_reconciliation(
    'b1500000-0000-4000-8000-000000000001','c1500000-0000-4000-8000-000000000001',
    current_setting('test.rec1')::uuid,'aprovada','Sobreposição confirmada'
  ) $$,
