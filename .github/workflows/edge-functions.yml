@@ -30,7 +30,7 @@ jobs:
       - name: Test account approval helper
         run: deno test supabase/functions/_shared/account-approval.test.ts
       - name: Test Demo Edge Function authorization guards
-        run: deno test supabase/functions/_shared/demo-edge-auth-guards.test.ts
+        run: deno test --allow-read=supabase/functions supabase/functions/_shared/demo-edge-auth-guards.test.ts
       - name: Type-check legacy OAuth endpoint retirement
         run: deno check --node-modules-dir=auto supabase/functions/oauth-google/index.ts
       - name: Type-check OAuth initialization function
