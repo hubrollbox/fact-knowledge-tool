@@ -141,7 +141,7 @@ export default function ModuloDetalhe() {
           {modulo.slug === 'obras' ? (
             <>
               <h2 className="text-3xl font-bold tracking-tight">Conheça o FKT Works</h2>
-              <p className="text-muted-foreground">Contacte a equipa para conhecer as condições de acesso e utilização do módulo.</p>
+              <p className="text-muted-foreground">Comece pelo FKT Core gratuito. Após confirmar o email e obter aprovação de acesso, pode solicitar a ativação do FKT Works.</p>
               <div className="flex justify-center"><ModuloCTA modulo={modulo} /></div>
             </>
           ) : (
