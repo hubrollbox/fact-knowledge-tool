@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { useFktAccountApproval } from '@/hooks/useFktAccountApproval';
+import { useFktAccountAccess } from '@/hooks/useFktAccountAccess';
 import { ModuloSlug } from '@/types/modulos';
 import { modulos } from '@/data/modulos';
 import { toast } from '@/hooks/use-toast';
@@ -18,7 +18,7 @@ type RegistrationProfile = {
 
 export function useModuloActivo() {
   const { user } = useAuth();
-  const accountApproval = useFktAccountApproval();
+  const accountAccess = useFktAccountAccess();
   const queryClient = useQueryClient();
   const selectedWorkspaceId = useSelectedWorkspaceId(user?.id);
 
@@ -47,7 +47,7 @@ export function useModuloActivo() {
       const activeId = resolveWorkspaceId(choices, selectedWorkspaceId, user.id);
       return { workspace: choices.find((item) => item.id === activeId) ?? null, choices };
     },
-    enabled: !!user && accountApproval.isApproved,
+    enabled: !!user && accountApproval.hasAccess,
     refetchInterval: 30 * 1000,
     refetchOnWindowFocus: true,
   });
