@@ -21,6 +21,9 @@ WHERE status = 'pending'
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES ('b8290000-0000-4000-8000-000000000001','a8290000-0000-4000-8000-000000000001','obras','Photo removal behaviour');
 
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active)
+VALUES ('b8290000-0000-4000-8000-000000000001','obras',true);
+
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES
  ('b8290000-0000-4000-8000-000000000001','a8290000-0000-4000-8000-000000000002','viewer'),
