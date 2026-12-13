@@ -423,6 +423,24 @@ DO $account_gate$
 DECLARE
   _table record;
 BEGIN
+  -- Remove the obsolete global-approval policy from every RLS table,
+  -- including tables that are intentionally default-deny.
+  FOR _table IN
+    SELECT c.relname AS tablename
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public'
+      AND c.relkind IN ('r', 'p')
+      AND c.relrowsecurity
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I',
+      'fkt_account_approval_gate', _table.tablename);
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I',
+      'fkt_account_access_gate', _table.tablename);
+  END LOOP;
+
+  -- Add an account-eligibility gate only where a permissive policy exists
+  -- and no dedicated helper already supplies the same protection.
   FOR _table IN
     SELECT c.relname AS tablename
     FROM pg_class c
@@ -439,10 +457,6 @@ BEGIN
           AND p.permissive = 'PERMISSIVE'
       )
   LOOP
-    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I',
-      'fkt_account_approval_gate', _table.tablename);
-    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I',
-      'fkt_account_access_gate', _table.tablename);
     EXECUTE format(
       'CREATE POLICY %I ON public.%I AS RESTRICTIVE FOR ALL TO authenticated USING (private.fkt_account_is_approved()) WITH CHECK (private.fkt_account_is_approved())',
       'fkt_account_access_gate',
