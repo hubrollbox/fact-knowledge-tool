@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(19);
+SELECT plan(20);
 
 SELECT has_function('private', 'fkt_account_is_approved', ARRAY[]::text[],
   'O helper legado de elegibilidade da conta continua disponível');
@@ -91,6 +91,15 @@ SELECT has_function('private', 'workspace_module_is_active', ARRAY['uuid','text'
   'O helper de módulo activo existente continua disponível');
 SELECT has_function('private', 'inspect_is_organisation_module_active', ARRAY['uuid'],
   'O helper Inspect continua a validar organização e módulo activo');
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'storage' AND tablename = 'objects'
+      AND policyname = 'obras_fotos_module_access_gate'
+      AND permissive = 'RESTRICTIVE'
+  ),
+  'Uploads e leituras no bucket obras-fotos exigem módulo Works activo'
+);
 
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at,email_confirmed_at)
 VALUES
