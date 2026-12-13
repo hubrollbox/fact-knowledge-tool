@@ -6,7 +6,7 @@ export const modulos: Modulo[] = [
     nome: 'FKT Works',
     descricao: 'Fiscalização de obra, visitas, diário, ocorrências e acompanhamento de ações',
     icone: 'HardHat',
-    availability: 'invite',
+    availability: 'signup',
     activationStatus: 'enabled',
     tagline: 'Da visita à decisão. Tudo ligado à obra.',
     problemas: [
@@ -58,8 +58,8 @@ export const modulos: Modulo[] = [
     rotaPrincipal: '/juridico',
     descricaoLonga: [
       'O FKT Lex pretende apoiar a organização do trabalho jurídico, relacionando processos, intervenientes, factos, documentos, fontes e prazos num dossier estruturado. O objectivo é manter o contexto necessário para compreender o percurso entre os elementos do processo, a análise realizada e as conclusões alcançadas.',
-      'A análise pode ser estruturada através do método FIRAC — Factos, Issue (questão), Rule (regra), Application (aplicação) e Conclusion (conclusão). Esta estrutura distingue o que aconteceu, a questão jurídica a resolver, as normas e fontes relevantes, a aplicação ao caso e a conclusão fundamentada.',
-      'No terreno ou em mobilidade, a estrutura prevista permite consultar dossiers e registar factos e elementos relevantes. No escritório, permite organizar processos e intervenientes, associar documentos e fontes, desenvolver a análise FIRAC, acompanhar datas e diligências e preparar relatórios e conclusões.',
+      'O âmbito funcional prevê a estruturação da análise através do método FIRAC — Factos, Issue (questão), Rule (regra), Application (aplicação) e Conclusion (conclusão). Esta estrutura distingue o que aconteceu, a questão jurídica a resolver, as normas e fontes relevantes, a aplicação ao caso e a conclusão fundamentada.',
+      'A experiência prevista para mobilidade deverá permitir consultar dossiers e registar factos e elementos relevantes. No escritório, o âmbito funcional prevê organizar processos e intervenientes, associar documentos e fontes, desenvolver a análise FIRAC, acompanhar datas e diligências e preparar relatórios e conclusões.',
       'O FKT Lex é uma ferramenta de organização e apoio à estruturação da análise. Não substitui aconselhamento jurídico, não valida automaticamente a aplicação da lei e não anuncia cálculo automático de prazos legais. A interpretação, as decisões e a responsabilidade profissional permanecem no utilizador habilitado.',
     ],
     funcionalidades: [
@@ -80,7 +80,9 @@ export const modulos: Modulo[] = [
     faq: [
       { q: 'O que é o método FIRAC?', a: 'É uma estrutura de análise que separa Factos, Issue (questão), Rule (regra), Application (aplicação) e Conclusion (conclusão). Ajuda a tornar explícito o raciocínio jurídico, mas não substitui a análise do profissional.' },
       { q: 'O FKT Lex presta aconselhamento jurídico?', a: 'Não. É concebido como ferramenta de organização e apoio à estruturação de processos. Não substitui o aconselhamento nem a intervenção de um profissional habilitado.' },
-      { q: 'Calcula automaticamente prazos legais?', a: 'Não é anunciada essa capacidade. A proposta contempla o registo e acompanhamento de datas e diligências definidos pelo utilizador, sem presumir regras de contagem ou validação jurídica automática.' },
+      { q: 'Calcula automaticamente prazos legais?', a: 'Não. O âmbito actual contempla o registo e acompanhamento de datas e diligências definidos pelo utilizador. Não existe um motor de cálculo de prazos legais nem validação automática de regras de contagem.' },
+      { q: 'Os relatórios têm assinatura electrónica ou certificação?', a: 'Não. O código contempla um relatório de trabalho FIRAC que pode ser impresso ou guardado em PDF através do browser. Isso não corresponde a assinatura electrónica, certificação do documento ou validação jurídica das conclusões.' },
+      { q: 'As conclusões podem ser alteradas depois de aprovadas?', a: 'O modelo implementado prevê versões imutáveis e um histórico de revisão. Uma alteração deve originar uma nova versão, em vez de modificar silenciosamente uma conclusão anterior. Este percurso ainda carece de validação funcional autenticada ponta a ponta.' },
       { q: 'Permite associar documentos e fontes aos processos?', a: 'Essa relação faz parte do âmbito funcional previsto: documentos, factos, questões e fontes devem permanecer associados ao dossier relevante.' },
       { q: 'Já está disponível?', a: 'O acesso ainda não está aberto. Esta página descreve o âmbito funcional previsto, não uma declaração de disponibilidade operacional.' },
     ],
@@ -100,9 +102,9 @@ export const modulos: Modulo[] = [
     ],
     rotaPrincipal: '/canil',
     descricaoLonga: [
-      'O FKT Vet destina-se a estruturas que acompanham animais ao longo do tempo, como centros de alojamento, criadores, associações e unidades veterinárias. Reúne a informação de cada animal numa ficha longitudinal e relaciona-a com os acontecimentos e actividades relevantes.',
-      'No terreno, a estrutura prevista permite consultar fichas, registar ocorrências e cuidados, consultar tarefas e acompanhar entradas e saídas de alojamento. No escritório, permite organizar a identificação, o histórico sanitário e documental, as ninhadas, a agenda e as estadias.',
-      'A informação é organizada por animal e pode ser consultada no contexto da ninhada, estadia ou acompanhamento. O objectivo é manter o percurso do animal acessível e coerente, sem duplicar registos em suportes dispersos.',
+      'O FKT Vet está a ser preparado para estruturas que acompanham animais ao longo do tempo, como centros de alojamento, criadores, associações e unidades veterinárias. O âmbito previsto organiza a informação de cada animal numa ficha longitudinal e relaciona-a com os acontecimentos e actividades relevantes.',
+      'A experiência prevista para o terreno deverá permitir consultar fichas, registar ocorrências e cuidados, consultar tarefas e acompanhar entradas e saídas de alojamento. No escritório, o âmbito funcional prevê organizar a identificação, o histórico sanitário e documental, as ninhadas, a agenda e as estadias.',
+      'O modelo funcional prevê organizar a informação por animal e relacioná-la com ninhadas, estadias ou acompanhamentos. O objectivo é manter o percurso do animal acessível e coerente, sem duplicar registos em suportes dispersos.',
       'O FKT Vet organiza informação e registos. Não substitui actos clínicos, decisões médico-veterinárias nem os sistemas oficiais de identificação e registo animal. A intervenção clínica e a responsabilidade profissional permanecem nos profissionais habilitados.',
     ],
     funcionalidades: [
@@ -121,10 +123,13 @@ export const modulos: Modulo[] = [
       { titulo: 'Consulta o percurso', descricao: 'Reúne a informação relevante na ficha longitudinal do animal.' },
     ],
     faq: [
-      { q: 'A quem se destina o FKT Vet?', a: 'A estruturas que acompanham animais ao longo do tempo, como centros de alojamento, criadores, associações e unidades veterinárias.' },
-      { q: 'Que informação pode reunir por animal?', a: 'O âmbito previsto inclui identificação, origem, microchip, documentos, histórico sanitário, ocorrências e informação relacionada com ninhadas ou estadias.' },
-      { q: 'Permite acompanhar ninhadas?', a: 'Sim. A gestão de ninhadas faz parte do âmbito funcional previsto, incluindo o registo de gestações, partos e crias.' },
+      { q: 'A quem se destina o FKT Vet?', a: 'O primeiro público a validar inclui centros de alojamento, criadores, associações e unidades veterinárias que acompanham animais ao longo do tempo.' },
+      { q: 'Que informação está prevista por animal?', a: 'O âmbito funcional em preparação inclui identificação, origem, microchip, documentos, histórico sanitário, ocorrências e informação relacionada com ninhadas ou estadias.' },
+      { q: 'Está prevista a gestão de ninhadas?', a: 'Sim. O âmbito funcional prevê o registo de gestações, partos e crias, mas esta descrição não confirma disponibilidade operacional.' },
       { q: 'Substitui um sistema oficial de identificação animal ou o médico-veterinário?', a: 'Não. O FKT Vet organiza informação e registos, mas não substitui sistemas oficiais, actos clínicos nem decisões médico-veterinárias.' },
+      { q: 'Permite editar registos clínicos e acompanhar cuidados vencidos?', a: 'Existem componentes e alterações de código para edição de registos e alertas de acompanhamento. Contudo, a validação autenticada em desktop e telemóvel continua pendente; não apresentamos estes percursos como funcionalidade pronta para utilização.' },
+      { q: 'Tem documentos privados e medições estruturadas?', a: 'Ainda não. O plano de prontidão identifica anexos privados associados a registos clínicos e medições estruturadas como lacunas.' },
+      { q: 'Está integrado com o SIAC ou emite documentos oficiais?', a: 'Não anunciamos integração com o SIAC nem emissão de documentos oficiais ou PEMV. O FKT Vet não substitui os sistemas oficiais nem a intervenção médico-veterinária.' },
       { q: 'Já está disponível?', a: 'O acesso ainda não está aberto. Esta página descreve o âmbito funcional previsto, não uma declaração de disponibilidade operacional.' },
     ],
   },
@@ -143,9 +148,9 @@ export const modulos: Modulo[] = [
     ],
     rotaPrincipal: '/perito',
     descricaoLonga: [
-      'O FKT Perito destina-se a profissionais independentes e pequenas empresas que realizam vistorias e inspeções técnicas imobiliárias. Organiza o trabalho desde a identificação do imóvel e do processo até à preparação do relatório, mantendo a ligação entre o que foi observado, a evidência recolhida e as conclusões do técnico.',
-      'No terreno, a estrutura funcional contempla o registo da vistoria por divisões, zonas e elementos construtivos, com fotografias, medições, documentos, observações e anomalias identificadas. No escritório, permite estruturar e rever a evidência, separar observações de hipóteses de causa, desenvolver a análise técnica e preparar conclusões, recomendações e relatórios.',
-      'A prioridade é manter uma ligação rastreável entre a observação, a evidência, a análise e a conclusão. A plataforma não substitui a competência, a independência nem a responsabilidade do profissional que realiza e assina o trabalho. O âmbito inicial não corresponde a uma ferramenta de avaliação do valor de mercado dos imóveis.',
+      'O FKT Perito está a ser preparado para profissionais independentes e pequenas empresas que realizam vistorias e inspeções técnicas imobiliárias. O âmbito previsto organiza o trabalho desde a identificação do imóvel e do processo até à preparação do relatório, mantendo a ligação entre o que foi observado, a evidência recolhida e as conclusões do técnico.',
+      'A experiência prevista para o terreno contempla o registo da vistoria por divisões, zonas e elementos construtivos, com fotografias, medições, documentos, observações e anomalias identificadas. No escritório, deverá permitir estruturar e rever a evidência, separar observações de hipóteses de causa, desenvolver a análise técnica e preparar conclusões, recomendações e relatórios.',
+      'A prioridade do produto é manter uma ligação rastreável entre a observação, a evidência, a análise e a conclusão. Quando disponibilizada, a plataforma não substituirá a competência, a independência nem a responsabilidade do profissional que realiza e assina o trabalho. O âmbito inicial não inclui avaliação do valor de mercado dos imóveis.',
     ],
     funcionalidades: [
       { icone: 'Building2', titulo: 'Imóveis e processos', descricao: 'Identificação do imóvel, cliente, intervenientes e âmbito da vistoria.' },
@@ -163,9 +168,9 @@ export const modulos: Modulo[] = [
       { titulo: 'Prepara e revê o relatório', descricao: 'Organiza as conclusões e recomendações e mantém o histórico das versões.' },
     ],
     faq: [
-      { q: 'A quem se destina o FKT Perito?', a: 'A profissionais independentes e pequenas empresas que realizam vistorias e inspeções técnicas imobiliárias.' },
-      { q: 'Como se organiza uma vistoria?', a: 'A estrutura prevista permite organizar o registo por imóvel, processo, divisões, zonas e elementos construtivos, associando observações e evidências.' },
-      { q: 'É possível distinguir observações de hipóteses?', a: 'Essa distinção faz parte do âmbito funcional previsto: o que foi diretamente observado deve ser separado das hipóteses de causa, da análise e das conclusões do técnico.' },
+      { q: 'A quem se destina o FKT Perito?', a: 'O primeiro público que se pretende validar são profissionais independentes e pequenas empresas que realizam vistorias e inspeções técnicas imobiliárias.' },
+      { q: 'Como se prevê organizar uma vistoria?', a: 'A estrutura funcional em preparação prevê organizar o registo por imóvel, processo, divisões, zonas e elementos construtivos, associando observações e evidências.' },
+      { q: 'Está prevista a distinção entre observações e hipóteses?', a: 'Sim. O âmbito funcional prevê separar o que foi diretamente observado das hipóteses de causa, da análise e das conclusões do técnico.' },
       { q: 'O módulo avalia o valor de mercado do imóvel?', a: 'Não. A avaliação do valor de mercado não faz parte do âmbito inicial do FKT Perito. Uma vistoria técnica ao estado do imóvel não deve ser confundida com uma avaliação imobiliária.' },
       { q: 'O FKT Perito certifica ou assina relatórios?', a: 'Não. A análise, as conclusões, a assinatura e a responsabilidade profissional pertencem ao técnico responsável.' },
       { q: 'Já está disponível?', a: 'O acesso ainda não está aberto. Esta página descreve o âmbito funcional previsto, não uma declaração de disponibilidade operacional.' },
@@ -187,8 +192,8 @@ export const modulos: Modulo[] = [
     ],
     descricaoLonga: [
       'O FKT Inspect destina-se inicialmente a restaurantes e estabelecimentos de preparação de alimentos. Pretende reunir, num único contexto, a organização do plano HACCP e o acompanhamento dos controlos diários de cada estabelecimento.',
-      'No terreno, a equipa pode consultar os procedimentos aplicáveis e registar temperaturas, higienização, receção de mercadorias, desvios e evidências. No escritório, a gerência e o profissional responsável podem preparar e rever planos HACCP, organizar procedimentos, parâmetros e versões, analisar desvios, acompanhar ações corretivas e consultar históricos e documentação.',
-      'Cada estabelecimento mantém os seus próprios procedimentos, parâmetros, frequências e responsabilidades. Os limites e controlos devem ser definidos com base na avaliação de perigos, nos requisitos aplicáveis e no plano HACCP adequado à atividade; não devem ser tratados como valores universais impostos pela plataforma.',
+      'A experiência prevista para o terreno permitirá à equipa consultar os procedimentos aplicáveis e registar temperaturas, higienização, receção de mercadorias, desvios e evidências. No escritório, a gerência e o profissional responsável poderão preparar e rever planos HACCP, organizar procedimentos, parâmetros e versões, analisar desvios, acompanhar ações corretivas e consultar históricos e documentação.',
+      'Cada estabelecimento deverá manter os seus próprios procedimentos, parâmetros, frequências e responsabilidades. Os limites e controlos terão de ser definidos com base na avaliação de perigos, nos requisitos aplicáveis e no plano HACCP adequado à atividade; não serão valores universais impostos pela plataforma.',
       'O FKT Inspect é uma ferramenta de organização, registo e acompanhamento. Não garante, por si só, conformidade legal nem substitui a responsabilidade do operador alimentar ou o trabalho do profissional competente que concebe, implementa, verifica ou revê o sistema HACCP.',
     ],
     funcionalidades: [
@@ -208,7 +213,7 @@ export const modulos: Modulo[] = [
       { titulo: 'Consulta o histórico', descricao: 'A gerência e o profissional responsável consultam registos, documentos e evidências.' },
     ],
     faq: [
-      { q: 'O FKT Inspect serve apenas para auditorias?', a: 'Não. A sua finalidade é apoiar a gestão diária dos procedimentos de segurança alimentar. A consulta de histórico e a preparação de auditorias são consequências de manter os registos organizados ao longo da operação.' },
+      { q: 'O FKT Inspect serve apenas para auditorias?', a: 'Não. A finalidade prevista é apoiar a gestão diária dos procedimentos de segurança alimentar. A consulta de histórico e a preparação de auditorias serão apoiadas pela organização continuada dos registos.' },
       { q: 'Que áreas da segurança alimentar abrange?', a: 'O âmbito funcional previsto abrange plano HACCP, monitorização, higienização, receção, lotes e rastreabilidade, conservação, validades, desvios, ações corretivas, documentação e histórico.' },
       { q: 'Quem define os limites e a frequência dos controlos?', a: 'Os limites, frequências e controlos devem ser definidos para cada estabelecimento com base na avaliação de perigos, no plano HACCP e nas orientações técnicas aplicáveis. O sistema não deve impor um valor universal sem fundamento.' },
       { q: 'O FKT Inspect garante conformidade legal?', a: 'Não. Apoia o registo e o acompanhamento, mas não garante conformidade legal automática nem substitui a responsabilidade do operador alimentar ou o trabalho do profissional HACCP.' },
@@ -231,8 +236,8 @@ export const modulos: Modulo[] = [
     ],
     descricaoLonga: [
       'O FKT Compliance pretende apoiar micro e pequenas empresas na organização da informação relacionada com privacidade e protecção de dados. O âmbito inicial considera o RGPD e a Lei n.º 58/2019, permitindo estruturar a relação entre obrigações, práticas adoptadas, documentos e avaliações.',
-      'No terreno, a estrutura prevista permite consultar controlos e procedimentos, registar evidências e ocorrências, identificar práticas adoptadas e consultar acções e responsabilidades. No escritório, permite organizar o inventário das actividades de tratamento, fontes e requisitos, relacionar controlos e evidências, registar avaliações fundamentadas e acompanhar lacunas e acções.',
-      'O objectivo é manter o contexto entre a fonte considerada, o requisito, a prática adoptada, a evidência disponível, a avaliação humana e o seguimento necessário. A ausência de evidência não deve ser interpretada como prova de conformidade.',
+      'A experiência de terreno e escritório continua por validar. O âmbito previsto para o escritório inclui organizar o inventário das actividades de tratamento, fontes e requisitos, relacionar controlos e evidências, registar avaliações fundamentadas e acompanhar lacunas e acções. Não apresentamos ainda estes percursos como disponíveis para utilização.',
+      'Existe no repositório uma primeira base técnica para o perfil organizacional e o registo de actividades de tratamento, incluindo revisões e exportação CSV. Esta base depende de migrações e operações de servidor próprias; a sua presença no código não confirma que esteja aplicada e disponível no ambiente publicado. O catálogo normativo validado, os controlos, as avaliações, as evidências privadas e as acções ainda exigem trabalho e validação.',
       'O FKT Compliance é uma ferramenta de organização e acompanhamento. Não garante conformidade legal, não certifica organizações e não substitui aconselhamento jurídico, consultoria especializada ou as funções do Encarregado de Protecção de Dados. A aplicabilidade dos requisitos e as avaliações permanecem decisões humanas fundamentadas. O âmbito inicial não anuncia monitorização legislativa automática.',
     ],
     funcionalidades: [
@@ -258,6 +263,9 @@ export const modulos: Modulo[] = [
       { q: 'O preenchimento do registo de actividades prova conformidade?', a: 'Não. O registo de actividades é um instrumento documental relevante, mas o seu preenchimento, isoladamente, não demonstra conformidade com todas as obrigações aplicáveis.' },
       { q: 'O sistema decide automaticamente o que se aplica à empresa?', a: 'Não. A aplicabilidade, as excepções e as avaliações devem ser decididas por pessoa autorizada, com fundamento e registo. A ausência de evidência não deve ser interpretada como conformidade.' },
       { q: 'Substitui um advogado ou um Encarregado de Protecção de Dados?', a: 'Não. É uma ferramenta de organização e acompanhamento. Não substitui aconselhamento jurídico, consultoria especializada ou as funções legalmente atribuídas ao Encarregado de Protecção de Dados.' },
+      { q: 'O que já está implementado?', a: 'O código inclui uma primeira interface e uma migração local/CI para o perfil organizacional e o registo de actividades de tratamento, com revisões e exportação CSV. Isto não confirma disponibilidade na Supabase publicada nem validação autenticada ponta a ponta.' },
+      { q: 'Já posso gerir evidências, avaliações e acções correctivas?', a: 'Ainda não como fluxo completo validado. O modelo e a documentação definem esse âmbito, mas continuam pendentes o catálogo normativo revisto, o mapeamento de controlos, as avaliações e acções, e o contrato de evidências privadas.' },
+      { q: 'Posso carregar documentos reais?', a: 'Não nesta fase. O contrato de evidências ainda está em revisão; retenção por categoria, quotas, validação de ficheiros, checksum, inspecção e regras de eliminação têm de ser fechados antes de dados reais ou piloto.' },
       { q: 'Já está disponível?', a: 'O acesso ainda não está aberto. A página descreve o âmbito funcional do módulo, não uma declaração de disponibilidade operacional.' },
     ],
   },
