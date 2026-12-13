@@ -22,6 +22,9 @@ VALUES
   ('b3800000-0000-4000-8000-000000000001', 'a3800000-0000-4000-8000-000000000001', 'obras', 'FKT Works forms test A'),
   ('b3800000-0000-4000-8000-000000000002', 'a3800000-0000-4000-8000-000000000004', 'obras', 'FKT Works forms test B');
 
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_by)
+VALUES ('b3800000-0000-4000-8000-000000000001','obras',true,'a3800000-0000-4000-8000-000000000001');
+
 INSERT INTO public.workspace_members (workspace_id, user_id, role)
 VALUES
   ('b3800000-0000-4000-8000-000000000001', 'a3800000-0000-4000-8000-000000000002', 'editor'),
