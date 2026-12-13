@@ -835,6 +835,201 @@ export type Database = {
           },
         ]
       }
+      core_subjects: {
+        Row: {
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          reference_code: string | null
+          status: string
+          subject_type: string
+          title: string
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          reference_code?: string | null
+          status?: string
+          subject_type?: string
+          title: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          reference_code?: string | null
+          status?: string
+          subject_type?: string
+          title?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "core_subjects_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      core_subject_entities: {
+        Row: {
+          created_at: string
+          created_by: string
+          entity_id: string
+          relationship: string | null
+          subject_id: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          entity_id: string
+          relationship?: string | null
+          subject_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          entity_id?: string
+          relationship?: string | null
+          subject_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "core_subject_entities_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "core_subject_entities_subject_workspace_fk"
+            columns: ["subject_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_subjects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "core_subject_entities_entity_workspace_fk"
+            columns: ["entity_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_entities"
+            referencedColumns: ["id", "workspace_id"]
+          },
+        ]
+      }
+      core_subject_projects: {
+        Row: {
+          created_at: string
+          created_by: string
+          project_id: string
+          relationship: string | null
+          subject_id: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          project_id: string
+          relationship?: string | null
+          subject_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          project_id?: string
+          relationship?: string | null
+          subject_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "core_subject_projects_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "core_subject_projects_subject_workspace_fk"
+            columns: ["subject_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_subjects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "core_subject_projects_project_workspace_fk"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+        ]
+      }
+      core_subject_tasks: {
+        Row: {
+          created_at: string
+          created_by: string
+          relationship: string | null
+          subject_id: string
+          task_id: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          relationship?: string | null
+          subject_id: string
+          task_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          relationship?: string | null
+          subject_id?: string
+          task_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "core_subject_tasks_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "core_subject_tasks_subject_workspace_fk"
+            columns: ["subject_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_subjects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "core_subject_tasks_task_workspace_fk"
+            columns: ["task_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "core_tasks"
+            referencedColumns: ["id", "workspace_id"]
+          },
+        ]
+      }
+
       countdown_events: {
         Row: {
           created_at: string | null
