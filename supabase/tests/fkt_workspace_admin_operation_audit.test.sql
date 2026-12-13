@@ -38,7 +38,7 @@ VALUES
    'a7090000-0000-4000-8000-000000000001',
    'pending', repeat('f', 64), now() + interval '1 day');
 
-SELECT plan(16);
+SELECT plan(18);
 
 SELECT ok(
   to_regclass('private.fkt_workspace_admin_operation_audit') IS NOT NULL,
@@ -144,6 +144,40 @@ SELECT is(
    WHERE id = 'c7090000-0000-4000-8000-000000000002'),
   'pending',
   'A activação do token actualiza o convite'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000001', true);
+SELECT public.manage_core_workspace_admin_operation(
+  'b7090000-0000-4000-8000-000000000001',
+  'delivery_failed',
+  jsonb_build_object('invite_id', 'c7090000-0000-4000-8000-000000000002')
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000001', true);
+SELECT public.manage_core_workspace_admin_operation(
+  'b7090000-0000-4000-8000-000000000001',
+  'resend',
+  jsonb_build_object('invite_id', 'c7090000-0000-4000-8000-000000000002', 'token_hash', repeat('2', 64))
+);
+RESET ROLE;
+
+SELECT is(
+  (SELECT status FROM public.workspace_invites
+   WHERE id = 'c7090000-0000-4000-8000-000000000002'),
+  'pending',
+  'O reenvio reactiva o convite'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM private.fkt_workspace_admin_operation_audit
+    WHERE target_id = 'c7090000-0000-4000-8000-000000000002'
+      AND operation = 'resend'
+  ),
+  'O reenvio fica registado como operação distinta'
 );
 
 SET LOCAL ROLE authenticated;
