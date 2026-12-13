@@ -166,3 +166,25 @@ O FKT organiza informação e apoia processos. Não substitui:
 - a validação das fontes, dos dados e das decisões por quem tem competência para o fazer.
 
 A descrição funcional deste documento define a direção do produto. Não deve ser interpretada como prova de implementação, validação operacional ou disponibilidade comercial de cada funcionalidade.
+
+
+### 3.3.1. Organização funcional do FKT Core
+
+O Core é um produto de gestão operacional autónomo, não apenas um dashboard nem uma área de configuração dos módulos. A navegação deve expor as áreas de trabalho transversais sem duplicar os processos especializados.
+
+O modelo de organização aprovado é flexível:
+
+**Clientes / Entidades → Projetos → Assuntos / Processos → Tarefas**
+
+As relações não são obrigatoriamente hierárquicas:
+
+- um projeto pode envolver vários clientes ou entidades;
+- um assunto ou processo pode existir sem estar associado a um projeto;
+- uma tarefa pode estar ligada diretamente a um cliente/entidade, projeto ou assunto/processo;
+- documentos e evidências podem relacionar-se com vários elementos, respeitando as permissões e a proveniência.
+
+O Core deve assegurar a gestão diária destas relações e das capacidades transversais associadas: agenda e prazos, documentos e evidências, comunicação, decisões e aprovações, pesquisa global e gestão administrativa/comercial. Estas áreas não devem ser confundidas com funcionalidades especializadas dos módulos.
+
+A navegação deve reflectir áreas de trabalho reais e conduzir a operações funcionais. Não devem ser criados separadores que apenas apontem para páginas inexistentes, nem expostas como capacidades transversais páginas legadas cuja propriedade e autorização ainda sejam pessoais em vez de pertencerem ao workspace. Antes de promover cada área a navegação principal, devem ser confirmados o modelo de dados, o isolamento por workspace, as permissões e os percursos existentes.
+
+O Painel Hoje é a entrada operacional e a síntese do que exige atenção; não substitui as áreas de gestão do Core. A gestão de membros, papéis e configurações do workspace permanece separada da administração global da plataforma.

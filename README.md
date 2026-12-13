@@ -26,6 +26,12 @@ O **FKT Core** assegura as capacidades transversais:
 
 Um espaço de trabalho pode reunir vários módulos. O utilizador não precisa de mudar de ambiente para acompanhar áreas diferentes da sua actividade: o Core agrega a visão transversal, enquanto cada módulo mantém as suas páginas, regras e processos próprios.
 
+## FKT Core — gestão operacional
+
+O Core é um produto autónomo de gestão diária, não apenas o dashboard ou a camada técnica dos módulos. A organização do trabalho segue um modelo flexível de **Clientes/Entidades, Projetos, Assuntos/Processos e Tarefas**: as relações podem ser directas ou cruzadas, sem impor uma hierarquia obrigatória. Documentos e evidências podem ligar-se a vários elementos, preservando contexto, permissões e proveniência.
+
+O Core dá continuidade à operação transversal — agenda e prazos, documentos, comunicação, decisões, aprovações, pesquisa e gestão do espaço de trabalho. O Painel Hoje sintetiza o que exige atenção; não substitui estas áreas de trabalho. Cada módulo mantém os seus processos e regras especializadas.
+
 ## Terreno e Escritório
 
 O FKT acompanha duas dimensões complementares do trabalho:
