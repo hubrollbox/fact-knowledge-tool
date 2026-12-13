@@ -16,8 +16,13 @@ describe('public module availability', () => {
     });
   });
 
-  it('distinguishes open signup, waiting list and public information states', () => {
-    expect(getEstadoPublicoModulo({ availability: 'signup', activationStatus: 'enabled' }).etiqueta).toBe('REGISTO DO CORE');
+  it('distinguishes module activation requests, waiting lists and public information', () => {
+    expect(getEstadoPublicoModulo({ availability: 'request', activationStatus: 'enabled' })).toMatchObject({
+      etiqueta: 'PEDIDO DE ACTIVAÇÃO',
+      tom: 'informativo',
+    });
+    expect(getEstadoPublicoModulo({ availability: 'request', activationStatus: 'enabled' }).descricao).toContain('módulo é autónomo');
+    expect(getEstadoPublicoModulo({ availability: 'request', activationStatus: 'enabled' }).etiqueta).not.toContain('CORE');
     expect(getEstadoPublicoModulo({ availability: 'waitlist', activationStatus: 'enabled' }).etiqueta).toBe('PEDIDO DE INFORMAÇÃO');
     expect(getEstadoPublicoModulo({ availability: 'info', activationStatus: 'enabled' }).etiqueta).toBe('INFORMAÇÃO DO MÓDULO');
   });
