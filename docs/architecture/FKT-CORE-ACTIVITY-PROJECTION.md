@@ -137,6 +137,8 @@ A interface de atribuição exige uma decisão de privacidade e apresentação d
 
 ## 10. Pré-condições para atribuição de tarefas
 
+> **Nota de supersessão — modelo de papéis (13-12-2026):** o bloco de auditoria abaixo é uma fotografia histórica de 03/12/2026. A referência a `owner/admin/editor/viewer` e às permissões de `admin` descreve o estado observado nessa data, não o modelo vigente. A issue #576 define o Administrador Global separado do workspace e, no workspace, apenas Owner, Editor e Viewer; memberships `admin` legadas não conferem autoridade. Desde a PR #606, `private.workspace_has_owner_access(uuid)` concede ao Administrador Global equivalência operacional ao Owner sem membership nem alteração da titularidade. As conclusões históricas abaixo não devem ser usadas como matriz actual de autorização.
+
 A auditoria adicional de 03/12/2026 confirmou:
 
 - `workspace_members` tem chave única (`workspace_id`, `user_id`) e papéis `owner`, `admin`, `editor`, `viewer`;
