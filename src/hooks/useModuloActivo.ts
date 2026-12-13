@@ -47,7 +47,7 @@ export function useModuloActivo() {
       const activeId = resolveWorkspaceId(choices, selectedWorkspaceId, user.id);
       return { workspace: choices.find((item) => item.id === activeId) ?? null, choices };
     },
-    enabled: !!user && accountApproval.hasAccess,
+    enabled: !!user && accountAccess.hasAccess,
     refetchInterval: 30 * 1000,
     refetchOnWindowFocus: true,
   });
@@ -217,7 +217,7 @@ export function useModuloActivo() {
     isCreatingWorkspace: createWorkspace.isPending,
     moduloSlug,
     preferredModuloSlug: preference,
-    isLoading: accountApproval.isLoading || workspaceLoading || (!!workspace && (modulesLoading || preferenceLoading || workModeLoading)),
+    isLoading: accountAccess.isLoading || workspaceLoading || (!!workspace && (modulesLoading || preferenceLoading || workModeLoading)),
     isError: workspaceIsError || modulesIsError,
     error: workspaceError ?? modulesError ?? preferenceError ?? workModeError ?? null,
     setModulo: setModulo.mutateAsync,
