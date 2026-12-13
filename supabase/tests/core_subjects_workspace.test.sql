@@ -76,10 +76,6 @@ DECLARE
   _subject uuid := 'd8590000-0000-4000-8000-000000000001';
   _caught boolean := false;
 BEGIN
-  INSERT INTO public.core_subjects (id,workspace_id,title,description,created_by)
-  VALUES (_subject,'b8590000-0000-4000-8000-000000000001','Assunto transversal',
-    'Ligação entre entidade, projecto e tarefa','a8590000-0000-4000-8000-000000000001');
-
   INSERT INTO public.core_projects (id,workspace_id,name,created_by)
   VALUES ('e8590000-0000-4000-8000-000000000001','b8590000-0000-4000-8000-000000000001',
     'Projecto associado','a8590000-0000-4000-8000-000000000001');
@@ -87,32 +83,35 @@ BEGIN
   VALUES ('f8590000-0000-4000-8000-000000000001','b8590000-0000-4000-8000-000000000001',
     'Tarefa associada','a8590000-0000-4000-8000-000000000001');
 
-  INSERT INTO public.core_subject_entities (workspace_id,subject_id,entity_id,created_by)
-  VALUES ('b8590000-0000-4000-8000-000000000001',_subject,
-    'c8590000-0000-4000-8000-000000000001','a8590000-0000-4000-8000-000000000001');
-  INSERT INTO public.core_subject_projects (workspace_id,subject_id,project_id,created_by)
-  VALUES ('b8590000-0000-4000-8000-000000000001',_subject,
-    'e8590000-0000-4000-8000-000000000001','a8590000-0000-4000-8000-000000000001');
-  INSERT INTO public.core_subject_tasks (workspace_id,subject_id,task_id,created_by)
-  VALUES ('b8590000-0000-4000-8000-000000000001',_subject,
-    'f8590000-0000-4000-8000-000000000001','a8590000-0000-4000-8000-000000000001');
+  PERFORM public.save_core_subject_with_links(
+    'b8590000-0000-4000-8000-000000000001', _subject, 'Assunto transversal',
+    'Ligação entre entidade, projecto e tarefa', 'general', 'open', 'REF-001',
+    ARRAY['c8590000-0000-4000-8000-000000000001']::uuid[],
+    ARRAY['e8590000-0000-4000-8000-000000000001']::uuid[],
+    ARRAY['f8590000-0000-4000-8000-000000000001']::uuid[]
+  );
 
   BEGIN
-    INSERT INTO public.core_subject_entities (workspace_id,subject_id,entity_id,created_by)
-    VALUES ('b8590000-0000-4000-8000-000000000001',_subject,
-      'c8590000-0000-4000-8000-000000000002','a8590000-0000-4000-8000-000000000001');
+    PERFORM public.save_core_subject_with_links(
+      'b8590000-0000-4000-8000-000000000001', _subject, 'Nome que não deve persistir',
+      'Descrição alterada', 'general', 'in_progress', 'REF-002',
+      ARRAY['c8590000-0000-4000-8000-000000000002']::uuid[],
+      ARRAY['e8590000-0000-4000-8000-000000000001']::uuid[],
+      ARRAY['f8590000-0000-4000-8000-000000000001']::uuid[]
+    );
   EXCEPTION WHEN foreign_key_violation THEN
     _caught := true;
   END;
 
   IF NOT _caught THEN RAISE EXCEPTION 'Cross-workspace entity link was accepted'; END IF;
-  IF (SELECT count(*) FROM public.core_subject_entities WHERE subject_id=_subject) <> 1
+  IF (SELECT title FROM public.core_subjects WHERE id=_subject) <> 'Assunto transversal'
+    OR (SELECT count(*) FROM public.core_subject_entities WHERE subject_id=_subject) <> 1
     OR (SELECT count(*) FROM public.core_subject_projects WHERE subject_id=_subject) <> 1
     OR (SELECT count(*) FROM public.core_subject_tasks WHERE subject_id=_subject) <> 1 THEN
-    RAISE EXCEPTION 'Expected one valid relation of each type';
+    RAISE EXCEPTION 'Failed save did not roll back subject and all relations';
   END IF;
 END;
-$$ $test$, 'Workspace owner creates a subject and links entities, projects and tasks without cross-workspace access');
+$$ $test$, 'Workspace owner saves subjects and all links atomically; invalid cross-workspace links roll back');
 
 RESET ROLE;
 SELECT * FROM finish();
