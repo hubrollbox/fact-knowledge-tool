@@ -26,7 +26,7 @@ describe('Preços e utilização — FKT', () => {
       expect(conditions).toHaveTextContent(requirement);
     }
     expect(screen.getByText(/Na V1 não existem pagamentos nem checkout/i)).toBeInTheDocument();
-    expect(screen.getByText(/Depois da confirmação do email, cada conta aguarda aprovação do Administrador Global/i)).toBeInTheDocument();
+    expect(screen.getByText(/Depois da confirmação do email, o utilizador pode aceder ao FKT Core gratuito/i)).toBeInTheDocument();
   });
 
   it('mantém ligações para privacidade, suporte e catálogo', () => {
