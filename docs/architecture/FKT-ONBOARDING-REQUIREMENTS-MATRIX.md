@@ -244,9 +244,9 @@ Não marcar como `verified` um campo preenchido pelo próprio utilizador sem val
 | Pendente | Negado | Permitida apenas a informação mínima necessária ao estado do pedido e suporte | Aceitar convite não concede acesso operacional antes da aprovação global | Permitida | Negada |
 | Aprovado | Conforme workspace, módulo e papel | Permitida | Conforme convite e papel atribuído | Permitida | Negada |
 | Rejeitado | Negado | Consultar decisão, motivo comunicável e canal de reapreciação; sem dados operacionais | Sem acesso operacional | Permitida | Negada |
-| Administrador Global | Não herda acesso automático aos dados de clientes; acesso apenas pelas funções administrativas autorizadas e auditadas | Gerir estado de aprovação | Gerir apenas nos limites administrativos previstos | Gestão conforme policy global | Permitida pelas funções já existentes |
+| Administrador Global | Não é membro nem titular dos workspaces, mas tem autorização operacional equivalente à do Owner através de `private.workspace_has_owner_access(uuid)` e dos controlos que o utilizam | Administração e suporte dentro das operações autorizadas; sem apropriação do workspace | Gestão operacional equivalente ao Owner, sem criar membership nem alterar `workspaces.user_id` | Conforme policies e funções específicas | Permitida apenas pelas funções globais protegidas e auditadas |
 
-A aprovação não deve transformar o Administrador Global num membro implícito de todos os workspaces nem dispensar a auditoria de acessos privilegiados.
+A equivalência operacional é derivada de `private.is_fkt_global_admin()` e não cria membership nem titularidade. Não substitui atribuições funcionais, papéis profissionais ou controlos específicos de cada módulo; cada operação continua sujeita aos seus próprios gates e à auditoria aplicável.
 
 ### 12.2. Superfícies de dados e âncoras identificadas
 
@@ -334,7 +334,7 @@ Nova consulta read-only ao catálogo da BD oficial confirmou que o estado observ
 - Duas policies Inspect ainda continham referências ao papel Core `admin`; as funções de leitura histórica/gestão de memberships também precisavam de validar a membership Core efectiva.
 - Três validadores/triggers Works e a RPC de anexos de acções ainda aceitavam `admin` como papel de responsável/actor.
 
-A PR #585 acrescenta migrações forward-only para substituir esses caminhos pelo resolvedor Core Owner/Editor e para retirar `admin` das verificações Works/Inspect. **Estas migrações ainda não foram aplicadas à BD oficial**; até à aprovação e aplicação, as constatações acima continuam a descrever o risco remoto.
+A PR #585 acrescentou migrações forward-only para substituir esses caminhos pelo resolvedor Core Owner/Editor e retirar `admin` das verificações Works/Inspect. **Nota histórica:** a afirmação de que estas migrações ainda não estavam aplicadas ficou ultrapassada pela reconciliação read-only da BD oficial de 10/12/2026, que confirmou a aplicação das cinco migrations de consolidação do modelo global/workspace. Não usar esta observação datada como estado remoto actual.
 
 ### 13.2. Contagem confirmada de funções SECURITY DEFINER executáveis
 
@@ -349,7 +349,7 @@ A classificação por prefixo não é uma avaliação de segurança nem uma list
 
 ### 13.3. Exemplos de contratos privilegiados confirmados
 
-- Administração global: `fkt_global_admin_add`, `fkt_global_admin_remove`, `fkt_global_admin_list`, `fkt_global_admin_audit_list`, `fkt_global_admin_overview` e `fkt_global_admin_activate_perito` verificam `private.is_fkt_global_admin()` no corpo consultado. A função de overview devolve informação global de contas e workspaces, pelo que o seu uso deve permanecer restrito ao Administrador Global e auditado.
+- Administração global: `fkt_global_admin_list`, `fkt_global_admin_audit_list`, `fkt_global_admin_overview` e `fkt_global_admin_activate_perito` são operações privilegiadas que verificam `private.is_fkt_global_admin()` e devem permanecer restritas e auditadas. As funções `fkt_global_admin_add/remove` continuam no catálogo por razões históricas/recuperação, mas a migration `20261206180000_enforce_global_admin_and_workspace_roles.sql` revoga EXECUTE a `PUBLIC`, `anon` e `authenticated`; não são operações disponíveis à aplicação autenticada nem à gestão normal da consola. A identidade única é protegida por mecanismo singleton e não pode ser multiplicada através da aplicação.
 - Inspect: `inspect_approve_publish_haccp_version` verifica papel activo no estabelecimento e separa preparador/submissor de aprovador. `inspect_register_audit_evidence` valida a permissão de anexação e a correspondência do caminho Storage ao actor, organização, estabelecimento e auditoria. `inspect_submit_monitoring_record` e `inspect_submit_cleaning_record` verificam atribuição e papel activo. Estes controlos de domínio têm de ser preservados, acrescentando a condição global de aprovação sem os substituir.
 - Perito: existem RPCs privilegiadas de criação/edição de processos, propriedades, vistorias, observações, medições, relatórios e evidências. A revisão deve confirmar em cada corpo a validação do actor, workspace e papel de escrita, bem como módulo activo. A mera existência de policies de leitura `perito_*_workspace_select` não protege, por si só, estas RPCs de escrita.
 - Works: as RPCs de orçamento, execução, medição e decisão são privilegiadas e devem continuar a validar workspace, papel e estado do registo. `works_remove_photo` delega para uma função privada, pelo que a validação efectiva deve ser verificada no destino.
@@ -467,7 +467,7 @@ Fluxo observado no código:
 Fluxo observado:
 1. valida Bearer token através de `auth.getUser(token)`;
 2. obtém a acção através da service role;
-3. verifica, também com service role, se o actor é proprietário do workspace ou membro com papel `owner`, `admin` ou `editor`;
+3. verifica, também com service role, se o actor é titular real do workspace, Administrador Global consultado em `fkt_global_admins`, ou membro com papel `editor`; não aceita a membership `admin` legada como autorização;
 4. carrega o ficheiro no bucket privado;
 5. chama `public.create_obras_acao_anexo` com `_actor_id` obtido do token;
 6. a RPC volta a validar owner/membro e papel, caminho Storage, metadados e relação da acção/obra antes de inserir documento, versão e anexo.
