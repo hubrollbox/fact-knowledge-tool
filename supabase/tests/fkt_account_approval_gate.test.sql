@@ -66,7 +66,7 @@ SELECT lives_ok(
 SELECT set_config('request.path', '/rest/v1/rpc/fkt_global_admin_review_account', true);
 SELECT lives_ok(
   $q$SELECT public.fkt_enforce_account_approval()$q$,
-  'Uma conta pendente pode chamar as operações autorizadas pelo workspace'
+  'O hook não bloqueia pedidos normais de uma conta pendente'
 );
 SELECT has_trigger('public', 'fkt_account_approval_audit', 'fkt_account_approval_audit_immutable', 'O histórico não pode ser alterado ou apagado');
 
