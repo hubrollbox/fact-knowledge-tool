@@ -20,6 +20,10 @@ INSERT INTO public.core_entities (id,workspace_id,name,created_by) VALUES
  ('c8590000-0000-4000-8000-000000000001','b8590000-0000-4000-8000-000000000001','Entidade do assunto','a8590000-0000-4000-8000-000000000001'),
  ('c8590000-0000-4000-8000-000000000002','b8590000-0000-4000-8000-000000000002','Entidade externa','a8590000-0000-4000-8000-000000000002');
 
+INSERT INTO public.core_tasks (id,workspace_id,title,created_by) VALUES
+ ('f8590000-0000-4000-8000-000000000001','b8590000-0000-4000-8000-000000000001',
+  'Tarefa associada','a8590000-0000-4000-8000-000000000001');
+
 SELECT plan(2);
 
 SELECT extensions.lives_ok($test$ DO $$
@@ -97,10 +101,6 @@ BEGIN
   VALUES ('b8590000-0000-4000-8000-000000000001',
     'Projecto associado','a8590000-0000-4000-8000-000000000001')
   RETURNING id INTO _project;
-  INSERT INTO public.core_tasks (id,workspace_id,title,created_by)
-  VALUES ('f8590000-0000-4000-8000-000000000001','b8590000-0000-4000-8000-000000000001',
-    'Tarefa associada','a8590000-0000-4000-8000-000000000001');
-
   PERFORM public.save_core_subject_with_links(
     'b8590000-0000-4000-8000-000000000001', _subject, 'Assunto transversal',
     'Ligação entre entidade, projecto e tarefa', 'general', 'open', 'REF-001',
