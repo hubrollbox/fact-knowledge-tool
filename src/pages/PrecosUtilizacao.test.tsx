@@ -22,11 +22,11 @@ describe('Preços e utilização — FKT', () => {
 
     expect(screen.getByText(/Serão apresentados antes de qualquer adesão paga/i)).toBeInTheDocument();
     const conditions = screen.getAllByText(/Antes de qualquer contratação/i).find(element => element.textContent?.includes('periodicidade'));
-    for (const requirement of ['preço', 'periodicidade', 'IVA', 'limites', 'funcionalidades', 'suporte', 'cancelamento']) {
+    for (const requirement of ['valores', 'periodicidade', 'IVA', 'limites']) {
       expect(conditions).toHaveTextContent(requirement);
     }
-    expect(screen.getByText(/Na V1 não existem pagamentos nem checkout/i)).toBeInTheDocument();
-    expect(screen.getByText(/Depois da confirmação do email, o utilizador pode aceder ao FKT Core gratuito/i)).toBeInTheDocument();
+    expect(screen.getByText(/não existe checkout nem cobrança automática nesta versão/i)).toBeInTheDocument();
+    expect(screen.getByText(/depois da confirmação do email, cada conta aguarda aprovação administrativa antes de aceder à plataforma/i)).toBeInTheDocument();
   });
 
   it('mantém ligações para privacidade, suporte e catálogo', () => {
