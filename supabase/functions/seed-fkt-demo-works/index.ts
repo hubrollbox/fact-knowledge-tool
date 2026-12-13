@@ -165,6 +165,9 @@ Deno.serve(async (req: Request) => {
 
   try {
     const authorization = req.headers.get("Authorization");
+    if (!authorization?.startsWith("Bearer ") || authorization.length <= "Bearer ".length) {
+      return json({ error: "Sessão inválida." }, 401, requestOrigin);
+    }
     const url = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -189,6 +192,12 @@ Deno.serve(async (req: Request) => {
     );
     if (!authorizationResult.authorized) {
       return json({ error: authorizationResult.error }, authorizationResult.status, requestOrigin);
+    }
+
+    const body = await req.json().catch(() => ({}));
+    const workspaceId = typeof body.workspaceId === "string" ? body.workspaceId : "";
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(workspaceId)) {
+      return json({ error: "Workspace Demo inválido." }, 400, requestOrigin);
     }
 
     const admin = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
