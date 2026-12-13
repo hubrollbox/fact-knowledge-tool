@@ -30,7 +30,7 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
       if (error) throw error;
       return data?.[0] ?? null;
     },
-    enabled: !!user && accountApproval.hasAccess && !!workspace?.id && !isGlobalAdmin && !adminLoading,
+    enabled: !!user && accountAccess.hasAccess && !!workspace?.id && !isGlobalAdmin && !adminLoading,
     retry: 1,
   });
   const isModuleActivationRequest = location.pathname === '/onboarding/modulos';
@@ -43,11 +43,11 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
       if (error) throw error;
       return data === true;
     },
-    enabled: !!user && accountApproval.hasAccess && !isGlobalAdmin && !adminLoading && !isTermsAcceptancePage,
+    enabled: !!user && accountAccess.hasAccess && !isGlobalAdmin && !adminLoading && !isTermsAcceptancePage,
     retry: 1,
   });
 
-  if (authLoading || (user && adminLoading) || (user && !isGlobalAdmin && accountApproval.isLoading) || (user && workspaceLoading) || (user && requireWorkspaceOwner && roleLoading) || (user && !isGlobalAdmin && !isTermsAcceptancePage && termsAcceptance.isLoading) || (user && workspace && !isGlobalAdmin && coreAccess.isLoading)) {
+  if (authLoading || (user && adminLoading) || (user && !isGlobalAdmin && accountAccess.isLoading) || (user && workspaceLoading) || (user && requireWorkspaceOwner && roleLoading) || (user && !isGlobalAdmin && !isTermsAcceptancePage && termsAcceptance.isLoading) || (user && workspace && !isGlobalAdmin && coreAccess.isLoading)) {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-foreground" />
@@ -59,19 +59,19 @@ export function ProtectedRoute({ children, module, allowNoWorkspace = false, req
     const next = `${location.pathname}${location.search}${location.hash}`;
     return <Navigate to={`/login?next=${encodeURIComponent(next)}`} replace />;
   }
-  if (!isGlobalAdmin && accountApproval.isError) {
+  if (!isGlobalAdmin && accountAccess.isError) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-6">
         <div className="max-w-lg space-y-3 text-center">
           <h1 className="text-xl font-semibold">Não foi possível confirmar o estado de acesso da conta</h1>
           <p className="text-sm text-muted-foreground">O acesso permanece bloqueado enquanto não for possível validar o estado da conta.</p>
-          <button type="button" className="text-sm underline" onClick={() => void accountApproval.refetch()}>Tentar novamente</button>
+          <button type="button" className="text-sm underline" onClick={() => void accountAccess.refetch()}>Tentar novamente</button>
         </div>
       </div>
     );
   }
-  if (!isGlobalAdmin && !accountApproval.hasAccess) {
-    return <Navigate to="/conta-pendente" replace state={{ from: location.pathname }} />;
+  if (!isGlobalAdmin && !accountAccess.hasAccess) {
+    return <div className="flex min-h-screen items-center justify-center bg-background px-6"><div className="max-w-lg space-y-3 text-center"><h1 className="text-xl font-semibold">Acesso não autorizado</h1><p className="text-sm text-muted-foreground">Esta conta não está autorizada a utilizar a plataforma. Contacte o suporte se considerar que se trata de um erro.</p></div></div>;
   }
   if (isGlobalAdmin && (isTermsAcceptancePage || location.pathname === '/configuracao-inicial')) {
     return <Navigate to="/admin" replace />;
