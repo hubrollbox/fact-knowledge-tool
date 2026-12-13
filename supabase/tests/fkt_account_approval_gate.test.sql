@@ -60,7 +60,7 @@ SELECT set_config('request.jwt.claim.role', 'authenticated', true);
 SELECT set_config('request.path', '/rest/v1/rpc/fkt_account_access_status', true);
 SELECT is(private.fkt_account_is_approved(), true, 'Uma conta pendente pode utilizar a plataforma');
 SELECT lives_ok(
-  $$SELECT public.fkt_enforce_account_approval()$$,
+  $$$SELECT public.fkt_enforce_account_approval()$$$,
   'A conta pendente pode consultar o próprio estado de aprovação'
 );
 SELECT set_config('request.path', '/rest/v1/rpc/fkt_global_admin_review_account', true);
