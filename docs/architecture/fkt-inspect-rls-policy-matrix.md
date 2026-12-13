@@ -46,7 +46,7 @@ Não criar papéis globais novos no Core para o MVP. Usar os papéis actuais do 
 
 A atribuição deve ser uma relação própria com a auditoria, actor, função e datas de vigência. Owner podem gerir a organização e atribuições, mas não obtêm por isso acesso irrestrito ao conteúdo operacional de todas as auditorias. Para consultar ou executar uma auditoria, necessitam de atribuição activa adequada (`auditor`, `reviewer` ou `observer`). Ser `editor` no workspace não torna automaticamente o utilizador auditor de todas as auditorias. Um utilizador externo nunca recebe um destes papéis nem é inserido em `workspace_members`.
 
-O Administrador Global é uma identidade da plataforma, não um papel Core do workspace. Não recebe acesso operacional, leitura ou escrita no workspace do cliente por essa condição.
+O Administrador Global é uma identidade da plataforma, não um papel Core nem uma membership do workspace. A autorização operacional equivalente ao Owner é concedida por `private.workspace_has_owner_access(uuid)` e aplicada às operações Inspect que usam os helpers correspondentes, incluindo gestão organizacional e de templates. Esta equivalência não cria membership, não altera a titularidade e não atribui automaticamente funções Inspect de auditor, reviewer, observer ou manager. O acesso ao conteúdo operacional de cada auditoria continua sujeito às atribuições e aos estados próprios do domínio.
 
 ## 3. Matriz RLS por grupo de tabelas
 
@@ -313,7 +313,7 @@ R = leitura; C = criação; U = actualização; D = eliminação. D não é perm
 1. Toda a policy valida `auth.uid()`, organização e estabelecimento através de relações de servidor; nunca confiar em `user_id`, `role` ou tenant enviados no payload.
 2. Gerente/responsável/colaborador só têm acesso enquanto membership activa e dentro da vigência.
 3. Consultor/auditor só têm acesso com grant activo, scope de estabelecimento, domínio, operação e intervalo temporal. Revogação produz efeito na próxima query/RPC.
-4. Owner do workspace Core não recebe acesso automático aos dados operacionais.
+4. Owner do workspace Core e Administrador Global não recebem acesso automático ao conteúdo operacional privado das auditorias; esse conteúdo continua sujeito a atribuição explícita e aos restantes gates do domínio.
 5. Escrita de registos submetidos, publicação de versão, geração de tarefas e transições NC/acções ocorre por RPC transaccional com validação de estado, actor e motivo.
 6. Storage é privado; autorização de download consulta a autorização do registo pai. Não basta conhecer o caminho do objecto.
 7. Testes pgTAP obrigatórios: utilizador sem membership; membership expirada/revogada; utilizador de outro estabelecimento; consultor sem grant; grant fora do período; auditor de outra auditoria; owner Core sem função Inspect; colaborador a tentar editar parâmetro ou registo submetido.
@@ -388,7 +388,7 @@ Esta secção regista a decisão aprovada; não significa que o SQL já a implem
 As notas de baseline de 28/11 abaixo são históricas. A constraint do módulo Inspect e a fundação operacional já foram aplicadas; existe agora o bucket privado `inspect-evidencias` para anexos operacionais de monitorização, higienização e recepção. Isto não implementa evidências genéricas de auditoria. Para o estado actual, consultar `fkt-inspect-implementation-reconciliation.md`. A matriz abaixo continua a ser uma especificação candidata e não deve ser tratada como prova de políticas já implementadas.
 \n\n## 17. RLS por tabela — primeira fase de templates de auditoria (01/12/2026)
 
-O contrato detalhado está em `fkt-inspect-audit-template-contract.md`. Esta matriz substitui a proposta preliminar abaixo e não autoriza ainda DDL. Após a migração #576, a autorização Core efectiva aceita Owner/Editor e rejeita `admin` legado; ainda assim, `private.workspace_can_write(uuid)` não valida membership Inspect, estado da organização nem a capacidade específica de gerir modelos. Por isso, não pode ser usada isoladamente nas policies deste domínio.
+O contrato detalhado está em `fkt-inspect-audit-template-contract.md`. Esta matriz substitui a proposta preliminar abaixo e não autoriza DDL adicional. A migration `20261208161000_global_admin_owner_equivalent_workspace_access.sql` introduziu `private.workspace_has_owner_access(uuid)` e o helper dedicado `private.inspect_can_manage_audit_templates(uuid)`. Este último valida a identidade autenticada, o acesso Owner-equivalente (Owner ou Administrador Global), o estado `active` da organização e a activação do módulo Inspect. As policies de templates/versões devem usar o helper dedicado, não inferir a capacidade editorial apenas de `workspace_can_write`; a execução de auditorias continua sujeita a atribuições Inspect próprias.
 
 | Tabela | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|
