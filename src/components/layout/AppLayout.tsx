@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  LogOut, Menu, X, Layers, Scale, Sun, Moon, UserCircle, CalendarDays, CheckSquare,
+  LogOut, Menu, X, Layers, Scale, Sun, Moon, UserCircle, CalendarDays, CheckSquare, Building2, FolderKanban,
   Dog, Calendar, HardHat, LifeBuoy, ListChecks, ClipboardCheck, Users,
   MoreHorizontal, Home, Settings, ClipboardList, ShieldCheck, ChevronDown, ChevronRight
 } from 'lucide-react';
@@ -33,6 +33,8 @@ interface AppLayoutProps {
 const coreItems: NavigationItem[] = [
   { label: 'Tarefas', href: '/tarefas', icon: CheckSquare, exact: true },
   { label: 'Agenda', href: '/agenda', icon: CalendarDays, exact: true },
+  { label: 'Entidades', href: '/entidades', icon: Building2, exact: true },
+  { label: 'Projectos', href: '/projetos', icon: FolderKanban, exact: true },
 ];
 
 const secondaryItems: NavigationItem[] = [
