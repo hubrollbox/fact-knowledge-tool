@@ -26,6 +26,8 @@ export default function CoreProjectsPage() {
   const { canWrite } = useWorkspaceRole();
   const [items, setItems] = useState<Project[]>([]);
   const loadRequestId = useRef(0);
+  const activeWorkspaceId = useRef(workspace?.id);
+  activeWorkspaceId.current = workspace?.id;
   const [entities, setEntities] = useState<EntityOption[]>([]);
   const [selectedEntityIds, setSelectedEntityIds] = useState<string[]>([]);
   const [entityLinks, setEntityLinks] = useState<Record<string, string[]>>({});
@@ -64,11 +66,12 @@ export default function CoreProjectsPage() {
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!workspace?.id || !form.name.trim()) return;
+    const workspaceId = workspace.id;
     if (form.start_date && form.due_date && form.due_date < form.start_date) { toast.error('A data final não pode anteceder a data de início.'); return; }
     setSaving(true);
     try {
       const { error } = await supabase.rpc('save_core_project_with_entities', {
-        p_workspace_id: workspace.id,
+        p_workspace_id: workspaceId,
         p_project_id: editing,
         p_name: form.name.trim(),
         p_description: form.description.trim() || null,
@@ -79,8 +82,7 @@ export default function CoreProjectsPage() {
       });
       if (error) throw error;
       toast.success(editing ? 'Projecto actualizado.' : 'Projecto criado.');
-      reset();
-      await load();
+      if (activeWorkspaceId.current === workspaceId) { reset(); await load(); }
     } catch (error) {
       toast.error('Não foi possível guardar o projecto e as entidades associadas: ' + (error instanceof Error ? error.message : 'Erro inesperado.'));
     } finally {
@@ -91,9 +93,10 @@ export default function CoreProjectsPage() {
   const edit = (item: Project) => { setEditing(item.id); setForm({ name: item.name, description: item.description ?? '', status: item.status as ProjectStatus, start_date: item.start_date ?? '', due_date: item.due_date ?? '' }); setSelectedEntityIds(entityLinks[item.id] ?? []); };
   const remove = async (id: string) => {
     if (!workspace?.id || !window.confirm('Eliminar este projecto?')) return;
-    const { error } = await supabase.from('core_projects').delete().eq('id', id).eq('workspace_id', workspace.id);
+    const workspaceId = workspace.id;
+    const { error } = await supabase.from('core_projects').delete().eq('id', id).eq('workspace_id', workspaceId);
     if (error) toast.error('Não foi possível eliminar: ' + error.message);
-    else { toast.success('Projecto eliminado.'); await load(); }
+    else if (activeWorkspaceId.current === workspaceId) { toast.success('Projecto eliminado.'); await load(); }
   };
 
   return (
