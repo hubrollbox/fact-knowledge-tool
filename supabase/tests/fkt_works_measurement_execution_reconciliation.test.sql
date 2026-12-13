@@ -124,12 +124,14 @@ SELECT ok(
 );
 SELECT ok(
   pg_get_functiondef('private.works_decide_measurement_execution_reconciliation(uuid,uuid,uuid,text,text)'::regprocedure)
-    NOT LIKE '%obras_perfis_profissionais%'
+    LIKE '%obras_perfis_profissionais%'
+    AND pg_get_functiondef('private.works_decide_measurement_execution_reconciliation(uuid,uuid,uuid,text,text)'::regprocedure)
+      LIKE '%perfil=''fiscal''%'
     AND pg_get_functiondef('private.works_decide_measurement_execution_reconciliation(uuid,uuid,uuid,text,text)'::regprocedure)
       LIKE '%obras_orcamento_aprovadores%'
     AND pg_get_functiondef('private.works_decide_measurement_execution_reconciliation(uuid,uuid,uuid,text,text)'::regprocedure)
       LIKE '%created_by = v_actor%',
-  'Reconciliation decisions require an assigned approver different from the author'
+  'Reconciliation decisions require a Fiscal profile, an assigned approver, and an actor different from the author'
 );
 
 
