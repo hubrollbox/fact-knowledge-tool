@@ -58,7 +58,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="border-y border-border bg-secondary/30 px-6 py-20 md:py-24">
+        <section id="como-funciona" className="border-y border-border bg-secondary/30 px-6 py-20 md:py-24">
           <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
             <div className="space-y-5">
               <p className="text-xs uppercase tracking-wider text-muted-foreground">O problema</p>
