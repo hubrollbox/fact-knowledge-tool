@@ -332,7 +332,7 @@ Nova consulta read-only ao catálogo da BD oficial confirmou que o estado observ
 - Duas policies Inspect ainda continham referências ao papel Core `admin`; as funções de leitura histórica/gestão de memberships também precisavam de validar a membership Core efectiva.
 - Três validadores/triggers Works e a RPC de anexos de acções ainda aceitavam `admin` como papel de responsável/actor.
 
-A PR #585 acrescenta migrações forward-only para substituir esses caminhos pelo resolvedor Core Owner/Editor e para retirar `admin` das verificações Works/Inspect. **Estas migrações ainda não foram aplicadas à BD oficial**; até à aprovação e aplicação, as constatações acima continuam a descrever o risco remoto.
+A PR #585 acrescentou migrações forward-only para substituir esses caminhos pelo resolvedor Core Owner/Editor e retirar `admin` das verificações Works/Inspect. **Nota histórica:** a afirmação de que estas migrações ainda não estavam aplicadas ficou ultrapassada pela reconciliação read-only da BD oficial de 10/12/2026, que confirmou a aplicação das cinco migrations de consolidação do modelo global/workspace. Não usar esta observação datada como estado remoto actual.
 
 ### 13.2. Contagem confirmada de funções SECURITY DEFINER executáveis
 
@@ -465,7 +465,7 @@ Fluxo observado no código:
 Fluxo observado:
 1. valida Bearer token através de `auth.getUser(token)`;
 2. obtém a acção através da service role;
-3. verifica, também com service role, se o actor é proprietário do workspace ou membro com papel `owner`, `admin` ou `editor`;
+3. verifica, também com service role, se o actor é titular real do workspace, Administrador Global consultado em `fkt_global_admins`, ou membro com papel `editor`; não aceita a membership `admin` legada como autorização;
 4. carrega o ficheiro no bucket privado;
 5. chama `public.create_obras_acao_anexo` com `_actor_id` obtido do token;
 6. a RPC volta a validar owner/membro e papel, caminho Storage, metadados e relação da acção/obra antes de inserir documento, versão e anexo.
