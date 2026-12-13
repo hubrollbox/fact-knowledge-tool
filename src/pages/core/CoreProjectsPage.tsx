@@ -10,7 +10,6 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { toast } from 'sonner';
@@ -23,7 +22,6 @@ const emptyForm = { name: '', description: '', status: 'active' as ProjectStatus
 const statusLabels: Record<ProjectStatus, string> = { planned: 'Planeado', active: 'Activo', on_hold: 'Em pausa', completed: 'Concluído', archived: 'Arquivado' };
 
 export default function CoreProjectsPage() {
-  const { user } = useAuth();
   const { workspace } = useModuloActivo();
   const { canWrite } = useWorkspaceRole();
   const [items, setItems] = useState<Project[]>([]);
@@ -65,23 +63,29 @@ export default function CoreProjectsPage() {
   const reset = () => { setEditing(null); setForm(emptyForm); setSelectedEntityIds([]); };
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!workspace?.id || !user || !form.name.trim()) return;
+    if (!workspace?.id || !form.name.trim()) return;
     if (form.start_date && form.due_date && form.due_date < form.start_date) { toast.error('A data final não pode anteceder a data de início.'); return; }
     setSaving(true);
-    const payload = { name: form.name.trim(), description: form.description.trim() || null, status: form.status, start_date: form.start_date || null, due_date: form.due_date || null };
-    const result = editing
-      ? await supabase.from('core_projects').update(payload).eq('id', editing).eq('workspace_id', workspace.id).select('id').single()
-      : await supabase.from('core_projects').insert({ ...payload, workspace_id: workspace.id, created_by: user.id }).select('id').single();
-    if (result.error) { toast.error('Não foi possível guardar o projecto: ' + result.error.message); setSaving(false); return; }
-    const projectId = result.data.id;
-    const removed = await supabase.from('core_project_entities').delete().eq('project_id', projectId).eq('workspace_id', workspace.id);
-    if (removed.error) { toast.error('Projecto guardado, mas não foi possível actualizar as entidades associadas: ' + removed.error.message); setSaving(false); await load(); return; }
-    if (selectedEntityIds.length > 0) {
-      const added = await supabase.from('core_project_entities').insert(selectedEntityIds.map(entity_id => ({ project_id: projectId, entity_id, workspace_id: workspace.id, created_by: user.id })));
-      if (added.error) { toast.error('Projecto guardado, mas não foi possível associar todas as entidades: ' + added.error.message); setSaving(false); await load(); return; }
+    try {
+      const { error } = await supabase.rpc('save_core_project_with_entities', {
+        p_workspace_id: workspace.id,
+        p_project_id: editing,
+        p_name: form.name.trim(),
+        p_description: form.description.trim() || null,
+        p_status: form.status,
+        p_start_date: form.start_date || null,
+        p_due_date: form.due_date || null,
+        p_entity_ids: selectedEntityIds,
+      });
+      if (error) throw error;
+      toast.success(editing ? 'Projecto actualizado.' : 'Projecto criado.');
+      reset();
+      await load();
+    } catch (error) {
+      toast.error('Não foi possível guardar o projecto e as entidades associadas: ' + (error instanceof Error ? error.message : 'Erro inesperado.'));
+    } finally {
+      setSaving(false);
     }
-    toast.success(editing ? 'Projecto actualizado.' : 'Projecto criado.'); reset(); await load();
-    setSaving(false);
   };
 
   const edit = (item: Project) => { setEditing(item.id); setForm({ name: item.name, description: item.description ?? '', status: item.status as ProjectStatus, start_date: item.start_date ?? '', due_date: item.due_date ?? '' }); setSelectedEntityIds(entityLinks[item.id] ?? []); };
