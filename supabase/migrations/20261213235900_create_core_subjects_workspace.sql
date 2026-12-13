@@ -188,17 +188,17 @@ BEGIN
   IF p_workspace_id IS NULL OR p_title IS NULL OR char_length(btrim(p_title)) NOT BETWEEN 1 AND 180 THEN
     RAISE EXCEPTION 'Invalid workspace or subject title' USING ERRCODE = '22023';
   END IF;
-  IF p_subject_type NOT IN ('general', 'client', 'project', 'legal', 'operational')
-    OR p_status NOT IN ('open', 'in_progress', 'on_hold', 'closed', 'archived') THEN
+  IF p_subject_type IS NULL OR p_subject_type NOT IN ('general', 'client', 'project', 'legal', 'operational')
+    OR p_status IS NULL OR p_status NOT IN ('open', 'in_progress', 'on_hold', 'closed', 'archived') THEN
     RAISE EXCEPTION 'Invalid subject type or status' USING ERRCODE = '22023';
   END IF;
 
   SELECT COALESCE(array_agg(DISTINCT value), '{}'::uuid[]) INTO _entity_ids
-  FROM unnest(COALESCE(p_entity_ids, '{}'::uuid[])) AS value;
+  FROM unnest(COALESCE(p_entity_ids, '{}'::uuid[])) AS input(value);
   SELECT COALESCE(array_agg(DISTINCT value), '{}'::uuid[]) INTO _project_ids
-  FROM unnest(COALESCE(p_project_ids, '{}'::uuid[])) AS value;
+  FROM unnest(COALESCE(p_project_ids, '{}'::uuid[])) AS input(value);
   SELECT COALESCE(array_agg(DISTINCT value), '{}'::uuid[]) INTO _task_ids
-  FROM unnest(COALESCE(p_task_ids, '{}'::uuid[])) AS value;
+  FROM unnest(COALESCE(p_task_ids, '{}'::uuid[])) AS input(value);
 
   IF p_subject_id IS NULL THEN
     INSERT INTO public.core_subjects (
@@ -224,11 +224,11 @@ BEGIN
   DELETE FROM public.core_subject_tasks WHERE subject_id=_subject_id AND workspace_id=p_workspace_id;
 
   INSERT INTO public.core_subject_entities (workspace_id,subject_id,entity_id,created_by)
-  SELECT p_workspace_id,_subject_id,value,auth.uid() FROM unnest(_entity_ids) AS value;
+  SELECT p_workspace_id,_subject_id,value,auth.uid() FROM unnest(_entity_ids) AS input(value);
   INSERT INTO public.core_subject_projects (workspace_id,subject_id,project_id,created_by)
-  SELECT p_workspace_id,_subject_id,value,auth.uid() FROM unnest(_project_ids) AS value;
+  SELECT p_workspace_id,_subject_id,value,auth.uid() FROM unnest(_project_ids) AS input(value);
   INSERT INTO public.core_subject_tasks (workspace_id,subject_id,task_id,created_by)
-  SELECT p_workspace_id,_subject_id,value,auth.uid() FROM unnest(_task_ids) AS value;
+  SELECT p_workspace_id,_subject_id,value,auth.uid() FROM unnest(_task_ids) AS input(value);
 
   RETURN _subject_id;
 END;
