@@ -281,7 +281,7 @@ Deno.serve(async (req: Request) => {
       counts.observation = count(1);
     }
 
-    let measurementId = await existingId(ownerActor, "perito_measurements", {
+    const measurementId = await existingId(ownerActor, "perito_measurements", {
       workspace_id: WORKSPACE_ID, observation_id: observationId,
       metric: "Comprimento visível da fissura",
     });
@@ -304,7 +304,7 @@ Deno.serve(async (req: Request) => {
       counts.measurement = count(1);
     }
 
-    let analysisId = await existingId(ownerActor, "perito_analysis_entries", {
+    const analysisId = await existingId(ownerActor, "perito_analysis_entries", {
       workspace_id: WORKSPACE_ID, observation_id: observationId,
       entry_type: "hypothesis",
     });
