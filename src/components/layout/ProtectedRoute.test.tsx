@@ -28,8 +28,8 @@ vi.mock('@/hooks/useFktGlobalAdmin', () => ({
 }));
 
 vi.mock('@/hooks/useFktAccountAccess', () => ({
-  useFktAccountApproval: () => ({
-    approval: { status: routeState.approvalStatus, review_note: null, requested_at: null, reviewed_at: null },
+  useFktAccountAccess: () => ({
+    accountStatus: { status: routeState.approvalStatus, review_note: null, requested_at: null, reviewed_at: null },
     hasAccess: routeState.approvalStatus !== 'rejected',
     isLoading: routeState.approvalLoading,
     isError: routeState.approvalError,
