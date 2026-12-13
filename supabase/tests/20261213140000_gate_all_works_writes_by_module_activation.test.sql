@@ -29,7 +29,7 @@ VALUES
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES ('b7410000-0000-4000-8000-000000000002','a7410000-0000-4000-8000-000000000003','viewer');
 
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='private' AND p.proname='obras_can_write' AND p.prosrc LIKE '%workspace_module_is_active%' AND p.prosrc LIKE '%obras%'),
@@ -91,6 +91,28 @@ SELECT ok(
 SELECT ok(
   position('workspace_module_is_active' IN pg_get_functiondef('public.obras_campo_registar_fotografia(uuid,uuid,uuid,uuid,text,uuid,text,timestamptz,double precision,double precision)'::regprocedure)) > 0,
   'Campo photo registration independently requires active Works'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_trigger t
+    JOIN pg_class c ON c.oid=t.tgrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public'
+      AND c.relname='obras_acoes_anexos'
+      AND t.tgname='works_action_attachment_entitlement_guard'
+      AND NOT t.tgisinternal
+  )
+  AND EXISTS (
+    SELECT 1 FROM pg_proc p
+    JOIN pg_namespace n ON n.oid=p.pronamespace
+    WHERE n.nspname='private'
+      AND p.proname='works_assert_active_attachment_write'
+      AND p.prosrc LIKE '%workspace_module_is_active%'
+      AND p.prosrc LIKE '%fkt_account_is_approved%'
+      AND p.prosrc LIKE '%workspace_members%'
+  ),
+  'Service-role action attachment writes recheck approval, role and active Works inside the database'
 );
 
 SELECT * FROM finish();
