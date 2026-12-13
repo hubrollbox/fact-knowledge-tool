@@ -9,9 +9,9 @@ SELECT ok(
     SELECT 1 FROM public.fkt_support_faq
     WHERE module = 'core'
       AND question = 'Como configuro o meu primeiro workspace e escolho um módulo?'
-      AND answer ILIKE '%workspace com o Core%'
-      AND answer ILIKE '%pedido de activação de módulos é opcional%'
-      AND answer ILIKE '%continuar apenas com o Core%'
+      AND answer ILIKE '%workspace principal%'
+      AND answer ILIKE '%FKT Core fica disponível sem aprovação manual%'
+      AND answer ILIKE '%activação de um módulo especializado é opcional e separada%'
       AND answer ILIKE '%Administrador Global%' 
   ),
   'workspace setup FAQ distinguishes free Core from separately authorised module access'
