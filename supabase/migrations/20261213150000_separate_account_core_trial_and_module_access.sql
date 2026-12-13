@@ -51,15 +51,7 @@ AS $function$
                 AND wm.module_slug = _module_slug
                 AND wm.is_active IS TRUE
             )
-            OR (
-              w.modulo = _module_slug
-              AND NOT EXISTS (
-                SELECT 1
-                FROM public.workspace_modules wm
-                WHERE wm.workspace_id = w.id
-                  AND wm.module_slug = _module_slug
-              )
-            )
+
           )
       )
     );
@@ -69,7 +61,7 @@ REVOKE ALL ON FUNCTION private.workspace_module_access_allowed(uuid, text) FROM 
 GRANT EXECUTE ON FUNCTION private.workspace_module_access_allowed(uuid, text) TO authenticated;
 
 COMMENT ON FUNCTION private.workspace_module_access_allowed(uuid, text) IS
-  'Gate restritivo de módulo por workspace. Exige módulo activo; mantém fallback legado apenas quando não existe registo desse módulo. Membership e permissões continuam a ser verificadas pelas policies permissivas.';
+  'Gate restritivo de módulo por workspace. workspace_modules é a única fonte de verdade; a ausência de registo ou is_active=false nega acesso. Membership e permissões continuam a ser verificadas pelas policies permissivas.';
 
 CREATE OR REPLACE FUNCTION public.fkt_enforce_account_approval()
 RETURNS void
@@ -96,6 +88,32 @@ BEGIN
   END IF;
 END;
 $function$;
+
+CREATE OR REPLACE FUNCTION private.inspect_is_organisation_module_active(_organisation_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.inspect_organisations io
+    JOIN public.workspaces w ON w.id = io.workspace_id
+    WHERE io.id = _organisation_id
+      AND io.status = 'active'
+      AND EXISTS (
+        SELECT 1
+        FROM public.workspace_modules wm
+        WHERE wm.workspace_id = w.id
+          AND wm.module_slug = 'inspect'
+          AND wm.is_active IS TRUE
+      )
+  );
+$function$;
+
+COMMENT ON FUNCTION private.inspect_is_organisation_module_active(uuid) IS
+  'Confirma que a organização Inspect está activa e que o módulo Inspect está activo em workspace_modules; workspaces.modulo e preferências não concedem acesso.';
 
 -- Replace the former global approval gate with an account-eligibility gate.
 -- Every public RLS table keeps a restrictive account check: pending/approved
