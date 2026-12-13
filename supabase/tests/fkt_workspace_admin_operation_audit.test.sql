@@ -91,7 +91,7 @@ SELECT throws_ok(
     jsonb_build_object('invite_id', 'c7090000-0000-4000-8000-000000000002')
   )$q$,
   '42501',
-  'A identidade do actor provém obrigatoriamente de auth.uid()',
+  'É necessária uma sessão autenticada',
   'A RPC rejeita chamadas sem identidade autenticada'
 );
 RESET ROLE;
