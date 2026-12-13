@@ -568,7 +568,7 @@ Não foram alteradas policies, grants, tokens, credenciais ou funções remotas 
 - `private.workspace_can_read(uuid)` e `private.workspace_can_write(uuid)` dependem desse resolvedor; não concedem, portanto, leitura/escrita ao Administrador Global.
 - Os wrappers públicos `workspace_can_read(uuid,uuid)` e `workspace_can_write(uuid,uuid)` delegam nos mesmos helpers.
 - As policies RLS de Works, Inspect, Lex, Perito, Vet, Dev, Core e Workspaces que usam estes helpers não concedem acesso operacional global por esta via.
-- `public.works_remove_photo(uuid,text)` é executável por `authenticated`, mas a função privada chamada exige papel `owner` e não verifica `private.is_fkt_global_admin()`.
+- **Achado histórico, corrigido pela PR #606:** `public.works_remove_photo(uuid,text)` era executável por `authenticated`, mas a função privada exigia papel `owner` e não verificava a identidade Global Admin. A migration `20261208161000_global_admin_owner_equivalent_workspace_access.sql` passou a usar `private.workspace_has_owner_access(v_workspace_id)` na função privada, cobrindo Owner real e Administrador Global sem alterar titularidade.
 - Inspect contém operações adicionais que exigem papéis funcionais de estabelecimento (manager/HACCP/auditor/staff); não se deve equiparar automaticamente a Administração Global a todos estes papéis sem mapear quais representam poderes do Owner.
 
 ### Classificação e decisão de execução
