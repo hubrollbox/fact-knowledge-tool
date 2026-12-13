@@ -93,7 +93,7 @@ O mecanismo de publicação e o evento ficam na fase de execução #161; este co
 
 ## 4. GRANT e RLS propostos
 
-Os helpers Core existentes são apenas verificações base: `private.workspace_can_read(workspace_id)` valida leitura do workspace e `private.workspace_can_write(workspace_id)` valida papéis Core owner/editor. Nenhum deles substitui a membership Inspect, o estado da organização ou a capacidade específica de gerir modelos. A organização Inspect obtém o workspace através de `inspect_organisations.workspace_id`; não aceitar workspace_id do cliente como autoridade.
+Os helpers Core fornecem autorização transversal: `private.workspace_can_read(workspace_id)` valida leitura do workspace e `private.workspace_can_write(workspace_id)` permite escrita ao Owner-equivalente (Owner real ou Administrador Global) e a membros Editor. Para o ciclo editorial dos templates, a migration `20261208161000_global_admin_owner_equivalent_workspace_access.sql` introduziu o helper dedicado `private.inspect_can_manage_audit_templates(organisation_id)`, que acrescenta as condições de organização activa e módulo Inspect activo. A organização Inspect obtém o workspace através de `inspect_organisations.workspace_id`; não aceitar workspace_id do cliente como autoridade.
 
 | Tabela | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|
@@ -106,7 +106,7 @@ Regras obrigatórias:
 - REVOKE ALL de PUBLIC, anon e authenticated antes de grants mínimos.
 - GRANT SELECT a authenticated nas quatro tabelas; INSERT/UPDATE apenas nas colunas editáveis e apenas após RLS.
 - Não conceder DELETE directo.
-- Cada policy verifica a organização através da relação da tabela até inspect_organisations e o helper Core correspondente.
+- Cada policy verifica a organização através da relação da tabela até `inspect_organisations` e usa o helper dedicado de gestão editorial `private.inspect_can_manage_audit_templates(organisation_id)` quando a operação exige poderes de Owner.
 - Policies de escrita das secções/critério exigem que a versão-pai esteja em draft; trigger de imutabilidade bloqueia alterações de versão publicada/retirada e alterações às secções/critério cuja versão-pai não esteja em draft, inclusive por RPCs futuras. A transição para published/retired só ocorre por RPC transaccional que define os metadados de actor/data/hash.
 - Externos não têm acesso a templates nem versões por concessão de auditoria. A projecção externa só é criada nas fases de submissão/publicação.
 - Não usar service_role para simular actor nos testes.
@@ -127,7 +127,7 @@ Regras obrigatórias:
 2. anon e PUBLIC não têm SELECT/INSERT/UPDATE/DELETE.
 3. Membro autorizado lê templates da própria organização.
 4. Utilizador sem membership não lê nem escreve.
-5. Apenas os papéis/capacidades Inspect aprovados criam template e versão draft; owner/editor Core sem essa capacidade são recusados.
+5. Apenas Owner e Administrador Global, através do helper Inspect dedicado e com organização/módulo activos, criam template e versão draft; Editor, Viewer e membership `admin` legada são recusados.
 6. Viewer não cria nem altera modelos.
 7. Não é possível inserir versão ligada a template de outra organização.
 8. Não é possível ligar secção/critério a versão de outra organização.
@@ -198,10 +198,10 @@ A gestão do ciclo de vida dos modelos é permitida ao Owner real do workspace e
 
 1. A capacidade de gestão de modelos é derivada no servidor/BD através de `private.inspect_can_manage_audit_templates(organisation_id)`, que verifica actor autenticado, organização activa, módulo Inspect activo e acesso Owner-equivalente pelo helper central. Não aceitar papel, user_id, workspace_id ou capacidade enviados pelo cliente.
 2. A organização Inspect tem de estar `active` para criar/editar drafts, submeter, devolver, publicar ou retirar. A suspensão/arquivamento bloqueia todas estas escritas; não apaga modelos nem versões publicadas.
-3. Para gestão do catálogo organizacional, não se exige membership Inspect por estabelecimento: o catálogo pertence à organização/workspace, e a fundação só modela memberships Inspect ao nível do estabelecimento. Exige-se membership Core efectiva no workspace. A execução de auditorias continua a exigir função Inspect e atribuição próprias do estabelecimento/auditoria.
+3. Para gestão do catálogo organizacional, não se exige membership Inspect por estabelecimento: o catálogo pertence à organização/workspace, e a fundação só modela memberships Inspect ao nível do estabelecimento. Exige-se acesso Owner-equivalente pelo helper dedicado, que reconhece o Owner real ou o Administrador Global. A execução de auditorias continua a exigir função Inspect e atribuição próprias do estabelecimento/auditoria.
 4. `editor` nunca recebe capacidade de gestão de modelos por ser `editor` Core ou por ter uma atribuição de auditoria. Atribuições `auditor`/`reviewer` só autorizam operações de execução/revisão da auditoria, não a gestão do catálogo de modelos. A membership Core `admin` legada também não confere capacidade de gestão nem qualquer privilégio Core.
 5. `viewer` é estritamente read-only. Não pode criar/editar modelos, executar auditorias, registar resultados, medições ou NC, nem chamar RPCs de escrita. A leitura continua limitada à membership e ao âmbito de recursos autorizado; não equivale a acesso global a todas as auditorias da organização.
-6. Mesmo `owner` não obtêm acesso automático a notas internas, medições ou evidências de auditorias concretas. O conteúdo operacional continua sujeito às atribuições explícitas por auditoria e às regras de publicação.
+6. Nem Owner nem Administrador Global obtêm acesso automático a notas internas, medições ou evidências de auditorias concretas. O conteúdo operacional continua sujeito às atribuições explícitas por auditoria e às regras de publicação.
 7. A autorização é negada por defeito, incluindo quando falta membership Core, a organização não está activa, ou o estado/atribuição não permite a operação.
 
 ### Transições do ciclo de vida
@@ -219,7 +219,7 @@ A gestão do ciclo de vida dos modelos é permitida ao Owner real do workspace e
 - editor e viewer são recusados em todas as operações editoriais, incluindo RPC directa;
 - editor sem atribuição activa não executa auditoria; editor com atribuição activa só executa as operações dessa atribuição;
 - viewer consegue apenas SELECT dentro do âmbito autorizado e é recusado em INSERT/UPDATE/DELETE e RPC de escrita;
-- owner sem atribuição não lê conteúdo operacional privado da auditoria;
+- Owner ou Administrador Global sem atribuição não lê conteúdo operacional privado da auditoria;
 - membership Core removida e organização suspensa/arquivada bloqueiam escrita; ausência de membership Inspect por estabelecimento não bloqueia a gestão do catálogo;
 - a remoção de papel ou membership produz negação imediata em novos pedidos;
 - tentativas de forjar papel, actor ou workspace no payload não alteram a decisão do servidor.
