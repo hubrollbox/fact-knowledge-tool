@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FolderKanban, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
@@ -26,6 +26,7 @@ export default function CoreProjectsPage() {
   const { workspace } = useModuloActivo();
   const { canWrite } = useWorkspaceRole();
   const [items, setItems] = useState<Project[]>([]);
+  const loadRequestId = useRef(0);
   const [entities, setEntities] = useState<EntityOption[]>([]);
   const [selectedEntityIds, setSelectedEntityIds] = useState<string[]>([]);
   const [entityLinks, setEntityLinks] = useState<Record<string, string[]>>({});
@@ -35,13 +36,16 @@ export default function CoreProjectsPage() {
   const [form, setForm] = useState(emptyForm);
 
   const load = useCallback(async () => {
-    if (!workspace?.id) { setItems([]); setLoading(false); return; }
+    const requestId = ++loadRequestId.current;
+    if (!workspace?.id) { setItems([]); setEntities([]); setEntityLinks({}); setLoading(false); return; }
     setLoading(true);
+    setItems([]); setEntities([]); setEntityLinks({});
     const [projectsResult, entitiesResult, linksResult] = await Promise.all([
       supabase.from('core_projects').select('*').eq('workspace_id', workspace.id).order('created_at', { ascending: false }),
       supabase.from('core_entities').select('id,name').eq('workspace_id', workspace.id).order('name'),
       supabase.from('core_project_entities').select('project_id,entity_id').eq('workspace_id', workspace.id),
     ]);
+    if (requestId !== loadRequestId.current) return;
     if (projectsResult.error) toast.error('Não foi possível carregar os projectos: ' + projectsResult.error.message);
     else setItems(projectsResult.data ?? []);
     if (entitiesResult.error) toast.error('Não foi possível carregar as entidades: ' + entitiesResult.error.message);
