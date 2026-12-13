@@ -59,7 +59,7 @@ export default function Login() {
     } else if (mode === 'register') {
       const { error } = await signUp(email, password, nextPath, CURRENT_TERMS_VERSION);
       if (error) setError(formatAuthError(error.message));
-      else setSuccess('Conta criada. Verifique o seu email para confirmar o registo. Depois da confirmação, a conta aguarda aprovação administrativa antes do acesso ao FKT.');
+      else setSuccess('Conta criada. Verifique o seu email para confirmar o registo. Depois da confirmação, pode iniciar sessão e configurar o FKT Core.');
     } else {
       const { error } = await requestPasswordReset(email);
       if (error) setError(formatAuthError(error.message));
