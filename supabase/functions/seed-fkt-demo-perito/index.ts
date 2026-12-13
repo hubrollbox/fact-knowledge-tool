@@ -119,7 +119,7 @@ Deno.serve(async (req: Request) => {
       .select("is_active").eq("workspace_id", WORKSPACE_ID).eq("module_slug", "perito").maybeSingle();
     if (moduleReadError) throw moduleReadError;
     if (!activeModule?.is_active) {
-      const { error: activationError } = await caller.rpc("fkt_global_admin_activate_perito", {
+      const { error: activationError } = await caller!.rpc("fkt_global_admin_activate_perito", {
         _workspace_id: WORKSPACE_ID,
         _note: "Activação do FKT Perito no workspace reservado de demonstração",
       });
