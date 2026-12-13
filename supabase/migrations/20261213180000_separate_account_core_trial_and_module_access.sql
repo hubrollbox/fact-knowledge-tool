@@ -172,10 +172,17 @@ BEGIN
     RAISE EXCEPTION 'Fotografia não encontrada';
   END IF;
 
-  IF NOT private.fkt_account_is_approved()
-     OR NOT private.workspace_has_owner_access(v_workspace_id)
-     OR NOT private.workspace_module_access_allowed(v_workspace_id, 'obras') THEN
-    RAISE EXCEPTION 'Apenas o Owner de um workspace com Works activo pode remover uma fotografia'
+  IF NOT private.fkt_account_is_approved() THEN
+    RAISE EXCEPTION 'A conta não está autorizada a remover fotografias'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF NOT private.workspace_has_owner_access(v_workspace_id) THEN
+    RAISE EXCEPTION 'Apenas o Owner pode remover uma fotografia';
+  END IF;
+
+  IF NOT private.workspace_module_access_allowed(v_workspace_id, 'obras') THEN
+    RAISE EXCEPTION 'O módulo Works não está activo neste workspace'
       USING ERRCODE = '42501';
   END IF;
 
