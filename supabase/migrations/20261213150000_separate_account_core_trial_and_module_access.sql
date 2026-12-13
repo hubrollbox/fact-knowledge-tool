@@ -190,7 +190,7 @@ BEGIN
     EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I',
       'fkt_module_access_gate', _table.tablename);
     EXECUTE format(
-      'CREATE POLICY %I ON public.%I AS RESTRICTIVE FOR ALL TO authenticated USING (private.inspect_is_organisation_module_active(inspect_organisation_id)) WITH CHECK (private.inspect_is_organisation_module_active(inspect_organisation_id))',
+      'CREATE POLICY %I ON public.%I AS RESTRICTIVE FOR ALL TO authenticated USING (private.is_fkt_global_admin() OR private.inspect_is_organisation_module_active(inspect_organisation_id)) WITH CHECK (private.is_fkt_global_admin() OR private.inspect_is_organisation_module_active(inspect_organisation_id))',
       'fkt_module_access_gate',
       _table.tablename
     );
