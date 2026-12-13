@@ -31,13 +31,13 @@ export default function ModulosHub() {
       <main className="flex-1 max-w-6xl mx-auto w-full px-6 py-16">
         <section className="text-center max-w-3xl mx-auto space-y-5 mb-16">
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-            FKT CORE GRATUITO · MÓDULOS ESPECIALIZADOS
+            FKT CORE · MÓDULOS AUTÓNOMOS
           </p>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight">
             Uma base comum para diferentes áreas de trabalho.
           </h1>
           <p className="text-lg text-muted-foreground leading-relaxed">
-            O FKT Core é gratuito e constitui a base comum da plataforma. Os módulos especializados acrescentam processos e ferramentas dirigidos a atividades concretas. Pode conhecer o âmbito de cada módulo antes de solicitar a sua ativação.
+            O FKT Core fornece a base comum da plataforma. Cada módulo é um produto autónomo, com processos, dados e activação próprios, dirigido a uma actividade concreta. A conta e o workspace são comuns; a activação é solicitada separadamente para cada módulo.
           </p>
         </section>
 
