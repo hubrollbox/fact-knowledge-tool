@@ -17,5 +17,5 @@ export function useFktGlobalAdmin() {
       return data === true;
     },
   });
-  return { isGlobalAdmin: query.data === true, isLoading: !!user && (accountAccess.isLoading || (approval.isApproved && query.isLoading)), isError: query.isError };
+  return { isGlobalAdmin: query.data === true, isLoading: !!user && (accountAccess.isLoading || (accountAccess.hasAccess && query.isLoading)), isError: query.isError };
 }
