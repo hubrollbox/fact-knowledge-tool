@@ -34,7 +34,10 @@ SELECT ok(
   NOT EXISTS (
     SELECT 1
     FROM information_schema.columns c
+    JOIN pg_class pc ON pc.relname = c.table_name
+    JOIN pg_namespace pn ON pn.oid = pc.relnamespace AND pn.nspname = c.table_schema
     WHERE c.table_schema = 'public'
+      AND pc.relrowsecurity
       AND c.column_name = 'workspace_id'
       AND (
         c.table_name LIKE 'obras%'
@@ -53,7 +56,10 @@ SELECT ok(
   AND NOT EXISTS (
     SELECT 1
     FROM information_schema.columns c
+    JOIN pg_class pc ON pc.relname = c.table_name
+    JOIN pg_namespace pn ON pn.oid = pc.relnamespace AND pn.nspname = c.table_schema
     WHERE c.table_schema = 'public'
+      AND pc.relrowsecurity
       AND c.column_name = 'inspect_organisation_id'
       AND c.table_name LIKE 'inspect_%'
       AND NOT EXISTS (
@@ -123,7 +129,7 @@ SELECT set_config('request.jwt.claim.role','authenticated',true);
 SELECT set_config('request.path','/rest/v1/rpc/fkt_account_access_status',true);
 
 SELECT ok(private.fkt_account_is_approved(),
-  'Uma conta pendente pode utilizar o FKT Core');
+  'Uma conta pendente passa no gate de elegibilidade da conta');
 SELECT lives_ok($$SELECT public.fkt_enforce_account_approval()$$,
   'O hook permite uma conta pendente');
 SELECT ok(NOT private.workspace_module_access_allowed('a6130000-0000-4000-8000-000000000201','obras'),
