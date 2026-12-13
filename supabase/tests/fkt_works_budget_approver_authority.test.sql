@@ -69,6 +69,7 @@ SELECT ok(
     WHERE schemaname='public'
       AND tablename='obras_orcamento_aprovadores'
       AND policyname <> 'fkt_account_approval_gate'
+      AND permissive = 'PERMISSIVE'
       AND cmd IN ('INSERT','UPDATE','DELETE','ALL')
   ),
   'No direct write RLS policy remains for approver assignments'
