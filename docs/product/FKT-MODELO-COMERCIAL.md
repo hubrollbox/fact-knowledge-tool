@@ -137,6 +137,16 @@ O FKT Core é a fundação comum da plataforma, não um módulo comercial autón
 
 O Core assegura as capacidades transversais necessárias à utilização da plataforma, incluindo contas e espaços de trabalho. As condições de acesso, continuidade, suspensão e eventual prorrogação são reguladas pelos Termos e Condições.
 
+**Decisão de produto consolidada — FKT Core gratuito e autónomo**
+
+- O FKT Core é gratuito. Não tem preço próprio, não é uma subscrição autónoma e não é um add-on pago.
+- O Core é também um produto funcional de gestão operacional para PME, utilizável sem contratar um módulo especializado, dentro das condições de acesso definidas para o Core.
+- Quando o cliente activa módulos especializados, o Core continua a ser a base comum e acompanha a utilização desses módulos, sem cobrança adicional pelo Core.
+- O período inicial de acesso gratuito é de 12 meses, contado a partir da conclusão da configuração inicial do workspace. Existe mecanismo administrativo de prorrogação/renovação, com motivo e histórico auditável. A continuidade após o período inicial também depende das condições de acesso já implementadas, incluindo a existência de um módulo operacional activo.
+- O período de 12 meses e a sua prorrogação são regras de acesso ao Core; não constituem preço, plano, subscrição ou cobrança.
+- Solo, Pro e Enterprise mantêm-se como os níveis do modelo comercial transversal existente. Não são níveis do Core nem criam uma segunda grelha de planos.
+- A autonomia funcional do Core é uma decisão de produto; cada funcionalidade deve continuar identificada como implementada, em desenvolvimento ou planeada. O catálogo conceptual não prova disponibilidade técnica.
+
 A comunicação comercial pública não deve divulgar prazos ou mecanismos de controlo interno do Core. Esses aspectos pertencem aos Termos e Condições e às regras administrativas aplicáveis.
 
 A oferta deve distinguir claramente:
