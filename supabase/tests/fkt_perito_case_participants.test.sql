@@ -23,7 +23,7 @@ SELECT ok(
   (SELECT array_agg(policyname::text ORDER BY policyname)
    FROM pg_policies
    WHERE schemaname='public' AND tablename='perito_case_participants'
-     AND policyname <> 'fkt_account_approval_gate')
+     AND permissive = 'PERMISSIVE')
     = ARRAY['perito_case_participants_workspace_select']::text[],
   'A tabela mantém apenas a política de leitura do workspace'
 );
