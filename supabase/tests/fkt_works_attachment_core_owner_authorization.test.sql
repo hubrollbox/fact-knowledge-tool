@@ -11,6 +11,9 @@ SELECT ok(
   AND position('wm.role IN (''owner''' IN pg_get_functiondef(
     'public.create_obras_acao_anexo(uuid,uuid,uuid,text,text,text,bigint,uuid)'::regprocedure
   )) = 0
+  AND position('__legacy_admin_disabled__' IN pg_get_functiondef(
+    'public.create_obras_acao_anexo(uuid,uuid,uuid,text,text,text,bigint,uuid)'::regprocedure
+  )) = 0
   AND position('wm.role IN (''owner'', ''admin''' IN pg_get_functiondef(
     'public.create_obras_acao_anexo(uuid,uuid,uuid,text,text,text,bigint,uuid)'::regprocedure
   )) = 0,
