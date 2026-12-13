@@ -58,6 +58,15 @@ Deno.serve(async (req: Request) => {
     const admin = createClient(url, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
+    const mutate = async (workspaceId: string, action: string, payload: Record<string, unknown> = {}) => {
+      return await admin.rpc("manage_core_workspace_admin_operation", {
+        _actor_id: authData.user.id,
+        _workspace_id: workspaceId,
+        _action: action,
+        _payload: payload,
+      });
+    };
+
     const body = await req.json();
     if (!body || typeof body !== "object" || Array.isArray(body) || typeof body.action !== "string") {
       return json({ error: "Pedido inválido." }, 400);
@@ -69,17 +78,24 @@ Deno.serve(async (req: Request) => {
       if (!authData.user.email || !authData.user.email_confirmed_at) {
         return json({ error: "É necessário iniciar sessão com um endereço de email verificado." }, 403);
       }
-      const { data: workspaceId, error } = await admin.rpc("accept_core_workspace_invite", {
-        _token_hash: await sha256(rawToken),
-        _actor_id: authData.user.id,
-        _actor_email: authData.user.email,
+      const tokenHash = await sha256(rawToken);
+      const { data: invite, error: inviteLookupError } = await admin
+        .from("workspace_invites")
+        .select("workspace_id")
+        .eq("token_hash", tokenHash)
+        .maybeSingle();
+      if (inviteLookupError) throw inviteLookupError;
+      if (!invite?.workspace_id) return json({ error: "Convite inválido ou já utilizado." }, 410);
+      const { data, error } = await mutate(invite.workspace_id, "accept", {
+        token_hash: tokenHash,
+        actor_email: authData.user.email,
       });
       if (error) {
-        const status = error.code === "42501" ? 403 : error.code === "P0002" ? 410 : 400;
+        const status = error.code === "42501" ? 403 : error.code === "P0002" ? 410 : error.code === "23505" ? 409 : 400;
         return json({ error: error.message }, status);
       }
-      if (!workspaceId) return json({ error: "Este convite expirou." }, 410);
-      return json({ workspace_id: workspaceId, accepted: true });
+      if (!data?.accepted || !data.workspace_id) return json({ error: "Este convite expirou." }, 410);
+      return json({ workspace_id: data.workspace_id, accepted: true });
     }
 
     if (typeof body.workspace_id !== "string") return json({ error: "Workspace inválido." }, 400);
@@ -198,15 +214,14 @@ Deno.serve(async (req: Request) => {
       if (body.member_user_id === workspace.user_id) {
         return json({ error: "O titular do workspace não pode ser removido." }, 403);
       }
-      const { data: removedUserId, error } = await admin.rpc("remove_core_workspace_member", {
-        _workspace_id: body.workspace_id,
-        _member_user_id: body.member_user_id,
+      const { data, error } = await mutate(body.workspace_id, "remove_member", {
+        member_user_id: body.member_user_id,
       });
       if (error) {
         const status = error.code === "42501" ? 403 : error.code === "P0002" ? 404 : 400;
         return json({ error: error.message }, status);
       }
-      return json({ removed: true, user_id: removedUserId });
+      return json({ removed: true, user_id: data?.user_id });
     }
 
     if (body.action === "set_member_role") {
@@ -218,25 +233,14 @@ Deno.serve(async (req: Request) => {
       if (body.member_user_id === workspace.user_id) {
         return json({ error: "O titular do workspace não pode ser alterado como membro." }, 403);
       }
-      const { data: targetGlobalAdmin, error: targetGlobalAdminError } = await admin
-        .from("fkt_global_admins")
-        .select("user_id")
-        .eq("user_id", body.member_user_id)
-        .maybeSingle();
-      if (targetGlobalAdminError) throw targetGlobalAdminError;
-      if (targetGlobalAdmin) {
-        return json({ error: "O papel de um Administrador Global não pode ser alterado por esta operação." }, 403);
+      const { data, error } = await mutate(body.workspace_id, "set_member_role", {
+        member_user_id: body.member_user_id,
+        role: body.role,
+      });
+      if (error) {
+        const status = error.code === "42501" ? 403 : error.code === "P0002" ? 404 : 400;
+        return json({ error: error.message }, status);
       }
-      const { data, error } = await admin
-        .from("workspace_members")
-        .update({ role: body.role })
-        .eq("workspace_id", body.workspace_id)
-        .eq("user_id", body.member_user_id)
-        .in("role", ["editor", "viewer"])
-        .select("user_id, role")
-        .maybeSingle();
-      if (error) throw error;
-      if (!data) return json({ error: "Membro não encontrado ou com papel não editável." }, 404);
       return json({ member: data });
     }
 
@@ -247,35 +251,17 @@ Deno.serve(async (req: Request) => {
         return json({ error: "Indique um email válido e o papel Editor ou Viewer." }, 400);
       }
 
-      const { error: expireError } = await admin.from("workspace_invites")
-        .update({ status: "expired" })
-        .eq("workspace_id", body.workspace_id)
-        .eq("invited_email", email)
-        .in("status", ["pending", "pending_delivery"])
-        .lte("expires_at", new Date().toISOString());
-      if (expireError) throw expireError;
-
-      const { data: existingMember, error: memberCheckError } = await admin.rpc("workspace_member_email_exists", {
-        _workspace_id: body.workspace_id,
-        _email: email,
-      });
-      if (memberCheckError) throw memberCheckError;
-      if (existingMember) return json({ error: "Este endereço já pertence a um membro do workspace." }, 409);
-
       const inviteId = crypto.randomUUID();
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
-      const { error: insertError } = await admin.from("workspace_invites").insert({
-        id: inviteId,
-        workspace_id: body.workspace_id,
-        invited_email: email,
+      const { error: createError } = await mutate(body.workspace_id, "create", {
+        invite_id: inviteId,
+        email,
         role,
-        invited_by: authData.user.id,
-        status: "pending_delivery",
         expires_at: expiresAt,
       });
-      if (insertError) {
-        if (insertError.code === "23505") return json({ error: "Já existe um convite activo para este email." }, 409);
-        throw insertError;
+      if (createError) {
+        if (createError.code === "23505") return json({ error: createError.message }, 409);
+        throw createError;
       }
 
       const resendKey = Deno.env.get("RESEND_API_KEY");
@@ -287,10 +273,10 @@ Deno.serve(async (req: Request) => {
 
       const rawToken = randomToken();
       const tokenHash = await sha256(rawToken);
-      const { error: activateError } = await admin.from("workspace_invites")
-        .update({ token_hash: tokenHash, status: "pending" })
-        .eq("id", inviteId)
-        .eq("status", "pending_delivery");
+      const { error: activateError } = await mutate(body.workspace_id, "activate", {
+        invite_id: inviteId,
+        token_hash: tokenHash,
+      });
       if (activateError) throw activateError;
 
       const link = new URL("/convite/aceitar", appUrl);
@@ -319,9 +305,9 @@ Deno.serve(async (req: Request) => {
       }
 
       if (!delivery?.ok) {
-        const { error: resetError } = await admin.from("workspace_invites")
-          .update({ status: "pending_delivery", token_hash: null })
-          .eq("id", inviteId);
+        const { error: resetError } = await mutate(body.workspace_id, "delivery_failed", {
+          invite_id: inviteId,
+        });
         if (resetError) throw resetError;
         return json({ id: inviteId, status: "pending_delivery", delivery_configured: true }, 202);
       }
@@ -346,16 +332,19 @@ Deno.serve(async (req: Request) => {
       if (inviteError) throw inviteError;
       if (!invite) return json({ error: "Convite pendente de envio não encontrado." }, 404);
       if (new Date(invite.expires_at).getTime() <= Date.now()) {
-        await admin.from("workspace_invites").update({ status: "expired" }).eq("id", invite.id);
+        const { error: expireError } = await mutate(body.workspace_id, "expire", {
+          invite_id: invite.id,
+        });
+        if (expireError) throw expireError;
         return json({ error: "O convite expirou. Crie um novo convite." }, 410);
       }
 
       const rawToken = randomToken();
       const tokenHash = await sha256(rawToken);
-      const { error: activateError } = await admin.from("workspace_invites")
-        .update({ token_hash: tokenHash, status: "pending" })
-        .eq("id", invite.id)
-        .eq("status", "pending_delivery");
+      const { error: activateError } = await mutate(body.workspace_id, "activate", {
+        invite_id: invite.id,
+        token_hash: tokenHash,
+      });
       if (activateError) throw activateError;
 
       const link = new URL("/convite/aceitar", appUrl);
@@ -384,10 +373,9 @@ Deno.serve(async (req: Request) => {
       }
 
       if (!delivery?.ok) {
-        const { error: resetError } = await admin.from("workspace_invites")
-          .update({ status: "pending_delivery", token_hash: null })
-          .eq("id", invite.id)
-          .eq("status", "pending");
+        const { error: resetError } = await mutate(body.workspace_id, "delivery_failed", {
+          invite_id: invite.id,
+        });
         if (resetError) throw resetError;
         return json({ error: "Não foi possível enviar o convite. Pode tentar novamente." }, 502);
       }
@@ -396,20 +384,19 @@ Deno.serve(async (req: Request) => {
 
     if (body.action === "revoke" || body.action === "set_role") {
       if (typeof body.invite_id !== "string") return json({ error: "Convite inválido." }, 400);
-      const update = body.action === "revoke"
-        ? { status: "revoked", token_hash: null }
-        : (["editor", "viewer"].includes(body.role) ? { role: body.role } : null);
-      if (!update) return json({ error: "Papel inválido." }, 400);
-      const { data, error } = await admin.from("workspace_invites")
-        .update(update)
-        .eq("id", body.invite_id)
-        .eq("workspace_id", body.workspace_id)
-        .in("status", ["pending", "pending_delivery"])
-        .select("id, status, role")
-        .maybeSingle();
-      if (error) throw error;
-      if (!data) return json({ error: "Convite não encontrado ou já não está activo." }, 404);
-      return json({ invite: data });
+      const action = body.action === "revoke" ? "revoke" : "set_invite_role";
+      if (action === "set_invite_role" && !["editor", "viewer"].includes(body.role)) {
+        return json({ error: "Papel inválido." }, 400);
+      }
+      const { data, error } = await mutate(body.workspace_id, action, {
+        invite_id: body.invite_id,
+        ...(action === "set_invite_role" ? { role: body.role } : {}),
+      });
+      if (error) {
+        const status = error.code === "42501" ? 403 : error.code === "P0002" ? 404 : 400;
+        return json({ error: error.message }, status);
+      }
+      return json({ invite: { id: data.id, status: data.status, role: data.role } });
     }
 
     return json({ error: "Acção não suportada." }, 400);
