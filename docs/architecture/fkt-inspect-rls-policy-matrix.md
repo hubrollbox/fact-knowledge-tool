@@ -46,7 +46,7 @@ Não criar papéis globais novos no Core para o MVP. Usar os papéis actuais do 
 
 A atribuição deve ser uma relação própria com a auditoria, actor, função e datas de vigência. Owner podem gerir a organização e atribuições, mas não obtêm por isso acesso irrestrito ao conteúdo operacional de todas as auditorias. Para consultar ou executar uma auditoria, necessitam de atribuição activa adequada (`auditor`, `reviewer` ou `observer`). Ser `editor` no workspace não torna automaticamente o utilizador auditor de todas as auditorias. Um utilizador externo nunca recebe um destes papéis nem é inserido em `workspace_members`.
 
-O Administrador Global é uma identidade da plataforma, não um papel Core do workspace. Não recebe acesso operacional, leitura ou escrita no workspace do cliente por essa condição.
+O Administrador Global é uma identidade da plataforma, não um papel Core nem uma membership do workspace. A autorização operacional equivalente ao Owner é concedida por `private.workspace_has_owner_access(uuid)` e aplicada às operações Inspect que usam os helpers correspondentes, incluindo gestão organizacional e de templates. Esta equivalência não cria membership, não altera a titularidade e não atribui automaticamente funções Inspect de auditor, reviewer, observer ou manager. O acesso ao conteúdo operacional de cada auditoria continua sujeito às atribuições e aos estados próprios do domínio.
 
 ## 3. Matriz RLS por grupo de tabelas
 
@@ -313,7 +313,7 @@ R = leitura; C = criação; U = actualização; D = eliminação. D não é perm
 1. Toda a policy valida `auth.uid()`, organização e estabelecimento através de relações de servidor; nunca confiar em `user_id`, `role` ou tenant enviados no payload.
 2. Gerente/responsável/colaborador só têm acesso enquanto membership activa e dentro da vigência.
 3. Consultor/auditor só têm acesso com grant activo, scope de estabelecimento, domínio, operação e intervalo temporal. Revogação produz efeito na próxima query/RPC.
-4. Owner do workspace Core não recebe acesso automático aos dados operacionais.
+4. Owner do workspace Core e Administrador Global não recebem acesso automático ao conteúdo operacional privado das auditorias; esse conteúdo continua sujeito a atribuição explícita e aos restantes gates do domínio.
 5. Escrita de registos submetidos, publicação de versão, geração de tarefas e transições NC/acções ocorre por RPC transaccional com validação de estado, actor e motivo.
 6. Storage é privado; autorização de download consulta a autorização do registo pai. Não basta conhecer o caminho do objecto.
 7. Testes pgTAP obrigatórios: utilizador sem membership; membership expirada/revogada; utilizador de outro estabelecimento; consultor sem grant; grant fora do período; auditor de outra auditoria; owner Core sem função Inspect; colaborador a tentar editar parâmetro ou registo submetido.
@@ -388,7 +388,7 @@ Esta secção regista a decisão aprovada; não significa que o SQL já a implem
 As notas de baseline de 28/11 abaixo são históricas. A constraint do módulo Inspect e a fundação operacional já foram aplicadas; existe agora o bucket privado `inspect-evidencias` para anexos operacionais de monitorização, higienização e recepção. Isto não implementa evidências genéricas de auditoria. Para o estado actual, consultar `fkt-inspect-implementation-reconciliation.md`. A matriz abaixo continua a ser uma especificação candidata e não deve ser tratada como prova de políticas já implementadas.
 \n\n## 17. RLS por tabela — primeira fase de templates de auditoria (01/12/2026)
 
-O contrato detalhado está em `fkt-inspect-audit-template-contract.md`. Esta matriz substitui a proposta preliminar abaixo e não autoriza ainda DDL. Após a migração #576, a autorização Core efectiva aceita Owner/Editor e rejeita `admin` legado; ainda assim, `private.workspace_can_write(uuid)` não valida membership Inspect, estado da organização nem a capacidade específica de gerir modelos. Por isso, não pode ser usada isoladamente nas policies deste domínio.
+O contrato detalhado está em `fkt-inspect-audit-template-contract.md`. Esta matriz substitui a proposta preliminar abaixo e não autoriza DDL adicional. A migration `20261208161000_global_admin_owner_equivalent_workspace_access.sql` introduziu `private.workspace_has_owner_access(uuid)` e o helper dedicado `private.inspect_can_manage_audit_templates(uuid)`. Este último valida a identidade autenticada, o acesso Owner-equivalente (Owner ou Administrador Global), o estado `active` da organização e a activação do módulo Inspect. As policies de templates/versões devem usar o helper dedicado, não inferir a capacidade editorial apenas de `workspace_can_write`; a execução de auditorias continua sujeita a atribuições Inspect próprias.
 
 | Tabela | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|
@@ -410,29 +410,29 @@ O contrato detalhado está em `fkt-inspect-audit-template-contract.md`. Esta mat
 **Gate:** não criar nem aplicar migração até estar aprovada a matriz de papéis/capacidades para gerir modelos e os testes locais cobrirem as regras acima.
 
 
-## 18. Papéis aprovados para gestão de modelos de auditoria — 01/12/2026
+## 18. Papéis aprovados para gestão de modelos de auditoria — decisão inicial de 01/12/2026, actualizada em 08/12/2026
 
-Decisão do responsável pelo produto: apenas Core `owner` podem gerir templates e versões. Core `editor` executa auditorias atribuídas, sem gerir modelos. Core `viewer` tem apenas leitura dentro do âmbito autorizado.
+A decisão inicial reservava a gestão editorial ao Owner do workspace. A regra vigente da issue #576 concede também ao Administrador Global capacidade operacional equivalente à do Owner, através de `private.workspace_has_owner_access(uuid)` e do helper Inspect dedicado `private.inspect_can_manage_audit_templates(uuid)`. Não existe papel `admin` de workspace; memberships `admin` legadas não conferem autoridade.
 
-| Operação | Core Owner | Core Editor | Core Viewer |
-|---|---:|---:|---:|
-| SELECT de templates/versões | Sim, com membership activa | Sim, com membership activa | Sim, com membership activa |
-| Criar template/versão draft | Sim | Não | Não |
-| Editar draft | Sim | Não | Não |
-| Submeter para revisão | Sim | Não | Não |
-| Devolver a draft com motivo | Sim | Não | Não |
-| Publicar/retirar | Sim | Não | Não |
-| Executar auditoria | Só com atribuição activa | Só com atribuição activa | Não |
-| Ler conteúdo operacional privado | Só com âmbito/atribuição autorizada | Só com âmbito/atribuição autorizada | Só leitura no âmbito autorizado |
-| INSERT/UPDATE/DELETE de conteúdo operacional | Conforme atribuição e operação | Conforme atribuição e operação | Nunca |
+| Operação | Core Owner | Administrador Global | Core Editor | Core Viewer |
+|---|---:|---:|---:|---:|
+| SELECT de templates/versões | Sim, com autorização activa | Sim, via helper dedicado | Conforme policy de leitura | Conforme policy de leitura |
+| Criar template/versão draft | Sim | Sim, se organização e módulo estiverem activos | Não | Não |
+| Editar draft | Sim | Sim, se organização e módulo estiverem activos | Não | Não |
+| Submeter para revisão | Sim | Sim, se organização e módulo estiverem activos | Não | Não |
+| Devolver a draft com motivo | Sim | Sim, se organização e módulo estiverem activos | Não | Não |
+| Publicar/retirar | Sim | Sim, se organização e módulo estiverem activos | Não | Não |
+| Executar auditoria | Só com atribuição activa | Só com atribuição activa; sem função Inspect automática | Só com atribuição activa | Não |
+| Ler conteúdo operacional privado | Só com âmbito/atribuição autorizada | Só com âmbito/atribuição autorizada | Só com âmbito/atribuição autorizada | Só leitura no âmbito autorizado |
+| INSERT/UPDATE/DELETE de conteúdo operacional | Conforme atribuição e operação | Conforme atribuição e operação, sem contornar os gates de domínio | Conforme atribuição e operação | Nunca |
 
-Condições cumulativas para gestão editorial: `auth.uid()`, membership Core efectiva no workspace da organização, papel Core em `owner` e organização Inspect `active`. Não exigir membership Inspect por estabelecimento para gerir o catálogo organizacional. As decisões de papel e estado são calculadas no servidor/BD; não aceitar claims/payload do cliente como autoridade.
+Condições cumulativas para gestão editorial: `auth.uid()`, acesso Owner-equivalente pelo helper central, organização Inspect `active` e módulo Inspect activo. O helper dedicado calcula estas condições no servidor/BD; não exigir membership Inspect por estabelecimento para gerir o catálogo organizacional. Não aceitar claims/payload do cliente como autoridade.
 
-A atribuição de auditoria nunca concede gestão do catálogo. Mesmo owner não recebem acesso automático às notas, medições ou evidências privadas de uma auditoria concreta: o conteúdo operacional continua sujeito a atribuição explícita. Viewer não executa auditorias nem chama RPCs de escrita.
+A atribuição de auditoria nunca concede gestão do catálogo. Nem Owner nem Administrador Global recebem acesso automático às notas, medições ou evidências privadas de uma auditoria concreta: o conteúdo operacional continua sujeito a atribuição explícita. O Administrador Global não recebe automaticamente funções Inspect de auditor, reviewer, observer ou manager. Viewer não executa auditorias nem chama RPCs de escrita.
 
-As transições editoriais são transaccionais e auditadas. Não há UPDATE directo de estado, metadados de publicação/hash, nem DELETE. O conteúdo só é editável em `draft`; publicação congela a versão e exige snapshot/hash, actor/data e evento append-only. A organização suspensa/arquivada bloqueia todas as escritas editoriais.
+As transições editoriais são transaccionais e auditadas. Não há UPDATE directo de estado, metadados de publicação/hash, nem DELETE. O conteúdo só é editável em `draft`; publicação congela a versão e exige snapshot/hash, actor/data e evento append-only. A organização suspensa/arquivada ou o módulo inactivo bloqueiam as escritas editoriais.
 
-Testes pgTAP devem provar owner autorizados, editor/viewer recusados em gestão de modelos, editor limitado à auditoria atribuída, viewer read-only, owner sem atribuição sem acesso a conteúdo privado e bloqueio por membership/organização inactiva.
+Testes pgTAP devem provar Owner e Administrador Global autorizados através do helper dedicado, Editor/Viewer e membership `admin` legada recusados em gestão de modelos, Editor limitado à auditoria atribuída, Viewer read-only, ausência de acesso automático a conteúdo privado e bloqueio por organização/módulo inactivos.
 
 
 
