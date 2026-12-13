@@ -1,16 +1,20 @@
--- The obsolete public Works authorization wrapper must not exist as an RPC.
--- The database workflow replays final Core/module migrations after migration reset,
--- so it also reapplies the removal migration before running this assertion.
+-- The legacy public Works authorization wrapper remains for internal compatibility,
+-- but must not be executable by client roles.
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(1);
+SELECT plan(2);
 
 SELECT ok(
-  to_regprocedure('public.obras_can_write(uuid)') IS NULL,
-  'the obsolete public Works helper is not exposed as an RPC'
+  NOT has_function_privilege('anon', 'public.obras_can_write(uuid)', 'EXECUTE'),
+  'anon cannot execute the legacy public Works helper'
+);
+
+SELECT ok(
+  NOT has_function_privilege('authenticated', 'public.obras_can_write(uuid)', 'EXECUTE'),
+  'authenticated cannot execute the legacy public Works helper'
 );
 
 SELECT * FROM finish();
-ROLLBACK();
+ROLLBACK;
