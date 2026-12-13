@@ -69,6 +69,8 @@ ALTER TABLE public.workspace_members
 
 SELECT plan(2);
 
+SET LOCAL ROLE authenticated;
+
 SELECT extensions.lives_ok($test$
 DO $$
 DECLARE
@@ -113,10 +115,12 @@ $test$, 'a legacy workspace admin membership grants no Vet table access');
 
 -- The real Owner is authorised by Core role, but the restrictive module gate
 -- must still deny access when the Vet entitlement is inactive.
+RESET ROLE;
 UPDATE public.workspace_modules
 SET is_active = false
 WHERE workspace_id = 'b5761000-0000-4000-8000-000000000001'
   AND module_slug = 'canil';
+SET LOCAL ROLE authenticated;
 
 SELECT extensions.lives_ok($test$
 DO $$
