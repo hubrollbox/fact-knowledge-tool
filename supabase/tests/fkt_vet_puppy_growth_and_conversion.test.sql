@@ -17,6 +17,9 @@ INSERT INTO public.workspaces (id, user_id, modulo, name)
 VALUES ('b9000000-0000-4000-8000-000000000001', 'a9000000-0000-4000-8000-000000000001', 'canil', 'FKT Vet puppy flow')
 ON CONFLICT (id) DO NOTHING;
 
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active)
+VALUES ('b9000000-0000-4000-8000-000000000001','canil',true);
+
 SELECT plan(1);
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'a9000000-0000-4000-8000-000000000001', true);
