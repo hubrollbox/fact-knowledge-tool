@@ -233,7 +233,9 @@ Não marcar como `verified` um campo preenchido pelo próprio utilizador sem val
 - Esta decisão não autoriza alterações à Supabase de produção. A implementação deve ser proposta em alterações versionadas e validada antes de qualquer operação remota.
 
 
-## 12. Matriz de autorização e testes de aprovação — baseline de produção
+## 12. Matriz de autorização e testes de aprovação — baseline histórico de produção
+
+**Nota de supersessão:** esta matriz descreve o estado observado em 04-12-2026, antes da alteração de 13-12-2026 que separou aprovação da conta e acesso aos módulos. As linhas que indicam bloqueio de contas pendentes no Core são históricas e não representam a regra vigente. A regra actual consta no início deste documento e na migration `20261213180000_separate_account_core_trial_and_module_access.sql`.
 
 **Fonte:** inventário read-only do catálogo Supabase de produção, efectuado em 04-12-2026. Esta matriz identifica superfícies e âncoras de policy confirmadas; não substitui a revisão individual de todas as 417 policies públicas, 20 policies de Storage e 160 funções `SECURITY DEFINER`.
 
