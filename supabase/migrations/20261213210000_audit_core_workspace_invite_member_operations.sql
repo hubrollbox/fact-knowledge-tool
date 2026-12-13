@@ -106,7 +106,7 @@ BEGIN
     IF v_invite.expires_at <= clock_timestamp() THEN
       v_old := to_jsonb(v_invite);
       UPDATE public.workspace_invites
-      SET status = 'expired', updated_at = clock_timestamp()
+      SET status = 'expired', token_hash = NULL, updated_at = clock_timestamp()
       WHERE id = v_invite.id
       RETURNING to_jsonb(workspace_invites) INTO v_new;
       INSERT INTO private.fkt_workspace_admin_operation_audit
@@ -167,7 +167,7 @@ BEGIN
       FOR UPDATE
     LOOP
       v_old := to_jsonb(v_invite);
-      UPDATE public.workspace_invites SET status = 'expired', updated_at = clock_timestamp()
+      UPDATE public.workspace_invites SET status = 'expired', token_hash = NULL, updated_at = clock_timestamp()
       WHERE id = v_invite.id RETURNING to_jsonb(workspace_invites) INTO v_new;
       INSERT INTO private.fkt_workspace_admin_operation_audit
         (actor_user_id, workspace_id, target_type, target_id, operation, old_data, new_data)
@@ -235,7 +235,7 @@ BEGIN
       WHERE id = v_invite.id RETURNING to_jsonb(workspace_invites) INTO v_new;
     ELSE
       v_role := _payload ->> 'role';
-      IF v_role NOT IN ('editor', 'viewer') THEN RAISE EXCEPTION 'Papel inválido' USING ERRCODE = '22023'; END IF;
+      IF v_role IS NULL OR v_role NOT IN ('editor', 'viewer') THEN RAISE EXCEPTION 'Papel inválido' USING ERRCODE = '22023'; END IF;
       UPDATE public.workspace_invites SET role = v_role, updated_at = clock_timestamp()
       WHERE id = v_invite.id RETURNING to_jsonb(workspace_invites) INTO v_new;
     END IF;
