@@ -2,11 +2,11 @@
 
 ## 1. Propósito
 
-O FKT (Fact Knowledge Tool) é uma plataforma modular para organizar informação, evidência, decisões e trabalho. Destina-se a profissionais e organizações que precisam de transformar informação dispersa em registos estruturados, compreender o fundamento das decisões e acompanhar o que delas resulta.
+O FKT (Fact Knowledge Tool) é uma plataforma modular de gestão operacional para profissionais, equipas e PME. Permite organizar clientes, entidades, projetos, assuntos, tarefas, informação e evidências, compreender o fundamento das decisões e acompanhar o trabalho delas resultante. O FKT Core é um produto funcional autónomo e gratuito, dentro das regras de acesso em vigor, e é simultaneamente a base comum dos módulos especializados.
 
 A proposta central é ligar quatro elementos que muitas vezes ficam separados: **contexto, evidência, decisão e ação**.
 
-O FKT não é um produto fechado num único setor. O FKT Core fornece capacidades comuns e os módulos aplicam-nas a atividades profissionais distintas.
+O FKT não é um produto fechado num único setor. O Core resolve necessidades transversais de gestão operacional por si só; os módulos aplicam as capacidades comuns a atividades profissionais distintas.
 
 ## 2. O problema que resolve
 
@@ -24,25 +24,24 @@ O objetivo do FKT não é apenas guardar ficheiros. É preservar as relações e
 
 ### 3.1. FKT Core
 
-O Core constitui a base transversal da plataforma:
+O FKT Core tem duas funções complementares:
 
-- conta e autenticação;
-- espaço de trabalho, membros, papéis e permissões;
-- registos organizados por contexto;
-- documentos, fotografias, fontes e evidências;
-- histórico, autoria e rastreabilidade;
-- tarefas, responsáveis e prazos, quando adequados ao módulo;
-- pesquisa, consulta e exportação de informação autorizada.
+1. **Produto funcional autónomo:** permite gerir a actividade operacional de profissionais, equipas e PME sem contratar um módulo especializado, dentro das regras de acesso em vigor.
+2. **Base comum da plataforma:** fornece aos módulos identidade, espaços de trabalho, membros, permissões, entidades, assuntos, tarefas, agenda, documentos, evidências, pesquisa, auditoria e outros serviços transversais.
 
-O Core não impõe um modelo de dados único a todos os setores. Disponibiliza serviços comuns; cada módulo define os seus próprios objetos, regras e processos.
+As capacidades organizam-se em áreas: plataforma e acesso; entidades e contactos; projetos, assuntos e processos; tarefas e agenda; documentos e evidências; comunicação e coordenação; relatórios e gestão; pesquisa e conhecimento; segurança e continuidade. O catálogo funcional do Core identifica o estado conhecido de cada capacidade. A sua inclusão nesta visão indica direção de produto, não prova de implementação.
+
+O Core não impõe um modelo de dados único a todos os setores. É responsável pelas primitivas e serviços comuns; cada módulo é responsável pela semântica do seu domínio — tipos, campos, estados, validações e regras profissionais. Uma obra, auditoria HACCP, processo jurídico, vistoria, registo veterinário ou tratamento de dados pessoais continua a pertencer ao módulo correspondente. O Core não deve duplicar funcionalidades especializadas.
 
 ### 3.2. Espaço de trabalho e módulos
 
-Cada conta utiliza um espaço de trabalho principal. O espaço de trabalho define o contexto de organização, colaboração e permissões.
+Uma conta de utilizador pode participar em vários espaços de trabalho. Cada espaço define o seu próprio contexto de organização, propriedade, colaboração, dados, módulos activos e permissões. O utilizador pode ter papéis diferentes em espaços diferentes e alternar entre eles; a selecção do espaço activo não concede, por si só, qualquer autorização.
 
-Um espaço de trabalho pode reunir vários módulos activos, de acordo com a actividade e as permissões atribuídas. O FKT Core agrega a visão transversal do trabalho e das pendências num dashboard comum, sem obrigar o utilizador a mudar de ambiente. Cada módulo mantém as suas estruturas, páginas, regras e processos próprios. Uma obra, uma vistoria imobiliária, um processo jurídico, um registo animal e um controlo HACCP mantêm os respectivos contextos.
+Os dados e documentos de cada espaço devem permanecer isolados. A pertença a um espaço não concede acesso automático a outro, e convites ou acessos externos devem limitar-se aos recursos e operações expressamente autorizados. Um fiscal, consultor ou outro profissional independente pode, por exemplo, participar nos espaços de diferentes clientes com a mesma conta, sem misturar os respectivos dados.
 
-A ativação de módulos e a gestão global da plataforma pertencem à administração FKT. A administração de um espaço de trabalho limita-se aos membros, permissões e operações desse espaço.
+A subscrição e os módulos contratados pertencem ao espaço de trabalho, não a cada utilizador convidado. Assim, um membro convidado utiliza os módulos que estejam activos no espaço e para os quais tenha permissões, sem ter de contratar individualmente esses módulos. Cada espaço pode reunir vários módulos activos. O Core agrega a visão transversal do espaço seleccionado, enquanto cada módulo mantém as suas estruturas, páginas, regras e processos próprios.
+
+A activação de módulos e a gestão global da plataforma pertencem à Administração Global FKT. A administração de cada espaço limita-se aos membros, permissões e operações desse espaço. A possibilidade de uma conta participar em vários espaços é a direcção funcional pretendida; a cobertura técnica actual de gestão multi-workspace tem de ser validada antes de ser anunciada como capacidade integralmente disponível.
 
 ### 3.3. Percurso de trabalho comum
 
@@ -57,6 +56,17 @@ O percurso transversal que o produto procura suportar é:
 7. **Consultar:** recuperar o histórico e produzir informação de acompanhamento ou relatório.
 
 Nem todos os módulos utilizam todas as etapas da mesma forma. A sequência e os conceitos concretos são definidos por cada domínio.
+
+### 3.4. Organização flexível do trabalho no Core
+
+O Core deve permitir relacionar, sem impor uma hierarquia rígida, quatro conceitos comuns:
+
+- **Entidades e contactos:** pessoas e organizações com quem o espaço trabalha;
+- **Projetos:** iniciativas ou conjuntos de trabalho com um objetivo identificável;
+- **Assuntos/processos:** matérias concretas que exigem registo, acompanhamento ou decisão, podendo existir dentro ou fora de um projeto;
+- **Tarefas:** ações atribuídas ou acompanhadas, que podem estar ligadas a uma entidade, projeto ou assunto.
+
+Uma entidade pode estar ligada a vários projetos; um projeto pode envolver várias entidades e assuntos; um assunto pode existir sem projeto; e uma tarefa pode ser associada directamente ao contexto relevante. Documentos e evidências podem relacionar-se com mais do que um elemento, respeitando sempre as permissões. Os módulos continuam a definir os seus próprios objetos especializados e não devem ser forçados a caber nesta estrutura genérica.
 
 ## 4. Módulos
 
@@ -110,7 +120,8 @@ O módulo deve manter o histórico associado a cada animal e permitir organizar 
 
 A experiência deve ser coerente entre módulos sem apagar as diferenças entre eles.
 
-- A entrada na plataforma deve conduzir o utilizador ao seu espaço de trabalho e ao módulo autorizado.
+- A entrada na plataforma deve conduzir o utilizador ao espaço de trabalho activo e ao Painel Hoje do Core, com acesso directo aos módulos activos e autorizados.
+- A conta deve permitir alternar entre os espaços de trabalho a que o utilizador pertence, sem misturar dados ou permissões.
 - A navegação deve apresentar apenas as operações permitidas ao perfil e ao contexto.
 - A recolha de informação no terreno deve ser simples e adequada a dispositivos móveis, quando o módulo o exigir.
 - Os formulários devem usar os conceitos próprios de cada domínio e evitar campos genéricos sem significado.
@@ -137,9 +148,9 @@ A inteligência artificial, quando exista, será apoio opcional à pesquisa, org
 
 ## 7. Público e posicionamento
 
-O público do FKT varia por módulo. Em comum, são profissionais e organizações que precisam de organizar informação de trabalho, relacioná-la com evidências, fundamentar decisões e acompanhar ações.
+O FKT Core dirige-se a profissionais, equipas e PME que precisam de gerir clientes, projetos, assuntos, tarefas, documentos, prazos e informação operacional num único espaço de trabalho. Os módulos especializados dirigem-se a actividades em que a evidência, a fundamentação e a responsabilidade profissional são determinantes; o público varia por módulo.
 
-O FKT posiciona-se como uma plataforma de estruturação e rastreabilidade. Não é um repositório genérico de ficheiros, um ERP universal ou um sistema que obriga todos os setores a trabalhar da mesma forma.
+O FKT posiciona-se como uma plataforma de gestão operacional e rastreabilidade: um Core utilizável por si e módulos especializados que o aprofundam. Não é um repositório genérico de ficheiros, um ERP contabilístico ou fiscal, nem um sistema que obriga todos os setores a trabalhar da mesma forma.
 
 A sua utilidade deverá resultar da combinação de um Core coerente, módulos adequados a problemas concretos e relações claras entre registos, fontes, decisões e ações.
 
@@ -150,7 +161,8 @@ O FKT organiza informação e apoia processos. Não substitui:
 - a competência ou responsabilidade dos profissionais;
 - aconselhamento jurídico, médico ou veterinário;
 - autoridades inspetivas ou entidades certificadoras;
-- sistemas contabilísticos, faturação ou pagamento;
+- a contabilidade e os sistemas de faturação certificada ou de pagamento; a emissão de documentos fiscais, quando disponibilizada, depende de integração com fornecedor certificado;
+- prestadores qualificados de serviços de confiança, como assinatura eletrónica qualificada ou selo temporal;
 - a validação das fontes, dos dados e das decisões por quem tem competência para o fazer.
 
 A descrição funcional deste documento define a direção do produto. Não deve ser interpretada como prova de implementação, validação operacional ou disponibilidade comercial de cada funcionalidade.
