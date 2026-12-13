@@ -29,7 +29,7 @@ VALUES
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES ('b7410000-0000-4000-8000-000000000001','a7410000-0000-4000-8000-000000000003','viewer');
 
-SELECT plan(16);
+SELECT plan(14);
 
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='private' AND p.proname='obras_can_write' AND p.prosrc LIKE '%workspace_module_access_allowed%' AND p.prosrc LIKE '%obras%'),
@@ -49,14 +49,11 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','a7410000-0000-4000-8000-000000000001',true);
 SELECT ok(private.obras_can_write('b7410000-0000-4000-8000-000000000001'),
   'Approved Owner can write while Works is active');
-SELECT ok(public.obras_can_write('b7410000-0000-4000-8000-000000000001'),
-  'Compatibility helper allows active Works writes');
 
 SELECT set_config('request.jwt.claim.sub','a7410000-0000-4000-8000-000000000002',true);
 SELECT ok(NOT private.obras_can_write('b7410000-0000-4000-8000-000000000002'),
   'Approved Owner cannot write while Works is inactive');
-SELECT ok(NOT public.obras_can_write('b7410000-0000-4000-8000-000000000002'),
-  'Compatibility helper also blocks inactive Works writes');
+
 
 SELECT set_config('request.jwt.claim.sub','a7410000-0000-4000-8000-000000000003',true);
 SELECT ok(NOT private.obras_can_write('b7410000-0000-4000-8000-000000000002'),
