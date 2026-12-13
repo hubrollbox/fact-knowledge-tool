@@ -1,6 +1,24 @@
 # FKT — Registo, acesso e onboarding modular
 
-## Direcção comercial Works pós-V1 — Solo e Pro (06-12-2026)
+## Regra normativa vigente — reconciliação de 13-12-2026
+
+Esta secção prevalece sobre decisões e notas históricas incompatíveis abaixo.
+
+- **FKT Core:** gratuito, sem subscrição própria, sem preço e sem pagamento. É um produto funcional autónomo de gestão operacional e, simultaneamente, a base comum dos módulos especializados.
+- **Validade:** o período inicial gratuito é de 12 meses a partir da conclusão da configuração inicial do workspace. A Administração Global dispõe do mecanismo de prorrogação/renovação, com motivo obrigatório e registo auditável. A continuidade após o período inicial respeita a regra implementada: módulo operacional activo ou prorrogação administrativa válida.
+- **Aprovação da conta na V1:** enquanto não existir integração de pagamentos, a conta aguarda aprovação manual do Administrador Global antes de aceder ao Core. Esta aprovação não é uma subscrição, pagamento ou activação de módulo.
+- **Activação de módulos na V1:** continua a ser individual por workspace e executada pelo Administrador Global, com actor, motivo e data auditáveis. A criação/aprovação da conta não activa módulos.
+- **Pagamentos futuros:** só depois de a integração estar implementada e validada se aplica a activação comercial após confirmação de pagamento válido pelo servidor. Escolher um plano, iniciar checkout ou receber um callback não verificado não prova pagamento.
+- **Modelo comercial:** Solo, Pro e Enterprise permanecem os níveis comerciais transversais existentes; os módulos especializados continuam add-ons. O Core não ganha níveis comerciais nem uma subscrição própria.
+- **Registo público:** mantém-se condicionado à resolução do bloqueio de privacidade #473.
+
+O Core gratuito e a sua validade de 12 meses são regras de acesso, não um segundo modelo comercial. Não alterar estas regras nem o comportamento de produção sem decisão específica.
+
+---
+
+## Registo histórico — proposta comercial Works pós-V1 — Solo e Pro (06-12-2026)
+
+Esta proposta é anterior à consolidação do modelo comercial transversal Solo, Pro e Enterprise. A associação Fiscal/Solo e Empreiteiro/Pro é apenas uma hipótese de enquadramento do Works; não cria planos independentes por módulo nem substitui o modelo comercial global.
 
 Esta é uma decisão de produto para uma fase comercial posterior à versão 1. Não integra o onboarding nem concede acesso na V1: Core gratuito, sem pagamentos, checkout, subscrições, cobranças ou Stripe. Não significa que checkout, cobrança ou entitlements estejam implementados.
 
@@ -11,9 +29,9 @@ Esta é uma decisão de produto para uma fase comercial posterior à versão 1. 
 - Quando o modelo comercial for implementado após a V1, o plano escolhido não poderá, por si só, activar o módulo: a activação dependerá de subscrição válida e confirmação fiável do pagamento. Na V1, a activação de piloto é manual, individual, autorizada pelo Administrador Global e auditada.
 - A implementação actual ainda não comprova checkout/entitlements Solo e Pro para Works. Até essa entrega, apresentar os planos como decisão de produto, não como subscrições operacionais.
 
-## Estado autoritativo — reconciliação de 05-12-2026
+## Registo histórico — reconciliação de 05-12-2026 (ultrapassada pela regra de 13-12-2026)
 
-Esta secção prevalece sobre as notas históricas abaixo sempre que exista divergência.
+Esta secção é preservada para rastreabilidade. Não prevalece sobre a regra normativa de 13-12-2026.
 
 ### Decisões vigentes da versão 1
 
