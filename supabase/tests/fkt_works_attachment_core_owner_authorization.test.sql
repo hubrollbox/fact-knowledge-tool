@@ -4,6 +4,14 @@ SET search_path TO extensions, public;
 BEGIN;
 SELECT plan(2);
 
+-- Emit the effective definitions in CI so a structural mismatch is diagnosable.
+SELECT diag('RPC definition: ' || pg_get_functiondef(
+  'public.create_obras_acao_anexo(uuid,uuid,uuid,text,text,text,bigint,uuid)'::regprocedure
+));
+SELECT diag('Attachment guard definition: ' || pg_get_functiondef(
+  'private.works_assert_active_attachment_write(uuid)'::regprocedure
+));
+
 SELECT ok(
   position('wm.role = ''editor''' IN pg_get_functiondef(
     'public.create_obras_acao_anexo(uuid,uuid,uuid,text,text,text,bigint,uuid)'::regprocedure
