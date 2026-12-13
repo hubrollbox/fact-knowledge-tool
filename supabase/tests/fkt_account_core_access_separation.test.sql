@@ -105,13 +105,6 @@ SELECT ok(
   AND position('w.modulo' in pg_get_functiondef('private.inspect_is_organisation_module_active(uuid)'::regprocedure)) = 0,
   'Inspect usa workspace_modules como fonte de verdade, sem fallback pelo campo legado'
 );
-SELECT diag(
-  'obras_read=' || position('workspace_module_access_allowed' in pg_get_functiondef('private.obras_can_read(uuid)'::regprocedure)) ||
-  ', obras_write=' || position('workspace_module_access_allowed' in pg_get_functiondef('private.obras_can_write(uuid)'::regprocedure)) ||
-  ', public_obras_write=' || position('private.obras_can_write' in pg_get_functiondef('public.obras_can_write(uuid)'::regprocedure)) ||
-  ', inspect_audit=' || position('inspect_workspace_module_access_allowed' in pg_get_functiondef('private.inspect_is_audit_workspace_member(uuid)'::regprocedure)) ||
-  ', photo_remove=' || position('workspace_module_access_allowed' in pg_get_functiondef('private.obras_remover_foto_privileged(uuid,text)'::regprocedure))
-);
 SELECT ok(
   position('workspace_module_access_allowed' in pg_get_functiondef('private.obras_can_read(uuid)'::regprocedure)) > 0
   AND position('workspace_module_access_allowed' in pg_get_functiondef('private.obras_can_write(uuid)'::regprocedure)) > 0
