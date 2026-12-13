@@ -342,7 +342,7 @@ Deno.serve(async (req: Request) => {
 
       const rawToken = randomToken();
       const tokenHash = await sha256(rawToken);
-      const { error: activateError } = await mutate(body.workspace_id, "activate", {
+      const { error: activateError } = await mutate(body.workspace_id, "resend", {
         invite_id: invite.id,
         token_hash: tokenHash,
       });
