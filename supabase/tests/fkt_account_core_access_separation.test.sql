@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(21);
+SELECT plan(27);
 
 SELECT has_function('private', 'fkt_account_is_approved', ARRAY[]::text[],
   'O helper legado de elegibilidade da conta continua disponível');
@@ -96,6 +96,34 @@ SELECT ok(
   AND position('w.modulo' in pg_get_functiondef('private.inspect_is_organisation_module_active(uuid)'::regprocedure)) = 0,
   'Inspect usa workspace_modules como fonte de verdade, sem fallback pelo campo legado'
 );
+SELECT ok(
+  position('workspace_module_access_allowed' in pg_get_functiondef('private.obras_can_read(uuid)'::regprocedure)) > 0
+  AND position('workspace_module_access_allowed' in pg_get_functiondef('private.obras_can_write(uuid)'::regprocedure)) > 0
+  AND position('private.obras_can_write' in pg_get_functiondef('public.obras_can_write(uuid)'::regprocedure)) > 0,
+  'Helpers Works e o alias público validam módulo activo'
+);
+SELECT ok(
+  position('inspect_is_audit_module_active' in pg_get_functiondef('private.inspect_is_audit_workspace_member(uuid)'::regprocedure)) > 0,
+  'A autorização de pertença a auditorias Inspect exige o módulo activo'
+);
+SELECT ok(
+  position('workspace_module_access_allowed' in pg_get_functiondef('public.transition_juridico_conclusao(uuid,text,text)'::regprocedure)) > 0,
+  'A transição privilegiada de conclusões Lex exige módulo activo'
+);
+SELECT ok(
+  position('workspace_module_access_allowed' in pg_get_functiondef('public.sincronizar_alertas_prazos_juridicos()'::regprocedure)) > 0,
+  'A sincronização privilegiada de alertas Lex exige módulo activo'
+);
+SELECT ok(
+  position('workspace_module_access_allowed' in pg_get_functiondef('private.obras_remover_foto_privileged(uuid,text)'::regprocedure)) > 0,
+  'A remoção privilegiada de fotografias Works exige módulo activo'
+);
+SELECT ok(
+  position('workspace_modules' in pg_get_functiondef('private.obras_taxas_iva_can_read()'::regprocedure)) > 0
+  AND position('w.modulo' in pg_get_functiondef('private.obras_taxas_iva_can_read()'::regprocedure)) = 0,
+  'A leitura das taxas Works também respeita workspace_modules'
+);
+
 SELECT ok(
   EXISTS (
     SELECT 1 FROM pg_policies
