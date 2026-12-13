@@ -111,7 +111,7 @@ BEGIN
       RETURNING to_jsonb(workspace_invites) INTO v_new;
       INSERT INTO private.fkt_workspace_admin_operation_audit
         (actor_user_id, workspace_id, target_type, target_id, operation, old_data, new_data)
-      VALUES (_actor_id, _workspace_id, 'workspace_invite', v_invite.id::text, 'expire_on_accept', v_old, v_new);
+      VALUES (_actor_id, _workspace_id, 'workspace_invite', v_invite.id::text, 'expire_on_accept', v_old - 'token_hash', v_new - 'token_hash');
       RETURN jsonb_build_object('workspace_id', NULL, 'accepted', false, 'expired', true);
     END IF;
     IF lower(btrim(v_invite.invited_email)) <> v_email THEN
@@ -142,7 +142,7 @@ BEGIN
     VALUES
       (_actor_id, _workspace_id, 'workspace_member', _actor_id::text, 'accept_invite_membership_created',
        NULL, jsonb_build_object('user_id', _actor_id, 'role', v_invite.role)),
-      (_actor_id, _workspace_id, 'workspace_invite', v_invite.id::text, 'accept', v_old, v_new);
+      (_actor_id, _workspace_id, 'workspace_invite', v_invite.id::text, 'accept', v_old - 'token_hash', v_new - 'token_hash');
 
     RETURN jsonb_build_object('workspace_id', _workspace_id, 'accepted', true);
   END IF;
@@ -171,7 +171,7 @@ BEGIN
       WHERE id = v_invite.id RETURNING to_jsonb(workspace_invites) INTO v_new;
       INSERT INTO private.fkt_workspace_admin_operation_audit
         (actor_user_id, workspace_id, target_type, target_id, operation, old_data, new_data)
-      VALUES (_actor_id, _workspace_id, 'workspace_invite', v_invite.id::text, 'expire_before_create', v_old, v_new);
+      VALUES (_actor_id, _workspace_id, 'workspace_invite', v_invite.id::text, 'expire_before_create', v_old - 'token_hash', v_new - 'token_hash');
     END LOOP;
 
     IF EXISTS (
@@ -190,7 +190,7 @@ BEGIN
     RETURNING to_jsonb(workspace_invites) INTO v_new;
     INSERT INTO private.fkt_workspace_admin_operation_audit
       (actor_user_id, workspace_id, target_type, target_id, operation, old_data, new_data)
-    VALUES (_actor_id, _workspace_id, 'workspace_invite', v_target_id, 'create_pending_delivery', NULL, v_new);
+    VALUES (_actor_id, _workspace_id, 'workspace_invite', v_target_id, 'create_pending_delivery', NULL, v_new - 'token_hash');
     RETURN jsonb_build_object('id', v_target_id, 'status', 'pending_delivery');
   END IF;
 
@@ -218,7 +218,7 @@ BEGIN
     END IF;
     INSERT INTO private.fkt_workspace_admin_operation_audit
       (actor_user_id, workspace_id, target_type, target_id, operation, old_data, new_data)
-    VALUES (_actor_id, _workspace_id, 'workspace_invite', v_invite.id::text, _action, v_old, v_new);
+    VALUES (_actor_id, _workspace_id, 'workspace_invite', v_invite.id::text, _action, v_old - 'token_hash', v_new - 'token_hash');
     RETURN v_new;
   END IF;
 
@@ -241,7 +241,7 @@ BEGIN
     END IF;
     INSERT INTO private.fkt_workspace_admin_operation_audit
       (actor_user_id, workspace_id, target_type, target_id, operation, old_data, new_data)
-    VALUES (_actor_id, _workspace_id, 'workspace_invite', v_invite.id::text, _action, v_old, v_new);
+    VALUES (_actor_id, _workspace_id, 'workspace_invite', v_invite.id::text, _action, v_old - 'token_hash', v_new - 'token_hash');
     RETURN v_new;
   END IF;
 
@@ -261,7 +261,7 @@ BEGIN
     RETURNING to_jsonb(workspace_members) INTO v_new;
     INSERT INTO private.fkt_workspace_admin_operation_audit
       (actor_user_id, workspace_id, target_type, target_id, operation, old_data, new_data)
-    VALUES (_actor_id, _workspace_id, 'workspace_member', v_user_id::text, 'set_member_role', v_old, v_new);
+    VALUES (_actor_id, _workspace_id, 'workspace_member', v_user_id::text, 'set_member_role', v_old - 'token_hash', v_new - 'token_hash');
     RETURN v_new;
   END IF;
 
