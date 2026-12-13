@@ -31,7 +31,7 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
     if (modulo.slug === 'obras') {
       return (
         <Button size={size} onClick={() => navigate('/login?mode=register')}>
-          Criar conta gratuita <ArrowRight className="h-4 w-4 ml-2" />
+          Criar conta FKT <ArrowRight className="h-4 w-4 ml-2" />
         </Button>
       );
     }
