@@ -35,7 +35,9 @@ A matriz é orientação de produto. Não afirma que as operações estão imple
 
 O Core é um produto funcional, não uma camada neutra.
 
-**Estado:** não integra o catálogo activo, não tem rotas navegáveis nem é disponibilizado a novos workspaces. A tabela abaixo é apenas registo histórico de capacidades antigas; não representa produto suportado.
+**Estado observado em main — 13-12-2026:** o FKT Core integra o percurso de criação do workspace, tem dashboard navegável em `/dashboard` e disponibiliza capacidades próprias, incluindo tarefas Core, planeamento e countdowns, além de servir de base aos módulos activos. A sua gestão de validade/prorrogação também está presente na Administração Global.
+
+O Core é um produto funcional gratuito e autónomo, não apenas uma camada técnica. Esta matriz continua a distinguir capacidades existentes de capacidades propostas: a decisão de autonomia do produto não significa que todo o catálogo conceptual esteja implementado. A agregação transversal de pendências e outras capacidades continuam sujeitas ao estado das issues próprias.
 
 | Operação | Campo | Escritório | Notas |
 |---|---|---|---|
