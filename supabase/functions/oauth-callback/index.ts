@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
       supabase.from("fkt_account_approvals").select("status").eq("user_id", userId).maybeSingle(),
       supabase.from("fkt_global_admins").select("user_id").eq("user_id", userId).maybeSingle(),
     ]);
-    if (approvalError || globalAdminError || (!globalAdmin && approval?.status !== "approved")) {
+    if (approvalError || globalAdminError || (!globalAdmin && (!approval || approval.status === "rejected"))) {
       return redirectError("account_not_approved");
     }
 
