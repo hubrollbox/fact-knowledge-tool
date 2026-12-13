@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(18);
+SELECT plan(19);
 
 SELECT has_function('private', 'fkt_account_is_approved', ARRAY[]::text[],
   'O helper legado de elegibilidade da conta continua disponível');
@@ -103,7 +103,8 @@ WHERE user_id = 'a6130000-0000-4000-8000-000000000103';
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES
  ('a6130000-0000-4000-8000-000000000201','a6130000-0000-4000-8000-000000000101','core','Workspace módulo inactivo'),
- ('a6130000-0000-4000-8000-000000000202','a6130000-0000-4000-8000-000000000101','core','Workspace módulo activo');
+ ('a6130000-0000-4000-8000-000000000202','a6130000-0000-4000-8000-000000000101','core','Workspace módulo activo'),
+ ('a6130000-0000-4000-8000-000000000203','a6130000-0000-4000-8000-000000000101','obras','Workspace sem registo de módulo');
 
 INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active)
 VALUES
@@ -129,6 +130,8 @@ SELECT ok(NOT private.workspace_module_access_allowed('a6130000-0000-4000-8000-0
   'Uma conta pendente não acede a um módulo inactivo');
 SELECT ok(private.workspace_module_access_allowed('a6130000-0000-4000-8000-000000000202','obras'),
   'A activação explícita do módulo permite o gate de módulo');
+SELECT ok(NOT private.workspace_module_access_allowed('a6130000-0000-4000-8000-000000000203','obras'),
+  'O campo legado workspaces.modulo não concede acesso sem workspace_modules');
 
 SELECT set_config('request.jwt.claim.sub','a6130000-0000-4000-8000-000000000102',true);
 SELECT ok(NOT private.fkt_account_is_approved(),
