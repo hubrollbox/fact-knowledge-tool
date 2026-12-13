@@ -1,10 +1,10 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { createRemoteJWKSet, jwtVerify } from "https://deno.land/x/jose@v5.9.6/index.ts";
-import { resolveOAuthReturnOrigin } from "../_shared/oauth-return-origin.ts";
+import { DEFAULT_OAUTH_APP_URL, resolveOAuthReturnOrigin } from "../_shared/oauth-return-origin.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const APP_URL = Deno.env.get("APP_URL") || "https://fact-knowledge-tool.lovable.app";
+const APP_URL = Deno.env.get("APP_URL") || DEFAULT_OAUTH_APP_URL;
 const REDIRECT_URI = Deno.env.get("GOOGLE_REDIRECT_URI") || `${SUPABASE_URL}/functions/v1/oauth-callback`;
 
 const PROVIDER_TOKEN_URLS: Record<string, string> = {
