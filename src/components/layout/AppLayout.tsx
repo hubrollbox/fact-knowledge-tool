@@ -229,7 +229,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     </NavLink>
   );
 
-  const mobileItems = [homeItem, ...coreItems];
+  const mobileItems = [homeItem];
 
   return (
     <div className={cn(
