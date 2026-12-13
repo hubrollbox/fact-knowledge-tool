@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(32);
+SELECT plan(33);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.fkt_global_admin_audit'::regclass),
@@ -36,6 +36,14 @@ SELECT ok(
   AND NOT has_function_privilege('anon', 'private.fkt_global_admin_add(text,text)', 'EXECUTE')
   AND NOT has_function_privilege('anon', 'private.fkt_global_admin_remove(text,text)', 'EXECUTE'),
   'As RPCs administrativas não estão disponíveis a anon'
+);
+
+SELECT ok(
+  NOT has_function_privilege('service_role', 'public.fkt_global_admin_add(text,text)', 'EXECUTE')
+  AND NOT has_function_privilege('service_role', 'public.fkt_global_admin_remove(text,text)', 'EXECUTE')
+  AND NOT has_function_privilege('service_role', 'private.fkt_global_admin_add(text,text)', 'EXECUTE')
+  AND NOT has_function_privilege('service_role', 'private.fkt_global_admin_remove(text,text)', 'EXECUTE'),
+  'Nem service_role pode promover ou remover a identidade única por estas RPCs'
 );
 
 SELECT ok(
