@@ -127,15 +127,15 @@ CREATE TRIGGER works_attachment_trigger_probe_guard
 
 SELECT set_config('request.jwt.claim.sub','a7410000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
-  $ INSERT INTO works_attachment_trigger_probe(workspace_id)
-     VALUES ('b7410000-0000-4000-8000-000000000001') $,
+  $$ INSERT INTO works_attachment_trigger_probe(workspace_id)
+     VALUES ('b7410000-0000-4000-8000-000000000001') $$,
   'Attachment entitlement trigger permits an approved Owner when Works is active'
 );
 
 SELECT set_config('request.jwt.claim.sub','a7410000-0000-4000-8000-000000000002',true);
 SELECT throws_ok(
-  $ INSERT INTO works_attachment_trigger_probe(workspace_id)
-     VALUES ('b7410000-0000-4000-8000-000000000002') $,
+  $$ INSERT INTO works_attachment_trigger_probe(workspace_id)
+     VALUES ('b7410000-0000-4000-8000-000000000002') $$,
   '42501',
   NULL,
   'Attachment entitlement trigger rejects an Owner when Works is inactive'
@@ -143,8 +143,8 @@ SELECT throws_ok(
 
 SELECT set_config('request.jwt.claim.sub','a7410000-0000-4000-8000-000000000003',true);
 SELECT throws_ok(
-  $ INSERT INTO works_attachment_trigger_probe(workspace_id)
-     VALUES ('b7410000-0000-4000-8000-000000000001') $,
+  $$ INSERT INTO works_attachment_trigger_probe(workspace_id)
+     VALUES ('b7410000-0000-4000-8000-000000000001') $$,
   '42501',
   NULL,
   'Attachment entitlement trigger rejects a Viewer even when Works is active'
