@@ -74,6 +74,39 @@ BEGIN
 END;
 $drop_legacy_account_gate$;
 
+CREATE OR REPLACE FUNCTION public.fkt_account_access_status()
+RETURNS TABLE (
+  status text,
+  review_note text,
+  requested_at timestamptz,
+  reviewed_at timestamptz
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Autenticação necessária' USING ERRCODE = '42501';
+  END IF;
+
+  RETURN QUERY
+  SELECT
+    CASE
+      WHEN private.is_fkt_global_admin() THEN 'approved'
+      ELSE COALESCE(a.status, 'rejected')
+    END,
+    a.review_note,
+    a.requested_at,
+    a.reviewed_at
+  FROM (SELECT auth.uid() AS user_id) current_user_row
+  LEFT JOIN public.fkt_account_approvals a ON a.user_id = current_user_row.user_id;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.fkt_account_access_status() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.fkt_account_access_status() TO authenticated;
+
 COMMENT ON TABLE public.fkt_account_approvals IS
   'Estado legado de elegibilidade da conta. pending e approved permitem acesso autenticado; rejected bloqueia a conta. Não representa subscrição nem aprovação de módulos.';
 
