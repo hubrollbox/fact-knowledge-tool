@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Circle, Plus, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -57,6 +57,7 @@ export function CorePlanner() {
   const [priority, setPriority] = useState<'low' | 'normal' | 'high'>('normal');
   const [saving, setSaving] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const loadRequestId = useRef(0);
 
   useEffect(() => {
     const interval = window.setInterval(() => setNow(Date.now()), 1000);
@@ -64,9 +65,11 @@ export function CorePlanner() {
   }, []);
 
   const loadTasks = useCallback(async () => {
+    const requestId = ++loadRequestId.current;
     if (workspaceLoading) return;
     if (!workspace?.id) { setTasks([]); setLoadError(null); setLoading(false); return; }
     setLoading(true);
+    setLoadError(null);
     setLoadError(null);
     try {
       const { data, error } = await supabase
@@ -76,15 +79,20 @@ export function CorePlanner() {
         .order('status', { ascending: true })
         .order('due_date', { ascending: true, nullsFirst: false })
         .order('created_at', { ascending: false });
+      if (requestId !== loadRequestId.current) return;
       if (error) throw error;
       setTasks((data as CoreTask[] | null) ?? []);
     } catch (error) {
+      if (requestId !== loadRequestId.current) return;
       setLoadError(error instanceof Error ? error.message : 'Ocorreu um erro inesperado.');
       toast({ title: 'Não foi possível carregar as tarefas', description: error instanceof Error ? error.message : 'Tente novamente.', variant: 'destructive' });
-    } finally { setLoading(false); }
+    } finally { if (requestId === loadRequestId.current) setLoading(false); }
   }, [workspace?.id, workspaceLoading]);
 
-  useEffect(() => { void loadTasks(); }, [loadTasks]);
+  useEffect(() => {
+    void loadTasks();
+    return () => { loadRequestId.current += 1; };
+  }, [loadTasks]);
 
   const createTask = async () => {
     if (!workspace?.id || !canWrite || !title.trim() || saving) return;
@@ -108,23 +116,25 @@ export function CorePlanner() {
 
   const toggleTask = async (task: CoreTask, checked: boolean) => {
     if (!workspace?.id || !canWrite) return;
+    const workspaceId = workspace.id;
     const status = checked ? 'done' : 'open';
-    const { error } = await supabase.from('core_tasks').update({ status, updated_at: new Date().toISOString() }).eq('id', task.id).eq('workspace_id', workspace.id);
+    const { error } = await supabase.from('core_tasks').update({ status, updated_at: new Date().toISOString() }).eq('id', task.id).eq('workspace_id', workspaceId);
     if (error) {
       toast({ title: 'Não foi possível actualizar a tarefa', description: error.message, variant: 'destructive' });
       return;
     }
-    setTasks(current => current.map(item => item.id === task.id ? { ...item, status } : item));
+    if (workspace?.id === workspaceId) setTasks(current => current.map(item => item.id === task.id ? { ...item, status } : item));
   };
 
   const deleteTask = async (task: CoreTask) => {
     if (!workspace?.id || !canWrite) return;
-    const { error } = await supabase.from('core_tasks').delete().eq('id', task.id).eq('workspace_id', workspace.id);
+    const workspaceId = workspace.id;
+    const { error } = await supabase.from('core_tasks').delete().eq('id', task.id).eq('workspace_id', workspaceId);
     if (error) {
       toast({ title: 'Não foi possível eliminar a tarefa', description: error.message, variant: 'destructive' });
       return;
     }
-    setTasks(current => current.filter(item => item.id !== task.id));
+    if (workspace?.id === workspaceId) setTasks(current => current.filter(item => item.id !== task.id));
     toast({ title: 'Tarefa eliminada' });
   };
 
