@@ -31,8 +31,6 @@ VALUES ('b7410000-0000-4000-8000-000000000002','a7410000-0000-4000-8000-00000000
 
 SELECT plan(13);
 
-SELECT diag('private.obras_can_write=' || coalesce(pg_get_functiondef('private.obras_can_write(uuid)'::regprocedure),'NULL'));
-SELECT diag('public.obras_can_write=' || coalesce(pg_get_functiondef('public.obras_can_write(uuid)'::regprocedure),'NULL'));
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='private' AND p.proname='obras_can_write' AND p.prosrc LIKE '%workspace_module_is_active%' AND p.prosrc LIKE '%obras%'),
   'Canonical Works write helper requires active module entitlement'
@@ -55,7 +53,6 @@ SELECT ok(public.obras_can_write('b7410000-0000-4000-8000-000000000001'),
   'Compatibility helper allows active Works writes');
 
 SELECT set_config('request.jwt.claim.sub','a7410000-0000-4000-8000-000000000002',true);
-SELECT diag('inactive: approved=' || coalesce(private.fkt_account_is_approved()::text,'NULL') || ', module=' || coalesce(private.workspace_module_is_active('b7410000-0000-4000-8000-000000000002','obras')::text,'NULL') || ', workspace_write=' || coalesce(private.workspace_can_write('b7410000-0000-4000-8000-000000000002')::text,'NULL') || ', obras_write=' || coalesce(private.obras_can_write('b7410000-0000-4000-8000-000000000002')::text,'NULL'));
 SELECT ok(NOT private.obras_can_write('b7410000-0000-4000-8000-000000000002'),
   'Approved Owner cannot write while Works is inactive');
 SELECT ok(NOT public.obras_can_write('b7410000-0000-4000-8000-000000000002'),
