@@ -1,4 +1,10 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
+import { DEFAULT_OAUTH_APP_URL, resolveOAuthReturnOrigin } from "./oauth-return-origin.ts";
+
+Deno.test("uses the official Vercel alias as the default callback destination", () => {
+  assertEquals(DEFAULT_OAUTH_APP_URL, "https://v0-fact-knowledge-tool.vercel.app");
+});
+
 import { resolveOAuthReturnOrigin } from "./oauth-return-origin.ts";
 
 Deno.test("accepts the Lovable origin", () => {
