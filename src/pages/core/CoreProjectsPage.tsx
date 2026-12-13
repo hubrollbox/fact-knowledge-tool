@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { FolderKanban, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -15,6 +16,7 @@ import { toast } from 'sonner';
 import type { Database } from '@/integrations/supabase/types';
 
 type Project = Database['public']['Tables']['core_projects']['Row'];
+type EntityOption = Pick<Database['public']['Tables']['core_entities']['Row'], 'id' | 'name'>;
 type ProjectStatus = 'planned' | 'active' | 'on_hold' | 'completed' | 'archived';
 const emptyForm = { name: '', description: '', status: 'active' as ProjectStatus, start_date: '', due_date: '' };
 const statusLabels: Record<ProjectStatus, string> = { planned: 'Planeado', active: 'Activo', on_hold: 'Em pausa', completed: 'Concluído', archived: 'Arquivado' };
@@ -24,6 +26,9 @@ export default function CoreProjectsPage() {
   const { workspace } = useModuloActivo();
   const { canWrite } = useWorkspaceRole();
   const [items, setItems] = useState<Project[]>([]);
+  const [entities, setEntities] = useState<EntityOption[]>([]);
+  const [selectedEntityIds, setSelectedEntityIds] = useState<string[]>([]);
+  const [entityLinks, setEntityLinks] = useState<Record<string, string[]>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
@@ -32,15 +37,27 @@ export default function CoreProjectsPage() {
   const load = useCallback(async () => {
     if (!workspace?.id) { setItems([]); setLoading(false); return; }
     setLoading(true);
-    const { data, error } = await supabase.from('core_projects').select('*').eq('workspace_id', workspace.id).order('created_at', { ascending: false });
-    if (error) toast.error('Não foi possível carregar os projectos: ' + error.message);
-    else setItems(data ?? []);
+    const [projectsResult, entitiesResult, linksResult] = await Promise.all([
+      supabase.from('core_projects').select('*').eq('workspace_id', workspace.id).order('created_at', { ascending: false }),
+      supabase.from('core_entities').select('id,name').eq('workspace_id', workspace.id).order('name'),
+      supabase.from('core_project_entities').select('project_id,entity_id').eq('workspace_id', workspace.id),
+    ]);
+    if (projectsResult.error) toast.error('Não foi possível carregar os projectos: ' + projectsResult.error.message);
+    else setItems(projectsResult.data ?? []);
+    if (entitiesResult.error) toast.error('Não foi possível carregar as entidades: ' + entitiesResult.error.message);
+    else setEntities(entitiesResult.data ?? []);
+    if (linksResult.error) toast.error('Não foi possível carregar as associações: ' + linksResult.error.message);
+    else {
+      const links: Record<string, string[]> = {};
+      (linksResult.data ?? []).forEach(link => { (links[link.project_id] ??= []).push(link.entity_id); });
+      setEntityLinks(links);
+    }
     setLoading(false);
   }, [workspace?.id]);
 
   useEffect(() => { void load(); }, [load]);
 
-  const reset = () => { setEditing(null); setForm(emptyForm); };
+  const reset = () => { setEditing(null); setForm(emptyForm); setSelectedEntityIds([]); };
   const save = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!workspace?.id || !user || !form.name.trim()) return;
@@ -48,14 +65,21 @@ export default function CoreProjectsPage() {
     setSaving(true);
     const payload = { name: form.name.trim(), description: form.description.trim() || null, status: form.status, start_date: form.start_date || null, due_date: form.due_date || null };
     const result = editing
-      ? await supabase.from('core_projects').update(payload).eq('id', editing).eq('workspace_id', workspace.id)
-      : await supabase.from('core_projects').insert({ ...payload, workspace_id: workspace.id, created_by: user.id });
-    if (result.error) toast.error('Não foi possível guardar o projecto: ' + result.error.message);
-    else { toast.success(editing ? 'Projecto actualizado.' : 'Projecto criado.'); reset(); await load(); }
+      ? await supabase.from('core_projects').update(payload).eq('id', editing).eq('workspace_id', workspace.id).select('id').single()
+      : await supabase.from('core_projects').insert({ ...payload, workspace_id: workspace.id, created_by: user.id }).select('id').single();
+    if (result.error) { toast.error('Não foi possível guardar o projecto: ' + result.error.message); setSaving(false); return; }
+    const projectId = result.data.id;
+    const removed = await supabase.from('core_project_entities').delete().eq('project_id', projectId).eq('workspace_id', workspace.id);
+    if (removed.error) { toast.error('Projecto guardado, mas não foi possível actualizar as entidades associadas: ' + removed.error.message); setSaving(false); await load(); return; }
+    if (selectedEntityIds.length > 0) {
+      const added = await supabase.from('core_project_entities').insert(selectedEntityIds.map(entity_id => ({ project_id: projectId, entity_id, workspace_id: workspace.id, created_by: user.id })));
+      if (added.error) { toast.error('Projecto guardado, mas não foi possível associar todas as entidades: ' + added.error.message); setSaving(false); await load(); return; }
+    }
+    toast.success(editing ? 'Projecto actualizado.' : 'Projecto criado.'); reset(); await load();
     setSaving(false);
   };
 
-  const edit = (item: Project) => { setEditing(item.id); setForm({ name: item.name, description: item.description ?? '', status: item.status as ProjectStatus, start_date: item.start_date ?? '', due_date: item.due_date ?? '' }); };
+  const edit = (item: Project) => { setEditing(item.id); setForm({ name: item.name, description: item.description ?? '', status: item.status as ProjectStatus, start_date: item.start_date ?? '', due_date: item.due_date ?? '' }); setSelectedEntityIds(entityLinks[item.id] ?? []); };
   const remove = async (id: string) => {
     if (!workspace?.id || !window.confirm('Eliminar este projecto?')) return;
     const { error } = await supabase.from('core_projects').delete().eq('id', id).eq('workspace_id', workspace.id);
@@ -74,10 +98,11 @@ export default function CoreProjectsPage() {
           <div className="space-y-2"><Label htmlFor="core-project-start">Data de início</Label><Input id="core-project-start" type="date" value={form.start_date} onChange={e => setForm(v => ({ ...v, start_date: e.target.value }))} /></div>
           <div className="space-y-2"><Label htmlFor="core-project-due">Data prevista de conclusão</Label><Input id="core-project-due" type="date" value={form.due_date} onChange={e => setForm(v => ({ ...v, due_date: e.target.value }))} /></div>
           <div className="space-y-2 md:col-span-2"><Label htmlFor="core-project-description">Descrição</Label><Textarea id="core-project-description" rows={3} value={form.description} onChange={e => setForm(v => ({ ...v, description: e.target.value }))} /></div>
+          <fieldset className="space-y-2 md:col-span-2"><legend className="text-sm font-medium">Entidades associadas</legend><p className="text-xs text-muted-foreground">Uma entidade pode participar em vários projectos; a associação não cria uma hierarquia obrigatória.</p>{entities.length === 0 ? <p className="text-sm text-muted-foreground">Registe primeiro as entidades para as poder associar.</p> : <div className="grid gap-2 sm:grid-cols-2">{entities.map(entity => <label key={entity.id} className="flex items-center gap-2 rounded-md border p-2 text-sm"><Checkbox checked={selectedEntityIds.includes(entity.id)} onCheckedChange={checked => setSelectedEntityIds(current => checked === true ? [...new Set([...current, entity.id])] : current.filter(id => id !== entity.id))} />{entity.name}</label>)}</div>}</fieldset>
           <div className="flex gap-2 md:col-span-2"><Button type="submit" disabled={!canWrite || saving || !form.name.trim()}><Plus className="mr-2 h-4 w-4" />{saving ? 'A guardar…' : editing ? 'Guardar alterações' : 'Criar projecto'}</Button>{editing && <Button type="button" variant="outline" onClick={reset}>Cancelar</Button>}</div>
         </form></CardContent></Card>
         <section className="space-y-3"><div className="flex items-center justify-between"><h2 className="font-semibold">Projectos</h2><span className="text-sm text-muted-foreground">{items.length}</span></div>
-          {loading ? <p className="text-sm text-muted-foreground">A carregar…</p> : items.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Ainda não existem projectos neste espaço de trabalho.</p> : items.map(item => <Card key={item.id}><CardContent className="flex items-center gap-3 p-4"><FolderKanban className="h-5 w-5 text-muted-foreground" /><div className="min-w-0 flex-1"><p className="font-medium">{item.name}</p><p className="text-sm text-muted-foreground">{statusLabels[item.status as ProjectStatus]}{item.due_date ? ' · Até ' + new Date(item.due_date + 'T00:00:00').toLocaleDateString('pt-PT') : ''}</p>{item.description && <p className="mt-1 text-sm text-muted-foreground">{item.description}</p>}</div>{canWrite && <><Button type="button" size="icon" variant="ghost" aria-label={'Editar ' + item.name} onClick={() => edit(item)}><Pencil className="h-4 w-4" /></Button><Button type="button" size="icon" variant="ghost" aria-label={'Eliminar ' + item.name} onClick={() => void remove(item.id)}><Trash2 className="h-4 w-4" /></Button></>}</CardContent></Card>)}
+          {loading ? <p className="text-sm text-muted-foreground">A carregar…</p> : items.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Ainda não existem projectos neste espaço de trabalho.</p> : items.map(item => <Card key={item.id}><CardContent className="flex items-center gap-3 p-4"><FolderKanban className="h-5 w-5 text-muted-foreground" /><div className="min-w-0 flex-1"><p className="font-medium">{item.name}</p><p className="text-sm text-muted-foreground">{statusLabels[item.status as ProjectStatus]}{item.due_date ? ' · Até ' + new Date(item.due_date + 'T00:00:00').toLocaleDateString('pt-PT') : ''}</p>{item.description && <p className="mt-1 text-sm text-muted-foreground">{item.description}</p>}{(entityLinks[item.id]?.length ?? 0) > 0 && <p className="mt-1 text-xs text-muted-foreground">Entidades: {(entityLinks[item.id] ?? []).map(id => entities.find(entity => entity.id === id)?.name).filter(Boolean).join(', ')}</p>}</div>{canWrite && <><Button type="button" size="icon" variant="ghost" aria-label={'Editar ' + item.name} onClick={() => edit(item)}><Pencil className="h-4 w-4" /></Button><Button type="button" size="icon" variant="ghost" aria-label={'Eliminar ' + item.name} onClick={() => void remove(item.id)}><Trash2 className="h-4 w-4" /></Button></>}</CardContent></Card>)}
         </section>
       </>}
     </div>
