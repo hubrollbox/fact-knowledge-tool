@@ -35,6 +35,7 @@ const coreItems: NavigationItem[] = [
   { label: 'Agenda', href: '/agenda', icon: CalendarDays, exact: true },
   { label: 'Entidades', href: '/entidades', icon: Building2, exact: true },
   { label: 'Projectos', href: '/projetos', icon: FolderKanban, exact: true },
+  { label: 'Assuntos', href: '/assuntos', icon: ClipboardList, exact: true },
 ];
 
 const secondaryItems: NavigationItem[] = [
