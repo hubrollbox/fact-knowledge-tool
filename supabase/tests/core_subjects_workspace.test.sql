@@ -90,11 +90,13 @@ SELECT set_config('request.jwt.claims','{"sub":"a8590000-0000-4000-8000-00000000
 SELECT extensions.lives_ok($test$ DO $$
 DECLARE
   _subject uuid := 'd8590000-0000-4000-8000-000000000001';
+  _project uuid;
   _caught boolean := false;
 BEGIN
-  INSERT INTO public.core_projects (id,workspace_id,name,created_by)
-  VALUES ('e8590000-0000-4000-8000-000000000001','b8590000-0000-4000-8000-000000000001',
-    'Projecto associado','a8590000-0000-4000-8000-000000000001');
+  INSERT INTO public.core_projects (workspace_id,name,created_by)
+  VALUES ('b8590000-0000-4000-8000-000000000001',
+    'Projecto associado','a8590000-0000-4000-8000-000000000001')
+  RETURNING id INTO _project;
   INSERT INTO public.core_tasks (id,workspace_id,title,created_by)
   VALUES ('f8590000-0000-4000-8000-000000000001','b8590000-0000-4000-8000-000000000001',
     'Tarefa associada','a8590000-0000-4000-8000-000000000001');
@@ -103,7 +105,7 @@ BEGIN
     'b8590000-0000-4000-8000-000000000001', _subject, 'Assunto transversal',
     'Ligação entre entidade, projecto e tarefa', 'general', 'open', 'REF-001',
     ARRAY['c8590000-0000-4000-8000-000000000001']::uuid[],
-    ARRAY['e8590000-0000-4000-8000-000000000001']::uuid[],
+    ARRAY[_project]::uuid[],
     ARRAY['f8590000-0000-4000-8000-000000000001']::uuid[]
   );
 
