@@ -77,6 +77,12 @@ export function DocumentosTab({ processoId }: Props) {
     });
 
     if (insertError) {
+      if (storagePath) {
+        const { error: cleanupError } = await supabase.storage.from('documentos').remove([storagePath]);
+        if (cleanupError) {
+          console.error('legacy_document_cleanup_after_record_failure');
+        }
+      }
       setError(formatDatabaseError(insertError));
       setSaving(false);
       return;
