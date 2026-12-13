@@ -503,7 +503,7 @@ BEGIN
     JOIN pg_namespace pn ON pn.oid = pc.relnamespace AND pn.nspname = c.table_schema
     WHERE c.table_schema = 'public'
       AND c.column_name = 'inspect_organisation_id'
-      AND c.table_name LIKE 'inspect\_%' ESCAPE '\'
+      AND c.table_name LIKE 'inspect_%'
       AND pc.relkind IN ('r', 'p')
       AND pc.relrowsecurity
   LOOP
