@@ -14,6 +14,22 @@ CREATE TABLE IF NOT EXISTS private.fkt_workspace_admin_operation_audit (
 
 REVOKE ALL ON TABLE private.fkt_workspace_admin_operation_audit FROM PUBLIC, anon, authenticated, service_role;
 
+CREATE OR REPLACE FUNCTION private.prevent_workspace_admin_audit_mutation()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $function$
+BEGIN
+  RAISE EXCEPTION 'O registo de auditoria é append-only' USING ERRCODE = '42501';
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.prevent_workspace_admin_audit_mutation() FROM PUBLIC, anon, authenticated, service_role;
+DROP TRIGGER IF EXISTS fkt_workspace_admin_audit_append_only ON private.fkt_workspace_admin_operation_audit;
+CREATE TRIGGER fkt_workspace_admin_audit_append_only
+BEFORE UPDATE OR DELETE ON private.fkt_workspace_admin_operation_audit
+FOR EACH ROW EXECUTE FUNCTION private.prevent_workspace_admin_audit_mutation();
+
 CREATE OR REPLACE FUNCTION public.manage_core_workspace_admin_operation(
   _actor_id uuid,
   _workspace_id uuid,
@@ -58,6 +74,14 @@ BEGIN
   ) INTO v_is_global;
 
   IF _action = 'accept' THEN
+    IF NOT EXISTS (
+      SELECT 1 FROM auth.users u
+      WHERE u.id = _actor_id
+        AND lower(btrim(u.email)) = lower(btrim(COALESCE(_payload ->> 'actor_email', '')))
+        AND u.email_confirmed_at IS NOT NULL
+    ) THEN
+      RAISE EXCEPTION 'A identidade e o email do destinatário não foram confirmados' USING ERRCODE = '42501';
+    END IF;
     v_token_hash := _payload ->> 'token_hash';
     v_email := lower(btrim(COALESCE(_payload ->> 'actor_email', '')));
     IF v_token_hash IS NULL OR v_token_hash !~ '^[a-f0-9]{64}$' OR v_email = '' THEN
@@ -132,7 +156,7 @@ BEGIN
     v_role := _payload ->> 'role';
     v_target_id := COALESCE(_payload ->> 'invite_id', gen_random_uuid()::text);
     v_expires_at := NULLIF(_payload ->> 'expires_at', '')::timestamptz;
-    IF v_email = '' OR v_role NOT IN ('editor', 'viewer') OR v_expires_at IS NULL THEN
+    IF v_email = '' OR v_role IS NULL OR v_role NOT IN ('editor', 'viewer') OR v_expires_at IS NULL THEN
       RAISE EXCEPTION 'Email, papel ou validade inválidos' USING ERRCODE = '22023';
     END IF;
 
@@ -224,7 +248,7 @@ BEGIN
   IF _action = 'set_member_role' THEN
     v_user_id := NULLIF(_payload ->> 'member_user_id', '')::uuid;
     v_role := _payload ->> 'role';
-    IF v_user_id IS NULL OR v_user_id = v_owner_id OR v_role NOT IN ('editor', 'viewer')
+    IF v_user_id IS NULL OR v_user_id = v_owner_id OR v_role IS NULL OR v_role NOT IN ('editor', 'viewer')
        OR EXISTS (SELECT 1 FROM public.fkt_global_admins ga WHERE ga.user_id = v_user_id) THEN
       RAISE EXCEPTION 'Membro ou papel inválido' USING ERRCODE = '42501';
     END IF;
