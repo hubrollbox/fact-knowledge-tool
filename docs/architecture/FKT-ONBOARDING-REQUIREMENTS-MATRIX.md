@@ -513,3 +513,37 @@ A pesquisa no branch principal encontrou ainda OAuth, proxy de serviços e funç
 - As funções demo são excepções administrativas legítimas. A autorização global já é verificada no código consultado; preservar e testar esta restrição.
 
 **Estado:** funções OAuth/proxy e três funções demo analisadas por actor e privilégio. Falta rever as restantes Edge Functions e clientes privilegiados sob outros nomes. Nenhuma função ou credencial foi alterada.
+
+
+## 19. Reconciliação do acesso à conta, Core e módulos — PR #829 (13-12-2026)
+
+Esta secção é a referência mais recente para interpretar as observações históricas das secções 13 a 18. Não apaga os resultados das consultas anteriores; distingue o desenho actualmente integrado no código do estado efectivamente aplicado na BD oficial.
+
+### Código integrado
+
+A PR #829 foi integrada na `main` pelo merge commit `97b03a03c97549faad5e07b43fc84c8d52170082`. A migration `20261213180000_separate_account_core_trial_and_module_access.sql` estabelece:
+
+- `pending` e `approved` são estados elegíveis para autenticação/acesso; `rejected` continua bloqueado.
+- A elegibilidade da conta não concede membership, titularidade nem acesso a workspaces de terceiros.
+- A validade do Core é avaliada separadamente através do período inicial e da respectiva validade.
+- A activação de cada módulo depende de `workspace_modules.is_active`; a ausência de registo ou `is_active = false` nega o acesso ao módulo.
+- Membership, papel Core, autorização por recurso e isolamento de workspace continuam a ser exigidos. O gate de módulo é adicional, não substitui esses controlos.
+- Foram revistos caminhos de autorização específicos de Works, Inspect e Lex e ajustados testes de regressão dos módulos afectados.
+
+### Validação do commit integrado
+
+- `typecheck`: success.
+- `validate`: success.
+- `FKT Vet database tests (local)`: success.
+- Deployment Vercel: bloqueado pelo limite diário de deployments; não constitui validação de produção.
+
+### Estado da BD oficial e limites
+
+A migration da PR #829 **não foi aplicada à única BD Supabase oficial** na reconciliação de 13-12-2026. Por isso:
+
+1. O comportamento descrito em «Código integrado» representa o estado pretendido do código após integração, não prova que a produção já permita acesso inicial ao Core sem aprovação manual.
+2. As observações de catálogo e policies das secções anteriores continuam a descrever a BD remota na data em que foram recolhidas, salvo confirmação read-only posterior.
+3. A aplicação remota exige revisão técnica e autorização explícita; esta documentação não autoriza DDL.
+4. Continuam necessários testes autenticados de conta nova/pending, conta rejected/suspensa, Core expirado/prorrogado, módulos activos/inactivos e isolamento entre workspaces.
+
+**Nota de leitura:** a formulação da secção 13.4 sobre ausência de gate global é uma observação histórica de 04-12-2026. Foi substituída, no desenho do código, pela separação implementada na PR #829; não deve ser citada como descrição do código actual nem como prova de que a migration já está em produção.
