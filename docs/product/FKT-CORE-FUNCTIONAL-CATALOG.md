@@ -111,8 +111,8 @@ O estado é prudente: **Existe** significa que há uma capacidade identificada; 
 | Acções e CAPA | Correcção, causa, responsável, prazo, verificação de eficácia e reabertura, mantendo regras do domínio. | P0 | Parcial e específico: Works e Inspect mantêm modelos e ciclos próprios. `core_tasks` não substitui CAPA nem acções de domínio. |
 | Decisões e aprovações | Fluxos configuráveis, aprovadores, separação de funções, sequência/paralelismo, delegação e histórico da decisão. | P0 | Parcial e específico: existem aprovações de orçamento/reconciliação em Works e transições/autorizações em Inspect; não foi identificado motor transversal configurável. |
 | Actividade e auditoria | Eventos de origem, actor, instante, contexto e histórico; projecção transversal read-only. | P0 | Parcial; fontes heterogéneas e adaptadores read-only no Painel Hoje. A projecção não é um ledger único nem substitui históricos de origem. Contrato em FKT-CORE-ACTIVITY-PROJECTION.md. |
-| Tarefas transversais | Tarefas genéricas do Core, distintas de acções e prazos de domínio. | P0 | Existe em versão básica: `core_tasks` tem `workspace_id`, criador, estado, prioridade e prazo; a estrutura consultada não contém atribuição individual nem histórico append-only. Não confundir com tarefas dos módulos. |
-| Agenda e prazos | Marcos, eventos e prazos, com recorrência e ligações a assuntos; não duplicar prazos de domínio. | P0 | Parcial: `countdown_events` suporta marcos; o dashboard agrega fontes de módulos. O `AgendaWidget` legado consulta datas de documentos/factos de dossiers pessoais e Google Calendar; não existe ainda uma agenda única transversal comprovada. |
+| Tarefas transversais | Tarefas genéricas do Core, distintas de acções e prazos de domínio. | P0 | Existe em versão básica: `core_tasks` tem workspace, criador, estado, prioridade, prazo e ligação opcional a registo de módulo; o Planner permite criar, concluir/reabrir e eliminar. Não há atribuição individual nem histórico append-only. |
+| Agenda e prazos | Marcos, eventos e prazos, com recorrência e ligações a assuntos; não duplicar prazos de domínio. | P0 | Fragmentada: `countdown_events` gere marcos editáveis do workspace; `AgendaWidget` legado junta datas de documentos/factos de dossiers pessoais e eventos Google Calendar por utilizador; os prazos operacionais continuam nos módulos. Sem agenda única, recorrência ou sincronização bidireccional comprovadas. |
 | Análise estruturada | Facto, fonte, questão/regra, aplicação e conclusão (FIRAC ou variante), com rastreabilidade e snapshots. | P1 | Núcleos especializados existem; reutilização transversal não comprovada. |
 | Medições | Grandeza, unidade, valor, instrumento, tolerância/limite e séries, sem impor parâmetros universais. | P1 | Parcial por módulo. |
 | Cadeia de custódia | Transferências, actor, instante, motivo, hash e registo de cópias/transformações. | P1 | Parcial; requisitos específicos em Perito e Jurídico. |
@@ -124,11 +124,11 @@ O estado é prudente: **Existe** significa que há uma capacidade identificada; 
 | Capacidade | Conteúdo funcional | Prioridade | Estado conhecido |
 |---|---|---:|---|
 | Painel Hoje | Visão do que exige atenção no workspace, com tarefas Core e pendências dos módulos autorizados. | P0 | Parcial/implementado tecnicamente; validação funcional em #459. |
-| Notificações | Notificações relevantes, preferências, deduplicação, entrega e histórico. | P1 | Parcial; cobertura transversal não comprovada. |
-| Comentários e conversa contextual | Comentários, menções e mensagens ligadas a assuntos/registos, com permissões e retenção. | P1 | Parcial por módulo. |
+| Notificações | Notificações relevantes, preferências, deduplicação, entrega e histórico. | P1 | Parcial: `alertas` suporta alertas pessoais/do workspace e marcação de leitura; há sincronização idempotente sob consulta para Inspect e fluxos específicos Works/Lex/Vet. Não foi comprovada entrega push/email/SMS, preferências centrais por canal ou histórico completo de entrega. |
+| Comentários e conversa contextual | Comentários, menções e mensagens ligadas a assuntos/registos, com permissões e retenção. | P1 | Não existe chatter transversal comprovado. Works tem migration específica para comentários/anexos em acções, mas a migration consultada está marcada como não aplicada; não contar como capacidade disponível. |
 | Email arquivado e comunicação externa | Registo de comunicações relevantes e ligações a assuntos, sem capturar caixas de correio indiscriminadamente. | P2 | Por inventariar. |
 | Pedidos de ficheiros, reuniões e actas | Pedidos externos, reuniões, decisões e documentos associados. | P2 | Planeado/por inventariar. |
-| Automações e escalonamentos | Regras explícitas para eventos, prazos, alertas e acções, com histórico de execução. | P1 | Parcial ou não comprovado transversalmente. |
+| Automações e escalonamentos | Regras explícitas para eventos, prazos, alertas e acções, com histórico de execução. | P1 | Existem triggers, RPCs e Edge Functions específicos por domínio; não foi identificado motor Core configurável de regras/gatilhos/acções com histórico de execução. |
 
 ### E. Documentos e entregáveis
 
@@ -156,7 +156,7 @@ O estado é prudente: **Existe** significa que há uma capacidade identificada; 
 | Base de Conhecimento por workspace | Fontes autorizadas, proveniência, versão, validação e isolamento entre clientes. | P1 | Planeado; implementação adiada em #566. |
 | Fontes normativas e biblioteca de modelos | Fontes com versão, jurisdição, data, estado de validação e responsável editorial. | P1 | Parcial por domínio; governação transversal por definir. |
 | IA assistiva | Pesquisa, resumo, extracção e sugestões contextualizadas, sujeitas a permissões e validação humana. | P1 | Planeado; não é fonte de verdade. |
-| OCR e voz | Extracção/transcrição com origem, confiança, revisão e controlo de dados. | P2 | Por inventariar. |
+| OCR e voz | Extracção/transcrição com origem, confiança, revisão e controlo de dados. | P2 | Não foi identificado fluxo funcional de OCR ou transcrição de voz no código pesquisado; manter como não comprovado, não como capacidade disponível. |
 | Governação de IA | Registo de modelo/finalidade, fontes, versões, revisão humana, incidentes e transparência aplicável. | P1 | Planeado. |
 
 ### H. Experiência, confiança e extensibilidade
@@ -164,18 +164,45 @@ O estado é prudente: **Existe** significa que há uma capacidade identificada; 
 | Capacidade | Conteúdo funcional | Prioridade | Estado conhecido |
 |---|---|---:|---|
 | Campo/Escritório | Modos explícitos da mesma aplicação, com capacidades por operação. | P0 | Parcial; especificação em #468. |
-| Pesquisa global | Pesquisa transversal autorizada por workspace, módulo, tipo e estado. | P1 | Parcial: RPC `fkt_global_search` com `SECURITY INVOKER` e RLS da origem; cobre Works, Lex, Vet e Core, com filtros e limite de apresentação de 50 resultados. Inspect, Perito e Compliance não aparecem na cobertura actual; binários de ficheiros não são indexados. |
+| Pesquisa global | Pesquisa transversal autorizada por workspace, módulo, tipo e estado. | P1 | Parcial: RPC `fkt_global_search` é `SECURITY INVOKER` e deixa a RLS das tabelas de origem aplicar-se; cobre Works, Lex, Vet, Core pessoal e Dev (a UI remove Dev). UI pede 50 resultados e oferece filtros por módulo/tipo/workspace/obra/data/estado. Inspect, Perito e Compliance não aparecem na cobertura SQL; binários não são indexados. |
 | Timeline transversal | Projecção de actividade com origem e autorização preservadas. | P1 | Contrato documentado; implementação transversal por validar. |
 | Vistas guardadas e acessibilidade | Preferências de apresentação, navegação e requisitos de acessibilidade. | P2 | Por inventariar. |
 | Auditoria, RGPD operacional e retenção | Responsabilidade, acesso, finalidade, retenção, eliminação, legal hold e evidência de operações. | P0 | Parcial: há trilhos append-only em domínios concretos (Lex, Works, Perito e Inspect em migration local/CI), mas não um ledger transversal; retenção, eliminação e legal hold exigem inventário próprio. |
 | Segurança e continuidade | RLS, gestão de sessão, backups, recuperação, observabilidade e resposta a incidentes. | P0 | Parcial: RLS e permissões workspace/domain existem; o modelo Owner/Editor/Viewer foi endurecido. Backups, recuperação, observabilidade e resposta a incidentes não estão demonstrados como capacidade Core completa (#511/#579). |
 | Contratos e DPA | Condições de tratamento, subcontratantes, responsabilidades e informação ao cliente. | P0 | Parcial; documentação de privacidade em evolução. |
 | Manifesto de módulo e extensibilidade | Declaração de capacidades, rotas, permissões, eventos, dependências e entitlements de cada módulo. | P2 | Não comprovado como contrato único. |
-| Eventos, API, webhooks e integrações | Eventos de domínio e interfaces externas versionadas, autenticadas, auditáveis e limitadas por entitlement. | P2 | Parcial/por inventariar. |
+| Eventos, API, webhooks e integrações | Eventos de domínio e interfaces externas versionadas, autenticadas, auditáveis e limitadas por entitlement. | P2 | Parcial: OAuth por utilizador e Edge Function `service-proxy` suportam operações limitadas em Gmail, Google Calendar, OneDrive e GitHub; Google Drive está listado/configurável mas sem acção implementada no proxy. Não foi identificado contrato de API pública nem entrega de webhooks de saída. |
 
 ## 5. Reconciliação com a realidade actual
 
 A proposta original identificou duplicações entre módulos — entidades/partes, assuntos, evidências, eventos, acções, medições, formulários, relatórios, aprovações, retificações e offline. Estas duplicações são uma **hipótese de consolidação arquitectural sustentada por inventário**, não autorização para fundir tabelas ou apagar modelos existentes.
+
+### 5.5 Coordenação do trabalho: tarefas, agenda, alertas e comunicação
+
+A revisão do código actual confirma:
+
+- **Planner Core:** `core_tasks` é partilhado por workspace. A tarefa tem criador, título, descrição, prazo, prioridade, estado e ligação opcional a registo de módulo. O ecrã permite criar, concluir/reabrir e eliminar. Não existe campo de responsável individual nem histórico append-only nesta tabela. Não se devem copiar para aqui as acções/prazos que pertencem aos módulos.
+- **Marcos:** `countdown_events` é uma lista operacional editável (criar, alterar e eliminar), não um registo de actividade imutável nem uma agenda de equipa.
+- **Agenda:** o widget legado agrega datas futuras de documentos e factos em dossiers pessoais e, se o utilizador ligar a integração, eventos do Google Calendar via `service-proxy`. Não foi comprovada sincronização bidireccional, calendário partilhado do workspace ou inclusão consistente dos prazos de todos os módulos.
+- **Alertas:** o centro `AlertasBadge` lê alertas não lidos do workspace, respeitando o destinatário pessoal, e permite marcar como lido. A cobertura inclui Lex, Vet/Canil, Works e Inspect. A sincronização de tarefas Inspect é invocada quando o centro é consultado, sem scheduler assumido; Works/Lex têm fluxos específicos. Não foi comprovada infraestrutura transversal de push, email/SMS, preferências por canal ou confirmação de entrega.
+- **Comunicação:** não foi identificado chat/chatter transversal. A migration de comentários/anexos em acções Works consultada declara expressamente que é apenas source control e não aplicada nesse contexto; não a considerar funcionalidade disponível em produção.
+- **Automação:** existem triggers, RPCs e Edge Functions específicas de módulos e serviços. Não foi encontrado motor Core configurável de regras/gatilhos/acções com histórico de execução.
+
+Conclusão: o Core já oferece tarefas simples de workspace, marcos e um centro de alertas multi-módulo. Ainda não coordena o trabalho completo de uma PME: faltam atribuição/histórico de tarefas Core, agenda de equipa, entrega multicanal e preferências de notificação, comunicação transversal e automação configurável. As capacidades de domínio devem permanecer nos módulos.
+
+### 5.6 Pesquisa, conhecimento, IA e integrações externas
+
+A revisão read-only de `GlobalSearch.tsx`, da RPC `fkt_global_search`, da página de Perfil e da Edge Function `service-proxy` confirma:
+
+- **Pesquisa global:** a interface chama a RPC `fkt_global_search`, com atraso de pesquisa, filtros por módulo/tipo/workspace/obra/data/estado e pedido de 50 resultados. A RPC é `SECURITY INVOKER`, pelo que a RLS das tabelas de origem continua a ser a fronteira de autorização. A SQL inclui Works, Lex, Vet, Dev e conhecimento/dossiers pessoais Core; a interface remove resultados Dev. Inspect, Perito e Compliance não têm ramos na RPC consultada. A pesquisa incide em campos textuais/metadados; não indexa o conteúdo binário dos ficheiros. O limite de 50 é limite de apresentação, não garantia de contagem total.
+- **Base de Conhecimento:** não foi identificado um repositório de conhecimento por workspace nem pipeline de ingestão/indexação transversal. A pesquisa Core actual cobre disciplinas, tópicos e dossiers pessoais, não constitui uma base de conhecimento partilhada por workspace. A issue #566 mantém a decisão conceptual e adia a implementação.
+- **IA:** não foi identificado, no âmbito desta revisão, um serviço central de IA, chat/agent, RAG ou fluxo de sugestões ligado a fontes autorizadas do workspace. Não anunciar IA central como funcionalidade existente.
+- **OCR e voz:** não foi identificado fluxo funcional de OCR ou transcrição de voz nos componentes/funções pesquisados. A capacidade permanece não comprovada.
+- **Integrações OAuth:** a página Perfil lista Google Drive, OneDrive, Gmail, Google Calendar e GitHub. As credenciais e ligações são geridas por utilizador, não por workspace. A existência da opção de configuração não significa que todas as integrações tenham uma experiência funcional completa.
+- **Acções efectivamente implementadas no `service-proxy`:** Gmail lista mensagens não lidas recentes; Google Calendar lista próximos eventos; OneDrive lista ficheiros da raiz; GitHub lista repositórios recentes. O Google Drive está mapeado para o provider Google, mas não tem ramo de acção no proxy consultado. Não foi encontrado consumidor de UI para listar ficheiros OneDrive/GitHub nesta revisão; a presença de acção no proxy, por si só, não prova uma integração de produto completa.
+- **API e webhooks:** a revisão não identificou API pública versionada para clientes nem mecanismo transversal de webhooks de saída. OAuth callback e Stripe webhook são fluxos técnicos específicos, não API pública ou barramento de eventos de domínio.
+
+Conclusão: o Core tem pesquisa textual útil, mas incompleta, e integrações OAuth pontuais centradas no utilizador. Não existe evidência suficiente para anunciar base de conhecimento por workspace, IA central, OCR/voz, pesquisa documental binária, API pública ou webhooks transversais. A prioridade é fechar cobertura/autorização da pesquisa e definir fontes/isolamento da Base de Conhecimento antes de introduzir IA.
 
 ### 5.4 Gestão empresarial, CRM, tesouraria e indicadores
 
@@ -273,7 +300,64 @@ A ordem abaixo é uma proposta de dependências, não um calendário aprovado.
 - Portal de cliente, assinatura, facturação integrada, API, webhooks e integrações.
 - Escala, analytics e capacidades Enterprise.
 
-## 7. Issues existentes — sem criar backlog duplicado
+## 7. Síntese de prioridades e sequência recomendada
+
+Esta síntese cruza os inventários das secções 5.1–5.6. P0/P1/P2 são prioridades propostas para orientar decisões; não são compromissos de calendário, autorização de implementação nem afirmação de que todas as capacidades P0 têm de ser construídas de raiz.
+
+### P0 — proteger e tornar fiável o que já existe
+
+1. **Identidade, workspace e autorização:** concluir a reconciliação de papéis e Administração Global (#576); validar isolamento por workspace/estabelecimento, atribuições de domínio, revogação e gates de conta/módulo (#808, #579).
+2. **Acesso e entitlements:** manter inequívoca a separação entre aprovação de conta, validade gratuita do Core e activação de módulos. Até pagamentos operacionais, a activação permanece manual nos termos da #808.
+3. **Ficheiros e evidências:** fechar a validação de uploads/downloads por percurso, incluindo MIME, dimensão, autorização, objectos órfãos, revogação e retenção. A configuração do bucket `documentos` sem limites próprios de MIME/dimensão é uma lacuna a avaliar; não prova ausência de limites globais e não deve ser alterada sem decisão específica.
+4. **Painel Hoje e pesquisa:** executar validação autenticada/browser do dashboard e dos adaptadores read-only (#459); confirmar estados vazio/erro/sem acesso e isolamento. Na pesquisa, validar filtros e RLS e corrigir primeiro eventuais falhas de autorização antes de alargar cobertura (#511, #579).
+5. **Tarefas e administração Core:** validar o comportamento real de `core_tasks`, `countdown_events`, memberships e permissões. Distinguir as limitações funcionais conhecidas — sem responsável individual/histórico append-only nas tarefas — de defeitos de segurança.
+6. **Release:** manter os gates da #511, incluindo testes por perfil e workspace, privacidade #473 e validação funcional dos módulos. Não declarar o Core ou os módulos prontos apenas com CI e testes SQL.
+
+**Resultado esperado de P0:** comportamento existente validado e lacunas de segurança tratadas antes de aumentar a superfície funcional. Nesta fase, privilegiar testes, reconciliação e correcções delimitadas; não iniciar uma consolidação de tabelas ou reescrita transversal.
+
+### P1 — consolidar operações partilhadas depois de P0
+
+1. **Entidades e assuntos por workspace:** definir contratos e migração compatível para CRM/contactos e dossiers partilhados. Actualmente, clientes e dossiers Core são pessoais (`user_id`); não os promover a partilhados sem mapear propriedade, relações, RLS e consumidores.
+2. **Registos, evidências e actividade:** definir interfaces comuns e projecções de leitura sobre os históricos de domínio. Preservar os modelos Lex, Works, Perito e Inspect; não substituir os seus registos por uma tabela genérica.
+3. **Coordenação:** evoluir tarefas com atribuição/histórico, agenda de workspace, notificações e timeline, sem duplicar CAPA, acções e prazos especializados. A issue #456 está fechada e serve apenas de referência; avaliar trabalho novo no âmbito das #459/#468 antes de abrir qualquer issue.
+4. **Pesquisa transversal:** alargar cobertura a Inspect, Perito e Compliance apenas após definir campos indexáveis, autorização e testes negativos. Indexação de conteúdo de ficheiros é uma etapa separada, sujeita a segurança, custos e retenção.
+5. **Entregáveis:** harmonizar catálogo, permissões e proveniência de relatórios/exportações sem retirar os fluxos já funcionais de Works, Perito e Inspect.
+6. **Gestão PME:** substituir gradualmente ferramentas pessoais/locais por CRM partilhado, tesouraria persistente e indicadores de workspace, depois de definidos requisitos contabilísticos, fiscais e de auditoria. Não tratar a tesouraria em `localStorage` como registo financeiro fiável.
+
+**Resultado esperado de P1:** Core mais útil para equipas e PME, com serviços partilhados reais e consumo pelos módulos, sem duplicação da semântica de domínio.
+
+### P2 — expansão após fundação e operações estabilizadas
+
+- Base de Conhecimento por workspace e IA/RAG, dependentes de fontes autorizadas, isolamento, proveniência, governação e revisão humana (#566).
+- OCR, voz e pesquisa de conteúdo binário, depois de definidos os casos de uso, retenção e controlos de acesso.
+- Chatter, portal de cliente, pedidos de ficheiros, reuniões e comunicação externa.
+- Motor configurável de automação, API pública versionada, webhooks de saída e integrações externas alargadas.
+- Assinatura electrónica, selo temporal e facturação fiscal através de fornecedores adequados; não alegar certificação própria.
+- Analytics avançado, escala e capacidades Enterprise.
+
+**Resultado esperado de P2:** expansão do ecossistema sem antecipar funcionalidades cuja base de dados, autorização ou governação ainda não esteja consolidada.
+
+### Ordem de execução e dependências
+
+1. **Validar antes de construir:** perfis, isolamento, RLS, atribuições, onboarding, entitlements, dashboard, pesquisa e Storage. Registar evidência de testes na #511 e nas issues responsáveis.
+2. **Fechar a fundação de confiança:** corrigir apenas falhas confirmadas; definir proveniência, auditoria e ciclo de vida de ficheiros/evidências. Qualquer alteração a buckets, policies, migrations ou dados exige análise e autorização próprias.
+3. **Definir contratos partilhados:** entidades, assuntos e ligações tipadas; só depois desenhar migrações e compatibilidade com os módulos.
+4. **Consolidar coordenação:** tarefas, agenda, notificações, actividade e pesquisa, consumindo fontes de domínio sem as duplicar.
+5. **Consolidar entregáveis e gestão:** relatórios, exportação, CRM, tesouraria e analytics com autorização e auditoria.
+6. **Expandir conhecimento e ecossistema:** Base de Conhecimento, IA, OCR/voz, automação, API, webhooks e integrações.
+
+### Regra de decisão para cada trabalho
+
+Cada proposta deve ser classificada antes de entrar em execução como:
+- **Validar:** comportamento existente sem prova funcional suficiente.
+- **Corrigir:** defeito confirmado de segurança, integridade ou comportamento.
+- **Construir:** capacidade inexistente, com contrato funcional e dependências definidos.
+- **Adiar:** depende de decisões comerciais, legais, fornecedores ou fundação ainda não concluída.
+
+Não converter automaticamente uma linha P0/P1/P2 em tarefa de código. Primeiro confirmar a evidência, a issue responsável, os critérios de aceitação e o impacto nos módulos.
+
+## 8. Issues existentes — sem criar backlog duplicado
+
 
 | Issue | Responsabilidade |
 |---|---|
@@ -288,7 +372,7 @@ A ordem abaixo é uma proposta de dependências, não um calendário aprovado.
 
 Não abrir novas issues para capacidades já cobertas por estes itens. Se uma capacidade exigir trabalho independente, primeiro actualizar a issue responsável ou demonstrar que o âmbito actual não a comporta.
 
-## 8. Critérios para considerar uma capacidade transversal
+## 9. Critérios para considerar uma capacidade transversal
 
 Uma capacidade só pode ser marcada como transversal implementada quando:
 - existe contrato funcional comum e documentação do comportamento;
