@@ -1,19 +1,75 @@
--- Regression coverage for the separation of account eligibility, Core trial and modules.
+-- Regression coverage for account eligibility, Core trial and per-workspace module entitlements.
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(13);
+SELECT plan(18);
 
 SELECT has_function('private', 'fkt_account_is_approved', ARRAY[]::text[],
   'O helper legado de elegibilidade da conta continua disponível');
 SELECT has_function('public', 'fkt_enforce_account_approval', ARRAY[]::text[],
   'O hook PostgREST de bloqueio de contas rejeitadas continua disponível');
+SELECT has_function('private', 'workspace_module_access_allowed', ARRAY['uuid','text'],
+  'Existe um gate de activação de módulo por workspace');
 SELECT ok(
   NOT EXISTS (
+    SELECT 1
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    LEFT JOIN pg_policies p
+      ON p.schemaname = n.nspname
+     AND p.tablename = c.relname
+     AND p.policyname = 'fkt_account_access_gate'
+    WHERE c.relkind IN ('r','p')
+      AND c.relrowsecurity
+      AND n.nspname = 'public'
+      AND p.policyname IS NULL
+  )
+  AND NOT EXISTS (
     SELECT 1 FROM pg_policies
     WHERE schemaname = 'public' AND policyname = 'fkt_account_approval_gate'
   ),
-  'As policies globais restritivas de aprovação foram removidas'
+  'Todas as tabelas RLS públicas mantêm gate de elegibilidade, sem gate de aprovação global'
+);
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM information_schema.columns c
+    WHERE c.table_schema = 'public'
+      AND c.column_name = 'workspace_id'
+      AND (
+        c.table_name LIKE 'obras%'
+        OR c.table_name LIKE 'juridico%'
+        OR c.table_name LIKE 'perito%'
+        OR c.table_name LIKE 'canil%'
+        OR c.table_name LIKE 'dev%'
+      )
+      AND NOT EXISTS (
+        SELECT 1 FROM pg_policies p
+        WHERE p.schemaname = 'public'
+          AND p.tablename = c.table_name
+          AND p.policyname = 'fkt_module_access_gate'
+      )
+  )
+  AND NOT EXISTS (
+    SELECT 1
+    FROM information_schema.columns c
+    WHERE c.table_schema = 'public'
+      AND c.column_name = 'inspect_organisation_id'
+      AND c.table_name LIKE 'inspect_%'
+      AND NOT EXISTS (
+        SELECT 1 FROM pg_policies p
+        WHERE p.schemaname = 'public'
+          AND p.tablename = c.table_name
+          AND p.policyname = 'fkt_module_access_gate'
+      )
+  )
+  AND EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = 'inspect_organisations'
+      AND policyname = 'fkt_module_access_gate'
+  ),
+  'As tabelas dos módulos mantêm gates de activação por workspace/organização'
 );
 SELECT ok(
   position('fkt_account_is_approved' in pg_get_functiondef('private.workspace_can_read(uuid)'::regprocedure)) > 0
@@ -25,10 +81,10 @@ SELECT ok(
   AND position('fkt_account_is_approved' in pg_get_functiondef('private.workspace_core_access_allowed(uuid)'::regprocedure)) = 0,
   'A validade do Core é avaliada separadamente do estado da conta'
 );
-SELECT ok(
-  position('wm.is_active' in pg_get_functiondef('private.workspace_module_is_active(uuid,text)'::regprocedure)) > 0,
-  'A verificação de módulo activo continua independente'
-);
+SELECT has_function('private', 'workspace_module_is_active', ARRAY['uuid','text'],
+  'O helper de módulo activo existente continua disponível');
+SELECT has_function('private', 'inspect_is_organisation_module_active', ARRAY['uuid'],
+  'O helper Inspect continua a validar organização e módulo activo');
 
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at,email_confirmed_at)
 VALUES
@@ -43,6 +99,16 @@ WHERE user_id = 'a6130000-0000-4000-8000-000000000102';
 
 DELETE FROM public.fkt_account_approvals
 WHERE user_id = 'a6130000-0000-4000-8000-000000000103';
+
+INSERT INTO public.workspaces (id,user_id,modulo,name)
+VALUES
+ ('a6130000-0000-4000-8000-000000000201','a6130000-0000-4000-8000-000000000101','core','Workspace módulo inactivo'),
+ ('a6130000-0000-4000-8000-000000000202','a6130000-0000-4000-8000-000000000101','core','Workspace módulo activo');
+
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active)
+VALUES
+ ('a6130000-0000-4000-8000-000000000201','obras',false),
+ ('a6130000-0000-4000-8000-000000000202','obras',true);
 
 SELECT is(
   (SELECT status FROM public.fkt_account_approvals WHERE user_id = 'a6130000-0000-4000-8000-000000000101'),
@@ -59,6 +125,10 @@ SELECT ok(private.fkt_account_is_approved(),
   'Uma conta pendente pode utilizar o FKT Core');
 SELECT lives_ok($$SELECT public.fkt_enforce_account_approval()$$,
   'O hook permite uma conta pendente');
+SELECT ok(NOT private.workspace_module_access_allowed('a6130000-0000-4000-8000-000000000201','obras'),
+  'Uma conta pendente não acede a um módulo inactivo');
+SELECT ok(private.workspace_module_access_allowed('a6130000-0000-4000-8000-000000000202','obras'),
+  'A activação explícita do módulo permite o gate de módulo');
 
 SELECT set_config('request.jwt.claim.sub','a6130000-0000-4000-8000-000000000102',true);
 SELECT ok(NOT private.fkt_account_is_approved(),
