@@ -1,0 +1,242 @@
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
+SET search_path TO extensions, public;
+BEGIN;
+
+INSERT INTO auth.users (id, aud, role, email, email_confirmed_at, created_at, updated_at)
+VALUES
+  ('a7090000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'audit-owner@example.test', now(), now(), now()),
+  ('a7090000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'audit-invitee@example.test', now(), now(), now()),
+  ('a7090000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'audit-member@example.test', now(), now(), now());
+
+UPDATE public.fkt_account_approvals
+SET status = 'approved', reviewed_at = clock_timestamp(), reviewed_by = user_id,
+    review_note = 'Aprovação da fixture de teste'
+WHERE status = 'pending'
+  AND user_id IN (SELECT id FROM auth.users WHERE email LIKE 'audit-%@example.test');
+
+INSERT INTO public.workspaces (id, user_id, modulo, name)
+VALUES (
+  'b7090000-0000-4000-8000-000000000001',
+  'a7090000-0000-4000-8000-000000000001',
+  'core',
+  'Workspace audit operation tests'
+);
+
+INSERT INTO public.workspace_members (workspace_id, user_id, role)
+VALUES (
+  'b7090000-0000-4000-8000-000000000001',
+  'a7090000-0000-4000-8000-000000000003',
+  'editor'
+);
+
+INSERT INTO public.workspace_invites
+  (id, workspace_id, invited_email, role, invited_by, status, token_hash, expires_at)
+VALUES
+  ('c7090000-0000-4000-8000-000000000001',
+   'b7090000-0000-4000-8000-000000000001',
+   'audit-invitee@example.test', 'viewer',
+   'a7090000-0000-4000-8000-000000000001',
+   'pending', repeat('f', 64), now() + interval '1 day');
+
+SELECT plan(13);
+
+SELECT ok(
+  to_regclass('private.fkt_workspace_admin_operation_audit') IS NOT NULL,
+  'Existe um registo privado de auditoria para membros e convites'
+);
+
+SELECT ok(
+  NOT has_table_privilege('anon', 'private.fkt_workspace_admin_operation_audit', 'SELECT')
+  AND NOT has_table_privilege('authenticated', 'private.fkt_workspace_admin_operation_audit', 'SELECT')
+  AND NOT has_table_privilege('service_role', 'private.fkt_workspace_admin_operation_audit', 'SELECT'),
+  'Nenhum papel de aplicação pode consultar directamente a auditoria'
+);
+
+SELECT ok(
+  has_function_privilege(
+    'service_role',
+    'public.manage_core_workspace_admin_operation(uuid,uuid,text,jsonb)',
+    'EXECUTE'
+  )
+  AND NOT has_function_privilege(
+    'authenticated',
+    'public.manage_core_workspace_admin_operation(uuid,uuid,text,jsonb)',
+    'EXECUTE'
+  )
+  AND NOT has_function_privilege(
+    'anon',
+    'public.manage_core_workspace_admin_operation(uuid,uuid,text,jsonb)',
+    'EXECUTE'
+  ),
+  'A RPC de mutação só é executável por service_role'
+);
+
+SET LOCAL ROLE service_role;
+SELECT public.manage_core_workspace_admin_operation(
+  'a7090000-0000-4000-8000-000000000001',
+  'b7090000-0000-4000-8000-000000000001',
+  'create',
+  jsonb_build_object(
+    'invite_id', 'c7090000-0000-4000-8000-000000000002',
+    'email', 'new-invite@example.test',
+    'role', 'editor',
+    'expires_at', (now() + interval '7 days')::text
+  )
+);
+RESET ROLE;
+
+SELECT is(
+  (SELECT status FROM public.workspace_invites
+   WHERE id = 'c7090000-0000-4000-8000-000000000002'),
+  'pending_delivery',
+  'A criação do convite é feita pela RPC transaccional'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM private.fkt_workspace_admin_operation_audit
+    WHERE actor_user_id = 'a7090000-0000-4000-8000-000000000001'
+      AND workspace_id = 'b7090000-0000-4000-8000-000000000001'
+      AND target_type = 'workspace_invite'
+      AND target_id = 'c7090000-0000-4000-8000-000000000002'
+      AND operation = 'create_pending_delivery'
+      AND new_data->>'status' = 'pending_delivery'
+  ),
+  'A criação regista actor, workspace, alvo e estado novo'
+);
+
+SET LOCAL ROLE service_role;
+SELECT public.manage_core_workspace_admin_operation(
+  'a7090000-0000-4000-8000-000000000001',
+  'b7090000-0000-4000-8000-000000000001',
+  'activate',
+  jsonb_build_object('invite_id', 'c7090000-0000-4000-8000-000000000002', 'token_hash', repeat('1', 64))
+);
+RESET ROLE;
+
+SELECT is(
+  (SELECT status FROM public.workspace_invites
+   WHERE id = 'c7090000-0000-4000-8000-000000000002'),
+  'pending',
+  'A activação do token actualiza o convite'
+);
+
+SET LOCAL ROLE service_role;
+SELECT public.manage_core_workspace_admin_operation(
+  'a7090000-0000-4000-8000-000000000001',
+  'b7090000-0000-4000-8000-000000000001',
+  'set_invite_role',
+  jsonb_build_object('invite_id', 'c7090000-0000-4000-8000-000000000002', 'role', 'viewer')
+);
+RESET ROLE;
+
+SELECT is(
+  (SELECT role FROM public.workspace_invites
+   WHERE id = 'c7090000-0000-4000-8000-000000000002'),
+  'viewer',
+  'A alteração do papel do convite é transaccional'
+);
+
+SET LOCAL ROLE service_role;
+SELECT public.manage_core_workspace_admin_operation(
+  'a7090000-0000-4000-8000-000000000001',
+  'b7090000-0000-4000-8000-000000000001',
+  'set_member_role',
+  jsonb_build_object('member_user_id', 'a7090000-0000-4000-8000-000000000003', 'role', 'viewer')
+);
+RESET ROLE;
+
+SELECT is(
+  (SELECT role FROM public.workspace_members
+   WHERE workspace_id = 'b7090000-0000-4000-8000-000000000001'
+     AND user_id = 'a7090000-0000-4000-8000-000000000003'),
+  'viewer',
+  'A alteração do papel do membro é transaccional'
+);
+
+SET LOCAL ROLE service_role;
+SELECT public.manage_core_workspace_admin_operation(
+  'a7090000-0000-4000-8000-000000000001',
+  'b7090000-0000-4000-8000-000000000001',
+  'remove_member',
+  jsonb_build_object('member_user_id', 'a7090000-0000-4000-8000-000000000003')
+);
+RESET ROLE;
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1 FROM public.workspace_members
+    WHERE workspace_id = 'b7090000-0000-4000-8000-000000000001'
+      AND user_id = 'a7090000-0000-4000-8000-000000000003'
+  ),
+  'A remoção do membro é efectuada'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM private.fkt_workspace_admin_operation_audit
+    WHERE actor_user_id = 'a7090000-0000-4000-8000-000000000001'
+      AND target_type = 'workspace_member'
+      AND target_id = 'a7090000-0000-4000-8000-000000000003'
+      AND operation = 'remove_member'
+      AND old_data->>'role' = 'viewer'
+      AND new_data IS NULL
+  ),
+  'A remoção regista os dados anteriores e o actor'
+);
+
+SET LOCAL ROLE service_role;
+SELECT public.manage_core_workspace_admin_operation(
+  'a7090000-0000-4000-8000-000000000002',
+  'b7090000-0000-4000-8000-000000000001',
+  'accept',
+  jsonb_build_object('token_hash', repeat('f', 64), 'actor_email', 'audit-invitee@example.test')
+);
+RESET ROLE;
+
+SELECT is(
+  (SELECT status FROM public.workspace_invites
+   WHERE id = 'c7090000-0000-4000-8000-000000000001'),
+  'accepted',
+  'A aceitação actualiza o convite'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM private.fkt_workspace_admin_operation_audit
+    WHERE actor_user_id = 'a7090000-0000-4000-8000-000000000002'
+      AND target_type = 'workspace_member'
+      AND operation = 'accept_invite_membership_created'
+  )
+  AND EXISTS (
+    SELECT 1 FROM private.fkt_workspace_admin_operation_audit
+    WHERE actor_user_id = 'a7090000-0000-4000-8000-000000000002'
+      AND target_type = 'workspace_invite'
+      AND operation = 'accept'
+  ),
+  'A aceitação audita atomicamente a membership e o convite'
+);
+
+SELECT throws_ok(
+  $q$UPDATE private.fkt_workspace_admin_operation_audit
+     SET operation = 'tampered'
+     WHERE id = (SELECT id FROM private.fkt_workspace_admin_operation_audit LIMIT 1)$q$,
+  '42501',
+  'O registo de auditoria é append-only',
+  'A auditoria não permite alterações retroactivas'
+);
+
+SELECT throws_ok(
+  $q$SELECT public.manage_core_workspace_admin_operation(
+    'a7090000-0000-4000-8000-000000000003',
+    'b7090000-0000-4000-8000-000000000001',
+    'revoke',
+    jsonb_build_object('invite_id', 'c7090000-0000-4000-8000-000000000002')
+  )$q$,
+  '42501',
+  'Só o titular ou o Administrador Global pode gerir membros e convites',
+  'Um membro comum não pode executar operações administrativas'
+);
+
+SELECT * FROM finish();
+ROLLBACK;
