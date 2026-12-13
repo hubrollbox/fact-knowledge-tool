@@ -164,7 +164,7 @@ O estado é prudente: **Existe** significa que há uma capacidade identificada; 
 | Capacidade | Conteúdo funcional | Prioridade | Estado conhecido |
 |---|---|---:|---|
 | Campo/Escritório | Modos explícitos da mesma aplicação, com capacidades por operação. | P0 | Parcial; especificação em #468. |
-| Pesquisa global | Pesquisa transversal autorizada por workspace, módulo, tipo e estado. | P1 | Não comprovada como pesquisa global. |
+| Pesquisa global | Pesquisa transversal autorizada por workspace, módulo, tipo e estado. | P1 | Parcial: RPC `fkt_global_search` com `SECURITY INVOKER` e RLS da origem; cobre Works, Lex, Vet e Core, com filtros e limite de apresentação de 50 resultados. Inspect, Perito e Compliance não aparecem na cobertura actual; binários de ficheiros não são indexados. |
 | Timeline transversal | Projecção de actividade com origem e autorização preservadas. | P1 | Contrato documentado; implementação transversal por validar. |
 | Vistas guardadas e acessibilidade | Preferências de apresentação, navegação e requisitos de acessibilidade. | P2 | Por inventariar. |
 | Auditoria, RGPD operacional e retenção | Responsabilidade, acesso, finalidade, retenção, eliminação, legal hold e evidência de operações. | P0 | Parcial; políticas e controlos variam por domínio. |
