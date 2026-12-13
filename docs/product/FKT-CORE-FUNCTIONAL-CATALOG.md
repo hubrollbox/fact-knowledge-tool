@@ -94,10 +94,10 @@ O estado é prudente: **Existe** significa que há uma capacidade identificada; 
 
 | Capacidade | Conteúdo funcional | Prioridade | Estado conhecido |
 |---|---|---:|---|
-| Entidades e contactos | Pessoas e organizações, contactos, identificadores, relações e deduplicação; visão autorizada dos assuntos relacionados. | P0 | Parcial; existem modelos distintos por módulo. |
-| Assuntos/dossiers | Contentor genérico com tipo, código, título, estado, datas, responsável, participantes, cliente e ligações. | P0 | Parcial; obras, processos, casos e estabelecimentos mantêm modelos próprios. |
+| Entidades e contactos | Pessoas e organizações, contactos, identificadores, relações e deduplicação; visão autorizada dos assuntos relacionados. | P0 | Fragmentado: `clientes` é propriedade de utilizador (`user_id`), e os módulos mantêm modelos próprios de partes/clientes/fornecedores. Não foi identificado um CRM partilhado por `workspace_id`. |
+| Assuntos/dossiers | Contentor genérico com tipo, código, título, estado, datas, responsável, participantes, cliente e ligações. | P0 | Parcial, mas o dossier navegável actual é legado e pessoal: UI/hooks filtram por `user_id`; o cliente associado também é pessoal. Não constitui ainda um contentor transversal por `workspace_id` consumido pelos módulos. |
 | Etiquetas e classificações | Etiquetas e taxonomias controladas, mantendo vocabulários de domínio. | P0 | Parcial. |
-| Ligações genéricas | Relações tipadas entre entidades, assuntos, registos, documentos e acções, sem substituir FKs e relações fortes onde são necessárias. | P0 | Planeado; não presumir motor genérico existente. |
+| Ligações genéricas | Relações tipadas entre entidades, assuntos, registos, documentos e acções, sem substituir FKs e relações fortes onde são necessárias. | P0 | Planeado; não foi identificado um motor genérico `core_links`. Existem FKs e relações específicas de cada domínio. |
 | Locais e activos | Hierarquia de locais/equipamentos/imóveis, morada, localização e identificação QR quando aplicável. | P1 | Parcial por módulo. |
 | Campos personalizados | Campos configuráveis, tipados, validados, pesquisáveis e exportáveis por tipo de assunto/registo. | P1 | Não identificado como capacidade transversal. |
 
@@ -107,12 +107,12 @@ O estado é prudente: **Existe** significa que há uma capacidade identificada; 
 |---|---|---:|---|
 | Registos e constatações | Registos tipados com autor, instante, assunto, estado, gravidade e relações. O módulo define a semântica. | P0 | Parcial por módulo. |
 | Evidências e documentos | Upload e consulta autorizados, metadados, versões, hash, pré-visualização e ciclo de vida comum. | P0 | Parcial e fragmentado; existem vários buckets, metadados e fluxos por módulo. |
-| Formulários e checklists | Templates versionados, secções, campos obrigatórios, lógica condicional e respostas ligadas à versão usada. | P0 | Parcial; construtores específicos Works e Inspect. |
-| Acções e CAPA | Correcção, causa, responsável, prazo, verificação de eficácia e reabertura, mantendo regras do domínio. | P0 | Parcial; Works e Inspect têm implementações próprias. |
-| Decisões e aprovações | Fluxos configuráveis, aprovadores, separação de funções, sequência/paralelismo, delegação e histórico da decisão. | P0 | Parcial; fluxos específicos por módulo, sem motor transversal comprovado. |
-| Actividade e auditoria | Eventos de origem, actor, instante, contexto e histórico; projecção transversal read-only. | P0 | Parcial; fontes heterogéneas. Contrato em FKT-CORE-ACTIVITY-PROJECTION.md. |
-| Tarefas transversais | Tarefas genéricas do Core, distintas de acções e prazos de domínio. | P0 | Existe em versão básica; atribuição/histórico têm limites documentados em #456/#459. |
-| Agenda e prazos | Marcos, eventos e prazos, com recorrência e ligações a assuntos; não duplicar prazos de domínio. | P0 | Parcial; countdown_events não equivale a agenda completa. |
+| Formulários e checklists | Templates versionados, secções, campos obrigatórios, lógica condicional e respostas ligadas à versão usada. | P0 | Parcial e não transversal: Works tem templates/versões/respostas ligados a obra e visita; Inspect tem templates de auditoria próprios. Não há contrato/construtor comum comprovado. |
+| Acções e CAPA | Correcção, causa, responsável, prazo, verificação de eficácia e reabertura, mantendo regras do domínio. | P0 | Parcial e específico: Works e Inspect mantêm modelos e ciclos próprios. `core_tasks` não substitui CAPA nem acções de domínio. |
+| Decisões e aprovações | Fluxos configuráveis, aprovadores, separação de funções, sequência/paralelismo, delegação e histórico da decisão. | P0 | Parcial e específico: existem aprovações de orçamento/reconciliação em Works e transições/autorizações em Inspect; não foi identificado motor transversal configurável. |
+| Actividade e auditoria | Eventos de origem, actor, instante, contexto e histórico; projecção transversal read-only. | P0 | Parcial; fontes heterogéneas e adaptadores read-only no Painel Hoje. A projecção não é um ledger único nem substitui históricos de origem. Contrato em FKT-CORE-ACTIVITY-PROJECTION.md. |
+| Tarefas transversais | Tarefas genéricas do Core, distintas de acções e prazos de domínio. | P0 | Existe em versão básica: `core_tasks` tem `workspace_id`, criador, estado, prioridade e prazo; a estrutura consultada não contém atribuição individual nem histórico append-only. Não confundir com tarefas dos módulos. |
+| Agenda e prazos | Marcos, eventos e prazos, com recorrência e ligações a assuntos; não duplicar prazos de domínio. | P0 | Parcial: `countdown_events` suporta marcos; o dashboard agrega fontes de módulos. O `AgendaWidget` legado consulta datas de documentos/factos de dossiers pessoais e Google Calendar; não existe ainda uma agenda única transversal comprovada. |
 | Análise estruturada | Facto, fonte, questão/regra, aplicação e conclusão (FIRAC ou variante), com rastreabilidade e snapshots. | P1 | Núcleos especializados existem; reutilização transversal não comprovada. |
 | Medições | Grandeza, unidade, valor, instrumento, tolerância/limite e séries, sem impor parâmetros universais. | P1 | Parcial por módulo. |
 | Cadeia de custódia | Transferências, actor, instante, motivo, hash e registo de cópias/transformações. | P1 | Parcial; requisitos específicos em Perito e Jurídico. |
@@ -176,6 +176,20 @@ O estado é prudente: **Existe** significa que há uma capacidade identificada; 
 ## 5. Reconciliação com a realidade actual
 
 A proposta original identificou duplicações entre módulos — entidades/partes, assuntos, evidências, eventos, acções, medições, formulários, relatórios, aprovações, retificações e offline. Estas duplicações são uma **hipótese de consolidação arquitectural sustentada por inventário**, não autorização para fundir tabelas ou apagar modelos existentes.
+
+### 5.1 Evidência técnica P0 — revisão de código e migrations
+
+A revisão read-only de 13/12/2026 confirma as seguintes distinções, que devem orientar a próxima fase:
+
+- **Entidades:** a migration inicial define `clientes.user_id`; a UI actual lista clientes pelo utilizador autenticado. Os modelos de partes, clientes e fornecedores dos módulos continuam separados. Não anunciar CRM comum por workspace.
+- **Dossiers:** a página, criação e hooks usam `dossiers.user_id` e associam clientes pessoais. A rota navegável não prova que o dossier seja o contentor genérico multi-módulo descrito neste catálogo.
+- **Tarefas:** `core_tasks` é uma primitiva Core real, com RLS por workspace e ligação opcional a um registo de módulo. A migration consultada define criador, estado e prazo, mas não atribuição individual nem tabela de histórico.
+- **Agenda:** o dashboard actual apresenta marcos/countdowns e agregações de módulos. O widget legado `AgendaWidget` consulta datas de documentos/factos ligados a dossiers pessoais e, opcionalmente, Google Calendar. São percursos distintos, não uma agenda transversal única.
+- **Formulários:** Works tem templates, versões e respostas com integridade referencial ao workspace/obra/visita; Inspect mantém o seu modelo de templates de auditoria. A existência de duas implementações versionadas não demonstra um construtor partilhado.
+- **Acções e aprovações:** os ciclos de CAPA e aprovação permanecem semântica de domínio. Não foi identificado um motor genérico de workflow que os substitua.
+- **Ligações:** não foi identificado `core_links`; as relações actuais são FKs e ligações específicas dos domínios.
+
+Esta evidência é de leitura de código e migrations. Não substitui testes autenticados, análise integral de RLS/Storage nem validação funcional em browser. Também não autoriza migração de dados, substituição de tabelas ou alteração de produção.
 
 Regras obrigatórias:
 1. Não criar uma tabela genérica para substituir várias tabelas apenas porque os nomes parecem semelhantes.
