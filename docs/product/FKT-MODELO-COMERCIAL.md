@@ -1,5 +1,7 @@
 # FKT — Modelo comercial
 
+**Catálogo funcional relacionado:** [FKT Core — catálogo funcional transversal](FKT-CORE-FUNCTIONAL-CATALOG.md). O catálogo descreve o âmbito funcional do Core; este documento continua a ser a fonte normativa das decisões comerciais.
+
 **Estado:** arquitectura comercial de referência aprovada. O Programa Fundador está definido quanto ao benefício e ao âmbito da subscrição base. Preços gerais, limites e restantes condições comerciais continuam por definir.
 
 ## 1. Princípio
