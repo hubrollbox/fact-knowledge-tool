@@ -1,6 +1,6 @@
 # FKT — Modelo comercial
 
-**Estado:** arquitectura comercial de referência aprovada. Os preços, limites e condições concretas continuam por definir e não devem ser apresentados como aprovados.
+**Estado:** arquitectura comercial de referência aprovada. O Programa Fundador está definido quanto ao benefício e ao âmbito da subscrição base. Preços gerais, limites e restantes condições comerciais continuam por definir.
 
 ## 1. Princípio
 
@@ -54,7 +54,20 @@ Orientação:
 
 Enterprise não significa desenvolvimento ilimitado nem disponibilidade automática de qualquer integração. Cada adaptação depende de avaliação, viabilidade, âmbito, orçamento e acordo.
 
-## 3. Add-ons de módulos
+## 3. Programa Fundador
+
+O Programa Fundador destina-se aos primeiros 20 clientes do FKT.
+
+Benefício definido:
+- os primeiros 20 clientes elegíveis têm os primeiros 3 meses de subscrição base gratuitos;
+- após esse período, beneficiam de 50% de desconto sobre o preço da subscrição base;
+- o desconto de 50% mantém-se enquanto a subscrição base se mantiver activa, sem interrupção.
+
+**Âmbito do benefício:** aplica-se exclusivamente à subscrição base Solo, Pro ou Enterprise. Não abrange módulos especializados, add-ons de integração, armazenamento, serviços, implementação assistida ou quaisquer outros extras contratados.
+
+A elegibilidade, a ordem de entrada dos primeiros 20 clientes, o início do período gratuito, o tratamento de cancelamentos e reativações e as condições contratuais detalhadas devem ser definidos antes de activar a faturação ou publicar uma oferta vinculativa. Não implementar descontos ou cobrança automaticamente com base apenas neste documento.
+
+## 4. Add-ons de módulos
 
 Todos os módulos especializados são add-ons à subscrição base. Não existe um módulo incluído automaticamente na subscrição apenas por se escolher Solo, Pro ou Enterprise.
 
@@ -72,7 +85,7 @@ A disponibilidade de cada módulo e de cada nível deve respeitar a maturidade d
 
 Os preços dos módulos, eventuais diferenças por nível, limites e condições de utilização ainda não estão definidos. Não assumir que todos os módulos terão necessariamente o mesmo preço nem publicar valores antes de decisão expressa.
 
-## 4. Add-ons de integração
+## 5. Add-ons de integração
 
 ### Google
 
@@ -94,24 +107,31 @@ O âmbito exacto dos serviços iCloud abrangidos, permissões, dados sincronizad
 
 A indicação de gratuitidade significa que não está previsto cobrar um valor adicional por estes add-ons de integração. Não constitui garantia de que serviços de terceiros, planos externos ou requisitos de conta desses fornecedores sejam gratuitos.
 
-## 5. Outros add-ons projectados
+## 6. Outros add-ons projectados
 
-Os seguintes add-ons constituem uma proposta de evolução comercial. Não são funcionalidades confirmadas, não estão necessariamente em desenvolvimento e não devem ser apresentados como disponíveis.
+Os seguintes add-ons são prioridades de avaliação comercial com maior probabilidade de venda identificada. Esta prioridade não significa que estejam implementados, aprovados em detalhe, disponíveis ou com preço definido.
+
+| Prioridade | Add-on projectado | Âmbito a avaliar | Estado |
+|---|---|---|---|
+| 1 | Passe por obra | Acesso, utilização ou capacidade associada a uma obra específica; regras e limites por definir | Por especificar |
+| 2 | Armazenamento adicional | Capacidade suplementar para ficheiros, documentos e evidências | Por especificar |
+| 3 | Assinatura digital nos autos | Assinatura de autos, requisitos de validade, evidência e integração técnica | Por especificar |
+| 4 | Implementação assistida | Apoio adicional à configuração, parametrização e entrada em funcionamento | Por especificar |
+
+Outros add-ons a considerar numa fase posterior:
 
 | Add-on projectado | Âmbito a avaliar | Estado |
 |---|---|---|
 | Capacidade adicional | Aumento de limites de membros, utilização ou capacidade, quando aplicável | Por definir |
-| Armazenamento adicional | Capacidade suplementar para ficheiros e evidências | Por definir |
 | Relatórios e análise avançada | Relatórios adicionais, análise e opções de exportação | Por definir |
 | Automatizações | Regras e fluxos automáticos para tarefas repetitivas | Por definir |
 | Integrações externas | Ligações a outros serviços, sujeitas a viabilidade técnica e de segurança | Por definir |
-| Implementação e configuração assistida | Apoio adicional à parametrização e entrada em funcionamento | Por definir |
 | Suporte especializado | Âmbito, canais, horários e níveis de serviço adicionais | Por definir |
 | Desenvolvimento específico | Funcionalidades ou adaptações à medida, sujeitas a orçamento e acordo | Por definir |
 
 A oferta final deve evitar cobrar separadamente por capacidades que já façam parte do nível de subscrição ou do funcionamento normal de um módulo. Cada add-on deve ter âmbito, dependências, preço ou gratuitidade e condições claramente identificados.
 
-## 6. FKT Core
+## 7. FKT Core
 
 O FKT Core é a fundação comum da plataforma, não um módulo comercial autónomo nem um add-on que tenha de ser comprado separadamente.
 
@@ -125,7 +145,7 @@ A oferta deve distinguir claramente:
 - módulos especializados contratados como add-ons;
 - add-ons complementares de integração, capacidade ou serviços.
 
-## 7. Adaptação, integrações e suporte
+## 8. Adaptação, integrações e suporte
 
 A adaptação deve seguir uma escala clara:
 - **Configuração normal:** opções disponíveis no produto, dentro da subscrição e dos módulos contratados;
@@ -136,7 +156,7 @@ A adaptação deve seguir uma escala clara:
 
 Não prometer personalização, integração, disponibilidade, tempos de resposta ou suporte que não estejam implementados e formalmente acordados.
 
-## 8. Informação obrigatória antes da contratação
+## 9. Informação obrigatória antes da contratação
 
 A página pública e a proposta comercial aplicável devem indicar, sem ambiguidades:
 - preço e moeda da subscrição;
@@ -148,11 +168,12 @@ A página pública e a proposta comercial aplicável devem indicar, sem ambiguid
 - limites de utilização e armazenamento;
 - configuração e adaptações incluídas;
 - suporte incluído e suporte adicional;
-- condições de cancelamento, suspensão e exportação dos dados.
+- condições de cancelamento, suspensão e exportação dos dados;
+- regras de elegibilidade e aplicação do Programa Fundador, quando aplicável.
 
 Nenhum valor indicativo deve ser apresentado como preço definitivo. Não deve ser cobrado qualquer valor sem apresentação prévia e aceitação das condições comerciais.
 
-## 9. Estado das decisões
+## 10. Estado das decisões
 
 **Arquitectura comercial definida:**
 - plataforma única com FKT Core;
@@ -164,24 +185,29 @@ Nenhum valor indicativo deve ser apresentado como preço definitivo. Não deve s
 - FKT Core não é vendido como subscrição autónoma;
 - prazos e mecanismos internos de controlo do Core são matéria dos Termos e Condições, não da comunicação comercial pública.
 
-**Add-ons projectados, ainda sem aprovação de âmbito ou preço:**
-- capacidade adicional;
-- armazenamento adicional;
-- relatórios e análise avançada;
-- automatizações;
-- integrações externas;
-- implementação e configuração assistida;
-- suporte especializado;
-- desenvolvimento específico.
+**Programa Fundador definido quanto ao benefício e âmbito:**
+- limitado aos primeiros 20 clientes elegíveis;
+- 3 meses gratuitos;
+- depois, 50% de desconto enquanto a subscrição base se mantiver activa;
+- desconto aplicável exclusivamente à subscrição base Solo, Pro ou Enterprise;
+- módulos e restantes add-ons ficam excluídos;
+- regras operacionais e contratuais de elegibilidade, entrada, cancelamento e reactivação ainda por especificar.
 
-**Por definir antes da publicação de preços:**
+**Add-ons prioritários para avaliação comercial, ainda sem âmbito técnico final, disponibilidade ou preço:**
+- passe por obra;
+- armazenamento adicional;
+- assinatura digital nos autos;
+- implementação assistida.
+
+**Por definir antes da publicação de preços ou activação da faturação:**
 - preços dos níveis Solo, Pro e Enterprise;
 - preços e eventuais diferenças por nível para cada módulo;
 - limites de membros, espaços de trabalho, utilização e armazenamento;
 - matriz exacta de funcionalidades por nível;
+- regras operacionais e contratuais do Programa Fundador;
 - âmbito técnico e funcional das integrações Google e iCloud;
-- âmbito, prioridade e calendário dos restantes add-ons;
+- especificação, dependências, prioridade de implementação e preço dos add-ons;
 - condições de configuração assistida, suporte e adaptações específicas;
 - condições de contratação, renovação e cancelamento.
 
-Este documento fixa a arquitectura comercial e projecta um catálogo de add-ons. Não constitui uma tabela de preços, uma promessa de funcionalidades futuras nem uma autorização para activar cobrança ou alterar a configuração técnica da plataforma.
+Este documento fixa a arquitectura comercial e as decisões acima identificadas. Não constitui uma tabela de preços, uma promessa de funcionalidades futuras nem uma autorização para activar cobrança ou alterar a configuração técnica da plataforma.
