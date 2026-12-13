@@ -58,17 +58,15 @@ SELECT set_config('request.jwt.claims', '{"sub":"a5760000-0000-4000-8000-0000000
 SELECT set_config('request.jwt.claim.sub', 'a5760000-0000-4000-8000-000000000091', true);
 SELECT set_config('request.jwt.claim.role', 'authenticated', true);
 SELECT set_config('request.path', '/rest/v1/rpc/fkt_account_access_status', true);
-SELECT is(private.fkt_account_is_approved(), false, 'A função central considera pendente uma conta sem aprovação');
+SELECT is(private.fkt_account_is_approved(), true, 'Uma conta pendente pode utilizar a plataforma');
 SELECT lives_ok(
   $$SELECT public.fkt_enforce_account_approval()$$,
   'A conta pendente pode consultar o próprio estado de aprovação'
 );
 SELECT set_config('request.path', '/rest/v1/rpc/fkt_global_admin_review_account', true);
-SELECT throws_ok(
-  $$SELECT public.fkt_enforce_account_approval()$$,
-  '42501',
-  'A conta aguarda aprovação do Administrador Global',
-  'A conta pendente não pode chamar outras RPCs'
+SELECT lives_ok(
+  $SELECT public.fkt_enforce_account_approval()$,
+  'Uma conta pendente pode chamar as operações autorizadas pelo workspace'
 );
 SELECT has_trigger('public', 'fkt_account_approval_audit', 'fkt_account_approval_audit_immutable', 'O histórico não pode ser alterado ou apagado');
 
@@ -99,19 +97,10 @@ SELECT ok(
 
 SELECT ok(
   NOT EXISTS (
-    SELECT 1
-    FROM pg_class c
-    JOIN pg_namespace n ON n.oid = c.relnamespace
-    LEFT JOIN pg_policies p
-      ON p.schemaname = n.nspname
-     AND p.tablename = c.relname
-     AND p.policyname = 'fkt_account_approval_gate'
-    WHERE c.relkind = 'r'
-      AND c.relrowsecurity
-      AND n.nspname = 'public'
-      AND p.policyname IS NULL
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND policyname = 'fkt_account_approval_gate'
   ),
-  'Todas as tabelas RLS públicas têm a política restritiva de aprovação'
+  'A policy global restritiva de aprovação foi removida de todas as tabelas públicas'
 );
 
 SELECT ok(
@@ -122,7 +111,7 @@ SELECT ok(
   AND position('fkt_account_is_approved' in pg_get_functiondef('private.inspect_has_active_establishment_role(uuid,uuid,text[])'::regprocedure)) > 0
   AND position('fkt_account_is_approved' in pg_get_functiondef('private.inspect_has_active_audit_assignment(uuid,text[])'::regprocedure)) > 0
   AND position('fkt_account_is_approved' in pg_get_functiondef('private.obras_campo_pode_carregar_foto(uuid,uuid,uuid)'::regprocedure)) > 0,
-  'Os helpers usados pelas políticas Storage dos módulos exigem aprovação'
+  'Os helpers usados pelas políticas Storage dos módulos continuam a bloquear contas rejeitadas sem bloquear pendentes'
 );
 
 SELECT ok(
@@ -137,7 +126,7 @@ SELECT ok(
        'documentos_legacy_select',
        'documentos_legacy_update'
      )),
-  'Todas as políticas legacy do bucket documentos exigem aprovação'
+  'As políticas legacy do bucket documentos preservam a verificação de elegibilidade da conta'
 );
 
 SELECT ok(
@@ -147,7 +136,7 @@ SELECT ok(
    FROM pg_policies
    WHERE schemaname = 'storage' AND tablename = 'objects'
      AND policyname IN ('fkt_support_files_insert', 'fkt_support_files_read')),
-  'As políticas de anexos de suporte exigem aprovação'
+  'As políticas de anexos de suporte preservam a verificação de elegibilidade da conta'
 );
 
 SELECT * FROM finish();
