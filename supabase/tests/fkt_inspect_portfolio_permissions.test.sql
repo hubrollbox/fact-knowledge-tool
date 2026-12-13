@@ -78,6 +78,10 @@ VALUES
  ('b6300000-0000-4000-8000-000000000001','a6300000-0000-4000-8000-000000000001','inspect','Inspect P3 A'),
  ('b6300000-0000-4000-8000-000000000002','a6300000-0000-4000-8000-000000000002','inspect','Inspect P3 B');
 
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active)
+VALUES ('b6300000-0000-4000-8000-000000000001','inspect',true),
+('b6300000-0000-4000-8000-000000000002','inspect',true);
+
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES
  ('b6300000-0000-4000-8000-000000000001','a6300000-0000-4000-8000-000000000003','editor'),
