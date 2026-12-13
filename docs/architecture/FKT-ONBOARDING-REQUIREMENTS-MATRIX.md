@@ -1,14 +1,14 @@
-> **DECISÃO FUNCIONAL VIGENTE — 05-12-2026 (prevalece sobre análises históricas abaixo)**
+> **DECISÃO FUNCIONAL VIGENTE — 13-12-2026 (prevalece sobre decisões anteriores incompatíveis)**
 >
-> - O registo individual é **público e aberto**, sem convite prévio obrigatório; a confirmação de email segue a configuração de Supabase Auth.
-> - O FKT Core básico é gratuito, sem pagamento.
-> - A criação de conta não equivale à activação de qualquer módulo pago ou à abertura de módulos limitados, em piloto ou indisponíveis.
-> - Módulos pagos: subscrição implica pagamento; activação normal automática após confirmação do pagamento e validação das condições aplicáveis.
-> - Administrador Global gere a plataforma e pode activar módulos manualmente em backoffice para demos, pilotos e testes. Registar actor, motivo e data.
-> - Não criar fila de aprovação administrativa global para contas nem aprovação manual para subscrições normais. A activação manual excepcional não equivale a pagamento.
-> - Permissões e requisitos específicos continuam a ser verificados no servidor, apenas no âmbito do módulo/operação relevante. Nunca aplicar um bloqueio global que retire o acesso ao Core.
+> - Enquanto não existir integração de pagamentos efectivamente implementada e validada, cada conta aguarda aprovação manual do Administrador Global antes de aceder ao FKT Core. Esta é a regra transitória da V1, confirmada na issue #808.
+> - A aprovação da conta não activa módulos nem certifica identidade, poderes de representação ou qualificação profissional.
+> - Os pedidos de activação de módulos são decididos pelo Administrador Global; a activação efectiva fica auditada com actor, motivo e data. Pedido ou selecção não equivalem a activação.
+> - A V1 não inclui checkout nem pagamentos de clientes. Após integração futura, a activação comercial normal dependerá de confirmação de pagamento válido pelo servidor; não se deve antecipar esse comportamento.
+> - O acesso gratuito inicial ao Core tem validade de 12 meses desde a conclusão da configuração inicial do workspace. Após esse prazo, mantém-se desbloqueado se existir um módulo operacional diferente do Core efectivamente activo, ou se houver prorrogação administrativa válida.
+> - O Core é um produto operacional autónomo e a base comum da plataforma, sem subscrição própria ou preço separado. O modelo comercial mantém uma única subscrição base transversal Solo, Pro ou Enterprise, com módulos especializados como add-ons.
+> - Permissões e requisitos profissionais continuam a ser verificados no servidor e no âmbito da operação/módulo aplicável. O gate temporal do Core deve incidir apenas nas operações próprias do Core, sem bloquear o acesso legítimo aos módulos operacionais activos.
 >
-> As secções históricas que analisam «aprovação global de conta», gates para contas pendentes/rejeitadas ou bloqueios generalizados ficam **obsoletas e não constituem requisitos de implementação**. Preservam-se apenas os achados técnicos independentes sobre permissões, RLS, Storage e funções privilegiadas, desde que não dependam da aprovação global revogada.
+> As secções de auditoria abaixo contêm fotografias históricas do código, esquema e políticas em datas específicas. As suas conclusões de implementação devem ser lidas à luz das reconciliações posteriores nas issues #511, #576 e #808; não prevalecem sobre esta decisão vigente.
 
 ---
 
