@@ -30,10 +30,8 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
     }
     if (modulo.slug === 'obras') {
       return (
-        <Button asChild size={size}>
-          <a href="mailto:brunomiguelpinto@icloud.com?subject=FKT%20Works%20-%20Pedido%20de%20informa%C3%A7%C3%A3o">
-            Solicitar informações <ArrowRight className="h-4 w-4 ml-2" />
-          </a>
+        <Button size={size} onClick={() => navigate('/login?mode=register')}>
+          Criar conta gratuita <ArrowRight className="h-4 w-4 ml-2" />
         </Button>
       );
     }
