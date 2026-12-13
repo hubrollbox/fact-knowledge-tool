@@ -180,7 +180,7 @@ AS $function$
       JOIN public.inspect_organisations io ON io.id = a.inspect_organisation_id
       WHERE a.id = _audit_id
         AND private.workspace_can_read(io.workspace_id)
-        AND private.inspect_is_audit_module_active(_audit_id)
+        AND private.inspect_workspace_module_access_allowed(io.id)
     );
 $function$;
 
@@ -363,6 +363,33 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.inspect_workspace_module_access_allowed(_organisation_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT auth.uid() IS NOT NULL
+    AND (
+      private.is_fkt_global_admin()
+      OR EXISTS (
+        SELECT 1
+        FROM public.inspect_organisations io
+        JOIN public.workspace_modules wm ON wm.workspace_id = io.workspace_id
+        WHERE io.id = _organisation_id
+          AND wm.module_slug = 'inspect'
+          AND wm.is_active IS TRUE
+      )
+    );
+$function$;
+
+REVOKE ALL ON FUNCTION private.inspect_workspace_module_access_allowed(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.inspect_workspace_module_access_allowed(uuid) TO authenticated;
+
+COMMENT ON FUNCTION private.inspect_workspace_module_access_allowed(uuid) IS
+  'Confirma apenas a activação do módulo Inspect no workspace da organização, preservando leitura histórica de organizações suspensas/arquivadas.';
+
 CREATE OR REPLACE FUNCTION private.inspect_is_organisation_module_active(_organisation_id uuid)
 RETURNS boolean
 LANGUAGE sql
@@ -403,6 +430,14 @@ BEGIN
     WHERE n.nspname = 'public'
       AND c.relkind IN ('r', 'p')
       AND c.relrowsecurity
+      AND c.relname NOT IN ('core_tasks', 'countdown_events', 'obras_taxas_iva')
+      AND EXISTS (
+        SELECT 1
+        FROM pg_policies p
+        WHERE p.schemaname = 'public'
+          AND p.tablename = c.relname
+          AND p.permissive = 'PERMISSIVE'
+      )
   LOOP
     EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I',
       'fkt_account_approval_gate', _table.tablename);
@@ -510,7 +545,7 @@ BEGIN
     EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I',
       'fkt_module_access_gate', _table.tablename);
     EXECUTE format(
-      'CREATE POLICY %I ON public.%I AS RESTRICTIVE FOR ALL TO authenticated USING (private.is_fkt_global_admin() OR private.inspect_is_organisation_module_active(inspect_organisation_id)) WITH CHECK (private.is_fkt_global_admin() OR private.inspect_is_organisation_module_active(inspect_organisation_id))',
+      'CREATE POLICY %I ON public.%I AS RESTRICTIVE FOR ALL TO authenticated USING (private.inspect_workspace_module_access_allowed(inspect_organisation_id)) WITH CHECK (private.is_fkt_global_admin() OR private.inspect_is_organisation_module_active(inspect_organisation_id))',
       'fkt_module_access_gate',
       _table.tablename
     );
