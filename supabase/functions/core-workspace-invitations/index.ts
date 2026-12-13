@@ -59,8 +59,9 @@ Deno.serve(async (req: Request) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const mutate = async (workspaceId: string, action: string, payload: Record<string, unknown> = {}) => {
-      return await admin.rpc("manage_core_workspace_admin_operation", {
-        _actor_id: authData.user.id,
+      // Use the caller's verified JWT so auth.uid() inside the SECURITY DEFINER RPC
+      // is the real session identity, never an actor ID supplied by the Edge Function.
+      return await userClient.rpc("manage_core_workspace_admin_operation", {
         _workspace_id: workspaceId,
         _action: action,
         _payload: payload,
