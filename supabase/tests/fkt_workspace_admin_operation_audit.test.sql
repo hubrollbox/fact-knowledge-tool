@@ -7,7 +7,9 @@ VALUES
   ('a7090000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'audit-owner@example.test', now(), now(), now()),
   ('a7090000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'audit-invitee@example.test', now(), now(), now()),
   ('a7090000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'audit-member@example.test', now(), now(), now()),
-  ('a7090000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'audit-global@example.test', now(), now(), now());
+  ('a7090000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'audit-global@example.test', now(), now(), now()),
+  ('a7090000-0000-4000-8000-000000000005', 'authenticated', 'authenticated', 'audit-other-owner@example.test', now(), now(), now()),
+  ('a7090000-0000-4000-8000-000000000006', 'authenticated', 'authenticated', 'audit-other-member@example.test', now(), now(), now());
 
 UPDATE public.fkt_account_approvals
 SET status = 'approved', reviewed_at = clock_timestamp(), reviewed_by = user_id,
@@ -24,12 +26,21 @@ VALUES (
   'a7090000-0000-4000-8000-000000000001',
   'core',
   'Workspace audit operation tests'
+), (
+  'b7090000-0000-4000-8000-000000000002',
+  'a7090000-0000-4000-8000-000000000005',
+  'core',
+  'Workspace isolation target'
 );
 
 INSERT INTO public.workspace_members (workspace_id, user_id, role)
 VALUES (
   'b7090000-0000-4000-8000-000000000001',
   'a7090000-0000-4000-8000-000000000003',
+  'editor'
+), (
+  'b7090000-0000-4000-8000-000000000002',
+  'a7090000-0000-4000-8000-000000000006',
   'editor'
 );
 
@@ -40,9 +51,14 @@ VALUES
    'b7090000-0000-4000-8000-000000000001',
    'audit-invitee@example.test', 'viewer',
    'a7090000-0000-4000-8000-000000000001',
-   'pending', repeat('f', 64), now() + interval '1 day');
+   'pending', repeat('f', 64), now() + interval '1 day'),
+  ('c7090000-0000-4000-8000-000000000004',
+   'b7090000-0000-4000-8000-000000000002',
+   'other-workspace-invite@example.test', 'viewer',
+   'a7090000-0000-4000-8000-000000000005',
+   'pending', repeat('4', 64), now() + interval '1 day');
 
-SELECT plan(19);
+SELECT plan(21);
 
 SELECT ok(
   to_regclass('private.fkt_workspace_admin_operation_audit') IS NOT NULL,
@@ -316,6 +332,34 @@ SELECT throws_ok(
   'O registo de auditoria é append-only',
   'A auditoria não permite alterações retroactivas'
 );
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000001', true);
+SELECT throws_ok(
+  $q$SELECT public.manage_core_workspace_admin_operation(
+    'b7090000-0000-4000-8000-000000000002',
+    'revoke',
+    jsonb_build_object('invite_id', 'c7090000-0000-4000-8000-000000000004')
+  )$q$,
+  '42501',
+  'Só o titular ou o Administrador Global pode gerir membros e convites',
+  'O Owner de um workspace não pode revogar convites de outro workspace'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000001', true);
+SELECT throws_ok(
+  $q$SELECT public.manage_core_workspace_admin_operation(
+    'b7090000-0000-4000-8000-000000000001',
+    'set_member_role',
+    jsonb_build_object('member_user_id', 'a7090000-0000-4000-8000-000000000006', 'role', 'viewer')
+  )$q$,
+  'P0002',
+  'Membro não encontrado ou com papel não editável',
+  'O Owner não pode alterar o papel de um membro pertencente a outro workspace'
+);
+RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000003', true);
