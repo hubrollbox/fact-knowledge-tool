@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { getEstadoPublicoModulo } from './estadoPublicoModulo';
+import { modulos } from './modulos';
 
 describe('public module availability', () => {
-  it('communicates Works as a request for information without promising pilot access', () => {
+  it('maps invitation-only module access to a request for information', () => {
     expect(getEstadoPublicoModulo({ availability: 'invite', activationStatus: 'enabled' })).toMatchObject({
       etiqueta: 'PEDIDO DE INFORMAÇÃO',
       tom: 'informativo',
@@ -14,6 +15,12 @@ describe('public module availability', () => {
       etiqueta: 'INFORMAÇÃO DO MÓDULO',
       tom: 'informativo',
     });
+  });
+
+  it('never describes a module as Core registration', () => {
+    for (const modulo of modulos) {
+      expect(getEstadoPublicoModulo(modulo).etiqueta).not.toContain('REGISTO DO CORE');
+    }
   });
 
   it('distinguishes module activation requests, waiting lists and public information', () => {
