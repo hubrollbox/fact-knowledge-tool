@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT has_function('private', 'fkt_account_is_approved', ARRAY[]::text[],
   'O helper legado de elegibilidade da conta continua disponível');
@@ -33,12 +33,16 @@ SELECT ok(
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at,email_confirmed_at)
 VALUES
  ('a6130000-0000-4000-8000-000000000101','authenticated','authenticated','core-pending-access@example.test','{}'::jsonb,now(),now(),now()),
- ('a6130000-0000-4000-8000-000000000102','authenticated','authenticated','core-rejected-access@example.test','{}'::jsonb,now(),now(),now());
+ ('a6130000-0000-4000-8000-000000000102','authenticated','authenticated','core-rejected-access@example.test','{}'::jsonb,now(),now(),now()),
+ ('a6130000-0000-4000-8000-000000000103','authenticated','authenticated','core-missing-access@example.test','{}'::jsonb,now(),now(),now());
 
 UPDATE public.fkt_account_approvals
 SET status = 'rejected', reviewed_at = clock_timestamp(), reviewed_by = 'a6130000-0000-4000-8000-000000000102',
     review_note = 'Fixture de teste'
 WHERE user_id = 'a6130000-0000-4000-8000-000000000102';
+
+DELETE FROM public.fkt_account_approvals
+WHERE user_id = 'a6130000-0000-4000-8000-000000000103';
 
 SELECT is(
   (SELECT status FROM public.fkt_account_approvals WHERE user_id = 'a6130000-0000-4000-8000-000000000101'),
@@ -68,6 +72,13 @@ SELECT throws_ok(
   '42501',
   'A conta não está autorizada a utilizar o FKT',
   'O hook bloqueia as restantes operações de uma conta rejeitada'
+);
+
+SELECT set_config('request.jwt.claim.sub','a6130000-0000-4000-8000-000000000103',true);
+SELECT is(
+  (SELECT status FROM public.fkt_account_access_status()),
+  'rejected',
+  'A ausência de estado persistido falha de forma segura'
 );
 
 SELECT * FROM finish();
