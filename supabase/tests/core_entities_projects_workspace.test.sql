@@ -39,6 +39,54 @@ BEGIN
   END IF;
 
   IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'core_entities'
+      AND policyname = 'core_entities_insert_workspace'
+      AND cmd = 'INSERT' AND with_check LIKE '%workspace_can_write%'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'core_entities'
+      AND policyname = 'core_entities_update_workspace'
+      AND cmd = 'UPDATE' AND qual LIKE '%workspace_can_write%'
+      AND with_check LIKE '%workspace_can_write%'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'core_entities'
+      AND policyname = 'core_entities_delete_workspace'
+      AND cmd = 'DELETE' AND qual LIKE '%workspace_can_write%'
+  ) THEN RAISE EXCEPTION 'Entity write policies are incomplete'; END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'core_projects'
+      AND policyname = 'core_projects_insert_workspace'
+      AND cmd = 'INSERT' AND with_check LIKE '%workspace_can_write%'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'core_projects'
+      AND policyname = 'core_projects_update_workspace'
+      AND cmd = 'UPDATE' AND qual LIKE '%workspace_can_write%'
+      AND with_check LIKE '%workspace_can_write%'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'core_projects'
+      AND policyname = 'core_projects_delete_workspace'
+      AND cmd = 'DELETE' AND qual LIKE '%workspace_can_write%'
+  ) THEN RAISE EXCEPTION 'Project write policies are incomplete'; END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'core_project_entities'
+      AND policyname = 'core_project_entities_insert_workspace'
+      AND cmd = 'INSERT' AND with_check LIKE '%workspace_can_write%'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'core_project_entities'
+      AND policyname = 'core_project_entities_delete_workspace'
+      AND cmd = 'DELETE' AND qual LIKE '%workspace_can_write%'
+  ) THEN RAISE EXCEPTION 'Project/entity write policies are incomplete'; END IF;
+
+  IF NOT EXISTS (
     SELECT 1 FROM pg_constraint
     WHERE conrelid = 'public.core_projects'::regclass
       AND conname = 'core_projects_dates_check'
