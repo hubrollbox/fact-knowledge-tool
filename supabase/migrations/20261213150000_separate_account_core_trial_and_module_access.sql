@@ -43,15 +43,12 @@ AS $function$
         SELECT 1
         FROM public.workspaces w
         WHERE w.id = _workspace_id
-          AND (
-            EXISTS (
-              SELECT 1
-              FROM public.workspace_modules wm
-              WHERE wm.workspace_id = w.id
-                AND wm.module_slug = _module_slug
-                AND wm.is_active IS TRUE
-            )
-
+          AND EXISTS (
+            SELECT 1
+            FROM public.workspace_modules wm
+            WHERE wm.workspace_id = w.id
+              AND wm.module_slug = _module_slug
+              AND wm.is_active IS TRUE
           )
       )
     );
