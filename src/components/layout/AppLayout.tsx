@@ -128,7 +128,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       ? [{ label: 'Gestão', href: '/gestao', icon: Settings }]
       : [];
   const allModuleItems = moduleGroups.flatMap(group => [group.primary, ...group.links]);
-  const allSecondaryItems = [...allModuleItems, ...adminItems, ...secondaryItems];
+  const allSecondaryItems = [...coreItems, ...allModuleItems, ...adminItems, ...secondaryItems];
   const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item));
   const [openModules, setOpenModules] = useState<string[]>(() => {
     const current = moduleGroups.find(group => group.links.some(item => itemIsActive(location.pathname, item)) || itemIsActive(location.pathname, group.primary));
@@ -264,12 +264,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             <>
               <div className="my-3 border-t border-sidebar-border" />
               {!sidebarCollapsed && <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Módulos</p>}
-              {coreItems.map(item => (
-            <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
-              <item.icon className="h-4 w-4" />{item.label}
-            </NavLink>
-          ))}
-          {moduleGroups.map(group => {
+              {moduleGroups.map(group => {
                 const expanded = openModules.includes(group.slug);
                 const active = itemIsActive(location.pathname, group.primary) || group.links.some(item => itemIsActive(location.pathname, item));
                 return (
@@ -366,6 +361,11 @@ export function AppLayout({ children }: AppLayoutProps) {
           <NavLink to={homeItem.href} end={homeItem.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
             <homeItem.icon className="h-4 w-4" />{homeItem.label}
           </NavLink>
+          {coreItems.map(item => (
+            <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+              <item.icon className="h-4 w-4" />{item.label}
+            </NavLink>
+          ))}
           {moduleGroups.map(group => {
             const expanded = openModules.includes(group.slug);
             const active = itemIsActive(location.pathname, group.primary) || group.links.some(item => itemIsActive(location.pathname, item));
