@@ -110,7 +110,7 @@ SELECT ok(
   'Helpers Works e o alias público validam módulo activo'
 );
 SELECT ok(
-  position('inspect_is_audit_module_active' in pg_get_functiondef('private.inspect_is_audit_workspace_member(uuid)'::regprocedure)) > 0,
+  position('inspect_workspace_module_access_allowed' in pg_get_functiondef('private.inspect_is_audit_workspace_member(uuid)'::regprocedure)) > 0,
   'A autorização de pertença a auditorias Inspect exige o módulo activo'
 );
 SELECT ok(
