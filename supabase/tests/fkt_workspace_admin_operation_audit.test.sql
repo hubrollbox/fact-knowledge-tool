@@ -6,13 +6,17 @@ INSERT INTO auth.users (id, aud, role, email, email_confirmed_at, created_at, up
 VALUES
   ('a7090000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'audit-owner@example.test', now(), now(), now()),
   ('a7090000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'audit-invitee@example.test', now(), now(), now()),
-  ('a7090000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'audit-member@example.test', now(), now(), now());
+  ('a7090000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'audit-member@example.test', now(), now(), now()),
+  ('a7090000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'audit-global@example.test', now(), now(), now());
 
 UPDATE public.fkt_account_approvals
 SET status = 'approved', reviewed_at = clock_timestamp(), reviewed_by = user_id,
     review_note = 'Aprovação da fixture de teste'
 WHERE status = 'pending'
   AND user_id IN (SELECT id FROM auth.users WHERE email LIKE 'audit-%@example.test');
+
+INSERT INTO public.fkt_global_admins (user_id, note)
+VALUES ('a7090000-0000-4000-8000-000000000004', 'Fixture de auditoria global');
 
 INSERT INTO public.workspaces (id, user_id, modulo, name)
 VALUES (
@@ -38,7 +42,7 @@ VALUES
    'a7090000-0000-4000-8000-000000000001',
    'pending', repeat('f', 64), now() + interval '1 day');
 
-SELECT plan(18);
+SELECT plan(19);
 
 SELECT ok(
   to_regclass('private.fkt_workspace_admin_operation_audit') IS NOT NULL,
@@ -125,6 +129,7 @@ SELECT ok(
       AND target_type = 'workspace_invite'
       AND target_id = 'c7090000-0000-4000-8000-000000000002'
       AND operation = 'create_pending_delivery'
+      AND actor_authority = 'owner'
       AND new_data->>'status' = 'pending_delivery'
   ),
   'A criação regista actor, workspace, alvo e estado novo'
@@ -178,6 +183,31 @@ SELECT ok(
       AND operation = 'resend'
   ),
   'O reenvio fica registado como operação distinta'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000004', true);
+SELECT public.manage_core_workspace_admin_operation(
+  'b7090000-0000-4000-8000-000000000001',
+  'create',
+  jsonb_build_object(
+    'invite_id', 'c7090000-0000-4000-8000-000000000003',
+    'email', 'global-created-invite@example.test',
+    'role', 'viewer',
+    'expires_at', (now() + interval '7 days')::text
+  )
+);
+RESET ROLE;
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM private.fkt_workspace_admin_operation_audit
+    WHERE actor_user_id = 'a7090000-0000-4000-8000-000000000004'
+      AND actor_authority = 'global_admin'
+      AND target_id = 'c7090000-0000-4000-8000-000000000003'
+      AND operation = 'create_pending_delivery'
+  ),
+  'A auditoria distingue o Administrador Global do Owner'
 );
 
 SET LOCAL ROLE authenticated;
