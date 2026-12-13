@@ -48,6 +48,7 @@ vi.mock('@/hooks/useModuloActivo', () => ({
 }));
 
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
+import { AdminRoute } from '@/components/layout/AdminRoute';
 
 function LocationProbe() {
   const location = useLocation();
@@ -74,7 +75,8 @@ function renderInspectRoute(initialEntry = '/inspect?tab=haccp#plan') {
           path="/inspect/campo"
           element={<ProtectedRoute module="inspect"><div>Inspect Campo content</div></ProtectedRoute>}
         />
-        <Route path="/admin" element={<ProtectedRoute allowNoWorkspace><div>Admin console</div></ProtectedRoute>} />
+        <Route path="/admin" element={<ProtectedRoute allowNoWorkspace><AdminRoute><div>Admin console</div></AdminRoute></ProtectedRoute>} />
+        <Route path="/gestao/pedidos-piloto" element={<ProtectedRoute allowNoWorkspace><AdminRoute><div>Pilot requests</div></AdminRoute></ProtectedRoute>} />
         <Route path="/dashboard" element={<ProtectedRoute><div>Dashboard</div></ProtectedRoute>} />
         <Route path="/campo" element={<div>Campo entry</div>} />
         <Route path="/campo/hoje" element={<div>Campo hoje</div>} />
@@ -110,6 +112,15 @@ describe('ProtectedRoute module guard for FKT Inspect', () => {
     routeState.moduloSlug = null;
     renderInspectRoute('/admin');
     expect(screen.getByText('Admin console')).toBeInTheDocument();
+    expect(screen.queryByTestId('location')).not.toBeInTheDocument();
+  });
+
+  it('allows the Global Administrator to reach pilot requests without a client workspace', () => {
+    routeState.globalAdmin = true;
+    routeState.workspace = null;
+    routeState.moduloSlug = null;
+    renderInspectRoute('/gestao/pedidos-piloto');
+    expect(screen.getByText('Pilot requests')).toBeInTheDocument();
     expect(screen.queryByTestId('location')).not.toBeInTheDocument();
   });
 
