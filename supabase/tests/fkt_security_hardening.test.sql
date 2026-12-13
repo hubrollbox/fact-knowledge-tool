@@ -22,7 +22,7 @@ INSERT INTO public.workspaces (id,user_id,modulo,name) VALUES
 
 INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active)
 VALUES ('b2026120-2000-4000-8000-000000000001','obras',true),
-('b2026120-2000-4000-8000-000000000002','obras',true);
+('b2026120-2000-4000-8000-000000000002','juridico',true);
 
 UPDATE auth.users SET email_confirmed_at = now() WHERE id = 'a2026120-2000-4000-8000-000000000004';
 
