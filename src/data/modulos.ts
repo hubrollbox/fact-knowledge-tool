@@ -143,9 +143,9 @@ export const modulos: Modulo[] = [
     ],
     rotaPrincipal: '/perito',
     descricaoLonga: [
-      'O FKT Perito destina-se a profissionais independentes e pequenas empresas que realizam vistorias e inspeções técnicas imobiliárias. Organiza o trabalho desde a identificação do imóvel e do processo até à preparação do relatório, mantendo a ligação entre o que foi observado, a evidência recolhida e as conclusões do técnico.',
-      'No terreno, a estrutura funcional contempla o registo da vistoria por divisões, zonas e elementos construtivos, com fotografias, medições, documentos, observações e anomalias identificadas. No escritório, permite estruturar e rever a evidência, separar observações de hipóteses de causa, desenvolver a análise técnica e preparar conclusões, recomendações e relatórios.',
-      'A prioridade é manter uma ligação rastreável entre a observação, a evidência, a análise e a conclusão. A plataforma não substitui a competência, a independência nem a responsabilidade do profissional que realiza e assina o trabalho. O âmbito inicial não corresponde a uma ferramenta de avaliação do valor de mercado dos imóveis.',
+      'O FKT Perito está a ser preparado para profissionais independentes e pequenas empresas que realizam vistorias e inspeções técnicas imobiliárias. O âmbito previsto organiza o trabalho desde a identificação do imóvel e do processo até à preparação do relatório, mantendo a ligação entre o que foi observado, a evidência recolhida e as conclusões do técnico.',
+      'A experiência prevista para o terreno contempla o registo da vistoria por divisões, zonas e elementos construtivos, com fotografias, medições, documentos, observações e anomalias identificadas. No escritório, deverá permitir estruturar e rever a evidência, separar observações de hipóteses de causa, desenvolver a análise técnica e preparar conclusões, recomendações e relatórios.',
+      'A prioridade do produto é manter uma ligação rastreável entre a observação, a evidência, a análise e a conclusão. Quando disponibilizada, a plataforma não substituirá a competência, a independência nem a responsabilidade do profissional que realiza e assina o trabalho. O âmbito inicial não inclui avaliação do valor de mercado dos imóveis.',
     ],
     funcionalidades: [
       { icone: 'Building2', titulo: 'Imóveis e processos', descricao: 'Identificação do imóvel, cliente, intervenientes e âmbito da vistoria.' },
@@ -163,9 +163,9 @@ export const modulos: Modulo[] = [
       { titulo: 'Prepara e revê o relatório', descricao: 'Organiza as conclusões e recomendações e mantém o histórico das versões.' },
     ],
     faq: [
-      { q: 'A quem se destina o FKT Perito?', a: 'A profissionais independentes e pequenas empresas que realizam vistorias e inspeções técnicas imobiliárias.' },
-      { q: 'Como se organiza uma vistoria?', a: 'A estrutura prevista permite organizar o registo por imóvel, processo, divisões, zonas e elementos construtivos, associando observações e evidências.' },
-      { q: 'É possível distinguir observações de hipóteses?', a: 'Essa distinção faz parte do âmbito funcional previsto: o que foi diretamente observado deve ser separado das hipóteses de causa, da análise e das conclusões do técnico.' },
+      { q: 'A quem se destina o FKT Perito?', a: 'O primeiro público que se pretende validar são profissionais independentes e pequenas empresas que realizam vistorias e inspeções técnicas imobiliárias.' },
+      { q: 'Como se prevê organizar uma vistoria?', a: 'A estrutura funcional em preparação prevê organizar o registo por imóvel, processo, divisões, zonas e elementos construtivos, associando observações e evidências.' },
+      { q: 'Está prevista a distinção entre observações e hipóteses?', a: 'Sim. O âmbito funcional prevê separar o que foi diretamente observado das hipóteses de causa, da análise e das conclusões do técnico.' },
       { q: 'O módulo avalia o valor de mercado do imóvel?', a: 'Não. A avaliação do valor de mercado não faz parte do âmbito inicial do FKT Perito. Uma vistoria técnica ao estado do imóvel não deve ser confundida com uma avaliação imobiliária.' },
       { q: 'O FKT Perito certifica ou assina relatórios?', a: 'Não. A análise, as conclusões, a assinatura e a responsabilidade profissional pertencem ao técnico responsável.' },
       { q: 'Já está disponível?', a: 'O acesso ainda não está aberto. Esta página descreve o âmbito funcional previsto, não uma declaração de disponibilidade operacional.' },
