@@ -157,6 +157,90 @@ CREATE POLICY core_subject_tasks_insert_workspace ON public.core_subject_tasks
 CREATE POLICY core_subject_tasks_delete_workspace ON public.core_subject_tasks
   FOR DELETE TO authenticated USING (private.workspace_can_write(workspace_id));
 
+-- Atomic save of a subject and all cross-links. RLS remains enforced because
+-- this function executes with the caller's privileges.
+CREATE OR REPLACE FUNCTION public.save_core_subject_with_links(
+  p_workspace_id uuid,
+  p_subject_id uuid,
+  p_title text,
+  p_description text,
+  p_subject_type text,
+  p_status text,
+  p_reference_code text,
+  p_entity_ids uuid[] DEFAULT '{}'::uuid[],
+  p_project_ids uuid[] DEFAULT '{}'::uuid[],
+  p_task_ids uuid[] DEFAULT '{}'::uuid[]
+)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = ''
+AS $function$
+DECLARE
+  _subject_id uuid;
+  _entity_ids uuid[];
+  _project_ids uuid[];
+  _task_ids uuid[];
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Authentication required' USING ERRCODE = '28000';
+  END IF;
+  IF p_workspace_id IS NULL OR p_title IS NULL OR char_length(btrim(p_title)) NOT BETWEEN 1 AND 180 THEN
+    RAISE EXCEPTION 'Invalid workspace or subject title' USING ERRCODE = '22023';
+  END IF;
+  IF p_subject_type NOT IN ('general', 'client', 'project', 'legal', 'operational')
+    OR p_status NOT IN ('open', 'in_progress', 'on_hold', 'closed', 'archived') THEN
+    RAISE EXCEPTION 'Invalid subject type or status' USING ERRCODE = '22023';
+  END IF;
+
+  SELECT COALESCE(array_agg(DISTINCT value), '{}'::uuid[]) INTO _entity_ids
+  FROM unnest(COALESCE(p_entity_ids, '{}'::uuid[])) AS value;
+  SELECT COALESCE(array_agg(DISTINCT value), '{}'::uuid[]) INTO _project_ids
+  FROM unnest(COALESCE(p_project_ids, '{}'::uuid[])) AS value;
+  SELECT COALESCE(array_agg(DISTINCT value), '{}'::uuid[]) INTO _task_ids
+  FROM unnest(COALESCE(p_task_ids, '{}'::uuid[])) AS value;
+
+  IF p_subject_id IS NULL THEN
+    INSERT INTO public.core_subjects (
+      workspace_id, title, description, subject_type, status, reference_code, created_by
+    ) VALUES (
+      p_workspace_id, btrim(p_title), NULLIF(btrim(p_description), ''),
+      p_subject_type, p_status, NULLIF(btrim(p_reference_code), ''), auth.uid()
+    ) RETURNING id INTO _subject_id;
+  ELSE
+    UPDATE public.core_subjects
+       SET title=btrim(p_title), description=NULLIF(btrim(p_description), ''),
+           subject_type=p_subject_type, status=p_status,
+           reference_code=NULLIF(btrim(p_reference_code), '')
+     WHERE id=p_subject_id AND workspace_id=p_workspace_id
+     RETURNING id INTO _subject_id;
+    IF _subject_id IS NULL THEN
+      RAISE EXCEPTION 'Subject not found or not writable in this workspace' USING ERRCODE = '42501';
+    END IF;
+  END IF;
+
+  DELETE FROM public.core_subject_entities WHERE subject_id=_subject_id AND workspace_id=p_workspace_id;
+  DELETE FROM public.core_subject_projects WHERE subject_id=_subject_id AND workspace_id=p_workspace_id;
+  DELETE FROM public.core_subject_tasks WHERE subject_id=_subject_id AND workspace_id=p_workspace_id;
+
+  INSERT INTO public.core_subject_entities (workspace_id,subject_id,entity_id,created_by)
+  SELECT p_workspace_id,_subject_id,value,auth.uid() FROM unnest(_entity_ids) AS value;
+  INSERT INTO public.core_subject_projects (workspace_id,subject_id,project_id,created_by)
+  SELECT p_workspace_id,_subject_id,value,auth.uid() FROM unnest(_project_ids) AS value;
+  INSERT INTO public.core_subject_tasks (workspace_id,subject_id,task_id,created_by)
+  SELECT p_workspace_id,_subject_id,value,auth.uid() FROM unnest(_task_ids) AS value;
+
+  RETURN _subject_id;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.save_core_subject_with_links(
+  uuid,uuid,text,text,text,text,text,uuid[],uuid[],uuid[]
+) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.save_core_subject_with_links(
+  uuid,uuid,text,text,text,text,text,uuid[],uuid[],uuid[]
+) TO authenticated;
+
 COMMENT ON TABLE public.core_subjects IS
   'Assuntos transversais do FKT Core, pertencentes a um workspace e relacionáveis com entidades, projectos e tarefas.';
 COMMENT ON TABLE public.core_subject_entities IS
