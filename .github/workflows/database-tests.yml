@@ -259,6 +259,9 @@ jobs:
           # Reapply the Works entitlement gates after the Core boundary replay above.
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261213140000_gate_all_works_writes_by_module_activation.sql
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261213150000_gate_works_action_attachment_rpc.sql
+          # Migration 16 was superseded by 17; restore only the final approved
+          # Core-approver rule after the historical replay checks.
+          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261213170000_align_reconciliation_decision_with_core_approver.sql
 
       - name: Run pgTAP database tests
         run: supabase test db --local
