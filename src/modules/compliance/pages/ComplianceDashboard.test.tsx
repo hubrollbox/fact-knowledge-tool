@@ -96,7 +96,7 @@ describe('ComplianceDashboard workspace isolation', () => {
     expect(await screen.findByText('Editar actividade de tratamento')).toBeInTheDocument();
 
     mocks.workspace = { id: 'workspace-b', user_id: 'owner-b' };
-    view.rerender(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><ComplianceDashboard /></QueryClientProvider>);
+    view.rerender(<ComplianceDashboard />);
 
     await waitFor(() => {
       expect(screen.getByLabelText('Denominação social')).toHaveValue('');
