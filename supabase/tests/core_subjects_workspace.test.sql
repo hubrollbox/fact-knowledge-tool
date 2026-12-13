@@ -93,7 +93,7 @@ SELECT set_config('request.jwt.claims','{"sub":"a8590000-0000-4000-8000-00000000
 
 SELECT extensions.lives_ok($test$ DO $$
 DECLARE
-  _subject uuid := 'd8590000-0000-4000-8000-000000000001';
+  _subject uuid;
   _project uuid;
   _caught boolean := false;
 BEGIN
@@ -101,13 +101,13 @@ BEGIN
   VALUES ('b8590000-0000-4000-8000-000000000001',
     'Projecto associado','a8590000-0000-4000-8000-000000000001')
   RETURNING id INTO _project;
-  PERFORM public.save_core_subject_with_links(
-    'b8590000-0000-4000-8000-000000000001', _subject, 'Assunto transversal',
+  SELECT public.save_core_subject_with_links(
+    'b8590000-0000-4000-8000-000000000001', NULL, 'Assunto transversal',
     'Ligação entre entidade, projecto e tarefa', 'general', 'open', 'REF-001',
     ARRAY['c8590000-0000-4000-8000-000000000001']::uuid[],
     ARRAY[_project]::uuid[],
     ARRAY['f8590000-0000-4000-8000-000000000001']::uuid[]
-  );
+  ) INTO _subject;
 
   BEGIN
     PERFORM public.save_core_subject_with_links(
