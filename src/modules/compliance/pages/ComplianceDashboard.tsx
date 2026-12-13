@@ -99,7 +99,20 @@ export default function ComplianceDashboard() {
       return (data as Profile | null) ?? null;
     },
   });
-  useEffect(() => { if (profileQuery.data) setProfile(profileQuery.data); }, [profileQuery.data]);
+  useEffect(() => {
+    setProfile(emptyProfile);
+    setForm(emptyTreatment);
+    setEditingId(null);
+    setFormOpen(false);
+    setChangeReason('');
+    setSelectedId(null);
+  }, [workspace?.id]);
+
+  useEffect(() => {
+    if (profileQuery.data !== undefined) {
+      setProfile(profileQuery.data ?? emptyProfile);
+    }
+  }, [workspace?.id, profileQuery.data]);
 
   const treatmentsQuery = useQuery({
     queryKey: ['compliance-treatments', workspace?.id],
