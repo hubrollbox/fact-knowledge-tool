@@ -144,10 +144,10 @@ O estado é prudente: **Existe** significa que há uma capacidade identificada; 
 
 | Capacidade | Conteúdo funcional | Prioridade | Estado conhecido |
 |---|---|---:|---|
-| Propostas e orçamentos comerciais | Propostas, versões, aprovação e ligação a cliente/assunto. | P1 | Parcial e dependente dos fluxos existentes. |
-| Facturação certificada | Integração com fornecedor certificado, documentos fiscais e reconciliação. | P1 | Planeado; não construir nem anunciar certificação FKT. |
-| Tesouraria, IVA e reconciliação | Informação financeira operacional, sem substituir contabilista ou sistema fiscal certificado. | P2 | Por inventariar. |
-| Indicadores e analytics | Métricas autorizadas e rastreáveis, com definições e limites de agregação. | P1 | Parcial/por inventariar. |
+| Propostas e orçamentos comerciais | Propostas, versões, aprovação e ligação a cliente/assunto. | P1 | Parcial por módulo: Works tem orçamentos técnicos de obra; não foi comprovado um CRM/propostas comerciais transversal Core. |
+| Facturação certificada | Integração com fornecedor certificado, documentos fiscais e reconciliação. | P1 | Planeado; não foi encontrado fluxo de emissão fiscal. A subscrição Stripe é cobrança de módulos, não facturação certificada ao cliente. |
+| Tesouraria, IVA e reconciliação | Informação financeira operacional, sem substituir contabilista ou sistema fiscal certificado. | P2 | Legado demonstrativo: Tesouraria usa localStorage por utilizador; sem ledger partilhado por workspace, IVA ou reconciliação comprovados. |
+| Indicadores e analytics | Métricas autorizadas e rastreáveis, com definições e limites de agregação. | P1 | Parcial/legado: Analytics agrega dossiers, acções e disciplinas filtrados por user_id; não é analytics transversal multi-módulo nem empresarial por workspace. |
 
 ### G. Conhecimento e IA
 
@@ -176,6 +176,19 @@ O estado é prudente: **Existe** significa que há uma capacidade identificada; 
 ## 5. Reconciliação com a realidade actual
 
 A proposta original identificou duplicações entre módulos — entidades/partes, assuntos, evidências, eventos, acções, medições, formulários, relatórios, aprovações, retificações e offline. Estas duplicações são uma **hipótese de consolidação arquitectural sustentada por inventário**, não autorização para fundir tabelas ou apagar modelos existentes.
+
+### 5.4 Gestão empresarial, CRM, tesouraria e indicadores
+
+A revisão das páginas de Gestão confirma uma separação importante entre o workspace actual e algumas ferramentas legadas:
+
+- **Workspace e equipa:** a página Gestão permite alterar o nome da organização, gerir convites e consultar/alterar membros e papéis através da Edge Function `core-workspace-invitations`. Esta é gestão real do workspace, mas não equivale a CRM.
+- **Clientes:** a página `Clientes.tsx` cria, edita e elimina registos na tabela `clientes`, filtrados por `user_id`. Os dossiers também são carregados por `user_id`; não foi comprovada uma entidade de cliente partilhada por `workspace_id`, nem fornecedores, contactos múltiplos, oportunidades ou histórico comercial transversal.
+- **Tesouraria:** a página `Tesouraria.tsx` guarda movimentos no `localStorage` do browser, por utilizador. Os dados não constituem livro financeiro partilhado, não têm persistência central, trilho de auditoria ou reconciliação bancária comprovados.
+- **Analytics:** `Analytics.tsx` agrega dossiers, acções e disciplinas ligados ao utilizador autenticado. Não demonstra indicadores transversais do workspace ou consolidação dos módulos.
+- **Facturação e subscrições:** existe integração Stripe para checkout/webhook de subscrições de módulos. Esse fluxo gere o direito de acesso ao módulo; não é emissão de facturas fiscais aos clientes FKT. Não foi identificado módulo de facturação certificada nem gestão de IVA.
+- **Orçamentos:** Works dispõe de orçamentos técnicos de obra e importação controlada; não confundir com propostas comerciais gerais, CRM ou orçamento operacional da própria empresa cliente.
+
+Conclusão: o Core já gere identidade, workspace, equipa e algumas listas pessoais. Ainda não está demonstrado como ERP/CRM de PME: faltam CRM partilhado por workspace, fornecedores, vendas/propostas, facturação fiscal integrada, tesouraria persistente e indicadores empresariais consolidados. A Tesouraria actual deve ser tratada como ferramenta local demonstrativa, não como registo financeiro fiável.
 
 ### 5.3 Relatórios, importação/exportação e entregáveis
 
