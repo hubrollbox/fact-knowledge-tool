@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
 import { FolderKanban, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
@@ -62,7 +63,7 @@ export default function CoreProjectsPage() {
   useEffect(() => { void load(); }, [load]);
 
   const reset = () => { setEditing(null); setForm(emptyForm); setSelectedEntityIds([]); };
-  const save = async (event: React.FormEvent<HTMLFormElement>) => {
+  const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!workspace?.id || !user || !form.name.trim()) return;
     if (form.start_date && form.due_date && form.due_date < form.start_date) { toast.error('A data final não pode anteceder a data de início.'); return; }
