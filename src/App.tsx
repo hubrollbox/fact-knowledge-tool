@@ -9,6 +9,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useParams, useNavigate } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
+import { AdminRoute } from "@/components/layout/AdminRoute";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { CampoAppLayout } from "@/core/campo/CampoShell";
 import { registerOfflineDomainLifecycleAdapter } from "@/core/offline/offlineLifecycleRegistry";
@@ -120,7 +121,7 @@ const App = () => (
             <Route path="/aceitar-termos" element={<ProtectedRoute allowNoWorkspace><AceitarTermos /></ProtectedRoute>} />
             <Route path="/redefinir-palavra-passe" element={<RedefinirPalavraPasse />} />
             <Route path="/precos" element={<PrecosUtilizacao />} />
-            <Route path="/admin" element={<ProtectedRoute allowNoWorkspace><GlobalAdminConsole /></ProtectedRoute>} />
+            <Route path="/admin" element={<ProtectedRoute allowNoWorkspace><AdminRoute><GlobalAdminConsole /></AdminRoute></ProtectedRoute>} />
             <Route path="/campo" element={<ProtectedRoute allowNoWorkspace><CampoEntry /></ProtectedRoute>} />
             <Route path="/campo/hoje" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Campo"><CampoHoje /></CampoAppLayout></ProtectedRoute>} />
             <Route path="/campo/perito" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Perito"><PeritoCampo /></CampoAppLayout></ProtectedRoute>} />
@@ -140,8 +141,8 @@ const App = () => (
             <Route path="/gestao/arquivo" element={<ProtectedRoute><Arquivo /></ProtectedRoute>} />
             <Route path="/gestao/relatorios" element={<ProtectedRoute><Relatorios /></ProtectedRoute>} />
             <Route path="/gestao/tesouraria" element={<ProtectedRoute><Tesouraria /></ProtectedRoute>} />
-            <Route path="/gestao/pedidos-piloto" element={<ProtectedRoute><PedidosPiloto /></ProtectedRoute>} />
-            <Route path="/gestao/utilizadores-demo" element={<ProtectedRoute allowNoWorkspace><DemoUsers /></ProtectedRoute>} />
+            <Route path="/gestao/pedidos-piloto" element={<ProtectedRoute allowNoWorkspace><AdminRoute><PedidosPiloto /></AdminRoute></ProtectedRoute>} />
+            <Route path="/gestao/utilizadores-demo" element={<ProtectedRoute allowNoWorkspace><AdminRoute><DemoUsers /></AdminRoute></ProtectedRoute>} />
             <Route path="/gestao/perfil" element={<ProtectedRoute><Perfil /></ProtectedRoute>} />
             <Route path="/ajuda-suporte" element={<AjudaSuporte />} />
             <Route path="/suporte" element={<Navigate to="/ajuda-suporte?tab=tickets" replace />} />
