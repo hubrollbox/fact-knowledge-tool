@@ -114,7 +114,7 @@ BEGIN
       'b8590000-0000-4000-8000-000000000001', _subject, 'Nome que não deve persistir',
       'Descrição alterada', 'general', 'in_progress', 'REF-002',
       ARRAY['c8590000-0000-4000-8000-000000000002']::uuid[],
-      ARRAY['e8590000-0000-4000-8000-000000000001']::uuid[],
+      ARRAY[_project]::uuid[],
       ARRAY['f8590000-0000-4000-8000-000000000001']::uuid[]
     );
   EXCEPTION WHEN foreign_key_violation THEN
