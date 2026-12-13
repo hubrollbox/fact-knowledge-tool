@@ -554,9 +554,13 @@ Foram inspeccionados os ficheiros `oauth-init`, `oauth-callback`, `save-oauth-cr
 Não foram alteradas policies, grants, tokens, credenciais ou funções remotas nesta passagem.
 
 
-## Lacuna da autorização operacional do Administrador Global — 08/12/2026
+## Lacuna da autorização operacional do Administrador Global — fotografia histórica de 08/12/2026 (superada)
 
-A excepção aprovada na issue #576 em 08-12-2026 — autorização operacional equivalente à do Owner em todos os workspaces, sem membership nem titularidade — ainda não está reflectida nos helpers centrais da BD oficial.
+> **Nota de supersessão:** esta secção regista o estado observado em 08/12/2026, antes da integração da PR #606. A conclusão de que a equivalência operacional ainda não estava reflectida nos helpers centrais deixou de ser válida após a PR #606, integrada em `main` pelo commit `4499c950cad0cc61e84f817e6d42396225a3e7a2`.
+>
+> A migration `20261208161000_global_admin_owner_equivalent_workspace_access.sql` introduziu `private.workspace_has_owner_access(uuid)`, que devolve verdadeiro para o Owner real ou para o Administrador Global, sem criar membership nem alterar `workspaces.user_id`. Os helpers centrais de leitura/escrita e gestão de membros, bem como o helper dedicado `private.inspect_can_manage_audit_templates(uuid)`, usam esta equivalência. A PR acrescentou também auditoria privada para operações globais abrangidas. A aplicação remota das migrations foi posteriormente confirmada por consulta read-only em 10/12/2026.
+>
+> Mantêm-se válidas apenas as limitações específicas documentadas abaixo que não tenham sido cobertas pela PR #606. A equivalência central não prova, por si só, a cobertura ponta a ponta de todas as operações, RPCs, Edge Functions, Storage ou papéis funcionais dos módulos.
 
 ### Evidência directa
 
@@ -564,7 +568,7 @@ A excepção aprovada na issue #576 em 08-12-2026 — autorização operacional 
 - `private.workspace_can_read(uuid)` e `private.workspace_can_write(uuid)` dependem desse resolvedor; não concedem, portanto, leitura/escrita ao Administrador Global.
 - Os wrappers públicos `workspace_can_read(uuid,uuid)` e `workspace_can_write(uuid,uuid)` delegam nos mesmos helpers.
 - As policies RLS de Works, Inspect, Lex, Perito, Vet, Dev, Core e Workspaces que usam estes helpers não concedem acesso operacional global por esta via.
-- `public.works_remove_photo(uuid,text)` é executável por `authenticated`, mas a função privada chamada exige papel `owner` e não verifica `private.is_fkt_global_admin()`.
+- **Achado histórico, corrigido pela PR #606:** `public.works_remove_photo(uuid,text)` era executável por `authenticated`, mas a função privada exigia papel `owner` e não verificava a identidade Global Admin. A migration `20261208161000_global_admin_owner_equivalent_workspace_access.sql` passou a usar `private.workspace_has_owner_access(v_workspace_id)` na função privada, cobrindo Owner real e Administrador Global sem alterar titularidade.
 - Inspect contém operações adicionais que exigem papéis funcionais de estabelecimento (manager/HACCP/auditor/staff); não se deve equiparar automaticamente a Administração Global a todos estes papéis sem mapear quais representam poderes do Owner.
 
 ### Classificação e decisão de execução
@@ -574,3 +578,10 @@ Esta é uma lacuna de autorização face à regra de produto aprovada, não uma 
 A implementação exige uma via explícita de autorização global separada do papel Core, revisão dos helpers centrais e tratamento individual das operações específicas por módulo. Os testes devem cobrir Administrador Global, Owner, Editor, Viewer e outro Owner em workspace distinto, incluindo auditoria das operações sensíveis.
 
 A verificação foi read-only. Não foram alteradas funções, policies, grants, memberships ou dados na BD oficial.
+
+
+## Estado posterior — autorização operacional equivalente ao Owner (PR #606)
+
+A PR #606 integrou a migration `20261208161000_global_admin_owner_equivalent_workspace_access.sql` e os testes associados. O helper `private.workspace_has_owner_access(uuid)` valida a existência do workspace e aceita o titular real (`private.workspace_is_owner`) ou a identidade Global Admin (`private.is_fkt_global_admin`). Os helpers centrais de leitura, escrita e gestão de membros delegam nesta decisão; o helper dedicado de gestão de templates Inspect também a utiliza, cumulativamente com o estado activo da organização e a activação do módulo.
+
+A evidência read-only posterior registada nesta issue confirma que as migrations relevantes estão aplicadas na Supabase oficial. Esta confirmação não substitui testes autenticados de browser, isolamento entre dois workspaces, validação de cada operação de domínio nem revisão dos caminhos alternativos de Storage/Edge Functions. A conclusão correcta é: **equivalência operacional central implementada e aplicada; cobertura ponta a ponta e runtime continuam pendentes**, conforme os critérios abertos da issue #576.
