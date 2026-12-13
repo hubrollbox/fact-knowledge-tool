@@ -138,7 +138,7 @@ describe('ProtectedRoute module guard for FKT Inspect', () => {
     expect(screen.queryByText('Terms page')).not.toBeInTheDocument();
   });
 
-  it('allows a new pending account to enter its Core workspace', () => {
+  it('allows a pending account when the target module is active', () => {
     routeState.approvalStatus = 'pending';
     renderInspectRoute('/inspect?tab=haccp#plan');
     expect(screen.getByText('Inspect content')).toBeInTheDocument();
@@ -148,6 +148,13 @@ describe('ProtectedRoute module guard for FKT Inspect', () => {
     routeState.approvalError = true;
     renderInspectRoute('/inspect');
     expect(screen.getByText('Não foi possível confirmar o estado de acesso da conta')).toBeInTheDocument();
+    expect(screen.queryByText('Inspect content')).not.toBeInTheDocument();
+  });
+
+  it('blocks a rejected account even when the target module is active', () => {
+    routeState.approvalStatus = 'rejected';
+    renderInspectRoute();
+    expect(screen.getByText('Acesso não autorizado')).toBeInTheDocument();
     expect(screen.queryByText('Inspect content')).not.toBeInTheDocument();
   });
 
@@ -196,7 +203,8 @@ describe('ProtectedRoute module guard for FKT Inspect', () => {
     expect(screen.getByText('Inspect Campo content')).toBeInTheDocument();
   });
 
-  it('redirects users whose active modules do not include Inspect', () => {
+  it('redirects pending users whose active modules do not include Inspect', () => {
+    routeState.approvalStatus = 'pending';
     routeState.moduloSlug = 'obras';
     routeState.activeModules = ['obras'];
     renderInspectRoute('/inspect');
