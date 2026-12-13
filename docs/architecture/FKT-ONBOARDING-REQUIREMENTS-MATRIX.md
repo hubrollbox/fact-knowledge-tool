@@ -1,14 +1,16 @@
-> **DECISÃO FUNCIONAL VIGENTE — 05-12-2026 (prevalece sobre análises históricas abaixo)**
+> **REGRA NORMATIVA VIGENTE — 13-12-2026 (prevalece sobre as notas históricas abaixo)**
 >
-> - O registo individual é **público e aberto**, sem convite prévio obrigatório; a confirmação de email segue a configuração de Supabase Auth.
-> - O FKT Core básico é gratuito, sem pagamento.
-> - A criação de conta não equivale à activação de qualquer módulo pago ou à abertura de módulos limitados, em piloto ou indisponíveis.
-> - Módulos pagos: subscrição implica pagamento; activação normal automática após confirmação do pagamento e validação das condições aplicáveis.
-> - Administrador Global gere a plataforma e pode activar módulos manualmente em backoffice para demos, pilotos e testes. Registar actor, motivo e data.
-> - Não criar fila de aprovação administrativa global para contas nem aprovação manual para subscrições normais. A activação manual excepcional não equivale a pagamento.
-> - Permissões e requisitos específicos continuam a ser verificados no servidor, apenas no âmbito do módulo/operação relevante. Nunca aplicar um bloqueio global que retire o acesso ao Core.
+> - O FKT Core é gratuito, sem subscrição própria, preço ou pagamento. É um produto funcional autónomo e a base comum da plataforma.
+> - O período inicial gratuito do Core é de 12 meses, contado a partir da conclusão da configuração inicial do workspace. A Administração Global pode prorrogar/renovar a validade, com motivo obrigatório e histórico auditável.
+> - Após o período inicial, o acesso ao Core mantém-se quando existe um módulo operacional activo ou uma prorrogação administrativa válida, conforme a regra implementada.
+> - **Na V1, a conta aguarda aprovação manual do Administrador Global antes de aceder ao Core.** Esta aprovação é distinta da activação de módulos e não equivale a pagamento ou subscrição.
+> - A activação de módulos é individual por workspace e continua a depender de decisão do Administrador Global, com actor, motivo e data auditáveis. A conta aprovada pode continuar apenas com Core.
+> - A V1 não tem pagamentos, checkout, cobranças ou activação comercial automática. A activação automática após pagamento só se aplica quando a integração futura estiver implementada e validada.
+> - A abertura do registo público continua condicionada à resolução do bloqueio de privacidade #473.
 >
-> As secções históricas que analisam «aprovação global de conta», gates para contas pendentes/rejeitadas ou bloqueios generalizados ficam **obsoletas e não constituem requisitos de implementação**. Preservam-se apenas os achados técnicos independentes sobre permissões, RLS, Storage e funções privilegiadas, desde que não dependam da aprovação global revogada.
+> O Core gratuito e o seu período de validade não constituem uma segunda subscrição nem uma grelha de planos. Solo, Pro e Enterprise pertencem ao modelo comercial transversal dos módulos/serviços especializados.
+>
+> As secções históricas que descrevem regras anteriores de aprovação, acesso ou activação devem ser lidas à luz desta decisão e da issue #808, actualizada em 13-12-2026.
 
 ---
 
