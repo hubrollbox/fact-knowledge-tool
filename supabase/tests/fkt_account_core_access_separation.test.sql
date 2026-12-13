@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(11);
+SELECT plan(12);
 
 SELECT has_function('private', 'fkt_account_is_approved', ARRAY[]::text[],
   'O helper legado de elegibilidade da conta continua disponível');
