@@ -13,6 +13,9 @@ WHERE status = 'pending'
   AND user_id IN (SELECT id FROM auth.users WHERE email LIKE '%@example.test');
 INSERT INTO public.workspaces (id,user_id,modulo,name) VALUES
  ('b5500000-0000-4000-8000-000000000001','a5500000-0000-4000-8000-000000000001','obras','FKT Works atomic planning');
+
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_by)
+VALUES ('b5500000-0000-4000-8000-000000000001','obras',true,'a5500000-0000-4000-8000-000000000001');
 INSERT INTO public.obras (id,workspace_id,nome) VALUES
  ('c5500000-0000-4000-8000-000000000001','b5500000-0000-4000-8000-000000000001','Obra atomicidade');
 
