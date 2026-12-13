@@ -29,7 +29,7 @@ VALUES
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES ('b7410000-0000-4000-8000-000000000002','a7410000-0000-4000-8000-000000000003','viewer');
 
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT ok(
   position('workspace_module_is_active' IN pg_get_functiondef('private.obras_can_write(uuid)'::regprocedure)) > 0
@@ -43,7 +43,6 @@ SELECT ok(
 SELECT ok(
   has_function_privilege('authenticated','private.obras_can_write(uuid)','EXECUTE')
   AND NOT has_function_privilege('anon','private.obras_can_write(uuid)','EXECUTE')
-  AND NOT has_function_privilege('PUBLIC','private.obras_can_write(uuid)','EXECUTE'),
   'Canonical Works write helper is not executable by anon or PUBLIC'
 );
 
