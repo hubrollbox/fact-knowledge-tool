@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  LogOut, Menu, X, Layers, Scale, Sun, Moon, UserCircle,
+  LogOut, Menu, X, Layers, Scale, Sun, Moon, UserCircle, CalendarDays, CheckSquare,
   Dog, Calendar, HardHat, LifeBuoy, ListChecks, ClipboardCheck, Users,
   MoreHorizontal, Home, Settings, ClipboardList, ShieldCheck, ChevronDown, ChevronRight
 } from 'lucide-react';
@@ -29,6 +29,11 @@ interface NavigationItem {
 interface AppLayoutProps {
   children: React.ReactNode;
 }
+
+const coreItems: NavigationItem[] = [
+  { label: 'Tarefas', href: '/tarefas', icon: CheckSquare, exact: true },
+  { label: 'Agenda', href: '/agenda', icon: CalendarDays, exact: true },
+];
 
 const secondaryItems: NavigationItem[] = [
   { label: 'Ajuda e suporte', href: '/ajuda-suporte', icon: LifeBuoy },
@@ -222,7 +227,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     </NavLink>
   );
 
-  const mobileItems = [homeItem];
+  const mobileItems = [homeItem, ...coreItems];
 
   return (
     <div className={cn(
@@ -251,11 +256,20 @@ export function AppLayout({ children }: AppLayoutProps) {
 
         <nav aria-label="Navegação principal" className="flex-1 space-y-1 overflow-y-auto p-3">
           <DesktopLink item={homeItem} />
+          <div className="space-y-1">
+            {!sidebarCollapsed && <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Core</p>}
+            {coreItems.map(item => <DesktopLink key={item.href} item={item} />)}
+          </div>
           {moduleGroups.length > 0 && (
             <>
               <div className="my-3 border-t border-sidebar-border" />
               {!sidebarCollapsed && <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Módulos</p>}
-              {moduleGroups.map(group => {
+              {coreItems.map(item => (
+            <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+              <item.icon className="h-4 w-4" />{item.label}
+            </NavLink>
+          ))}
+          {moduleGroups.map(group => {
                 const expanded = openModules.includes(group.slug);
                 const active = itemIsActive(location.pathname, group.primary) || group.links.some(item => itemIsActive(location.pathname, item));
                 return (
