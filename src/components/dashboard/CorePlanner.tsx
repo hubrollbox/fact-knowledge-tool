@@ -58,6 +58,8 @@ export function CorePlanner() {
   const [saving, setSaving] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const loadRequestId = useRef(0);
+  const activeWorkspaceId = useRef(workspace?.id);
+  activeWorkspaceId.current = workspace?.id;
 
   useEffect(() => {
     const interval = window.setInterval(() => setNow(Date.now()), 1000);
@@ -95,19 +97,22 @@ export function CorePlanner() {
 
   const createTask = async () => {
     if (!workspace?.id || !canWrite || !title.trim() || saving) return;
+    const workspaceId = workspace.id;
     setSaving(true);
     try {
       const { error } = await supabase.from('core_tasks').insert({
-        workspace_id: workspace.id,
+        workspace_id: workspaceId,
         title: title.trim(),
         description: description.trim() || null,
         due_date: dueDate || null,
         priority,
       });
       if (error) throw error;
-      setTitle(''); setDescription(''); setDueDate(''); setPriority('normal');
       toast({ title: 'Tarefa criada' });
-      await loadTasks();
+      if (activeWorkspaceId.current === workspaceId) {
+        setTitle(''); setDescription(''); setDueDate(''); setPriority('normal');
+        await loadTasks();
+      }
     } catch (error) {
       toast({ title: 'Não foi possível criar a tarefa', description: error instanceof Error ? error.message : 'Tente novamente.', variant: 'destructive' });
     } finally { setSaving(false); }
@@ -122,7 +127,7 @@ export function CorePlanner() {
       toast({ title: 'Não foi possível actualizar a tarefa', description: error.message, variant: 'destructive' });
       return;
     }
-    if (workspace?.id === workspaceId) setTasks(current => current.map(item => item.id === task.id ? { ...item, status } : item));
+    if (activeWorkspaceId.current === workspaceId) setTasks(current => current.map(item => item.id === task.id ? { ...item, status } : item));
   };
 
   const deleteTask = async (task: CoreTask) => {
@@ -133,7 +138,7 @@ export function CorePlanner() {
       toast({ title: 'Não foi possível eliminar a tarefa', description: error.message, variant: 'destructive' });
       return;
     }
-    if (workspace?.id === workspaceId) setTasks(current => current.filter(item => item.id !== task.id));
+    if (activeWorkspaceId.current === workspaceId) setTasks(current => current.filter(item => item.id !== task.id));
     toast({ title: 'Tarefa eliminada' });
   };
 
