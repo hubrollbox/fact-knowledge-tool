@@ -46,7 +46,7 @@ O Core não impõe um modelo de dados único a todos os setores. Disponibiliza s
 
 Cada conta utiliza um espaço de trabalho principal. O espaço de trabalho define o contexto de organização, colaboração e permissões.
 
-Um espaço de trabalho pode reunir vários módulos activos, de acordo com a actividade e as permissões atribuídas. O FKT Core agrega a visão transversal do trabalho e das pendências num dashboard comum, sem obrigar o utilizador a mudar de ambiente. Cada módulo mantém as suas estruturas, páginas, regras e processos próprios. Uma obra, uma vistoria imobiliária, um processo jurídico, um registo animal e um controlo HACCP mantêm os respectivos contextos.
+Um espaço de trabalho pode reunir vários módulos activos, de acordo com a actividade e as permissões atribuídas. O FKT Core agrega a visão transversal do trabalho e das pendências num dashboard comum, sem obrigar o utilizador a mudar de ambiente. Cada módulo é um produto autónomo dentro do ecossistema FKT, com identidade funcional, processos, dados, regras e activação próprios. Uma obra, uma vistoria imobiliária, um processo jurídico, um registo animal e um controlo HACCP mantêm os respectivos contextos. O registo da conta e a criação do workspace dão acesso à base comum FKT; não constituem registo, subscrição ou activação de qualquer módulo especializado.
 
 A ativação de módulos e a gestão global da plataforma pertencem à administração FKT. A administração de um espaço de trabalho limita-se aos membros, permissões e operações desse espaço.
 
