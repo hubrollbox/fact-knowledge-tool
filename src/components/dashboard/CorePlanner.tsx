@@ -70,7 +70,6 @@ export function CorePlanner() {
     if (!workspace?.id) { setTasks([]); setLoadError(null); setLoading(false); return; }
     setLoading(true);
     setLoadError(null);
-    setLoadError(null);
     try {
       const { data, error } = await supabase
         .from('core_tasks')
