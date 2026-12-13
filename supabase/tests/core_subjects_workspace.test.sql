@@ -64,6 +64,22 @@ BEGIN
     OR has_table_privilege('anon','public.core_subject_tasks','SELECT') THEN
     RAISE EXCEPTION 'anon retains access to workspace subjects';
   END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+    WHERE n.nspname='public' AND p.proname='save_core_subject_with_links'
+      AND NOT p.prosecdef AND p.proconfig @> ARRAY['search_path=""']
+  ) THEN RAISE EXCEPTION 'Subject save RPC must be SECURITY INVOKER with an empty search_path'; END IF;
+
+  IF NOT has_function_privilege(
+    'authenticated',
+    'public.save_core_subject_with_links(uuid,uuid,text,text,text,text,text,uuid[],uuid[],uuid[])',
+    'EXECUTE'
+  ) OR has_function_privilege(
+    'anon',
+    'public.save_core_subject_with_links(uuid,uuid,text,text,text,text,text,uuid[],uuid[],uuid[])',
+    'EXECUTE'
+  ) THEN RAISE EXCEPTION 'Subject save RPC execute grants are incorrect'; END IF;
 END;
 $$ $test$, 'Core subjects and all cross-links enforce workspace RLS and same-workspace foreign keys');
 
