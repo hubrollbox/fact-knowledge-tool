@@ -1,7 +1,5 @@
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { CoreAttentionBoard } from '@/components/dashboard/CoreAttentionBoard';
-import { CorePlanner } from '@/components/dashboard/CorePlanner';
-import { CountdownWidgetsBoard } from '@/components/dashboard/CountdownWidgetsBoard';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Layers } from 'lucide-react';
@@ -59,9 +57,17 @@ export default function CoreDashboard() {
           </div>
         ) : (
           <>
-            <CountdownWidgetsBoard />
             <CoreAttentionBoard />
-            <CorePlanner />
+            <section className="grid gap-3 sm:grid-cols-2">
+              <Link to="/tarefas" className="rounded-lg border bg-card p-4 transition-colors hover:bg-accent">
+                <h2 className="font-semibold">Tarefas</h2>
+                <p className="mt-1 text-sm text-muted-foreground">Gerir tarefas partilhadas do espaço de trabalho.</p>
+              </Link>
+              <Link to="/agenda" className="rounded-lg border bg-card p-4 transition-colors hover:bg-accent">
+                <h2 className="font-semibold">Agenda</h2>
+                <p className="mt-1 text-sm text-muted-foreground">Acompanhar marcos e datas importantes.</p>
+              </Link>
+            </section>
           </>
         )}
       </div>
