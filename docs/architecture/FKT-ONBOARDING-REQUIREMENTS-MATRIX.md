@@ -4,7 +4,7 @@
 > - O período inicial gratuito do Core é de 12 meses, contado a partir da conclusão da configuração inicial do workspace. A Administração Global pode prorrogar/renovar a validade, com motivo obrigatório e histórico auditável.
 > - Após o período inicial, o acesso ao Core mantém-se quando existe um módulo operacional activo ou uma prorrogação administrativa válida, conforme a regra implementada.
 > - O acesso inicial ao FKT Core não exige aprovação manual da conta: após registo, confirmação de email (quando exigida) e aceitação dos Termos aplicáveis, o utilizador pode concluir a configuração inicial. A aprovação manual na V1 aplica-se à activação dos módulos operacionais, por workspace.
-> - A activação de módulos é individual por workspace e continua a depender de decisão do Administrador Global, com actor, motivo e data auditáveis. A conta aprovada pode continuar apenas com Core.
+> - A activação de módulos é individual por workspace e continua a depender de decisão do Administrador Global, com actor, motivo e data auditáveis. A conta pode continuar apenas com Core.
 > - A V1 não tem pagamentos, checkout, cobranças ou activação comercial automática. A activação automática após pagamento só se aplica quando a integração futura estiver implementada e validada.
 > - A abertura do registo público continua condicionada à resolução do bloqueio de privacidade #473.
 >
