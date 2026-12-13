@@ -42,7 +42,7 @@ SELECT ok(
 );
 SELECT ok(
   has_function_privilege('authenticated','private.obras_can_write(uuid)','EXECUTE')
-  AND NOT has_function_privilege('anon','private.obras_can_write(uuid)','EXECUTE')
+  AND NOT has_function_privilege('anon','private.obras_can_write(uuid)','EXECUTE'),
   'Canonical Works write helper is not executable by anon or PUBLIC'
 );
 
