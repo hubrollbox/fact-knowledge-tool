@@ -364,9 +364,11 @@ A PR #444 introduziu a consulta da cadeia de submissões e a emissão de adendas
 
 A interface apresenta a sequência original/adendas e permite emitir correcção de resultado, esclarecimento ou referência a evidência já anexada. O backend mantém a validação de owner, motivo, predecessor esperado e transacção append-only. A interface de adendas está integrada no repositório; a validação autenticada em runtime continua por executar.
 
-### Relatórios PDF — implementação em revisão
+### Relatórios PDF — fotografia histórica da branch de implementação
 
-A branch `feat/inspect-immutable-audit-pdf-reports` prepara:
+> Esta secção regista o desenho anterior à integração da PR #446. O estado actual está documentado na secção 15.1, acrescentada em 13/12/2026.
+
+A branch `feat/inspect-immutable-audit-pdf-reports` preparava:
 - migração para tabela `inspect_reports`, FK para a submissão concreta, metadados de integridade e trigger append-only;
 - bucket Storage privado `inspect-relatorios`;
 - RPCs autenticadas para obter o snapshot após validação SHA-256 e registar o artefacto;
@@ -375,7 +377,7 @@ A branch `feat/inspect-immutable-audit-pdf-reports` prepara:
 - testes pgTAP de autorização, imutabilidade e ligação à submissão exacta;
 - contrato funcional em `fkt-inspect-audit-report-generation-contract.md`.
 
-**Estado:** implementação em PR, ainda não integrada. A migração não foi aplicada na Supabase remota e a Edge Function não foi publicada. Não anunciar relatórios PDF como disponíveis.
+**Estado histórico da branch:** implementação ainda não integrada à data desta nota. Foi posteriormente integrada pela PR #446 e publicada na Supabase; ver secção 15.1. 
 
 ### Limites da versão inicial do relatório
 
@@ -393,7 +395,7 @@ Nenhuma alteração foi aplicada à Supabase remota nesta etapa.
 
 
 
-## 14. Reconciliação posterior — adendas e relatórios PDF — 03/12/2026
+## 14. Reconciliação posterior — adendas e relatórios PDF — fotografia histórica de 03/12/2026
 
 Esta secção prevalece sobre as afirmações anteriores da secção 12 e actualiza o estado da secção 13, com base na leitura directa do código da `main`, nas PRs integradas e no histórico remoto previamente consultado.
 
@@ -405,7 +407,7 @@ Esta secção prevalece sobre as afirmações anteriores da secção 12 e actual
 - O formulário suporta correcção de resultado, esclarecimento e referência a evidência já associada, invocando `inspect_amend_audit_submission` com o ID da submissão mais recente como predecessor esperado.
 - A validação autenticada em runtime, os ensaios concorrentes e a validação desktop/mobile continuam pendentes.
 
-### Relatórios PDF — implementação integrada, publicação por concluir
+### Relatórios PDF — fotografia histórica de 04/12/2026 (superada)
 
 - PR #446 foi integrada na `main` com snapshots imutáveis e geração de relatório PDF.
 - A implementação inclui `inspect_reports`, bucket privado `inspect-relatorios`, RPCs autenticadas para payload/registo do relatório e Edge Function `generate-inspect-audit-report`.
@@ -419,6 +421,16 @@ Esta secção prevalece sobre as afirmações anteriores da secção 12 e actual
 - Confirmar que owner sem atribuição apenas vê metadados e não o snapshot.
 - Testar geração e download do PDF com utilizadores autorizados e não autorizados, isolamento entre organizações, correspondência do PDF com o snapshot e imutabilidade do artefacto.
 - Validar paginação A4 e utilização em desktop/mobile.
-- Actualizar este documento quando a migração e a Edge Function forem publicadas e os ensaios reais passarem.
+- Actualizar este documento quando a migração e a Edge Function forem publicadas e os ensaios reais passarem. **Nota:** este critério foi parcialmente cumprido pela publicação posterior; a validação autenticada/browser continua pendente.
 
-**Conclusão actualizada em 04/12/2026:** a interface de adendas e a implementação de relatórios PDF estão presentes na `main`. A PR #446 foi integrada no commit `909cae9e385fe64f0749e04b649b8db8b33802bd`; CI, Supabase Database Tests e type-check da Edge Function passaram. A Edge Function `generate-inspect-audit-report` consta como ACTIVE, versão 1, JWT obrigatório. A migração `20261203171000_fkt_inspect_immutable_audit_pdf_reports` ainda não consta do histórico remoto; por isso, o fluxo não está operacional de ponta a ponta. A validação autenticada/visual continua pendente. Não foram aplicadas migrações nesta reconciliação.
+**Conclusão histórica de 04/12/2026 — supersedida:** nessa data a migration ainda não constava do histórico remoto e a Edge Function estava na versão 1. A evidência posterior da Supabase oficial, consultada read-only em 13/12/2026, confirma a migration `20261203171000_fkt_inspect_immutable_audit_pdf_reports` aplicada e as Edge Functions de geração/descarga ACTIVE. Não usar a conclusão de 04/12 como estado actual.
+
+## 15.1. Estado actual dos relatórios PDF — verificação read-only de 13/12/2026
+
+- A migration `20261203171000_fkt_inspect_immutable_audit_pdf_reports` está aplicada na Supabase oficial, conforme reconciliação read-only do ledger.
+- `generate-inspect-audit-report` está ACTIVE v20 e `download-inspect-audit-report` ACTIVE v11; ambas exigem JWT.
+- `src/modules/inspect/pages/InspectAudits.tsx` invoca a geração e, separadamente, a descarga. A geração devolve metadados; a descarga volta a autenticar o actor, revalida autorização da submissão, descarrega com service role, verifica tamanho e SHA-256 e transmite o PDF directamente. O fluxo actual não emite URL Storage reutilizável.
+- O bucket `inspect-relatorios` é privado e não tem policies directas em `storage.objects`; o acesso é mediado pelas Edge Functions.
+- O teste `fkt_inspect_audit_record_foundation.test.sql` cobre a fundação/tabela/bucket e os controlos de base. Não foi encontrado teste E2E dedicado às Edge Functions de geração/descarga.
+
+**Estado:** implementação e publicação confirmadas; validação autenticada/browser, revogação em runtime, isolamento entre organizações e falhas/órfãos continuam pendentes. Não foram executadas operações de escrita nesta verificação.

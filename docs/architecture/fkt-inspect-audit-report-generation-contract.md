@@ -1,6 +1,8 @@
 # FKT Inspect — contrato de geração de relatórios PDF
 
-**Estado em 04/12/2026:** PR #446 integrada na main. CI, Supabase Database Tests e type-check da Edge Function passaram. A Edge Function `generate-inspect-audit-report` está ACTIVE (versão 1, JWT obrigatório) na Supabase única; a migração `20261203171000_fkt_inspect_immutable_audit_pdf_reports` ainda não consta do histórico remoto. Não anunciar como funcionalidade operacional até aplicação controlada da migração e ensaios autenticados.
+**Registo histórico de 04/12/2026:** nessa data a migration ainda não constava do histórico remoto e a Edge Function `generate-inspect-audit-report` estava na versão 1.
+
+**Estado actual verificado em 13/12/2026:** a migration `20261203171000_fkt_inspect_immutable_audit_pdf_reports` consta como aplicada na Supabase oficial. `generate-inspect-audit-report` está ACTIVE v20 e `download-inspect-audit-report` ACTIVE v11, ambas com JWT obrigatório. `InspectAudits.tsx` invoca a geração e chama a função de descarga separada. A geração devolve apenas metadados; a descarga revalida autorização, confirma dimensão/SHA-256 e transmite os bytes, sem URL Storage reutilizável. A validação autenticada/browser ponta a ponta continua pendente.
 
 ## 1. Objectivo e unidade documental
 
@@ -69,7 +71,7 @@ O bucket `inspect-relatorios` é privado. O cliente não recebe acesso directo a
 9. a Edge Function `download-inspect-audit-report` volta a autenticar o utilizador e chama `inspect_get_audit_submission_report_payload(uuid)` em cada descarga;
 10. só depois da autorização actual ser confirmada, descarrega o objecto com service role, verifica tamanho e SHA-256 e transmite o PDF directamente na resposta, com cache desactivada.
 
-A autorização é, assim, reavaliada no momento de cada descarga. A revogação de uma atribuição bloqueia pedidos subsequentes, sem depender de um TTL de URL assinado. URLs assinados emitidos por versões anteriores continuam válidos até expirarem; a migração para o novo fluxo exige publicar ambas as Edge Functions e actualizar a interface.
+A autorização é reavaliada no momento de cada descarga. A revogação de uma atribuição bloqueia pedidos subsequentes, sem depender de um TTL de URL assinado. URLs assinados emitidos por versões anteriores podem manter-se válidos até ao fim do TTL que tinham na emissão; o fluxo actual não emite URLs Storage reutilizáveis e as duas Edge Functions já estão publicadas e ligadas à interface.
 
 ## 4. Autorização
 
