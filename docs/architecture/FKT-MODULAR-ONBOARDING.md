@@ -16,7 +16,9 @@ O Core gratuito e a sua validade de 12 meses são regras de acesso, não um segu
 
 ---
 
-## Direcção comercial Works pós-V1 — Solo e Pro (06-12-2026)
+## Registo histórico — proposta comercial Works pós-V1 — Solo e Pro (06-12-2026)
+
+Esta proposta é anterior à consolidação do modelo comercial transversal Solo, Pro e Enterprise. A associação Fiscal/Solo e Empreiteiro/Pro é apenas uma hipótese de enquadramento do Works; não cria planos independentes por módulo nem substitui o modelo comercial global.
 
 Esta é uma decisão de produto para uma fase comercial posterior à versão 1. Não integra o onboarding nem concede acesso na V1: Core gratuito, sem pagamentos, checkout, subscrições, cobranças ou Stripe. Não significa que checkout, cobrança ou entitlements estejam implementados.
 
