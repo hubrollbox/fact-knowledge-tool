@@ -93,7 +93,8 @@ export default function ComplianceDashboard() {
     queryKey: ['compliance-profile', workspace?.id],
     enabled: !!workspace?.id,
     queryFn: async () => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Compliance tables are not yet in the generated Supabase schema.\n      const { data, error } = await (supabase as any).from('compliance_profiles')
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Compliance tables are not yet in the generated Supabase schema.
+      const { data, error } = await (supabase as any).from('compliance_profiles')
         .select('legal_name,trading_name,country_code,tax_id,registered_address,contact_email,contact_phone')
         .eq('workspace_id', workspace!.id).maybeSingle();
       if (error) throw error;
@@ -119,7 +120,8 @@ export default function ComplianceDashboard() {
     queryKey: ['compliance-treatments', workspace?.id],
     enabled: !!workspace?.id,
     queryFn: async () => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Compliance tables are not yet in the generated Supabase schema.\n      const { data, error } = await (supabase as any).from('compliance_treatments')
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Compliance tables are not yet in the generated Supabase schema.
+      const { data, error } = await (supabase as any).from('compliance_treatments')
         .select('id,reference,name,description,organisation_role,purposes,data_subject_categories,personal_data_categories,recipient_categories,third_country_transfers,transfer_destinations,transfer_safeguards,retention_period,security_measures,article_30_exception_claimed,article_30_exception_reason,status,updated_at')
         .eq('workspace_id', workspace!.id).order('updated_at', { ascending: false });
       if (error) throw error;
@@ -131,7 +133,8 @@ export default function ComplianceDashboard() {
     queryKey: ['compliance-treatment-revisions', workspace?.id, selectedId],
     enabled: !!workspace?.id && !!selectedId,
     queryFn: async () => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Compliance tables are not yet in the generated Supabase schema.\n      const { data, error } = await (supabase as any).from('compliance_treatment_revisions')
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Compliance tables are not yet in the generated Supabase schema.
+      const { data, error } = await (supabase as any).from('compliance_treatment_revisions')
         .select('id,revision_number,change_reason,created_at,snapshot')
         .eq('workspace_id', workspace!.id).eq('treatment_id', selectedId!)
         .order('revision_number', { ascending: false });
@@ -151,7 +154,8 @@ export default function ComplianceDashboard() {
   const saveProfile = useMutation({
     mutationFn: async () => {
       if (!workspace?.id) throw new Error('Workspace não seleccionado.');
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Compliance RPC is not yet in the generated Supabase schema.\n      const { error } = await (supabase as any).rpc('compliance_save_profile', {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Compliance RPC is not yet in the generated Supabase schema.
+      const { error } = await (supabase as any).rpc('compliance_save_profile', {
         _workspace_id: workspace.id, _legal_name: profile.legal_name.trim(),
         _trading_name: profile.trading_name?.trim() || null, _country_code: profile.country_code.trim().toUpperCase(),
         _tax_id: profile.tax_id?.trim() || null, _registered_address: profile.registered_address?.trim() || null,
@@ -166,7 +170,8 @@ export default function ComplianceDashboard() {
   const saveTreatment = useMutation({
     mutationFn: async () => {
       if (!workspace?.id) throw new Error('Workspace não seleccionado.');
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Compliance RPC is not yet in the generated Supabase schema.\n      const { data, error } = await (supabase as any).rpc('compliance_save_treatment', {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Compliance RPC is not yet in the generated Supabase schema.
+      const { data, error } = await (supabase as any).rpc('compliance_save_treatment', {
         _workspace_id: workspace.id, _treatment_id: editingId,
         _reference: form.reference.trim(), _name: form.name.trim(), _description: form.description.trim() || null,
         _organisation_role: form.organisation_role, _purposes: splitList(form.purposes),
