@@ -6,13 +6,17 @@ INSERT INTO auth.users (id, aud, role, email, email_confirmed_at, created_at, up
 VALUES
   ('a7090000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'audit-owner@example.test', now(), now(), now()),
   ('a7090000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'audit-invitee@example.test', now(), now(), now()),
-  ('a7090000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'audit-member@example.test', now(), now(), now());
+  ('a7090000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'audit-member@example.test', now(), now(), now()),
+  ('a7090000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'audit-global@example.test', now(), now(), now());
 
 UPDATE public.fkt_account_approvals
 SET status = 'approved', reviewed_at = clock_timestamp(), reviewed_by = user_id,
     review_note = 'Aprovação da fixture de teste'
 WHERE status = 'pending'
   AND user_id IN (SELECT id FROM auth.users WHERE email LIKE 'audit-%@example.test');
+
+INSERT INTO public.fkt_global_admins (user_id, note)
+VALUES ('a7090000-0000-4000-8000-000000000004', 'Fixture de auditoria global');
 
 INSERT INTO public.workspaces (id, user_id, modulo, name)
 VALUES (
@@ -38,7 +42,7 @@ VALUES
    'a7090000-0000-4000-8000-000000000001',
    'pending', repeat('f', 64), now() + interval '1 day');
 
-SELECT plan(14);
+SELECT plan(19);
 
 SELECT ok(
   to_regclass('private.fkt_workspace_admin_operation_audit') IS NOT NULL,
@@ -47,33 +51,58 @@ SELECT ok(
 
 SELECT ok(
   NOT has_table_privilege('anon', 'private.fkt_workspace_admin_operation_audit', 'SELECT')
+  AND NOT has_table_privilege('anon', 'private.fkt_workspace_admin_operation_audit', 'INSERT')
+  AND NOT has_table_privilege('anon', 'private.fkt_workspace_admin_operation_audit', 'UPDATE')
+  AND NOT has_table_privilege('anon', 'private.fkt_workspace_admin_operation_audit', 'DELETE')
+  AND NOT has_table_privilege('anon', 'private.fkt_workspace_admin_operation_audit', 'TRUNCATE')
   AND NOT has_table_privilege('authenticated', 'private.fkt_workspace_admin_operation_audit', 'SELECT')
-  AND NOT has_table_privilege('service_role', 'private.fkt_workspace_admin_operation_audit', 'SELECT'),
-  'Nenhum papel de aplicação pode consultar directamente a auditoria'
+  AND NOT has_table_privilege('authenticated', 'private.fkt_workspace_admin_operation_audit', 'INSERT')
+  AND NOT has_table_privilege('authenticated', 'private.fkt_workspace_admin_operation_audit', 'UPDATE')
+  AND NOT has_table_privilege('authenticated', 'private.fkt_workspace_admin_operation_audit', 'DELETE')
+  AND NOT has_table_privilege('authenticated', 'private.fkt_workspace_admin_operation_audit', 'TRUNCATE')
+  AND NOT has_table_privilege('service_role', 'private.fkt_workspace_admin_operation_audit', 'SELECT')
+  AND NOT has_table_privilege('service_role', 'private.fkt_workspace_admin_operation_audit', 'INSERT')
+  AND NOT has_table_privilege('service_role', 'private.fkt_workspace_admin_operation_audit', 'UPDATE')
+  AND NOT has_table_privilege('service_role', 'private.fkt_workspace_admin_operation_audit', 'DELETE')
+  AND NOT has_table_privilege('service_role', 'private.fkt_workspace_admin_operation_audit', 'TRUNCATE'),
+  'Nenhum papel de aplicação pode consultar ou alterar directamente a auditoria'
 );
 
 SELECT ok(
   has_function_privilege(
-    'service_role',
-    'public.manage_core_workspace_admin_operation(uuid,uuid,text,jsonb)',
+    'authenticated',
+    'public.manage_core_workspace_admin_operation(uuid,text,jsonb)',
     'EXECUTE'
   )
   AND NOT has_function_privilege(
-    'authenticated',
-    'public.manage_core_workspace_admin_operation(uuid,uuid,text,jsonb)',
+    'service_role',
+    'public.manage_core_workspace_admin_operation(uuid,text,jsonb)',
     'EXECUTE'
   )
   AND NOT has_function_privilege(
     'anon',
-    'public.manage_core_workspace_admin_operation(uuid,uuid,text,jsonb)',
+    'public.manage_core_workspace_admin_operation(uuid,text,jsonb)',
     'EXECUTE'
   ),
-  'A RPC de mutação só é executável por service_role'
+  'A RPC de mutação só é executável por sessões autenticadas'
 );
 
-SET LOCAL ROLE service_role;
+SET LOCAL ROLE authenticated;
+SELECT throws_ok(
+  $q$SELECT public.manage_core_workspace_admin_operation(
+    'b7090000-0000-4000-8000-000000000001',
+    'revoke',
+    jsonb_build_object('invite_id', 'c7090000-0000-4000-8000-000000000002')
+  )$q$,
+  '42501',
+  'É necessária uma sessão autenticada',
+  'A RPC rejeita chamadas sem identidade autenticada'
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000001', true);
 SELECT public.manage_core_workspace_admin_operation(
-  'a7090000-0000-4000-8000-000000000001',
   'b7090000-0000-4000-8000-000000000001',
   'create',
   jsonb_build_object(
@@ -100,14 +129,15 @@ SELECT ok(
       AND target_type = 'workspace_invite'
       AND target_id = 'c7090000-0000-4000-8000-000000000002'
       AND operation = 'create_pending_delivery'
+      AND actor_authority = 'owner'
       AND new_data->>'status' = 'pending_delivery'
   ),
   'A criação regista actor, workspace, alvo e estado novo'
 );
 
-SET LOCAL ROLE service_role;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000001', true);
 SELECT public.manage_core_workspace_admin_operation(
-  'a7090000-0000-4000-8000-000000000001',
   'b7090000-0000-4000-8000-000000000001',
   'activate',
   jsonb_build_object('invite_id', 'c7090000-0000-4000-8000-000000000002', 'token_hash', repeat('1', 64))
@@ -121,9 +151,68 @@ SELECT is(
   'A activação do token actualiza o convite'
 );
 
-SET LOCAL ROLE service_role;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000001', true);
 SELECT public.manage_core_workspace_admin_operation(
-  'a7090000-0000-4000-8000-000000000001',
+  'b7090000-0000-4000-8000-000000000001',
+  'delivery_failed',
+  jsonb_build_object('invite_id', 'c7090000-0000-4000-8000-000000000002')
+);
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000001', true);
+SELECT public.manage_core_workspace_admin_operation(
+  'b7090000-0000-4000-8000-000000000001',
+  'resend',
+  jsonb_build_object('invite_id', 'c7090000-0000-4000-8000-000000000002', 'token_hash', repeat('2', 64))
+);
+RESET ROLE;
+
+SELECT is(
+  (SELECT status FROM public.workspace_invites
+   WHERE id = 'c7090000-0000-4000-8000-000000000002'),
+  'pending',
+  'O reenvio reactiva o convite'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM private.fkt_workspace_admin_operation_audit
+    WHERE target_id = 'c7090000-0000-4000-8000-000000000002'
+      AND operation = 'resend'
+  ),
+  'O reenvio fica registado como operação distinta'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000004', true);
+SELECT public.manage_core_workspace_admin_operation(
+  'b7090000-0000-4000-8000-000000000001',
+  'create',
+  jsonb_build_object(
+    'invite_id', 'c7090000-0000-4000-8000-000000000003',
+    'email', 'global-created-invite@example.test',
+    'role', 'viewer',
+    'expires_at', (now() + interval '7 days')::text
+  )
+);
+RESET ROLE;
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM private.fkt_workspace_admin_operation_audit
+    WHERE actor_user_id = 'a7090000-0000-4000-8000-000000000004'
+      AND actor_authority = 'global_admin'
+      AND target_id = 'c7090000-0000-4000-8000-000000000003'
+      AND operation = 'create_pending_delivery'
+  ),
+  'A auditoria distingue o Administrador Global do Owner'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000001', true);
+SELECT public.manage_core_workspace_admin_operation(
   'b7090000-0000-4000-8000-000000000001',
   'set_invite_role',
   jsonb_build_object('invite_id', 'c7090000-0000-4000-8000-000000000002', 'role', 'viewer')
@@ -137,9 +226,9 @@ SELECT is(
   'A alteração do papel do convite é transaccional'
 );
 
-SET LOCAL ROLE service_role;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000001', true);
 SELECT public.manage_core_workspace_admin_operation(
-  'a7090000-0000-4000-8000-000000000001',
   'b7090000-0000-4000-8000-000000000001',
   'set_member_role',
   jsonb_build_object('member_user_id', 'a7090000-0000-4000-8000-000000000003', 'role', 'viewer')
@@ -154,9 +243,9 @@ SELECT is(
   'A alteração do papel do membro é transaccional'
 );
 
-SET LOCAL ROLE service_role;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000001', true);
 SELECT public.manage_core_workspace_admin_operation(
-  'a7090000-0000-4000-8000-000000000001',
   'b7090000-0000-4000-8000-000000000001',
   'remove_member',
   jsonb_build_object('member_user_id', 'a7090000-0000-4000-8000-000000000003')
@@ -185,9 +274,9 @@ SELECT ok(
   'A remoção regista os dados anteriores e o actor'
 );
 
-SET LOCAL ROLE service_role;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000002', true);
 SELECT public.manage_core_workspace_admin_operation(
-  'a7090000-0000-4000-8000-000000000002',
   'b7090000-0000-4000-8000-000000000001',
   'accept',
   jsonb_build_object('token_hash', repeat('f', 64), 'actor_email', 'audit-invitee@example.test')
@@ -206,12 +295,14 @@ SELECT ok(
     SELECT 1 FROM private.fkt_workspace_admin_operation_audit
     WHERE actor_user_id = 'a7090000-0000-4000-8000-000000000002'
       AND target_type = 'workspace_member'
+      AND actor_authority = 'invitee'
       AND operation = 'accept_invite_membership_created'
   )
   AND EXISTS (
     SELECT 1 FROM private.fkt_workspace_admin_operation_audit
     WHERE actor_user_id = 'a7090000-0000-4000-8000-000000000002'
       AND target_type = 'workspace_invite'
+      AND actor_authority = 'invitee'
       AND operation = 'accept'
   ),
   'A aceitação audita atomicamente a membership e o convite'
@@ -226,9 +317,10 @@ SELECT throws_ok(
   'A auditoria não permite alterações retroactivas'
 );
 
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000003', true);
 SELECT throws_ok(
   $q$SELECT public.manage_core_workspace_admin_operation(
-    'a7090000-0000-4000-8000-000000000003',
     'b7090000-0000-4000-8000-000000000001',
     'revoke',
     jsonb_build_object('invite_id', 'c7090000-0000-4000-8000-000000000002')
@@ -236,6 +328,16 @@ SELECT throws_ok(
   '42501',
   'Só o titular ou o Administrador Global pode gerir membros e convites',
   'Um membro comum não pode executar operações administrativas'
+);
+RESET ROLE;
+
+
+
+SELECT throws_ok(
+  $q$TRUNCATE TABLE private.fkt_workspace_admin_operation_audit$q$,
+  '42501',
+  'O registo de auditoria é append-only',
+  'Nem o proprietário da tabela pode truncar a auditoria através de SQL normal'
 );
 
 SELECT * FROM finish();
