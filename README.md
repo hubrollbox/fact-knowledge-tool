@@ -1,12 +1,16 @@
 # FKT — Fact Knowledge Tool
 
-**Informação organizada. Evidência ligada. Decisões rastreáveis.**
+**Gestão com prova.**
 
-O FKT é uma plataforma modular de trabalho para profissionais e organizações que precisam de estruturar informação, acompanhar processos e fundamentar decisões. O FKT Core reúne as capacidades comuns da plataforma; os módulos especializados aplicam-nas a diferentes áreas profissionais.
+O FKT é software de gestão técnica com evidência, orientado para pequenas empresas e escritórios técnicos. Os profissionais técnicos independentes são um público complementar. O FKT liga clientes, trabalho, assuntos, documentos, evidências, decisões e ações, mantendo o contexto e o histórico associados.
+
+O **FKT Core é gratuito** e assegura a gestão transversal; os módulos especializados acrescentam fluxos e capacidades próprios para diferentes atividades profissionais. Os limites e condições da oferta gratuita devem ser consultados na informação comercial aplicável.
 
 A versão 1 estabelece uma experiência integrada: uma conta, um espaço de trabalho e um dashboard comum, onde o utilizador acompanha o trabalho e as pendências dos módulos a que tem acesso.
 
 ## A plataforma
+
+O FKT não pretende ser um ERP universal. A sua diferenciação está na gestão do trabalho técnico com evidência: relacionar o que foi feito com o contexto, os responsáveis, os documentos e as provas que sustentam o acompanhamento e as decisões.
 
 O FKT liga o percurso entre contexto, registo, evidência, análise, decisão e acompanhamento.
 
@@ -59,6 +63,7 @@ O FKT não é um ERP universal, não substitui sistemas especializados por defin
 ## Documentação
 
 - [Visão do produto e modelo funcional](docs/Visao.md)
+- [Posicionamento e direção de marca](docs/strategy/FKT-POSICIONAMENTO-E-DIRECAO-DE-MARCA.md)
 - [Modelo comercial — Solo, Pro e Enterprise](docs/product/FKT-MODELO-COMERCIAL.md)
 - [Manual de utilizador](docs/support/FKT-GUIA-DO-UTILIZADOR.md)
 - [Base de Conhecimento e regras editoriais](docs/FAQ-MAINTENANCE.md)
