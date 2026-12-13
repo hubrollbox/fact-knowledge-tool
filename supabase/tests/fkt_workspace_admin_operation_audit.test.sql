@@ -295,12 +295,14 @@ SELECT ok(
     SELECT 1 FROM private.fkt_workspace_admin_operation_audit
     WHERE actor_user_id = 'a7090000-0000-4000-8000-000000000002'
       AND target_type = 'workspace_member'
+      AND actor_authority = 'invitee'
       AND operation = 'accept_invite_membership_created'
   )
   AND EXISTS (
     SELECT 1 FROM private.fkt_workspace_admin_operation_audit
     WHERE actor_user_id = 'a7090000-0000-4000-8000-000000000002'
       AND target_type = 'workspace_invite'
+      AND actor_authority = 'invitee'
       AND operation = 'accept'
   ),
   'A aceitação audita atomicamente a membership e o convite'
