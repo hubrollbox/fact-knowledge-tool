@@ -226,7 +226,7 @@ Esta secção substitui as decisões anteriores de aprovação global de novos r
 - A mesma conta pode participar em vários workspaces com permissões independentes.
 - A pertença a um workspace não concede acesso automático a todos os recursos.
 - A partilha entre workspaces exige autorização explícita e auditável.
-- O estado `pending` é mantido para compatibilidade/histórico; não é uma fila de aprovação de acesso. O antigo painel de aprovação global foi retirado da consola.
+- O estado `pending` é mantido para compatibilidade/histórico; não é uma fila de aprovação de acesso. A fila de aprovação global foi retirada da consola; o histórico legado de decisões mantém-se apenas para consulta.
 - O estado `rejected` permanece um bloqueio de conta legado. Não existe nesta alteração um mecanismo novo de suspensão/reativação de contas.
 
 ## 12. Matriz de autorização e testes — regra vigente em 13/12/2026
