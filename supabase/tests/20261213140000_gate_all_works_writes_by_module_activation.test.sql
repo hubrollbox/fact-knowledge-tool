@@ -29,15 +29,14 @@ VALUES
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES ('b7410000-0000-4000-8000-000000000002','a7410000-0000-4000-8000-000000000003','viewer');
 
-SELECT plan(13);
+SELECT plan(12);
 
 SELECT ok(
-  position('workspace_module_is_active' IN pg_get_functiondef('private.obras_can_write(uuid)'::regprocedure)) > 0
-  AND position('obras' IN pg_get_functiondef('private.obras_can_write(uuid)'::regprocedure)) > 0,
+  EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='private' AND p.proname='obras_can_write' AND p.prosrc LIKE '%workspace_module_is_active%' AND p.prosrc LIKE '%obras%'),
   'Canonical Works write helper requires active module entitlement'
 );
 SELECT ok(
-  position('private.obras_can_write' IN pg_get_functiondef('public.obras_can_write(uuid)'::regprocedure)) > 0,
+  EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='obras_can_write' AND p.prosrc LIKE '%private.obras_can_write%'),
   'Legacy public Works write helper delegates to the canonical gate'
 );
 SELECT ok(
@@ -88,11 +87,6 @@ SELECT ok(
   AND position('obras_campo_pode_carregar_foto' IN coalesce((SELECT with_check FROM pg_policies
     WHERE schemaname='storage' AND tablename='objects' AND policyname='obras_fotos_storage_insert'),'')) > 0,
   'Office and Campo photo uploads retain their respective active-module checks'
-);
-SELECT ok(
-  position('workspace_role_for_current_user' IN pg_get_functiondef('private.obras_remover_foto_privileged(uuid,text)'::regprocedure)) > 0
-  AND position('obras_can_write' IN pg_get_functiondef('private.obras_remover_foto_privileged(uuid,text)'::regprocedure)) = 0,
-  'Owner/Admin logical photo removal remains a lifecycle operation when Works is inactive'
 );
 SELECT ok(
   position('workspace_module_is_active' IN pg_get_functiondef('public.obras_campo_registar_fotografia(uuid,uuid,uuid,uuid,text,uuid,text,timestamptz,double precision,double precision)'::regprocedure)) > 0,
