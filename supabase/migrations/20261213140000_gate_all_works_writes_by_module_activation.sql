@@ -10,7 +10,7 @@ SECURITY DEFINER
 SET search_path = ''
 AS $function$
   SELECT private.fkt_account_is_approved()
-    AND public.workspace_can_write(_ws, (SELECT auth.uid()))
+    AND private.workspace_can_write(_ws)
     AND private.workspace_module_is_active(_ws, 'obras');
 $function$;
 
