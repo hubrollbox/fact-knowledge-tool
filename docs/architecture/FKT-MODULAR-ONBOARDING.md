@@ -65,7 +65,9 @@ Esta secção é preservada para rastreabilidade. Não prevalece sobre a regra n
 ---
 
 
-## Regra comercial e de acesso vigente — 05-12-2026
+## Registo histórico — regra comercial e de acesso de 05-12-2026 (substituída em 13-12-2026)
+
+> A regra normativa no início deste documento prevalece. As formulações abaixo são preservadas para rastreabilidade e não substituem a decisão de 13-12-2026.
 
 - O registo é **público e aberto**, sem convite prévio obrigatório.
 - A confirmação do endereço de email segue a configuração de Supabase Auth.
