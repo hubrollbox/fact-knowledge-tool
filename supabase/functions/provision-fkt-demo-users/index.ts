@@ -92,6 +92,9 @@ Deno.serve(async (req: Request) => {
       }
     }
     const authorization = req.headers.get("Authorization");
+    if (!authorization?.startsWith("Bearer ") || authorization.length <= "Bearer ".length) {
+      return json({ error: "Sessão inválida." }, 401, requestOrigin);
+    }
     const url = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -101,16 +104,18 @@ Deno.serve(async (req: Request) => {
     const authorizationResult = await authorizeDemoRequest(
       authorization,
       async (token) => {
-        caller = createClient(url, anonKey, {
+        const callerClient = createClient(url, anonKey, {
           auth: { persistSession: false, autoRefreshToken: false },
           global: { headers: { Authorization: token } },
         });
-        const { data, error } = await caller.auth.getUser();
+        caller = callerClient;
+        const { data, error } = await callerClient.auth.getUser();
         return { userId: data.user?.id ?? null, error };
       },
       async () => {
-        if (!caller) throw new Error("Cliente de sessão indisponível.");
-        const { data, error } = await caller.rpc("is_fkt_global_admin");
+        const callerClient = caller;
+        if (!callerClient) throw new Error("Cliente de sessão indisponível.");
+        const { data, error } = await callerClient.rpc("is_fkt_global_admin");
         return { isGlobalAdmin: data, error };
       },
     );
