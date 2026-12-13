@@ -4,6 +4,7 @@ export type KnowledgeFaqRecord = {
   question: string;
   answer: string;
   is_published: boolean;
+  reviewed_at?: string | null;
 };
 
 export function normalizeFaqSearchText(value: string): string {
