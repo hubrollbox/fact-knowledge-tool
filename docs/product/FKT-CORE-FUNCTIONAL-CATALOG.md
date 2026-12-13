@@ -134,10 +134,10 @@ O estado é prudente: **Existe** significa que há uma capacidade identificada; 
 
 | Capacidade | Conteúdo funcional | Prioridade | Estado conhecido |
 |---|---|---:|---|
-| Relatórios e documentos emitidos | Geração, versão, autor, instante, snapshot e integridade do documento emitido. | P0 | Parcial; motores específicos por módulo. |
-| Exportação e importação | Formatos documentados, validação, permissões, proveniência e relatório de erros. | P1 | Parcial por módulo. |
+| Relatórios e documentos emitidos | Geração, versão, autor, instante, snapshot e integridade do documento emitido. | P0 | Parcial e específico: Works tem snapshots server-side versionados de visitas; Perito tem ciclo de versões/snapshots e bloqueio de mutação após emissão; Inspect tem Edge Functions de PDF com hash e revalidação de acesso, mas a migration de artefactos está marcada Local/CI only. Não há motor comum. |
+| Exportação e importação | Formatos documentados, validação, permissões, proveniência e relatório de erros. | P1 | Parcial e específico: Works importa orçamentos XLSX com confirmação humana, reconciliação server-side e proveniência; PDF fica para análise manual. Não foi comprovada exportação/importação transversal Core. |
 | Assinatura electrónica e selo temporal | Integração com fornecedores e níveis de assinatura adequados ao acto. | P1 | Planeado; não afirmar certificação própria. |
-| Dossier de auditoria | Exportação organizada de registos, evidências, decisões e histórico autorizado. | P1 | Parcial/por especificar transversalmente. |
+| Dossier de auditoria | Exportação organizada de registos, evidências, decisões e histórico autorizado. | P1 | Parcial por módulo: Inspect gera PDF a partir de submissão/snapshot e Perito constrói snapshots de relatório; não existe pacote transversal multi-módulo comprovado. |
 | Partilha segura por ligação | Acesso externo temporário, escopo mínimo, expiração e revogação controlada. | P2 | Parcial em convites/concessões; partilha genérica não comprovada. |
 
 ### F. Gestão e informação de negócio
@@ -176,6 +176,19 @@ O estado é prudente: **Existe** significa que há uma capacidade identificada; 
 ## 5. Reconciliação com a realidade actual
 
 A proposta original identificou duplicações entre módulos — entidades/partes, assuntos, evidências, eventos, acções, medições, formulários, relatórios, aprovações, retificações e offline. Estas duplicações são uma **hipótese de consolidação arquitectural sustentada por inventário**, não autorização para fundir tabelas ou apagar modelos existentes.
+
+### 5.3 Relatórios, importação/exportação e entregáveis
+
+A revisão de código e migrations distingue os fluxos seguintes:
+
+- **Works — relatórios de visita:** a RPC `emitir_relatorio_visita` constrói no servidor um snapshot versionado a partir dos registos persistidos, incluindo ocorrências, acções, fotografias, respostas de formulários e análises. O conteúdo do relatório não é aceite do cliente como fonte de verdade. É uma capacidade de Works, não um gerador transversal.
+- **Works — importação de orçamento:** existe registo de proveniência ligado à versão documental original, com dados extraídos e relatório de validação. A confirmação exige acção humana explícita; o servidor cria o orçamento e reconcilia os valores. A confirmação automatizada está limitada a XLSX; PDF permanece arquivado para análise manual. Isto não equivale a importação genérica de dados FKT.
+- **Perito — relatórios:** existe ciclo próprio de criação, versões draft, submissão/revisão e snapshots construídos no servidor; versões emitidas são protegidas contra alteração/eliminação. O modelo e o conteúdo são específicos de Perito.
+- **Inspect — PDF de auditoria:** existem Edge Functions para gerar e descarregar PDF a partir de uma submissão autorizada. O fluxo valida o snapshot/hash, regista versão do gerador, hash SHA-256 e dimensão; a descarga volta a validar a atribuição/permissão e a integridade do binário. Contudo, a migration que cria a tabela/bucket de artefactos está marcada Local/CI only. Não se presume que o respectivo esquema esteja aplicado remotamente apenas porque o código da função existe.
+- **Gestão Core legada:** a página de relatórios FIRAC produz visualização de análise ligada a dossiers pessoais; não foi comprovado um mecanismo comum de emissão/arquivo/exportação. A página Analytics agrega dados desses dossiers pessoais. A Tesouraria consultada persiste no `localStorage` do utilizador, não numa tesouraria partilhada por workspace.
+- **Exportação transversal:** na revisão das páginas e funções acima não foi identificado um contrato Core para CSV/XLSX/PDF, exportação completa de workspace, importação genérica, pacote de auditoria multi-módulo ou política comum de retenção/expiração de exportações.
+
+Conclusão: o FKT já possui entregáveis relevantes e tecnicamente controlados em módulos específicos. A lacuna é a orquestração transversal — catálogo de documentos emitidos, formatos, permissões, proveniência, versões e exportação — e não a ausência total de relatórios.
 
 ### 5.2 Registos, evidências, auditoria e permissões
 
