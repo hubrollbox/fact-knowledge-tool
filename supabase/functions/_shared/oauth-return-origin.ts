@@ -1,3 +1,5 @@
+export const DEFAULT_OAUTH_APP_URL = "https://v0-fact-knowledge-tool.vercel.app";
+
 export const OAUTH_RETURN_ORIGINS = new Set([
   "https://fact-knowledge-tool.lovable.app",
   "https://v0-fact-knowledge-tool.vercel.app",
