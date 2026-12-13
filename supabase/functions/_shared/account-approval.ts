@@ -1,6 +1,6 @@
 type ApprovalRpcResult = { data: unknown; error: unknown };
 
-export async function hasApprovedFktAccount(
+export async function hasFktAccountAccess(
   checkApproval: () => PromiseLike<ApprovalRpcResult>,
 ): Promise<boolean> {
   try {
@@ -8,7 +8,7 @@ export async function hasApprovedFktAccount(
     if (error) return false;
     const row = Array.isArray(data) ? data[0] : data;
     return !!row && typeof row === "object" &&
-      (row as Record<string, unknown>).status === "approved";
+      ["approved", "pending"].includes((row as Record<string, unknown>).status as string);
   } catch {
     return false;
   }
