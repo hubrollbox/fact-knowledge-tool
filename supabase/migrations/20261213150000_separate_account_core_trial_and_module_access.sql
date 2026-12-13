@@ -280,6 +280,7 @@ BEGIN
     AND a.referencia_tipo = 'juridico_processos'
     AND a.tipo IN ('prazo_proximo','prazo_atrasado')
     AND a.lido = false
+    AND private.workspace_can_read(a.workspace_id)
     AND private.workspace_module_access_allowed(a.workspace_id, 'juridico')
     AND NOT EXISTS (
       SELECT 1
@@ -290,6 +291,8 @@ BEGIN
         AND p.processo_id = a.referencia_id
         AND p.responsavel_id = v_user
         AND p.estado = 'pendente'
+        AND private.workspace_can_read(p.workspace_id)
+        AND private.workspace_module_access_allowed(p.workspace_id, 'juridico')
         AND p.data_limite <= CURRENT_DATE + GREATEST(p.antecedencia_alerta, 0)
         AND a.data_alerta = p.data_limite
         AND a.tipo = CASE WHEN p.data_limite < CURRENT_DATE THEN 'prazo_atrasado' ELSE 'prazo_proximo' END
