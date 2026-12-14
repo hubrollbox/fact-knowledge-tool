@@ -50,7 +50,7 @@ export function GlobalAdminModuleActivationRequests() {
   const history = useQuery({
     queryKey: ['global-admin-module-activation-history'],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('fkt_global_admin_module_activation_history');
+      const { data, error } = await supabase.rpc('fkt_global_admin_module_activation_history' as any);
       if (error) throw error;
       return (data ?? []) as HistoryRow[];
     },
