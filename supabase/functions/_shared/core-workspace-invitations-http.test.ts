@@ -80,6 +80,7 @@ function createAuthenticatedDependencies(options: { userId: string; isGlobalAdmi
     createClient: ((url: string, key: string, config?: unknown) => {
       calls.push({ client: key === "anon-test-key" ? "user" : "admin", name: "createClient", args: config });
       return key === "anon-test-key" ? userClient : adminClient;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     }) as (...args: any[]) => any,
     hasAccountAccess: async () => true,
     getEnv: (name: string) => ({
