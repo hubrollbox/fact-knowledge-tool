@@ -16,6 +16,7 @@ type AgendaItem = {
   kind: 'Prazo' | 'Início';
   status: string;
   href: string;
+  assignee_name?: string | null;
 };
 
 type DatedRecord = {
@@ -24,6 +25,7 @@ type DatedRecord = {
   start_date?: string | null;
   due_date?: string | null;
   status: string;
+  assignee_name?: string | null;
 };
 
 const todayLocal = () => {
@@ -71,6 +73,7 @@ function buildAgendaItems(
         kind: 'Prazo',
         status: task.status,
         href: '/tarefas',
+        assignee_name: task.assignee_name ?? null,
       });
     }
   });
@@ -158,10 +161,10 @@ export default function CoreAgendaPage() {
     const workspaceId = workspace.id;
 
     try {
-      const [tasksResult, projectsResult, subjectsResult] = await Promise.all([
+      const [tasksResult, projectsResult, subjectsResult, assigneesResult] = await Promise.all([
         supabase
           .from('core_tasks')
-          .select('id,title,due_date,status')
+          .select('id,title,due_date,status,assigned_to')
           .eq('workspace_id', workspaceId),
         supabase
           .from('core_projects')
@@ -171,18 +174,24 @@ export default function CoreAgendaPage() {
           .from('core_subjects')
           .select('id,title,start_date,due_date,status')
           .eq('workspace_id', workspaceId),
+        supabase.rpc('fkt_core_task_assignees', { _workspace_id: workspaceId }),
       ]);
 
       if (currentRequest !== requestId.current) return;
       if (tasksResult.error) throw tasksResult.error;
       if (projectsResult.error) throw projectsResult.error;
       if (subjectsResult.error) throw subjectsResult.error;
+      if (assigneesResult.error) throw assigneesResult.error;
 
+      const assigneeNames = new Map(
+        (assigneesResult.data ?? []).map(person => [person.user_id, person.display_name]),
+      );
       const tasks: DatedRecord[] = (tasksResult.data ?? []).map((task) => ({
         id: task.id,
         title: task.title,
         due_date: task.due_date,
         status: task.status,
+        assignee_name: task.assigned_to ? assigneeNames.get(task.assigned_to) ?? 'Membro atribuído' : null,
       }));
       const projects: DatedRecord[] = (projectsResult.data ?? []).map((project) => ({
         id: project.id,
@@ -262,6 +271,7 @@ export default function CoreAgendaPage() {
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium">{item.title}</p>
                       <p className="text-xs text-destructive">{formatDate(item.date)} · {item.area} · {item.kind}</p>
+                      {item.area === 'Tarefa' && <p className="text-xs text-muted-foreground">Responsável: {item.assignee_name ?? 'Sem responsável'}</p>}
                     </div>
                     <Link className="text-sm font-medium text-primary hover:underline" to={item.href}>Abrir</Link>
                   </CardContent>
@@ -289,6 +299,7 @@ export default function CoreAgendaPage() {
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium">{item.title}</p>
                       <p className="text-xs text-muted-foreground">{item.area} · {item.kind} · {statusLabels[item.status] ?? item.status}</p>
+                      {item.area === 'Tarefa' && <p className="text-xs text-muted-foreground">Responsável: {item.assignee_name ?? 'Sem responsável'}</p>}
                     </div>
                     <Link className="text-sm font-medium text-primary hover:underline" to={item.href}>Abrir</Link>
                   </CardContent></Card>
