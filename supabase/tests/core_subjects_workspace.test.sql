@@ -136,8 +136,8 @@ BEGIN
     ARRAY['f8590000-0000-4000-8000-000000000001']::uuid[]
   ) INTO _subject;
 
-  IF (SELECT start_date FROM public.core_subjects WHERE id = _subject) <> DATE '2026-01-10'
-    OR (SELECT due_date FROM public.core_subjects WHERE id = _subject) <> DATE '2026-02-10' THEN
+  IF (SELECT start_date FROM public.core_subjects WHERE id = _subject) IS DISTINCT FROM DATE '2026-01-10'
+    OR (SELECT due_date FROM public.core_subjects WHERE id = _subject) IS DISTINCT FROM DATE '2026-02-10' THEN
     RAISE EXCEPTION 'Subject dates were not persisted';
   END IF;
 
