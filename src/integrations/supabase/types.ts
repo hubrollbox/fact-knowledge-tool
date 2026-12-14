@@ -840,8 +840,10 @@ export type Database = {
           created_at: string
           created_by: string
           description: string | null
+          due_date: string | null
           id: string
           reference_code: string | null
+          start_date: string | null
           status: string
           subject_type: string
           title: string
@@ -852,8 +854,10 @@ export type Database = {
           created_at?: string
           created_by?: string
           description?: string | null
+          due_date?: string | null
           id?: string
           reference_code?: string | null
+          start_date?: string | null
           status?: string
           subject_type?: string
           title: string
@@ -864,8 +868,10 @@ export type Database = {
           created_at?: string
           created_by?: string
           description?: string | null
+          due_date?: string | null
           id?: string
           reference_code?: string | null
+          start_date?: string | null
           status?: string
           subject_type?: string
           title?: string
