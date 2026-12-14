@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useFktAccountAccess } from '@/hooks/useFktAccountAccess';
+import { useFktGlobalAdmin } from '@/hooks/useFktGlobalAdmin';
 import { ModuloSlug } from '@/types/modulos';
 import { modulos } from '@/data/modulos';
 import { toast } from '@/hooks/use-toast';
