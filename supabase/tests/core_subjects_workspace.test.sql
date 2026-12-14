@@ -84,6 +84,32 @@ BEGIN
     'public.save_core_subject_with_links(uuid,uuid,text,text,text,text,text,uuid[],uuid[],uuid[])',
     'EXECUTE'
   ) THEN RAISE EXCEPTION 'Subject save RPC execute grants are incorrect'; END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema='public' AND table_name='core_subjects'
+      AND column_name='start_date' AND data_type='date'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema='public' AND table_name='core_subjects'
+      AND column_name='due_date' AND data_type='date'
+  ) THEN RAISE EXCEPTION 'Subject start and due dates must be date columns'; END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+    WHERE n.nspname='public' AND p.proname='save_core_subject_with_links_and_dates'
+      AND NOT p.prosecdef AND p.proconfig @> ARRAY['search_path=""']
+  ) THEN RAISE EXCEPTION 'Subject dates RPC must be SECURITY INVOKER with an empty search_path'; END IF;
+
+  IF NOT has_function_privilege(
+    'authenticated',
+    'public.save_core_subject_with_links_and_dates(uuid,uuid,text,text,text,text,text,date,date,uuid[],uuid[],uuid[])',
+    'EXECUTE'
+  ) OR has_function_privilege(
+    'anon',
+    'public.save_core_subject_with_links_and_dates(uuid,uuid,text,text,text,text,text,date,date,uuid[],uuid[],uuid[])',
+    'EXECUTE'
+  ) THEN RAISE EXCEPTION 'Subject dates RPC execute grants are incorrect'; END IF;
 END;
 $$ $test$, 'Core subjects and all cross-links enforce workspace RLS and same-workspace foreign keys');
 
