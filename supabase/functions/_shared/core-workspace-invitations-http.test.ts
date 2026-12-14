@@ -267,3 +267,31 @@ Deno.test("workspace invitation handler accepts a verified invitee through calle
     _payload: { token_hash: tokenHash, actor_email: "actor@example.test" },
   });
 });
+
+
+Deno.test("workspace invitation handler maps an invitee identity rejection to HTTP 403", async () => {
+  const rawToken = "test-token-with-43-characters-0123456789abc";
+  const { dependencies, calls } = createAuthenticatedDependencies({
+    userId: "a7090000-0000-4000-8000-000000000002",
+    isGlobalAdmin: false,
+    inviteLookup: { workspace_id: WORKSPACE_ID },
+    rpcResponse: { data: null, error: { code: "42501", message: "O endereço de email não corresponde ao convite" } },
+  });
+  const response = await postAction({ action: "accept", token: rawToken }, dependencies);
+  assertEquals(response.status, 403);
+  assertEquals(await response.json(), { error: "O endereço de email não corresponde ao convite" });
+  assertEquals(calls.some((call) => call.name === "manage_core_workspace_admin_operation"), true);
+});
+
+Deno.test("workspace invitation handler maps an expired or unavailable invite to HTTP 410", async () => {
+  const rawToken = "test-token-with-43-characters-0123456789abc";
+  const { dependencies } = createAuthenticatedDependencies({
+    userId: "a7090000-0000-4000-8000-000000000002",
+    isGlobalAdmin: false,
+    inviteLookup: { workspace_id: WORKSPACE_ID },
+    rpcResponse: { data: null, error: { code: "P0002", message: "Convite inválido, expirado ou já utilizado" } },
+  });
+  const response = await postAction({ action: "accept", token: rawToken }, dependencies);
+  assertEquals(response.status, 410);
+  assertEquals(await response.json(), { error: "Convite inválido, expirado ou já utilizado" });
+});
