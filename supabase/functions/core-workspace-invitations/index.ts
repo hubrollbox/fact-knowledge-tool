@@ -31,6 +31,8 @@ const randomToken = (): string => {
 };
 
 type HandlerDependencies = {
+  // The Supabase client is deliberately abstracted for deterministic handler tests.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   createClient: (...args: any[]) => any;
   hasAccountAccess: typeof hasFktAccountAccess;
   getEnv: (name: string) => string | undefined;
