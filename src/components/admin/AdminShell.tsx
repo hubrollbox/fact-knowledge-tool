@@ -137,8 +137,16 @@ export function AdminShell({ children, onSignOut }: AdminShellProps) {
                   ))}
                 </SelectContent>
               </Select>
-            ) : (
+            ) : workspaceChoices.length === 1 ? (
               <Link to="/dashboard" className="rounded-md border px-3 py-2 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Espaço de trabalho</Link>
+            ) : (
+              <span
+                aria-disabled="true"
+                title="Não existem espaços de trabalho disponíveis para esta conta."
+                className="cursor-not-allowed rounded-md border px-3 py-2 text-sm text-muted-foreground"
+              >
+                Sem workspaces disponíveis
+              </span>
             )}
             <Button variant="outline" size="sm" onClick={onSignOut}>
               <LogOut className="mr-2 h-4 w-4" aria-hidden="true" />
