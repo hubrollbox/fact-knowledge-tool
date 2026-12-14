@@ -67,7 +67,20 @@ SECURITY DEFINER
 SET search_path = ''
 AS $function$
 BEGIN
-  IF TG_OP = 'DELETE' OR NEW.role IS DISTINCT FROM 'editor' THEN
+  IF TG_OP = 'DELETE' THEN
+    UPDATE public.core_tasks t
+    SET assigned_to = NULL,
+        updated_at = pg_catalog.clock_timestamp()
+    WHERE t.workspace_id = OLD.workspace_id
+      AND t.assigned_to = OLD.user_id
+      AND NOT EXISTS (
+        SELECT 1 FROM public.workspaces w
+        WHERE w.id = OLD.workspace_id AND w.user_id = OLD.user_id
+      );
+    RETURN OLD;
+  END IF;
+
+  IF NEW.role IS DISTINCT FROM 'editor' THEN
     UPDATE public.core_tasks t
     SET assigned_to = NULL,
         updated_at = pg_catalog.clock_timestamp()
@@ -79,9 +92,6 @@ BEGIN
       );
   END IF;
 
-  IF TG_OP = 'DELETE' THEN
-    RETURN OLD;
-  END IF;
   RETURN NEW;
 END;
 $function$;
@@ -123,7 +133,9 @@ BEGIN
     UNION
     SELECT wm.user_id, 'editor'::text, 'Editor (nome não definido)'::text
     FROM public.workspace_members wm
-    WHERE wm.workspace_id = _workspace_id AND wm.role = 'editor'
+    WHERE wm.workspace_id = _workspace_id
+      AND wm.role = 'editor'
+      AND wm.user_id <> (SELECT w.user_id FROM public.workspaces w WHERE w.id = _workspace_id)
   ) eligible
   LEFT JOIN public.user_profiles up ON up.user_id = eligible.user_id
   ORDER BY CASE eligible.workspace_role WHEN 'owner' THEN 0 ELSE 1 END,
