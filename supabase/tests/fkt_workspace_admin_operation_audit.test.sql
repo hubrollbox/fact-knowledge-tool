@@ -58,7 +58,39 @@ VALUES
    'a7090000-0000-4000-8000-000000000005',
    'pending', repeat('4', 64), now() + interval '1 day');
 
-SELECT plan(21);
+SELECT plan(25);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000001', true);
+
+SELECT is(
+  (SELECT count(*)::integer FROM public.workspace_members
+   WHERE workspace_id = 'b7090000-0000-4000-8000-000000000001'),
+  1,
+  'Owner A consulta os membros do seu próprio workspace'
+);
+SELECT is(
+  (SELECT count(*)::integer FROM public.workspace_members
+   WHERE workspace_id = 'b7090000-0000-4000-8000-000000000002'),
+  0,
+  'Owner A não consegue consultar membros do workspace B'
+);
+
+SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000005', true);
+SELECT is(
+  (SELECT count(*)::integer FROM public.workspace_members
+   WHERE workspace_id = 'b7090000-0000-4000-8000-000000000002'),
+  1,
+  'Owner B consulta os membros do seu próprio workspace'
+);
+SELECT is(
+  (SELECT count(*)::integer FROM public.workspace_members
+   WHERE workspace_id = 'b7090000-0000-4000-8000-000000000001'),
+  0,
+  'Owner B não consegue consultar membros do workspace A'
+);
+RESET ROLE;
+
 
 SELECT ok(
   to_regclass('private.fkt_workspace_admin_operation_audit') IS NOT NULL,
