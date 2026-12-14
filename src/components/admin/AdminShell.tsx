@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ChevronDown,
   FlaskConical,
@@ -14,6 +14,8 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useModuloActivo } from "@/hooks/useModuloActivo";
 
 type AdminShellProps = {
   children: ReactNode;
@@ -48,6 +50,18 @@ const sectionGroups = [
 const sections = sectionGroups.flatMap((group) => group.sections);
 
 export function AdminShell({ children, onSignOut }: AdminShellProps) {
+  const navigate = useNavigate();
+  const { workspace, workspaceChoices, setWorkspace, isChangingWorkspace } = useModuloActivo();
+
+  const handleWorkspaceSelection = async (workspaceId: string) => {
+    try {
+      await setWorkspace(workspaceId);
+      navigate("/dashboard");
+    } catch {
+      // The hook already reports the selection error to the user.
+    }
+  };
+
   const [activeSection, setActiveSection] = useState(() => {
     const hash = window.location.hash.slice(1);
     return sections.some((section) => section.id === hash) ? hash : sections[0].id;
@@ -108,7 +122,32 @@ export function AdminShell({ children, onSignOut }: AdminShellProps) {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <Link to="/dashboard" className="rounded-md border px-3 py-2 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Espaço de trabalho</Link>
+            {workspaceChoices.length > 1 ? (
+              <Select
+                value={workspace?.id ?? ""}
+                onValueChange={(value) => { void handleWorkspaceSelection(value); }}
+                disabled={isChangingWorkspace}
+              >
+                <SelectTrigger className="w-[220px] max-w-[42vw]" aria-label="Seleccionar espaço de trabalho">
+                  <SelectValue placeholder="Seleccionar espaço de trabalho" />
+                </SelectTrigger>
+                <SelectContent align="end">
+                  {workspaceChoices.map((choice) => (
+                    <SelectItem key={choice.id} value={choice.id}>{choice.name || "Workspace sem nome"}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : workspaceChoices.length === 1 ? (
+              <Link to="/dashboard" className="rounded-md border px-3 py-2 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Espaço de trabalho</Link>
+            ) : (
+              <span
+                aria-disabled="true"
+                title="Não existem espaços de trabalho disponíveis para esta conta."
+                className="cursor-not-allowed rounded-md border px-3 py-2 text-sm text-muted-foreground"
+              >
+                Sem workspaces disponíveis
+              </span>
+            )}
             <Button variant="outline" size="sm" onClick={onSignOut}>
               <LogOut className="mr-2 h-4 w-4" aria-hidden="true" />
               Terminar sessão
