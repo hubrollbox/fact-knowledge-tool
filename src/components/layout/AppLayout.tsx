@@ -138,7 +138,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item));
   const [openModules, setOpenModules] = useState<string[]>(() => {
     const current = moduleGroups.find(group => group.links.some(item => itemIsActive(location.pathname, item)) || itemIsActive(location.pathname, group.primary));
-    const groups = current ? [current.slug] : [];
+    const groups: string[] = current ? [current.slug] : [];
     if (location.pathname === '/dashboard' || coreItems.some(item => itemIsActive(location.pathname, item))) groups.push('core');
     if (location.pathname.startsWith('/gestao')) groups.push('workspace-management');
     if (location.pathname === '/admin') groups.push('global-admin');
