@@ -45,10 +45,8 @@ SELECT has_function('public','fkt_core_task_assignees',ARRAY['uuid'],
   'RPC de membros elegíveis existe');
 SELECT has_trigger('public','core_tasks','core_tasks_validate_assignee',
   'Trigger de validação de destinatário existe');
-SELECT ok(
-  has_trigger('public','workspace_members','workspace_members_clear_core_task_assignment'),
-  'Remoção/rebaixamento de Editor limpa atribuições'
-);
+SELECT has_trigger('public','workspace_members','workspace_members_clear_core_task_assignment',
+  'Remoção/rebaixamento de Editor limpa atribuições');
 SELECT ok(
   has_function_privilege('authenticated','public.fkt_core_task_assignees(uuid)','EXECUTE')
   AND NOT has_function_privilege('anon','public.fkt_core_task_assignees(uuid)','EXECUTE'),
