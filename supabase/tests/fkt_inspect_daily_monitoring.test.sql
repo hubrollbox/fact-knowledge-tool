@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(121);
+SELECT plan(127);
 
 SELECT ok(to_regclass('public.inspect_monitoring_controls') IS NOT NULL,'Tabela de controlos existe');
 SELECT ok(to_regclass('public.inspect_monitoring_assignments') IS NOT NULL,'Tabela de atribuições existe');
@@ -241,6 +241,56 @@ SELECT is(
  (SELECT result_status FROM public.inspect_monitoring_records WHERE establishment_id='d7100000-0000-4000-8000-000000000001' LIMIT 1),
  'within_limit', 'A avaliação é calculada no servidor segundo o parâmetro publicado'
 );
+
+-- Evidence upload authorization follows the record's Inspect role, not Core ownership.
+SELECT ok(
+ private.inspect_can_access_record_evidence(
+   'monitoring',(SELECT id FROM public.inspect_monitoring_records
+     WHERE establishment_id='d7100000-0000-4000-8000-000000000001' LIMIT 1)
+ ),
+ 'Colaborador autor do registo pode anexar evidência'
+);
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000003',true);
+SELECT ok(
+ private.inspect_can_access_record_evidence(
+   'monitoring',(SELECT id FROM public.inspect_monitoring_records
+     WHERE establishment_id='d7100000-0000-4000-8000-000000000001' LIMIT 1)
+ ),
+ 'Gerente do estabelecimento pode anexar evidência a qualquer registo'
+);
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000004',true);
+SELECT ok(
+ private.inspect_can_access_record_evidence(
+   'monitoring',(SELECT id FROM public.inspect_monitoring_records
+     WHERE establishment_id='d7100000-0000-4000-8000-000000000001' LIMIT 1)
+ ),
+ 'Responsável HACCP do estabelecimento pode anexar evidência'
+);
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000001',true);
+SELECT ok(
+ NOT private.inspect_can_access_record_evidence(
+   'monitoring',(SELECT id FROM public.inspect_monitoring_records
+     WHERE establishment_id='d7100000-0000-4000-8000-000000000001' LIMIT 1)
+ ),
+ 'Owner Core sem função Inspect não pode anexar evidência'
+);
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000002',true);
+SELECT ok(
+ NOT private.inspect_can_access_record_evidence(
+   'monitoring',(SELECT id FROM public.inspect_monitoring_records
+     WHERE establishment_id='d7100000-0000-4000-8000-000000000001' LIMIT 1)
+ ),
+ 'Editor Core sem função Inspect não pode anexar evidência'
+);
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000006',true);
+SELECT ok(
+ NOT private.inspect_can_access_record_evidence(
+   'monitoring',(SELECT id FROM public.inspect_monitoring_records
+     WHERE establishment_id='d7100000-0000-4000-8000-000000000001' LIMIT 1)
+ ),
+ 'Colaborador de outra função Inspect não pode anexar evidência ao registo'
+);
+SELECT set_config('request.jwt.claim.sub','a7100000-0000-4000-8000-000000000005',true);
 SELECT throws_ok(
  $q$ SELECT public.inspect_correct_monitoring_record(
    (SELECT id FROM public.inspect_monitoring_records WHERE establishment_id='d7100000-0000-4000-8000-000000000001' LIMIT 1),
