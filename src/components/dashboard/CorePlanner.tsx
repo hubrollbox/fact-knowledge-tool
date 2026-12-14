@@ -81,6 +81,8 @@ export function CorePlanner() {
     if (!workspace?.id) { setTasks([]); setAssignees([]); setLoadError(null); setLoading(false); return; }
     setLoading(true);
     setLoadError(null);
+    setAssignees([]);
+    setAssignedTo('unassigned');
     try {
       const { data, error } = await supabase
         .from('core_tasks')
