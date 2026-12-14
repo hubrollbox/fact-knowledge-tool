@@ -120,7 +120,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       ),
     })), [activeModules, canWrite]);
   const homeItem: NavigationItem = { label: 'Início', href: '/dashboard', icon: Home, exact: true };
-  const adminItems: NavigationItem[] = isWorkspaceOwner || isGlobalAdmin
+  const adminItems: NavigationItem[] = isWorkspaceOwner
     ? [{ label: 'Gestão', href: '/gestao', icon: Settings }]
     : [];
   const globalAdminItem: NavigationItem | null = isGlobalAdmin
