@@ -92,15 +92,11 @@ export function CorePlanner() {
       if (requestId !== loadRequestId.current) return;
       if (error) throw error;
       setTasks((data as CoreTask[] | null) ?? []);
-      if (canWrite) {
-        const { data: assigneeData, error: assigneeError } = await supabase.rpc('fkt_core_task_assignees', {
-          _workspace_id: workspace.id,
-        });
-        if (assigneeError) throw assigneeError;
-        setAssignees((assigneeData ?? []) as CoreAssignee[]);
-      } else {
-        setAssignees([]);
-      }
+      const { data: assigneeData, error: assigneeError } = await supabase.rpc('fkt_core_task_assignees', {
+        _workspace_id: workspace.id,
+      });
+      if (assigneeError) throw assigneeError;
+      setAssignees((assigneeData ?? []) as CoreAssignee[]);
     } catch (error) {
       if (requestId !== loadRequestId.current) return;
       setLoadError(error instanceof Error ? error.message : 'Ocorreu um erro inesperado.');
