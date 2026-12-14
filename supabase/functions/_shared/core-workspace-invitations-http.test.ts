@@ -34,6 +34,7 @@ const WORKSPACE_ID = "b7090000-0000-4000-8000-000000000001";
 function createAuthenticatedDependencies(options: {
   userId: string;
   isGlobalAdmin: boolean;
+  accountAccess?: boolean;
   rpcResponse?: { data: unknown; error: { code: string; message: string } | null };
   inviteLookup?: { workspace_id: string } | null;
 }) {
@@ -90,7 +91,7 @@ function createAuthenticatedDependencies(options: {
       return key === "anon-test-key" ? userClient : adminClient;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     }) as (...args: any[]) => any,
-    hasAccountAccess: async () => true,
+    hasAccountAccess: async () => options.accountAccess ?? true,
     getEnv: (name: string) => ({
       SUPABASE_URL: "https://example.supabase.co",
       SUPABASE_ANON_KEY: "anon-test-key",
@@ -294,4 +295,52 @@ Deno.test("workspace invitation handler maps an expired or unavailable invite to
   const response = await postAction({ action: "accept", token: rawToken }, dependencies);
   assertEquals(response.status, 410);
   assertEquals(await response.json(), { error: "Convite inválido, expirado ou já utilizado" });
+});
+
+
+Deno.test("workspace invitation handler rejects an unapproved account before workspace access", async () => {
+  const { dependencies, calls } = createAuthenticatedDependencies({
+    userId: OWNER_ID,
+    isGlobalAdmin: false,
+    accountAccess: false,
+  });
+  const response = await postAction({ action: "list", workspace_id: WORKSPACE_ID }, dependencies);
+  assertEquals(response.status, 403);
+  assertEquals(await response.json(), { error: "A conta não está autorizada a utilizar o FKT." });
+  assertEquals(calls.some((call) => call.name === "from:workspaces"), false);
+});
+
+Deno.test("workspace invitation handler rejects Editor member mutations before caller RPC", async () => {
+  const { dependencies, calls } = createAuthenticatedDependencies({
+    userId: MEMBER_ID,
+    isGlobalAdmin: false,
+  });
+  const response = await postAction({
+    action: "remove_member",
+    workspace_id: WORKSPACE_ID,
+    member_user_id: "a7090000-0000-4000-8000-000000000002",
+  }, dependencies);
+  assertEquals(response.status, 403);
+  assertEquals(await response.json(), {
+    error: "Só o titular ou o administrador global pode gerir os convites deste workspace.",
+  });
+  assertEquals(calls.some((call) => call.name === "manage_core_workspace_admin_operation"), false);
+});
+
+Deno.test("workspace invitation handler allows Global Admin mutation while preserving caller identity", async () => {
+  const globalAdminId = "a7090000-0000-4000-8000-000000000004";
+  const { dependencies, calls } = createAuthenticatedDependencies({
+    userId: globalAdminId,
+    isGlobalAdmin: true,
+    rpcResponse: { data: { id: INVITE_ID, status: "revoked", role: "viewer" }, error: null },
+  });
+  const response = await postAction({
+    action: "revoke",
+    workspace_id: WORKSPACE_ID,
+    invite_id: INVITE_ID,
+  }, dependencies);
+  assertEquals(response.status, 200);
+  const mutation = calls.find((call) => call.name === "manage_core_workspace_admin_operation");
+  assertEquals(mutation?.client, "user");
+  assertEquals(calls.some((call) => call.client === "admin" && call.name === "manage_core_workspace_admin_operation"), false);
 });
