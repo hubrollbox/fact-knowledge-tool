@@ -84,7 +84,7 @@ A pesquisa transversal procura texto nos registos e metadados acessíveis. Não 
 
 ### 1.8 Terminar sessão
 
-Abra o menu lateral e, junto à informação da conta na parte inferior, escolha «Sair».
+Abra o menu lateral e, junto à informação da conta na parte inferior, escolha «Terminar sessão».
 
 ## 1.9 Utilizar vários módulos no mesmo workspace
 
@@ -249,11 +249,11 @@ O registo de actividades, por si só, não demonstra conformidade com o RGPD. O 
 
 ## 4. Ajuda e suporte
 
-1. Consulte primeiro a Ajuda e Suporte e pesquise por palavra, expressão ou módulo.
-2. Se não encontrar resposta, inicie sessão.
-3. Abra «Ajuda e Suporte» e escolha «Novo pedido».
-4. Indique o módulo, o assunto, o que estava a tentar fazer e os passos que executou.
-5. Inclua a mensagem de erro e, se possível, uma captura de ecrã sem dados pessoais desnecessários.
+1. Depois de iniciar sessão, abra «Ajuda e Suporte» no canto superior direito, junto às notificações.
+2. Pesquise por palavra, expressão ou módulo.
+3. Se não encontrar resposta, escolha «Novo pedido».
+4. Seleccione o módulo e o tipo de pedido; indique o assunto, o que estava a tentar fazer e os passos que executou.
+5. Inclua a mensagem de erro e, se necessário, anexos permitidos até 10 MB por ficheiro. Evite dados pessoais desnecessários.
 
 Nunca envie palavras-passe, códigos de autenticação, chaves secretas ou documentos de terceiros sem autorização.
 
