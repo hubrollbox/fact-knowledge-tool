@@ -1,5 +1,5 @@
 import { assertEquals, assertRejects } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { authorizeDemoRequest } from "./demo-edge-auth.ts";
+import { authorizeDemoHttpRequest, authorizeDemoRequest } from "./demo-edge-auth.ts";
 
 Deno.test("Demo authorization: missing or malformed Bearer token returns 401 without invoking dependencies", async () => {
   let verificationCalls = 0;
@@ -66,4 +66,59 @@ Deno.test("Demo authorization: RPC errors fail closed by throwing before authori
     Error,
     "RPC unavailable",
   );
+});
+
+Deno.test("Demo HTTP authorization: missing token returns an actual 401 JSON Response", async () => {
+  let verificationCalls = 0;
+  const request = new Request("https://example.test/seed", { method: "POST" });
+  const result = await authorizeDemoHttpRequest(
+    request,
+    async () => {
+      verificationCalls += 1;
+      return { userId: "user-1" };
+    },
+    async () => ({ isGlobalAdmin: true }),
+    (body, status) => Response.json(body, { status }),
+  );
+  if (result.authorized) throw new Error("Expected an authorization denial.");
+  assertEquals(result.response.status, 401);
+  assertEquals(await result.response.json(), { error: "Sessão inválida." });
+  assertEquals(verificationCalls, 0);
+});
+
+Deno.test("Demo HTTP authorization: non-admin returns an actual 403 JSON Response", async () => {
+  const request = new Request("https://example.test/seed", {
+    method: "POST",
+    headers: { Authorization: "Bearer valid" },
+  });
+  const result = await authorizeDemoHttpRequest(
+    request,
+    async () => ({ userId: "ordinary-user" }),
+    async () => ({ isGlobalAdmin: false }),
+    (body, status) => Response.json(body, { status }),
+  );
+  if (result.authorized) throw new Error("Expected an authorization denial.");
+  assertEquals(result.response.status, 403);
+  assertEquals(await result.response.json(), {
+    error: "Apenas o Administrador Global FKT pode executar esta operação.",
+  });
+});
+
+Deno.test("Demo HTTP authorization: explicit Global Admin returns verified actor without creating a denial Response", async () => {
+  const request = new Request("https://example.test/seed", {
+    method: "POST",
+    headers: { Authorization: "Bearer valid" },
+  });
+  let denialResponses = 0;
+  const result = await authorizeDemoHttpRequest(
+    request,
+    async () => ({ userId: "global-admin-1" }),
+    async () => ({ isGlobalAdmin: true }),
+    (body, status) => {
+      denialResponses += 1;
+      return Response.json(body, { status });
+    },
+  );
+  assertEquals(result, { authorized: true, userId: "global-admin-1" });
+  assertEquals(denialResponses, 0);
 });
