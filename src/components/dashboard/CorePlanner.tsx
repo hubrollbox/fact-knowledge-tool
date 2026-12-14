@@ -78,7 +78,7 @@ export function CorePlanner() {
   const loadTasks = useCallback(async () => {
     const requestId = ++loadRequestId.current;
     if (workspaceLoading) return;
-    if (!workspace?.id) { setTasks([]); setLoadError(null); setLoading(false); return; }
+    if (!workspace?.id) { setTasks([]); setAssignees([]); setLoadError(null); setLoading(false); return; }
     setLoading(true);
     setLoadError(null);
     try {
@@ -265,9 +265,9 @@ export function CorePlanner() {
                 </div>
               </div>
               {canWrite && (
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Select value={task.assigned_to ?? 'unassigned'} onValueChange={value => void assignTask(task, value)}>
-                    <SelectTrigger className="h-8 w-[190px]" aria-label={`Responsável pela tarefa ${task.title}`}>
+                    <SelectTrigger className="h-8 w-[190px] max-w-full" aria-label={`Responsável pela tarefa ${task.title}`}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
