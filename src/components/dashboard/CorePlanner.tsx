@@ -20,6 +20,13 @@ type CoreTask = {
   priority: 'low' | 'normal' | 'high';
   status: 'open' | 'in_progress' | 'done';
   created_at: string;
+  assigned_to: string | null;
+};
+
+type CoreAssignee = {
+  user_id: string;
+  display_name: string;
+  workspace_role: 'owner' | 'editor';
 };
 
 const priorityLabels = { low: 'Baixa', normal: 'Normal', high: 'Alta' };
@@ -49,6 +56,8 @@ export function CorePlanner() {
   const { workspace, isLoading: workspaceLoading } = useModuloActivo();
   const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
   const [tasks, setTasks] = useState<CoreTask[]>([]);
+  const [assignees, setAssignees] = useState<CoreAssignee[]>([]);
+  const [assignedTo, setAssignedTo] = useState('unassigned');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [title, setTitle] = useState('');
@@ -75,7 +84,7 @@ export function CorePlanner() {
     try {
       const { data, error } = await supabase
         .from('core_tasks')
-        .select('id,title,description,due_date,priority,status,created_at')
+        .select('id,title,description,due_date,priority,status,created_at,assigned_to')
         .eq('workspace_id', workspace.id)
         .order('status', { ascending: true })
         .order('due_date', { ascending: true, nullsFirst: false })
@@ -83,12 +92,21 @@ export function CorePlanner() {
       if (requestId !== loadRequestId.current) return;
       if (error) throw error;
       setTasks((data as CoreTask[] | null) ?? []);
+      if (canWrite) {
+        const { data: assigneeData, error: assigneeError } = await supabase.rpc('fkt_core_task_assignees', {
+          _workspace_id: workspace.id,
+        });
+        if (assigneeError) throw assigneeError;
+        setAssignees((assigneeData ?? []) as CoreAssignee[]);
+      } else {
+        setAssignees([]);
+      }
     } catch (error) {
       if (requestId !== loadRequestId.current) return;
       setLoadError(error instanceof Error ? error.message : 'Ocorreu um erro inesperado.');
       toast({ title: 'Não foi possível carregar as tarefas', description: error instanceof Error ? error.message : 'Tente novamente.', variant: 'destructive' });
     } finally { if (requestId === loadRequestId.current) setLoading(false); }
-  }, [workspace?.id, workspaceLoading]);
+  }, [workspace?.id, workspaceLoading, canWrite]);
 
   useEffect(() => {
     void loadTasks();
@@ -106,11 +124,12 @@ export function CorePlanner() {
         description: description.trim() || null,
         due_date: dueDate || null,
         priority,
+        assigned_to: assignedTo === 'unassigned' ? null : assignedTo,
       });
       if (error) throw error;
       toast({ title: 'Tarefa criada' });
       if (activeWorkspaceId.current === workspaceId) {
-        setTitle(''); setDescription(''); setDueDate(''); setPriority('normal');
+        setTitle(''); setDescription(''); setDueDate(''); setPriority('normal'); setAssignedTo('unassigned');
         await loadTasks();
       }
     } catch (error) {
@@ -128,6 +147,23 @@ export function CorePlanner() {
       return;
     }
     if (activeWorkspaceId.current === workspaceId) setTasks(current => current.map(item => item.id === task.id ? { ...item, status } : item));
+  };
+
+  const assignTask = async (task: CoreTask, assigneeId: string) => {
+    if (!workspace?.id || !canWrite) return;
+    const workspaceId = workspace.id;
+    const assigned_to = assigneeId === 'unassigned' ? null : assigneeId;
+    const { error } = await supabase.from('core_tasks')
+      .update({ assigned_to, updated_at: new Date().toISOString() })
+      .eq('id', task.id)
+      .eq('workspace_id', workspaceId);
+    if (error) {
+      toast({ title: 'Não foi possível atribuir a tarefa', description: error.message, variant: 'destructive' });
+      return;
+    }
+    if (activeWorkspaceId.current === workspaceId) {
+      setTasks(current => current.map(item => item.id === task.id ? { ...item, assigned_to } : item));
+    }
   };
 
   const deleteTask = async (task: CoreTask) => {
@@ -166,6 +202,20 @@ export function CorePlanner() {
             <div className="space-y-1">
               <Label htmlFor="core-task-date">Prazo (opcional)</Label>
               <Input id="core-task-date" type="date" value={dueDate} onChange={event => setDueDate(event.target.value)} />
+            </div>
+            <div className="space-y-1">
+              <Label>Responsável (opcional)</Label>
+              <Select value={assignedTo} onValueChange={setAssignedTo}>
+                <SelectTrigger><SelectValue placeholder="Sem responsável" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="unassigned">Sem responsável</SelectItem>
+                  {assignees.map(person => (
+                    <SelectItem key={person.user_id} value={person.user_id}>
+                      {person.display_name} · {person.workspace_role === 'owner' ? 'Owner' : 'Editor'}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-1">
               <Label>Prioridade</Label>
@@ -208,6 +258,7 @@ export function CorePlanner() {
                 {task.description && <p className="whitespace-pre-wrap text-sm text-muted-foreground">{task.description}</p>}
                 <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
                   <span>Prioridade: {priorityLabels[task.priority]}</span>
+                  <span>Responsável: {assignees.find(person => person.user_id === task.assigned_to)?.display_name ?? (task.assigned_to ? 'Membro atribuído' : 'Sem responsável')}</span>
                   {task.due_date && (
                     <span className={task.status === 'done' ? '' : new Date(task.due_date + 'T23:59:59').getTime() < now ? 'font-medium text-destructive' : 'font-medium text-primary'}>
                       {task.status === 'done'
@@ -217,7 +268,24 @@ export function CorePlanner() {
                   )}
                 </div>
               </div>
-              {canWrite && <Button variant="ghost" size="icon" aria-label="Eliminar tarefa" onClick={() => void deleteTask(task)}><Trash2 className="h-4 w-4" /></Button>}
+              {canWrite && (
+                <div className="flex items-center gap-2">
+                  <Select value={task.assigned_to ?? 'unassigned'} onValueChange={value => void assignTask(task, value)}>
+                    <SelectTrigger className="h-8 w-[190px]" aria-label={`Responsável pela tarefa ${task.title}`}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="unassigned">Sem responsável</SelectItem>
+                      {assignees.map(person => (
+                        <SelectItem key={person.user_id} value={person.user_id}>
+                          {person.display_name} · {person.workspace_role === 'owner' ? 'Owner' : 'Editor'}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button variant="ghost" size="icon" aria-label="Eliminar tarefa" onClick={() => void deleteTask(task)}><Trash2 className="h-4 w-4" /></Button>
+                </div>
+              )}
             </CardContent></Card>
           ))}
         </div>
