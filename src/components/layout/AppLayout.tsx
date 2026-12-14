@@ -479,8 +479,8 @@ export function AppLayout({ children }: AppLayoutProps) {
           <div className="hidden flex-1 md:block">
             <p className="text-sm font-medium text-muted-foreground">{workspace?.name ?? 'FKT · Espaço de trabalho'}</p>
           </div>
-          {workspaceChoices.length > 1 && workspace && (
-            <Select value={workspace.id} onValueChange={(value) => { void setWorkspace(value).catch(() => undefined); }}>
+          {workspaceChoices.length > 1 && (
+            <Select value={workspace?.id ?? ''} onValueChange={(value) => { void setWorkspace(value).catch(() => undefined); }}>
               <SelectTrigger className="h-9 w-[150px] max-w-[42vw]" aria-label="Workspace activo">
                 <SelectValue placeholder="Workspace" />
               </SelectTrigger>
