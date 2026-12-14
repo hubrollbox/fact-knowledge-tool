@@ -32,7 +32,7 @@ jobs:
       - name: Test Demo Edge Function authorization behavior
         run: deno test supabase/functions/_shared/demo-edge-auth.test.ts
       - name: Test Demo Edge Function HTTP handlers
-        run: deno test --allow-env=SUPABASE_URL,SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY supabase/functions/_shared/demo-edge-handlers.test.ts
+        run: deno test --node-modules-dir=auto --allow-env=SUPABASE_URL,SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY supabase/functions/_shared/demo-edge-handlers.test.ts
       - name: Type-check legacy OAuth endpoint retirement
         run: deno check --node-modules-dir=auto supabase/functions/oauth-google/index.ts
       - name: Type-check OAuth initialization function
