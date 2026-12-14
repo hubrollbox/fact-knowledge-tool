@@ -16,38 +16,57 @@ type RegistrationProfile = {
   professionalCertification?: string | null;
 };
 
+export async function fetchWorkspaceContext(
+  userId: string,
+  selectedWorkspaceId: string | null,
+  isGlobalAdmin: boolean,
+) {
+  if (isGlobalAdmin) {
+    // The Global Admin is deliberately not a workspace member or owner.
+    // RLS grants read access through workspace_can_read(); enumerate only
+    // through the authenticated client, never through service_role.
+    const { data, error } = await supabase.from('workspaces').select('*');
+    if (error) throw error;
+    const choices = data ?? [];
+    const activeId = resolveWorkspaceId(choices, selectedWorkspaceId, userId);
+    return { workspace: choices.find((item) => item.id === activeId) ?? null, choices };
+  }
+
+  const [{ data: owned, error: ownerError }, { data: memberships, error: membershipError }] = await Promise.all([
+    supabase.from('workspaces').select('*').eq('user_id', userId),
+    supabase.from('workspace_members').select('workspace_id').eq('user_id', userId),
+  ]);
+  if (ownerError) throw ownerError;
+  if (membershipError) throw membershipError;
+
+  const workspaceIds = [...new Set([...(owned ?? []).map((item) => item.id), ...(memberships ?? []).map((item) => item.workspace_id)])];
+  if (workspaceIds.length === 0) return { workspace: null, choices: [] };
+
+  const { data: accessible, error: accessibleError } = await supabase
+    .from('workspaces')
+    .select('*')
+    .in('id', workspaceIds);
+  if (accessibleError) throw accessibleError;
+
+  const choices = accessible ?? [];
+  const activeId = resolveWorkspaceId(choices, selectedWorkspaceId, userId);
+  return { workspace: choices.find((item) => item.id === activeId) ?? null, choices };
+}
+
 export function useModuloActivo() {
   const { user } = useAuth();
   const accountAccess = useFktAccountAccess();
+  const { isGlobalAdmin, isLoading: globalAdminLoading, isError: globalAdminError } = useFktGlobalAdmin();
   const queryClient = useQueryClient();
   const selectedWorkspaceId = useSelectedWorkspaceId(user?.id);
 
   const { data: workspaceContext, isLoading: workspaceLoading, error: workspaceError, isError: workspaceIsError } = useQuery({
-    queryKey: ['workspace-context', user?.id, selectedWorkspaceId],
+    queryKey: ['workspace-context', user?.id, selectedWorkspaceId, isGlobalAdmin],
     queryFn: async () => {
       if (!user) return { workspace: null, choices: [] };
-
-      const [{ data: owned, error: ownerError }, { data: memberships, error: membershipError }] = await Promise.all([
-        supabase.from('workspaces').select('*').eq('user_id', user.id),
-        supabase.from('workspace_members').select('workspace_id').eq('user_id', user.id),
-      ]);
-      if (ownerError) throw ownerError;
-      if (membershipError) throw membershipError;
-
-      const workspaceIds = [...new Set([...(owned ?? []).map((item) => item.id), ...(memberships ?? []).map((item) => item.workspace_id)])];
-      if (workspaceIds.length === 0) return { workspace: null, choices: [] };
-
-      const { data: accessible, error: accessibleError } = await supabase
-        .from('workspaces')
-        .select('*')
-        .in('id', workspaceIds);
-      if (accessibleError) throw accessibleError;
-
-      const choices = accessible ?? [];
-      const activeId = resolveWorkspaceId(choices, selectedWorkspaceId, user.id);
-      return { workspace: choices.find((item) => item.id === activeId) ?? null, choices };
+      return fetchWorkspaceContext(user.id, selectedWorkspaceId, isGlobalAdmin);
     },
-    enabled: !!user && accountAccess.hasAccess,
+    enabled: !!user && accountAccess.hasAccess && !globalAdminLoading && !globalAdminError,
     refetchInterval: 30 * 1000,
     refetchOnWindowFocus: true,
   });
@@ -217,8 +236,8 @@ export function useModuloActivo() {
     isCreatingWorkspace: createWorkspace.isPending,
     moduloSlug,
     preferredModuloSlug: preference,
-    isLoading: accountAccess.isLoading || workspaceLoading || (!!workspace && (modulesLoading || preferenceLoading || workModeLoading)),
-    isError: workspaceIsError || modulesIsError,
+    isLoading: accountAccess.isLoading || globalAdminLoading || workspaceLoading || (!!workspace && (modulesLoading || preferenceLoading || workModeLoading)),
+    isError: accountAccess.isError || globalAdminError || workspaceIsError || modulesIsError,
     error: workspaceError ?? modulesError ?? preferenceError ?? workModeError ?? null,
     setModulo: setModulo.mutateAsync,
     isChanging: setModulo.isPending,
