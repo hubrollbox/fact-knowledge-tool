@@ -31,7 +31,7 @@ const randomToken = (): string => {
 };
 
 type HandlerDependencies = {
-  createClient: typeof createClient;
+  createClient: (url: string, key: string, options?: unknown) => any;
   hasAccountAccess: typeof hasFktAccountAccess;
   getEnv: (name: string) => string | undefined;
 };
@@ -422,4 +422,4 @@ export async function handleRequest(
   }
 }
 
-if (import.meta.main) Deno.serve(handleRequest);
+if (import.meta.main) Deno.serve((req: Request) => handleRequest(req));
