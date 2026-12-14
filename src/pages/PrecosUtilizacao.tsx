@@ -27,13 +27,18 @@ const plans = [
 ];
 
 const moduleAddons = [
-  { name: 'Works', description: 'Gestão e acompanhamento de trabalhos e obras.' },
-  { name: 'Inspect', description: 'Processos de inspecção, controlo e conformidade operacional.' },
-  { name: 'Perito', description: 'Ferramentas especializadas para actividade pericial.' },
-  { name: 'Lex', description: 'Apoio a processos de análise e trabalho jurídico.' },
-  { name: 'Vet', description: 'Ferramentas especializadas para actividade veterinária.' },
-  { name: 'Compliance', description: 'Organização e acompanhamento de obrigações de conformidade.' },
+  { slug: 'obras', name: 'Works', description: 'Gestão e acompanhamento de trabalhos e obras.' },
+  { slug: 'inspect', name: 'Inspect', description: 'Processos de inspecção, controlo e conformidade operacional.' },
+  { slug: 'perito', name: 'Perito', description: 'Ferramentas especializadas para actividade pericial.' },
+  { slug: 'juridico', name: 'Lex', description: 'Apoio a processos de análise e trabalho jurídico.' },
+  { slug: 'canil', name: 'Vet', description: 'Ferramentas especializadas para actividade veterinária.' },
+  { slug: 'compliance', name: 'Compliance', description: 'Organização e acompanhamento de obrigações de conformidade.' },
 ];
+
+const moduleThemeClasses: Record<string, string> = {
+  obras: 'fkt-works-theme', inspect: 'fkt-inspect-theme', perito: 'fkt-perito-theme',
+  juridico: 'fkt-lex-theme', canil: 'fkt-vet-theme', compliance: 'fkt-compliance-theme',
+};
 
 const plannedAddons = [
   { name: 'Capacidade adicional', description: 'Possibilidade de ampliar limites de utilização ou de membros, quando aplicável.' },
@@ -95,8 +100,8 @@ export default function PrecosUtilizacao() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {moduleAddons.map((addon) => (
-                <Card key={addon.name}>
-                  <CardHeader className="pb-2"><CardTitle className="text-lg">{addon.name}</CardTitle></CardHeader>
+                <Card key={addon.slug} className={`border-primary/20 bg-primary/[0.035] transition-colors hover:bg-primary/[0.07] ${moduleThemeClasses[addon.slug]}`}>
+                  <CardHeader className="pb-2"><CardTitle className="text-lg text-primary">{addon.name}</CardTitle></CardHeader>
                   <CardContent className="text-sm leading-6 text-muted-foreground">{addon.description}</CardContent>
                 </Card>
               ))}
