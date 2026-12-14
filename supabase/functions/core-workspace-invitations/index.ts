@@ -31,7 +31,7 @@ const randomToken = (): string => {
 };
 
 type HandlerDependencies = {
-  createClient: (url: string, key: string, options?: unknown) => any;
+  createClient: (...args: any[]) => any;
   hasAccountAccess: typeof hasFktAccountAccess;
   getEnv: (name: string) => string | undefined;
 };
@@ -204,13 +204,13 @@ export async function handleRequest(
         user_id: workspace.user_id,
         email: ownerResult.error ? null : ownerResult.data.user.email ?? null,
       };
-      const memberIds = (memberships ?? []).map((membership) => membership.user_id);
+      const memberIds = (memberships ?? []).map((membership: { user_id: string }) => membership.user_id);
       const { data: globalAdmins, error: globalAdminsError } = memberIds.length
         ? await admin.from("fkt_global_admins").select("user_id").in("user_id", memberIds)
         : { data: [], error: null };
       if (globalAdminsError) throw globalAdminsError;
-      const globalAdminIds = new Set((globalAdmins ?? []).map((entry) => entry.user_id));
-      const members = await Promise.all((memberships ?? []).map(async (membership) => {
+      const globalAdminIds = new Set((globalAdmins ?? []).map((entry: { user_id: string }) => entry.user_id));
+      const members = await Promise.all((memberships ?? []).map(async (membership: { user_id: string; role: string }) => {
         const result = await admin.auth.admin.getUserById(membership.user_id);
         return {
           user_id: membership.user_id,
