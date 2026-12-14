@@ -48,13 +48,14 @@ describe('fetchWorkspaceContext — Global Admin', () => {
     const owned = { id: 'workspace-owned', user_id: 'user-1', name: 'Meu espaço' };
     const joined = { id: 'workspace-joined', user_id: 'another-customer', name: 'Espaço partilhado' };
     const makeQuery = (result: { data: unknown; error: null }) => {
-      const builder = {
-        select: vi.fn().mockReturnThis(),
-        eq: vi.fn().mockReturnThis(),
-        in: vi.fn().mockReturnThis(),
-        then: (resolve: (value: typeof result) => unknown, reject?: (reason: unknown) => unknown) =>
-          Promise.resolve(result).then(resolve, reject),
+      const builder = Promise.resolve(result) as Promise<typeof result> & {
+        select: ReturnType<typeof vi.fn>;
+        eq: ReturnType<typeof vi.fn>;
+        in: ReturnType<typeof vi.fn>;
       };
+      builder.select = vi.fn().mockReturnValue(builder);
+      builder.eq = vi.fn().mockReturnValue(builder);
+      builder.in = vi.fn().mockReturnValue(builder);
       return builder;
     };
     const ownedQuery = makeQuery({ data: [owned], error: null });
