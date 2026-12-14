@@ -37,15 +37,14 @@ VALUES ('c9400000-0000-4000-8000-000000000001',
         'b9400000-0000-4000-8000-000000000001',
         'Tarefa atribuível','a9400000-0000-4000-8000-000000000001');
 
-SELECT plan(11);
+SELECT plan(12);
 
 SELECT has_column('public','core_tasks','assigned_to',
   'Tarefas Core têm campo de responsável');
-SELECT ok(
-  has_function('public','fkt_core_task_assignees',ARRAY['uuid'])
-  AND has_trigger('public','core_tasks','core_tasks_validate_assignee'),
-  'RPC de membros elegíveis e trigger de validação existem'
-);
+SELECT has_function('public','fkt_core_task_assignees',ARRAY['uuid'],
+  'RPC de membros elegíveis existe');
+SELECT has_trigger('public','core_tasks','core_tasks_validate_assignee',
+  'Trigger de validação de destinatário existe');
 SELECT ok(
   has_trigger('public','workspace_members','workspace_members_clear_core_task_assignment'),
   'Remoção/rebaixamento de Editor limpa atribuições'
