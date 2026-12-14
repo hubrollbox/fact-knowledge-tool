@@ -153,11 +153,16 @@ export function AppLayout({ children }: AppLayoutProps) {
       group.links.some(item => itemIsActive(location.pathname, item))
     );
     if (current) {
-      setOpenModules(previous => previous.includes(current.slug) ? previous : [...previous, current.slug]);
+      setOpenModules([current.slug]);
+    } else if (location.pathname === '/admin') {
+      setOpenModules(['global-admin']);
+    } else if (location.pathname === '/dashboard' || coreItems.some(item => itemIsActive(location.pathname, item))) {
+      setOpenModules(['core']);
+    } else if (location.pathname.startsWith('/gestao') && location.pathname !== '/gestao/perfil') {
+      setOpenModules(['workspace-management']);
+    } else {
+      setOpenModules([]);
     }
-    if (location.pathname === '/admin') setOpenModules(previous => previous.includes('global-admin') ? previous : [...previous, 'global-admin']);
-    if (location.pathname === '/dashboard' || coreItems.some(item => itemIsActive(location.pathname, item))) setOpenModules(previous => previous.includes('core') ? previous : [...previous, 'core']);
-    if (location.pathname.startsWith('/gestao')) setOpenModules(previous => previous.includes('workspace-management') ? previous : [...previous, 'workspace-management']);
   }, [location.pathname, moduleGroups]);
 
   useEffect(() => {
