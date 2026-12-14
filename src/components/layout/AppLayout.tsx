@@ -99,6 +99,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [moduleSectionOpen, setModuleSectionOpen] = useState(true);
   const [moreOpen, setMoreOpen] = useState(false);
   const morePanelRef = useRef<HTMLElement | null>(null);
   const moreTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -113,6 +114,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     .filter(item => activeModules.includes(item.slug) && Boolean(moduleNavigation[item.slug]))
     .map(module => ({
       slug: module.slug,
+      themeClass: ({ obras: 'fkt-works-theme', inspect: 'fkt-inspect-theme', juridico: 'fkt-lex-theme', perito: 'fkt-perito-theme', canil: 'fkt-vet-theme', compliance: 'fkt-compliance-theme' } as const)[module.slug as 'obras' | 'inspect' | 'juridico' | 'perito' | 'canil' | 'compliance'],
       label: moduleNavigation[module.slug].primary.label,
       primary: moduleNavigation[module.slug].primary,
       links: moduleNavigation[module.slug].links.filter(item =>
@@ -288,8 +290,13 @@ export function AppLayout({ children }: AppLayoutProps) {
           {moduleGroups.length > 0 && (
             <>
               <div className="my-3 border-t border-sidebar-border" />
-              {!sidebarCollapsed && <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Módulos</p>}
-              {moduleGroups.map(group => {
+              {!sidebarCollapsed && (
+                <Button type="button" variant="ghost" onClick={() => setModuleSectionOpen(value => !value)} aria-expanded={moduleSectionOpen} className="h-8 w-full justify-between px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground">
+                  Módulos
+                  {moduleSectionOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                </Button>
+              )}
+              {(sidebarCollapsed || moduleSectionOpen) && moduleGroups.map(group => {
                 const expanded = openModules.includes(group.slug);
                 const active = itemIsActive(location.pathname, group.primary) || group.links.some(item => itemIsActive(location.pathname, item));
                 return (
@@ -302,8 +309,8 @@ export function AppLayout({ children }: AppLayoutProps) {
                         </NavLink>
                       ) : (
                         <>
-                          <NavLink to={group.primary.href} end={group.primary.exact} className={cn('flex min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium', active ? 'bg-primary/10 text-primary' : 'text-sidebar-foreground hover:bg-sidebar-accent')}>
-                            <group.primary.icon className="h-4 w-4 shrink-0" />
+                          <NavLink to={group.primary.href} end={group.primary.exact} className={cn('flex min-w-0 flex-1 items-center gap-3 rounded-md border border-primary/15 bg-primary/[0.045] px-3 py-2.5 text-sm font-medium transition-colors hover:bg-primary/10', active ? 'text-primary' : 'text-sidebar-foreground')}>
+                            <group.primary.icon className="h-4 w-4 shrink-0 text-primary" />
                             <span className="truncate">{group.label}</span>
                           </NavLink>
                           <Button type="button" variant="ghost" size="icon" aria-label={expanded ? 'Recolher '+group.label : 'Expandir '+group.label} aria-expanded={expanded} onClick={() => toggleModule(group.slug)} className="h-9 w-9 shrink-0">
