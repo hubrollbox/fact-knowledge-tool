@@ -38,10 +38,6 @@ const coreItems: NavigationItem[] = [
   { label: 'Assuntos', href: '/assuntos', icon: ClipboardList, exact: true },
 ];
 
-const secondaryItems: NavigationItem[] = [
-  { label: 'Ajuda e suporte', href: '/ajuda-suporte', icon: LifeBuoy },
-];
-
 const moduleNavigation: Record<string, { primary: NavigationItem; links: NavigationItem[] }> = {
   obras: {
     primary: { label: 'Works', href: '/obras', icon: HardHat, exact: true },
@@ -138,7 +134,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     { label: 'Configuração fiscal', href: '/admin#admin-vat-heading', icon: ClipboardList },
   ] : [];
   const allModuleItems = moduleGroups.flatMap(group => [group.primary, ...group.links]);
-  const allSecondaryItems = [...coreItems, ...allModuleItems, ...adminItems, ...globalAdminItems, ...secondaryItems];
+  const allSecondaryItems = [...coreItems, ...allModuleItems, ...adminItems, ...globalAdminItems];
   const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item));
   const [openModules, setOpenModules] = useState<string[]>(() => {
     const current = moduleGroups.find(group => group.links.some(item => itemIsActive(location.pathname, item)) || itemIsActive(location.pathname, group.primary));
@@ -366,11 +362,6 @@ export function AppLayout({ children }: AppLayoutProps) {
             {!sidebarCollapsed && 'Perfil'}
             {sidebarCollapsed && <span className="sr-only">Perfil</span>}
           </NavLink>
-          <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent', isActive && 'bg-sidebar-accent')}>
-            <LifeBuoy className="h-4 w-4 shrink-0" />
-            {!sidebarCollapsed && 'Ajuda e suporte'}
-            {sidebarCollapsed && <span className="sr-only">Ajuda e suporte</span>}
-          </NavLink>
           <Button variant="ghost" type="button" onClick={handleSignOut} className="flex w-full justify-start gap-3 rounded-md px-3 py-2 text-left text-sm text-sidebar-foreground hover:bg-sidebar-accent">
             <LogOut className="h-4 w-4 shrink-0" />
             {!sidebarCollapsed && 'Terminar sessão'}
@@ -477,9 +468,6 @@ export function AppLayout({ children }: AppLayoutProps) {
           <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
             <UserCircle className="h-4 w-4" />Perfil
           </NavLink>
-          <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, secondaryItems[0]) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
-            <LifeBuoy className="h-4 w-4" />Ajuda e suporte
-          </NavLink>
           <Button variant="ghost" type="button" onClick={() => setDark(value => !value)} className="flex min-h-11 w-full justify-start gap-3 rounded-md px-3 py-2.5 text-left text-sm hover:bg-muted">
             {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             {dark ? 'Modo claro' : 'Modo escuro'}
@@ -518,6 +506,10 @@ export function AppLayout({ children }: AppLayoutProps) {
 
           <GlobalSearch />
           <AlertasBadge />
+          <NavLink to="/ajuda-suporte" aria-label="Ajuda e suporte" title="Ajuda e suporte" className={({ isActive }) => cn('inline-flex h-9 items-center justify-center gap-2 rounded-md px-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', isActive && 'bg-muted text-foreground')}>
+            <LifeBuoy className="h-4 w-4" />
+            <span className="hidden sm:inline">Ajuda e suporte</span>
+          </NavLink>
           <Button type="button" variant="ghost" size="icon" className="hidden md:inline-flex" onClick={() => setDark(value => !value)} aria-label="Alternar modo escuro">
             {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>
