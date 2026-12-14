@@ -37,7 +37,7 @@ VALUES ('c9400000-0000-4000-8000-000000000001',
         'b9400000-0000-4000-8000-000000000001',
         'Tarefa atribuível','a9400000-0000-4000-8000-000000000001');
 
-SELECT plan(9);
+SELECT plan(11);
 
 SELECT has_column('public','core_tasks','assigned_to',
   'Tarefas Core têm campo de responsável');
@@ -82,12 +82,25 @@ SELECT is(
 );
 
 SELECT throws_ok(
-  $$UPDATE public.core_tasks
+  $UPDATE public.core_tasks
     SET assigned_to='a9400000-0000-4000-8000-000000000003'
-    WHERE id='c9400000-0000-4000-8000-000000000001'$$,
+    WHERE id='c9400000-0000-4000-8000-000000000001'$,
   '23514',
   NULL,
   'Atribuição a Viewer é rejeitada pela base de dados'
+);
+
+SELECT set_config('request.jwt.claim.sub','a9400000-0000-4000-8000-000000000002',true);
+SELECT lives_ok(
+  $UPDATE public.core_tasks
+    SET assigned_to='a9400000-0000-4000-8000-000000000001'
+    WHERE id='c9400000-0000-4000-8000-000000000001'$,
+  'Editor pode atribuir tarefa ao Owner do mesmo workspace'
+);
+SELECT is(
+  (SELECT assigned_to FROM public.core_tasks WHERE id='c9400000-0000-4000-8000-000000000001'),
+  'a9400000-0000-4000-8000-000000000001'::uuid,
+  'A atribuição feita pelo Editor fica registada'
 );
 
 RESET ROLE;
