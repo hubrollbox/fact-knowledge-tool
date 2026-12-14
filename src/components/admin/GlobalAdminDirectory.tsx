@@ -44,7 +44,7 @@ type Props = {
   onWorkspacesPageChange: (page: number) => void;
 };
 
-type EntityDetail = { type: 'user' | 'workspace'; user?: { user_id: string; email: string | null; created_at: string; last_sign_in_at: string | null; is_global_admin: boolean }; workspaces?: { workspace_id: string; name: string | null; module: string; role: string; created_at: string }[]; workspace?: { workspace_id: string; name: string | null; module: string; owner_user_id: string; owner_email: string | null; created_at: string; updated_at: string }; members?: { user_id: string; email: string | null; role: string; created_at: string }[]; member_count?: number };
+type EntityDetail = { type: 'user' | 'workspace'; user?: { user_id: string; email: string | null; created_at: string; last_sign_in_at: string | null; is_global_admin: boolean }; workspaces?: { workspace_id: string; name: string | null; module: string; role: string; created_at: string }[]; workspace?: { workspace_id: string; name: string | null; module: string; owner_user_id: string; owner_email: string | null; created_at: string; updated_at: string }; members?: { user_id: string; email: string | null; role: string; created_at: string }[]; member_count?: number; active_modules?: { module_slug: string; activated_at: string | null; activated_by_email: string | null }[]; core_trial?: { status: 'legacy' | 'module_active' | 'trial_active' | 'expired'; started_at?: string; expires_at?: string } };
 
 const PAGE_SIZE = 25;
 
@@ -185,6 +185,16 @@ export function GlobalAdminDirectory({
               <div><dt className="text-muted-foreground">Criado</dt><dd>{new Date(detail.data.workspace.created_at).toLocaleString('pt-PT')}</dd></div>
               <div><dt className="text-muted-foreground">Actualizado</dt><dd>{new Date(detail.data.workspace.updated_at).toLocaleString('pt-PT')}</dd></div>
             </dl>
+            <section className="space-y-2"><h4 className="font-semibold">Módulos activos</h4>
+              {(detail.data.active_modules ?? []).length === 0 ? <p className="text-muted-foreground">Não existem módulos activos registados.</p> : <div className="divide-y rounded-md border">{detail.data.active_modules?.map(module => <div key={module.module_slug} className="flex flex-wrap justify-between gap-2 p-3"><span className="font-medium">{module.module_slug}</span><span className="text-muted-foreground">{module.activated_at ? new Date(module.activated_at).toLocaleDateString('pt-PT') : 'Data indisponível'} · {module.activated_by_email ?? 'Sistema'}</span></div>)}</div>}
+            </section>
+            <section className="space-y-2"><h4 className="font-semibold">Período gratuito do Core</h4>
+              {detail.data.core_trial?.status === 'legacy' || !detail.data.core_trial ? <p className="text-muted-foreground">Workspace legado — sem período gratuito registado.</p> : <>
+                <p className="font-medium">{detail.data.core_trial.status === 'module_active' ? 'Módulo operacional activo — Core desbloqueado' : detail.data.core_trial.status === 'trial_active' ? 'Período gratuito válido' : 'Período gratuito terminado'}</p>
+                {detail.data.core_trial.started_at && <p className="text-muted-foreground">Início: {new Date(detail.data.core_trial.started_at).toLocaleString('pt-PT')}</p>}
+                {detail.data.core_trial.expires_at && <p className="text-muted-foreground">Validade: {new Date(detail.data.core_trial.expires_at).toLocaleString('pt-PT')}</p>}
+              </>}
+            </section>
             <section className="space-y-2"><h4 className="font-semibold">Membros e papéis</h4>
               {(detail.data.members ?? []).length === 0 ? <p className="text-muted-foreground">Sem membros associados.</p> : <div className="divide-y rounded-md border">{detail.data.members?.map(m => <div key={m.user_id} className="flex flex-wrap justify-between gap-2 p-3"><span>{m.email ?? m.user_id}</span><span className="text-muted-foreground">{m.role}</span></div>)}</div>}
             </section>
