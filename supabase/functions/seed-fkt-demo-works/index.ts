@@ -151,7 +151,7 @@ async function insertNatural(
   return { data: data as Record<string, unknown>, added: true };
 }
 
-Deno.serve(async (req: Request) => {
+export async function handleRequest(req: Request): Promise<Response> {
   const requestOrigin = req.headers.get("Origin") ?? "";
   if (!ALLOWED_ORIGINS.has(requestOrigin)) return json({ error: "Origem não autorizada." }, 403, "https://fact-knowledge-tool.lovable.app");
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: {
@@ -928,4 +928,6 @@ Deno.serve(async (req: Request) => {
     console.error("fkt_works_demo_seed_failed");
     return json({ error: error instanceof Error ? error.message : "Não foi possível gerar os dados fictícios Works." }, 500, requestOrigin);
   }
-});
+}
+
+if (import.meta.main) Deno.serve(handleRequest);
