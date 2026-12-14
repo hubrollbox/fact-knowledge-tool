@@ -37,7 +37,14 @@ function createAuthenticatedDependencies(options: {
   accountAccess?: boolean;
   envOverrides?: Record<string, string>;
   rpcResponse?: { data: unknown; error: { code: string; message: string } | null };
-  inviteLookup?: { workspace_id: string } | null;
+  inviteLookup?: {
+    workspace_id: string;
+    id?: string;
+    invited_email?: string;
+    role?: string;
+    status?: string;
+    expires_at?: string;
+  } | null;
 }) {
   const calls: Array<{ client: "user" | "admin"; name: string; args?: unknown }> = [];
   const userClient = {
@@ -396,4 +403,40 @@ Deno.test("workspace invitation handler rejects resend for an invitation outside
   }, dependencies);
   assertEquals(response.status, 404);
   assertEquals(await response.json(), { error: "Convite pendente de envio não encontrado." });
+});
+
+
+Deno.test("workspace invitation handler expires an overdue pending-delivery invite during resend", async () => {
+  const { dependencies, calls } = createAuthenticatedDependencies({
+    userId: OWNER_ID,
+    isGlobalAdmin: false,
+    envOverrides: {
+      RESEND_API_KEY: "test-resend-key",
+      INVITATIONS_FROM_EMAIL: "FKT <no-reply@example.test>",
+      APP_URL: "https://fkt.example.test",
+    },
+    inviteLookup: {
+      workspace_id: WORKSPACE_ID,
+      id: INVITE_ID,
+      invited_email: "invitee@example.test",
+      role: "editor",
+      status: "pending_delivery",
+      expires_at: "2000-01-01T00:00:00.000Z",
+    },
+    rpcResponse: { data: { id: INVITE_ID, status: "expired" }, error: null },
+  });
+  const response = await postAction({
+    action: "resend",
+    workspace_id: WORKSPACE_ID,
+    invite_id: INVITE_ID,
+  }, dependencies);
+  assertEquals(response.status, 410);
+  assertEquals(await response.json(), { error: "O convite expirou. Crie um novo convite." });
+  const mutation = calls.find((call) => call.name === "manage_core_workspace_admin_operation");
+  assertEquals(mutation?.client, "user");
+  assertEquals(mutation?.args, {
+    _workspace_id: WORKSPACE_ID,
+    _action: "expire",
+    _payload: { invite_id: INVITE_ID },
+  });
 });
