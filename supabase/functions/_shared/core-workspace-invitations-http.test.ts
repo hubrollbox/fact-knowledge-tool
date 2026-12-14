@@ -80,7 +80,7 @@ function createAuthenticatedDependencies(options: { userId: string; isGlobalAdmi
     createClient: ((url: string, key: string, config?: unknown) => {
       calls.push({ client: key === "anon-test-key" ? "user" : "admin", name: "createClient", args: config });
       return key === "anon-test-key" ? userClient : adminClient;
-    }) as (url: string, key: string, config?: unknown) => any,
+    }) as (...args: any[]) => any,
     hasAccountAccess: async () => true,
     getEnv: (name: string) => ({
       SUPABASE_URL: "https://example.supabase.co",
