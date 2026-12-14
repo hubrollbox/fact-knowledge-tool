@@ -295,3 +295,35 @@ All colors MUST be HSL.
   --sidebar-accent-foreground: 210 22% 90%;
   --sidebar-ring: 211 32% 62%;
 }
+
+
+/* Identidade cromática do FKT Compliance — verde-petróleo, distinta do Inspect. */
+.fkt-compliance-theme {
+  --primary: 174 48% 27%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 174 24% 93%;
+  --secondary-foreground: 174 48% 22%;
+  --accent: 174 24% 93%;
+  --accent-foreground: 174 48% 22%;
+  --ring: 174 48% 27%;
+  --sidebar-primary: 174 48% 27%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 174 24% 88%;
+  --sidebar-accent-foreground: 174 48% 22%;
+  --sidebar-ring: 174 48% 27%;
+}
+
+.dark .fkt-compliance-theme {
+  --primary: 174 42% 58%;
+  --primary-foreground: 174 50% 10%;
+  --secondary: 174 22% 18%;
+  --secondary-foreground: 174 24% 90%;
+  --accent: 174 22% 18%;
+  --accent-foreground: 174 24% 90%;
+  --ring: 174 42% 58%;
+  --sidebar-primary: 174 42% 58%;
+  --sidebar-primary-foreground: 174 50% 10%;
+  --sidebar-accent: 174 22% 22%;
+  --sidebar-accent-foreground: 174 24% 90%;
+  --sidebar-ring: 174 42% 58%;
+}
