@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
-import { authorizeDemoRequest } from "../_shared/demo-edge-auth.ts";
+import { authorizeDemoHttpRequest } from "../_shared/demo-edge-auth.ts";
 
 // Demo accounts use only the approved Core roles. Inspect Manager is a functional
 // establishment role assigned to the Core Editor by the Inspect seed.
@@ -92,17 +92,14 @@ Deno.serve(async (req: Request) => {
       }
     }
     const authorization = req.headers.get("Authorization");
-    if (!authorization?.startsWith("Bearer ") || authorization.length <= "Bearer ".length) {
-      return json({ error: "Sessão inválida." }, 401, requestOrigin);
-    }
     const url = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!url || !anonKey || !serviceRoleKey) throw new Error("Configuração Supabase incompleta.");
 
     let caller: SupabaseClient | null = null;
-    const authorizationResult = await authorizeDemoRequest(
-      authorization,
+    const authorizationResult = await authorizeDemoHttpRequest(
+      req,
       async (token) => {
         const callerClient = createClient(url, anonKey, {
           auth: { persistSession: false, autoRefreshToken: false },
@@ -118,10 +115,9 @@ Deno.serve(async (req: Request) => {
         const { data, error } = await callerClient.rpc("is_fkt_global_admin");
         return { isGlobalAdmin: data, error };
       },
+      (body, status) => json(body, status, requestOrigin),
     );
-    if (!authorizationResult.authorized) {
-      return json({ error: authorizationResult.error }, authorizationResult.status, requestOrigin);
-    }
+    if (!authorizationResult.authorized) return authorizationResult.response;
     actorUserId = authorizationResult.userId;
 
     const admin = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
