@@ -55,7 +55,7 @@ async function rpcId(
   return data;
 }
 
-Deno.serve(async (req: Request) => {
+export async function handleRequest(req: Request): Promise<Response> {
   const origin = req.headers.get("Origin") ?? "";
   if (!ALLOWED_ORIGINS.has(origin)) return response({ error: "Origem não autorizada." }, 403, "https://fact-knowledge-tool.lovable.app");
   if (req.method === "OPTIONS") {
@@ -336,4 +336,6 @@ Deno.serve(async (req: Request) => {
     const message = error instanceof Error ? error.message : "Erro inesperado ao preparar o cenário Perito.";
     return response({ error: message }, 500, origin);
   }
-});
+}
+
+if (import.meta.main) Deno.serve(handleRequest);
