@@ -107,8 +107,8 @@ SECURITY DEFINER
 SET search_path = ''
 AS $function$
 BEGIN
-  IF auth.uid() IS NULL OR NOT private.workspace_can_write(_workspace_id) THEN
-    RAISE EXCEPTION 'Acesso reservado a Owner, Editor ou Administrador Global'
+  IF auth.uid() IS NULL OR NOT private.workspace_can_read(_workspace_id) THEN
+    RAISE EXCEPTION 'Acesso reservado a membros do workspace'
       USING ERRCODE = '42501';
   END IF;
 
