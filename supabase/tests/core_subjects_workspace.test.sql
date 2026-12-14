@@ -84,6 +84,32 @@ BEGIN
     'public.save_core_subject_with_links(uuid,uuid,text,text,text,text,text,uuid[],uuid[],uuid[])',
     'EXECUTE'
   ) THEN RAISE EXCEPTION 'Subject save RPC execute grants are incorrect'; END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema='public' AND table_name='core_subjects'
+      AND column_name='start_date' AND data_type='date'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema='public' AND table_name='core_subjects'
+      AND column_name='due_date' AND data_type='date'
+  ) THEN RAISE EXCEPTION 'Subject start and due dates must be date columns'; END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+    WHERE n.nspname='public' AND p.proname='save_core_subject_with_links_and_dates'
+      AND NOT p.prosecdef AND p.proconfig @> ARRAY['search_path=""']
+  ) THEN RAISE EXCEPTION 'Subject dates RPC must be SECURITY INVOKER with an empty search_path'; END IF;
+
+  IF NOT has_function_privilege(
+    'authenticated',
+    'public.save_core_subject_with_links_and_dates(uuid,uuid,text,text,text,text,text,date,date,uuid[],uuid[],uuid[])',
+    'EXECUTE'
+  ) OR has_function_privilege(
+    'anon',
+    'public.save_core_subject_with_links_and_dates(uuid,uuid,text,text,text,text,text,date,date,uuid[],uuid[],uuid[])',
+    'EXECUTE'
+  ) THEN RAISE EXCEPTION 'Subject dates RPC execute grants are incorrect'; END IF;
 END;
 $$ $test$, 'Core subjects and all cross-links enforce workspace RLS and same-workspace foreign keys');
 
@@ -101,13 +127,29 @@ BEGIN
   VALUES ('b8590000-0000-4000-8000-000000000001',
     'Projecto associado','a8590000-0000-4000-8000-000000000001')
   RETURNING id INTO _project;
-  SELECT public.save_core_subject_with_links(
+  SELECT public.save_core_subject_with_links_and_dates(
     'b8590000-0000-4000-8000-000000000001', NULL, 'Assunto transversal',
     'Ligação entre entidade, projecto e tarefa', 'general', 'open', 'REF-001',
+    DATE '2026-01-10', DATE '2026-02-10',
     ARRAY['c8590000-0000-4000-8000-000000000001']::uuid[],
     ARRAY[_project]::uuid[],
     ARRAY['f8590000-0000-4000-8000-000000000001']::uuid[]
   ) INTO _subject;
+
+  IF (SELECT start_date FROM public.core_subjects WHERE id = _subject) IS DISTINCT FROM DATE '2026-01-10'
+    OR (SELECT due_date FROM public.core_subjects WHERE id = _subject) IS DISTINCT FROM DATE '2026-02-10' THEN
+    RAISE EXCEPTION 'Subject dates were not persisted';
+  END IF;
+
+  BEGIN
+    UPDATE public.core_subjects
+    SET start_date = DATE '2026-03-01', due_date = DATE '2026-02-01'
+    WHERE id = _subject;
+  EXCEPTION WHEN check_violation THEN
+    _caught := true;
+  END;
+  IF NOT _caught THEN RAISE EXCEPTION 'Invalid subject date order was accepted'; END IF;
+  _caught := false;
 
   BEGIN
     PERFORM public.save_core_subject_with_links(

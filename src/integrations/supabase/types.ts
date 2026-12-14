@@ -840,8 +840,10 @@ export type Database = {
           created_at: string
           created_by: string
           description: string | null
+          due_date: string | null
           id: string
           reference_code: string | null
+          start_date: string | null
           status: string
           subject_type: string
           title: string
@@ -852,8 +854,10 @@ export type Database = {
           created_at?: string
           created_by?: string
           description?: string | null
+          due_date?: string | null
           id?: string
           reference_code?: string | null
+          start_date?: string | null
           status?: string
           subject_type?: string
           title: string
@@ -864,8 +868,10 @@ export type Database = {
           created_at?: string
           created_by?: string
           description?: string | null
+          due_date?: string | null
           id?: string
           reference_code?: string | null
+          start_date?: string | null
           status?: string
           subject_type?: string
           title?: string
@@ -12036,6 +12042,23 @@ export type Database = {
           p_subject_type: string
           p_status: string
           p_reference_code: string | null
+          p_entity_ids?: string[]
+          p_project_ids?: string[]
+          p_task_ids?: string[]
+        }
+        Returns: string
+      }
+      save_core_subject_with_links_and_dates: {
+        Args: {
+          p_workspace_id: string
+          p_subject_id: string | null
+          p_title: string
+          p_description: string | null
+          p_subject_type: string
+          p_status: string
+          p_reference_code: string | null
+          p_start_date: string | null
+          p_due_date: string | null
           p_entity_ids?: string[]
           p_project_ids?: string[]
           p_task_ids?: string[]
