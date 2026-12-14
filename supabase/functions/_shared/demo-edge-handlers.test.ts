@@ -20,11 +20,27 @@ Deno.test("Demo Edge Function handlers return HTTP 401 before any Supabase clien
   }
 
   try {
+    const workspaceId = "f7d28b62-97f1-446c-9366-c682c2f8859a";
+    const password = "FKT-ThisIsAnUnusableTestCredentialOnly-1234567890-Demo!";
+    const requestBodies: Record<string, unknown> = {
+      "provision-fkt-demo-users": {
+        action: "prepare",
+        credentials: [
+          { email: "demo.owner@fkt.test", role: "owner", password },
+          { email: "demo.editor@fkt.test", role: "editor", password },
+          { email: "demo.viewer@fkt.test", role: "viewer", password },
+        ],
+      },
+      "seed-fkt-demo-works": { workspaceId },
+      "seed-fkt-demo-inspect": { workspaceId },
+      "seed-fkt-demo-perito": {},
+    };
+
     for (const [name, handler] of handlers) {
       const response = await handler(new Request("http://localhost:5173/functions/v1/" + name, {
         method: "POST",
         headers: { Origin: "http://localhost:5173", "Content-Type": "application/json" },
-        body: "{}",
+        body: JSON.stringify(requestBodies[name]),
       }));
       assertEquals(response.status, 401, name + " should reject a missing Bearer token");
       assertEquals(await response.json(), { error: "Sessão inválida." }, name + " response body");
