@@ -37,7 +37,7 @@ VALUES ('c9400000-0000-4000-8000-000000000001',
         'b9400000-0000-4000-8000-000000000001',
         'Tarefa atribuível','a9400000-0000-4000-8000-000000000001');
 
-SELECT plan(8);
+SELECT plan(9);
 
 SELECT has_column('public','core_tasks','assigned_to',
   'Tarefas Core têm campo de responsável');
