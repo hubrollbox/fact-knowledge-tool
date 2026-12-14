@@ -30,7 +30,7 @@ const randomToken = (): string => {
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 };
 
-Deno.serve(async (req: Request) => {
+export async function handleRequest(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Método não permitido." }, 405);
 
@@ -405,4 +405,6 @@ Deno.serve(async (req: Request) => {
     console.error("core-workspace-invitations failed", error);
     return json({ error: "Não foi possível processar o convite." }, 500);
   }
-});
+}
+
+if (import.meta.main) Deno.serve(handleRequest);
