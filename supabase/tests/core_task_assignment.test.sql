@@ -92,7 +92,7 @@ SELECT throws_ok(
 
 SELECT set_config('request.jwt.claim.sub','a9400000-0000-4000-8000-000000000002',true);
 SELECT lives_ok(
-  $UPDATE public.core_tasks
+  $query$UPDATE public.core_tasks
     SET assigned_to='a9400000-0000-4000-8000-000000000001'
     WHERE id='c9400000-0000-4000-8000-000000000001$query$,
   'Editor pode atribuir tarefa ao Owner do mesmo workspace'
