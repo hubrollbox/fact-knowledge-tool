@@ -68,7 +68,7 @@ SELECT set_config(
 );
 
 SELECT throws_ok(
-  $ SELECT * FROM public.fkt_global_admin_module_activation_history() $,
+  $test$ SELECT * FROM public.fkt_global_admin_module_activation_history() $test$,
   '42501',
   'Acesso reservado ao Administrador Global',
   'Uma conta autenticada sem privilégios de Administrador Global não consulta o histórico'
