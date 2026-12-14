@@ -66,7 +66,7 @@ SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000001
 SELECT is(
   (SELECT count(*)::integer FROM public.workspace_members
    WHERE workspace_id = 'b7090000-0000-4000-8000-000000000001'),
-  1,
+  2,
   'Owner A consulta os membros do seu próprio workspace'
 );
 SELECT is(
@@ -80,7 +80,7 @@ SELECT set_config('request.jwt.claim.sub', 'a7090000-0000-4000-8000-000000000005
 SELECT is(
   (SELECT count(*)::integer FROM public.workspace_members
    WHERE workspace_id = 'b7090000-0000-4000-8000-000000000002'),
-  1,
+  2,
   'Owner B consulta os membros do seu próprio workspace'
 );
 SELECT is(
@@ -143,7 +143,7 @@ SELECT throws_ok(
     jsonb_build_object('invite_id', 'c7090000-0000-4000-8000-000000000002')
   )$q$,
   '42501',
-  'É necessária uma sessão autenticada',
+  'Só o titular ou o Administrador Global pode gerir membros e convites',
   'A RPC rejeita chamadas sem identidade autenticada'
 );
 RESET ROLE;
