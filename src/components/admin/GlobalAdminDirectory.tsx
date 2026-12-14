@@ -48,6 +48,16 @@ type EntityDetail = { type: 'user' | 'workspace'; user?: { user_id: string; emai
 
 const PAGE_SIZE = 25;
 
+const MODULE_LABELS: Record<string, string> = {
+  core: 'FKT Core',
+  obras: 'FKT Works',
+  inspect: 'FKT Inspect',
+  perito: 'FKT Perito',
+  juridico: 'FKT Lex',
+  canil: 'FKT Vet',
+  compliance: 'FKT Compliance',
+};
+
 function Pagination({ page, total, onPageChange }: { page: number; total: number; onPageChange: (page: number) => void }) {
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   return (
@@ -186,7 +196,7 @@ export function GlobalAdminDirectory({
               <div><dt className="text-muted-foreground">Actualizado</dt><dd>{new Date(detail.data.workspace.updated_at).toLocaleString('pt-PT')}</dd></div>
             </dl>
             <section className="space-y-2"><h4 className="font-semibold">Módulos activos</h4>
-              {(detail.data.active_modules ?? []).length === 0 ? <p className="text-muted-foreground">Não existem módulos activos registados.</p> : <div className="divide-y rounded-md border">{detail.data.active_modules?.map(module => <div key={module.module_slug} className="flex flex-wrap justify-between gap-2 p-3"><span className="font-medium">{module.module_slug}</span><span className="text-muted-foreground">{module.activated_at ? new Date(module.activated_at).toLocaleDateString('pt-PT') : 'Data indisponível'} · {module.activated_by_email ?? 'Sistema'}</span></div>)}</div>}
+              {(detail.data.active_modules ?? []).length === 0 ? <p className="text-muted-foreground">Não existem módulos activos registados.</p> : <div className="divide-y rounded-md border">{detail.data.active_modules?.map(module => <div key={module.module_slug} className="flex flex-wrap justify-between gap-2 p-3"><span className="font-medium">{MODULE_LABELS[module.module_slug] ?? module.module_slug}</span><span className="text-muted-foreground">{module.activated_at ? new Date(module.activated_at).toLocaleDateString('pt-PT') : 'Data indisponível'} · {module.activated_by_email ?? 'Actor indisponível'}</span></div>)}</div>}
             </section>
             <section className="space-y-2"><h4 className="font-semibold">Período gratuito do Core</h4>
               {detail.data.core_trial?.status === 'legacy' || !detail.data.core_trial ? <p className="text-muted-foreground">Workspace legado — sem período gratuito registado.</p> : <>
