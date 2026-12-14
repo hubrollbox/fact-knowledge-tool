@@ -635,6 +635,7 @@ export type Database = {
       core_tasks: {
         Row: {
           created_at: string
+          assigned_to: string | null
           created_by: string
           description: string | null
           due_date: string | null
@@ -649,6 +650,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          assigned_to?: string | null
           created_at?: string
           created_by?: string
           description?: string | null
@@ -663,6 +665,7 @@ export type Database = {
           workspace_id: string
         }
         Update: {
+          assigned_to?: string | null
           created_at?: string
           created_by?: string
           description?: string | null
@@ -12020,6 +12023,14 @@ export type Database = {
       }
     }
     Functions: {
+      fkt_core_task_assignees: {
+        Args: { _workspace_id: string }
+        Returns: {
+          user_id: string
+          display_name: string
+          workspace_role: string
+        }[]
+      }
       save_core_project_with_entities: {
         Args: {
           p_workspace_id: string
