@@ -12387,6 +12387,23 @@ export type Database = {
         Args: { _workspace_id: string; _module_slug: string; _request_note?: string | null }
         Returns: string
       }
+      fkt_global_admin_module_activation_history: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          request_id: string
+          workspace_id: string
+          workspace_name: string | null
+          owner_email: string | null
+          module_slug: string
+          requested_by_email: string | null
+          request_note: string | null
+          status: string
+          created_at: string
+          reviewed_by_email: string | null
+          reviewed_at: string | null
+          review_note: string | null
+        }[]
+      }
       fkt_global_admin_module_activation_requests: {
         Args: Record<PropertyKey, never>
         Returns: {
