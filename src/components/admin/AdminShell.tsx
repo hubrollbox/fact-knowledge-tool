@@ -108,7 +108,7 @@ export function AdminShell({ children, onSignOut }: AdminShellProps) {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <Link to="/admin" className="rounded-md border px-3 py-2 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Administração Global</Link>
+            <Link to="/dashboard" className="rounded-md border px-3 py-2 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Espaço de trabalho</Link>
             <Button variant="outline" size="sm" onClick={onSignOut}>
               <LogOut className="mr-2 h-4 w-4" aria-hidden="true" />
               Terminar sessão
