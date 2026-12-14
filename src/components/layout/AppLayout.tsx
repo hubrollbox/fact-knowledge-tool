@@ -123,15 +123,21 @@ export function AppLayout({ children }: AppLayoutProps) {
   const adminItems: NavigationItem[] = isWorkspaceOwner || isGlobalAdmin
     ? [{ label: 'Gestão', href: '/gestao', icon: Settings }]
     : [];
-  const globalAdminItem: NavigationItem | null = isGlobalAdmin
-    ? { label: 'Administração Global', href: '/admin', icon: ShieldCheck, exact: true }
-    : null;
+  const globalAdminItems: NavigationItem[] = isGlobalAdmin ? [
+    { label: 'Visão geral', href: '/admin#overview', icon: Home },
+    { label: 'Utilizadores e workspaces', href: '/admin#admin-management-heading', icon: Building2 },
+    { label: 'Pedidos de suporte', href: '/admin#support', icon: LifeBuoy },
+    { label: 'Módulos e pilotos', href: '/admin#admin-management-heading', icon: Layers },
+    { label: 'Contas Demo', href: '/admin#demo', icon: UserCircle },
+    { label: 'Governação e auditoria', href: '/admin#admin-governance-heading', icon: ShieldCheck },
+    { label: 'Configuração fiscal', href: '/admin#admin-vat-heading', icon: ClipboardList },
+  ] : [];
   const allModuleItems = moduleGroups.flatMap(group => [group.primary, ...group.links]);
-  const allSecondaryItems = [...coreItems, ...allModuleItems, ...adminItems, ...(globalAdminItem ? [globalAdminItem] : []), ...secondaryItems];
+  const allSecondaryItems = [...coreItems, ...allModuleItems, ...adminItems, ...globalAdminItems, ...secondaryItems];
   const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item));
   const [openModules, setOpenModules] = useState<string[]>(() => {
     const current = moduleGroups.find(group => group.links.some(item => itemIsActive(location.pathname, item)) || itemIsActive(location.pathname, group.primary));
-    return current ? [current.slug] : [];
+    return current ? [current.slug] : location.pathname === '/admin' ? ['global-admin'] : [];
   });
   const toggleModule = (slug: string) => setOpenModules(current =>
     current.includes(slug) ? current.filter(item => item !== slug) : [...current, slug]
@@ -145,6 +151,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     if (current) {
       setOpenModules(previous => previous.includes(current.slug) ? previous : [...previous, current.slug]);
     }
+    if (location.pathname === '/admin') setOpenModules(previous => previous.includes('global-admin') ? previous : [...previous, 'global-admin']);
   }, [location.pathname, moduleGroups]);
 
   useEffect(() => {
@@ -303,12 +310,17 @@ export function AppLayout({ children }: AppLayoutProps) {
               {adminItems.map(item => <DesktopLink key={item.href} item={item} />)}
             </>
           )}
-          {globalAdminItem && (
-            <>
+          {globalAdminItems.length > 0 && (
+            <section className="space-y-1">
               <div className="my-3 border-t border-sidebar-border" />
-              {!sidebarCollapsed && <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Plataforma</p>}
-              <DesktopLink item={globalAdminItem} />
-            </>
+              <div className="flex items-center">
+                {!sidebarCollapsed && <span className="min-w-0 flex-1 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Administração Global</span>}
+                <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('global-admin') ? 'Recolher Administração Global' : 'Expandir Administração Global'} aria-expanded={openModules.includes('global-admin')} onClick={() => toggleModule('global-admin')} className="h-9 w-9 shrink-0">
+                  {openModules.includes('global-admin') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                </Button>
+              </div>
+              {openModules.includes('global-admin') && globalAdminItems.map(item => <DesktopLink key={item.href + item.label} item={item} />)}
+            </section>
           )}
         </nav>
 
@@ -405,12 +417,19 @@ export function AppLayout({ children }: AppLayoutProps) {
               ))}
             </section>
           )}
-          {globalAdminItem && (
+          {globalAdminItems.length > 0 && (
             <section className="space-y-1">
-              <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Plataforma</p>
-              <NavLink to={globalAdminItem.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, globalAdminItem) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
-                <globalAdminItem.icon className="h-4 w-4" />{globalAdminItem.label}
-              </NavLink>
+              <div className="flex items-center justify-between px-3 pt-3">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Administração Global</p>
+                <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('global-admin') ? 'Recolher Administração Global' : 'Expandir Administração Global'} aria-expanded={openModules.includes('global-admin')} onClick={() => toggleModule('global-admin')} className="h-8 w-8">
+                  {openModules.includes('global-admin') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                </Button>
+              </div>
+              {openModules.includes('global-admin') && globalAdminItems.map(item => (
+                <NavLink key={item.href + item.label} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || (location.pathname === '/admin' && location.hash === item.href.split('#')[1]) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+                  <item.icon className="h-4 w-4" />{item.label}
+                </NavLink>
+              ))}
             </section>
           )}
           <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
