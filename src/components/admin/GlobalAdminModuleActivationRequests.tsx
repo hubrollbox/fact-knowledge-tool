@@ -19,6 +19,12 @@ type RequestRow = {
   created_at: string;
 };
 
+type HistoryRow = RequestRow & {
+  reviewed_by_email: string | null;
+  reviewed_at: string | null;
+  review_note: string | null;
+};
+
 const moduleNames: Record<string, string> = {
   obras: 'FKT Works',
   inspect: 'FKT Inspect',
@@ -26,6 +32,9 @@ const moduleNames: Record<string, string> = {
   juridico: 'FKT Lex',
   canil: 'FKT Vet',
 };
+
+const formatDate = (value: string | null) =>
+  value ? new Date(value).toLocaleString('pt-PT') : '—';
 
 export function GlobalAdminModuleActivationRequests() {
   const qc = useQueryClient();
@@ -36,6 +45,14 @@ export function GlobalAdminModuleActivationRequests() {
       const { data, error } = await supabase.rpc('fkt_global_admin_module_activation_requests');
       if (error) throw error;
       return (data ?? []) as RequestRow[];
+    },
+  });
+  const history = useQuery({
+    queryKey: ['global-admin-module-activation-history'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('fkt_global_admin_module_activation_history');
+      if (error) throw error;
+      return (data ?? []) as HistoryRow[];
     },
   });
 
@@ -53,6 +70,7 @@ export function GlobalAdminModuleActivationRequests() {
       setNotes(current => ({ ...current, [variables.row.request_id]: '' }));
       await Promise.all([
         qc.invalidateQueries({ queryKey: ['global-admin-module-activation-requests'] }),
+        qc.invalidateQueries({ queryKey: ['global-admin-module-activation-history'] }),
         qc.invalidateQueries({ queryKey: ['global-admin-module-workspaces'] }),
         qc.invalidateQueries({ queryKey: ['workspace-modules'] }),
         qc.invalidateQueries({ queryKey: ['global-admin-directory'] }),
@@ -62,47 +80,75 @@ export function GlobalAdminModuleActivationRequests() {
   });
 
   return (
-    <Card id="module-activation-requests" className="scroll-mt-24">
-      <CardHeader>
-        <CardTitle>Pedidos de activação de módulos</CardTitle>
-        <p className="text-sm text-muted-foreground">Os pedidos são analisados pelo Administrador Global. A aprovação activa o módulo no workspace e fica registada no histórico administrativo.</p>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {requests.isLoading ? (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />A carregar pedidos…</div>
-        ) : requests.isError ? (
-          <p role="alert" className="text-sm text-destructive">Não foi possível carregar os pedidos.</p>
-        ) : requests.data?.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Não existem pedidos pendentes.</p>
-        ) : requests.data?.map(row => (
-          <div key={row.request_id} className="space-y-3 rounded-md border p-3">
-            <div className="flex flex-wrap items-start justify-between gap-2">
+    <div className="space-y-6">
+      <Card id="module-activation-requests" className="scroll-mt-24">
+        <CardHeader>
+          <CardTitle>Pedidos de activação de módulos</CardTitle>
+          <p className="text-sm text-muted-foreground">Os pedidos são analisados pelo Administrador Global. A aprovação activa o módulo no workspace e fica registada no histórico administrativo.</p>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {requests.isLoading ? (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />A carregar pedidos…</div>
+          ) : requests.isError ? (
+            <p role="alert" className="text-sm text-destructive">Não foi possível carregar os pedidos pendentes.</p>
+          ) : requests.data?.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Não existem pedidos pendentes.</p>
+          ) : requests.data?.map(row => (
+            <div key={row.request_id} className="space-y-3 rounded-md border p-3">
               <div>
                 <p className="font-medium">{moduleNames[row.module_slug] ?? row.module_slug}</p>
                 <p className="text-sm">{row.workspace_name || 'Workspace sem nome'}</p>
                 <p className="text-xs text-muted-foreground">Responsável: {row.owner_email || 'Indisponível'} · Pedido por: {row.requested_by_email || 'Indisponível'}</p>
-                <p className="text-xs text-muted-foreground">{new Date(row.created_at).toLocaleString('pt-PT')}</p>
+                <p className="text-xs text-muted-foreground">{formatDate(row.created_at)}</p>
+              </div>
+              {row.request_note && <p className="whitespace-pre-wrap text-sm">{row.request_note}</p>}
+              <Input
+                maxLength={1000}
+                aria-label={`Nota administrativa para ${moduleNames[row.module_slug] ?? row.module_slug}`}
+                placeholder="Nota de decisão (opcional)"
+                value={notes[row.request_id] ?? ''}
+                onChange={event => setNotes(current => ({ ...current, [row.request_id]: event.target.value }))}
+              />
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" disabled={process.isPending} onClick={() => process.mutate({ row, decision: 'approve' })}>
+                  {process.isPending ? 'A processar…' : 'Aprovar e activar'}
+                </Button>
+                <Button size="sm" variant="outline" disabled={process.isPending} onClick={() => process.mutate({ row, decision: 'reject' })}>Recusar</Button>
               </div>
             </div>
-            {row.request_note && <p className="whitespace-pre-wrap text-sm">{row.request_note}</p>}
-            <Input
-              maxLength={1000}
-              aria-label={`Nota administrativa para ${moduleNames[row.module_slug] ?? row.module_slug}`}
-              placeholder="Nota de decisão (opcional)"
-              value={notes[row.request_id] ?? ''}
-              onChange={event => setNotes(current => ({ ...current, [row.request_id]: event.target.value }))}
-            />
-            <div className="flex flex-wrap gap-2">
-              <Button size="sm" disabled={process.isPending} onClick={() => process.mutate({ row, decision: 'approve' })}>
-                {process.isPending ? 'A processar…' : 'Aprovar e activar'}
-              </Button>
-              <Button size="sm" variant="outline" disabled={process.isPending} onClick={() => process.mutate({ row, decision: 'reject' })}>
-                Recusar
-              </Button>
+          ))}
+        </CardContent>
+      </Card>
+
+      <Card id="module-activation-history" className="scroll-mt-24">
+        <CardHeader>
+          <CardTitle>Histórico de decisões</CardTitle>
+          <p className="text-sm text-muted-foreground">Últimas 200 decisões sobre pedidos de activação, incluindo o responsável e a nota administrativa.</p>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {history.isLoading ? (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />A carregar histórico…</div>
+          ) : history.isError ? (
+            <p role="alert" className="text-sm text-destructive">Não foi possível carregar o histórico de decisões.</p>
+          ) : history.data?.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Ainda não existem decisões registadas.</p>
+          ) : history.data?.map(row => (
+            <div key={row.request_id} className="space-y-1 rounded-md border p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-medium">{moduleNames[row.module_slug] ?? row.module_slug} · {row.workspace_name || 'Workspace sem nome'}</p>
+                <span className={row.status === 'approved' ? 'text-sm text-green-700' : 'text-sm text-destructive'}>
+                  {row.status === 'approved' ? 'Aprovado' : 'Recusado'}
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground">Responsável: {row.owner_email || 'Indisponível'} · Pedido por: {row.requested_by_email || 'Indisponível'}</p>
+              <p className="text-xs text-muted-foreground">Pedido: {formatDate(row.created_at)} · Decisão: {formatDate(row.reviewed_at)}</p>
+              <p className="text-xs text-muted-foreground">Decidido por: {row.reviewed_by_email || 'Indisponível'}</p>
+              {row.request_note && <p className="whitespace-pre-wrap text-sm">Pedido: {row.request_note}</p>}
+              {row.review_note && <p className="whitespace-pre-wrap text-sm">Nota administrativa: {row.review_note}</p>}
             </div>
-          </div>
-        ))}
-      </CardContent>
-    </Card>
+          ))}
+        </CardContent>
+      </Card>
+    </div>
   );
 }
