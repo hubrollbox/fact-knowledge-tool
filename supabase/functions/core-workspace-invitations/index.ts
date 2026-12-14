@@ -30,7 +30,24 @@ const randomToken = (): string => {
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 };
 
-Deno.serve(async (req: Request) => {
+type HandlerDependencies = {
+  // The Supabase client is deliberately abstracted for deterministic handler tests.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  createClient: (...args: any[]) => any;
+  hasAccountAccess: typeof hasFktAccountAccess;
+  getEnv: (name: string) => string | undefined;
+};
+
+const defaultDependencies: HandlerDependencies = {
+  createClient,
+  hasAccountAccess: hasFktAccountAccess,
+  getEnv: (name) => Deno.env.get(name),
+};
+
+export async function handleRequest(
+  req: Request,
+  dependencies: HandlerDependencies = defaultDependencies,
+): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Método não permitido." }, 405);
 
@@ -38,24 +55,24 @@ Deno.serve(async (req: Request) => {
     const authorization = req.headers.get("Authorization");
     if (!authorization?.startsWith("Bearer ")) return json({ error: "Sessão inválida." }, 401);
 
-    const url = Deno.env.get("SUPABASE_URL");
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const url = dependencies.getEnv("SUPABASE_URL");
+    const anonKey = dependencies.getEnv("SUPABASE_ANON_KEY");
+    const serviceKey = dependencies.getEnv("SUPABASE_SERVICE_ROLE_KEY");
     if (!url || !anonKey || !serviceKey) throw new Error("Configuração Supabase incompleta.");
 
     const token = authorization.slice(7);
-    const userClient = createClient(url, anonKey, {
+    const userClient = dependencies.createClient(url, anonKey, {
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: authorization } },
     });
     const { data: authData, error: authError } = await userClient.auth.getUser(token);
     if (authError || !authData.user) return json({ error: "Sessão inválida ou expirada." }, 401);
-    if (!await hasFktAccountAccess(() => userClient.rpc("fkt_account_access_status"))) return json({ error: "A conta não está autorizada a utilizar o FKT." }, 403);
+    if (!await dependencies.hasAccountAccess(() => userClient.rpc("fkt_account_access_status"))) return json({ error: "A conta não está autorizada a utilizar o FKT." }, 403);
 
     const { data: isGlobalAdmin, error: globalAdminError } = await userClient.rpc("is_fkt_global_admin");
     if (globalAdminError) throw globalAdminError;
 
-    const admin = createClient(url, serviceKey, {
+    const admin = dependencies.createClient(url, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const mutate = async (workspaceId: string, action: string, payload: Record<string, unknown> = {}) => {
@@ -116,9 +133,9 @@ Deno.serve(async (req: Request) => {
         return json({ error: "É necessário confirmar o endereço de email antes de concluir a configuração." }, 403);
       }
 
-      const resendKey = Deno.env.get("RESEND_API_KEY");
-      const fromEmail = Deno.env.get("INVITATIONS_FROM_EMAIL");
-      const appUrl = Deno.env.get("APP_URL");
+      const resendKey = dependencies.getEnv("RESEND_API_KEY");
+      const fromEmail = dependencies.getEnv("INVITATIONS_FROM_EMAIL");
+      const appUrl = dependencies.getEnv("APP_URL");
       if (!resendKey || !fromEmail || !appUrl) {
         return json({ error: "O serviço de envio de email não está configurado." }, 503);
       }
@@ -189,13 +206,13 @@ Deno.serve(async (req: Request) => {
         user_id: workspace.user_id,
         email: ownerResult.error ? null : ownerResult.data.user.email ?? null,
       };
-      const memberIds = (memberships ?? []).map((membership) => membership.user_id);
+      const memberIds = (memberships ?? []).map((membership: { user_id: string }) => membership.user_id);
       const { data: globalAdmins, error: globalAdminsError } = memberIds.length
         ? await admin.from("fkt_global_admins").select("user_id").in("user_id", memberIds)
         : { data: [], error: null };
       if (globalAdminsError) throw globalAdminsError;
-      const globalAdminIds = new Set((globalAdmins ?? []).map((entry) => entry.user_id));
-      const members = await Promise.all((memberships ?? []).map(async (membership) => {
+      const globalAdminIds = new Set((globalAdmins ?? []).map((entry: { user_id: string }) => entry.user_id));
+      const members = await Promise.all((memberships ?? []).map(async (membership: { user_id: string; role: string }) => {
         const result = await admin.auth.admin.getUserById(membership.user_id);
         return {
           user_id: membership.user_id,
@@ -265,9 +282,9 @@ Deno.serve(async (req: Request) => {
         throw createError;
       }
 
-      const resendKey = Deno.env.get("RESEND_API_KEY");
-      const fromEmail = Deno.env.get("INVITATIONS_FROM_EMAIL");
-      const appUrl = Deno.env.get("APP_URL");
+      const resendKey = dependencies.getEnv("RESEND_API_KEY");
+      const fromEmail = dependencies.getEnv("INVITATIONS_FROM_EMAIL");
+      const appUrl = dependencies.getEnv("APP_URL");
       if (!resendKey || !fromEmail || !appUrl) {
         return json({ id: inviteId, status: "pending_delivery", delivery_configured: false }, 202);
       }
@@ -317,9 +334,9 @@ Deno.serve(async (req: Request) => {
 
     if (body.action === "resend") {
       if (typeof body.invite_id !== "string") return json({ error: "Convite inválido." }, 400);
-      const resendKey = Deno.env.get("RESEND_API_KEY");
-      const fromEmail = Deno.env.get("INVITATIONS_FROM_EMAIL");
-      const appUrl = Deno.env.get("APP_URL");
+      const resendKey = dependencies.getEnv("RESEND_API_KEY");
+      const fromEmail = dependencies.getEnv("INVITATIONS_FROM_EMAIL");
+      const appUrl = dependencies.getEnv("APP_URL");
       if (!resendKey || !fromEmail || !appUrl) {
         return json({ error: "O serviço de envio de email não está configurado." }, 503);
       }
@@ -405,4 +422,6 @@ Deno.serve(async (req: Request) => {
     console.error("core-workspace-invitations failed", error);
     return json({ error: "Não foi possível processar o convite." }, 500);
   }
-});
+}
+
+if (import.meta.main) Deno.serve((req: Request) => handleRequest(req));
