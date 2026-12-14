@@ -126,7 +126,7 @@ const App = () => (
             <Route path="/aceitar-termos" element={<ProtectedRoute allowNoWorkspace><AceitarTermos /></ProtectedRoute>} />
             <Route path="/redefinir-palavra-passe" element={<RedefinirPalavraPasse />} />
             <Route path="/precos" element={<PrecosUtilizacao />} />
-            <Route path="/admin" element={<ProtectedRoute allowNoWorkspace><AdminRoute><GlobalAdminConsole /></AdminRoute></ProtectedRoute>} />
+            <Route path="/admin" element={<ProtectedRoute allowNoWorkspace><AdminRoute><AppLayout><GlobalAdminConsole /></AppLayout></AdminRoute></ProtectedRoute>} />
             <Route path="/campo" element={<ProtectedRoute allowNoWorkspace><CampoEntry /></ProtectedRoute>} />
             <Route path="/campo/hoje" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Campo"><CampoHoje /></CampoAppLayout></ProtectedRoute>} />
             <Route path="/campo/perito" element={<ProtectedRoute allowNoWorkspace><CampoAppLayout moduleName="FKT Perito"><PeritoCampo /></CampoAppLayout></ProtectedRoute>} />
