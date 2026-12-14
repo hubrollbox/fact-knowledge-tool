@@ -27,6 +27,28 @@ export default function Seguranca() {
         </section>
         <section className="px-6 py-14 md:py-18">
           <div className="mx-auto max-w-4xl space-y-5">
+            <article className="rounded-lg border border-border bg-card p-5 md:p-6 space-y-4">
+              <div className="space-y-2">
+                <h2 className="font-semibold">Estado dos controlos de segurança</h2>
+                <p className="text-sm leading-relaxed text-muted-foreground">Resumo operacional com base na configuração do projecto e no código consultados em 14 de dezembro de 2026. Distingue controlos observados de procedimentos ainda não documentados.</p>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[640px] border-collapse text-sm">
+                  <thead><tr className="border-b border-border text-left"><th scope="col" className="px-3 py-2 font-semibold">Tema</th><th scope="col" className="px-3 py-2 font-semibold">Estado actual</th></tr></thead>
+                  <tbody className="divide-y divide-border">
+                    <tr><th scope="row" className="px-3 py-3 text-left align-top font-medium">Autenticação</th><td className="px-3 py-3 text-muted-foreground">Supabase Auth. A aplicação utiliza sessões autenticadas e os fluxos de conta definidos no FKT.</td></tr>
+                    <tr><th scope="row" className="px-3 py-3 text-left align-top font-medium">Isolamento de workspaces</th><td className="px-3 py-3 text-muted-foreground">RLS, privilégios SQL e verificações de autorização na aplicação/servidor. Na consulta de 14-12-2026, as 210 tabelas do schema public tinham RLS activo. Este indicador não substitui a revisão das políticas e das funções privilegiadas.</td></tr>
+                    <tr><th scope="row" className="px-3 py-3 text-left align-top font-medium">Ficheiros</th><td className="px-3 py-3 text-muted-foreground">Os 8 buckets de Storage observados são privados e existem políticas sobre os objectos. O acesso depende das regras aplicadas ao ficheiro, registo e workspace.</td></tr>
+                    <tr><th scope="row" className="px-3 py-3 text-left align-top font-medium">Cópias de segurança</th><td className="px-3 py-3 text-muted-foreground">A base de dados é alojada em Supabase. O plano contratado, frequência e retenção das cópias, eventual PITR e procedimento de restauro do projecto FKT não estão documentados. Não são anunciadas garantias de recuperação nem RPO/RTO.</td></tr>
+                    <tr><th scope="row" className="px-3 py-3 text-left align-top font-medium">Região de alojamento</th><td className="px-3 py-3 text-muted-foreground">eu-west-1 (Irlanda), confirmada na configuração do projecto Supabase FKT em 14-12-2026. Refere-se ao projecto de base de dados, não necessariamente a todos os serviços externos.</td></tr>
+                    <tr><th scope="row" className="px-3 py-3 text-left align-top font-medium">Incidentes</th><td className="px-3 py-3 text-muted-foreground">Suspeitas de vulnerabilidade ou incidente devem ser comunicadas pelo contacto indicado nesta página. O processo interno de triagem, escalonamento, prazos e comunicação a clientes ainda não está publicado como procedimento formal.</td></tr>
+                    <tr><th scope="row" className="px-3 py-3 text-left align-top font-medium">Subcontratantes</th><td className="px-3 py-3 text-muted-foreground">Supabase é o fornecedor confirmado para base de dados, autenticação e Storage. O FKT ainda não publica um registo consolidado de todas as entidades subcontratadas, serviços, localizações e mecanismos de transferência.</td></tr>
+                    <tr><th scope="row" className="px-3 py-3 text-left align-top font-medium">Testes de segurança</th><td className="px-3 py-3 text-muted-foreground">O CI executa verificações automatizadas nos eventos de integração de código. Os avisos de segurança do Supabase foram consultados em 14-12-2026. Não existe periodicidade formal publicada para auditorias independentes, testes de intrusão ou revisão integral de permissões.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-xs leading-relaxed text-muted-foreground">A verificação de 14-12-2026 identificou também avisos do analisador de segurança Supabase relativos a funções SECURITY DEFINER executáveis por utilizadores autenticados/anónimos e a tabelas sem políticas RLS. Os avisos exigem revisão individual; não provam, por si só, exploração nem significam que os pontos estejam resolvidos.</p>
+            </article>
             {sections.map(({ icon: Icon, title, body }) => (
               <article key={title} className="flex gap-4 rounded-lg border border-border bg-card p-5 md:p-6">
                 <div className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-secondary"><Icon className="h-5 w-5" /></div>
