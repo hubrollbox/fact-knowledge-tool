@@ -32,3 +32,25 @@ export async function authorizeDemoRequest(
 
   return { authorized: true, userId: session.userId };
 }
+
+export type DemoHttpAuthorizationResult =
+  | { authorized: true; userId: string }
+  | { authorized: false; response: Response };
+
+/** Request-level adapter used by Demo handlers to produce their real HTTP denial response. */
+export async function authorizeDemoHttpRequest(
+  request: Request,
+  verifySession: (authorization: string) => Promise<VerifiedSession>,
+  checkGlobalAdmin: () => Promise<GlobalAdminCheck>,
+  respond: (body: { error: string }, status: 401 | 403) => Response,
+): Promise<DemoHttpAuthorizationResult> {
+  const result = await authorizeDemoRequest(
+    request.headers.get("Authorization"),
+    verifySession,
+    checkGlobalAdmin,
+  );
+  if (!result.authorized) {
+    return { authorized: false, response: respond({ error: result.error }, result.status) };
+  }
+  return result;
+}
