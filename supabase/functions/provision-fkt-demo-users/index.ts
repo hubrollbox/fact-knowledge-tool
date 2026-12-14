@@ -49,7 +49,7 @@ async function listAllUsers(admin: SupabaseClient) {
 }
 
 
-Deno.serve(async (req: Request) => {
+export async function handleRequest(req: Request): Promise<Response> {
   let actorUserId: string | null = null;
   let auditWorkspaceId: string | null = null;
   let adminClient: SupabaseClient | null = null;
@@ -381,4 +381,6 @@ Deno.serve(async (req: Request) => {
     }
     return json({ error: "Não foi possível concluir o provisionamento demo. Consulta os logs da Edge Function." }, 500, requestOrigin);
   }
-});
+}
+
+if (import.meta.main) Deno.serve(handleRequest);
