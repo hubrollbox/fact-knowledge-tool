@@ -13,8 +13,7 @@ BEGIN
     'core_subjects',
     'core_subject_entities',
     'core_subject_projects',
-    'core_subject_tasks',
-    'core_tasks'
+    'core_subject_tasks'
   ]
   LOOP
     EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I',
@@ -38,7 +37,4 @@ $core_access_gates$;
 
 COMMENT ON POLICY fkt_account_access_gate ON public.core_entities IS
   'Bloqueia contas rejeitadas, mantendo o acesso Core para contas pending/approved com membership válida.';
-COMMENT ON POLICY core_trial_access_gate ON public.core_entities IS
-  'Aplica a validade gratuita do Core também a entidades; workspaces legados e módulos operacionais activos seguem as regras do helper central.';
-
 COMMIT;
