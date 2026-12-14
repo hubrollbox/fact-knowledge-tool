@@ -312,6 +312,27 @@ export default function AjudaSuporte() {
       <PageHeader title="Ajuda e Suporte" description="Pesquise no manual e nas respostas frequentes. Para questões que exijam intervenção da equipa, abra um pedido de suporte."
         actions={user ? (tab === 'help' ? <Button onClick={() => setTab('tickets')}><Ticket className="h-4 w-4" />Pedidos de suporte</Button> : <Button onClick={() => { setNewTicketOpen(true); setTab('tickets'); }}><Plus className="h-4 w-4" />Novo pedido</Button>) : <Button asChild><Link to="/login">Entrar para pedir suporte</Link></Button>}
       />
+      {!user && (
+        <section aria-labelledby="visitor-help-title" className="rounded-xl border border-border bg-secondary/30 p-5 sm:p-7">
+          <div className="mx-auto max-w-4xl space-y-4">
+            <div className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Está a conhecer o FKT?</p>
+              <h2 id="visitor-help-title" className="text-xl font-semibold tracking-tight sm:text-2xl">Ainda não utiliza o FKT?</h2>
+              <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
+                Veja como funciona o acesso, conheça o Works e peça uma conversa sobre o piloto. Esta informação é dirigida a quem ainda está a avaliar a plataforma; o manual e o suporte operacional destinam-se aos utilizadores com conta.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+              <Button asChild><Link to="/">O que é o FKT</Link></Button>
+              <Button asChild variant="outline"><Link to="/modulos">Conhecer os módulos</Link></Button>
+              <Button asChild variant="outline"><Link to="/login?mode=register">Criar conta</Link></Button>
+            </div>
+            <p className="text-xs leading-5 text-muted-foreground">
+              Para conhecer as condições de acesso e o estado de cada módulo, consulte o catálogo. A criação de conta não garante, por si só, a activação de um módulo.
+            </p>
+          </div>
+        </section>
+      )}
       {user && <nav className="flex flex-wrap gap-2 border-b border-border pb-3">
         {user && <Button type="button" variant={tab === 'help' ? 'default' : 'outline'} onClick={() => setTab('help')}><Search className="h-4 w-4" /> Ajuda e manual</Button>}
         {user && <Button type="button" variant={tab === 'tickets' ? 'default' : 'outline'} onClick={() => setTab('tickets')}><Ticket className="h-4 w-4" /> Os meus pedidos</Button>}
