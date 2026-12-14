@@ -35,6 +35,7 @@ function createAuthenticatedDependencies(options: {
   userId: string;
   isGlobalAdmin: boolean;
   accountAccess?: boolean;
+  envOverrides?: Record<string, string>;
   rpcResponse?: { data: unknown; error: { code: string; message: string } | null };
   inviteLookup?: { workspace_id: string } | null;
 }) {
@@ -96,7 +97,7 @@ function createAuthenticatedDependencies(options: {
       SUPABASE_URL: "https://example.supabase.co",
       SUPABASE_ANON_KEY: "anon-test-key",
       SUPABASE_SERVICE_ROLE_KEY: "service-test-key",
-    } as Record<string, string>)[name],
+    } as Record<string, string>)[name] ?? options.envOverrides?.[name],
   };
   return { dependencies, calls };
 }
@@ -343,4 +344,56 @@ Deno.test("workspace invitation handler allows Global Admin mutation while prese
   const mutation = calls.find((call) => call.name === "manage_core_workspace_admin_operation");
   assertEquals(mutation?.client, "user");
   assertEquals(calls.some((call) => call.client === "admin" && call.name === "manage_core_workspace_admin_operation"), false);
+});
+
+
+Deno.test("workspace invitation handler reports unavailable email configuration without creating a token", async () => {
+  const { dependencies, calls } = createAuthenticatedDependencies({
+    userId: OWNER_ID,
+    isGlobalAdmin: false,
+  });
+  const response = await postAction({
+    action: "resend",
+    workspace_id: WORKSPACE_ID,
+    invite_id: INVITE_ID,
+  }, dependencies);
+  assertEquals(response.status, 503);
+  assertEquals(await response.json(), { error: "O serviço de envio de email não está configurado." });
+  assertEquals(calls.some((call) => call.name === "manage_core_workspace_admin_operation"), false);
+});
+
+Deno.test("workspace invitation handler does not send setup confirmation on behalf of Global Admin", async () => {
+  const { dependencies, calls } = createAuthenticatedDependencies({
+    userId: "a7090000-0000-4000-8000-000000000004",
+    isGlobalAdmin: true,
+  });
+  const response = await postAction({
+    action: "send_setup_confirmation",
+    workspace_id: WORKSPACE_ID,
+  }, dependencies);
+  assertEquals(response.status, 403);
+  assertEquals(await response.json(), {
+    error: "Só o titular pode concluir a configuração deste workspace.",
+  });
+  assertEquals(calls.some((call) => call.name === "manage_core_workspace_admin_operation"), false);
+});
+
+Deno.test("workspace invitation handler rejects resend for an invitation outside the selected workspace", async () => {
+  const { dependencies } = createAuthenticatedDependencies({
+    userId: OWNER_ID,
+    isGlobalAdmin: false,
+    envOverrides: {
+      RESEND_API_KEY: "test-resend-key",
+      INVITATIONS_FROM_EMAIL: "FKT <no-reply@example.test>",
+      APP_URL: "https://fkt.example.test",
+    },
+    inviteLookup: null,
+  });
+  const response = await postAction({
+    action: "resend",
+    workspace_id: WORKSPACE_ID,
+    invite_id: INVITE_ID,
+  }, dependencies);
+  assertEquals(response.status, 404);
+  assertEquals(await response.json(), { error: "Convite pendente de envio não encontrado." });
 });
