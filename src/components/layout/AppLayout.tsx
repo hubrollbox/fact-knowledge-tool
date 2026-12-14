@@ -119,19 +119,15 @@ export function AppLayout({ children }: AppLayoutProps) {
         item.href !== '/obras/nova' || canWrite
       ),
     })), [activeModules, canWrite]);
-  const homeItem: NavigationItem = isGlobalAdmin
+  const homeItem: NavigationItem = { label: 'Início', href: '/dashboard', icon: Home, exact: true };
+  const adminItems: NavigationItem[] = isWorkspaceOwner
+    ? [{ label: 'Gestão', href: '/gestao', icon: Settings }]
+    : [];
+  const globalAdminItem: NavigationItem | null = isGlobalAdmin
     ? { label: 'Administração Global', href: '/admin', icon: ShieldCheck, exact: true }
-    : { label: 'Início', href: '/dashboard', icon: Home, exact: true };
-  const adminItems: NavigationItem[] = isGlobalAdmin
-    ? [
-        { label: 'Gestão', href: '/gestao', icon: Settings },
-        { label: 'Dados de demonstração', href: '/gestao/utilizadores-demo', icon: Users },
-      ]
-    : isWorkspaceOwner
-      ? [{ label: 'Gestão', href: '/gestao', icon: Settings }]
-      : [];
+    : null;
   const allModuleItems = moduleGroups.flatMap(group => [group.primary, ...group.links]);
-  const allSecondaryItems = [...coreItems, ...allModuleItems, ...adminItems, ...secondaryItems];
+  const allSecondaryItems = [...coreItems, ...allModuleItems, ...adminItems, ...(globalAdminItem ? [globalAdminItem] : []), ...secondaryItems];
   const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item));
   const [openModules, setOpenModules] = useState<string[]>(() => {
     const current = moduleGroups.find(group => group.links.some(item => itemIsActive(location.pathname, item)) || itemIsActive(location.pathname, group.primary));
@@ -303,8 +299,15 @@ export function AppLayout({ children }: AppLayoutProps) {
           {adminItems.length > 0 && (
             <>
               <div className="my-3 border-t border-sidebar-border" />
-              {!sidebarCollapsed && <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Gestão</p>}
+              {!sidebarCollapsed && <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Gestão do espaço</p>}
               {adminItems.map(item => <DesktopLink key={item.href} item={item} />)}
+            </>
+          )}
+          {globalAdminItem && (
+            <>
+              <div className="my-3 border-t border-sidebar-border" />
+              {!sidebarCollapsed && <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Plataforma</p>}
+              <DesktopLink item={globalAdminItem} />
             </>
           )}
         </nav>
@@ -392,18 +395,24 @@ export function AppLayout({ children }: AppLayoutProps) {
               </section>
             );
           })}
-          {[
-            { title: 'Gestão', items: adminItems },
-          ].filter(group => group.items.length > 0).map(group => (
-            <section key={group.title} className="space-y-1">
-              <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{group.title}</p>
-              {group.items.map(item => (
+          {adminItems.length > 0 && (
+            <section className="space-y-1">
+              <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Gestão do espaço</p>
+              {adminItems.map(item => (
                 <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
                   <item.icon className="h-4 w-4" />{item.label}
                 </NavLink>
               ))}
             </section>
-          ))}
+          )}
+          {globalAdminItem && (
+            <section className="space-y-1">
+              <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Plataforma</p>
+              <NavLink to={globalAdminItem.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, globalAdminItem) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+                <globalAdminItem.icon className="h-4 w-4" />{globalAdminItem.label}
+              </NavLink>
+            </section>
+          )}
           <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
             <UserCircle className="h-4 w-4" />Perfil
           </NavLink>
