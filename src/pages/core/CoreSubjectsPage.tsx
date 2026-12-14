@@ -24,7 +24,7 @@ type SubjectType = 'general' | 'client' | 'project' | 'legal' | 'operational';
 
 const emptyForm = {
   title: '', description: '', subject_type: 'general' as SubjectType,
-  status: 'open' as SubjectStatus, reference_code: '',
+  status: 'open' as SubjectStatus, reference_code: '', start_date: '', due_date: '',
 };
 const statusLabels: Record<SubjectStatus, string> = {
   open: 'Aberto', in_progress: 'Em curso', on_hold: 'Em espera',
@@ -111,7 +111,7 @@ export default function CoreSubjectsPage() {
     const workspaceId = workspace.id;
     setSaving(true);
     try {
-      const { error } = await supabase.rpc('save_core_subject_with_links', {
+      const { error } = await supabase.rpc('save_core_subject_with_links_and_dates', {
         p_workspace_id: workspaceId,
         p_subject_id: editing,
         p_title: form.title.trim(),
@@ -119,6 +119,8 @@ export default function CoreSubjectsPage() {
         p_subject_type: form.subject_type,
         p_status: form.status,
         p_reference_code: form.reference_code.trim() || null,
+        p_start_date: form.start_date || null,
+        p_due_date: form.due_date || null,
         p_entity_ids: entityIds,
         p_project_ids: projectIds,
         p_task_ids: taskIds,
@@ -139,6 +141,7 @@ export default function CoreSubjectsPage() {
       title: item.title, description: item.description ?? '',
       subject_type: item.subject_type as SubjectType, status: item.status as SubjectStatus,
       reference_code: item.reference_code ?? '',
+      start_date: item.start_date ?? '', due_date: item.due_date ?? '',
     });
     setEntityIds(links[item.id]?.entities ?? []);
     setProjectIds(links[item.id]?.projects ?? []);
@@ -190,6 +193,8 @@ export default function CoreSubjectsPage() {
               <div className="space-y-2"><Label htmlFor="core-subject-reference">Referência</Label><Input id="core-subject-reference" value={form.reference_code} onChange={e => setForm(v => ({ ...v, reference_code: e.target.value }))} /></div>
               <div className="space-y-2"><Label>Tipo</Label><Select value={form.subject_type} onValueChange={v => setForm(f => ({ ...f, subject_type: v as SubjectType }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(typeLabels).map(([value,label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select></div>
               <div className="space-y-2"><Label>Estado</Label><Select value={form.status} onValueChange={v => setForm(f => ({ ...f, status: v as SubjectStatus }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(statusLabels).map(([value,label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select></div>
+              <div className="space-y-2"><Label htmlFor="core-subject-start-date">Data de início</Label><Input id="core-subject-start-date" type="date" value={form.start_date} onChange={e => setForm(v => ({ ...v, start_date: e.target.value }))} /></div>
+              <div className="space-y-2"><Label htmlFor="core-subject-due-date">Data-limite</Label><Input id="core-subject-due-date" type="date" min={form.start_date || undefined} value={form.due_date} onChange={e => setForm(v => ({ ...v, due_date: e.target.value }))} /></div>
               <div className="space-y-2 md:col-span-2"><Label htmlFor="core-subject-description">Descrição</Label><Textarea id="core-subject-description" rows={3} value={form.description} onChange={e => setForm(v => ({ ...v, description: e.target.value }))} /></div>
             </div>
             <div className="grid gap-5 md:grid-cols-3">
@@ -217,6 +222,7 @@ export default function CoreSubjectsPage() {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2"><p className="font-medium">{item.title}</p><span className="rounded bg-muted px-2 py-0.5 text-xs">{statusLabels[item.status as SubjectStatus] ?? item.status}</span></div>
                 <p className="mt-1 text-xs text-muted-foreground">{typeLabels[item.subject_type as SubjectType] ?? item.subject_type}{item.reference_code ? ' · ' + item.reference_code : ''}</p>
+                {(item.start_date || item.due_date) && <p className="mt-2 text-xs text-muted-foreground">{item.start_date ? 'Início: ' + new Date(item.start_date + 'T00:00:00').toLocaleDateString('pt-PT') : ''}{item.start_date && item.due_date ? ' · ' : ''}{item.due_date ? 'Data-limite: ' + new Date(item.due_date + 'T00:00:00').toLocaleDateString('pt-PT') : ''}</p>}
                 {item.description && <p className="mt-2 text-sm text-muted-foreground">{item.description}</p>}
                 {related.length > 0 && <p className="mt-2 text-xs text-muted-foreground">Relacionados: {related.join(' · ')}</p>}
               </div>
