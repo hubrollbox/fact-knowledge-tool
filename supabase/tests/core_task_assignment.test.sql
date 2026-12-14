@@ -82,7 +82,7 @@ SELECT is(
 );
 
 SELECT throws_ok(
-  $query$query$UPDATE public.core_tasks
+  $query$UPDATE public.core_tasks
     SET assigned_to='a9400000-0000-4000-8000-000000000003'
     WHERE id='c9400000-0000-4000-8000-000000000001$query$,
   '23514',
