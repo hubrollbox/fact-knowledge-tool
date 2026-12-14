@@ -10,7 +10,16 @@ SELECT has_function('public', 'fkt_global_admin_module_activation_history',
 SELECT ok(
   has_function_privilege('authenticated', 'public.fkt_global_admin_module_activation_history()', 'EXECUTE')
   AND NOT has_function_privilege('anon', 'public.fkt_global_admin_module_activation_history()', 'EXECUTE')
-  AND NOT has_function_privilege('public', 'public.fkt_global_admin_module_activation_history()', 'EXECUTE'),
+  AND NOT EXISTS (
+    SELECT 1
+    FROM aclexplode((
+      SELECT coalesce(proacl, acldefault('f', proowner))
+      FROM pg_proc
+      WHERE oid = 'public.fkt_global_admin_module_activation_history()'::regprocedure
+    )) AS privilege
+    WHERE privilege.grantee = 0
+      AND privilege.privilege_type = 'EXECUTE'
+  ),
   'A RPC só pode ser executada por utilizadores autenticados'
 );
 
