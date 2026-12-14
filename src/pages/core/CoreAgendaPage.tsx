@@ -184,7 +184,7 @@ export default function CoreAgendaPage() {
       if (assigneesResult.error) throw assigneesResult.error;
 
       const assigneeNames = new Map(
-        (assigneesResult.data ?? []).map(person => [person.user_id, person.display_name]),
+        (assigneesResult.data ?? []).map(person => [person.user_id, person.display_name] as const),
       );
       const tasks: DatedRecord[] = (tasksResult.data ?? []).map((task) => ({
         id: task.id,
