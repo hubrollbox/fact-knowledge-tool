@@ -125,9 +125,10 @@ export function AppLayout({ children }: AppLayoutProps) {
     : [];
   const globalAdminItems: NavigationItem[] = isGlobalAdmin ? [
     { label: 'Visão geral', href: '/admin#overview', icon: Home },
-    { label: 'Utilizadores e workspaces', href: '/admin#admin-management-heading', icon: Building2 },
+    { label: 'Utilizadores e workspaces', href: '/admin#users-workspaces', icon: Building2 },
     { label: 'Pedidos de suporte', href: '/admin#support', icon: LifeBuoy },
-    { label: 'Módulos e pilotos', href: '/admin#admin-management-heading', icon: Layers },
+    { label: 'Pedidos de ativação', href: '/admin#module-activation-requests', icon: CheckSquare },
+    { label: 'Módulos e pilotos', href: '/admin#modules', icon: Layers },
     { label: 'Contas Demo', href: '/admin#demo', icon: UserCircle },
     { label: 'Governação e auditoria', href: '/admin#admin-governance-heading', icon: ShieldCheck },
     { label: 'Configuração fiscal', href: '/admin#admin-vat-heading', icon: ClipboardList },
