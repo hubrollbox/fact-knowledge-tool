@@ -25,7 +25,16 @@ VALUES ('a4900000-0000-4000-8000-000000000031','Workspace detalhe teste','obras'
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES ('a4900000-0000-4000-8000-000000000031','a4900000-0000-4000-8000-000000000023','editor');
 
-SELECT plan(8);
+INSERT INTO public.workspace_modules (workspace_id,module_slug,is_active,activated_by)
+VALUES ('a4900000-0000-4000-8000-000000000031','inspect',true,'a4900000-0000-4000-8000-000000000021');
+
+INSERT INTO public.workspace_registration_profiles (
+  workspace_id,profile_type,trial_started_at,trial_expires_at
+) VALUES (
+  'a4900000-0000-4000-8000-000000000031','individual',now() - interval '1 day',now() + interval '30 days'
+);
+
+SELECT plan(10);
 
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_proc WHERE oid='private.fkt_global_admin_entity_detail(uuid,uuid)'::regprocedure),
@@ -68,6 +77,18 @@ SELECT is(
   public.fkt_global_admin_entity_detail(null,'a4900000-0000-4000-8000-000000000031')->'members'->1->>'role',
   'editor',
   'O detalhe de workspace apresenta o papel do membro'
+);
+
+SELECT is(
+  public.fkt_global_admin_entity_detail(null,'a4900000-0000-4000-8000-000000000031')->'active_modules'->0->>'module_slug',
+  'inspect',
+  'O detalhe de workspace apresenta os módulos activos reais'
+);
+
+SELECT is(
+  public.fkt_global_admin_entity_detail(null,'a4900000-0000-4000-8000-000000000031')->'core_trial'->>'status',
+  'trial_active',
+  'O detalhe de workspace apresenta o estado real do período gratuito do Core'
 );
 
 SELECT throws_ok(
