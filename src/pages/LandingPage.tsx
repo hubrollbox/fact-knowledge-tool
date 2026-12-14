@@ -12,6 +12,11 @@ const icons: Record<string, ComponentType<{ className?: string }>> = {
   HardHat, Scale, Dog, ClipboardCheck: ClipboardList, ClipboardSearch: ClipboardList, ShieldCheck,
 };
 
+const moduleThemeClasses: Record<string, string> = {
+  obras: 'fkt-works-theme', inspect: 'fkt-inspect-theme', perito: 'fkt-perito-theme',
+  juridico: 'fkt-lex-theme', canil: 'fkt-vet-theme', compliance: 'fkt-compliance-theme',
+};
+
 const corePillars = [
   { icon: FolderKanban, title: 'Trabalho organizado', description: 'Um contexto comum para acompanhar clientes, assuntos e atividade da empresa.' },
   { icon: ShieldCheck, title: 'Responsabilidades claras', description: 'Papéis e permissões ajudam a definir quem consulta, regista, acompanha ou valida informação.' },
@@ -136,8 +141,8 @@ export default function LandingPage() {
               {modulosPublicos.map((mod) => {
                 const Icon = icons[mod.icone] ?? FileText;
                 return (
-                  <article key={mod.slug} className="flex flex-col rounded-lg border border-border bg-card p-6">
-                    <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-md bg-primary text-primary-foreground"><Icon className="h-5 w-5" /></div>
+                  <article key={mod.slug} className={`flex flex-col rounded-lg border border-border bg-card p-6 ${moduleThemeClasses[mod.slug] ?? ''}`}>
+                    <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-md border border-primary/20 bg-primary/[0.08] text-primary"><Icon className="h-5 w-5" /></div>
                     <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">{mod.nome}</h3><ModuloEstadoPublico modulo={mod} /></div>
                     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{mod.tagline ?? mod.descricao}</p>
                     {mod.problemas?.[0] && <p className="mt-3 flex-1 text-xs leading-relaxed text-muted-foreground">{mod.problemas[0]}</p>}
