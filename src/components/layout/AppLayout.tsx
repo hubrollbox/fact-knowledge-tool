@@ -137,7 +137,11 @@ export function AppLayout({ children }: AppLayoutProps) {
   const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item));
   const [openModules, setOpenModules] = useState<string[]>(() => {
     const current = moduleGroups.find(group => group.links.some(item => itemIsActive(location.pathname, item)) || itemIsActive(location.pathname, group.primary));
-    return current ? [current.slug] : location.pathname === '/admin' ? ['global-admin'] : [];
+    const groups = current ? [current.slug] : [];
+    if (location.pathname === '/dashboard' || coreItems.some(item => itemIsActive(location.pathname, item))) groups.push('core');
+    if (location.pathname.startsWith('/gestao')) groups.push('workspace-management');
+    if (location.pathname === '/admin') groups.push('global-admin');
+    return groups;
   });
   const toggleModule = (slug: string) => setOpenModules(current =>
     current.includes(slug) ? current.filter(item => item !== slug) : [...current, slug]
@@ -152,6 +156,8 @@ export function AppLayout({ children }: AppLayoutProps) {
       setOpenModules(previous => previous.includes(current.slug) ? previous : [...previous, current.slug]);
     }
     if (location.pathname === '/admin') setOpenModules(previous => previous.includes('global-admin') ? previous : [...previous, 'global-admin']);
+    if (location.pathname === '/dashboard' || coreItems.some(item => itemIsActive(location.pathname, item))) setOpenModules(previous => previous.includes('core') ? previous : [...previous, 'core']);
+    if (location.pathname.startsWith('/gestao')) setOpenModules(previous => previous.includes('workspace-management') ? previous : [...previous, 'workspace-management']);
   }, [location.pathname, moduleGroups]);
 
   useEffect(() => {
@@ -261,11 +267,16 @@ export function AppLayout({ children }: AppLayoutProps) {
         </div>
 
         <nav aria-label="Navegação principal" className="flex-1 space-y-1 overflow-y-auto p-3">
-          <DesktopLink item={homeItem} />
-          <div className="space-y-1">
-            {!sidebarCollapsed && <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Core</p>}
-            {coreItems.map(item => <DesktopLink key={item.href} item={item} />)}
-          </div>
+          <section className="space-y-1">
+            <div className="flex items-center">
+              {!sidebarCollapsed && <span className="min-w-0 flex-1 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Core</span>}
+              <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('core') ? 'Recolher Core' : 'Expandir Core'} aria-expanded={openModules.includes('core')} onClick={() => toggleModule('core')} className="h-9 w-9 shrink-0">
+                {openModules.includes('core') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+              </Button>
+            </div>
+            {!sidebarCollapsed && openModules.includes('core') && <><DesktopLink item={homeItem} />{coreItems.map(item => <DesktopLink key={item.href} item={item} />)}</>}
+            {sidebarCollapsed && <DesktopLink item={homeItem} />}
+          </section>
           {moduleGroups.length > 0 && (
             <>
               <div className="my-3 border-t border-sidebar-border" />
@@ -304,11 +315,16 @@ export function AppLayout({ children }: AppLayoutProps) {
             </>
           )}
           {adminItems.length > 0 && (
-            <>
+            <section className="space-y-1">
               <div className="my-3 border-t border-sidebar-border" />
-              {!sidebarCollapsed && <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Gestão do espaço</p>}
-              {adminItems.map(item => <DesktopLink key={item.href} item={item} />)}
-            </>
+              <div className="flex items-center">
+                {!sidebarCollapsed && <span className="min-w-0 flex-1 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Gestão</span>}
+                <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('workspace-management') ? 'Recolher Gestão' : 'Expandir Gestão'} aria-expanded={openModules.includes('workspace-management')} onClick={() => toggleModule('workspace-management')} className="h-9 w-9 shrink-0">
+                  {openModules.includes('workspace-management') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                </Button>
+              </div>
+              {!sidebarCollapsed && openModules.includes('workspace-management') && adminItems.map(item => <DesktopLink key={item.href} item={item} />)}
+            </section>
           )}
           {globalAdminItems.length > 0 && (
             <section className="space-y-1">
@@ -376,14 +392,20 @@ export function AppLayout({ children }: AppLayoutProps) {
           </Button>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          <NavLink to={homeItem.href} end={homeItem.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
-            <homeItem.icon className="h-4 w-4" />{homeItem.label}
-          </NavLink>
-          {coreItems.map(item => (
-            <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
-              <item.icon className="h-4 w-4" />{item.label}
-            </NavLink>
-          ))}
+          <section className="space-y-1">
+            <div className="flex items-center justify-between px-3 pt-2">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Core</p>
+              <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('core') ? 'Recolher Core' : 'Expandir Core'} aria-expanded={openModules.includes('core')} onClick={() => toggleModule('core')} className="h-8 w-8">
+                {openModules.includes('core') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+              </Button>
+            </div>
+            {openModules.includes('core') && <>
+              <NavLink to={homeItem.href} end={homeItem.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+                <homeItem.icon className="h-4 w-4" />{homeItem.label}
+              </NavLink>
+              {coreItems.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
+            </>}
+          </section>
           {moduleGroups.map(group => {
             const expanded = openModules.includes(group.slug);
             const active = itemIsActive(location.pathname, group.primary) || group.links.some(item => itemIsActive(location.pathname, item));
@@ -409,12 +431,13 @@ export function AppLayout({ children }: AppLayoutProps) {
           })}
           {adminItems.length > 0 && (
             <section className="space-y-1">
-              <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Gestão do espaço</p>
-              {adminItems.map(item => (
-                <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
-                  <item.icon className="h-4 w-4" />{item.label}
-                </NavLink>
-              ))}
+              <div className="flex items-center justify-between px-3 pt-3">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Gestão</p>
+                <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('workspace-management') ? 'Recolher Gestão' : 'Expandir Gestão'} aria-expanded={openModules.includes('workspace-management')} onClick={() => toggleModule('workspace-management')} className="h-8 w-8">
+                  {openModules.includes('workspace-management') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                </Button>
+              </div>
+              {openModules.includes('workspace-management') && adminItems.map(item => <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
             </section>
           )}
           {globalAdminItems.length > 0 && (
