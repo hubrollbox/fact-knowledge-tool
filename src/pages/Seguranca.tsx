@@ -47,7 +47,7 @@ export default function Seguranca() {
                   </tbody>
                 </table>
               </div>
-              <p className="text-xs leading-relaxed text-muted-foreground">A verificação de 14-12-2026 identificou também avisos do analisador de segurança Supabase relativos a funções SECURITY DEFINER executáveis por utilizadores autenticados/anónimos e a tabelas sem políticas RLS. Os avisos exigem revisão individual; não provam, por si só, exploração nem significam que os pontos estejam resolvidos.</p>
+              <p className="text-xs leading-relaxed text-muted-foreground">A verificação de 14-12-2026 identificou avisos do analisador Supabase relativos a 48 funções SECURITY DEFINER executáveis por utilizadores autenticados, a uma função de controlo de pedidos também executável por anon e a duas tabelas sem políticas RLS. A função fkt_enforce_account_approval é usada como hook prévio do PostgREST; o seu código só aplica o bloqueio quando o papel do pedido é authenticated, e os testes do repositório contemplam expressamente esta excepção. As restantes funções e as duas tabelas exigem revisão individual. Estes avisos não provam, por si só, exploração nem significam que os pontos estejam resolvidos.</p>
             </article>
             {sections.map(({ icon: Icon, title, body }) => (
               <article key={title} className="flex gap-4 rounded-lg border border-border bg-card p-5 md:p-6">
