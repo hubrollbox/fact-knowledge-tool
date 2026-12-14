@@ -87,8 +87,8 @@ SELECT is(
 
 SELECT is(
   public.fkt_global_admin_entity_detail(null,'a4900000-0000-4000-8000-000000000031')->'core_trial'->>'status',
-  'trial_active',
-  'O detalhe de workspace apresenta o estado real do período gratuito do Core'
+  'module_active',
+  'O detalhe de workspace identifica que um módulo activo mantém o Core desbloqueado'
 );
 
 SELECT throws_ok(
