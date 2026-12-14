@@ -2,7 +2,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(6);
+SELECT plan(7);
 
 SELECT has_function('public', 'fkt_global_admin_module_activation_history',
   ARRAY[]::text[], 'RPC administrativa de histórico de pedidos existe');
@@ -48,5 +48,32 @@ SELECT ok(
   'O histórico devolve o decisor, a nota e apenas decisões concluídas'
 );
 
+INSERT INTO auth.users (id, aud, role, email, raw_user_meta_data, created_at, updated_at)
+VALUES (
+  'a8770000-0000-4000-8000-000000000001',
+  'authenticated',
+  'authenticated',
+  'activation-history-outsider@example.test',
+  '{}'::jsonb,
+  now(),
+  now()
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a8770000-0000-4000-8000-000000000001', true);
+SELECT set_config(
+  'request.jwt.claims',
+  '{"sub":"a8770000-0000-4000-8000-000000000001","role":"authenticated"}',
+  true
+);
+
+SELECT throws_ok(
+  $ SELECT * FROM public.fkt_global_admin_module_activation_history() $,
+  '42501',
+  'Acesso reservado ao Administrador Global',
+  'Uma conta autenticada sem privilégios de Administrador Global não consulta o histórico'
+);
+
+RESET ROLE;
 SELECT * FROM finish();
 ROLLBACK;
