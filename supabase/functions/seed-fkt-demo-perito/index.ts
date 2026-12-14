@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
-import { authorizeDemoRequest } from "../_shared/demo-edge-auth.ts";
+import { authorizeDemoHttpRequest } from "../_shared/demo-edge-auth.ts";
 
 const WORKSPACE_ID = "f7d28b62-97f1-446c-9366-c682c2f8859a";
 const WORKSPACE_NAME = "FKT Demo Workspace";
@@ -71,17 +71,14 @@ Deno.serve(async (req: Request) => {
 
   try {
     const authorization = req.headers.get("Authorization");
-    if (!authorization?.startsWith("Bearer ") || authorization.length <= "Bearer ".length) {
-      return response({ error: "Sessão inválida." }, 401, origin);
-    }
     const url = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!url || !anonKey || !serviceRoleKey) throw new Error("Configuração Supabase incompleta.");
 
     let caller: SupabaseClient | null = null;
-    const authorizationResult = await authorizeDemoRequest(
-      authorization,
+    const authorizationResult = await authorizeDemoHttpRequest(
+      req,
       async (token) => {
         const callerClient = createClient(url, anonKey, {
           auth: { persistSession: false, autoRefreshToken: false },
@@ -97,10 +94,9 @@ Deno.serve(async (req: Request) => {
         const { data, error } = await callerClient.rpc("is_fkt_global_admin");
         return { isGlobalAdmin: data, error };
       },
+      (body, status) => response(body, status, origin),
     );
-    if (!authorizationResult.authorized) {
-      return response({ error: authorizationResult.error }, authorizationResult.status, origin);
-    }
+    if (!authorizationResult.authorized) return authorizationResult.response;
 
     const admin = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: workspace, error: workspaceError } = await admin.from("workspaces")
