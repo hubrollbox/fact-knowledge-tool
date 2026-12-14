@@ -1,5 +1,5 @@
--- Apply account eligibility and Core trial expiry gates to every Core-owned table.
--- New Core tables were created after the original account/trial gate migrations.
+-- Apply account eligibility and Core trial expiry gates to the seven newer Core tables.
+-- The Core Planner keeps its separately tested policies unchanged.
 BEGIN;
 
 DO $core_access_gates$
@@ -23,8 +23,6 @@ BEGIN
       'fkt_account_access_gate', _table_name
     );
 
-    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I',
-      'core_tasks_trial_access_gate', _table_name);
     EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I',
       'core_trial_access_gate', _table_name);
     EXECUTE format(
