@@ -44,6 +44,41 @@ describe('fetchWorkspaceContext — Global Admin', () => {
     expect(result.choices).toEqual(workspaces);
   });
 
+  it('keeps regular users limited to owned and explicitly joined workspaces', async () => {
+    const owned = { id: 'workspace-owned', user_id: 'user-1', name: 'Meu espaço' };
+    const joined = { id: 'workspace-joined', user_id: 'another-customer', name: 'Espaço partilhado' };
+    const makeQuery = (result: { data: unknown; error: null }) => {
+      const builder = {
+        select: vi.fn().mockReturnThis(),
+        eq: vi.fn().mockReturnThis(),
+        in: vi.fn().mockReturnThis(),
+        then: (resolve: (value: typeof result) => unknown, reject?: (reason: unknown) => unknown) =>
+          Promise.resolve(result).then(resolve, reject),
+      };
+      return builder;
+    };
+    const ownedQuery = makeQuery({ data: [owned], error: null });
+    const membershipsQuery = makeQuery({ data: [{ workspace_id: joined.id }], error: null });
+    const accessibleQuery = makeQuery({ data: [owned, joined], error: null });
+    mocks.from
+      .mockReturnValueOnce(ownedQuery)
+      .mockReturnValueOnce(membershipsQuery)
+      .mockReturnValueOnce(accessibleQuery);
+
+    const result = await fetchWorkspaceContext('user-1', null, false);
+
+    expect(mocks.from.mock.calls.map(([table]) => table)).toEqual([
+      'workspaces',
+      'workspace_members',
+      'workspaces',
+    ]);
+    expect(ownedQuery.eq).toHaveBeenCalledWith('user_id', 'user-1');
+    expect(membershipsQuery.eq).toHaveBeenCalledWith('user_id', 'user-1');
+    expect(accessibleQuery.in).toHaveBeenCalledWith('id', ['workspace-owned', 'workspace-joined']);
+    expect(result.workspace).toEqual(owned);
+    expect(result.choices).toEqual([owned, joined]);
+  });
+
   it('propagates RLS/query errors instead of presenting an empty workspace list', async () => {
     const error = new Error('RLS query failed');
     const select = vi.fn().mockResolvedValue({ data: null, error });
