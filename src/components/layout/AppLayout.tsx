@@ -300,7 +300,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                 const expanded = openModules.includes(group.slug);
                 const active = itemIsActive(location.pathname, group.primary) || group.links.some(item => itemIsActive(location.pathname, item));
                 return (
-                  <section key={group.slug} className="space-y-1">
+                  <section key={group.slug} className={cn('space-y-1', group.themeClass)}>
                     <div className="flex items-center">
                       {sidebarCollapsed ? (
                         <NavLink to={group.primary.href} title={group.label} className={cn('flex flex-1 items-center justify-center rounded-md px-2 py-2.5 text-sm', active ? 'bg-primary text-primary-foreground' : 'text-sidebar-foreground hover:bg-sidebar-accent')}>
