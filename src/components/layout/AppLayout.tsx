@@ -130,6 +130,8 @@ export function AppLayout({ children }: AppLayoutProps) {
     { label: 'Pedidos de ativação', href: '/admin#module-activation-requests', icon: CheckSquare },
     { label: 'Módulos e pilotos', href: '/admin#modules', icon: Layers },
     { label: 'Contas Demo', href: '/admin#demo', icon: UserCircle },
+    { label: 'Gestão do FKT Core', href: '/admin#admin-core-trial-heading', icon: Settings },
+    { label: 'Conta global', href: '/admin#account', icon: UserCircle },
     { label: 'Governação e auditoria', href: '/admin#admin-governance-heading', icon: ShieldCheck },
     { label: 'Configuração fiscal', href: '/admin#admin-vat-heading', icon: ClipboardList },
   ] : [];
