@@ -43,7 +43,7 @@ function csvCell(value: unknown) {
   // Prefix formula-leading values (including those preceded by whitespace/control chars)
   // so spreadsheet applications treat exported user-controlled content as text.
   // eslint-disable-next-line no-control-regex
-  const safe = /^[\\s\\u0000-\\u001F]*[=+@-]/.test(text) ? `'${text}` : text;
+  const safe = /^[\s\u0000-\u001F]*[=+@-]/.test(text) ? `'${text}` : text;
   return '"' + safe.replace(/"/g, '""') + '"';
 }
 
