@@ -82,7 +82,7 @@ SELECT is(
 );
 
 SELECT throws_ok(
-  $query$UPDATE public.core_tasks
+  $query$query$UPDATE public.core_tasks
     SET assigned_to='a9400000-0000-4000-8000-000000000003'
     WHERE id='c9400000-0000-4000-8000-000000000001$query$,
   '23514',
@@ -94,7 +94,7 @@ SELECT set_config('request.jwt.claim.sub','a9400000-0000-4000-8000-000000000002'
 SELECT lives_ok(
   $UPDATE public.core_tasks
     SET assigned_to='a9400000-0000-4000-8000-000000000001'
-    WHERE id='c9400000-0000-4000-8000-000000000001'$,
+    WHERE id='c9400000-0000-4000-8000-000000000001$query$,
   'Editor pode atribuir tarefa ao Owner do mesmo workspace'
 );
 SELECT is(
