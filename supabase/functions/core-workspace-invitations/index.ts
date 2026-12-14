@@ -39,7 +39,7 @@ type HandlerDependencies = {
 const defaultDependencies: HandlerDependencies = {
   createClient,
   hasAccountAccess: hasFktAccountAccess,
-  getEnv: (name) => dependencies.getEnv(name),
+  getEnv: (name) => Deno.env.get(name),
 };
 
 export async function handleRequest(
