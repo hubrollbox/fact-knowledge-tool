@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { authorizeDemoHttpRequest } from "../_shared/demo-edge-auth.ts";
 import { buildInspectDemoSeed } from "../_shared/demoInspectSeed.ts";
 
 const DEMO_ACCOUNTS = [
@@ -124,23 +125,32 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Workspace Demo inválido." }, 400, requestOrigin);
     }
     const authorization = req.headers.get("Authorization");
-    if (!authorization?.startsWith("Bearer ")) return json({ error: "Sessão inválida." }, 401, requestOrigin);
-
     const url = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!url || !anonKey || !serviceRoleKey) throw new Error("Configuração Supabase incompleta.");
 
-    const caller = createClient(url, anonKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-      global: { headers: { Authorization: authorization } },
-    });
-    const { data: callerData, error: callerError } = await caller.auth.getUser();
-    if (callerError || !callerData.user) return json({ error: "Sessão inválida ou expirada." }, 401, requestOrigin);
-
-    const { data: isGlobalAdmin, error: adminCheckError } = await caller.rpc("is_fkt_global_admin");
-    if (adminCheckError) throw adminCheckError;
-    if (isGlobalAdmin !== true) return json({ error: "Apenas o Administrador Global FKT pode gerar dados Demo." }, 403, requestOrigin);
+    let caller: SupabaseClient | null = null;
+    const authorizationResult = await authorizeDemoHttpRequest(
+      req,
+      async (token) => {
+        const callerClient = createClient(url, anonKey, {
+          auth: { persistSession: false, autoRefreshToken: false },
+          global: { headers: { Authorization: token } },
+        });
+        caller = callerClient;
+        const { data, error } = await callerClient.auth.getUser();
+        return { userId: data.user?.id ?? null, error };
+      },
+      async () => {
+        const callerClient = caller;
+        if (!callerClient) throw new Error("Cliente de sessão indisponível.");
+        const { data, error } = await callerClient.rpc("is_fkt_global_admin");
+        return { isGlobalAdmin: data, error };
+      },
+      (body, status) => json(body, status, requestOrigin),
+    );
+    if (!authorizationResult.authorized) return authorizationResult.response;
 
     const admin = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const listedUsers = await listAllUsers(admin);

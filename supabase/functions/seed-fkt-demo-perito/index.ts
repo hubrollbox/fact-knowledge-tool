@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { authorizeDemoHttpRequest } from "../_shared/demo-edge-auth.ts";
 
 const WORKSPACE_ID = "f7d28b62-97f1-446c-9366-c682c2f8859a";
 const WORKSPACE_NAME = "FKT Demo Workspace";
@@ -70,23 +71,32 @@ Deno.serve(async (req: Request) => {
 
   try {
     const authorization = req.headers.get("Authorization");
-    if (!authorization?.startsWith("Bearer ")) return response({ error: "Sessão inválida." }, 401, origin);
-
     const url = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!url || !anonKey || !serviceRoleKey) throw new Error("Configuração Supabase incompleta.");
 
-    const caller = createClient(url, anonKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-      global: { headers: { Authorization: authorization } },
-    });
-    const { data: callerData, error: callerError } = await caller.auth.getUser();
-    if (callerError || !callerData.user) return response({ error: "Sessão inválida ou expirada." }, 401, origin);
-
-    const { data: isGlobalAdmin, error: adminCheckError } = await caller.rpc("is_fkt_global_admin");
-    if (adminCheckError) throw adminCheckError;
-    if (isGlobalAdmin !== true) return response({ error: "Apenas o Administrador Global FKT pode preparar a demonstração." }, 403, origin);
+    let caller: SupabaseClient | null = null;
+    const authorizationResult = await authorizeDemoHttpRequest(
+      req,
+      async (token) => {
+        const callerClient = createClient(url, anonKey, {
+          auth: { persistSession: false, autoRefreshToken: false },
+          global: { headers: { Authorization: token } },
+        });
+        caller = callerClient;
+        const { data, error } = await callerClient.auth.getUser();
+        return { userId: data.user?.id ?? null, error };
+      },
+      async () => {
+        const callerClient = caller;
+        if (!callerClient) throw new Error("Cliente de sessão indisponível.");
+        const { data, error } = await callerClient.rpc("is_fkt_global_admin");
+        return { isGlobalAdmin: data, error };
+      },
+      (body, status) => response(body, status, origin),
+    );
+    if (!authorizationResult.authorized) return authorizationResult.response;
 
     const admin = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: workspace, error: workspaceError } = await admin.from("workspaces")
@@ -105,7 +115,7 @@ Deno.serve(async (req: Request) => {
       .select("is_active").eq("workspace_id", WORKSPACE_ID).eq("module_slug", "perito").maybeSingle();
     if (moduleReadError) throw moduleReadError;
     if (!activeModule?.is_active) {
-      const { error: activationError } = await caller.rpc("fkt_global_admin_activate_perito", {
+      const { error: activationError } = await caller!.rpc("fkt_global_admin_activate_perito", {
         _workspace_id: WORKSPACE_ID,
         _note: "Activação do FKT Perito no workspace reservado de demonstração",
       });
@@ -267,7 +277,7 @@ Deno.serve(async (req: Request) => {
       counts.observation = count(1);
     }
 
-    let measurementId = await existingId(ownerActor, "perito_measurements", {
+    const measurementId = await existingId(ownerActor, "perito_measurements", {
       workspace_id: WORKSPACE_ID, observation_id: observationId,
       metric: "Comprimento visível da fissura",
     });
@@ -290,7 +300,7 @@ Deno.serve(async (req: Request) => {
       counts.measurement = count(1);
     }
 
-    let analysisId = await existingId(ownerActor, "perito_analysis_entries", {
+    const analysisId = await existingId(ownerActor, "perito_analysis_entries", {
       workspace_id: WORKSPACE_ID, observation_id: observationId,
       entry_type: "hypothesis",
     });
