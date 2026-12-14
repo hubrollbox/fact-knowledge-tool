@@ -309,7 +309,7 @@ export default function AjudaSuporte() {
 
   const page = (
     <div className={user ? "space-y-6" : "mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6"}>
-      <PageHeader title="Ajuda e Suporte" description="Pesquise no manual e nas respostas frequentes. Para questões que exijam intervenção da equipa, abra um pedido de suporte."
+      <PageHeader title="Ajuda e Suporte" description={user ? "Consulte o manual, as respostas frequentes e os seus pedidos de suporte." : "Consulte as respostas públicas sobre o FKT. O manual operacional e os pedidos de suporte estão disponíveis após iniciar sessão."}
         actions={user ? (tab === 'help' ? <Button onClick={() => setTab('tickets')}><Ticket className="h-4 w-4" />Pedidos de suporte</Button> : <Button onClick={() => { setNewTicketOpen(true); setTab('tickets'); }}><Plus className="h-4 w-4" />Novo pedido</Button>) : <Button asChild><Link to="/login">Entrar para pedir suporte</Link></Button>}
       />
       {!user && (
@@ -340,10 +340,10 @@ export default function AjudaSuporte() {
       </nav>}
       {tab === 'help' && <section aria-label="Pesquisa de ajuda" className="space-y-4">
         <div className="rounded-lg border border-border bg-card p-4 sm:p-5">
-          <label htmlFor="knowledge-search" className="mb-2 block text-sm font-medium">Pesquisar no manual e nas respostas</label>
+          <label htmlFor="knowledge-search" className="mb-2 block text-sm font-medium">{user ? "Pesquisar no manual e nas respostas" : "Pesquisar nas respostas frequentes"}</label>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input id="knowledge-search" aria-label="Pesquisar no manual e nas respostas" className="pl-9" placeholder="Escreva uma dúvida, palavra ou expressão…" value={knowledgeQuery} onChange={event => setKnowledgeQuery(event.target.value)} />
+            <Input id="knowledge-search" aria-label={user ? "Pesquisar no manual e nas respostas" : "Pesquisar nas respostas frequentes"} className="pl-9" placeholder="Escreva uma dúvida, palavra ou expressão…" value={knowledgeQuery} onChange={event => setKnowledgeQuery(event.target.value)} />
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <label htmlFor="knowledge-module" className="text-sm text-muted-foreground">Filtrar respostas por módulo</label>
@@ -355,12 +355,12 @@ export default function AjudaSuporte() {
           </div>
         </div>
         <div className="space-y-3">
-          <div><h2 className="font-semibold">Respostas frequentes</h2><p className="mt-1 text-sm text-muted-foreground">A pesquisa procura no manual e nas respostas. O filtro por módulo aplica-se às respostas frequentes.</p></div>
+          <div><h2 className="font-semibold">Respostas frequentes</h2><p className="mt-1 text-sm text-muted-foreground">{user ? "A pesquisa procura no manual e nas respostas. O filtro por módulo aplica-se às respostas frequentes." : "Consulte as respostas publicadas para conhecer melhor o FKT e os seus módulos."}</p></div>
           {hasKnowledgeFilter ? (
             visibleKnowledgeFaqs.length ? <div className="space-y-2">{visibleKnowledgeFaqs.map(faq => <details key={faq.id} className="rounded-md border border-border bg-card p-3"><summary className="cursor-pointer text-sm font-medium">{faq.question}<span className="ml-2 text-xs font-normal text-muted-foreground">{modules.find(item => item.value === faq.module)?.label ?? faq.module} · {faq.category}</span></summary><p className="mt-3 whitespace-pre-wrap border-t border-border pt-3 text-sm leading-6 text-muted-foreground">{faq.answer}</p>{faq.reviewed_at && <p className="mt-2 text-xs text-muted-foreground">Revista em {formatReviewDate(faq.reviewed_at)}</p>}</details>)}</div> : <p className="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">Não foram encontradas respostas publicadas com estes critérios.</p>
           ) : <p className="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">Introduza um termo de pesquisa ou seleccione um módulo para consultar os conteúdos relevantes.</p>}
         </div>
-        <UserManual query={knowledgeQuery} />
+        {user && <UserManual query={knowledgeQuery} />}
       </section>}
       <QueryState loading={loading} skeletonRows={3}>
       
