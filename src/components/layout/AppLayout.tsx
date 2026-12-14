@@ -232,14 +232,18 @@ export function AppLayout({ children }: AppLayoutProps) {
     if (signedOut) navigate('/');
   };
 
-  const linkClass = (item: NavigationItem, compact = false) => ({ isActive }: { isActive: boolean }) =>
-    cn(
+  const linkClass = (item: NavigationItem, compact = false) => ({ isActive }: { isActive: boolean }) => {
+    const active = item.href.startsWith('/admin#')
+      ? location.pathname === '/admin' && location.hash === item.href.slice('/admin'.length)
+      : isActive || itemIsActive(location.pathname, item);
+    return cn(
       'flex items-center rounded-md text-sm font-medium transition-colors',
       compact ? 'min-h-11 flex-col justify-center gap-1 px-1 text-[11px]' : 'gap-3 px-3 py-2.5',
-      isActive || itemIsActive(location.pathname, item)
+      active
         ? 'bg-primary text-primary-foreground'
         : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
     );
+  };
 
   const DesktopLink = ({ item }: { item: NavigationItem }) => (
     <NavLink to={item.href} end={item.exact} title={item.label} className={linkClass(item)}>
@@ -464,7 +468,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                 </Button>
               </div>
               {openModules.includes('global-admin') && globalAdminItems.map(item => (
-                <NavLink key={item.href + item.label} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || (location.pathname === '/admin' && location.hash === item.href.split('#')[1]) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+                <NavLink key={item.href + item.label} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', location.pathname === '/admin' && location.hash === item.href.split('#')[1] ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
                   <item.icon className="h-4 w-4" />{item.label}
                 </NavLink>
               ))}
