@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FileSpreadsheet, RefreshCw, ShieldCheck, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -323,8 +323,12 @@ export function FinanceBankPanel({
   }, [transactions, allocations]);
 
   const activeAccounts = accounts.filter(account => account.is_active);
-  const selectedItem = items.find(item => item.id === selectedItemId);
-  const selectedRemaining = selectedItem ? remaining(selectedItem, allocations) : 0;
+  useEffect(() => {
+    if (!selectedTransaction) { setSelectedItemId(''); setReconcileAmount(''); return; }
+    const suggestion = candidateItems[0];
+    setSelectedItemId(suggestion?.item.id ?? '');
+    setReconcileAmount(suggestion ? String(Math.min(Number(selectedTransaction.amount), suggestion.open)) : String(selectedTransaction.amount));
+  }, [selectedTransaction?.id, candidateItems]);
 
   if (permissionsQuery.isLoading) return null;
   if (!canImport && !canReconcile) return null;
@@ -416,20 +420,7 @@ export function FinanceBankPanel({
           <CardContent className="space-y-3">
             <div className="space-y-1">
               <Label>Movimento por reconciliar</Label>
-              <Select value={selectedTransactionId} onValueChange={value => {
-                const tx = transactions.find(entry => entry.id === value);
-                setSelectedTransactionId(value);
-                if (!tx) { setSelectedItemId(''); setReconcileAmount(''); return; }
-                const linked = new Set(allocations.map(a => a.transaction_id));
-                const candidates = items.filter(item => item.status === 'open'
-                  && item.asset_code === tx.asset_code
-                  && item.item_type === (tx.transaction_type === 'income' ? 'receivable' : 'payable')
-                  && !linked.has(tx.id) && remaining(item, allocations) > 0)
-                  .sort((a,b) => Math.abs(remaining(a,allocations)-Number(tx.amount))-Math.abs(remaining(b,allocations)-Number(tx.amount)));
-                const candidate = candidates[0];
-                setSelectedItemId(candidate?.id ?? '');
-                setReconcileAmount(candidate ? String(Math.min(Number(tx.amount),remaining(candidate,allocations))) : String(tx.amount));
-              }}>
+              <Select value={selectedTransactionId} onValueChange={value => setSelectedTransactionId(value)}>
                 <SelectTrigger><SelectValue placeholder="Seleccione um movimento" /></SelectTrigger>
                 <SelectContent>{unallocatedTransactions.slice(0,200).map(tx => <SelectItem key={tx.id} value={tx.id}>{tx.transaction_date} · {tx.description} · {formatMoney(Number(tx.amount),tx.asset_code)}</SelectItem>)}</SelectContent>
               </Select>
