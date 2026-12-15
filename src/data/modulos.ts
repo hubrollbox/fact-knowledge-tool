@@ -265,7 +265,7 @@ export const modulos: Modulo[] = [
       { q: 'Substitui um advogado ou um Encarregado de Protecção de Dados?', a: 'Não. É uma ferramenta de organização e acompanhamento. Não substitui aconselhamento jurídico, consultoria especializada ou as funções legalmente atribuídas ao Encarregado de Protecção de Dados.' },
       { q: 'O que já está implementado?', a: 'O código inclui uma primeira interface e uma migração local/CI para o perfil organizacional e o registo de actividades de tratamento, com revisões e exportação CSV. Isto não confirma disponibilidade na Supabase publicada nem validação autenticada ponta a ponta.' },
       { q: 'Já posso gerir evidências, avaliações e acções correctivas?', a: 'Ainda não como fluxo completo validado. O modelo e a documentação definem esse âmbito, mas continuam pendentes o catálogo normativo revisto, o mapeamento de controlos, as avaliações e acções, e o contrato de evidências privadas.' },
-      { q: 'Posso carregar documentos reais?', a: 'Não nesta fase. O contrato de evidências ainda está em revisão; retenção por categoria, quotas, validação de ficheiros, checksum, inspecção e regras de eliminação têm de ser fechados antes de dados reais ou piloto.' },
+      { q: 'Posso carregar documentos reais?', a: 'Ainda não. O contrato de evidências continua em revisão. Antes de aceitar documentos reais, têm de estar definidos a retenção por categoria, as quotas, a validação de ficheiros, o checksum, a inspecção e as regras de eliminação.' },
       { q: 'Já está disponível?', a: 'O acesso ainda não está aberto. A página descreve o âmbito funcional do módulo, não uma declaração de disponibilidade operacional.' },
     ],
   },
