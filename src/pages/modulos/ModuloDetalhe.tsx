@@ -8,6 +8,7 @@ import { PublicHeader } from '@/components/layout/PublicHeader';
 import { ModuloIcon } from '@/components/modulos/ModuloIcon';
 import { ModuloEstadoPublico } from '@/components/modulos/ModuloEstadoPublico';
 import { ModuloCTA } from '@/components/modulos/ModuloCTA';
+import { PilotAccessForm } from '@/components/modulos/PilotAccessForm';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
@@ -84,8 +85,8 @@ export default function ModuloDetalhe() {
         {modulo.funcionalidades && (
           <section id="funcionalidades" className="bg-secondary/30 border-t border-border">
             <div className="max-w-5xl mx-auto px-6 py-16">
-              <h2 className="text-2xl font-bold mb-3 text-center">{modulo.activationStatus !== 'enabled' ? 'Âmbito funcional previsto' : 'O que pode organizar'}</h2>
-              {modulo.activationStatus !== 'enabled' && <p className="mx-auto mb-8 max-w-2xl text-center text-sm text-muted-foreground">As áreas seguintes representam o âmbito previsto e não funcionalidades disponíveis para utilização.</p>}
+              <h2 className="text-2xl font-bold mb-3 text-center">{modulo.publicStatus === 'controlled-pilot' ? 'Funcionalidades em piloto' : modulo.activationStatus !== 'enabled' ? 'Âmbito funcional previsto' : 'O que pode organizar'}</h2>
+              {modulo.publicStatus !== 'available' && <p className="mx-auto mb-8 max-w-2xl text-center text-sm text-muted-foreground">{modulo.publicStatus === 'controlled-pilot' ? 'As funcionalidades estão sujeitas ao âmbito e às validações do piloto; nem todos os percursos estão necessariamente validados.' : 'As áreas seguintes representam o âmbito previsto e não funcionalidades disponíveis para utilização.'}</p>}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {modulo.funcionalidades.map((f) => (
                   <Card key={f.titulo}>
@@ -104,7 +105,7 @@ export default function ModuloDetalhe() {
         {modulo.fluxo && (
           <section className="max-w-3xl mx-auto px-6 py-16 border-t border-border">
             <h2 className="text-2xl font-bold mb-3 text-center">Percurso de trabalho</h2>
-            {modulo.activationStatus !== 'enabled' && <p className="mx-auto mb-8 max-w-2xl text-center text-sm text-muted-foreground">O percurso seguinte representa uma proposta de organização do trabalho, ainda não disponível para utilização.</p>}
+            {modulo.publicStatus !== 'available' && <p className="mx-auto mb-8 max-w-2xl text-center text-sm text-muted-foreground">{modulo.publicStatus === 'controlled-pilot' ? 'O percurso está sujeito a validação no âmbito do piloto.' : 'O percurso seguinte representa uma proposta de organização do trabalho, ainda não disponível para utilização.'}</p>}
             <ol className="space-y-4">
               {modulo.fluxo.map((p, i) => (
                 <li key={p.titulo} className="flex gap-4">
@@ -137,17 +138,26 @@ export default function ModuloDetalhe() {
           </section>
         )}
 
-        <section className="max-w-3xl mx-auto px-6 py-20 text-center space-y-6 border-t border-border">
-          {modulo.availability === 'request' ? (
+        <section id="pedido-piloto" className="max-w-3xl mx-auto px-6 py-20 text-center space-y-6 border-t border-border">
+          {modulo.publicStatus === 'controlled-pilot' ? (
             <>
-              <h2 className="text-3xl font-bold tracking-tight">Conheça o {modulo.nome}</h2>
-              <p className="text-muted-foreground">O {modulo.nome} é um módulo autónomo. Crie uma conta FKT e configure o seu workspace; depois, solicite a activação. O acesso depende de aprovação do Administrador Global e é concedido por workspace.</p>
-              <div className="flex justify-center"><ModuloCTA modulo={modulo} /></div>
+              <h2 className="text-3xl font-bold tracking-tight">Pedir acesso ao piloto {modulo.nome}</h2>
+              {modulo.slug === 'obras' ? (
+                <>
+                  <p className="text-muted-foreground">Envie uma candidatura para análise. O pedido não garante acesso nem cria uma conta FKT.</p>
+                  <PilotAccessForm />
+                </>
+              ) : (
+                <>
+                  <p className="text-muted-foreground">O acesso ao piloto é solicitado por workspace e depende de aprovação do Administrador Global. A activação técnica não significa que todos os percursos estejam validados.</p>
+                  <div className="flex justify-center"><ModuloCTA modulo={modulo} /></div>
+                </>
+              )}
             </>
           ) : (
             <>
               <h2 className="text-3xl font-bold tracking-tight">Conheça o {modulo.nome}</h2>
-              <p className="text-muted-foreground">O acesso a este módulo não está aberto para utilização geral nesta fase. Consulte os restantes módulos FKT para conhecer as respectivas áreas de aplicação.</p>
+              <p className="text-muted-foreground">{modulo.publicStatus === 'preparing' ? 'O módulo continua em desenvolvimento e validação. Ainda não está aberto para utilização.' : 'Esta página apresenta informação sobre o módulo. Não está anunciado acesso operacional.'}</p>
               <div className="flex justify-center"><Link to="/modulos" className="text-sm font-medium underline underline-offset-4">Conhecer os módulos FKT</Link></div>
             </>
           )}

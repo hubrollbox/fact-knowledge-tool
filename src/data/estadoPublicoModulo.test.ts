@@ -2,35 +2,29 @@ import { describe, expect, it } from 'vitest';
 import { getEstadoPublicoModulo } from './estadoPublicoModulo';
 import { modulos } from './modulos';
 
-describe('public module availability', () => {
-  it('maps invitation-only module access to a request for information', () => {
-    expect(getEstadoPublicoModulo({ availability: 'invite', activationStatus: 'enabled' })).toMatchObject({
-      etiqueta: 'PEDIDO DE INFORMAÇÃO',
-      tom: 'informativo',
-    });
+describe('public module maturity', () => {
+  it('communicates the four explicit public states', () => {
+    expect(getEstadoPublicoModulo({ publicStatus: 'controlled-pilot' }).etiqueta).toBe('PILOTO CONTROLADO');
+    expect(getEstadoPublicoModulo({ publicStatus: 'available' }).etiqueta).toBe('DISPONÍVEL');
+    expect(getEstadoPublicoModulo({ publicStatus: 'preparing' }).etiqueta).toBe('EM PREPARAÇÃO');
+    expect(getEstadoPublicoModulo({ publicStatus: 'information' }).etiqueta).toBe('INFORMAÇÃO');
   });
 
-  it('identifies disabled access without presenting the module as unavailable preparation work', () => {
-    expect(getEstadoPublicoModulo({ availability: 'open', activationStatus: 'disabled' })).toMatchObject({
-      etiqueta: 'INFORMAÇÃO DO MÓDULO',
-      tom: 'informativo',
-    });
+  it('keeps public maturity independent from technical activation and access mode', () => {
+    expect(getEstadoPublicoModulo({ publicStatus: 'controlled-pilot' }).descricao).toContain('activação');
+    expect(getEstadoPublicoModulo({ publicStatus: 'available' }).tom).toBe('disponivel');
+    expect(getEstadoPublicoModulo({ publicStatus: 'preparing' }).tom).toBe('preparacao');
   });
 
-  it('never describes a module as Core registration', () => {
+  it('marks Works and Lex as controlled pilots, not generally available products', () => {
+    expect(modulos.find(({ slug }) => slug === 'obras')?.publicStatus).toBe('controlled-pilot');
+    expect(modulos.find(({ slug }) => slug === 'juridico')?.publicStatus).toBe('controlled-pilot');
+  });
+
+  it('defines an explicit public maturity state for every module', () => {
     for (const modulo of modulos) {
-      expect(getEstadoPublicoModulo(modulo).etiqueta).not.toContain('REGISTO DO CORE');
+      expect(modulo.publicStatus).toBeDefined();
+      expect(getEstadoPublicoModulo(modulo).etiqueta).toBeTruthy();
     }
-  });
-
-  it('distinguishes module activation requests, waiting lists and public information', () => {
-    expect(getEstadoPublicoModulo({ availability: 'request', activationStatus: 'enabled' })).toMatchObject({
-      etiqueta: 'PEDIDO DE ACTIVAÇÃO',
-      tom: 'informativo',
-    });
-    expect(getEstadoPublicoModulo({ availability: 'request', activationStatus: 'enabled' }).descricao).toContain('módulo é autónomo');
-    expect(getEstadoPublicoModulo({ availability: 'request', activationStatus: 'enabled' }).etiqueta).not.toContain('CORE');
-    expect(getEstadoPublicoModulo({ availability: 'waitlist', activationStatus: 'enabled' }).etiqueta).toBe('PEDIDO DE INFORMAÇÃO');
-    expect(getEstadoPublicoModulo({ availability: 'info', activationStatus: 'enabled' }).etiqueta).toBe('INFORMAÇÃO DO MÓDULO');
   });
 });

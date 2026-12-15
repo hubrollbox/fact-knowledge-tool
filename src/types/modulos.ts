@@ -18,6 +18,7 @@ export interface ModuloFAQ {
 
 export type ModuloAvailability = 'open' | 'request' | 'invite' | 'waitlist' | 'info';
 export type ModuloActivationStatus = 'enabled' | 'disabled';
+export type ModuloPublicStatus = 'controlled-pilot' | 'available' | 'preparing' | 'information';
 
 export interface Modulo {
   slug: ModuloSlug;
@@ -32,6 +33,8 @@ export interface Modulo {
   fluxo?: ModuloFluxoPasso[];
   faq?: ModuloFAQ[];
   rotaPrincipal?: string;
+  /** Maturidade comunicada publicamente; independente da activação técnica e das permissões. */
+  publicStatus: ModuloPublicStatus;
   /** Estado de acesso apresentado ao público; não concede permissões técnicas. */
   availability: ModuloAvailability;
   /** Estado técnico que determina se o módulo pode ser activado num workspace. */

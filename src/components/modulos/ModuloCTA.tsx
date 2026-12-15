@@ -17,47 +17,58 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
   const { activeModules, moduloSlug, setModulo, isChanging, isLoading } = useModuloActivo();
 
   if (loading || isLoading) {
-    return (
-      <Button size={size} disabled>
-        <Loader2 className="h-4 w-4 mr-2 animate-spin" />A carregar
-      </Button>
-    );
+    return <Button size={size} disabled><Loader2 className="h-4 w-4 mr-2 animate-spin" />A carregar</Button>;
   }
 
-  if (!user) {
-    if (modulo.activationStatus !== 'enabled') {
-      return <Button size={size} variant="outline" disabled>Acesso ainda não aberto</Button>;
-    }
-    if (modulo.availability === 'request') {
-      return (
-        <Button size={size} onClick={() => navigate('/login?mode=register')}>
-          Criar conta FKT <ArrowRight className="h-4 w-4 ml-2" />
-        </Button>
-      );
-    }
-    return <Button size={size} variant="outline" disabled>Acesso não disponível nesta fase</Button>;
+  if (modulo.publicStatus === 'preparing' || modulo.publicStatus === 'information') {
+    return <Button size={size} variant="outline" disabled>{modulo.publicStatus === 'preparing' ? 'Em preparação' : 'Informação'}</Button>;
   }
 
   const moduleIsActive = activeModules.includes(modulo.slug);
   const moduleHome = modulo.rotaPrincipal ?? (modulo.slug === 'inspect' ? '/inspect' : '/dashboard');
 
-  if (!moduleIsActive) {
-    if (modulo.availability === 'request') {
+  if (modulo.publicStatus === 'controlled-pilot' && modulo.slug === 'obras') {
+    if (!user) {
       return (
-        <Button size={size} onClick={() => navigate('/onboarding/modulos')}>
-          Pedir activação <ArrowRight className="h-4 w-4 ml-2" />
+        <Button size={size} onClick={() => navigate('/modulos/obras#pedido-piloto')}>
+          Pedir acesso ao piloto <ArrowRight className="h-4 w-4 ml-2" />
         </Button>
       );
     }
-    return <Button size={size} variant="outline" disabled>Pedido de activação não disponível</Button>;
+    if (!moduleIsActive) {
+      return (
+        <Button size={size} onClick={() => navigate('/onboarding/modulos')}>
+          Pedir acesso ao piloto <ArrowRight className="h-4 w-4 ml-2" />
+        </Button>
+      );
+    }
+  }
+
+  if (!user) {
+    if (modulo.publicStatus === 'controlled-pilot') {
+      return (
+        <Button size={size} onClick={() => navigate('/login?mode=register&next=%2Fonboarding%2Fmodulos')}>
+          Pedir acesso ao piloto <ArrowRight className="h-4 w-4 ml-2" />
+        </Button>
+      );
+    }
+    if (modulo.publicStatus === 'available' && modulo.activationStatus === 'enabled' && modulo.availability === 'open') {
+      return <Button size={size} onClick={() => navigate('/login?mode=register')}>Criar conta FKT <ArrowRight className="h-4 w-4 ml-2" /></Button>;
+    }
+    return <Button size={size} variant="outline" disabled>Acesso não disponível</Button>;
+  }
+
+  if (!moduleIsActive) {
+    return (
+      <Button size={size} onClick={() => navigate('/onboarding/modulos')}>
+        {modulo.publicStatus === 'controlled-pilot' ? 'Pedir acesso ao piloto' : 'Configurar acesso'}
+        <ArrowRight className="h-4 w-4 ml-2" />
+      </Button>
+    );
   }
 
   if (moduloSlug === modulo.slug) {
-    return (
-      <Button size={size} onClick={() => navigate(moduleHome)}>
-        Abrir módulo <ArrowRight className="h-4 w-4 ml-2" />
-      </Button>
-    );
+    return <Button size={size} onClick={() => navigate(moduleHome)}>Abrir módulo <ArrowRight className="h-4 w-4 ml-2" /></Button>;
   }
 
   const handleSelect = async () => {
@@ -67,14 +78,9 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
       toast({ title: 'Módulo seleccionado', description: `${modulo.nome} é agora o módulo activo neste workspace.` });
       navigate(moduleHome);
     } catch {
-      // The mutation displays the database error state through its error handler.
+      // A mutação apresenta o erro da operação.
     }
   };
 
-  return (
-    <Button size={size} onClick={handleSelect} disabled={isChanging}>
-      {isChanging ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-      Seleccionar módulo
-    </Button>
-  );
+  return <Button size={size} onClick={handleSelect} disabled={isChanging}>{isChanging ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}Seleccionar módulo</Button>;
 }

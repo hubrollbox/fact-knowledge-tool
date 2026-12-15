@@ -61,8 +61,8 @@ export default function OnboardingModulos() {
       if (error) throw error;
       return data;
     },
-    onSuccess: async () => {
-      toast.success('Pedido de activação enviado ao Administrador Global.');
+    onSuccess: async (_data, moduleSlug) => {
+      toast.success(moduleSlug === 'obras' || moduleSlug === 'juridico' ? 'Pedido de acesso ao piloto enviado ao Administrador Global.' : 'Pedido de activação enviado ao Administrador Global.');
       await qc.invalidateQueries({ queryKey: ['workspace-module-activation-requests', workspace?.id] });
     },
     onError: (error: Error) => toast.error(error.message || 'Não foi possível enviar o pedido.'),
@@ -159,7 +159,7 @@ export default function OnboardingModulos() {
                   {active ? (
                     <p className="flex items-center gap-2 text-sm font-medium"><CheckCircle2 className="h-4 w-4" />Módulo activo neste workspace</p>
                   ) : pending ? (
-                    <p className="flex items-center gap-2 text-sm"><Clock3 className="h-4 w-4" />Pedido enviado · aguarda análise do Administrador Global</p>
+                    <p className="flex items-center gap-2 text-sm"><Clock3 className="h-4 w-4" />{module.slug === 'obras' || module.slug === 'juridico' ? 'Candidatura ao piloto enviada · aguarda análise do Administrador Global' : 'Pedido enviado · aguarda análise do Administrador Global'}</p>
                   ) : approved ? (
                     <p className="text-sm text-muted-foreground">Pedido aprovado. A actualização do acesso pode demorar alguns instantes.</p>
                   ) : (
@@ -169,7 +169,7 @@ export default function OnboardingModulos() {
                       disabled={!isOwner || submitRequest.isPending || requests.isLoading}
                       onClick={() => submitRequest.mutate(module.slug)}
                     >
-                      {submitRequest.isPending ? 'A enviar…' : rejected ? 'Voltar a pedir activação' : 'Pedir activação'}
+                      {submitRequest.isPending ? 'A enviar…' : rejected ? (module.slug === 'obras' || module.slug === 'juridico' ? 'Voltar a pedir acesso ao piloto' : 'Voltar a pedir activação') : (module.slug === 'obras' || module.slug === 'juridico' ? 'Pedir acesso ao piloto' : 'Pedir activação')}
                     </Button>
                   )}
                   {rejected && request.review_note && <p className="text-xs text-muted-foreground">Nota da decisão: {request.review_note}</p>}

@@ -2,12 +2,14 @@ import type { Modulo } from '@/types/modulos';
 import { getEstadoPublicoModulo } from '@/data/estadoPublicoModulo';
 
 interface Props {
-  modulo: Pick<Modulo, 'availability' | 'activationStatus'>;
+  modulo: Pick<Modulo, 'publicStatus'>;
   variant?: 'badge' | 'notice';
 }
 
 const toneClasses = {
   disponivel: 'border-emerald-600/30 bg-emerald-600/5 text-emerald-700 dark:text-emerald-400',
+  piloto: 'border-amber-600/30 bg-amber-600/5 text-amber-800 dark:text-amber-300',
+  preparacao: 'border-border bg-secondary text-secondary-foreground',
   informativo: 'border-border bg-secondary text-secondary-foreground',
 } as const;
 
