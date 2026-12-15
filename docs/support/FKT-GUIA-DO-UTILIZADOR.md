@@ -106,7 +106,7 @@ O Finance é uma área funcional do FKT Core. Não é um módulo vertical, não 
 3. Active apenas as capacidades necessárias: «Consultar Finance», «Gerir contas», «Gerir compromissos» e/ou «Registar movimentos e transferências», «Consultar anexos financeiros» e «Anexar documentos financeiros».
 4. Para retirar uma capacidade, desactive a respectiva opção. A alteração é aplicada pela base de dados e fica registada no histórico de concessões/revogações.
 
-A gestão de acessos é exclusiva do Owner. Não é possível conceder permissões a pessoas que não sejam membros do workspace. As capacidades «Importar extratos bancários» e «Reconciliar movimentos bancários» podem ser concedidas separadamente pelo Owner.
+A gestão de acessos é exclusiva do Owner. Não é possível conceder permissões a pessoas que não sejam membros do workspace. As capacidades «Importar extratos bancários» e «Reconciliar movimentos bancários» podem ser concedidas separadamente pelo Owner; ambas exigem também «Consultar Finance».
 
 Cada workspace Finance representa uma única entidade legal. Pode registar várias contas bancárias, contas de caixa ou outras contas. Se a organização tiver várias entidades legais, deve usar workspaces separados.
 
@@ -116,7 +116,7 @@ Cada workspace Finance representa uma única entidade legal. Pode registar vári
 3. Associe as colunas de data, descrição e valor. Pode usar uma coluna de valor com sinal (positivo para receita e negativo para despesa) ou colunas separadas de débito e crédito.
 4. Seleccione «Validar e pré-visualizar». As linhas inválidas são identificadas e não são importadas.
 5. Seleccione «Preparar importação» para guardar um lote de revisão. Nesta fase ainda não são criados movimentos.
-6. Reveja o lote e só depois seleccione «Confirmar e importar».
+6. Reveja o lote na lista de importações recentes e só depois seleccione «Confirmar». Se o lote estiver errado, seleccione «Cancelar»; pode retomar ou cancelar lotes pendentes mesmo depois de sair e voltar a entrar.
 
 O limite da V1 é de 10 MB e 1000 linhas por lote. O FKT não guarda o ficheiro original. As importações repetidas são verificadas por uma impressão digital dos dados e não voltam a criar movimentos já importados. O FKT não se liga ao homebanking nem pede credenciais bancárias.
 
