@@ -190,7 +190,12 @@ export default function Tesouraria() {
       row.openItems += 1;
       grouped.set(key, row);
     });
-    return [...grouped.values()].map(row => ({ ...row, entity: entities.find(entity => entity.id === row.entityId) }));
+    return [...grouped.values()].map(row => ({
+      ...row,
+      entity: entities.find(entity => entity.id === row.entityId),
+      items: items.filter(item => item.entity_id === row.entityId && item.asset_code === row.assetCode && remainingForItem(item, allocations) > 0)
+        .sort((a, b) => (a.due_date ?? '9999-12-31').localeCompare(b.due_date ?? '9999-12-31')),
+    }));
   }, [items, allocations, entities]);
 
   const accountBalances = useMemo(() => accounts.map(account => {
@@ -466,9 +471,25 @@ export default function Tesouraria() {
           <CardContent className="space-y-2">
             {entitiesQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar as entidades: {entitiesQuery.error.message}</p>}
             {currentAccounts.length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem compromissos em aberto associados a clientes ou fornecedores. Associe uma entidade ao criar um compromisso.</p> : currentAccounts.map(row => (
-              <div key={`${row.entityId}:${row.assetCode}`} className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3">
-                <div className="min-w-0"><p className="font-medium">{row.entity?.name ?? 'Entidade não encontrada'}</p><p className="text-xs text-muted-foreground">{row.entity?.entity_type === 'person' ? 'Pessoa' : 'Organização'} · {row.openItems} compromisso(s) em aberto · {row.assetCode}</p></div>
-                <div className="flex gap-4 text-right text-sm"><div><p className="text-xs text-muted-foreground">A receber</p><p className="font-semibold tabular-nums">{formatAmount(row.receivable, row.assetCode)}</p></div><div><p className="text-xs text-muted-foreground">A pagar</p><p className="font-semibold tabular-nums">{formatAmount(row.payable, row.assetCode)}</p></div></div>
+              <div key={`${row.entityId}:${row.assetCode}`} className="space-y-3 rounded-md border p-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0"><p className="font-medium">{row.entity?.name ?? 'Entidade não encontrada'}</p><p className="text-xs text-muted-foreground">{row.entity?.entity_type === 'person' ? 'Pessoa' : 'Organização'} · {row.openItems} compromisso(s) em aberto · {row.assetCode}</p></div>
+                  <div className="flex gap-4 text-right text-sm"><div><p className="text-xs text-muted-foreground">A receber</p><p className="font-semibold tabular-nums">{formatAmount(row.receivable, row.assetCode)}</p></div><div><p className="text-xs text-muted-foreground">A pagar</p><p className="font-semibold tabular-nums">{formatAmount(row.payable, row.assetCode)}</p></div></div>
+                </div>
+                <div className="space-y-2 border-t pt-3">
+                  {row.items.map(item => {
+                    const remaining = remainingForItem(item, allocations);
+                    const settled = Math.max(0, Number(item.amount) - remaining);
+                    return (
+                      <div key={item.id} className="grid gap-2 rounded-md bg-muted/40 p-3 text-sm sm:grid-cols-[minmax(0,1fr)_repeat(3,minmax(110px,auto))] sm:items-center">
+                        <div className="min-w-0"><p className="font-medium">{item.description}</p><p className="text-xs text-muted-foreground">{item.item_type === 'receivable' ? 'A receber' : 'A pagar'} · {item.due_date ? `Vencimento: ${new Date(item.due_date).toLocaleDateString('pt-PT')}` : 'Sem vencimento'}</p></div>
+                        <div><p className="text-xs text-muted-foreground">Valor original</p><p className="font-medium tabular-nums">{formatAmount(Number(item.amount), row.assetCode)}</p></div>
+                        <div><p className="text-xs text-muted-foreground">Liquidado</p><p className="font-medium tabular-nums">{formatAmount(settled, row.assetCode)}</p></div>
+                        <div><p className="text-xs text-muted-foreground">Por liquidar</p><p className="font-semibold tabular-nums">{formatAmount(remaining, row.assetCode)}</p></div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             ))}
           </CardContent>
