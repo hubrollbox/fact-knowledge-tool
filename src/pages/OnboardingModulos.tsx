@@ -56,13 +56,15 @@ export default function OnboardingModulos() {
       const { data, error } = await supabase.rpc('fkt_request_module_activation', {
         _workspace_id: workspace.id,
         _module_slug: moduleSlug,
-        _request_note: null,
+        _request_note: moduleSlug === 'juridico'
+          ? 'Pedido de avaliação para piloto controlado por convite. Não constitui pedido de acesso geral nem autorização de activação.'
+          : null,
       });
       if (error) throw error;
       return data;
     },
     onSuccess: async () => {
-      toast.success('Pedido de activação enviado ao Administrador Global.');
+      toast.success('Pedido enviado ao Administrador Global para análise.');
       await qc.invalidateQueries({ queryKey: ['workspace-module-activation-requests', workspace?.id] });
     },
     onError: (error: Error) => toast.error(error.message || 'Não foi possível enviar o pedido.'),
@@ -129,7 +131,7 @@ export default function OnboardingModulos() {
           <p className="text-sm font-semibold tracking-widest text-muted-foreground">FKT · CONFIGURAÇÃO INICIAL</p>
           <h1 className="mt-3 text-3xl font-bold tracking-tight">Escolha os módulos que pretende utilizar</h1>
           <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
-            Pode pedir a activação de um ou mais módulos agora ou continuar apenas com o FKT Core. A activação é analisada e executada manualmente pelo Administrador Global.
+            Pode solicitar a activação dos módulos disponíveis ou continuar apenas com o FKT Core. O FKT Lex tem um percurso diferente: o pedido é apenas para avaliação de elegibilidade para piloto controlado e não concede acesso.
           </p>
           <p className="mt-2 text-xs text-muted-foreground">Passo 3 · Opcional</p>
         </header>
@@ -151,6 +153,7 @@ export default function OnboardingModulos() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <p className="text-sm text-muted-foreground">{module.descricao}</p>
+                  {module.pilotControlled && <p className="rounded-md border p-3 text-sm text-muted-foreground">Piloto controlado por convite. O pedido serve apenas para avaliação de elegibilidade. A sua aprovação não activa o módulo nem concede acesso; a utilização permanece bloqueada até validação formal dos percursos e autorização específica.</p>}
                   <ul className="space-y-1 text-sm">
                     {module.funcionalidades.slice(0, 4).map(feature => (
                       <li key={feature.titulo}>• {feature.titulo}: {feature.descricao}</li>
@@ -161,7 +164,7 @@ export default function OnboardingModulos() {
                   ) : pending ? (
                     <p className="flex items-center gap-2 text-sm"><Clock3 className="h-4 w-4" />Pedido enviado · aguarda análise do Administrador Global</p>
                   ) : approved ? (
-                    <p className="text-sm text-muted-foreground">Pedido aprovado. A actualização do acesso pode demorar alguns instantes.</p>
+                    <p className="text-sm text-muted-foreground">{module.pilotControlled ? 'Avaliação aprovada. Isto não activa o Lex nem concede acesso; aguarde eventual convite após validação dos percursos.' : 'Pedido aprovado. A actualização do acesso pode demorar alguns instantes.'}</p>
                   ) : (
                     <Button
                       type="button"
@@ -169,7 +172,7 @@ export default function OnboardingModulos() {
                       disabled={!isOwner || submitRequest.isPending || requests.isLoading}
                       onClick={() => submitRequest.mutate(module.slug)}
                     >
-                      {submitRequest.isPending ? 'A enviar…' : rejected ? 'Voltar a pedir activação' : 'Pedir activação'}
+                      {submitRequest.isPending ? 'A enviar…' : module.pilotControlled ? (rejected ? 'Voltar a pedir avaliação' : 'Pedir avaliação para piloto') : rejected ? 'Voltar a pedir activação' : 'Pedir activação'}
                     </Button>
                   )}
                   {rejected && request.review_note && <p className="text-xs text-muted-foreground">Nota da decisão: {request.review_note}</p>}
@@ -181,7 +184,7 @@ export default function OnboardingModulos() {
 
         <div className="mt-8 flex flex-col items-center gap-3">
           <p className="text-center text-sm text-muted-foreground">
-            A activação técnica não significa que o módulo esteja declarado pronto para piloto. O acesso só é concedido depois da decisão do Administrador Global.
+            A aprovação de um pedido de avaliação do Lex não activa o módulo. A activação técnica dos restantes módulos é executada manualmente pelo Administrador Global.
           </p>
           <Button
             type="button"
