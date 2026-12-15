@@ -2,7 +2,7 @@ import type { Modulo } from '@/types/modulos';
 import { getEstadoPublicoModulo } from '@/data/estadoPublicoModulo';
 
 interface Props {
-  modulo: Pick<Modulo, 'availability' | 'activationStatus'>;
+  modulo: Pick<Modulo, 'availability' | 'activationStatus' | 'pilotControlled'>;
   variant?: 'badge' | 'notice';
 }
 
