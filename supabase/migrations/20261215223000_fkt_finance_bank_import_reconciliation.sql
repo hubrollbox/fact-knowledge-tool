@@ -180,6 +180,7 @@ DECLARE
   _transaction_id uuid;
   _imported integer:=0;
   _duplicates integer:=0;
+  _asset text;
 BEGIN
   IF NOT private.finance_has_capability(_workspace_id,'manage_imports') THEN
     RAISE EXCEPTION 'Sem autorização para confirmar importações neste workspace' USING ERRCODE='42501';
@@ -188,6 +189,11 @@ BEGIN
   WHERE id=_batch_id AND workspace_id=_workspace_id FOR UPDATE;
   IF NOT FOUND OR _batch.status<>'staged' THEN
     RAISE EXCEPTION 'Lote inexistente ou já processado' USING ERRCODE='22023';
+  END IF;
+  SELECT asset_code INTO _asset FROM public.finance_accounts
+    WHERE id=_batch.account_id AND workspace_id=_workspace_id AND is_active FOR SHARE;
+  IF _asset IS NULL THEN
+    RAISE EXCEPTION 'A conta do lote já não existe ou está inactiva' USING ERRCODE='22023';
   END IF;
 
   FOR _row IN SELECT * FROM public.finance_import_rows
@@ -209,8 +215,7 @@ BEGIN
           asset_code,amount,external_reference,created_by
         ) VALUES (
           _transaction_id,_workspace_id,_batch.account_id,_row.transaction_type,_row.description,
-          _row.transaction_date,(SELECT asset_code FROM public.finance_accounts
-            WHERE id=_batch.account_id AND workspace_id=_workspace_id),
+          _row.transaction_date,_asset,
           _row.amount,_row.external_reference,(SELECT auth.uid())
         );
         UPDATE public.finance_import_rows
