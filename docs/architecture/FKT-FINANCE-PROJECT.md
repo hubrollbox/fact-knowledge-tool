@@ -337,7 +337,7 @@ O SQL de preparação está deliberadamente em `supabase/drafts/`, não em `supa
 
 A branch `feature/fkt-finance-core-v1` contém uma primeira migration de implementação:
 
-- `supabase/migrations/20261215160000_fkt_finance_core_foundation.sql`
+- `supabase/migrations/20261215170000_fkt_finance_core_foundation.sql`
 - `supabase/tests/fkt_finance_permissions.test.sql`
 
 A migration cria a fundação de permissões Finance, catálogo inicial de ativos (EUR, USD, GBP, CHF, CAD, AUD, JPY e BTC), contas, compromissos a receber/pagar, movimentos de tesouraria, transferências internas atómicas com duas pernas, e eventos de auditoria. As relações financeiras incluem `workspace_id` e FKs compostas para impedir ligações entre workspaces. As políticas RLS usam capacidades Finance específicas. A comissão de uma conversão na V1 é expressa no ativo de destino.
