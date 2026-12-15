@@ -66,7 +66,7 @@ export function GlobalAdminModuleActivationRequests() {
       if (error) throw error;
     },
     onSuccess: async (_data, variables) => {
-      toast.success(variables.decision === 'approve' ? 'Pedido aprovado e módulo activado.' : 'Pedido recusado.');
+      toast.success(variables.decision === 'approve' ? (variables.row.module_slug === 'juridico' ? 'Avaliação do piloto aprovada. O Lex não foi activado.' : 'Pedido aprovado e módulo activado.') : 'Pedido recusado.');
       setNotes(current => ({ ...current, [variables.row.request_id]: '' }));
       await Promise.all([
         qc.invalidateQueries({ queryKey: ['global-admin-module-activation-requests'] }),
@@ -83,8 +83,8 @@ export function GlobalAdminModuleActivationRequests() {
     <div className="space-y-6">
       <Card id="module-activation-requests" className="scroll-mt-24">
         <CardHeader>
-          <CardTitle>Pedidos de activação de módulos</CardTitle>
-          <p className="text-sm text-muted-foreground">Os pedidos são analisados pelo Administrador Global. A aprovação activa o módulo no workspace e fica registada no histórico administrativo.</p>
+          <CardTitle>Pedidos de activação e avaliação de piloto</CardTitle>
+          <p className="text-sm text-muted-foreground">Os pedidos são analisados pelo Administrador Global. Nos módulos normais, a aprovação activa o módulo. No FKT Lex, aprovar significa apenas considerar elegível para avaliação de piloto: não activa o módulo nem concede acesso.</p>
         </CardHeader>
         <CardContent className="space-y-3">
           {requests.isLoading ? (
@@ -111,7 +111,7 @@ export function GlobalAdminModuleActivationRequests() {
               />
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" disabled={process.isPending} onClick={() => process.mutate({ row, decision: 'approve' })}>
-                  {process.isPending ? 'A processar…' : 'Aprovar e activar'}
+                  {process.isPending ? 'A processar…' : row.module_slug === 'juridico' ? 'Aprovar avaliação (sem activar)' : 'Aprovar e activar'}
                 </Button>
                 <Button size="sm" variant="outline" disabled={process.isPending} onClick={() => process.mutate({ row, decision: 'reject' })}>Recusar</Button>
               </div>
@@ -137,7 +137,7 @@ export function GlobalAdminModuleActivationRequests() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-medium">{moduleNames[row.module_slug] ?? row.module_slug} · {row.workspace_name || 'Workspace sem nome'}</p>
                 <span className={row.status === 'approved' ? 'text-sm text-green-700' : 'text-sm text-destructive'}>
-                  {row.status === 'approved' ? 'Aprovado' : 'Recusado'}
+                  {row.status === 'approved' ? (row.module_slug === 'juridico' ? 'Avaliação aprovada · sem acesso' : 'Aprovado') : 'Recusado'}
                 </span>
               </div>
               <p className="text-xs text-muted-foreground">Responsável: {row.owner_email || 'Indisponível'} · Pedido por: {row.requested_by_email || 'Indisponível'}</p>
