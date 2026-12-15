@@ -97,7 +97,7 @@ export default function Tesouraria() {
   const loadError = accountsQuery.error || itemsQuery.error || transactionsQuery.error || assetsQuery.error;
 
   const accountBalances = useMemo(() => accounts.map(account => {
-    const balance = transactions.filter(tx => tx.account_id === account.id).reduce((sum, tx) => {
+    const balance = transactions.filter(tx => tx.account_id === account.id && tx.transaction_date >= account.opening_balance_date).reduce((sum, tx) => {
       if (tx.transaction_type === 'income' || tx.transaction_type === 'transfer_in') return sum + Number(tx.amount);
       if (tx.transaction_type === 'expense' || tx.transaction_type === 'transfer_out') return sum - Number(tx.amount);
       return sum;
