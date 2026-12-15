@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
 import { Button } from '@/components/ui/button';
+import { getContactoMailto } from '@/constants/contactos';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 const plans = [
@@ -76,7 +77,7 @@ export default function PrecosUtilizacao() {
                 <CardContent className="space-y-4 text-sm leading-6 text-muted-foreground">
                   <p>{plan.details}</p>
                   <Button asChild className="w-full">
-                    <a href={`mailto:brandadministration@gmail.com?subject=${encodeURIComponent(`Pedido de proposta FKT — ${plan.name}`)}`}>
+                    <a href={getContactoMailto(`Pedido de proposta FKT — ${plan.name}`)}>
                       Pedir proposta <ArrowRight className="ml-2 h-4 w-4" />
                     </a>
                   </Button>
@@ -174,7 +175,7 @@ export default function PrecosUtilizacao() {
             </p>
             <p className="text-sm text-muted-foreground">Os preços mantêm-se sob consulta enquanto a grelha comercial não estiver definida e aprovada. Não existe cobrança automática na V1.</p>
             <Button asChild>
-              <a href="mailto:brunomiguelpinto@icloud.com?subject=Pedido%20de%20condi%C3%A7%C3%B5es%20comerciais%20FKT">Solicitar condições comerciais <ArrowRight className="ml-2 h-4 w-4" /></a>
+              <a href={getContactoMailto("Pedido de condições comerciais FKT")}>Solicitar condições comerciais <ArrowRight className="ml-2 h-4 w-4" /></a>
             </Button>
           </div>
         </section>

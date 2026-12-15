@@ -695,7 +695,7 @@ Um pedido não deve ser recusado apenas por não usar a designação jurídica e
 
 ### 10.13.2 Canal de recepção e registo
 
-Até ser aprovado um canal próprio, o canal institucional indicado pelo responsável é uma opção provisória a validar antes de ser publicado como canal formal de direitos: `brunomiguelpinto@icloud.com`. A sua indicação nesta minuta não altera a página pública nem substitui a decisão sobre quem exerce efectivamente a função de coordenação.
+O canal institucional indicado para contacto com a Obtainssuccess, Lda. é `brandadministration@gmail.com`, incluindo a recepção inicial de pedidos de titulares. A indicação do endereço não significa, por si só, que exista uma pessoa ou função formal de coordenação/DPO designada; essa responsabilidade deve ser atribuída e documentada separadamente.
 
 O registo interno mínimo de cada pedido deverá conter:
 - identificador interno não significativo;
