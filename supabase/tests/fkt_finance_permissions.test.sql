@@ -12,6 +12,9 @@ VALUES
  ('f8100000-0000-4000-8000-000000000004','authenticated','authenticated','finance-outsider@example.test','{}'::jsonb,now(),now()),
  ('f8100000-0000-4000-8000-000000000005','authenticated','authenticated','finance-pending@example.test','{}'::jsonb,now(),now());
 
+UPDATE auth.users SET email_confirmed_at=now()
+WHERE id='f8100000-0000-4000-8000-000000000003';
+
 INSERT INTO public.fkt_global_admins (user_id, note)
 VALUES ('f8100000-0000-4000-8000-000000000003','Fixture pgTAP Finance')
 ON CONFLICT (user_id) DO NOTHING;
