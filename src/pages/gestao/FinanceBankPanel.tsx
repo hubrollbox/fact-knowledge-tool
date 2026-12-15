@@ -256,7 +256,10 @@ export function FinanceBankPanel({
       return;
     }
     try {
-      const content = await nextFile.text();
+      const bytes = await nextFile.arrayBuffer();
+      let content: string;
+      try { content = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+      catch { content = new TextDecoder('windows-1252').decode(bytes); }
       const detected = detectDelimiter(content.split(/\r?\n/, 1)[0] ?? '');
       setDelimiter(detected);
       const parsed = parseCsv(content.replace(/^\uFEFF/, ''), detected);
@@ -365,7 +368,11 @@ export function FinanceBankPanel({
               </div>
               <div className="space-y-1">
                 <Label>Ficheiro CSV</Label>
-                <Input type="file" accept=".csv,text/csv" onChange={event => void handleFile(event.target.files?.[0] ?? null)} />
+                <Input type="file" accept=".csv,text/csv" onChange={event => {
+                  const selected = event.currentTarget.files?.[0] ?? null;
+                  event.currentTarget.value = '';
+                  void handleFile(selected);
+                }} />
                 <p className="text-xs text-muted-foreground">Até 10 MB e 1000 linhas de dados por lote.</p>
               </div>
             </div>
