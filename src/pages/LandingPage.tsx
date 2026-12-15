@@ -18,10 +18,11 @@ const moduleThemeClasses: Record<string, string> = {
 };
 
 const corePillars = [
-  { icon: FolderKanban, title: 'Trabalho organizado', description: 'Um contexto comum para acompanhar clientes, assuntos e atividade da empresa.' },
+  { icon: FolderKanban, title: 'Trabalho organizado', description: 'Um contexto comum para acompanhar clientes, assuntos e actividade da organização.' },
   { icon: ShieldCheck, title: 'Responsabilidades claras', description: 'Papéis e permissões ajudam a definir quem consulta, regista, acompanha ou valida informação.' },
   { icon: Network, title: 'Informação ligada', description: 'Registos, documentos e evidências mantêm a relação com o trabalho a que pertencem.' },
-  { icon: Boxes, title: 'Especialização por atividade', description: 'Os módulos acrescentam processos próprios sem separar a organização do trabalho.' },
+  { icon: Boxes, title: 'Especialização por actividade', description: 'Os módulos acrescentam processos próprios sem separar a organização do trabalho.' },
+  { icon: FileText, title: 'Tesouraria integrada', description: 'Finance faz parte do Core para registar e acompanhar receitas, despesas, compromissos, contas e movimentos.' },
 ];
 
 export default function LandingPage() {
@@ -53,13 +54,13 @@ export default function LandingPage() {
               O FKT é software de gestão técnica com evidência. Organize clientes, trabalho, responsabilidades, documentos e acompanhamento num só espaço — mantendo o contexto do que foi feito e o fundamento das decisões.
             </p>
             <p className="mx-auto max-w-3xl leading-relaxed text-muted-foreground">
-              O FKT Core é gratuito. Quando precisar de processos especializados, acrescente os módulos adequados à sua atividade. Profissionais técnicos independentes também podem utilizar o mesmo ecossistema.
+              O FKT Core é gratuito e inclui a área Finance para gestão operacional de tesouraria. Quando precisar de processos especializados, pode solicitar os módulos adequados à sua actividade. Profissionais técnicos independentes também podem utilizar o mesmo ecossistema.
             </p>
             <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
               <Button asChild size="lg"><Link to="/login?mode=register">Criar conta FKT <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
               <Button asChild size="lg" variant="outline"><a href="#como-funciona">Ver como funciona</a></Button>
             </div>
-            <p className="text-xs text-muted-foreground">A criação de conta exige confirmação do email. A activação de cada módulo depende de aprovação administrativa.</p>
+            <p className="text-xs text-muted-foreground">A criação de conta exige confirmação do email. A activação dos módulos especializados está sujeita ao processo de aprovação aplicável.</p>
           </div>
         </section>
 
@@ -103,7 +104,7 @@ export default function LandingPage() {
                 </article>
               ))}
             </div>
-            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">O mesmo ambiente pode reunir vários módulos. A visão transversal ajuda a acompanhar o trabalho e as pendências sem perder a ligação entre a gestão comum e os processos especializados. O acesso a cada capacidade depende das permissões e dos módulos ativados.</p>
+            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">O mesmo ambiente reúne as capacidades do Core — incluindo Finance — e os módulos especializados autorizados. A visão transversal ajuda a acompanhar o trabalho e as pendências sem perder a ligação entre a gestão comum e os processos especializados. O acesso a cada capacidade depende das permissões atribuídas e, no caso dos módulos, da respectiva activação.</p>
           </div>
         </section>
 
@@ -158,7 +159,7 @@ export default function LandingPage() {
           <div className="mx-auto max-w-3xl space-y-5 text-center">
             <p className="text-xs uppercase tracking-wider text-muted-foreground">Uma plataforma. Vários produtos especializados.</p>
             <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Uma conta FKT. Módulos autónomos.</h2>
-            <p className="leading-relaxed text-muted-foreground">O FKT Core assegura a identidade, o workspace e as capacidades transversais. O Works, Inspect, Lex, Vet, Perito e Compliance são módulos autónomos, cada um com processos, dados e activação próprios, partilhando a mesma base comum.</p>
+            <p className="leading-relaxed text-muted-foreground">O FKT Core assegura a identidade, o workspace e as capacidades transversais, incluindo Finance. Works, Inspect, Lex, Vet, Perito e Compliance são módulos especializados, cada um com processos próprios, que partilham a mesma base comum.</p>
             <div className="flex flex-col justify-center gap-3 sm:flex-row">
               <Button asChild size="lg"><Link to="/login?mode=register">Criar conta FKT <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
               <Button asChild size="lg" variant="outline"><Link to="/modulos">Explorar os módulos</Link></Button>
