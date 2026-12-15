@@ -21,7 +21,7 @@ VALUES ('f9600000-0000-4000-8000-000000000001','f9500000-0000-4000-8000-00000000
 INSERT INTO public.workspace_members(workspace_id,user_id,role)
 VALUES ('f9600000-0000-4000-8000-000000000001','f9500000-0000-4000-8000-000000000002','viewer');
 
-SELECT plan(19);
+SELECT plan(22);
 
 SELECT ok(to_regclass('public.finance_import_batches') IS NOT NULL,'Tabela de lotes de importação criada');
 SELECT ok(to_regclass('public.finance_import_rows') IS NOT NULL,'Tabela de linhas de importação criada');
@@ -78,6 +78,22 @@ SELECT is((public.fkt_finance_confirm_import(
  'f9600000-0000-4000-8000-000000000001',current_setting('test.duplicate_batch_id')::uuid
 )->>'imported')::integer,0,
  'Duplicado não cria segundo movimento');
+
+SELECT set_config('test.no_reference_batch_id',public.fkt_finance_stage_import(
+ 'f9600000-0000-4000-8000-000000000001',
+ 'f9700000-0000-4000-8000-000000000001',
+ 'extrato-sem-referencias.csv',
+ '[{"row_number":2,"transaction_date":"2026-12-17","description":"Compra repetida","transaction_type":"expense","amount":7},{"row_number":3,"transaction_date":"2026-12-17","description":"Compra repetida","transaction_type":"expense","amount":7}]'::jsonb,
+ 0
+)::text,true);
+SELECT is((public.fkt_finance_confirm_import(
+ 'f9600000-0000-4000-8000-000000000001',current_setting('test.no_reference_batch_id')::uuid
+)->>'imported')::integer,2,
+ 'Movimentos idênticos sem referência bancária não são descartados automaticamente');
+SELECT is((SELECT count(*)::integer FROM public.finance_transactions
+ WHERE account_id='f9700000-0000-4000-8000-000000000001'
+   AND description='Compra repetida' AND external_reference IS NULL),2,
+ 'As duas linhas sem referência ficam preservadas como movimentos distintos');
 
 SELECT set_config('test.cancel_batch_id',public.fkt_finance_stage_import(
  'f9600000-0000-4000-8000-000000000001',
