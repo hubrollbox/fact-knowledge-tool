@@ -14,6 +14,28 @@ interface Props {
   onOpenChange: (open: boolean) => void;
 }
 
+function getCreateErrorMessage(error: unknown): string {
+  if (typeof error === 'object' && error !== null && 'code' in error) {
+    const code = String(error.code ?? '');
+    const messages: Record<string, string> = {
+      '42501': 'Sem permissões para criar processos neste workspace.',
+      '23505': 'Já existe um registo com estes dados.',
+      '23502': 'Falta preencher um campo obrigatório.',
+      '23503': 'Um dos dados associados ao processo não é válido.',
+    };
+
+    if (messages[code]) return messages[code];
+
+    const message = 'message' in error && typeof error.message === 'string'
+      ? error.message.replace(/\\s+/g, ' ').trim().slice(0, 180)
+      : '';
+    return message ? `Erro da base de dados (${code || 'sem código'}): ${message}` : `Erro da base de dados (${code || 'sem código'}).`;
+  }
+
+  if (error instanceof Error) return error.message;
+  return 'Ocorreu um erro inesperado. Consulte os registos da aplicação.';
+}
+
 export function ProcessoNovoDialog({ open, onOpenChange }: Props) {
   const [titulo, setTitulo] = useState('');
   const [tipo, setTipo] = useState('cível');
@@ -30,8 +52,12 @@ export function ProcessoNovoDialog({ open, onOpenChange }: Props) {
       setTipo('cível');
       setTribunal('');
       onOpenChange(false);
-    } catch {
-      toast.error('Erro ao criar processo');
+    } catch (error) {
+      console.error('[Lex] Falha ao criar processo:', error);
+      toast.error('Não foi possível criar o processo', {
+        description: getCreateErrorMessage(error),
+        duration: 8000,
+      });
     }
   };
 
