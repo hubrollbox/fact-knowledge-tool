@@ -255,7 +255,7 @@ export default function Tesouraria() {
   return (
     <AppLayout>
       <div className="space-y-6">
-        <PageHeader title="Finance" description="Tesouraria operacional, compromissos e movimentos do workspace." breadcrumbs={[{ label: 'Gestão', href: '/gestao' }, { label: 'Finance' }]} backTo="/gestao" />
+        <PageHeader title="Finance" description="Tesouraria operacional, compromissos e movimentos do workspace." />
         <p className="text-sm text-muted-foreground">Valores operacionais. Não substitui contabilidade nem emite documentos fiscais.</p>
         {hasOwnerAccess && (
           <Card>
