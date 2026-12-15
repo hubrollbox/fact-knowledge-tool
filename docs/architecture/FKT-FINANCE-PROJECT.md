@@ -94,10 +94,16 @@ A classificação legal de cada funcionalidade, documento, integração e fornec
 - Alterações futuras de cotação nunca reescrevem o valor original nem a cotação histórica usada num relatório já emitido.
 
 ### Reconciliação bancária
-- Correspondência sugerida entre movimento bancário e recebimento/pagamento.
-- Correspondência manual e parcial quando suportada.
-- Estados: por reconciliar, correspondência sugerida, reconciliado, ignorado/justificado.
-- Registo do utilizador, instante e decisão.
+- V1: importação manual de CSV genérico, com mapeamento explícito de colunas pelo utilizador; não assume formatos proprietários de bancos sem amostras anonimizadas.
+- Suporta uma coluna de valor com sinal ou colunas separadas de débito/crédito, separador CSV detectado, decimal configurável e datas DMY/YMD.
+- Limite V1: 10 MB e 1000 linhas por lote; pré-visualização e validação antes de criar movimentos.
+- O ficheiro original não é guardado; persistem apenas nome do ficheiro, metadados do lote e linhas normalizadas necessárias à auditoria/deduplicação.
+- Fingerprint por conta, data, tipo, valor, descrição e referência; duplicados de importações anteriores são assinalados e não voltam a criar movimentos.
+- A confirmação do lote é uma operação explícita; linhas inválidas são contabilizadas e não são importadas.
+- Correspondência sugerida por activo, sentido, proximidade do valor/data e semelhança da descrição; a sugestão nunca é aplicada automaticamente.
+- A reconciliação exige confirmação humana e permite alocar parcialmente um movimento a um compromisso, sem exceder o saldo do compromisso ou o valor do movimento.
+- V1: cada movimento pode ser associado a um único compromisso; divisão de um movimento por vários compromissos fica fora desta entrega.
+- Registo do utilizador, instante e decisão através do histórico financeiro.
 - Nunca marcar automaticamente uma fatura como paga apenas por semelhança de valor ou descrição.
 - Preservar o movimento importado; corrigir através de nova decisão auditável.
 
