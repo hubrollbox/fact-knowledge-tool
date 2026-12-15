@@ -25,8 +25,8 @@ SET status='approved', reviewed_at=now(), reviewed_by=EXCLUDED.reviewed_by;
 
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES
- ('f8200000-0000-4000-8000-000000000001','f8100000-0000-4000-8000-000000000001','core','Finance permission test'),
- ('f8200000-0000-4000-8000-000000000002','f8100000-0000-4000-8000-000000000004','core','Finance outsider test');
+ ('f8200000-0000-4000-8000-000000000001','f8100000-0000-4000-8000-000000000001','obras','Finance permission test'),
+ ('f8200000-0000-4000-8000-000000000002','f8100000-0000-4000-8000-000000000004','obras','Finance outsider test');
 
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES
