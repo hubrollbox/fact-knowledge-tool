@@ -1,5 +1,3 @@
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
-
 export type PdfPreview = {
   sheetName: string;
   rows: string[][];
@@ -59,16 +57,15 @@ export async function extractPdfPreview(file: File): Promise<PdfPreview> {
   const buffer = await file.arrayBuffer();
   if (buffer.byteLength === 0) throw new Error('O PDF não tem conteúdo.');
 
-  let loadingTask: ReturnType<typeof getDocument>;
-  try {
-    loadingTask = getDocument({
+  const loadingTask = await import('pdfjs-dist/legacy/build/pdf.mjs')
+    .then(({ getDocument }) => getDocument({
       data: new Uint8Array(buffer),
       isEvalSupported: false,
       useWorkerFetch: false,
+    }))
+    .catch(() => {
+      throw new Error('Não foi possível abrir o PDF.');
     });
-  } catch {
-    throw new Error('Não foi possível abrir o PDF.');
-  }
 
   let document: Awaited<typeof loadingTask.promise>;
   try {
