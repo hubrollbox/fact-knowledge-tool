@@ -98,7 +98,7 @@ export const modulos: Modulo[] = [
     nome: 'FKT Vet',
     descricao: 'Animais, ninhadas e alojamento',
     icone: 'Dog',
-    publicStatus: 'information',
+    publicStatus: 'preparing',
     availability: 'info',
     activationStatus: 'disabled',
     tagline: 'Cada animal. Uma história organizada.',
