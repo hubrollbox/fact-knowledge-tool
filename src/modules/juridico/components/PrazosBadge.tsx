@@ -1,25 +1,23 @@
 import { Badge } from '@/components/ui/badge';
 import { Clock } from 'lucide-react';
-import { differenceInDays, parseISO } from 'date-fns';
+import { differenceInCalendarDays, parseISO, startOfDay } from 'date-fns';
 
 interface PrazosBadgeProps {
   prazos: Array<{ data_limite: string; estado: string }>;
 }
 
 export function PrazosBadge({ prazos }: PrazosBadgeProps) {
-  const hoje = new Date();
+  // data_limite is a SQL date (calendar day), not a timestamp.
+  const hoje = startOfDay(new Date());
+  const diasAte = (data: string) => differenceInCalendarDays(parseISO(data), hoje);
   const urgentes = prazos.filter((p) => {
     if (p.estado !== 'pendente') return false;
-    const dias = differenceInDays(parseISO(p.data_limite), hoje);
-    return dias <= 7;
+    return diasAte(p.data_limite) <= 7;
   });
 
   if (urgentes.length === 0) return null;
 
-  const maisUrgente = Math.min(
-    ...urgentes.map((p) => differenceInDays(parseISO(p.data_limite), hoje))
-  );
-
+  const maisUrgente = Math.min(...urgentes.map((p) => diasAte(p.data_limite)));
   const cor =
     maisUrgente < 3
       ? 'bg-destructive text-destructive-foreground'
