@@ -10,6 +10,14 @@ describe('public module availability', () => {
     });
   });
 
+  it('marks Lex as a controlled invitation-only pilot, not general access', () => {
+    expect(getEstadoPublicoModulo({ availability: 'request', activationStatus: 'enabled', pilotControlled: true })).toMatchObject({
+      etiqueta: 'PILOTO CONTROLADO POR CONVITE',
+      tom: 'informativo',
+    });
+    expect(getEstadoPublicoModulo({ availability: 'request', activationStatus: 'enabled', pilotControlled: true }).descricao).toContain('não concede acesso geral');
+  });
+
   it('identifies disabled access without presenting the module as unavailable preparation work', () => {
     expect(getEstadoPublicoModulo({ availability: 'open', activationStatus: 'disabled' })).toMatchObject({
       etiqueta: 'INFORMAÇÃO DO MÓDULO',
