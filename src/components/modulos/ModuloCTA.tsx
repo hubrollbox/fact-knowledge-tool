@@ -25,6 +25,13 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
   }
 
   if (!user) {
+    if (modulo.pilotControlled) {
+      return (
+        <Button size={size} onClick={() => navigate('/login?mode=register')}>
+          Pedir avaliação para piloto <ArrowRight className="h-4 w-4 ml-2" />
+        </Button>
+      );
+    }
     if (modulo.activationStatus !== 'enabled') {
       return <Button size={size} variant="outline" disabled>Acesso ainda não aberto</Button>;
     }
@@ -42,6 +49,13 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
   const moduleHome = modulo.rotaPrincipal ?? (modulo.slug === 'inspect' ? '/inspect' : '/dashboard');
 
   if (!moduleIsActive) {
+    if (modulo.pilotControlled) {
+      return (
+        <Button size={size} onClick={() => navigate('/onboarding/modulos')}>
+          Solicitar avaliação para piloto <ArrowRight className="h-4 w-4 ml-2" />
+        </Button>
+      );
+    }
     if (modulo.availability === 'request') {
       return (
         <Button size={size} onClick={() => navigate('/onboarding/modulos')}>
