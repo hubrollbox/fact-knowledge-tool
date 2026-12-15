@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/select';
 import { useDocumentos, useUploadDocumento } from '../hooks/useDocumentos';
 import { openPrivateStorageFile } from '@/lib/openPrivateStorageFile';
+import { useClientesLex } from '../hooks/useClientesLex';
 import {
   usePartes, useCreateParte, useDeleteParte,
   useFactos, useCreateFacto, useUpdateFacto, useFactosDocumentos, useLinkFactoDocumento, useUnlinkFactoDocumento,
@@ -59,7 +60,9 @@ export function PartesTab({ processoId }: { processoId: string }) {
   const { data: partes = [], isLoading } = usePartes(processoId);
   const create = useCreateParte(processoId);
   const remove = useDeleteParte(processoId);
+  const { data: clientes = [] } = useClientesLex();
   const [open, setOpen] = useState(false);
+  const [clienteId, setClienteId] = useState('none');
   const [nome, setNome] = useState('');
   const [tipo, setTipo] = useState('cliente');
   const [nif, setNif] = useState('');
@@ -70,9 +73,9 @@ export function PartesTab({ processoId }: { processoId: string }) {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     try {
-      await create.mutateAsync({ nome, tipo, nif: nif || null, contacto: contacto || null, mandatario: mandatario || null, notas: notas || null });
+      await create.mutateAsync({ nome, tipo, nif: nif || null, contacto: contacto || null, mandatario: mandatario || null, notas: notas || null, cliente_id: tipo === 'cliente' && clienteId !== 'none' ? clienteId : null });
       toast.success('Parte adicionada ao processo');
-      setOpen(false); setNome(''); setNif(''); setContacto(''); setMandatario(''); setNotas('');
+      setOpen(false); setNome(''); setNif(''); setContacto(''); setMandatario(''); setNotas(''); setClienteId('none');
     } catch (error) { ErrorToast(error, 'Não foi possível adicionar a parte'); }
   }
 
@@ -104,6 +107,7 @@ export function PartesTab({ processoId }: { processoId: string }) {
           <form onSubmit={save} className="space-y-3">
             <div className="space-y-1"><Label>Nome</Label><Input required value={nome} onChange={e => setNome(e.target.value)} /></div>
             <div className="space-y-1"><Label>Tipo</Label><Select value={tipo} onValueChange={setTipo}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{['cliente','contraparte','testemunha','perito','outro'].map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent></Select></div>
+            {tipo === 'cliente' && <div className="space-y-1"><Label>Associar ao cadastro de cliente</Label><Select value={clienteId} onValueChange={setClienteId}><SelectTrigger><SelectValue placeholder="Seleccionar cliente (opcional)" /></SelectTrigger><SelectContent><SelectItem value="none">Sem associação</SelectItem>{clientes.map(cliente => <SelectItem key={cliente.id} value={cliente.id}>{cliente.nome}{cliente.nif ? ` — ${cliente.nif}` : ''}</SelectItem>)}</SelectContent></Select></div>}
             <div className="grid grid-cols-2 gap-3"><div className="space-y-1"><Label>NIF</Label><Input value={nif} onChange={e => setNif(e.target.value)} /></div><div className="space-y-1"><Label>Contacto</Label><Input value={contacto} onChange={e => setContacto(e.target.value)} /></div></div>
             <div className="space-y-1"><Label>Mandatário</Label><Input value={mandatario} onChange={e => setMandatario(e.target.value)} /></div>
             <div className="space-y-1"><Label>Notas</Label><Textarea value={notas} onChange={e => setNotas(e.target.value)} rows={3} /></div>
