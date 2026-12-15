@@ -109,6 +109,15 @@ A classificação legal de cada funcionalidade, documento, integração e fornec
 - Não inferir obrigações fiscais nem datas legais sem fonte validada.
 
 ### Documentos e relatórios
+
+- Os anexos de compromissos e movimentos são guardados num bucket privado, sem URLs públicas.
+- Cada anexo pertence exactamente a um compromisso ou movimento do mesmo workspace; a relação é validada por FK composta.
+- Tipos permitidos na V1: PDF, JPEG, PNG e WEBP; limite de 10 MB por ficheiro.
+- O caminho Storage é composto por workspace, tipo de registo, ID do registo e UUID do ficheiro; o nome original fica apenas nos metadados.
+- O registo dos metadados só é aceite depois do upload e da validação do objecto, do workspace, do registo pai, do tipo e do tamanho.
+- `view_documents` permite consultar e descarregar anexos; `manage_documents` permite carregar anexos e também consultá-los. Nenhuma das permissões é inferida de `view_finance`.
+- Acesso e upload são controlados por RLS no Storage e nos metadados. O cliente recebe apenas URLs assinadas de curta duração.
+
 - Anexos de despesas e comprovativos de pagamento.
 - Referências a documentos emitidos por software externo.
 - Metadados de origem, autor, data de importação e hash quando implementado.

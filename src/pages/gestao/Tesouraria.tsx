@@ -7,6 +7,7 @@ import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { FinanceDocumentsPanel } from './FinanceDocumentsPanel';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -117,6 +118,8 @@ export default function Tesouraria() {
     { key: 'manage_accounts', label: 'Gerir contas' },
     { key: 'manage_items', label: 'Gerir compromissos' },
     { key: 'manage_transactions', label: 'Registar movimentos e transferências' },
+    { key: 'view_documents', label: 'Consultar anexos financeiros' },
+    { key: 'manage_documents', label: 'Anexar documentos financeiros' },
   ];
 
   const assetsQuery = useQuery({
@@ -637,6 +640,8 @@ export default function Tesouraria() {
             {items.length === 0 ? <p className="text-sm text-muted-foreground">Sem compromissos em aberto.</p> : <div className="space-y-2">{items.filter(item => remainingForItem(item, allocations) > 0).map(item => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3"><div><p className="font-medium">{item.description}</p><p className="text-xs text-muted-foreground">{item.item_type === 'receivable' ? 'A receber' : 'A pagar'}{item.due_date ? ` · Vence em ${new Date(item.due_date).toLocaleDateString('pt-PT')}` : ''}</p><p className="text-xs text-muted-foreground">Liquidado: {formatAmount(Number(item.amount) - remainingForItem(item, allocations), item.asset_code)}</p></div><div className="text-right"><p className="font-semibold tabular-nums">{formatAmount(remainingForItem(item, allocations), item.asset_code)}</p><p className="text-xs text-muted-foreground">por liquidar</p></div></div>)}</div>}
           </CardContent>
         </Card>
+
+        <FinanceDocumentsPanel workspaceId={workspaceId!} items={items} transactions={transactions} />
 
         <Card>
           <CardHeader><CardTitle>Movimentos recentes</CardTitle><CardDescription>Até 100 movimentos mais recentes deste workspace.</CardDescription></CardHeader>

@@ -50,6 +50,12 @@ export type Database = {
         Update: { id?: string; workspace_id?: string; item_id?: string; transaction_id?: string; amount?: number; created_by?: string; created_at?: string }
         Relationships: []
       }
+      finance_documents: {
+        Row: { id: string; workspace_id: string; item_id: string | null; transaction_id: string | null; storage_bucket: string; storage_path: string; original_name: string; media_type: string; file_size: number; checksum_sha256: string | null; uploaded_by: string; created_at: string }
+        Insert: { id?: string; workspace_id: string; item_id?: string | null; transaction_id?: string | null; storage_bucket?: string; storage_path: string; original_name: string; media_type: string; file_size: number; checksum_sha256?: string | null; uploaded_by: string; created_at?: string }
+        Update: { id?: string; workspace_id?: string; item_id?: string | null; transaction_id?: string | null; storage_bucket?: string; storage_path?: string; original_name?: string; media_type?: string; file_size?: number; checksum_sha256?: string | null; uploaded_by?: string; created_at?: string }
+        Relationships: []
+      }
       finance_audit_events: {
         Row: { id: number; workspace_id: string; actor_id: string | null; table_name: string; record_id: string; action: string; before_data: Json | null; after_data: Json | null; occurred_at: string }
         Insert: { id?: number; workspace_id: string; actor_id?: string | null; table_name: string; record_id: string; action: string; before_data?: Json | null; after_data?: Json | null; occurred_at?: string }
@@ -12115,6 +12121,14 @@ export type Database = {
       fkt_finance_revoke_capability: {
         Args: { _workspace_id: string; _user_id: string; _capability: string }
         Returns: boolean
+      }
+      fkt_finance_document_permissions: {
+        Args: { _workspace_id: string }
+        Returns: { can_view: boolean; can_manage: boolean }[]
+      }
+      fkt_finance_register_document: {
+        Args: { _workspace_id: string; _record_type: string; _record_id: string; _storage_path: string; _original_name: string; _media_type: string; _file_size: number; _checksum_sha256?: string | null }
+        Returns: string
       }
       fkt_core_task_assignees: {
         Args: { _workspace_id: string }
