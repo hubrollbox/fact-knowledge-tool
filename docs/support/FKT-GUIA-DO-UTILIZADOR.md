@@ -304,7 +304,7 @@ O FKT Lex organiza dossiers jurídicos e relaciona intervenientes, clientes, fac
 
 A cronologia organiza factos e diligências; não substitui os registos de origem. O relatório de trabalho não equivale a documento certificado ou assinado electronicamente.
 
-**Disponibilidade:** o FKT Lex é elegível para pedido de activação por workspace, sujeito a aprovação do Administrador Global. A activação em piloto não equivale à validação de todos os percursos. Esta secção descreve o âmbito do MVP; só devem ser acrescentados passos operacionais depois de cada percurso ser validado com os perfis e permissões relevantes.
+**Disponibilidade:** o FKT Lex está em piloto controlado por convite. O pedido público serve apenas para avaliação de elegibilidade; não concede acesso geral. Qualquer activação exige convite e aprovação do Administrador Global, fica limitada ao workspace e aos percursos expressamente validados. Não introduza dados reais nem utilize percursos sem autorização explícita. Esta secção descreve o âmbito do MVP; só devem ser acrescentados passos operacionais depois de cada percurso ser validado com os perfis e permissões relevantes.
 
 FIRAC apoia a estruturação do raciocínio; não constitui aconselhamento jurídico automático, não valida fontes nem conclusões e não substitui a responsabilidade do profissional habilitado.
 
