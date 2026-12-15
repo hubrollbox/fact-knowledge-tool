@@ -342,7 +342,7 @@ export function FinanceBankPanel({
   useEffect(() => {
     if (!selectedTransaction) { setSelectedItemId(''); setReconcileAmount(''); return; }
     const suggestion = candidateItems[0];
-    const confidentSuggestion = suggestion && suggestion.score > 0 ? suggestion : null;
+    const confidentSuggestion = suggestion && suggestion.score >= 3 ? suggestion : null;
     setSelectedItemId(confidentSuggestion?.item.id ?? '');
     setReconcileAmount(confidentSuggestion ? String(Math.min(Number(selectedTransaction.amount), confidentSuggestion.open)) : String(selectedTransaction.amount));
   }, [selectedTransaction?.id, candidateItems]);
@@ -455,7 +455,7 @@ export function FinanceBankPanel({
                 <div className="rounded-md bg-muted/40 p-3 text-sm">
                   <p className="font-medium">{selectedTransaction.description}</p>
                   <p className="text-xs text-muted-foreground">{selectedTransaction.transaction_date} · {selectedTransaction.transaction_type === 'income' ? 'Receita' : 'Despesa'} · {formatMoney(Number(selectedTransaction.amount),selectedTransaction.asset_code)}</p>
-                  {candidateItems[0]?.score > 0 ? <p className="mt-2 text-xs">Sugestão principal: {candidateItems[0].item.description} · saldo em aberto {formatMoney(candidateItems[0].open,selectedTransaction.asset_code)}. A sugestão não é aplicada automaticamente.</p> : <p className="mt-2 text-xs text-muted-foreground">Sem correspondência suficientemente forte. Seleccione manualmente o compromisso correcto.</p>}
+                  {candidateItems[0]?.score >= 3 ? <p className="mt-2 text-xs">Sugestão principal: {candidateItems[0].item.description} · saldo em aberto {formatMoney(candidateItems[0].open,selectedTransaction.asset_code)}. A sugestão não é aplicada automaticamente.</p> : <p className="mt-2 text-xs text-muted-foreground">Sem correspondência suficientemente forte. Seleccione manualmente o compromisso correcto.</p>}
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1"><Label>Compromisso a associar</Label><Select value={selectedItemId} onValueChange={value => {
