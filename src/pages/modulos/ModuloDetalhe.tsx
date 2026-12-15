@@ -138,10 +138,10 @@ export default function ModuloDetalhe() {
         )}
 
         <section className="max-w-3xl mx-auto px-6 py-20 text-center space-y-6 border-t border-border">
-          {modulo.slug === 'obras' ? (
+          {modulo.availability === 'request' ? (
             <>
-              <h2 className="text-3xl font-bold tracking-tight">Conheça o FKT Works</h2>
-              <p className="text-muted-foreground">O FKT Works é um módulo autónomo. Crie uma conta FKT e configure o seu workspace; depois, solicite a activação do Works. O acesso ao módulo depende de aprovação do Administrador Global.</p>
+              <h2 className="text-3xl font-bold tracking-tight">Conheça o {modulo.nome}</h2>
+              <p className="text-muted-foreground">O {modulo.nome} é um módulo autónomo. Crie uma conta FKT e configure o seu workspace; depois, solicite a activação. O acesso depende de aprovação do Administrador Global e é concedido por workspace.</p>
               <div className="flex justify-center"><ModuloCTA modulo={modulo} /></div>
             </>
           ) : (
