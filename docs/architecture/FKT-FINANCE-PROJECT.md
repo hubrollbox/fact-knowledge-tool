@@ -326,7 +326,7 @@ Cada fase exige inventário, critérios de aceitação, revisão de segurança/p
 Foram preparados, na branch de revisão, dois artefactos ainda não executados:
 
 - `supabase/drafts/fkt_finance_permissions_foundation.sql`: DDL/RPCs propostos para concessões e revogações explícitas, helper de autorização, FK composta para `workspace_members`, RLS da tabela privada e privilégios mínimos.
-- `supabase/tests/fkt_finance_permissions.test.sql`: teste pgTAP com cenários Owner, membro sem concessão, concessão limitada, revogação, utilizador fora do workspace e Administrador Global com/sem membership e concessão explícita.
+- `supabase/drafts/fkt_finance_permissions.test.sql`: teste pgTAP com cenários Owner, membro sem concessão, concessão limitada, revogação, utilizador fora do workspace e Administrador Global com/sem membership e concessão explícita.
 
 O SQL de preparação está deliberadamente em `supabase/drafts/`, não em `supabase/migrations/`. A criação do ficheiro de migration definitivo deve ser feita no clone local com `supabase migration new`, seguindo a convenção do CLI instalado. Depois, executar os testes pgTAP num ambiente local/branch isolado, rever advisors e só então abrir a revisão final. Não foi usada `apply_migration`, não foi executado DDL e não foi alterada a Supabase ativa.
 
