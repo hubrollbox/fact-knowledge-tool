@@ -57,7 +57,12 @@ SET search_path = ''
 AS $function$
   SELECT
     (SELECT auth.uid()) IS NOT NULL
-    AND private.fkt_account_is_approved()
+    AND EXISTS (
+      SELECT 1
+      FROM public.fkt_account_approvals aa
+      WHERE aa.user_id = (SELECT auth.uid())
+        AND aa.status = 'approved'
+    )
     AND _workspace_id IS NOT NULL
     AND _capability IN (
       'view_finance',
@@ -107,7 +112,10 @@ DECLARE
   _grant_id uuid;
 BEGIN
   IF (SELECT auth.uid()) IS NULL
-     OR NOT private.fkt_account_is_approved()
+     OR NOT EXISTS (
+       SELECT 1 FROM public.fkt_account_approvals aa
+       WHERE aa.user_id = (SELECT auth.uid()) AND aa.status = 'approved'
+     )
      OR NOT private.workspace_is_owner(_workspace_id) THEN
     RAISE EXCEPTION 'Apenas o Owner pode conceder permissões Finance'
       USING ERRCODE = '42501';
