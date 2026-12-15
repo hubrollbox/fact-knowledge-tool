@@ -404,19 +404,12 @@ export function AppLayout({ children }: AppLayoutProps) {
           </Button>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          <section className="space-y-1">
-            <div className="flex items-center justify-between px-3 pt-2">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Core</p>
-              <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('core') ? 'Recolher Core' : 'Expandir Core'} aria-expanded={openModules.includes('core')} onClick={() => toggleModule('core')} className="h-8 w-8">
-                {openModules.includes('core') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-              </Button>
-            </div>
-            {openModules.includes('core') && <>
-              <NavLink to={homeItem.href} end={homeItem.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
-                <homeItem.icon className="h-4 w-4" />{homeItem.label}
-              </NavLink>
-              {coreItems.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
-            </>}
+          <section aria-label="FKT Core" className="space-y-1">
+            <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Core</p>
+            <NavLink to={homeItem.href} end={homeItem.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+              <homeItem.icon className="h-4 w-4" />{homeItem.label}
+            </NavLink>
+            {coreItems.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
           </section>
           {moduleGroups.length > 0 && (
             <section aria-label="Família de módulos" className="space-y-1">
