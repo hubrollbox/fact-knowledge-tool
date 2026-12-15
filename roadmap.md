@@ -66,7 +66,8 @@ Este checklist fecha apenas o Passo 1 da issue #140, não a definição comercia
 - [x] Actualizar o Manual de Utilizador com o Finance e os seus limites.
 - [x] Actualizar a orientação editorial de Ajuda e Suporte e identificar Finance como categoria de FAQ do Core.
 - [x] Preparar FAQ Finance publicadas sob `module = 'core'`, categoria «Finanças».
-- [ ] Obter CI integral verde, incluindo os testes pgTAP de permissões Finance; a última execução falhou no teste da conta rejeitada e a correcção do fixture aguarda nova execução.
+- [x] GitHub CI da aplicação e suite Supabase/pgTAP passaram no commit `90f83ba` (2.459 testes, incluindo 31 verificações Finance).
+- [ ] Resolver/aguardar o check Vercel: o estado reportado é `build-rate-limit`, não uma falha de compilação confirmada.
 - [ ] Validar em browser autenticado os percursos de Owner e membro delegado, incluindo bloqueios e estados de erro.
 - [ ] Rever a documentação/FAQ depois da validação funcional e só então preencher datas de revisão editorial.
 - [ ] Aplicar a migration à Supabase oficial apenas após validação e autorização explícita.
