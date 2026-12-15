@@ -65,7 +65,7 @@ SELECT ok(
   'Membro sem concessão não tem acesso Finance'
 );
 SELECT throws_ok(
-  $$$SELECT public.fkt_finance_grant_capability(
+  $$SELECT public.fkt_finance_grant_capability(
     'f8200000-0000-4000-8000-000000000001',
     'f8100000-0000-4000-8000-000000000002',
     'view_finance',
@@ -137,7 +137,7 @@ SELECT ok(
 
 SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000001',true);
 SELECT throws_ok(
-  $test$$SELECT public.fkt_finance_grant_capability(
+  $test$SELECT public.fkt_finance_grant_capability(
     'f8200000-0000-4000-8000-000000000001',
     'f8100000-0000-4000-8000-000000000002',
     'manage_settings',
@@ -148,7 +148,7 @@ SELECT throws_ok(
 );
 
 SELECT lives_ok(
-  $$$SELECT public.fkt_finance_revoke_capability(
+  $$SELECT public.fkt_finance_revoke_capability(
     'f8200000-0000-4000-8000-000000000001',
     'f8100000-0000-4000-8000-000000000002',
     'view_finance'
