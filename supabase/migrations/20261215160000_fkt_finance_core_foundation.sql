@@ -205,6 +205,63 @@ CREATE TABLE public.finance_transactions (
     REFERENCES public.finance_items(id,workspace_id) ON DELETE RESTRICT
 );
 
+CREATE OR REPLACE FUNCTION private.finance_validate_asset_record()
+RETURNS trigger LANGUAGE plpgsql SET search_path=''
+AS $function$
+DECLARE
+  _asset text;
+  _places integer;
+  _amount numeric;
+  _account_asset text;
+  _item_asset text;
+  _item_type text;
+BEGIN
+  _asset:=to_jsonb(NEW)->>'asset_code';
+  IF TG_TABLE_NAME='finance_accounts' THEN
+    _amount:=(to_jsonb(NEW)->>'opening_balance')::numeric;
+  ELSE
+    _amount:=(to_jsonb(NEW)->>'amount')::numeric;
+  END IF;
+  SELECT decimal_places INTO _places FROM public.finance_assets
+    WHERE code=_asset AND is_active;
+  IF _places IS NULL THEN
+    RAISE EXCEPTION 'Ativo financeiro inexistente ou inativo: %',_asset USING ERRCODE='23503';
+  END IF;
+  IF _amount<>trunc(_amount,_places) THEN
+    RAISE EXCEPTION 'Precisão superior à permitida para o ativo %',_asset USING ERRCODE='22023';
+  END IF;
+
+  IF TG_TABLE_NAME='finance_transactions' THEN
+    SELECT asset_code INTO _account_asset FROM public.finance_accounts
+      WHERE id=NEW.account_id AND workspace_id=NEW.workspace_id AND is_active;
+    IF _account_asset IS DISTINCT FROM _asset THEN
+      RAISE EXCEPTION 'O ativo do movimento tem de coincidir com o ativo da conta' USING ERRCODE='23514';
+    END IF;
+    IF NEW.item_id IS NOT NULL THEN
+      SELECT asset_code,item_type INTO _item_asset,_item_type FROM public.finance_items
+        WHERE id=NEW.item_id AND workspace_id=NEW.workspace_id;
+      IF _item_asset IS DISTINCT FROM _asset
+        OR (_item_type='receivable' AND NEW.transaction_type<>'income')
+        OR (_item_type='payable' AND NEW.transaction_type<>'expense') THEN
+        RAISE EXCEPTION 'O movimento não corresponde ao compromisso associado' USING ERRCODE='23514';
+      END IF;
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+REVOKE ALL ON FUNCTION private.finance_validate_asset_record() FROM PUBLIC,anon,authenticated,service_role;
+
+CREATE TRIGGER finance_accounts_asset_precision
+BEFORE INSERT OR UPDATE OF asset_code,opening_balance ON public.finance_accounts
+FOR EACH ROW EXECUTE FUNCTION private.finance_validate_asset_record();
+CREATE TRIGGER finance_items_asset_precision
+BEFORE INSERT OR UPDATE OF asset_code,amount ON public.finance_items
+FOR EACH ROW EXECUTE FUNCTION private.finance_validate_asset_record();
+CREATE TRIGGER finance_transactions_asset_integrity
+BEFORE INSERT OR UPDATE OF account_id,item_id,asset_code,amount,transaction_type ON public.finance_transactions
+FOR EACH ROW EXECUTE FUNCTION private.finance_validate_asset_record();
+
 CREATE TABLE public.finance_transfers (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   workspace_id uuid NOT NULL REFERENCES public.workspaces(id) ON DELETE CASCADE,
