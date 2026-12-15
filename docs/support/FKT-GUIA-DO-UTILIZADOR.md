@@ -106,9 +106,27 @@ O Finance é uma área funcional do FKT Core. Não é um módulo vertical, não 
 3. Active apenas as capacidades necessárias: «Consultar Finance», «Gerir contas», «Gerir compromissos» e/ou «Registar movimentos e transferências», «Consultar anexos financeiros» e «Anexar documentos financeiros».
 4. Para retirar uma capacidade, desactive a respectiva opção. A alteração é aplicada pela base de dados e fica registada no histórico de concessões/revogações.
 
-A gestão de acessos é exclusiva do Owner. Não é possível conceder permissões a pessoas que não sejam membros do workspace. As capacidades de importação e reconciliação não são apresentadas porque essas operações ainda não estão disponíveis na interface V1.
+A gestão de acessos é exclusiva do Owner. Não é possível conceder permissões a pessoas que não sejam membros do workspace. As capacidades «Importar extratos bancários» e «Reconciliar movimentos bancários» podem ser concedidas separadamente pelo Owner.
 
 Cada workspace Finance representa uma única entidade legal. Pode registar várias contas bancárias, contas de caixa ou outras contas. Se a organização tiver várias entidades legais, deve usar workspaces separados.
+
+### Importar um extrato bancário CSV
+1. Na área «Importar extrato bancário», seleccione a conta bancária de destino e o ficheiro CSV.
+2. Confirme o separador detectado, o separador decimal e o formato da data.
+3. Associe as colunas de data, descrição e valor. Pode usar uma coluna de valor com sinal (positivo para receita e negativo para despesa) ou colunas separadas de débito e crédito.
+4. Seleccione «Validar e pré-visualizar». As linhas inválidas são identificadas e não são importadas.
+5. Seleccione «Preparar importação» para guardar um lote de revisão. Nesta fase ainda não são criados movimentos.
+6. Reveja o lote e só depois seleccione «Confirmar e importar».
+
+O limite da V1 é de 10 MB e 1000 linhas por lote. O FKT não guarda o ficheiro original. As importações repetidas são verificadas por uma impressão digital dos dados e não voltam a criar movimentos já importados. O FKT não se liga ao homebanking nem pede credenciais bancárias.
+
+### Reconciliar um movimento com um compromisso
+1. Na área «Reconciliação assistida», seleccione um movimento por reconciliar.
+2. O FKT apresenta uma sugestão com base no activo, sentido do movimento, valor, data e descrição.
+3. Confirme que o compromisso é o correcto. Pode seleccionar outro compromisso e ajustar o montante.
+4. Seleccione «Confirmar correspondência» para gravar a alocação.
+
+A sugestão nunca é aplicada automaticamente. A V1 permite associar um movimento a um único compromisso, incluindo liquidação parcial; não divide um único movimento por vários compromissos.
 
 ### Anexar documentos financeiros
 1. Na área «Documentos e anexos», escolha o compromisso ou movimento a que o ficheiro pertence.
