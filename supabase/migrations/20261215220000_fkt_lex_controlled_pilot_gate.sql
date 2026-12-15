@@ -12,4 +12,9 @@ SET answer = 'O âmbito do MVP inclui dossiers, factos e evidências, análise F
 WHERE module = 'lex'
   AND question IN ('O que inclui o MVP do FKT Lex?', 'Que âmbito está previsto no FKT Lex?');
 
+UPDATE public.fkt_support_faq
+SET answer = 'A funcionalidade prevista pesquisa potenciais correspondências nos registos de clientes do mesmo workspace e mantém um registo de auditoria da consulta. Os resultados exigem apreciação humana: uma correspondência não determina automaticamente a existência de conflito e a ausência de correspondência não garante que não exista. Não existe pesquisa externa nem cruzamento entre workspaces. Esta descrição apresenta o âmbito previsto e não confirma disponibilidade operacional; o acesso é limitado a um piloto controlado por convite e aos percursos validados.'
+WHERE module = 'lex'
+  AND question = 'Como funciona a verificação de potenciais conflitos no FKT Lex?';
+
 COMMIT;
