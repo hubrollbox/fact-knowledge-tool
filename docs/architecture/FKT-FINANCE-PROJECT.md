@@ -312,7 +312,7 @@ Cada fase exige inventário, critérios de aceitação, revisão de segurança/p
 - Concessão revogada ou associação eliminada: acesso negado imediatamente.
 - Administrador Global não membro: negado.
 - Administrador Global membro sem concessão: negado.
-- Administrador Global membro com concessão explícita ativa do Owner: permitido apenas para a capacidade concedida.
+- Administrador Global: a política de workspace atual impede membership em workspaces de clientes; a V1 deve rejeitar a concessão e manter o acesso Finance negado. Não alterar essa fronteira global nesta fase.
 - Administrador Global com concessão, mas sem associação válida ao workspace: negado.
 - Utilizador não autenticado ou conta não aprovada: negado.
 - Tentativa de criar concessão para utilizador que não pertence ao workspace: rejeitada pela FK.
@@ -336,5 +336,9 @@ A branch `feature/fkt-finance-core-v1` contém uma primeira migration de impleme
 A migration cria a fundação de permissões Finance, catálogo inicial de ativos (EUR, USD, GBP, CHF, CAD, AUD, JPY e BTC), contas, compromissos a receber/pagar, movimentos de tesouraria, transferências internas atómicas com duas pernas, e eventos de auditoria. As relações financeiras incluem `workspace_id` e FKs compostas para impedir ligações entre workspaces. As políticas RLS usam capacidades Finance específicas. A comissão de uma conversão na V1 é expressa no ativo de destino.
 
 A Tesouraria antiga baseada em `localStorage` ainda não foi substituída. Não migrar automaticamente dados locais para registos centrais: primeiro será necessário decidir se os utilizadores têm dados a preservar e criar um processo de importação explícito.
+
+
+
+**Limite de acesso do Administrador Global:** a política de membership existente rejeita que um Administrador Global seja membro de um workspace de cliente. A fundação Finance mantém a regra de não conceder acesso sem membership e concessão explícita; por consequência, o Administrador Global não tem acesso Finance na V1. Esta entrega não altera a política global de memberships. Uma eventual exceção exigirá decisão autónoma e revisão de segurança transversal.
 
 **Validação pendente:** a migration e o teste pgTAP foram adicionados à branch, mas ainda não foram executados num PostgreSQL isolado. A CI do novo PR deve validar reconstrução da base de dados e testes. Não foi aplicada qualquer alteração à Supabase de produção. A interface, gestão de compromissos, reconciliação parcial e importação de extratos permanecem por implementar.
