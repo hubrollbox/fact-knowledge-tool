@@ -60,14 +60,18 @@ Este checklist fecha apenas o Passo 1 da issue #140, não a definição comercia
 - [x] Integrar Finance na navegação e criar a rota `/finance`; manter redireccionamento da rota legada.
 - [x] Implementar a fundação de contas, activos, compromissos, movimentos e transferências internas.
 - [x] Implementar isolamento por workspace, RLS e concessões explícitas de capacidades Finance.
+- [x] Criar RPC segura para o Owner consultar concessões activas sem expor a tabela privada.
+- [x] Disponibilizar na página Finance a gestão de capacidades dos membros (consulta, contas, compromissos e movimentos/transferências), com concessão e revogação.
+- [x] Actualizar os tipos Supabase e o Manual de Utilizador para a gestão de acessos Finance.
 - [x] Alinhar a autorização Finance com o gate global de conta: pending/approved podem aceder segundo as permissões; rejected fica bloqueado.
 - [x] Documentar limites da entrega, incluindo ausência de importação/reconciliação bancária, Open Banking, pagamentos, emissão fiscal e migração de dados locais.
 - [x] Actualizar o catálogo funcional do Core e a arquitectura Finance.
 - [x] Actualizar o Manual de Utilizador com o Finance e os seus limites.
 - [x] Actualizar a orientação editorial de Ajuda e Suporte e identificar Finance como categoria de FAQ do Core.
 - [x] Preparar migration idempotente com 11 FAQ Finance sob `module = 'core'`, categoria «Finanças»; publicação na base remota continua pendente.
-- [x] GitHub CI da aplicação passou no commit `8d67c1a`; a suite Supabase/pgTAP passou no mesmo commit após aplicar localmente todas as migrations, incluindo as 11 FAQ Finance (2.459 testes, incluindo 31 verificações Finance).
+- [x] GitHub CI da aplicação passou no commit `8d67c1a`; a suite Supabase/pgTAP passou no mesmo commit após aplicar localmente todas as migrations, incluindo as 11 FAQ Finance (2.459 testes, incluindo 33 verificações Finance).
 - [ ] Resolver/aguardar o check Vercel: o estado reportado é `build-rate-limit`, não uma falha de compilação confirmada.
+- [ ] Confirmar CI/pgTAP após a nova RPC de listagem e a interface de concessões.
 - [ ] Validar em browser autenticado os percursos de Owner e membro delegado, incluindo bloqueios e estados de erro.
 - [ ] Rever a documentação/FAQ depois da validação funcional e só então preencher datas de revisão editorial.
 - [ ] Aplicar a migration à Supabase oficial apenas após validação e autorização explícita.
