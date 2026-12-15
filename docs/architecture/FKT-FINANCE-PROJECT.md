@@ -12,6 +12,8 @@ O FKT Finance é uma ferramenta de gestão operacional. Não é um ERP contabil�
 
 ## 2. Decisões aprovadas
 
+**Estrutura legal:** cada workspace Finance representa exatamente uma entidade legal. Não haverá suporte a várias empresas/entidades legais dentro do mesmo workspace. Uma entidade poderá, contudo, ter várias contas bancárias e contas de caixa. A eventual gestão de várias entidades exige workspaces separados.
+
 1. **Responsável:** Owner do workspace. Pode delegar permissões financeiras específicas. O Administrador Global da plataforma é uma identidade distinta e não recebe acesso financeiro automático.
 2. **Localização:** capacidade base incluída no FKT Core, sem exigir a compra de um módulo vertical.
 3. **Âmbito:** tesouraria, contas correntes, despesas, receitas, compromissos, documentos, previsões e análise operacional.
@@ -225,13 +227,12 @@ Não assumir que finance_entries deve ser um ledger contabilístico de dupla ent
 
 ## 12. Questões em aberto
 
-1. Um workspace representa uma única entidade legal ou deve suportar várias entidades legais?
-2. A primeira entrega limita-se a EUR, embora o modelo possa prever várias moedas?
-3. Que formatos de extrato serão suportados primeiro? A escolha depende de amostras reais anonimizadas.
-4. Que categorias e relatórios são predefinidos e quais configuráveis?
-5. Que permissões delegadas são necessárias no primeiro piloto?
-6. Que fornecedor de faturação oferece melhor API, certificação aplicável, custo total e portabilidade?
-7. Que prestador Open Banking está autorizado, cobre os bancos relevantes e é compatível com a meta de custo zero?
+1. A primeira entrega limita-se a EUR, embora o modelo possa prever várias moedas?
+2. Que formatos de extrato serão suportados primeiro? A escolha depende de amostras reais anonimizadas.
+3. Que categorias e relatórios são predefinidos e quais configuráveis?
+4. Que permissões delegadas são necessárias no primeiro piloto?
+5. Que fornecedor de faturação oferece melhor API, certificação aplicável, custo total e portabilidade?
+6. Que prestador Open Banking está autorizado, cobre os bancos relevantes e é compatível com a meta de custo zero?
 
 ## 13. Relação com a documentação existente
 
