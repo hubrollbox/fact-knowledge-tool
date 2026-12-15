@@ -15,7 +15,7 @@ describe('public module availability', () => {
       etiqueta: 'PILOTO CONTROLADO POR CONVITE',
       tom: 'informativo',
     });
-    expect(getEstadoPublicoModulo({ availability: 'request', activationStatus: 'enabled', pilotControlled: true }).descricao).toContain('não concede acesso geral');
+    expect(getEstadoPublicoModulo({ availability: 'request', activationStatus: 'enabled', pilotControlled: true }).descricao).toContain('Não concede acesso geral');
   });
 
   it('identifies disabled access without presenting the module as unavailable preparation work', () => {
