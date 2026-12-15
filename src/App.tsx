@@ -155,6 +155,7 @@ const App = () => (
             <Route path="/gestao/utilizadores-demo" element={<ProtectedRoute allowNoWorkspace><AdminRoute><DemoUsers /></AdminRoute></ProtectedRoute>} />
             <Route path="/gestao/perfil" element={<ProtectedRoute><Perfil /></ProtectedRoute>} />
             <Route path="/ajuda-suporte" element={<AjudaSuporte />} />
+            <Route path="/ajuda" element={<Navigate to="/ajuda-suporte" replace />} />
             <Route path="/suporte" element={<Navigate to="/ajuda-suporte?tab=tickets" replace />} />
             <Route path="/juridico" element={<ProtectedRoute module="juridico"><AppLayout><JuridicoDashboard /></AppLayout></ProtectedRoute>} />
             <Route path="/juridico/:id/relatorio" element={<ProtectedRoute module="juridico"><RelatorioFIRAC /></ProtectedRoute>} />
@@ -200,6 +201,7 @@ const App = () => (
             <Route path="/obras/:id/ocorrencia/:ocorrenciaId" element={<ProtectedRoute module="obras"><AppLayout><OcorrenciaDetail /></AppLayout></ProtectedRoute>} />
             <Route path="/obras/:id/visita/:visitaId" element={<ProtectedRoute module="obras"><AppLayout><VisitaDetail /></AppLayout></ProtectedRoute>} />
             <Route path="/modulos" element={<ModulosHub />} />
+            <Route path="/modulos/canil" element={<Navigate to="/modulos/vet" replace />} />
             <Route path="/modulos/:slug" element={<ModuloDetalhe />} />
             <Route path="/termos" element={<Termos />} />
             <Route path="/privacidade" element={<Privacidade />} />
