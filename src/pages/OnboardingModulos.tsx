@@ -61,8 +61,8 @@ export default function OnboardingModulos() {
       if (error) throw error;
       return data;
     },
-    onSuccess: async () => {
-      toast.success('Pedido de activação enviado ao Administrador Global.');
+    onSuccess: async (_data, moduleSlug) => {
+      toast.success(moduleSlug === 'obras' || moduleSlug === 'juridico' ? 'Pedido de acesso ao piloto enviado ao Administrador Global.' : 'Pedido de activação enviado ao Administrador Global.');
       await qc.invalidateQueries({ queryKey: ['workspace-module-activation-requests', workspace?.id] });
     },
     onError: (error: Error) => toast.error(error.message || 'Não foi possível enviar o pedido.'),
