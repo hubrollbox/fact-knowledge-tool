@@ -50,3 +50,26 @@ A página pública de preços e regras de utilização está acompanhada pela is
 - [x] Verificar em telemóvel `/precos`, abertura da FAQ de preços e navegação para `/modulos`; compilação automática `build OK` às 12:59:39 UTC.
 
 Este checklist fecha apenas o Passo 1 da issue #140, não a definição comercial pendente nem os achados de segurança.
+
+
+# FKT Finance — checklist da entrega Core V1
+
+**Referência:** PR #899 · branch `feature/fkt-finance-core-v1`. Finance é parte integrante do Core, sem módulo, subscrição ou activação próprios.
+
+- [x] Definir Finance como capacidade transversal do Core, sob responsabilidade do Owner.
+- [x] Integrar Finance na navegação e criar a rota `/finance`; manter redireccionamento da rota legada.
+- [x] Implementar a fundação de contas, activos, compromissos, movimentos e transferências internas.
+- [x] Implementar isolamento por workspace, RLS e concessões explícitas de capacidades Finance.
+- [x] Alinhar a autorização Finance com o gate global de conta: pending/approved podem aceder segundo as permissões; rejected fica bloqueado.
+- [x] Documentar limites da entrega, incluindo ausência de importação/reconciliação bancária, Open Banking, pagamentos, emissão fiscal e migração de dados locais.
+- [x] Actualizar o catálogo funcional do Core e a arquitectura Finance.
+- [x] Actualizar o Manual de Utilizador com o Finance e os seus limites.
+- [x] Actualizar a orientação editorial de Ajuda e Suporte e identificar Finance como categoria de FAQ do Core.
+- [x] Preparar FAQ Finance publicadas sob `module = 'core'`, categoria «Finanças».
+- [ ] Obter CI integral verde, incluindo os testes pgTAP de permissões Finance; a última execução falhou no teste da conta rejeitada e a correcção do fixture aguarda nova execução.
+- [ ] Validar em browser autenticado os percursos de Owner e membro delegado, incluindo bloqueios e estados de erro.
+- [ ] Rever a documentação/FAQ depois da validação funcional e só então preencher datas de revisão editorial.
+- [ ] Aplicar a migration à Supabase oficial apenas após validação e autorização explícita.
+- [ ] Decidir separadamente se e como os dados legados da Tesouraria local devem ser exportados/migrados; não assumir migração automática.
+
+**Estado:** implementação e documentação preparadas; Finance V1 ainda não está validado nem concluído para produção. Não marcar os itens de CI, browser ou deployment como concluídos antes de existir evidência.
