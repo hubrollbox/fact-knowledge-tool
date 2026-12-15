@@ -19,6 +19,7 @@ INSERT INTO public.fkt_account_approvals (user_id,status,reviewed_at,reviewed_by
 VALUES
  ('f8100000-0000-4000-8000-000000000001','approved',now(),'f8100000-0000-4000-8000-000000000001','pgTAP'),
  ('f8100000-0000-4000-8000-000000000002','approved',now(),'f8100000-0000-4000-8000-000000000001','pgTAP'),
+ ('f8100000-0000-4000-8000-000000000003','approved',now(),'f8100000-0000-4000-8000-000000000001','pgTAP'),
  ('f8100000-0000-4000-8000-000000000004','approved',now(),'f8100000-0000-4000-8000-000000000001','pgTAP')
 ON CONFLICT (user_id) DO UPDATE
 SET status='approved', reviewed_at=now(), reviewed_by=EXCLUDED.reviewed_by;
