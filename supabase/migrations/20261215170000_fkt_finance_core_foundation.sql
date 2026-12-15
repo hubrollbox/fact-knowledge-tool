@@ -188,7 +188,7 @@ CREATE TABLE public.finance_transactions (
   workspace_id uuid NOT NULL REFERENCES public.workspaces(id) ON DELETE CASCADE,
   account_id uuid NOT NULL,
   item_id uuid,
-  transaction_type text NOT NULL CHECK (transaction_type IN ('income','expense','transfer_in','transfer_out','adjustment')),
+  transaction_type text NOT NULL CHECK (transaction_type IN ('income','expense','transfer_in','transfer_out')),
   description text NOT NULL CHECK (char_length(btrim(description)) BETWEEN 1 AND 240),
   transaction_date date NOT NULL,
   asset_code text NOT NULL REFERENCES public.finance_assets(code) ON DELETE RESTRICT,
