@@ -177,7 +177,6 @@ Capacidades propostas:
 - `view_finance`: consultar painel, compromissos, movimentos, relatórios e documentos autorizados.
 - `manage_items`: criar/editar compromissos e associações de contrapartes.
 - `manage_transactions`: registar movimentos manuais.
-- `reconcile_transactions`: confirmar reconciliações e alocações.
 - `manage_accounts`: gerir contas bancárias/caixa.
 - `manage_imports`: importar, rever e confirmar extratos; exige também `view_finance` para consultar a conta e os lotes.
 - `reconcile_transactions`: confirmar reconciliações e alocações; exige também `view_finance` para consultar movimentos e compromissos.
