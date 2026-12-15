@@ -190,11 +190,16 @@ export default function Tesouraria() {
         .filter(account => account.asset_code === assetCode)
         .reduce((sum, account) => sum + account.balance, 0);
       const datedItems = items.filter(item => item.asset_code === assetCode && item.due_date);
+      const futureTransactions = transactions.filter(transaction => transaction.asset_code === assetCode && transaction.transaction_date > currentDate);
       const undatedCount = items.filter(item => item.asset_code === assetCode && !item.due_date && remainingForItem(item, allocations) > 0).length;
       const overdueCount = datedItems.filter(item => item.due_date! < currentDate && remainingForItem(item, allocations) > 0).length;
-      const projectedBalance = (cutoff: string) => currentBalance + datedItems
-        .filter(item => item.due_date! <= cutoff)
-        .reduce((sum, item) => {
+      const projectedBalance = (cutoff: string) => currentBalance
+        + futureTransactions.filter(transaction => transaction.transaction_date <= cutoff).reduce((sum, transaction) => {
+          const incoming = transaction.transaction_type === 'income' || transaction.transaction_type === 'transfer_in';
+          const outgoing = transaction.transaction_type === 'expense' || transaction.transaction_type === 'transfer_out';
+          return sum + (incoming ? Number(transaction.amount) : outgoing ? -Number(transaction.amount) : 0);
+        }, 0)
+        + datedItems.filter(item => item.due_date! <= cutoff).reduce((sum, item) => {
           const remaining = remainingForItem(item, allocations);
           return sum + (item.item_type === 'receivable' ? remaining : -remaining);
         }, 0);
@@ -209,7 +214,7 @@ export default function Tesouraria() {
         undatedCount,
       };
     });
-  }, [accountBalances, items, allocations]);
+  }, [accountBalances, items, allocations, transactions]);
 
   const invalidateFinance = async () => {
     await Promise.all([
@@ -390,7 +395,7 @@ export default function Tesouraria() {
           <CardHeader>
             <CardTitle>Previsão de tesouraria</CardTitle>
             <CardDescription>
-              Projecção por activo a 30, 60 e 90 dias. Parte dos saldos registados e acrescenta compromissos ainda em aberto pela data de vencimento; valores sem vencimento ficam excluídos.
+              Projecção por activo a 30, 60 e 90 dias. Parte dos saldos actuais e considera movimentos já registados com data futura e compromissos ainda em aberto pela data de vencimento; valores sem vencimento ficam excluídos.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
