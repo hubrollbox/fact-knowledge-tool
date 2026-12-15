@@ -14,7 +14,7 @@ export default function Termos() {
 
           <h2 className="text-lg font-semibold">1. Identificação do responsável</h2>
           <p>A plataforma FKT é explorada por <strong>Obtainssuccess, Lda.</strong>, pessoa colectiva com o NIF <strong>515811165</strong> e sede na Rua Brito Capelo, Edifício Diplomata, n.º 663, 4450-075 Matosinhos, Portugal.</p>
-          <p>Para questões relacionadas com a plataforma e com estes termos, pode ser utilizado o endereço de correio electrónico <a href="mailto:brunomiguelpinto@icloud.com">brunomiguelpinto@icloud.com</a>. Para assuntos relativos a dados pessoais, deve também ser consultada a <a href="/privacidade">Política de Privacidade</a>.</p>
+          <p>Para questões relacionadas com a plataforma e com estes termos, pode ser utilizado o endereço de correio electrónico <a href="mailto:brandadministration@gmail.com">brunomiguelpinto@icloud.com</a>. Para assuntos relativos a dados pessoais, deve também ser consultada a <a href="/privacidade">Política de Privacidade</a>.</p>
 
           <h2 className="text-lg font-semibold">2. Objecto e natureza da plataforma</h2>
           <p>O FKT é uma plataforma digital modular destinada a estruturar, registar, organizar e acompanhar informação, documentos, evidências, análises e decisões em diferentes contextos de actividade profissional.</p>
