@@ -328,7 +328,7 @@ Cada fase exige inventário, critérios de aceitação, revisão de segurança/p
 Os artefactos preliminares em `supabase/drafts/` foram substituídos pela migration e pelo teste ativos descritos na secção seguinte. Não manter cópias paralelas do SQL de permissões.
 
 
-## 17. Implementação inicial em branch (15-12-2026)
+## 17. Implementação inicial integrada em main (15-12-2026)
 
 A implementação integrada em `main` contém a migration de fundação:
 
@@ -343,7 +343,7 @@ A Tesouraria antiga baseada em `localStorage` ainda não foi substituída. Não 
 
 **Limite de acesso do Administrador Global:** a política de membership existente rejeita que um Administrador Global seja membro de um workspace de cliente. A fundação Finance mantém a regra de não conceder acesso sem membership e concessão explícita; por consequência, o Administrador Global não tem acesso Finance na V1. Esta entrega não altera a política global de memberships. Uma eventual exceção exigirá decisão autónoma e revisão de segurança transversal.
 
-**Validação:** a CI do PR executou com sucesso o rebuild da base de dados, os testes pgTAP e a repetibilidade das migrations. O helper Finance consulta `fkt_account_approvals` apenas para reproduzir o gate global da conta/Core no acesso directo à base de dados; não cria um processo de aprovação Finance. Não foi aplicada qualquer alteração à Supabase de produção. A interface inicial está ligada às tabelas Finance e permite criar contas, compromissos, movimentos e transferências. A gestão completa de compromissos, reconciliação assistida e importação de extratos permanecem por implementar.
+**Validação técnica e estado remoto:** a CI do PR executou rebuild da base de dados, testes pgTAP e repetibilidade das migrations no commit indicado no PR. A consulta read-only à Supabase oficial confirma as migrations da fundação e da RPC de capacidades, bem como as tabelas e o helper Finance. O helper consulta `fkt_account_approvals` apenas para reproduzir o gate global da conta/Core; não cria um processo de aprovação Finance. A interface inicial está ligada às tabelas Finance e o código permite criar contas, compromissos, movimentos e transferências. A migration de FAQ não está aplicada. A validação funcional em browser autenticado continua pendente. A gestão completa de compromissos, reconciliação assistida e importação de extratos permanecem por implementar.
 
 
 ## 12. Estado de implementação — primeira entrega Finance Core (15-12-2026)
@@ -368,4 +368,4 @@ A implementação inicial foi integrada em `main` pela PR #899. As migrations `2
 - Previsões avançadas, relatórios completos, anexos financeiros e integração automática com os módulos.
 
 ### Critério de estado
-A presença do código e dos testes na PR não prova aplicação na base de dados remota nem aceitação funcional em browser. A primeira entrega só pode ser considerada validada depois de CI integral verde, revisão dos testes de permissões e validação autenticada dos percursos. A fundação e a RPC de capacidades já foram aplicadas à Supabase oficial. Não aplicar a migration de FAQ nem outras alterações remotas sem autorização explícita.
+A presença do código e dos testes no repositório não prova, por si só, aceitação funcional em browser. A primeira entrega só pode ser considerada validada depois de CI integral verde, revisão dos testes de permissões e validação autenticada dos percursos. A fundação e a RPC de capacidades estão aplicadas e foram confirmadas na Supabase oficial. A migration de FAQ Finance continua por aplicar; não executar essa ou outras alterações remotas sem autorização explícita.
