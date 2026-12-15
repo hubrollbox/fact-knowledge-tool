@@ -33,7 +33,7 @@ VALUES
  ('f8200000-0000-4000-8000-000000000001','f8100000-0000-4000-8000-000000000002','viewer'),
  ('f8200000-0000-4000-8000-000000000001','f8100000-0000-4000-8000-000000000003','viewer');
 
-SELECT plan(13);
+SELECT plan(17);
 
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_constraint WHERE conname='finance_member_capabilities_membership_fkey'),
@@ -75,9 +75,15 @@ SELECT throws_ok(
   'Membro não Owner não pode conceder permissões'
 );
 
+SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000003',true);
+SELECT ok(
+  NOT private.finance_has_capability('f8200000-0000-4000-8000-000000000001','view_finance'),
+  'Administrador Global membro continua sem acesso sem concessão explícita'
+);
+
 SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
-  $$SELECT public.fkt_finance_grant_capability(
+  $SELECT public.fkt_finance_grant_capability(
     'f8200000-0000-4000-8000-000000000001',
     'f8100000-0000-4000-8000-000000000002',
     'view_finance',
@@ -97,15 +103,44 @@ SELECT ok(
   'Membro não acede a outro workspace'
 );
 
-SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000001',true);
-SELECT ok(
-  NOT public.fkt_finance_grant_capability(
+SELECT throws_ok(
+  $SELECT public.fkt_finance_grant_capability(
     'f8200000-0000-4000-8000-000000000001',
     'f8100000-0000-4000-8000-000000000004',
     'view_finance',
     NULL
-  ) IS NULL,
-  'Placeholder'
+  )$,
+  '23503', NULL,
+  'Owner não consegue conceder permissões a utilizador sem membership'
+);
+
+SELECT lives_ok(
+  $SELECT public.fkt_finance_grant_capability(
+    'f8200000-0000-4000-8000-000000000001',
+    'f8100000-0000-4000-8000-000000000003',
+    'view_finance',
+    'Acesso explícito para Administrador Global'
+  )$,
+  'Owner pode conceder capacidade explícita ao Administrador Global que é membro'
+);
+
+SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000003',true);
+SELECT ok(
+  private.finance_has_capability('f8200000-0000-4000-8000-000000000001','view_finance')
+  AND NOT private.finance_has_capability('f8200000-0000-4000-8000-000000000001','manage_accounts'),
+  'Administrador Global recebe apenas a capacidade expressamente concedida'
+);
+
+SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000001',true);
+SELECT throws_ok(
+  $SELECT public.fkt_finance_grant_capability(
+    'f8200000-0000-4000-8000-000000000001',
+    'f8100000-0000-4000-8000-000000000002',
+    'manage_settings',
+    NULL
+  )$,
+  '22023', NULL,
+  'Owner não pode delegar manage_settings na V1'
 );
 
 SELECT lives_ok(
