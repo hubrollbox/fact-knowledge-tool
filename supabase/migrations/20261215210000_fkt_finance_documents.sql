@@ -157,7 +157,7 @@ BEGIN
   _expected_path:=_workspace_id::text||'/'||_record_type||'/'||_record_id::text||'/'||
     split_part(_storage_path,'/',4);
   IF _storage_path IS DISTINCT FROM _expected_path
-    OR split_part(_storage_path,'/',4) !~ '^[0-9a-f-]{36}$'
+    OR split_part(_storage_path,'/',4) !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
     OR split_part(_storage_path,'/',5)<>'' THEN
     RAISE EXCEPTION 'O caminho do documento não corresponde ao registo financeiro' USING ERRCODE='22023';
   END IF;
@@ -195,10 +195,10 @@ CREATE POLICY fkt_finance_documents_upload ON storage.objects
   FOR INSERT TO authenticated WITH CHECK (
     bucket_id='fkt-finance-documents'
     AND CASE
-      WHEN split_part(name,'/',1) ~* '^[0-9a-f-]{36}$'
+      WHEN split_part(name,'/',1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
         AND split_part(name,'/',2) IN ('item','transaction')
-        AND split_part(name,'/',3) ~* '^[0-9a-f-]{36}$'
-        AND split_part(name,'/',4) ~* '^[0-9a-f-]{36}$'
+        AND split_part(name,'/',3) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        AND split_part(name,'/',4) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
         AND split_part(name,'/',5)=''
       THEN private.finance_has_capability(split_part(name,'/',1)::uuid,'manage_documents')
         AND (
@@ -225,6 +225,29 @@ CREATE POLICY fkt_finance_documents_read ON storage.objects
       WHERE d.workspace_id=split_part(name,'/',1)::uuid
         AND d.storage_bucket=bucket_id AND d.storage_path=name
         AND private.finance_has_capability(d.workspace_id,'view_documents')
+    )
+  );
+
+DROP POLICY IF EXISTS fkt_finance_documents_cleanup ON storage.objects;
+CREATE POLICY fkt_finance_documents_cleanup ON storage.objects
+  FOR DELETE TO authenticated USING (
+    bucket_id='fkt-finance-documents'
+    AND split_part(name,'/',1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+CREATE TRIGGER finance_documents_audit
+AFTER INSERT OR UPDATE OR DELETE ON public.finance_documents
+FOR EACH ROW EXECUTE FUNCTION private.finance_write_audit_event();
+
+COMMENT ON TABLE public.finance_documents IS
+  'Metadados de anexos financeiros privados. O conteúdo é armazenado no bucket privado fkt-finance-documents e só é acessível com capacidade documental explícita.';
+COMMENT ON FUNCTION public.fkt_finance_register_document(uuid,text,uuid,text,text,text,bigint,text) IS
+  'Regista metadados após upload privado, validando autorização, registo pai, caminho, tipo, tamanho e objecto Storage.';
+
+COMMIT;
+
+    AND private.finance_has_capability(split_part(name,'/',1)::uuid,'manage_documents')
+    AND NOT EXISTS (
+      SELECT 1 FROM public.finance_documents d
+      WHERE d.storage_bucket=bucket_id AND d.storage_path=name
     )
   );
 
