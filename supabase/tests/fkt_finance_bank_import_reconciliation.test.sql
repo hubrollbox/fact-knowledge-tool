@@ -21,7 +21,7 @@ VALUES ('f9600000-0000-4000-8000-000000000001','f9500000-0000-4000-8000-00000000
 INSERT INTO public.workspace_members(workspace_id,user_id,role)
 VALUES ('f9600000-0000-4000-8000-000000000001','f9500000-0000-4000-8000-000000000002','viewer');
 
-SELECT plan(26);
+SELECT plan(28);
 
 SELECT ok(to_regclass('public.finance_import_batches') IS NOT NULL,'Tabela de lotes de importação criada');
 SELECT ok(to_regclass('public.finance_import_rows') IS NOT NULL,'Tabela de linhas de importação criada');
@@ -125,6 +125,31 @@ $sql$, 'Reconciliação explícita associa o movimento ao compromisso');
 SELECT is((SELECT sum(amount) FROM public.finance_allocations
  WHERE item_id='f9800000-0000-4000-8000-000000000001'),50::numeric,
  'Reconciliação guarda o montante confirmado pelo utilizador');
+
+SELECT set_config('test.precision_batch_id',public.fkt_finance_stage_import(
+ 'f9600000-0000-4000-8000-000000000001',
+ 'f9700000-0000-4000-8000-000000000001',
+ 'extrato-precisao.csv',
+ '[{"row_number":2,"transaction_date":"2026-12-18","description":"Recebimento precisão","transaction_type":"income","amount":20,"external_reference":"REF-PRECISION"}]'::jsonb,
+ 0
+)::text,true);
+SELECT public.fkt_finance_confirm_import(
+ 'f9600000-0000-4000-8000-000000000001',current_setting('test.precision_batch_id')::uuid
+);
+SELECT set_config('test.precision_tx',(
+ SELECT transaction_id::text FROM public.finance_import_rows
+ WHERE batch_id=current_setting('test.precision_batch_id')::uuid
+),true);
+SELECT throws_ok($sql$
+ SELECT public.fkt_finance_reconcile_transaction(
+  'f9600000-0000-4000-8000-000000000001',
+  current_setting('test.precision_tx')::uuid,
+  'f9800000-0000-4000-8000-000000000001',1.001
+ )
+$sql$,'22023',NULL,'Reconciliação respeita a precisão decimal do activo');
+SELECT is((SELECT count(*)::integer FROM public.finance_allocations
+ WHERE transaction_id=current_setting('test.precision_tx')::uuid),0,
+ 'Valor com precisão inválida não cria alocação');
 
 SELECT set_config('request.jwt.claim.sub','f9500000-0000-4000-8000-000000000001',true);
 SELECT lives_ok($sql$
