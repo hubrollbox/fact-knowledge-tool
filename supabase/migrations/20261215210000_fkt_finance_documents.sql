@@ -130,7 +130,7 @@ CREATE OR REPLACE FUNCTION public.fkt_finance_document_permissions(_workspace_id
 RETURNS TABLE(can_view boolean,can_manage boolean)
 LANGUAGE sql STABLE SECURITY INVOKER SET search_path=''
 AS $function$
-  SELECT private.finance_has_capability(_workspace_id,'view_documents'),
+  SELECT (private.finance_has_capability(_workspace_id,'view_documents') OR private.finance_has_capability(_workspace_id,'manage_documents')),
          private.finance_has_capability(_workspace_id,'manage_documents');
 $function$;
 REVOKE ALL ON FUNCTION public.fkt_finance_document_permissions(uuid) FROM PUBLIC,anon;
@@ -224,7 +224,7 @@ CREATE POLICY fkt_finance_documents_read ON storage.objects
       SELECT 1 FROM public.finance_documents d
       WHERE d.workspace_id=split_part(name,'/',1)::uuid
         AND d.storage_bucket=bucket_id AND d.storage_path=name
-        AND private.finance_has_capability(d.workspace_id,'view_documents')
+        AND (private.finance_has_capability(d.workspace_id,'view_documents') OR private.finance_has_capability(d.workspace_id,'manage_documents'))
     )
   );
 
