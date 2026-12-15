@@ -36,6 +36,13 @@ RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=''
 AS $function$
   SELECT (SELECT auth.uid()) IS NOT NULL
+    -- Match the platform-wide account gate used by ProtectedRoute:
+    -- pending and approved accounts may use Core; rejected accounts may not.
+    AND EXISTS (
+      SELECT 1 FROM public.fkt_account_approvals aa
+      WHERE aa.user_id=(SELECT auth.uid())
+        AND aa.status IN ('pending','approved')
+    )
     AND _workspace_id IS NOT NULL
     AND _capability IN ('view_finance','manage_items','manage_transactions',
       'reconcile_transactions','manage_accounts','manage_imports','manage_settings')
