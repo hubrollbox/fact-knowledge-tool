@@ -47,7 +47,7 @@ const forecastDate = (days: number) => {
 
 const csvCell = (value: string | number | null | undefined) => {
   let text = value == null ? '' : String(value);
-  if (/^[\\s]*[=+@\\-]/.test(text)) text = `'${text}`;
+  if (typeof value === 'string' && /^[\\s]*[=+@\\-]/.test(text)) text = `'${text}`;
   return `"${text.replace(/"/g, '""')}"`;
 };
 
@@ -63,7 +63,7 @@ function formatAmount(value: number, asset: string) {
 export default function Tesouraria() {
   const { user } = useAuth();
   const { workspace } = useModuloActivo();
-  const { hasOwnerAccess, isLoading: roleLoading } = useWorkspaceRole();
+  const { hasOwnerAccess, isOwner, isLoading: roleLoading } = useWorkspaceRole();
   const workspaceId = workspace?.id ?? null;
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -396,7 +396,7 @@ export default function Tesouraria() {
   });
 
   const exportFinanceCsv = () => {
-    if (!hasOwnerAccess || busy || loadError) return;
+    if (!isOwner || busy || loadError) return;
     const generatedAt = new Date().toISOString();
     const columns = ['tipo_registo', 'data', 'descricao', 'entidade', 'conta', 'activo', 'montante', 'montante_liquidado', 'saldo', 'vencimento', 'estado', 'previsao_30_dias', 'previsao_60_dias', 'previsao_90_dias'];
     const rows: Array<Array<string | number | null>> = [
@@ -432,7 +432,7 @@ export default function Tesouraria() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <PageHeader title="Finance" description="Tesouraria operacional, compromissos e movimentos do workspace." />
-          {hasOwnerAccess && (
+          {isOwner && (
             <Button type="button" variant="outline" onClick={exportFinanceCsv} disabled={busy || !!loadError}>
               <Download className="mr-2 h-4 w-4" /> Exportar relatório CSV
             </Button>
