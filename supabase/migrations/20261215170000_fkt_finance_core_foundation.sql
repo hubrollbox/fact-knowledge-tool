@@ -36,10 +36,6 @@ RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=''
 AS $function$
   SELECT (SELECT auth.uid()) IS NOT NULL
-    AND EXISTS (
-      SELECT 1 FROM public.fkt_account_approvals aa
-      WHERE aa.user_id=(SELECT auth.uid()) AND aa.status='approved'
-    )
     AND _workspace_id IS NOT NULL
     AND _capability IN ('view_finance','manage_items','manage_transactions',
       'reconcile_transactions','manage_accounts','manage_imports','manage_settings')
@@ -68,8 +64,6 @@ AS $function$
 DECLARE _grant_id uuid;
 BEGIN
   IF (SELECT auth.uid()) IS NULL
-    OR NOT EXISTS (SELECT 1 FROM public.fkt_account_approvals aa
-      WHERE aa.user_id=(SELECT auth.uid()) AND aa.status='approved')
     OR NOT private.workspace_is_owner(_workspace_id) THEN
     RAISE EXCEPTION 'Apenas o Owner pode conceder permissões Finance' USING ERRCODE='42501';
   END IF;
@@ -104,8 +98,6 @@ AS $function$
 DECLARE _affected integer;
 BEGIN
   IF (SELECT auth.uid()) IS NULL
-    OR NOT EXISTS (SELECT 1 FROM public.fkt_account_approvals aa
-      WHERE aa.user_id=(SELECT auth.uid()) AND aa.status='approved')
     OR NOT private.workspace_is_owner(_workspace_id) THEN
     RAISE EXCEPTION 'Apenas o Owner pode revogar permissões Finance' USING ERRCODE='42501';
   END IF;
