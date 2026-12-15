@@ -15,6 +15,7 @@ const COLORS = ['hsl(var(--foreground))', 'hsl(var(--muted-foreground))', 'hsl(v
 
 export default function Analytics() {
   const { user } = useAuth();
+  const userId = user?.id;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [estadoData, setEstadoData] = useState<{ name: string; value: number }[]>([]);
@@ -23,19 +24,23 @@ export default function Analytics() {
   const [actionData, setActionData] = useState<{ name: string; value: number }[]>([]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
     setLoading(true);
     setError(null);
     (async () => {
       try {
         const [dossiersRes, actionsRes, dpRes] = await Promise.all([
-          supabase.from('dossiers').select('estado, created_at').eq('user_id', user.id),
-          supabase.from('actions').select('estado, dossier_id, dossiers!inner(user_id)').eq('dossiers.user_id', user.id),
-          supabase.from('disciplina_processos').select('disciplina_id, disciplinas!inner(nome, user_id)').eq('disciplinas.user_id', user.id),
+          supabase.from('dossiers').select('estado, created_at').eq('user_id', userId),
+          supabase.from('actions').select('estado, dossier_id, dossiers!inner(user_id)').eq('dossiers.user_id', userId),
+          supabase.from('disciplina_processos').select('disciplina_id, disciplinas!inner(nome, user_id)').eq('disciplinas.user_id', userId),
         ]);
 
+        const dossiers = (dossiersRes.data ?? []) as Array<{ estado: string; created_at: string }>;
+        const actions = (actionsRes.data ?? []) as Array<{ estado: string }>;
+        const disciplineProcesses = (dpRes.data ?? []) as Array<{ disciplina_id: string; disciplinas: { nome: string } | null }>;
+
         const byEstado: Record<string, number> = {};
-        (dossiersRes.data || []).forEach((d: any) => {
+        dossiers.forEach((d) => {
           byEstado[d.estado] = (byEstado[d.estado] || 0) + 1;
         });
         setEstadoData(Object.entries(byEstado).map(([k, v]) => ({ name: ESTADO_LABELS[k] || k, value: v })));
@@ -46,7 +51,7 @@ export default function Analytics() {
           const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
           byMonth[`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`] = 0;
         }
-        (dossiersRes.data || []).forEach((d: any) => {
+        dossiers.forEach((d) => {
           const dt = new Date(d.created_at);
           const k = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
           if (k in byMonth) byMonth[k]++;
@@ -54,7 +59,7 @@ export default function Analytics() {
         setMonthData(Object.entries(byMonth).map(([mes, total]) => ({ mes: mes.slice(5), total })));
 
         const byAction: Record<string, number> = { ativo: 0, a_aguardar: 0, concluido: 0 };
-        (actionsRes.data || []).forEach((a: any) => {
+        actions.forEach((a) => {
           byAction[a.estado] = (byAction[a.estado] || 0) + 1;
         });
         setActionData([
@@ -64,19 +69,19 @@ export default function Analytics() {
         ]);
 
         const byDisc: Record<string, { nome: string; count: number }> = {};
-        (dpRes.data || []).forEach((r: any) => {
+        disciplineProcesses.forEach((r) => {
           const id = r.disciplina_id;
           if (!byDisc[id]) byDisc[id] = { nome: r.disciplinas?.nome ?? '—', count: 0 };
           byDisc[id].count++;
         });
         setTopDisciplinas(Object.values(byDisc).sort((a, b) => b.count - a.count).slice(0, 5));
-      } catch (e: any) {
-        setError(e?.message ?? 'Erro ao carregar analytics');
+      } catch (error: unknown) {
+        setError(error instanceof Error ? error.message : 'Erro ao carregar analytics');
       } finally {
         setLoading(false);
       }
     })();
-  }, [user]);
+  }, [userId]);
 
   return (
     <AppLayout>
