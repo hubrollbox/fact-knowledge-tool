@@ -276,3 +276,44 @@ A documentação de utilizador e suporte só deve ser atualizada quando existir 
 Esta especificação regista objetivo e decisões de produto. Não autoriza alterações de código/navegação em produção, migrations na Supabase oficial, contratação de fornecedores, ativação de serviços pagos, ligação a contas bancárias reais, emissão fiscal ou declarações de conformidade.
 
 Cada fase exige inventário, critérios de aceitação, revisão de segurança/privacidade e autorização própria.
+
+
+## 15. Validação da estrutura atual e desenho da autorização (15-12-2026)
+
+### Factos verificados na Supabase ativa — consulta read-only
+
+- `public.workspace_members` tem colunas `id uuid`, `workspace_id uuid NOT NULL`, `user_id uuid NOT NULL`, `role text NOT NULL`, `created_at` e `updated_at`.
+- Existe a restrição única `UNIQUE (workspace_id, user_id)`, materializada pelo índice `workspace_members_workspace_id_user_id_key`. É possível referenciá-la por uma FK composta a partir da tabela de concessões Finance.
+- Existe também a PK em `id` e FK de `workspace_id` para `workspaces(id)` com `ON DELETE CASCADE`.
+- Não foram encontrados pares duplicados `(workspace_id,user_id)`.
+- A consulta observou 7 associações: 4 com role `owner`, 1 `editor` e 2 `viewer`. Estes números são apenas o retrato da consulta, não uma regra de produto.
+- A constraint `workspace_members_role_check` está marcada `NOT VALID`; não alterar nem depender da validação dessa constraint para autorizar Finance.
+- `private.workspace_is_owner(uuid)` verifica diretamente `workspaces.user_id = auth.uid()`, é `SECURITY DEFINER` e tem `search_path` configurado. É o helper adequado para identificar o Owner sem incluir Administrador Global.
+- `private.workspace_has_owner_access(uuid)` inclui também `private.is_fkt_global_admin()`; não pode ser usado para conceder acesso Finance.
+- Os helpers genéricos de leitura/escrita de workspace não substituem a verificação de capacidade Finance.
+
+### Desenho de autorização proposto — ainda não aplicado
+
+1. Criar uma tabela privada de concessões com `workspace_id`, `user_id`, capacidade, autor, instante de concessão e eventual revogação.
+2. Criar FK composta `(workspace_id,user_id) REFERENCES public.workspace_members(workspace_id,user_id) ON DELETE CASCADE`, além de FK para o workspace se necessária. Assim, uma concessão não pode sobreviver a uma associação inexistente.
+3. Impor unicidade para uma concessão ativa por workspace, utilizador e capacidade; preservar histórico de revogação sem permitir duplicados ativos.
+4. Criar helper `private.finance_has_capability(workspace_id, capability)` como função SQL/PLpgSQL `STABLE SECURITY DEFINER`, com `search_path` fechado e nomes de objetos totalmente qualificados. A função deve exigir utilizador autenticado e conta aprovada; devolver verdadeiro para Owner identificado por `private.workspace_is_owner`, ou para membro com associação existente e concessão ativa exata. Não consultar nem aceitar claims/user metadata para determinar permissões.
+5. Revogar execução a `PUBLIC` e conceder apenas os privilégios estritamente necessários a `authenticated`; não expor a tabela privada diretamente ao cliente. Gestão de concessões deverá ocorrer por RPC dedicada, autorizada apenas ao Owner, com auditoria.
+6. Todas as tabelas Finance públicas terão RLS e políticas específicas que chamam o helper para a capacidade adequada. Storage, RPCs e Edge Functions terão verificações equivalentes; não basta proteger apenas as tabelas.
+7. O Administrador Global só poderá aceder se também tiver uma associação de membro e uma concessão explícita, caso essa possibilidade seja aprovada; nunca por ser administrador global. A opção mais restritiva é bloquear também essa exceção.
+
+### Testes negativos obrigatórios antes de qualquer aplicação
+
+- Owner do workspace: acesso integral, sem concessão explícita.
+- Editor e Viewer sem concessão: sem acesso Finance.
+- Membro com `view_finance`: leitura permitida, escrita negada.
+- Membro com capacidade de escrita específica: só operação autorizada.
+- Utilizador de outro workspace: negado, mesmo que conheça UUIDs.
+- Concessão revogada ou associação eliminada: acesso negado imediatamente.
+- Administrador Global não membro: negado.
+- Administrador Global membro mas sem concessão: negado.
+- Utilizador não autenticado ou conta não aprovada: negado.
+- Tentativa de criar concessão para utilizador que não pertence ao workspace: rejeitada pela FK.
+- Tentativa de delegar/revogar permissões por utilizador não Owner: rejeitada.
+
+**Estado:** validação feita apenas por leitura. Não foram criadas tabelas, funções, políticas, migrations nem alterações na base de dados. A implementação continua bloqueada até a matriz de capacidades e a regra sobre eventual delegação a Administrador Global ficarem fechadas.
