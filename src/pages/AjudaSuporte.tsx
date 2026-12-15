@@ -91,6 +91,9 @@ export default function AjudaSuporte() {
   const [knowledgeModule, setKnowledgeModule] = useState<'all' | ModuleKey>('all');
   const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
+  const [ticketStatusFilter, setTicketStatusFilter] = useState<'all' | TicketStatus>('all');
+  const [ticketModuleFilter, setTicketModuleFilter] = useState<'all' | ModuleKey>('all');
+  const [ticketCategoryFilter, setTicketCategoryFilter] = useState('all');
   const [selectedTicket, setSelectedTicket] = useState<SupportTicket | null>(null);
   const ticketLoadRequest = useRef(0);
   const [messages, setMessages] = useState<SupportMessage[]>([]);
@@ -300,7 +303,36 @@ export default function AjudaSuporte() {
     toast.success('FAQ eliminada.');
   };
 
-  const visibleTickets = tickets;
+  const ticketCategories = [...new Set(tickets.map(ticket => ticket.category))].sort((a, b) => a.localeCompare(b, 'pt-PT'));
+  const visibleTickets = tickets.filter(ticket =>
+    (ticketStatusFilter === 'all' || ticket.status === ticketStatusFilter) &&
+    (ticketModuleFilter === 'all' || ticket.module === ticketModuleFilter) &&
+    (ticketCategoryFilter === 'all' || ticket.category === ticketCategoryFilter)
+  );
+  const hasTicketFilters = ticketStatusFilter !== 'all' || ticketModuleFilter !== 'all' || ticketCategoryFilter !== 'all';
+  const ticketFilters = (
+    <div className="flex flex-wrap items-end gap-3 rounded-lg border border-border bg-card p-3">
+      <label className="min-w-36 flex-1 space-y-1 text-sm">Estado
+        <select className={inputClass} value={ticketStatusFilter} onChange={event => setTicketStatusFilter(event.target.value as 'all' | TicketStatus)}>
+          <option value="all">Todos os estados</option>
+          {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </label>
+      <label className="min-w-36 flex-1 space-y-1 text-sm">Módulo
+        <select className={inputClass} value={ticketModuleFilter} onChange={event => setTicketModuleFilter(event.target.value as 'all' | ModuleKey)}>
+          <option value="all">Todos os módulos</option>
+          {modules.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
+        </select>
+      </label>
+      <label className="min-w-36 flex-1 space-y-1 text-sm">Tipo de pedido
+        <select className={inputClass} value={ticketCategoryFilter} onChange={event => setTicketCategoryFilter(event.target.value)}>
+          <option value="all">Todas as categorias</option>
+          {ticketCategories.map(category => <option key={category} value={category}>{category}</option>)}
+        </select>
+      </label>
+      {hasTicketFilters && <Button type="button" variant="ghost" size="sm" onClick={() => { setTicketStatusFilter('all'); setTicketModuleFilter('all'); setTicketCategoryFilter('all'); }}>Limpar filtros</Button>}
+    </div>
+  );
   const hasKnowledgeFilter = Boolean(knowledgeQuery.trim()) || knowledgeModule !== 'all';
   const visibleKnowledgeFaqs = filterKnowledgeFaqs(getPublicKnowledgeFaqs(faqs), { query: knowledgeQuery, module: knowledgeModule, moduleLabel: key => modules.find(item => item.value === key)?.label ?? key });
   const moduleName = (key: ModuleKey) => key === 'dev' ? 'FKT Dev (histórico)' : modules.find(item => item.value === key)?.label ?? key;
@@ -408,12 +440,15 @@ export default function AjudaSuporte() {
                 <label className="block space-y-1 text-sm">Anexos (PDF, JPG, PNG, WEBP ou TXT; até 10 MB por ficheiro)<Input className={inputClass} type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.txt,application/pdf,image/jpeg,image/png,image/webp,text/plain" onChange={event => setSelectedFiles(Array.from(event.target.files ?? []))} />{selectedFiles.length > 0 && <span className="block text-xs text-muted-foreground">{selectedFiles.map(file => file.name).join(', ')}</span>}</label>
                 <Button type="submit" disabled={saving}><Send className="h-4 w-4" /> Submeter pedido</Button>
               </form>}
-              <div className="space-y-2">
+              <div className="space-y-3">
+                {ticketFilters}
+                <p className="text-xs text-muted-foreground">A mostrar {visibleTickets.length} de {tickets.length} pedidos.</p>
                 {visibleTickets.map(ticket => <Button type="button" key={ticket.id} onClick={() => void openTicket(ticket)} variant="outline" className="flex h-auto w-full flex-col items-start gap-2 whitespace-normal rounded-lg border-border bg-card p-4 text-left hover:bg-accent/50 sm:flex-row sm:items-center sm:justify-between">
                   <div><p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>{ticket.reference_code}</span><span className={`rounded-sm border-l-2 px-2 py-1 font-medium ${moduleToneClass(ticket.module)}`}>{moduleName(ticket.module)}</span><span>· {ticket.category}</span></p><p className="mt-1 font-medium">{ticket.subject}</p><p className="mt-1 text-xs text-muted-foreground">Actualizado em {formatDate(ticket.updated_at)}</p></div>
                   <span className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${statusStyles[ticket.status]}`}>{statusLabels[ticket.status]}</span>
                 </Button>)}
                 {tickets.length === 0 && <div className="rounded-lg border border-dashed border-border p-10 text-center"><MessageSquare className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><p className="font-medium">Ainda não existem pedidos.</p><p className="mt-1 text-sm text-muted-foreground">Quando submeter um pedido, poderá acompanhar aqui o estado e as respostas.</p></div>}
+                {tickets.length > 0 && visibleTickets.length === 0 && <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">Não existem pedidos com os filtros seleccionados.</p>}
               </div>
             </>
           )}
@@ -436,7 +471,7 @@ export default function AjudaSuporte() {
             <Button type="submit" disabled={saving}><Plus className="h-4 w-4" /> Guardar FAQ</Button>
           </form>
           <div className="space-y-2"><h3 className="font-semibold">FAQ existentes ({faqs.length})</h3>{faqs.map(faq => <div key={faq.id} className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-medium">{faq.question}</p><p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span className={`rounded-sm border-l-2 px-2 py-1 font-medium ${moduleToneClass(faq.module)}`}>{moduleName(faq.module)}</span><span>{faq.category} · {faq.is_published ? 'Publicada' : 'Rascunho'}</span><span>Ordem: {faq.sort_order}</span>{faq.reviewed_at && <span>Revista em {formatReviewDate(faq.reviewed_at)}</span>}</p></div><div className="flex gap-2"><Button type="button" variant="outline" onClick={() => editFaq(faq)}>Editar</Button>{faq.module !== 'dev' && <Button type="button" variant="outline" onClick={() => void deleteFaq(faq)}>Eliminar</Button>}</div></div>)}</div>
-          <div className="space-y-2"><h3 className="font-semibold">Pedidos de todos os utilizadores ({tickets.length})</h3>{tickets.map(ticket => <Button type="button" key={ticket.id} onClick={() => { setTab('tickets'); void openTicket(ticket); }} variant="outline" className="flex h-auto w-full flex-col items-start gap-2 whitespace-normal rounded-lg border-border bg-card p-4 text-left hover:bg-accent/50 sm:flex-row sm:items-center sm:justify-between"><div><p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>{ticket.reference_code}</span><span className={`rounded-sm border-l-2 px-2 py-1 font-medium ${moduleToneClass(ticket.module)}`}>{moduleName(ticket.module)}</span></p><p className="font-medium">{ticket.subject}</p></div><span className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${statusStyles[ticket.status]}`}>{statusLabels[ticket.status]}</span></Button>)}</div>
+          <div className="space-y-3"><h3 className="font-semibold">Pedidos de todos os utilizadores ({tickets.length})</h3>{ticketFilters}<p className="text-xs text-muted-foreground">A mostrar {visibleTickets.length} de {tickets.length} pedidos.</p>{visibleTickets.map(ticket => <Button type="button" key={ticket.id} onClick={() => { setTab('tickets'); void openTicket(ticket); }} variant="outline" className="flex h-auto w-full flex-col items-start gap-2 whitespace-normal rounded-lg border-border bg-card p-4 text-left hover:bg-accent/50 sm:flex-row sm:items-center sm:justify-between"><div><p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>{ticket.reference_code}</span><span className={`rounded-sm border-l-2 px-2 py-1 font-medium ${moduleToneClass(ticket.module)}`}>{moduleName(ticket.module)}</span></p><p className="font-medium">{ticket.subject}</p></div><span className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${statusStyles[ticket.status]}`}>{statusLabels[ticket.status]}</span></Button>)}{tickets.length > 0 && visibleTickets.length === 0 && <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">Não existem pedidos com os filtros seleccionados.</p>}</div>
         </section>
       )}
       </QueryState>
