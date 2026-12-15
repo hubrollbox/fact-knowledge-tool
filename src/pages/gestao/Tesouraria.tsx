@@ -33,6 +33,17 @@ type Transaction = {
 const today = () => new Date().toISOString().slice(0, 10);
 const numberValue = (value: string) => Number(value.replace(',', '.'));
 
+const remainingForItem = (item: Item, allocations: Allocation[]) =>
+  Math.max(0, Number(item.amount) - allocations
+    .filter(allocation => allocation.item_id === item.id)
+    .reduce((sum, allocation) => sum + Number(allocation.amount), 0));
+
+const forecastDate = (days: number) => {
+  const date = new Date(today() + 'T00:00:00.000Z');
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+};
+
 function formatAmount(value: number, asset: string) {
   if (asset === 'BTC') return `${new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 8 }).format(value)} BTC`;
   try {
@@ -156,7 +167,7 @@ export default function Tesouraria() {
   const loadError = accountsQuery.error || itemsQuery.error || transactionsQuery.error || assetsQuery.error || allocationsQuery.error;
 
   const accountBalances = useMemo(() => accounts.map(account => {
-    const balance = transactions.filter(tx => tx.account_id === account.id && tx.transaction_date >= account.opening_balance_date).reduce((sum, tx) => {
+    const balance = transactions.filter(tx => tx.account_id === account.id && tx.transaction_date >= account.opening_balance_date && tx.transaction_date <= today()).reduce((sum, tx) => {
       if (tx.transaction_type === 'income' || tx.transaction_type === 'transfer_in') return sum + Number(tx.amount);
       if (tx.transaction_type === 'expense' || tx.transaction_type === 'transfer_out') return sum - Number(tx.amount);
       return sum;
@@ -164,7 +175,46 @@ export default function Tesouraria() {
     return { ...account, balance };
   }), [accounts, transactions]);
 
-  const remainingForItem = (item: Item) => Math.max(0, Number(item.amount) - allocations.filter(a => a.item_id === item.id).reduce((sum, a) => sum + Number(a.amount), 0));
+  const cashflowForecast = useMemo(() => {
+    const assetCodes = [...new Set([
+      ...accountBalances.map(account => account.asset_code),
+      ...items.map(item => item.asset_code),
+    ])].sort();
+    const currentDate = today();
+    const horizon30 = forecastDate(30);
+    const horizon60 = forecastDate(60);
+    const horizon90 = forecastDate(90);
+
+    return assetCodes.map(assetCode => {
+      const currentBalance = accountBalances
+        .filter(account => account.asset_code === assetCode)
+        .reduce((sum, account) => sum + account.balance, 0);
+      const datedItems = items.filter(item => item.asset_code === assetCode && item.due_date);
+      const futureTransactions = transactions.filter(transaction => transaction.asset_code === assetCode && transaction.transaction_date > currentDate);
+      const undatedCount = items.filter(item => item.asset_code === assetCode && !item.due_date && remainingForItem(item, allocations) > 0).length;
+      const overdueCount = datedItems.filter(item => item.due_date! < currentDate && remainingForItem(item, allocations) > 0).length;
+      const projectedBalance = (cutoff: string) => currentBalance
+        + futureTransactions.filter(transaction => transaction.transaction_date <= cutoff).reduce((sum, transaction) => {
+          const incoming = transaction.transaction_type === 'income' || transaction.transaction_type === 'transfer_in';
+          const outgoing = transaction.transaction_type === 'expense' || transaction.transaction_type === 'transfer_out';
+          return sum + (incoming ? Number(transaction.amount) : outgoing ? -Number(transaction.amount) : 0);
+        }, 0)
+        + datedItems.filter(item => item.due_date! <= cutoff).reduce((sum, item) => {
+          const remaining = remainingForItem(item, allocations);
+          return sum + (item.item_type === 'receivable' ? remaining : -remaining);
+        }, 0);
+
+      return {
+        assetCode,
+        currentBalance,
+        at30Days: projectedBalance(horizon30),
+        at60Days: projectedBalance(horizon60),
+        at90Days: projectedBalance(horizon90),
+        overdueCount,
+        undatedCount,
+      };
+    });
+  }, [accountBalances, items, allocations, transactions]);
 
   const invalidateFinance = async () => {
     await Promise.all([
@@ -243,7 +293,7 @@ export default function Tesouraria() {
       const account = accounts.find(entry => entry.id === settlementForm.account_id);
       const amount = numberValue(settlementForm.amount);
       if (!item || !account) throw new Error('Selecione o compromisso e a conta.');
-      if (!Number.isFinite(amount) || amount <= 0 || amount > remainingForItem(item)) throw new Error('O valor tem de ser positivo e não pode exceder o saldo em aberto.');
+      if (!Number.isFinite(amount) || amount <= 0 || amount > remainingForItem(item, allocations)) throw new Error('O valor tem de ser positivo e não pode exceder o saldo em aberto.');
       if (item.asset_code !== account.asset_code) throw new Error('A conta tem de usar o mesmo ativo do compromisso.');
       const { error } = await supabase.rpc('fkt_finance_settle_item', {
         _workspace_id: workspaceId, _item_id: item.id, _account_id: account.id,
@@ -340,6 +390,39 @@ export default function Tesouraria() {
         {loadError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os dados financeiros: {(loadError as Error).message}</p>}
         {busy && <p className="text-sm text-muted-foreground">A carregar dados financeiros…</p>}
 
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Previsão de tesouraria</CardTitle>
+            <CardDescription>
+              Projecção por activo a 30, 60 e 90 dias. Parte dos saldos actuais e considera movimentos já registados com data futura e compromissos ainda em aberto pela data de vencimento; valores sem vencimento ficam excluídos.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {cashflowForecast.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Ainda não existem contas ou compromissos para calcular uma previsão.</p>
+            ) : cashflowForecast.map(forecast => (
+              <div key={forecast.assetCode} className="rounded-md border p-3">
+                <p className="mb-3 font-semibold">{forecast.assetCode}</p>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <div><p className="text-xs text-muted-foreground">Saldo actual</p><p className="font-semibold tabular-nums">{formatAmount(forecast.currentBalance, forecast.assetCode)}</p></div>
+                  <div><p className="text-xs text-muted-foreground">Em 30 dias</p><p className="font-semibold tabular-nums">{formatAmount(forecast.at30Days, forecast.assetCode)}</p></div>
+                  <div><p className="text-xs text-muted-foreground">Em 60 dias</p><p className="font-semibold tabular-nums">{formatAmount(forecast.at60Days, forecast.assetCode)}</p></div>
+                  <div><p className="text-xs text-muted-foreground">Em 90 dias</p><p className="font-semibold tabular-nums">{formatAmount(forecast.at90Days, forecast.assetCode)}</p></div>
+                </div>
+                {(forecast.overdueCount > 0 || forecast.undatedCount > 0) && (
+                  <p className="mt-3 text-xs text-muted-foreground">
+                    {forecast.overdueCount > 0 ? forecast.overdueCount + ' compromisso(s) vencido(s) incluído(s) como fluxo imediato. ' : ''}
+                    {forecast.undatedCount > 0 ? forecast.undatedCount + ' compromisso(s) sem vencimento excluído(s) da previsão.' : ''}
+                  </p>
+                )}
+              </div>
+            ))}
+            <p className="text-xs text-muted-foreground">
+              Estimativa operacional, não uma garantia de recebimento ou pagamento. Não agrega activos diferentes nem utiliza cotações cambiais.
+            </p>
+          </CardContent>
+        </Card>
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {accountBalances.map(account => (
             <Card key={account.id}>
@@ -405,7 +488,7 @@ export default function Tesouraria() {
         <Card>
           <CardHeader><CardTitle>Liquidar compromisso</CardTitle><CardDescription>Registe um recebimento ou pagamento total ou parcial. O movimento e a liquidação ficam ligados numa única operação.</CardDescription></CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1 sm:col-span-2"><Label>Compromisso</Label><Select value={settlementForm.item_id} onValueChange={v => setSettlementForm(p => ({ ...p, item_id: v, account_id: '', amount: '' }))}><SelectTrigger><SelectValue placeholder="Selecionar compromisso" /></SelectTrigger><SelectContent>{items.filter(item => remainingForItem(item) > 0).map(item => <SelectItem key={item.id} value={item.id}>{item.description} · Em aberto: {formatAmount(remainingForItem(item), item.asset_code)}</SelectItem>)}</SelectContent></Select></div>
+            <div className="space-y-1 sm:col-span-2"><Label>Compromisso</Label><Select value={settlementForm.item_id} onValueChange={v => setSettlementForm(p => ({ ...p, item_id: v, account_id: '', amount: '' }))}><SelectTrigger><SelectValue placeholder="Selecionar compromisso" /></SelectTrigger><SelectContent>{items.filter(item => remainingForItem(item, allocations) > 0).map(item => <SelectItem key={item.id} value={item.id}>{item.description} · Em aberto: {formatAmount(remainingForItem(item, allocations), item.asset_code)}</SelectItem>)}</SelectContent></Select></div>
             <div className="space-y-1"><Label>Conta</Label><Select value={settlementForm.account_id} onValueChange={v => setSettlementForm(p => ({ ...p, account_id: v }))}><SelectTrigger><SelectValue placeholder="Selecionar conta" /></SelectTrigger><SelectContent>{accounts.filter(account => account.is_active && (!settlementForm.item_id || account.asset_code === items.find(item => item.id === settlementForm.item_id)?.asset_code)).map(account => <SelectItem key={account.id} value={account.id}>{account.name} · {account.asset_code}</SelectItem>)}</SelectContent></Select></div>
             <div className="space-y-1"><Label>Valor a liquidar</Label><Input inputMode="decimal" value={settlementForm.amount} onChange={e => setSettlementForm(p => ({ ...p, amount: e.target.value }))} /></div>
             <div className="space-y-1"><Label>Data</Label><Input type="date" value={settlementForm.transaction_date} onChange={e => setSettlementForm(p => ({ ...p, transaction_date: e.target.value }))} /></div>
@@ -416,7 +499,7 @@ export default function Tesouraria() {
         <Card>
           <CardHeader><CardTitle>Compromissos em aberto</CardTitle><CardDescription>Valores previstos, separados dos movimentos já registados.</CardDescription></CardHeader>
           <CardContent>
-            {items.length === 0 ? <p className="text-sm text-muted-foreground">Sem compromissos em aberto.</p> : <div className="space-y-2">{items.filter(item => remainingForItem(item) > 0).map(item => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3"><div><p className="font-medium">{item.description}</p><p className="text-xs text-muted-foreground">{item.item_type === 'receivable' ? 'A receber' : 'A pagar'}{item.due_date ? ` · Vence em ${new Date(item.due_date).toLocaleDateString('pt-PT')}` : ''}</p><p className="text-xs text-muted-foreground">Liquidado: {formatAmount(Number(item.amount) - remainingForItem(item), item.asset_code)}</p></div><div className="text-right"><p className="font-semibold tabular-nums">{formatAmount(remainingForItem(item), item.asset_code)}</p><p className="text-xs text-muted-foreground">por liquidar</p></div></div>)}</div>}
+            {items.length === 0 ? <p className="text-sm text-muted-foreground">Sem compromissos em aberto.</p> : <div className="space-y-2">{items.filter(item => remainingForItem(item, allocations) > 0).map(item => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3"><div><p className="font-medium">{item.description}</p><p className="text-xs text-muted-foreground">{item.item_type === 'receivable' ? 'A receber' : 'A pagar'}{item.due_date ? ` · Vence em ${new Date(item.due_date).toLocaleDateString('pt-PT')}` : ''}</p><p className="text-xs text-muted-foreground">Liquidado: {formatAmount(Number(item.amount) - remainingForItem(item, allocations), item.asset_code)}</p></div><div className="text-right"><p className="font-semibold tabular-nums">{formatAmount(remainingForItem(item, allocations), item.asset_code)}</p><p className="text-xs text-muted-foreground">por liquidar</p></div></div>)}</div>}
           </CardContent>
         </Card>
 
