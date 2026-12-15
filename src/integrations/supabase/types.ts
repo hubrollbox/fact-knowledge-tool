@@ -12146,6 +12146,10 @@ export type Database = {
         Args: { _workspace_id: string; _batch_id: string }
         Returns: Json
       }
+      fkt_finance_cancel_import: {
+        Args: { _workspace_id: string; _batch_id: string }
+        Returns: boolean
+      }
       fkt_finance_reconcile_transaction: {
         Args: { _workspace_id: string; _transaction_id: string; _item_id: string; _amount: number }
         Returns: string
