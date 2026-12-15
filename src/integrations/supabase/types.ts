@@ -7425,8 +7425,25 @@ export type Database = {
           },
         ]
       }
+      juridico_clientes: {
+        Row: { contacto: string | null; created_at: string; created_by: string | null; email: string | null; id: string; nif: string | null; nome: string; notas: string | null; updated_at: string; workspace_id: string }
+        Insert: { contacto?: string | null; created_at?: string; created_by?: string | null; email?: string | null; id?: string; nif?: string | null; nome: string; notas?: string | null; updated_at?: string; workspace_id: string }
+        Update: { contacto?: string | null; created_at?: string; created_by?: string | null; email?: string | null; id?: string; nif?: string | null; nome?: string; notas?: string | null; updated_at?: string; workspace_id?: string }
+        Relationships: [
+          { foreignKeyName: "juridico_clientes_workspace_id_fkey"; columns: ["workspace_id"]; isOneToOne: false; referencedRelation: "workspaces"; referencedColumns: ["id"] }
+        ]
+      }
+      juridico_conflito_pesquisas: {
+        Row: { created_at: string; created_by: string; id: string; resultados: Json; termo_pesquisa: string; workspace_id: string }
+        Insert: { created_at?: string; created_by?: string; id?: string; resultados?: Json; termo_pesquisa: string; workspace_id: string }
+        Update: { created_at?: string; created_by?: string; id?: string; resultados?: Json; termo_pesquisa?: string; workspace_id?: string }
+        Relationships: [
+          { foreignKeyName: "juridico_conflito_pesquisas_workspace_id_fkey"; columns: ["workspace_id"]; isOneToOne: false; referencedRelation: "workspaces"; referencedColumns: ["id"] }
+        ]
+      }
       juridico_partes: {
         Row: {
+          cliente_id: string | null
           contacto: string | null
           created_at: string
           id: string
