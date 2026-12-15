@@ -49,7 +49,7 @@ VALUES
  ('f8200000-0000-4000-8000-000000000001','f8100000-0000-4000-8000-000000000002','viewer'),
  ('f8200000-0000-4000-8000-000000000001','f8100000-0000-4000-8000-000000000005','viewer');
 
-SELECT plan(31);
+SELECT plan(33);
 
 SELECT ok(to_regclass('public.finance_assets') IS NOT NULL,'Catálogo de ativos criado');
 SELECT ok(to_regclass('public.finance_accounts') IS NOT NULL,'Contas financeiras criadas');
@@ -119,6 +119,19 @@ SELECT lives_ok(
     'Acesso de consulta'
   )$$,
   'Owner pode conceder view_finance a um membro'
+);
+
+SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000001',true);
+SELECT is(
+  (SELECT count(*)::integer FROM public.fkt_finance_list_capabilities('f8200000-0000-4000-8000-000000000001')),
+  1,
+  'Owner pode consultar a lista de concessões activas do workspace'
+);
+SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000002',true);
+SELECT is(
+  (SELECT count(*)::integer FROM public.fkt_finance_list_capabilities('f8200000-0000-4000-8000-000000000001')),
+  0,
+  'Membro não Owner não pode consultar a lista de concessões'
 );
 
 SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000002',true);
