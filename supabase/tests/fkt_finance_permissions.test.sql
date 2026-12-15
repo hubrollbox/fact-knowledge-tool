@@ -70,11 +70,15 @@ SELECT ok(
   'Owner tem acesso integral, incluindo configuração'
 );
 
-SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000005',true);
+UPDATE public.fkt_account_approvals SET status='pending',reviewed_at=NULL,reviewed_by=NULL
+WHERE user_id='f8100000-0000-4000-8000-000000000001';
+SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000001',true);
 SELECT ok(
-  NOT private.finance_has_capability('f8200000-0000-4000-8000-000000000001','view_finance'),
-  'Conta pendente não acede ao Finance, mesmo sem qualquer concessão'
+  private.finance_has_capability('f8200000-0000-4000-8000-000000000001','view_finance'),
+  'O acesso Finance do Owner Core não depende de aprovação/ativação financeira adicional'
 );
+UPDATE public.fkt_account_approvals SET status='approved',reviewed_at=now(),reviewed_by='f8100000-0000-4000-8000-000000000001'
+WHERE user_id='f8100000-0000-4000-8000-000000000001';
 
 SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000002',true);
 SELECT ok(
