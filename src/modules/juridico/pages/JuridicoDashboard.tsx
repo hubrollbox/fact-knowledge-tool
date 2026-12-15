@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Plus, Loader2, Briefcase } from 'lucide-react';
 import { useState } from 'react';
 import { ProcessoNovoDialog } from '../components/ProcessoNovoDialog';
+import { ClientesConflitosCard } from '../components/ClientesConflitosCard';
 
 export function JuridicoDashboard() {
   const { data: processos, isLoading } = useProcessos();
@@ -24,6 +25,8 @@ export function JuridicoDashboard() {
           Novo processo
         </Button>
       </div>
+
+      <ClientesConflitosCard />
 
       {/* Prazos urgentes */}
       {prazosUrgentes && prazosUrgentes.length > 0 && (

@@ -1,0 +1,119 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Badge } from '@/components/ui/badge';
+import { Search, UserRoundPlus, Users, Loader2, ExternalLink } from 'lucide-react';
+import { useClientesLex, useCreateClienteLex, usePesquisarConflitosLex } from '../hooks/useClientesLex';
+
+export function ClientesConflitosCard() {
+  const navigate = useNavigate();
+  const { data: clientes = [], isLoading } = useClientesLex();
+  const create = useCreateClienteLex();
+  const search = usePesquisarConflitosLex();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [nome, setNome] = useState('');
+  const [nif, setNif] = useState('');
+  const [contacto, setContacto] = useState('');
+  const [email, setEmail] = useState('');
+  const [termo, setTermo] = useState('');
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      await create.mutateAsync({ nome, nif, contacto, email });
+      toast.success('Cliente registado');
+      setNome(''); setNif(''); setContacto(''); setEmail('');
+      setDialogOpen(false);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível registar o cliente');
+    }
+  }
+
+  async function pesquisar(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      const results = await search.mutateAsync(termo);
+      toast.success(`${results.length} correspondência(s) potencial(is). A decisão exige revisão humana.`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível pesquisar conflitos');
+    }
+  }
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
+        <div>
+          <CardTitle className="flex items-center gap-2 text-base"><Users className="h-4 w-4" />Clientes e conflitos</CardTitle>
+          <p className="mt-1 text-sm text-muted-foreground">Cadastro reutilizável e pesquisa de correspondências no workspace.</p>
+        </div>
+        <Button size="sm" onClick={() => setDialogOpen(true)}><UserRoundPlus className="mr-1.5 h-4 w-4" />Novo cliente</Button>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <form onSubmit={pesquisar} className="flex flex-col gap-2 sm:flex-row">
+          <Input value={termo} onChange={e => setTermo(e.target.value)} minLength={2} placeholder="Pesquisar nome ou NIF antes de aceitar mandato" aria-label="Nome ou NIF para pesquisa de conflitos" />
+          <Button type="submit" variant="outline" disabled={search.isPending || termo.trim().length < 2}>
+            {search.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
+            Verificar conflitos
+          </Button>
+        </form>
+        {search.data && (
+          <div className="rounded-md border p-3">
+            <p className="mb-2 text-sm font-medium">Correspondências potenciais — revisão humana obrigatória</p>
+            {search.data.length === 0 ? <p className="text-sm text-muted-foreground">Não foram encontradas correspondências no workspace.</p> : (
+              <div className="space-y-2">
+                {search.data.map(item => (
+                  <div key={`${item.tipo}:${item.id}`} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <div className="min-w-0">
+                      <span className="font-medium">{item.nome}</span>
+                      <span className="ml-2 text-muted-foreground">{item.nif ? `NIF ${item.nif}` : 'Sem NIF'}</span>
+                      {item.processo_titulo && <p className="text-xs text-muted-foreground">Processo: {item.processo_titulo}</p>}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline">{item.tipo === 'cliente' ? 'Cliente' : 'Parte em processo'}</Badge>
+                      {item.processo_id && <Button size="sm" variant="ghost" onClick={() => navigate(`/juridico/${item.processo_id}`)}><ExternalLink className="h-3.5 w-3.5" /></Button>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        <div>
+          <p className="mb-2 text-sm font-medium">Clientes registados ({clientes.length})</p>
+          {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : clientes.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Ainda não existem clientes no cadastro deste workspace.</p>
+          ) : (
+            <div className="grid gap-2 sm:grid-cols-2">
+              {clientes.map(cliente => (
+                <div key={cliente.id} className="rounded-md border p-3">
+                  <p className="font-medium">{cliente.nome}</p>
+                  <p className="text-xs text-muted-foreground">{[cliente.nif && `NIF ${cliente.nif}`, cliente.email, cliente.contacto].filter(Boolean).join(' · ') || 'Sem dados adicionais'}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </CardContent>
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Novo cliente</DialogTitle></DialogHeader>
+          <form onSubmit={save} className="space-y-3">
+            <div className="space-y-1"><Label htmlFor="lex-cliente-nome">Nome *</Label><Input id="lex-cliente-nome" required value={nome} onChange={e => setNome(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="lex-cliente-nif">NIF</Label><Input id="lex-cliente-nif" value={nif} onChange={e => setNif(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="lex-cliente-contacto">Contacto</Label><Input id="lex-cliente-contacto" value={contacto} onChange={e => setContacto(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="lex-cliente-email">E-mail</Label><Input id="lex-cliente-email" type="email" value={email} onChange={e => setEmail(e.target.value)} /></div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>Cancelar</Button>
+              <Button type="submit" disabled={create.isPending || !nome.trim()}>{create.isPending ? 'A guardar…' : 'Guardar cliente'}</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </Card>
+  );
+}
