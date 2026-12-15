@@ -28,6 +28,12 @@ VALUES
  ('f8100000-0000-4000-8000-000000000005','rejected',now(),'f8100000-0000-4000-8000-000000000001','pgTAP')
 ON CONFLICT (user_id) DO NOTHING;
 
+-- The auth.users bootstrap trigger may have created a pending approval first.
+-- Explicitly set the rejected fixture after the conflict-safe insert.
+UPDATE public.fkt_account_approvals
+SET status='rejected', reviewed_at=now(), reviewed_by='f8100000-0000-4000-8000-000000000001', review_note='pgTAP rejected fixture'
+WHERE user_id='f8100000-0000-4000-8000-000000000005';
+
 -- Keep the Owner deliberately pending to prove Finance adds no separate approval gate.
 UPDATE public.fkt_account_approvals
 SET status='pending', reviewed_at=NULL, reviewed_by=NULL, review_note=NULL
