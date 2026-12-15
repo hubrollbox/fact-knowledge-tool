@@ -147,9 +147,9 @@ BEGIN
       OR (_reference IS NOT NULL AND char_length(_reference)>180) THEN
       RAISE EXCEPTION 'Uma linha de importação contém data, descrição, tipo, valor ou referência inválidos' USING ERRCODE='22023';
     END IF;
-    _fingerprint:=md5(concat_ws('|',_account_id::text,_date::text,_type,
+    _fingerprint:=md5(jsonb_build_array(_account_id::text,_date::text,_type,
       to_char(_amount,'FM99999999999999999999999999999999999990.00000000'),
-      lower(_description),COALESCE(lower(_reference),'')));
+      lower(_description),COALESCE(lower(_reference),''))::text);
     _status:=CASE WHEN _reference IS NOT NULL AND (EXISTS (
       SELECT 1 FROM public.finance_import_rows ir
       WHERE ir.workspace_id=_workspace_id AND ir.account_id=_account_id
