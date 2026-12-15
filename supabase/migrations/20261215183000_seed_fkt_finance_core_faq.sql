@@ -14,7 +14,7 @@ FROM (VALUES
   ),
   (
     'Quem pode consultar e gerir a informação do Finance?',
-    'O Owner tem acesso automático ao Finance no seu workspace. Um membro só acede quando tem uma associação válida ao workspace e o Owner lhe concede explicitamente a capacidade necessária. Uma conta globalmente rejeitada não ganha acesso por receber uma concessão. O Administrador Global não recebe acesso financeiro apenas por ter esse papel.',
+    'O Owner tem acesso automático ao Finance no seu workspace. A base de dados suporta concessões explícitas a membros com associação válida, mas a interface para o Owner gerir essas concessões ainda não está disponível nesta primeira entrega; o acesso delegado ainda não pode ser configurado pela interface. Uma conta globalmente rejeitada não ganha acesso por receber uma concessão. O Administrador Global não recebe acesso financeiro apenas por ter esse papel.',
     180
   ),
   (
