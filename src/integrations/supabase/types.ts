@@ -7458,6 +7458,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          cliente_id?: string | null
           contacto?: string | null
           created_at?: string
           id?: string
@@ -7471,6 +7472,7 @@ export type Database = {
           workspace_id: string
         }
         Update: {
+          cliente_id?: string | null
           contacto?: string | null
           created_at?: string
           id?: string
@@ -7489,6 +7491,13 @@ export type Database = {
             columns: ["processo_id", "workspace_id"]
             isOneToOne: false
             referencedRelation: "juridico_processos"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "juridico_partes_cliente_workspace_fk"
+            columns: ["cliente_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "juridico_clientes"
             referencedColumns: ["id", "workspace_id"]
           },
           {
