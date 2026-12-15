@@ -8,6 +8,7 @@ import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { FinanceDocumentsPanel } from './FinanceDocumentsPanel';
+import { FinanceBankPanel } from './FinanceBankPanel';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -120,6 +121,8 @@ export default function Tesouraria() {
     { key: 'manage_transactions', label: 'Registar movimentos e transferências' },
     { key: 'view_documents', label: 'Consultar anexos financeiros' },
     { key: 'manage_documents', label: 'Anexar documentos financeiros' },
+    { key: 'manage_imports', label: 'Importar extratos bancários (requer Consultar Finance)' },
+    { key: 'reconcile_transactions', label: 'Reconciliar movimentos bancários (requer Consultar Finance)' },
   ];
 
   const assetsQuery = useQuery({
@@ -642,6 +645,8 @@ export default function Tesouraria() {
         </Card>
 
         <FinanceDocumentsPanel workspaceId={workspaceId!} items={items} transactions={transactions} />
+
+        <FinanceBankPanel workspaceId={workspaceId!} accounts={accounts} assets={assets} items={items} transactions={transactions} allocations={allocations} />
 
         <Card>
           <CardHeader><CardTitle>Movimentos recentes</CardTitle><CardDescription>Até 100 movimentos mais recentes deste workspace.</CardDescription></CardHeader>
