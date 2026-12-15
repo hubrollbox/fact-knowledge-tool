@@ -97,8 +97,6 @@ export default function Tesouraria() {
     { key: 'manage_accounts', label: 'Gerir contas' },
     { key: 'manage_items', label: 'Gerir compromissos' },
     { key: 'manage_transactions', label: 'Registar movimentos e transferências' },
-    { key: 'reconcile_transactions', label: 'Reconciliar movimentos' },
-    { key: 'manage_imports', label: 'Gerir importações' },
   ];
 
   const assetsQuery = useQuery({
@@ -297,7 +295,6 @@ export default function Tesouraria() {
                   {!member.editable && <p className="mt-2 text-xs text-muted-foreground">Este membro tem um papel legado não editável; as concessões estão bloqueadas.</p>}
                 </div>
               ))}
-              <p className="text-xs text-muted-foreground">As permissões de reconciliação e importação ficam preparadas para funcionalidades futuras; não activam operações ainda indisponíveis.</p>
             </CardContent>
           </Card>
         )}
