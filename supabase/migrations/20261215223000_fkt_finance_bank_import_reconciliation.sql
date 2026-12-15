@@ -241,7 +241,7 @@ BEGIN
   UPDATE public.finance_import_batches SET status='confirmed',confirmed_at=clock_timestamp(),
     imported_rows=_imported,duplicate_rows=duplicate_rows+_duplicates
   WHERE id=_batch_id;
-  RETURN jsonb_build_object('imported',_imported,'duplicates',_duplicates,
+  RETURN jsonb_build_object('imported',_imported,'duplicates',_batch.duplicate_rows+_duplicates,
     'invalid',_batch.invalid_rows,'batch_id',_batch_id);
 END;
 $function$;
