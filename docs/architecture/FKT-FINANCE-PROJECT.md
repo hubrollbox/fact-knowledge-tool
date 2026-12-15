@@ -1,6 +1,6 @@
 # FKT Finance — projecto funcional e arquitectura proposta
 
-**Estado:** implementação inicial em branch/PR para revisão; não aplicada à Supabase de produção.  
+**Estado:** implementação inicial em branch/PR para revisão; não aplicada à Supabase de produção. Finance é uma capacidade do Core, não um módulo comercial nem um add-on.  
 **Produto:** FKT Core — capacidade transversal sob responsabilidade do Owner do workspace.  
 **Decisões de produto:** confirmadas em 15-12-2026.
 
@@ -297,7 +297,7 @@ Cada fase exige inventário, critérios de aceitação, revisão de segurança/p
 1. Criar uma tabela privada de concessões com `workspace_id`, `user_id`, capacidade, autor, instante de concessão e eventual revogação.
 2. Criar FK composta `(workspace_id,user_id) REFERENCES public.workspace_members(workspace_id,user_id) ON DELETE CASCADE`, além de FK para o workspace se necessária. Assim, uma concessão não pode sobreviver a uma associação inexistente.
 3. Impor unicidade para uma concessão ativa por workspace, utilizador e capacidade; preservar histórico de revogação sem permitir duplicados ativos.
-4. Criar helper `private.finance_has_capability(workspace_id, capability)` como função SQL/PLpgSQL `STABLE SECURITY DEFINER`, com `search_path` fechado e nomes de objetos totalmente qualificados. A função deve exigir utilizador autenticado e conta aprovada; devolver verdadeiro para Owner identificado por `private.workspace_is_owner`, ou para membro com associação existente e concessão ativa exata. Não consultar nem aceitar claims/user metadata para determinar permissões.
+4. Criar helper `private.finance_has_capability(workspace_id, capability)` como função SQL/PLpgSQL `STABLE SECURITY DEFINER`, com `search_path` fechado e nomes de objetos totalmente qualificados. A função exige utilizador autenticado; devolve verdadeiro para Owner identificado por `private.workspace_is_owner`, ou para membro com associação existente e concessão ativa exata. Não introduzir aprovação, subscrição ou ativação Finance adicional: o acesso ao Core é verificado pelo fluxo global do FKT. Não consultar nem aceitar claims/user metadata para determinar permissões.
 5. Revogar execução a `PUBLIC` e conceder apenas os privilégios estritamente necessários a `authenticated`; não expor a tabela privada diretamente ao cliente. Gestão de concessões deverá ocorrer por RPC dedicada, autorizada apenas ao Owner, com auditoria.
 6. Todas as tabelas Finance públicas terão RLS e políticas específicas que chamam o helper para a capacidade adequada. Storage, RPCs e Edge Functions terão verificações equivalentes; não basta proteger apenas as tabelas.
 7. O Administrador Global pode aceder se, e só se, também tiver uma associação de membro válida no workspace e uma concessão explícita, ativa e específica atribuída pelo Owner. A condição de Administrador Global não concede nem amplia qualquer capacidade. A concessão é revogável e auditada como qualquer outra.
@@ -314,7 +314,7 @@ Cada fase exige inventário, critérios de aceitação, revisão de segurança/p
 - Administrador Global membro sem concessão: negado.
 - Administrador Global: a política de workspace atual impede membership em workspaces de clientes; a V1 deve rejeitar a concessão e manter o acesso Finance negado. Não alterar essa fronteira global nesta fase.
 - Administrador Global com concessão, mas sem associação válida ao workspace: negado.
-- Utilizador não autenticado ou conta não aprovada: negado.
+- Utilizador não autenticado: negado. A elegibilidade global da conta e do Core é aplicada pelo fluxo comum de acesso ao FKT, não por uma ativação Finance.
 - Tentativa de criar concessão para utilizador que não pertence ao workspace: rejeitada pela FK.
 - Tentativa de delegar/revogar permissões por utilizador não Owner: rejeitada.
 
@@ -333,7 +333,7 @@ A branch `feature/fkt-finance-core-v1` contém uma primeira migration de impleme
 - `supabase/migrations/20261215170000_fkt_finance_core_foundation.sql`
 - `supabase/tests/fkt_finance_permissions.test.sql`
 
-A migration cria a fundação de permissões Finance, catálogo inicial de ativos (EUR, USD, GBP, CHF, CAD, AUD, JPY e BTC), contas, compromissos a receber/pagar, movimentos de tesouraria, transferências internas atómicas com duas pernas, e eventos de auditoria. As relações financeiras incluem `workspace_id` e FKs compostas para impedir ligações entre workspaces. As políticas RLS usam capacidades Finance específicas. A comissão de uma conversão na V1 é expressa no ativo de destino.
+A migration cria a fundação de permissões Finance, sem exigir ativação, subscrição ou aprovação própria do Finance; o Owner recebe acesso por ser Owner do workspace. O acesso delegado exige membership válida e concessão específica do Owner. A migration cria o catálogo inicial de ativos (EUR, USD, GBP, CHF, CAD, AUD, JPY e BTC), contas, compromissos a receber/pagar, movimentos de tesouraria, transferências internas atómicas com duas pernas, e eventos de auditoria. As relações financeiras incluem `workspace_id` e FKs compostas para impedir ligações entre workspaces. As políticas RLS usam capacidades Finance específicas. A comissão de uma conversão na V1 é expressa no ativo de destino.
 
 A Tesouraria antiga baseada em `localStorage` ainda não foi substituída. Não migrar automaticamente dados locais para registos centrais: primeiro será necessário decidir se os utilizadores têm dados a preservar e criar um processo de importação explícito.
 
@@ -341,4 +341,4 @@ A Tesouraria antiga baseada em `localStorage` ainda não foi substituída. Não 
 
 **Limite de acesso do Administrador Global:** a política de membership existente rejeita que um Administrador Global seja membro de um workspace de cliente. A fundação Finance mantém a regra de não conceder acesso sem membership e concessão explícita; por consequência, o Administrador Global não tem acesso Finance na V1. Esta entrega não altera a política global de memberships. Uma eventual exceção exigirá decisão autónoma e revisão de segurança transversal.
 
-**Validação pendente:** a migration e o teste pgTAP foram adicionados à branch, mas ainda não foram executados num PostgreSQL isolado. A CI do novo PR deve validar reconstrução da base de dados e testes. Não foi aplicada qualquer alteração à Supabase de produção. A interface, gestão de compromissos, reconciliação parcial e importação de extratos permanecem por implementar.
+**Validação:** a CI do PR executou com sucesso o rebuild da base de dados, os testes pgTAP e a repetibilidade das migrations. A revisão desta alteração remove a dependência indevida de `fkt_account_approvals` nas autorizações Finance: o controlo de acesso à conta/Core pertence ao fluxo comum do FKT. Não foi aplicada qualquer alteração à Supabase de produção. A interface inicial está ligada às tabelas Finance e permite criar contas, compromissos, movimentos e transferências. A gestão completa de compromissos, reconciliação assistida e importação de extratos permanecem por implementar.
