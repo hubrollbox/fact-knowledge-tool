@@ -66,7 +66,7 @@ Este checklist fecha apenas o Passo 1 da issue #140, não a definição comercia
 - [x] Actualizar o Manual de Utilizador com o Finance e os seus limites.
 - [x] Actualizar a orientação editorial de Ajuda e Suporte e identificar Finance como categoria de FAQ do Core.
 - [x] Preparar migration idempotente com 11 FAQ Finance sob `module = 'core'`, categoria «Finanças»; publicação na base remota continua pendente.
-- [x] GitHub CI da aplicação e suite Supabase/pgTAP passaram no commit `90f83ba` (2.459 testes, incluindo 31 verificações Finance).
+- [x] GitHub CI da aplicação passou no commit `8d67c1a`; a suite Supabase/pgTAP passou no mesmo commit após aplicar localmente todas as migrations, incluindo as 11 FAQ Finance (2.459 testes, incluindo 31 verificações Finance).
 - [ ] Resolver/aguardar o check Vercel: o estado reportado é `build-rate-limit`, não uma falha de compilação confirmada.
 - [ ] Validar em browser autenticado os percursos de Owner e membro delegado, incluindo bloqueios e estados de erro.
 - [ ] Rever a documentação/FAQ depois da validação funcional e só então preencher datas de revisão editorial.
