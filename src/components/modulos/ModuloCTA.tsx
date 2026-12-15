@@ -24,12 +24,24 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
     return <Button size={size} variant="outline" disabled>{modulo.publicStatus === 'preparing' ? 'Em preparação' : 'Informação'}</Button>;
   }
 
+  const moduleIsActive = activeModules.includes(modulo.slug);
+  const moduleHome = modulo.rotaPrincipal ?? (modulo.slug === 'inspect' ? '/inspect' : '/dashboard');
+
   if (modulo.publicStatus === 'controlled-pilot' && modulo.slug === 'obras') {
-    return (
-      <Button size={size} onClick={() => navigate('/modulos/obras#pedido-piloto')}>
-        Pedir acesso ao piloto <ArrowRight className="h-4 w-4 ml-2" />
-      </Button>
-    );
+    if (!user) {
+      return (
+        <Button size={size} onClick={() => navigate('/modulos/obras#pedido-piloto')}>
+          Pedir acesso ao piloto <ArrowRight className="h-4 w-4 ml-2" />
+        </Button>
+      );
+    }
+    if (!moduleIsActive) {
+      return (
+        <Button size={size} onClick={() => navigate('/onboarding/modulos')}>
+          Pedir acesso ao piloto <ArrowRight className="h-4 w-4 ml-2" />
+        </Button>
+      );
+    }
   }
 
   if (!user) {
@@ -40,16 +52,17 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
         </Button>
       );
     }
+    if (modulo.publicStatus === 'available' && modulo.activationStatus === 'enabled' && modulo.availability === 'open') {
+      return <Button size={size} onClick={() => navigate('/login?mode=register')}>Criar conta FKT <ArrowRight className="h-4 w-4 ml-2" /></Button>;
+    }
     return <Button size={size} variant="outline" disabled>Acesso não disponível</Button>;
   }
-
-  const moduleIsActive = activeModules.includes(modulo.slug);
-  const moduleHome = modulo.rotaPrincipal ?? (modulo.slug === 'inspect' ? '/inspect' : '/dashboard');
 
   if (!moduleIsActive) {
     return (
       <Button size={size} onClick={() => navigate('/onboarding/modulos')}>
-        Pedir acesso ao piloto <ArrowRight className="h-4 w-4 ml-2" />
+        {modulo.publicStatus === 'controlled-pilot' ? 'Pedir acesso ao piloto' : 'Configurar acesso'}
+        <ArrowRight className="h-4 w-4 ml-2" />
       </Button>
     );
   }
