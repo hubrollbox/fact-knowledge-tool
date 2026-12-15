@@ -21,7 +21,7 @@ VALUES ('f9600000-0000-4000-8000-000000000001','f9500000-0000-4000-8000-00000000
 INSERT INTO public.workspace_members(workspace_id,user_id,role)
 VALUES ('f9600000-0000-4000-8000-000000000001','f9500000-0000-4000-8000-000000000002','viewer');
 
-SELECT plan(16);
+SELECT plan(19);
 
 SELECT ok(to_regclass('public.finance_import_batches') IS NOT NULL,'Tabela de lotes de importação criada');
 SELECT ok(to_regclass('public.finance_import_rows') IS NOT NULL,'Tabela de linhas de importação criada');
@@ -78,6 +78,23 @@ SELECT is((public.fkt_finance_confirm_import(
  'f9600000-0000-4000-8000-000000000001',current_setting('test.duplicate_batch_id')::uuid
 )->>'imported')::integer,0,
  'Duplicado não cria segundo movimento');
+
+SELECT set_config('test.cancel_batch_id',public.fkt_finance_stage_import(
+ 'f9600000-0000-4000-8000-000000000001',
+ 'f9700000-0000-4000-8000-000000000001',
+ 'extrato-a-cancelar.csv',
+ '[{"row_number":2,"transaction_date":"2026-12-16","description":"Pagamento a cancelar","transaction_type":"expense","amount":12,"external_reference":"REF-CANCEL"}]'::jsonb,
+ 0
+)::text,true);
+SELECT lives_ok($sql$
+ SELECT public.fkt_finance_cancel_import(
+  'f9600000-0000-4000-8000-000000000001',current_setting('test.cancel_batch_id')::uuid
+ )
+$sql$, 'Owner pode cancelar um lote ainda não confirmado');
+SELECT is((SELECT status FROM public.finance_import_batches WHERE id=current_setting('test.cancel_batch_id')::uuid),'cancelled',
+ 'Lote cancelado não pode ser confirmado');
+SELECT is((SELECT status FROM public.finance_import_rows WHERE batch_id=current_setting('test.cancel_batch_id')::uuid),'ignored',
+ 'Linhas de um lote cancelado ficam ignoradas');
 
 SELECT lives_ok($sql$
  SELECT public.fkt_finance_reconcile_transaction(
