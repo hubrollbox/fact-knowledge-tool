@@ -21,7 +21,7 @@ VALUES ('f9600000-0000-4000-8000-000000000001','f9500000-0000-4000-8000-00000000
 INSERT INTO public.workspace_members(workspace_id,user_id,role)
 VALUES ('f9600000-0000-4000-8000-000000000001','f9500000-0000-4000-8000-000000000002','viewer');
 
-SELECT plan(21);
+SELECT plan(25);
 
 SELECT ok(to_regclass('public.finance_import_batches') IS NOT NULL,'Tabela de lotes de importação criada');
 SELECT ok(to_regclass('public.finance_import_rows') IS NOT NULL,'Tabela de linhas de importação criada');
@@ -123,7 +123,22 @@ SELECT is((SELECT sum(amount) FROM public.finance_allocations
  WHERE item_id='f9800000-0000-4000-8000-000000000001'),50::numeric,
  'Reconciliação guarda o montante confirmado pelo utilizador');
 
+SELECT set_config('request.jwt.claim.sub','f9500000-0000-4000-8000-000000000001',true);
+SELECT lives_ok($sql$
+ SELECT public.fkt_finance_grant_capability(
+  'f9600000-0000-4000-8000-000000000001','f9500000-0000-4000-8000-000000000002','manage_imports',NULL
+ )
+$sql$, 'Owner pode delegar importação separadamente');
+SELECT lives_ok($sql$
+ SELECT public.fkt_finance_grant_capability(
+  'f9600000-0000-4000-8000-000000000001','f9500000-0000-4000-8000-000000000002','reconcile_transactions',NULL
+ )
+$sql$, 'Owner pode delegar reconciliação separadamente');
 SELECT set_config('request.jwt.claim.sub','f9500000-0000-4000-8000-000000000002',true);
+SELECT ok(NOT (SELECT can_import FROM public.fkt_finance_bank_permissions('f9600000-0000-4000-8000-000000000001')),
+ 'Importação também exige a capacidade Consultar Finance');
+SELECT ok(NOT (SELECT can_reconcile FROM public.fkt_finance_bank_permissions('f9600000-0000-4000-8000-000000000001')),
+ 'Reconciliação também exige a capacidade Consultar Finance');
 SELECT throws_ok($sql$
  SELECT public.fkt_finance_stage_import(
   'f9600000-0000-4000-8000-000000000001',
