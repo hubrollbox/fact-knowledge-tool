@@ -21,7 +21,7 @@ VALUES ('f9600000-0000-4000-8000-000000000001','f9500000-0000-4000-8000-00000000
 INSERT INTO public.workspace_members(workspace_id,user_id,role)
 VALUES ('f9600000-0000-4000-8000-000000000001','f9500000-0000-4000-8000-000000000002','viewer');
 
-SELECT plan(25);
+SELECT plan(26);
 
 SELECT ok(to_regclass('public.finance_import_batches') IS NOT NULL,'Tabela de lotes de importação criada');
 SELECT ok(to_regclass('public.finance_import_rows') IS NOT NULL,'Tabela de linhas de importação criada');
@@ -74,10 +74,13 @@ SELECT set_config('test.duplicate_batch_id',public.fkt_finance_stage_import(
 )::text,true);
 SELECT is((SELECT status FROM public.finance_import_rows WHERE batch_id=current_setting('test.duplicate_batch_id')::uuid),'duplicate',
  'Fingerprint já importada é sinalizada como duplicada');
-SELECT is((public.fkt_finance_confirm_import(
+SELECT set_config('test.duplicate_result',public.fkt_finance_confirm_import(
  'f9600000-0000-4000-8000-000000000001',current_setting('test.duplicate_batch_id')::uuid
-)->>'imported')::integer,0,
+)::text,true);
+SELECT is((current_setting('test.duplicate_result')::jsonb->>'imported')::integer,0,
  'Duplicado não cria segundo movimento');
+SELECT is((current_setting('test.duplicate_result')::jsonb->>'duplicates')::integer,1,
+ 'A resposta contabiliza duplicados já detectados na pré-visualização');
 
 SELECT set_config('test.no_reference_batch_id',public.fkt_finance_stage_import(
  'f9600000-0000-4000-8000-000000000001',
