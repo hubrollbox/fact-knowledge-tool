@@ -11,11 +11,19 @@ export type EstadoPublicoModulo = {
  * activationStatus controla a disponibilidade técnica; availability controla
  * a forma de acesso. Não manter uma terceira cópia deste estado nas páginas.
  */
-export function getEstadoPublicoModulo(modulo: Pick<Modulo, 'availability' | 'activationStatus'>): EstadoPublicoModulo {
+export function getEstadoPublicoModulo(modulo: Pick<Modulo, 'availability' | 'activationStatus' | 'pilotControlled'>): EstadoPublicoModulo {
   if (modulo.activationStatus === 'disabled') {
     return {
       etiqueta: 'INFORMAÇÃO DO MÓDULO',
       descricao: 'O módulo integra o catálogo público. Esta página descreve o seu âmbito; o acesso ainda não está aberto nesta fase.',
+      tom: 'informativo',
+    };
+  }
+
+  if (modulo.pilotControlled) {
+    return {
+      etiqueta: 'PILOTO CONTROLADO POR CONVITE',
+      descricao: 'O pedido serve para avaliação de elegibilidade para um piloto controlado. Não concede acesso geral; a eventual activação depende de convite, aprovação do Administrador Global e validação dos percursos autorizados.',
       tom: 'informativo',
     };
   }
