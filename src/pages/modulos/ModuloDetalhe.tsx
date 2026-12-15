@@ -140,8 +140,8 @@ export default function ModuloDetalhe() {
         <section className="max-w-3xl mx-auto px-6 py-20 text-center space-y-6 border-t border-border">
           {modulo.availability === 'request' ? (
             <>
-              <h2 className="text-3xl font-bold tracking-tight">Conheça o {modulo.nome}</h2>
-              <p className="text-muted-foreground">O {modulo.nome} é um módulo autónomo. Crie uma conta FKT e configure o seu workspace; depois, solicite a activação. O acesso depende de aprovação do Administrador Global e é concedido por workspace.</p>
+              <h2 className="text-3xl font-bold tracking-tight">{modulo.pilotControlled ? `Solicitar avaliação para o piloto ${modulo.nome}` : `Conheça o ${modulo.nome}`}</h2>
+              <p className="text-muted-foreground">{modulo.pilotControlled ? 'O FKT Lex está em piloto controlado por convite. Este pedido serve apenas para avaliar a elegibilidade; não concede acesso geral nem autorização para utilizar todos os percursos. Qualquer acesso é limitado ao workspace aprovado e aos percursos que tenham validação funcional e de segurança concluída.' : `O ${modulo.nome} é um módulo autónomo. Crie uma conta FKT e configure o seu workspace; depois, solicite a activação. O acesso depende de aprovação do Administrador Global e é concedido por workspace.`}</p>
               <div className="flex justify-center"><ModuloCTA modulo={modulo} /></div>
             </>
           ) : (
