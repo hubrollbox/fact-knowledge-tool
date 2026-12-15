@@ -67,6 +67,13 @@ function snapshotItemLabel(item: SnapshotItem): string {
     : 'Registo sem descrição';
 }
 
+function snapshotItemKey(item: SnapshotItem): string {
+  const value = item.facto_id ?? item.fonte_id;
+  return typeof value === 'string' || typeof value === 'number'
+    ? String(value)
+    : snapshotItemLabel(item);
+}
+
 export function PartesTab({ processoId }: { processoId: string }) {
   const { data: partes = [], isLoading } = usePartes(processoId);
   const create = useCreateParte(processoId);
@@ -526,8 +533,8 @@ export function ConclusoesTab({ processoId, onNavigate }: { processoId: string; 
                       {relationDeltas.map(delta => (
                         <div key={delta.label} className="space-y-1">
                           <p className="text-xs font-medium">{delta.label}</p>
-                          {delta.added.map(item => <p key={item.facto_id ?? item.fonte_id} className="text-xs text-emerald-700">+ Adicionado: {snapshotItemLabel(item)}</p>)}
-                          {delta.removed.map(item => <p key={item.facto_id ?? item.fonte_id} className="text-xs text-destructive">− Removido: {snapshotItemLabel(item)}</p>)}
+                          {delta.added.map(item => <p key={snapshotItemKey(item)} className="text-xs text-emerald-700">+ Adicionado: {snapshotItemLabel(item)}</p>)}
+                          {delta.removed.map(item => <p key={snapshotItemKey(item)} className="text-xs text-destructive">− Removido: {snapshotItemLabel(item)}</p>)}
                           {delta.added.length===0 && delta.removed.length===0 && <p className="text-xs text-muted-foreground">Sem alterações.</p>}
                         </div>
                       ))}
