@@ -283,6 +283,7 @@ DECLARE
   _item public.finance_items%ROWTYPE;
   _allocated numeric;
   _allocation_id uuid;
+  _places integer;
 BEGIN
   IF NOT private.finance_has_capability(_workspace_id,'reconcile_transactions')
     OR NOT private.finance_has_capability(_workspace_id,'view_finance') THEN
@@ -310,6 +311,11 @@ BEGIN
     OR (_transaction.transaction_type='income' AND _item.item_type<>'receivable')
     OR (_transaction.transaction_type='expense' AND _item.item_type<>'payable') THEN
     RAISE EXCEPTION 'O tipo de movimento e o activo têm de corresponder ao compromisso' USING ERRCODE='22023';
+  END IF;
+  SELECT decimal_places INTO _places FROM public.finance_assets
+  WHERE code=_transaction.asset_code AND is_active;
+  IF _places IS NULL OR _amount<>trunc(_amount,_places) THEN
+    RAISE EXCEPTION 'A reconciliação excede a precisão permitida para o activo' USING ERRCODE='22023';
   END IF;
   IF _amount>_transaction.amount THEN
     RAISE EXCEPTION 'A reconciliação não pode exceder o montante do movimento' USING ERRCODE='22023';
