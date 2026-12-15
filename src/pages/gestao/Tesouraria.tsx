@@ -12,7 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ArrowDownCircle, ArrowLeftRight, ArrowUpCircle, Landmark, Plus, Wallet, Users } from 'lucide-react';
+import { ArrowDownCircle, ArrowLeftRight, ArrowUpCircle, Download, Landmark, Plus, Wallet, Users } from 'lucide-react';
 
 type Asset = { code: string; asset_type: string; decimal_places: number; is_active: boolean };
 type Account = {
@@ -43,6 +43,12 @@ const forecastDate = (days: number) => {
   const date = new Date(today() + 'T00:00:00.000Z');
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
+};
+
+const csvCell = (value: string | number | null | undefined) => {
+  let text = value == null ? '' : String(value);
+  if (/^[\\s]*[=+@\\-]/.test(text)) text = `'${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
 };
 
 function formatAmount(value: number, asset: string) {
@@ -389,6 +395,34 @@ export default function Tesouraria() {
     onError: error => toast({ title: 'Não foi possível registar a transferência', description: error.message, variant: 'destructive' }),
   });
 
+  const exportFinanceCsv = () => {
+    if (!hasOwnerAccess || busy || loadError) return;
+    const generatedAt = new Date().toISOString();
+    const columns = ['tipo_registo', 'data', 'descricao', 'entidade', 'conta', 'activo', 'montante', 'montante_liquidado', 'saldo', 'vencimento', 'estado', 'previsao_30_dias', 'previsao_60_dias', 'previsao_90_dias'];
+    const rows: Array<Array<string | number | null>> = [
+      ['relatorio', generatedAt, 'FKT Finance — relatório operacional; não substitui contabilidade nem documentos fiscais.', workspace?.name ?? '', '', '', '', '', '', '', 'snapshot'],
+      columns,
+      ...accountBalances.map(account => ['conta', account.opening_balance_date, account.name, '', account.name, account.asset_code, account.opening_balance, '', account.balance, '', account.is_active ? 'activa' : 'inactiva', null, null, null]),
+      ...transactions.map(transaction => ['movimento', transaction.transaction_date, transaction.description, '', accounts.find(account => account.id === transaction.account_id)?.name ?? '', transaction.asset_code, transaction.amount, '', '', '', transaction.transaction_type, null, null, null]),
+      ...items.map(item => {
+        const settled = Math.max(0, Number(item.amount) - remainingForItem(item, allocations));
+        return ['compromisso', item.due_date ?? '', item.description, entities.find(entity => entity.id === item.entity_id)?.name ?? '', '', item.asset_code, item.amount, settled, remainingForItem(item, allocations), item.due_date, 'em_aberto', null, null, null];
+      }),
+      ...cashflowForecast.map(forecast => ['previsao', generatedAt.slice(0, 10), 'Projecção operacional', '', '', forecast.assetCode, '', '', '', '', 'estimativa', forecast.at30Days, forecast.at60Days, forecast.at90Days]),
+    ];
+    const csv = '\\uFEFF' + rows.map(row => row.map(csvCell).join(';')).join('\\r\\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `fkt-finance-${today()}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    toast({ title: 'Relatório Finance exportado.' });
+  };
+
   if (!workspaceId) {
     return <AppLayout><div className="space-y-4"><PageHeader title="Finance" description="Gestão financeira do workspace." /><p className="text-sm text-muted-foreground">Não existe um workspace selecionado.</p></div></AppLayout>;
   }
@@ -396,8 +430,15 @@ export default function Tesouraria() {
   return (
     <AppLayout>
       <div className="space-y-6">
-        <PageHeader title="Finance" description="Tesouraria operacional, compromissos e movimentos do workspace." />
-        <p className="text-sm text-muted-foreground">Valores operacionais. Não substitui contabilidade nem emite documentos fiscais.</p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <PageHeader title="Finance" description="Tesouraria operacional, compromissos e movimentos do workspace." />
+          {hasOwnerAccess && (
+            <Button type="button" variant="outline" onClick={exportFinanceCsv} disabled={busy || !!loadError}>
+              <Download className="mr-2 h-4 w-4" /> Exportar relatório CSV
+            </Button>
+          )}
+        </div>
+        <p className="text-sm text-muted-foreground">Valores operacionais. Não substitui contabilidade nem emite documentos fiscais. A exportação inclui os dados carregados neste workspace e identifica previsões como estimativas.</p>
         {hasOwnerAccess && (
           <Card>
             <CardHeader>
