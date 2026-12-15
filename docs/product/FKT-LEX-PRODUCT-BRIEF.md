@@ -2,7 +2,7 @@
 
 **Finalidade:** consolidar o âmbito funcional do FKT Lex e estabelecer limites claros para produto, documentação e suporte.  
 **Público:** advogados, juristas e profissionais que organizam processos e análise jurídica.  
-**Estado editorial:** âmbito do MVP definido; elegível para activação de piloto por workspace, com aprovação do Administrador Global. A disponibilidade de cada percurso depende de validação funcional autenticada.
+**Estado editorial:** piloto controlado por convite. O pedido público serve apenas para avaliação de elegibilidade e não concede acesso geral. Qualquer activação exige convite e aprovação do Administrador Global, fica limitada ao workspace e aos percursos expressamente validados. Até à conclusão dos gates de segurança e validação, não autorizar dados reais nem utilização geral.
 
 ## 1. Posicionamento
 
@@ -68,7 +68,22 @@ As conclusões seguem o modelo de versões e histórico definido pelo módulo: a
 - CRM comercial completo, facturação ou gestão financeira de clientes.
 - Garantia de actualidade, validade ou aplicabilidade das fontes jurídicas.
 
-## 8. Critérios de validação antes de disponibilizar
+## 8. Critérios obrigatórios de entrada e saída do piloto
+
+O Lex permanece em piloto controlado por convite até todos os critérios abaixo estarem demonstrados em ambiente publicado. A presença de código, migração ou deployment não é evidência suficiente. Não utilizar dados reais antes da aprovação formal dos testes.
+
+- **Isolamento entre workspaces:** criar pelo menos dois workspaces de teste e provar que nenhum perfil consegue ler, pesquisar, alterar, apagar ou obter metadados/documentos do outro workspace, incluindo por chamadas directas à API.
+- **Perfis:** validar separadamente Owner, Editor e Viewer. Confirmar permissões efectivas no servidor, não apenas ocultação de controlos na interface.
+- **Leitura e escrita:** testar operações permitidas e negadas em dossiers, clientes, partes, factos, FIRAC, diligências, cronologia e relatórios.
+- **Documentos e Storage:** confirmar bucket privado, políticas SELECT/INSERT/UPDATE/DELETE, associação obrigatória ao workspace e processo, URLs assinados, expiração, revogação/negação após perda de acesso, limites e tipos de ficheiro.
+- **Clientes e conflitos:** testar correspondência exacta, parcial e inexistente; pesquisa limitada ao workspace; tratamento de entradas inválidas; ausência de fuga de dados; e auditoria mínima com autor, data e resultado sem exposição desnecessária de dados pessoais.
+- **Auditoria:** confirmar que as acções sensíveis ficam registadas, que os registos não podem ser alterados por utilizadores sem autorização e que não contêm segredos ou dados excessivos.
+- **Prazos:** confirmar que os alertas usam apenas a data introduzida e não são apresentados como cálculo ou validação de prazo legal.
+- **Evidência:** guardar resultados reproduzíveis dos testes, ambiente, commit/deployment, perfis utilizados e aprovação responsável.
+
+A aprovação deve ser explícita por percurso e perfil. Um percurso não validado permanece indisponível, mesmo que outro percurso do módulo tenha sido aprovado.
+
+## 9. Critérios de validação antes de disponibilizar
 
 - Confirmar dossier, partes, factos, questões FIRAC, fontes, conclusões, diligências e cronologia com perfis autorizados.
 - Confirmar que os documentos são privados e que ligações assinadas respeitam permissões e expiração.
@@ -80,7 +95,7 @@ As conclusões seguem o modelo de versões e histórico definido pelo módulo: a
 - Executar typecheck, lint e testes completos; deployment READY não substitui estas verificações.
 - Validar a experiência autenticada com pelo menos os perfis de leitura e escrita.
 
-## 9. Estado e comunicação
+## 10. Estado e comunicação
 
 A existência de código, migração, PR ou preview não significa que o módulo esteja disponível em produção. A comunicação pública deve distinguir:
 - âmbito funcional definido;
@@ -90,4 +105,4 @@ A existência de código, migração, PR ou preview não significa que o módulo
 - percurso autenticado validado;
 - módulo activado para o workspace.
 
-O módulo pode ser activado por workspace para piloto controlado. A activação não dispensa validação autenticada dos percursos, perfis e permissões; não publicar instruções operacionais para funcionalidades ainda não validadas.
+O módulo só pode ser activado por convite para um piloto controlado, por workspace e por percurso aprovado. O pedido público é uma manifestação de interesse para avaliação, não um pedido de acesso geral. Não activar utilizadores nem aceitar dados reais enquanto os gates de segurança e validação acima não estiverem concluídos. Não publicar instruções operacionais para funcionalidades ainda não validadas.
