@@ -24,7 +24,7 @@ INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES ('f9200000-0000-4000-8000-000000000001',
  'f9100000-0000-4000-8000-000000000002','viewer');
 
-SELECT plan(14);
+SELECT plan(16);
 
 SELECT ok(to_regclass('public.finance_allocations') IS NOT NULL,
   'Tabela de alocações de liquidações existe');
@@ -52,6 +52,9 @@ SELECT lives_ok($sql$
   VALUES
     ('f9400000-0000-4000-8000-000000000001','f9200000-0000-4000-8000-000000000001',
      'receivable','Serviço de teste','EUR',100,'2026-12-31',
+     'f9100000-0000-4000-8000-000000000001'),
+    ('f9400000-0000-4000-8000-000000000002','f9200000-0000-4000-8000-000000000001',
+     'payable','Fornecedor de teste','EUR',75,'2026-12-31',
      'f9100000-0000-4000-8000-000000000001')
 $sql$, 'Owner consegue criar compromisso a receber');
 
@@ -104,6 +107,19 @@ SELECT throws_ok($sql$
     1,'2026-12-17',NULL
   )
 $sql$, '22023', NULL, 'A RPC bloqueia uma conta com activo incompatível');
+
+SELECT lives_ok($sql$
+  SELECT public.fkt_finance_settle_item(
+    'f9200000-0000-4000-8000-000000000001',
+    'f9400000-0000-4000-8000-000000000002',
+    'f9300000-0000-4000-8000-000000000001',
+    25,'2026-12-17',NULL
+  )
+$sql$, 'Pagamento parcial de compromisso a pagar é aceite');
+SELECT is((SELECT count(*)::integer FROM public.finance_transactions
+  WHERE item_id='f9400000-0000-4000-8000-000000000002'
+    AND transaction_type='expense' AND amount=25),1,
+  'A liquidação de compromisso a pagar cria movimento de despesa');
 
 SELECT set_config('request.jwt.claim.sub','f9100000-0000-4000-8000-000000000002',true);
 SELECT throws_ok($sql$
