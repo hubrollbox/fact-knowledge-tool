@@ -1,5 +1,3 @@
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
-
 export type PdfPreview = {
   sheetName: string;
   rows: string[][];
@@ -59,8 +57,9 @@ export async function extractPdfPreview(file: File): Promise<PdfPreview> {
   const buffer = await file.arrayBuffer();
   if (buffer.byteLength === 0) throw new Error('O PDF não tem conteúdo.');
 
-  let loadingTask: ReturnType<typeof getDocument>;
+  let loadingTask;
   try {
+    const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
     loadingTask = getDocument({
       data: new Uint8Array(buffer),
       isEvalSupported: false,
