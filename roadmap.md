@@ -73,4 +73,4 @@ Este checklist fecha apenas o Passo 1 da issue #140, não a definição comercia
 - [ ] Aplicar a migration à Supabase oficial apenas após validação e autorização explícita.
 - [ ] Decidir separadamente se e como os dados legados da Tesouraria local devem ser exportados/migrados; não assumir migração automática.
 
-**Estado:** implementação e documentação preparadas; Finance V1 ainda não está validado nem concluído para produção. Não marcar os itens de CI, browser ou deployment como concluídos antes de existir evidência.
+**Estado:** implementação e documentação preparadas; GitHub CI e testes locais de base de dados passaram. Finance V1 ainda não está validado nem concluído para produção: falta validação autenticada em browser e aprovação explícita para qualquer aplicação remota. O check Vercel permanece limitado por `build-rate-limit`.
