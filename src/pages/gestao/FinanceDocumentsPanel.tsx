@@ -39,7 +39,8 @@ export function FinanceDocumentsPanel({
     queryFn: async () => {
       const { data, error } = await supabase.rpc('fkt_finance_document_permissions', { _workspace_id: workspaceId });
       if (error) throw error;
-      return (data?.[0] ?? { can_view: false, can_manage: false }) as { can_view: boolean; can_manage: boolean };
+      if (!data || data.length === 0) return { can_view: false, can_manage: false };
+      return data[0] as { can_view: boolean; can_manage: boolean };
     },
   });
   const canView = !!permissionsQuery.data?.can_view;
