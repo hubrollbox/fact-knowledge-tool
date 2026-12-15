@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import NotFound from '@/pages/NotFound';
 import { useEffect } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { getModuloPublico } from '@/data/catalogoPublico';
+import { getModuloPublico, getModuloPublicoPath } from '@/data/catalogoPublico';
 import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { ModuloIcon } from '@/components/modulos/ModuloIcon';
@@ -20,18 +20,30 @@ export default function ModuloDetalhe() {
     document.title = `${modulo.nome} — Módulo FKT`;
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute('content', modulo.tagline ?? modulo.descricao);
+
+    const canonicalUrl = `https://fkt-fact-knowledge-tool-rollbox.vercel.app${getModuloPublicoPath(modulo.slug)}`;
+    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
+    }
+    canonical.href = canonicalUrl;
   }, [modulo]);
 
   if (!modulo) return <NotFound />;
 
   const themeClass = ({ obras: 'fkt-works-theme', juridico: 'fkt-lex-theme', canil: 'fkt-vet-theme', inspect: 'fkt-inspect-theme', perito: 'fkt-perito-theme', compliance: 'fkt-compliance-theme' } as const)[modulo.slug as 'obras' | 'juridico' | 'canil' | 'inspect' | 'perito' | 'compliance'];
 
+  const canonicalUrl = `https://fkt-fact-knowledge-tool-rollbox.vercel.app${getModuloPublicoPath(modulo.slug)}`;
+  const produtoDisponivel = modulo.availability === 'open' && modulo.activationStatus === 'enabled';
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
+    '@type': produtoDisponivel ? 'SoftwareApplication' : 'WebPage',
     name: `${modulo.nome} — FKT`,
-    applicationCategory: 'BusinessApplication',
     description: modulo.tagline ?? modulo.descricao,
+    url: canonicalUrl,
+    ...(produtoDisponivel ? { applicationCategory: 'BusinessApplication' } : {}),
   };
 
   return (
