@@ -43,7 +43,7 @@ VALUES
  ('f8200000-0000-4000-8000-000000000001','f8100000-0000-4000-8000-000000000002','viewer'),
  ('f8200000-0000-4000-8000-000000000001','f8100000-0000-4000-8000-000000000005','viewer');
 
-SELECT plan(29);
+SELECT plan(31);
 
 SELECT ok(to_regclass('public.finance_assets') IS NOT NULL,'Catálogo de ativos criado');
 SELECT ok(to_regclass('public.finance_accounts') IS NOT NULL,'Contas financeiras criadas');
@@ -140,6 +140,26 @@ SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000005'
 SELECT ok(
   NOT private.finance_has_capability('f8200000-0000-4000-8000-000000000001','view_finance'),
   'Conta rejeitada não acede ao Finance, mesmo com concessão explícita'
+);
+
+SELECT throws_ok(
+  $SELECT public.fkt_finance_grant_capability(
+    'f8200000-0000-4000-8000-000000000001',
+    'f8100000-0000-4000-8000-000000000002',
+    'manage_items',
+    NULL
+  )$,
+  '42501', NULL,
+  'Conta rejeitada não pode conceder permissões Finance'
+);
+SELECT throws_ok(
+  $SELECT public.fkt_finance_revoke_capability(
+    'f8200000-0000-4000-8000-000000000001',
+    'f8100000-0000-4000-8000-000000000002',
+    'view_finance'
+  )$,
+  '42501', NULL,
+  'Conta rejeitada não pode revogar permissões Finance'
 );
 
 SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000001',true);
