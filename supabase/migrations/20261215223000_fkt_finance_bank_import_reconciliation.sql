@@ -48,7 +48,8 @@ CREATE TABLE public.finance_import_rows (
 CREATE INDEX finance_import_rows_batch_status_idx
   ON public.finance_import_rows(batch_id,status,row_number);
 CREATE UNIQUE INDEX finance_import_rows_imported_fingerprint_unique
-  ON public.finance_import_rows(workspace_id,account_id,fingerprint) WHERE status='imported';
+  ON public.finance_import_rows(workspace_id,account_id,fingerprint)
+  WHERE status='imported' AND external_reference IS NOT NULL;
 
 ALTER TABLE public.finance_import_batches ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.finance_import_rows ENABLE ROW LEVEL SECURITY;
@@ -149,14 +150,14 @@ BEGIN
     _fingerprint:=md5(concat_ws('|',_account_id::text,_date::text,_type,
       to_char(_amount,'FM99999999999999999999999999999999999990.00000000'),
       lower(_description),COALESCE(lower(_reference),'')));
-    _status:=CASE WHEN EXISTS (
+    _status:=CASE WHEN _reference IS NOT NULL AND (EXISTS (
       SELECT 1 FROM public.finance_import_rows ir
       WHERE ir.workspace_id=_workspace_id AND ir.account_id=_account_id
-        AND ir.fingerprint=_fingerprint AND ir.status='imported'
+        AND ir.fingerprint=_fingerprint AND ir.status='imported' AND ir.external_reference IS NOT NULL
     ) OR EXISTS (
       SELECT 1 FROM public.finance_import_rows ir
-      WHERE ir.batch_id=_batch_id AND ir.fingerprint=_fingerprint
-    ) THEN 'duplicate' ELSE 'ready' END;
+      WHERE ir.batch_id=_batch_id AND ir.fingerprint=_fingerprint AND ir.external_reference IS NOT NULL
+    )) THEN 'duplicate' ELSE 'ready' END;
     INSERT INTO public.finance_import_rows(
       workspace_id,batch_id,account_id,row_number,transaction_date,description,
       transaction_type,amount,external_reference,fingerprint,status
@@ -210,7 +211,8 @@ BEGIN
     IF EXISTS (
       SELECT 1 FROM public.finance_import_rows prior
       WHERE prior.workspace_id=_workspace_id AND prior.account_id=_batch.account_id
-        AND prior.fingerprint=_row.fingerprint AND prior.status='imported'
+        AND prior.fingerprint=_row.fingerprint AND prior.status='imported' AND prior.external_reference IS NOT NULL
+        AND _row.external_reference IS NOT NULL
     ) THEN
       UPDATE public.finance_import_rows SET status='duplicate' WHERE id=_row.id;
       _duplicates:=_duplicates+1;
