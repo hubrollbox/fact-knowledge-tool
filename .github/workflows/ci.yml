@@ -27,14 +27,28 @@ jobs:
         run: |
           grep -Fqx 'const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;' src/integrations/supabase/client.ts
           grep -Fqx 'const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY;' src/integrations/supabase/client.ts
-      - name: Build
+      - name: Validate Supabase build environment
         env:
-          VITE_SUPABASE_URL: https://fkt-ci.supabase.co
-          VITE_SUPABASE_PUBLISHABLE_KEY: fkt-ci-public-key-for-build-only
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          test -n "$VITE_SUPABASE_URL" || { echo "::error::Repository variable VITE_SUPABASE_URL is required."; exit 1; }
+          test -n "$VITE_SUPABASE_PUBLISHABLE_KEY" || { echo "::error::Repository secret VITE_SUPABASE_PUBLISHABLE_KEY is required."; exit 1; }
+          case "$VITE_SUPABASE_URL" in
+            https://*.supabase.co) ;;
+            *) echo "::error::VITE_SUPABASE_URL must target a Supabase HTTPS project."; exit 1 ;;
+          esac
+          case "$VITE_SUPABASE_URL" in
+            *fkt-ci*|*placeholder*|*example*) echo "::error::Placeholder Supabase URL is not allowed."; exit 1 ;;
+          esac
+      - name: Build against configured Supabase project
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: npm run build
       - name: Typecheck application and tooling
         run: npm run typecheck
-      - name: Lint changed TypeScript files
+      - name: Lint changed source files
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
