@@ -70,7 +70,7 @@ const parseDate = (raw: string, order: 'dmy' | 'ymd') => {
   if (order === 'ymd') {
     const match = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(value);
     if (!match) return null;
-    [, year, month, day] = [match[0], Number(match[1]), Number(match[2]), Number(match[3])];
+    year = Number(match[1]); month = Number(match[2]); day = Number(match[3]);
   } else {
     const match = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/.exec(value);
     if (!match) return null;
