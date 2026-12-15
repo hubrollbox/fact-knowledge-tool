@@ -72,11 +72,26 @@ A classificação legal de cada funcionalidade, documento, integração e fornec
 
 ### Contas bancárias e caixa
 - Registo de contas bancárias e caixa por workspace, com identificação minimizada.
-- Moeda, instituição, titularidade declarada e saldo de referência.
+- Moeda/ativo, instituição, titularidade declarada e saldo de referência.
+- Cada conta mantém saldos e movimentos no ativo nativo; a moeda de relato do workspace é configurável (EUR por omissão).
 - Movimentos importados e movimentos manuais.
 - Distinção entre saldo calculado a partir dos movimentos registados e saldo comunicado pelo banco.
 - Importação inicial por CSV/formatos bancários selecionados, com pré-visualização, validação, deteção de duplicados e confirmação antes de gravar.
 - Não guardar credenciais bancárias.
+
+### Transferências entre contas próprias
+- Uma transferência simples liga duas contas do mesmo workspace e gera duas pernas emparelhadas: saída na origem e entrada no destino.
+- As duas pernas têm o mesmo ativo e valor nominal. A confirmação e anulação são atómicas e idempotentes.
+- Não contar qualquer das pernas como receita/despesa, recebimento ou pagamento. Comissões são despesas separadas.
+- Uma transferência entre ativos diferentes é uma conversão explícita, com taxa, fonte, instante e custos registados; não é uma transferência simples.
+
+### Moedas, criptoativos e valorização
+- O valor original de cada compromisso/movimento é armazenado no ativo original, sem ser substituído por equivalente convertido.
+- Catálogo explícito de ativos: moedas fiduciárias identificadas por código ISO 4217 e criptoativos por identificador próprio. V1: EUR e outras moedas fiduciárias, mais BTC; não aceitar tickers arbitrários.
+- Precisão configurada por ativo; BTC até 8 casas decimais. Não aplicar `numeric(14,2)` indiscriminadamente. Definir limites, arredondamento e precisão de cálculo na implementação.
+- Cotações guardam ativo base, ativo de cotação, taxa, instante de referência, origem, método (manual/importado) e autor quando aplicável.
+- Na V1, taxas podem ser introduzidas manualmente ou importadas sem serviço pago. Sem cotação válida, apresentar apenas valor nativo e indicar indisponibilidade do equivalente.
+- Alterações futuras de cotação nunca reescrevem o valor original nem a cotação histórica usada num relatório já emitido.
 
 ### Reconciliação bancária
 - Correspondência sugerida entre movimento bancário e recebimento/pagamento.
@@ -136,13 +151,23 @@ Cada fornecedor deve ser substituível sem alterar o modelo central. Segredos e 
 
 ## 7. Papéis e permissões
 
-- **Owner:** acesso integral ao Finance do seu workspace, gestão de contas, categorias, integrações e delegações.
-- **Editor financeiro:** operações expressamente concedidas, como registar despesas, importar extratos ou reconciliar.
-- **Viewer financeiro:** consulta dos dados autorizados.
-- **Membro sem capacidade financeira:** sem acesso a valores, contas, documentos ou relatórios financeiros.
-- **Administrador Global:** sem acesso por defeito aos dados financeiros dos clientes; operações excecionais de suporte devem ser limitadas, justificadas e auditadas.
+A pertença ao workspace continua a ser gerida exclusivamente por `public.workspace_members`. Não criar um segundo sistema de membros nem alterar os papéis gerais existentes.
 
-Permissões financeiras são capacidades explícitas, não consequência automática de ser Editor/Viewer geral. Acesso a um assunto ou módulo não expõe a visão financeira global.
+- **Owner:** reconhecido por `private.workspace_is_owner(workspace_id)`; acesso integral ao Finance, incluindo configuração e delegações.
+- **Membro delegado:** precisa de associação válida em `workspace_members` e concessão Finance ativa para a capacidade específica.
+- **Editor/Viewer geral sem concessão Finance:** sem acesso aos dados financeiros.
+- **Administrador Global:** não recebe acesso Finance automático. Pode aceder apenas se também tiver uma associação explícita e válida em `workspace_members` nesse workspace e uma concessão Finance ativa, atribuída pelo Owner para a capacidade exata. A autorização não pode usar `private.workspace_has_owner_access`, `workspace_can_read` ou `workspace_can_write` como substituto, porque esses helpers incluem privilégios globais ou papéis gerais.
+
+Capacidades propostas:
+- `view_finance`: consultar painel, compromissos, movimentos, relatórios e documentos autorizados.
+- `manage_items`: criar/editar compromissos e associações de contrapartes.
+- `manage_transactions`: registar movimentos manuais.
+- `reconcile_transactions`: confirmar reconciliações e alocações.
+- `manage_accounts`: gerir contas bancárias/caixa.
+- `manage_imports`: importar, rever e confirmar extratos.
+- `manage_settings`: moeda de relato e configuração financeira; reservada ao Owner na V1.
+
+O Owner concede e revoga capacidades individualmente. A revogação tem efeito imediato em RLS/RPC e não depende de claims JWT desatualizadas. Delegados não podem gerir membros, conceder permissões a terceiros, transferir propriedade ou aceder a outro workspace. Exportação e acesso a anexos exigem autorização explícita. A matriz final deve ser validada com testes negativos antes das migrations.
 
 ## 8. Segurança, privacidade e integridade
 
@@ -160,17 +185,21 @@ Permissões financeiras são capacidades explícitas, não consequência automá
 
 ## 9. Modelo de dados — candidatos, não esquema aprovado
 
-Entidades a avaliar após inventário:
-- finance_accounts — contas de caixa/banco e metadados mínimos.
-- finance_categories — categorias de receitas/despesas.
-- finance_parties — referências a entidades Core, sem duplicar o diretório.
-- finance_entries — compromissos e movimentos operacionais.
-- finance_documents — referências e metadados documentais.
-- finance_bank_imports — lotes de importação e proveniência.
-- finance_bank_transactions — movimentos importados e deduplicação.
-- finance_reconciliations — decisões e ligações de reconciliação.
-- finance_integrations — fornecedor, estado e configuração não secreta.
-- finance_audit_events — histórico append-only ou integração com auditoria comum.
+Entidades candidatas, sujeitas a desenho relacional detalhado e validação de dependências:
+- `finance_assets` — catálogo de moedas fiduciárias e criptoativos, código, classe e precisão.
+- `finance_exchange_rates` — cotações com origem, instante, método e autor.
+- `finance_accounts` — contas de caixa/banco e ativo nativo.
+- `finance_categories` — categorias de receitas/despesas.
+- `finance_counterparties` — papel financeiro ligado a `core_entities`, sem duplicar o diretório.
+- `finance_items` — compromissos/documentos a receber ou pagar, separados de movimentos efetivos.
+- `finance_transactions` — movimentos efetivos em contas, com valor e ativo originais.
+- `finance_transfers` — transferência interna/conversão e ligação atómica das pernas.
+- `finance_allocations` — liquidações/reconciliações parciais entre movimentos e compromissos.
+- `finance_import_batches` e `finance_import_rows` — lotes, linhas temporárias, proveniência e deduplicação.
+- `finance_member_capabilities` — concessões Finance por `(workspace_id,user_id)` ligadas a uma associação existente em `workspace_members`.
+- `finance_audit_events` — histórico append-only de operações sensíveis.
+
+Todas as tabelas Finance terão `workspace_id NOT NULL`, relações entre tabelas protegidas por FKs compostas que incluam `workspace_id`, e políticas RLS específicas. Valores devem usar precisão suficiente para BTC e moedas fiduciárias; não aplicar `numeric(14,2)` indiscriminadamente. O esquema não será criado até fechar as regras de arredondamento, conversões, permissões e transferências.
 
 Não criar tabelas sem inventariar o modelo atual, Owner/workspace, entidades, documentos, Storage, RLS, grants, RPCs, consumidores e testes. Definir migração compatível e obter aprovação explícita antes de aplicar migrations na Supabase oficial.
 
@@ -225,14 +254,16 @@ Não assumir que finance_entries deve ser um ledger contabilístico de dupla ent
 - Não existe emissão de documentos fiscais pelo FKT.
 - A primeira entrega não depende de API paga nem de credenciais bancárias.
 
-## 12. Questões em aberto
+## 12. Questões em aberto antes das migrations
 
-1. A primeira entrega limita-se a EUR, embora o modelo possa prever várias moedas?
-2. Que formatos de extrato serão suportados primeiro? A escolha depende de amostras reais anonimizadas.
-3. Que categorias e relatórios são predefinidos e quais configuráveis?
-4. Que permissões delegadas são necessárias no primeiro piloto?
-5. Que fornecedor de faturação oferece melhor API, certificação aplicável, custo total e portabilidade?
-6. Que prestador Open Banking está autorizado, cobre os bancos relevantes e é compatível com a meta de custo zero?
+1. Que formatos de extrato serão suportados primeiro? A escolha depende de amostras reais anonimizadas.
+2. Quais os limites de precisão, escala e arredondamento para cada classe de ativo e para conversões?
+3. Confirmar a lista de ativos V1: EUR e outras moedas fiduciárias por código ISO 4217, e BTC como único criptoativo inicial.
+4. Definir o comportamento de conversões entre ativos, comissões, spreads e cotação de referência.
+5. Confirmar a matriz de capacidades delegadas, incluindo exportação e anexos.
+6. Que categorias e relatórios são predefinidos e quais configuráveis?
+7. Que fornecedor de faturação oferece melhor API, certificação aplicável, custo total e portabilidade?
+8. Que prestador Open Banking está autorizado, cobre os bancos relevantes e é compatível com a meta de custo zero?
 
 ## 13. Relação com a documentação existente
 
@@ -245,3 +276,58 @@ A documentação de utilizador e suporte só deve ser atualizada quando existir 
 Esta especificação regista objetivo e decisões de produto. Não autoriza alterações de código/navegação em produção, migrations na Supabase oficial, contratação de fornecedores, ativação de serviços pagos, ligação a contas bancárias reais, emissão fiscal ou declarações de conformidade.
 
 Cada fase exige inventário, critérios de aceitação, revisão de segurança/privacidade e autorização própria.
+
+
+## 15. Validação da estrutura atual e desenho da autorização (15-12-2026)
+
+### Factos verificados na Supabase ativa — consulta read-only
+
+- `public.workspace_members` tem colunas `id uuid`, `workspace_id uuid NOT NULL`, `user_id uuid NOT NULL`, `role text NOT NULL`, `created_at` e `updated_at`.
+- Existe a restrição única `UNIQUE (workspace_id, user_id)`, materializada pelo índice `workspace_members_workspace_id_user_id_key`. É possível referenciá-la por uma FK composta a partir da tabela de concessões Finance.
+- Existe também a PK em `id` e FK de `workspace_id` para `workspaces(id)` com `ON DELETE CASCADE`.
+- Não foram encontrados pares duplicados `(workspace_id,user_id)`.
+- A consulta observou 7 associações: 4 com role `owner`, 1 `editor` e 2 `viewer`. Estes números são apenas o retrato da consulta, não uma regra de produto.
+- A constraint `workspace_members_role_check` está marcada `NOT VALID`; não alterar nem depender da validação dessa constraint para autorizar Finance.
+- `private.workspace_is_owner(uuid)` verifica diretamente `workspaces.user_id = auth.uid()`, é `SECURITY DEFINER` e tem `search_path` configurado. É o helper adequado para identificar o Owner sem incluir Administrador Global.
+- `private.workspace_has_owner_access(uuid)` inclui também `private.is_fkt_global_admin()`; não pode ser usado para conceder acesso Finance.
+- Os helpers genéricos de leitura/escrita de workspace não substituem a verificação de capacidade Finance.
+
+### Desenho de autorização proposto — ainda não aplicado
+
+1. Criar uma tabela privada de concessões com `workspace_id`, `user_id`, capacidade, autor, instante de concessão e eventual revogação.
+2. Criar FK composta `(workspace_id,user_id) REFERENCES public.workspace_members(workspace_id,user_id) ON DELETE CASCADE`, além de FK para o workspace se necessária. Assim, uma concessão não pode sobreviver a uma associação inexistente.
+3. Impor unicidade para uma concessão ativa por workspace, utilizador e capacidade; preservar histórico de revogação sem permitir duplicados ativos.
+4. Criar helper `private.finance_has_capability(workspace_id, capability)` como função SQL/PLpgSQL `STABLE SECURITY DEFINER`, com `search_path` fechado e nomes de objetos totalmente qualificados. A função deve exigir utilizador autenticado e conta aprovada; devolver verdadeiro para Owner identificado por `private.workspace_is_owner`, ou para membro com associação existente e concessão ativa exata. Não consultar nem aceitar claims/user metadata para determinar permissões.
+5. Revogar execução a `PUBLIC` e conceder apenas os privilégios estritamente necessários a `authenticated`; não expor a tabela privada diretamente ao cliente. Gestão de concessões deverá ocorrer por RPC dedicada, autorizada apenas ao Owner, com auditoria.
+6. Todas as tabelas Finance públicas terão RLS e políticas específicas que chamam o helper para a capacidade adequada. Storage, RPCs e Edge Functions terão verificações equivalentes; não basta proteger apenas as tabelas.
+7. O Administrador Global pode aceder se, e só se, também tiver uma associação de membro válida no workspace e uma concessão explícita, ativa e específica atribuída pelo Owner. A condição de Administrador Global não concede nem amplia qualquer capacidade. A concessão é revogável e auditada como qualquer outra.
+
+### Testes negativos obrigatórios antes de qualquer aplicação
+
+- Owner do workspace: acesso integral, sem concessão explícita.
+- Editor e Viewer sem concessão: sem acesso Finance.
+- Membro com `view_finance`: leitura permitida, escrita negada.
+- Membro com capacidade de escrita específica: só operação autorizada.
+- Utilizador de outro workspace: negado, mesmo que conheça UUIDs.
+- Concessão revogada ou associação eliminada: acesso negado imediatamente.
+- Administrador Global não membro: negado.
+- Administrador Global membro sem concessão: negado.
+- Administrador Global membro com concessão explícita ativa do Owner: permitido apenas para a capacidade concedida.
+- Administrador Global com concessão, mas sem associação válida ao workspace: negado.
+- Utilizador não autenticado ou conta não aprovada: negado.
+- Tentativa de criar concessão para utilizador que não pertence ao workspace: rejeitada pela FK.
+- Tentativa de delegar/revogar permissões por utilizador não Owner: rejeitada.
+
+**Estado:** validação feita apenas por leitura. Não foram criadas tabelas, funções, políticas, migrations nem alterações na base de dados. A implementação continua bloqueada até a matriz de capacidades e a regra sobre eventual delegação a Administrador Global ficarem fechadas.
+
+
+## 16. Artefactos de preparação da fundação de permissões
+
+Foram preparados, na branch de revisão, dois artefactos ainda não executados:
+
+- `supabase/drafts/fkt_finance_permissions_foundation.sql`: DDL/RPCs propostos para concessões e revogações explícitas, helper de autorização, FK composta para `workspace_members`, RLS da tabela privada e privilégios mínimos.
+- `supabase/drafts/fkt_finance_permissions.test.sql`: teste pgTAP com cenários Owner, membro sem concessão, concessão limitada, revogação, utilizador fora do workspace e Administrador Global com/sem membership e concessão explícita.
+
+O SQL de preparação está deliberadamente em `supabase/drafts/`, não em `supabase/migrations/`. A criação do ficheiro de migration definitivo deve ser feita no clone local com `supabase migration new`, seguindo a convenção do CLI instalado. Depois, executar os testes pgTAP num ambiente local/branch isolado, rever advisors e só então abrir a revisão final. Não foi usada `apply_migration`, não foi executado DDL e não foi alterada a Supabase ativa.
+
+**Limite desta preparação:** o SQL cobre apenas a fundação de permissões Finance. Não cria ainda tabelas de movimentos, contas, ativos, cotações, documentos, importações ou reconciliações. As políticas RLS das futuras tabelas terão de exigir `view_finance` e, para operações de escrita, também a capacidade específica da operação.

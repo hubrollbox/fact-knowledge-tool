@@ -1,0 +1,198 @@
+-- FKT Finance: permission foundation and delegated capability tests.
+-- Test fixtures are rolled back; never run against production data.
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
+SET search_path TO extensions, public;
+BEGIN;
+
+INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
+VALUES
+ ('f8100000-0000-4000-8000-000000000001','authenticated','authenticated','finance-owner@example.test','{}'::jsonb,now(),now()),
+ ('f8100000-0000-4000-8000-000000000002','authenticated','authenticated','finance-member@example.test','{}'::jsonb,now(),now()),
+ ('f8100000-0000-4000-8000-000000000003','authenticated','authenticated','finance-global-admin@example.test','{}'::jsonb,now(),now()),
+ ('f8100000-0000-4000-8000-000000000004','authenticated','authenticated','finance-outsider@example.test','{}'::jsonb,now(),now()),
+ ('f8100000-0000-4000-8000-000000000005','authenticated','authenticated','finance-pending@example.test','{}'::jsonb,now(),now());
+
+INSERT INTO public.fkt_global_admins (user_id, note)
+VALUES ('f8100000-0000-4000-8000-000000000003','Fixture pgTAP Finance')
+ON CONFLICT (user_id) DO NOTHING;
+
+INSERT INTO public.fkt_account_approvals (user_id,status,reviewed_at,reviewed_by,review_note)
+VALUES
+ ('f8100000-0000-4000-8000-000000000001','approved',now(),'f8100000-0000-4000-8000-000000000001','pgTAP'),
+ ('f8100000-0000-4000-8000-000000000002','approved',now(),'f8100000-0000-4000-8000-000000000001','pgTAP'),
+ ('f8100000-0000-4000-8000-000000000003','approved',now(),'f8100000-0000-4000-8000-000000000001','pgTAP'),
+ ('f8100000-0000-4000-8000-000000000004','approved',now(),'f8100000-0000-4000-8000-000000000001','pgTAP')
+ON CONFLICT (user_id) DO UPDATE
+SET status='approved', reviewed_at=now(), reviewed_by=EXCLUDED.reviewed_by;
+
+INSERT INTO public.workspaces (id,user_id,modulo,name)
+VALUES
+ ('f8200000-0000-4000-8000-000000000001','f8100000-0000-4000-8000-000000000001','obras','Finance permission test'),
+ ('f8200000-0000-4000-8000-000000000002','f8100000-0000-4000-8000-000000000004','obras','Finance outsider test');
+
+INSERT INTO public.workspace_members (workspace_id,user_id,role)
+VALUES
+ ('f8200000-0000-4000-8000-000000000001','f8100000-0000-4000-8000-000000000002','viewer'),
+ ('f8200000-0000-4000-8000-000000000001','f8100000-0000-4000-8000-000000000003','viewer');
+
+SELECT plan(21);
+
+SELECT ok(
+  EXISTS (SELECT 1 FROM pg_constraint WHERE conname='finance_member_capabilities_membership_fkey'),
+  'Concessões ligadas à membership por FK composta'
+);
+SELECT ok(
+  (SELECT relrowsecurity FROM pg_class WHERE oid='private.finance_member_capabilities'::regclass),
+  'Tabela privada de concessões tem RLS ativo'
+);
+SELECT ok(
+  NOT has_table_privilege('authenticated','private.finance_member_capabilities','SELECT'),
+  'Cliente authenticated não pode consultar diretamente as concessões'
+);
+SELECT ok(
+  NOT has_table_privilege('anon','private.finance_member_capabilities','SELECT'),
+  'Cliente anon não pode consultar diretamente as concessões'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000001',true);
+SELECT ok(
+  private.finance_has_capability('f8200000-0000-4000-8000-000000000001','manage_settings'),
+  'Owner tem acesso integral, incluindo configuração'
+);
+
+SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000005',true);
+SELECT ok(
+  NOT private.finance_has_capability('f8200000-0000-4000-8000-000000000001','view_finance'),
+  'Conta pendente não acede ao Finance, mesmo sem qualquer concessão'
+);
+
+SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000002',true);
+SELECT ok(
+  NOT private.finance_has_capability('f8200000-0000-4000-8000-000000000001','view_finance'),
+  'Membro sem concessão não tem acesso Finance'
+);
+SELECT throws_ok(
+  $$SELECT public.fkt_finance_grant_capability(
+    'f8200000-0000-4000-8000-000000000001',
+    'f8100000-0000-4000-8000-000000000002',
+    'view_finance',
+    NULL
+  )$$,
+  '42501', NULL,
+  'Membro não Owner não pode conceder permissões'
+);
+
+SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000003',true);
+SELECT ok(
+  NOT private.finance_has_capability('f8200000-0000-4000-8000-000000000001','view_finance'),
+  'Administrador Global membro continua sem acesso sem concessão explícita'
+);
+
+SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000001',true);
+SELECT lives_ok(
+  $$SELECT public.fkt_finance_grant_capability(
+    'f8200000-0000-4000-8000-000000000001',
+    'f8100000-0000-4000-8000-000000000002',
+    'view_finance',
+    'Acesso de consulta'
+  )$$,
+  'Owner pode conceder view_finance a um membro'
+);
+
+SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000002',true);
+SELECT ok(
+  private.finance_has_capability('f8200000-0000-4000-8000-000000000001','view_finance')
+  AND NOT private.finance_has_capability('f8200000-0000-4000-8000-000000000001','manage_transactions'),
+  'Concessão permite apenas a capacidade atribuída'
+);
+SELECT ok(
+  NOT private.finance_has_capability('f8200000-0000-4000-8000-000000000002','view_finance'),
+  'Membro não acede a outro workspace'
+);
+
+SELECT throws_ok(
+  $$SELECT public.fkt_finance_grant_capability(
+    'f8200000-0000-4000-8000-000000000001',
+    'f8100000-0000-4000-8000-000000000004',
+    'view_finance',
+    NULL
+  )$$,
+  '23503', NULL,
+  'Owner não consegue conceder permissões a utilizador sem membership'
+);
+
+SELECT lives_ok(
+  $$SELECT public.fkt_finance_grant_capability(
+    'f8200000-0000-4000-8000-000000000001',
+    'f8100000-0000-4000-8000-000000000003',
+    'view_finance',
+    'Acesso explícito para Administrador Global'
+  )$$,
+  'Owner pode conceder capacidade explícita ao Administrador Global que é membro'
+);
+
+SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000003',true);
+SELECT ok(
+  private.finance_has_capability('f8200000-0000-4000-8000-000000000001','view_finance')
+  AND NOT private.finance_has_capability('f8200000-0000-4000-8000-000000000001','manage_accounts'),
+  'Administrador Global recebe apenas a capacidade expressamente concedida'
+);
+SELECT ok(
+  NOT private.finance_has_capability('f8200000-0000-4000-8000-000000000002','view_finance'),
+  'Administrador Global sem membership no workspace não recebe acesso'
+);
+
+SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000003',true);
+SELECT throws_ok(
+  $SELECT public.fkt_finance_revoke_capability(
+    'f8200000-0000-4000-8000-000000000001',
+    'f8100000-0000-4000-8000-000000000002',
+    'view_finance'
+  )$,
+  '42501', NULL,
+  'Administrador Global não pode revogar permissões em nome do Owner'
+);
+
+SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000001',true);
+SELECT throws_ok(
+  $test$SELECT public.fkt_finance_grant_capability(
+    'f8200000-0000-4000-8000-000000000001',
+    'f8100000-0000-4000-8000-000000000002',
+    'manage_settings',
+    NULL
+  )$test$,
+  '22023', NULL,
+  'Owner não pode delegar manage_settings na V1'
+);
+
+SELECT lives_ok(
+  $$SELECT public.fkt_finance_revoke_capability(
+    'f8200000-0000-4000-8000-000000000001',
+    'f8100000-0000-4000-8000-000000000002',
+    'view_finance'
+  )$$,
+  'Owner pode revogar uma capacidade'
+);
+
+RESET ROLE;
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM private.finance_member_capabilities
+    WHERE workspace_id='f8200000-0000-4000-8000-000000000001'
+      AND user_id='f8100000-0000-4000-8000-000000000002'
+      AND capability='view_finance'
+      AND revoked_at IS NOT NULL
+      AND revoked_by='f8100000-0000-4000-8000-000000000001'
+  ),
+  'A revogação preserva o histórico e identifica o Owner responsável'
+);
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000002',true);
+SELECT ok(
+  NOT private.finance_has_capability('f8200000-0000-4000-8000-000000000001','view_finance'),
+  'Revogação retira acesso imediatamente'
+);
+
+SELECT * FROM finish();
+ROLLBACK;
