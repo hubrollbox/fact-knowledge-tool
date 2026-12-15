@@ -1,6 +1,6 @@
 # FKT Finance — projecto funcional e arquitectura proposta
 
-**Estado:** implementação inicial em branch/PR para revisão; não aplicada à Supabase de produção. Finance é uma capacidade do Core, não um módulo comercial nem um add-on.  
+**Estado:** implementação inicial integrada em `main`. A migration de fundação e a migration de consulta de capacidades estão aplicadas na Supabase oficial e as tabelas/RPCs principais foram confirmadas por consulta read-only em 15-12-2026. A migration de FAQ Finance continua por aplicar. A interface está no código, mas falta validação funcional autenticada em browser. Finance é uma capacidade do Core, não um módulo comercial nem um add-on.  
 **Produto:** FKT Core — capacidade transversal sob responsabilidade do Owner do workspace.  
 **Decisões de produto:** confirmadas em 15-12-2026.
 
@@ -320,7 +320,7 @@ Cada fase exige inventário, critérios de aceitação, revisão de segurança/p
 - Tentativa de criar concessão para utilizador que não pertence ao workspace: rejeitada pela FK.
 - Tentativa de delegar/revogar permissões por utilizador não Owner: rejeitada.
 
-**Estado à data desta validação:** o desenho de autorização foi convertido numa migration de implementação isolada. A migration ainda não foi executada nem aplicada à Supabase ativa.
+**Estado à data desta validação:** o desenho de autorização foi convertido numa migration de implementação isolada. A migration de fundação foi aplicada à Supabase oficial e confirmada na tabela de migrations remotas.
 
 
 ## 16. Preparação substituída pela implementação
@@ -330,7 +330,7 @@ Os artefactos preliminares em `supabase/drafts/` foram substituídos pela migrat
 
 ## 17. Implementação inicial em branch (15-12-2026)
 
-A branch `feature/fkt-finance-core-v1` contém uma primeira migration de implementação:
+A implementação integrada em `main` contém a migration de fundação:
 
 - `supabase/migrations/20261215170000_fkt_finance_core_foundation.sql`
 - `supabase/tests/fkt_finance_permissions.test.sql`
@@ -348,7 +348,7 @@ A Tesouraria antiga baseada em `localStorage` ainda não foi substituída. Não 
 
 ## 12. Estado de implementação — primeira entrega Finance Core (15-12-2026)
 
-A implementação inicial está na branch `feature/fkt-finance-core-v1`, PR #899, ainda em revisão e não aplicada à Supabase de produção. Esta secção prevalece sobre os fluxos mais amplos descritos como objectivos/fases futuras nas secções anteriores.
+A implementação inicial foi integrada em `main` pela PR #899. As migrations `20261215170000_fkt_finance_core_foundation.sql` e `20261215200000_fkt_finance_list_capabilities.sql` estão registadas na Supabase oficial (versões remotas `20261215185639` e `20261215191128`, respectivamente). As tabelas `finance_accounts`, `finance_items`, `finance_transactions`, `finance_transfers`, a tabela privada de capacidades e o helper `private.finance_has_capability(uuid,text)` foram confirmados por consulta read-only. A migration `20261215183000_seed_fkt_finance_core_faq.sql` não consta da lista de migrations remotas e a categoria `core / Finanças` tem zero registos. A validação autenticada em browser continua pendente. Esta secção prevalece sobre os fluxos mais amplos descritos como objectivos/fases futuras nas secções anteriores.
 
 ### Disponível no código desta entrega
 - Entrada Finance na navegação Core e rota `/finance`; a rota legada `/gestao/tesouraria` redirecciona para a nova área.
@@ -368,4 +368,4 @@ A implementação inicial está na branch `feature/fkt-finance-core-v1`, PR #899
 - Previsões avançadas, relatórios completos, anexos financeiros e integração automática com os módulos.
 
 ### Critério de estado
-A presença do código e dos testes na PR não prova aplicação na base de dados remota nem aceitação funcional em browser. A primeira entrega só pode ser considerada validada depois de CI integral verde, revisão dos testes de permissões e validação autenticada dos percursos. A migration não deve ser aplicada à Supabase oficial sem autorização explícita.
+A presença do código e dos testes na PR não prova aplicação na base de dados remota nem aceitação funcional em browser. A primeira entrega só pode ser considerada validada depois de CI integral verde, revisão dos testes de permissões e validação autenticada dos percursos. A fundação e a RPC de capacidades já foram aplicadas à Supabase oficial. Não aplicar a migration de FAQ nem outras alterações remotas sem autorização explícita.
