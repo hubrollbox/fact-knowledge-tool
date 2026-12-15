@@ -1,6 +1,6 @@
 # FKT Finance — projecto funcional e arquitectura proposta
 
-**Estado:** especificação aprovada para planeamento; não implementado nem autorizado para produção.  
+**Estado:** implementação inicial em branch/PR para revisão; não aplicada à Supabase de produção.  
 **Produto:** FKT Core — capacidade transversal sob responsabilidade do Owner do workspace.  
 **Decisões de produto:** confirmadas em 15-12-2026.
 
@@ -318,7 +318,7 @@ Cada fase exige inventário, critérios de aceitação, revisão de segurança/p
 - Tentativa de criar concessão para utilizador que não pertence ao workspace: rejeitada pela FK.
 - Tentativa de delegar/revogar permissões por utilizador não Owner: rejeitada.
 
-**Estado:** validação feita apenas por leitura. Não foram criadas tabelas, funções, políticas, migrations nem alterações na base de dados. A implementação continua bloqueada até a matriz de capacidades e a regra sobre eventual delegação a Administrador Global ficarem fechadas.
+**Estado à data desta validação:** o desenho de autorização foi convertido numa migration de implementação isolada. A migration ainda não foi executada nem aplicada à Supabase ativa.
 
 
 ## 16. Artefactos de preparação da fundação de permissões
@@ -331,3 +331,17 @@ Foram preparados, na branch de revisão, dois artefactos ainda não executados:
 O SQL de preparação está deliberadamente em `supabase/drafts/`, não em `supabase/migrations/`. A criação do ficheiro de migration definitivo deve ser feita no clone local com `supabase migration new`, seguindo a convenção do CLI instalado. Depois, executar os testes pgTAP num ambiente local/branch isolado, rever advisors e só então abrir a revisão final. Não foi usada `apply_migration`, não foi executado DDL e não foi alterada a Supabase ativa.
 
 **Limite desta preparação:** o SQL cobre apenas a fundação de permissões Finance. Não cria ainda tabelas de movimentos, contas, ativos, cotações, documentos, importações ou reconciliações. As políticas RLS das futuras tabelas terão de exigir `view_finance` e, para operações de escrita, também a capacidade específica da operação.
+
+
+## 17. Implementação inicial em branch (15-12-2026)
+
+A branch `feature/fkt-finance-core-v1` contém uma primeira migration de implementação:
+
+- `supabase/migrations/20261215160000_fkt_finance_core_foundation.sql`
+- `supabase/tests/fkt_finance_permissions.test.sql`
+
+A migration cria a fundação de permissões Finance, catálogo inicial de ativos (EUR, USD, GBP, CHF, CAD, AUD, JPY e BTC), contas, compromissos a receber/pagar, movimentos de tesouraria, transferências internas atómicas com duas pernas, e eventos de auditoria. As relações financeiras incluem `workspace_id` e FKs compostas para impedir ligações entre workspaces. As políticas RLS usam capacidades Finance específicas. A comissão de uma conversão na V1 é expressa no ativo de destino.
+
+A Tesouraria antiga baseada em `localStorage` ainda não foi substituída. Não migrar automaticamente dados locais para registos centrais: primeiro será necessário decidir se os utilizadores têm dados a preservar e criar um processo de importação explícito.
+
+**Validação pendente:** a migration e o teste pgTAP foram adicionados à branch, mas ainda não foram executados num PostgreSQL isolado. A CI do novo PR deve validar reconstrução da base de dados e testes. Não foi aplicada qualquer alteração à Supabase de produção. A interface, gestão de compromissos, reconciliação parcial e importação de extratos permanecem por implementar.
