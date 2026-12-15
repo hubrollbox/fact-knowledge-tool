@@ -90,7 +90,7 @@ export const modulos: Modulo[] = [
       { q: 'Calcula automaticamente prazos legais?', a: 'Não. O utilizador regista as datas e diligências. Os alertas indicam proximidade ou atraso face à data registada, mas não calculam suspensões, interrupções, férias judiciais ou regras legais de contagem.' },
       { q: 'O FKT Lex presta aconselhamento jurídico?', a: 'Não. É uma ferramenta de organização e apoio à estruturação de processos. Não substitui o aconselhamento nem a intervenção de um profissional habilitado.' },
       { q: 'Os relatórios têm assinatura electrónica ou certificação?', a: 'Não. O relatório de trabalho pode ser preparado para impressão ou guardado em PDF através do browser. Isso não corresponde a assinatura electrónica, certificação do documento ou validação jurídica das conclusões.' },
-      { q: 'Já está disponível?', a: 'O acesso pode ser solicitado para activação por workspace. A aprovação é feita pelo Administrador Global; a activação em piloto não significa que todos os percursos estejam validados.' },
+      { q: 'Já está disponível?', a: 'O FKT Lex está elegível para piloto controlado. O pedido de acesso é feito por workspace e depende de aprovação do Administrador Global; a activação não significa que todos os percursos estejam validados.' },
     ],
   },
   {
