@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ArrowDownCircle, ArrowLeftRight, ArrowUpCircle, Landmark, Plus, RefreshCw, Wallet } from 'lucide-react';
+import { ArrowDownCircle, ArrowLeftRight, ArrowUpCircle, Landmark, Plus, Wallet } from 'lucide-react';
 
 type Asset = { code: string; asset_type: string; decimal_places: number; is_active: boolean };
 type Account = {
