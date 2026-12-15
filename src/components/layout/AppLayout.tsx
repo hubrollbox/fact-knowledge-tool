@@ -121,7 +121,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     })), [activeModules, canWrite]);
   const homeItem: NavigationItem = { label: 'Início', href: '/dashboard', icon: Home, exact: true };
   const adminItems: NavigationItem[] = isWorkspaceOwner || isGlobalAdmin
-    ? [{ label: 'Gestão', href: '/gestao', icon: Settings }]
+    ? [{ label: 'Organização e equipa', href: '/gestao', icon: Settings }]
     : [];
   const globalAdminItems: NavigationItem[] = isGlobalAdmin ? [
     { label: 'Visão geral', href: '/admin#overview', icon: Home },
@@ -142,7 +142,6 @@ export function AppLayout({ children }: AppLayoutProps) {
     const current = moduleGroups.find(group => group.links.some(item => itemIsActive(location.pathname, item)) || itemIsActive(location.pathname, group.primary));
     const groups: string[] = current ? [current.slug] : [];
     if (location.pathname === '/dashboard' || coreItems.some(item => itemIsActive(location.pathname, item))) groups.push('core');
-    if (location.pathname.startsWith('/gestao')) groups.push('workspace-management');
     if (location.pathname === '/admin') groups.push('global-admin');
     return groups;
   });
@@ -161,8 +160,6 @@ export function AppLayout({ children }: AppLayoutProps) {
       setOpenModules(['global-admin']);
     } else if (location.pathname === '/dashboard' || coreItems.some(item => itemIsActive(location.pathname, item))) {
       setOpenModules(['core']);
-    } else if (location.pathname.startsWith('/gestao') && location.pathname !== '/gestao/perfil') {
-      setOpenModules(['workspace-management']);
     } else {
       setOpenModules([]);
     }
@@ -334,13 +331,8 @@ export function AppLayout({ children }: AppLayoutProps) {
           {adminItems.length > 0 && (
             <section className="space-y-1">
               <div className="my-3 border-t border-sidebar-border" />
-              <div className="flex items-center">
-                {!sidebarCollapsed && <span className="min-w-0 flex-1 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Gestão</span>}
-                <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('workspace-management') ? 'Recolher Gestão' : 'Expandir Gestão'} aria-expanded={openModules.includes('workspace-management')} onClick={() => toggleModule('workspace-management')} className="h-9 w-9 shrink-0">
-                  {openModules.includes('workspace-management') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                </Button>
-              </div>
-              {!sidebarCollapsed && openModules.includes('workspace-management') && adminItems.map(item => <DesktopLink key={item.href} item={item} />)}
+              {!sidebarCollapsed && <p className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Workspace</p>}
+              {adminItems.map(item => <DesktopLink key={item.href} item={item} />)}
             </section>
           )}
           {globalAdminItems.length > 0 && (
@@ -458,13 +450,8 @@ export function AppLayout({ children }: AppLayoutProps) {
           )}
           {adminItems.length > 0 && (
             <section className="space-y-1">
-              <div className="flex items-center justify-between px-3 pt-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Gestão</p>
-                <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('workspace-management') ? 'Recolher Gestão' : 'Expandir Gestão'} aria-expanded={openModules.includes('workspace-management')} onClick={() => toggleModule('workspace-management')} className="h-8 w-8">
-                  {openModules.includes('workspace-management') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                </Button>
-              </div>
-              {openModules.includes('workspace-management') && adminItems.map(item => <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
+              <p className="px-3 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Workspace</p>
+              {adminItems.map(item => <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
             </section>
           )}
           {globalAdminItems.length > 0 && (
