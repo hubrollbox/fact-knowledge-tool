@@ -44,6 +44,12 @@ export type Database = {
         Update: { id?: string; workspace_id?: string; from_account_id?: string; to_account_id?: string; from_transaction_id?: string; to_transaction_id?: string; from_amount?: number; to_amount?: number; from_asset_code?: string; to_asset_code?: string; exchange_rate?: number | null; fee_amount?: number; fee_asset_code?: string | null; transfer_date?: string; description?: string | null; created_by?: string; created_at?: string }
         Relationships: []
       }
+      finance_allocations: {
+        Row: { id: string; workspace_id: string; item_id: string; transaction_id: string; amount: number; created_by: string; created_at: string }
+        Insert: { id?: string; workspace_id: string; item_id: string; transaction_id: string; amount: number; created_by?: string; created_at?: string }
+        Update: { id?: string; workspace_id?: string; item_id?: string; transaction_id?: string; amount?: number; created_by?: string; created_at?: string }
+        Relationships: []
+      }
       finance_audit_events: {
         Row: { id: number; workspace_id: string; actor_id: string | null; table_name: string; record_id: string; action: string; before_data: Json | null; after_data: Json | null; occurred_at: string }
         Insert: { id?: number; workspace_id: string; actor_id?: string | null; table_name: string; record_id: string; action: string; before_data?: Json | null; after_data?: Json | null; occurred_at?: string }
@@ -12085,6 +12091,10 @@ export type Database = {
       }
     }
     Functions: {
+      fkt_finance_settle_item: {
+        Args: { _workspace_id: string; _item_id: string; _account_id: string; _amount: number; _transaction_date: string; _description?: string | null }
+        Returns: string
+      }
       fkt_finance_create_transfer: {
         Args: { _workspace_id: string; _from_account_id: string; _to_account_id: string; _transfer_date: string; _from_amount: number; _to_amount: number; _exchange_rate?: number | null; _fee_amount?: number; _fee_asset_code?: string | null; _description?: string | null }
         Returns: string
