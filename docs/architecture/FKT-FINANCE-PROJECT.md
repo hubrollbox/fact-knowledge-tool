@@ -342,3 +342,28 @@ A Tesouraria antiga baseada em `localStorage` ainda não foi substituída. Não 
 **Limite de acesso do Administrador Global:** a política de membership existente rejeita que um Administrador Global seja membro de um workspace de cliente. A fundação Finance mantém a regra de não conceder acesso sem membership e concessão explícita; por consequência, o Administrador Global não tem acesso Finance na V1. Esta entrega não altera a política global de memberships. Uma eventual exceção exigirá decisão autónoma e revisão de segurança transversal.
 
 **Validação:** a CI do PR executou com sucesso o rebuild da base de dados, os testes pgTAP e a repetibilidade das migrations. A revisão desta alteração remove a dependência indevida de `fkt_account_approvals` nas autorizações Finance: o controlo de acesso à conta/Core pertence ao fluxo comum do FKT. Não foi aplicada qualquer alteração à Supabase de produção. A interface inicial está ligada às tabelas Finance e permite criar contas, compromissos, movimentos e transferências. A gestão completa de compromissos, reconciliação assistida e importação de extratos permanecem por implementar.
+
+
+## 12. Estado de implementação — primeira entrega Finance Core (15-12-2026)
+
+A implementação inicial está na branch `feature/fkt-finance-core-v1`, PR #899, ainda em revisão e não aplicada à Supabase de produção. Esta secção prevalece sobre os fluxos mais amplos descritos como objectivos/fases futuras nas secções anteriores.
+
+### Disponível no código desta entrega
+- Entrada Finance na navegação Core e rota `/finance`; a rota legada `/gestao/tesouraria` redirecciona para a nova área.
+- Contas de Banco/Caixa/Outra, com activo e saldo inicial.
+- Registo manual de receitas e despesas.
+- Registo de compromissos a pagar e a receber, com valor, activo e vencimento opcional.
+- Transferências internas entre contas do mesmo workspace, através de RPC, com montantes, data, taxa de câmbio opcional e custos.
+- Catálogo de moedas fiduciárias e BTC; BTC com precisão de oito casas decimais.
+- Isolamento por workspace, RLS e capacidades Finance específicas.
+- Owner com acesso automático; membros apenas mediante membership válida e concessão explícita. O gate global da conta bloqueia contas rejeitadas; o Administrador Global não recebe acesso automático.
+
+### Ainda não disponível nesta entrega
+- Importação de extractos bancários, pré-visualização/deduplicação e reconciliação assistida.
+- Open Banking, ligação automática a bancos ou iniciação de pagamentos.
+- Emissão de facturas/documentos fiscais certificados, contabilidade oficial e cálculo fiscal definitivo.
+- Migração dos movimentos da antiga Tesouraria guardados em `localStorage`.
+- Previsões avançadas, relatórios completos, anexos financeiros e integração automática com os módulos.
+
+### Critério de estado
+A presença do código e dos testes na PR não prova aplicação na base de dados remota nem aceitação funcional em browser. A primeira entrega só pode ser considerada validada depois de CI integral verde, revisão dos testes de permissões e validação autenticada dos percursos. A migration não deve ser aplicada à Supabase oficial sem autorização explícita.
