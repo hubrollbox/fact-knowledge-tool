@@ -1,55 +1,41 @@
 import type { Modulo } from '@/types/modulos';
 
 export type EstadoPublicoModulo = {
-  etiqueta: string;
+  etiqueta: 'PILOTO CONTROLADO' | 'DISPONÍVEL' | 'EM PREPARAÇÃO' | 'INFORMAÇÃO';
   descricao: string;
-  tom: 'disponivel' | 'informativo';
+  tom: 'disponivel' | 'piloto' | 'preparacao' | 'informativo';
 };
 
 /**
- * Deriva o estado comunicado ao público dos dois campos canónicos do módulo.
- * activationStatus controla a disponibilidade técnica; availability controla
- * a forma de acesso. Não manter uma terceira cópia deste estado nas páginas.
+ * O estado público descreve a maturidade do produto.
+ * availability e activationStatus continuam a controlar separadamente o acesso
+ * e a possibilidade técnica de activação num workspace.
  */
-export function getEstadoPublicoModulo(modulo: Pick<Modulo, 'availability' | 'activationStatus'>): EstadoPublicoModulo {
-  if (modulo.activationStatus === 'disabled') {
-    return {
-      etiqueta: 'INFORMAÇÃO DO MÓDULO',
-      descricao: 'O módulo integra o catálogo público. Esta página descreve o seu âmbito; o acesso ainda não está aberto nesta fase.',
-      tom: 'informativo',
-    };
-  }
-
-  switch (modulo.availability) {
-    case 'invite':
+export function getEstadoPublicoModulo(modulo: Pick<Modulo, 'publicStatus'>): EstadoPublicoModulo {
+  switch (modulo.publicStatus) {
+    case 'controlled-pilot':
       return {
-        etiqueta: 'PEDIDO DE INFORMAÇÃO',
-        descricao: 'Pode contactar a equipa para obter informação sobre o módulo. O contacto não cria uma conta nem garante activação.',
-        tom: 'informativo',
+        etiqueta: 'PILOTO CONTROLADO',
+        descricao: 'O módulo está em piloto acompanhado. O acesso depende de candidatura ou pedido por workspace e de aprovação; a activação não significa que todos os percursos estejam validados.',
+        tom: 'piloto',
       };
-    case 'open':
+    case 'available':
       return {
         etiqueta: 'DISPONÍVEL',
-        descricao: 'O acesso está aberto, sujeito às condições e permissões da plataforma.',
+        descricao: 'O módulo está disponível para utilização regular, sujeito às condições e permissões da plataforma.',
         tom: 'disponivel',
       };
-    case 'request':
+    case 'preparing':
       return {
-        etiqueta: 'PEDIDO DE ACTIVAÇÃO',
-        descricao: 'Este módulo é autónomo e tem activação própria. A conta e o workspace FKT são comuns; o acesso ao módulo depende de pedido e aprovação do Administrador Global.',
-        tom: 'informativo',
+        etiqueta: 'EM PREPARAÇÃO',
+        descricao: 'O módulo está em desenvolvimento ou validação. Ainda não está aberto para utilização nem para candidatura a piloto.',
+        tom: 'preparacao',
       };
-    case 'waitlist':
-      return {
-        etiqueta: 'PEDIDO DE INFORMAÇÃO',
-        descricao: 'O contacto manifesta interesse, mas não garante acesso ou activação.',
-        tom: 'informativo',
-      };
-    case 'info':
+    case 'information':
     default:
       return {
-        etiqueta: 'INFORMAÇÃO DO MÓDULO',
-        descricao: 'Consulte o âmbito descrito. O módulo não está aberto para utilização geral.',
+        etiqueta: 'INFORMAÇÃO',
+        descricao: 'Esta página apresenta o âmbito e a finalidade do módulo. Não está anunciado acesso operacional nem candidatura a piloto.',
         tom: 'informativo',
       };
   }
