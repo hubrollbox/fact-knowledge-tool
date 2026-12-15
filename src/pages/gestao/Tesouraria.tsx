@@ -121,8 +121,8 @@ export default function Tesouraria() {
     { key: 'manage_transactions', label: 'Registar movimentos e transferências' },
     { key: 'view_documents', label: 'Consultar anexos financeiros' },
     { key: 'manage_documents', label: 'Anexar documentos financeiros' },
-    { key: 'manage_imports', label: 'Importar extratos bancários' },
-    { key: 'reconcile_transactions', label: 'Reconciliar movimentos bancários' },
+    { key: 'manage_imports', label: 'Importar extratos bancários (requer Consultar Finance)' },
+    { key: 'reconcile_transactions', label: 'Reconciliar movimentos bancários (requer Consultar Finance)' },
   ];
 
   const assetsQuery = useQuery({
