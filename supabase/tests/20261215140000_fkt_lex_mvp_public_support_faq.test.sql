@@ -11,7 +11,7 @@ SELECT ok(
     WHERE module = 'lex'
       AND is_published
       AND question = 'O FKT Lex já pode ser utilizado?'
-      AND answer ILIKE '%activação de piloto por workspace%'
+      AND answer ILIKE '%piloto controlado por convite%'
       AND answer ILIKE '%Administrador Global%'
   ),
   'Lex is eligible for controlled workspace pilot activation'
@@ -26,7 +26,7 @@ SELECT ok(
       AND answer ILIKE '%cadastro reutilizável%'
       AND answer ILIKE '%FIRAC%'
       AND answer ILIKE '%cronologia%'
-      AND answer ILIKE '%activação por workspace%'
+      AND answer ILIKE '%percursos validados%'
   ),
   'public Lex MVP scope includes the new capabilities and workspace activation boundary'
 );
