@@ -95,7 +95,7 @@ A classificação legal de cada funcionalidade, documento, integração e fornec
 
 ### Reconciliação bancária
 - V1: importação manual de CSV genérico, com mapeamento explícito de colunas pelo utilizador; não assume formatos proprietários de bancos sem amostras anonimizadas.
-- Suporta uma coluna de valor com sinal ou colunas separadas de débito/crédito, separador CSV detectado, decimal configurável e datas DMY/YMD.
+- Suporta CSV UTF-8 ou Windows-1252, uma coluna de valor com sinal ou colunas separadas de débito/crédito, separador detectado, decimal configurável e datas DMY/YMD.
 - Limite V1: 10 MB e 1000 linhas por lote; pré-visualização e validação antes de criar movimentos.
 - O ficheiro original não é guardado; persistem apenas nome do ficheiro, metadados do lote e linhas normalizadas necessárias à auditoria/deduplicação.
 - Fingerprint por conta, data, tipo, valor, descrição e referência; duplicados de importações anteriores são assinalados e não voltam a criar movimentos.
