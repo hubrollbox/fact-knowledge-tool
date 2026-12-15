@@ -46,6 +46,9 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
   }
 
   const moduleIsActive = activeModules.includes(modulo.slug);
+  if (modulo.pilotControlled && moduleIsActive) {
+    return <Button size={size} variant="outline" disabled>Acesso ao piloto ainda bloqueado</Button>;
+  }
   const moduleHome = modulo.rotaPrincipal ?? (modulo.slug === 'inspect' ? '/inspect' : '/dashboard');
 
   if (!moduleIsActive) {
