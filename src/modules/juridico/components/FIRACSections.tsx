@@ -534,7 +534,7 @@ export function ConclusoesTab({ processoId, onNavigate }: { processoId: string; 
                         <div key={delta.label} className="space-y-1">
                           <p className="text-xs font-medium">{delta.label}</p>
                           {delta.added.map(item => <p key={snapshotItemKey(item)} className="text-xs text-emerald-700">+ Adicionado: {snapshotItemLabel(item)}</p>)}
-                          {delta.removed.map(item => <p key={item.facto_id ?? item.fonte_id} className="text-xs text-destructive">− Removido: {snapshotItemLabel(item)}</p>)}
+                          {delta.removed.map(item => <p key={snapshotItemKey(item)} className="text-xs text-destructive">− Removido: {snapshotItemLabel(item)}</p>)}
                           {delta.added.length===0 && delta.removed.length===0 && <p className="text-xs text-muted-foreground">Sem alterações.</p>}
                         </div>
                       ))}
