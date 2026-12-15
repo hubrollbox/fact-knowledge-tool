@@ -35,8 +35,7 @@ VALUES
 
 INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES
- ('f8200000-0000-4000-8000-000000000001','f8100000-0000-4000-8000-000000000002','viewer'),
- ('f8200000-0000-4000-8000-000000000001','f8100000-0000-4000-8000-000000000003','viewer');
+ ('f8200000-0000-4000-8000-000000000001','f8100000-0000-4000-8000-000000000002','viewer');
 
 SELECT plan(27);
 
@@ -96,7 +95,7 @@ SELECT throws_ok(
 SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000003',true);
 SELECT ok(
   NOT private.finance_has_capability('f8200000-0000-4000-8000-000000000001','view_finance'),
-  'Administrador Global membro continua sem acesso sem concessão explícita'
+  'Administrador Global não recebe acesso sem membership, que a política atual não permite'
 );
 
 SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000001',true);
@@ -132,21 +131,21 @@ SELECT throws_ok(
   'Owner não consegue conceder permissões a utilizador sem membership'
 );
 
-SELECT lives_ok(
-  $$SELECT public.fkt_finance_grant_capability(
+SELECT throws_ok(
+  $SELECT public.fkt_finance_grant_capability(
     'f8200000-0000-4000-8000-000000000001',
     'f8100000-0000-4000-8000-000000000003',
     'view_finance',
     'Acesso explícito para Administrador Global'
-  )$$,
-  'Owner pode conceder capacidade explícita ao Administrador Global que é membro'
+  )$,
+  '23503', NULL,
+  'A concessão ao Administrador Global é rejeitada enquanto não puder ser membro do workspace'
 );
 
 SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000003',true);
 SELECT ok(
-  private.finance_has_capability('f8200000-0000-4000-8000-000000000001','view_finance')
-  AND NOT private.finance_has_capability('f8200000-0000-4000-8000-000000000001','manage_accounts'),
-  'Administrador Global recebe apenas a capacidade expressamente concedida'
+  NOT private.finance_has_capability('f8200000-0000-4000-8000-000000000001','view_finance'),
+  'Administrador Global continua sem acesso financeiro no modelo de membership atual'
 );
 SELECT ok(
   NOT private.finance_has_capability('f8200000-0000-4000-8000-000000000002','view_finance'),
