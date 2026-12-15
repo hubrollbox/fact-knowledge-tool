@@ -72,6 +72,8 @@ O FKT não é um ERP universal, não substitui sistemas especializados por defin
 - [Posicionamento e direção de marca](docs/strategy/FKT-POSICIONAMENTO-E-DIRECAO-DE-MARCA.md)
 - [Modelo comercial — Solo, Pro e Enterprise](docs/product/FKT-MODELO-COMERCIAL.md)
 - [Manual de utilizador](docs/support/FKT-GUIA-DO-UTILIZADOR.md)
+- [Definição do FKT Lex](docs/product/FKT-LEX-PRODUCT-BRIEF.md)
+- [FAQ de preparação do FKT Lex](docs/support/FKT-LEX-FAQ-DRAFT.md)
 - [Base de Conhecimento e regras editoriais](docs/FAQ-MAINTENANCE.md)
 - [Definição do FKT Perito](docs/product/FKT-PERITO-PRODUCT-BRIEF.md)
 - [Definição do FKT Compliance](docs/product/FKT-COMPLIANCE-PRODUCT-BRIEF.md)
