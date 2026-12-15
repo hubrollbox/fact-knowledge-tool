@@ -194,9 +194,23 @@ export default function Tesouraria() {
       ...row,
       entity: entities.find(entity => entity.id === row.entityId),
       items: items.filter(item => item.entity_id === row.entityId && item.asset_code === row.assetCode && remainingForItem(item, allocations) > 0)
-        .sort((a, b) => (a.due_date ?? '9999-12-31').localeCompare(b.due_date ?? '9999-12-31')),
+        .sort((a, b) => (a.due_date ?? '9999-12-31').localeCompare(b.due_date ?? '9999-12-31'))
+        .map(item => {
+          const itemAllocations = allocations.filter(allocation => allocation.item_id === item.id);
+          const linkedTransactions = transactions.filter(transaction => transaction.item_id === item.id);
+          const transactionIds = new Set([...itemAllocations.map(allocation => allocation.transaction_id), ...linkedTransactions.map(transaction => transaction.id)]);
+          return {
+            ...item,
+            movements: [...transactionIds].flatMap(transactionId => {
+              const transaction = transactions.find(entry => entry.id === transactionId);
+              if (!transaction) return [];
+              const allocation = itemAllocations.find(entry => entry.transaction_id === transactionId);
+              return [{ ...transaction, allocatedAmount: allocation ? Number(allocation.amount) : Number(transaction.amount) }];
+            }).sort((a, b) => b.transaction_date.localeCompare(a.transaction_date)),
+          };
+        }),
     }));
-  }, [items, allocations, entities]);
+  }, [items, allocations, entities, transactions]);
 
   const accountBalances = useMemo(() => accounts.map(account => {
     const balance = transactions.filter(tx => tx.account_id === account.id && tx.transaction_date >= account.opening_balance_date && tx.transaction_date <= today()).reduce((sum, tx) => {
@@ -486,6 +500,17 @@ export default function Tesouraria() {
                         <div><p className="text-xs text-muted-foreground">Valor original</p><p className="font-medium tabular-nums">{formatAmount(Number(item.amount), row.assetCode)}</p></div>
                         <div><p className="text-xs text-muted-foreground">Liquidado</p><p className="font-medium tabular-nums">{formatAmount(settled, row.assetCode)}</p></div>
                         <div><p className="text-xs text-muted-foreground">Por liquidar</p><p className="font-semibold tabular-nums">{formatAmount(remaining, row.assetCode)}</p></div>
+                        {item.movements.length > 0 && (
+                          <div className="space-y-2 border-t pt-2 sm:col-span-full">
+                            <p className="text-xs font-medium text-muted-foreground">Histórico de liquidações</p>
+                            {item.movements.map(movement => (
+                              <div key={movement.id} className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <div><p className="font-medium">{movement.description}</p><p className="text-muted-foreground">{new Date(movement.transaction_date).toLocaleDateString('pt-PT')} · {accounts.find(account => account.id === movement.account_id)?.name ?? 'Conta'}</p></div>
+                                <p className="font-semibold tabular-nums">{formatAmount(movement.allocatedAmount, row.assetCode)}</p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     );
                   })}
