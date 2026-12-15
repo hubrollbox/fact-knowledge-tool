@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
 type Account = { id: string; name: string; asset_code: string; is_active: boolean };
+type Asset = { code: string; decimal_places: number };
 type Item = { id: string; item_type: string; description: string; asset_code: string; amount: number; due_date: string | null; status: string };
 type Transaction = { id: string; account_id: string; transaction_type: string; description: string; transaction_date: string; asset_code: string; amount: number; item_id: string | null };
 type Allocation = { transaction_id: string; item_id: string; amount: number };
@@ -101,10 +102,11 @@ const formatMoney = (amount: number, asset: string) => {
 };
 
 export function FinanceBankPanel({
-  workspaceId, accounts, items, transactions, allocations,
+  workspaceId, accounts, assets, items, transactions, allocations,
 }: {
   workspaceId: string;
   accounts: Account[];
+  assets: Asset[];
   items: Item[];
   transactions: Transaction[];
   allocations: Allocation[];
@@ -283,10 +285,12 @@ export function FinanceBankPanel({
     }
     const valid: ImportRow[] = [];
     const errors: string[] = [];
+    const assetCode = accounts.find(account => account.id === accountId)?.asset_code;
+    const precision = assets.find(asset => asset.code === assetCode)?.decimal_places ?? 2;
     sourceRows.forEach((row, index) => {
       const get = (key: string) => key === 'none' ? '' : (row[Number(key)] ?? '').trim();
       const date = parseDate(get(mapping.date), dateOrder);
-      const description = get(mapping.description).slice(0, 240);
+      const description = get(mapping.description);
       let amount = 0;
       let transactionType: 'income' | 'expense' = 'expense';
       let amountValid = false;
@@ -306,8 +310,9 @@ export function FinanceBankPanel({
           amountValid = true;
         }
       }
-      const reference = get(mapping.reference).slice(0, 180) || null;
-      const reason = !date ? 'Data inválida' : !description ? 'Descrição em falta' : !amountValid ? 'Valor inválido ou débito/crédito ambíguo' : null;
+      const reference = get(mapping.reference) || null;
+      const precisionValid = amountValid && Math.abs(amount - Number(amount.toFixed(precision))) < 0.00000001;
+      const reason = !date ? 'Data inválida' : !description ? 'Descrição em falta' : description.length > 240 ? 'Descrição excede 240 caracteres' : reference && reference.length > 180 ? 'Referência excede 180 caracteres' : !amountValid ? 'Valor inválido ou débito/crédito ambíguo' : !precisionValid ? 'Valor excede a precisão permitida para o activo da conta' : null;
       if (reason) { if (errors.length < 5) errors.push(`Linha ${index + 2}: ${reason}`); return; }
       valid.push({ row_number: index + 2, transaction_date: date!, description, transaction_type: transactionType, amount, external_reference: reference });
     });
