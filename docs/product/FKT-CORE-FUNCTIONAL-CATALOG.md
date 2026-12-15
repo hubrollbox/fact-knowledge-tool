@@ -147,7 +147,7 @@ O estado é prudente: **Existe** significa que há uma capacidade identificada; 
 |---|---|---:|---|
 | Propostas e orçamentos comerciais | Propostas, versões, aprovação e ligação a cliente/assunto. | P1 | Parcial por módulo: Works tem orçamentos técnicos de obra; não foi comprovado um CRM/propostas comerciais transversal Core. |
 | Facturação certificada | Integração com fornecedor certificado, documentos fiscais e reconciliação. | P1 | Planeado; não foi encontrado fluxo de emissão fiscal. A subscrição Stripe é cobrança de módulos, não facturação certificada ao cliente. |
-| Tesouraria, IVA e reconciliação | Informação financeira operacional, sem substituir contabilista ou sistema fiscal certificado. | P2 | Legado demonstrativo: Tesouraria usa localStorage por utilizador; sem ledger partilhado por workspace, IVA ou reconciliação comprovados. |
+| Finance — tesouraria e controlo operacional | Contas, compromissos, receitas, despesas, movimentos, transferências e permissões financeiras por workspace. Incluído no Core, sem add-on ou ativação própria. | P0 | Fundação Finance Core em implementação na PR #899: modelo Supabase, RLS, delegações e interface inicial. Importação bancária, reconciliação assistida e gestão completa de compromissos ainda não implementadas. |
 | Indicadores e analytics | Métricas autorizadas e rastreáveis, com definições e limites de agregação. | P1 | Parcial/legado: Analytics agrega dossiers, acções e disciplinas filtrados por user_id; não é analytics transversal multi-módulo nem empresarial por workspace. |
 
 ### G. Conhecimento e IA
