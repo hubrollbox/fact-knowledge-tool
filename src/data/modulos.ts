@@ -145,7 +145,7 @@ export const modulos: Modulo[] = [
     nome: 'FKT Perito',
     descricao: 'Vistorias e inspeções técnicas imobiliárias',
     icone: 'ClipboardSearch',
-    publicStatus: 'information',
+    publicStatus: 'preparing',
     availability: 'info',
     activationStatus: 'disabled',
     tagline: 'Da vistoria ao relatório. Com evidência organizada.',
