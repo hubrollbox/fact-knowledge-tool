@@ -34,6 +34,8 @@ export interface Modulo {
   rotaPrincipal?: string;
   /** Estado de acesso apresentado ao público; não concede permissões técnicas. */
   availability: ModuloAvailability;
+  /** Indica que o acesso exige convite e avaliação controlada, sem disponibilidade geral. */
+  pilotControlled?: boolean;
   /** Estado técnico que determina se o módulo pode ser activado num workspace. */
   activationStatus: ModuloActivationStatus;
 }
