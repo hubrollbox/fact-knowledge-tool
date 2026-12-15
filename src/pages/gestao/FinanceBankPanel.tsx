@@ -125,7 +125,6 @@ export function FinanceBankPanel({
   const [invalidRows, setInvalidRows] = useState(0);
   const [invalidExamples, setInvalidExamples] = useState<string[]>([]);
   const [accountId, setAccountId] = useState('');
-  const [stagedBatchId, setStagedBatchId] = useState<string | null>(null);
   const [selectedTransactionId, setSelectedTransactionId] = useState('');
   const [selectedItemId, setSelectedItemId] = useState('');
   const [reconcileAmount, setReconcileAmount] = useState('');
@@ -187,7 +186,6 @@ export function FinanceBankPanel({
       return data as string;
     },
     onSuccess: async id => {
-      setStagedBatchId(id);
       await queryClient.invalidateQueries({ queryKey: ['finance-import-batches', workspaceId] });
       toast({ title: 'Extrato preparado para revisão', description: 'Ainda não foram criados movimentos.' });
     },
@@ -195,14 +193,12 @@ export function FinanceBankPanel({
   });
 
   const confirmMutation = useMutation({
-    mutationFn: async () => {
-      if (!stagedBatchId) throw new Error('Não existe um lote preparado.');
-      const { data, error } = await supabase.rpc('fkt_finance_confirm_import', { _workspace_id: workspaceId, _batch_id: stagedBatchId });
+    mutationFn: async (batchId: string) => {
+      const { data, error } = await supabase.rpc('fkt_finance_confirm_import', { _workspace_id: workspaceId, _batch_id: batchId });
       if (error) throw error;
       return data as { imported: number; duplicates: number; invalid: number };
     },
     onSuccess: async result => {
-      setStagedBatchId(null);
       setFile(null); setHeaders([]); setSourceRows([]); setPreparedRows([]); setInvalidRows(0); setInvalidExamples([]);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['finance-import-batches', workspaceId] }),
@@ -211,6 +207,18 @@ export function FinanceBankPanel({
       toast({ title: 'Importação confirmada', description: `${result.imported} movimentos criados; ${result.duplicates} duplicados ignorados; ${result.invalid} linhas inválidas.` });
     },
     onError: error => toast({ title: 'Não foi possível confirmar a importação', description: error.message, variant: 'destructive' }),
+  });
+
+  const cancelMutation = useMutation({
+    mutationFn: async (batchId: string) => {
+      const { error } = await supabase.rpc('fkt_finance_cancel_import', { _workspace_id: workspaceId, _batch_id: batchId });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['finance-import-batches', workspaceId] });
+      toast({ title: 'Lote de importação cancelado.' });
+    },
+    onError: error => toast({ title: 'Não foi possível cancelar o lote', description: error.message, variant: 'destructive' }),
   });
 
   const reconcileMutation = useMutation({
@@ -239,7 +247,7 @@ export function FinanceBankPanel({
   });
 
   const handleFile = async (nextFile: File | null) => {
-    setFile(nextFile); setStagedBatchId(null); setPreparedRows([]); setInvalidRows(0); setInvalidExamples([]);
+    setFile(nextFile); setPreparedRows([]); setInvalidRows(0); setInvalidExamples([]);
     if (!nextFile) return;
     if (nextFile.size > 10 * 1024 * 1024) {
       setFile(null);
@@ -317,7 +325,6 @@ export function FinanceBankPanel({
       valid.push({ row_number: index + 2, transaction_date: date!, description, transaction_type: transactionType, amount, external_reference: reference });
     });
     setPreparedRows(valid); setInvalidRows(sourceRows.length - valid.length); setInvalidExamples(errors);
-    setStagedBatchId(null);
     if (valid.length === 0) toast({ title: 'Nenhuma linha válida', description: 'Corrija o mapeamento ou o formato dos dados.', variant: 'destructive' });
   };
 
@@ -397,18 +404,16 @@ export function FinanceBankPanel({
                 )}
               </div>
             )}
-            {stagedBatchId && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-primary/30 p-3">
-                <div><p className="font-medium">Lote preparado</p><p className="text-xs text-muted-foreground">Confirme para criar os movimentos na conta seleccionada.</p></div>
-                <Button onClick={() => confirmMutation.mutate()} disabled={confirmMutation.isPending}><ShieldCheck className="mr-2 h-4 w-4" /> Confirmar e importar</Button>
-              </div>
-            )}
             {batchesQuery.data && batchesQuery.data.length > 0 && (
               <div className="space-y-2">
                 <p className="text-sm font-medium">Importações recentes</p>
                 {batchesQuery.data.map(batch => <div key={batch.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm">
                   <div><p className="font-medium">{batch.source_file_name}</p><p className="text-xs text-muted-foreground">{new Date(batch.created_at).toLocaleString('pt-PT')} · {batch.status === 'confirmed' ? 'Confirmado' : batch.status === 'staged' ? 'Por confirmar' : 'Cancelado'}</p></div>
-                  <p className="text-xs text-muted-foreground">{batch.imported_rows} importados · {batch.duplicate_rows} duplicados · {batch.invalid_rows} inválidos</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-xs text-muted-foreground">{batch.imported_rows} importados · {batch.duplicate_rows} duplicados · {batch.invalid_rows} inválidos</p>
+                    {batch.status === 'staged' && <Button size="sm" onClick={() => confirmMutation.mutate(batch.id)} disabled={confirmMutation.isPending || cancelMutation.isPending}><ShieldCheck className="mr-1 h-4 w-4" /> Confirmar</Button>}
+                    {batch.status === 'staged' && <Button size="sm" variant="outline" onClick={() => cancelMutation.mutate(batch.id)} disabled={confirmMutation.isPending || cancelMutation.isPending}>Cancelar</Button>}
+                  </div>
                 </div>)}
               </div>
             )}
