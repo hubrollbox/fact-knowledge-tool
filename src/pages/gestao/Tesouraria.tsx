@@ -47,7 +47,7 @@ const forecastDate = (days: number) => {
 
 const csvCell = (value: string | number | null | undefined) => {
   let text = value == null ? '' : String(value);
-  if (typeof value === 'string' && /^[\\s]*[=+@\\-]/.test(text)) text = `'${text}`;
+  if (typeof value === 'string' && /^[=+@-]/.test(text.trimStart())) text = `'${text}`;
   return `"${text.replace(/"/g, '""')}"`;
 };
 
@@ -400,7 +400,7 @@ export default function Tesouraria() {
     const generatedAt = new Date().toISOString();
     const columns = ['tipo_registo', 'data', 'descricao', 'entidade', 'conta', 'activo', 'montante', 'montante_liquidado', 'saldo', 'vencimento', 'estado', 'previsao_30_dias', 'previsao_60_dias', 'previsao_90_dias'];
     const rows: Array<Array<string | number | null>> = [
-      ['relatorio', generatedAt, 'FKT Finance — relatório operacional; não substitui contabilidade nem documentos fiscais.', workspace?.name ?? '', '', '', '', '', '', '', 'snapshot'],
+      ['relatorio', generatedAt, 'FKT Finance — relatório operacional; não substitui contabilidade nem documentos fiscais.', '', '', '', '', '', '', '', 'snapshot', '', '', ''],
       columns,
       ...accountBalances.map(account => ['conta', account.opening_balance_date, account.name, '', account.name, account.asset_code, account.opening_balance, '', account.balance, '', account.is_active ? 'activa' : 'inactiva', null, null, null]),
       ...transactions.map(transaction => ['movimento', transaction.transaction_date, transaction.description, '', accounts.find(account => account.id === transaction.account_id)?.name ?? '', transaction.asset_code, transaction.amount, '', '', '', transaction.transaction_type, null, null, null]),
@@ -410,7 +410,7 @@ export default function Tesouraria() {
       }),
       ...cashflowForecast.map(forecast => ['previsao', generatedAt.slice(0, 10), 'Projecção operacional', '', '', forecast.assetCode, '', '', '', '', 'estimativa', forecast.at30Days, forecast.at60Days, forecast.at90Days]),
     ];
-    const csv = '\\uFEFF' + rows.map(row => row.map(csvCell).join(';')).join('\\r\\n');
+    const csv = String.fromCharCode(0xFEFF) + rows.map(row => row.map(csvCell).join(';')).join(String.fromCharCode(13, 10));
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
