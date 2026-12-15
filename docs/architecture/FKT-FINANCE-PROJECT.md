@@ -72,11 +72,26 @@ A classificação legal de cada funcionalidade, documento, integração e fornec
 
 ### Contas bancárias e caixa
 - Registo de contas bancárias e caixa por workspace, com identificação minimizada.
-- Moeda, instituição, titularidade declarada e saldo de referência.
+- Moeda/ativo, instituição, titularidade declarada e saldo de referência.
+- Cada conta mantém saldos e movimentos no ativo nativo; a moeda de relato do workspace é configurável (EUR por omissão).
 - Movimentos importados e movimentos manuais.
 - Distinção entre saldo calculado a partir dos movimentos registados e saldo comunicado pelo banco.
 - Importação inicial por CSV/formatos bancários selecionados, com pré-visualização, validação, deteção de duplicados e confirmação antes de gravar.
 - Não guardar credenciais bancárias.
+
+### Transferências entre contas próprias
+- Uma transferência simples liga duas contas do mesmo workspace e gera duas pernas emparelhadas: saída na origem e entrada no destino.
+- As duas pernas têm o mesmo ativo e valor nominal. A confirmação e anulação são atómicas e idempotentes.
+- Não contar qualquer das pernas como receita/despesa, recebimento ou pagamento. Comissões são despesas separadas.
+- Uma transferência entre ativos diferentes é uma conversão explícita, com taxa, fonte, instante e custos registados; não é uma transferência simples.
+
+### Moedas, criptoativos e valorização
+- O valor original de cada compromisso/movimento é armazenado no ativo original, sem ser substituído por equivalente convertido.
+- Catálogo explícito de ativos: moedas fiduciárias identificadas por código ISO 4217 e criptoativos por identificador próprio. V1: EUR e outras moedas fiduciárias, mais BTC; não aceitar tickers arbitrários.
+- Precisão configurada por ativo; BTC até 8 casas decimais. Não aplicar `numeric(14,2)` indiscriminadamente. Definir limites, arredondamento e precisão de cálculo na implementação.
+- Cotações guardam ativo base, ativo de cotação, taxa, instante de referência, origem, método (manual/importado) e autor quando aplicável.
+- Na V1, taxas podem ser introduzidas manualmente ou importadas sem serviço pago. Sem cotação válida, apresentar apenas valor nativo e indicar indisponibilidade do equivalente.
+- Alterações futuras de cotação nunca reescrevem o valor original nem a cotação histórica usada num relatório já emitido.
 
 ### Reconciliação bancária
 - Correspondência sugerida entre movimento bancário e recebimento/pagamento.
@@ -136,13 +151,23 @@ Cada fornecedor deve ser substituível sem alterar o modelo central. Segredos e 
 
 ## 7. Papéis e permissões
 
-- **Owner:** acesso integral ao Finance do seu workspace, gestão de contas, categorias, integrações e delegações.
-- **Editor financeiro:** operações expressamente concedidas, como registar despesas, importar extratos ou reconciliar.
-- **Viewer financeiro:** consulta dos dados autorizados.
-- **Membro sem capacidade financeira:** sem acesso a valores, contas, documentos ou relatórios financeiros.
-- **Administrador Global:** sem acesso por defeito aos dados financeiros dos clientes; operações excecionais de suporte devem ser limitadas, justificadas e auditadas.
+A pertença ao workspace continua a ser gerida exclusivamente por `public.workspace_members`. Não criar um segundo sistema de membros nem alterar os papéis gerais existentes.
 
-Permissões financeiras são capacidades explícitas, não consequência automática de ser Editor/Viewer geral. Acesso a um assunto ou módulo não expõe a visão financeira global.
+- **Owner:** reconhecido por `private.workspace_is_owner(workspace_id)`; acesso integral ao Finance, incluindo configuração e delegações.
+- **Membro delegado:** precisa de associação válida em `workspace_members` e concessão Finance ativa para a capacidade específica.
+- **Editor/Viewer geral sem concessão Finance:** sem acesso aos dados financeiros.
+- **Administrador Global:** não recebe acesso Finance automático. A autorização não pode usar `private.workspace_has_owner_access`, `workspace_can_read` ou `workspace_can_write` como substituto, porque esses helpers incluem privilégios globais ou papéis gerais.
+
+Capacidades propostas:
+- `view_finance`: consultar painel, compromissos, movimentos, relatórios e documentos autorizados.
+- `manage_items`: criar/editar compromissos e associações de contrapartes.
+- `manage_transactions`: registar movimentos manuais.
+- `reconcile_transactions`: confirmar reconciliações e alocações.
+- `manage_accounts`: gerir contas bancárias/caixa.
+- `manage_imports`: importar, rever e confirmar extratos.
+- `manage_settings`: moeda de relato e configuração financeira; reservada ao Owner na V1.
+
+O Owner concede e revoga capacidades individualmente. A revogação tem efeito imediato em RLS/RPC e não depende de claims JWT desatualizadas. Delegados não podem gerir membros, conceder permissões a terceiros, transferir propriedade ou aceder a outro workspace. Exportação e acesso a anexos exigem autorização explícita. A matriz final deve ser validada com testes negativos antes das migrations.
 
 ## 8. Segurança, privacidade e integridade
 
@@ -160,17 +185,21 @@ Permissões financeiras são capacidades explícitas, não consequência automá
 
 ## 9. Modelo de dados — candidatos, não esquema aprovado
 
-Entidades a avaliar após inventário:
-- finance_accounts — contas de caixa/banco e metadados mínimos.
-- finance_categories — categorias de receitas/despesas.
-- finance_parties — referências a entidades Core, sem duplicar o diretório.
-- finance_entries — compromissos e movimentos operacionais.
-- finance_documents — referências e metadados documentais.
-- finance_bank_imports — lotes de importação e proveniência.
-- finance_bank_transactions — movimentos importados e deduplicação.
-- finance_reconciliations — decisões e ligações de reconciliação.
-- finance_integrations — fornecedor, estado e configuração não secreta.
-- finance_audit_events — histórico append-only ou integração com auditoria comum.
+Entidades candidatas, sujeitas a desenho relacional detalhado e validação de dependências:
+- `finance_assets` — catálogo de moedas fiduciárias e criptoativos, código, classe e precisão.
+- `finance_exchange_rates` — cotações com origem, instante, método e autor.
+- `finance_accounts` — contas de caixa/banco e ativo nativo.
+- `finance_categories` — categorias de receitas/despesas.
+- `finance_counterparties` — papel financeiro ligado a `core_entities`, sem duplicar o diretório.
+- `finance_items` — compromissos/documentos a receber ou pagar, separados de movimentos efetivos.
+- `finance_transactions` — movimentos efetivos em contas, com valor e ativo originais.
+- `finance_transfers` — transferência interna/conversão e ligação atómica das pernas.
+- `finance_allocations` — liquidações/reconciliações parciais entre movimentos e compromissos.
+- `finance_import_batches` e `finance_import_rows` — lotes, linhas temporárias, proveniência e deduplicação.
+- `finance_member_capabilities` — concessões Finance por `(workspace_id,user_id)` ligadas a uma associação existente em `workspace_members`.
+- `finance_audit_events` — histórico append-only de operações sensíveis.
+
+Todas as tabelas Finance terão `workspace_id NOT NULL`, relações entre tabelas protegidas por FKs compostas que incluam `workspace_id`, e políticas RLS específicas. Valores devem usar precisão suficiente para BTC e moedas fiduciárias; não aplicar `numeric(14,2)` indiscriminadamente. O esquema não será criado até fechar as regras de arredondamento, conversões, permissões e transferências.
 
 Não criar tabelas sem inventariar o modelo atual, Owner/workspace, entidades, documentos, Storage, RLS, grants, RPCs, consumidores e testes. Definir migração compatível e obter aprovação explícita antes de aplicar migrations na Supabase oficial.
 
@@ -225,14 +254,16 @@ Não assumir que finance_entries deve ser um ledger contabilístico de dupla ent
 - Não existe emissão de documentos fiscais pelo FKT.
 - A primeira entrega não depende de API paga nem de credenciais bancárias.
 
-## 12. Questões em aberto
+## 12. Questões em aberto antes das migrations
 
-1. A primeira entrega limita-se a EUR, embora o modelo possa prever várias moedas?
-2. Que formatos de extrato serão suportados primeiro? A escolha depende de amostras reais anonimizadas.
-3. Que categorias e relatórios são predefinidos e quais configuráveis?
-4. Que permissões delegadas são necessárias no primeiro piloto?
-5. Que fornecedor de faturação oferece melhor API, certificação aplicável, custo total e portabilidade?
-6. Que prestador Open Banking está autorizado, cobre os bancos relevantes e é compatível com a meta de custo zero?
+1. Que formatos de extrato serão suportados primeiro? A escolha depende de amostras reais anonimizadas.
+2. Quais os limites de precisão, escala e arredondamento para cada classe de ativo e para conversões?
+3. Confirmar a lista de ativos V1: EUR e outras moedas fiduciárias por código ISO 4217, e BTC como único criptoativo inicial.
+4. Definir o comportamento de conversões entre ativos, comissões, spreads e cotação de referência.
+5. Confirmar a matriz de capacidades delegadas, incluindo exportação e anexos.
+6. Que categorias e relatórios são predefinidos e quais configuráveis?
+7. Que fornecedor de faturação oferece melhor API, certificação aplicável, custo total e portabilidade?
+8. Que prestador Open Banking está autorizado, cobre os bancos relevantes e é compatível com a meta de custo zero?
 
 ## 13. Relação com a documentação existente
 
