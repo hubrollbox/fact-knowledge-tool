@@ -30,7 +30,7 @@ export default function Seguranca() {
             <article className="rounded-lg border border-border bg-card p-5 md:p-6 space-y-4">
               <div className="space-y-2">
                 <h2 className="font-semibold">Estado dos controlos de segurança</h2>
-                <p className="text-sm leading-relaxed text-muted-foreground">Resumo operacional com base na configuração do projecto e no código consultados em 14 de dezembro de 2026. Distingue controlos observados de procedimentos ainda não documentados.</p>
+                <p className="text-sm leading-relaxed text-muted-foreground">Resumo operacional com base na configuração do projecto e no código consultados em 14 e 15 de dezembro de 2026. Distingue controlos observados de procedimentos ainda não documentados.</p>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px] border-collapse text-sm">
@@ -57,7 +57,7 @@ export default function Seguranca() {
             ))}
             <article className="rounded-lg border border-border p-5 md:p-6 space-y-3">
               <h2 className="font-semibold">Versões do produto</h2>
-              <p className="text-sm leading-relaxed text-muted-foreground">O FKT utiliza Versionamento Semântico (MAJOR.MINOR.PATCH). Uma versão só é apresentada como actual depois de disponibilizada e validada no âmbito anunciado. O FKT Core 1.0.0 encontra-se em validação funcional e ainda não foi declarado como versão estável disponibilizada. Para o Core, não existe ainda uma versão estável formalizada. As versões actuais dos módulos Works, Inspect, Perito, Lex, Vet e Compliance também não estão formalizadas publicamente; não é anunciada uma data para as próximas versões.</p>
+              <p className="text-sm leading-relaxed text-muted-foreground">O FKT utiliza Versionamento Semântico (MAJOR.MINOR.PATCH). Uma versão só é apresentada como actual depois de disponibilizada e validada no âmbito anunciado. O FKT Core V1 está em fase de consolidação e validação final. Ainda não é anunciada uma versão estável formalizada nem uma data de disponibilização geral. As versões dos módulos Works, Inspect, Perito, Lex, Vet e Compliance são comunicadas quando forem formalizadas e disponibilizadas.</p>
             </article>
             <article className="rounded-lg border border-border p-5 md:p-6 space-y-3">
               <h2 className="font-semibold">Segurança específica por módulo</h2>
@@ -66,7 +66,7 @@ export default function Seguranca() {
             <article className="rounded-lg border border-border p-5 md:p-6 space-y-3">
               <h2 className="font-semibold">Comunicar uma vulnerabilidade ou suspeita</h2>
               <p className="text-sm leading-relaxed text-muted-foreground">Contacte-nos através do endereço actualmente utilizado para assuntos da plataforma. Indique o módulo, uma descrição do problema e passos de reprodução, se possível. Não envie palavras-passe, tokens, chaves ou outros segredos.</p>
-              <a className="inline-flex items-center gap-2 text-sm font-medium underline underline-offset-4" href="mailto:brunomiguelpinto@icloud.com"><Mail className="h-4 w-4" /> brunomiguelpinto@icloud.com</a>
+              <a className="inline-flex items-center gap-2 text-sm font-medium underline underline-offset-4" href="mailto:brandadministration@gmail.com"><Mail className="h-4 w-4" /> brunomiguelpinto@icloud.com</a>
             </article>
             <p className="text-xs leading-relaxed text-muted-foreground">Esta página não constitui uma certificação independente, uma garantia de segurança absoluta ou uma declaração de conformidade integral com o RGPD ou outra norma. As medidas e a sua validação podem variar consoante o módulo e a fase de disponibilização. Consulte também a <Link className="underline" to="/privacidade">Política de Privacidade</Link> e os <Link className="underline" to="/termos">Termos e Condições</Link>.</p>
           </div>
