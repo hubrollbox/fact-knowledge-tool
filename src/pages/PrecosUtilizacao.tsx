@@ -73,7 +73,14 @@ export default function PrecosUtilizacao() {
                   <p className="text-sm font-medium text-foreground">{plan.audience}</p>
                   <p className="text-sm leading-6 text-muted-foreground">{plan.description}</p>
                 </CardHeader>
-                <CardContent className="text-sm leading-6 text-muted-foreground">{plan.details}</CardContent>
+                <CardContent className="space-y-4 text-sm leading-6 text-muted-foreground">
+                  <p>{plan.details}</p>
+                  <Button asChild className="w-full">
+                    <a href={`mailto:brandadministration@gmail.com?subject=${encodeURIComponent(`Pedido de proposta FKT — ${plan.name}`)}`}>
+                      Pedir proposta <ArrowRight className="ml-2 h-4 w-4" />
+                    </a>
+                  </Button>
+                </CardContent>
               </Card>
             ))}
           </div>
@@ -105,29 +112,6 @@ export default function PrecosUtilizacao() {
                   <CardContent className="text-sm leading-6 text-muted-foreground">{addon.description}</CardContent>
                 </Card>
               ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="border-y border-border bg-secondary/30 px-6 py-16">
-          <div className="mx-auto max-w-6xl space-y-7">
-            <div className="mx-auto max-w-3xl space-y-3 text-center">
-              <h2 className="text-2xl font-bold tracking-tight">Integrações incluídas sem custo adicional</h2>
-              <p className="leading-relaxed text-muted-foreground">As integrações Google e iCloud estão previstas como add-ons gratuitos. Encontram-se em desenvolvimento e ainda não estão disponíveis para utilização.</p>
-            </div>
-            <div className="grid gap-4 md:grid-cols-2">
-              <Card>
-                <CardHeader className="space-y-2">
-                  <div className="flex items-center justify-between gap-3"><CardTitle className="text-lg">Google</CardTitle><span className="rounded-full border px-2.5 py-1 text-xs font-medium text-muted-foreground">Em desenvolvimento</span></div>
-                </CardHeader>
-                <CardContent className="text-sm leading-6 text-muted-foreground">Integração com serviços Google. Add-on previsto sem custo adicional, sujeito à definição do âmbito funcional e à disponibilização.</CardContent>
-              </Card>
-              <Card>
-                <CardHeader className="space-y-2">
-                  <div className="flex items-center justify-between gap-3"><CardTitle className="text-lg">iCloud</CardTitle><span className="rounded-full border px-2.5 py-1 text-xs font-medium text-muted-foreground">Em desenvolvimento</span></div>
-                </CardHeader>
-                <CardContent className="text-sm leading-6 text-muted-foreground">Integração com serviços iCloud. Add-on previsto sem custo adicional, sujeito à definição do âmbito funcional e à disponibilização.</CardContent>
-              </Card>
             </div>
           </div>
         </section>
@@ -199,10 +183,6 @@ export default function PrecosUtilizacao() {
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">O FKT Core tem uma subscrição própria?</summary>
                 <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. O FKT Core é gratuito. Os módulos especializados e eventuais serviços adicionais têm condições próprias, comunicadas antes de qualquer contratação.</p>
-              </details>
-              <details className="p-4">
-                <summary className="cursor-pointer font-medium">As integrações Google e iCloud já estão disponíveis?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Ainda não. Estão em desenvolvimento e previstas como add-ons gratuitos, sem custo adicional quando forem disponibilizadas.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Que outros add-ons poderão existir?</summary>
