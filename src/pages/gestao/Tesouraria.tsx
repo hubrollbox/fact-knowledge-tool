@@ -23,6 +23,7 @@ type Item = {
   id: string; workspace_id: string; item_type: string; description: string; asset_code: string;
   amount: number; due_date: string | null; status: string;
 };
+type Allocation = { id: string; workspace_id: string; item_id: string; transaction_id: string; amount: number };
 type Transaction = {
   id: string; workspace_id: string; account_id: string; item_id: string | null;
   transaction_type: string; description: string; transaction_date: string;
@@ -53,6 +54,7 @@ export default function Tesouraria() {
   const [itemForm, setItemForm] = useState({ item_type: 'payable', description: '', asset_code: 'EUR', amount: '', due_date: '' });
   const [transactionForm, setTransactionForm] = useState({ account_id: '', transaction_type: 'expense', description: '', amount: '', transaction_date: today() });
   const [transferForm, setTransferForm] = useState({ from_account_id: '', to_account_id: '', from_amount: '', to_amount: '', exchange_rate: '', fee_amount: '0', transfer_date: today(), description: '' });
+  const [settlementForm, setSettlementForm] = useState({ item_id: '', account_id: '', amount: '', transaction_date: today() });
 
   const financeMembersQuery = useQuery({
     queryKey: ['finance-workspace-members', workspaceId],
@@ -126,6 +128,15 @@ export default function Tesouraria() {
       return data as Item[];
     },
   });
+  const allocationsQuery = useQuery({
+    queryKey: ['finance-allocations', workspaceId],
+    enabled: !!workspaceId,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('finance_allocations').select('*').eq('workspace_id', workspaceId!);
+      if (error) throw error;
+      return data as Allocation[];
+    },
+  });
   const transactionsQuery = useQuery({
     queryKey: ['finance-transactions', workspaceId],
     enabled: !!workspaceId,
@@ -139,9 +150,10 @@ export default function Tesouraria() {
   const accounts = accountsQuery.data ?? [];
   const items = itemsQuery.data ?? [];
   const transactions = transactionsQuery.data ?? [];
+  const allocations = allocationsQuery.data ?? [];
   const assets = assetsQuery.data ?? [];
-  const busy = accountsQuery.isLoading || itemsQuery.isLoading || transactionsQuery.isLoading || assetsQuery.isLoading;
-  const loadError = accountsQuery.error || itemsQuery.error || transactionsQuery.error || assetsQuery.error;
+  const busy = accountsQuery.isLoading || itemsQuery.isLoading || transactionsQuery.isLoading || assetsQuery.isLoading || allocationsQuery.isLoading;
+  const loadError = accountsQuery.error || itemsQuery.error || transactionsQuery.error || assetsQuery.error || allocationsQuery.error;
 
   const accountBalances = useMemo(() => accounts.map(account => {
     const balance = transactions.filter(tx => tx.account_id === account.id && tx.transaction_date >= account.opening_balance_date).reduce((sum, tx) => {
@@ -152,11 +164,14 @@ export default function Tesouraria() {
     return { ...account, balance };
   }), [accounts, transactions]);
 
+  const remainingForItem = (item: Item) => Math.max(0, Number(item.amount) - allocations.filter(a => a.item_id === item.id).reduce((sum, a) => sum + Number(a.amount), 0));
+
   const invalidateFinance = async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['finance-accounts', workspaceId] }),
       queryClient.invalidateQueries({ queryKey: ['finance-items', workspaceId] }),
       queryClient.invalidateQueries({ queryKey: ['finance-transactions', workspaceId] }),
+      queryClient.invalidateQueries({ queryKey: ['finance-allocations', workspaceId] }),
     ]);
   };
 
@@ -219,6 +234,29 @@ export default function Tesouraria() {
       toast({ title: 'Movimento registado.' });
     },
     onError: error => toast({ title: 'Não foi possível registar o movimento', description: error.message, variant: 'destructive' }),
+  });
+
+  const settleItem = useMutation({
+    mutationFn: async () => {
+      if (!workspaceId) throw new Error('Workspace não disponível.');
+      const item = items.find(entry => entry.id === settlementForm.item_id);
+      const account = accounts.find(entry => entry.id === settlementForm.account_id);
+      const amount = numberValue(settlementForm.amount);
+      if (!item || !account) throw new Error('Selecione o compromisso e a conta.');
+      if (!Number.isFinite(amount) || amount <= 0 || amount > remainingForItem(item)) throw new Error('O valor tem de ser positivo e não pode exceder o saldo em aberto.');
+      if (item.asset_code !== account.asset_code) throw new Error('A conta tem de usar o mesmo ativo do compromisso.');
+      const { error } = await supabase.rpc('fkt_finance_settle_item', {
+        _workspace_id: workspaceId, _item_id: item.id, _account_id: account.id,
+        _amount: amount, _transaction_date: settlementForm.transaction_date, _description: null,
+      });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      setSettlementForm(prev => ({ ...prev, amount: '' }));
+      await invalidateFinance();
+      toast({ title: 'Liquidação registada.' });
+    },
+    onError: error => toast({ title: 'Não foi possível liquidar o compromisso', description: error.message, variant: 'destructive' }),
   });
 
   const createTransfer = useMutation({
@@ -365,9 +403,20 @@ export default function Tesouraria() {
         </section>
 
         <Card>
+          <CardHeader><CardTitle>Liquidar compromisso</CardTitle><CardDescription>Registe um recebimento ou pagamento total ou parcial. O movimento e a liquidação ficam ligados numa única operação.</CardDescription></CardHeader>
+          <CardContent className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1 sm:col-span-2"><Label>Compromisso</Label><Select value={settlementForm.item_id} onValueChange={v => setSettlementForm(p => ({ ...p, item_id: v, amount: '' }))}><SelectTrigger><SelectValue placeholder="Selecionar compromisso" /></SelectTrigger><SelectContent>{items.filter(item => remainingForItem(item) > 0).map(item => <SelectItem key={item.id} value={item.id}>{item.description} · Em aberto: {formatAmount(remainingForItem(item), item.asset_code)}</SelectItem>)}</SelectContent></Select></div>
+            <div className="space-y-1"><Label>Conta</Label><Select value={settlementForm.account_id} onValueChange={v => setSettlementForm(p => ({ ...p, account_id: v }))}><SelectTrigger><SelectValue placeholder="Selecionar conta" /></SelectTrigger><SelectContent>{accounts.filter(account => account.is_active && (!settlementForm.item_id || account.asset_code === items.find(item => item.id === settlementForm.item_id)?.asset_code)).map(account => <SelectItem key={account.id} value={account.id}>{account.name} · {account.asset_code}</SelectItem>)}</SelectContent></Select></div>
+            <div className="space-y-1"><Label>Valor a liquidar</Label><Input inputMode="decimal" value={settlementForm.amount} onChange={e => setSettlementForm(p => ({ ...p, amount: e.target.value }))} /></div>
+            <div className="space-y-1"><Label>Data</Label><Input type="date" value={settlementForm.transaction_date} onChange={e => setSettlementForm(p => ({ ...p, transaction_date: e.target.value }))} /></div>
+            <div className="flex items-end"><Button onClick={() => settleItem.mutate()} disabled={settleItem.isPending || !settlementForm.item_id || !settlementForm.account_id || !settlementForm.amount}>Registar liquidação</Button></div>
+          </CardContent>
+        </Card>
+
+        <Card>
           <CardHeader><CardTitle>Compromissos em aberto</CardTitle><CardDescription>Valores previstos, separados dos movimentos já registados.</CardDescription></CardHeader>
           <CardContent>
-            {items.length === 0 ? <p className="text-sm text-muted-foreground">Sem compromissos em aberto.</p> : <div className="space-y-2">{items.map(item => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3"><div><p className="font-medium">{item.description}</p><p className="text-xs text-muted-foreground">{item.item_type === 'receivable' ? 'A receber' : 'A pagar'}{item.due_date ? ` · Vence em ${new Date(item.due_date).toLocaleDateString('pt-PT')}` : ''}</p></div><p className="font-semibold tabular-nums">{formatAmount(Number(item.amount), item.asset_code)}</p></div>)}</div>}
+            {items.length === 0 ? <p className="text-sm text-muted-foreground">Sem compromissos em aberto.</p> : <div className="space-y-2">{items.filter(item => remainingForItem(item) > 0).map(item => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3"><div><p className="font-medium">{item.description}</p><p className="text-xs text-muted-foreground">{item.item_type === 'receivable' ? 'A receber' : 'A pagar'}{item.due_date ? ` · Vence em ${new Date(item.due_date).toLocaleDateString('pt-PT')}` : ''}</p><p className="text-xs text-muted-foreground">Liquidado: {formatAmount(Number(item.amount) - remainingForItem(item), item.asset_code)}</p></div><div className="text-right"><p className="font-semibold tabular-nums">{formatAmount(remainingForItem(item), item.asset_code)}</p><p className="text-xs text-muted-foreground">por liquidar</p></div></div>)}</div>}
           </CardContent>
         </Card>
 
