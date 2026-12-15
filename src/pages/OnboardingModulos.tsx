@@ -159,7 +159,9 @@ export default function OnboardingModulos() {
                       <li key={feature.titulo}>• {feature.titulo}: {feature.descricao}</li>
                     ))}
                   </ul>
-                  {active ? (
+                  {active && module.pilotControlled ? (
+                    <p className="rounded-md border p-3 text-sm text-muted-foreground">Existe um registo de activação anterior, mas o acesso ao Lex está bloqueado pela política de piloto controlado até à conclusão formal dos testes. Não é possível abrir o módulo nesta fase.</p>
+                  ) : active ? (
                     <p className="flex items-center gap-2 text-sm font-medium"><CheckCircle2 className="h-4 w-4" />Módulo activo neste workspace</p>
                   ) : pending ? (
                     <p className="flex items-center gap-2 text-sm"><Clock3 className="h-4 w-4" />Pedido enviado · aguarda análise do Administrador Global</p>
