@@ -4,6 +4,7 @@ import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
@@ -11,7 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ArrowDownCircle, ArrowLeftRight, ArrowUpCircle, Landmark, Plus, Wallet } from 'lucide-react';
+import { ArrowDownCircle, ArrowLeftRight, ArrowUpCircle, Landmark, Plus, Wallet, Users } from 'lucide-react';
 
 type Asset = { code: string; asset_type: string; decimal_places: number; is_active: boolean };
 type Account = {
@@ -43,6 +44,7 @@ function formatAmount(value: number, asset: string) {
 export default function Tesouraria() {
   const { user } = useAuth();
   const { workspace } = useModuloActivo();
+  const { hasOwnerAccess, isLoading: roleLoading } = useWorkspaceRole();
   const workspaceId = workspace?.id ?? null;
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -51,6 +53,53 @@ export default function Tesouraria() {
   const [itemForm, setItemForm] = useState({ item_type: 'payable', description: '', asset_code: 'EUR', amount: '', due_date: '' });
   const [transactionForm, setTransactionForm] = useState({ account_id: '', transaction_type: 'expense', description: '', amount: '', transaction_date: today() });
   const [transferForm, setTransferForm] = useState({ from_account_id: '', to_account_id: '', from_amount: '', to_amount: '', exchange_rate: '', fee_amount: '0', transfer_date: today(), description: '' });
+
+  const financeMembersQuery = useQuery({
+    queryKey: ['finance-workspace-members', workspaceId],
+    enabled: !!workspaceId && hasOwnerAccess && !roleLoading,
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke('core-workspace-invitations', {
+        body: { action: 'list_members', workspace_id: workspaceId },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      return data as {
+        owner: { user_id: string; email: string | null };
+        members: Array<{ user_id: string; email: string | null; role: string; editable: boolean }>;
+      };
+    },
+  });
+  const financeCapabilitiesQuery = useQuery({
+    queryKey: ['finance-member-capabilities', workspaceId],
+    enabled: !!workspaceId && hasOwnerAccess && !roleLoading,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('fkt_finance_list_capabilities', { _workspace_id: workspaceId! });
+      if (error) throw error;
+      return (data ?? []) as Array<{ user_id: string; capability: string; note: string | null; granted_at: string }>;
+    },
+  });
+  const financeCapabilityMutation = useMutation({
+    mutationFn: async ({ userId, capability, granted }: { userId: string; capability: string; granted: boolean }) => {
+      if (!workspaceId) throw new Error('Workspace não disponível.');
+      const result = granted
+        ? await supabase.rpc('fkt_finance_revoke_capability', { _workspace_id: workspaceId, _user_id: userId, _capability: capability })
+        : await supabase.rpc('fkt_finance_grant_capability', { _workspace_id: workspaceId, _user_id: userId, _capability: capability, _note: null });
+      if (result.error) throw result.error;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['finance-member-capabilities', workspaceId] });
+      toast({ title: 'Permissões Finance actualizadas.' });
+    },
+    onError: error => toast({ title: 'Não foi possível actualizar as permissões', description: error.message, variant: 'destructive' }),
+  });
+  const financePermissionOptions = [
+    { key: 'view_finance', label: 'Consultar Finance' },
+    { key: 'manage_accounts', label: 'Gerir contas' },
+    { key: 'manage_items', label: 'Gerir compromissos' },
+    { key: 'manage_transactions', label: 'Registar movimentos e transferências' },
+    { key: 'reconcile_transactions', label: 'Reconciliar movimentos' },
+    { key: 'manage_imports', label: 'Gerir importações' },
+  ];
 
   const assetsQuery = useQuery({
     queryKey: ['finance-assets'],
@@ -210,6 +259,49 @@ export default function Tesouraria() {
       <div className="space-y-6">
         <PageHeader title="Finance" description="Tesouraria operacional, compromissos e movimentos do workspace." breadcrumbs={[{ label: 'Gestão', href: '/gestao' }, { label: 'Finance' }]} backTo="/gestao" />
         <p className="text-sm text-muted-foreground">Valores operacionais. Não substitui contabilidade nem emite documentos fiscais.</p>
+        {hasOwnerAccess && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" /> Acessos Finance da equipa</CardTitle>
+              <CardDescription>O Owner concede e revoga capacidades Finance aos membros deste workspace. Estas permissões não substituem o acesso global à conta nem permitem acesso a contas rejeitadas.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {financeMembersQuery.isLoading || financeCapabilitiesQuery.isLoading ? (
+                <p className="text-sm text-muted-foreground">A carregar membros e permissões…</p>
+              ) : financeMembersQuery.isError ? (
+                <p role="alert" className="text-sm text-destructive">{financeMembersQuery.error.message}</p>
+              ) : financeCapabilitiesQuery.isError ? (
+                <p role="alert" className="text-sm text-destructive">{financeCapabilitiesQuery.error.message}</p>
+              ) : (financeMembersQuery.data?.members.length ?? 0) === 0 ? (
+                <p className="text-sm text-muted-foreground">Ainda não existem membros adicionais no workspace. Convide membros em Gestão para lhes poder conceder acesso Finance.</p>
+              ) : financeMembersQuery.data?.members.map(member => (
+                <div key={member.user_id} className="rounded-md border p-3">
+                  <p className="mb-3 break-all text-sm font-medium">{member.email ?? member.user_id}</p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {financePermissionOptions.map(permission => {
+                      const granted = (financeCapabilitiesQuery.data ?? []).some(item => item.user_id === member.user_id && item.capability === permission.key);
+                      return (
+                        <label key={permission.key} className="flex items-center gap-2 text-sm">
+                          <input
+                            type="checkbox"
+                            checked={granted}
+                            disabled={financeCapabilityMutation.isPending || !member.editable}
+                            onChange={() => financeCapabilityMutation.mutate({ userId: member.user_id, capability: permission.key, granted })}
+                            className="h-4 w-4 rounded border-input"
+                          />
+                          {permission.label}
+                        </label>
+                      );
+                    })}
+                  </div>
+                  {!member.editable && <p className="mt-2 text-xs text-muted-foreground">Este membro tem um papel legado não editável; as concessões estão bloqueadas.</p>}
+                </div>
+              ))}
+              <p className="text-xs text-muted-foreground">As permissões de reconciliação e importação ficam preparadas para funcionalidades futuras; não activam operações ainda indisponíveis.</p>
+            </CardContent>
+          </Card>
+        )}
+
         {loadError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os dados financeiros: {(loadError as Error).message}</p>}
         {busy && <p className="text-sm text-muted-foreground">A carregar dados financeiros…</p>}
 
