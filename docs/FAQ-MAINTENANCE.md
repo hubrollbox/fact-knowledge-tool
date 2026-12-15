@@ -119,12 +119,19 @@ Foi criada a migração `supabase/migrations/20261204000400_align_public_faq_wit
 
 ## Regra específica do FKT Lex
 
-- Descrever o fluxo de conclusões como versões imutáveis: criar uma nova versão para alterar o texto; não prometer edição da versão anterior.
-- Distinguir o histórico de transições (rascunho, submissão para revisão, devolução, aprovação e reabertura) dos snapshots do contexto analítico.
-- A migração `20261120145052_fkt_lex_immutable_conclusion_audit.sql` está registada na BD de produção e implementa o histórico de eventos e as transições.
+- O Product Brief canónico é `docs/product/FKT-LEX-PRODUCT-BRIEF.md`; o rascunho editorial de Ajuda e Suporte é `docs/support/FKT-LEX-FAQ-DRAFT.md`. O manual transversal é `docs/support/FKT-GUIA-DO-UTILIZADOR.md`.
+- O MVP inclui dossier, factos com origem/data, análise FIRAC por questão, prazos/diligências, documentos privados, clientes reutilizáveis por workspace, pesquisa de potenciais conflitos no workspace, cronologia e relatório imprimível/PDF.
+- O cadastro reutilizável de clientes não é um CRM geral. As partes processuais continuam a representar a participação concreta no processo e podem referenciar um cliente; não duplicar nem reutilizar automaticamente a tabela legada `clientes`.
+- A verificação de conflitos limita-se ao workspace. Os resultados são potenciais correspondências para apreciação humana; não anunciar pesquisa externa, cruzamento entre workspaces ou decisão automática de conflito.
+- A auditoria da pesquisa deve registar apenas os elementos necessários (termo, autor, data e resultado mínimo), respeitando RLS, minimização de dados e isolamento por workspace.
+- Distinguir o histórico de transições das conclusões e os snapshots do contexto analítico. A migração `20261120145052_fkt_lex_immutable_conclusion_audit.sql` está registada na BD de produção e implementa o histórico de eventos e as transições.
 - A migração `20261128130000_fkt_lex_conclusion_context_snapshots.sql` existe no repositório, mas não consta do histórico remoto consultado em 28-11-2026. Não documentar snapshots de contexto como disponíveis até ser aplicada e testada.
 - Não afirmar que o histórico antigo foi reconstruído: a migração de snapshots declara expressamente que as versões anteriores não são reconstruídas.
-- Não declarar o fluxo integralmente validado apenas porque a migração está aplicada; testar os percursos na interface e as permissões com contas distintas.
+- Os prazos são introduzidos pelo utilizador. Os alertas comparam a data registada com o dia actual; não calcular nem validar prazos legais, suspensões, interrupções, feriados ou férias judiciais.
+- Os relatórios são documentos de trabalho imprimíveis/guardáveis em PDF; não anunciar assinatura electrónica, certificação ou submissão judicial.
+- Não declarar o fluxo integralmente validado apenas porque o código, a migração ou o deployment existem. Distinguir código integrado, migração aplicada, deployment, validação autenticada e activação do módulo.
+- Até ao gate de disponibilidade estar cumprido, manter o acesso fechado e não publicar instruções operacionais. A página do módulo pode descrever o âmbito do MVP, identificando claramente que o acesso ainda não está aberto.
+- Rever em conjunto a página pública do Lex, o manual, a FAQ da Base de Conhecimento e o selector de pedidos de suporte sempre que o âmbito ou um percurso mudar.
 
 
 ## Regra específica do FKT Inspect
