@@ -181,7 +181,10 @@ DECLARE
   _affected integer;
 BEGIN
   IF (SELECT auth.uid()) IS NULL
-     OR NOT private.fkt_account_is_approved()
+     OR NOT EXISTS (
+       SELECT 1 FROM public.fkt_account_approvals aa
+       WHERE aa.user_id = (SELECT auth.uid()) AND aa.status = 'approved'
+     )
      OR NOT private.workspace_is_owner(_workspace_id) THEN
     RAISE EXCEPTION 'Apenas o Owner pode revogar permissões Finance'
       USING ERRCODE = '42501';
