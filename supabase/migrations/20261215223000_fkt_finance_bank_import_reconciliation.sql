@@ -32,7 +32,7 @@ CREATE TABLE public.finance_import_rows (
   amount numeric(38,8) NOT NULL CHECK (amount > 0),
   external_reference text CHECK (external_reference IS NULL OR char_length(external_reference) <= 180),
   fingerprint text NOT NULL CHECK (fingerprint ~ '^[a-f0-9]{32}$'),
-  status text NOT NULL DEFAULT 'ready' CHECK (status IN ('ready','duplicate','imported')),
+  status text NOT NULL DEFAULT 'ready' CHECK (status IN ('ready','duplicate','imported','ignored')),
   transaction_id uuid,
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   CONSTRAINT finance_import_rows_batch_workspace_fk
@@ -245,6 +245,31 @@ END;
 $function$;
 REVOKE ALL ON FUNCTION public.fkt_finance_confirm_import(uuid,uuid) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.fkt_finance_confirm_import(uuid,uuid) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.fkt_finance_cancel_import(_workspace_id uuid,_batch_id uuid)
+RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
+AS $function$
+DECLARE _batch public.finance_import_batches%ROWTYPE;
+BEGIN
+  IF NOT private.finance_has_capability(_workspace_id,'manage_imports')
+    OR NOT private.finance_has_capability(_workspace_id,'view_finance') THEN
+    RAISE EXCEPTION 'Sem autorização para consultar Finance e cancelar importações neste workspace' USING ERRCODE='42501';
+  END IF;
+  SELECT * INTO _batch FROM public.finance_import_batches
+  WHERE id=_batch_id AND workspace_id=_workspace_id FOR UPDATE;
+  IF NOT FOUND OR _batch.status<>'staged' THEN
+    RAISE EXCEPTION 'Lote inexistente ou já processado' USING ERRCODE='22023';
+  END IF;
+  UPDATE public.finance_import_rows SET status='ignored'
+  WHERE batch_id=_batch_id AND workspace_id=_workspace_id AND status IN ('ready','duplicate');
+  UPDATE public.finance_import_batches SET status='cancelled'
+  WHERE id=_batch_id AND workspace_id=_workspace_id;
+  RETURN true;
+END;
+$function$;
+REVOKE ALL ON FUNCTION public.fkt_finance_cancel_import(uuid,uuid) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.fkt_finance_cancel_import(uuid,uuid) TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.fkt_finance_reconcile_transaction(
   _workspace_id uuid,_transaction_id uuid,_item_id uuid,_amount numeric
