@@ -70,8 +70,10 @@ CREATE OR REPLACE FUNCTION public.fkt_finance_bank_permissions(_workspace_id uui
 RETURNS TABLE(can_import boolean,can_reconcile boolean)
 LANGUAGE sql STABLE SECURITY INVOKER SET search_path=''
 AS $function$
-  SELECT private.finance_has_capability(_workspace_id,'manage_imports'),
-         private.finance_has_capability(_workspace_id,'reconcile_transactions');
+  SELECT private.finance_has_capability(_workspace_id,'manage_imports')
+           AND private.finance_has_capability(_workspace_id,'view_finance'),
+         private.finance_has_capability(_workspace_id,'reconcile_transactions')
+           AND private.finance_has_capability(_workspace_id,'view_finance');
 $function$;
 REVOKE ALL ON FUNCTION public.fkt_finance_bank_permissions(uuid) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.fkt_finance_bank_permissions(uuid) TO authenticated;
@@ -100,8 +102,9 @@ DECLARE
   _asset text;
   _places integer;
 BEGIN
-  IF NOT private.finance_has_capability(_workspace_id,'manage_imports') THEN
-    RAISE EXCEPTION 'Sem autorização para importar extratos neste workspace' USING ERRCODE='42501';
+  IF NOT private.finance_has_capability(_workspace_id,'manage_imports')
+    OR NOT private.finance_has_capability(_workspace_id,'view_finance') THEN
+    RAISE EXCEPTION 'Sem autorização para consultar Finance e importar extratos neste workspace' USING ERRCODE='42501';
   END IF;
   IF _source_file_name IS NULL OR char_length(btrim(_source_file_name)) NOT BETWEEN 1 AND 180
     OR _rows IS NULL OR jsonb_typeof(_rows)<>'array'
@@ -185,8 +188,9 @@ DECLARE
   _duplicates integer:=0;
   _asset text;
 BEGIN
-  IF NOT private.finance_has_capability(_workspace_id,'manage_imports') THEN
-    RAISE EXCEPTION 'Sem autorização para confirmar importações neste workspace' USING ERRCODE='42501';
+  IF NOT private.finance_has_capability(_workspace_id,'manage_imports')
+    OR NOT private.finance_has_capability(_workspace_id,'view_finance') THEN
+    RAISE EXCEPTION 'Sem autorização para consultar Finance e confirmar importações neste workspace' USING ERRCODE='42501';
   END IF;
   SELECT * INTO _batch FROM public.finance_import_batches
   WHERE id=_batch_id AND workspace_id=_workspace_id FOR UPDATE;
@@ -253,8 +257,9 @@ DECLARE
   _allocated numeric;
   _allocation_id uuid;
 BEGIN
-  IF NOT private.finance_has_capability(_workspace_id,'reconcile_transactions') THEN
-    RAISE EXCEPTION 'Sem autorização para reconciliar movimentos neste workspace' USING ERRCODE='42501';
+  IF NOT private.finance_has_capability(_workspace_id,'reconcile_transactions')
+    OR NOT private.finance_has_capability(_workspace_id,'view_finance') THEN
+    RAISE EXCEPTION 'Sem autorização para consultar Finance e reconciliar movimentos neste workspace' USING ERRCODE='42501';
   END IF;
   IF _amount IS NULL OR _amount<=0 THEN
     RAISE EXCEPTION 'O montante de reconciliação tem de ser positivo' USING ERRCODE='22023';
