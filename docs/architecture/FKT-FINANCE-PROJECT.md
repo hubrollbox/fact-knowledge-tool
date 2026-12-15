@@ -156,7 +156,7 @@ A pertença ao workspace continua a ser gerida exclusivamente por `public.worksp
 - **Owner:** reconhecido por `private.workspace_is_owner(workspace_id)`; acesso integral ao Finance, incluindo configuração e delegações.
 - **Membro delegado:** precisa de associação válida em `workspace_members` e concessão Finance ativa para a capacidade específica.
 - **Editor/Viewer geral sem concessão Finance:** sem acesso aos dados financeiros.
-- **Administrador Global:** não recebe acesso Finance automático. A autorização não pode usar `private.workspace_has_owner_access`, `workspace_can_read` ou `workspace_can_write` como substituto, porque esses helpers incluem privilégios globais ou papéis gerais.
+- **Administrador Global:** não recebe acesso Finance automático. Pode aceder apenas se também tiver uma associação explícita e válida em `workspace_members` nesse workspace e uma concessão Finance ativa, atribuída pelo Owner para a capacidade exata. A autorização não pode usar `private.workspace_has_owner_access`, `workspace_can_read` ou `workspace_can_write` como substituto, porque esses helpers incluem privilégios globais ou papéis gerais.
 
 Capacidades propostas:
 - `view_finance`: consultar painel, compromissos, movimentos, relatórios e documentos autorizados.
@@ -300,7 +300,7 @@ Cada fase exige inventário, critérios de aceitação, revisão de segurança/p
 4. Criar helper `private.finance_has_capability(workspace_id, capability)` como função SQL/PLpgSQL `STABLE SECURITY DEFINER`, com `search_path` fechado e nomes de objetos totalmente qualificados. A função deve exigir utilizador autenticado e conta aprovada; devolver verdadeiro para Owner identificado por `private.workspace_is_owner`, ou para membro com associação existente e concessão ativa exata. Não consultar nem aceitar claims/user metadata para determinar permissões.
 5. Revogar execução a `PUBLIC` e conceder apenas os privilégios estritamente necessários a `authenticated`; não expor a tabela privada diretamente ao cliente. Gestão de concessões deverá ocorrer por RPC dedicada, autorizada apenas ao Owner, com auditoria.
 6. Todas as tabelas Finance públicas terão RLS e políticas específicas que chamam o helper para a capacidade adequada. Storage, RPCs e Edge Functions terão verificações equivalentes; não basta proteger apenas as tabelas.
-7. O Administrador Global só poderá aceder se também tiver uma associação de membro e uma concessão explícita, caso essa possibilidade seja aprovada; nunca por ser administrador global. A opção mais restritiva é bloquear também essa exceção.
+7. O Administrador Global pode aceder se, e só se, também tiver uma associação de membro válida no workspace e uma concessão explícita, ativa e específica atribuída pelo Owner. A condição de Administrador Global não concede nem amplia qualquer capacidade. A concessão é revogável e auditada como qualquer outra.
 
 ### Testes negativos obrigatórios antes de qualquer aplicação
 
@@ -311,7 +311,9 @@ Cada fase exige inventário, critérios de aceitação, revisão de segurança/p
 - Utilizador de outro workspace: negado, mesmo que conheça UUIDs.
 - Concessão revogada ou associação eliminada: acesso negado imediatamente.
 - Administrador Global não membro: negado.
-- Administrador Global membro mas sem concessão: negado.
+- Administrador Global membro sem concessão: negado.
+- Administrador Global membro com concessão explícita ativa do Owner: permitido apenas para a capacidade concedida.
+- Administrador Global com concessão, mas sem associação válida ao workspace: negado.
 - Utilizador não autenticado ou conta não aprovada: negado.
 - Tentativa de criar concessão para utilizador que não pertence ao workspace: rejeitada pela FK.
 - Tentativa de delegar/revogar permissões por utilizador não Owner: rejeitada.
