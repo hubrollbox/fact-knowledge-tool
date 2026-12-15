@@ -12093,6 +12093,15 @@ export type Database = {
         Args: { _workspace_id: string; _user_id: string; _capability: string; _note?: string | null }
         Returns: string
       }
+      fkt_finance_list_capabilities: {
+        Args: { _workspace_id: string }
+        Returns: {
+          user_id: string
+          capability: string
+          note: string | null
+          granted_at: string
+        }[]
+      }
       fkt_finance_revoke_capability: {
         Args: { _workspace_id: string; _user_id: string; _capability: string }
         Returns: boolean
