@@ -1,6 +1,6 @@
 # FKT Lex — rascunho editorial para Ajuda e Suporte
 
-**Estado:** conteúdo editorial para Ajuda e Suporte. O acesso ao módulo é solicitado por workspace e depende de aprovação do Administrador Global. Não publicar instruções operacionais para percursos ainda não validados.
+**Estado:** conteúdo editorial para Ajuda e Suporte. O Lex está em piloto controlado por convite. O pedido público serve apenas para avaliação de elegibilidade; não concede acesso geral. A eventual activação depende de convite, aprovação do Administrador Global e validação do percurso e perfil aplicáveis.
 
 ## O que é o FKT Lex?
 
@@ -48,15 +48,15 @@ Não. O módulo organiza informação e apoia a estruturação da análise. A in
 
 ## O FKT Lex já está disponível?
 
-O FKT Lex pode ser solicitado para activação por workspace. O pedido é analisado pelo Administrador Global; só após aprovação o módulo fica acessível nesse workspace. A activação de piloto não significa que todos os percursos tenham validação ponta a ponta.
+O FKT Lex está em piloto controlado por convite. O formulário público permite apenas solicitar uma avaliação de elegibilidade; não concede acesso geral nem autoriza a utilização do módulo. A eventual activação depende de convite e aprovação do Administrador Global, é limitada ao workspace aprovado e apenas abrange percursos com validação funcional e de segurança concluída. Até essa validação, não devem ser introduzidos dados reais.
 
 ---
 
 ## Notas internas de publicação
 
-- Não publicar as respostas como guia operacional enquanto o PR do cadastro/conflitos não estiver integrado e os percursos não forem validados.
-- Confirmar a aplicação da migração na base de dados alvo antes de activar ou anunciar o cadastro de clientes.
-- Manter o módulo no selector de suporte apenas com o estado de disponibilidade aprovado para o produto.
+- Não publicar respostas como guia operacional antes da validação autenticada, por perfil, de cada percurso.
+- Confirmar migrações aplicadas, políticas RLS, Storage privado e isolamento entre workspaces antes de qualquer convite para utilização.
+- O selector de suporte não deve ser interpretado como autorização de acesso ao módulo.
 - Não actualizar `reviewed_at` sem revisão funcional real.
 - Não publicar exemplos com nomes, NIF, números de processo ou documentos reais.
 - Rever em conjunto a página pública do módulo, o manual, a FAQ da Base de Conhecimento e o selector de pedidos de suporte.
