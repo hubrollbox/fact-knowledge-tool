@@ -98,7 +98,7 @@ Um workspace pode reunir mais do que um módulo activo. A organização, a equip
 
 ## 1.10 Finance — tesouraria do FKT Core
 
-O Finance é uma área funcional do FKT Core. Não é um módulo vertical, não exige pedido de activação nem subscrição própria. O Owner do workspace tem acesso automático. Um membro só pode consultar ou operar Finance quando, além de ter membership válida no workspace, receber do Owner a concessão explícita da capacidade correspondente. A aprovação global da conta continua a aplicar-se: uma conta rejeitada não ganha acesso Finance através de uma concessão. O Administrador Global não recebe acesso financeiro apenas por ter esse papel.
+O Finance é uma área funcional do FKT Core. Não é um módulo vertical, não exige pedido de activação nem subscrição própria. O Owner do workspace tem acesso automático. Um membro só pode consultar ou operar Finance quando, além de ter membership válida no workspace, receber do Owner a concessão explícita da capacidade correspondente. A base de dados já aplica estas concessões e revogações, mas a interface para o Owner as gerir ainda não está disponível nesta primeira entrega; por isso, o acesso delegado ainda não pode ser configurado pela interface. A aprovação global da conta continua a aplicar-se: uma conta rejeitada não ganha acesso Finance através de uma concessão. O Administrador Global não recebe acesso financeiro apenas por ter esse papel.
 
 Cada workspace Finance representa uma única entidade legal. Pode registar várias contas bancárias, contas de caixa ou outras contas. Se a organização tiver várias entidades legais, deve usar workspaces separados.
 
