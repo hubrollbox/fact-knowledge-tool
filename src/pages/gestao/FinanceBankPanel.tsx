@@ -185,7 +185,8 @@ export function FinanceBankPanel({
       if (error) throw error;
       return data as string;
     },
-    onSuccess: async id => {
+    onSuccess: async () => {
+      setPreparedRows([]); setInvalidRows(0); setInvalidExamples([]);
       await queryClient.invalidateQueries({ queryKey: ['finance-import-batches', workspaceId] });
       toast({ title: 'Extrato preparado para revisão', description: 'Ainda não foram criados movimentos.' });
     },
