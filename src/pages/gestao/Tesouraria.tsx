@@ -20,9 +20,10 @@ type Account = {
   opening_balance: number; opening_balance_date: string; is_active: boolean;
 };
 type Item = {
-  id: string; workspace_id: string; item_type: string; description: string; asset_code: string;
+  id: string; workspace_id: string; item_type: string; description: string; entity_id: string | null; asset_code: string;
   amount: number; due_date: string | null; status: string;
 };
+type CoreEntity = { id: string; name: string; entity_type: 'person' | 'organization'; tax_id: string | null };
 type Allocation = { id: string; workspace_id: string; item_id: string; transaction_id: string; amount: number };
 type Transaction = {
   id: string; workspace_id: string; account_id: string; item_id: string | null;
@@ -62,7 +63,7 @@ export default function Tesouraria() {
   const { toast } = useToast();
 
   const [accountForm, setAccountForm] = useState({ name: '', account_type: 'bank', asset_code: 'EUR', opening_balance: '0' });
-  const [itemForm, setItemForm] = useState({ item_type: 'payable', description: '', asset_code: 'EUR', amount: '', due_date: '' });
+  const [itemForm, setItemForm] = useState({ item_type: 'payable', description: '', entity_id: '', asset_code: 'EUR', amount: '', due_date: '' });
   const [transactionForm, setTransactionForm] = useState({ account_id: '', transaction_type: 'expense', description: '', amount: '', transaction_date: today() });
   const [transferForm, setTransferForm] = useState({ from_account_id: '', to_account_id: '', from_amount: '', to_amount: '', exchange_rate: '', fee_amount: '0', transfer_date: today(), description: '' });
   const [settlementForm, setSettlementForm] = useState({ item_id: '', account_id: '', amount: '', transaction_date: today() });
@@ -121,6 +122,15 @@ export default function Tesouraria() {
       return data as Asset[];
     },
   });
+  const entitiesQuery = useQuery({
+    queryKey: ['core-entities-finance', workspaceId],
+    enabled: !!workspaceId,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('core_entities').select('id,name,entity_type,tax_id').eq('workspace_id', workspaceId!).order('name');
+      if (error) throw error;
+      return data as CoreEntity[];
+    },
+  });
   const accountsQuery = useQuery({
     queryKey: ['finance-accounts', workspaceId],
     enabled: !!workspaceId,
@@ -160,11 +170,28 @@ export default function Tesouraria() {
 
   const accounts = accountsQuery.data ?? [];
   const items = itemsQuery.data ?? [];
+  const entities = entitiesQuery.data ?? [];
   const transactions = transactionsQuery.data ?? [];
   const allocations = allocationsQuery.data ?? [];
   const assets = assetsQuery.data ?? [];
-  const busy = accountsQuery.isLoading || itemsQuery.isLoading || transactionsQuery.isLoading || assetsQuery.isLoading || allocationsQuery.isLoading;
+  const busy = accountsQuery.isLoading || itemsQuery.isLoading || transactionsQuery.isLoading || assetsQuery.isLoading || allocationsQuery.isLoading || entitiesQuery.isLoading;
   const loadError = accountsQuery.error || itemsQuery.error || transactionsQuery.error || assetsQuery.error || allocationsQuery.error;
+
+  const currentAccounts = useMemo(() => {
+    const grouped = new Map<string, { entityId: string; assetCode: string; receivable: number; payable: number; openItems: number }>();
+    items.forEach(item => {
+      if (!item.entity_id) return;
+      const remaining = remainingForItem(item, allocations);
+      if (remaining <= 0) return;
+      const key = `${item.entity_id}:${item.asset_code}`;
+      const row = grouped.get(key) ?? { entityId: item.entity_id, assetCode: item.asset_code, receivable: 0, payable: 0, openItems: 0 };
+      if (item.item_type === 'receivable') row.receivable += remaining;
+      else row.payable += remaining;
+      row.openItems += 1;
+      grouped.set(key, row);
+    });
+    return [...grouped.values()].map(row => ({ ...row, entity: entities.find(entity => entity.id === row.entityId) }));
+  }, [items, allocations, entities]);
 
   const accountBalances = useMemo(() => accounts.map(account => {
     const balance = transactions.filter(tx => tx.account_id === account.id && tx.transaction_date >= account.opening_balance_date && tx.transaction_date <= today()).reduce((sum, tx) => {
@@ -222,6 +249,7 @@ export default function Tesouraria() {
       queryClient.invalidateQueries({ queryKey: ['finance-items', workspaceId] }),
       queryClient.invalidateQueries({ queryKey: ['finance-transactions', workspaceId] }),
       queryClient.invalidateQueries({ queryKey: ['finance-allocations', workspaceId] }),
+      queryClient.invalidateQueries({ queryKey: ['core-entities-finance', workspaceId] }),
     ]);
   };
 
@@ -252,12 +280,12 @@ export default function Tesouraria() {
       if (!itemForm.description.trim() || !Number.isFinite(amount) || amount <= 0) throw new Error('Indique uma descrição e um valor válido.');
       const { error } = await supabase.from('finance_items').insert({
         workspace_id: workspaceId, item_type: itemForm.item_type, description: itemForm.description.trim(),
-        asset_code: itemForm.asset_code, amount, due_date: itemForm.due_date || null, created_by: user.id,
+        entity_id: itemForm.entity_id || null, asset_code: itemForm.asset_code, amount, due_date: itemForm.due_date || null, created_by: user.id,
       });
       if (error) throw error;
     },
     onSuccess: async () => {
-      setItemForm(prev => ({ ...prev, description: '', amount: '', due_date: '' }));
+      setItemForm(prev => ({ ...prev, description: '', entity_id: '', amount: '', due_date: '' }));
       await invalidateFinance();
       toast({ title: 'Compromisso registado.' });
     },
@@ -433,6 +461,19 @@ export default function Tesouraria() {
           {accountBalances.length === 0 && !busy && <Card><CardContent className="py-6 text-sm text-muted-foreground">Ainda não existem contas financeiras neste workspace.</CardContent></Card>}
         </section>
 
+        <Card>
+          <CardHeader><CardTitle>Contas correntes de clientes e fornecedores</CardTitle><CardDescription>Resumo dos compromissos em aberto associados às entidades do Core. Os saldos são apresentados por ativo e não são somados entre moedas diferentes.</CardDescription></CardHeader>
+          <CardContent className="space-y-2">
+            {entitiesQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar as entidades: {entitiesQuery.error.message}</p>}
+            {currentAccounts.length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem compromissos em aberto associados a clientes ou fornecedores. Associe uma entidade ao criar um compromisso.</p> : currentAccounts.map(row => (
+              <div key={`${row.entityId}:${row.assetCode}`} className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3">
+                <div className="min-w-0"><p className="font-medium">{row.entity?.name ?? 'Entidade não encontrada'}</p><p className="text-xs text-muted-foreground">{row.entity?.entity_type === 'person' ? 'Pessoa' : 'Organização'} · {row.openItems} compromisso(s) em aberto · {row.assetCode}</p></div>
+                <div className="flex gap-4 text-right text-sm"><div><p className="text-xs text-muted-foreground">A receber</p><p className="font-semibold tabular-nums">{formatAmount(row.receivable, row.assetCode)}</p></div><div><p className="text-xs text-muted-foreground">A pagar</p><p className="font-semibold tabular-nums">{formatAmount(row.payable, row.assetCode)}</p></div></div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
         <section className="grid gap-4 xl:grid-cols-2">
           <Card>
             <CardHeader><CardTitle className="flex items-center gap-2"><Wallet className="h-5 w-5" /> Nova conta</CardTitle><CardDescription>Registe uma conta bancária, caixa ou outra conta operacional.</CardDescription></CardHeader>
@@ -461,6 +502,7 @@ export default function Tesouraria() {
             <CardHeader><CardTitle className="flex items-center gap-2"><ArrowDownCircle className="h-5 w-5" /> Novo compromisso</CardTitle><CardDescription>Valores a receber ou a pagar. Não alteram o saldo das contas.</CardDescription></CardHeader>
             <CardContent className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1 sm:col-span-2"><Label>Descrição</Label><Input value={itemForm.description} onChange={e => setItemForm(p => ({ ...p, description: e.target.value }))} placeholder="Ex.: Serviço a pagar" /></div>
+              <div className="space-y-1 sm:col-span-2"><Label>Cliente / fornecedor</Label><Select value={itemForm.entity_id || 'none'} onValueChange={v => setItemForm(p => ({ ...p, entity_id: v === 'none' ? '' : v }))}><SelectTrigger><SelectValue placeholder="Associar entidade (opcional)" /></SelectTrigger><SelectContent><SelectItem value="none">Sem entidade associada</SelectItem>{entities.map(entity => <SelectItem key={entity.id} value={entity.id}>{entity.name}{entity.tax_id ? ` · ${entity.tax_id}` : ''}</SelectItem>)}</SelectContent></Select><p className="text-xs text-muted-foreground">A entidade é gerida no Core e reutilizada aqui; não é criado um cadastro duplicado.</p></div>
               <div className="space-y-1"><Label>Tipo</Label><Select value={itemForm.item_type} onValueChange={v => setItemForm(p => ({ ...p, item_type: v }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="receivable">A receber</SelectItem><SelectItem value="payable">A pagar</SelectItem></SelectContent></Select></div>
               <div className="space-y-1"><Label>Ativo</Label><Select value={itemForm.asset_code} onValueChange={v => setItemForm(p => ({ ...p, asset_code: v }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{assets.map(a => <SelectItem key={a.code} value={a.code}>{a.code}</SelectItem>)}</SelectContent></Select></div>
               <div className="space-y-1"><Label>Valor</Label><Input inputMode="decimal" value={itemForm.amount} onChange={e => setItemForm(p => ({ ...p, amount: e.target.value }))} /></div>
