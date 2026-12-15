@@ -435,28 +435,29 @@ export function AppLayout({ children }: AppLayoutProps) {
               </div>
               {mobileModuleSectionOpen && (
                 <div className="space-y-1">
-              const expanded = openModules.includes(group.slug);
-              const active = itemIsActive(location.pathname, group.primary) || group.links.some(item => itemIsActive(location.pathname, item));
-              return (
-                <section key={group.slug} className="space-y-1">
-                  <div className="flex items-center">
-                    <NavLink to={group.primary.href} end={group.primary.exact} className={cn('flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm', active ? 'bg-primary/10 text-primary' : 'hover:bg-muted')}>
-                      <group.primary.icon className="h-4 w-4" />{group.label}
-                    </NavLink>
-                    <Button type="button" variant="ghost" size="icon" aria-label={expanded ? 'Recolher '+group.label : 'Expandir '+group.label} aria-expanded={expanded} onClick={() => toggleModule(group.slug)} className="h-10 w-10 shrink-0">
-                      {expanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                    </Button>
-                  </div>
-                  {expanded && <div className="ml-4 space-y-1 border-l pl-3">
-                    {group.links.map(item => (
-                      <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
-                        <item.icon className="h-4 w-4" />{item.label}
-                      </NavLink>
-                    ))}
-                  </div>}
-                </section>
-              );
-  
+                  {moduleGroups.map(group => {
+                    const expanded = openModules.includes(group.slug);
+                    const active = itemIsActive(location.pathname, group.primary) || group.links.some(item => itemIsActive(location.pathname, item));
+                    return (
+                      <section key={group.slug} className={cn('space-y-1', group.themeClass)}>
+                        <div className="flex items-center">
+                          <NavLink to={group.primary.href} end={group.primary.exact} className={cn('flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm', active ? 'bg-primary/10 text-primary' : 'hover:bg-muted')}>
+                            <group.primary.icon className="h-4 w-4" />{group.label}
+                          </NavLink>
+                          <Button type="button" variant="ghost" size="icon" aria-label={expanded ? 'Recolher '+group.label : 'Expandir '+group.label} aria-expanded={expanded} onClick={() => toggleModule(group.slug)} className="h-10 w-10 shrink-0">
+                            {expanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                          </Button>
+                        </div>
+                        {expanded && <div className="ml-4 space-y-1 border-l pl-3">
+                          {group.links.map(item => (
+                            <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+                              <item.icon className="h-4 w-4" />{item.label}
+                            </NavLink>
+                          ))}
+                        </div>}
+                      </section>
+                    );
+                  })}
                 </div>
               )}
             </section>
