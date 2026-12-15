@@ -319,3 +319,15 @@ Cada fase exige inventário, critérios de aceitação, revisão de segurança/p
 - Tentativa de delegar/revogar permissões por utilizador não Owner: rejeitada.
 
 **Estado:** validação feita apenas por leitura. Não foram criadas tabelas, funções, políticas, migrations nem alterações na base de dados. A implementação continua bloqueada até a matriz de capacidades e a regra sobre eventual delegação a Administrador Global ficarem fechadas.
+
+
+## 16. Artefactos de preparação da fundação de permissões
+
+Foram preparados, na branch de revisão, dois artefactos ainda não executados:
+
+- `supabase/drafts/fkt_finance_permissions_foundation.sql`: DDL/RPCs propostos para concessões e revogações explícitas, helper de autorização, FK composta para `workspace_members`, RLS da tabela privada e privilégios mínimos.
+- `supabase/tests/fkt_finance_permissions.test.sql`: teste pgTAP com cenários Owner, membro sem concessão, concessão limitada, revogação, utilizador fora do workspace e Administrador Global com/sem membership e concessão explícita.
+
+O SQL de preparação está deliberadamente em `supabase/drafts/`, não em `supabase/migrations/`. A criação do ficheiro de migration definitivo deve ser feita no clone local com `supabase migration new`, seguindo a convenção do CLI instalado. Depois, executar os testes pgTAP num ambiente local/branch isolado, rever advisors e só então abrir a revisão final. Não foi usada `apply_migration`, não foi executado DDL e não foi alterada a Supabase ativa.
+
+**Limite desta preparação:** o SQL cobre apenas a fundação de permissões Finance. Não cria ainda tabelas de movimentos, contas, ativos, cotações, documentos, importações ou reconciliações. As políticas RLS das futuras tabelas terão de exigir `view_finance` e, para operações de escrita, também a capacidade específica da operação.
