@@ -13,7 +13,7 @@ export default function Privacidade() {
           <h2 className="text-lg font-semibold">1. Responsável pelo tratamento</h2>
           <p><strong>Responsável pelo tratamento:</strong> Obtainssuccess, Lda., NIF 515811165.</p>
           <p><strong>Morada:</strong> Rua Brito Capelo, Edifício Diplomata, n.º 663, 4450-075 Matosinhos, Portugal.</p>
-          <p><strong>Contacto para assuntos de privacidade e exercício de direitos:</strong> brunomiguelpinto@icloud.com.</p>
+          <p><strong>Contacto para assuntos de privacidade e exercício de direitos:</strong> brandadministration@gmail.com.</p>
 
           <h2 className="text-lg font-semibold">2. Dados pessoais tratados</h2>
           <p>Consoante a utilização da plataforma, podem ser tratados dados de identificação e contacto associados à conta, dados introduzidos pelo utilizador nos módulos do FKT, documentos e ficheiros carregados e informação técnica necessária ao funcionamento e à segurança do serviço.</p>

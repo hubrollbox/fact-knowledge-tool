@@ -37,7 +37,7 @@ export default function ModulosHub() {
             Uma base comum para diferentes áreas de trabalho.
           </h1>
           <p className="text-lg text-muted-foreground leading-relaxed">
-            O FKT Core fornece a base comum da plataforma. Cada módulo é um produto autónomo, com processos, dados e activação próprios, dirigido a uma actividade concreta. A conta e o workspace são comuns; a activação é solicitada separadamente para cada módulo.
+            O FKT Core fornece a base comum e inclui as capacidades transversais, entre elas Finance. Os módulos especializados acrescentam processos próprios para actividades concretas. A conta e o workspace são comuns; a activação de cada módulo especializado é solicitada separadamente.
           </p>
         </section>
 
@@ -71,7 +71,7 @@ export default function ModulosHub() {
             </Card>
           </div>
           <p className="text-sm text-muted-foreground text-center mt-5">
-            Terreno e Escritório são dimensões transversais do FKT Core e dos módulos, não aplicações nem espaços de trabalho separados.
+            Terreno e Escritório são dimensões transversais do FKT Core e dos módulos, não aplicações nem espaços de trabalho separados. Finance integra o Core e não é um módulo adicional.
           </p>
         </section>
 
