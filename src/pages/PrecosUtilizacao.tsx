@@ -93,7 +93,7 @@ export default function PrecosUtilizacao() {
               O acesso ao FKT Core não exige uma subscrição paga. Os módulos especializados e os serviços adicionais têm condições próprias, apresentados antes de qualquer contratação. O cliente escolhe apenas as especializações de que necessita.
             </p>
             <p className="leading-relaxed text-muted-foreground">
-              A disponibilidade, os limites e as condições de cada módulo são apresentados antes da contratação. Na versão atual, a ativação dos módulos continua sujeita a pedido e aprovação administrativa.
+              A disponibilidade, os limites e as condições de cada módulo são apresentados antes de qualquer contratação. A activação dos módulos especializados é feita mediante pedido e aprovação administrativa. O FKT Core, incluindo Finance, não exige subscrição nem activação separada.
             </p>
             <Button asChild variant="outline"><Link to="/modulos">Conhecer os módulos FKT <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
           </div>
@@ -103,7 +103,7 @@ export default function PrecosUtilizacao() {
           <div className="mx-auto max-w-6xl space-y-7">
             <div className="mx-auto max-w-3xl space-y-3 text-center">
               <h2 className="text-2xl font-bold tracking-tight">Add-ons de módulos</h2>
-              <p className="leading-relaxed text-muted-foreground">Os módulos especializados complementam o FKT Core. O cliente ativa apenas os que correspondem à sua atividade.</p>
+              <p className="leading-relaxed text-muted-foreground">Os módulos especializados complementam o FKT Core. O cliente solicita apenas os que correspondem à sua actividade; cada pedido é avaliado antes da activação.</p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {moduleAddons.map((addon) => (
@@ -139,7 +139,7 @@ export default function PrecosUtilizacao() {
               <CardHeader><CardTitle>O FKT Core é a base comum</CardTitle></CardHeader>
               <CardContent className="space-y-3 text-sm leading-6 text-muted-foreground">
                 <p>O FKT Core é gratuito e assegura a base comum da plataforma. No espaço de trabalho, o dashboard reúne tarefas partilhadas, contagens decrescentes e pendências dos módulos ativos a que o utilizador tem acesso.</p>
-                <p>A utilização do Core não tem preço de subscrição. Na versão atual, a criação de conta exige confirmação de email e aprovação administrativa; a ativação de módulos é tratada separadamente.</p>
+                <p>A utilização do Core não tem preço de subscrição. A criação de conta exige confirmação do endereço de email. O acesso ao Core não depende de aprovação manual; a activação de módulos especializados é tratada separadamente.</p>
               </CardContent>
             </Card>
             <Card>
