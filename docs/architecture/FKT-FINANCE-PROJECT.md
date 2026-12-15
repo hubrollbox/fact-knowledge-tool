@@ -98,7 +98,7 @@ A classificação legal de cada funcionalidade, documento, integração e fornec
 - Suporta CSV UTF-8 ou Windows-1252, uma coluna de valor com sinal ou colunas separadas de débito/crédito, separador detectado, decimal configurável e datas DMY/YMD.
 - Limite V1: 10 MB e 1000 linhas por lote; pré-visualização e validação antes de criar movimentos.
 - O ficheiro original não é guardado; persistem apenas nome do ficheiro, metadados do lote e linhas normalizadas necessárias à auditoria/deduplicação.
-- Fingerprint por conta, data, tipo, valor, descrição e referência; duplicados de importações anteriores são assinalados e não voltam a criar movimentos.
+- Fingerprint por conta, data, tipo, valor, descrição e referência; a deduplicação automática só ocorre quando existe referência bancária explícita. Sem referência, linhas idênticas não são descartadas automaticamente para evitar perder movimentos legítimos.
 - A confirmação do lote é uma operação explícita; linhas inválidas são contabilizadas e não são importadas.
 - Correspondência sugerida por activo, sentido, proximidade do valor/data e semelhança da descrição; a sugestão nunca é aplicada automaticamente.
 - A reconciliação exige confirmação humana e permite alocar parcialmente um movimento a um compromisso, sem exceder o saldo do compromisso ou o valor do movimento.
