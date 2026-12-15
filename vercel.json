@@ -7,5 +7,12 @@
       "source": "/(.*)",
       "destination": "/index.html"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/modulos/canil",
+      "destination": "/modulos/vet",
+      "permanent": true
+    }
   ]
 }
