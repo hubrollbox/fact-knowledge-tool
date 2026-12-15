@@ -93,9 +93,23 @@ export default function PrecosUtilizacao() {
               O acesso ao FKT Core não exige uma subscrição paga. Os módulos especializados e os serviços adicionais têm condições próprias, apresentados antes de qualquer contratação. O cliente escolhe apenas as especializações de que necessita.
             </p>
             <p className="leading-relaxed text-muted-foreground">
-              A disponibilidade, os limites e as condições de cada módulo são apresentados antes de qualquer contratação. A activação dos módulos especializados é feita mediante pedido e aprovação administrativa. O FKT Core, incluindo Finance, não exige subscrição nem activação separada.
+              A disponibilidade, os limites e as condições de cada módulo são apresentados antes de qualquer contratação. A activação dos módulos especializados é feita mediante pedido e aprovação administrativa. O Finance é uma capacidade do FKT Core: não é um módulo comercial, não é um add-on e não exige compra nem pedido de activação comercial. O acesso efectivo depende da disponibilização técnica da versão e das permissões do workspace.
             </p>
             <Button asChild variant="outline"><Link to="/modulos">Conhecer os módulos FKT <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+          </div>
+        </section>
+
+        <section className="border-b border-border px-6 py-14">
+          <div className="mx-auto max-w-4xl space-y-4">
+            <div className="space-y-2">
+              <h2 className="text-2xl font-bold tracking-tight">Finance faz parte do FKT Core</h2>
+              <p className="leading-relaxed text-muted-foreground">
+                O Finance é uma capacidade transversal do Core, não um módulo especializado nem um add-on pago. A primeira versão contempla contas Banco/Caixa/Outra, compromissos em aberto, movimentos manuais e transferências internas, com permissões por workspace.
+              </p>
+              <p className="leading-relaxed text-muted-foreground">
+                Esta versão não inclui importação de extratos bancários, reconciliação bancária, Open Banking nem emissão de facturas ou documentos fiscais. A área é disponibilizada nos workspaces em que a versão esteja tecnicamente activa; o acesso respeita o Owner e as permissões financeiras atribuídas. Não existe activação comercial separada.
+              </p>
+            </div>
           </div>
         </section>
 
@@ -175,6 +189,14 @@ export default function PrecosUtilizacao() {
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Qual é a diferença entre Solo, Pro e Enterprise?</summary>
                 <p className="mt-3 text-sm leading-6 text-muted-foreground">Solo destina-se a profissionais individuais; Pro a equipas, empresas e PME; Enterprise a organizações com necessidades de gestão, integração, adaptação e suporte especializado. Estes níveis não alteram o carácter gratuito do FKT Core. Os limites concretos serão definidos para cada nível.</p>
+              </details>
+              <details className="p-4">
+                <summary className="cursor-pointer font-medium">O que inclui o Finance na primeira versão?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">O Finance integra o FKT Core e inclui contas Banco/Caixa/Outra, compromissos em aberto, movimentos manuais e transferências internas, com permissões por workspace. Não inclui, nesta versão, importação de extratos, reconciliação bancária, Open Banking nem emissão de documentos fiscais.</p>
+              </details>
+              <details className="p-4">
+                <summary className="cursor-pointer font-medium">Tenho de contratar ou pedir a activação do Finance?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. O Finance não é um add-on nem exige activação comercial separada. A disponibilidade técnica depende da versão activa no workspace e o acesso depende das permissões financeiras aplicáveis.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Como contrato os módulos?</summary>
