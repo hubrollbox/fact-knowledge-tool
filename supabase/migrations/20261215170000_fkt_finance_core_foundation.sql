@@ -70,9 +70,8 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
 AS $function$
 DECLARE _grant_id uuid;
 BEGIN
-  IF (SELECT auth.uid()) IS NULL
-    OR NOT private.workspace_is_owner(_workspace_id) THEN
-    RAISE EXCEPTION 'Apenas o Owner pode conceder permissões Finance' USING ERRCODE='42501';
+  IF NOT private.finance_has_capability(_workspace_id,'manage_settings') THEN
+    RAISE EXCEPTION 'Apenas um Owner com acesso global ativo pode conceder permissões Finance' USING ERRCODE='42501';
   END IF;
   IF _capability IS NULL OR _capability NOT IN ('view_finance','manage_items',
     'manage_transactions','reconcile_transactions','manage_accounts','manage_imports') THEN
@@ -104,9 +103,8 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
 AS $function$
 DECLARE _affected integer;
 BEGIN
-  IF (SELECT auth.uid()) IS NULL
-    OR NOT private.workspace_is_owner(_workspace_id) THEN
-    RAISE EXCEPTION 'Apenas o Owner pode revogar permissões Finance' USING ERRCODE='42501';
+  IF NOT private.finance_has_capability(_workspace_id,'manage_settings') THEN
+    RAISE EXCEPTION 'Apenas um Owner com acesso global ativo pode revogar permissões Finance' USING ERRCODE='42501';
   END IF;
   UPDATE private.finance_member_capabilities
   SET revoked_at=clock_timestamp(),revoked_by=(SELECT auth.uid())
