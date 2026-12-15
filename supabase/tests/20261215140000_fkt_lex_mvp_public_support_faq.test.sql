@@ -14,7 +14,7 @@ SELECT ok(
       AND answer ILIKE '%activação de piloto por workspace%'
       AND answer ILIKE '%Administrador Global%'
   ),
-  'Lex availability remains explicitly closed'
+  'Lex is eligible for controlled workspace pilot activation'
 );
 
 SELECT ok(
