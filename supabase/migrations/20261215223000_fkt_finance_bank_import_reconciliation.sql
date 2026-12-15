@@ -98,6 +98,7 @@ DECLARE
   _status text;
   _count integer;
   _asset text;
+  _places integer;
 BEGIN
   IF NOT private.finance_has_capability(_workspace_id,'manage_imports') THEN
     RAISE EXCEPTION 'Sem autorização para importar extratos neste workspace' USING ERRCODE='42501';
@@ -109,8 +110,9 @@ BEGIN
     OR jsonb_array_length(_rows)+COALESCE(_invalid_rows,0)>1000 THEN
     RAISE EXCEPTION 'Lote de importação inválido ou fora dos limites (1 a 1000 linhas válidas)' USING ERRCODE='22023';
   END IF;
-  SELECT asset_code INTO _asset FROM public.finance_accounts
-    WHERE id=_account_id AND workspace_id=_workspace_id AND is_active;
+  SELECT a.asset_code,fa.decimal_places INTO _asset,_places
+  FROM public.finance_accounts a JOIN public.finance_assets fa ON fa.code=a.asset_code
+  WHERE a.id=_account_id AND a.workspace_id=_workspace_id AND a.is_active AND fa.is_active;
   IF _asset IS NULL THEN
     RAISE EXCEPTION 'A conta seleccionada não existe, não está activa ou não pertence ao workspace' USING ERRCODE='22023';
   END IF;
@@ -137,6 +139,7 @@ BEGIN
     IF _row_number IS NULL OR _row_number<1 OR _date IS NULL
       OR _description IS NULL OR char_length(_description) NOT BETWEEN 1 AND 240
       OR _type IS NULL OR _type NOT IN ('income','expense') OR _amount IS NULL OR _amount<=0
+      OR _amount<>trunc(_amount,_places)
       OR (_reference IS NOT NULL AND char_length(_reference)>180) THEN
       RAISE EXCEPTION 'Uma linha de importação contém data, descrição, tipo, valor ou referência inválidos' USING ERRCODE='22023';
     END IF;
