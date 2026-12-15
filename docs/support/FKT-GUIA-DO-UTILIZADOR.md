@@ -103,12 +103,20 @@ O Finance é uma área funcional do FKT Core. Não é um módulo vertical, não 
 ### Gerir acessos Finance da equipa
 1. Entre em «Finance» como Owner do workspace.
 2. Na secção «Acessos Finance da equipa», localize o membro.
-3. Active apenas as capacidades necessárias: «Consultar Finance», «Gerir contas», «Gerir compromissos» e/ou «Registar movimentos e transferências».
+3. Active apenas as capacidades necessárias: «Consultar Finance», «Gerir contas», «Gerir compromissos» e/ou «Registar movimentos e transferências», «Consultar anexos financeiros» e «Anexar documentos financeiros».
 4. Para retirar uma capacidade, desactive a respectiva opção. A alteração é aplicada pela base de dados e fica registada no histórico de concessões/revogações.
 
 A gestão de acessos é exclusiva do Owner. Não é possível conceder permissões a pessoas que não sejam membros do workspace. As capacidades de importação e reconciliação não são apresentadas porque essas operações ainda não estão disponíveis na interface V1.
 
 Cada workspace Finance representa uma única entidade legal. Pode registar várias contas bancárias, contas de caixa ou outras contas. Se a organização tiver várias entidades legais, deve usar workspaces separados.
+
+### Anexar documentos financeiros
+1. Na área «Documentos e anexos», escolha o compromisso ou movimento a que o ficheiro pertence.
+2. Seleccione «Anexar ficheiro» e escolha um PDF, JPEG, PNG ou WEBP.
+3. O ficheiro tem de ter até 10 MB. O FKT valida a autorização e associa o anexo ao registo financeiro seleccionado.
+4. Para consultar um anexo, utilize «Abrir». A ligação de acesso é temporária e não é um endereço público.
+
+Os anexos só ficam disponíveis a Owners e a membros com «Consultar anexos financeiros» ou «Anexar documentos financeiros». Ter «Consultar Finance» não concede, por si só, acesso aos ficheiros. Na V1, os anexos não podem ser eliminados depois de registados. Esta funcionalidade só fica disponível depois da migration correspondente ser aplicada e da versão ser disponibilizada.
 
 ### Criar uma conta bancária ou de caixa
 1. Abra «Finance» na navegação principal do FKT Core.
