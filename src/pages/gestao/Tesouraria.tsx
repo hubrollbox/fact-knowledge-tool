@@ -646,7 +646,7 @@ export default function Tesouraria() {
 
         <FinanceDocumentsPanel workspaceId={workspaceId!} items={items} transactions={transactions} />
 
-        <FinanceBankPanel workspaceId={workspaceId!} accounts={accounts} items={items} transactions={transactions} allocations={allocations} />
+        <FinanceBankPanel workspaceId={workspaceId!} accounts={accounts} assets={assets} items={items} transactions={transactions} allocations={allocations} />
 
         <Card>
           <CardHeader><CardTitle>Movimentos recentes</CardTitle><CardDescription>Até 100 movimentos mais recentes deste workspace.</CardDescription></CardHeader>
