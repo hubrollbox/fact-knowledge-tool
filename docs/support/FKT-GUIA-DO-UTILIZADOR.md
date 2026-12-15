@@ -115,8 +115,8 @@ Cada workspace Finance representa uma única entidade legal. Pode registar vári
 2. Confirme o separador detectado, o separador decimal e o formato da data.
 3. Associe as colunas de data, descrição e valor. Pode usar uma coluna de valor com sinal (positivo para receita e negativo para despesa) ou colunas separadas de débito e crédito.
 4. Seleccione «Validar e pré-visualizar». As linhas inválidas são identificadas e não são importadas.
-5. Seleccione «Preparar importação» para guardar um lote de revisão. Nesta fase ainda não são criados movimentos.
-6. Reveja o lote na lista de importações recentes e só depois seleccione «Confirmar». Se o lote estiver errado, seleccione «Cancelar»; pode retomar ou cancelar lotes pendentes mesmo depois de sair e voltar a entrar.
+5. Reveja as linhas válidas e os erros apresentados na pré-visualização. Seleccione «Preparar importação» para guardar o lote; nesta fase ainda não são criados movimentos.
+6. Na lista de importações recentes, seleccione «Confirmar» para criar os movimentos ou «Cancelar» para descartar o lote. Pode retomar ou cancelar lotes pendentes mesmo depois de sair e voltar a entrar.
 
 São aceites ficheiros CSV UTF-8 ou Windows-1252. O limite da V1 é de 10 MB e 1000 linhas por lote. O FKT não guarda o ficheiro original. As importações repetidas com referência bancária são verificadas por uma impressão digital e não voltam a criar movimentos já importados. Sem referência bancária, o FKT não descarta automaticamente linhas idênticas, para evitar eliminar movimentos legítimos. O FKT não se liga ao homebanking nem pede credenciais bancárias.
 
