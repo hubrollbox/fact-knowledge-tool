@@ -23,5 +23,6 @@ export const modulosPublicos: Modulo[] = ordemCatalogoPublico
 
 /** Resolve apenas módulos que pertencem ao catálogo público. */
 export function getModuloPublico(slug: string): Modulo | undefined {
-  return modulosPublicos.find((modulo) => modulo.slug === slug);
+  const canonicalSlug = slug === 'vet' ? 'canil' : slug;
+  return modulosPublicos.find((modulo) => modulo.slug === canonicalSlug);
 }
