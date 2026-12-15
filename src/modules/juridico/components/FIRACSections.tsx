@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/select';
 import { useDocumentos, useUploadDocumento } from '../hooks/useDocumentos';
 import { openPrivateStorageFile } from '@/lib/openPrivateStorageFile';
+import { useClientesLex } from '../hooks/useClientesLex';
 import {
   usePartes, useCreateParte, useDeleteParte,
   useFactos, useCreateFacto, useUpdateFacto, useFactosDocumentos, useLinkFactoDocumento, useUnlinkFactoDocumento,
@@ -40,9 +41,17 @@ function ErrorToast(error: unknown, fallback: string) {
   toast.error(error instanceof Error ? error.message : fallback);
 }
 
+type SnapshotItem = Record<string, unknown>;
+
+function asSnapshotRecord(value: unknown): SnapshotItem {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? value as SnapshotItem
+    : {};
+}
+
 function snapshotDelta(previous: unknown, current: unknown, idKey: 'facto_id' | 'fonte_id') {
-  const before = Array.isArray(previous) ? previous as Record<string, any>[] : [];
-  const after = Array.isArray(current) ? current as Record<string, any>[] : [];
+  const before = Array.isArray(previous) ? previous as SnapshotItem[] : [];
+  const after = Array.isArray(current) ? current as SnapshotItem[] : [];
   const beforeIds = new Set(before.map(item => item[idKey]));
   const afterIds = new Set(after.map(item => item[idKey]));
   return {
@@ -51,15 +60,20 @@ function snapshotDelta(previous: unknown, current: unknown, idKey: 'facto_id' | 
   };
 }
 
-function snapshotItemLabel(item: Record<string, any>) {
-  return item.descricao ?? item.titulo ?? item.referencia ?? item.facto_id ?? item.fonte_id ?? 'Registo sem descrição';
+function snapshotItemLabel(item: SnapshotItem): string {
+  const value = item.descricao ?? item.titulo ?? item.referencia ?? item.facto_id ?? item.fonte_id;
+  return typeof value === 'string' || typeof value === 'number'
+    ? String(value)
+    : 'Registo sem descrição';
 }
 
 export function PartesTab({ processoId }: { processoId: string }) {
   const { data: partes = [], isLoading } = usePartes(processoId);
   const create = useCreateParte(processoId);
   const remove = useDeleteParte(processoId);
+  const { data: clientes = [] } = useClientesLex();
   const [open, setOpen] = useState(false);
+  const [clienteId, setClienteId] = useState('none');
   const [nome, setNome] = useState('');
   const [tipo, setTipo] = useState('cliente');
   const [nif, setNif] = useState('');
@@ -70,9 +84,9 @@ export function PartesTab({ processoId }: { processoId: string }) {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     try {
-      await create.mutateAsync({ nome, tipo, nif: nif || null, contacto: contacto || null, mandatario: mandatario || null, notas: notas || null });
+      await create.mutateAsync({ nome, tipo, nif: nif || null, contacto: contacto || null, mandatario: mandatario || null, notas: notas || null, cliente_id: tipo === 'cliente' && clienteId !== 'none' ? clienteId : null });
       toast.success('Parte adicionada ao processo');
-      setOpen(false); setNome(''); setNif(''); setContacto(''); setMandatario(''); setNotas('');
+      setOpen(false); setNome(''); setNif(''); setContacto(''); setMandatario(''); setNotas(''); setClienteId('none');
     } catch (error) { ErrorToast(error, 'Não foi possível adicionar a parte'); }
   }
 
@@ -89,7 +103,7 @@ export function PartesTab({ processoId }: { processoId: string }) {
               <div id={`parte-${parte.id}`} key={parte.id} className="flex items-start justify-between gap-3 rounded-md border p-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2"><span className="font-medium">{parte.nome}</span><Badge variant="secondary">{parte.tipo}</Badge></div>
-                  <p className="text-xs text-muted-foreground">{[parte.nif && `NIF: ${parte.nif}`, parte.contacto, parte.mandatario && `Mandatário: ${parte.mandatario}`].filter(Boolean).join(' · ') || 'Sem contactos adicionais'}</p>
+                  <p className="text-xs text-muted-foreground">{[parte.nif && `NIF: ${parte.nif}`, parte.cliente_id && clientes.find(c => c.id === parte.cliente_id)?.nome && `Cliente: ${clientes.find(c => c.id === parte.cliente_id)?.nome}`, parte.contacto, parte.mandatario && `Mandatário: ${parte.mandatario}`].filter(Boolean).join(' · ') || 'Sem contactos adicionais'}</p>
                   {parte.notas && <p className="mt-1 whitespace-pre-wrap text-sm">{parte.notas}</p>}
                 </div>
                 <Button size="icon" variant="ghost" aria-label="Eliminar parte" disabled={remove.isPending} onClick={async () => { try { await remove.mutateAsync(parte.id); toast.success('Parte removida'); } catch (error) { ErrorToast(error, 'Não foi possível remover a parte'); } }}><Trash2 className="h-4 w-4" /></Button>
@@ -104,6 +118,7 @@ export function PartesTab({ processoId }: { processoId: string }) {
           <form onSubmit={save} className="space-y-3">
             <div className="space-y-1"><Label>Nome</Label><Input required value={nome} onChange={e => setNome(e.target.value)} /></div>
             <div className="space-y-1"><Label>Tipo</Label><Select value={tipo} onValueChange={setTipo}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{['cliente','contraparte','testemunha','perito','outro'].map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent></Select></div>
+            {tipo === 'cliente' && <div className="space-y-1"><Label>Associar ao cadastro de cliente</Label><Select value={clienteId} onValueChange={setClienteId}><SelectTrigger><SelectValue placeholder="Seleccionar cliente (opcional)" /></SelectTrigger><SelectContent><SelectItem value="none">Sem associação</SelectItem>{clientes.map(cliente => <SelectItem key={cliente.id} value={cliente.id}>{cliente.nome}{cliente.nif ? ` — ${cliente.nif}` : ''}</SelectItem>)}</SelectContent></Select></div>}
             <div className="grid grid-cols-2 gap-3"><div className="space-y-1"><Label>NIF</Label><Input value={nif} onChange={e => setNif(e.target.value)} /></div><div className="space-y-1"><Label>Contacto</Label><Input value={contacto} onChange={e => setContacto(e.target.value)} /></div></div>
             <div className="space-y-1"><Label>Mandatário</Label><Input value={mandatario} onChange={e => setMandatario(e.target.value)} /></div>
             <div className="space-y-1"><Label>Notas</Label><Textarea value={notas} onChange={e => setNotas(e.target.value)} rows={3} /></div>
@@ -466,18 +481,18 @@ export function ConclusoesTab({ processoId, onNavigate }: { processoId: string; 
             const previousVersion = conclusoes
               .filter(item => item.questao_id === c.questao_id && item.versao < c.versao)
               .sort((a,b) => b.versao - a.versao)[0];
-            const currentSnapshot: any = snapshots.find(item => item.conclusao_id === c.id);
-            const previousSnapshot: any = previousVersion ? snapshots.find(item => item.conclusao_id === previousVersion.id) : null;
+            const currentSnapshot = snapshots.find(item => item.conclusao_id === c.id);
+            const previousSnapshot = previousVersion ? snapshots.find(item => item.conclusao_id === previousVersion.id) : null;
             const expanded = expandedComparison === c.id;
-            const jsonList = (value: unknown) => Array.isArray(value) ? value as any[] : [];
+            const jsonList = (value: unknown): unknown[] => Array.isArray(value) ? value : [];
             const relationDeltas = [
               { label: 'Factos da questão', ...snapshotDelta(previousSnapshot?.factos_questao, currentSnapshot?.factos_questao, 'facto_id') },
               { label: 'Fontes da questão', ...snapshotDelta(previousSnapshot?.fontes_questao, currentSnapshot?.fontes_questao, 'fonte_id') },
               { label: 'Factos da aplicação', ...snapshotDelta(previousSnapshot?.factos_aplicacao, currentSnapshot?.factos_aplicacao, 'facto_id') },
               { label: 'Fontes da aplicação', ...snapshotDelta(previousSnapshot?.fontes_aplicacao, currentSnapshot?.fontes_aplicacao, 'fonte_id') },
             ];
-            const previousApplication = previousSnapshot?.aplicacao ?? {};
-            const currentApplication = currentSnapshot?.aplicacao ?? {};
+            const previousApplication = asSnapshotRecord(previousSnapshot?.aplicacao);
+            const currentApplication = asSnapshotRecord(currentSnapshot?.aplicacao);
             const changedApplicationFields = [...new Set([...Object.keys(previousApplication), ...Object.keys(currentApplication)])]
               .filter(key => JSON.stringify(previousApplication[key]) !== JSON.stringify(currentApplication[key]));
             return <div key={c.id} className="space-y-3 rounded-md border p-3">

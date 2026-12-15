@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Plus, Loader2, Briefcase } from 'lucide-react';
 import { useState } from 'react';
 import { ProcessoNovoDialog } from '../components/ProcessoNovoDialog';
+import { ClientesConflitosCard } from '../components/ClientesConflitosCard';
 
 export function JuridicoDashboard() {
   const { data: processos, isLoading } = useProcessos();
@@ -24,6 +25,8 @@ export function JuridicoDashboard() {
           Novo processo
         </Button>
       </div>
+
+      <ClientesConflitosCard />
 
       {/* Prazos urgentes */}
       {prazosUrgentes && prazosUrgentes.length > 0 && (
@@ -53,7 +56,7 @@ export function JuridicoDashboard() {
         <div className="grid gap-4 sm:grid-cols-2">
           {processos.map((p) => {
             const prazo = prazosUrgentes?.find(
-              (pr: any) => pr.processo_id === p.id
+              (pr) => pr.processo_id === p.id
             );
             return (
               <ProcessoCard
