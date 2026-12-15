@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getModuloPublico, modulosPublicos } from './catalogoPublico';
+import { getModuloPublico, getModuloPublicoPath, getModuloPublicoSlug, modulosPublicos } from './catalogoPublico';
 
 describe('public module catalogue', () => {
   it('contains exactly the six commercial modules in the approved order', () => {
@@ -21,5 +21,12 @@ describe('public module catalogue', () => {
   it('resolves detail pages for public modules', () => {
     expect(getModuloPublico('obras')?.nome).toBe('FKT Works');
     expect(getModuloPublico('compliance')?.nome).toBe('FKT Compliance');
+  });
+
+  it('uses vet as the canonical public slug while preserving the internal canil identifier', () => {
+    expect(getModuloPublicoSlug('canil')).toBe('vet');
+    expect(getModuloPublicoPath('canil')).toBe('/modulos/vet');
+    expect(getModuloPublico('vet')?.slug).toBe('canil');
+    expect(getModuloPublico('canil')?.slug).toBe('canil');
   });
 });
