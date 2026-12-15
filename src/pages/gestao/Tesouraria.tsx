@@ -156,7 +156,7 @@ export default function Tesouraria() {
   const loadError = accountsQuery.error || itemsQuery.error || transactionsQuery.error || assetsQuery.error || allocationsQuery.error;
 
   const accountBalances = useMemo(() => accounts.map(account => {
-    const balance = transactions.filter(tx => tx.account_id === account.id && tx.transaction_date >= account.opening_balance_date).reduce((sum, tx) => {
+    const balance = transactions.filter(tx => tx.account_id === account.id && tx.transaction_date >= account.opening_balance_date && tx.transaction_date <= today()).reduce((sum, tx) => {
       if (tx.transaction_type === 'income' || tx.transaction_type === 'transfer_in') return sum + Number(tx.amount);
       if (tx.transaction_type === 'expense' || tx.transaction_type === 'transfer_out') return sum - Number(tx.amount);
       return sum;
@@ -165,6 +165,48 @@ export default function Tesouraria() {
   }), [accounts, transactions]);
 
   const remainingForItem = (item: Item) => Math.max(0, Number(item.amount) - allocations.filter(a => a.item_id === item.id).reduce((sum, a) => sum + Number(a.amount), 0));
+
+  const forecastDate = (days: number) => {
+    const date = new Date(today() + 'T00:00:00.000Z');
+    date.setUTCDate(date.getUTCDate() + days);
+    return date.toISOString().slice(0, 10);
+  };
+
+  const cashflowForecast = useMemo(() => {
+    const assetCodes = [...new Set([
+      ...accountBalances.map(account => account.asset_code),
+      ...items.map(item => item.asset_code),
+    ])].sort();
+    const currentDate = today();
+    const horizon30 = forecastDate(30);
+    const horizon60 = forecastDate(60);
+    const horizon90 = forecastDate(90);
+
+    return assetCodes.map(assetCode => {
+      const currentBalance = accountBalances
+        .filter(account => account.asset_code === assetCode)
+        .reduce((sum, account) => sum + account.balance, 0);
+      const datedItems = items.filter(item => item.asset_code === assetCode && item.due_date);
+      const undatedCount = items.filter(item => item.asset_code === assetCode && !item.due_date && remainingForItem(item) > 0).length;
+      const overdueCount = datedItems.filter(item => item.due_date! < currentDate && remainingForItem(item) > 0).length;
+      const projectedBalance = (cutoff: string) => currentBalance + datedItems
+        .filter(item => item.due_date! <= cutoff)
+        .reduce((sum, item) => {
+          const remaining = remainingForItem(item);
+          return sum + (item.item_type === 'receivable' ? remaining : -remaining);
+        }, 0);
+
+      return {
+        assetCode,
+        currentBalance,
+        at30Days: projectedBalance(horizon30),
+        at60Days: projectedBalance(horizon60),
+        at90Days: projectedBalance(horizon90),
+        overdueCount,
+        undatedCount,
+      };
+    });
+  }, [accountBalances, items, allocations]);
 
   const invalidateFinance = async () => {
     await Promise.all([
@@ -340,6 +382,39 @@ export default function Tesouraria() {
         {loadError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os dados financeiros: {(loadError as Error).message}</p>}
         {busy && <p className="text-sm text-muted-foreground">A carregar dados financeiros…</p>}
 
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Previsão de tesouraria</CardTitle>
+            <CardDescription>
+              Projecção por activo a 30, 60 e 90 dias. Parte dos saldos registados e acrescenta compromissos ainda em aberto pela data de vencimento; valores sem vencimento ficam excluídos.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {cashflowForecast.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Ainda não existem contas ou compromissos para calcular uma previsão.</p>
+            ) : cashflowForecast.map(forecast => (
+              <div key={forecast.assetCode} className="rounded-md border p-3">
+                <p className="mb-3 font-semibold">{forecast.assetCode}</p>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <div><p className="text-xs text-muted-foreground">Saldo actual</p><p className="font-semibold tabular-nums">{formatAmount(forecast.currentBalance, forecast.assetCode)}</p></div>
+                  <div><p className="text-xs text-muted-foreground">Em 30 dias</p><p className="font-semibold tabular-nums">{formatAmount(forecast.at30Days, forecast.assetCode)}</p></div>
+                  <div><p className="text-xs text-muted-foreground">Em 60 dias</p><p className="font-semibold tabular-nums">{formatAmount(forecast.at60Days, forecast.assetCode)}</p></div>
+                  <div><p className="text-xs text-muted-foreground">Em 90 dias</p><p className="font-semibold tabular-nums">{formatAmount(forecast.at90Days, forecast.assetCode)}</p></div>
+                </div>
+                {(forecast.overdueCount > 0 || forecast.undatedCount > 0) && (
+                  <p className="mt-3 text-xs text-muted-foreground">
+                    {forecast.overdueCount > 0 ? forecast.overdueCount + ' compromisso(s) vencido(s) incluído(s) como fluxo imediato. ' : ''}
+                    {forecast.undatedCount > 0 ? forecast.undatedCount + ' compromisso(s) sem vencimento excluído(s) da previsão.' : ''}
+                  </p>
+                )}
+              </div>
+            ))}
+            <p className="text-xs text-muted-foreground">
+              Estimativa operacional, não uma garantia de recebimento ou pagamento. Não agrega activos diferentes nem utiliza cotações cambiais.
+            </p>
+          </CardContent>
+        </Card>
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {accountBalances.map(account => (
             <Card key={account.id}>
