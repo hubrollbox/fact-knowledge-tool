@@ -56,7 +56,7 @@ export function JuridicoDashboard() {
         <div className="grid gap-4 sm:grid-cols-2">
           {processos.map((p) => {
             const prazo = prazosUrgentes?.find(
-              (pr: any) => pr.processo_id === p.id
+              (pr) => pr.processo_id === p.id
             );
             return (
               <ProcessoCard

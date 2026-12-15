@@ -41,9 +41,17 @@ function ErrorToast(error: unknown, fallback: string) {
   toast.error(error instanceof Error ? error.message : fallback);
 }
 
+type SnapshotItem = Record<string, unknown>;
+
+function asSnapshotRecord(value: unknown): SnapshotItem {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? value as SnapshotItem
+    : {};
+}
+
 function snapshotDelta(previous: unknown, current: unknown, idKey: 'facto_id' | 'fonte_id') {
-  const before = Array.isArray(previous) ? previous as Record<string, any>[] : [];
-  const after = Array.isArray(current) ? current as Record<string, any>[] : [];
+  const before = Array.isArray(previous) ? previous as SnapshotItem[] : [];
+  const after = Array.isArray(current) ? current as SnapshotItem[] : [];
   const beforeIds = new Set(before.map(item => item[idKey]));
   const afterIds = new Set(after.map(item => item[idKey]));
   return {
@@ -52,8 +60,11 @@ function snapshotDelta(previous: unknown, current: unknown, idKey: 'facto_id' | 
   };
 }
 
-function snapshotItemLabel(item: Record<string, any>) {
-  return item.descricao ?? item.titulo ?? item.referencia ?? item.facto_id ?? item.fonte_id ?? 'Registo sem descrição';
+function snapshotItemLabel(item: SnapshotItem): string {
+  const value = item.descricao ?? item.titulo ?? item.referencia ?? item.facto_id ?? item.fonte_id;
+  return typeof value === 'string' || typeof value === 'number'
+    ? String(value)
+    : 'Registo sem descrição';
 }
 
 export function PartesTab({ processoId }: { processoId: string }) {
@@ -470,18 +481,18 @@ export function ConclusoesTab({ processoId, onNavigate }: { processoId: string; 
             const previousVersion = conclusoes
               .filter(item => item.questao_id === c.questao_id && item.versao < c.versao)
               .sort((a,b) => b.versao - a.versao)[0];
-            const currentSnapshot: any = snapshots.find(item => item.conclusao_id === c.id);
-            const previousSnapshot: any = previousVersion ? snapshots.find(item => item.conclusao_id === previousVersion.id) : null;
+            const currentSnapshot = snapshots.find(item => item.conclusao_id === c.id);
+            const previousSnapshot = previousVersion ? snapshots.find(item => item.conclusao_id === previousVersion.id) : null;
             const expanded = expandedComparison === c.id;
-            const jsonList = (value: unknown) => Array.isArray(value) ? value as any[] : [];
+            const jsonList = (value: unknown): unknown[] => Array.isArray(value) ? value : [];
             const relationDeltas = [
               { label: 'Factos da questão', ...snapshotDelta(previousSnapshot?.factos_questao, currentSnapshot?.factos_questao, 'facto_id') },
               { label: 'Fontes da questão', ...snapshotDelta(previousSnapshot?.fontes_questao, currentSnapshot?.fontes_questao, 'fonte_id') },
               { label: 'Factos da aplicação', ...snapshotDelta(previousSnapshot?.factos_aplicacao, currentSnapshot?.factos_aplicacao, 'facto_id') },
               { label: 'Fontes da aplicação', ...snapshotDelta(previousSnapshot?.fontes_aplicacao, currentSnapshot?.fontes_aplicacao, 'fonte_id') },
             ];
-            const previousApplication = previousSnapshot?.aplicacao ?? {};
-            const currentApplication = currentSnapshot?.aplicacao ?? {};
+            const previousApplication = asSnapshotRecord(previousSnapshot?.aplicacao);
+            const currentApplication = asSnapshotRecord(currentSnapshot?.aplicacao);
             const changedApplicationFields = [...new Set([...Object.keys(previousApplication), ...Object.keys(currentApplication)])]
               .filter(key => JSON.stringify(previousApplication[key]) !== JSON.stringify(currentApplication[key]));
             return <div key={c.id} className="space-y-3 rounded-md border p-3">
