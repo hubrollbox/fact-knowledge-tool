@@ -54,7 +54,7 @@ Este checklist fecha apenas o Passo 1 da issue #140, não a definição comercia
 
 # FKT Finance — checklist da entrega Core V1
 
-**Referência:** PR #899 integrada em `main`. Finance é parte integrante do Core, sem módulo, subscrição ou activação próprios. Em 15-12-2026, a fundação e a RPC de capacidades estão aplicadas na Supabase oficial e foram confirmadas por consulta read-only; a migration de FAQ continua por aplicar e a validação autenticada em browser permanece pendente.
+**Referência:** PR #899 integrada em `main`. Finance é parte integrante do Core, sem módulo, subscrição ou activação próprios. Em 15-12-2026, a implantação Vercel de produção está `READY` no commit `e361068` (que inclui o merge da PR #899), a fundação e a RPC de capacidades estão aplicadas na Supabase oficial e foram confirmadas por consulta read-only; a migration de FAQ continua por aplicar e a validação autenticada em browser permanece pendente.
 
 - [x] Definir Finance como capacidade transversal do Core, sob responsabilidade do Owner.
 - [x] Integrar Finance na navegação e criar a rota `/finance`; manter redireccionamento da rota legada.
