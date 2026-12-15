@@ -10,6 +10,15 @@ describe('public module catalogue', () => {
     expect(works?.activationStatus).toBe('enabled');
   });
 
+  it('presents FKT Lex as eligible for workspace activation requests', () => {
+    const lex = getModulo('juridico');
+
+    expect(lex).toBeDefined();
+    expect(lex?.availability).toBe('request');
+    expect(lex?.activationStatus).toBe('enabled');
+    expect(lex?.rotaPrincipal).toBe('/juridico');
+  });
+
   it('presents FKT Inspect as planned and not activatable', () => {
     const inspect = getModulo('inspect');
 
@@ -36,7 +45,7 @@ describe('public module catalogue', () => {
       .filter((modulo) => modulo.activationStatus === 'enabled')
       .map((modulo) => modulo.slug);
 
-    expect(availableModules).toEqual(['obras']);
+    expect(availableModules).toEqual(['obras', 'juridico']);
   });
 
   it('keeps every public module slug unique', () => {

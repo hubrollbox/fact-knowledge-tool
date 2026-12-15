@@ -1,6 +1,6 @@
 # FKT Lex — rascunho editorial para Ajuda e Suporte
 
-**Estado:** conteúdo de preparação. Não publicar instruções operacionais até à integração, aplicação controlada das migrações e validação autenticada dos percursos.
+**Estado:** conteúdo editorial para Ajuda e Suporte. O acesso ao módulo é solicitado por workspace e depende de aprovação do Administrador Global. Não publicar instruções operacionais para percursos ainda não validados.
 
 ## O que é o FKT Lex?
 
@@ -48,7 +48,7 @@ Não. O módulo organiza informação e apoia a estruturação da análise. A in
 
 ## O FKT Lex já está disponível?
 
-O acesso ainda não está aberto. A descrição do âmbito do MVP não confirma que o módulo esteja activado ou que os percursos estejam disponíveis na versão de produção.
+O FKT Lex pode ser solicitado para activação por workspace. O pedido é analisado pelo Administrador Global; só após aprovação o módulo fica acessível nesse workspace. A activação de piloto não significa que todos os percursos tenham validação ponta a ponta.
 
 ---
 

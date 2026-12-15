@@ -47,8 +47,8 @@ export const modulos: Modulo[] = [
     nome: 'FKT Lex',
     descricao: 'Dossiers jurídicos, clientes, factos, documentos, prazos e análise FIRAC',
     icone: 'Scale',
-    availability: 'info',
-    activationStatus: 'disabled',
+    availability: 'request',
+    activationStatus: 'enabled',
     tagline: 'Do dossier à conclusão. Informação jurídica estruturada e rastreável.',
     problemas: [
       'Factos, documentos, fontes e prazos distribuídos por emails, pastas e apontamentos sem uma relação comum.',
@@ -61,7 +61,7 @@ export const modulos: Modulo[] = [
       'A análise FIRAC estrutura cada questão em Factos, Issue (questão), Rule (regra), Application (aplicação) e Conclusion (conclusão), permitindo relacionar os elementos do processo com as fontes e os fundamentos considerados.',
       'O âmbito funcional inclui cadastro reutilizável de clientes por workspace, associação de clientes às partes processuais e pesquisa interna de potenciais correspondências para apoiar a verificação de conflitos. Os resultados são alertas para apreciação humana: não constituem uma decisão automática de conflito nem uma pesquisa externa.',
       'O Lex organiza documentos privados associados ao dossier, cronologia de factos e diligências, prazos definidos pelo utilizador e relatórios de trabalho. Os alertas de proximidade de datas não calculam nem validam prazos legais.',
-      'O FKT Lex é uma ferramenta de organização e apoio à estruturação da análise. Não substitui aconselhamento jurídico, não valida automaticamente a aplicação da lei e não substitui o juízo nem a responsabilidade do profissional habilitado. A disponibilidade operacional depende da activação do módulo e da validação dos percursos na versão publicada.',
+      'O FKT Lex é uma ferramenta de organização e apoio à estruturação da análise. Não substitui aconselhamento jurídico, não valida automaticamente a aplicação da lei e não substitui o juízo nem a responsabilidade do profissional habilitado. O acesso é concedido por workspace após activação do Administrador Global. A entrada em piloto deve limitar-se aos utilizadores autorizados e aos percursos que tenham sido validados.',
     ],
     funcionalidades: [
       { icone: 'FolderKanban', titulo: 'Dossiers e intervenientes', descricao: 'Organização do processo, assunto, estado, histórico e partes envolvidas.' },
@@ -88,7 +88,7 @@ export const modulos: Modulo[] = [
       { q: 'Calcula automaticamente prazos legais?', a: 'Não. O utilizador regista as datas e diligências. Os alertas indicam proximidade ou atraso face à data registada, mas não calculam suspensões, interrupções, férias judiciais ou regras legais de contagem.' },
       { q: 'O FKT Lex presta aconselhamento jurídico?', a: 'Não. É uma ferramenta de organização e apoio à estruturação de processos. Não substitui o aconselhamento nem a intervenção de um profissional habilitado.' },
       { q: 'Os relatórios têm assinatura electrónica ou certificação?', a: 'Não. O relatório de trabalho pode ser preparado para impressão ou guardado em PDF através do browser. Isso não corresponde a assinatura electrónica, certificação do documento ou validação jurídica das conclusões.' },
-      { q: 'Já está disponível?', a: 'O acesso ainda não está aberto. Esta página descreve o âmbito funcional do MVP, não uma declaração de disponibilidade operacional.' },
+      { q: 'Já está disponível?', a: 'O acesso pode ser solicitado para activação por workspace. A aprovação é feita pelo Administrador Global; a activação em piloto não significa que todos os percursos estejam validados.' },
     ],
   },
   {

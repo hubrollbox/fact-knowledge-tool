@@ -2,7 +2,7 @@
 
 **Finalidade:** consolidar o âmbito funcional do FKT Lex e estabelecer limites claros para produto, documentação e suporte.  
 **Público:** advogados, juristas e profissionais que organizam processos e análise jurídica.  
-**Estado editorial:** âmbito do MVP definido; a disponibilidade pública depende de integração, migrações aplicadas e validação funcional autenticada.
+**Estado editorial:** âmbito do MVP definido; elegível para activação de piloto por workspace, com aprovação do Administrador Global. A disponibilidade de cada percurso depende de validação funcional autenticada.
 
 ## 1. Posicionamento
 
@@ -90,4 +90,4 @@ A existência de código, migração, PR ou preview não significa que o módulo
 - percurso autenticado validado;
 - módulo activado para o workspace.
 
-Até todos os gates aplicáveis estarem cumpridos, manter o acesso identificado como não aberto e não publicar instruções operacionais como se estivessem disponíveis.
+O módulo pode ser activado por workspace para piloto controlado. A activação não dispensa validação autenticada dos percursos, perfis e permissões; não publicar instruções operacionais para funcionalidades ainda não validadas.

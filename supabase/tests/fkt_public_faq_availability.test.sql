@@ -66,8 +66,9 @@ SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
    WHERE module = 'lex' AND is_published
      AND question = 'O FKT Lex já pode ser utilizado?'
-     AND answer ILIKE '%acesso%ainda não está aberto%'),
-  'Lex availability answer remains public and accurate'
+     AND answer ILIKE '%activação de piloto por workspace%'
+     AND answer ILIKE '%Administrador Global%'),
+  'Lex availability answer reflects controlled workspace pilot activation'
 );
 
 SELECT ok(
