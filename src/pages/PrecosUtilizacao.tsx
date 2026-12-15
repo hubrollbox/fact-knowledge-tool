@@ -32,13 +32,13 @@ const moduleAddons = [
   { slug: 'inspect', name: 'Inspect', description: 'Processos de inspecção, controlo e conformidade operacional.' },
   { slug: 'perito', name: 'Perito', description: 'Ferramentas especializadas para actividade pericial.' },
   { slug: 'juridico', name: 'Lex', description: 'Apoio a processos de análise e trabalho jurídico.' },
-  { slug: 'canil', name: 'Vet', description: 'Ferramentas especializadas para actividade veterinária.' },
+  { slug: 'vet', name: 'Vet', description: 'Ferramentas especializadas para actividade veterinária.' },
   { slug: 'compliance', name: 'Compliance', description: 'Organização e acompanhamento de obrigações de conformidade.' },
 ];
 
 const moduleThemeClasses: Record<string, string> = {
   obras: 'fkt-works-theme', inspect: 'fkt-inspect-theme', perito: 'fkt-perito-theme',
-  juridico: 'fkt-lex-theme', canil: 'fkt-vet-theme', compliance: 'fkt-compliance-theme',
+  juridico: 'fkt-lex-theme', vet: 'fkt-vet-theme', compliance: 'fkt-compliance-theme',
 };
 
 const plannedAddons = [
