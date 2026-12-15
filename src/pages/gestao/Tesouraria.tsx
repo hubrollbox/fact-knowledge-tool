@@ -83,7 +83,7 @@ export default function Tesouraria() {
     queryKey: ['finance-transactions', workspaceId],
     enabled: !!workspaceId,
     queryFn: async () => {
-      const { data, error } = await supabase.from('finance_transactions').select('*').eq('workspace_id', workspaceId!).order('transaction_date', { ascending: false }).limit(100);
+      const { data, error } = await supabase.from('finance_transactions').select('*').eq('workspace_id', workspaceId!).order('transaction_date', { ascending: false });
       if (error) throw error;
       return data as Transaction[];
     },
@@ -285,7 +285,7 @@ export default function Tesouraria() {
         <Card>
           <CardHeader><CardTitle>Movimentos recentes</CardTitle><CardDescription>Até 100 movimentos mais recentes deste workspace.</CardDescription></CardHeader>
           <CardContent>
-            {transactions.length === 0 ? <p className="text-sm text-muted-foreground">Sem movimentos registados.</p> : <div className="space-y-2">{transactions.map(tx => {
+            {transactions.length === 0 ? <p className="text-sm text-muted-foreground">Sem movimentos registados.</p> : <div className="space-y-2">{transactions.slice(0, 100).map(tx => {
               const incoming = tx.transaction_type === 'income' || tx.transaction_type === 'transfer_in';
               const transfer = tx.transaction_type === 'transfer_in' || tx.transaction_type === 'transfer_out';
               return <div key={tx.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3"><div><p className="font-medium">{tx.description}</p><p className="text-xs text-muted-foreground">{new Date(tx.transaction_date).toLocaleDateString('pt-PT')} · {accounts.find(a => a.id === tx.account_id)?.name ?? 'Conta'} · {transfer ? 'Transferência interna' : incoming ? 'Receita' : 'Despesa'}</p></div><p className={`font-semibold tabular-nums ${incoming ? 'text-emerald-600' : 'text-red-600'}`}>{incoming ? '+' : '-'}{formatAmount(Number(tx.amount), tx.asset_code)}</p></div>;
