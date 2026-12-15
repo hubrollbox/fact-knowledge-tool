@@ -441,3 +441,20 @@ A redacção distingue FKT Core gratuito, acesso a módulos sujeito ao estado e 
 A interface `src/pages/gestao/Gestao.tsx` e a Edge Function `core-workspace-invitations` confirmam os fluxos de convite, alteração entre Editor/Viewer, remoção de membros, reenvio de convites pendentes de entrega e revogação. Os convites expiram ao fim de 7 dias e o destinatário tem de aceitar com uma conta FKT do mesmo endereço de email.
 
 Foi preparada a migração `20261209193000_add_core_workspace_invitation_faq.sql` com quatro FAQ Core e alargado o teste `supabase/tests/fkt_core_faq_roles_access.test.sql` para cobrir esses fluxos. Conteúdo preparado para a Base de Conhecimento; não aplicado à BD oficial. Não afirmar entrega de email garantida: a interface distingue convites enviados de convites pendentes de entrega.
+
+
+## Finance — FAQ e suporte no FKT Core
+
+O Finance deve ser documentado como área funcional do módulo **Core**, não como módulo autónomo. A tabela de FAQ aceita a chave de módulo `core`; as perguntas Finance usam a categoria «Finanças». Não acrescentar uma chave `finance` ao selector de módulos sem alterar e validar o contrato de dados.
+
+A revisão de Finance deve cobrir, no mínimo:
+- inclusão no Core e acesso automático do Owner;
+- concessão explícita de capacidades a membros e bloqueio global de contas rejeitadas;
+- uma entidade legal por workspace e múltiplas contas bancárias/caixa;
+- criação de contas, movimentos, compromissos e transferências;
+- moedas fiduciárias e BTC, incluindo precisão de oito casas decimais;
+- distinção entre saldo operacional, compromissos e movimentos efectivos;
+- ausência de emissão fiscal certificada, ligação bancária automática, importação de extractos e reconciliação assistida na interface inicial;
+- ausência de migração automática dos dados da antiga Tesouraria local.
+
+As FAQ Finance são publicadas sob `module = 'core'`, categoria «Finanças». Não declarar importação bancária, reconciliação, Open Banking, pagamentos ou emissão fiscal como disponíveis até existir implementação e validação funcional. O conteúdo pode ser preparado/publicado por migration idempotente; a aplicação à Supabase oficial exige autorização explícita. Não preencher `reviewed_at` como se tivesse ocorrido validação em browser quando esta ainda não foi feita.
