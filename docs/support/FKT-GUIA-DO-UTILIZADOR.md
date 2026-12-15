@@ -233,7 +233,22 @@ Distinga observação directa, evidência, hipótese, análise, conclusão e rec
 
 ### 3.3 FKT Lex
 
-Âmbito previsto: organização de processos jurídicos, intervenientes, factos, documentos, fontes, prazos e análise estruturada, incluindo FIRAC. FIRAC organiza Factos, questão, regra, aplicação e conclusão; não constitui aconselhamento jurídico automático nem valida prazos legais.
+O FKT Lex organiza dossiers jurídicos e relaciona intervenientes, clientes, factos, documentos, fontes, questões, diligências e conclusões. O âmbito do MVP inclui:
+
+- **Dossier:** identificação do processo, assunto, intervenientes, estado e histórico.
+- **Factos:** registo com origem e data e associação a documentos/evidências.
+- **Clientes:** cadastro reutilizável limitado ao workspace e associação opcional às partes processuais.
+- **Verificação de conflitos:** pesquisa de potenciais correspondências no próprio workspace, com registo de auditoria. Os resultados exigem apreciação humana; não existe decisão automática nem pesquisa externa ou entre workspaces.
+- **Análise FIRAC:** estruturação por Factos, Issue (questão), Rule (regra), Application (aplicação) e Conclusion (conclusão).
+- **Documentos:** associação ao dossier com armazenamento privado e acesso sujeito às permissões aplicáveis.
+- **Prazos e diligências:** datas introduzidas pelo utilizador, alertas de proximidade/atraso e cronologia. Os alertas não calculam nem validam prazos legais.
+- **Relatório:** relatório de trabalho com análise FIRAC e cronologia, preparado para impressão/guardar em PDF.
+
+A cronologia organiza factos e diligências; não substitui os registos de origem. O relatório de trabalho não equivale a documento certificado ou assinado electronicamente.
+
+**Disponibilidade:** o acesso ao Lex ainda não está aberto. Esta secção descreve o âmbito do MVP e não constitui um guia de utilização nem confirma que os percursos estejam disponíveis na versão de produção. Só devem ser acrescentados passos operacionais depois da integração, aplicação das migrações e validação autenticada.
+
+FIRAC apoia a estruturação do raciocínio; não constitui aconselhamento jurídico automático, não valida fontes nem conclusões e não substitui a responsabilidade do profissional habilitado.
 
 ### 3.4 FKT Vet
 
@@ -254,6 +269,8 @@ O registo de actividades, por si só, não demonstra conformidade com o RGPD. O 
 3. Se não encontrar resposta, escolha «Novo pedido».
 4. Seleccione o módulo e o tipo de pedido; indique o assunto, o que estava a tentar fazer e os passos que executou.
 5. Inclua a mensagem de erro e, se necessário, anexos permitidos até 10 MB por ficheiro. Evite dados pessoais desnecessários.
+
+**Pedidos relacionados com o FKT Lex:** indique a área em causa (dossier, clientes/conflitos, factos, FIRAC, documentos, prazos, cronologia ou relatório), o estado do processo e o resultado esperado. Para erros técnicos, descreva os passos que antecederam o erro e inclua a mensagem apresentada. Não inclua nomes reais de clientes, NIF, números de processo, peças processuais ou outros dados confidenciais em pedidos de suporte, salvo se existir autorização e necessidade estrita; prefira exemplos fictícios ou dados anonimizados.
 
 Nunca envie palavras-passe, códigos de autenticação, chaves secretas ou documentos de terceiros sem autorização.
 
