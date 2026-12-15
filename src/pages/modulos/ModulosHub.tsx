@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { modulosPublicos } from '@/data/catalogoPublico';
+import { getModuloPublicoPath, modulosPublicos } from '@/data/catalogoPublico';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
@@ -85,7 +85,7 @@ export default function ModulosHub() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {modulosPublicos.map((mod) => (
-              <Link key={mod.slug} to={`/modulos/${mod.slug === 'canil' ? 'vet' : mod.slug}`} className="group">
+              <Link key={mod.slug} to={getModuloPublicoPath(mod.slug)} className="group">
                 <Card className={`h-full transition-all group-hover:shadow-md group-hover:border-primary/40 ${moduleThemeClasses[mod.slug] ?? ''}`}>
                   <CardHeader className="space-y-3">
                     <div className="flex items-center gap-3">
