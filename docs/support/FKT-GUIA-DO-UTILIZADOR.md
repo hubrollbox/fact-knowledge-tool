@@ -2,7 +2,7 @@
 
 **Finalidade:** orientar a utilização da plataforma e dos módulos, com passos concretos apenas para percursos confirmados.  
 **Idioma:** português europeu.  
-**Nota de disponibilidade:** o catálogo público não significa que todos os módulos estejam activados. Após registo, confirmação de email (quando exigida) e aceitação dos Termos aplicáveis, o utilizador pode aceder ao Core e concluir a configuração. Os módulos operacionais exigem activação por workspace.
+**Nota de disponibilidade:** o catálogo público não significa que todos os módulos estejam activados. Após registo, confirmação de email (quando exigida) e aceitação dos Termos aplicáveis, o utilizador pode aceder ao FKT Core. O Finance faz parte do Core e não exige activação ou subscrição própria. Os módulos verticais especializados continuam sujeitos às respectivas regras de disponibilização.
 
 ## 1. Conhecer a plataforma
 
@@ -16,7 +16,7 @@ Crie a conta com o endereço de email e a palavra-passe que pretende utilizar. C
 
 Não é necessária aprovação administrativa da conta para aceder ao Core. Se foi convidado para um workspace existente, utilize o mesmo endereço de email do convite e aceite-o depois de iniciar sessão; o convite aplica apenas o papel e os acessos atribuídos.
 
-Na V1 não existem pagamentos nem checkout. O registo cria uma conta FKT e o workspace comum; não é um registo no Works nem em qualquer outro módulo. Cada módulo especializado é autónomo e tem activação própria. A criação da conta não activa módulos. O Owner pode solicitar a activação de módulos tecnicamente elegíveis; cada pedido é analisado e executado pelo Administrador Global. O pedido, por si só, não concede acesso.
+Na V1 não existem pagamentos nem checkout. O registo cria uma conta FKT e o workspace comum. O Finance é uma capacidade do Core, incluída sem compra, subscrição ou activação separada. Os módulos verticais especializados mantêm regras próprias de disponibilização; a criação da conta não os activa.
 
 ### 1.2 Recuperar o acesso
 
@@ -30,7 +30,7 @@ Antes de criar ou consultar informação, confirme o espaço de trabalho activo.
 
 ### 1.4 Módulos
 
-O FKT Core é a base transversal da plataforma e tem um período gratuito de 12 meses, contado a partir da conclusão da configuração inicial do workspace. O Works, tal como os restantes módulos especializados, é um produto autónomo: não é uma modalidade de registo do Core nem fica activo por criar uma conta ou workspace. A activação do Works é pedida separadamente e depende de aprovação do Administrador Global. No termo do prazo, o Core mantém-se desbloqueado se existir pelo menos um módulo operacional — diferente do próprio Core — efectivamente activado pelo Administrador Global. Sem módulo operacional activo, o acesso ao Core é bloqueado, salvo prorrogação concedida pelo Administrador Global. Os módulos especializados só ficam acessíveis depois de activação efectiva; a escolha ou o pedido não concedem, por si só, acesso.
+O FKT Core é a base transversal gratuita da plataforma. Inclui identidade, workspace, equipa, permissões e a área Finance. O Finance não é um módulo vertical, não tem subscrição nem activação próprias e fica disponível ao Owner do workspace. Os módulos especializados, como Works, Inspect, Perito, Lex e Vet, têm regras de disponibilização próprias; a criação da conta não os activa nem concede acesso automático.
 
 Quando um workspace tem vários módulos activos, as respectivas áreas ficam disponíveis na mesma navegação e no mesmo ambiente. O dashboard Core apresenta as pendências das fontes operacionais que já têm integração; não substitui os ecrãs próprios dos módulos nem afirma um total global quando a consulta é parcial. Os registos continuam no módulo de origem e sujeitos às respectivas permissões.
 
@@ -95,6 +95,64 @@ Um workspace pode reunir mais do que um módulo activo. A organização, a equip
 - Uma pendência apresentada no dashboard abre o registo original no módulo correspondente. A agregação não cria uma cópia da tarefa.
 - Se uma fonte estiver indisponível ou só tiver carregado parte dos resultados, a interface deve indicar essa limitação; a contagem de itens carregados não equivale ao total de pendências.
 - A activação de um módulo e as permissões de cada utilizador continuam a ser verificadas separadamente. A presença de um módulo na navegação não concede permissões adicionais.
+
+## 1.10 Finance — tesouraria do FKT Core
+
+O Finance é uma área funcional do FKT Core. Não é um módulo vertical, não exige pedido de activação nem subscrição própria. O Owner do workspace tem acesso automático. Um membro só pode consultar ou operar Finance quando, além de ter membership válida no workspace, receber do Owner a concessão explícita da capacidade correspondente. A aprovação global da conta continua a aplicar-se: uma conta rejeitada não ganha acesso Finance através de uma concessão. O Administrador Global não recebe acesso financeiro apenas por ter esse papel.
+
+### Gerir acessos Finance da equipa
+1. Entre em «Finance» como Owner do workspace.
+2. Na secção «Acessos Finance da equipa», localize o membro.
+3. Active apenas as capacidades necessárias: «Consultar Finance», «Gerir contas», «Gerir compromissos» e/ou «Registar movimentos e transferências».
+4. Para retirar uma capacidade, desactive a respectiva opção. A alteração é aplicada pela base de dados e fica registada no histórico de concessões/revogações.
+
+A gestão de acessos é exclusiva do Owner. Não é possível conceder permissões a pessoas que não sejam membros do workspace. As capacidades de importação e reconciliação não são apresentadas porque essas operações ainda não estão disponíveis na interface V1.
+
+Cada workspace Finance representa uma única entidade legal. Pode registar várias contas bancárias, contas de caixa ou outras contas. Se a organização tiver várias entidades legais, deve usar workspaces separados.
+
+### Criar uma conta bancária ou de caixa
+1. Abra «Finance» na navegação principal do FKT Core.
+2. Na área de criação de conta, indique o nome.
+3. Escolha o tipo: Banco, Caixa ou Outra.
+4. Seleccione o activo/moeda e indique o saldo inicial.
+5. Guarde a conta.
+
+O saldo apresentado é calculado a partir do saldo inicial e dos movimentos registados na conta. Não equivale necessariamente ao saldo actual comunicado pelo banco.
+
+### Registar uma receita ou despesa
+1. Na área de movimentos, seleccione a conta.
+2. Escolha o tipo de movimento: receita ou despesa.
+3. Indique a descrição, o valor e a data.
+4. Confirme o registo.
+
+Os movimentos são guardados no workspace. Registe apenas movimentos efectivamente conhecidos; não use um compromisso futuro como se já fosse um movimento realizado.
+
+### Registar um valor a pagar ou a receber
+1. Na área de compromissos, escolha «A pagar» ou «A receber».
+2. Indique a descrição e o valor.
+3. Seleccione o activo/moeda.
+4. Se conhecido, indique o vencimento.
+5. Guarde o compromisso.
+
+Os compromissos abertos são apresentados separadamente dos movimentos efectivamente registados. A sua criação não marca um pagamento ou recebimento como realizado.
+
+### Registar uma transferência entre contas próprias
+1. Seleccione a conta de origem e a conta de destino.
+2. Indique os montantes de saída e entrada e a data.
+3. Se houver conversão entre activos, indique a taxa de câmbio; registe também os custos aplicáveis.
+4. Confirme a transferência.
+
+Uma transferência entre contas próprias não é receita nem despesa. Quando existe conversão, a taxa e os custos têm de ser explícitos.
+
+### Moedas e criptoactivos
+O catálogo inicial inclui moedas fiduciárias e BTC. Os valores são mantidos no activo original; BTC suporta até oito casas decimais. A existência de BTC no catálogo não significa que o FKT guarde criptoactivos, chaves privadas ou carteiras, nem que esteja ligado a exchanges.
+
+### Limitações da versão inicial
+- A importação de extractos bancários e a reconciliação assistida ainda não estão disponíveis na interface inicial.
+- Não existe ligação bancária automática nem iniciação de pagamentos.
+- O Finance não emite facturas ou documentos fiscais certificados e não substitui contabilidade, declarações fiscais ou aconselhamento profissional.
+- Os dados antigos da Tesouraria experimental guardados no browser não são migrados automaticamente para o Finance.
+- Os valores e saldos são informação operacional baseada nos dados registados; confirme-os com os documentos e fontes externas relevantes.
 
 ## 2. FKT Works — manual operacional
 

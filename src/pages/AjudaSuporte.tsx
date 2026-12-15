@@ -35,7 +35,7 @@ type TicketEvent = { id: string; ticket_id: string; actor_id: string | null; eve
 
 const db = supabase as unknown as SupabaseClient;
 const modules: { value: ModuleKey; label: string; description: string; status: string }[] = [
-  { value: 'core', label: 'Geral / Plataforma', description: 'Conta, workspace, equipa, permissões e utilização da plataforma.', status: 'Base comum' },
+  { value: 'core', label: 'FKT Core (inclui Finance)', description: 'Conta, workspace, equipa, permissões e tesouraria Finance.', status: 'Base comum' },
   { value: 'works', label: 'FKT Works', description: 'Diário da obra, ocorrências, fotografias, decisões e ações de fiscalização.', status: 'Pedido de informação' },
   { value: 'inspect', label: 'FKT Inspect', description: 'Organização e acompanhamento dos processos HACCP, procedimentos, monitorização, higienização, receção, rastreabilidade e ações corretivas.', status: 'Acesso não aberto' },
   { value: 'perito', label: 'FKT Perito', description: 'Vistorias imobiliárias, observações, evidências e relatórios técnicos.', status: 'Acesso não aberto' },

@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      finance_assets: {
+        Row: { code: string; asset_type: string; decimal_places: number; is_active: boolean }
+        Insert: { code: string; asset_type: string; decimal_places: number; is_active?: boolean }
+        Update: { code?: string; asset_type?: string; decimal_places?: number; is_active?: boolean }
+        Relationships: []
+      }
+      finance_accounts: {
+        Row: { id: string; workspace_id: string; name: string; account_type: string; asset_code: string; opening_balance: number; opening_balance_date: string; bank_name: string | null; account_reference_masked: string | null; notes: string | null; is_active: boolean; created_by: string; created_at: string; updated_at: string }
+        Insert: { id?: string; workspace_id: string; name: string; account_type: string; asset_code: string; opening_balance?: number; opening_balance_date?: string; bank_name?: string | null; account_reference_masked?: string | null; notes?: string | null; is_active?: boolean; created_by?: string; created_at?: string; updated_at?: string }
+        Update: { id?: string; workspace_id?: string; name?: string; account_type?: string; asset_code?: string; opening_balance?: number; opening_balance_date?: string; bank_name?: string | null; account_reference_masked?: string | null; notes?: string | null; is_active?: boolean; created_by?: string; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
+      finance_items: {
+        Row: { id: string; workspace_id: string; item_type: string; description: string; entity_id: string | null; project_id: string | null; asset_code: string; amount: number; issue_date: string | null; due_date: string | null; document_reference: string | null; status: string; notes: string | null; created_by: string; created_at: string; updated_at: string }
+        Insert: { id?: string; workspace_id: string; item_type: string; description: string; entity_id?: string | null; project_id?: string | null; asset_code: string; amount: number; issue_date?: string | null; due_date?: string | null; document_reference?: string | null; status?: string; notes?: string | null; created_by?: string; created_at?: string; updated_at?: string }
+        Update: { id?: string; workspace_id?: string; item_type?: string; description?: string; entity_id?: string | null; project_id?: string | null; asset_code?: string; amount?: number; issue_date?: string | null; due_date?: string | null; document_reference?: string | null; status?: string; notes?: string | null; created_by?: string; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
+      finance_transactions: {
+        Row: { id: string; workspace_id: string; account_id: string; item_id: string | null; transaction_type: string; description: string; transaction_date: string; asset_code: string; amount: number; external_reference: string | null; notes: string | null; created_by: string; created_at: string; updated_at: string }
+        Insert: { id?: string; workspace_id: string; account_id: string; item_id?: string | null; transaction_type: string; description: string; transaction_date: string; asset_code: string; amount: number; external_reference?: string | null; notes?: string | null; created_by?: string; created_at?: string; updated_at?: string }
+        Update: { id?: string; workspace_id?: string; account_id?: string; item_id?: string | null; transaction_type?: string; description?: string; transaction_date?: string; asset_code?: string; amount?: number; external_reference?: string | null; notes?: string | null; created_by?: string; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
+      finance_transfers: {
+        Row: { id: string; workspace_id: string; from_account_id: string; to_account_id: string; from_transaction_id: string; to_transaction_id: string; from_amount: number; to_amount: number; from_asset_code: string; to_asset_code: string; exchange_rate: number | null; fee_amount: number; fee_asset_code: string | null; transfer_date: string; description: string | null; created_by: string; created_at: string }
+        Insert: { id?: string; workspace_id: string; from_account_id: string; to_account_id: string; from_transaction_id: string; to_transaction_id: string; from_amount: number; to_amount: number; from_asset_code: string; to_asset_code: string; exchange_rate?: number | null; fee_amount?: number; fee_asset_code?: string | null; transfer_date: string; description?: string | null; created_by?: string; created_at?: string }
+        Update: { id?: string; workspace_id?: string; from_account_id?: string; to_account_id?: string; from_transaction_id?: string; to_transaction_id?: string; from_amount?: number; to_amount?: number; from_asset_code?: string; to_asset_code?: string; exchange_rate?: number | null; fee_amount?: number; fee_asset_code?: string | null; transfer_date?: string; description?: string | null; created_by?: string; created_at?: string }
+        Relationships: []
+      }
+      finance_audit_events: {
+        Row: { id: number; workspace_id: string; actor_id: string | null; table_name: string; record_id: string; action: string; before_data: Json | null; after_data: Json | null; occurred_at: string }
+        Insert: { id?: number; workspace_id: string; actor_id?: string | null; table_name: string; record_id: string; action: string; before_data?: Json | null; after_data?: Json | null; occurred_at?: string }
+        Update: { id?: number; workspace_id?: string; actor_id?: string | null; table_name?: string; record_id?: string; action?: string; before_data?: Json | null; after_data?: Json | null; occurred_at?: string }
+        Relationships: []
+      }
       actions: {
         Row: {
           created_at: string
@@ -12049,6 +12085,27 @@ export type Database = {
       }
     }
     Functions: {
+      fkt_finance_create_transfer: {
+        Args: { _workspace_id: string; _from_account_id: string; _to_account_id: string; _transfer_date: string; _from_amount: number; _to_amount: number; _exchange_rate?: number | null; _fee_amount?: number; _fee_asset_code?: string | null; _description?: string | null }
+        Returns: string
+      }
+      fkt_finance_grant_capability: {
+        Args: { _workspace_id: string; _user_id: string; _capability: string; _note?: string | null }
+        Returns: string
+      }
+      fkt_finance_list_capabilities: {
+        Args: { _workspace_id: string }
+        Returns: {
+          user_id: string
+          capability: string
+          note: string | null
+          granted_at: string
+        }[]
+      }
+      fkt_finance_revoke_capability: {
+        Args: { _workspace_id: string; _user_id: string; _capability: string }
+        Returns: boolean
+      }
       fkt_core_task_assignees: {
         Args: { _workspace_id: string }
         Returns: {

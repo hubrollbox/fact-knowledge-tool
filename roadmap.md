@@ -50,3 +50,31 @@ A página pública de preços e regras de utilização está acompanhada pela is
 - [x] Verificar em telemóvel `/precos`, abertura da FAQ de preços e navegação para `/modulos`; compilação automática `build OK` às 12:59:39 UTC.
 
 Este checklist fecha apenas o Passo 1 da issue #140, não a definição comercial pendente nem os achados de segurança.
+
+
+# FKT Finance — checklist da entrega Core V1
+
+**Referência:** PR #899 · branch `feature/fkt-finance-core-v1`. Finance é parte integrante do Core, sem módulo, subscrição ou activação próprios.
+
+- [x] Definir Finance como capacidade transversal do Core, sob responsabilidade do Owner.
+- [x] Integrar Finance na navegação e criar a rota `/finance`; manter redireccionamento da rota legada.
+- [x] Implementar a fundação de contas, activos, compromissos, movimentos e transferências internas.
+- [x] Implementar isolamento por workspace, RLS e concessões explícitas de capacidades Finance.
+- [x] Criar RPC segura para o Owner consultar concessões activas sem expor a tabela privada.
+- [x] Disponibilizar na página Finance a gestão de capacidades dos membros (consulta, contas, compromissos e movimentos/transferências), com concessão e revogação.
+- [x] Actualizar os tipos Supabase e o Manual de Utilizador para a gestão de acessos Finance.
+- [x] Alinhar a autorização Finance com o gate global de conta: pending/approved podem aceder segundo as permissões; rejected fica bloqueado.
+- [x] Documentar limites da entrega, incluindo ausência de importação/reconciliação bancária, Open Banking, pagamentos, emissão fiscal e migração de dados locais.
+- [x] Actualizar o catálogo funcional do Core e a arquitectura Finance.
+- [x] Actualizar o Manual de Utilizador com o Finance e os seus limites.
+- [x] Actualizar a orientação editorial de Ajuda e Suporte e identificar Finance como categoria de FAQ do Core.
+- [x] Preparar migration idempotente com 11 FAQ Finance sob `module = 'core'`, categoria «Finanças»; publicação na base remota continua pendente.
+- [x] GitHub CI da aplicação passou no commit `8d67c1a`; a suite Supabase/pgTAP passou no mesmo commit após aplicar localmente todas as migrations, incluindo as 11 FAQ Finance (2.459 testes, incluindo 33 verificações Finance).
+- [ ] Resolver/aguardar o check Vercel: o estado reportado é `build-rate-limit`, não uma falha de compilação confirmada.
+- [ ] Confirmar CI/pgTAP após a nova RPC de listagem e a interface de concessões.
+- [ ] Validar em browser autenticado os percursos de Owner e membro delegado, incluindo bloqueios e estados de erro.
+- [ ] Rever a documentação/FAQ depois da validação funcional e só então preencher datas de revisão editorial.
+- [ ] Aplicar a migration à Supabase oficial apenas após validação e autorização explícita.
+- [ ] Decidir separadamente se e como os dados legados da Tesouraria local devem ser exportados/migrados; não assumir migração automática.
+
+**Estado:** implementação e documentação preparadas; GitHub CI e testes locais de base de dados passaram. Finance V1 ainda não está validado nem concluído para produção: falta validação autenticada em browser e aprovação explícita para qualquer aplicação remota. O check Vercel permanece limitado por `build-rate-limit`.
