@@ -105,7 +105,8 @@ BEGIN
   IF _source_file_name IS NULL OR char_length(btrim(_source_file_name)) NOT BETWEEN 1 AND 180
     OR _rows IS NULL OR jsonb_typeof(_rows)<>'array'
     OR jsonb_array_length(_rows) NOT BETWEEN 1 AND 1000
-    OR COALESCE(_invalid_rows,0) NOT BETWEEN 0 AND 1000 THEN
+    OR COALESCE(_invalid_rows,0) NOT BETWEEN 0 AND 1000
+    OR jsonb_array_length(_rows)+COALESCE(_invalid_rows,0)>1000 THEN
     RAISE EXCEPTION 'Lote de importação inválido ou fora dos limites (1 a 1000 linhas válidas)' USING ERRCODE='22023';
   END IF;
   SELECT asset_code INTO _asset FROM public.finance_accounts
@@ -135,7 +136,7 @@ BEGIN
     END;
     IF _row_number IS NULL OR _row_number<1 OR _date IS NULL
       OR _description IS NULL OR char_length(_description) NOT BETWEEN 1 AND 240
-      OR _type NOT IN ('income','expense') OR _amount IS NULL OR _amount<=0
+      OR _type IS NULL OR _type NOT IN ('income','expense') OR _amount IS NULL OR _amount<=0
       OR (_reference IS NOT NULL AND char_length(_reference)>180) THEN
       RAISE EXCEPTION 'Uma linha de importação contém data, descrição, tipo, valor ou referência inválidos' USING ERRCODE='22023';
     END IF;
