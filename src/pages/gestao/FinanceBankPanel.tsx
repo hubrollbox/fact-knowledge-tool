@@ -323,7 +323,7 @@ export function FinanceBankPanel({
         }
       }
       const reference = get(mapping.reference) || null;
-      const precisionValid = amountValid && Math.abs(amount - Number(amount.toFixed(precision))) < 0.00000001;
+      const precisionValid = amountValid && Math.abs(amount - Number(amount.toFixed(precision))) < 0.0000000001;
       const reason = !date ? 'Data inválida' : !description ? 'Descrição em falta' : description.length > 240 ? 'Descrição excede 240 caracteres' : reference && reference.length > 180 ? 'Referência excede 180 caracteres' : !amountValid ? 'Valor inválido ou débito/crédito ambíguo' : !precisionValid ? 'Valor excede a precisão permitida para o activo da conta' : null;
       if (reason) { if (errors.length < 5) errors.push(`Linha ${index + 2}: ${reason}`); return; }
       valid.push({ row_number: index + 2, transaction_date: date!, description, transaction_type: transactionType, amount, external_reference: reference });
