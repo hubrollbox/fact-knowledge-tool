@@ -412,6 +412,12 @@ export function FinanceBankPanel({
                 )}
               </div>
             )}
+            {preparedRows.length === 0 && invalidExamples.length > 0 && (
+              <div className="rounded-md border border-destructive/30 p-3 text-sm">
+                <p className="font-medium">{invalidRows} linhas inválidas; não existe nenhuma linha pronta para importar.</p>
+                {invalidExamples.map(error => <p key={error} className="text-xs text-destructive">{error}</p>)}
+              </div>
+            )}
             {batchesQuery.data && batchesQuery.data.length > 0 && (
               <div className="space-y-2">
                 <p className="text-sm font-medium">Importações recentes</p>
