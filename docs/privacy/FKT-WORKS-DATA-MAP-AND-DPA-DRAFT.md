@@ -868,3 +868,66 @@ Antes de desenvolver o fluxo no produto, devem estar aprovados:
 10. plano de testes e evidência de aceitação.
 
 **Conclusão:** fica especificado o processo transversal proposto, mas a capacidade operacional continua por implementar e validar. Não foram criadas páginas, formulários, tabelas, endpoints, jobs, policies, purgas ou alterações à Política de Privacidade/Termos. A issue #473 permanece aberta até resolução documental, contratual, técnica e jurídica dos blockers.
+
+
+## 10.14 Verificação contratual actualizada — 15/12/2026
+
+**Âmbito:** leitura das versões públicas actuais dos termos/DPA e consulta read-only das contas ligadas. Não foi aceite qualquer contrato, alterada qualquer conta ou efectuado qualquer upgrade/migração.
+
+### Supabase — conta e termos
+
+- Consulta directa à ligação Supabase: organização `rollbox`, ID `amqirpfyclzdhhvspggq`, plano `free`.
+- Projecto oficial FKT: `gllrqrqonwuacjxbtgnp`, estado `ACTIVE_HEALTHY`, região `eu-west-1`.
+- Os Termos de Serviço públicos identificam a Supabase Pte. Ltd. (Singapura) como contraparte e estabelecem que o acordo entra em vigor por aceitação ou utilização dos serviços.
+- A secção 7(b) dos Termos incorpora o DPA público. O DPA identifica a Supabase como subcontratante do cliente e prevê tratamento de dados de cliente, incluindo cópias em backups, logs de sistema e registos de suporte.
+- Os Termos atribuem ao cliente a responsabilidade pela configuração, segurança, utilização e backups dos dados. Incluem também restrições de utilização que devem ser analisadas face ao modelo FKT de plataforma disponibilizada a clientes: a secção 2(a) refere uso interno por utilizadores autorizados e a secção 2(c)(ii) restringe disponibilizar/vender acesso aos serviços Supabase a terceiros. Não se conclui que o modelo SaaS FKT viole os Termos; é necessária interpretação contratual específica da arquitectura e do uso efectivo.
+- A consulta da organização/projecto não revela a identidade jurídica do titular da conta nem prova quem aceitou os Termos. O plano Free e a região são factos técnicos, não prova de titularidade ou de aceitação contratual.
+- A retenção normal de logs por fonte continua por confirmar. O limite de até 365 dias previsto no DPA para certos logs após um evento de eliminação não é o prazo normal de retenção operacional.
+
+Fontes oficiais consultadas em 15/12/2026:
+- Supabase Terms of Service: https://supabase.com/terms
+- Supabase DPA: https://supabase.com/legal/customer-resources/data-processing-addendum
+- Supabase Data Residency and Transfers FAQ: https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq
+- Supabase Subprocessor List: https://supabase.com/legal/customer-resources/subprocessor-list
+
+### Vercel — bloqueio contratual mantido
+
+- Consulta directa à ligação Vercel: equipa `rollbox`, plano `hobby`, projecto FKT ligado ao repositório `hubrollbox/fact-knowledge-tool`.
+- Os Termos públicos actuais limitam o plano Hobby a uso pessoal ou não comercial.
+- O FKT destina-se a exploração comercial. A incompatibilidade mantém-se como bloqueio material; não foi feito upgrade, trial, alteração de billing ou migração.
+- O DPA público da Vercel continua a não ser evidência de cobertura contratual para a conta Hobby.
+
+Fonte oficial:
+- https://vercel.com/legal/terms
+
+### Cloudflare Pages — alternativa contratual candidata, ainda não aprovada
+
+- Os Termos Self-Serve actualmente publicados e consultados têm data de última actualização de 12/09/2025. Não contêm uma restrição geral de uso pessoal/não comercial equivalente à do Vercel Hobby.
+- Os mesmos Termos proíbem processar ou recolher dados de cartões de pagamento em propriedades web que recebam Free Services. O FKT não deve recolher dados de cartão na página alojada; qualquer pagamento deve ocorrer no fluxo alojado pelo prestador de pagamentos, sem introduzir dados de cartão no domínio FKT.
+- A secção 6.1 incorpora o DPA da Cloudflare quando o conteúdo inclui dados pessoais de titulares europeus ou do Reino Unido e a Cloudflare actua como subcontratante.
+- O DPA público consultado é a versão 6.4, eficaz desde 03/04/2026. A sua aplicabilidade concreta depende da conta, do acordo principal aceite, do serviço e da função efectiva da Cloudflare.
+- A documentação Pages consultada indica no plano Free até 500 builds por mês, uma build concorrente, até 20.000 ficheiros e limite de 25 MiB por ficheiro. As Pages Functions, se usadas, consomem quotas Workers; a configuração actual do FKT é frontend estático Vite e não foi identificada uma Vercel Function na configuração revista anteriormente.
+- A Cloudflare distribui os assets estáticos pela sua rede global. A migração não garante alojamento exclusivamente no EEE; continuam necessárias avaliação de subprocessadores, transferências, logs, retenção e localização dos dados de tráfego.
+- Os Termos atribuem à Cloudflare ampla possibilidade de tratamento técnico do conteúdo para prestar o serviço e excluem responsabilidade por Free Services. A ausência de preço não equivale a serviço com SLA ou suporte contratual.
+- A versão dos Termos Cloudflare com eficácia anunciada para 15/01/2027 foi localizada, mas não é tratada como vigente em 15/12/2026. A avaliação usa os Termos Self-Serve publicados com última actualização de 12/09/2025 e o DPA v6.4 de 03/04/2026.
+- Cloudflare Pages é, nesta data, alternativa técnica e contratual plausível para substituir o Vercel Hobby, mas não está aprovada. Não foi criada conta, ligado repositório, alterado DNS, migrado deployment ou aceite qualquer contrato.
+
+Fontes oficiais:
+- Cloudflare Self-Serve Subscription Agreement: https://www.cloudflare.com/terms/
+- Cloudflare DPA v6.4: https://www.cloudflare.com/cloudflare-customer-dpa/
+- Cloudflare Service-Specific Terms: https://www.cloudflare.com/service-specific-terms-application-services/
+- Cloudflare Pages limits: https://developers.cloudflare.com/pages/platform/limits/
+
+### Decisões e prova ainda necessárias
+
+- [ ] O responsável confirma documentalmente se a conta Supabase está registada em nome da Obtainssuccess, Lda. ou em nome pessoal, e quem aceitou os Termos.
+- [ ] Obter/guardar comprovativo de conta/contrato Supabase que identifique o cliente contratante, sem incluir credenciais ou segredos.
+- [ ] Obter interpretação jurídica da restrição de uso dos Termos Supabase face à arquitectura SaaS FKT e aos utilizadores/clientes da plataforma.
+- [ ] Confirmar por evidência da conta os subprocessadores e condições de retenção aplicáveis ao projecto Supabase.
+- [ ] Decidir a resolução do bloqueio Vercel: migração para Cloudflare Pages após validação/aceitação contratual pela entidade, ou outro fornecedor/contrato comercialmente adequado. Não executar mudança sem autorização expressa.
+- [ ] Se Cloudflare for escolhido, confirmar que a conta é criada/aceite pela pessoa com poderes para vincular a Obtainssuccess, Lda.; guardar versão e data dos Termos/DPA aceites e lista de subprocessadores aplicável.
+- [ ] Testar build, rotas SPA, autenticação, callbacks, headers, domínios e rollback em ambiente não produtivo antes de alterar produção.
+- [ ] Validar a restrição de dados de cartões no plano Free: o FKT não pode recolher nem processar dados de cartão no site alojado pela Cloudflare.
+- [ ] Obter revisão jurídica dos Termos/DPA e das transferências antes de usar Cloudflare com dados pessoais reais.
+
+**Estado:** nova diligência contratual documentada. Não foram alterados fornecedores, planos, billing, secrets, DNS, dados, políticas, Termos ou Política de Privacidade. A issue #473 permanece aberta.
