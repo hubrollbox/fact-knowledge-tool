@@ -155,10 +155,7 @@ CREATE TABLE public.finance_accounts (
   created_by uuid NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE RESTRICT,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT finance_accounts_id_workspace_unique UNIQUE(id,workspace_id),
-  CONSTRAINT finance_accounts_balance_precision_check CHECK (
-    opening_balance=trunc(opening_balance,(SELECT 0))
-  )
+  CONSTRAINT finance_accounts_id_workspace_unique UNIQUE(id,workspace_id)
 );
 
 CREATE TABLE public.finance_items (
@@ -182,7 +179,7 @@ CREATE TABLE public.finance_items (
   CONSTRAINT finance_items_entity_workspace_fk FOREIGN KEY(entity_id,workspace_id)
     REFERENCES public.core_entities(id,workspace_id) ON DELETE RESTRICT,
   CONSTRAINT finance_items_project_workspace_fk FOREIGN KEY(project_id,workspace_id)
-    REFERENCES public.core_projects(id,workspace_id) ON DELETE SET NULL,
+    REFERENCES public.core_projects(id,workspace_id) ON DELETE RESTRICT,
   CONSTRAINT finance_items_dates_check CHECK (issue_date IS NULL OR due_date IS NULL OR due_date>=issue_date)
 );
 
