@@ -179,7 +179,8 @@ Capacidades propostas:
 - `manage_transactions`: registar movimentos manuais.
 - `reconcile_transactions`: confirmar reconciliações e alocações.
 - `manage_accounts`: gerir contas bancárias/caixa.
-- `manage_imports`: importar, rever e confirmar extratos.
+- `manage_imports`: importar, rever e confirmar extratos; exige também `view_finance` para consultar a conta e os lotes.
+- `reconcile_transactions`: confirmar reconciliações e alocações; exige também `view_finance` para consultar movimentos e compromissos.
 - `manage_settings`: moeda de relato e configuração financeira; reservada ao Owner na V1.
 
 O Owner concede e revoga capacidades individualmente. A revogação tem efeito imediato em RLS/RPC e não depende de claims JWT desatualizadas. Delegados não podem gerir membros, conceder permissões a terceiros, transferir propriedade ou aceder a outro workspace. Exportação e acesso a anexos exigem autorização explícita. A matriz final deve ser validada com testes negativos antes das migrations.
