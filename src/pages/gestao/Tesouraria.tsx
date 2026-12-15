@@ -178,22 +178,28 @@ export default function Tesouraria() {
   const loadError = accountsQuery.error || itemsQuery.error || transactionsQuery.error || assetsQuery.error || allocationsQuery.error;
 
   const currentAccounts = useMemo(() => {
-    const grouped = new Map<string, { entityId: string; assetCode: string; receivable: number; payable: number; openItems: number }>();
+    const grouped = new Map<string, { entityId: string; assetCode: string; receivable: number; payable: number; openItems: number; settledItems: number }>();
     items.forEach(item => {
       if (!item.entity_id) return;
       const remaining = remainingForItem(item, allocations);
-      if (remaining <= 0) return;
+      const itemAllocations = allocations.filter(allocation => allocation.item_id === item.id);
+      if (remaining <= 0 && itemAllocations.length === 0) return;
       const key = `${item.entity_id}:${item.asset_code}`;
-      const row = grouped.get(key) ?? { entityId: item.entity_id, assetCode: item.asset_code, receivable: 0, payable: 0, openItems: 0 };
-      if (item.item_type === 'receivable') row.receivable += remaining;
-      else row.payable += remaining;
-      row.openItems += 1;
+      const row = grouped.get(key) ?? { entityId: item.entity_id, assetCode: item.asset_code, receivable: 0, payable: 0, openItems: 0, settledItems: 0 };
+      if (remaining > 0) {
+        if (item.item_type === 'receivable') row.receivable += remaining;
+        else row.payable += remaining;
+        row.openItems += 1;
+      } else {
+        row.settledItems += 1;
+      }
       grouped.set(key, row);
     });
     return [...grouped.values()].map(row => ({
       ...row,
       entity: entities.find(entity => entity.id === row.entityId),
-      items: items.filter(item => item.entity_id === row.entityId && item.asset_code === row.assetCode && remainingForItem(item, allocations) > 0)
+      items: items.filter(item => item.entity_id === row.entityId && item.asset_code === row.assetCode &&
+        (remainingForItem(item, allocations) > 0 || allocations.some(allocation => allocation.item_id === item.id)))
         .sort((a, b) => (a.due_date ?? '9999-12-31').localeCompare(b.due_date ?? '9999-12-31'))
         .map(item => {
           const itemAllocations = allocations.filter(allocation => allocation.item_id === item.id);
@@ -481,13 +487,13 @@ export default function Tesouraria() {
         </section>
 
         <Card>
-          <CardHeader><CardTitle>Contas correntes de clientes e fornecedores</CardTitle><CardDescription>Resumo dos compromissos em aberto associados às entidades do Core. Os saldos são apresentados por ativo e não são somados entre moedas diferentes.</CardDescription></CardHeader>
+          <CardHeader><CardTitle>Contas correntes de clientes e fornecedores</CardTitle><CardDescription>Saldos em aberto e histórico de compromissos liquidados associados às entidades do Core. Os saldos são apresentados por ativo e não são somados entre moedas diferentes.</CardDescription></CardHeader>
           <CardContent className="space-y-2">
             {entitiesQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar as entidades: {entitiesQuery.error.message}</p>}
-            {currentAccounts.length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem compromissos em aberto associados a clientes ou fornecedores. Associe uma entidade ao criar um compromisso.</p> : currentAccounts.map(row => (
+            {currentAccounts.length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem compromissos associados a clientes ou fornecedores. Associe uma entidade ao criar um compromisso.</p> : currentAccounts.map(row => (
               <div key={`${row.entityId}:${row.assetCode}`} className="space-y-3 rounded-md border p-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="min-w-0"><p className="font-medium">{row.entity?.name ?? 'Entidade não encontrada'}</p><p className="text-xs text-muted-foreground">{row.entity?.entity_type === 'person' ? 'Pessoa' : 'Organização'} · {row.openItems} compromisso(s) em aberto · {row.assetCode}</p></div>
+                  <div className="min-w-0"><p className="font-medium">{row.entity?.name ?? 'Entidade não encontrada'}</p><p className="text-xs text-muted-foreground">{row.entity?.entity_type === 'person' ? 'Pessoa' : 'Organização'} · {row.openItems} em aberto · {row.settledItems} liquidados · {row.assetCode}</p></div>
                   <div className="flex gap-4 text-right text-sm"><div><p className="text-xs text-muted-foreground">A receber</p><p className="font-semibold tabular-nums">{formatAmount(row.receivable, row.assetCode)}</p></div><div><p className="text-xs text-muted-foreground">A pagar</p><p className="font-semibold tabular-nums">{formatAmount(row.payable, row.assetCode)}</p></div></div>
                 </div>
                 <div className="space-y-2 border-t pt-3">
