@@ -70,7 +70,7 @@ CREATE POLICY juridico_conflito_pesquisas_select_workspace
 CREATE POLICY juridico_conflito_pesquisas_insert_workspace
   ON public.juridico_conflito_pesquisas FOR INSERT TO authenticated
   WITH CHECK (
-    private.workspace_can_write(workspace_id)
+    private.workspace_can_read(workspace_id)
     AND created_by = (SELECT auth.uid())
   );
 -- Search records are append-only: intentionally no UPDATE or DELETE policy.

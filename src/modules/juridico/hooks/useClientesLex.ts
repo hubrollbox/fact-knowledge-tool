@@ -108,7 +108,7 @@ export function usePesquisarConflitosLex() {
       const { error: auditError } = await supabase.from('juridico_conflito_pesquisas').insert({
         workspace_id: workspaceId,
         termo_pesquisa: termo,
-        resultados: resultados.map(({ tipo, id, nome, processo_id }) => ({ tipo, id, nome, processo_id: processo_id ?? null })),
+        resultados: resultados.map(({ tipo, id, processo_id }) => ({ tipo, id, processo_id: processo_id ?? null })),
       });
       if (auditError) throw auditError;
       return resultados;

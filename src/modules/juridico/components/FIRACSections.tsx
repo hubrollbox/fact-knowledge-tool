@@ -92,7 +92,7 @@ export function PartesTab({ processoId }: { processoId: string }) {
               <div id={`parte-${parte.id}`} key={parte.id} className="flex items-start justify-between gap-3 rounded-md border p-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2"><span className="font-medium">{parte.nome}</span><Badge variant="secondary">{parte.tipo}</Badge></div>
-                  <p className="text-xs text-muted-foreground">{[parte.nif && `NIF: ${parte.nif}`, parte.contacto, parte.mandatario && `Mandatário: ${parte.mandatario}`].filter(Boolean).join(' · ') || 'Sem contactos adicionais'}</p>
+                  <p className="text-xs text-muted-foreground">{[parte.nif && `NIF: ${parte.nif}`, parte.cliente_id && clientes.find(c => c.id === parte.cliente_id)?.nome && `Cliente: ${clientes.find(c => c.id === parte.cliente_id)?.nome}`, parte.contacto, parte.mandatario && `Mandatário: ${parte.mandatario}`].filter(Boolean).join(' · ') || 'Sem contactos adicionais'}</p>
                   {parte.notas && <p className="mt-1 whitespace-pre-wrap text-sm">{parte.notas}</p>}
                 </div>
                 <Button size="icon" variant="ghost" aria-label="Eliminar parte" disabled={remove.isPending} onClick={async () => { try { await remove.mutateAsync(parte.id); toast.success('Parte removida'); } catch (error) { ErrorToast(error, 'Não foi possível remover a parte'); } }}><Trash2 className="h-4 w-4" /></Button>
