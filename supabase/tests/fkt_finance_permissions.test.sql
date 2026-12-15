@@ -43,7 +43,7 @@ VALUES
  ('f8200000-0000-4000-8000-000000000001','f8100000-0000-4000-8000-000000000002','viewer'),
  ('f8200000-0000-4000-8000-000000000001','f8100000-0000-4000-8000-000000000005','viewer');
 
-SELECT plan(28);
+SELECT plan(29);
 
 SELECT ok(to_regclass('public.finance_assets') IS NOT NULL,'Catálogo de ativos criado');
 SELECT ok(to_regclass('public.finance_accounts') IS NOT NULL,'Contas financeiras criadas');
@@ -128,12 +128,12 @@ SELECT ok(
 
 SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000001',true);
 SELECT lives_ok(
-  $SELECT public.fkt_finance_grant_capability(
+  $test$SELECT public.fkt_finance_grant_capability(
     'f8200000-0000-4000-8000-000000000001',
     'f8100000-0000-4000-8000-000000000005',
     'view_finance',
     'Conta rejeitada: concessão não ultrapassa o bloqueio global'
-  )$,
+  )$test$,
   'Owner pode registar uma concessão para um membro, sem ultrapassar o bloqueio global'
 );
 SELECT set_config('request.jwt.claim.sub','f8100000-0000-4000-8000-000000000005',true);
