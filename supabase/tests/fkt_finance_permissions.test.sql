@@ -25,8 +25,12 @@ VALUES
  ('f8100000-0000-4000-8000-000000000002','approved',now(),'f8100000-0000-4000-8000-000000000001','pgTAP'),
  ('f8100000-0000-4000-8000-000000000003','approved',now(),'f8100000-0000-4000-8000-000000000001','pgTAP'),
  ('f8100000-0000-4000-8000-000000000004','approved',now(),'f8100000-0000-4000-8000-000000000001','pgTAP')
-ON CONFLICT (user_id) DO UPDATE
-SET status='approved', reviewed_at=now(), reviewed_by=EXCLUDED.reviewed_by;
+ON CONFLICT (user_id) DO NOTHING;
+
+-- Keep the Owner deliberately pending to prove Finance adds no separate approval gate.
+UPDATE public.fkt_account_approvals
+SET status='pending', reviewed_at=NULL, reviewed_by=NULL, review_note=NULL
+WHERE user_id='f8100000-0000-4000-8000-000000000001';
 
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES
