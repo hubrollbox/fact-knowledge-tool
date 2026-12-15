@@ -14,7 +14,7 @@ FROM (VALUES
   ),
   (
     'Quem pode consultar e gerir a informação do Finance?',
-    'O Owner tem acesso automático ao Finance no seu workspace. O Owner pode conceder ou retirar capacidades específicas aos membros do workspace na área «Acessos Finance da equipa». As permissões operacionais devem ser acompanhadas de «Consultar Finance» para que o membro possa consultar os dados necessários. Uma conta globalmente rejeitada não ganha acesso por receber uma concessão. O Administrador Global não recebe acesso financeiro apenas por ter esse papel. Uma conta globalmente rejeitada não ganha acesso por receber uma concessão. O Administrador Global não recebe acesso financeiro apenas por ter esse papel.',
+    'O Owner tem acesso automático ao Finance no seu workspace. O Owner pode conceder ou retirar capacidades específicas aos membros do workspace na área «Acessos Finance da equipa». As permissões operacionais devem ser acompanhadas de «Consultar Finance» para que o membro possa consultar os dados necessários. Uma conta globalmente rejeitada não ganha acesso por receber uma concessão. O Administrador Global não recebe acesso financeiro apenas por ter esse papel.',
     180
   ),
   (
