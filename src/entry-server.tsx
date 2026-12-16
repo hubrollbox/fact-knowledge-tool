@@ -26,25 +26,36 @@ export const publicPrerenderRoutes = [
 ] as const;
 
 export function createPublicPageElement(path: string) {
-  const page = path === "/"
-    ? <Route path="/" element={<LandingPage />} />
-    : path === "/modulos"
-      ? <Route path="/modulos" element={<ModulosHub />} />
-      : path === "/modulos/obras"
-        ? <Route path="/modulos/:slug" element={<ModuloDetalhe />} />
-        : path === "/precos"
-          ? <Route path="/precos" element={<PrecosUtilizacao />} />
-          : path === "/seguranca"
-            ? <Route path="/seguranca" element={<Seguranca />} />
-            : path === "/termos"
-              ? <Route path="/termos" element={<Termos />} />
-              : path === "/privacidade"
-                ? <Route path="/privacidade" element={<Privacidade />} />
-                : path === "/licenca"
-                  ? <Route path="/licenca" element={<Licenca />} />
-                  : null;
+  let page;
 
-  if (!page) throw new Error(`Public prerender route is not allow-listed: ${path}`);
+  switch (path) {
+    case "/":
+      page = <Route path="/" element={<LandingPage />} />;
+      break;
+    case "/modulos":
+      page = <Route path="/modulos" element={<ModulosHub />} />;
+      break;
+    case "/modulos/obras":
+      page = <Route path="/modulos/:slug" element={<ModuloDetalhe />} />;
+      break;
+    case "/precos":
+      page = <Route path="/precos" element={<PrecosUtilizacao />} />;
+      break;
+    case "/seguranca":
+      page = <Route path="/seguranca" element={<Seguranca />} />;
+      break;
+    case "/termos":
+      page = <Route path="/termos" element={<Termos />} />;
+      break;
+    case "/privacidade":
+      page = <Route path="/privacidade" element={<Privacidade />} />;
+      break;
+    case "/licenca":
+      page = <Route path="/licenca" element={<Licenca />} />;
+      break;
+    default:
+      throw new Error("Public prerender route is not allow-listed: " + path);
+  }
 
   return (
     <QueryClientProvider client={new QueryClient()}>
@@ -97,10 +108,10 @@ export function getPublicPageMetadata(path: string) {
   if (path === "/modulos/obras") {
     const modulo = getModuloPublico("obras");
     if (!modulo) throw new Error("FKT Works is missing from the public module catalogue.");
-    return { title: `${modulo.nome} — FKT`, description: modulo.tagline ?? modulo.descricao };
+    return { title: modulo.nome + " — FKT", description: modulo.tagline ?? modulo.descricao };
   }
 
   const pageMetadata = metadata[path];
-  if (!pageMetadata) throw new Error(`Public metadata is not defined for: ${path}`);
+  if (!pageMetadata) throw new Error("Public metadata is not defined for: " + path);
   return pageMetadata;
 }
