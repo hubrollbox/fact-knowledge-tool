@@ -27,6 +27,23 @@ export function ModuloCTA({ modulo, size = 'lg' }: Props) {
   const moduleIsActive = activeModules.includes(modulo.slug);
   const moduleHome = modulo.rotaPrincipal ?? (modulo.slug === 'inspect' ? '/inspect' : '/dashboard');
 
+  // Lex is evaluation-only while its public maturity is controlled-pilot.
+  // An old technical activation must never expose the module.
+  if (modulo.publicStatus === 'controlled-pilot' && modulo.slug === 'juridico') {
+    if (!user) {
+      return (
+        <Button size={size} onClick={() => navigate('/login?mode=register&next=%2Fonboarding%2Fmodulos')}>
+          Pedir avaliação para piloto <ArrowRight className="h-4 w-4 ml-2" />
+        </Button>
+      );
+    }
+    return (
+      <Button size={size} onClick={() => navigate('/onboarding/modulos')}>
+        Consultar avaliação do piloto <ArrowRight className="h-4 w-4 ml-2" />
+      </Button>
+    );
+  }
+
   if (modulo.publicStatus === 'controlled-pilot' && modulo.slug === 'obras') {
     if (!user) {
       return (
