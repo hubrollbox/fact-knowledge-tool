@@ -69,6 +69,7 @@ O FKT não é um ERP universal, não substitui sistemas especializados por defin
 ## Documentação
 
 - [Visão do produto e modelo funcional](docs/Visao.md)
+- [Estratégia oficial de entrada no mercado](docs/strategy/FKT-ESTRATEGIA-DE-ENTRADA-NO-MERCADO.md)
 - [Posicionamento e direção de marca](docs/strategy/FKT-POSICIONAMENTO-E-DIRECAO-DE-MARCA.md)
 - [Modelo comercial — Solo, Pro e Enterprise](docs/product/FKT-MODELO-COMERCIAL.md)
 - [Manual de utilizador](docs/support/FKT-GUIA-DO-UTILIZADOR.md)
@@ -97,7 +98,7 @@ npm ci
 
 Copie .env.example para .env.local e configure VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY com os valores do projecto autorizado. Nunca coloque chaves privilegiadas ou segredos no frontend ou em ficheiros versionados.
 
-~~~bash
+~~~
 npm run dev
 npm run build
 npm run lint
