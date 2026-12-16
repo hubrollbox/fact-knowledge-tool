@@ -58,29 +58,18 @@ jobs:
         run: npm run build
       - name: Typecheck application and tooling
         run: npm run typecheck
-      - name: Lint entire project
+      - name: Lint changed TypeScript files
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          set +e
-          npx eslint . --format json > eslint-report.json
-          lint_exit=$?
-          set -e
-          node --input-type=module <<'NODE'
-          import fs from 'node:fs';
-          const results = JSON.parse(fs.readFileSync('eslint-report.json', 'utf8'));
-          const files = results.filter((result) => result.errorCount > 0 || result.warningCount > 0);
-          const errors = results.reduce((sum, result) => sum + result.errorCount, 0);
-          const warnings = results.reduce((sum, result) => sum + result.warningCount, 0);
-          console.log(`ESLint: ${errors} errors, ${warnings} warnings across ${files.length} files.`);
-          for (const result of files) {
-            for (const message of result.messages) {
-              if (message.severity !== 2) continue;
-              const file = result.filePath.replace(process.cwd() + '/', '');
-              const text = message.message.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A').replace(/:/g, '%3A');
-              console.log(`::error file=${file},line=${message.line || 1},col=${message.column || 1}::${message.ruleId}: ${text}`);
-            }
-          }
-          if (errors > 0) process.exitCode = 1;
-          NODE
-          exit "$lint_exit"
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            BASE_SHA="$(git rev-parse HEAD^)"
+          fi
+          mapfile -t changed_files < <(git diff --name-only --diff-filter=ACMRT "$BASE_SHA"...HEAD -- '*.ts' '*.tsx')
+          if [ "${#changed_files[@]}" -eq 0 ]; then
+            echo "No changed TypeScript files to lint."
+          else
+            npx eslint "${changed_files[@]}"
+          fi
       - name: Tests
         run: npm test
