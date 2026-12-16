@@ -9,24 +9,28 @@ vi.mock('@/contexts/AuthContext', () => ({
 import PrecosUtilizacao from './PrecosUtilizacao';
 
 describe('Preços e utilização — FKT', () => {
-  it('explica o modelo de subscrição sem publicar valores não confirmados', () => {
+  it('apresenta os valores propostos e identifica-os como sujeitos a aprovação', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
 
-    const content = screen.getByRole('main');
-    expect(content).toHaveTextContent(/Os preços mantêm-se sob consulta enquanto a grelha comercial não estiver definida e aprovada\. Não existe cobrança automática na V1\./i);
-    expect(content.textContent).not.toMatch(/(?:\d[\d.,\s]*\s*(?:€|EUR\b)|(?:€|EUR\b)\s*\d)/i);
+    const main = screen.getByRole('main');
+    expect(main).toHaveTextContent(/19 €/);
+    expect(main).toHaveTextContent(/59 €/);
+    expect(main).toHaveTextContent(/199 €/);
+    expect(main).toHaveTextContent(/proposta comercial para validação/i);
+    expect(main).toHaveTextContent(/carecem de aprovação antes da publicação/i);
+    expect(main).toHaveTextContent(/Acresce IVA à taxa legal aplicável/i);
   });
 
-  it('explica que os preços e limites serão apresentados antes da contratação', () => {
+  it('explica periodicidade, cancelamento, exportação e acesso sem cobrança automática', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
 
-    expect(screen.getByText(/Serão apresentados antes de qualquer adesão paga/i)).toBeInTheDocument();
-    const conditions = screen.getAllByText(/Antes de qualquer contratação/i).find(element => element.textContent?.includes('periodicidade'));
-    for (const requirement of ['valores', 'periodicidade', 'IVA', 'limites']) {
-      expect(conditions).toHaveTextContent(requirement);
-    }
-    expect(screen.getByText(/não existe checkout nem cobrança automática nesta versão/i)).toBeInTheDocument();
-    expect(screen.getByText(/depois da confirmação do email, cada conta aguarda aprovação administrativa antes de aceder à plataforma/i)).toBeInTheDocument();
+    const main = screen.getByRole('main');
+    expect(main).toHaveTextContent(/pagamento mensal ou anual/i);
+    expect(main).toHaveTextContent(/10 mensalidades por ano/i);
+    expect(main).toHaveTextContent(/cancelamento produz efeitos no fim do período pago/i);
+    expect(main).toHaveTextContent(/janela de 30 dias após o cancelamento/i);
+    expect(main).toHaveTextContent(/Não existe checkout nem cobrança automática na V1/i);
+    expect(main).toHaveTextContent(/o acesso segue os controlos de elegibilidade e o estado da conta em vigor/i);
   });
 
   it('mantém ligações para privacidade, suporte e catálogo', () => {
