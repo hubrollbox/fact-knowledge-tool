@@ -24,7 +24,7 @@ INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES ('f9200000-0000-4000-8000-000000000001',
  'f9100000-0000-4000-8000-000000000002','viewer');
 
-SELECT plan(17);
+SELECT plan(18);
 
 SELECT ok(to_regclass('public.finance_allocations') IS NOT NULL,
   'Tabela de alocações de liquidações existe');
@@ -129,6 +129,15 @@ SELECT is((SELECT count(*)::integer FROM public.finance_transactions
   WHERE item_id='f9400000-0000-4000-8000-000000000002'
     AND transaction_type='expense' AND amount=25),1,
   'A liquidação de compromisso a pagar cria movimento de despesa');
+
+SELECT lives_ok($sql$
+  SELECT public.fkt_finance_grant_capability(
+    'f9200000-0000-4000-8000-000000000001',
+    'f9100000-0000-4000-8000-000000000002',
+    'manage_transactions',
+    'Teste: falta manage_items'
+  )
+$sql$, 'Owner consegue conceder uma capacidade financeira específica');
 
 SELECT set_config('request.jwt.claim.sub','f9100000-0000-4000-8000-000000000002',true);
 SELECT throws_ok($sql$
