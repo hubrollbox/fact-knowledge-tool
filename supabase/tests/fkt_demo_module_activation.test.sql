@@ -82,8 +82,8 @@ SELECT ok(
 SELECT ok(
   private.can_manage_workspace_module('f5762000-0000-4000-8000-000000000010'::uuid, 'juridico')
   AND private.can_manage_workspace_module('f5762000-0000-4000-8000-000000000010'::uuid, 'canil')
-  AND private.can_manage_workspace_module('f5762000-0000-4000-8000-000000000010'::uuid, 'dev'),
-  'Demo Owner can manage other prepared modules in its assigned Demo workspace'
+  AND NOT private.can_manage_workspace_module('f5762000-0000-4000-8000-000000000010'::uuid, 'dev'),
+  'Demo Owner can manage other prepared modules but Dev remains retired'
 );
 
 SELECT ok(

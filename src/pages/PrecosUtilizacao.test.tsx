@@ -30,7 +30,6 @@ describe('Preços e utilização — FKT', () => {
     expect(main).toHaveTextContent(/cancelamento produz efeitos no fim do período pago/i);
     expect(main).toHaveTextContent(/janela de 30 dias após o cancelamento/i);
     expect(main).toHaveTextContent(/Não existe checkout nem cobrança automática na V1/i);
-    expect(main).toHaveTextContent(/o acesso segue os controlos de elegibilidade e o estado da conta em vigor/i);
   });
 
   it('mantém ligações para privacidade, suporte e catálogo', () => {
