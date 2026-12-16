@@ -270,7 +270,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           {!sidebarCollapsed && (
             <div className="min-w-0">
               <p className="text-sm font-bold tracking-wider text-sidebar-foreground">FKT</p>
-              <p className="truncate text-xs text-muted-foreground">Factual Knowledge Tool</p>
+              <p className="truncate text-xs text-muted-foreground">Fact Knowledge Tool</p>
             </div>
           )}
         </div>
