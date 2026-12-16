@@ -68,6 +68,9 @@ export default function PrecosUtilizacao() {
             <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground">
               O FKT Core é gratuito e constitui a base comum para organizar e acompanhar o trabalho. Quando a actividade exige processos especializados, podem ser acrescentados módulos e serviços adequados à organização.
             </p>
+            <p className="mx-auto max-w-3xl leading-relaxed text-muted-foreground">
+              O acesso inicial ao FKT Core é gratuito durante 12 meses, contados a partir da conclusão da configuração inicial do workspace. Após esse período, a continuidade do acesso depende de existir pelo menos um módulo especializado operacional activo no workspace ou de uma prorrogação administrativa válida.
+            </p>
           </div>
         </section>
 
