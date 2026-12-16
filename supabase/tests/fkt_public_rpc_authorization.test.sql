@@ -73,8 +73,17 @@ VALUES ('02331000-0000-4000-8000-000000000001','f1331000-0000-4000-8000-00000000
 INSERT INTO public.factos (id,dossier_id,descricao)
 VALUES ('03331000-0000-4000-8000-000000000001','f1331000-0000-4000-8000-000000000001','Facto A');
 
--- Lex is invitation-only in this branch. No operational conclusion can be
--- created during fixture setup, even when a historical activation row exists.
+-- Seed one historical conclusion as the database test owner. Runtime RPCs remain blocked.
+SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000006',true);
+SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000006","role":"authenticated"}',true);
+INSERT INTO public.juridico_conclusoes (
+  processo_id, workspace_id, versao, texto, estado, autor_id
+) VALUES (
+  'e1331000-0000-4000-8000-000000000001',
+  'b1331000-0000-4000-8000-000000000003',
+  1, 'Conclusão histórica de teste', 'rascunho',
+  'a1331000-0000-4000-8000-000000000006'
+);
 
 SELECT plan(30);
 
@@ -288,7 +297,7 @@ SELECT throws_ok(
  'A RPC Lex bloqueia também o Editor enquanto o módulo permanece em avaliação por convite'
 );
 SELECT throws_ok(
- $SELECT public.transition_juridico_conclusao(
+ $ SELECT public.transition_juridico_conclusao(
    (SELECT id FROM public.juridico_conclusoes
     WHERE processo_id='e1331000-0000-4000-8000-000000000001'
     ORDER BY versao DESC LIMIT 1),
