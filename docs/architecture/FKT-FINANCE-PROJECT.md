@@ -94,10 +94,16 @@ A classificação legal de cada funcionalidade, documento, integração e fornec
 - Alterações futuras de cotação nunca reescrevem o valor original nem a cotação histórica usada num relatório já emitido.
 
 ### Reconciliação bancária
-- Correspondência sugerida entre movimento bancário e recebimento/pagamento.
-- Correspondência manual e parcial quando suportada.
-- Estados: por reconciliar, correspondência sugerida, reconciliado, ignorado/justificado.
-- Registo do utilizador, instante e decisão.
+- V1: importação manual de CSV genérico, com mapeamento explícito de colunas pelo utilizador; não assume formatos proprietários de bancos sem amostras anonimizadas.
+- Suporta CSV UTF-8 ou Windows-1252, uma coluna de valor com sinal ou colunas separadas de débito/crédito, separador detectado, decimal configurável e datas DMY/YMD.
+- Limite V1: 10 MB e 1000 linhas por lote; pré-visualização e validação antes de criar movimentos.
+- O ficheiro original não é guardado; persistem apenas nome do ficheiro, metadados do lote e linhas normalizadas necessárias à auditoria/deduplicação.
+- Fingerprint por conta, data, tipo, valor, descrição e referência; a deduplicação automática só ocorre quando existe referência bancária explícita. Sem referência, linhas idênticas não são descartadas automaticamente para evitar perder movimentos legítimos.
+- A confirmação do lote é uma operação explícita; linhas inválidas são contabilizadas e não são importadas.
+- Correspondência sugerida por activo, sentido, proximidade do valor/data e semelhança da descrição; a sugestão nunca é aplicada automaticamente.
+- A reconciliação exige confirmação humana e permite alocar parcialmente um movimento a um compromisso, sem exceder o saldo do compromisso ou o valor do movimento.
+- V1: cada movimento pode ser associado a um único compromisso; divisão de um movimento por vários compromissos fica fora desta entrega.
+- Registo do utilizador, instante e decisão através do histórico financeiro.
 - Nunca marcar automaticamente uma fatura como paga apenas por semelhança de valor ou descrição.
 - Preservar o movimento importado; corrigir através de nova decisão auditável.
 
@@ -109,6 +115,15 @@ A classificação legal de cada funcionalidade, documento, integração e fornec
 - Não inferir obrigações fiscais nem datas legais sem fonte validada.
 
 ### Documentos e relatórios
+
+- Os anexos de compromissos e movimentos são guardados num bucket privado, sem URLs públicas.
+- Cada anexo pertence exactamente a um compromisso ou movimento do mesmo workspace; a relação é validada por FK composta.
+- Tipos permitidos na V1: PDF, JPEG, PNG e WEBP; limite de 10 MB por ficheiro.
+- O caminho Storage é composto por workspace, tipo de registo, ID do registo e UUID do ficheiro; o nome original fica apenas nos metadados.
+- O registo dos metadados só é aceite depois do upload e da validação do objecto, do workspace, do registo pai, do tipo e do tamanho.
+- `view_documents` permite consultar e descarregar anexos; `manage_documents` permite carregar anexos e também consultá-los. Nenhuma das permissões é inferida de `view_finance`.
+- Acesso e upload são controlados por RLS no Storage e nos metadados. O cliente recebe apenas URLs assinadas de curta duração.
+
 - Anexos de despesas e comprovativos de pagamento.
 - Referências a documentos emitidos por software externo.
 - Metadados de origem, autor, data de importação e hash quando implementado.
@@ -162,9 +177,9 @@ Capacidades propostas:
 - `view_finance`: consultar painel, compromissos, movimentos, relatórios e documentos autorizados.
 - `manage_items`: criar/editar compromissos e associações de contrapartes.
 - `manage_transactions`: registar movimentos manuais.
-- `reconcile_transactions`: confirmar reconciliações e alocações.
 - `manage_accounts`: gerir contas bancárias/caixa.
-- `manage_imports`: importar, rever e confirmar extratos.
+- `manage_imports`: importar, rever e confirmar extratos; exige também `view_finance` para consultar a conta e os lotes.
+- `reconcile_transactions`: confirmar reconciliações e alocações; exige também `view_finance` para consultar movimentos e compromissos.
 - `manage_settings`: moeda de relato e configuração financeira; reservada ao Owner na V1.
 
 O Owner concede e revoga capacidades individualmente. A revogação tem efeito imediato em RLS/RPC e não depende de claims JWT desatualizadas. Delegados não podem gerir membros, conceder permissões a terceiros, transferir propriedade ou aceder a outro workspace. Exportação e acesso a anexos exigem autorização explícita. A matriz final deve ser validada com testes negativos antes das migrations.

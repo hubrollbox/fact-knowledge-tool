@@ -1,0 +1,56 @@
+-- FKT Finance: private documents and explicit document capabilities.
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
+SET search_path TO extensions, public;
+BEGIN;
+
+INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
+VALUES
+ ('f9100000-0000-4000-8000-000000000001','authenticated','authenticated','finance-doc-owner@example.test','{}'::jsonb,now(),now()),
+ ('f9100000-0000-4000-8000-000000000002','authenticated','authenticated','finance-doc-member@example.test','{}'::jsonb,now(),now());
+
+INSERT INTO public.fkt_account_approvals(user_id,status,reviewed_at,reviewed_by,review_note)
+VALUES
+ ('f9100000-0000-4000-8000-000000000001','pending',NULL,NULL,NULL),
+ ('f9100000-0000-4000-8000-000000000002','approved',now(),'f9100000-0000-4000-8000-000000000001','pgTAP')
+ON CONFLICT(user_id) DO UPDATE SET status=EXCLUDED.status,
+  reviewed_at=EXCLUDED.reviewed_at,reviewed_by=EXCLUDED.reviewed_by,review_note=EXCLUDED.review_note;
+
+INSERT INTO public.workspaces(id,user_id,modulo,name)
+VALUES ('f9200000-0000-4000-8000-000000000001','f9100000-0000-4000-8000-000000000001','obras','Finance documents test');
+
+INSERT INTO public.workspace_members(workspace_id,user_id,role)
+VALUES ('f9200000-0000-4000-8000-000000000001','f9100000-0000-4000-8000-000000000002','viewer');
+
+SELECT plan(10);
+
+SELECT ok(to_regclass('public.finance_documents') IS NOT NULL,'Tabela de metadados documentais criada');
+SELECT ok((SELECT public=false FROM storage.buckets WHERE id='fkt-finance-documents'),'Bucket documental é privado');
+SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.finance_documents'::regclass),'RLS está ativo nos metadados');
+SELECT ok(
+  NOT has_table_privilege('authenticated','public.finance_documents','INSERT'),
+  'O cliente não pode inserir metadados directamente'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','f9100000-0000-4000-8000-000000000001',true);
+SELECT ok(private.finance_has_capability('f9200000-0000-4000-8000-000000000001','view_documents'),'Owner pode consultar anexos');
+SELECT ok(private.finance_has_capability('f9200000-0000-4000-8000-000000000001','manage_documents'),'Owner pode gerir anexos');
+
+SELECT set_config('request.jwt.claim.sub','f9100000-0000-4000-8000-000000000002',true);
+SELECT ok(NOT private.finance_has_capability('f9200000-0000-4000-8000-000000000001','view_documents'),'Membro sem concessão não pode consultar anexos');
+SELECT ok(NOT private.finance_has_capability('f9200000-0000-4000-8000-000000000001','manage_documents'),'Membro sem concessão não pode anexar ficheiros');
+
+SELECT set_config('request.jwt.claim.sub','f9100000-0000-4000-8000-000000000001',true);
+SELECT lives_ok(
+  $$SELECT public.fkt_finance_grant_capability('f9200000-0000-4000-8000-000000000001','f9100000-0000-4000-8000-000000000002','view_documents',NULL)$$,
+  'Owner pode delegar apenas consulta documental'
+);
+SELECT set_config('request.jwt.claim.sub','f9100000-0000-4000-8000-000000000002',true);
+SELECT ok(
+  private.finance_has_capability('f9200000-0000-4000-8000-000000000001','view_documents')
+  AND NOT private.finance_has_capability('f9200000-0000-4000-8000-000000000001','manage_documents'),
+  'Consulta documental delegada não concede permissão de upload'
+);
+
+SELECT * FROM finish();
+ROLLBACK;

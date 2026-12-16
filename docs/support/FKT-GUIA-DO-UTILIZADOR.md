@@ -103,12 +103,38 @@ O Finance é uma área funcional do FKT Core. Não é um módulo vertical, não 
 ### Gerir acessos Finance da equipa
 1. Entre em «Finance» como Owner do workspace.
 2. Na secção «Acessos Finance da equipa», localize o membro.
-3. Active apenas as capacidades necessárias: «Consultar Finance», «Gerir contas», «Gerir compromissos» e/ou «Registar movimentos e transferências».
+3. Active apenas as capacidades necessárias: «Consultar Finance», «Gerir contas», «Gerir compromissos» e/ou «Registar movimentos e transferências», «Consultar anexos financeiros» e «Anexar documentos financeiros».
 4. Para retirar uma capacidade, desactive a respectiva opção. A alteração é aplicada pela base de dados e fica registada no histórico de concessões/revogações.
 
-A gestão de acessos é exclusiva do Owner. Não é possível conceder permissões a pessoas que não sejam membros do workspace. As capacidades de importação e reconciliação não são apresentadas porque essas operações ainda não estão disponíveis na interface V1.
+A gestão de acessos é exclusiva do Owner. Não é possível conceder permissões a pessoas que não sejam membros do workspace. As capacidades «Importar extratos bancários» e «Reconciliar movimentos bancários» podem ser concedidas separadamente pelo Owner; ambas exigem também «Consultar Finance».
 
 Cada workspace Finance representa uma única entidade legal. Pode registar várias contas bancárias, contas de caixa ou outras contas. Se a organização tiver várias entidades legais, deve usar workspaces separados.
+
+### Importar um extrato bancário CSV
+1. Na área «Importar extrato bancário», seleccione a conta bancária de destino e o ficheiro CSV.
+2. Confirme o separador detectado, o separador decimal e o formato da data.
+3. Associe as colunas de data, descrição e valor. Pode usar uma coluna de valor com sinal (positivo para receita e negativo para despesa) ou colunas separadas de débito e crédito.
+4. Seleccione «Validar e pré-visualizar». As linhas inválidas são identificadas e não são importadas.
+5. Reveja as linhas válidas e os erros apresentados na pré-visualização. Seleccione «Preparar importação» para guardar o lote; nesta fase ainda não são criados movimentos.
+6. Na lista de importações recentes, seleccione «Confirmar» para criar os movimentos ou «Cancelar» para descartar o lote. Pode retomar ou cancelar lotes pendentes mesmo depois de sair e voltar a entrar.
+
+São aceites ficheiros CSV UTF-8 ou Windows-1252. O limite da V1 é de 10 MB e 1000 linhas por lote. O FKT não guarda o ficheiro original. As importações repetidas com referência bancária são verificadas por uma impressão digital e não voltam a criar movimentos já importados. Sem referência bancária, o FKT não descarta automaticamente linhas idênticas, para evitar eliminar movimentos legítimos. O FKT não se liga ao homebanking nem pede credenciais bancárias.
+
+### Reconciliar um movimento com um compromisso
+1. Na área «Reconciliação assistida», seleccione um movimento por reconciliar.
+2. O FKT apresenta uma sugestão com base no activo, sentido do movimento, valor, data e descrição.
+3. Confirme que o compromisso é o correcto. Pode seleccionar outro compromisso e ajustar o montante.
+4. Seleccione «Confirmar correspondência» para gravar a alocação.
+
+A sugestão nunca é aplicada automaticamente. A V1 permite associar um movimento a um único compromisso, incluindo liquidação parcial; não divide um único movimento por vários compromissos.
+
+### Anexar documentos financeiros
+1. Na área «Documentos e anexos», escolha o compromisso ou movimento a que o ficheiro pertence.
+2. Seleccione «Anexar ficheiro» e escolha um PDF, JPEG, PNG ou WEBP.
+3. O ficheiro tem de ter até 10 MB. O FKT valida a autorização e associa o anexo ao registo financeiro seleccionado.
+4. Para consultar um anexo, utilize «Abrir». A ligação de acesso é temporária e não é um endereço público.
+
+Os anexos só ficam disponíveis a Owners e a membros com «Consultar anexos financeiros» ou «Anexar documentos financeiros». Ter «Consultar Finance» não concede, por si só, acesso aos ficheiros. Na V1, os anexos não podem ser eliminados depois de registados. Esta funcionalidade só fica disponível depois da migration correspondente ser aplicada e da versão ser disponibilizada.
 
 ### Criar uma conta bancária ou de caixa
 1. Abra «Finance» na navegação principal do FKT Core.
