@@ -232,18 +232,7 @@ DROP POLICY IF EXISTS fkt_finance_documents_cleanup ON storage.objects;
 CREATE POLICY fkt_finance_documents_cleanup ON storage.objects
   FOR DELETE TO authenticated USING (
     bucket_id='fkt-finance-documents'
-    AND split_part(name,'/',1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
-CREATE TRIGGER finance_documents_audit
-AFTER INSERT OR UPDATE OR DELETE ON public.finance_documents
-FOR EACH ROW EXECUTE FUNCTION private.finance_write_audit_event();
-
-COMMENT ON TABLE public.finance_documents IS
-  'Metadados de anexos financeiros privados. O conteúdo é armazenado no bucket privado fkt-finance-documents e só é acessível com capacidade documental explícita.';
-COMMENT ON FUNCTION public.fkt_finance_register_document(uuid,text,uuid,text,text,text,bigint,text) IS
-  'Regista metadados após upload privado, validando autorização, registo pai, caminho, tipo, tamanho e objecto Storage.';
-
-COMMIT;
-
+    AND split_part(name,'/',1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
     AND private.finance_has_capability(split_part(name,'/',1)::uuid,'manage_documents')
     AND NOT EXISTS (
       SELECT 1 FROM public.finance_documents d
