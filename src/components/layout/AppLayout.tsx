@@ -30,13 +30,16 @@ interface AppLayoutProps {
   children: React.ReactNode;
 }
 
-const coreItems: NavigationItem[] = [
+const workItems: NavigationItem[] = [
   { label: 'Tarefas', href: '/tarefas', icon: CheckSquare, exact: true },
   { label: 'Agenda', href: '/agenda', icon: CalendarDays, exact: true },
   { label: 'Entidades', href: '/entidades', icon: Building2, exact: true },
   { label: 'Projectos', href: '/projetos', icon: FolderKanban, exact: true },
   { label: 'Assuntos', href: '/assuntos', icon: ClipboardList, exact: true },
-  { label: 'Finanças', href: '/finance', icon: Wallet, exact: true },
+];
+
+const financeItems: NavigationItem[] = [
+  { label: 'Tesouraria', href: '/finance', icon: Wallet, exact: true },
 ];
 
 const moduleNavigation: Record<string, { primary: NavigationItem; links: NavigationItem[] }> = {
@@ -119,7 +122,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         item.href !== '/obras/nova' || canWrite
       ),
     })), [activeModules, canWrite]);
-  const homeItem: NavigationItem = { label: 'Início', href: '/dashboard', icon: Home, exact: true };
+  const homeItem: NavigationItem = { label: 'Visão geral', href: '/dashboard', icon: Home, exact: true };
   const adminItems: NavigationItem[] = isWorkspaceOwner || isGlobalAdmin
     ? [{ label: 'Organização e equipa', href: '/gestao', icon: Settings }]
     : [];
@@ -136,12 +139,13 @@ export function AppLayout({ children }: AppLayoutProps) {
     { label: 'Configuração fiscal', href: '/admin#admin-vat-heading', icon: ClipboardList },
   ] : [];
   const allModuleItems = moduleGroups.flatMap(group => [group.primary, ...group.links]);
-  const allSecondaryItems = [...coreItems, ...allModuleItems, ...adminItems, ...globalAdminItems];
+  const allSecondaryItems = [...workItems, ...financeItems, ...allModuleItems, ...adminItems, ...globalAdminItems];
   const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item));
   const [openModules, setOpenModules] = useState<string[]>(() => {
     const current = moduleGroups.find(group => group.links.some(item => itemIsActive(location.pathname, item)) || itemIsActive(location.pathname, group.primary));
     const groups: string[] = current ? [current.slug] : [];
-    if (location.pathname === '/dashboard' || coreItems.some(item => itemIsActive(location.pathname, item))) groups.push('core');
+    if (location.pathname === '/dashboard' || workItems.some(item => itemIsActive(location.pathname, item))) groups.push('work');
+    if (financeItems.some(item => itemIsActive(location.pathname, item))) groups.push('finance');
     if (location.pathname === '/admin') groups.push('global-admin');
     return groups;
   });
@@ -156,11 +160,18 @@ export function AppLayout({ children }: AppLayoutProps) {
     );
     if (current) {
       setOpenModules([current.slug]);
+      setMobileModuleSectionOpen(true);
     } else if (location.pathname === '/admin') {
+      setMobileModuleSectionOpen(false);
       setOpenModules(['global-admin']);
-    } else if (location.pathname === '/dashboard' || coreItems.some(item => itemIsActive(location.pathname, item))) {
-      setOpenModules(['core']);
+    } else if (location.pathname === '/dashboard' || workItems.some(item => itemIsActive(location.pathname, item))) {
+      setMobileModuleSectionOpen(false);
+      setOpenModules(['work']);
+    } else if (financeItems.some(item => itemIsActive(location.pathname, item))) {
+      setMobileModuleSectionOpen(false);
+      setOpenModules(['finance']);
     } else {
+      setMobileModuleSectionOpen(false);
       setOpenModules([]);
     }
   }, [location.pathname, moduleGroups]);
@@ -277,21 +288,29 @@ export function AppLayout({ children }: AppLayoutProps) {
 
         <nav aria-label="Navegação principal" className="flex-1 space-y-1 overflow-y-auto p-3">
           <section className="space-y-1">
+            <DesktopLink item={homeItem} />
+            <div className="my-3 border-t border-sidebar-border" />
             <div className="flex items-center">
-              {!sidebarCollapsed && <span className="min-w-0 flex-1 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Core</span>}
-              <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('core') ? 'Recolher Core' : 'Expandir Core'} aria-expanded={openModules.includes('core')} onClick={() => toggleModule('core')} className="h-9 w-9 shrink-0">
-                {openModules.includes('core') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-              </Button>
+              {!sidebarCollapsed && <span className="min-w-0 flex-1 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Trabalho</span>}
+              {!sidebarCollapsed && <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('work') ? 'Recolher Trabalho' : 'Expandir Trabalho'} aria-expanded={openModules.includes('work')} onClick={() => toggleModule('work')} className="h-9 w-9 shrink-0">
+                {openModules.includes('work') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+              </Button>}
             </div>
-            {!sidebarCollapsed && openModules.includes('core') && <><DesktopLink item={homeItem} />{coreItems.map(item => <DesktopLink key={item.href} item={item} />)}</>}
-            {sidebarCollapsed && <DesktopLink item={homeItem} />}
+            {((!sidebarCollapsed && openModules.includes('work')) || sidebarCollapsed) && workItems.map(item => <DesktopLink key={item.href} item={item} />)}
+            <div className="flex items-center">
+              {!sidebarCollapsed && <span className="min-w-0 flex-1 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Finanças</span>}
+              {!sidebarCollapsed && <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('finance') ? 'Recolher Finanças' : 'Expandir Finanças'} aria-expanded={openModules.includes('finance')} onClick={() => toggleModule('finance')} className="h-9 w-9 shrink-0">
+                {openModules.includes('finance') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+              </Button>}
+            </div>
+            {((!sidebarCollapsed && openModules.includes('finance')) || sidebarCollapsed) && financeItems.map(item => <DesktopLink key={item.href} item={item} />)}
           </section>
           {moduleGroups.length > 0 && (
             <>
               <div className="my-3 border-t border-sidebar-border" />
               {!sidebarCollapsed && (
                 <Button type="button" variant="ghost" onClick={() => setModuleSectionOpen(value => !value)} aria-expanded={moduleSectionOpen} className="h-8 w-full justify-between px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground">
-                  Módulos
+                  Aplicações
                   {moduleSectionOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
                 </Button>
               )}
@@ -331,7 +350,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           {adminItems.length > 0 && (
             <section className="space-y-1">
               <div className="my-3 border-t border-sidebar-border" />
-              {!sidebarCollapsed && <p className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Workspace</p>}
+              {!sidebarCollapsed && <p className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Organização</p>}
               {adminItems.map(item => <DesktopLink key={item.href} item={item} />)}
             </section>
           )}
@@ -351,11 +370,22 @@ export function AppLayout({ children }: AppLayoutProps) {
 
         <div className="space-y-1 border-t border-sidebar-border p-3">
           {!sidebarCollapsed && <p className="truncate px-2 pb-1 text-xs text-muted-foreground">{user?.email}</p>}
+          <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent', isActive && 'bg-sidebar-accent')}>
+            <LifeBuoy className="h-4 w-4 shrink-0" />
+            {!sidebarCollapsed && 'Ajuda e manual'}
+            {sidebarCollapsed && <span className="sr-only">Ajuda e manual</span>}
+          </NavLink>
+          {!sidebarCollapsed && <p className="px-2 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Conta</p>}
           <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent', isActive && 'bg-sidebar-accent')}>
             <UserCircle className="h-4 w-4 shrink-0" />
             {!sidebarCollapsed && 'Perfil'}
             {sidebarCollapsed && <span className="sr-only">Perfil</span>}
           </NavLink>
+          <Button variant="ghost" type="button" onClick={() => setDark(value => !value)} className="flex w-full justify-start gap-3 rounded-md px-3 py-2 text-left text-sm text-sidebar-foreground hover:bg-sidebar-accent">
+            {dark ? <Sun className="h-4 w-4 shrink-0" /> : <Moon className="h-4 w-4 shrink-0" />}
+            {!sidebarCollapsed && (dark ? 'Modo claro' : 'Preferências · modo escuro')}
+            {sidebarCollapsed && <span className="sr-only">{dark ? 'Modo claro' : 'Preferências · modo escuro'}</span>}
+          </Button>
           <Button variant="ghost" type="button" onClick={handleSignOut} className="flex w-full justify-start gap-3 rounded-md px-3 py-2 text-left text-sm text-sidebar-foreground hover:bg-sidebar-accent">
             <LogOut className="h-4 w-4 shrink-0" />
             {!sidebarCollapsed && 'Terminar sessão'}
@@ -396,22 +426,35 @@ export function AppLayout({ children }: AppLayoutProps) {
           </Button>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          <section aria-label="FKT Core" className="space-y-1">
-            <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Core</p>
+          <section aria-label="Visão geral e trabalho" className="space-y-1">
+            <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Visão geral</p>
             <NavLink to={homeItem.href} end={homeItem.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
               <homeItem.icon className="h-4 w-4" />{homeItem.label}
             </NavLink>
-            {coreItems.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
+            <div className="flex items-center justify-between px-3 pt-3">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Trabalho</p>
+              <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('work') ? 'Recolher Trabalho' : 'Expandir Trabalho'} aria-expanded={openModules.includes('work')} onClick={() => toggleModule('work')} className="h-8 w-8">
+                {openModules.includes('work') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+              </Button>
+            </div>
+            {openModules.includes('work') && workItems.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
+            <div className="flex items-center justify-between px-3 pt-3">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Finanças</p>
+              <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('finance') ? 'Recolher Finanças' : 'Expandir Finanças'} aria-expanded={openModules.includes('finance')} onClick={() => toggleModule('finance')} className="h-8 w-8">
+                {openModules.includes('finance') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+              </Button>
+            </div>
+            {openModules.includes('finance') && financeItems.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
           </section>
           {moduleGroups.length > 0 && (
-            <section aria-label="Família de módulos" className="space-y-1">
+            <section aria-label="Aplicações activas" className="space-y-1">
               <div className="flex items-center justify-between px-3 pt-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Módulos</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Aplicações</p>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label={mobileModuleSectionOpen ? 'Recolher Módulos' : 'Expandir Módulos'}
+                  aria-label={mobileModuleSectionOpen ? 'Recolher Aplicações' : 'Expandir Aplicações'}
                   aria-expanded={mobileModuleSectionOpen}
                   onClick={() => setMobileModuleSectionOpen(value => !value)}
                   className="h-8 w-8"
@@ -450,7 +493,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           )}
           {adminItems.length > 0 && (
             <section className="space-y-1">
-              <p className="px-3 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Workspace</p>
+              <p className="px-3 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Organização</p>
               {adminItems.map(item => <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
             </section>
           )}
@@ -469,12 +512,18 @@ export function AppLayout({ children }: AppLayoutProps) {
               ))}
             </section>
           )}
+          <div className="my-3 border-t border-border" />
+          <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Ajuda</p>
+          <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+            <LifeBuoy className="h-4 w-4" />Ajuda e manual
+          </NavLink>
+          <p className="px-3 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Conta</p>
           <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
             <UserCircle className="h-4 w-4" />Perfil
           </NavLink>
           <Button variant="ghost" type="button" onClick={() => setDark(value => !value)} className="flex min-h-11 w-full justify-start gap-3 rounded-md px-3 py-2.5 text-left text-sm hover:bg-muted">
             {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            {dark ? 'Modo claro' : 'Modo escuro'}
+            {dark ? 'Modo claro' : 'Preferências · modo escuro'}
           </Button>
           <Button variant="ghost" type="button" onClick={handleSignOut} className="flex min-h-11 w-full justify-start gap-3 rounded-md px-3 py-2.5 text-left text-sm text-destructive hover:bg-muted">
             <LogOut className="h-4 w-4" />Terminar sessão
@@ -510,13 +559,6 @@ export function AppLayout({ children }: AppLayoutProps) {
 
           <GlobalSearch />
           <AlertasBadge />
-          <NavLink to="/ajuda-suporte" aria-label="Ajuda e suporte" title="Ajuda e suporte" className={({ isActive }) => cn('inline-flex h-9 items-center justify-center gap-2 rounded-md px-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', isActive && 'bg-muted text-foreground')}>
-            <LifeBuoy className="h-4 w-4" />
-            <span className="hidden sm:inline">Ajuda e suporte</span>
-          </NavLink>
-          <Button type="button" variant="ghost" size="icon" className="hidden md:inline-flex" onClick={() => setDark(value => !value)} aria-label="Alternar modo escuro">
-            {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </Button>
         </header>
 
         <main className={cn('min-h-0 flex-1 overflow-y-auto pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0', location.pathname.startsWith('/obras') && 'works-main')}>
