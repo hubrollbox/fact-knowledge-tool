@@ -12,7 +12,8 @@ INSERT INTO public.fkt_account_approvals(user_id,status,reviewed_at,reviewed_by,
 VALUES
  ('f9100000-0000-4000-8000-000000000001','pending',NULL,NULL,NULL),
  ('f9100000-0000-4000-8000-000000000002','approved',now(),'f9100000-0000-4000-8000-000000000001','pgTAP')
-ON CONFLICT(user_id) DO UPDATE SET status=EXCLUDED.status;
+ON CONFLICT(user_id) DO UPDATE SET status=EXCLUDED.status,
+  reviewed_at=EXCLUDED.reviewed_at,reviewed_by=EXCLUDED.reviewed_by,review_note=EXCLUDED.review_note;
 
 INSERT INTO public.workspaces(id,user_id,modulo,name)
 VALUES ('f9200000-0000-4000-8000-000000000001','f9100000-0000-4000-8000-000000000001','obras','Finance documents test');
