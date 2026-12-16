@@ -2,10 +2,6 @@
 set -euo pipefail
 
 DB_URL="${DB_URL:-postgresql://postgres:postgres@127.0.0.1:54322/postgres}"
-USER_ID='f9500000-0000-4000-8000-000000000001'
-WORKSPACE_ID='f9600000-0000-4000-8000-000000000001'
-ACCOUNT_ID='f9700000-0000-4000-8000-000000000001'
-ITEM_ID='f9800000-0000-4000-8000-000000000001'
 
 # Isolated fixture: the workspace owner receives the normal owner capabilities.
 psql "$DB_URL" --set ON_ERROR_STOP=1 <<'SQL'
@@ -59,7 +55,7 @@ sleep 0.5
 
 set +e
 psql "$DB_URL" --set ON_ERROR_STOP=1 <<'SQL' >/tmp/finance-settlement-second.log 2>&1
-\\set VERBOSITY verbose
+\set VERBOSITY verbose
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub',
   'f9500000-0000-4000-8000-000000000001',false);
