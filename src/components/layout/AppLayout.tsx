@@ -291,14 +291,14 @@ export function AppLayout({ children }: AppLayoutProps) {
                 {openModules.includes('work') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
               </Button>
             </div>
-            {!sidebarCollapsed && openModules.includes('work') && workItems.map(item => <DesktopLink key={item.href} item={item} />)}
+            {((!sidebarCollapsed && openModules.includes('work')) || sidebarCollapsed) && workItems.map(item => <DesktopLink key={item.href} item={item} />)}
             <div className="flex items-center">
               {!sidebarCollapsed && <span className="min-w-0 flex-1 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Finanças</span>}
               <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('finance') ? 'Recolher Finanças' : 'Expandir Finanças'} aria-expanded={openModules.includes('finance')} onClick={() => toggleModule('finance')} className="h-9 w-9 shrink-0">
                 {openModules.includes('finance') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
               </Button>
             </div>
-            {!sidebarCollapsed && openModules.includes('finance') && financeItems.map(item => <DesktopLink key={item.href} item={item} />)}
+            {((!sidebarCollapsed && openModules.includes('finance')) || sidebarCollapsed) && financeItems.map(item => <DesktopLink key={item.href} item={item} />)}
           </section>
           {moduleGroups.length > 0 && (
             <>
@@ -370,6 +370,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             {!sidebarCollapsed && 'Ajuda e manual'}
             {sidebarCollapsed && <span className="sr-only">Ajuda e manual</span>}
           </NavLink>
+          {!sidebarCollapsed && <p className="px-2 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Conta</p>}
           <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent', isActive && 'bg-sidebar-accent')}>
             <UserCircle className="h-4 w-4 shrink-0" />
             {!sidebarCollapsed && 'Perfil'}
@@ -497,10 +498,11 @@ export function AppLayout({ children }: AppLayoutProps) {
             </section>
           )}
           <div className="my-3 border-t border-border" />
-          <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Ajuda e conta</p>
+          <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Ajuda</p>
           <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
             <LifeBuoy className="h-4 w-4" />Ajuda e manual
           </NavLink>
+          <p className="px-3 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Conta</p>
           <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
             <UserCircle className="h-4 w-4" />Perfil
           </NavLink>
