@@ -16,7 +16,7 @@ export function getEstadoPublicoModulo(modulo: Pick<Modulo, 'publicStatus'>): Es
     case 'controlled-pilot':
       return {
         etiqueta: 'PILOTO CONTROLADO',
-        descricao: 'O módulo está em piloto acompanhado. O acesso depende de candidatura ou pedido por workspace e de aprovação; a activação não significa que todos os percursos estejam validados.',
+        descricao: 'O módulo está sujeito a acesso controlado por workspace. Uma candidatura ou aprovação não concede, por si só, acesso operacional; a activação e a utilização dependem das autorizações e validações aplicáveis ao módulo.',
         tom: 'piloto',
       };
     case 'available':
