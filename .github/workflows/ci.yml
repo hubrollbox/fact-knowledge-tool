@@ -33,7 +33,6 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_njxS0avsG4AzjYWbLvZW-A_iiB7cuHS
         run: |
           npm run build
-          npm run prerender:public
           npm run verify:public-prerender
       - name: Typecheck application and tooling
         run: npm run typecheck
