@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import NotFound from '@/pages/NotFound';
 import { useEffect } from 'react';
+import { setPublicPageMetadata } from '@/lib/seo';
 import { ChevronRight } from 'lucide-react';
 import { getModuloPublico } from '@/data/catalogoPublico';
 import { Footer } from '@/components/layout/Footer';
@@ -18,9 +19,10 @@ export default function ModuloDetalhe() {
 
   useEffect(() => {
     if (!modulo) return;
-    document.title = `${modulo.nome} — Módulo FKT`;
-    const meta = document.querySelector('meta[name="description"]');
-    if (meta) meta.setAttribute('content', modulo.tagline ?? modulo.descricao);
+    setPublicPageMetadata(
+      `${modulo.nome} — FKT`,
+      modulo.tagline ?? modulo.descricao,
+    );
   }, [modulo]);
 
   if (!modulo) return <NotFound />;
