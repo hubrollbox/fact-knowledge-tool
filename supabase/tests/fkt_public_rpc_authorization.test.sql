@@ -188,15 +188,13 @@ SELECT throws_ok(
  'A RPC Lex bloqueia o membro viewer enquanto o módulo permanece em avaliação por convite'
 );
 
--- A viewer cannot reach operational Lex transitions while the module is blocked.
-SELECT throws_ok(
- $ SELECT public.create_juridico_conclusao_version(
-   'e1331000-0000-4000-8000-000000000001',
-   'b1331000-0000-4000-8000-000000000003',
-   NULL,NULL,'Conclusão viewer','rascunho'
- ) $,
- '42501', 'O módulo Lex não está activo neste workspace',
- 'A RPC Lex bloqueia a criação de conclusões por Viewer enquanto o módulo permanece em avaliação'
+-- The central backend entitlement predicate denies Lex regardless of legacy activation rows.
+SELECT ok(
+  NOT private.workspace_module_is_active(
+    'b1331000-0000-4000-8000-000000000003',
+    'juridico'
+  ),
+  'A regra central de acesso mantém o Lex bloqueado durante a avaliação por convite'
 );
 
 -- Core role boundary: Viewer cannot create Works entities; Editor and Owner can.
@@ -281,7 +279,7 @@ SELECT throws_ok(
 SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000002',true);
 SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 SELECT throws_ok(
- $SELECT public.create_juridico_conclusao_version(
+ $ SELECT public.create_juridico_conclusao_version(
    'e1331000-0000-4000-8000-000000000001',
    'b1331000-0000-4000-8000-000000000003',
    NULL,NULL,'Conclusão criada pelo editor','rascunho'
