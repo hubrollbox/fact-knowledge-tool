@@ -41,3 +41,15 @@ export function filterKnowledgeFaqs<T extends KnowledgeFaqRecord>(
     return terms.every((term) => haystack.includes(term));
   });
 }
+
+
+/** Keeps retired module identifiers available to administrators without exposing them in normal user filters. */
+export function getVisibleSupportModules<T extends { value: string }>(modules: T[], canViewLegacy: boolean): T[] {
+  return canViewLegacy ? modules : modules.filter((module) => module.value !== 'dev');
+}
+
+/** Legacy ticket labels are neutral for users; only Global Admin sees the retired module name. */
+export function getSupportModuleLabel(module: string, canViewLegacy: boolean, fallback: string): string {
+  if (module !== 'dev') return fallback;
+  return canViewLegacy ? 'FKT Dev (histórico)' : 'Registo legado';
+}
