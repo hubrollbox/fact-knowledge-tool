@@ -9,12 +9,13 @@ export function PublicHeader() {
       <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3">
         <Link to="/" className="text-lg font-bold tracking-tight" aria-label="FKT — Fact Knowledge Tool">FKT</Link>
         <nav className="flex flex-wrap items-center gap-1 text-sm" aria-label="Navegação principal">
-          <Button asChild variant="ghost" size="sm"><Link to="/">Início</Link></Button>
-          <Button asChild variant="ghost" size="sm"><Link to="/modulos">Módulos</Link></Button>
-          <Button asChild variant="ghost" size="sm"><Link to="/precos">Preços e utilização</Link></Button>
+          <Button asChild variant="ghost" size="sm"><Link to="/#core">Plataforma</Link></Button>
+          <Button asChild variant="ghost" size="sm"><Link to="/modulos">Aplicações</Link></Button>
+          <Button asChild variant="ghost" size="sm"><Link to="/precos">Preços</Link></Button>
           <Button asChild variant="ghost" size="sm"><Link to="/ajuda-suporte">Suporte</Link></Button>
+          {!user && <Button asChild variant="ghost" size="sm"><Link to="/login">Entrar</Link></Button>}
           <Button asChild size="sm">
-            <Link to={user ? '/dashboard' : '/login'}>{user ? 'Ir para a aplicação' : 'Entrar'}</Link>
+            <Link to={user ? '/dashboard' : '/login?mode=register'}>{user ? 'Abrir aplicação' : 'Começar'}</Link>
           </Button>
         </nav>
       </div>
