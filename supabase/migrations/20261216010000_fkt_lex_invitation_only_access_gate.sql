@@ -190,8 +190,8 @@ CREATE OR REPLACE FUNCTION public.create_juridico_conclusao_version(
 )
 RETURNS uuid
 LANGUAGE plpgsql
-SECURITY INVOKER
-SET search_path = public
+SECURITY DEFINER
+SET search_path = ''
 AS $function$
 DECLARE
   _next_version integer;
@@ -242,7 +242,7 @@ CREATE OR REPLACE FUNCTION public.transition_juridico_conclusao(
 RETURNS uuid
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $function$
 DECLARE
   _processo_id uuid;
