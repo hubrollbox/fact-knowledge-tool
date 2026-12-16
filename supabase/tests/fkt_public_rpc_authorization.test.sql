@@ -86,7 +86,7 @@ INSERT INTO public.juridico_conclusoes (
   'a1331000-0000-4000-8000-000000000006'
 );
 
-SELECT plan(30);
+SELECT plan(31);
 
 -- The Lex subscription is a server-side prerequisite for both owner and editor.
 UPDATE public.workspace_modules
@@ -297,8 +297,14 @@ SELECT throws_ok(
  '42501', 'O módulo Lex não está activo neste workspace',
  'A RPC Lex bloqueia também o Editor enquanto o módulo permanece em avaliação por convite'
 );
+SELECT ok(
+  position('Lex is globally invitation-only' IN
+    pg_get_functiondef('public.transition_juridico_conclusao(uuid,text,text)'::regprocedure)) > 0,
+  'A definição aplicada da RPC de transição contém o bloqueio global por convite'
+);
+
 SELECT throws_ok(
- $$ SELECT public.transition_juridico_conclusao(
+ $ SELECT public.transition_juridico_conclusao(
    'e1331000-0000-4000-8000-000000000002',
    'em_revisao','Submissão pelo editor autorizado'
  ) $$,
