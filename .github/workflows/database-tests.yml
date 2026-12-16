@@ -270,6 +270,8 @@ jobs:
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261213233100_align_works_attachment_owner_authorization.sql
           # The Core/module boundary replay above restores the pre-invitation Lex lifecycle RPC; reapply the final invitation-only gate last.
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261216010000_fkt_lex_invitation_only_access_gate.sql
+          # The historical Core boundary replay restores the legacy Dev demo slug; reapply its retirement last.
+          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261216110000_retire_dev_workspace_module_provisioning.sql
 
       - name: Run pgTAP database tests
         run: supabase test db --local
