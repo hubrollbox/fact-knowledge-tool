@@ -77,6 +77,54 @@ $function$;
 REVOKE ALL ON FUNCTION private.fkt_global_admin_activate_module(uuid, text, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION private.fkt_global_admin_activate_module(uuid, text, text) TO authenticated;
 
+
+-- Existing historical activation rows must not prevent an Owner from requesting
+-- an evaluation. They remain non-entitled because the central predicate above
+-- always denies Lex.
+CREATE OR REPLACE FUNCTION public.fkt_request_module_activation(
+  _workspace_id uuid,
+  _module_slug text,
+  _request_note text DEFAULT NULL
+)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  _actor uuid := auth.uid();
+  _request_id uuid;
+BEGIN
+  IF _actor IS NULL OR NOT private.workspace_is_owner(_workspace_id) THEN
+    RAISE EXCEPTION 'Apenas o proprietário do workspace pode pedir a activação de módulos'
+      USING ERRCODE = '42501';
+  END IF;
+  IF _module_slug IS NULL OR _module_slug NOT IN ('obras', 'inspect', 'perito', 'juridico', 'canil') THEN
+    RAISE EXCEPTION 'Módulo não disponível para pedido de activação'
+      USING ERRCODE = '22023';
+  END IF;
+  IF _module_slug <> 'juridico' AND EXISTS (
+    SELECT 1
+    FROM public.workspace_modules wm
+    WHERE wm.workspace_id = _workspace_id
+      AND wm.module_slug = _module_slug
+      AND wm.is_active
+  ) THEN
+    RAISE EXCEPTION 'O módulo já está activo neste workspace'
+      USING ERRCODE = '23505';
+  END IF;
+  INSERT INTO public.workspace_module_activation_requests (
+    workspace_id, module_slug, requested_by, request_note
+  ) VALUES (
+    _workspace_id, _module_slug, _actor, NULLIF(btrim(_request_note), '')
+  )
+  RETURNING id INTO _request_id;
+  RETURN _request_id;
+END;
+$function$;
+REVOKE ALL ON FUNCTION public.fkt_request_module_activation(uuid, text, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.fkt_request_module_activation(uuid, text, text) TO authenticated;
+
 CREATE OR REPLACE FUNCTION public.fkt_global_admin_process_module_activation_request(
   _request_id uuid,
   _decision text,
