@@ -28,6 +28,14 @@ SELECT ok(to_regclass('public.finance_import_rows') IS NOT NULL,'Tabela de linha
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.finance_import_rows'::regclass),'RLS activo nas linhas importadas');
 SELECT ok(NOT has_table_privilege('authenticated','public.finance_import_rows','INSERT'),'Cliente não pode inserir linhas directamente');
 
+INSERT INTO public.finance_accounts(id,workspace_id,name,account_type,asset_code,opening_balance,created_by)
+VALUES ('f9700000-0000-4000-8000-000000000001','f9600000-0000-4000-8000-000000000001',
+ 'Conta de teste','bank','EUR',0,'f9500000-0000-4000-8000-000000000001');
+
+INSERT INTO public.finance_items(id,workspace_id,item_type,description,asset_code,amount,due_date,created_by)
+VALUES ('f9800000-0000-4000-8000-000000000001','f9600000-0000-4000-8000-000000000001',
+ 'receivable','Serviço teste','EUR',100,'2026-12-20','f9500000-0000-4000-8000-000000000001');
+
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','f9500000-0000-4000-8000-000000000001',true);
 
