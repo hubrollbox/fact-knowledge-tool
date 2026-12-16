@@ -30,6 +30,7 @@ const CoreProjectsPage = lazy(() => import("./pages/core/CoreProjectsPage"));
 const CoreSubjectsPage = lazy(() => import("./pages/core/CoreSubjectsPage"));
 const ConfiguracaoInicial = lazy(() => import("./pages/ConfiguracaoInicial"));
 const OnboardingModulos = lazy(() => import("./pages/OnboardingModulos"));
+const OnboardingOrientacao = lazy(() => import("./pages/OnboardingOrientacao"));
 const CampoEntry = lazy(() => import("./pages/CampoEntry"));
 const CampoHoje = lazy(() => import("./pages/CampoHoje"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -139,6 +140,7 @@ const App = () => (
             <Route path="/assuntos" element={<ProtectedRoute><AppLayout><CoreSubjectsPage /></AppLayout></ProtectedRoute>} />
             <Route path="/configuracao-inicial" element={<ProtectedRoute allowNoWorkspace><ConfiguracaoInicial /></ProtectedRoute>} />
             <Route path="/onboarding/modulos" element={<ProtectedRoute><OnboardingModulos /></ProtectedRoute>} />
+            <Route path="/onboarding/orientacao" element={<ProtectedRoute><OnboardingOrientacao /></ProtectedRoute>} />
             <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
             <Route path="/dossiers" element={<ProtectedRoute><DossiersList /></ProtectedRoute>} />
             <Route path="/dossiers/novo" element={<ProtectedRoute><DossierNovo /></ProtectedRoute>} />
