@@ -9,28 +9,39 @@ vi.mock('@/contexts/AuthContext', () => ({
 import PrecosUtilizacao from './PrecosUtilizacao';
 
 describe('Preços e utilização — FKT', () => {
-  it('apresenta os valores propostos e identifica-os como sujeitos a aprovação', () => {
+  it('apresenta a arquitectura comercial sem divulgar preços ou limites por aprovar', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
 
     const main = screen.getByRole('main');
-    expect(main).toHaveTextContent(/19 €/);
-    expect(main).toHaveTextContent(/59 €/);
-    expect(main).toHaveTextContent(/199 €/);
-    expect(main).toHaveTextContent(/proposta comercial para validação/i);
-    expect(main).toHaveTextContent(/carecem de aprovação antes da publicação/i);
-    expect(main).toHaveTextContent(/Acresce IVA à taxa legal aplicável/i);
+    expect(main).toHaveTextContent(/FKT Core é gratuito/i);
+    expect(main).toHaveTextContent(/Solo/);
+    expect(main).toHaveTextContent(/Pro/);
+    expect(main).toHaveTextContent(/Enterprise/);
+    expect(main).toHaveTextContent(/preços, limites e condições comerciais ainda não estão definidos/i);
+    expect(main).not.toHaveTextContent(/19\s*€/i);
+    expect(main).not.toHaveTextContent(/59\s*€/i);
+    expect(main).not.toHaveTextContent(/199\s*€/i);
+    expect(main).not.toHaveTextContent(/5 GB|50 GB|10 utilizadores/i);
   });
 
-  it('explica periodicidade, cancelamento, exportação e acesso sem cobrança automática', () => {
+  it('não divulga prazos internos nem condições comerciais não aprovadas', () => {
     render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
 
     const main = screen.getByRole('main');
-    expect(main).toHaveTextContent(/pagamento mensal ou anual/i);
-    expect(main).toHaveTextContent(/10 mensalidades por ano/i);
-    expect(main).toHaveTextContent(/cancelamento produz efeitos no fim do período pago/i);
-    expect(main).toHaveTextContent(/janela de 30 dias após o cancelamento/i);
-    expect(main).toHaveTextContent(/Não existe checkout nem cobrança automática na V1/i);
-    expect(main).toHaveTextContent(/o acesso segue os controlos de elegibilidade e o estado da conta em vigor/i);
+    expect(main).not.toHaveTextContent(/12 meses/i);
+    expect(main).not.toHaveTextContent(/10 mensalidades por ano/i);
+    expect(main).not.toHaveTextContent(/janela de 30 dias após o cancelamento/i);
+    expect(main).toHaveTextContent(/Não existe checkout nem cobrança automática/i);
+    expect(main).toHaveTextContent(/condições de pagamento, renovação, cancelamento e exportação de dados serão comunicadas/i);
+  });
+
+  it('explica a relação entre Core, níveis comerciais e módulos especializados', () => {
+    render(<MemoryRouter><PrecosUtilizacao /></MemoryRouter>);
+
+    const main = screen.getByRole('main');
+    expect(main).toHaveTextContent(/módulos especializados são add-ons contratados separadamente/i);
+    expect(main).toHaveTextContent(/Finance é uma capacidade do FKT Core/i);
+    expect(main).toHaveTextContent(/não é um módulo comercial/i);
   });
 
   it('mantém ligações para privacidade, suporte e catálogo', () => {
