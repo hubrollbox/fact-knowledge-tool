@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(5);
+SELECT plan(6);
 
 SELECT ok(
   NOT private.workspace_module_is_active(gen_random_uuid(), 'juridico'),
@@ -31,6 +31,16 @@ SELECT ok(
   position('NÃO foi activado' IN
     pg_get_functiondef('public.fkt_global_admin_process_module_activation_request(uuid,text,text)'::regprocedure)) > 0,
   'The approval audit note explicitly states that no Lex access was granted'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM public.fkt_support_faq
+    WHERE module = 'lex'
+      AND answer ILIKE '%elegível para activação de piloto%'
+  ),
+  'The published Lex FAQ no longer claims that evaluation approval grants pilot activation'
 );
 
 SELECT * FROM finish();
