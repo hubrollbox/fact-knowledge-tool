@@ -7,6 +7,7 @@ import { PublicHeader } from '@/components/layout/PublicHeader';
 import { ModuloIcon } from '@/components/modulos/ModuloIcon';
 import { ModuloEstadoPublico } from '@/components/modulos/ModuloEstadoPublico';
 import { useEffect } from 'react';
+import { setPublicPageMetadata } from '@/lib/seo';
 
 const moduleThemeClasses: Record<string, string> = {
   obras: 'fkt-works-theme',
@@ -19,9 +20,10 @@ const moduleThemeClasses: Record<string, string> = {
 
 export default function ModulosHub() {
   useEffect(() => {
-    document.title = 'Módulos FKT — Especialização para o seu trabalho';
-    const meta = document.querySelector('meta[name="description"]');
-    if (meta) meta.setAttribute('content', 'Conheça os módulos especializados do FKT. O Core é a base gratuita da plataforma; cada módulo acrescenta ferramentas próprias à actividade da organização, de acordo com a sua disponibilidade.');
+    setPublicPageMetadata(
+      'Módulos FKT — Especialização por actividade',
+      'Conheça os módulos especializados do FKT, o âmbito de cada um e o respectivo estado de disponibilidade e acesso.',
+    );
   }, []);
 
   return (
