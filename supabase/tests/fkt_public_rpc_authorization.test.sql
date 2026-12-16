@@ -77,8 +77,9 @@ VALUES ('03331000-0000-4000-8000-000000000001','f1331000-0000-4000-8000-00000000
 SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000006',true);
 SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000006","role":"authenticated"}',true);
 INSERT INTO public.juridico_conclusoes (
-  processo_id, workspace_id, versao, texto, estado, autor_id
+  id, processo_id, workspace_id, versao, texto, estado, autor_id
 ) VALUES (
+  'e1331000-0000-4000-8000-000000000002',
   'e1331000-0000-4000-8000-000000000001',
   'b1331000-0000-4000-8000-000000000003',
   1, 'Conclusão histórica de teste', 'rascunho',
@@ -298,9 +299,7 @@ SELECT throws_ok(
 );
 SELECT throws_ok(
  $$ SELECT public.transition_juridico_conclusao(
-   (SELECT id FROM public.juridico_conclusoes
-    WHERE processo_id='e1331000-0000-4000-8000-000000000001'
-    ORDER BY versao DESC LIMIT 1),
+   'e1331000-0000-4000-8000-000000000002',
    'em_revisao','Submissão pelo editor autorizado'
  ) $$,
  '42501', 'O módulo Lex não está activo neste workspace',
