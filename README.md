@@ -1,4 +1,4 @@
-# FKT — Factual Knowledge Tool
+# FKT — Fact Knowledge Tool
 
 **Gestão com prova.**
 

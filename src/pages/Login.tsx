@@ -79,7 +79,7 @@ export default function Login() {
               <Layers className="h-7 w-7 text-primary-foreground" />
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground">FKT</h1>
-            <p className="text-sm text-muted-foreground mt-1">Factual Knowledge Tool</p>
+            <p className="text-sm text-muted-foreground mt-1">Fact Knowledge Tool</p>
           </div>
 
           <Card className="border-border shadow-sm">

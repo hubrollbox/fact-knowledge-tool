@@ -8,10 +8,10 @@ export default function Termos() {
       <PublicHeader />
       <main className="flex-1 max-w-3xl mx-auto px-6 py-12 space-y-6">
         <h1 className="text-2xl font-bold text-foreground">Termos e Condições de Utilização</h1>
-        <p className="text-sm text-muted-foreground">Versão: 2026-12-05-v2 · Última revisão: 5 de dezembro de 2026</p>
+        <p className="text-sm text-muted-foreground">Versão: 2026-12-16-v1 · Última revisão: 16 de dezembro de 2026</p>
 
         <div className="prose prose-sm text-foreground space-y-4">
-          <p>Os presentes Termos e Condições regulam o acesso e a utilização da plataforma FKT — Factual Knowledge Tool. Ao criar uma conta ou utilizar áreas reservadas, o utilizador declara que leu e aceita estes termos. Quando aplicável, a aceitação é registada com a identificação da versão e a data e hora do registo. Se não concordar, não deve concluir o registo nem utilizar a plataforma.</p>
+          <p>Os presentes Termos e Condições regulam o acesso e a utilização da plataforma FKT — Fact Knowledge Tool. Ao criar uma conta ou utilizar áreas reservadas, o utilizador declara que leu e aceita estes termos. Quando aplicável, a aceitação é registada com a identificação da versão e a data e hora do registo. Se não concordar, não deve concluir o registo nem utilizar a plataforma.</p>
 
           <h2 className="text-lg font-semibold">1. Identificação do responsável</h2>
           <p>A plataforma FKT é explorada por <strong>Obtainssuccess, Lda.</strong>, pessoa colectiva com o NIF <strong>515811165</strong> e sede na Rua Brito Capelo, Edifício Diplomata, n.º 663, 4450-075 Matosinhos, Portugal.</p>

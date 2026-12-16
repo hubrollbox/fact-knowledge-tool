@@ -110,7 +110,7 @@ export default function Relatorios() {
         {data && (
           <div ref={printRef} className="print:p-0 space-y-8">
             <div className="border-b border-border pb-6">
-              <p className="text-xs text-muted-foreground uppercase tracking-widest mb-1">FKT — Factual Knowledge Tool</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-widest mb-1">FKT — Fact Knowledge Tool</p>
               <h2 className="text-2xl font-bold text-foreground">{data.processo.titulo}</h2>
               <div className="flex flex-wrap gap-4 mt-2 text-sm text-muted-foreground">
                 <span className="capitalize">Tipo: {data.processo.tipo}</span>
@@ -237,7 +237,7 @@ export default function Relatorios() {
               <div className="p-4 border border-border rounded-lg bg-muted">
                 <p className="text-xs font-bold text-foreground mb-1">⚠️ DECLARAÇÃO IMPORTANTE — NÃO CONSTITUI ACONSELHAMENTO JURÍDICO</p>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Este relatório foi gerado pela ferramenta FKT (Factual Knowledge Tool) exclusivamente para fins de organização e análise de informação factual. 
+                  Este relatório foi gerado pela ferramenta FKT (Fact Knowledge Tool) exclusivamente para fins de organização e análise de informação factual. 
                   O seu conteúdo não constitui, nem deve ser interpretado como, aconselhamento jurídico, legal ou de qualquer outra natureza profissional. 
                   Para questões de natureza jurídica, consulte sempre um advogado ou solicitador devidamente habilitado. 
                   A FKT não assume qualquer responsabilidade pelo uso ou interpretação deste documento.
