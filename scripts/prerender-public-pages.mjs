@@ -57,6 +57,7 @@ const vite = await createServer({
   configFile: path.resolve("vite.config.ts"),
   mode: "production",
   appType: "custom",
+  ssr: { noExternal: ["react-router-dom", "react-router"] },
   server: { middlewareMode: true },
 });
 
