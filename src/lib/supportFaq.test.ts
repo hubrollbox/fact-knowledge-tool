@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterKnowledgeFaqs, getPublicKnowledgeFaqs } from './supportFaq';
+import { filterKnowledgeFaqs, getPublicKnowledgeFaqs, getSupportModuleLabel, getVisibleSupportModules } from './supportFaq';
 
 const faqs = [
   { id: '1', module: 'core', category: 'Permissões', question: 'Como altero permissões?', answer: 'Aceda ao workspace.', is_published: true, reviewed_at: '2026-12-01T10:00:00Z' },
@@ -42,5 +42,23 @@ describe('support knowledge FAQ helpers', () => {
 
   it('requires every search term to match', () => {
     expect(filterKnowledgeFaqs(faqs, { query: 'visita inexistente' })).toEqual([]);
+  });
+});
+
+
+describe('retired module visibility', () => {
+  const modules = [{ value: 'core' }, { value: 'works' }, { value: 'dev' }];
+
+  it('hides the retired module from ordinary user filters', () => {
+    expect(getVisibleSupportModules(modules, false).map((module) => module.value)).toEqual(['core', 'works']);
+  });
+
+  it('keeps the legacy module available to Global Admin history filters', () => {
+    expect(getVisibleSupportModules(modules, true).map((module) => module.value)).toEqual(['core', 'works', 'dev']);
+  });
+
+  it('uses a neutral label for legacy records outside administration', () => {
+    expect(getSupportModuleLabel('dev', false, 'unused')).toBe('Registo legado');
+    expect(getSupportModuleLabel('dev', true, 'unused')).toBe('FKT Dev (histórico)');
   });
 });
