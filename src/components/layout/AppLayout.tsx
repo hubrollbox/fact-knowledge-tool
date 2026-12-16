@@ -160,13 +160,18 @@ export function AppLayout({ children }: AppLayoutProps) {
     );
     if (current) {
       setOpenModules([current.slug]);
+      setMobileModuleSectionOpen(true);
     } else if (location.pathname === '/admin') {
+      setMobileModuleSectionOpen(false);
       setOpenModules(['global-admin']);
     } else if (location.pathname === '/dashboard' || workItems.some(item => itemIsActive(location.pathname, item))) {
+      setMobileModuleSectionOpen(false);
       setOpenModules(['work']);
     } else if (financeItems.some(item => itemIsActive(location.pathname, item))) {
+      setMobileModuleSectionOpen(false);
       setOpenModules(['finance']);
     } else {
+      setMobileModuleSectionOpen(false);
       setOpenModules([]);
     }
   }, [location.pathname, moduleGroups]);
@@ -426,10 +431,20 @@ export function AppLayout({ children }: AppLayoutProps) {
             <NavLink to={homeItem.href} end={homeItem.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
               <homeItem.icon className="h-4 w-4" />{homeItem.label}
             </NavLink>
-            <p className="px-3 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Trabalho</p>
-            {workItems.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
-            <p className="px-3 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Finanças</p>
-            {financeItems.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
+            <div className="flex items-center justify-between px-3 pt-3">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Trabalho</p>
+              <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('work') ? 'Recolher Trabalho' : 'Expandir Trabalho'} aria-expanded={openModules.includes('work')} onClick={() => toggleModule('work')} className="h-8 w-8">
+                {openModules.includes('work') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+              </Button>
+            </div>
+            {openModules.includes('work') && workItems.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
+            <div className="flex items-center justify-between px-3 pt-3">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Finanças</p>
+              <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('finance') ? 'Recolher Finanças' : 'Expandir Finanças'} aria-expanded={openModules.includes('finance')} onClick={() => toggleModule('finance')} className="h-8 w-8">
+                {openModules.includes('finance') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+              </Button>
+            </div>
+            {openModules.includes('finance') && financeItems.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
           </section>
           {moduleGroups.length > 0 && (
             <section aria-label="Aplicações activas" className="space-y-1">
