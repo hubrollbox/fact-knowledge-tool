@@ -302,8 +302,8 @@ SELECT throws_ok(
    'e1331000-0000-4000-8000-000000000002',
    'em_revisao','Submissão pelo editor autorizado'
  ) $$,
- '42501', 'permission denied for function transition_juridico_conclusao',
- 'A RPC de transição Lex não pode ser executada por clientes autenticados durante a avaliação por convite'
+ '42501', 'O módulo Lex não está activo neste workspace',
+ 'A RPC de transição Lex rejeita a operação durante a avaliação por convite'
 );
 SELECT lives_ok(
  $$ SELECT public.emitir_relatorio_visita(
