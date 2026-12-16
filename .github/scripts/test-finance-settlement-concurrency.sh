@@ -8,10 +8,11 @@ psql "$DB_URL" --set ON_ERROR_STOP=1 <<'SQL'
 INSERT INTO auth.users (id,aud,role,email,raw_user_meta_data,created_at,updated_at)
 VALUES ('f9500000-0000-4000-8000-000000000001','authenticated','authenticated',
         'finance-settlement-concurrency@example.test','{}'::jsonb,now(),now());
-INSERT INTO public.fkt_account_approvals
-  (user_id,status,reviewed_at,reviewed_by,review_note)
-VALUES ('f9500000-0000-4000-8000-000000000001','approved',now(),
-        'f9500000-0000-4000-8000-000000000001','Finance concurrency CI');
+UPDATE public.fkt_account_approvals
+SET status='approved', reviewed_at=now(),
+    reviewed_by='f9500000-0000-4000-8000-000000000001',
+    review_note='Finance concurrency CI'
+WHERE user_id='f9500000-0000-4000-8000-000000000001';
 INSERT INTO public.workspaces (id,user_id,modulo,name)
 VALUES ('f9600000-0000-4000-8000-000000000001',
         'f9500000-0000-4000-8000-000000000001','obras','Finance settlement concurrency CI');
