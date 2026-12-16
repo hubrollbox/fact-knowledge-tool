@@ -64,6 +64,7 @@ const vite = await createServer({
 try {
   const { createPublicPageElement, getPublicPageMetadata } = await vite.ssrLoadModule("/src/entry-server.tsx");
   const template = await readFile(path.resolve("dist/index.html"), "utf8");
+  await writeFile(path.resolve("dist/spa-shell.html"), template, "utf8");
 
   for (const route of routes) {
     const markup = await renderToHtml(createPublicPageElement(route));
