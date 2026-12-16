@@ -17,7 +17,7 @@ import { AdminShell } from '@/components/admin/AdminShell';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
 import { UserManual } from '@/components/support/UserManual';
-import { filterKnowledgeFaqs, getPublicKnowledgeFaqs } from '@/lib/supportFaq';
+import { filterKnowledgeFaqs, getPublicKnowledgeFaqs, getSupportModuleLabel, getVisibleSupportModules } from '@/lib/supportFaq';
 
 type ModuleKey = 'core' | 'works' | 'lex' | 'vet' | 'dev' | 'inspect' | 'perito' | 'compliance';
 type TicketStatus = 'open' | 'in_progress' | 'waiting_user' | 'resolved';
@@ -321,7 +321,7 @@ export default function AjudaSuporte() {
       <label className="min-w-36 flex-1 space-y-1 text-sm">Módulo
         <select className={inputClass} value={ticketModuleFilter} onChange={event => setTicketModuleFilter(event.target.value as 'all' | ModuleKey)}>
           <option value="all">Todos os módulos</option>
-          {modules.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
+          {getVisibleSupportModules(modules, isGlobalAdmin).map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
         </select>
       </label>
       <label className="min-w-36 flex-1 space-y-1 text-sm">Tipo de pedido
@@ -335,7 +335,7 @@ export default function AjudaSuporte() {
   );
   const hasKnowledgeFilter = Boolean(knowledgeQuery.trim()) || knowledgeModule !== 'all';
   const visibleKnowledgeFaqs = filterKnowledgeFaqs(getPublicKnowledgeFaqs(faqs), { query: knowledgeQuery, module: knowledgeModule, moduleLabel: key => modules.find(item => item.value === key)?.label ?? key });
-  const moduleName = (key: ModuleKey) => key === 'dev' ? 'FKT Dev (histórico)' : modules.find(item => item.value === key)?.label ?? key;
+  const moduleName = (key: ModuleKey) => getSupportModuleLabel(key, isGlobalAdmin, modules.find(item => item.value === key)?.label ?? key);
 
 
 
