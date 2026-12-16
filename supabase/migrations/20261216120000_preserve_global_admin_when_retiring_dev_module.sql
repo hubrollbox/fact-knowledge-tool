@@ -14,6 +14,7 @@ SET search_path = ''
 AS $function$
   SELECT COALESCE(
     private.workspace_has_owner_access(_workspace_id)
+    AND (private.workspace_is_owner(_workspace_id) OR private.is_fkt_global_admin())
     AND (
       _module_slug = 'core'
       OR (
