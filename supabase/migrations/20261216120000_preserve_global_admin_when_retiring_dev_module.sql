@@ -19,8 +19,13 @@ AS $function$
       _module_slug = 'core'
       OR (
         _module_slug IN ('juridico', 'canil', 'inspect')
-        AND COALESCE(auth.jwt() -> 'app_metadata' ->> 'fkt_demo', 'false') = 'true'
-        AND auth.jwt() -> 'app_metadata' ->> 'fkt_demo_workspace_id' = _workspace_id::text
+        AND (
+          private.is_fkt_global_admin()
+          OR (
+            COALESCE(auth.jwt() -> 'app_metadata' ->> 'fkt_demo', 'false') = 'true'
+            AND auth.jwt() -> 'app_metadata' ->> 'fkt_demo_workspace_id' = _workspace_id::text
+          )
+        )
       )
     ),
     false
