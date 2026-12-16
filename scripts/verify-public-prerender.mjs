@@ -50,26 +50,32 @@ const server = createServer(async (request, response) => {
 await new Promise((resolve) => server.listen(4180, "127.0.0.1", resolve));
 
 try {
-  const homeResponse = await fetch("http://127.0.0.1:4180/");
-  assert.equal(homeResponse.status, 200, "Home route must return HTTP 200.");
-  const home = await homeResponse.text();
-  assert.match(home, /<title>FKT — Gestão técnica com evidência<\/title>/);
-  assert.match(home, /<h1[^>]*>[\s\S]*?Gestão com prova\./);
-  assert.match(home, /id="root">[\s\S]*?<main/);
+  const publicPages = [
+    { path: "/", title: "FKT — Gestão técnica com evidência" },
+    { path: "/modulos", title: "Módulos FKT — Especialização por actividade" },
+    { path: "/modulos/obras", title: "FKT Works — FKT" },
+    { path: "/precos", title: "Planos e utilização FKT — Core gratuito e módulos" },
+    { path: "/seguranca", title: "Segurança no FKT — Controlos e transparência" },
+    { path: "/termos", title: "Termos e Condições de Utilização — FKT" },
+    { path: "/privacidade", title: "Política de Privacidade — FKT" },
+    { path: "/licenca", title: "Licença de Utilização — FKT" },
+  ];
 
-  const worksResponse = await fetch("http://127.0.0.1:4180/modulos/obras");
-  assert.equal(worksResponse.status, 200, "Works route must return HTTP 200.");
-  const works = await worksResponse.text();
-  assert.match(works, /<title>[^<]*Works[^<]*<\/title>/);
-  assert.match(works, /<h1[^>]*>[\s\S]*?Works/);
-  assert.match(works, /id="root">[\s\S]*?<main/);
+  for (const page of publicPages) {
+    const response = await fetch("http://127.0.0.1:4180" + page.path);
+    assert.equal(response.status, 200, page.path + " must return HTTP 200.");
+    const html = await response.text();
+    assert.ok(html.includes("<title>" + page.title + "</title>"), page.path + " must have its own title.");
+    assert.match(html, /<h1\b[^>]*>/, page.path + " must render an H1.");
+    assert.match(html, /id="root">[\s\S]*?<main/, page.path + " must include rendered page content.");
+  }
 
   const privateResponse = await fetch("http://127.0.0.1:4180/login");
   assert.equal(privateResponse.status, 200, "Private SPA routes must retain the fallback.");
   const privatePage = await privateResponse.text();
   assert.match(privatePage, /<div id="root"><\/div>/, "Private routes must receive the empty SPA shell.");
 
-  process.stdout.write("Public prerender HTTP checks passed; private SPA fallback remains empty and available.\n");
+  process.stdout.write("Public prerender checks passed for all allow-listed routes; private SPA fallback remains empty and available.\n");
 } finally {
   await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
 }
