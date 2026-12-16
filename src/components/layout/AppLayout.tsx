@@ -246,7 +246,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       'flex items-center rounded-md text-sm font-medium transition-colors',
       compact ? 'min-h-11 flex-col justify-center gap-1 px-1 text-[11px]' : 'gap-3 px-3 py-2.5',
       active
-        ? 'bg-primary text-primary-foreground'
+        ? 'bg-slate-800 text-white'
         : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
     );
   };
