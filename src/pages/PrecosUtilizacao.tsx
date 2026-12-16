@@ -66,7 +66,7 @@ export default function PrecosUtilizacao() {
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">FKT · Planos e utilização</p>
             <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Comece pelo FKT Core gratuito. Acrescente especialização quando precisar.</h1>
             <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground">
-              O FKT Core é gratuito e constitui a base comum para organizar e acompanhar o trabalho. Quando a actividade exige processos especializados, podem ser acrescentados módulos e serviços adequados à organização.
+              O FKT Core constitui a base comum para organizar e acompanhar o trabalho. O acesso inicial é gratuito durante 12 meses, contados a partir da conclusão da configuração inicial do workspace. Após esse período, a continuidade depende de existir pelo menos um módulo especializado operacional activo no workspace ou de uma prorrogação administrativa válida. Quando a actividade exige processos especializados, podem ser acrescentados módulos e serviços adequados à organização.
             </p>
             <p className="mx-auto max-w-3xl leading-relaxed text-muted-foreground">
               O acesso inicial ao FKT Core é gratuito durante 12 meses, contados a partir da conclusão da configuração inicial do workspace. Após esse período, a continuidade do acesso depende de existir pelo menos um módulo especializado operacional activo no workspace ou de uma prorrogação administrativa válida.
@@ -106,7 +106,7 @@ export default function PrecosUtilizacao() {
           <div className="mx-auto max-w-4xl space-y-5 text-center">
             <h2 className="text-2xl font-bold tracking-tight">Uma base gratuita. Especialização à medida.</h2>
             <p className="leading-relaxed text-muted-foreground">
-              O FKT Core é gratuito. Solo, Pro e Enterprise são níveis comerciais transversais; os módulos especializados são subscrições adicionais e não estão automaticamente incluídos nesses níveis. Os serviços de implementação e adaptação são orçamentados separadamente.
+              O acesso inicial ao FKT Core é gratuito durante 12 meses, nos termos indicados nesta página. Solo, Pro e Enterprise são níveis comerciais transversais propostos; os módulos especializados são subscrições adicionais e não estão automaticamente incluídos nesses níveis. Os serviços de implementação e adaptação são orçamentados separadamente.
             </p>
             <p className="leading-relaxed text-muted-foreground">
               A activação dos módulos especializados depende de pedido e aprovação administrativa; a respectiva subscrição é independente do nível Solo, Pro ou Enterprise. O Finance é uma capacidade do FKT Core: não é um módulo comercial, não é um add-on e não exige compra nem pedido de activação comercial. O acesso efectivo depende da versão tecnicamente disponibilizada e das permissões do workspace.
@@ -168,8 +168,8 @@ export default function PrecosUtilizacao() {
             <Card>
               <CardHeader><CardTitle>O FKT Core é a base comum</CardTitle></CardHeader>
               <CardContent className="space-y-3 text-sm leading-6 text-muted-foreground">
-                <p>O FKT Core é gratuito e assegura a base comum da plataforma. No espaço de trabalho, o dashboard reúne tarefas partilhadas, contagens decrescentes e pendências dos módulos ativos a que o utilizador tem acesso.</p>
-                <p>A utilização do Core não tem preço de subscrição. A criação de conta exige confirmação do endereço de email. O acesso ao Core não depende de aprovação manual; a activação de módulos especializados é tratada separadamente.</p>
+                <p>O acesso inicial ao FKT Core é gratuito durante 12 meses, contados a partir da conclusão da configuração inicial do workspace. Após esse período, a continuidade depende de existir pelo menos um módulo especializado operacional activo no workspace ou de uma prorrogação administrativa válida. O Core assegura a base comum da plataforma. No espaço de trabalho, o dashboard reúne tarefas partilhadas, contagens decrescentes e pendências dos módulos activos a que o utilizador tem acesso.</p>
+                <p>O acesso inicial ao Core é gratuito durante 12 meses, a partir da conclusão da configuração inicial do workspace. A criação de conta exige confirmação do endereço de email. A continuidade após esse período depende de existir pelo menos um módulo especializado operacional activo no workspace ou de uma prorrogação administrativa válida. A activação dos módulos especializados é tratada separadamente.</p>
               </CardContent>
             </Card>
             <Card>
@@ -220,7 +220,7 @@ export default function PrecosUtilizacao() {
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">O FKT Core tem uma subscrição própria?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">O FKT Core é gratuito. Solo, Pro e Enterprise são planos transversais; cada módulo especializado é subscrito separadamente. O preço e os limites de cada módulo são comunicados antes da contratação.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">O acesso inicial ao FKT Core é gratuito durante 12 meses, nos termos indicados nesta página. Solo, Pro e Enterprise são níveis comerciais transversais propostos; cada módulo especializado é subscrito separadamente. O preço e os limites de cada módulo são comunicados antes da contratação.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Que outros add-ons poderão existir?</summary>
@@ -232,7 +232,7 @@ export default function PrecosUtilizacao() {
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">A criação de conta implica pagamento?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. O FKT Core é gratuito. Depois da confirmação do email, o acesso segue os controlos de elegibilidade e o estado da conta em vigor. A activação dos módulos especializados é tratada separadamente, mediante pedido e aprovação. Não existe checkout nem cobrança automática nesta versão.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não é exigido pagamento para iniciar a utilização do FKT Core. O acesso inicial é gratuito durante 12 meses, contados a partir da conclusão da configuração inicial do workspace. Após esse período, a continuidade depende de existir pelo menos um módulo especializado operacional activo no workspace ou de uma prorrogação administrativa válida. A activação dos módulos especializados é tratada separadamente, mediante pedido e aprovação. Não existe checkout nem cobrança automática nesta versão.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Como são tratados os meus dados e onde obtenho ajuda?</summary>
