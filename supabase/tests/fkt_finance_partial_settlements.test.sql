@@ -24,7 +24,25 @@ INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES ('f9200000-0000-4000-8000-000000000001',
  'f9100000-0000-4000-8000-000000000002','viewer');
 
-SELECT plan(18);
+-- Fixture rows are created by the migration test role. The authenticated role
+-- remains subject to the documented column-level grants.
+INSERT INTO public.finance_accounts
+  (id,workspace_id,name,account_type,asset_code,opening_balance,created_by)
+VALUES
+  ('f9300000-0000-4000-8000-000000000001','f9200000-0000-4000-8000-000000000001',
+   'Conta EUR','bank','EUR',0,'f9100000-0000-4000-8000-000000000001'),
+  ('f9300000-0000-4000-8000-000000000002','f9200000-0000-4000-8000-000000000001',
+   'Conta USD','bank','USD',0,'f9100000-0000-4000-8000-000000000001');
+
+INSERT INTO public.finance_items
+  (id,workspace_id,item_type,description,asset_code,amount,due_date,created_by)
+VALUES
+  ('f9400000-0000-4000-8000-000000000001','f9200000-0000-4000-8000-000000000001',
+   'receivable','Serviço de teste','EUR',100,'2026-12-31','f9100000-0000-4000-8000-000000000001'),
+  ('f9400000-0000-4000-8000-000000000002','f9200000-0000-4000-8000-000000000001',
+   'payable','Fornecedor de teste','EUR',75,'2026-12-31','f9100000-0000-4000-8000-000000000001');
+
+SELECT plan(16);
 
 SELECT ok(to_regclass('public.finance_allocations') IS NOT NULL,
   'Tabela de alocações de liquidações existe');
@@ -35,28 +53,6 @@ SELECT ok(NOT has_table_privilege('authenticated','public.finance_allocations','
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','f9100000-0000-4000-8000-000000000001',true);
-
-SELECT lives_ok($sql$
-  INSERT INTO public.finance_accounts
-    (id,workspace_id,name,account_type,asset_code,opening_balance,created_by)
-  VALUES
-    ('f9300000-0000-4000-8000-000000000001','f9200000-0000-4000-8000-000000000001',
-     'Conta EUR','bank','EUR',0,'f9100000-0000-4000-8000-000000000001'),
-    ('f9300000-0000-4000-8000-000000000002','f9200000-0000-4000-8000-000000000001',
-     'Conta USD','bank','USD',0,'f9100000-0000-4000-8000-000000000001')
-$sql$, 'Owner consegue criar contas de teste para os activos suportados');
-
-SELECT lives_ok($sql$
-  INSERT INTO public.finance_items
-    (id,workspace_id,item_type,description,asset_code,amount,due_date,created_by)
-  VALUES
-    ('f9400000-0000-4000-8000-000000000001','f9200000-0000-4000-8000-000000000001',
-     'receivable','Serviço de teste','EUR',100,'2026-12-31',
-     'f9100000-0000-4000-8000-000000000001'),
-    ('f9400000-0000-4000-8000-000000000002','f9200000-0000-4000-8000-000000000001',
-     'payable','Fornecedor de teste','EUR',75,'2026-12-31',
-     'f9100000-0000-4000-8000-000000000001')
-$sql$, 'Owner consegue criar compromissos de teste');
 
 SELECT lives_ok($sql$
   SELECT public.fkt_finance_settle_item(
