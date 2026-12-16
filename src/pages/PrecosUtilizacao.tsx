@@ -12,18 +12,24 @@ const plans = [
     audience: 'Para profissionais individuais',
     description: 'Para quem trabalha individualmente e precisa de ferramentas claras para organizar e executar o seu trabalho.',
     details: 'Utilização individual, experiência simples e directa e capacidades adequadas ao trabalho autónomo.',
+    price: '19 €', period: '/ mês', limits: '1 utilizador · 1 workspace · 5 GB',
+    support: 'Apoio geral e suporte por email.',
   },
   {
     name: 'Pro',
     audience: 'Para profissionais em equipa, empresas e PME',
     description: 'Para equipas que precisam de colaborar, distribuir responsabilidades e acompanhar a actividade.',
     details: 'Gestão de membros, papéis e permissões, colaboração e acompanhamento da actividade.',
+    price: '59 €', period: '/ mês', limits: 'Até 5 utilizadores · até 3 workspaces · 50 GB',
+    support: 'Suporte prioritário por email.',
   },
   {
     name: 'Enterprise',
     audience: 'Para organizações de maior dimensão',
     description: 'Para organizações com necessidades operacionais, técnicas ou de governação específicas.',
     details: 'Gestão organizacional, múltiplas equipas, configuração acompanhada e suporte especializado acordado.',
+    price: 'Desde 199 €', period: '/ mês', limits: 'A partir de 10 utilizadores · workspaces e armazenamento definidos em contrato',
+    support: 'Suporte, configuração e condições definidos contratualmente.',
   },
 ];
 
@@ -75,7 +81,13 @@ export default function PrecosUtilizacao() {
                   <p className="text-sm leading-6 text-muted-foreground">{plan.description}</p>
                 </CardHeader>
                 <CardContent className="space-y-4 text-sm leading-6 text-muted-foreground">
+                  <div className="space-y-1">
+                    <p className="text-3xl font-bold tracking-tight text-foreground">{plan.price}<span className="ml-1 text-sm font-normal text-muted-foreground">{plan.period}</span></p>
+                    <p className="text-xs text-muted-foreground">Acresce IVA à taxa legal aplicável. Facturação mensal.</p>
+                  </div>
                   <p>{plan.details}</p>
+                  <p className="font-medium text-foreground">Limites incluídos</p><p>{plan.limits}</p>
+                  <p className="font-medium text-foreground">Suporte</p><p>{plan.support}</p>
                   <Button asChild className="w-full">
                     <a href={getContactoMailto(`Pedido de proposta FKT — ${plan.name}`)}>
                       Pedir proposta <ArrowRight className="ml-2 h-4 w-4" />
@@ -91,10 +103,10 @@ export default function PrecosUtilizacao() {
           <div className="mx-auto max-w-4xl space-y-5 text-center">
             <h2 className="text-2xl font-bold tracking-tight">Uma base gratuita. Especialização à medida.</h2>
             <p className="leading-relaxed text-muted-foreground">
-              O acesso ao FKT Core não exige uma subscrição paga. Os módulos especializados e os serviços adicionais têm condições próprias, apresentados antes de qualquer contratação. O cliente escolhe apenas as especializações de que necessita.
+              O FKT Core é gratuito. Solo, Pro e Enterprise são níveis comerciais transversais; os módulos especializados são subscrições adicionais e não estão automaticamente incluídos nesses níveis. Os serviços de implementação e adaptação são orçamentados separadamente.
             </p>
             <p className="leading-relaxed text-muted-foreground">
-              A disponibilidade, os limites e as condições de cada módulo são apresentados antes de qualquer contratação. A activação dos módulos especializados é feita mediante pedido e aprovação administrativa. O Finance é uma capacidade do FKT Core: não é um módulo comercial, não é um add-on e não exige compra nem pedido de activação comercial. O acesso efectivo depende da disponibilização técnica da versão e das permissões do workspace.
+              A activação dos módulos especializados depende de pedido e aprovação administrativa; a respectiva subscrição é independente do nível Solo, Pro ou Enterprise. O Finance é uma capacidade do FKT Core: não é um módulo comercial, não é um add-on e não exige compra nem pedido de activação comercial. O acesso efectivo depende da versão tecnicamente disponibilizada e das permissões do workspace.
             </p>
             <Button asChild variant="outline"><Link to="/modulos">Conhecer os módulos FKT <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
           </div>
@@ -117,8 +129,8 @@ export default function PrecosUtilizacao() {
         <section className="px-6 py-16">
           <div className="mx-auto max-w-6xl space-y-7">
             <div className="mx-auto max-w-3xl space-y-3 text-center">
-              <h2 className="text-2xl font-bold tracking-tight">Add-ons de módulos</h2>
-              <p className="leading-relaxed text-muted-foreground">Os módulos especializados complementam o FKT Core. O cliente solicita apenas os que correspondem à sua actividade; cada pedido é avaliado antes da activação.</p>
+              <h2 className="text-2xl font-bold tracking-tight">Módulos especializados</h2>
+              <p className="leading-relaxed text-muted-foreground">Cada módulo é uma subscrição adicional ao plano transversal e é contratado separadamente. O pedido é avaliado antes da activação; os preços e limites de cada módulo são comunicados antes da contratação.</p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {moduleAddons.map((addon) => (
@@ -171,9 +183,9 @@ export default function PrecosUtilizacao() {
           <div className="mx-auto max-w-3xl space-y-4 text-center">
             <h2 className="text-2xl font-bold tracking-tight">Preços e condições</h2>
             <p className="leading-relaxed text-muted-foreground">
-              O FKT Core é gratuito. Os valores, a periodicidade, o IVA, os limites e as condições aplicáveis aos módulos e serviços pagos serão apresentados antes de qualquer contratação.
+              Os valores apresentados para Solo, Pro e Enterprise constituem uma proposta comercial para validação. Os módulos especializados e serviços adicionais têm preços próprios, comunicados antes da contratação. Os valores apresentados não incluem IVA.
             </p>
-            <p className="text-sm text-muted-foreground">Os preços mantêm-se sob consulta enquanto a grelha comercial não estiver definida e aprovada. Não existe cobrança automática na V1.</p>
+            <p className="text-sm text-muted-foreground">A proposta prevê pagamento mensal ou anual (10 mensalidades por ano, equivalente a 2 meses de desconto). O cancelamento produz efeitos no fim do período pago. A exportação dos dados está disponível durante a subscrição e prevê-se uma janela de 30 dias após o cancelamento. Estes termos carecem de aprovação antes da publicação. Não existe checkout nem cobrança automática na V1.</p>
             <Button asChild>
               <a href={getContactoMailto("Pedido de condições comerciais FKT")}>Solicitar condições comerciais <ArrowRight className="ml-2 h-4 w-4" /></a>
             </Button>
@@ -189,7 +201,7 @@ export default function PrecosUtilizacao() {
             <div className="divide-y divide-border rounded-lg border border-border">
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Qual é a diferença entre Solo, Pro e Enterprise?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Solo destina-se a profissionais individuais; Pro a equipas, empresas e PME; Enterprise a organizações com necessidades de gestão, integração, adaptação e suporte especializado. Estes níveis não alteram o carácter gratuito do FKT Core. Os limites concretos serão definidos para cada nível.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Solo inclui 1 utilizador, 1 workspace e 5 GB; Pro inclui até 5 utilizadores, até 3 workspaces e 50 GB; Enterprise parte de 10 utilizadores, com workspaces e armazenamento definidos em contrato. Os planos são transversais e não incluem automaticamente módulos especializados.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">O que inclui o Finance na primeira versão?</summary>
@@ -205,7 +217,7 @@ export default function PrecosUtilizacao() {
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">O FKT Core tem uma subscrição própria?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. O FKT Core é gratuito. Os módulos especializados e eventuais serviços adicionais têm condições próprias, comunicadas antes de qualquer contratação.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">O FKT Core é gratuito. Solo, Pro e Enterprise são planos transversais; cada módulo especializado é subscrito separadamente. O preço e os limites de cada módulo são comunicados antes da contratação.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Que outros add-ons poderão existir?</summary>
@@ -213,11 +225,11 @@ export default function PrecosUtilizacao() {
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Os preços já estão disponíveis?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. Os valores e limites comerciais ainda não estão definidos. Serão apresentados antes de qualquer adesão paga, juntamente com as condições aplicáveis.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">A proposta apresenta Solo a 19 €/mês, Pro a 59 €/mês e Enterprise desde 199 €/mês, acrescendo IVA. O plano anual prevê 10 mensalidades. Os valores e condições só serão definitivos após aprovação comercial.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">A criação de conta implica pagamento?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. O FKT Core é gratuito. Na versão atual, depois da confirmação do email, cada conta aguarda aprovação administrativa antes de aceder à plataforma. A ativação dos módulos é feita após pedido e aprovação; não existe checkout nem cobrança automática nesta versão.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. O FKT Core é gratuito. Depois da confirmação do email, o acesso segue os controlos de elegibilidade e o estado da conta em vigor. A activação dos módulos especializados é tratada separadamente, mediante pedido e aprovação. Não existe checkout nem cobrança automática nesta versão.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Como são tratados os meus dados e onde obtenho ajuda?</summary>
