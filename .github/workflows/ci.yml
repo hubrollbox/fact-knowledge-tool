@@ -27,11 +27,14 @@ jobs:
         run: |
           grep -Fqx 'const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;' src/integrations/supabase/client.ts
           grep -Fqx 'const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY;' src/integrations/supabase/client.ts
-      - name: Build with production Supabase project configuration
+      - name: Build and prerender public pages
         env:
           VITE_SUPABASE_URL: https://gllrqrqonwuacjxbtgnp.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_njxS0avsG4AzjYWbLvZW-A_iiB7cuHS
-        run: npm run build
+        run: |
+          npm run build
+          npm run prerender:public
+          npm run verify:public-prerender
       - name: Typecheck application and tooling
         run: npm run typecheck
       - name: Lint changed TypeScript files
