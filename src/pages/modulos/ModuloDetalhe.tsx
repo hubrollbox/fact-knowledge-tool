@@ -141,7 +141,7 @@ export default function ModuloDetalhe() {
         <section id="pedido-piloto" className="max-w-3xl mx-auto px-6 py-20 text-center space-y-6 border-t border-border">
           {modulo.publicStatus === 'controlled-pilot' ? (
             <>
-              <h2 className="text-3xl font-bold tracking-tight">Pedir acesso ao piloto {modulo.nome}</h2>
+              <h2 className="text-3xl font-bold tracking-tight">{modulo.slug === 'juridico' ? 'Pedir avaliação para piloto' : `Pedir acesso ao piloto ${modulo.nome}`}</h2>
               {modulo.slug === 'obras' ? (
                 <>
                   <p className="text-muted-foreground">Envie uma candidatura para análise. O pedido não garante acesso nem cria uma conta FKT.</p>
@@ -149,7 +149,7 @@ export default function ModuloDetalhe() {
                 </>
               ) : (
                 <>
-                  <p className="text-muted-foreground">O acesso ao piloto é solicitado por workspace e depende de aprovação do Administrador Global. A activação técnica não significa que todos os percursos estejam validados.</p>
+                  <p className="text-muted-foreground">O pedido do FKT Lex serve apenas para avaliar a elegibilidade do workspace. A aprovação não activa o módulo nem concede acesso; qualquer utilização futura dependerá de convite e autorização específicos, após validação funcional e de segurança.</p>
                   <div className="flex justify-center"><ModuloCTA modulo={modulo} /></div>
                 </>
               )}

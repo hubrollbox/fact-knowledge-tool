@@ -1,5 +1,5 @@
--- Verify the public FKT Lex FAQ describes controlled workspace pilot access
--- without presenting unvalidated operational workflows as generally available.
+-- Verify the public FKT Lex FAQ describes invitation-only evaluation
+-- without implying that approval grants operational access.
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
@@ -11,10 +11,10 @@ SELECT ok(
     WHERE module = 'lex'
       AND is_published
       AND question = 'O FKT Lex já pode ser utilizado?'
-      AND answer ILIKE '%activação de piloto por workspace%'
-      AND answer ILIKE '%Administrador Global%'
+      AND answer ILIKE '%avaliação por convite%'
+      AND answer ILIKE '%não activa o módulo nem concede acesso%'
   ),
-  'Lex is eligible for controlled workspace pilot activation'
+  'Lex is invitation-only and evaluation approval grants no access'
 );
 
 SELECT ok(
@@ -23,12 +23,11 @@ SELECT ok(
     WHERE module = 'lex'
       AND is_published
       AND question = 'O que inclui o MVP do FKT Lex?'
-      AND answer ILIKE '%cadastro reutilizável%'
-      AND answer ILIKE '%FIRAC%'
-      AND answer ILIKE '%cronologia%'
-      AND answer ILIKE '%activação por workspace%'
+      AND answer ILIKE '%âmbito funcional%'
+      AND answer ILIKE '%avaliação por convite%'
+      AND answer ILIKE '%acesso permanece bloqueado%'
   ),
-  'public Lex MVP scope includes the new capabilities and workspace activation boundary'
+  'public Lex scope is descriptive and explicitly remains blocked'
 );
 
 SELECT ok(

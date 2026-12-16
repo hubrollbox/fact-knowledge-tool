@@ -73,18 +73,20 @@ VALUES ('02331000-0000-4000-8000-000000000001','f1331000-0000-4000-8000-00000000
 INSERT INTO public.factos (id,dossier_id,descricao)
 VALUES ('03331000-0000-4000-8000-000000000001','f1331000-0000-4000-8000-000000000001','Facto A');
 
--- Create a conclusion using its supported RPC, as the workspace owner.
-SET LOCAL ROLE authenticated;
+-- Seed one historical conclusion as the database test owner. Runtime RPCs remain blocked.
 SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000006',true);
 SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000006","role":"authenticated"}',true);
-SELECT public.create_juridico_conclusao_version(
- 'e1331000-0000-4000-8000-000000000001',
- 'b1331000-0000-4000-8000-000000000003',
- NULL,NULL,'Conclusão de teste','rascunho'
+INSERT INTO public.juridico_conclusoes (
+  id, processo_id, workspace_id, versao, texto, estado, autor_id
+) VALUES (
+  'e1331000-0000-4000-8000-000000000002',
+  'e1331000-0000-4000-8000-000000000001',
+  'b1331000-0000-4000-8000-000000000003',
+  1, 'Conclusão histórica de teste', 'rascunho',
+  'a1331000-0000-4000-8000-000000000006'
 );
 
-RESET ROLE;
-SELECT plan(30);
+SELECT plan(31);
 
 -- The Lex subscription is a server-side prerequisite for both owner and editor.
 UPDATE public.workspace_modules
@@ -192,19 +194,17 @@ SELECT throws_ok(
    'b1331000-0000-4000-8000-000000000003',
    NULL,NULL,'Conclusão não autorizada','rascunho'
  ) $$,
- '42501', 'Sem permissões para criar conclusões neste workspace',
- 'A RPC Lex rejeita um membro viewer'
+ '42501', 'O módulo Lex não está activo neste workspace',
+ 'A RPC Lex bloqueia o membro viewer enquanto o módulo permanece em avaliação por convite'
 );
 
--- A read-only Lex member cannot transition an existing conclusion.
-SELECT throws_ok(
- $$ SELECT public.transition_juridico_conclusao(
-   (SELECT id FROM public.juridico_conclusoes
-    WHERE processo_id='e1331000-0000-4000-8000-000000000001'),
-   'em_revisao','Tentativa viewer'
- ) $$,
- '42501', 'Sem permissões para rever esta conclusão',
- 'A RPC de transição Lex rejeita um membro viewer'
+-- The central backend entitlement predicate denies Lex regardless of legacy activation rows.
+SELECT ok(
+  NOT private.workspace_module_is_active(
+    'b1331000-0000-4000-8000-000000000003',
+    'juridico'
+  ),
+  'A regra central de acesso mantém o Lex bloqueado durante a avaliação por convite'
 );
 
 -- Core role boundary: Viewer cannot create Works entities; Editor and Owner can.
@@ -288,22 +288,28 @@ SELECT throws_ok(
 -- An editor is authorized to create a conclusion version and issue a visit report.
 SELECT set_config('request.jwt.claim.sub','a1331000-0000-4000-8000-000000000002',true);
 SELECT set_config('request.jwt.claims','{"sub":"a1331000-0000-4000-8000-000000000002","role":"authenticated"}',true);
-SELECT lives_ok(
- $$SELECT public.create_juridico_conclusao_version(
+SELECT throws_ok(
+ $$ SELECT public.create_juridico_conclusao_version(
    'e1331000-0000-4000-8000-000000000001',
    'b1331000-0000-4000-8000-000000000003',
    NULL,NULL,'Conclusão criada pelo editor','rascunho'
  ) $$,
- 'A RPC Lex permite criar uma versão a um membro editor'
+ '42501', 'O módulo Lex não está activo neste workspace',
+ 'A RPC Lex bloqueia também o Editor enquanto o módulo permanece em avaliação por convite'
 );
-SELECT lives_ok(
- $$SELECT public.transition_juridico_conclusao(
-   (SELECT id FROM public.juridico_conclusoes
-    WHERE processo_id='e1331000-0000-4000-8000-000000000001'
-    ORDER BY versao DESC LIMIT 1),
+SELECT ok(
+  position('Lex is globally invitation-only' IN
+    pg_get_functiondef('public.transition_juridico_conclusao(uuid,text,text)'::regprocedure)) > 0,
+  'A definição aplicada da RPC de transição contém o bloqueio global por convite'
+);
+
+SELECT throws_ok(
+ $$ SELECT public.transition_juridico_conclusao(
+   'e1331000-0000-4000-8000-000000000002',
    'em_revisao','Submissão pelo editor autorizado'
  ) $$,
- 'A RPC de transição Lex permite ao editor submeter uma conclusão para revisão'
+ '42501', 'O módulo Lex não está activo neste workspace',
+ 'A RPC de transição Lex rejeita a operação durante a avaliação por convite'
 );
 SELECT lives_ok(
  $$ SELECT public.emitir_relatorio_visita(

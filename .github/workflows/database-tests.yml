@@ -268,6 +268,8 @@ jobs:
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261213181000_revoke_unused_public_obras_write_rpc.sql
           # Reapply the final Works attachment owner authorization after the historical Core boundary replay.
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261213233100_align_works_attachment_owner_authorization.sql
+          # The Core/module boundary replay above restores the pre-invitation Lex lifecycle RPC; reapply the final invitation-only gate last.
+          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261216010000_fkt_lex_invitation_only_access_gate.sql
 
       - name: Run pgTAP database tests
         run: supabase test db --local

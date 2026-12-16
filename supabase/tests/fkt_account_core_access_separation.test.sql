@@ -116,8 +116,8 @@ SELECT ok(
   'A autorização de pertença a auditorias Inspect exige o módulo activo'
 );
 SELECT ok(
-  position('workspace_module_access_allowed' in pg_get_functiondef('public.transition_juridico_conclusao(uuid,text,text)'::regprocedure)) > 0,
-  'A transição privilegiada de conclusões Lex exige módulo activo'
+  position('O módulo Lex não está activo neste workspace' in pg_get_functiondef('public.transition_juridico_conclusao(uuid,text,text)'::regprocedure)) > 0,
+  'A transição privilegiada de conclusões Lex permanece bloqueada durante a avaliação por convite'
 );
 SELECT ok(
   position('workspace_module_access_allowed' in pg_get_functiondef('public.sincronizar_alertas_prazos_juridicos()'::regprocedure)) > 0,
