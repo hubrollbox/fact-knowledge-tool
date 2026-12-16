@@ -51,13 +51,13 @@ SELECT ok(
 SELECT ok(
   position('2026-12-16-v1' in pg_get_functiondef('public.accept_current_terms(text)'::regprocedure)) > 0
   AND position('2026-12-05-v1' in pg_get_functiondef('public.accept_current_terms(text)'::regprocedure)) = 0,
-  'acceptance RPC accepts only the currently published v2 terms'
+  'acceptance RPC accepts only the currently published terms version'
 );
 
 SELECT ok(
   position('2026-12-16-v1' in pg_get_functiondef('public.fkt_has_accepted_current_terms(text)'::regprocedure)) > 0
   AND position('2026-12-05-v1' in pg_get_functiondef('public.fkt_has_accepted_current_terms(text)'::regprocedure)) = 0,
-  'terms guard checks acceptance of the currently published v2 terms'
+  'terms guard checks acceptance of the currently published terms version'
 );
 
 SELECT * FROM finish();
