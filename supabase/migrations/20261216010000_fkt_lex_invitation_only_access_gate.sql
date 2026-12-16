@@ -253,8 +253,9 @@ BEGIN
   RAISE EXCEPTION 'O módulo Lex não está activo neste workspace' USING ERRCODE = '42501';
 END;
 $function$;
-REVOKE ALL ON FUNCTION public.transition_juridico_conclusao(uuid, text, text) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.transition_juridico_conclusao(uuid, text, text) TO authenticated;
+-- No authenticated client may invoke the lifecycle RPC while Lex is invitation-only.
+-- Revoking EXECUTE is the outermost boundary; the function body remains a defensive denial.
+REVOKE ALL ON FUNCTION public.transition_juridico_conclusao(uuid, text, text) FROM PUBLIC, anon, authenticated;
 
 -- Correct the already-published FAQ: approval is evaluation-only, not an activation or entitlement.
 UPDATE public.fkt_support_faq
