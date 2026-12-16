@@ -54,7 +54,7 @@ export default function LandingPage() {
               O FKT é software de gestão técnica com evidência. Organize clientes, trabalho, responsabilidades, documentos e acompanhamento num só espaço — mantendo o contexto do que foi feito e o fundamento das decisões.
             </p>
             <p className="mx-auto max-w-3xl leading-relaxed text-muted-foreground">
-              O FKT Core é gratuito e inclui a área Finance para gestão operacional de tesouraria. Quando precisar de processos especializados, pode solicitar os módulos adequados à sua actividade. Profissionais técnicos independentes também podem utilizar o mesmo ecossistema.
+              O acesso inicial ao FKT Core é gratuito durante 12 meses, contados a partir da conclusão da configuração inicial do workspace. Após esse período, a continuidade depende de existir pelo menos um módulo especializado operacional activo no workspace ou de uma prorrogação administrativa válida. O Core inclui a área Finance para gestão operacional de tesouraria. Os módulos especializados podem ser solicitados em função da actividade.
             </p>
             <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
               <Button asChild size="lg"><Link to="/login?mode=register">Criar conta FKT <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
@@ -92,8 +92,8 @@ export default function LandingPage() {
           <div className="mx-auto max-w-6xl space-y-10">
             <div className="mx-auto max-w-3xl space-y-4 text-center">
               <p className="text-xs uppercase tracking-wider text-muted-foreground">O ponto de partida</p>
-              <h2 className="text-2xl font-bold tracking-tight md:text-3xl">FKT Core. Gestão transversal, gratuita.</h2>
-              <p className="leading-relaxed text-muted-foreground">O FKT Core é o produto de entrada do ecossistema. Dá à empresa uma base comum para organizar e acompanhar o trabalho; os módulos especializados acrescentam os processos próprios de cada atividade. Não é necessário começar por contratar uma especialização.</p>
+              <h2 className="text-2xl font-bold tracking-tight md:text-3xl">FKT Core. A base transversal do ecossistema.</h2>
+              <p className="leading-relaxed text-muted-foreground">O FKT Core é o produto de entrada do ecossistema. O acesso inicial é gratuito durante 12 meses, a partir da conclusão da configuração inicial do workspace. Depois desse período, a continuidade depende de pelo menos um módulo especializado operacional activo ou de uma prorrogação administrativa válida. O Core dá à empresa uma base comum para organizar e acompanhar o trabalho; os módulos especializados acrescentam os processos próprios de cada actividade.</p>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {corePillars.map(({ icon: Icon, title, description }) => (
