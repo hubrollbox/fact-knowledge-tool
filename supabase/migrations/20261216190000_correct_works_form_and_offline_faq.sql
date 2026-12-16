@@ -3,7 +3,7 @@
 -- No operational Works records or permissions are changed.
 
 UPDATE public.fkt_support_faq
-SET answer = 'Abra «FKT Works» > «Obras» e escolha «Modelos de formulários», na área «Acompanhamento operacional». Seleccione «Novo modelo». Indique um nome com pelo menos dois caracteres, uma descrição (opcional) e o tipo: Visita, Inspecção, Verificação ou Outro. Mantenha pelo menos uma secção e preencha o título da secção e o rótulo de cada campo. Pode acrescentar campos Texto, Número, Data, Escolha, Confirmação, Anexo ou Fotografia. Para «Escolha», introduza pelo menos uma opção, uma por linha. Marque os campos que têm de ser respondidos. Num campo «Confirmação» obrigatório, tem de ficar registado um valor booleano: marcado ou desmarcado; se pretender guardar «Não», altere o campo para marcado e volte a desmarcá-lo antes de concluir. Termine em «Guardar rascunho» ou «Publicar versão». É necessária permissão de escrita.',
+SET answer = 'Abra «FKT Works» > «Obras» e escolha «Modelos de formulários», na área «Acompanhamento operacional». Seleccione «Novo modelo». Indique um nome com pelo menos dois caracteres, uma descrição (opcional) e o tipo: Visita, Inspecção, Verificação ou Outro. Mantenha pelo menos uma secção e preencha o título da secção e o rótulo de cada campo. Pode acrescentar campos Texto, Número, Data, Escolha, Confirmação, Anexo ou Fotografia. Para «Escolha», introduza pelo menos uma opção, uma por linha. Marque os campos que têm de ser respondidos. Num campo «Confirmação» obrigatório, a resposta é booleana: marcado corresponde a «Sim» e desmarcado corresponde a «Não». A caixa começa desmarcada; não é necessário marcá-la para concluir. Termine em «Guardar rascunho» ou «Publicar versão». É necessária permissão de escrita.',
     reviewed_at = now(),
     updated_at = now()
 WHERE id = '16d0e0f6-8bb0-4b42-bee0-e5bd2227a3ab'
@@ -17,7 +17,7 @@ WHERE id = '4c228cf3-3280-451d-8821-3a47cf93961d'
   AND is_published = true;
 
 UPDATE public.fkt_support_faq
-SET answer = 'No modo Escritório, quando a ligação à Internet regressa, pode iniciar uma tentativa de sincronização no painel de estado, abaixo da barra superior, através de «Sincronizar agora». Pode iniciar uma tentativa manual no painel de estado de sincronização, abaixo da barra superior, através de «Sincronizar agora». Aguarde pelo estado «Tudo sincronizado». Se surgir um conflito ou erro, a operação permanece pendente até ser resolvida; consulte a mensagem apresentada e não assuma que os dados já chegaram ao servidor. No modo Campo, o registo de visitas e ocorrências requer ligação à Internet. As fotografias associadas a uma visita ou ocorrência podem, contudo, ficar guardadas na fila offline e ser sincronizadas posteriormente, após revalidação do acesso ao espaço de trabalho.',
+SET answer = 'No modo Escritório, quando a ligação à Internet regressa, abra o painel de estado de sincronização, abaixo da barra superior, e escolha «Sincronizar agora». Aguarde pelo estado «Tudo sincronizado». Se surgir um conflito ou erro, a operação permanece pendente até ser resolvida; consulte a mensagem apresentada e não assuma que os dados já chegaram ao servidor. No modo Campo, o registo de visitas e ocorrências requer ligação à Internet. As fotografias associadas a uma visita ou ocorrência podem, contudo, ficar guardadas na fila offline e ser sincronizadas posteriormente, após revalidação do acesso ao espaço de trabalho.',
     reviewed_at = now(),
     updated_at = now()
 WHERE id = 'cfecc8ef-6777-4b37-acaf-24ad753e15d9'
@@ -35,4 +35,11 @@ SET answer = 'Abra a obra e escolha «Nova ação» no cabeçalho. Preencha o ca
     reviewed_at = now(),
     updated_at = now()
 WHERE id = '09bd9779-f34d-42f3-bd23-7438033a1a82'
+  AND is_published = true;
+
+UPDATE public.fkt_support_faq
+SET answer = 'A conclusão é validada pelo servidor. Verifique se os campos obrigatórios estão preenchidos e têm o tipo correcto. Texto, Data e Escolha têm de conter valores válidos; Número tem de ser numérico; Confirmação tem de conter um valor booleano (marcado = «Sim», desmarcado = «Não»); Anexo e Fotografia obrigatórios têm de ter pelo menos um documento ou fotografia associado à visita ou ocorrência. A caixa de Confirmação começa desmarcada, pelo que não tem de a marcar para concluir. Num campo Escolha, a resposta tem de corresponder a uma das opções definidas no modelo. Corrija os restantes campos e tente «Validar e concluir» novamente. Se a mensagem persistir, registe o texto exacto do erro para o suporte.',
+    reviewed_at = now(),
+    updated_at = now()
+WHERE id = '0b2e861f-1f50-4576-a030-bacb9e82c97d'
   AND is_published = true;
