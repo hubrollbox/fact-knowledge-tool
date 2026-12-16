@@ -64,7 +64,7 @@ export default function PrecosUtilizacao() {
         <section className="px-6 py-20 md:py-24">
           <div className="mx-auto max-w-4xl space-y-6 text-center">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">FKT · Planos e utilização</p>
-            <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Comece pelo FKT Core gratuito. Acrescente especialização quando precisar.</h1>
+            <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Comece pelo FKT Core. Acesso inicial gratuito durante 12 meses.</h1>
             <p className="mx-auto max-w-3xl text-lg leading-relaxed text-muted-foreground">
               O FKT Core constitui a base comum para organizar e acompanhar o trabalho. O acesso inicial é gratuito durante 12 meses, contados a partir da conclusão da configuração inicial do workspace. Após esse período, a continuidade depende de existir pelo menos um módulo especializado operacional activo no workspace ou de uma prorrogação administrativa válida. Quando a actividade exige processos especializados, podem ser acrescentados módulos e serviços adequados à organização.
             </p>
