@@ -157,7 +157,9 @@ export default function OnboardingModulos() {
                     ))}
                   </ul>
                   {module.slug === 'juridico' && module.publicStatus === 'controlled-pilot' ? (
-                    approved ? (
+                    active ? (
+                      <p className="rounded-md border p-3 text-sm text-muted-foreground">Existe um registo de activação anterior, mas o acesso ao Lex permanece bloqueado pela política de avaliação por convite. Não é possível abrir o módulo nesta fase.</p>
+                    ) : approved ? (
                       <p className="text-sm text-muted-foreground">Avaliação de elegibilidade aprovada. Esta decisão não activa o Lex nem concede acesso. O módulo permanece bloqueado até convite e autorização específicos, após validação dos percursos.</p>
                     ) : pending ? (
                       <p className="flex items-center gap-2 text-sm"><Clock3 className="h-4 w-4" />Pedido de avaliação enviado · aguarda análise do Administrador Global</p>
