@@ -24,7 +24,7 @@ INSERT INTO public.workspace_members (workspace_id,user_id,role)
 VALUES ('f9200000-0000-4000-8000-000000000001',
  'f9100000-0000-4000-8000-000000000002','viewer');
 
-SELECT plan(16);
+SELECT plan(17);
 
 SELECT ok(to_regclass('public.finance_allocations') IS NOT NULL,
   'Tabela de alocações de liquidações existe');
@@ -56,7 +56,7 @@ SELECT lives_ok($sql$
     ('f9400000-0000-4000-8000-000000000002','f9200000-0000-4000-8000-000000000001',
      'payable','Fornecedor de teste','EUR',75,'2026-12-31',
      'f9100000-0000-4000-8000-000000000001')
-$sql$, 'Owner consegue criar compromisso a receber');
+$sql$, 'Owner consegue criar compromissos de teste');
 
 SELECT lives_ok($sql$
   SELECT public.fkt_finance_settle_item(
@@ -107,6 +107,15 @@ SELECT throws_ok($sql$
     1,'2026-12-17',NULL
   )
 $sql$, '22023', NULL, 'A RPC bloqueia uma conta com activo incompatível');
+
+SELECT throws_ok($sql$
+  SELECT public.fkt_finance_settle_item(
+    'f9200000-0000-4000-8000-000000000001',
+    'f9400000-0000-4000-8000-000000000002',
+    'f9300000-0000-4000-8000-000000000001',
+    -1,'2026-12-17',NULL
+  )
+$sql$, '22023', NULL, 'A RPC rejeita montantes nulos ou não positivos');
 
 SELECT lives_ok($sql$
   SELECT public.fkt_finance_settle_item(
