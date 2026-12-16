@@ -244,55 +244,13 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
 AS $function$
-DECLARE
-  _processo_id uuid;
-  _workspace_id uuid;
-  _estado_actual text;
-  _evento text;
-  _event_id uuid;
-  _actor uuid := auth.uid();
 BEGIN
-  IF _actor IS NULL THEN
+  IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'Autenticação necessária' USING ERRCODE = '42501';
   END IF;
-  -- Lex is globally invitation-only in this release. Deny lifecycle operations
-  -- before reading the conclusion, independently of legacy activation rows.
+  -- Lex is globally invitation-only in this release. Do not expose or mutate
+  -- conclusion records through lifecycle operations until access is approved.
   RAISE EXCEPTION 'O módulo Lex não está activo neste workspace' USING ERRCODE = '42501';
-  SELECT c.processo_id, c.workspace_id INTO _processo_id, _workspace_id
-  FROM public.juridico_conclusoes c WHERE c.id = _conclusao_id FOR UPDATE;
-  IF NOT FOUND THEN
-    RAISE EXCEPTION 'Conclusão não encontrada' USING ERRCODE = 'P0002';
-  END IF;
-  IF NOT public.workspace_can_write(_workspace_id, _actor) THEN
-    RAISE EXCEPTION 'Sem permissões para rever esta conclusão' USING ERRCODE = '42501';
-  END IF;
-  SELECT e.estado_novo INTO _estado_actual
-  FROM public.juridico_conclusoes_eventos e
-  WHERE e.conclusao_id = _conclusao_id
-  ORDER BY e.created_at DESC, e.id DESC LIMIT 1;
-  IF _estado_actual IS NULL THEN
-    RAISE EXCEPTION 'Histórico da conclusão indisponível' USING ERRCODE = '55000';
-  END IF;
-  IF _estado_actual = 'rascunho' AND _novo_estado = 'em_revisao' THEN
-    _evento := 'submetida_revisao';
-  ELSIF _estado_actual = 'em_revisao' AND _novo_estado = 'rascunho' THEN
-    _evento := 'devolvida';
-  ELSIF _estado_actual = 'em_revisao' AND _novo_estado = 'final' THEN
-    _evento := 'aprovada';
-  ELSIF _estado_actual = 'final' AND _novo_estado = 'rascunho' THEN
-    _evento := 'reaberta';
-  ELSE
-    RAISE EXCEPTION 'Transição de estado não permitida: % -> %', _estado_actual, _novo_estado
-      USING ERRCODE = '22023';
-  END IF;
-  INSERT INTO public.juridico_conclusoes_eventos (
-    conclusao_id, processo_id, workspace_id, evento,
-    estado_anterior, estado_novo, actor_id, notas
-  ) VALUES (
-    _conclusao_id, _processo_id, _workspace_id, _evento,
-    _estado_actual, _novo_estado, _actor, NULLIF(btrim(_notas), '')
-  ) RETURNING id INTO _event_id;
-  RETURN _event_id;
 END;
 $function$;
 REVOKE ALL ON FUNCTION public.transition_juridico_conclusao(uuid, text, text) FROM PUBLIC, anon;
