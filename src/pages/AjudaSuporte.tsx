@@ -5,6 +5,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { QueryState } from '@/components/common/QueryState';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { setPublicPageMetadata } from '@/lib/seo';
 import { MessageSquare, Plus, Send, ShieldCheck, Ticket, ChevronLeft, RefreshCw, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -82,6 +83,12 @@ function formatReviewDate(value: string | null) {
 }
 
 export default function AjudaSuporte() {
+  useEffect(() => {
+    setPublicPageMetadata(
+      'Ajuda e Suporte — FKT',
+      'Consulte o manual, pesquise respostas frequentes e encontre apoio para utilizar o FKT e os seus módulos.',
+    );
+  }, []);
   const { user, signOut } = useAuth();
   const [searchParams] = useSearchParams();
   const [isGlobalAdmin, setIsGlobalAdmin] = useState(false);
