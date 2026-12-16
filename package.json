@@ -5,14 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && npm run prerender:public",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "prerender:public": "node scripts/prerender-public-pages.mjs",
+    "prerender:public": "node --conditions=module-sync scripts/prerender-public-pages.mjs",
     "verify:public-prerender": "node scripts/verify-public-prerender.mjs"
   },
   "dependencies": {
