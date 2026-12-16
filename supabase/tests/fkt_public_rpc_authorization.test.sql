@@ -304,7 +304,7 @@ SELECT ok(
 );
 
 SELECT throws_ok(
- $ SELECT public.transition_juridico_conclusao(
+ $$ SELECT public.transition_juridico_conclusao(
    'e1331000-0000-4000-8000-000000000002',
    'em_revisao','Submissão pelo editor autorizado'
  ) $$,
