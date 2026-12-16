@@ -1,4 +1,5 @@
 import { useEffect, type ComponentType } from 'react';
+import { setPublicPageMetadata } from '@/lib/seo';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { ArrowRight, Boxes, FolderKanban, ShieldCheck, Network, FileText, HardHat, Dog, ClipboardList, Scale } from 'lucide-react';
@@ -29,9 +30,10 @@ export default function LandingPage() {
   const { user, loading } = useAuth();
 
   useEffect(() => {
-    document.title = 'FKT — Gestão técnica com evidência';
-    const meta = document.querySelector('meta[name="description"]');
-    if (meta) meta.setAttribute('content', 'O FKT é software de gestão técnica com evidência para pequenas empresas e escritórios técnicos. Organize o trabalho, relacione informação e acompanhe decisões num só espaço.');
+    setPublicPageMetadata(
+      'FKT — Gestão técnica com evidência',
+      'O FKT é software de gestão técnica com evidência para pequenas empresas e escritórios técnicos. Organize o trabalho, relacione informação e acompanhe decisões num só espaço.',
+    );
   }, []);
 
   if (!loading && user) return <Navigate to="/dashboard" replace />;

@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { setPublicPageMetadata } from '@/lib/seo';
 import { ArrowRight } from 'lucide-react';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
@@ -54,6 +56,10 @@ const plannedAddons = [
 ];
 
 export default function PrecosUtilizacao() {
+  useEffect(() => {
+    setPublicPageMetadata('Planos e utilização FKT — Core gratuito e módulos', 'Conheça o FKT Core gratuito, os níveis comerciais previstos e os módulos especializados. Preços e condições são apresentados antes de qualquer contratação.');
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <PublicHeader />

@@ -1,7 +1,12 @@
+import { useEffect } from 'react';
+import { setPublicPageMetadata } from '@/lib/seo';
 import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 
 export default function Privacidade() {
+  useEffect(() => {
+    setPublicPageMetadata("Política de Privacidade — FKT", "Consulte a Política de Privacidade do FKT e a informação sobre o tratamento de dados pessoais.");
+  }, []);
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <PublicHeader />
