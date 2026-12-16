@@ -156,10 +156,25 @@ export default function OnboardingModulos() {
                       <li key={feature.titulo}>• {feature.titulo}: {feature.descricao}</li>
                     ))}
                   </ul>
-                  {active ? (
+                  {module.slug === 'juridico' && module.publicStatus === 'controlled-pilot' ? (
+                    approved ? (
+                      <p className="text-sm text-muted-foreground">Avaliação de elegibilidade aprovada. Esta decisão não activa o Lex nem concede acesso. O módulo permanece bloqueado até convite e autorização específicos, após validação dos percursos.</p>
+                    ) : pending ? (
+                      <p className="flex items-center gap-2 text-sm"><Clock3 className="h-4 w-4" />Pedido de avaliação enviado · aguarda análise do Administrador Global</p>
+                    ) : (
+                      <Button
+                        type="button"
+                        className="w-full"
+                        disabled={!isOwner || submitRequest.isPending || requests.isLoading}
+                        onClick={() => submitRequest.mutate(module.slug)}
+                      >
+                        {submitRequest.isPending ? 'A enviar…' : rejected ? 'Voltar a pedir avaliação' : 'Pedir avaliação para piloto'}
+                      </Button>
+                    )
+                  ) : active ? (
                     <p className="flex items-center gap-2 text-sm font-medium"><CheckCircle2 className="h-4 w-4" />Módulo activo neste workspace</p>
                   ) : pending ? (
-                    <p className="flex items-center gap-2 text-sm"><Clock3 className="h-4 w-4" />{module.slug === 'obras' || module.slug === 'juridico' ? 'Candidatura ao piloto enviada · aguarda análise do Administrador Global' : 'Pedido enviado · aguarda análise do Administrador Global'}</p>
+                    <p className="flex items-center gap-2 text-sm"><Clock3 className="h-4 w-4" />{module.slug === 'obras' ? 'Candidatura ao piloto enviada · aguarda análise do Administrador Global' : 'Pedido enviado · aguarda análise do Administrador Global'}</p>
                   ) : approved ? (
                     <p className="text-sm text-muted-foreground">Pedido aprovado. A actualização do acesso pode demorar alguns instantes.</p>
                   ) : (
