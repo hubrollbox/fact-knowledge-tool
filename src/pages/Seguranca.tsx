@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { setPublicPageMetadata } from '@/lib/seo';
 import { AlertTriangle, Database, FileLock2, KeyRound, Layers3, Mail, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Footer } from '@/components/layout/Footer';
@@ -14,6 +16,9 @@ const sections = [
 ];
 
 export default function Seguranca() {
+  useEffect(() => {
+    setPublicPageMetadata("Segurança no FKT — Controlos e transparência", "Conheça os princípios de segurança do FKT, a separação de workspaces, os controlos de acesso e os limites actualmente documentados.");
+  }, []);
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <PublicHeader />
