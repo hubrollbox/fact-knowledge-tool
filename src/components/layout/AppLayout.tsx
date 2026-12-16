@@ -246,7 +246,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       'flex items-center rounded-md text-sm font-medium transition-colors',
       compact ? 'min-h-11 flex-col justify-center gap-1 px-1 text-[11px]' : 'gap-3 px-3 py-2.5',
       active
-        ? 'bg-primary text-primary-foreground'
+        ? 'bg-slate-800 text-white'
         : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
     );
   };
@@ -321,14 +321,14 @@ export function AppLayout({ children }: AppLayoutProps) {
                   <section key={group.slug} className={cn('space-y-1', group.themeClass)}>
                     <div className="flex items-center">
                       {sidebarCollapsed ? (
-                        <NavLink to={group.primary.href} title={group.label} className={cn('flex flex-1 items-center justify-center rounded-md px-2 py-2.5 text-sm', active ? 'bg-primary text-primary-foreground' : 'text-sidebar-foreground hover:bg-sidebar-accent')}>
+                        <NavLink to={group.primary.href} title={group.label} className={cn('flex flex-1 items-center justify-center rounded-md px-2 py-2.5 text-sm', active ? 'bg-slate-800 text-white' : 'text-sidebar-foreground hover:bg-sidebar-accent')}>
                           <group.primary.icon className="h-4 w-4" />
                           <span className="sr-only">{group.label}</span>
                         </NavLink>
                       ) : (
                         <>
-                          <NavLink to={group.primary.href} end={group.primary.exact} className={cn('flex min-w-0 flex-1 items-center gap-3 rounded-md border border-primary/15 bg-primary/[0.045] px-3 py-2.5 text-sm font-medium transition-colors hover:bg-primary/10', active ? 'text-primary' : 'text-sidebar-foreground')}>
-                            <group.primary.icon className="h-4 w-4 shrink-0 text-primary" />
+                          <NavLink to={group.primary.href} end={group.primary.exact} className={cn('flex min-w-0 flex-1 items-center gap-3 rounded-md border border-primary/15 bg-primary/[0.045] px-3 py-2.5 text-sm font-medium transition-colors hover:bg-primary/10', active ? 'bg-slate-800 text-white border-transparent' : 'text-sidebar-foreground')}>
+                            <group.primary.icon className={cn("h-4 w-4 shrink-0", active ? "text-white" : "text-primary")} />
                             <span className="truncate">{group.label}</span>
                           </NavLink>
                           <Button type="button" variant="ghost" size="icon" aria-label={expanded ? 'Recolher '+group.label : 'Expandir '+group.label} aria-expanded={expanded} onClick={() => toggleModule(group.slug)} className="h-9 w-9 shrink-0">
@@ -370,13 +370,13 @@ export function AppLayout({ children }: AppLayoutProps) {
 
         <div className="space-y-1 border-t border-sidebar-border p-3">
           {!sidebarCollapsed && <p className="truncate px-2 pb-1 text-xs text-muted-foreground">{user?.email}</p>}
-          <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent', isActive && 'bg-sidebar-accent')}>
+          <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent', isActive && 'bg-slate-800 text-white')}>
             <LifeBuoy className="h-4 w-4 shrink-0" />
             {!sidebarCollapsed && 'Ajuda e manual'}
             {sidebarCollapsed && <span className="sr-only">Ajuda e manual</span>}
           </NavLink>
           {!sidebarCollapsed && <p className="px-2 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Conta</p>}
-          <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent', isActive && 'bg-sidebar-accent')}>
+          <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent', isActive && 'bg-slate-800 text-white')}>
             <UserCircle className="h-4 w-4 shrink-0" />
             {!sidebarCollapsed && 'Perfil'}
             {sidebarCollapsed && <span className="sr-only">Perfil</span>}
@@ -428,7 +428,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
           <section aria-label="Visão geral e trabalho" className="space-y-1">
             <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Visão geral</p>
-            <NavLink to={homeItem.href} end={homeItem.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+            <NavLink to={homeItem.href} end={homeItem.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-slate-800 text-white' : 'hover:bg-muted')}>
               <homeItem.icon className="h-4 w-4" />{homeItem.label}
             </NavLink>
             <div className="flex items-center justify-between px-3 pt-3">
@@ -437,14 +437,14 @@ export function AppLayout({ children }: AppLayoutProps) {
                 {openModules.includes('work') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
               </Button>
             </div>
-            {openModules.includes('work') && workItems.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
+            {openModules.includes('work') && workItems.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-slate-800 text-white' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
             <div className="flex items-center justify-between px-3 pt-3">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Finanças</p>
               <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('finance') ? 'Recolher Finanças' : 'Expandir Finanças'} aria-expanded={openModules.includes('finance')} onClick={() => toggleModule('finance')} className="h-8 w-8">
                 {openModules.includes('finance') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
               </Button>
             </div>
-            {openModules.includes('finance') && financeItems.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
+            {openModules.includes('finance') && financeItems.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-slate-800 text-white' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
           </section>
           {moduleGroups.length > 0 && (
             <section aria-label="Aplicações activas" className="space-y-1">
@@ -470,7 +470,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                     return (
                       <section key={group.slug} className={cn('space-y-1', group.themeClass)}>
                         <div className="flex items-center">
-                          <NavLink to={group.primary.href} end={group.primary.exact} className={cn('flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm', active ? 'bg-primary/10 text-primary' : 'hover:bg-muted')}>
+                          <NavLink to={group.primary.href} end={group.primary.exact} className={cn('flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 text-sm', active ? 'bg-slate-800 text-white' : 'hover:bg-muted')}>
                             <group.primary.icon className="h-4 w-4" />{group.label}
                           </NavLink>
                           <Button type="button" variant="ghost" size="icon" aria-label={expanded ? 'Recolher '+group.label : 'Expandir '+group.label} aria-expanded={expanded} onClick={() => toggleModule(group.slug)} className="h-10 w-10 shrink-0">
@@ -479,7 +479,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                         </div>
                         {expanded && <div className="ml-4 space-y-1 border-l pl-3">
                           {group.links.map(item => (
-                            <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+                            <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-slate-800 text-white' : 'hover:bg-muted')}>
                               <item.icon className="h-4 w-4" />{item.label}
                             </NavLink>
                           ))}
@@ -494,7 +494,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           {adminItems.length > 0 && (
             <section className="space-y-1">
               <p className="px-3 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Organização</p>
-              {adminItems.map(item => <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
+              {adminItems.map(item => <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-slate-800 text-white' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
             </section>
           )}
           {globalAdminItems.length > 0 && (
@@ -506,7 +506,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                 </Button>
               </div>
               {openModules.includes('global-admin') && globalAdminItems.map(item => (
-                <NavLink key={item.href + item.label} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', location.pathname === '/admin' && location.hash === item.href.split('#')[1] ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+                <NavLink key={item.href + item.label} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', location.pathname === '/admin' && location.hash === item.href.split('#')[1] ? 'bg-slate-800 text-white' : 'hover:bg-muted')}>
                   <item.icon className="h-4 w-4" />{item.label}
                 </NavLink>
               ))}
@@ -514,11 +514,11 @@ export function AppLayout({ children }: AppLayoutProps) {
           )}
           <div className="my-3 border-t border-border" />
           <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Ajuda</p>
-          <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+          <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-slate-800 text-white' : 'hover:bg-muted')}>
             <LifeBuoy className="h-4 w-4" />Ajuda e manual
           </NavLink>
           <p className="px-3 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Conta</p>
-          <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+          <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-slate-800 text-white' : 'hover:bg-muted')}>
             <UserCircle className="h-4 w-4" />Perfil
           </NavLink>
           <Button variant="ghost" type="button" onClick={() => setDark(value => !value)} className="flex min-h-11 w-full justify-start gap-3 rounded-md px-3 py-2.5 text-left text-sm hover:bg-muted">
