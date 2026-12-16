@@ -66,7 +66,13 @@ export function GlobalAdminModuleActivationRequests() {
       if (error) throw error;
     },
     onSuccess: async (_data, variables) => {
-      toast.success(variables.decision === 'approve' ? 'Pedido aprovado e módulo activado.' : 'Pedido recusado.');
+      toast.success(
+        variables.decision === 'reject'
+          ? 'Pedido recusado.'
+          : variables.row.module_slug === 'juridico'
+            ? 'Avaliação de elegibilidade aprovada. O Lex continua bloqueado e não foi concedido acesso.'
+            : 'Pedido aprovado e módulo activado.',
+      );
       setNotes(current => ({ ...current, [variables.row.request_id]: '' }));
       await Promise.all([
         qc.invalidateQueries({ queryKey: ['global-admin-module-activation-requests'] }),
@@ -84,7 +90,7 @@ export function GlobalAdminModuleActivationRequests() {
       <Card id="module-activation-requests" className="scroll-mt-24">
         <CardHeader>
           <CardTitle>Pedidos de activação de módulos</CardTitle>
-          <p className="text-sm text-muted-foreground">Os pedidos são analisados pelo Administrador Global. A aprovação activa o módulo no workspace e fica registada no histórico administrativo.</p>
+          <p className="text-sm text-muted-foreground">Os pedidos são analisados pelo Administrador Global. Nos módulos com activação normal, a aprovação activa o módulo no workspace. No Lex, a decisão aprova apenas a avaliação de elegibilidade e não concede acesso.</p>
         </CardHeader>
         <CardContent className="space-y-3">
           {requests.isLoading ? (
@@ -111,7 +117,7 @@ export function GlobalAdminModuleActivationRequests() {
               />
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" disabled={process.isPending} onClick={() => process.mutate({ row, decision: 'approve' })}>
-                  {process.isPending ? 'A processar…' : 'Aprovar e activar'}
+                  {process.isPending ? 'A processar…' : row.module_slug === 'juridico' ? 'Aprovar avaliação' : 'Aprovar e activar'}
                 </Button>
                 <Button size="sm" variant="outline" disabled={process.isPending} onClick={() => process.mutate({ row, decision: 'reject' })}>Recusar</Button>
               </div>
