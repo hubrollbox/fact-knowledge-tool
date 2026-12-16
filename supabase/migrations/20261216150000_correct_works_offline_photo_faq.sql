@@ -1,0 +1,12 @@
+-- Correct the Works photo FAQ: occurrence records and photos, including Campo captures,
+-- can be queued offline and synchronized after connectivity and workspace access return.
+-- The FAQ wording is updated only when the published record exists.
+
+UPDATE public.fkt_support_faq
+SET answer = 'Pode tirar uma fotografia com a câmara do dispositivo ou escolher uma imagem existente. Só são aceites ficheiros de imagem até 20 MB. A preparação da imagem depende do percurso: no formulário «Nova ocorrência», imagens com mais de 700 KB podem ser redimensionadas (máximo de 1920 px) e convertidas para JPEG; ficheiros pequenos ou imagens que o browser não consiga processar podem manter o original. Na galeria de fotografias da visita/ocorrência, o ficheiro seleccionado é enviado sem essa preparação. Pode acrescentar uma legenda. Se não houver ligação à Internet, a criação da ocorrência e/ou o envio da fotografia podem ficar pendentes na fila offline do Works e serão sincronizados quando a ligação regressar, após revalidação do acesso ao espaço de trabalho. No ecrã Campo, as fotografias associadas a uma visita ou ocorrência também podem ficar pendentes e ser sincronizadas posteriormente. Se surgir uma mensagem de erro, leia-a antes de repetir o envio.',
+    reviewed_at = now(),
+    updated_at = now()
+WHERE module = 'works'
+  AND question = 'Que fotografias posso anexar a uma ocorrência?'
+  AND is_published = true
+  AND answer <> 'Pode tirar uma fotografia com a câmara do dispositivo ou escolher uma imagem existente. Só são aceites ficheiros de imagem até 20 MB. A preparação da imagem depende do percurso: no formulário «Nova ocorrência», imagens com mais de 700 KB podem ser redimensionadas (máximo de 1920 px) e convertidas para JPEG; ficheiros pequenos ou imagens que o browser não consiga processar podem manter o original. Na galeria de fotografias da visita/ocorrência, o ficheiro seleccionado é enviado sem essa preparação. Pode acrescentar uma legenda. Se não houver ligação à Internet, a criação da ocorrência e/ou o envio da fotografia podem ficar pendentes na fila offline do Works e serão sincronizados quando a ligação regressar, após revalidação do acesso ao espaço de trabalho. No ecrã Campo, as fotografias associadas a uma visita ou ocorrência também podem ficar pendentes e ser sincronizadas posteriormente. Se surgir uma mensagem de erro, leia-a antes de repetir o envio.';
