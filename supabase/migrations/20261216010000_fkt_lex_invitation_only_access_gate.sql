@@ -255,13 +255,13 @@ BEGIN
   IF _actor IS NULL THEN
     RAISE EXCEPTION 'Autenticação necessária' USING ERRCODE = '42501';
   END IF;
+  -- Lex is globally invitation-only in this release. Deny lifecycle operations
+  -- before reading the conclusion, independently of legacy activation rows.
+  RAISE EXCEPTION 'O módulo Lex não está activo neste workspace' USING ERRCODE = '42501';
   SELECT c.processo_id, c.workspace_id INTO _processo_id, _workspace_id
   FROM public.juridico_conclusoes c WHERE c.id = _conclusao_id FOR UPDATE;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Conclusão não encontrada' USING ERRCODE = 'P0002';
-  END IF;
-  IF NOT private.workspace_module_is_active(_workspace_id, 'juridico') THEN
-    RAISE EXCEPTION 'O módulo Lex não está activo neste workspace' USING ERRCODE = '42501';
   END IF;
   IF NOT public.workspace_can_write(_workspace_id, _actor) THEN
     RAISE EXCEPTION 'Sem permissões para rever esta conclusão' USING ERRCODE = '42501';
