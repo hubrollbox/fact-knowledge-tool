@@ -287,16 +287,16 @@ export function AppLayout({ children }: AppLayoutProps) {
             <div className="my-3 border-t border-sidebar-border" />
             <div className="flex items-center">
               {!sidebarCollapsed && <span className="min-w-0 flex-1 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Trabalho</span>}
-              <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('work') ? 'Recolher Trabalho' : 'Expandir Trabalho'} aria-expanded={openModules.includes('work')} onClick={() => toggleModule('work')} className="h-9 w-9 shrink-0">
+              {!sidebarCollapsed && <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('work') ? 'Recolher Trabalho' : 'Expandir Trabalho'} aria-expanded={openModules.includes('work')} onClick={() => toggleModule('work')} className="h-9 w-9 shrink-0">
                 {openModules.includes('work') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-              </Button>
+              </Button>}
             </div>
             {((!sidebarCollapsed && openModules.includes('work')) || sidebarCollapsed) && workItems.map(item => <DesktopLink key={item.href} item={item} />)}
             <div className="flex items-center">
               {!sidebarCollapsed && <span className="min-w-0 flex-1 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Finanças</span>}
-              <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('finance') ? 'Recolher Finanças' : 'Expandir Finanças'} aria-expanded={openModules.includes('finance')} onClick={() => toggleModule('finance')} className="h-9 w-9 shrink-0">
+              {!sidebarCollapsed && <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('finance') ? 'Recolher Finanças' : 'Expandir Finanças'} aria-expanded={openModules.includes('finance')} onClick={() => toggleModule('finance')} className="h-9 w-9 shrink-0">
                 {openModules.includes('finance') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-              </Button>
+              </Button>}
             </div>
             {((!sidebarCollapsed && openModules.includes('finance')) || sidebarCollapsed) && financeItems.map(item => <DesktopLink key={item.href} item={item} />)}
           </section>
