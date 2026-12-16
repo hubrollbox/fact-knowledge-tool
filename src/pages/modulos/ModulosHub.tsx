@@ -21,7 +21,7 @@ export default function ModulosHub() {
   useEffect(() => {
     document.title = 'Módulos FKT — Especialização para o seu trabalho';
     const meta = document.querySelector('meta[name="description"]');
-    if (meta) meta.setAttribute('content', 'Conheça os módulos especializados do FKT. O acesso inicial ao Core é gratuito durante 12 meses, sujeito às condições de continuidade; cada módulo acrescenta ferramentas próprias à actividade da organização.');
+    if (meta) meta.setAttribute('content', 'Conheça os módulos especializados do FKT. O Core é a base gratuita da plataforma; cada módulo acrescenta ferramentas próprias à actividade da organização, de acordo com a sua disponibilidade.');
   }, []);
 
   return (
@@ -37,7 +37,7 @@ export default function ModulosHub() {
             Uma base comum para diferentes áreas de trabalho.
           </h1>
           <p className="text-lg text-muted-foreground leading-relaxed">
-            O FKT Core fornece a base comum e inclui as capacidades transversais, entre elas Finance. O acesso inicial é gratuito durante 12 meses, a partir da conclusão da configuração inicial do workspace; depois desse período, a continuidade depende de pelo menos um módulo especializado operacional activo ou de uma prorrogação administrativa válida. Os módulos especializados acrescentam processos próprios para actividades concretas. A conta e o workspace são comuns; a activação de cada módulo especializado é solicitada separadamente.
+            O FKT Core é a base gratuita da plataforma e inclui capacidades transversais, entre elas Finance. Os módulos especializados acrescentam processos próprios para actividades concretas. A conta e o workspace são comuns; a activação de cada módulo especializado é solicitada separadamente, de acordo com a sua disponibilidade.
           </p>
         </section>
 
