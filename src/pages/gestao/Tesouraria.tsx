@@ -175,6 +175,22 @@ export default function Tesouraria() {
     return { ...account, balance };
   }), [accounts, transactions]);
 
+  const financeSummary = useMemo(() => {
+    const codes = [...new Set([
+      ...accountBalances.map(account => account.asset_code),
+      ...items.map(item => item.asset_code),
+    ])].sort();
+    return codes.map(assetCode => {
+      const accountsForAsset = accountBalances.filter(account => account.asset_code === assetCode);
+      const itemsForAsset = items.filter(item => item.asset_code === assetCode);
+      const balance = accountsForAsset.reduce((sum, account) => sum + account.balance, 0);
+      const receivable = itemsForAsset.filter(item => item.item_type === 'receivable').reduce((sum, item) => sum + Number(item.amount), 0);
+      const payable = itemsForAsset.filter(item => item.item_type === 'payable').reduce((sum, item) => sum + Number(item.amount), 0);
+      const overdue = itemsForAsset.filter(item => item.due_date && item.due_date < today()).length;
+      return { assetCode, balance, receivable, payable, overdue };
+    });
+  }, [accountBalances, items]);
+
   const cashflowForecast = useMemo(() => {
     const assetCodes = [...new Set([
       ...accountBalances.map(account => account.asset_code),
@@ -389,6 +405,29 @@ export default function Tesouraria() {
 
         {loadError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os dados financeiros: {(loadError as Error).message}</p>}
         {busy && <p className="text-sm text-muted-foreground">A carregar dados financeiros…</p>}
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Resumo financeiro</CardTitle>
+            <CardDescription>Valores por ativo, sem conversão cambial. Os compromissos em aberto não alteram os saldos das contas.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {financeSummary.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Ainda não existem dados financeiros para resumir.</p>
+            ) : (
+              <div className="space-y-3">
+                {financeSummary.map(summary => (
+                  <div key={summary.assetCode} className="grid gap-2 rounded-md border p-3 sm:grid-cols-4">
+                    <div><p className="text-xs text-muted-foreground">Saldo registado</p><p className="font-semibold tabular-nums">{formatAmount(summary.balance, summary.assetCode)}</p></div>
+                    <div><p className="text-xs text-muted-foreground">A receber</p><p className="font-semibold tabular-nums">{formatAmount(summary.receivable, summary.assetCode)}</p></div>
+                    <div><p className="text-xs text-muted-foreground">A pagar</p><p className="font-semibold tabular-nums">{formatAmount(summary.payable, summary.assetCode)}</p></div>
+                    <div><p className="text-xs text-muted-foreground">Compromissos vencidos</p><p className="font-semibold tabular-nums">{summary.overdue}</p></div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
 
         <Card>
