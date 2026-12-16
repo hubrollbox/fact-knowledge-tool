@@ -89,7 +89,7 @@ export function GlobalAdminModuleActivationRequests() {
     <div className="space-y-6">
       <Card id="module-activation-requests" className="scroll-mt-24">
         <CardHeader>
-          <CardTitle>Pedidos de activação de módulos</CardTitle>
+          <CardTitle>Pedidos de activação e avaliação de módulos</CardTitle>
           <p className="text-sm text-muted-foreground">Os pedidos são analisados pelo Administrador Global. Nos módulos com activação normal, a aprovação activa o módulo no workspace. No Lex, a decisão aprova apenas a avaliação de elegibilidade e não concede acesso.</p>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -143,7 +143,7 @@ export function GlobalAdminModuleActivationRequests() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-medium">{moduleNames[row.module_slug] ?? row.module_slug} · {row.workspace_name || 'Workspace sem nome'}</p>
                 <span className={row.status === 'approved' ? 'text-sm text-green-700' : 'text-sm text-destructive'}>
-                  {row.status === 'approved' ? 'Aprovado' : 'Recusado'}
+                  {row.status === 'approved' ? (row.module_slug === 'juridico' ? 'Avaliação aprovada · sem acesso' : 'Aprovado') : 'Recusado'}
                 </span>
               </div>
               <p className="text-xs text-muted-foreground">Responsável: {row.owner_email || 'Indisponível'} · Pedido por: {row.requested_by_email || 'Indisponível'}</p>
