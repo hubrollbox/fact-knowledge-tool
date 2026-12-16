@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://fkt-fact-knowledge-tool-rollbox.vercel.app/sitemap.xml
+Sitemap: https://v0-fact-knowledge-tool.vercel.app/sitemap.xml
