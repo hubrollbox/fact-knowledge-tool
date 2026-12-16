@@ -1,8 +1,13 @@
+import { useEffect } from 'react';
+import { setPublicPageMetadata } from '@/lib/seo';
 import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { getContactoMailto } from '@/constants/contactos';
 
 export default function Termos() {
+  useEffect(() => {
+    setPublicPageMetadata("Termos e Condições de Utilização — FKT", "Consulte os Termos e Condições que regulam o acesso e a utilização da plataforma FKT.");
+  }, []);
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <PublicHeader />
