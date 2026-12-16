@@ -12,7 +12,7 @@ export function PublicHeader() {
           <Button asChild variant="ghost" size="sm"><Link to="/">Início</Link></Button>
           <Button asChild variant="ghost" size="sm"><Link to="/modulos">Módulos</Link></Button>
           <Button asChild variant="ghost" size="sm"><Link to="/precos">Preços e utilização</Link></Button>
-          <Button asChild variant="ghost" size="sm"><Link to="/ajuda-suporte">Ajuda e Suporte</Link></Button>
+          <Button asChild variant="ghost" size="sm"><Link to="/ajuda-suporte">Suporte</Link></Button>
           <Button asChild size="sm">
             <Link to={user ? '/dashboard' : '/login'}>{user ? 'Ir para a aplicação' : 'Entrar'}</Link>
           </Button>

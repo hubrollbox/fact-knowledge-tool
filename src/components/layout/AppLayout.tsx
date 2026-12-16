@@ -36,7 +36,7 @@ const coreItems: NavigationItem[] = [
   { label: 'Entidades', href: '/entidades', icon: Building2, exact: true },
   { label: 'Projectos', href: '/projetos', icon: FolderKanban, exact: true },
   { label: 'Assuntos', href: '/assuntos', icon: ClipboardList, exact: true },
-  { label: 'Finance', href: '/finance', icon: Wallet, exact: true },
+  { label: 'Finanças', href: '/finance', icon: Wallet, exact: true },
 ];
 
 const moduleNavigation: Record<string, { primary: NavigationItem; links: NavigationItem[] }> = {
