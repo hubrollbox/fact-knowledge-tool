@@ -1,8 +1,13 @@
+import { useEffect } from 'react';
+import { setPublicPageMetadata } from '@/lib/seo';
 import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { getContactoMailto } from '@/constants/contactos';
 
 export default function Licenca() {
+  useEffect(() => {
+    setPublicPageMetadata("Licença de Utilização — FKT", "Consulte as condições de licença aplicáveis à utilização do software FKT e dos módulos disponibilizados.");
+  }, []);
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <PublicHeader />
