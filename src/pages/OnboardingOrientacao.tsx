@@ -43,18 +43,18 @@ export default function OnboardingOrientacao() {
     enabled: !!workspace?.id && isOwner,
     queryFn: async () => {
       if (!workspace?.id) return null;
-      // The generated client types predate this production table; keep the
-      // compatibility cast local and narrowly typed until types are regenerated.
-      const registrationProfiles = supabase.from as unknown as (
-        relation: 'workspace_registration_profiles'
-      ) => {
-        select: (columns: 'profile_type, professional_category') => {
-          eq: (column: 'workspace_id', value: string) => {
-            maybeSingle: () => PromiseLike<{ data: RegistrationProfile | null; error: { message: string } | null }>;
+      // The generated client types predate this production table. Cast the
+      // client (not its deeply generic overloaded method) to this narrow read shape.
+      const profileReader = supabase as unknown as {
+        from: (relation: string) => {
+          select: (columns: string) => {
+            eq: (column: string, value: string) => {
+              maybeSingle: () => PromiseLike<{ data: RegistrationProfile | null; error: { message: string } | null }>;
+            };
           };
         };
       };
-      const { data, error } = await registrationProfiles('workspace_registration_profiles')
+      const { data, error } = await profileReader.from('workspace_registration_profiles')
         .select('profile_type, professional_category')
         .eq('workspace_id', workspace.id)
         .maybeSingle();
