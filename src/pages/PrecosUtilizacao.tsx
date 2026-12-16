@@ -229,7 +229,7 @@ export default function PrecosUtilizacao() {
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">A criação de conta implica pagamento?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. O FKT Core é gratuito e, após confirmação do endereço de email, o acesso ao Core não depende de aprovação administrativa. A activação dos módulos especializados é tratada separadamente, mediante pedido e aprovação. Não existe checkout nem cobrança automática nesta versão.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">Não. O FKT Core é gratuito. Depois da confirmação do email, o acesso segue os controlos de elegibilidade e o estado da conta em vigor. A activação dos módulos especializados é tratada separadamente, mediante pedido e aprovação. Não existe checkout nem cobrança automática nesta versão.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Como são tratados os meus dados e onde obtenho ajuda?</summary>
