@@ -43,13 +43,23 @@ export default function OnboardingOrientacao() {
     enabled: !!workspace?.id && isOwner,
     queryFn: async () => {
       if (!workspace?.id) return null;
-      const { data, error } = await supabase
-        .from('workspace_registration_profiles')
+      // The generated client types predate this production table; keep the
+      // compatibility cast local and narrowly typed until types are regenerated.
+      const registrationProfiles = supabase.from as unknown as (
+        relation: 'workspace_registration_profiles'
+      ) => {
+        select: (columns: 'profile_type, professional_category') => {
+          eq: (column: 'workspace_id', value: string) => {
+            maybeSingle: () => PromiseLike<{ data: RegistrationProfile | null; error: { message: string } | null }>;
+          };
+        };
+      };
+      const { data, error } = await registrationProfiles('workspace_registration_profiles')
         .select('profile_type, professional_category')
         .eq('workspace_id', workspace.id)
         .maybeSingle();
-      if (error) throw error;
-      return data as RegistrationProfile | null;
+      if (error) throw new Error(error.message);
+      return data;
     },
   });
 
