@@ -21,7 +21,7 @@ async function existingFile(filePath) {
 
 const server = createServer(async (request, response) => {
   const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
-  const relativePath = pathname === "/" ? "index.html" : pathname.replace(/^\\/+/, "");
+  const relativePath = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
   const candidates = [
     path.resolve(dist, relativePath),
     path.resolve(dist, relativePath, "index.html"),
@@ -62,20 +62,20 @@ try {
   ];
 
   for (const page of publicPages) {
-    const response = await fetch(`http://127.0.0.1:4180${page.path}`);
-    assert.equal(response.status, 200, `${page.path} must return HTTP 200.`);
+    const response = await fetch("http://127.0.0.1:4180" + page.path);
+    assert.equal(response.status, 200, page.path + " must return HTTP 200.");
     const html = await response.text();
-    assert.ok(html.includes(`<title>${page.title}</title>`), `${page.path} must have its own title.`);
-    assert.match(html, /<h1\\b[^>]*>/, `${page.path} must render an H1.`);
-    assert.match(html, /id="root">[\\s\\S]*?<main/, `${page.path} must include rendered page content.`);
+    assert.ok(html.includes("<title>" + page.title + "</title>"), page.path + " must have its own title.");
+    assert.match(html, /<h1\b[^>]*>/, page.path + " must render an H1.");
+    assert.match(html, /id="root">[\s\S]*?<main/, page.path + " must include rendered page content.");
   }
 
   const privateResponse = await fetch("http://127.0.0.1:4180/login");
   assert.equal(privateResponse.status, 200, "Private SPA routes must retain the fallback.");
   const privatePage = await privateResponse.text();
-  assert.match(privatePage, /<div id="root"><\\/div>/, "Private routes must receive the empty SPA shell.");
+  assert.match(privatePage, /<div id="root"><\/div>/, "Private routes must receive the empty SPA shell.");
 
-  process.stdout.write("Public prerender checks passed for all allow-listed routes; private SPA fallback remains empty and available.\\n");
+  process.stdout.write("Public prerender checks passed for all allow-listed routes; private SPA fallback remains empty and available.\n");
 } finally {
   await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
 }
