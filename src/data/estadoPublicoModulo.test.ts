@@ -12,6 +12,7 @@ describe('public module maturity', () => {
 
   it('keeps public maturity independent from technical activation and access mode', () => {
     expect(getEstadoPublicoModulo({ publicStatus: 'controlled-pilot' }).descricao).toContain('activação');
+    expect(getEstadoPublicoModulo({ publicStatus: 'controlled-pilot' }).descricao).toContain('não concede, por si só, acesso operacional');
     expect(getEstadoPublicoModulo({ publicStatus: 'available' }).tom).toBe('disponivel');
     expect(getEstadoPublicoModulo({ publicStatus: 'preparing' }).tom).toBe('preparacao');
   });
