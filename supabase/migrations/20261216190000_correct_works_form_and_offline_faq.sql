@@ -29,3 +29,10 @@ SET answer = 'No modo Escritório do FKT Works, a fila local permite criar e edi
     updated_at = now()
 WHERE id = 'e1bf49ee-e813-467c-b2be-4459bd3b3683'
   AND is_published = true;
+
+UPDATE public.fkt_support_faq
+SET answer = 'Abra a obra e escolha «Nova ação» no cabeçalho. Preencha o campo «Ação», que é obrigatório. O campo «Responsável» permite escrever uma identificação em texto livre; não atribui, por si só, a acção a uma conta ou membro do espaço de trabalho. Pode indicar prazo e prioridade (Baixa, Normal, Alta ou Urgente) e, se aplicável, associar a acção à visita de origem e/ou a uma ocorrência. Termine em «Guardar acção». Para atribuir a acção a um membro do espaço de trabalho, abra depois «FKT Works» > «Obras» > «Fila de acções» e utilize «Atribuir a membro». A criação e a atribuição dependem das permissões de escrita.',
+    reviewed_at = now(),
+    updated_at = now()
+WHERE id = '09bd9779-f34d-42f3-bd23-7438033a1a82'
+  AND is_published = true;
