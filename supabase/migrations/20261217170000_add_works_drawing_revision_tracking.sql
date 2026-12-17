@@ -31,6 +31,9 @@ ALTER TABLE public.obras_documentos
   ADD CONSTRAINT obras_documentos_drawing_code_not_blank
   CHECK (codigo_desenho IS NULL OR length(trim(codigo_desenho)) > 0) NOT VALID;
 
+-- Remove a assinatura anterior para evitar sobrecarga ambígua no PostgREST.
+DROP FUNCTION IF EXISTS public.create_obras_documento_versao(uuid, text, text, text, bigint, text);
+
 -- A nova versão passa a ser a versão em vigor; as anteriores permanecem imutáveis
 -- quanto ao ficheiro, número e revisão, ficando apenas marcadas como substituídas.
 CREATE OR REPLACE FUNCTION public.create_obras_documento_versao(
@@ -81,6 +84,5 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.create_obras_documento_versao(uuid, text, text, text, bigint, text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.create_obras_documento_versao(uuid, text, text, text, bigint, text, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.create_obras_documento_versao(uuid, text, text, text, bigint, text, text) TO authenticated;
