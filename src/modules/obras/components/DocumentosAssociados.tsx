@@ -2,15 +2,17 @@ import { useQuery } from '@tanstack/react-query';
 import { ExternalLink, FileText, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { openPrivateStorageFile } from '@/lib/openPrivateStorageFile';
+import { useObrasWorkspace } from '../hooks/useObrasWorkspace';
 
 type Props = { obraId: string; visitaId?: string; ocorrenciaId?: string };
 
 export function DocumentosAssociados({ obraId, visitaId, ocorrenciaId }: Props) {
+  const workspaceId = useObrasWorkspace();
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['obras-documentos-associados', obraId, visitaId, ocorrenciaId],
-    enabled: !!obraId && (!!visitaId || !!ocorrenciaId),
+    queryKey: ['obras-documentos-associados', workspaceId, obraId, visitaId, ocorrenciaId],
+    enabled: !!workspaceId && !!obraId && (!!visitaId || !!ocorrenciaId),
     queryFn: async () => {
-      let linksQuery = supabase.from('obras_documentos_ligacoes').select('documento_id').eq('obra_id', obraId);
+      let linksQuery = supabase.from('obras_documentos_ligacoes').select('documento_id').eq('workspace_id', workspaceId!).eq('obra_id', obraId);
       if (visitaId) linksQuery = linksQuery.eq('visita_id', visitaId);
       if (ocorrenciaId) linksQuery = linksQuery.eq('ocorrencia_id', ocorrenciaId);
       const { data: links, error: linksError } = await linksQuery;
@@ -18,8 +20,8 @@ export function DocumentosAssociados({ obraId, visitaId, ocorrenciaId }: Props) 
       const ids = [...new Set((links ?? []).map((link) => link.documento_id))];
       if (!ids.length) return [];
       const [docs, versions] = await Promise.all([
-        supabase.from('obras_documentos').select('id,titulo,categoria,entidade_origem,identificador').in('id', ids),
-        supabase.from('obras_documento_versoes').select('id,documento_id,numero_versao,nome_ficheiro,storage_path,created_at').in('documento_id', ids).order('numero_versao', { ascending: false }),
+        supabase.from('obras_documentos').select('id,titulo,categoria,entidade_origem,identificador').eq('workspace_id', workspaceId!).eq('obra_id', obraId).in('id', ids),
+        supabase.from('obras_documento_versoes').select('id,documento_id,numero_versao,nome_ficheiro,storage_path,created_at').eq('workspace_id', workspaceId!).eq('obra_id', obraId).in('documento_id', ids).order('numero_versao', { ascending: false }),
       ]);
       if (docs.error) throw docs.error;
       if (versions.error) throw versions.error;
