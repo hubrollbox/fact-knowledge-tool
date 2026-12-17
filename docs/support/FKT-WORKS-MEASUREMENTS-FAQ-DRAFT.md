@@ -1,6 +1,6 @@
 # FKT Works — FAQ de preparação: medições e execução
 
-**Estado:** rascunho interno. Não publicar os passos operacionais até à aplicação da migração de edição e validação autenticada na aplicação publicada.
+**Estado:** rascunho interno. As migrations estão presentes no histórico da Supabase de produção; não publicar os passos operacionais até à validação autenticada na aplicação publicada.
 
 ## Estado confirmado no código
 
@@ -13,7 +13,7 @@ O módulo inclui:
 - relatório PDF de medição e relatório PDF de execução reportada;
 - comparação de quantidades contratadas, medidas aprovadas e execução confirmada.
 
-A migração que introduz as RPCs de edição de rascunhos existe em `main`, mas não constava do histórico da Supabase remota consultado em 03-12-2026. Por isso, não assumir que a edição está disponível em produção.
+A consulta ao histórico de migrations da Supabase de produção em 17-12-2026 confirmou as operações de edição de rascunhos (`works_edit_measurement_execution_drafts`), os papéis profissionais (`works_measurement_execution_core_roles`) e a autorização por workspace (`works_measurement_workspace_authorization`). A presença destas migrations confirma a instalação da estrutura e RPCs, mas não substitui a validação autenticada dos percursos na aplicação publicada.
 
 ## Perguntas e respostas propostas
 
@@ -24,7 +24,7 @@ A medição física regista quantidades medidas no local e fica sujeita à decis
 O percurso exige uma versão contratual aprovada e o perfil profissional de Empreiteiro associado à obra, além de permissão de escrita no workspace. A decisão cabe ao Fiscal designado e autorizado como aprovador da obra.
 
 ### Posso editar uma medição ou execução depois de a guardar?
-O código permite editar apenas o rascunho criado pelo próprio Empreiteiro designado. Depois de submetido, aprovado, confirmado ou rejeitado, o registo deixa de estar disponível para edição por este percurso. Cada edição do rascunho acrescenta um evento de histórico com os dados anteriores e novos. A disponibilidade em produção depende da aplicação da migração correspondente.
+O próprio Empreiteiro designado, com permissão de escrita na obra, pode editar apenas o seu registo enquanto estiver em «rascunho». Depois de submetido, aprovado, confirmado ou rejeitado, o registo deixa de estar disponível para edição por este percurso. Cada edição do rascunho acrescenta um evento de histórico com os dados anteriores e novos. Um registo rejeitado permanece no histórico; o período pode ser usado por um novo registo corrigido.
 
 ### Como obtenho o relatório de execução reportada?
 No registo de execução reportada, escolha «Relatório / PDF». O relatório distingue a quantidade comunicada pelo Empreiteiro da execução confirmada pelo Fiscal. Se o registo ainda não estiver confirmado, o relatório assinala esse estado. A cópia PDF é obtida através de «Imprimir / Guardar PDF».
@@ -34,7 +34,7 @@ Compara, por linha da versão contratual seleccionada, a quantidade contratada, 
 
 ## Limitações e condições de publicação
 
-- A migração de edição de rascunhos ainda não estava aplicada à BD remota na última consulta.
+- O histórico remoto de migrations confirma a aplicação das operações de edição de rascunhos; falta validar o comportamento com sessões autenticadas reais.
 - A validação autenticada em browser/mobile com Empreiteiro, Fiscal, viewer e workspace diferente continua pendente.
 - O fluxo de trabalhos adicionais/a menos associados a uma versão contratual ainda precisa de ser fechado, incluindo evidência documental.
 - Não publicar as instruções acima até confirmar deployment, migração e permissões na aplicação publicada.
