@@ -434,7 +434,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           </section>
           {adminItems.length > 0 && (
             <section className="space-y-1">
-              <p className="px-3 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Workspace</p>
+              <p className="px-3 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{workspace?.name || 'Workspace'}</p>
               {adminItems.map(item => <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-slate-800 text-white' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
             </section>
           )}
