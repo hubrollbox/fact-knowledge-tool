@@ -2,20 +2,18 @@ import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { CoreAttentionBoard } from '@/components/dashboard/CoreAttentionBoard';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { CountdownWidgetsBoard } from '@/components/dashboard/CountdownWidgetsBoard';
+import { PageHeader } from '@/modules/experience/components/PageHeader';
 
 export default function CoreDashboard() {
-  const { workspace, isLoading, isError } = useModuloActivo();
+  const { isLoading, isError } = useModuloActivo();
 
   return (
     <AppLayout>
       <div className="space-y-6">
-        <header className="space-y-1">
-          <p className="text-sm text-muted-foreground">FKT Core</p>
-          <h1 className="text-2xl font-semibold tracking-tight">Hoje · {new Date().toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric' })}</h1>
-          <p className="text-sm text-muted-foreground">
-            O que exige a sua atenção no espaço de trabalho.
-          </p>
-        </header>
+        <PageHeader
+          title={`Hoje · ${new Date().toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric' })}`}
+          description="FKT Core · O que exige a sua atenção no espaço de trabalho."
+        />
 
         {isError ? (
           <section role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-4">
