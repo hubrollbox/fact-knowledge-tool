@@ -91,7 +91,9 @@ describe('ComplianceDashboard workspace isolation', () => {
   it('clears profile, selected treatment and edit form when switching to a workspace without a profile', async () => {
     const view = renderDashboard();
 
+    fireEvent.click(await screen.findByRole('tab', { name: 'Organização' }));
     expect(await screen.findByDisplayValue('Organização A')).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('tab', { name: 'Tratamentos' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Editar' }));
     expect(await screen.findByText('Editar actividade de tratamento')).toBeInTheDocument();
 
@@ -99,9 +101,11 @@ describe('ComplianceDashboard workspace isolation', () => {
     view.rerender(<ComplianceDashboard />);
 
     await waitFor(() => {
-      expect(screen.getByLabelText('Denominação social')).toHaveValue('');
       expect(screen.queryByText('Editar actividade de tratamento')).not.toBeInTheDocument();
-      expect(screen.getByText('Seleccione uma actividade para consultar o histórico.')).toBeInTheDocument();
     });
+    fireEvent.click(await screen.findByRole('tab', { name: 'Organização' }));
+    expect(screen.getByLabelText('Denominação social')).toHaveValue('');
+    fireEvent.click(await screen.findByRole('tab', { name: 'Tratamentos' }));
+    expect(screen.queryByText('Histórico de revisões')).not.toBeInTheDocument();
   });
 });
