@@ -84,9 +84,6 @@ BEGIN
     UNION ALL
 
     SELECT
-    UNION ALL
-
-    SELECT
       'module-request:' || r.request_id::text,
       COALESCE(r.reviewed_by_email, r.requested_by_email, 'Conta indisponível'),
       r.status,
