@@ -54,18 +54,21 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
     refetchInterval: 60 * 1000,
     refetchOnWindowFocus: true,
     queryFn: async () => {
-      const [docs, versions, links] = await Promise.all([
-        supabase.from('obras_documentos') .select('*').eq('workspace_id', workspaceId!).eq('obra_id', obraId).order('created_at', { ascending: false }),
-        supabase.from('obras_documento_versoes') .select('*').eq('workspace_id', workspaceId!).eq('obra_id', obraId).order('numero_versao', { ascending: false }),
+      const [docs, versions, links, authors] = await Promise.all([
+        supabase.from('obras_documentos').select('*').eq('workspace_id', workspaceId!).eq('obra_id', obraId).order('created_at', { ascending: false }),
+        supabase.from('obras_documento_versoes').select('*').eq('workspace_id', workspaceId!).eq('obra_id', obraId).order('numero_versao', { ascending: false }),
         supabase.from('obras_documentos_ligacoes').select('*').eq('workspace_id', workspaceId!).eq('obra_id', obraId),
+        supabase.rpc('works_list_document_version_authors', { _workspace_id: workspaceId!, _obra_id: obraId }),
       ]);
       if (docs.error) throw docs.error;
       if (versions.error) throw versions.error;
       if (links.error) throw links.error;
+      if (authors.error) throw authors.error;
       return {
         documentos: docs.data ?? [],
         versoes: versions.data ?? [],
         ligacoes: links.data ?? [],
+        autores: authors.data ?? [],
       };
     },
   });
@@ -163,6 +166,7 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
   const docs = data?.documentos ?? [];
   const versions = data?.versoes ?? [];
   const links = data?.ligacoes ?? [];
+  const authors = new Map((data?.autores ?? []).map((author) => [author.version_id, author.display_name]));
   const fileForVersion = (documentId: string) => {
     setVersionFor(documentId);
     versionInput.current?.click();
@@ -241,7 +245,7 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
                 <div className="space-y-1 border-t border-border pt-2">
                   {docVersions.map((version) => (
                     <div key={version.id} className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span>{version.id === latest?.id ? 'Em vigor · ' : ''}Versão {version.numero_versao}{version.revisao ? ' · Revisão ' + version.revisao : ''} · {version.nome_ficheiro} · {(version.tamanho_bytes / 1024 / 1024).toFixed(2)} MB · {new Date(version.created_at).toLocaleDateString('pt-PT')}</span>
+                      <span>{version.id === latest?.id ? 'Em vigor · ' : ''}Versão {version.numero_versao}{version.revisao ? ' · Revisão ' + version.revisao : ''} · {version.nome_ficheiro} · {(version.tamanho_bytes / 1024 / 1024).toFixed(2)} MB · {new Date(version.created_at).toLocaleDateString('pt-PT')}{authors.get(version.id) ? ' · Por ' + authors.get(version.id) : ''}</span>
                       <button type="button" onClick={() => void openPrivateStorageFile(BUCKET, version.storage_path)} className="inline-flex items-center gap-1 text-primary hover:underline"><ExternalLink className="h-3 w-3" />Abrir</button>
                     </div>
                   ))}
