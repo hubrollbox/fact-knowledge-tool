@@ -78,6 +78,7 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
       if (!file || !ALLOWED.has(file.type)) throw new Error('Formato não permitido. Utilize PDF, Office, TXT, JPG ou PNG.');
       if (file.size > MAX_SIZE) throw new Error('O ficheiro excede o limite de 25 MB.');
       if (!titulo.trim()) throw new Error('Indique o título do documento.');
+      if (categoria === 'desenho_tecnico' && (!codigoDesenho.trim() || !revisaoInicial.trim())) throw new Error('Para um desenho técnico, indique o código e a revisão inicial.');
 
       const documentId = crypto.randomUUID();
       const versionId = crypto.randomUUID();
@@ -135,6 +136,8 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
       if (!workspaceId) throw new Error('Não foi possível identificar o espaço de trabalho.');
       if (!ALLOWED.has(file.type)) throw new Error('Formato de ficheiro não permitido.');
       if (file.size > MAX_SIZE) throw new Error('O ficheiro excede o limite de 25 MB.');
+      const document = data?.documentos.find((item) => item.id === documentId);
+      if (document?.categoria === 'desenho_tecnico' && !revisao.trim()) throw new Error('Indique a revisão do desenho técnico.');
       const versionId = crypto.randomUUID();
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
       const path = `${workspaceId}/${obraId}/${documentId}/${versionId}/${safeName}`;
@@ -186,7 +189,7 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
             <div className="space-y-1"><Label htmlFor="doc-title">Título *</Label><Input id="doc-title" value={titulo} onChange={(e) => setTitulo(e.target.value)} required /></div>
             <div className="space-y-1"><Label htmlFor="doc-category">Categoria</Label>
               <select id="doc-category" value={categoria} onChange={(e) => setCategoria(e.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
-                <option value="projeto">Projecto</option><option value="norma">Norma / Regulamento</option><option value="ficha_tecnica">Ficha técnica</option><option value="relatorio">Relatório</option><option value="correspondencia">Correspondência</option><option value="outro">Outro</option>
+                <option value="projeto">Projecto</option><option value="desenho_tecnico">Desenho técnico</option><option value="norma">Norma / Regulamento</option><option value="ficha_tecnica">Ficha técnica</option><option value="relatorio">Relatório</option><option value="correspondencia">Correspondência</option><option value="outro">Outro</option>
               </select>
             </div>
             <div className="space-y-1"><Label htmlFor="doc-origin">Entidade emissora / origem</Label><Input id="doc-origin" value={origem} onChange={(e) => setOrigem(e.target.value)} /></div>
