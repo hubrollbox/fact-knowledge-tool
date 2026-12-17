@@ -2,7 +2,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(14);
+SELECT plan(17);
 
 SELECT has_table('public', 'workspace_registration_profiles', 'Perfil de registo do workspace existe');
 SELECT has_column('public', 'workspace_registration_profiles', 'profile_type', 'Tipo de utilizador guardado');
@@ -55,6 +55,21 @@ SELECT ok(
   position('interval ''12 months''' in pg_get_functiondef('public.create_fkt_workspace_with_profile(text,text,text,text,text,text,text)'::regprocedure)) > 0
   AND position('current_step' in pg_get_functiondef('public.create_fkt_workspace_with_profile(text,text,text,text,text,text,text)'::regprocedure)) > 0,
   'Criação inicia o prazo de 12 meses e o passo seguinte do onboarding'
+);
+
+SELECT ok(
+  position('profile_type = ''company''' in pg_get_constraintdef('public.workspace_registration_profiles_required_fields'::regclass)) > 0,
+  'Empresa exige NIF no constraint do perfil'
+);
+
+SELECT ok(
+  position('profile_type = ''professional''' in pg_get_constraintdef('public.workspace_registration_profiles_required_fields'::regclass)) > 0,
+  'Profissional exige NIF no constraint do perfil'
+);
+
+SELECT ok(
+  position('legal_representative_name IS NULL OR' in pg_get_constraintdef('public.workspace_registration_profiles_required_fields'::regclass)) > 0,
+  'Nome do representante legal não é obrigatório por defeito'
 );
 
 SELECT * FROM finish();
