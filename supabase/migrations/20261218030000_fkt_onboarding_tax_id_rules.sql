@@ -4,12 +4,23 @@
 BEGIN;
 
 ALTER TABLE public.workspace_registration_profiles
+  ADD COLUMN registration_rules_version smallint NOT NULL DEFAULT 1;
+
+-- Preserve profiles created under the previous registration contract. New profiles
+-- use version 2 and are subject to the revised profile-specific requirements.
+ALTER TABLE public.workspace_registration_profiles
+  ALTER COLUMN registration_rules_version SET DEFAULT 2;
+
+ALTER TABLE public.workspace_registration_profiles
   DROP CONSTRAINT workspace_registration_profile_required_fields;
 
 ALTER TABLE public.workspace_registration_profiles
   ADD CONSTRAINT workspace_registration_profile_required_fields
   CHECK (
+    registration_rules_version < 2
+    OR
     (
+      (
       profile_type = 'company'
       AND nullif(btrim(tax_id), '') IS NOT NULL
       AND char_length(btrim(tax_id)) <= 32
@@ -38,6 +49,7 @@ ALTER TABLE public.workspace_registration_profiles
       AND professional_name IS NULL
       AND professional_category IS NULL
       AND professional_certification IS NULL
+      )
     )
   );
 
