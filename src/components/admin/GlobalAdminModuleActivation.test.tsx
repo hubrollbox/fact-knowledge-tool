@@ -32,18 +32,21 @@ function renderActivation(moduleSlug: 'obras' | 'compliance' | 'juridico' = 'obr
 
 describe('GlobalAdminModuleActivation', () => {
   it('offers Compliance in the module selector', () => {
-    renderActivation();
+    const { onModuleChange } = renderActivation();
     expect(screen.getByRole('option', { name: 'FKT Compliance' })).toBeInTheDocument();
-  });
-
-  it('allows selecting Compliance and activating it for a controlled pilot', () => {
-    const { onModuleChange, onActivate } = renderActivation();
     fireEvent.change(screen.getByRole('combobox', { name: 'Módulo' }), {
       target: { value: 'compliance' },
     });
     expect(onModuleChange).toHaveBeenCalledWith('compliance');
+  });
 
-    expect(screen.getByText(/FKT Compliance/)).toBeInTheDocument();
+  it('shows Compliance as available for controlled pilots', () => {
+    const { onActivate } = renderActivation('compliance');
+    expect(screen.getByText(/pode ser activado manualmente para demonstrações, pilotos ou testes controlados/i)).toBeInTheDocument();
+    const activateButton = screen.getByRole('button', { name: 'Activar módulo' });
+    expect(activateButton).toBeEnabled();
+    fireEvent.click(activateButton);
+    expect(onActivate).toHaveBeenCalledWith(workspace);
   });
 
   it('keeps Lex activation blocked', () => {
