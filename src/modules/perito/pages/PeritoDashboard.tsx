@@ -100,10 +100,11 @@ export function PeritoDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageHeader title="FKT Perito" description="Processos de peritagem, imóveis e vistorias." />
-        {canWrite && <Button onClick={() => setDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo processo</Button>}
-      </div>
+      <PageHeader
+        title="FKT Perito"
+        description="Processos de peritagem, imóveis e vistorias."
+        actions={canWrite && <Button onClick={() => setDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo processo</Button>}
+      />
 
       <section aria-label="Indicadores Perito" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <DashboardMetricCard title="Processos" value={allCases.length} description="Processos no workspace" icon={<BriefcaseBusiness className="h-5 w-5" />} loading={casesQuery.isLoading} />
