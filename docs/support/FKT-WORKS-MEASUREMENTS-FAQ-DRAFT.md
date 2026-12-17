@@ -11,7 +11,7 @@ O módulo inclui:
 - criação e edição de rascunhos por utilizadores com permissão de escrita no workspace, limitada ao próprio autor;
 - histórico de alterações do rascunho com snapshot anterior e novo;
 - relatório PDF de medição e relatório PDF de execução reportada;
-- comparação de quantidades contratadas, medidas aprovadas e execução confirmada.
+- separação entre medições físicas e execução reportada; a reconciliação e o controlo de desvios ainda não estão disponíveis.
 
 A autorização actual não depende dos antigos perfis profissionais «Empreiteiro» e «Fiscal»: criar exige permissão de escrita; submeter exige que o utilizador seja o autor do rascunho; decidir exige que seja o aprovador designado e tenha permissão de escrita. O perfil «Empreiteiro» continua a ter um âmbito separado na gestão de custos internos dos orçamentos. A presença das migrations no histórico de produção confirma a instalação da estrutura e RPCs, mas não substitui a validação autenticada dos percursos na aplicação publicada.
 
@@ -30,7 +30,7 @@ O autor do registo pode editar apenas o seu próprio registo enquanto estiver em
 No registo de execução reportada, escolha «Relatório / PDF». O relatório distingue a quantidade comunicada da execução confirmada pelo aprovador. Se o registo ainda não estiver confirmado, o relatório assinala esse estado. A cópia PDF é obtida através de «Imprimir / Guardar PDF».
 
 ### O que mostra o controlo de desvios?
-Compara, por linha da versão contratual seleccionada, a quantidade contratada, a medição aprovada e a execução confirmada. Os acumulados não incluem medições pendentes/rejeitadas nem execuções não confirmadas. Os valores monetários são indicativos e não representam facturação, certificação ou pagamento.
+A reconciliação e o controlo de desvios entre medições físicas e execução reportada não estão disponíveis nesta versão. Os dois tipos de registo mantêm-se separados; não existe ainda um total físico reconciliado validado. Não interprete estes registos como facturação, certificação ou pagamento.
 
 ## Limitações e condições de publicação
 
