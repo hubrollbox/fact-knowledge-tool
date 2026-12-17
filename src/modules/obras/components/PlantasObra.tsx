@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- Supabase marker table types are regenerated in the follow-up schema sync; PDF.js render proxy types are loaded dynamically. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -13,6 +14,7 @@ type Version = { id: string; documento_id: string; numero_versao: number; revisa
 type Occurrence = { id: string; titulo: string; estado: string };
 type Marker = { id: string; documento_versao_id: string; ocorrencia_id: string; pagina: number; tipo_geometria: 'ponto' | 'area'; x: number; y: number; largura: number | null; altura: number | null; etiqueta: string | null };
 const BUCKET = 'obras-documentos';
+const EMPTY_VERSIONS: Version[] = [];
 
 export function PlantasObra({ obraId, workspaceId, canWrite }: Props) {
   const queryClient = useQueryClient();
@@ -49,7 +51,7 @@ export function PlantasObra({ obraId, workspaceId, canWrite }: Props) {
   });
 
   const documents = data?.documents ?? [];
-  const versions = data?.versions ?? [];
+  const versions = data?.versions ?? EMPTY_VERSIONS;
   const occurrences = data?.occurrences ?? [];
   const markers = data?.markers ?? [];
   const selectedDocument = documents.find((item) => item.id === documentId) ?? documents[0];
@@ -133,7 +135,7 @@ export function PlantasObra({ obraId, workspaceId, canWrite }: Props) {
       if (nextImageUrl) URL.revokeObjectURL(nextImageUrl);
       if (pdfDocument) void pdfDocument.destroy();
     };
-  }, [selectedVersion?.id, selectedVersion?.storage_path, selectedVersion?.mime_type, pageNumber]);
+  }, [selectedVersion, pageNumber]);
 
   const addMarker = async (event: React.MouseEvent<HTMLDivElement>) => {
     if (!placingMarker || !canWrite || !selectedVersion || !occurrenceId || !viewerRef.current) return;
