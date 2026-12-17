@@ -263,7 +263,7 @@ export default function ComplianceDashboard() {
         </CardContent>
       </Card>}
 
-      {activeSection === 'treatments' && <div className="space-y-6">
+      {activeSection === 'treatments' && !formOpen && <div className="space-y-6">
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3"><CardTitle className="flex items-center gap-2 text-lg"><FileText className="h-5 w-5" /> Actividades de tratamento</CardTitle><Button type="button" size="sm" variant="outline" onClick={() => exportTreatments(treatments)} disabled={treatments.length === 0}><Download className="mr-2 h-4 w-4" />Exportar CSV</Button></CardHeader>
           <CardContent className="space-y-4">
