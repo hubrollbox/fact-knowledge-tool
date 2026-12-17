@@ -66,7 +66,7 @@ Os menus apresentam apenas destinos de navegação estáveis. A criação de reg
 - **Inspect:** portefólio/estabelecimentos, Auditorias, Não conformidades, Rastreabilidade, Recepção, Transformação e Campo. HACCP, controlos e higienização são acedidos a partir do estabelecimento correspondente.
 - **Lex:** painel de processos. Detalhe e relatório FIRAC são acedidos a partir do processo.
 - **Perito:** painel de processos. Vistorias e relatórios permanecem dentro do processo.
-- **Vet:** painel de animais, Agenda e Ninhadas. «Novo animal» e «Nova reserva» são acções do painel, não destinos permanentes do menu.
+- **Vet:** painel dedicado à gestão e consulta de animais, Agenda para entradas, saídas, consultas e cuidados clínicos, e Ninhadas. «Novo animal» e «Nova reserva» são acções do painel, não destinos permanentes do menu. Os movimentos e alertas operacionais são apresentados na Agenda, sem repetição no painel de animais.
 - **Compliance:** painel único. Não existe um segundo atalho para a mesma página.
 
 A entrada de cada aplicação conduz ao seu painel principal. Os submenus só incluem rotas existentes e não alteram permissões ou disponibilidade dos módulos.
