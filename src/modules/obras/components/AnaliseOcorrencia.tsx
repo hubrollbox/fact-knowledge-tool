@@ -459,7 +459,7 @@ export function AnaliseOcorrencia({
                   <SelectTrigger><SelectValue placeholder="Sem ficheiro arquivado" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">Sem ficheiro arquivado</SelectItem>
-                    {(versoesDocumentais ?? []).map((versao) => <SelectItem key={versao.id} value={versao.id}>V{versao.numero_versao}{versao.revisao ? ' · Rev. ' + versao.revisao : ''}{versao.is_current ? ' · Em vigor' : ''} · {versao.nome_ficheiro}</SelectItem>)}
+                    {(versoesDocumentais ?? []).map((versao) => <SelectItem key={versao.id} value={versao.id}>V{versao.numero_versao}{versao.revisao ? ' · Rev. ' + versao.revisao : ''}{versao.id === (versoesDocumentais ?? []).find((candidate) => candidate.documento_id === versao.documento_id)?.id ? ' · Em vigor' : ''} · {versao.nome_ficheiro}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
