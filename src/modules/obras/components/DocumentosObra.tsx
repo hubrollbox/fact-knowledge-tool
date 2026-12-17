@@ -48,16 +48,16 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
   const { data: ocorrencias } = useOcorrencias(obraId);
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['obras-documentos', obraId],
-    enabled: !!obraId,
+    queryKey: ['obras-documentos', workspaceId, obraId],
+    enabled: !!obraId && !!workspaceId,
     staleTime: 30 * 1000,
     refetchInterval: 60 * 1000,
     refetchOnWindowFocus: true,
     queryFn: async () => {
       const [docs, versions, links] = await Promise.all([
-        supabase.from('obras_documentos').select('*').eq('obra_id', obraId).order('created_at', { ascending: false }),
-        supabase.from('obras_documento_versoes').select('*').eq('obra_id', obraId).order('numero_versao', { ascending: false }),
-        supabase.from('obras_documentos_ligacoes').select('*').eq('obra_id', obraId),
+        supabase.from('obras_documentos') .select('*').eq('workspace_id', workspaceId!).eq('obra_id', obraId).order('created_at', { ascending: false }),
+        supabase.from('obras_documento_versoes') .select('*').eq('workspace_id', workspaceId!).eq('obra_id', obraId).order('numero_versao', { ascending: false }),
+        supabase.from('obras_documentos_ligacoes').select('*').eq('workspace_id', workspaceId!).eq('obra_id', obraId),
       ]);
       if (docs.error) throw docs.error;
       if (versions.error) throw versions.error;
@@ -70,7 +70,7 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
     },
   });
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ['obras-documentos', obraId] });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ['obras-documentos', workspaceId, obraId] });
 
   const uploadNew = useMutation({
     mutationFn: async (file: File) => {
@@ -156,7 +156,7 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
         throw inserted.error;
       }
     },
-    onSuccess: () => { refresh(); toast({ title: 'Nova versão arquivada' }); },
+    onSuccess: (_, variables) => { setRevisoesPorDocumento((current) => ({ ...current, [variables.documentId]: '' })); refresh(); toast({ title: 'Nova versão arquivada' }); },
     onError: (error: Error) => toast({ title: 'Não foi possível guardar a versão', description: error.message, variant: 'destructive' }),
   });
 
