@@ -1,6 +1,7 @@
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
 import { FormEvent, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
