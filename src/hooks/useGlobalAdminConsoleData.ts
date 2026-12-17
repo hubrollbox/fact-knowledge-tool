@@ -11,10 +11,12 @@ export type GlobalAdmin = {
 };
 
 export type AuditEntry = {
-  id: string;
+  event_id: string;
   actor_email: string;
   action: string;
-  target_email: string;
+  entity_type: string;
+  entity_label: string | null;
+  workspace_id: string | null;
   note: string | null;
   created_at: string;
 };
@@ -83,7 +85,7 @@ export function useGlobalAdminConsoleData({
     queryKey: ['global-admin-audit'],
     enabled: isGlobalAdmin,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('fkt_global_admin_audit_list');
+      const { data, error } = await supabase.rpc('fkt_global_admin_audit_timeline');
       if (error) throw error;
       return (data ?? []) as AuditEntry[];
     },
