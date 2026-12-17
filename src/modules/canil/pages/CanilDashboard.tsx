@@ -64,6 +64,15 @@ export function CanilDashboard() {
     <div className="space-y-6">
       <PageHeader title="FKT Vet" description={<>Gestão de animais, reservas e alertas clínicos</>} />
 
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" onClick={() => navigate('/canil/animal/novo')}>
+          <Dog className="mr-2 h-4 w-4" />Novo animal
+        </Button>
+        <Button type="button" variant="outline" onClick={() => navigate('/canil/reserva/nova')}>
+          <Calendar className="mr-2 h-4 w-4" />Nova reserva
+        </Button>
+      </div>
+
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader className="pb-3">
