@@ -12300,6 +12300,7 @@ export type Database = {
           _mime_type: string
           _nome_ficheiro: string
           _notas?: string
+          _revisao?: string | null
           _storage_path: string
           _tamanho_bytes: number
         }
