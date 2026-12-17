@@ -8521,6 +8521,7 @@ export type Database = {
         }
         Update: {
           categoria?: string
+          codigo_desenho?: string | null
           created_at?: string
           created_by?: string
           data_documento?: string | null
