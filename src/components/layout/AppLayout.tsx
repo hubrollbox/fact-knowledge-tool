@@ -186,7 +186,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       setMobileModuleSectionOpen(false);
       setOpenModules([]);
     }
-  }, [location.pathname, moduleGroups]);
+  }, [location.pathname, moduleGroups, isWorkspaceOwner, isGlobalAdmin]);
 
   useEffect(() => {
     setMoreOpen(false);
@@ -387,12 +387,12 @@ export function AppLayout({ children }: AppLayoutProps) {
 
         <div className="space-y-1 border-t border-sidebar-border p-3">
           {!sidebarCollapsed && <p className="truncate px-2 pb-1 text-xs text-muted-foreground">{user?.email}</p>}
+          {!sidebarCollapsed && <p className="px-2 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Conta e suporte</p>}
           <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent', isActive && 'bg-slate-800 text-white')}>
             <LifeBuoy className="h-4 w-4 shrink-0" />
             {!sidebarCollapsed && 'Ajuda e manual'}
             {sidebarCollapsed && <span className="sr-only">Ajuda e manual</span>}
           </NavLink>
-          {!sidebarCollapsed && <p className="px-2 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Conta</p>}
           <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent', isActive && 'bg-slate-800 text-white')}>
             <UserCircle className="h-4 w-4 shrink-0" />
             {!sidebarCollapsed && 'Perfil'}
