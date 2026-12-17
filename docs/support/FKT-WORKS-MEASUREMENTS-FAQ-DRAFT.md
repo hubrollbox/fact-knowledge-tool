@@ -24,7 +24,7 @@ A medição física regista quantidades medidas no local e fica sujeita à decis
 Qualquer membro autenticado com permissão de escrita no workspace pode criar o registo, desde que seleccione uma versão contratual aprovada. O autor do rascunho é o único que o pode submeter. A decisão cabe ao membro designado como aprovador da obra, desde que também tenha permissão de escrita. Estes controlos não dependem dos antigos perfis «Empreiteiro» e «Fiscal».
 
 ### Posso editar uma medição ou execução depois de a guardar?
-O autor do registo pode editar apenas o seu próprio registo enquanto estiver em «rascunho» e mantiver permissão de escrita no workspace. Depois de submetido, aprovado, confirmado ou rejeitado, o registo deixa de estar disponível para edição por este percurso. Cada edição do rascunho acrescenta um evento de histórico com os dados anteriores e novos. Um registo rejeitado permanece no histórico; o período pode ser usado por um novo registo corrigido.
+O autor do registo pode editar apenas o seu próprio registo enquanto estiver em «rascunho» e mantiver permissão de escrita no workspace. Depois de submetido, aprovado, confirmado ou rejeitado, o registo deixa de estar disponível para edição por este percurso. Cada edição do rascunho acrescenta um evento de histórico com os dados anteriores e os novos. Um registo rejeitado permanece no histórico; o período pode ser usado por um novo registo corrigido.
 
 ### Como obtenho o relatório de execução reportada?
 No registo de execução reportada, escolha «Relatório / PDF». O relatório distingue a quantidade comunicada da execução confirmada pelo aprovador. Se o registo ainda não estiver confirmado, o relatório assinala esse estado. A cópia PDF é obtida através de «Imprimir / Guardar PDF».
