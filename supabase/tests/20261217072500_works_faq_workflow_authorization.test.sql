@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(8);
+SELECT plan(9);
 
 SELECT ok(
   (SELECT answer ILIKE '%permissão de escrita no workspace%'
@@ -84,6 +84,17 @@ SELECT ok(
      AND question='Como envio um orçamento para aprovação?'
      AND is_published=false),
   'budget submission FAQ describes workspace owner approver setup'
+);
+
+SELECT ok(
+  (SELECT answer ILIKE '%apenas o proprietário do workspace ou o Administrador Global%'
+          AND answer ILIKE '%permissão de edição%'
+          AND answer ILIKE '%PDF A4%'
+   FROM public.fkt_support_faq
+   WHERE module='works'
+     AND question='Já posso registar a decomposição dos custos internos?'
+     AND is_published=false),
+  'internal costs FAQ documents profile management authority and editor requirement'
 );
 
 SELECT * FROM finish();
