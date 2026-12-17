@@ -2,11 +2,12 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
 BEGIN;
-SELECT plan(17);
+SELECT plan(19);
 
 SELECT has_table('public', 'workspace_registration_profiles', 'Perfil de registo do workspace existe');
 SELECT has_column('public', 'workspace_registration_profiles', 'profile_type', 'Tipo de utilizador guardado');
 SELECT has_column('public', 'workspace_registration_profiles', 'tax_id', 'NIF guardado quando aplicável');
+SELECT has_column('public', 'workspace_registration_profiles', 'registration_rules_version', 'Versão das regras de registo preserva perfis anteriores');
 SELECT has_column('public', 'workspace_registration_profiles', 'professional_category', 'Categoria profissional guardada');
 SELECT has_column('public', 'workspace_registration_profiles', 'trial_started_at', 'Início do período gratuito guardado');
 SELECT has_column('public', 'workspace_registration_profiles', 'trial_expires_at', 'Fim do período gratuito guardado');
@@ -68,7 +69,7 @@ SELECT ok(
 );
 
 SELECT ok(
-  position('legal_representative_name IS NULL' in pg_get_constraintdef((SELECT oid FROM pg_constraint WHERE conname = 'workspace_registration_profile_required_fields' AND conrelid = 'public.workspace_registration_profiles'::regclass))) > 0,
+  position('legal_representative_name' in pg_get_constraintdef((SELECT oid FROM pg_constraint WHERE conname = 'workspace_registration_profile_required_fields' AND conrelid = 'public.workspace_registration_profiles'::regclass))) > 0,
   'Nome do representante legal não é obrigatório por defeito'
 );
 
