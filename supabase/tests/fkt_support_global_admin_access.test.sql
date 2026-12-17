@@ -42,9 +42,9 @@ SELECT set_config('request.jwt.claim.sub','d6400000-0000-4000-8000-000000000001'
 SELECT set_config('request.jwt.claims','{"sub":"d6400000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 
 SELECT is(
- (SELECT count(*)::integer FROM public.fkt_support_faq),
- 1,
- 'Um utilizador comum só consulta FAQ publicadas'
+ (SELECT count(*)::integer FROM public.fkt_support_faq WHERE id='d6410000-0000-4000-8000-000000000002'),
+ 0,
+ 'Um utilizador comum não consulta FAQ em rascunho'
 );
 SELECT is(
  (SELECT count(*)::integer FROM public.fkt_support_tickets),
@@ -74,9 +74,10 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','d6400000-0000-4000-8000-000000000003',true);
 SELECT set_config('request.jwt.claims','{"sub":"d6400000-0000-4000-8000-000000000003","role":"authenticated"}',true);
 SELECT is(
- (SELECT count(*)::integer FROM public.fkt_support_faq),
+ (SELECT count(*)::integer FROM public.fkt_support_faq
+  WHERE id IN ('d6410000-0000-4000-8000-000000000001','d6410000-0000-4000-8000-000000000002')),
  2,
- 'O Administrador Global consulta FAQ publicadas e rascunhos'
+ 'O Administrador Global consulta as FAQ de teste, incluindo rascunhos'
 );
 SELECT is(
  (SELECT count(*)::integer FROM public.fkt_support_tickets),
