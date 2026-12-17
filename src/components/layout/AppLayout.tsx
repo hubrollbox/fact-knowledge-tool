@@ -49,19 +49,19 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
   obras: {
     primary: { label: 'Works', href: '/obras', icon: HardHat, exact: true },
     links: [
-      { label: 'Nova obra', href: '/obras/nova', icon: ClipboardList },
-      { label: 'Ações', href: '/obras/acoes', icon: ListChecks },
-      { label: 'Formulários', href: '/obras/formularios', icon: ClipboardCheck },
+      { label: 'Ações', href: '/obras/acoes', icon: ListChecks, exact: true },
+      { label: 'Formulários', href: '/obras/formularios', icon: ClipboardCheck, exact: true },
     ],
   },
   inspect: {
     primary: { label: 'Inspect', href: '/inspect', icon: ClipboardCheck, exact: true },
     links: [
-      { label: 'Auditorias', href: '/inspect/auditorias', icon: ClipboardList },
-      { label: 'Não conformidades', href: '/inspect/nao-conformidades', icon: ListChecks },
-      { label: 'Rastreabilidade', href: '/inspect/rastreabilidade', icon: Layers },
-      { label: 'Recepção', href: '/inspect/recepcao', icon: ClipboardCheck },
-      { label: 'Transformação', href: '/inspect/transformacao', icon: Settings },
+      { label: 'Auditorias', href: '/inspect/auditorias', icon: ClipboardList, exact: true },
+      { label: 'Não conformidades', href: '/inspect/nao-conformidades', icon: ListChecks, exact: true },
+      { label: 'Rastreabilidade', href: '/inspect/rastreabilidade', icon: Layers, exact: true },
+      { label: 'Recepção', href: '/inspect/recepcao', icon: ClipboardCheck, exact: true },
+      { label: 'Transformação', href: '/inspect/transformacao', icon: Settings, exact: true },
+      { label: 'Campo', href: '/inspect/campo', icon: HardHat, exact: true },
     ],
   },
   juridico: {
@@ -75,15 +75,15 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
   canil: {
     primary: { label: 'Vet', href: '/canil', icon: Dog, exact: true },
     links: [
-      { label: 'Agenda', href: '/canil/agenda', icon: Calendar },
-      { label: 'Ninhadas', href: '/canil/ninhadas', icon: Layers },
-      { label: 'Novo animal', href: '/canil/animal/novo', icon: ClipboardList },
-      { label: 'Nova reserva', href: '/canil/reserva/nova', icon: Calendar },
+      { label: 'Agenda', href: '/canil/agenda', icon: Calendar, exact: true },
+      { label: 'Ninhadas', href: '/canil/ninhadas', icon: Layers, exact: true },
+      { label: 'Novo animal', href: '/canil/animal/novo', icon: ClipboardList, exact: true },
+      { label: 'Nova reserva', href: '/canil/reserva/nova', icon: Calendar, exact: true },
     ],
   },
   compliance: {
     primary: { label: 'Compliance', href: '/compliance', icon: ShieldCheck, exact: true },
-    links: [{ label: 'Painel Compliance', href: '/compliance', icon: ShieldCheck, exact: true }],
+    links: [],
   },
 };
 
