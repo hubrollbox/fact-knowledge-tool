@@ -14,9 +14,7 @@ export function PublicHeader() {
           <Button asChild variant="ghost" size="sm"><Link to="/precos">Preços</Link></Button>
           <Button asChild variant="ghost" size="sm"><Link to="/ajuda-suporte">Suporte</Link></Button>
           {!user && <Button asChild variant="ghost" size="sm"><Link to="/login">Entrar</Link></Button>}
-          <Button asChild size="sm">
-            <Link to={user ? '/dashboard' : '/login?mode=register'}>{user ? 'Abrir aplicação' : 'Começar'}</Link>
-          </Button>
+          {user && <Button asChild size="sm"><Link to="/dashboard">Abrir aplicação</Link></Button>}
         </nav>
       </div>
     </header>
