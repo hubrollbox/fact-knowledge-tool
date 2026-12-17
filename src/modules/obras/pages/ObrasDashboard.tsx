@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import { QueryState } from '@/components/common/QueryState';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
@@ -5,7 +6,8 @@ import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { HardHat, Plus, MapPin, Building2, AlertCircle } from 'lucide-react';
+import { HardHat, Plus, MapPin, Building2, AlertCircle, Search } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { useObras, useOcorrenciasAbertas } from '../hooks/useObras';
 import { ESTADOS_OBRA, GRAVIDADES, gravidadeVariant } from '../types/obras';
@@ -14,6 +16,12 @@ export function ObrasDashboard() {
   const { data: obras, isLoading, isError } = useObras();
   const { data: abertas, isLoading: ocorrenciasLoading, isError: ocorrenciasError } = useOcorrenciasAbertas();
   const { canWrite } = useWorkspaceRole();
+  const [pesquisa, setPesquisa] = useState('');
+  const termo = pesquisa.trim().toLocaleLowerCase('pt-PT');
+  const obrasFiltradas = useMemo(() => (obras ?? []).filter((obra) =>
+    [obra.nome, obra.codigo, obra.morada, obra.dono_obra]
+      .some((valor) => valor?.toLocaleLowerCase('pt-PT').includes(termo))
+  ), [obras, termo]);
 
   return (
     <div className="space-y-6">
@@ -61,8 +69,19 @@ export function ObrasDashboard() {
             {canWrite && <Button asChild size="sm"><Link to="/obras/nova">Criar primeira obra</Link></Button>}
           </CardContent></Card>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {obras.map((o) => (
+          <>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative min-w-[220px] flex-1">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input value={pesquisa} onChange={(event) => setPesquisa(event.target.value)} placeholder="Pesquisar nome, código, morada ou dono de obra" aria-label="Pesquisar obras" className="pl-9" />
+              </div>
+              <Badge variant="outline">{obrasFiltradas.length} de {obras.length} {obras.length === 1 ? 'obra' : 'obras'}</Badge>
+            </div>
+            {obrasFiltradas.length === 0 ? (
+              <p className="py-8 text-center text-sm text-muted-foreground">Não foram encontradas obras para esta pesquisa.</p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {obrasFiltradas.map((o) => (
               <Link key={o.id} to={`/obras/${o.id}`}>
                 <Card className="hover:border-primary/50 transition-colors h-full">
                   <CardHeader className="pb-2">
@@ -79,7 +98,9 @@ export function ObrasDashboard() {
                 </Card>
               </Link>
             ))}
-          </div>
+              </div>
+            )}
+          </>
         )}
       </section>
     </div>
