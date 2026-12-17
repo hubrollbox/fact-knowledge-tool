@@ -33,7 +33,7 @@ describe('openPrivateStorageFile', () => {
     vi.clearAllMocks();
     mocks.from.mockReturnValue({ download: mocks.download });
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:private-document');
-    vi.spyOn(window, 'setTimeout').mockImplementation((() => 1) as typeof window.setTimeout);
+    vi.spyOn(window, 'setTimeout').mockImplementation((() => 1) as unknown as typeof window.setTimeout);
   });
 
   it('downloads the exact private object with the current Storage client and opens its blob', async () => {
