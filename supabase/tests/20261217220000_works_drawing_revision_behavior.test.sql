@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(7);
+SELECT plan(9);
 
 -- Prepare isolated fixtures without firing unrelated application triggers.
 SET LOCAL session_replication_role = replica;
@@ -94,15 +94,28 @@ SELECT is(
   'As versões registam o autor autenticado e a data de criação.'
 );
 
--- Assert that authenticated users have no direct DML grants on revision history.
-SELECT ok(
-  NOT has_table_privilege('authenticated', 'public.obras_documento_versoes', 'UPDATE'),
-  'Um utilizador autenticado não tem permissão para alterar uma versão publicada.'
+-- Authenticated users may hold table-level DML grants, but RLS must prevent
+-- changing or deleting revision rows outside an authorised policy.
+SET LOCAL ROLE authenticated;
+UPDATE public.obras_documento_versoes
+SET notas = 'Tentativa de alteração'
+WHERE documento_id = '50000000-0000-0000-0000-000000000042';
+SELECT is(
+  (SELECT count(*)::integer FROM public.obras_documento_versoes
+   WHERE documento_id = '50000000-0000-0000-0000-000000000042'
+     AND notas = 'Tentativa de alteração'),
+  0,
+  'Um utilizador autenticado não consegue alterar uma versão publicada.'
 );
-SELECT ok(
-  NOT has_table_privilege('authenticated', 'public.obras_documento_versoes', 'DELETE'),
-  'Um utilizador autenticado não tem permissão para eliminar uma versão publicada.'
+DELETE FROM public.obras_documento_versoes
+WHERE documento_id = '50000000-0000-0000-0000-000000000042';
+SELECT is(
+  (SELECT count(*)::integer FROM public.obras_documento_versoes
+   WHERE documento_id = '50000000-0000-0000-0000-000000000042'),
+  2,
+  'Um utilizador autenticado não consegue eliminar versões publicadas.'
 );
+RESET ROLE;
 
 SELECT * FROM finish();
 ROLLBACK;
