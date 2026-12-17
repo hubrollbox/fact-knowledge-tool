@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { toast } from 'sonner';
-import { CountdownWidgetsBoard } from '@/components/dashboard/CountdownWidgetsBoard';
 
 type AgendaItem = {
   id: string;
@@ -310,7 +309,6 @@ export default function CoreAgendaPage() {
         </div>
       )}
 
-      <CountdownWidgetsBoard />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { CoreAttentionBoard } from '@/components/dashboard/CoreAttentionBoard';
 import { AppLayout } from '@/components/layout/AppLayout';
+import { CountdownWidgetsBoard } from '@/components/dashboard/CountdownWidgetsBoard';
 
 export default function CoreDashboard() {
   const { workspace, isLoading, isError } = useModuloActivo();
@@ -10,7 +11,7 @@ export default function CoreDashboard() {
       <div className="space-y-6">
         <header className="space-y-1">
           <p className="text-sm text-muted-foreground">FKT Core</p>
-          <h1 className="text-2xl font-semibold tracking-tight">Hoje</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Hoje · {new Date().toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric' })}</h1>
           <p className="text-sm text-muted-foreground">
             O que exige a sua atenção no espaço de trabalho.
           </p>
@@ -29,7 +30,10 @@ export default function CoreDashboard() {
             <div className="h-40 animate-pulse rounded-lg bg-muted" />
           </div>
         ) : (
-          <CoreAttentionBoard />
+          <>
+            <CoreAttentionBoard />
+            <CountdownWidgetsBoard />
+          </>
         )}
       </div>
     </AppLayout>

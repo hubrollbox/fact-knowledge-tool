@@ -286,7 +286,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           {adminItems.length > 0 && (
             <section className="space-y-1">
               <div className="my-3 border-t border-sidebar-border" />
-              {!sidebarCollapsed && <p className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Workspace</p>}
+              {!sidebarCollapsed && <p className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{workspace?.name || 'Workspace'}</p>}
               {adminItems.map(item => <DesktopLink key={item.href} item={item} />)}
             </section>
           )}
@@ -348,27 +348,34 @@ export function AppLayout({ children }: AppLayoutProps) {
 
         <div className="space-y-1 border-t border-sidebar-border p-3">
           {!sidebarCollapsed && <p className="truncate px-2 pb-1 text-xs text-muted-foreground">{user?.email}</p>}
-          {!sidebarCollapsed && <p className="px-2 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Conta e suporte</p>}
-          <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent', isActive && 'bg-slate-800 text-white')}>
-            <LifeBuoy className="h-4 w-4 shrink-0" />
-            {!sidebarCollapsed && 'Ajuda e manual'}
-            {sidebarCollapsed && <span className="sr-only">Ajuda e manual</span>}
-          </NavLink>
-          <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent', isActive && 'bg-slate-800 text-white')}>
-            <UserCircle className="h-4 w-4 shrink-0" />
-            {!sidebarCollapsed && 'Perfil'}
-            {sidebarCollapsed && <span className="sr-only">Perfil</span>}
-          </NavLink>
-          <Button variant="ghost" type="button" onClick={() => setDark(value => !value)} className="flex w-full justify-start gap-3 rounded-md px-3 py-2 text-left text-sm text-sidebar-foreground hover:bg-sidebar-accent">
-            {dark ? <Sun className="h-4 w-4 shrink-0" /> : <Moon className="h-4 w-4 shrink-0" />}
-            {!sidebarCollapsed && (dark ? 'Modo claro' : 'Preferências · modo escuro')}
-            {sidebarCollapsed && <span className="sr-only">{dark ? 'Modo claro' : 'Preferências · modo escuro'}</span>}
-          </Button>
-          <Button variant="ghost" type="button" onClick={handleSignOut} className="flex w-full justify-start gap-3 rounded-md px-3 py-2 text-left text-sm text-sidebar-foreground hover:bg-sidebar-accent">
-            <LogOut className="h-4 w-4 shrink-0" />
-            {!sidebarCollapsed && 'Terminar sessão'}
-            {sidebarCollapsed && <span className="sr-only">Terminar sessão</span>}
-          </Button>
+          <div className="flex items-center">
+            {!sidebarCollapsed && <span className="min-w-0 flex-1 px-2 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Conta e suporte</span>}
+            <Button type="button" variant="ghost" size="icon" title="Conta e suporte" aria-label={openModules.includes('account-support') ? 'Recolher Conta e suporte' : 'Expandir Conta e suporte'} aria-expanded={openModules.includes('account-support')} onClick={() => toggleModule('account-support')} className="h-9 w-9 shrink-0">
+              {openModules.includes('account-support') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+            </Button>
+          </div>
+          {openModules.includes('account-support') && <>
+            <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent', isActive && 'bg-slate-800 text-white')}>
+              <LifeBuoy className="h-4 w-4 shrink-0" />
+              {!sidebarCollapsed && 'Ajuda e manual'}
+              {sidebarCollapsed && <span className="sr-only">Ajuda e manual</span>}
+            </NavLink>
+            <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent', isActive && 'bg-slate-800 text-white')}>
+              <UserCircle className="h-4 w-4 shrink-0" />
+              {!sidebarCollapsed && 'Perfil'}
+              {sidebarCollapsed && <span className="sr-only">Perfil</span>}
+            </NavLink>
+            <Button variant="ghost" type="button" onClick={() => setDark(value => !value)} className="flex w-full justify-start gap-3 rounded-md px-3 py-2 text-left text-sm text-sidebar-foreground hover:bg-sidebar-accent">
+              {dark ? <Sun className="h-4 w-4 shrink-0" /> : <Moon className="h-4 w-4 shrink-0" />}
+              {!sidebarCollapsed && (dark ? 'Modo claro' : 'Preferências · modo escuro')}
+              {sidebarCollapsed && <span className="sr-only">{dark ? 'Modo claro' : 'Preferências · modo escuro'}</span>}
+            </Button>
+            <Button variant="ghost" type="button" onClick={handleSignOut} className="flex w-full justify-start gap-3 rounded-md px-3 py-2 text-left text-sm text-sidebar-foreground hover:bg-sidebar-accent">
+              <LogOut className="h-4 w-4 shrink-0" />
+              {!sidebarCollapsed && 'Terminar sessão'}
+              {sidebarCollapsed && <span className="sr-only">Terminar sessão</span>}
+            </Button>
+          </>}
           <Button type="button" variant="ghost" size="sm" className="w-full justify-start" onClick={() => setSidebarCollapsed(value => !value)} aria-label={sidebarCollapsed ? 'Expandir navegação' : 'Recolher navegação'}>
             <Menu className="h-4 w-4" />
             {!sidebarCollapsed && <span className="ml-2">Recolher</span>}
@@ -427,7 +434,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           </section>
           {adminItems.length > 0 && (
             <section className="space-y-1">
-              <p className="px-3 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Workspace</p>
+              <p className="px-3 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{workspace?.name || 'Workspace'}</p>
               {adminItems.map(item => <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-slate-800 text-white' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
             </section>
           )}
@@ -492,20 +499,27 @@ export function AppLayout({ children }: AppLayoutProps) {
             </section>
           )}
           <div className="my-3 border-t border-border" />
-          <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Conta e suporte</p>
-          <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-slate-800 text-white' : 'hover:bg-muted')}>
-            <LifeBuoy className="h-4 w-4" />Ajuda e manual
-          </NavLink>
-          <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-slate-800 text-white' : 'hover:bg-muted')}>
-            <UserCircle className="h-4 w-4" />Perfil
-          </NavLink>
-          <Button variant="ghost" type="button" onClick={() => setDark(value => !value)} className="flex min-h-11 w-full justify-start gap-3 rounded-md px-3 py-2.5 text-left text-sm hover:bg-muted">
-            {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            {dark ? 'Modo claro' : 'Preferências · modo escuro'}
-          </Button>
-          <Button variant="ghost" type="button" onClick={handleSignOut} className="flex min-h-11 w-full justify-start gap-3 rounded-md px-3 py-2.5 text-left text-sm text-destructive hover:bg-muted">
-            <LogOut className="h-4 w-4" />Terminar sessão
-          </Button>
+          <div className="flex items-center justify-between px-3 pt-3">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Conta e suporte</p>
+            <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('account-support') ? 'Recolher Conta e suporte' : 'Expandir Conta e suporte'} aria-expanded={openModules.includes('account-support')} onClick={() => toggleModule('account-support')} className="h-8 w-8">
+              {openModules.includes('account-support') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+            </Button>
+          </div>
+          {openModules.includes('account-support') && <>
+            <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-slate-800 text-white' : 'hover:bg-muted')}>
+              <LifeBuoy className="h-4 w-4" />Ajuda e manual
+            </NavLink>
+            <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-slate-800 text-white' : 'hover:bg-muted')}>
+              <UserCircle className="h-4 w-4" />Perfil
+            </NavLink>
+            <Button variant="ghost" type="button" onClick={() => setDark(value => !value)} className="flex min-h-11 w-full justify-start gap-3 rounded-md px-3 py-2.5 text-left text-sm hover:bg-muted">
+              {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {dark ? 'Modo claro' : 'Preferências · modo escuro'}
+            </Button>
+            <Button variant="ghost" type="button" onClick={handleSignOut} className="flex min-h-11 w-full justify-start gap-3 rounded-md px-3 py-2.5 text-left text-sm text-destructive hover:bg-muted">
+              <LogOut className="h-4 w-4" />Terminar sessão
+            </Button>
+          </>}
         </nav>
       </aside>
 
