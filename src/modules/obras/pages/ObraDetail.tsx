@@ -28,6 +28,19 @@ const OrcamentosObra = lazy(() => import('../components/OrcamentosObra').then((m
 const ImportarOrcamento = lazy(() => import('../components/ImportarOrcamento').then((module) => ({ default: module.ImportarOrcamento })));
 const MeasurementsPanel = lazy(() => import('../measurements/MeasurementsPanel').then((module) => ({ default: module.MeasurementsPanel })));
 
+type VisitaComDetalhes = {
+  tecnico?: string | null;
+  condicoes_meteo?: string | null;
+  trabalhos_executados?: string | null;
+  equipa_intervenientes?: string | null;
+  equipamentos?: string | null;
+  materiais?: string | null;
+  condicionantes?: string | null;
+  atrasos?: string | null;
+  notas?: string | null;
+  tipo_registo?: string | null;
+};
+
 const TabLoading = () => (
   <div role="status" aria-live="polite" className="py-6 text-center text-sm text-muted-foreground">
     A carregar secção…
@@ -80,7 +93,7 @@ export function ObraDetail() {
       new Date(a.prazo).getTime() < new Date(new Date().toDateString()).getTime();
   }), [acoes, indicadorDestino]);
   const visitasFiltradas = useMemo(() => (visitas ?? []).filter((item) => {
-    const row = item as any;
+    const row = item as typeof item & VisitaComDetalhes;
     const texto = [row.tecnico, row.condicoes_meteo, row.trabalhos_executados, row.equipa_intervenientes, row.equipamentos, row.materiais, row.condicionantes, row.atrasos, row.notas].filter(Boolean).join(' ').toLocaleLowerCase('pt-PT');
     return (!dataDesde || row.data_visita >= dataDesde) && (!dataAte || row.data_visita <= dataAte) && (tipoRegisto === 'todos' || (row.tipo_registo ?? 'visita') === tipoRegisto) && (!pesquisaDiario.trim() || texto.includes(pesquisaDiario.trim().toLocaleLowerCase('pt-PT')));
   }), [visitas, dataDesde, dataAte, tipoRegisto, pesquisaDiario]);
@@ -148,7 +161,7 @@ export function ObraDetail() {
             <div><label className="text-xs text-muted-foreground">Tipo de registo</label><Select value={tipoRegisto} onValueChange={setTipoRegisto}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="todos">Todos</SelectItem><SelectItem value="diario">Diário de obra</SelectItem><SelectItem value="visita">Visita</SelectItem><SelectItem value="reuniao">Reunião</SelectItem><SelectItem value="fiscalizacao">Fiscalização</SelectItem></SelectContent></Select></div>
             <div><label className="text-xs text-muted-foreground">Pesquisar no diário</label><Input value={pesquisaDiario} onChange={(e) => setPesquisaDiario(e.target.value)} placeholder="Trabalhos, materiais, equipa…" /></div>
           </div>
-          {!visitas?.length ? <p className="text-sm text-muted-foreground">Ainda não existem registos no diário de obra.</p> : !visitasFiltradas.length ? <p className="text-sm text-muted-foreground">Não existem registos para os filtros seleccionados.</p> : visitasFiltradas.map((v) => { const row = v as any; const labels: Record<string,string> = { diario: 'Diário de obra', visita: 'Visita', reuniao: 'Reunião', fiscalizacao: 'Fiscalização' }; return (
+          {!visitas?.length ? <p className="text-sm text-muted-foreground">Ainda não existem registos no diário de obra.</p> : !visitasFiltradas.length ? <p className="text-sm text-muted-foreground">Não existem registos para os filtros seleccionados.</p> : visitasFiltradas.map((v) => { const row = v as typeof v & VisitaComDetalhes; const labels: Record<string,string> = { diario: 'Diário de obra', visita: 'Visita', reuniao: 'Reunião', fiscalizacao: 'Fiscalização' }; return (
             <Link key={v.id} to={`/obras/${obra.id}/visita/${v.id}`} className="block border border-border rounded-md p-3 hover:bg-muted/50">
               <div className="flex flex-wrap items-center justify-between gap-2"><div className="text-sm font-medium">{new Date(v.data_visita).toLocaleDateString('pt-PT')}{v.hora_inicio && ` · ${v.hora_inicio.slice(0, 5)}`}</div><Badge variant="outline">{labels[row.tipo_registo ?? 'visita'] ?? 'Visita'}</Badge></div>
               <div className="text-xs text-muted-foreground">{[v.tecnico, v.condicoes_meteo].filter(Boolean).join(' · ') || 'Sem detalhes'}</div>
@@ -196,7 +209,7 @@ export function ObraDetail() {
                 <div className="min-w-0">
                   <div className="text-sm font-medium">{a.descricao}</div>
                   <div className="text-xs text-muted-foreground">
-                    <Badge variant="outline" className="mr-2">Prioridade: {(a as any).prioridade ?? 'normal'}</Badge>
+                    <Badge variant="outline" className="mr-2">Prioridade: {(a as typeof a & { prioridade?: string | null }).prioridade ?? 'normal'}</Badge>
                     {a.responsavel ?? 'Sem responsável'}
                     {a.prazo && <span className={atrasada ? 'text-destructive' : ''}> · prazo {new Date(a.prazo).toLocaleDateString('pt-PT')}</span>}
                   </div>
