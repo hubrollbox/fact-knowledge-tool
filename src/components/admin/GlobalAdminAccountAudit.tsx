@@ -23,6 +23,7 @@ const ENTITY_LABELS: Record<string, string> = {
   global_admin: 'Administração global',
   workspace_operation: 'Workspace',
   module: 'Módulo',
+  module_request: 'Pedido de módulo',
   core_trial: 'Validade Core',
   vat_rate: 'Taxa de IVA',
 };
