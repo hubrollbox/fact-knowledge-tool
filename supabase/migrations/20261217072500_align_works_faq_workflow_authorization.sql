@@ -108,4 +108,12 @@ WHERE module = 'works'
   AND question = 'Como atribuo uma ação a um membro da equipa?'
   AND is_published = true;
 
+UPDATE public.fkt_support_faq
+SET answer = 'Sim. Na obra, abra «Orçamentos» e consulte «Perfis profissionais da obra». Apenas o proprietário do workspace ou o Administrador Global pode gerir estes perfis. Atribua «Empreiteiro» ao membro que também tenha permissão de edição no workspace; esse membro pode registar custos internos por linha nas categorias materiais, mão-de-obra, equipamentos e outros. O perfil «Fiscal» não tem acesso à decomposição. Os custos internos são guardados separadamente, não alteram os valores comerciais e não aparecem no PDF A4 destinado à contraparte. A edição de uma versão com custos exige que o utilizador seja o Empreiteiro designado e tenha permissão de edição; a versão anterior mantém-se preservada no histórico.',
+    reviewed_at = NULL,
+    updated_at = now()
+WHERE module = 'works'
+  AND question = 'Já posso registar a decomposição dos custos internos?'
+  AND is_published = false;
+
 COMMIT;
