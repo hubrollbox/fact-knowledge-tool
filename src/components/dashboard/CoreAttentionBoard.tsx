@@ -217,7 +217,8 @@ export function CoreAttentionBoard() {
     href: `/canil/animal/${row.animal_id}`,
   }));
 
-  const sortedItems = sortAttentionItems([...worksItems, ...lexItems, ...inspectItems, ...peritoItems, ...vetItems]);
+  const sortedItems = sortAttentionItems([...worksItems, ...lexItems, ...inspectItems, ...peritoItems, ...vetItems])
+    .filter((item) => activeModules.includes(item.module));
 
   const inspectSourcesFailed = !!(
     inspect.data?.sourceErrors.establishments ||
@@ -237,7 +238,7 @@ export function CoreAttentionBoard() {
     { slug: 'inspect', title: 'Inspect', query: inspect, items: inspectItems, partialError: inspectSourcesFailed },
     { slug: 'perito', title: 'Perito', query: perito, items: peritoItems, partialError: false },
     { slug: 'canil', title: 'Vet', query: vet, items: vetItems, partialError: false },
-  ].filter((entry) => activeModules.includes(entry.slug as 'obras' | 'juridico' | 'inspect'));
+  ].filter((entry) => activeModules.includes(entry.slug as typeof activeModules[number]));
 
   const loading = workspaceLoading || modules.some((entry) => entry.query.isLoading);
   const errors = modules.filter((entry) => entry.query.isError || entry.partialError);
@@ -252,7 +253,7 @@ export function CoreAttentionBoard() {
         <Badge variant="outline">{loading ? 'A carregar' : errors.length > 0 ? 'Resultados parciais' : sortedItems.length + ' itens carregados'}</Badge>
       </div>
 
-      {!workspaceLoading && modules.length === 0 && (
+      {!workspaceLoading && modules.length === 0 && !activeModules.includes('compliance') && (
         <Card><CardContent className="py-6 text-sm text-muted-foreground">Não existem módulos operacionais activos neste workspace.</CardContent></Card>
       )}
 
@@ -302,6 +303,15 @@ export function CoreAttentionBoard() {
                 {entry.query.isFetching ? 'A carregar…' : `Carregar mais · ${entry.title}`}
               </Button>
             ))}
+          </CardContent>
+        </Card>
+      )}
+
+      {activeModules.includes('compliance') && (
+        <Card>
+          <CardContent className="p-4 text-sm text-muted-foreground">
+            Compliance está activo, mas ainda não disponibiliza uma fonte de pendências integrada no painel «Hoje».
+            A informação e os registos continuam disponíveis no módulo Compliance.
           </CardContent>
         </Card>
       )}

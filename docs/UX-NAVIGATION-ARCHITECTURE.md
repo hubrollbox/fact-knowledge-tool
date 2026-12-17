@@ -1,7 +1,7 @@
 # FKT — Arquitectura de navegação mobile first
 
-Estado: implementação integrada na PR #264; validação automatizada concluída; revisão visual em dispositivos reais pendente.
-Âmbito: FKT Core, Works, Lex, Vet, Dev e Inspect.
+Estado: navegação transversal e menus dos módulos alinhados com as rotas existentes; validação automatizada e revisão visual desta alteração pendentes.
+Âmbito: FKT Core, Works, Inspect, Compliance, Perito, Lex e Vet.
 Princípio: simplificar a navegação sem remover funcionalidades nem alterar permissões ou regras de negócio.
 
 ## 1. Objectivos
@@ -17,52 +17,59 @@ Princípio: simplificar a navegação sem remover funcionalidades nem alterar pe
 
 ### Mobile
 
-Barra fixa inferior com até quatro destinos:
-1. **Início** — FKT Core, rota `/dashboard`.
-2. **Área principal do módulo** — rota principal do módulo activo.
-3. **Atalho operacional** — apenas quando existe uma segunda área frequente e uma rota própria já implementada.
-4. **Mais** — abre o painel de navegação secundária.
+Barra fixa inferior com três destinos:
+1. **Hoje** — FKT Core, rota `/dashboard`.
+2. **Campo** — entrada operacional comum, rota `/campo`, que encaminha para a experiência de campo disponível.
+3. **Mais** — abre o painel com as restantes áreas transversais e aplicações activas.
 
-A barra respeita a safe area do dispositivo e o conteúdo reserva espaço inferior para não ficar tapado. Quando um módulo não tem segundo destino operacional claro, não se inventa um.
+A barra respeita a safe area do dispositivo e o conteúdo reserva espaço inferior para não ficar tapado. O destino Campo é comum; se o módulo activo não disponibilizar uma experiência de campo, a rota apresenta a orientação existente, sem inventar funcionalidades.
 
 ### Painel «Mais»
 
-Concentra opções transversais e secundárias:
-- Dossiers, Conhecimento e Gestão.
-- Formulários, quando o módulo activo é Works.
-- Módulos e Analytics.
-- Perfil, Ajuda e suporte, preferência de tema e terminar sessão, nesta ordem.
+Concentra as áreas transversais e as aplicações activas, organizadas pelas mesmas categorias do desktop: Trabalho, Informação, Finanças, Workspace, Aplicações e Conta e suporte. O conteúdo é condicionado pelas permissões e módulos activos.
 
 O painel fecha ao seleccionar um destino, tocar fora ou premir Escape. O foco entra no painel, fica contido durante a navegação por teclado e regressa ao botão de abertura quando fecha.
 
 ### Desktop
 
-- Barra lateral única, com os mesmos destinos e hierarquia do mobile.
+- Barra lateral única, com as categorias Hoje, Trabalho, Informação, Finanças, Workspace, Aplicações e Conta e suporte.
+- Trabalho reúne Tarefas e Agenda; Informação reúne Entidades, Projectos e Assuntos; Finanças mantém Tesouraria.
+- Workspace apresenta a gestão da organização e equipa apenas a quem tem permissão.
+- Aplicações apresenta apenas os módulos activos no workspace.
 - A barra pode ser recolhida; os itens mantêm texto acessível.
 - O cabeçalho mantém identificação contextual, pesquisa global e alertas.
 - A selecção de workspace surge no cabeçalho quando existem várias opções acessíveis.
 
-## 3. Mapeamento por módulo
+## 3. Mapeamento de destinos
 
-| Área | Destino principal | Atalho operacional mobile |
-|---|---|---|
-| Core | `/dashboard` | Nenhum |
-| Works | `/obras` | `/obras/acoes` |
-| Lex | `/juridico` | Nenhum |
-| Vet | `/canil` | `/canil/agenda` |
-| Inspect | `/inspect` | Nenhum |
+- **Hoje:** `/dashboard`.
+- **Campo:** `/campo`, entrada comum para a experiência operacional disponível.
+- **Mais:** restantes áreas transversais e aplicações activas. Os dashboards e páginas principais dos módulos continuam acessíveis nesta área.
 
-Formulários Works fica em «Mais». Não são promovidas a destinos permanentes páginas de detalhe, criação ou relatórios.
+Não são promovidas a destinos inferiores permanentes páginas de detalhe, criação ou relatórios.
 
 ## 4. Regras de comportamento
 
-- «Início» regressa sempre ao FKT Core.
-- O destino principal regressa ao dashboard/lista do módulo activo.
+- «Hoje» regressa sempre ao FKT Core.
+- Os dashboards e páginas principais dos módulos são seleccionados no painel «Mais».
 - A navegação activa reflecte dashboards e sub-rotas.
 - Não se altera o módulo activo por abrir o painel ou consultar uma opção.
 - As rotas protegidas e permissões existentes mantêm-se inalteradas.
 - Não existe navegação inferior exclusiva de Works: o padrão é comum aos módulos.
 - Não são apresentados atalhos para módulos indisponíveis no workspace.
+
+## 4.1 Menus das aplicações
+
+Os menus apresentam apenas destinos de navegação estáveis. A criação de registos, os detalhes e os relatórios contextuais permanecem nos respectivos fluxos, sem atalhos redundantes no menu.
+
+- **Works:** painel de obras, Fila de acções e Modelos de formulários. «Nova obra» mantém-se como acção no painel.
+- **Inspect:** portefólio/estabelecimentos, Auditorias, Não conformidades, Rastreabilidade, Recepção, Transformação e Campo. HACCP, controlos e higienização são acedidos a partir do estabelecimento correspondente.
+- **Lex:** painel de processos. Detalhe e relatório FIRAC são acedidos a partir do processo.
+- **Perito:** painel de processos. Vistorias e relatórios permanecem dentro do processo.
+- **Vet:** painel de animais, Agenda, Ninhadas, Novo animal e Nova reserva.
+- **Compliance:** painel único. Não existe um segundo atalho para a mesma página.
+
+A entrada de cada aplicação conduz ao seu painel principal. Os submenus só incluem rotas existentes e não alteram permissões ou disponibilidade dos módulos.
 
 ## 5. Contentores e espaçamento
 
@@ -70,8 +77,8 @@ O `AppLayout` autenticado é o contentor comum. As páginas que já são apresen
 
 ## 6. Critérios de aceitação
 
-1. A mesma arquitectura de navegação em Core, Works, Lex, Vet, Dev e Inspect.
-2. Em mobile, no máximo quatro destinos inferiores, sem duplicação de barras.
+1. A mesma arquitectura transversal de navegação em Core, Works, Inspect, Compliance, Perito, Lex e Vet.
+2. Em mobile, três destinos inferiores: Hoje, Campo e Mais, sem duplicação de barras.
 3. Em desktop, uma única navegação lateral coerente.
 4. Todas as funcionalidades e rotas existentes continuam acessíveis.
 5. O estado activo é correcto em dashboards, listas e sub-rotas.
@@ -93,15 +100,28 @@ O `AppLayout` autenticado é o contentor comum. As páginas que já são apresen
 ## 8. Sequência de implementação concluída
 
 1. Configuração única de navegação por módulo baseada nas rotas existentes.
-2. Refactorização de `AppLayout` para usar a mesma hierarquia em desktop e mobile.
-3. Remoção da barra inferior exclusiva de Works.
-4. Painel «Mais» com comportamento de teclado e foco.
-5. Harmonização de contentores e espaçamentos em Core, Inspect e Ajuda/Suporte.
-6. Adaptação de pesquisa e alertas a ecrãs estreitos.
-7. Execução de CI e testes de base de dados.
+2. Menus dos módulos alinhados com os destinos reais, sem atalhos redundantes ou páginas contextuais.
+3. Refactorização de `AppLayout` para usar a mesma hierarquia em desktop e mobile.
+4. Remoção da barra inferior exclusiva de Works.
+5. Painel «Mais» com comportamento de teclado e foco.
+6. Harmonização de contentores e espaçamentos em Core, Inspect e Ajuda/Suporte.
+7. Adaptação de pesquisa e alertas a ecrãs estreitos.
+8. Execução de CI e testes de base de dados.
 
 A revisão visual em dispositivos reais continua pendente e não deve ser declarada concluída sem essa verificação.
 
 ## Módulos retirados da navegação activa
 
 O FKT Dev é legado. As rotas antigas `/dev/*` redireccionam para `/dashboard`; não existe entrada de navegação, selector ou filtro de pesquisa para este módulo. Os registos, identificadores, tabelas e alertas históricos permanecem preservados, mas não são apresentados na experiência activa.
+
+## Organização aprovada do Core
+
+- **Hoje:** painel de atenção e visão diária.
+- **Trabalho:** Tarefas e Agenda.
+- **Informação:** Entidades, Projectos e Assuntos.
+- **Finanças:** Tesouraria.
+- **Workspace:** organização, equipa e permissões, conforme o papel do utilizador.
+- **Aplicações:** Works, Inspect, Compliance, Perito, Lex e Vet, apenas quando activos.
+- **Conta e suporte:** Perfil, Ajuda e suporte, preferências e terminar sessão.
+
+O Core é o centro transversal. Os registos especializados permanecem nos módulos de origem; o Core apresenta apenas informação operacional agregada quando existe integração implementada.

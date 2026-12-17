@@ -33,6 +33,9 @@ interface AppLayoutProps {
 const workItems: NavigationItem[] = [
   { label: 'Tarefas', href: '/tarefas', icon: CheckSquare, exact: true },
   { label: 'Agenda', href: '/agenda', icon: CalendarDays, exact: true },
+];
+
+const informationItems: NavigationItem[] = [
   { label: 'Entidades', href: '/entidades', icon: Building2, exact: true },
   { label: 'Projectos', href: '/projetos', icon: FolderKanban, exact: true },
   { label: 'Assuntos', href: '/assuntos', icon: ClipboardList, exact: true },
@@ -46,19 +49,19 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
   obras: {
     primary: { label: 'Works', href: '/obras', icon: HardHat, exact: true },
     links: [
-      { label: 'Nova obra', href: '/obras/nova', icon: ClipboardList },
-      { label: 'Ações', href: '/obras/acoes', icon: ListChecks },
-      { label: 'Formulários', href: '/obras/formularios', icon: ClipboardCheck },
+      { label: 'Ações', href: '/obras/acoes', icon: ListChecks, exact: true },
+      { label: 'Formulários', href: '/obras/formularios', icon: ClipboardCheck, exact: true },
     ],
   },
   inspect: {
     primary: { label: 'Inspect', href: '/inspect', icon: ClipboardCheck, exact: true },
     links: [
-      { label: 'Auditorias', href: '/inspect/auditorias', icon: ClipboardList },
-      { label: 'Não conformidades', href: '/inspect/nao-conformidades', icon: ListChecks },
-      { label: 'Rastreabilidade', href: '/inspect/rastreabilidade', icon: Layers },
-      { label: 'Recepção', href: '/inspect/recepcao', icon: ClipboardCheck },
-      { label: 'Transformação', href: '/inspect/transformacao', icon: Settings },
+      { label: 'Auditorias', href: '/inspect/auditorias', icon: ClipboardList, exact: true },
+      { label: 'Não conformidades', href: '/inspect/nao-conformidades', icon: ListChecks, exact: true },
+      { label: 'Rastreabilidade', href: '/inspect/rastreabilidade', icon: Layers, exact: true },
+      { label: 'Recepção', href: '/inspect/recepcao', icon: ClipboardCheck, exact: true },
+      { label: 'Transformação', href: '/inspect/transformacao', icon: Settings, exact: true },
+      { label: 'Campo', href: '/inspect/campo', icon: HardHat, exact: true },
     ],
   },
   juridico: {
@@ -72,21 +75,22 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
   canil: {
     primary: { label: 'Vet', href: '/canil', icon: Dog, exact: true },
     links: [
-      { label: 'Agenda', href: '/canil/agenda', icon: Calendar },
-      { label: 'Ninhadas', href: '/canil/ninhadas', icon: Layers },
-      { label: 'Novo animal', href: '/canil/animal/novo', icon: ClipboardList },
-      { label: 'Nova reserva', href: '/canil/reserva/nova', icon: Calendar },
+      { label: 'Agenda', href: '/canil/agenda', icon: Calendar, exact: true },
+      { label: 'Ninhadas', href: '/canil/ninhadas', icon: Layers, exact: true },
+      { label: 'Novo animal', href: '/canil/animal/novo', icon: ClipboardList, exact: true },
+      { label: 'Nova reserva', href: '/canil/reserva/nova', icon: Calendar, exact: true },
     ],
   },
   compliance: {
     primary: { label: 'Compliance', href: '/compliance', icon: ShieldCheck, exact: true },
-    links: [{ label: 'Painel Compliance', href: '/compliance', icon: ShieldCheck, exact: true }],
+    links: [],
   },
 };
 
 function itemIsActive(pathname: string, item: NavigationItem) {
   if (item.href === '/dashboard') return pathname === '/dashboard';
   if (item.href === '/obras') return pathname === '/obras' || (pathname.startsWith('/obras/') && !pathname.startsWith('/obras/acoes') && !pathname.startsWith('/obras/formularios') && !pathname.startsWith('/obras/nova'));
+  if (item.href === '/inspect') return pathname === '/inspect';
   if (item.href === '/canil') return pathname.startsWith('/canil') && !pathname.startsWith('/canil/agenda');
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
@@ -122,7 +126,8 @@ export function AppLayout({ children }: AppLayoutProps) {
         item.href !== '/obras/nova' || canWrite
       ),
     })), [activeModules, canWrite]);
-  const homeItem: NavigationItem = { label: 'Visão geral', href: '/dashboard', icon: Home, exact: true };
+  const homeItem: NavigationItem = { label: 'Hoje', href: '/dashboard', icon: Home, exact: true };
+  const fieldItem: NavigationItem = { label: 'Campo', href: '/campo', icon: HardHat, exact: true };
   const adminItems: NavigationItem[] = isWorkspaceOwner || isGlobalAdmin
     ? [{ label: 'Organização e equipa', href: '/gestao', icon: Settings }]
     : [];
@@ -139,12 +144,14 @@ export function AppLayout({ children }: AppLayoutProps) {
     { label: 'Configuração fiscal', href: '/admin#admin-vat-heading', icon: ClipboardList },
   ] : [];
   const allModuleItems = moduleGroups.flatMap(group => [group.primary, ...group.links]);
-  const allSecondaryItems = [...workItems, ...financeItems, ...allModuleItems, ...adminItems, ...globalAdminItems];
+  const allSecondaryItems = [...workItems, ...informationItems, ...financeItems, ...allModuleItems, ...adminItems, ...globalAdminItems];
   const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item));
   const [openModules, setOpenModules] = useState<string[]>(() => {
     const current = moduleGroups.find(group => group.links.some(item => itemIsActive(location.pathname, item)) || itemIsActive(location.pathname, group.primary));
     const groups: string[] = current ? [current.slug] : [];
     if (location.pathname === '/dashboard' || workItems.some(item => itemIsActive(location.pathname, item))) groups.push('work');
+    if (informationItems.some(item => itemIsActive(location.pathname, item))) groups.push('information');
+    if (adminItems.some(item => itemIsActive(location.pathname, item))) groups.push('workspace');
     if (financeItems.some(item => itemIsActive(location.pathname, item))) groups.push('finance');
     if (location.pathname === '/admin') groups.push('global-admin');
     return groups;
@@ -164,6 +171,12 @@ export function AppLayout({ children }: AppLayoutProps) {
     } else if (location.pathname === '/admin') {
       setMobileModuleSectionOpen(false);
       setOpenModules(['global-admin']);
+    } else if (informationItems.some(item => itemIsActive(location.pathname, item))) {
+      setMobileModuleSectionOpen(false);
+      setOpenModules(['information']);
+    } else if (adminItems.some(item => itemIsActive(location.pathname, item))) {
+      setMobileModuleSectionOpen(false);
+      setOpenModules(['workspace']);
     } else if (location.pathname === '/dashboard' || workItems.some(item => itemIsActive(location.pathname, item))) {
       setMobileModuleSectionOpen(false);
       setOpenModules(['work']);
@@ -174,7 +187,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       setMobileModuleSectionOpen(false);
       setOpenModules([]);
     }
-  }, [location.pathname, moduleGroups]);
+  }, [location.pathname, moduleGroups, isWorkspaceOwner, isGlobalAdmin]);
 
   useEffect(() => {
     setMoreOpen(false);
@@ -259,7 +272,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     </NavLink>
   );
 
-  const mobileItems = [homeItem];
+  const mobileItems = [homeItem, fieldItem];
 
   return (
     <div className={cn(
@@ -298,13 +311,25 @@ export function AppLayout({ children }: AppLayoutProps) {
             </div>
             {((!sidebarCollapsed && openModules.includes('work')) || sidebarCollapsed) && workItems.map(item => <DesktopLink key={item.href} item={item} />)}
             <div className="flex items-center">
+              {!sidebarCollapsed && <span className="min-w-0 flex-1 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Informação</span>}
+              {!sidebarCollapsed && <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('information') ? 'Recolher Informação' : 'Expandir Informação'} aria-expanded={openModules.includes('information')} onClick={() => toggleModule('information')} className="h-9 w-9 shrink-0">{openModules.includes('information') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}</Button>}
+            </div>
+            <div className="flex items-center">
               {!sidebarCollapsed && <span className="min-w-0 flex-1 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Finanças</span>}
               {!sidebarCollapsed && <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('finance') ? 'Recolher Finanças' : 'Expandir Finanças'} aria-expanded={openModules.includes('finance')} onClick={() => toggleModule('finance')} className="h-9 w-9 shrink-0">
                 {openModules.includes('finance') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
               </Button>}
             </div>
             {((!sidebarCollapsed && openModules.includes('finance')) || sidebarCollapsed) && financeItems.map(item => <DesktopLink key={item.href} item={item} />)}
+            {((!sidebarCollapsed && openModules.includes('information')) || sidebarCollapsed) && informationItems.map(item => <DesktopLink key={item.href} item={item} />)}
           </section>
+          {adminItems.length > 0 && (
+            <section className="space-y-1">
+              <div className="my-3 border-t border-sidebar-border" />
+              {!sidebarCollapsed && <p className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Workspace</p>}
+              {adminItems.map(item => <DesktopLink key={item.href} item={item} />)}
+            </section>
+          )}
           {moduleGroups.length > 0 && (
             <>
               <div className="my-3 border-t border-sidebar-border" />
@@ -347,13 +372,6 @@ export function AppLayout({ children }: AppLayoutProps) {
               })}
             </>
           )}
-          {adminItems.length > 0 && (
-            <section className="space-y-1">
-              <div className="my-3 border-t border-sidebar-border" />
-              {!sidebarCollapsed && <p className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Organização</p>}
-              {adminItems.map(item => <DesktopLink key={item.href} item={item} />)}
-            </section>
-          )}
           {globalAdminItems.length > 0 && (
             <section className="space-y-1">
               <div className="my-3 border-t border-sidebar-border" />
@@ -370,12 +388,12 @@ export function AppLayout({ children }: AppLayoutProps) {
 
         <div className="space-y-1 border-t border-sidebar-border p-3">
           {!sidebarCollapsed && <p className="truncate px-2 pb-1 text-xs text-muted-foreground">{user?.email}</p>}
+          {!sidebarCollapsed && <p className="px-2 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Conta e suporte</p>}
           <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent', isActive && 'bg-slate-800 text-white')}>
             <LifeBuoy className="h-4 w-4 shrink-0" />
             {!sidebarCollapsed && 'Ajuda e manual'}
             {sidebarCollapsed && <span className="sr-only">Ajuda e manual</span>}
           </NavLink>
-          {!sidebarCollapsed && <p className="px-2 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Conta</p>}
           <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent', isActive && 'bg-slate-800 text-white')}>
             <UserCircle className="h-4 w-4 shrink-0" />
             {!sidebarCollapsed && 'Perfil'}
@@ -427,7 +445,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
           <section aria-label="Visão geral e trabalho" className="space-y-1">
-            <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Visão geral</p>
+            <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Hoje</p>
             <NavLink to={homeItem.href} end={homeItem.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-slate-800 text-white' : 'hover:bg-muted')}>
               <homeItem.icon className="h-4 w-4" />{homeItem.label}
             </NavLink>
@@ -439,6 +457,11 @@ export function AppLayout({ children }: AppLayoutProps) {
             </div>
             {openModules.includes('work') && workItems.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-slate-800 text-white' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
             <div className="flex items-center justify-between px-3 pt-3">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Informação</p>
+              <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('information') ? 'Recolher Informação' : 'Expandir Informação'} aria-expanded={openModules.includes('information')} onClick={() => toggleModule('information')} className="h-8 w-8">{openModules.includes('information') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}</Button>
+            </div>
+            {openModules.includes('information') && informationItems.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-slate-800 text-white' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
+            <div className="flex items-center justify-between px-3 pt-3">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Finanças</p>
               <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('finance') ? 'Recolher Finanças' : 'Expandir Finanças'} aria-expanded={openModules.includes('finance')} onClick={() => toggleModule('finance')} className="h-8 w-8">
                 {openModules.includes('finance') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
@@ -446,6 +469,12 @@ export function AppLayout({ children }: AppLayoutProps) {
             </div>
             {openModules.includes('finance') && financeItems.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-slate-800 text-white' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
           </section>
+          {adminItems.length > 0 && (
+            <section className="space-y-1">
+              <p className="px-3 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Workspace</p>
+              {adminItems.map(item => <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-slate-800 text-white' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
+            </section>
+          )}
           {moduleGroups.length > 0 && (
             <section aria-label="Aplicações activas" className="space-y-1">
               <div className="flex items-center justify-between px-3 pt-3">
@@ -491,12 +520,6 @@ export function AppLayout({ children }: AppLayoutProps) {
               )}
             </section>
           )}
-          {adminItems.length > 0 && (
-            <section className="space-y-1">
-              <p className="px-3 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Organização</p>
-              {adminItems.map(item => <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-slate-800 text-white' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
-            </section>
-          )}
           {globalAdminItems.length > 0 && (
             <section className="space-y-1">
               <div className="flex items-center justify-between px-3 pt-3">
@@ -513,11 +536,10 @@ export function AppLayout({ children }: AppLayoutProps) {
             </section>
           )}
           <div className="my-3 border-t border-border" />
-          <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Ajuda</p>
+          <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Conta e suporte</p>
           <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-slate-800 text-white' : 'hover:bg-muted')}>
             <LifeBuoy className="h-4 w-4" />Ajuda e manual
           </NavLink>
-          <p className="px-3 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Conta</p>
           <NavLink to="/gestao/perfil" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-slate-800 text-white' : 'hover:bg-muted')}>
             <UserCircle className="h-4 w-4" />Perfil
           </NavLink>
