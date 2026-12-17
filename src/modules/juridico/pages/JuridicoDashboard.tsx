@@ -6,7 +6,9 @@ import { ProcessoCard } from '../components/ProcessoCard';
 import { PrazosBadge } from '../components/PrazosBadge';
 import { Button } from '@/components/ui/button';
 import { Plus, Loader2, Briefcase } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { Input } from '@/components/ui/input';
+import { Search } from 'lucide-react';
 import { ProcessoNovoDialog } from '../components/ProcessoNovoDialog';
 import { ClientesConflitosCard } from '../components/ClientesConflitosCard';
 
@@ -14,6 +16,14 @@ export function JuridicoDashboard() {
   const { data: processos, isLoading } = useProcessos();
   const { data: prazosUrgentes } = usePrazosUrgentes();
   const [novoOpen, setNovoOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const processosFiltrados = useMemo(() => {
+    const term = search.trim().toLocaleLowerCase('pt-PT');
+    return (processos ?? []).filter((processo) =>
+      [processo.titulo, processo.tipo, processo.tribunal]
+        .some((value) => value?.toLocaleLowerCase('pt-PT').includes(term))
+    );
+  }, [processos, search]);
 
   return (
     <div className="space-y-6">
@@ -53,8 +63,16 @@ export function JuridicoDashboard() {
           </Button>
         </div>
       ) : (
+        <section aria-label="Consulta de processos" className="space-y-3">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Pesquisar título, tipo ou tribunal" aria-label="Pesquisar processos" className="pl-9" />
+          </div>
+          {processosFiltrados.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">Não foram encontrados processos para esta pesquisa.</p>
+          ) : (
         <div className="grid gap-4 sm:grid-cols-2">
-          {processos.map((p) => {
+          {processosFiltrados.map((p) => {
             const prazo = prazosUrgentes?.find(
               (pr) => pr.processo_id === p.id
             );
@@ -67,6 +85,8 @@ export function JuridicoDashboard() {
             );
           })}
         </div>
+          )}
+        </section>
       )}
 
       <ClientesConflitosCard />
