@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(9);
+SELECT plan(7);
 
 -- Prepare isolated fixtures without firing unrelated application triggers.
 SET LOCAL session_replication_role = replica;
