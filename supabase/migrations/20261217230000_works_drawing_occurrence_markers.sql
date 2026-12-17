@@ -4,10 +4,6 @@
 -- exact revision on which they were created.
 BEGIN;
 
-ALTER TABLE public.obras_documento_versoes
-  ADD CONSTRAINT obras_documento_versoes_id_workspace_obra_unique
-  UNIQUE (id, workspace_id, obra_id);
-
 CREATE TABLE public.obras_planta_marcacoes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   workspace_id uuid NOT NULL,
