@@ -4,7 +4,7 @@
 -- require an explicitly assigned approver who also has workspace write access.
 -- Budget approval setup is restricted to workspace owner / Global Administrator;
 -- the selected approver may be any other workspace member, including a viewer.
--- Keep all affected FAQ as drafts and leave reviewed_at NULL pending browser validation.
+-- Preserve each article's publication state; leave reviewed_at NULL pending browser validation.
 
 BEGIN;
 
@@ -62,6 +62,32 @@ SET answer = 'A reconciliação e o controlo de desvios entre medições física
     updated_at = now()
 WHERE module = 'works'
   AND question = 'O que mostra o controlo de desvios?'
+  AND is_published = false;
+
+-- Campo can queue photographs offline, but its visit/occurrence creation RPCs
+-- require connectivity. Keep this distinction explicit in the published FAQs.
+UPDATE public.fkt_support_faq
+SET answer = 'Sem Internet, no modo Escritório a fila local permite criar e editar registos de visitas e ocorrências, além de guardar novas fotografias pendentes. Dados de leitura previamente consultados — obra, visitas, ocorrências e acções — podem estar disponíveis em cache neste dispositivo durante, no máximo, 24 horas desde a sua gravação local. Isto não permite criar ou editar acções offline. No modo Campo, registar visitas e ocorrências exige ligação à Internet; fotografias podem ficar pendentes no dispositivo quando associadas a uma visita ou ocorrência já registada e são enviadas quando a ligação regressar, após revalidação do acesso. Fotografias já submetidas ao servidor não ficam disponíveis offline. Documentos, planeamento e formulários não devem ser considerados disponíveis para utilização offline.',
+    reviewed_at = NULL,
+    updated_at = now()
+WHERE module = 'works'
+  AND question = 'O que fica disponível no FKT Works sem Internet?'
+  AND is_published = true;
+
+UPDATE public.fkt_support_faq
+SET answer = 'No modo Escritório, quando a ligação à Internet regressa, a aplicação tenta sincronizar a fila pendente; também volta a tentar quando recupera o foco ou fica novamente visível. Pode iniciar uma tentativa manual no painel de estado de sincronização, através de «Sincronizar agora». No modo Campo, as fotografias associadas a uma visita ou ocorrência já registada podem ficar pendentes e são sincronizadas automaticamente quando a ligação regressa ou a aplicação volta a estar activa, após revalidação do acesso; o painel Campo também permite «Tentar sincronizar». A criação de visitas e ocorrências no percurso Campo exige ligação à Internet. Se surgir um conflito ou erro, a operação permanece pendente até ser resolvida; não assuma que os dados já chegaram ao servidor.',
+    reviewed_at = NULL,
+    updated_at = now()
+WHERE module = 'works'
+  AND question = 'Como sincronizo os registos feitos sem Internet?'
+  AND is_published = true;
+
+UPDATE public.fkt_support_faq
+SET answer = 'A disponibilidade offline depende do percurso. No modo Escritório, a fila local abrange registos de visitas e ocorrências e novas fotografias pendentes de envio. No modo Campo, a criação de visitas e ocorrências exige ligação à Internet, mas fotografias associadas a uma visita ou ocorrência já registada podem ficar pendentes no dispositivo e ser sincronizadas depois. A consulta de dados previamente guardados tem cache temporária, até 24 horas; fotografias já submetidas ao servidor, documentos, acções, planeamento e formulários não devem ser considerados disponíveis offline.',
+    reviewed_at = NULL,
+    updated_at = now()
+WHERE module = 'works'
+  AND question = 'Que operações do FKT Works posso realizar sem Internet?'
   AND is_published = false;
 
 COMMIT;
