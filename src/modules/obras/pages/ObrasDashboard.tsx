@@ -17,10 +17,11 @@ export function ObrasDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageHeader title="FKT Works" description={<>Visitas, ocorrências, fotos e ações no terreno</>} />
-        {canWrite && <Button asChild size="sm"><Link to="/obras/nova"><Plus className="h-4 w-4 mr-1" />Nova obra</Link></Button>}
-      </div>
+      <PageHeader
+        title="FKT Works"
+        description="Visitas, ocorrências, fotografias e acções no terreno."
+        actions={canWrite && <Button asChild size="sm"><Link to="/obras/nova"><Plus className="h-4 w-4 mr-1" />Nova obra</Link></Button>}
+      />
 
       <section aria-label="Indicadores Works" className="grid gap-3 sm:grid-cols-2">
         <DashboardMetricCard title="Obras" value={isError ? "—" : (obras?.length ?? 0)} description={isError ? "Não foi possível carregar" : "Obras no workspace"} icon={<Building2 className="h-5 w-5" />} loading={isLoading} />
