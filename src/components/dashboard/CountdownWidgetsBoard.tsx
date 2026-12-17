@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
+import { getWorkspaceScopedItems } from '@/components/dashboard/workspaceScopedItems';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -35,6 +36,7 @@ export function CountdownWidgetsBoard() {
   const { workspace, isLoading: workspaceLoading } = useModuloActivo();
   const { canWrite, isLoading: roleLoading } = useWorkspaceRole();
   const [events, setEvents] = useState<CountdownEvent[]>([]);
+  const [eventsWorkspaceId, setEventsWorkspaceId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
@@ -47,6 +49,7 @@ export function CountdownWidgetsBoard() {
     if (workspaceLoading) return;
     if (!workspace?.id) {
       setEvents([]);
+      setEventsWorkspaceId(null);
       setLoadError(null);
       setLoading(false);
       return;
@@ -62,6 +65,7 @@ export function CountdownWidgetsBoard() {
       if (requestId !== loadRequestId.current) return;
       if (error) throw error;
       setEvents((data as unknown as CountdownEvent[] | null) ?? []);
+      setEventsWorkspaceId(workspace.id);
     } catch (error) {
       if (requestId !== loadRequestId.current) return;
       setLoadError(error instanceof Error ? error.message : 'Ocorreu um erro inesperado.');
@@ -159,6 +163,11 @@ export function CountdownWidgetsBoard() {
     }
   };
 
+  const visibleEvents = getWorkspaceScopedItems(
+    events,
+    eventsWorkspaceId,
+    workspaceLoading ? null : workspace?.id ?? null,
+  );
 
   return (
     <section className="space-y-4">
@@ -188,7 +197,7 @@ export function CountdownWidgetsBoard() {
             <div key={item} className="h-44 rounded-lg bg-muted animate-pulse" />
           ))}
         </div>
-      ) : events.length === 0 ? (
+      ) : visibleEvents.length === 0 ? (
         <Card>
           <CardContent className="py-10 text-center">
             <TimerReset className="h-10 w-10 mx-auto text-muted-foreground mb-2" />
@@ -197,7 +206,7 @@ export function CountdownWidgetsBoard() {
         </Card>
       ) : (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-4">
-          {events.map((event) => (
+          {visibleEvents.map((event) => (
             <CountdownWidget
               key={event.id}
               event={event}
