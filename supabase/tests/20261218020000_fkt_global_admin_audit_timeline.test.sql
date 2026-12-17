@@ -31,9 +31,10 @@ SELECT ok(
   position('private.fkt_global_admin_workspace_audit' in pg_get_functiondef('public.fkt_global_admin_audit_timeline()'::regprocedure)) > 0
   AND position('public.fkt_account_approval_audit' in pg_get_functiondef('public.fkt_global_admin_audit_timeline()'::regprocedure)) > 0
   AND position('public.fkt_global_admin_module_audit' in pg_get_functiondef('public.fkt_global_admin_audit_timeline()'::regprocedure)) > 0
+  AND position('public.fkt_global_admin_module_activation_history()' in pg_get_functiondef('public.fkt_global_admin_audit_timeline()'::regprocedure)) > 0
   AND position('private.workspace_core_trial_audit' in pg_get_functiondef('public.fkt_global_admin_audit_timeline()'::regprocedure)) > 0
   AND position('public.obras_taxas_iva_audit' in pg_get_functiondef('public.fkt_global_admin_audit_timeline()'::regprocedure)) > 0,
-  'A linha temporal agrega as fontes administrativas existentes.'
+  'A linha temporal agrega as fontes administrativas existentes, incluindo decisões de pedidos de módulos.'
 );
 
 SELECT ok(
