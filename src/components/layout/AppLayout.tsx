@@ -406,11 +406,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           </Button>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          <section aria-label="Visão geral e trabalho" className="space-y-1">
-            <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Hoje</p>
-            <NavLink to={homeItem.href} end={homeItem.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-slate-800 text-white' : 'hover:bg-muted')}>
-              <homeItem.icon className="h-4 w-4" />{homeItem.label}
-            </NavLink>
+          <section aria-label="Trabalho e informação" className="space-y-1">
             <div className="flex items-center justify-between px-3 pt-3">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Trabalho</p>
               <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('work') ? 'Recolher Trabalho' : 'Expandir Trabalho'} aria-expanded={openModules.includes('work')} onClick={() => toggleModule('work')} className="h-8 w-8">
