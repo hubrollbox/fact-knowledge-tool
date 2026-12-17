@@ -227,7 +227,7 @@ export function PlantasObra({ obraId, workspaceId, canWrite }: Props) {
               const occurrence = occurrences.find((item) => item.id === marker.ocorrencia_id);
               return (
                 <div key={marker.id} className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${marker.x * 100}%`, top: `${marker.y * 100}%` }}>
-                  <Link to={`/obras/${obraId}/ocorrencia/${marker.ocorrencia_id}`} title={occurrence?.titulo ?? 'Abrir ocorrência'} className="flex h-7 min-w-7 items-center justify-center rounded-full border-2 border-background bg-primary px-2 text-xs font-semibold text-primary-foreground shadow-lg">
+                  <Link to={`/obras/${obraId}/ocorrencia/${marker.ocorrencia_id}`} onClick={(event) => event.stopPropagation()} title={occurrence?.titulo ?? 'Abrir ocorrência'} className="flex h-7 min-w-7 items-center justify-center rounded-full border-2 border-background bg-primary px-2 text-xs font-semibold text-primary-foreground shadow-lg">
                     {visibleMarkers.indexOf(marker) + 1}
                   </Link>
                   {canWrite && <button type="button" aria-label="Remover marcação" onClick={(event) => { event.stopPropagation(); void removeMarker(marker.id); }} className="ml-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow"><Trash2 className="h-3 w-3" /></button>}
