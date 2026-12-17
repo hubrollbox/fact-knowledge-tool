@@ -94,28 +94,15 @@ SELECT is(
   'As versões registam o autor autenticado e a data de criação.'
 );
 
--- Authenticated users can read versions but cannot rewrite or remove history.
-SET LOCAL ROLE authenticated;
-SELECT is(
-  (WITH changed AS (
-     UPDATE public.obras_documento_versoes
-     SET notas = 'Tentativa de alteração'
-     WHERE documento_id = '50000000-0000-0000-0000-000000000042'
-     RETURNING 1
-   ) SELECT count(*)::integer FROM changed),
-  0,
-  'Um utilizador autenticado não consegue alterar uma versão publicada.'
+-- Assert that authenticated users have no direct DML grants on revision history.
+SELECT ok(
+  NOT has_table_privilege('authenticated', 'public.obras_documento_versoes', 'UPDATE'),
+  'Um utilizador autenticado não tem permissão para alterar uma versão publicada.'
 );
-SELECT is(
-  (WITH removed AS (
-     DELETE FROM public.obras_documento_versoes
-     WHERE documento_id = '50000000-0000-0000-0000-000000000042'
-     RETURNING 1
-   ) SELECT count(*)::integer FROM removed),
-  0,
-  'Um utilizador autenticado não consegue eliminar uma versão publicada.'
+SELECT ok(
+  NOT has_table_privilege('authenticated', 'public.obras_documento_versoes', 'DELETE'),
+  'Um utilizador autenticado não tem permissão para eliminar uma versão publicada.'
 );
-RESET ROLE;
 
 SELECT * FROM finish();
 ROLLBACK;
