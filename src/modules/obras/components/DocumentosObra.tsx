@@ -146,6 +146,7 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
         _nome_ficheiro: file.name,
         _mime_type: file.type,
         _tamanho_bytes: file.size,
+        _revisao: revisao.trim() || null,
       });
       if (inserted.error) {
         await supabase.storage.from(BUCKET).remove([path]);
