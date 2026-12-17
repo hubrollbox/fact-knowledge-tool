@@ -196,7 +196,7 @@ export function CountdownWidgetsBoard() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-4">
           {events.map((event) => (
             <CountdownWidget
               key={event.id}
