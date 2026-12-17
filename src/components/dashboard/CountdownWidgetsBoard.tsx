@@ -175,7 +175,7 @@ export function CountdownWidgetsBoard() {
       </div>
 
       {!canWrite && !roleLoading && (
-        <p className="text-xs text-muted-foreground">Apenas membros com permissões de edição podem gerir os contadores.</p>
+        <p className="text-xs text-muted-foreground">Apenas membros com permissões de edição podem gerir as contagens.</p>
       )}
 
       {loadError && !loading && !workspaceLoading ? (
@@ -193,7 +193,7 @@ export function CountdownWidgetsBoard() {
         <Card>
           <CardContent className="py-10 text-center">
             <TimerReset className="h-10 w-10 mx-auto text-muted-foreground mb-2" />
-            <p className="text-sm text-muted-foreground">Ainda não existem countdowns criados.</p>
+            <p className="text-sm text-muted-foreground">Ainda não existem contagens criadas.</p>
           </CardContent>
         </Card>
       ) : (
