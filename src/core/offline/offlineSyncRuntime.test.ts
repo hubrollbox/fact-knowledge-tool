@@ -232,4 +232,33 @@ describe('Core offline sync runtime', () => {
       { synchronized: 1, failedOperationId: null, stoppedForContextChange: false },
     ]);
   });
+
+  it('never synchronizes operations from another workspace of the same user', async () => {
+    const domain = adapter();
+
+    const result = await runOfflineSync({
+      userId: 'user-1',
+      workspaceId: 'workspace-1',
+      operations: [
+        operation('current-workspace'),
+        operation('other-workspace', 'user-1', 'workspace-2'),
+      ],
+      isContextCurrent: () => true,
+      adapter: domain,
+    });
+
+    expect(domain.authorize).toHaveBeenCalledWith({
+      userId: 'user-1',
+      workspaceId: 'workspace-1',
+    });
+    expect(domain.synchronize.mock.calls.map(([item]) => item.id)).toEqual(['current-workspace']);
+    expect(domain.markSynchronized.mock.calls.map(([item]) => item.id)).toEqual(['current-workspace']);
+    expect(domain.markFailed).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      synchronized: 1,
+      failedOperationId: null,
+      stoppedForContextChange: false,
+    });
+  });
+
 });
