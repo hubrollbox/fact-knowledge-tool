@@ -77,8 +77,6 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
     links: [
       { label: 'Agenda', href: '/canil/agenda', icon: Calendar, exact: true },
       { label: 'Ninhadas', href: '/canil/ninhadas', icon: Layers, exact: true },
-      { label: 'Novo animal', href: '/canil/animal/novo', icon: ClipboardList, exact: true },
-      { label: 'Nova reserva', href: '/canil/reserva/nova', icon: Calendar, exact: true },
     ],
   },
   compliance: {
