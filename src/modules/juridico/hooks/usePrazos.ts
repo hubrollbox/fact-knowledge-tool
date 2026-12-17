@@ -26,20 +26,23 @@ export function usePrazos(processoId: string | undefined) {
 }
 
 export function usePrazosUrgentes() {
+  const workspaceId = useWorkspaceId();
   const limiteStr = format(addDays(new Date(), 7), 'yyyy-MM-dd');
 
   return useQuery({
-    queryKey: ['juridico_prazos_urgentes', limiteStr],
+    queryKey: ['juridico_prazos_urgentes', workspaceId, limiteStr],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('juridico_prazos')
         .select('*, juridico_processos(titulo)')
+        .eq('workspace_id', workspaceId!)
         .eq('estado', 'pendente')
         .lte('data_limite', limiteStr)
         .order('data_limite', { ascending: true });
       if (error) throw error;
       return data;
     },
+    enabled: !!workspaceId,
     staleTime: 60_000,
   });
 }
