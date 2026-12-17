@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Plus, TimerReset } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
@@ -159,7 +159,6 @@ export function CountdownWidgetsBoard() {
     }
   };
 
-  const variants = useMemo(() => ['hero', 'medium', 'compact'] as const, []);
 
   return (
     <section className="space-y-4">
@@ -202,7 +201,7 @@ export function CountdownWidgetsBoard() {
             <CountdownWidget
               key={event.id}
               event={event}
-              variant={variants[idx % variants.length]}
+              variant="medium"
               onEdit={canWrite && !event.settings.systemEvent ? openEdit : undefined}
               onDelete={canWrite && !event.settings.systemEvent ? removeEvent : undefined}
             />
