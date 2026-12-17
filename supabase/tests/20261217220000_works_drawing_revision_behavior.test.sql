@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 BEGIN;
-SELECT plan(5);
+SELECT plan(7);
 
 -- Prepare isolated fixtures without firing unrelated application triggers.
 SET LOCAL session_replication_role = replica;
@@ -93,6 +93,29 @@ SELECT is(
   2,
   'As versões registam o autor autenticado e a data de criação.'
 );
+
+-- Authenticated users can read versions but cannot rewrite or remove history.
+SET LOCAL ROLE authenticated;
+SELECT is(
+  (WITH changed AS (
+     UPDATE public.obras_documento_versoes
+     SET notas = 'Tentativa de alteração'
+     WHERE documento_id = '50000000-0000-0000-0000-000000000042'
+     RETURNING 1
+   ) SELECT count(*)::integer FROM changed),
+  0,
+  'Um utilizador autenticado não consegue alterar uma versão publicada.'
+);
+SELECT is(
+  (WITH removed AS (
+     DELETE FROM public.obras_documento_versoes
+     WHERE documento_id = '50000000-0000-0000-0000-000000000042'
+     RETURNING 1
+   ) SELECT count(*)::integer FROM removed),
+  0,
+  'Um utilizador autenticado não consegue eliminar uma versão publicada.'
+);
+RESET ROLE;
 
 SELECT * FROM finish();
 ROLLBACK;
