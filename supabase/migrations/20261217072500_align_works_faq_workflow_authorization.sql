@@ -90,4 +90,22 @@ WHERE module = 'works'
   AND question = 'Que operações do FKT Works posso realizar sem Internet?'
   AND is_published = false;
 
+-- The initial free-text responsible field does not assign a workspace member.
+-- Actual member assignment is a separate operation in the action queue.
+UPDATE public.fkt_support_faq
+SET answer = 'Abra a obra e escolha «Nova ação» no cabeçalho. Preencha «Ação» (obrigatório). Pode indicar responsável em texto livre, prazo e prioridade (Baixa, Normal, Alta ou Urgente), e associar a visita de origem e/ou uma ocorrência. Atenção: o texto introduzido em «Responsável» não atribui a acção a um membro da equipa. Para atribuir um membro, abra «Obras» > «Fila de acções» e utilize «Atribuir a membro». A criação depende da sua permissão de escrita na obra.',
+    reviewed_at = NULL,
+    updated_at = now()
+WHERE module = 'works'
+  AND question = 'Como crio uma ação para acompanhar um problema?'
+  AND is_published = true;
+
+UPDATE public.fkt_support_faq
+SET answer = 'Abra «Obras» > «Fila de acções». Na acção pretendida, use «Atribuir a membro» e escolha um membro elegível do workspace. A lista inclui apenas membros com papel «owner» ou «editor»; é necessária permissão de escrita para alterar a atribuição. Para retirar a atribuição, escolha «Sem atribuição». O campo de responsável preenchido ao criar a acção é texto livre e não substitui esta atribuição. A lista apresenta um identificador abreviado e o papel no workspace; confirme que selecciona a pessoa correcta antes de guardar.',
+    reviewed_at = NULL,
+    updated_at = now()
+WHERE module = 'works'
+  AND question = 'Como atribuo uma ação a um membro da equipa?'
+  AND is_published = true;
+
 COMMIT;
