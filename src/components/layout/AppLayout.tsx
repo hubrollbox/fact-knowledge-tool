@@ -311,16 +311,16 @@ export function AppLayout({ children }: AppLayoutProps) {
             </div>
             {((!sidebarCollapsed && openModules.includes('work')) || sidebarCollapsed) && workItems.map(item => <DesktopLink key={item.href} item={item} />)}
             <div className="flex items-center">
+              {!sidebarCollapsed && <span className="min-w-0 flex-1 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Informação</span>}
+              {!sidebarCollapsed && <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('information') ? 'Recolher Informação' : 'Expandir Informação'} aria-expanded={openModules.includes('information')} onClick={() => toggleModule('information')} className="h-9 w-9 shrink-0">{openModules.includes('information') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}</Button>}
+            </div>
+            <div className="flex items-center">
               {!sidebarCollapsed && <span className="min-w-0 flex-1 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Finanças</span>}
               {!sidebarCollapsed && <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('finance') ? 'Recolher Finanças' : 'Expandir Finanças'} aria-expanded={openModules.includes('finance')} onClick={() => toggleModule('finance')} className="h-9 w-9 shrink-0">
                 {openModules.includes('finance') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
               </Button>}
             </div>
             {((!sidebarCollapsed && openModules.includes('finance')) || sidebarCollapsed) && financeItems.map(item => <DesktopLink key={item.href} item={item} />)}
-            <div className="flex items-center">
-              {!sidebarCollapsed && <span className="min-w-0 flex-1 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Informação</span>}
-              {!sidebarCollapsed && <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('information') ? 'Recolher Informação' : 'Expandir Informação'} aria-expanded={openModules.includes('information')} onClick={() => toggleModule('information')} className="h-9 w-9 shrink-0">{openModules.includes('information') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}</Button>}
-            </div>
             {((!sidebarCollapsed && openModules.includes('information')) || sidebarCollapsed) && informationItems.map(item => <DesktopLink key={item.href} item={item} />)}
           </section>
           {adminItems.length > 0 && (
@@ -457,17 +457,17 @@ export function AppLayout({ children }: AppLayoutProps) {
             </div>
             {openModules.includes('work') && workItems.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-slate-800 text-white' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
             <div className="flex items-center justify-between px-3 pt-3">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Informação</p>
+              <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('information') ? 'Recolher Informação' : 'Expandir Informação'} aria-expanded={openModules.includes('information')} onClick={() => toggleModule('information')} className="h-8 w-8">{openModules.includes('information') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}</Button>
+            </div>
+            {openModules.includes('information') && informationItems.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-slate-800 text-white' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
+            <div className="flex items-center justify-between px-3 pt-3">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Finanças</p>
               <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('finance') ? 'Recolher Finanças' : 'Expandir Finanças'} aria-expanded={openModules.includes('finance')} onClick={() => toggleModule('finance')} className="h-8 w-8">
                 {openModules.includes('finance') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
               </Button>
             </div>
             {openModules.includes('finance') && financeItems.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-slate-800 text-white' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
-            <div className="flex items-center justify-between px-3 pt-3">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Informação</p>
-              <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('information') ? 'Recolher Informação' : 'Expandir Informação'} aria-expanded={openModules.includes('information')} onClick={() => toggleModule('information')} className="h-8 w-8">{openModules.includes('information') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}</Button>
-            </div>
-            {openModules.includes('information') && informationItems.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-slate-800 text-white' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
           </section>
           {adminItems.length > 0 && (
             <section className="space-y-1">
