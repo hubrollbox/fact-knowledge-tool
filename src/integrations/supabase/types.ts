@@ -12304,6 +12304,10 @@ export type Database = {
         }
         Returns: string
       }
+      works_list_document_version_authors: {
+        Args: { _obra_id: string; _workspace_id: string }
+        Returns: { display_name: string; version_id: string }[]
+      }
       obras_campo_conceder_acesso: {
         Args: { p_user_id: string; p_workspace_id: string }
         Returns: string
