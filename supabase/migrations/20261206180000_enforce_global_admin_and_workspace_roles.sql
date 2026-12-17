@@ -397,9 +397,23 @@ END $$;
 
 -- Promotion/demotion of Global Administrators is deliberately not exposed
 -- through authenticated RPCs. The sole account is provisioned out-of-band.
-REVOKE ALL ON FUNCTION public.fkt_global_admin_add(text, text) FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION public.fkt_global_admin_remove(text, text) FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION private.fkt_global_admin_add(text, text) FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION private.fkt_global_admin_remove(text, text) FROM PUBLIC, anon, authenticated;
+-- These legacy RPCs may already have been retired by a later migration when
+-- this boundary migration is replayed by the database CI workflow.
+DO $
+DECLARE
+  _signature text;
+BEGIN
+  FOREACH _signature IN ARRAY ARRAY[
+    'public.fkt_global_admin_add(text,text)',
+    'public.fkt_global_admin_remove(text,text)',
+    'private.fkt_global_admin_add(text,text)',
+    'private.fkt_global_admin_remove(text,text)'
+  ]
+  LOOP
+    IF to_regprocedure(_signature) IS NOT NULL THEN
+      EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated', _signature);
+    END IF;
+  END LOOP;
+END $;
 
 COMMIT;
