@@ -5,6 +5,8 @@
 > - Após o período inicial, o acesso ao Core mantém-se quando existe um módulo operacional activo ou uma prorrogação administrativa válida, conforme a regra implementada.
 > - **Na V1, não existe aprovação manual da conta para aceder ao Core.** Após confirmação do email, quando exigida, e aceitação dos Termos aplicáveis, a conta pode concluir a configuração e utilizar o Core. Uma conta explicitamente rejeitada é bloqueada. Esta regra é distinta da activação de módulos.
 > - A activação de módulos é individual por workspace e continua a depender de decisão do Administrador Global, com actor, motivo e data auditáveis. A conta aprovada pode continuar apenas com Core.
+> - **Identificação fiscal no onboarding:** Empresa e Profissional fornecem NIF ao criar o workspace Core; o nome do responsável legal só é recolhido quando uma operação exigir prova de representação. Particular pode criar o Core sem NIF.
+> - **Subscrição futura:** antes de concluir uma subscrição de qualquer perfil, será obrigatório recolher o NIF para facturação. Esta regra futura não introduz checkout, pagamentos ou subscrições na V1.
 > - A V1 não tem pagamentos, checkout, cobranças ou activação comercial automática. A activação automática após pagamento só se aplica quando a integração futura estiver implementada e validada.
 > - A abertura do registo público continua condicionada à resolução do bloqueio de privacidade #473.
 >
@@ -59,7 +61,7 @@ Uma pessoa pode acumular mais do que uma relação funcional, sem criar contas A
 | Tipo de utilizador | Seleccionar apenas se alterar o percurso | — | — | Pode determinar requisitos específicos |
 | Nome do workspace | — | Obrigatório para criar | Não pedir ao convidado | — |
 | Tipo de organização | — | Pedir quando necessário ao módulo, contrato ou facturação | Não pedir ao membro | Pode ser necessário para configurar módulo |
-| Identificação fiscal | — | Apenas para facturação/obrigação concreta ou funcionalidade que a exija | Não pedir por defeito | Só quando necessário e justificado |
+| Identificação fiscal | — | Empresa e Profissional: NIF obrigatório na criação do workspace; Particular: opcional | Não pedir por defeito ao membro convidado | Subscrição futura: NIF obrigatório para facturação em qualquer perfil |
 | Relação com organização | — | — | Obrigatório: convite/associação válida | — |
 | Papel técnico | — | — | Atribuído por Owner autorizado; não auto-declarado | Permissões verificadas no servidor |
 | Poderes de representação | — | Declaração apenas quando a pessoa pratica acto em nome da entidade; verificação adicional baseada no risco/acto | Não exigir ao convidado | Exigir apenas para acção reservada |
@@ -74,20 +76,19 @@ Uma pessoa pode acumular mais do que uma relação funcional, sem criar contas A
 1. Criar conta e confirmar email, conforme configuração Auth.
 2. Consultar e aceitar expressamente a versão vigente dos Termos.
 3. Aceder à informação de privacidade.
-4. Criar workspace e escolher módulo disponível.
+4. Indicar o NIF no onboarding e criar o workspace.
 5. Preencher apenas configuração mínima do módulo.
-6. Dados fiscais/comerciais são pedidos quando houver contratação paga, facturação ou outra necessidade concreta.
+6. Não exigir certificação ou prova profissional sem requisito específico.
 
 Não pedir certidão permanente, documento de identificação ou prova de empresa apenas para criar um espaço individual.
 
-### B. Representante de empresa
+### B. Empresa / representante de empresa
 
 1. Cumprir os passos de conta e Termos.
-2. Criar ou associar o workspace.
-3. Indicar a entidade e o tipo de organização apenas quando necessários.
-4. Declarar a relação/poder para a acção praticada (por exemplo, criação do workspace ou contratação).
-5. Pedir evidência adicional apenas quando o risco, o contrato, a funcionalidade ou a obrigação aplicável o justificar.
-6. Registar quem declarou, o âmbito e a data; se existir verificação independente, guardar fonte/método e resultado.
+2. Indicar o NIF da empresa no onboarding e criar ou associar o workspace.
+3. Recolher o nome do responsável legal apenas quando necessário para comprovar representação ou praticar um acto que o exija.
+4. Pedir evidência adicional apenas quando o risco, o contrato, a funcionalidade ou a obrigação aplicável o justificar.
+5. Registar quem declarou, o âmbito e a data; se existir verificação independente, guardar fonte/método e resultado.
 
 Uma declaração não equivale a verificação independente.
 
