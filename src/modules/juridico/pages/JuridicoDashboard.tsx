@@ -58,13 +58,16 @@ export function JuridicoDashboard() {
             <Button type="button" size="sm" variant="outline" onClick={() => void refetchPrazos()}>Tentar novamente</Button>
           </div>
         ) : prazosUrgentes && prazosUrgentes.length > 0 ? (
-        <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-4">
-          <div className="flex items-center gap-3">
-            <PrazosBadge prazos={prazosUrgentes} />
-            <span className="text-sm text-muted-foreground">nos próximos 7 dias</span>
+          <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-4">
+            <div className="flex items-center gap-3">
+              <PrazosBadge prazos={prazosUrgentes} />
+              <span className="text-sm text-muted-foreground">nos próximos 7 dias</span>
+            </div>
           </div>
-        </div>
-      )}
+        ) : (
+          <p className="text-sm text-muted-foreground">Não existem prazos urgentes nos próximos 7 dias.</p>
+        )}
+      </section>
 
       {/* Lista de processos */}
       {processosLoading ? (
