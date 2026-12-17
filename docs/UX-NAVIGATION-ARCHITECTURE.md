@@ -1,6 +1,6 @@
 # FKT — Arquitectura de navegação mobile first
 
-Estado: arquitectura actualizada para a organização aprovada do FKT Core; validação automatizada e revisão visual desta alteração pendentes.
+Estado: navegação transversal e menus dos módulos alinhados com as rotas existentes; validação automatizada e revisão visual desta alteração pendentes.
 Âmbito: FKT Core, Works, Inspect, Compliance, Perito, Lex e Vet.
 Princípio: simplificar a navegação sem remover funcionalidades nem alterar permissões ou regras de negócio.
 
@@ -58,6 +58,19 @@ Não são promovidas a destinos inferiores permanentes páginas de detalhe, cria
 - Não existe navegação inferior exclusiva de Works: o padrão é comum aos módulos.
 - Não são apresentados atalhos para módulos indisponíveis no workspace.
 
+## 4.1 Menus das aplicações
+
+Os menus apresentam apenas destinos de navegação estáveis. A criação de registos, os detalhes e os relatórios contextuais permanecem nos respectivos fluxos, sem atalhos redundantes no menu.
+
+- **Works:** painel de obras, Fila de acções e Modelos de formulários. «Nova obra» mantém-se como acção no painel.
+- **Inspect:** portefólio/estabelecimentos, Auditorias, Não conformidades, Rastreabilidade, Recepção, Transformação e Campo. HACCP, controlos e higienização são acedidos a partir do estabelecimento correspondente.
+- **Lex:** painel de processos. Detalhe e relatório FIRAC são acedidos a partir do processo.
+- **Perito:** painel de processos. Vistorias e relatórios permanecem dentro do processo.
+- **Vet:** painel de animais, Agenda, Ninhadas, Novo animal e Nova reserva.
+- **Compliance:** painel único. Não existe um segundo atalho para a mesma página.
+
+A entrada de cada aplicação conduz ao seu painel principal. Os submenus só incluem rotas existentes e não alteram permissões ou disponibilidade dos módulos.
+
 ## 5. Contentores e espaçamento
 
 O `AppLayout` autenticado é o contentor comum. As páginas que já são apresentadas dentro deste shell não devem duplicar o padding exterior. Páginas públicas mantêm o seu próprio espaçamento e estrutura. O rodapé institucional permanece no fluxo do conteúdo.
@@ -87,12 +100,13 @@ O `AppLayout` autenticado é o contentor comum. As páginas que já são apresen
 ## 8. Sequência de implementação concluída
 
 1. Configuração única de navegação por módulo baseada nas rotas existentes.
-2. Refactorização de `AppLayout` para usar a mesma hierarquia em desktop e mobile.
-3. Remoção da barra inferior exclusiva de Works.
-4. Painel «Mais» com comportamento de teclado e foco.
-5. Harmonização de contentores e espaçamentos em Core, Inspect e Ajuda/Suporte.
-6. Adaptação de pesquisa e alertas a ecrãs estreitos.
-7. Execução de CI e testes de base de dados.
+2. Menus dos módulos alinhados com os destinos reais, sem atalhos redundantes ou páginas contextuais.
+3. Refactorização de `AppLayout` para usar a mesma hierarquia em desktop e mobile.
+4. Remoção da barra inferior exclusiva de Works.
+5. Painel «Mais» com comportamento de teclado e foco.
+6. Harmonização de contentores e espaçamentos em Core, Inspect e Ajuda/Suporte.
+7. Adaptação de pesquisa e alertas a ecrãs estreitos.
+8. Execução de CI e testes de base de dados.
 
 A revisão visual em dispositivos reais continua pendente e não deve ser declarada concluída sem essa verificação.
 
