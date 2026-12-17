@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -51,6 +51,17 @@ export function CoreAttentionBoard() {
   const [inspectPage, setInspectPage] = useState(1);
   const [peritoPage, setPeritoPage] = useState(1);
   const [vetPage, setVetPage] = useState(1);
+  const activeModulesKey = [...activeModules].sort().join('|');
+
+  // Pagination belongs to the current workspace/module scope. Reset it when
+  // that scope changes so a new workspace never starts with an old deep page.
+  useEffect(() => {
+    setWorksPage(1);
+    setLexPage(1);
+    setInspectPage(1);
+    setPeritoPage(1);
+    setVetPage(1);
+  }, [workspace?.id, activeModulesKey]);
 
   const works = useQuery({
     queryKey: ['core-attention-works', workspace?.id, activeModules.includes('obras'), worksPage],
