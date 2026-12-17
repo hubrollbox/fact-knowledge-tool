@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 
@@ -70,6 +71,7 @@ export function PeritoDashboard() {
   const [title, setTitle] = useState('');
   const [scope, setScope] = useState('');
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
 
   const casesQuery = useQuery({
     queryKey: ['perito-cases', workspace?.id],
@@ -117,11 +119,12 @@ export function PeritoDashboard() {
   const cases = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-PT');
     return (casesQuery.data ?? []).filter((item) =>
-      !term || item.reference.toLocaleLowerCase('pt-PT').includes(term) ||
+      (statusFilter === 'all' || item.status === statusFilter) &&
+      (!term || item.reference.toLocaleLowerCase('pt-PT').includes(term) ||
       item.title.toLocaleLowerCase('pt-PT').includes(term) ||
-      (item.scope ?? '').toLocaleLowerCase('pt-PT').includes(term)
+      (item.scope ?? '').toLocaleLowerCase('pt-PT').includes(term))
     );
-  }, [casesQuery.data, search]);
+  }, [casesQuery.data, search, statusFilter]);
 
   return (
     <div className="space-y-6">
@@ -137,22 +140,34 @@ export function PeritoDashboard() {
         <DashboardMetricCard title="Em revisão" value={reviewCases.length} description="Processos à espera de revisão" icon={<ClipboardCheck className="h-5 w-5" />} loading={casesQuery.isLoading} />
       </section>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-[220px] flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Pesquisar referência, processo ou âmbito…" className="pl-9" />
+      <section aria-label="Consulta de processos" className="space-y-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative min-w-[220px] flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Pesquisar referência, processo ou âmbito…" className="pl-9" />
+          </div>
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger aria-label="Filtrar processos por estado" className="w-full sm:w-[190px]">
+              <SelectValue placeholder="Todos os estados" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos os estados</SelectItem>
+              {Object.entries(statusLabels).map(([value, label]) => (
+                <SelectItem key={value} value={value}>{label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Badge variant="outline">{cases.length} {cases.length === 1 ? 'processo' : 'processos'}</Badge>
         </div>
-        <Badge variant="outline">{cases.length} {cases.length === 1 ? 'processo' : 'processos'}</Badge>
-      </div>
 
       {casesQuery.isLoading ? <QueryState loading skeletonRows={4}>{null}</QueryState> :
         casesQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os processos. Verifique o acesso ao workspace.</p> :
         cases.length === 0 ? (
           <Card><CardContent className="flex flex-col items-center py-12 text-center">
             <BriefcaseBusiness className="mb-3 h-10 w-10 text-muted-foreground/50" />
-            <p className="font-medium">{search ? 'Não foram encontrados processos' : 'Ainda não existem processos'}</p>
-            <p className="mt-1 max-w-md text-sm text-muted-foreground">{search ? 'Altere os termos de pesquisa.' : 'Crie o primeiro processo para iniciar o registo de uma peritagem.'}</p>
-            {!search && canWrite && <Button className="mt-4" onClick={() => setDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Criar primeiro processo</Button>}
+            <p className="font-medium">{search || statusFilter !== 'all' ? 'Não foram encontrados processos' : 'Ainda não existem processos'}</p>
+            <p className="mt-1 max-w-md text-sm text-muted-foreground">{search || statusFilter !== 'all' ? 'Altere a pesquisa ou o estado seleccionado.' : 'Crie o primeiro processo para iniciar o registo de uma peritagem.'}</p>
+            {!search && statusFilter === 'all' && canWrite && <Button className="mt-4" onClick={() => setDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Criar primeiro processo</Button>}
           </CardContent></Card>
         ) : (
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -179,6 +194,7 @@ export function PeritoDashboard() {
           </div>
         )
       }
+      </section>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
