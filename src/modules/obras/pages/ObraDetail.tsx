@@ -22,6 +22,7 @@ import type { IndicadorDestino } from '../components/IndicadoresObra';
 const IndicadoresObra = lazy(() => import('../components/IndicadoresObra').then((module) => ({ default: module.IndicadoresObra })));
 const PlaneamentoObra = lazy(() => import('../components/PlaneamentoObra').then((module) => ({ default: module.PlaneamentoObra })));
 const DocumentosObra = lazy(() => import('../components/DocumentosObra').then((module) => ({ default: module.DocumentosObra })));
+const PlantasObra = lazy(() => import('../components/PlantasObra').then((module) => ({ default: module.PlantasObra })));
 const RecepcaoObra = lazy(() => import('../components/RecepcaoObra').then((module) => ({ default: module.RecepcaoObra })));
 const OrcamentosObra = lazy(() => import('../components/OrcamentosObra').then((module) => ({ default: module.OrcamentosObra })));
 const ImportarOrcamento = lazy(() => import('../components/ImportarOrcamento').then((module) => ({ default: module.ImportarOrcamento })));
@@ -129,6 +130,7 @@ export function ObraDetail() {
           <TabsTrigger className="min-h-10 shrink-0 px-3" value="acoes">Ações ({acoes?.length ?? 0})</TabsTrigger>
           <TabsTrigger className="min-h-10 shrink-0 px-3" value="planeamento">Planeamento</TabsTrigger>
           <TabsTrigger className="min-h-10 shrink-0 px-3" value="documentos">Documentos</TabsTrigger>
+          <TabsTrigger className="min-h-10 shrink-0 px-3" value="plantas">Plantas</TabsTrigger>
           <TabsTrigger className="min-h-10 shrink-0 px-3" value="recepcao">Recepção</TabsTrigger>
           <TabsTrigger className="min-h-10 shrink-0 px-3" value="orcamentos">Orçamentos</TabsTrigger>
           <TabsTrigger className="min-h-10 shrink-0 px-3" value="medicoes">Medições e execução</TabsTrigger>
@@ -171,6 +173,10 @@ export function ObraDetail() {
 
         <TabsContent value="documentos" className="space-y-3">
           <Suspense fallback={<TabLoading />}><DocumentosObra obraId={obra.id} canWrite={canWrite} /></Suspense>
+        </TabsContent>
+
+        <TabsContent value="plantas" className="space-y-3">
+          <Suspense fallback={<TabLoading />}><PlantasObra obraId={obra.id} workspaceId={obra.workspace_id} canWrite={canWrite} /></Suspense>
         </TabsContent>
 
         <TabsContent value="recepcao" className="space-y-3">
