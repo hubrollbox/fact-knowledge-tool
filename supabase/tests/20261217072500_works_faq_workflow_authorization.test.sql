@@ -37,8 +37,8 @@ SELECT ok(
 );
 
 SELECT ok(
-  (SELECT answer ILIKE '%fotografias podem ficar pendentes%'
-          AND answer ILIKE '%criação de visitas e ocorrências exige ligação à Internet%'
+  (SELECT answer ILIKE '%fotografias associadas a esses registos podem ficar guardadas no dispositivo%'
+          AND answer ILIKE '%registo de visitas e ocorrências exige ligação à Internet%'
           AND reviewed_at IS NOT NULL
    FROM public.fkt_support_faq
    WHERE module='works'
@@ -68,11 +68,13 @@ SELECT ok(
 );
 
 SELECT ok(
-  (SELECT is_published AND reviewed_at IS NULL
+  (SELECT is_published AND reviewed_at IS NOT NULL
+          AND answer ILIKE '%fotografias associadas a uma visita ou ocorrência%'
+          AND answer ILIKE '%autorização do workspace é revalidada%'
    FROM public.fkt_support_faq
    WHERE module='works'
      AND question='Como sincronizo os registos feitos sem Internet?'),
-  'offline sync FAQ retains publication state and remains unreviewed'
+  'offline sync FAQ is reviewed and documents Campo photo retry'
 );
 
 SELECT ok(
