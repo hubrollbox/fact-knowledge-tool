@@ -5,7 +5,7 @@ import { usePrazosUrgentes } from '../hooks/usePrazos';
 import { ProcessoCard } from '../components/ProcessoCard';
 import { PrazosBadge } from '../components/PrazosBadge';
 import { Button } from '@/components/ui/button';
-import { Plus, Loader2, Briefcase } from 'lucide-react';
+import { Plus, Briefcase } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
@@ -13,8 +13,18 @@ import { ProcessoNovoDialog } from '../components/ProcessoNovoDialog';
 import { ClientesConflitosCard } from '../components/ClientesConflitosCard';
 
 export function JuridicoDashboard() {
-  const { data: processos, isLoading } = useProcessos();
-  const { data: prazosUrgentes } = usePrazosUrgentes();
+  const {
+    data: processos,
+    isLoading: processosLoading,
+    isError: processosError,
+    refetch: refetchProcessos,
+  } = useProcessos();
+  const {
+    data: prazosUrgentes,
+    isLoading: prazosLoading,
+    isError: prazosError,
+    refetch: refetchPrazos,
+  } = usePrazosUrgentes();
   const [novoOpen, setNovoOpen] = useState(false);
   const [search, setSearch] = useState('');
   const processosFiltrados = useMemo(() => {
@@ -39,7 +49,15 @@ export function JuridicoDashboard() {
       />
 
       {/* Prazos urgentes */}
-      {prazosUrgentes && prazosUrgentes.length > 0 && (
+      <section aria-label="Prazos urgentes">
+        {prazosLoading ? (
+          <p role="status" className="text-sm text-muted-foreground">A carregar prazos urgentes…</p>
+        ) : prazosError ? (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/20 p-4">
+            <p className="text-sm text-destructive">Não foi possível carregar os prazos urgentes.</p>
+            <Button type="button" size="sm" variant="outline" onClick={() => void refetchPrazos()}>Tentar novamente</Button>
+          </div>
+        ) : prazosUrgentes && prazosUrgentes.length > 0 ? (
         <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-4">
           <div className="flex items-center gap-3">
             <PrazosBadge prazos={prazosUrgentes} />
@@ -49,9 +67,14 @@ export function JuridicoDashboard() {
       )}
 
       {/* Lista de processos */}
-      {isLoading ? (
+      {processosLoading ? (
         <div className="flex items-center justify-center py-12">
           <QueryState loading skeletonRows={3}>{null}</QueryState>
+        </div>
+      ) : processosError ? (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/20 p-4">
+          <p className="text-sm text-destructive">Não foi possível carregar os processos. A carteira não pode ser apresentada neste momento.</p>
+          <Button type="button" size="sm" variant="outline" onClick={() => void refetchProcessos()}>Tentar novamente</Button>
         </div>
       ) : !processos?.length ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
