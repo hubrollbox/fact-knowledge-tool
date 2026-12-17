@@ -18,7 +18,7 @@ SELECT ok(
 SELECT ok(
   has_function_privilege('authenticated', 'public.fkt_global_admin_audit_timeline()', 'EXECUTE')
   AND NOT has_function_privilege('anon', 'public.fkt_global_admin_audit_timeline()', 'EXECUTE')
-  AND NOT has_function_privilege('public', 'public.fkt_global_admin_audit_timeline()', 'EXECUTE'),
+  AND NOT EXISTS (\n    SELECT 1\n    FROM aclexplode((SELECT proacl FROM pg_proc WHERE oid = 'public.fkt_global_admin_audit_timeline()'::regprocedure)) acl\n    WHERE acl.grantee = 0 AND acl.privilege_type = 'EXECUTE'\n  ),
   'A RPC só é executável por sessões autenticadas.'
 );
 
