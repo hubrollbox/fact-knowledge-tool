@@ -39,11 +39,11 @@ SELECT ok(
 SELECT ok(
   (SELECT answer ILIKE '%fotografias podem ficar pendentes%'
           AND answer ILIKE '%criação de visitas e ocorrências exige ligação à Internet%'
-          AND reviewed_at IS NULL
+          AND reviewed_at IS NOT NULL
    FROM public.fkt_support_faq
    WHERE module='works'
      AND question='O que fica disponível no FKT Works sem Internet?'),
-  'published offline FAQ accurately distinguishes Campo photo queue and online creation'
+  'published offline FAQ remains reviewed and distinguishes Campo photo queue from online creation'
 );
 
 SELECT ok(
