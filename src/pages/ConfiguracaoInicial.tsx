@@ -66,8 +66,8 @@ export default function ConfiguracaoInicial() {
       toast({ title: 'Seleccione o tipo de utilização', variant: 'destructive' });
       return;
     }
-    if (profileType === 'company' && (!taxId.trim() || !legalRepresentativeName.trim())) {
-      toast({ title: 'Preencha o NIF e o nome do responsável legal', variant: 'destructive' });
+    if ((profileType === 'company' || profileType === 'professional') && !taxId.trim()) {
+      toast({ title: 'Preencha o NIF', variant: 'destructive' });
       return;
     }
     if (profileType === 'professional' && (!professionalName.trim() || !professionalCategory.trim())) {
@@ -97,7 +97,7 @@ export default function ConfiguracaoInicial() {
           name: nome.trim(),
           profile: {
             type: profileType,
-            taxId: profileType === 'company' ? taxId : null,
+            taxId: profileType === 'company' || profileType === 'professional' ? taxId : null,
             legalRepresentativeName: profileType === 'company' ? legalRepresentativeName : null,
             professionalName: profileType === 'professional' ? professionalName : null,
             professionalCategory: profileType === 'professional' ? professionalCategory : null,
@@ -207,8 +207,8 @@ export default function ConfiguracaoInicial() {
                     <Input id="registration-tax-id" value={taxId} onChange={e => setTaxId(e.target.value)} maxLength={32} autoComplete="off" required />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="legal-representative-name">Nome do responsável legal</Label>
-                    <Input id="legal-representative-name" value={legalRepresentativeName} onChange={e => setLegalRepresentativeName(e.target.value)} maxLength={200} autoComplete="name" required />
+                    <Label htmlFor="legal-representative-name">Nome do responsável legal (quando aplicável)</Label>
+                    <Input id="legal-representative-name" value={legalRepresentativeName} onChange={e => setLegalRepresentativeName(e.target.value)} maxLength={200} autoComplete="name" />
                   </div>
                   <p className="text-xs text-muted-foreground">A validação automática do NIF e a obtenção dos dados da empresa ficam fora desta fase.</p>
                 </div>
@@ -216,6 +216,10 @@ export default function ConfiguracaoInicial() {
 
               {profileType === 'professional' && (
                 <div className="space-y-4 rounded-lg border p-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="registration-tax-id-professional">NIF</Label>
+                    <Input id="registration-tax-id-professional" value={taxId} onChange={e => setTaxId(e.target.value)} maxLength={32} autoComplete="off" required />
+                  </div>
                   <div className="space-y-2">
                     <Label htmlFor="professional-name">Nome profissional</Label>
                     <Input id="professional-name" value={professionalName} onChange={e => setProfessionalName(e.target.value)} maxLength={200} autoComplete="name" required />
