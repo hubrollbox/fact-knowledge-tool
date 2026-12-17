@@ -84,6 +84,22 @@ BEGIN
     UNION ALL
 
     SELECT
+    UNION ALL
+
+    SELECT
+      'module-request:' || r.request_id::text,
+      COALESCE(r.reviewed_by_email, r.requested_by_email, 'Conta indisponível'),
+      r.status,
+      'module_request',
+      COALESCE(r.workspace_name, 'Workspace') || ' · ' || r.module_slug,
+      r.workspace_id,
+      COALESCE(r.review_note, r.request_note),
+      COALESCE(r.reviewed_at, r.created_at)
+    FROM public.fkt_global_admin_module_activation_history() r
+
+    UNION ALL
+
+    SELECT
       'core-trial:' || a.id::text,
       COALESCE(actor.email::text, 'Conta indisponível'),
       'core_trial_extended',
