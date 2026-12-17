@@ -237,18 +237,7 @@ function InspectPortfolio() {
               </CardContent></Card>
             </TabsContent>
           </Tabs>
-          <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Link2 className="h-5 w-5" /> Relações cliente / estabelecimento</CardTitle></CardHeader><CardContent className="space-y-4">
-            {canWrite && <form onSubmit={createRelation} className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
-              <Select value={selectedClient} onValueChange={setSelectedClient}><SelectTrigger aria-label="Cliente"><SelectValue placeholder="Seleccionar cliente" /></SelectTrigger><SelectContent>{clients.filter(x => x.status === 'active').map(x => <SelectItem key={x.id} value={x.id}>{x.display_name}</SelectItem>)}</SelectContent></Select>
-              <Select value={selectedEstablishment} onValueChange={setSelectedEstablishment}><SelectTrigger aria-label="Estabelecimento"><SelectValue placeholder="Seleccionar estabelecimento" /></SelectTrigger><SelectContent>{establishments.filter(x => x.status === 'active').map(x => <SelectItem key={x.id} value={x.id}>{x.display_name}</SelectItem>)}</SelectContent></Select>
-              <Button type="submit" disabled={busy || !selectedClient || !selectedEstablishment}>Associar</Button>
-            </form>}
-            <div className="divide-y">{relations.map(relation => {
-              const client = clients.find(x => x.id === relation.client_id);
-              const establishment = establishments.find(x => x.id === relation.establishment_id);
-              return <div key={relation.id} className="flex items-center justify-between gap-3 py-3"><div><p className="font-medium">{client?.display_name ?? 'Cliente indisponível'} → {establishment?.display_name ?? 'Estabelecimento indisponível'}</p><p className="text-xs text-muted-foreground">Desde {new Date(relation.valid_from).toLocaleDateString('pt-PT')}{relation.valid_until ? ` · Terminada em ${new Date(relation.valid_until).toLocaleDateString('pt-PT')}` : ' · Activa'}</p></div>{!relation.valid_until && canWrite && <Button type="button" variant="ghost" size="sm" onClick={() => endRelation(relation.id)} disabled={busy} aria-label="Terminar associação"><XCircle className="mr-1 h-4 w-4" />Terminar</Button>}</div>;
-            })}{relations.length === 0 && <p className="py-4 text-sm text-muted-foreground">Ainda não existem associações activas.</p>}</div>
-          </CardContent></Card>
+          
         </>
       )}
     </div>
