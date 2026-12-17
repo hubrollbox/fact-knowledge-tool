@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -231,7 +232,16 @@ export default function ComplianceDashboard() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="FKT Compliance" description="Perfil organizacional e registo de actividades de tratamento." />
+      <PageHeader
+        title="FKT Compliance"
+        description="Perfil organizacional e registo de actividades de tratamento."
+        actions={canWrite && <Button onClick={() => { setEditingId(null); setFormOpen(true); setForm(emptyTreatment); setChangeReason(''); }}><Plus className="mr-2 h-4 w-4" />Nova actividade</Button>}
+      />
+      <section aria-label="Indicadores Compliance" className="grid gap-3 sm:grid-cols-3">
+        <DashboardMetricCard title="Total de actividades" value={treatments.length} description="Registos existentes" icon={<FileText className="h-5 w-5" />} />
+        <DashboardMetricCard title="Activas" value={treatments.filter((item) => item.status === 'active').length} description="Tratamentos em vigor" icon={<ShieldCheck className="h-5 w-5" />} />
+        <DashboardMetricCard title="Rascunhos" value={treatments.filter((item) => item.status === 'draft').length} description="Por concluir ou activar" icon={<History className="h-5 w-5" />} />
+      </section>
       {!canWrite && <div role="status" className="rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">Acesso de consulta. Não tem permissões para alterar estes registos.</div>}
       <div role="tablist" aria-label="Áreas do Compliance" className="flex flex-wrap gap-2 border-b pb-3">
         <Button type="button" role="tab" aria-selected={activeSection === 'treatments'} variant={activeSection === 'treatments' ? 'default' : 'outline'} onClick={() => setActiveSection('treatments')}>Tratamentos</Button>
@@ -255,9 +265,8 @@ export default function ComplianceDashboard() {
 
       {activeSection === 'treatments' && <div className="space-y-6">
         <Card>
-          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3"><CardTitle className="flex items-center gap-2 text-lg"><FileText className="h-5 w-5" /> Actividades de tratamento</CardTitle><div className="flex items-center gap-2"><Badge variant="outline">{treatments.length}</Badge><Button type="button" size="sm" variant="outline" onClick={() => exportTreatments(treatments)} disabled={treatments.length === 0}><Download className="mr-2 h-4 w-4" />Exportar CSV</Button></div></CardHeader>
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3"><CardTitle className="flex items-center gap-2 text-lg"><FileText className="h-5 w-5" /> Actividades de tratamento</CardTitle><Button type="button" size="sm" variant="outline" onClick={() => exportTreatments(treatments)} disabled={treatments.length === 0}><Download className="mr-2 h-4 w-4" />Exportar CSV</Button></CardHeader>
           <CardContent className="space-y-4">
-            {canWrite && <Button onClick={() => { setEditingId(null); setFormOpen(true); setForm(emptyTreatment); setChangeReason(''); }}><Plus className="mr-2 h-4 w-4" />Nova actividade</Button>}
             {treatments.length === 0 ? <p className="py-6 text-sm text-muted-foreground">Ainda não existem actividades registadas.</p> : (
               <div className="divide-y">
                 {treatments.map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
