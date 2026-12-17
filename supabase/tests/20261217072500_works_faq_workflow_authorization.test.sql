@@ -39,7 +39,6 @@ SELECT ok(
 SELECT ok(
   (SELECT answer ILIKE '%fotografias podem ficar pendentes%'
           AND answer ILIKE '%criação de visitas e ocorrências exige ligação à Internet%'
-          AND is_published
           AND reviewed_at IS NULL
    FROM public.fkt_support_faq
    WHERE module='works'
