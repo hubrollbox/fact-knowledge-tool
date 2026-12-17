@@ -10,11 +10,9 @@ SELECT has_function(
   ARRAY['uuid','uuid'],
   'A função de autoria das versões existe'
 );
-SELECT function_returns(
-  'public',
-  'works_list_document_version_authors',
-  ARRAY['uuid','uuid'],
-  'TABLE(version_id uuid, display_name text)',
+SELECT ok(
+  pg_get_function_result('public.works_list_document_version_authors(uuid,uuid)'::regprocedure)
+    = 'TABLE(version_id uuid, display_name text)',
   'A função devolve apenas o identificador da versão e o nome de apresentação'
 );
 SELECT ok(
