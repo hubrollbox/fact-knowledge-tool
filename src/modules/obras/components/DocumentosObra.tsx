@@ -194,8 +194,8 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
             </div>
             <div className="space-y-1"><Label htmlFor="doc-origin">Entidade emissora / origem</Label><Input id="doc-origin" value={origem} onChange={(e) => setOrigem(e.target.value)} /></div>
             <div className="space-y-1"><Label htmlFor="doc-reference">Número / código</Label><Input id="doc-reference" value={identificador} onChange={(e) => setIdentificador(e.target.value)} /></div>
-            <div className="space-y-1"><Label htmlFor="drawing-code">Código do desenho (opcional)</Label><Input id="drawing-code" value={codigoDesenho} onChange={(e) => setCodigoDesenho(e.target.value)} /></div>
-            <div className="space-y-1"><Label htmlFor="drawing-revision">Revisão inicial (opcional)</Label><Input id="drawing-revision" value={revisaoInicial} onChange={(e) => setRevisaoInicial(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="drawing-code">{categoria === 'desenho_tecnico' ? 'Código do desenho *' : 'Código do desenho (opcional)'}</Label><Input id="drawing-code" value={codigoDesenho} onChange={(e) => setCodigoDesenho(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="drawing-revision">{categoria === 'desenho_tecnico' ? 'Revisão inicial *' : 'Revisão inicial (opcional)'}</Label><Input id="drawing-revision" value={revisaoInicial} onChange={(e) => setRevisaoInicial(e.target.value)} /></div>
             <div className="space-y-1"><Label htmlFor="doc-date">Data do documento</Label><Input id="doc-date" type="date" value={dataDocumento} onChange={(e) => setDataDocumento(e.target.value)} /></div>
             <div className="space-y-1"><Label htmlFor="doc-file">Ficheiro *</Label><Input id="doc-file" name="document-file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.jpg,.jpeg,.png" required /></div>
             <div className="space-y-1"><Label htmlFor="doc-visit">Associar a visita (opcional)</Label>
