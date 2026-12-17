@@ -8435,6 +8435,7 @@ export type Database = {
           created_at: string
           documento_id: string
           id: string
+          revisao: string | null
           mime_type: string
           nome_ficheiro: string
           notas: string | null
@@ -8450,6 +8451,7 @@ export type Database = {
           created_at?: string
           documento_id: string
           id?: string
+          revisao?: string | null
           mime_type: string
           nome_ficheiro: string
           notas?: string | null
@@ -8464,6 +8466,7 @@ export type Database = {
           created_at?: string
           documento_id?: string
           id?: string
+          revisao?: string | null
           mime_type?: string
           nome_ficheiro?: string
           notas?: string | null
@@ -8487,6 +8490,7 @@ export type Database = {
       obras_documentos: {
         Row: {
           categoria: string
+          codigo_desenho: string | null
           created_at: string
           created_by: string
           data_documento: string | null
@@ -8502,6 +8506,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           categoria?: string
+          codigo_desenho?: string | null
           created_at?: string
           created_by?: string
           data_documento?: string | null
@@ -8516,6 +8521,7 @@ export type Database = {
         }
         Update: {
           categoria?: string
+          codigo_desenho?: string | null
           created_at?: string
           created_by?: string
           data_documento?: string | null
@@ -12277,6 +12283,7 @@ export type Database = {
           _acao_id: string
           _actor_id: string
           _documento_id: string
+          _revisao?: string | null
           _mime_type: string
           _nome_ficheiro: string
           _storage_path: string
@@ -12291,10 +12298,15 @@ export type Database = {
           _mime_type: string
           _nome_ficheiro: string
           _notas?: string
+          _revisao?: string | null
           _storage_path: string
           _tamanho_bytes: number
         }
         Returns: string
+      }
+      works_list_document_version_authors: {
+        Args: { _obra_id: string; _workspace_id: string }
+        Returns: { display_name: string; version_id: string }[]
       }
       obras_campo_conceder_acesso: {
         Args: { p_user_id: string; p_workspace_id: string }

@@ -36,6 +36,9 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
   const [categoria, setCategoria] = useState('outro');
   const [origem, setOrigem] = useState('');
   const [identificador, setIdentificador] = useState('');
+  const [codigoDesenho, setCodigoDesenho] = useState('');
+  const [revisaoInicial, setRevisaoInicial] = useState('');
+  const [revisoesPorDocumento, setRevisoesPorDocumento] = useState<Record<string, string>>({});
   const [dataDocumento, setDataDocumento] = useState('');
   const [notas, setNotas] = useState('');
   const [visitaId, setVisitaId] = useState('');
@@ -45,29 +48,32 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
   const { data: ocorrencias } = useOcorrencias(obraId);
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['obras-documentos', obraId],
-    enabled: !!obraId,
+    queryKey: ['obras-documentos', workspaceId, obraId],
+    enabled: !!obraId && !!workspaceId,
     staleTime: 30 * 1000,
     refetchInterval: 60 * 1000,
     refetchOnWindowFocus: true,
     queryFn: async () => {
-      const [docs, versions, links] = await Promise.all([
-        supabase.from('obras_documentos').select('*').eq('obra_id', obraId).order('created_at', { ascending: false }),
-        supabase.from('obras_documento_versoes').select('*').eq('obra_id', obraId).order('numero_versao', { ascending: false }),
-        supabase.from('obras_documentos_ligacoes').select('*').eq('obra_id', obraId),
+      const [docs, versions, links, authors] = await Promise.all([
+        supabase.from('obras_documentos').select('*').eq('workspace_id', workspaceId!).eq('obra_id', obraId).order('created_at', { ascending: false }),
+        supabase.from('obras_documento_versoes').select('*').eq('workspace_id', workspaceId!).eq('obra_id', obraId).order('numero_versao', { ascending: false }),
+        supabase.from('obras_documentos_ligacoes').select('*').eq('workspace_id', workspaceId!).eq('obra_id', obraId),
+        supabase.rpc('works_list_document_version_authors', { _workspace_id: workspaceId!, _obra_id: obraId }),
       ]);
       if (docs.error) throw docs.error;
       if (versions.error) throw versions.error;
       if (links.error) throw links.error;
+      if (authors.error) throw authors.error;
       return {
         documentos: docs.data ?? [],
         versoes: versions.data ?? [],
         ligacoes: links.data ?? [],
+        autores: authors.data ?? [],
       };
     },
   });
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ['obras-documentos', obraId] });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ['obras-documentos', workspaceId, obraId] });
 
   const uploadNew = useMutation({
     mutationFn: async (file: File) => {
@@ -75,6 +81,7 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
       if (!file || !ALLOWED.has(file.type)) throw new Error('Formato não permitido. Utilize PDF, Office, TXT, JPG ou PNG.');
       if (file.size > MAX_SIZE) throw new Error('O ficheiro excede o limite de 25 MB.');
       if (!titulo.trim()) throw new Error('Indique o título do documento.');
+      if (categoria === 'desenho_tecnico' && (!codigoDesenho.trim() || !revisaoInicial.trim())) throw new Error('Para um desenho técnico, indique o código e a revisão inicial.');
 
       const documentId = crypto.randomUUID();
       const versionId = crypto.randomUUID();
@@ -86,6 +93,7 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
       const doc = await supabase.from('obras_documentos').insert({
         id: documentId, workspace_id: workspaceId, obra_id: obraId, titulo: titulo.trim(),
         categoria, entidade_origem: origem.trim() || null, identificador: identificador.trim() || null,
+        codigo_desenho: codigoDesenho.trim() || null,
         data_documento: dataDocumento || null, notas: notas.trim() || null,
       }).select('id').single();
 
@@ -100,6 +108,7 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
         _nome_ficheiro: file.name,
         _mime_type: file.type,
         _tamanho_bytes: file.size,
+        _revisao: revisaoInicial.trim() || null,
       });
       if (version.error) {
         await supabase.from('obras_documentos').delete().eq('id', documentId);
@@ -117,7 +126,7 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
       return documentId;
     },
     onSuccess: () => {
-      setTitulo(''); setOrigem(''); setIdentificador(''); setDataDocumento(''); setNotas('');
+      setTitulo(''); setOrigem(''); setIdentificador(''); setCodigoDesenho(''); setRevisaoInicial(''); setDataDocumento(''); setNotas('');
       setVisitaId(''); setOcorrenciaId(''); setCategoria('outro');
       refresh();
       toast({ title: 'Documento arquivado' });
@@ -126,10 +135,12 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
   });
 
   const addVersion = useMutation({
-    mutationFn: async ({ documentId, file }: { documentId: string; file: File }) => {
+    mutationFn: async ({ documentId, file, revisao }: { documentId: string; file: File; revisao: string }) => {
       if (!workspaceId) throw new Error('Não foi possível identificar o espaço de trabalho.');
       if (!ALLOWED.has(file.type)) throw new Error('Formato de ficheiro não permitido.');
       if (file.size > MAX_SIZE) throw new Error('O ficheiro excede o limite de 25 MB.');
+      const document = data?.documentos.find((item) => item.id === documentId);
+      if (document?.categoria === 'desenho_tecnico' && !revisao.trim()) throw new Error('Indique a revisão do desenho técnico.');
       const versionId = crypto.randomUUID();
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
       const path = `${workspaceId}/${obraId}/${documentId}/${versionId}/${safeName}`;
@@ -141,25 +152,27 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
         _nome_ficheiro: file.name,
         _mime_type: file.type,
         _tamanho_bytes: file.size,
+        _revisao: revisao.trim() || null,
       });
       if (inserted.error) {
         await supabase.storage.from(BUCKET).remove([path]);
         throw inserted.error;
       }
     },
-    onSuccess: () => { refresh(); toast({ title: 'Nova versão arquivada' }); },
+    onSuccess: (_, variables) => { setRevisoesPorDocumento((current) => ({ ...current, [variables.documentId]: '' })); refresh(); toast({ title: 'Nova versão arquivada' }); },
     onError: (error: Error) => toast({ title: 'Não foi possível guardar a versão', description: error.message, variant: 'destructive' }),
   });
 
   const docs = data?.documentos ?? [];
   const versions = data?.versoes ?? [];
   const links = data?.ligacoes ?? [];
+  const authors = new Map((data?.autores ?? []).map((author) => [author.version_id, author.display_name]));
   const fileForVersion = (documentId: string) => {
     setVersionFor(documentId);
     versionInput.current?.click();
   };
   const onVersionFile = (file?: File) => {
-    if (file && versionFor) addVersion.mutate({ documentId: versionFor, file });
+    if (file && versionFor) addVersion.mutate({ documentId: versionFor, file, revisao: revisoesPorDocumento[versionFor] ?? '' });
     setVersionFor(null);
     if (versionInput.current) versionInput.current.value = '';
   };
@@ -180,11 +193,13 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
             <div className="space-y-1"><Label htmlFor="doc-title">Título *</Label><Input id="doc-title" value={titulo} onChange={(e) => setTitulo(e.target.value)} required /></div>
             <div className="space-y-1"><Label htmlFor="doc-category">Categoria</Label>
               <select id="doc-category" value={categoria} onChange={(e) => setCategoria(e.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
-                <option value="projeto">Projecto</option><option value="norma">Norma / Regulamento</option><option value="ficha_tecnica">Ficha técnica</option><option value="relatorio">Relatório</option><option value="correspondencia">Correspondência</option><option value="outro">Outro</option>
+                <option value="projeto">Projecto</option><option value="desenho_tecnico">Desenho técnico</option><option value="norma">Norma / Regulamento</option><option value="ficha_tecnica">Ficha técnica</option><option value="relatorio">Relatório</option><option value="correspondencia">Correspondência</option><option value="outro">Outro</option>
               </select>
             </div>
             <div className="space-y-1"><Label htmlFor="doc-origin">Entidade emissora / origem</Label><Input id="doc-origin" value={origem} onChange={(e) => setOrigem(e.target.value)} /></div>
             <div className="space-y-1"><Label htmlFor="doc-reference">Número / código</Label><Input id="doc-reference" value={identificador} onChange={(e) => setIdentificador(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="drawing-code">{categoria === 'desenho_tecnico' ? 'Código do desenho *' : 'Código do desenho (opcional)'}</Label><Input id="drawing-code" value={codigoDesenho} onChange={(e) => setCodigoDesenho(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="drawing-revision">{categoria === 'desenho_tecnico' ? 'Revisão inicial *' : 'Revisão inicial (opcional)'}</Label><Input id="drawing-revision" value={revisaoInicial} onChange={(e) => setRevisaoInicial(e.target.value)} /></div>
             <div className="space-y-1"><Label htmlFor="doc-date">Data do documento</Label><Input id="doc-date" type="date" value={dataDocumento} onChange={(e) => setDataDocumento(e.target.value)} /></div>
             <div className="space-y-1"><Label htmlFor="doc-file">Ficheiro *</Label><Input id="doc-file" name="document-file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.jpg,.jpeg,.png" required /></div>
             <div className="space-y-1"><Label htmlFor="doc-visit">Associar a visita (opcional)</Label>
@@ -221,16 +236,16 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <h4 className="text-sm font-semibold">{doc.titulo}</h4>
-                    <p className="text-xs text-muted-foreground">{[doc.categoria, doc.entidade_origem, doc.identificador, doc.data_documento && new Date(doc.data_documento).toLocaleDateString('pt-PT')].filter(Boolean).join(' · ')}</p>
+                    <p className="text-xs text-muted-foreground">{[doc.categoria, doc.codigo_desenho && 'Desenho ' + doc.codigo_desenho, doc.entidade_origem, doc.identificador, doc.data_documento && new Date(doc.data_documento).toLocaleDateString('pt-PT')].filter(Boolean).join(' · ')}</p>
                   </div>
-                  {canWrite && <Button type="button" size="sm" variant="outline" onClick={() => fileForVersion(doc.id)} disabled={addVersion.isPending}><Plus className="mr-1 h-3.5 w-3.5" />Nova versão</Button>}
+                  {canWrite && <div className="flex flex-wrap items-center gap-2"><Input aria-label="Identificador da nova revisão" className="h-8 w-28" placeholder="Revisão" value={revisoesPorDocumento[doc.id] ?? ''} onChange={(e) => setRevisoesPorDocumento((current) => ({ ...current, [doc.id]: e.target.value }))} /><Button type="button" size="sm" variant="outline" onClick={() => fileForVersion(doc.id)} disabled={addVersion.isPending}><Plus className="mr-1 h-3.5 w-3.5" />Nova versão</Button></div>}
                 </div>
                 {doc.notas && <p className="text-sm whitespace-pre-wrap">{doc.notas}</p>}
                 {docLinks.map((link) => <p key={link.id} className="text-xs text-muted-foreground">Associado{link.visita_id ? ' a uma visita' : ''}{link.visita_id && link.ocorrencia_id ? ' e' : ''}{link.ocorrencia_id ? ' a uma ocorrência' : ''}</p>)}
                 <div className="space-y-1 border-t border-border pt-2">
                   {docVersions.map((version) => (
                     <div key={version.id} className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span>Versão {version.numero_versao} · {version.nome_ficheiro} · {(version.tamanho_bytes / 1024 / 1024).toFixed(2)} MB · {new Date(version.created_at).toLocaleDateString('pt-PT')}</span>
+                      <span>{version.id === latest?.id ? 'Em vigor · ' : ''}Versão {version.numero_versao}{version.revisao ? ' · Revisão ' + version.revisao : ''} · {version.nome_ficheiro} · {(version.tamanho_bytes / 1024 / 1024).toFixed(2)} MB · {new Date(version.created_at).toLocaleDateString('pt-PT')}{authors.get(version.id) ? ' · Por ' + authors.get(version.id) : ''}</span>
                       <button type="button" onClick={() => void openPrivateStorageFile(BUCKET, version.storage_path)} className="inline-flex items-center gap-1 text-primary hover:underline"><ExternalLink className="h-3 w-3" />Abrir</button>
                     </div>
                   ))}

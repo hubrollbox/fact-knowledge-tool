@@ -66,11 +66,12 @@ export function AnaliseOcorrencia({
     enabled: !!ocorrenciaId,
     queryFn: async () => {
       const { data: ocorrencia, error: ocorrenciaError } = await supabase
-        .from('obras_ocorrencias').select('obra_id').eq('id', ocorrenciaId).single();
+        .from('obras_ocorrencias').select('obra_id, workspace_id').eq('id', ocorrenciaId).single();
       if (ocorrenciaError) throw ocorrenciaError;
       const { data, error } = await supabase.from('obras_documento_versoes')
-        .select('id, documento_id, numero_versao, nome_ficheiro, storage_path')
-        .eq('obra_id', ocorrencia.obra_id).order('numero_versao', { ascending: false });
+        .select('id, documento_id, numero_versao, nome_ficheiro, storage_path, revisao')
+        .eq('obra_id', ocorrencia.obra_id).eq('workspace_id', ocorrencia.workspace_id)
+        .order('numero_versao', { ascending: false });
       if (error) throw error;
       return data ?? [];
     },
@@ -458,7 +459,7 @@ export function AnaliseOcorrencia({
                   <SelectTrigger><SelectValue placeholder="Sem ficheiro arquivado" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">Sem ficheiro arquivado</SelectItem>
-                    {(versoesDocumentais ?? []).map((versao) => <SelectItem key={versao.id} value={versao.id}>V{versao.numero_versao} · {versao.nome_ficheiro}</SelectItem>)}
+                    {(versoesDocumentais ?? []).map((versao) => <SelectItem key={versao.id} value={versao.id}>V{versao.numero_versao}{versao.revisao ? ' · Rev. ' + versao.revisao : ''}{versao.id === (versoesDocumentais ?? []).find((candidate) => candidate.documento_id === versao.documento_id)?.id ? ' · Em vigor' : ''} · {versao.nome_ficheiro}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
