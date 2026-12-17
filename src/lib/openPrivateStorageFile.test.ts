@@ -33,12 +33,16 @@ describe('openPrivateStorageFile', () => {
     vi.clearAllMocks();
     vi.useFakeTimers();
     mocks.from.mockReturnValue({ download: mocks.download });
-    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:private-document');
+    vi.stubGlobal('URL', {
+      createObjectURL: vi.fn().mockReturnValue('blob:private-document'),
+      revokeObjectURL: vi.fn(),
+    });
   });
 
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('downloads the exact private object with the current Storage client and opens its blob', async () => {
