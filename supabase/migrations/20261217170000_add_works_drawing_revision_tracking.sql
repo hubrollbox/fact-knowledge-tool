@@ -38,7 +38,7 @@ RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = pg_catalog, public, private
-AS $
+AS $drawing_revision$
 BEGIN
   IF NOT private.obras_can_write(NEW.workspace_id) THEN
     RAISE EXCEPTION 'Sem permissões para adicionar uma versão a este documento';
@@ -51,7 +51,7 @@ BEGIN
   NEW.is_current := true;
   RETURN NEW;
 END;
-$;
+$drawing_revision$;
 
 REVOKE ALL ON FUNCTION private.set_obras_documento_current_version() FROM PUBLIC, anon, authenticated;
 
