@@ -28,8 +28,6 @@ export function JuridicoDashboard() {
         }
       />
 
-      <ClientesConflitosCard />
-
       {/* Prazos urgentes */}
       {prazosUrgentes && prazosUrgentes.length > 0 && (
         <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-4">
@@ -70,6 +68,8 @@ export function JuridicoDashboard() {
           })}
         </div>
       )}
+
+      <ClientesConflitosCard />
 
       <ProcessoNovoDialog open={novoOpen} onOpenChange={setNovoOpen} />
     </div>
