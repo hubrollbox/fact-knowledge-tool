@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   download: vi.fn(),
@@ -31,9 +31,14 @@ function createPopup() {
 describe('openPrivateStorageFile', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.useFakeTimers();
     mocks.from.mockReturnValue({ download: mocks.download });
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:private-document');
-    vi.spyOn(window, 'setTimeout').mockImplementation((() => 1) as typeof window.setTimeout);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it('downloads the exact private object with the current Storage client and opens its blob', async () => {
@@ -51,6 +56,7 @@ describe('openPrivateStorageFile', () => {
     expect(popup.opener).toBeNull();
     expect(popup.close).not.toHaveBeenCalled();
     expect(mocks.toast).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(1);
   });
 
   it('closes the temporary popup and reports a denied Storage download', async () => {
