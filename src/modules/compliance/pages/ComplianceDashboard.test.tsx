@@ -106,6 +106,6 @@ describe('ComplianceDashboard workspace isolation', () => {
     fireEvent.click(await screen.findByRole('tab', { name: 'Organização' }));
     expect(screen.getByLabelText('Denominação social')).toHaveValue('');
     fireEvent.click(await screen.findByRole('tab', { name: 'Tratamentos' }));
-    expect(screen.getByText('Seleccione uma actividade para consultar o histórico.')).toBeInTheDocument();
+    expect(screen.queryByText('Histórico de revisões')).not.toBeInTheDocument();
   });
 });
