@@ -44,4 +44,31 @@ WHERE id = 'e72ddca8-8ec1-407d-8d82-da4387a9e9ed'
   AND question = 'Quem pode aprovar ou rejeitar um orçamento?'
   AND is_published = false;
 
+UPDATE public.fkt_support_faq
+SET answer = 'A medição física regista quantidades medidas no local; a execução reportada regista quantidades comunicadas pelo autor do registo. São fluxos separados: a medição fica sujeita à decisão do aprovador designado e a execução à confirmação desse mesmo aprovador. Nenhum dos registos equivale, por si só, a factura, certificação ou pagamento.',
+    reviewed_at = NULL,
+    updated_at = now()
+WHERE id = '2dd81480-d189-4862-993b-f6da6404813c'
+  AND module = 'works'
+  AND question = 'Qual é a diferença entre medição física e execução reportada?'
+  AND is_published = false;
+
+UPDATE public.fkt_support_faq
+SET answer = 'No registo de execução reportada, escolha «Relatório / PDF». O relatório identifica as quantidades comunicadas pelo autor do registo e o estado da decisão do aprovador designado. Se o registo ainda não estiver confirmado, o relatório assinala esse estado. A cópia PDF é obtida através de «Imprimir / Guardar PDF».',
+    reviewed_at = NULL,
+    updated_at = now()
+WHERE id = 'ce788703-73ad-4661-b61c-caffdf27f7cc'
+  AND module = 'works'
+  AND question = 'Como obtenho o relatório de execução reportada?'
+  AND is_published = false;
+
+UPDATE public.fkt_support_faq
+SET answer = 'A reconciliação e o controlo de desvios entre medições físicas e execução reportada não estão disponíveis nesta versão. Os dois tipos de registo mantêm-se separados; não existe ainda um total físico reconciliado validado. Não interprete estes registos como facturação, certificação ou pagamento.',
+    reviewed_at = NULL,
+    updated_at = now()
+WHERE id = '024bf7b9-a362-4ccd-b6f9-dfc687aa77d3'
+  AND module = 'works'
+  AND question = 'O que mostra o controlo de desvios?'
+  AND is_published = false;
+
 COMMIT;
