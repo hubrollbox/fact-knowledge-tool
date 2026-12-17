@@ -55,9 +55,7 @@ export function ObrasDashboard() {
                 <Badge variant={gravidadeVariant(oc.gravidade)}>{GRAVIDADES[oc.gravidade as keyof typeof GRAVIDADES]}</Badge>
               </Link>
             ))}
-              </div>
-            )}
-          </>
+          </div>
         )}
       </section>
 
@@ -100,7 +98,9 @@ export function ObrasDashboard() {
                 </Card>
               </Link>
             ))}
-          </div>
+              </div>
+            )}
+          </>
         )}
       </section>
     </div>
