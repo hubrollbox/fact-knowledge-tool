@@ -31,6 +31,35 @@ ALTER TABLE public.obras_documentos
   ADD CONSTRAINT obras_documentos_drawing_code_not_blank
   CHECK (codigo_desenho IS NULL OR length(trim(codigo_desenho)) > 0) NOT VALID;
 
+-- A tabela não concede UPDATE aos utilizadores autenticados.
+-- O trigger actualiza apenas o indicador de versão em vigor após validar o workspace.
+CREATE OR REPLACE FUNCTION private.set_obras_documento_current_version()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public, private
+AS $
+BEGIN
+  IF NOT private.obras_can_write(NEW.workspace_id) THEN
+    RAISE EXCEPTION 'Sem permissões para adicionar uma versão a este documento';
+  END IF;
+
+  UPDATE public.obras_documento_versoes
+  SET is_current = false
+  WHERE documento_id = NEW.documento_id AND is_current;
+
+  NEW.is_current := true;
+  RETURN NEW;
+END;
+$;
+
+REVOKE ALL ON FUNCTION private.set_obras_documento_current_version() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS obras_documento_versoes_set_current ON public.obras_documento_versoes;
+CREATE TRIGGER obras_documento_versoes_set_current
+  BEFORE INSERT ON public.obras_documento_versoes
+  FOR EACH ROW EXECUTE FUNCTION private.set_obras_documento_current_version();
+
 -- Remove a assinatura anterior para evitar sobrecarga ambígua no PostgREST.
 DROP FUNCTION IF EXISTS public.create_obras_documento_versao(uuid, text, text, text, bigint, text);
 
@@ -68,10 +97,6 @@ BEGIN
 
   SELECT COALESCE(MAX(v.numero_versao), 0) + 1 INTO _numero_versao
   FROM public.obras_documento_versoes v WHERE v.documento_id = _documento_id;
-
-  UPDATE public.obras_documento_versoes
-  SET is_current = false
-  WHERE documento_id = _documento_id AND is_current;
 
   INSERT INTO public.obras_documento_versoes (
     documento_id, workspace_id, obra_id, numero_versao, storage_path,
