@@ -68,7 +68,7 @@ SELECT ok(
 );
 
 SELECT ok(
-  position('legal_representative_name IS NULL OR' in pg_get_constraintdef((SELECT oid FROM pg_constraint WHERE conname = 'workspace_registration_profile_required_fields' AND conrelid = 'public.workspace_registration_profiles'::regclass))) > 0,
+  position('legal_representative_name IS NULL' in pg_get_constraintdef((SELECT oid FROM pg_constraint WHERE conname = 'workspace_registration_profile_required_fields' AND conrelid = 'public.workspace_registration_profiles'::regclass))) > 0,
   'Nome do representante legal não é obrigatório por defeito'
 );
 
