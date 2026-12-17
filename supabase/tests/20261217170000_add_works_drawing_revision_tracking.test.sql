@@ -8,6 +8,9 @@ SELECT has_column('public', 'obras_documento_versoes', 'revisao',
 SELECT has_column('public', 'obras_documento_versoes', 'is_current',
   'Cada versão regista se está em vigor.');
 
+SELECT has_trigger('public', 'obras_documento_versoes', 'obras_documento_versoes_set_current',
+  'A nova versão substitui a anterior sem conceder UPDATE directo aos utilizadores.');
+
 SELECT has_index('public', 'obras_documento_versoes',
   'obras_documento_versoes_one_current_idx',
   'Existe índice único parcial para uma única versão em vigor por documento.');
