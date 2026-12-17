@@ -27,6 +27,31 @@ type PeritoCase = {
   created_at: string;
 };
 
+type PeritoQueryResult<T> = PromiseLike<{
+  data: T | null;
+  error: { message: string } | null;
+}>;
+
+type PeritoDataClient = {
+  from: (table: 'perito_cases') => {
+    select: (columns: string) => {
+      eq: (column: 'workspace_id', value: string) => {
+        order: (column: 'created_at', options: { ascending: boolean }) => PeritoQueryResult<PeritoCase[]>;
+      };
+    };
+  };
+  rpc: (fn: 'perito_create_case', args: {
+    _workspace_id: string;
+    _reference: string;
+    _title: string;
+    _scope: string | null;
+    _received_at: null;
+    _due_at: null;
+  }) => PeritoQueryResult<string>;
+};
+
+const peritoDb = supabase as unknown as PeritoDataClient;
+
 const statusLabels: Record<string, string> = {
   draft: 'Rascunho',
   open: 'Aberto',
@@ -50,7 +75,7 @@ export function PeritoDashboard() {
     queryKey: ['perito-cases', workspace?.id],
     enabled: !!workspace?.id,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await peritoDb
         .from('perito_cases')
         .select('id, reference, title, status, scope, received_at, due_at, created_at')
         .eq('workspace_id', workspace!.id)
@@ -63,7 +88,7 @@ export function PeritoDashboard() {
   const createCase = useMutation({
     mutationFn: async () => {
       if (!workspace?.id) throw new Error('Workspace não seleccionado.');
-      const { data, error } = await (supabase as any).rpc('perito_create_case', {
+      const { data, error } = await peritoDb.rpc('perito_create_case', {
         _workspace_id: workspace.id,
         _reference: reference.trim(),
         _title: title.trim(),
@@ -100,10 +125,11 @@ export function PeritoDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageHeader title="FKT Perito" description="Processos de peritagem, imóveis e vistorias." />
-        {canWrite && <Button onClick={() => setDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo processo</Button>}
-      </div>
+      <PageHeader
+        title="FKT Perito"
+        description="Processos de peritagem, imóveis e vistorias."
+        actions={canWrite && <Button onClick={() => setDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo processo</Button>}
+      />
 
       <section aria-label="Indicadores Perito" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <DashboardMetricCard title="Processos" value={allCases.length} description="Processos no workspace" icon={<BriefcaseBusiness className="h-5 w-5" />} loading={casesQuery.isLoading} />
