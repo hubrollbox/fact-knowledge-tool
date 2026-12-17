@@ -69,7 +69,7 @@ export function AnaliseOcorrencia({
         .from('obras_ocorrencias').select('obra_id, workspace_id').eq('id', ocorrenciaId).single();
       if (ocorrenciaError) throw ocorrenciaError;
       const { data, error } = await supabase.from('obras_documento_versoes')
-        .select('id, documento_id, numero_versao, nome_ficheiro, storage_path, revisao, is_current')
+        .select('id, documento_id, numero_versao, nome_ficheiro, storage_path, revisao')
         .eq('obra_id', ocorrencia.obra_id).eq('workspace_id', ocorrencia.workspace_id)
         .order('numero_versao', { ascending: false });
       if (error) throw error;
