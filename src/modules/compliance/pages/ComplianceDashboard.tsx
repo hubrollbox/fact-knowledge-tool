@@ -283,21 +283,23 @@ export default function ComplianceDashboard() {
           </CardContent>
         </Card>
 
-        {selected && <Card>
-          <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><History className="h-5 w-5" /> Histórico de revisões</CardTitle></CardHeader>
-          <CardContent className="space-y-3">
-            {!selected && <p className="text-sm text-muted-foreground">Seleccione uma actividade para consultar o histórico.</p>}
-            {selected && <><p className="font-medium">{selected.reference} · {selected.name}</p>
-              <div className="space-y-2 rounded-md bg-muted/40 p-3">
-                <p className="text-sm font-semibold">Resumo do registo</p>
-                <p className="text-sm"><span className="text-muted-foreground">Papel: </span>{selected.organisation_role === 'controller' ? 'Responsável pelo tratamento' : 'Subcontratante'}</p>
-                <p className="text-sm"><span className="text-muted-foreground">Finalidades: </span>{joinList(selected.purposes) || 'Não indicado'}</p>
-                <p className="text-sm"><span className="text-muted-foreground">Titulares: </span>{joinList(selected.data_subject_categories) || 'Não indicado'}</p>
-                <p className="text-sm"><span className="text-muted-foreground">Dados pessoais: </span>{joinList(selected.personal_data_categories) || 'Não indicado'}</p>
-                <p className="text-sm"><span className="text-muted-foreground">Destinatários: </span>{joinList(selected.recipient_categories) || 'Não indicado'}</p>
-                <p className="text-sm"><span className="text-muted-foreground">Conservação: </span>{selected.retention_period || 'Não indicado'}</p>
-                <p className="text-sm"><span className="text-muted-foreground">Transferências para países terceiros: </span>{selected.third_country_transfers ? 'Sim' : 'Não'}</p>
-              </div>
+        {selected && <>
+          <Card>
+            <CardHeader><CardTitle className="text-lg">Detalhe da actividade</CardTitle></CardHeader>
+            <CardContent className="space-y-2">
+              <p className="font-medium">{selected.reference} · {selected.name}</p>
+              <p className="text-sm"><span className="text-muted-foreground">Papel: </span>{selected.organisation_role === 'controller' ? 'Responsável pelo tratamento' : 'Subcontratante'}</p>
+              <p className="text-sm"><span className="text-muted-foreground">Finalidades: </span>{joinList(selected.purposes) || 'Não indicado'}</p>
+              <p className="text-sm"><span className="text-muted-foreground">Titulares: </span>{joinList(selected.data_subject_categories) || 'Não indicado'}</p>
+              <p className="text-sm"><span className="text-muted-foreground">Dados pessoais: </span>{joinList(selected.personal_data_categories) || 'Não indicado'}</p>
+              <p className="text-sm"><span className="text-muted-foreground">Destinatários: </span>{joinList(selected.recipient_categories) || 'Não indicado'}</p>
+              <p className="text-sm"><span className="text-muted-foreground">Conservação: </span>{selected.retention_period || 'Não indicado'}</p>
+              <p className="text-sm"><span className="text-muted-foreground">Transferências para países terceiros: </span>{selected.third_country_transfers ? 'Sim' : 'Não'}</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><History className="h-5 w-5" /> Histórico de revisões</CardTitle></CardHeader>
+            <CardContent className="space-y-3">
               {revisionsQuery.isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> :
                 revisionsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar o histórico.</p> :
                 (revisionsQuery.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Sem revisões registadas.</p> :
@@ -306,9 +308,9 @@ export default function ComplianceDashboard() {
                   <p className="text-xs text-muted-foreground">{new Date(revision.created_at).toLocaleString('pt-PT')}</p>
                   <p className="mt-1 text-sm">{revision.change_reason}</p>
                 </li>)}</ol>}
-            </>}
-          </CardContent>
-        </Card>}
+            </CardContent>
+          </Card>
+        </>}
       </div>}
 
       {activeSection === 'treatments' && formOpen && (
