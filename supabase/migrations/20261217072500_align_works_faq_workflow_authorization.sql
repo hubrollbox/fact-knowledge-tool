@@ -17,7 +17,7 @@ WHERE module = 'works'
   AND is_published = false;
 
 UPDATE public.fkt_support_faq
-SET answer = 'O autor do registo pode editar apenas o seu próprio registo enquanto estiver em «rascunho» e mantiver permissão de escrita no workspace. Depois de submetido, aprovado, confirmado ou rejeitado, o registo deixa de estar disponível para edição por este percurso. Cada edição do rascunho acrescenta um evento de histórico com os dados anteriores e novos. Um registo rejeitado permanece no histórico; o período pode ser usado por um novo registo corrigido.',
+SET answer = 'O autor do registo pode editar apenas o seu registo enquanto estiver em rascunho e mantiver permissão de escrita no workspace. Depois de submetido, aprovado, confirmado ou rejeitado, o registo deixa de estar disponível para edição por este percurso. Cada edição do rascunho acrescenta um evento de histórico com os dados anteriores e novos. Um registo rejeitado permanece no histórico; o período pode ser usado por um novo registo corrigido.',
     reviewed_at = NULL,
     updated_at = now()
 WHERE module = 'works'
