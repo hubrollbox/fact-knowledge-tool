@@ -33,6 +33,7 @@ export function CountdownFab({ className, contentSide = 'top' }: CountdownFabPro
   const [showForm, setShowForm] = useState(false);
   const [title, setTitle] = useState('');
   const [targetDate, setTargetDate] = useState('');
+  const [colorTheme, setColorTheme] = useState('#121212');
 
   const load = useCallback(async () => {
     if (workspaceLoading) return;
@@ -59,10 +60,11 @@ export function CountdownFab({ className, contentSide = 'top' }: CountdownFabPro
       workspace_id: workspace.id,
       title: title.trim(),
       target_date: new Date(targetDate).toISOString(),
-      settings: { colorTheme: '#2563eb', showSeconds: true, modeAfterEnd: 'finished' },
+      settings: { colorTheme, showSeconds: true, modeAfterEnd: 'finished' },
     });
     setTitle('');
     setTargetDate('');
+    setColorTheme('#121212');
     setShowForm(false);
     void load();
   };
@@ -103,6 +105,10 @@ export function CountdownFab({ className, contentSide = 'top' }: CountdownFabPro
               <div className="space-y-1">
                 <Label className="text-xs">Data/hora</Label>
                 <Input type="datetime-local" value={targetDate} onChange={e => setTargetDate(e.target.value)} className="h-8 text-sm" />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Cor</Label>
+                <Input type="color" value={colorTheme} onChange={e => setColorTheme(e.target.value)} className="h-9 p-1" />
               </div>
               <Button size="sm" className="w-full" onClick={create} disabled={!title.trim() || !targetDate}>
                 Criar

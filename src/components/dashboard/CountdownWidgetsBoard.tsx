@@ -16,7 +16,7 @@ import { CountdownEvent, CountdownMode, CountdownWidget } from './CountdownWidge
 const defaultForm = {
   title: '',
   targetDate: '',
-  colorTheme: '#2563eb',
+  colorTheme: '#121212',
   showSeconds: true,
   modeAfterEnd: 'finished' as CountdownMode,
 };
@@ -183,7 +183,7 @@ export function CountdownWidgetsBoard() {
           <Button variant="outline" size="sm" onClick={() => void loadEvents()}>Tentar novamente</Button>
         </CardContent></Card>
       ) : loading || workspaceLoading || roleLoading ? (
-        <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-4">
           {[1, 2, 3].map((item) => (
             <div key={item} className="h-44 rounded-lg bg-muted animate-pulse" />
           ))}
@@ -196,8 +196,8 @@ export function CountdownWidgetsBoard() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {events.map((event, idx) => (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-4">
+          {events.map((event) => (
             <CountdownWidget
               key={event.id}
               event={event}
