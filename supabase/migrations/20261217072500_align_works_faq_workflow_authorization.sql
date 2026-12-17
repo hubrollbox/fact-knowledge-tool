@@ -83,7 +83,7 @@ WHERE module = 'works'
   AND is_published = true;
 
 UPDATE public.fkt_support_faq
-SET answer = 'A disponibilidade offline depende do percurso. No modo Escritório, a fila local abrange registos de visitas e ocorrências e novas fotografias pendentes de envio. No modo Campo, a criação de visitas e ocorrências exige ligação à Internet, mas fotografias associadas a uma visita ou ocorrência já registada podem ficar pendentes no dispositivo e ser sincronizadas depois. A consulta de dados previamente guardados tem cache temporária, até 24 horas; fotografias já submetidas ao servidor, documentos, acções, planeamento e formulários não devem ser considerados disponíveis offline.',
+SET answer = 'A disponibilidade offline depende do percurso. No modo Escritório, a fila local abrange registos de visitas e ocorrências e novas fotografias pendentes de envio. No modo Campo, a criação de visitas e ocorrências exige ligação à Internet, mas fotografias associadas a uma visita ou ocorrência já registada podem ficar pendentes no dispositivo e ser sincronizadas depois. No modo Escritório, os dados de leitura previamente consultados têm cache temporária, até 24 horas; fotografias já submetidas ao servidor, documentos, acções, planeamento e formulários não devem ser considerados disponíveis offline.',
     reviewed_at = NULL,
     updated_at = now()
 WHERE module = 'works'
