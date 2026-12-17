@@ -2,19 +2,13 @@ import { useMemo, useState } from 'react';
 import { QueryState } from '@/components/common/QueryState';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { useNavigate } from 'react-router-dom';
-import { Dog, Syringe, Calendar, LogIn, LogOut, Search } from 'lucide-react';
-import { format, parseISO } from 'date-fns';
-import { pt } from 'date-fns/locale';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { Dog, Calendar, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAnimais, useAnimaisArquivados } from '../hooks/useAnimais';
-import { useReservasHoje } from '../hooks/useReservas';
-import { useAlertasCuidados } from '../hooks/useClinico';
 import { AnimalCard } from '../components/AnimalCard';
-import type { Animal, ReservaComAnimal, RegistoClinicoComAnimal } from '../types/canil';
+import type { Animal } from '../types/canil';
 
 type EstadoAnimais = 'todos' | 'activos' | 'arquivados';
 
@@ -28,11 +22,8 @@ export function CanilDashboard() {
   const navigate = useNavigate();
   const { data: animais, isLoading: loadingA } = useAnimais();
   const { data: animaisArquivados, isLoading: loadingArquivados } = useAnimaisArquivados();
-  const { data: reservas } = useReservasHoje();
-  const { data: alertas } = useAlertasCuidados();
   const [pesquisa, setPesquisa] = useState('');
   const [estado, setEstado] = useState<EstadoAnimais>('todos');
-  const hoje = format(new Date(), 'yyyy-MM-dd');
   const termo = pesquisa.trim().toLocaleLowerCase('pt-PT');
 
   const activosFiltrados = useMemo(
@@ -62,7 +53,7 @@ export function CanilDashboard() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="FKT Vet" description={<>Gestão de animais, reservas e alertas clínicos</>} />
+      <PageHeader title="FKT Vet" description="Gestão e consulta de animais." />
 
       <div className="flex flex-wrap gap-2">
         <Button type="button" onClick={() => navigate('/canil/animal/novo')}>
@@ -71,66 +62,6 @@ export function CanilDashboard() {
         <Button type="button" variant="outline" onClick={() => navigate('/canil/reserva/nova')}>
           <Calendar className="mr-2 h-4 w-4" />Nova reserva
         </Button>
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Calendar className="h-4 w-4" />
-              Reservas hoje
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {!reservas?.length ? (
-              <p className="text-sm text-muted-foreground">Sem movimentos hoje</p>
-            ) : (
-              reservas.map((r: ReservaComAnimal) => {
-                const isEntrada = r.data_entrada === hoje;
-                return (
-                  <div key={r.id} className="flex items-center justify-between gap-2 rounded-md border p-2 text-sm">
-                    <div className="flex min-w-0 items-center gap-2">
-                      {isEntrada ? <LogIn className="h-4 w-4 shrink-0 text-green-600" /> : <LogOut className="h-4 w-4 shrink-0 text-orange-600" />}
-                      <span className="truncate font-medium">{r.animal?.nome ?? '—'}</span>
-                      {r.box && <Badge variant="outline">Box {r.box}</Badge>}
-                    </div>
-                    <span className="shrink-0 text-xs text-muted-foreground">{isEntrada ? 'Entrada' : 'Saída'}</span>
-                  </div>
-                );
-              })
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Syringe className="h-4 w-4" />
-              Cuidados vencidos e próximos (30 dias)
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {!alertas?.length ? (
-              <p className="text-sm text-muted-foreground">Sem alertas</p>
-            ) : (
-              alertas.map((a: RegistoClinicoComAnimal) => (
-                <div
-                  key={a.id}
-                  onClick={() => a.animal && navigate(`/canil/animal/${a.animal.id}`)}
-                  className="flex cursor-pointer items-center justify-between gap-2 rounded-md border p-2 text-sm hover:bg-accent"
-                >
-                  <div className="min-w-0">
-                    <div className="truncate font-medium">{a.animal?.nome ?? '—'}</div>
-                    <div className="text-xs text-muted-foreground capitalize">
-                      {a.tipo}{a.produto && ` · ${a.produto}`}
-                    </div>
-                  </div>
-                  {a.data_proxima && <Badge variant={a.data_proxima < hoje ? 'destructive' : 'outline'}>{a.data_proxima < hoje ? 'Vencido · ' : ''}{format(parseISO(a.data_proxima), 'd MMM', { locale: pt })}</Badge>}
-                </div>
-              ))
-            )}
-          </CardContent>
-        </Card>
       </div>
 
       <section className="space-y-4">
