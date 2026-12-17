@@ -103,7 +103,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [moduleSectionOpen, setModuleSectionOpen] = useState(true);
+  const [moduleSectionOpen, setModuleSectionOpen] = useState(false);
   const [mobileModuleSectionOpen, setMobileModuleSectionOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const morePanelRef = useRef<HTMLElement | null>(null);
@@ -146,48 +146,10 @@ export function AppLayout({ children }: AppLayoutProps) {
   const allModuleItems = moduleGroups.flatMap(group => [group.primary, ...group.links]);
   const allSecondaryItems = [...workItems, ...informationItems, ...financeItems, ...allModuleItems, ...adminItems, ...globalAdminItems];
   const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item));
-  const [openModules, setOpenModules] = useState<string[]>(() => {
-    const current = moduleGroups.find(group => group.links.some(item => itemIsActive(location.pathname, item)) || itemIsActive(location.pathname, group.primary));
-    const groups: string[] = current ? [current.slug] : [];
-    if (location.pathname === '/dashboard' || workItems.some(item => itemIsActive(location.pathname, item))) groups.push('work');
-    if (informationItems.some(item => itemIsActive(location.pathname, item))) groups.push('information');
-    if (adminItems.some(item => itemIsActive(location.pathname, item))) groups.push('workspace');
-    if (financeItems.some(item => itemIsActive(location.pathname, item))) groups.push('finance');
-    if (location.pathname === '/admin') groups.push('global-admin');
-    return groups;
-  });
+  const [openModules, setOpenModules] = useState<string[]>([]);
   const toggleModule = (slug: string) => setOpenModules(current =>
     current.includes(slug) ? current.filter(item => item !== slug) : [...current, slug]
   );
-
-  useEffect(() => {
-    const current = moduleGroups.find(group =>
-      itemIsActive(location.pathname, group.primary) ||
-      group.links.some(item => itemIsActive(location.pathname, item))
-    );
-    if (current) {
-      setOpenModules([current.slug]);
-      setMobileModuleSectionOpen(true);
-    } else if (location.pathname === '/admin') {
-      setMobileModuleSectionOpen(false);
-      setOpenModules(['global-admin']);
-    } else if (informationItems.some(item => itemIsActive(location.pathname, item))) {
-      setMobileModuleSectionOpen(false);
-      setOpenModules(['information']);
-    } else if (adminItems.some(item => itemIsActive(location.pathname, item))) {
-      setMobileModuleSectionOpen(false);
-      setOpenModules(['workspace']);
-    } else if (location.pathname === '/dashboard' || workItems.some(item => itemIsActive(location.pathname, item))) {
-      setMobileModuleSectionOpen(false);
-      setOpenModules(['work']);
-    } else if (financeItems.some(item => itemIsActive(location.pathname, item))) {
-      setMobileModuleSectionOpen(false);
-      setOpenModules(['finance']);
-    } else {
-      setMobileModuleSectionOpen(false);
-      setOpenModules([]);
-    }
-  }, [location.pathname, moduleGroups, isWorkspaceOwner, isGlobalAdmin]);
 
   useEffect(() => {
     setMoreOpen(false);
