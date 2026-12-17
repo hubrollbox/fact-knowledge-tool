@@ -8466,7 +8466,6 @@ export type Database = {
           created_at?: string
           documento_id?: string
           id?: string
-          is_current?: boolean
           revisao?: string | null
           mime_type?: string
           nome_ficheiro?: string
