@@ -1,4 +1,5 @@
 BEGIN;
+SELECT plan(8);
 
 -- Testa as invariantes estruturais do versionamento de desenhos.
 SELECT has_column('public', 'obras_documentos', 'codigo_desenho',
@@ -22,7 +23,13 @@ SELECT has_function('public', 'create_obras_documento_versao',
 SELECT ok(
   (SELECT prosecdef = false FROM pg_proc
    WHERE oid = 'public.create_obras_documento_versao(uuid,text,text,text,bigint,text,text)'::regprocedure),
-  'A RPC mantém SECURITY INVOKER e não eleva privilégios.'
+  'A RPC mantém SECURITY INVOKER.'
+);
+
+SELECT ok(
+  (SELECT prosecdef = true FROM pg_proc
+   WHERE oid = 'private.set_obras_documento_current_version()'::regprocedure),
+  'O trigger usa SECURITY DEFINER apenas para alternar a versão em vigor sob validação de workspace.'
 );
 
 ROLLBACK;
