@@ -182,7 +182,7 @@ export function PlantasObra({ obraId, workspaceId, canWrite }: Props) {
         </div>
         <div className="space-y-1">
           <Label htmlFor="works-drawing-version">Revisão</Label>
-          <select id="works-drawing-version" value={selectedVersion?.id ?? ''} onChange={(event) => setVersionId(event.target.value); setPageNumber(1); }} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" disabled={!documentVersions.length}>
+          <select id="works-drawing-version" value={selectedVersion?.id ?? ''} onChange={(event) => { setVersionId(event.target.value); setPageNumber(1); }} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" disabled={!documentVersions.length}>
             {documentVersions.map((version) => <option key={version.id} value={version.id}>V{version.numero_versao}{version.revisao ? ' · Rev. ' + version.revisao : ''} · {new Date(version.created_at).toLocaleDateString('pt-PT')}</option>)}
           </select>
         </div>
