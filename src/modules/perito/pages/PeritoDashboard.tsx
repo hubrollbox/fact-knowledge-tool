@@ -27,6 +27,31 @@ type PeritoCase = {
   created_at: string;
 };
 
+type PeritoQueryResult<T> = PromiseLike<{
+  data: T | null;
+  error: { message: string } | null;
+}>;
+
+type PeritoDataClient = {
+  from: (table: 'perito_cases') => {
+    select: (columns: string) => {
+      eq: (column: 'workspace_id', value: string) => {
+        order: (column: 'created_at', options: { ascending: boolean }) => PeritoQueryResult<PeritoCase[]>;
+      };
+    };
+  };
+  rpc: (fn: 'perito_create_case', args: {
+    _workspace_id: string;
+    _reference: string;
+    _title: string;
+    _scope: string | null;
+    _received_at: null;
+    _due_at: null;
+  }) => PeritoQueryResult<string>;
+};
+
+const peritoDb = supabase as unknown as PeritoDataClient;
+
 const statusLabels: Record<string, string> = {
   draft: 'Rascunho',
   open: 'Aberto',
@@ -50,7 +75,7 @@ export function PeritoDashboard() {
     queryKey: ['perito-cases', workspace?.id],
     enabled: !!workspace?.id,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await peritoDb
         .from('perito_cases')
         .select('id, reference, title, status, scope, received_at, due_at, created_at')
         .eq('workspace_id', workspace!.id)
@@ -63,7 +88,7 @@ export function PeritoDashboard() {
   const createCase = useMutation({
     mutationFn: async () => {
       if (!workspace?.id) throw new Error('Workspace não seleccionado.');
-      const { data, error } = await (supabase as any).rpc('perito_create_case', {
+      const { data, error } = await peritoDb.rpc('perito_create_case', {
         _workspace_id: workspace.id,
         _reference: reference.trim(),
         _title: title.trim(),
