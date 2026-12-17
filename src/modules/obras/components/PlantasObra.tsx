@@ -28,6 +28,9 @@ export function PlantasObra({ obraId, workspaceId, canWrite }: Props) {
   const [imageUrl, setImageUrl] = useState('');
   const [loadingPreview, setLoadingPreview] = useState(false);
   const [placingMarker, setPlacingMarker] = useState(false);
+  const [markerGeometry, setMarkerGeometry] = useState<'ponto' | 'area'>('ponto');
+  const [areaStart, setAreaStart] = useState<{ x: number; y: number } | null>(null);
+  const [draftArea, setDraftArea] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ['works-drawing-markers', workspaceId, obraId],
@@ -137,28 +140,80 @@ export function PlantasObra({ obraId, workspaceId, canWrite }: Props) {
     };
   }, [selectedVersion, pageNumber]);
 
-  const addMarker = async (event: React.MouseEvent<HTMLDivElement>) => {
-    if (!placingMarker || !canWrite || !selectedVersion || !occurrenceId || !viewerRef.current) return;
-    const rect = viewerRef.current.getBoundingClientRect();
-    const x = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
-    const y = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+  const saveMarker = async (geometry: 'ponto' | 'area', x: number, y: number, width?: number, height?: number) => {
+    if (!canWrite || !selectedVersion || !occurrenceId) return;
     const { error } = await (supabase as any).from('obras_planta_marcacoes').insert({
       workspace_id: workspaceId,
       obra_id: obraId,
       documento_versao_id: selectedVersion.id,
       ocorrencia_id: occurrenceId,
       pagina: pageNumber,
-      tipo_geometria: 'ponto',
+      tipo_geometria: geometry,
       x,
       y,
+      ...(geometry === 'area' ? { largura: width, altura: height } : {}),
     });
     if (error) {
       toast({ title: 'Não foi possível marcar a planta', description: error.message, variant: 'destructive' });
       return;
     }
     setPlacingMarker(false);
+    setAreaStart(null);
+    setDraftArea(null);
     await queryClient.invalidateQueries({ queryKey: ['works-drawing-markers', workspaceId, obraId] });
-    toast({ title: 'Localização associada à ocorrência' });
+    toast({ title: geometry === 'area' ? 'Área associada à ocorrência' : 'Localização associada à ocorrência' });
+  };
+
+  const getNormalizedPoint = (event: React.PointerEvent<HTMLDivElement>) => {
+    const rect = viewerRef.current!.getBoundingClientRect();
+    return {
+      x: Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)),
+      y: Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height)),
+    };
+  };
+
+  const addMarker = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (!placingMarker || markerGeometry !== 'ponto' || !canWrite || !selectedVersion || !occurrenceId || !viewerRef.current) return;
+    const rect = viewerRef.current.getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+    const y = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+    void saveMarker('ponto', x, y);
+  };
+
+  const startArea = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!placingMarker || markerGeometry !== 'area' || !canWrite || !selectedVersion || !occurrenceId || !viewerRef.current) return;
+    if ((event.target as HTMLElement).closest('a, button')) return;
+    const point = getNormalizedPoint(event);
+    setAreaStart(point);
+    setDraftArea({ x: point.x, y: point.y, width: 0, height: 0 });
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const updateArea = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!areaStart || !viewerRef.current) return;
+    const point = getNormalizedPoint(event);
+    setDraftArea({
+      x: Math.min(areaStart.x, point.x),
+      y: Math.min(areaStart.y, point.y),
+      width: Math.abs(point.x - areaStart.x),
+      height: Math.abs(point.y - areaStart.y),
+    });
+  };
+
+  const finishArea = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!areaStart || !viewerRef.current) return;
+    const point = getNormalizedPoint(event);
+    const x = Math.min(areaStart.x, point.x);
+    const y = Math.min(areaStart.y, point.y);
+    const width = Math.abs(point.x - areaStart.x);
+    const height = Math.abs(point.y - areaStart.y);
+    setAreaStart(null);
+    setDraftArea(null);
+    if (width < 0.005 || height < 0.005) {
+      toast({ title: 'Área demasiado pequena', description: 'Arraste para delimitar uma área visível na planta.', variant: 'destructive' });
+      return;
+    }
+    void saveMarker('area', x, y, width, height);
   };
 
   const removeMarker = async (markerId: string) => {
@@ -203,6 +258,13 @@ export function PlantasObra({ obraId, workspaceId, canWrite }: Props) {
 
       {canWrite && (
         <div className="flex flex-wrap items-end gap-2 rounded-md border p-3">
+          <div className="min-w-[180px] space-y-1">
+            <Label htmlFor="works-marker-geometry">Tipo de localização</Label>
+            <select id="works-marker-geometry" value={markerGeometry} onChange={(event) => setMarkerGeometry(event.target.value as 'ponto' | 'area')} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+              <option value="ponto">Ponto</option>
+              <option value="area">Área (arrastar)</option>
+            </select>
+          </div>
           <div className="min-w-[220px] flex-1 space-y-1">
             <Label htmlFor="works-marker-occurrence">Ocorrência a localizar</Label>
             <select id="works-marker-occurrence" value={occurrenceId} onChange={(event) => setOccurrenceId(event.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
@@ -218,22 +280,27 @@ export function PlantasObra({ obraId, workspaceId, canWrite }: Props) {
 
       {placingMarker && <p className="text-sm text-primary">Clique no ponto da planta onde se encontra a ocorrência.</p>}
 
-      <div ref={viewerRef} onClick={addMarker} className={`relative mx-auto w-full max-w-5xl overflow-hidden rounded-md border bg-muted/20 ${placingMarker ? 'cursor-crosshair' : ''}`}>
+      <div ref={viewerRef} onClick={addMarker} onPointerDown={startArea} onPointerMove={updateArea} onPointerUp={finishArea} className={`relative mx-auto w-full max-w-5xl overflow-hidden rounded-md border bg-muted/20 ${placingMarker ? 'cursor-crosshair' : ''}`}>
         {loadingPreview && <div className="absolute inset-0 z-20 flex items-center justify-center bg-background/70"><Loader2 className="h-6 w-6 animate-spin" /></div>}
         {imageUrl ? <img src={imageUrl} alt={selectedDocument?.titulo ?? 'Planta da obra'} className="block h-auto w-full" draggable={false} /> : <canvas ref={canvasRef} className="block h-auto w-full" aria-label="Pré-visualização da planta" />}
         {!loadingPreview && (imageUrl || (canvasRef.current && canvasRef.current.width > 0)) && (
           <div className="pointer-events-none absolute inset-0">
             {visibleMarkers.map((marker) => {
               const occurrence = occurrences.find((item) => item.id === marker.ocorrencia_id);
-              return (
+              const markerNumber = visibleMarkers.indexOf(marker) + 1;
+              return marker.tipo_geometria === 'area' && marker.largura && marker.altura ? (
+                <div key={marker.id} className="pointer-events-none absolute border-2 border-primary bg-primary/15" style={{ left: `${marker.x * 100}%`, top: `${marker.y * 100}%`, width: `${marker.largura * 100}%`, height: `${marker.altura * 100}%` }}>
+                  <Link to={`/obras/${obraId}/ocorrencia/${marker.ocorrencia_id}`} onClick={(event) => event.stopPropagation()} title={occurrence?.titulo ?? 'Abrir ocorrência'} className="pointer-events-auto absolute -left-3 -top-3 flex h-7 min-w-7 items-center justify-center rounded-full border-2 border-background bg-primary px-2 text-xs font-semibold text-primary-foreground shadow-lg">{markerNumber}</Link>
+                  {canWrite && <button type="button" aria-label="Remover marcação de área" onClick={(event) => { event.stopPropagation(); void removeMarker(marker.id); }} className="pointer-events-auto absolute -right-3 -top-3 inline-flex h-6 w-6 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow"><Trash2 className="h-3 w-3" /></button>}
+                </div>
+              ) : (
                 <div key={marker.id} className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${marker.x * 100}%`, top: `${marker.y * 100}%` }}>
-                  <Link to={`/obras/${obraId}/ocorrencia/${marker.ocorrencia_id}`} onClick={(event) => event.stopPropagation()} title={occurrence?.titulo ?? 'Abrir ocorrência'} className="flex h-7 min-w-7 items-center justify-center rounded-full border-2 border-background bg-primary px-2 text-xs font-semibold text-primary-foreground shadow-lg">
-                    {visibleMarkers.indexOf(marker) + 1}
-                  </Link>
+                  <Link to={`/obras/${obraId}/ocorrencia/${marker.ocorrencia_id}`} onClick={(event) => event.stopPropagation()} title={occurrence?.titulo ?? 'Abrir ocorrência'} className="flex h-7 min-w-7 items-center justify-center rounded-full border-2 border-background bg-primary px-2 text-xs font-semibold text-primary-foreground shadow-lg">{markerNumber}</Link>
                   {canWrite && <button type="button" aria-label="Remover marcação" onClick={(event) => { event.stopPropagation(); void removeMarker(marker.id); }} className="ml-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow"><Trash2 className="h-3 w-3" /></button>}
                 </div>
               );
             })}
+            {draftArea && <div className="pointer-events-none absolute border-2 border-dashed border-primary bg-primary/20" style={{ left: `${draftArea.x * 100}%`, top: `${draftArea.y * 100}%`, width: `${draftArea.width * 100}%`, height: `${draftArea.height * 100}%` }} />}
           </div>
         )}
       </div>
