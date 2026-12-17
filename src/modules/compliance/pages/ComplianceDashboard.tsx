@@ -251,8 +251,6 @@ export default function ComplianceDashboard() {
             {canWrite && <div className="md:col-span-2"><Button type="submit" disabled={saveProfile.isPending || profile.legal_name.trim().length < 1}>{saveProfile.isPending ? 'A guardar…' : 'Guardar perfil'}</Button></div>}
           </form>
         </CardContent>
-      </Card>
-
       </Card>}
 
       {activeSection === 'treatments' && <div className="space-y-6">
