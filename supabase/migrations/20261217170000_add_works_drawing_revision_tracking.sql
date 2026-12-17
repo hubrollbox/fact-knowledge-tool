@@ -5,23 +5,7 @@ ALTER TABLE public.obras_documentos
   ADD COLUMN IF NOT EXISTS codigo_desenho text;
 
 ALTER TABLE public.obras_documento_versoes
-  ADD COLUMN IF NOT EXISTS revisao text,
-  ADD COLUMN IF NOT EXISTS is_current boolean NOT NULL DEFAULT false;
-
--- Preserva o histórico e assinala como em vigor a versão mais recente já existente.
-WITH latest AS (
-  SELECT DISTINCT ON (documento_id) id
-  FROM public.obras_documento_versoes
-  ORDER BY documento_id, numero_versao DESC, created_at DESC, id DESC
-)
-UPDATE public.obras_documento_versoes v
-SET is_current = (v.id = latest.id)
-FROM latest
-WHERE v.documento_id = latest.documento_id;
-
-CREATE UNIQUE INDEX IF NOT EXISTS obras_documento_versoes_one_current_idx
-  ON public.obras_documento_versoes(documento_id)
-  WHERE is_current;
+  ADD COLUMN IF NOT EXISTS revisao text;
 
 ALTER TABLE public.obras_documento_versoes
   ADD CONSTRAINT obras_documento_versoes_revision_not_blank
@@ -31,34 +15,8 @@ ALTER TABLE public.obras_documentos
   ADD CONSTRAINT obras_documentos_drawing_code_not_blank
   CHECK (codigo_desenho IS NULL OR length(trim(codigo_desenho)) > 0) NOT VALID;
 
--- A tabela não concede UPDATE aos utilizadores autenticados.
--- O trigger actualiza apenas o indicador de versão em vigor após validar o workspace.
-CREATE OR REPLACE FUNCTION private.set_obras_documento_current_version()
-RETURNS trigger
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = pg_catalog, public, private
-AS $drawing_revision$
-BEGIN
-  IF NOT private.obras_can_write(NEW.workspace_id) THEN
-    RAISE EXCEPTION 'Sem permissões para adicionar uma versão a este documento';
-  END IF;
-
-  UPDATE public.obras_documento_versoes
-  SET is_current = false
-  WHERE documento_id = NEW.documento_id AND is_current;
-
-  NEW.is_current := true;
-  RETURN NEW;
-END;
-$drawing_revision$;
-
-REVOKE ALL ON FUNCTION private.set_obras_documento_current_version() FROM PUBLIC, anon, authenticated;
-
-DROP TRIGGER IF EXISTS obras_documento_versoes_set_current ON public.obras_documento_versoes;
-CREATE TRIGGER obras_documento_versoes_set_current
-  BEFORE INSERT ON public.obras_documento_versoes
-  FOR EACH ROW EXECUTE FUNCTION private.set_obras_documento_current_version();
+-- A versão em vigor é derivada da maior numero_versao por documento.
+-- Evita estado redundante e não exige permissões UPDATE sobre o histórico.
 
 -- Remove a assinatura anterior para evitar sobrecarga ambígua no PostgREST.
 DROP FUNCTION IF EXISTS public.create_obras_documento_versao(uuid, text, text, text, bigint, text);
@@ -100,10 +58,10 @@ BEGIN
 
   INSERT INTO public.obras_documento_versoes (
     documento_id, workspace_id, obra_id, numero_versao, storage_path,
-    nome_ficheiro, mime_type, tamanho_bytes, notas, uploaded_by, revisao, is_current
+    nome_ficheiro, mime_type, tamanho_bytes, notas, uploaded_by, revisao
   ) VALUES (
     _documento_id, _workspace_id, _obra_id, _numero_versao, _storage_path,
-    _nome_ficheiro, _mime_type, _tamanho_bytes, _notas, auth.uid(), NULLIF(trim(_revisao), ''), true
+    _nome_ficheiro, _mime_type, _tamanho_bytes, _notas, auth.uid(), NULLIF(trim(_revisao), '')
   ) RETURNING id INTO _versao_id;
   RETURN _versao_id;
 END;
