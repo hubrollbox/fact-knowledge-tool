@@ -63,7 +63,7 @@ Não são promovidas a destinos inferiores permanentes páginas de detalhe, cria
 Os menus apresentam apenas destinos de navegação estáveis. A criação de registos, os detalhes e os relatórios contextuais permanecem nos respectivos fluxos, sem atalhos redundantes no menu.
 
 - **Works:** painel de obras, Fila de acções e Modelos de formulários. «Nova obra» mantém-se como acção no painel.
-- **Inspect:** portefólio/estabelecimentos, Auditorias, Não conformidades, Rastreabilidade, Recepção, Transformação e Campo. HACCP, controlos e higienização são acedidos a partir do estabelecimento correspondente.
+- **Inspect:** carteira organizada em separadores Clientes, Estabelecimentos e Relações cliente/estabelecimento; Auditorias, Não conformidades, Rastreabilidade, Recepção, Transformação e Campo. HACCP, controlos e higienização são acedidos a partir do estabelecimento correspondente.
 - **Lex:** painel de processos. Detalhe e relatório FIRAC são acedidos a partir do processo.
 - **Perito:** painel de processos. Vistorias e relatórios permanecem dentro do processo.
 - **Vet:** painel dedicado à gestão e consulta de animais, Agenda para entradas, saídas, consultas e cuidados clínicos, e Ninhadas. «Novo animal» e «Nova reserva» são acções do painel, não destinos permanentes do menu. Os movimentos e alertas operacionais são apresentados na Agenda, sem repetição no painel de animais.

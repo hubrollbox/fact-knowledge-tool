@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/hooks/use-toast';
 import { Loader2, Plus, Building2, Users, Link2, XCircle } from 'lucide-react';
 
@@ -194,8 +195,14 @@ function InspectPortfolio() {
       {!canWrite && <div role="status" className="rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">Acesso de consulta: não tens permissões para criar, editar ou terminar associações nesta carteira.</div>}
       {loading ? <div className="flex justify-center p-8"><Loader2 className="h-6 w-6 animate-spin" /></div> : (
         <>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Users className="h-5 w-5" /> Clientes</CardTitle></CardHeader><CardContent className="space-y-4">
+          <Tabs defaultValue="clients" className="w-full">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="clients">Clientes</TabsTrigger>
+              <TabsTrigger value="establishments">Estabelecimentos</TabsTrigger>
+              <TabsTrigger value="relations">Relações</TabsTrigger>
+            </TabsList>
+            <TabsContent value="clients" className="mt-4">
+              <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Users className="h-5 w-5" /> Clientes</CardTitle></CardHeader><CardContent className="space-y-4">
               {canWrite && <form onSubmit={createClient} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
                 <Input aria-label="Nome do cliente" placeholder="Nome do cliente" value={clientName} onChange={e => setClientName(e.target.value)} minLength={2} maxLength={180} required />
                 <Input aria-label="Referência externa" placeholder="Referência (opcional)" value={clientReference} onChange={e => setClientReference(e.target.value)} maxLength={120} />
@@ -203,7 +210,9 @@ function InspectPortfolio() {
               </form>}
               <div className="divide-y">{clients.map(client => <div key={client.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0 flex-1">{editingClient === client.id && canWrite ? <div className="flex gap-2"><Input value={editingClientName} onChange={e => setEditingClientName(e.target.value)} aria-label="Novo nome do cliente" maxLength={180} /><Button size="sm" onClick={() => saveClient(client.id)} disabled={busy || editingClientName.trim().length < 2}>Guardar</Button><Button size="sm" variant="ghost" onClick={() => setEditingClient(null)}>Cancelar</Button></div> : <><p className="truncate font-medium">{client.display_name}</p><p className="text-xs text-muted-foreground">{client.external_reference || 'Sem referência externa'}</p></>}</div>{editingClient !== client.id && canWrite && <Button size="sm" variant="outline" onClick={() => { setEditingClient(client.id); setEditingClientName(client.display_name); }}>Editar</Button>}</div>)}{clients.length === 0 && <p className="py-4 text-sm text-muted-foreground">Ainda não existem clientes.</p>}</div>
             </CardContent></Card>
-            <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Building2 className="h-5 w-5" /> Estabelecimentos</CardTitle></CardHeader><CardContent className="space-y-4">
+            </TabsContent>
+            <TabsContent value="establishments" className="mt-4">
+              <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Building2 className="h-5 w-5" /> Estabelecimentos</CardTitle></CardHeader><CardContent className="space-y-4">
               {canWrite && <form onSubmit={createEstablishment} className="space-y-2">
                 <Input aria-label="Nome do estabelecimento" placeholder="Nome do estabelecimento" value={establishmentName} onChange={e => setEstablishmentName(e.target.value)} minLength={2} maxLength={180} required />
                 <div className="grid gap-2 sm:grid-cols-2"><Input aria-label="Actividade" placeholder="Actividade (opcional)" value={establishmentActivity} onChange={e => setEstablishmentActivity(e.target.value)} /><Input aria-label="Localidade" placeholder="Localidade" value={establishmentLocality} onChange={e => setEstablishmentLocality(e.target.value)} /></div>
@@ -212,19 +221,23 @@ function InspectPortfolio() {
               </form>}
               <div className="divide-y">{establishments.map(item => <div key={item.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0 flex-1">{editingEstablishment === item.id && canWrite ? <div className="flex gap-2"><Input value={editingEstablishmentName} onChange={e => setEditingEstablishmentName(e.target.value)} aria-label="Novo nome do estabelecimento" maxLength={180} /><Button size="sm" onClick={() => saveEstablishment(item.id)} disabled={busy || editingEstablishmentName.trim().length < 2}>Guardar</Button><Button size="sm" variant="ghost" onClick={() => setEditingEstablishment(null)}>Cancelar</Button></div> : <><p className="font-medium">{item.display_name}</p><p className="text-xs text-muted-foreground">{[item.activity_description,item.locality].filter(Boolean).join(' · ') || 'Sem detalhes adicionais'}</p></>}</div><div className="flex items-center gap-2"><Button size="sm" variant="outline" asChild><Link to={`/inspect/estabelecimento/${item.id}`}>{canWrite ? 'Configurar' : 'Consultar'}</Link></Button>{editingEstablishment !== item.id && canWrite && <Button size="sm" variant="outline" onClick={() => { setEditingEstablishment(item.id); setEditingEstablishmentName(item.display_name); }}>Editar</Button>}</div></div>)}{establishments.length === 0 && <p className="py-4 text-sm text-muted-foreground">Ainda não existem estabelecimentos.</p>}</div>
             </CardContent></Card>
-          </div>
-          <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Link2 className="h-5 w-5" /> Relações cliente / estabelecimento</CardTitle></CardHeader><CardContent className="space-y-4">
-            {canWrite && <form onSubmit={createRelation} className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
-              <Select value={selectedClient} onValueChange={setSelectedClient}><SelectTrigger aria-label="Cliente"><SelectValue placeholder="Seleccionar cliente" /></SelectTrigger><SelectContent>{clients.filter(x => x.status === 'active').map(x => <SelectItem key={x.id} value={x.id}>{x.display_name}</SelectItem>)}</SelectContent></Select>
-              <Select value={selectedEstablishment} onValueChange={setSelectedEstablishment}><SelectTrigger aria-label="Estabelecimento"><SelectValue placeholder="Seleccionar estabelecimento" /></SelectTrigger><SelectContent>{establishments.filter(x => x.status === 'active').map(x => <SelectItem key={x.id} value={x.id}>{x.display_name}</SelectItem>)}</SelectContent></Select>
-              <Button type="submit" disabled={busy || !selectedClient || !selectedEstablishment}>Associar</Button>
-            </form>}
-            <div className="divide-y">{relations.map(relation => {
-              const client = clients.find(x => x.id === relation.client_id);
-              const establishment = establishments.find(x => x.id === relation.establishment_id);
-              return <div key={relation.id} className="flex items-center justify-between gap-3 py-3"><div><p className="font-medium">{client?.display_name ?? 'Cliente indisponível'} → {establishment?.display_name ?? 'Estabelecimento indisponível'}</p><p className="text-xs text-muted-foreground">Desde {new Date(relation.valid_from).toLocaleDateString('pt-PT')}{relation.valid_until ? ` · Terminada em ${new Date(relation.valid_until).toLocaleDateString('pt-PT')}` : ' · Activa'}</p></div>{!relation.valid_until && canWrite && <Button type="button" variant="ghost" size="sm" onClick={() => endRelation(relation.id)} disabled={busy} aria-label="Terminar associação"><XCircle className="mr-1 h-4 w-4" />Terminar</Button>}</div>;
-            })}{relations.length === 0 && <p className="py-4 text-sm text-muted-foreground">Ainda não existem associações activas.</p>}</div>
-          </CardContent></Card>
+            </TabsContent>
+            <TabsContent value="relations" className="mt-4">
+              <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Link2 className="h-5 w-5" /> Relações cliente / estabelecimento</CardTitle></CardHeader><CardContent className="space-y-4">
+                {canWrite && <form onSubmit={createRelation} className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
+                  <Select value={selectedClient} onValueChange={setSelectedClient}><SelectTrigger aria-label="Cliente"><SelectValue placeholder="Seleccionar cliente" /></SelectTrigger><SelectContent>{clients.filter(x => x.status === 'active').map(x => <SelectItem key={x.id} value={x.id}>{x.display_name}</SelectItem>)}</SelectContent></Select>
+                  <Select value={selectedEstablishment} onValueChange={setSelectedEstablishment}><SelectTrigger aria-label="Estabelecimento"><SelectValue placeholder="Seleccionar estabelecimento" /></SelectTrigger><SelectContent>{establishments.filter(x => x.status === 'active').map(x => <SelectItem key={x.id} value={x.id}>{x.display_name}</SelectItem>)}</SelectContent></Select>
+                  <Button type="submit" disabled={busy || !selectedClient || !selectedEstablishment}>Associar</Button>
+                </form>}
+                <div className="divide-y">{relations.map(relation => {
+                  const client = clients.find(x => x.id === relation.client_id);
+                  const establishment = establishments.find(x => x.id === relation.establishment_id);
+                  return <div key={relation.id} className="flex items-center justify-between gap-3 py-3"><div><p className="font-medium">{client?.display_name ?? 'Cliente indisponível'} → {establishment?.display_name ?? 'Estabelecimento indisponível'}</p><p className="text-xs text-muted-foreground">Desde {new Date(relation.valid_from).toLocaleDateString('pt-PT')}{relation.valid_until ? ` · Terminada em ${new Date(relation.valid_until).toLocaleDateString('pt-PT')}` : ' · Activa'}</p></div>{!relation.valid_until && canWrite && <Button type="button" variant="ghost" size="sm" onClick={() => endRelation(relation.id)} disabled={busy} aria-label="Terminar associação"><XCircle className="mr-1 h-4 w-4" />Terminar</Button>}</div>;
+                })}{relations.length === 0 && <p className="py-4 text-sm text-muted-foreground">Ainda não existem associações activas.</p>}</div>
+              </CardContent></Card>
+            </TabsContent>
+          </Tabs>
+          
         </>
       )}
     </div>
