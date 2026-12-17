@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-export type AdminModuleSlug = 'juridico' | 'canil' | 'obras' | 'inspect' | 'perito';
+export type AdminModuleSlug = 'juridico' | 'canil' | 'obras' | 'inspect' | 'perito' | 'compliance';
 
 export type AdminModuleWorkspace = {
   workspace_id: string;
@@ -50,6 +50,7 @@ export function GlobalAdminModuleActivation({
               <option value="perito">FKT Perito</option>
               <option value="juridico">FKT Lex</option>
               <option value="canil">FKT Vet</option>
+              <option value="compliance">FKT Compliance</option>
             </select>
           </div>
           <div className="space-y-1">
@@ -59,9 +60,9 @@ export function GlobalAdminModuleActivation({
         </div>
         {moduleSlug === 'juridico' ? (
           <p className="rounded-md border p-3 text-sm text-muted-foreground">O FKT Lex está em avaliação por convite. A aprovação de uma avaliação não concede acesso e a activação manual está bloqueada até à validação funcional e de segurança.</p>
-        ) : (
-          <p className="text-xs text-muted-foreground">O FKT Compliance ainda não está disponível para activação: a fundação de dados e as operações do módulo estão por implementar e validar.</p>
-        )}
+        ) : moduleSlug === 'compliance' ? (
+          <p className="rounded-md border p-3 text-sm text-muted-foreground">O FKT Compliance pode ser activado manualmente para demonstrações, pilotos ou testes controlados. A activação fica registada no histórico administrativo.</p>
+        ) : null}
         {isLoading ? <p className="text-sm text-muted-foreground">A carregar workspaces…</p> : isError ? <p className="text-sm text-destructive">Não foi possível carregar os workspaces.</p> : (workspaces ?? []).length === 0 ? (
           <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">Não existem workspaces disponíveis para este módulo. Confirme que já foi criado um workspace e que a consulta administrativa devolve resultados. Não foi feita qualquer activação.</p>
         ) : (
