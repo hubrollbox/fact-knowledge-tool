@@ -11,7 +11,7 @@ type Props = { obraId: string; workspaceId: string; canWrite: boolean };
 type Drawing = { id: string; titulo: string; categoria: string; codigo_desenho: string | null };
 type Version = { id: string; documento_id: string; numero_versao: number; revisao: string | null; nome_ficheiro: string; mime_type: string; storage_path: string; created_at: string };
 type Occurrence = { id: string; titulo: string; estado: string };
-type Marker = { id: string; documento_versao_id: string; ocorrencia_id: string; tipo_geometria: 'ponto' | 'area'; x: number; y: number; largura: number | null; altura: number | null; etiqueta: string | null };
+type Marker = { id: string; documento_versao_id: string; ocorrencia_id: string; pagina: number; tipo_geometria: 'ponto' | 'area'; x: number; y: number; largura: number | null; altura: number | null; etiqueta: string | null };
 const BUCKET = 'obras-documentos';
 
 export function PlantasObra({ obraId, workspaceId, canWrite }: Props) {
@@ -58,7 +58,7 @@ export function PlantasObra({ obraId, workspaceId, canWrite }: Props) {
     [versions, selectedDocument?.id],
   );
   const selectedVersion = documentVersions.find((item) => item.id === versionId) ?? documentVersions[0];
-  const visibleMarkers = markers.filter((marker) => marker.documento_versao_id === selectedVersion?.id);
+  const visibleMarkers = markers.filter((marker) => marker.documento_versao_id === selectedVersion?.id && marker.pagina === pageNumber);
 
   useEffect(() => {
     if (!selectedDocument) return;
@@ -145,6 +145,7 @@ export function PlantasObra({ obraId, workspaceId, canWrite }: Props) {
       obra_id: obraId,
       documento_versao_id: selectedVersion.id,
       ocorrencia_id: occurrenceId,
+      pagina: pageNumber,
       tipo_geometria: 'ponto',
       x,
       y,
@@ -181,7 +182,7 @@ export function PlantasObra({ obraId, workspaceId, canWrite }: Props) {
         </div>
         <div className="space-y-1">
           <Label htmlFor="works-drawing-version">Revisão</Label>
-          <select id="works-drawing-version" value={selectedVersion?.id ?? ''} onChange={(event) => setVersionId(event.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" disabled={!documentVersions.length}>
+          <select id="works-drawing-version" value={selectedVersion?.id ?? ''} onChange={(event) => setVersionId(event.target.value); setPageNumber(1); }} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" disabled={!documentVersions.length}>
             {documentVersions.map((version) => <option key={version.id} value={version.id}>V{version.numero_versao}{version.revisao ? ' · Rev. ' + version.revisao : ''} · {new Date(version.created_at).toLocaleDateString('pt-PT')}</option>)}
           </select>
         </div>
