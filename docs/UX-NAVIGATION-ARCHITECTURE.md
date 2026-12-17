@@ -17,12 +17,12 @@ Princípio: simplificar a navegação sem remover funcionalidades nem alterar pe
 
 ### Mobile
 
-Barra fixa inferior com até quatro destinos:
+Barra fixa inferior com três destinos:
 1. **Hoje** — FKT Core, rota `/dashboard`.
 2. **Campo** — entrada operacional comum, rota `/campo`, que encaminha para a experiência de campo disponível.
 3. **Mais** — abre o painel com as restantes áreas transversais e aplicações activas.
 
-A barra respeita a safe area do dispositivo e o conteúdo reserva espaço inferior para não ficar tapado. Quando um módulo não tem segundo destino operacional claro, não se inventa um.
+A barra respeita a safe area do dispositivo e o conteúdo reserva espaço inferior para não ficar tapado. O destino Campo é comum; se o módulo activo não disponibilizar uma experiência de campo, a rota apresenta a orientação existente, sem inventar funcionalidades.
 
 ### Painel «Mais»
 
@@ -40,22 +40,18 @@ O painel fecha ao seleccionar um destino, tocar fora ou premir Escape. O foco en
 - O cabeçalho mantém identificação contextual, pesquisa global e alertas.
 - A selecção de workspace surge no cabeçalho quando existem várias opções acessíveis.
 
-## 3. Mapeamento por módulo
+## 3. Mapeamento de destinos
 
-| Área | Destino principal | Atalho operacional mobile |
-|---|---|---|
-| Core | `/dashboard` (Hoje) | `/campo` (Campo) |
-| Works | `/obras` | `/obras/acoes` |
-| Lex | `/juridico` | Nenhum |
-| Vet | `/canil` | `/canil/agenda` |
-| Inspect | `/inspect` | `/campo` (entrada comum; encaminhamento depende do módulo) |
+- **Hoje:** `/dashboard`.
+- **Campo:** `/campo`, entrada comum para a experiência operacional disponível.
+- **Mais:** restantes áreas transversais e aplicações activas. Os dashboards e páginas principais dos módulos continuam acessíveis nesta área.
 
-Formulários Works fica em «Mais». Não são promovidas a destinos permanentes páginas de detalhe, criação ou relatórios.
+Não são promovidas a destinos inferiores permanentes páginas de detalhe, criação ou relatórios.
 
 ## 4. Regras de comportamento
 
-- «Início» regressa sempre ao FKT Core.
-- O destino principal regressa ao dashboard/lista do módulo activo.
+- «Hoje» regressa sempre ao FKT Core.
+- Os dashboards e páginas principais dos módulos são seleccionados no painel «Mais».
 - A navegação activa reflecte dashboards e sub-rotas.
 - Não se altera o módulo activo por abrir o painel ou consultar uma opção.
 - As rotas protegidas e permissões existentes mantêm-se inalteradas.
