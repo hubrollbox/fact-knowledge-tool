@@ -33,6 +33,9 @@ interface AppLayoutProps {
 const workItems: NavigationItem[] = [
   { label: 'Tarefas', href: '/tarefas', icon: CheckSquare, exact: true },
   { label: 'Agenda', href: '/agenda', icon: CalendarDays, exact: true },
+];
+
+const informationItems: NavigationItem[] = [
   { label: 'Entidades', href: '/entidades', icon: Building2, exact: true },
   { label: 'Projectos', href: '/projetos', icon: FolderKanban, exact: true },
   { label: 'Assuntos', href: '/assuntos', icon: ClipboardList, exact: true },
@@ -122,7 +125,8 @@ export function AppLayout({ children }: AppLayoutProps) {
         item.href !== '/obras/nova' || canWrite
       ),
     })), [activeModules, canWrite]);
-  const homeItem: NavigationItem = { label: 'Visão geral', href: '/dashboard', icon: Home, exact: true };
+  const homeItem: NavigationItem = { label: 'Hoje', href: '/dashboard', icon: Home, exact: true };
+  const fieldItem: NavigationItem = { label: 'Campo', href: '/campo', icon: HardHat, exact: true };
   const adminItems: NavigationItem[] = isWorkspaceOwner || isGlobalAdmin
     ? [{ label: 'Organização e equipa', href: '/gestao', icon: Settings }]
     : [];
@@ -139,12 +143,14 @@ export function AppLayout({ children }: AppLayoutProps) {
     { label: 'Configuração fiscal', href: '/admin#admin-vat-heading', icon: ClipboardList },
   ] : [];
   const allModuleItems = moduleGroups.flatMap(group => [group.primary, ...group.links]);
-  const allSecondaryItems = [...workItems, ...financeItems, ...allModuleItems, ...adminItems, ...globalAdminItems];
+  const allSecondaryItems = [...workItems, ...informationItems, ...financeItems, ...allModuleItems, ...adminItems, ...globalAdminItems];
   const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item));
   const [openModules, setOpenModules] = useState<string[]>(() => {
     const current = moduleGroups.find(group => group.links.some(item => itemIsActive(location.pathname, item)) || itemIsActive(location.pathname, group.primary));
     const groups: string[] = current ? [current.slug] : [];
     if (location.pathname === '/dashboard' || workItems.some(item => itemIsActive(location.pathname, item))) groups.push('work');
+    if (informationItems.some(item => itemIsActive(location.pathname, item))) groups.push('information');
+    if (adminItems.some(item => itemIsActive(location.pathname, item))) groups.push('workspace');
     if (financeItems.some(item => itemIsActive(location.pathname, item))) groups.push('finance');
     if (location.pathname === '/admin') groups.push('global-admin');
     return groups;
@@ -164,6 +170,12 @@ export function AppLayout({ children }: AppLayoutProps) {
     } else if (location.pathname === '/admin') {
       setMobileModuleSectionOpen(false);
       setOpenModules(['global-admin']);
+    } else if (informationItems.some(item => itemIsActive(location.pathname, item))) {
+      setMobileModuleSectionOpen(false);
+      setOpenModules(['information']);
+    } else if (adminItems.some(item => itemIsActive(location.pathname, item))) {
+      setMobileModuleSectionOpen(false);
+      setOpenModules(['workspace']);
     } else if (location.pathname === '/dashboard' || workItems.some(item => itemIsActive(location.pathname, item))) {
       setMobileModuleSectionOpen(false);
       setOpenModules(['work']);
@@ -259,7 +271,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     </NavLink>
   );
 
-  const mobileItems = [homeItem];
+  const mobileItems = [homeItem, fieldItem];
 
   return (
     <div className={cn(
@@ -350,7 +362,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           {adminItems.length > 0 && (
             <section className="space-y-1">
               <div className="my-3 border-t border-sidebar-border" />
-              {!sidebarCollapsed && <p className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Organização</p>}
+              {!sidebarCollapsed && <p className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Workspace</p>}
               {adminItems.map(item => <DesktopLink key={item.href} item={item} />)}
             </section>
           )}
@@ -427,7 +439,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
           <section aria-label="Visão geral e trabalho" className="space-y-1">
-            <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Visão geral</p>
+            <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Hoje</p>
             <NavLink to={homeItem.href} end={homeItem.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-slate-800 text-white' : 'hover:bg-muted')}>
               <homeItem.icon className="h-4 w-4" />{homeItem.label}
             </NavLink>
@@ -493,7 +505,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           )}
           {adminItems.length > 0 && (
             <section className="space-y-1">
-              <p className="px-3 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Organização</p>
+              <p className="px-3 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Workspace</p>
               {adminItems.map(item => <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-slate-800 text-white' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
             </section>
           )}
@@ -513,7 +525,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             </section>
           )}
           <div className="my-3 border-t border-border" />
-          <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Ajuda</p>
+          <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Conta e suporte</p>
           <NavLink to="/ajuda-suporte" className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-slate-800 text-white' : 'hover:bg-muted')}>
             <LifeBuoy className="h-4 w-4" />Ajuda e manual
           </NavLink>
