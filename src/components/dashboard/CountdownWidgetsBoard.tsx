@@ -170,7 +170,7 @@ export function CountdownWidgetsBoard() {
         </div>
         {canWrite && <Button onClick={openCreate}>
           <Plus className="h-4 w-4 mr-2" />
-          Novo Countdown
+          Nova contagem
         </Button>}
       </div>
 
@@ -213,7 +213,7 @@ export function CountdownWidgetsBoard() {
       {canWrite && <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editingId ? 'Editar Countdown' : 'Novo Countdown'}</DialogTitle>
+            <DialogTitle>{editingId ? 'Editar contagem' : 'Nova contagem'}</DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4">
