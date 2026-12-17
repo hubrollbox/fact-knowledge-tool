@@ -49,8 +49,8 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
   obras: {
     primary: { label: 'Works', href: '/obras', icon: HardHat, exact: true },
     links: [
-      { label: 'Ações', href: '/obras/acoes', icon: ListChecks, exact: true },
-      { label: 'Formulários', href: '/obras/formularios', icon: ClipboardCheck, exact: true },
+      { label: 'Fila de ações', href: '/obras/acoes', icon: ListChecks, exact: true },
+      { label: 'Modelos de formulários', href: '/obras/formularios', icon: ClipboardCheck, exact: true },
     ],
   },
   inspect: {
