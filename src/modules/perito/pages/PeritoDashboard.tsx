@@ -135,9 +135,9 @@ export function PeritoDashboard() {
       />
 
       <section aria-label="Indicadores Perito" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <DashboardMetricCard title="Processos" value={allCases.length} description="Processos no workspace" icon={<BriefcaseBusiness className="h-5 w-5" />} loading={casesQuery.isLoading} />
-        <DashboardMetricCard title="Em curso" value={activeCases.length} description="Processos abertos ou em execução" icon={<Clock3 className="h-5 w-5" />} loading={casesQuery.isLoading} />
-        <DashboardMetricCard title="Em revisão" value={reviewCases.length} description="Processos à espera de revisão" icon={<ClipboardCheck className="h-5 w-5" />} loading={casesQuery.isLoading} />
+        <DashboardMetricCard title="Processos" value={casesQuery.isError ? '—' : allCases.length} description={casesQuery.isError ? 'Não foi possível carregar' : 'Processos no workspace'} icon={<BriefcaseBusiness className="h-5 w-5" />} loading={casesQuery.isLoading} />
+        <DashboardMetricCard title="Em curso" value={casesQuery.isError ? '—' : activeCases.length} description={casesQuery.isError ? 'Não foi possível carregar' : 'Processos abertos ou em execução'} icon={<Clock3 className="h-5 w-5" />} loading={casesQuery.isLoading} />
+        <DashboardMetricCard title="Em revisão" value={casesQuery.isError ? '—' : reviewCases.length} description={casesQuery.isError ? 'Não foi possível carregar' : 'Processos à espera de revisão'} icon={<ClipboardCheck className="h-5 w-5" />} loading={casesQuery.isLoading} />
       </section>
 
       <section aria-label="Consulta de processos" className="space-y-3">
