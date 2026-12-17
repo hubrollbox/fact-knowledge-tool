@@ -399,7 +399,7 @@ END $$;
 -- through authenticated RPCs. The sole account is provisioned out-of-band.
 -- These legacy RPCs may already have been retired by a later migration when
 -- this boundary migration is replayed by the database CI workflow.
-DO $
+DO $$
 DECLARE
   _signature text;
 BEGIN
@@ -414,6 +414,6 @@ BEGIN
       EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated', _signature);
     END IF;
   END LOOP;
-END $;
+END $$;
 
 COMMIT;
