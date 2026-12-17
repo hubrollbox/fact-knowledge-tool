@@ -13425,6 +13425,19 @@ export type Database = {
           created_at: string
         }[]
       }
+      fkt_global_admin_audit_timeline: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          event_id: string
+          actor_email: string
+          action: string
+          entity_type: string
+          entity_label: string | null
+          workspace_id: string | null
+          note: string | null
+          created_at: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
