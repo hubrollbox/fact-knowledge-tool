@@ -21,8 +21,8 @@ ALTER TABLE public.obras_documentos
 -- Remove a assinatura anterior para evitar sobrecarga ambígua no PostgREST.
 DROP FUNCTION IF EXISTS public.create_obras_documento_versao(uuid, text, text, text, bigint, text);
 
--- A nova versão passa a ser a versão em vigor; as anteriores permanecem imutáveis
--- quanto ao ficheiro, número e revisão, ficando apenas marcadas como substituídas.
+-- A versão em vigor é sempre a de maior numero_versao; o histórico anterior
+-- permanece intacto e não precisa de um indicador mutável.
 CREATE OR REPLACE FUNCTION public.create_obras_documento_versao(
   _documento_id uuid,
   _storage_path text,
