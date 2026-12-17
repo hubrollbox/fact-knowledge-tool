@@ -17,14 +17,16 @@ export function JuridicoDashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <PageHeader title="FKT Lex" description={<>Gestão de processos jurídicos</>} />
-        <Button onClick={() => setNovoOpen(true)}>
-          <Plus className="mr-1.5 h-4 w-4" />
-          Novo processo
-        </Button>
-      </div>
+      <PageHeader
+        title="FKT Lex"
+        description="Gestão de processos jurídicos."
+        actions={
+          <Button onClick={() => setNovoOpen(true)}>
+            <Plus className="mr-1.5 h-4 w-4" />
+            Novo processo
+          </Button>
+        }
+      />
 
       <ClientesConflitosCard />
 
