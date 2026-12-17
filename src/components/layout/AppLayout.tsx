@@ -283,13 +283,6 @@ export function AppLayout({ children }: AppLayoutProps) {
             </div>
             {openModules.includes('finance') && financeItems.map(item => <DesktopLink key={item.href} item={item} />)}
           </section>
-          {adminItems.length > 0 && (
-            <section className="space-y-1">
-              <div className="my-3 border-t border-sidebar-border" />
-              {!sidebarCollapsed && <p className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{workspace?.name || 'Workspace'}</p>}
-              {adminItems.map(item => <DesktopLink key={item.href} item={item} />)}
-            </section>
-          )}
           {moduleGroups.length > 0 && (
             <>
               <div className="my-3 border-t border-sidebar-border" />
@@ -347,7 +340,19 @@ export function AppLayout({ children }: AppLayoutProps) {
         </nav>
 
         <div className="space-y-1 border-t border-sidebar-border p-3">
-          {!sidebarCollapsed && <p className="truncate px-2 pb-1 text-xs text-muted-foreground">{user?.email}</p>}
+          {adminItems.length > 0 && (
+            <section className="space-y-1">
+              <div className="flex items-center">
+                {!sidebarCollapsed ? <span className="min-w-0 flex-1 px-2 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{workspace?.name || 'Workspace'}</span> : <Button type="button" variant="ghost" size="icon" title="Workspace" aria-label={openModules.includes('workspace') ? 'Recolher Workspace' : 'Expandir Workspace'} aria-expanded={openModules.includes('workspace')} onClick={() => toggleModule('workspace')} className="h-9 w-full"><Building2 className="h-4 w-4" /></Button>}
+                {!sidebarCollapsed && <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('workspace') ? 'Recolher Workspace' : 'Expandir Workspace'} aria-expanded={openModules.includes('workspace')} onClick={() => toggleModule('workspace')} className="h-9 w-9 shrink-0">
+                  {openModules.includes('workspace') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                </Button>}
+              </div>
+              {openModules.includes('workspace') && adminItems.map(item => <DesktopLink key={item.href} item={item} />)}
+            </section>
+          )}
+          <div className="flex items-center">
+            {!sidebarCollapsed && <p className="truncate px-2 pb-1 text-xs text-muted-foreground">{user?.email}</p>}
           <div className="flex items-center">
             {!sidebarCollapsed && <span className="min-w-0 flex-1 px-2 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Conta e suporte</span>}
             <Button type="button" variant="ghost" size="icon" title="Conta e suporte" aria-label={openModules.includes('account-support') ? 'Recolher Conta e suporte' : 'Expandir Conta e suporte'} aria-expanded={openModules.includes('account-support')} onClick={() => toggleModule('account-support')} className="h-9 w-9 shrink-0">
@@ -432,12 +437,6 @@ export function AppLayout({ children }: AppLayoutProps) {
             </div>
             {openModules.includes('finance') && financeItems.map(item => <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-slate-800 text-white' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
           </section>
-          {adminItems.length > 0 && (
-            <section className="space-y-1">
-              <p className="px-3 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{workspace?.name || 'Workspace'}</p>
-              {adminItems.map(item => <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-slate-800 text-white' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
-            </section>
-          )}
           {moduleGroups.length > 0 && (
             <section aria-label="Aplicações activas" className="space-y-1">
               <div className="flex items-center justify-between px-3 pt-3">
@@ -496,6 +495,17 @@ export function AppLayout({ children }: AppLayoutProps) {
                   <item.icon className="h-4 w-4" />{item.label}
                 </NavLink>
               ))}
+            </section>
+          )}
+          {adminItems.length > 0 && (
+            <section className="space-y-1">
+              <div className="flex items-center justify-between px-3 pt-3">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{workspace?.name || 'Workspace'}</p>
+                <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('workspace') ? 'Recolher Workspace' : 'Expandir Workspace'} aria-expanded={openModules.includes('workspace')} onClick={() => toggleModule('workspace')} className="h-8 w-8">
+                  {openModules.includes('workspace') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                </Button>
+              </div>
+              {openModules.includes('workspace') && adminItems.map(item => <NavLink key={item.href} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive || itemIsActive(location.pathname, item) ? 'bg-slate-800 text-white' : 'hover:bg-muted')}><item.icon className="h-4 w-4" />{item.label}</NavLink>)}
             </section>
           )}
           <div className="my-3 border-t border-border" />
