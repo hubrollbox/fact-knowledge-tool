@@ -88,6 +88,7 @@ export default function ComplianceDashboard() {
   const [formOpen, setFormOpen] = useState(false);
   const [changeReason, setChangeReason] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState<'treatments' | 'organisation'>('treatments');
 
   const profileQuery = useQuery({
     queryKey: ['compliance-profile', workspace?.id],
@@ -232,7 +233,11 @@ export default function ComplianceDashboard() {
     <div className="space-y-6">
       <PageHeader title="FKT Compliance" description="Perfil organizacional e registo de actividades de tratamento." />
       {!canWrite && <div role="status" className="rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">Acesso de consulta. Não tem permissões para alterar estes registos.</div>}
-      <Card>
+      <div role="tablist" aria-label="Áreas do Compliance" className="flex flex-wrap gap-2 border-b pb-3">
+        <Button type="button" role="tab" aria-selected={activeSection === 'treatments'} variant={activeSection === 'treatments' ? 'default' : 'outline'} onClick={() => setActiveSection('treatments')}>Tratamentos</Button>
+        <Button type="button" role="tab" aria-selected={activeSection === 'organisation'} variant={activeSection === 'organisation' ? 'default' : 'outline'} onClick={() => setActiveSection('organisation')}>Organização</Button>
+      </div>
+      {activeSection === 'organisation' && <Card>
         <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Building2 className="h-5 w-5" /> Perfil da organização</CardTitle></CardHeader>
         <CardContent>
           <form className="grid gap-4 md:grid-cols-2" onSubmit={(event) => { event.preventDefault(); saveProfile.mutate(); }}>
@@ -248,7 +253,9 @@ export default function ComplianceDashboard() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(320px,0.7fr)]">
+      </Card>}
+
+      {activeSection === 'treatments' && <div className="space-y-6">
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3"><CardTitle className="flex items-center gap-2 text-lg"><FileText className="h-5 w-5" /> Actividades de tratamento</CardTitle><div className="flex items-center gap-2"><Badge variant="outline">{treatments.length}</Badge><Button type="button" size="sm" variant="outline" onClick={() => exportTreatments(treatments)} disabled={treatments.length === 0}><Download className="mr-2 h-4 w-4" />Exportar CSV</Button></div></CardHeader>
           <CardContent className="space-y-4">
@@ -269,7 +276,7 @@ export default function ComplianceDashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        {selected && <Card>
           <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><History className="h-5 w-5" /> Histórico de revisões</CardTitle></CardHeader>
           <CardContent className="space-y-3">
             {!selected && <p className="text-sm text-muted-foreground">Seleccione uma actividade para consultar o histórico.</p>}
@@ -294,10 +301,10 @@ export default function ComplianceDashboard() {
                 </li>)}</ol>}
             </>}
           </CardContent>
-        </Card>
-      </div>
+        </Card>}
+      </div>}
 
-      {formOpen && (
+      {activeSection === 'treatments' && formOpen && (
         <Card>
           <CardHeader><CardTitle>{editingId ? 'Editar actividade de tratamento' : 'Nova actividade de tratamento'}</CardTitle></CardHeader>
           <CardContent>
