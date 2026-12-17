@@ -30,10 +30,9 @@ interface CountdownWidgetProps {
 }
 
 interface TimeLeft {
-  days: number;
-  hours: number;
-  minutes: number;
-  seconds: number;
+  value: number;
+  label: string;
+  max: number;
   ended: boolean;
 }
 
@@ -43,40 +42,36 @@ const variantStyles: Record<CountdownVariant, string> = {
   hero: 'min-h-[180px] col-span-full',
 };
 
-const segmentStyles: Record<CountdownVariant, string> = {
-  compact: 'text-sm',
-  medium: 'text-base',
-  hero: 'text-lg md:text-xl',
-};
-
 const circleSizeStyles: Record<CountdownVariant, string> = {
   compact: 'h-14 w-14',
   medium: 'h-16 w-16',
   hero: 'h-20 w-20',
 };
 
-function calculateTimeLeft(targetDate: string, modeAfterEnd: CountdownMode): TimeLeft {
-  const now = Date.now();
-  const target = new Date(targetDate).getTime();
-  const delta = target - now;
-
+function calculateTimeLeft(targetDate: string, showSeconds: boolean, modeAfterEnd: CountdownMode): TimeLeft {
+  const delta = new Date(targetDate).getTime() - Date.now();
   if (delta <= 0 && modeAfterEnd === 'finished') {
-    return { days: 0, hours: 0, minutes: 0, seconds: 0, ended: true };
+    return { value: 0, label: 'Terminado', max: 1, ended: true };
   }
 
   const absoluteDelta = Math.abs(delta);
-  const days = Math.floor(absoluteDelta / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((absoluteDelta / (1000 * 60 * 60)) % 24);
-  const minutes = Math.floor((absoluteDelta / (1000 * 60)) % 60);
-  const seconds = Math.floor((absoluteDelta / 1000) % 60);
+  const totalDays = absoluteDelta / 86400000;
+  const totalHours = absoluteDelta / 3600000;
+  const totalMinutes = absoluteDelta / 60000;
 
-  return {
-    days,
-    hours,
-    minutes,
-    seconds,
-    ended: delta <= 0,
-  };
+  if (totalDays >= 7) {
+    return { value: Math.floor(totalDays / 7), label: 'Semanas', max: 52, ended: delta <= 0 };
+  }
+  if (totalDays >= 1) {
+    return { value: Math.floor(totalDays), label: 'Dias', max: 7, ended: delta <= 0 };
+  }
+  if (totalHours >= 1) {
+    return { value: Math.floor(totalHours), label: 'Horas', max: 24, ended: delta <= 0 };
+  }
+  if (totalMinutes >= 1 || !showSeconds) {
+    return { value: Math.floor(totalMinutes), label: 'Minutos', max: 60, ended: delta <= 0 };
+  }
+  return { value: Math.floor(absoluteDelta / 1000), label: 'Segundos', max: 60, ended: delta <= 0 };
 }
 
 function useCountdown(targetDate: string, showSeconds: boolean, modeAfterEnd: CountdownMode) {
@@ -91,12 +86,8 @@ function useCountdown(targetDate: string, showSeconds: boolean, modeAfterEnd: Co
 
   return useMemo(() => {
     void tick;
-    return calculateTimeLeft(targetDate, modeAfterEnd);
-  }, [modeAfterEnd, targetDate, tick]);
-}
-
-function formatUnit(value: number) {
-  return value.toString().padStart(2, '0');
+    return calculateTimeLeft(targetDate, showSeconds, modeAfterEnd);
+  }, [modeAfterEnd, showSeconds, targetDate, tick]);
 }
 
 function CircularUnit({
@@ -117,16 +108,13 @@ function CircularUnit({
   return (
     <div className="text-center space-y-1">
       <div
-        className={cn(
-          'rounded-full grid place-items-center border border-border/50',
-          circleSizeStyles[variant],
-        )}
+        className={cn('rounded-full grid place-items-center border border-border/50', circleSizeStyles[variant])}
         style={{
           background: `conic-gradient(${color} ${progress}%, hsl(var(--muted)) ${progress}% 100%)`,
         }}
       >
         <div className="h-[80%] w-[80%] rounded-full bg-background grid place-items-center">
-          <p className={cn('font-bold text-foreground tabular-nums', segmentStyles[variant])}>{formatUnit(value)}</p>
+          <p className="font-bold text-foreground tabular-nums text-base">{value.toString().padStart(2, '0')}</p>
         </div>
       </div>
       <p className="text-[10px] text-muted-foreground uppercase tracking-wide">{label}</p>
@@ -135,11 +123,7 @@ function CircularUnit({
 }
 
 export function CountdownWidget({ event, variant = 'medium', onEdit, onDelete }: CountdownWidgetProps) {
-  const { days, hours, minutes, seconds, ended } = useCountdown(
-    event.target_date,
-    event.settings.showSeconds,
-    event.settings.modeAfterEnd,
-  );
+  const time = useCountdown(event.target_date, event.settings.showSeconds, event.settings.modeAfterEnd);
 
   const accentStyle = useMemo(
     () => ({
@@ -161,32 +145,17 @@ export function CountdownWidget({ event, variant = 'medium', onEdit, onDelete }:
             </p>
           </div>
           <div className="flex items-center gap-1">
-            {onEdit && (
-              <Button variant="ghost" size="icon" onClick={() => onEdit(event)}>
-                <Pencil className="h-4 w-4" />
-              </Button>
-            )}
-            {onDelete && (
-              <Button variant="ghost" size="icon" onClick={() => onDelete(event)}>
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            )}
+            {onEdit && <Button variant="ghost" size="icon" onClick={() => onEdit(event)}><Pencil className="h-4 w-4" /></Button>}
+            {onDelete && <Button variant="ghost" size="icon" onClick={() => onDelete(event)}><Trash2 className="h-4 w-4" /></Button>}
           </div>
         </div>
       </CardHeader>
       <CardContent className="px-3 pb-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <CircularUnit label="Dias" value={days} max={365} color={event.settings.colorTheme} variant={variant} />
-          <CircularUnit label="Horas" value={hours} max={24} color={event.settings.colorTheme} variant={variant} />
-          <CircularUnit label="Min" value={minutes} max={60} color={event.settings.colorTheme} variant={variant} />
-          {event.settings.showSeconds && (
-            <CircularUnit label="Seg" value={seconds} max={60} color={event.settings.colorTheme} variant={variant} />
-          )}
-          <Badge variant={ended ? 'secondary' : 'default'} className="ml-auto">
-            {ended
-              ? event.settings.modeAfterEnd === 'countup'
-                ? 'A contar desde o fim'
-                : 'Terminado'
+        <div className="flex flex-wrap items-center gap-3">
+          <CircularUnit label={time.label} value={time.value} max={time.max} color={event.settings.colorTheme} variant={variant} />
+          <Badge variant={time.ended ? 'secondary' : 'default'} className="ml-auto">
+            {time.ended
+              ? event.settings.modeAfterEnd === 'countup' ? 'A contar desde o fim' : 'Terminado'
               : 'A decorrer'}
           </Badge>
         </div>
