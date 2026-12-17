@@ -14,11 +14,6 @@ export default function CoreDashboard() {
           <p className="text-sm text-muted-foreground">
             O que exige a sua atenção no espaço de trabalho.
           </p>
-          {workspace?.name && (
-            <p className="pt-2 text-sm font-medium">
-              {workspace.name}
-            </p>
-          )}
         </header>
 
         {isError ? (
