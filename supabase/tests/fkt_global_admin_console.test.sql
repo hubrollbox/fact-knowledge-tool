@@ -21,37 +21,37 @@ SELECT ok(
 SELECT ok(
   has_function_privilege('authenticated', 'public.fkt_global_admin_list()', 'EXECUTE')
   AND has_function_privilege('authenticated', 'public.fkt_global_admin_audit_list()', 'EXECUTE')
-  AND NOT has_function_privilege('authenticated', 'public.fkt_global_admin_add(text,text)', 'EXECUTE')
-  AND NOT has_function_privilege('authenticated', 'public.fkt_global_admin_remove(text,text)', 'EXECUTE')
-  AND NOT has_function_privilege('authenticated', 'private.fkt_global_admin_add(text,text)', 'EXECUTE')
-  AND NOT has_function_privilege('authenticated', 'private.fkt_global_admin_remove(text,text)', 'EXECUTE'),
-  'A leitura administrativa está disponível, mas não existe promoção ou remoção por RPC autenticada'
+  AND to_regprocedure('public.fkt_global_admin_add(text,text)') IS NULL
+  AND to_regprocedure('public.fkt_global_admin_remove(text,text)') IS NULL
+  AND to_regprocedure('private.fkt_global_admin_add(text,text)') IS NULL
+  AND to_regprocedure('private.fkt_global_admin_remove(text,text)') IS NULL,
+  'A leitura administrativa está disponível e as RPCs de promoção/remoção foram eliminadas'
 );
 
 SELECT ok(
   NOT has_function_privilege('anon', 'public.fkt_global_admin_list()', 'EXECUTE')
   AND NOT has_function_privilege('anon', 'public.fkt_global_admin_audit_list()', 'EXECUTE')
-  AND NOT has_function_privilege('anon', 'public.fkt_global_admin_add(text,text)', 'EXECUTE')
-  AND NOT has_function_privilege('anon', 'public.fkt_global_admin_remove(text,text)', 'EXECUTE')
-  AND NOT has_function_privilege('anon', 'private.fkt_global_admin_add(text,text)', 'EXECUTE')
-  AND NOT has_function_privilege('anon', 'private.fkt_global_admin_remove(text,text)', 'EXECUTE'),
-  'As RPCs administrativas não estão disponíveis a anon'
+  AND to_regprocedure('public.fkt_global_admin_add(text,text)') IS NULL
+  AND to_regprocedure('public.fkt_global_admin_remove(text,text)') IS NULL
+  AND to_regprocedure('private.fkt_global_admin_add(text,text)') IS NULL
+  AND to_regprocedure('private.fkt_global_admin_remove(text,text)') IS NULL,
+  'As RPCs de promoção/remoção não existem e as RPCs de leitura não estão disponíveis a anon'
 );
 
 SELECT ok(
-  NOT has_function_privilege('service_role', 'public.fkt_global_admin_add(text,text)', 'EXECUTE')
-  AND NOT has_function_privilege('service_role', 'public.fkt_global_admin_remove(text,text)', 'EXECUTE')
-  AND NOT has_function_privilege('service_role', 'private.fkt_global_admin_add(text,text)', 'EXECUTE')
-  AND NOT has_function_privilege('service_role', 'private.fkt_global_admin_remove(text,text)', 'EXECUTE'),
-  'Nem service_role pode promover ou remover a identidade única por estas RPCs'
+  to_regprocedure('public.fkt_global_admin_add(text,text)') IS NULL
+  AND to_regprocedure('public.fkt_global_admin_remove(text,text)') IS NULL
+  AND to_regprocedure('private.fkt_global_admin_add(text,text)') IS NULL
+  AND to_regprocedure('private.fkt_global_admin_remove(text,text)') IS NULL,
+  'Nenhuma função de promoção/remoção permanece disponível, incluindo para service_role'
 );
 
 SELECT ok(
-  (SELECT prosecdef FROM pg_proc WHERE oid = 'private.fkt_global_admin_add(text,text)'::regprocedure)
-  AND (SELECT prosecdef FROM pg_proc WHERE oid = 'private.fkt_global_admin_remove(text,text)'::regprocedure)
-  AND NOT (SELECT prosecdef FROM pg_proc WHERE oid = 'public.fkt_global_admin_add(text,text)'::regprocedure)
-  AND NOT (SELECT prosecdef FROM pg_proc WHERE oid = 'public.fkt_global_admin_remove(text,text)'::regprocedure),
-  'As operações privilegiadas ficam no schema privado e as RPCs públicas são invoker'
+  to_regprocedure('private.fkt_global_admin_add(text,text)') IS NULL
+  AND to_regprocedure('private.fkt_global_admin_remove(text,text)') IS NULL
+  AND to_regprocedure('public.fkt_global_admin_add(text,text)') IS NULL
+  AND to_regprocedure('public.fkt_global_admin_remove(text,text)') IS NULL,
+  'Não existem wrappers públicos nem implementações privadas para promoção/remoção'
 );
 
 SELECT ok(
@@ -60,8 +60,13 @@ SELECT ok(
 );
 
 SELECT ok(
-  EXISTS (SELECT 1 FROM pg_proc WHERE oid = 'private.fkt_global_admin_remove(text,text)'::regprocedure),
-  'A operação de remoção protegida contra eliminação do último administrador está instalada'
+  EXISTS (
+    SELECT 1 FROM pg_trigger
+    WHERE tgrelid = 'public.fkt_global_admins'::regclass
+      AND tgname = 'protect_fkt_global_admin_singleton'
+      AND NOT tgisinternal
+  ),
+  'A recuperação da identidade única permanece sob controlo DBA, sem RPC de remoção'
 );
 
 
