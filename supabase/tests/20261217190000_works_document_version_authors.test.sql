@@ -24,6 +24,7 @@ SELECT ok(
   AND NOT has_function_privilege('anon', 'public.works_list_document_version_authors(uuid,uuid)', 'EXECUTE'),
   'A execução está limitada a utilizadores autenticados'
 );
+
 SELECT ok(
   pg_get_functiondef('public.works_list_document_version_authors(uuid,uuid)'::regprocedure)
     LIKE '%private.obras_can_read%'
@@ -31,5 +32,6 @@ SELECT ok(
     NOT LIKE '%private.workspace_can_read%',
   'A RPC exige autorização efectiva do módulo Works'
 );
+
 SELECT * FROM finish();
 ROLLBACK;
