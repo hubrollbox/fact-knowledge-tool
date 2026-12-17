@@ -18,6 +18,11 @@ VALUES (
   '00000000-0000-0000-0000-000000000042',
   'obras', 'Issue 42 revision test'
 );
+INSERT INTO public.workspace_modules (workspace_id, module_slug, is_active, activated_by)
+VALUES (
+  '10000000-0000-0000-0000-000000000042', 'obras', true,
+  '00000000-0000-0000-0000-000000000042'
+);
 INSERT INTO public.workspace_members (workspace_id, user_id, role)
 VALUES (
   '10000000-0000-0000-0000-000000000042',
@@ -41,6 +46,14 @@ VALUES (
   '00000000-0000-0000-0000-000000000042'
 );
 SET LOCAL session_replication_role = origin;
+INSERT INTO public.fkt_account_approvals (user_id, status, reviewed_at, reviewed_by, review_note)
+VALUES (
+  '00000000-0000-0000-0000-000000000042', 'approved', clock_timestamp(),
+  '00000000-0000-0000-0000-000000000042', 'Aprovação da fixture pgTAP'
+)
+ON CONFLICT (user_id) DO UPDATE SET
+  status = 'approved', reviewed_at = EXCLUDED.reviewed_at,
+  reviewed_by = EXCLUDED.reviewed_by, review_note = EXCLUDED.review_note;
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000042', true);
 
 SELECT lives_ok(
