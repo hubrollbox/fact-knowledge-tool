@@ -583,7 +583,7 @@ export default function FleetDashboard() {
           </div>}
       </section>
 
-      <FleetEventsPanel workspaceId={workspace.id} assets={assets.map(asset => ({ id: asset.id, display_name: asset.display_name }))} canManage={canManageFleet} />
+      <FleetEventsPanel workspaceId={workspace.id} assets={assets.map(asset => ({ id: asset.id, display_name: asset.display_name }))} canManage={canManageFleet} canViewEconomics={canViewEconomics} />
 
       <section className="space-y-3">
         <h2 className="font-semibold">Afectações</h2>
