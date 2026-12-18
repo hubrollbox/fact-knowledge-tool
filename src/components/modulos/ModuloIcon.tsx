@@ -3,7 +3,7 @@ import {
   CalendarDays, Heart, BedDouble, Syringe, FolderGit2, GitPullRequest,
   BookOpen, ListChecks, BarChart3, HardHat, Building2, ClipboardList, Camera,
   ClipboardCheck, MapPin, AlertTriangle, ShieldCheck, Thermometer,
-  SprayCan, PackageCheck, CalendarClock, CarFront, Activity, Wallet, CarFront, Activity, Wallet, LucideIcon,
+  SprayCan, PackageCheck, CalendarClock, CarFront, Activity, Wallet, LucideIcon,
 } from 'lucide-react';
 
 const map: Record<string, LucideIcon> = {
