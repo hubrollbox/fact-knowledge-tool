@@ -279,6 +279,41 @@ export const modulos: Modulo[] = [
       { q: 'Já está disponível?', a: 'O acesso ainda não está aberto. A página descreve o âmbito funcional do módulo, não uma declaração de disponibilidade operacional.' },
     ],
   },
+  {
+    slug: 'fleet',
+    nome: 'FKT Fleet',
+    descricao: 'Gestão integrada de activos, pessoas, operações e rentabilidade de frotas',
+    icone: 'CarFront',
+    publicStatus: 'preparing',
+    availability: 'info',
+    activationStatus: 'enabled',
+    tagline: 'Activos, operação e resultados ligados por evidência.',
+    problemas: [
+      'Informação de activos, pessoas, contratos e actividade dispersa por várias fontes.',
+      'Dificuldade em relacionar actividade operacional, custos, pagamentos e resultados.',
+      'Necessidade de manter a origem dos dados e o histórico das decisões de gestão.',
+    ],
+    rotaPrincipal: '/fleet',
+    descricaoLonga: [
+      'O FKT Fleet organiza activos, pessoas, afectações, contratos, actividade e informação económica no mesmo workspace FKT Core.',
+      'O módulo procura relacionar cada activo e operação com a respectiva fonte, evidência, análise, decisão e histórico. A importação de plataformas externas e a reconciliação económica serão disponibilizadas de forma faseada, após validação dos formatos e das permissões.',
+      'O FKT Fleet não é um sistema de rastreamento GPS, despacho ou contabilidade certificada. Os apuramentos e decisões económicas exigem revisão humana.',
+    ],
+    funcionalidades: [
+      { icone: 'CarFront', titulo: 'Activos', descricao: 'Registo e acompanhamento de veículos e outros activos operacionais.' },
+      { icone: 'Users', titulo: 'Pessoas e afectações', descricao: 'Associação temporal de pessoas a activos e operações.' },
+      { icone: 'FileText', titulo: 'Contratos', descricao: 'Organização de contrapartes, contratos e versões.' },
+      { icone: 'Activity', titulo: 'Actividade e fontes', descricao: 'Preparação para importar e relacionar dados de plataformas e outras fontes.' },
+      { icone: 'Wallet', titulo: 'Economia operacional', descricao: 'Estruturação futura de custos, apuramentos, obrigações e liquidações com o FKT Core.' },
+    ],
+    fluxo: [
+      { titulo: 'Regista os activos e as pessoas', descricao: 'Organiza os recursos da operação no workspace.' },
+      { titulo: 'Define afectações e contratos', descricao: 'Relaciona pessoas, activos e condições aplicáveis ao longo do tempo.' },
+      { titulo: 'Importa e confirma actividade', descricao: 'Integra fontes identificadas, preservando a origem e os dados recebidos.' },
+      { titulo: 'Apura e decide', descricao: 'Analisa actividade e componentes económicas antes de aprovar obrigações.' },
+      { titulo: 'Acompanha resultados', descricao: 'Relaciona decisões e liquidações com a Tesouraria e o histórico.' },
+    ],
+  },
 ];
 
 export function getModulo(slug: string) {
