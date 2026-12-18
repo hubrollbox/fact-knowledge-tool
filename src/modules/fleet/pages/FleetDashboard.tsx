@@ -1055,7 +1055,7 @@ export default function FleetDashboard() {
 
   const counterpartyName = (id: string) => counterparties.find(entity => entity.id === id)?.name ?? 'Contraparte não encontrada';
   const counterpartyNameForFilter = (id: string) => counterparties.find(entity => entity.id === id)?.name ?? '';
-  const personName = (id: string) => people.find(person => person.id === id)?.name ?? 'Pessoa não encontrada';
+  const getPersonName = (id: string) => people.find(person => person.id === id)?.name ?? 'Pessoa não encontrada';
   const assetName = (id: string) => assets.find(asset => asset.id === id)?.display_name ?? 'Activo não encontrado';
   const exportSources = () => {
     if (!canExportFleet || sourcesQuery.isLoading || sourcesQuery.isError) {
@@ -1166,7 +1166,7 @@ export default function FleetDashboard() {
       return '"' + text.replace(/"/g, '""') + '"';
     };
     const rows = filteredAssignments.map(item => [
-      personName(item.person_entity_id),
+      getPersonName(item.person_entity_id),
       assetName(item.asset_id),
       item.assignment_type === 'operator' ? 'Condutor / operador' : item.assignment_type === 'keeper' ? 'Responsável' : 'Outra afectação',
       new Date(item.starts_at).toLocaleString('pt-PT'),
@@ -1199,7 +1199,7 @@ export default function FleetDashboard() {
       status: statusLabels[asset.status],
       assigned_people: activeAssignments
         .filter(assignment => assignment.asset_id === asset.id)
-        .map(assignment => personName(assignment.person_entity_id)),
+        .map(assignment => getPersonName(assignment.person_entity_id)),
     }));
     const csv = buildFleetAssetsCsv(rows);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1354,7 +1354,7 @@ export default function FleetDashboard() {
                 </div>)}
               </>}
             </div>)}
-          }
+           </div>
         </CardContent></Card>
         {contractVersionsQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
           contractVersionsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as versões contratuais.</p> :

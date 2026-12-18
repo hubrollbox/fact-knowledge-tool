@@ -11,7 +11,7 @@ const workspace: AdminModuleWorkspace = {
   activated_by_email: null,
 };
 
-function renderActivation(moduleSlug: 'obras' | 'compliance' | 'juridico' = 'obras') {
+function renderActivation(moduleSlug: 'obras' | 'compliance' | 'juridico' | 'fleet' = 'obras') {
   const onModuleChange = vi.fn();
   const onActivate = vi.fn();
   render(
@@ -38,6 +38,24 @@ describe('GlobalAdminModuleActivation', () => {
       target: { value: 'compliance' },
     });
     expect(onModuleChange).toHaveBeenCalledWith('compliance');
+  });
+
+  it('offers Fleet in the module selector', () => {
+    const { onModuleChange } = renderActivation();
+    expect(screen.getByRole('option', { name: 'FKT Fleet' })).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Módulo' }), {
+      target: { value: 'fleet' },
+    });
+    expect(onModuleChange).toHaveBeenCalledWith('fleet');
+  });
+
+  it('shows Fleet as restricted to authorised pilots', () => {
+    const { onActivate } = renderActivation('fleet');
+    expect(screen.getByText(/está em desenvolvimento.*workspaces autorizados para piloto/i)).toBeInTheDocument();
+    const activateButton = screen.getByRole('button', { name: 'Activar módulo' });
+    expect(activateButton).toBeEnabled();
+    fireEvent.click(activateButton);
+    expect(onActivate).toHaveBeenCalledWith(workspace);
   });
 
   it('shows Compliance as available for controlled pilots', () => {
