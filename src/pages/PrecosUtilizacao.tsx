@@ -39,7 +39,7 @@ const moduleAddons = [
   { slug: 'juridico', name: 'Lex', description: 'Apoio a processos de análise e trabalho jurídico.' },
   { slug: 'vet', name: 'Vet', description: 'Ferramentas especializadas para actividade veterinária.' },
   { slug: 'compliance', name: 'Compliance', description: 'Organização e acompanhamento de obrigações de conformidade.' },
-  { slug: 'fleet', name: 'Fleet', description: 'Gestão integrada de activos, pessoas, operações e rentabilidade de frotas. Em preparação; ainda não disponível para contratação.' },
+  { slug: 'fleet', name: 'Fleet', description: 'Gestão de activos, pessoas, afectações, contratos, eventos e manutenção de frotas. Em preparação para testes controlados; ainda não disponível para contratação.' },
 ];
 
 const moduleThemeClasses: Record<string, string> = {
