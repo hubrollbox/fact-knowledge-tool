@@ -259,3 +259,48 @@ Antes da revisão profissional, os critérios devem permanecer em estado de rasc
 7. responsável e data da validação profissional.
 
 Esta revisão confirma fontes e limites de âmbito; **não aprova critérios, limites operacionais, frequências, planos de amostragem ou uma checklist exaustiva**. Mantém-se obrigatória a revisão por profissional competente antes de publicar um modelo para utilização.
+
+
+## 13. Catálogo preliminar de critérios observáveis — versão 0.1 (18/12/2026)
+
+**Estado: rascunho técnico para revisão HACCP.** Os enunciados abaixo são propostas de observação, não uma lista legal exaustiva nem critérios aprovados. A aplicabilidade deve ser determinada por actividade, alimentos, processos, instalações e sistema HACCP do operador. A evidência indicada é exemplo; o auditor deve registar o que efectivamente observou.
+
+| ID | Critério preliminar observável | Evidência possível | Base / condição de aplicação |
+|---|---|---|---|
+| HP-01 | As pessoas que trabalham em zonas de manipulação apresentam um nível de higiene pessoal adequado e utilizam vestuário limpo e, quando necessário, de protecção. | Observação no local; procedimento interno; registo de verificação. | Reg. (CE) 852/2004, Anexo II, Capítulo VIII, n.º 1. |
+| HP-02 | Existe um procedimento para comunicar situações de saúde, feridas ou sintomas relevantes e impedir a manipulação quando exista risco de contaminação directa ou indirecta. | Procedimento; entrevista; registo de comunicação/afastamento, sem recolher dados clínicos excessivos. | Reg. (CE) 852/2004, Anexo II, Capítulo VIII, n.º 2. |
+| HP-03 | A instrução/formação dos trabalhadores é adequada às tarefas e responsabilidades efectivamente desempenhadas. | Registos de formação, conteúdos, participantes e avaliação; observação da execução. | Reg. (CE) 852/2004, Anexo II, Capítulo XII; orientação DGAV. Requisitos sectoriais adicionais dependem da actividade. |
+| IN-01 | As instalações e a disposição dos espaços permitem práticas higiénicas e reduzem o risco de contaminação dos alimentos. | Observação do fluxo de pessoas, matérias-primas, alimentos preparados, resíduos e utensílios. | Reg. (CE) 852/2004, Anexo II, Capítulos I e II; avaliar em função do estabelecimento. |
+| EQ-01 | Os equipamentos e superfícies em contacto com alimentos são mantidos em condições que permitem limpeza eficaz e minimizam contaminação. | Observação do estado, materiais, conservação e facilidade de limpeza. | Reg. (CE) 852/2004, Anexo II, Capítulo V, n.º 1. |
+| CL-01 | As operações de limpeza e, quando necessárias, desinfecção são executadas com frequência suficiente para evitar risco de contaminação. | Plano, produtos/instruções, registos e observação do estado higiénico. | Reg. (CE) 852/2004, Anexo II, Capítulo V, n.º 1, alínea a); frequência depende do risco e do processo. |
+| PR-01 | Existem medidas adequadas para prevenir o acesso e a presença de pragas nas áreas relevantes para os alimentos. | Inspecção de instalações; barreiras; registos de monitorização/intervenção; mapa de dispositivos, quando exista. | Reg. (CE) 852/2004, Anexo II, Capítulo IX, n.º 4; adequação depende do risco e das instalações. |
+| AR-01 | Matérias-primas e ingredientes são armazenados em condições adequadas para evitar deterioração prejudicial e contaminação. | Observação de armazenamento; identificação; condições definidas pelo operador; registos aplicáveis. | Reg. (CE) 852/2004, Anexo II, Capítulo IX, n.º 2. |
+| AR-02 | Os alimentos estão protegidos contra contaminação nas etapas de preparação, armazenamento e serviço abrangidas pela auditoria. | Observação de separação, acondicionamento, utensílios e práticas de manipulação. | Reg. (CE) 852/2004, Anexo II, Capítulo IX, n.º 3; concretização dependente do processo. |
+| TC-01 | As condições de temperatura e a cadeia de frio aplicáveis aos alimentos/processos são respeitadas segundo os requisitos legais e parâmetros HACCP identificados para o estabelecimento. | Medição identificada (alimento/equipamento/local, valor, unidade, hora e instrumento); registos; parâmetro de referência. | Reg. (CE) 852/2004, artigo 4.º, n.º 3, alíneas c) e d), e Anexo II, quando aplicável. Não inserir um limite universal no modelo. |
+| TC-02 | Quando o sistema HACCP exige monitorização de temperatura, os controlos são realizados e os desvios tratados de acordo com o procedimento definido pelo operador. | Registos de monitorização; equipamento; calibração/verificação quando aplicável; acções registadas. | Reg. (CE) 852/2004, artigo 5.º, n.º 2, alíneas d) e e); depende da análise de perigos e dos controlos definidos. |
+| HAC-01 | O operador dispõe de procedimento(s) permanente(s) baseado(s) nos princípios HACCP, adequado(s) à actividade. | Plano/procedimentos; âmbito; versão; responsável; evidência de aplicação. | Reg. (CE) 852/2004, artigo 5.º, n.º 1. A forma e extensão dependem da natureza e dimensão da empresa. |
+| HAC-02 | A análise de perigos considera as etapas e perigos relevantes das operações efectivamente realizadas. | Análise de perigos; fluxograma validado no local; registo de revisão perante alterações. | Reg. (CE) 852/2004, artigo 5.º, n.º 2, alínea a); avaliação específica do operador. |
+| HAC-03 | Os pontos críticos de controlo, quando identificados, têm limites críticos e procedimentos de monitorização definidos. | Plano HACCP; limites e respectivas fontes/fundamentação; registos de monitorização. | Reg. (CE) 852/2004, artigo 5.º, n.º 2, alíneas b), c) e d). Não presumir que toda a operação tem PCC. |
+| HAC-04 | Existem medidas correctivas, verificação e documentação/registos adequados aos procedimentos HACCP implementados. | Procedimentos; registos de desvios e medidas correctivas; verificação/revisão; histórico. | Reg. (CE) 852/2004, artigo 5.º, n.º 2, alíneas e), f) e g). |
+| TR-01 | O operador consegue identificar os fornecedores de quem recebeu géneros alimentícios ou substâncias destinadas a ser incorporadas nos alimentos. | Facturas, guias, registos de recepção, identificação de fornecedor e produto/lote quando aplicável. | Reg. (CE) 178/2002, artigo 18.º, n.º 2. |
+| TR-02 | O operador dispõe de informação e procedimentos que permitem disponibilizar às autoridades competentes os dados de rastreabilidade exigidos. | Registos de entrada/saída e demonstração de recuperação de informação; âmbito ajustado ao papel do operador na cadeia. | Reg. (CE) 178/2002, artigo 18.º, n.os 2 a 4. Não presumir obrigações idênticas para todas as operações. |
+| AL-01 | A informação sobre substâncias ou produtos que provocam alergias ou intolerâncias está disponível para os alimentos abrangidos e é comunicada ao consumidor pelo meio legalmente admissível. | Menus/fichas de produto; matriz de alergénios; informação disponibilizada; procedimento de actualização e comunicação. | Reg. (UE) 1169/2011, artigo 9.º, n.º 1, alínea c), e artigo 44.º; confirmar regras nacionais e modalidade de serviço antes da aprovação. |
+
+### Regras de configuração para a primeira versão
+
+- Cada critério deve ser activado apenas quando a actividade, operação ou alimento relevante exista no estabelecimento.
+- O modelo deve permitir marcar «não aplicável» com justificação; não converter ausência de evidência em «conforme».
+- Limites, temperaturas, frequências, planos de amostragem e métodos de análise não são preenchidos por defeito. Devem provir da disposição aplicável ou do sistema HACCP documentado pelo operador, com unidade, fonte e versão.
+- Os Regulamentos (CE) n.os 853/2004 e 2073/2005 não são aplicados automaticamente a todos os restaurantes. Os critérios dependentes desses diplomas ficam fora deste catálogo-base até existir regra de aplicabilidade validada para a actividade/produto/processo.
+- Os critérios AL-01 e quaisquer regras de informação ao consumidor exigem validação da legislação nacional aplicável e do modo de prestação de informação usado pelo estabelecimento.
+- A classificação do resultado é factual e por critério. O conjunto não produz pontuação automática, certificação nem declaração global de conformidade legal.
+
+### Fontes oficiais consultadas nesta versão
+
+- Regulamento (CE) n.º 852/2004, em especial artigo 4.º, artigo 5.º e Anexo II, Capítulos I, II, V, VIII, IX e XII: https://eur-lex.europa.eu/eli/reg/2004/852/oj/por
+- Regulamento (CE) n.º 178/2002, artigo 18.º, versão consolidada de 01/01/2026: https://eur-lex.europa.eu/eli/reg/2002/178/2026-01-01/eng
+- Regulamento (UE) n.º 1169/2011, artigos 9.º, 21.º e 44.º e Anexo II, versão consolidada de 01/04/2025: https://eur-lex.europa.eu/legal-content/PT/TXT/?uri=CELEX:02011R1169-20250401
+- DGAV, Sistema de Gestão de Segurança Alimentar — HACCP: https://www.dgav.pt/alimentos/conteudo/generos-alimenticios/iniciar-uma-empresa-alimentar/sistema-de-gestao-de-seguranca-alimentar-haccp/
+- DGAV, Formação: https://www.dgav.pt/alimentos/conteudo/generos-alimenticios/iniciar-uma-empresa-alimentar/formacao/
+
+**Limite desta entrega:** é um catálogo preliminar de 18 critérios observáveis para revisão. Não satisfaz a aceitação profissional da #159 e não deve ser carregado/publicado como modelo operacional antes dessa revisão.
