@@ -441,7 +441,7 @@ export default function FleetDashboard() {
 
   const importFleetAssignmentsFromCsv = async () => {
     if (!workspace?.id || !canManageFleet || !csvPreview) return;
-    const normalizeHeader = (value: string) => value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('en').replace(/[^a-z0-9]/g, '');
+    const normalizeHeader = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('en').replace(/[^a-z0-9]/g, '');
     const aliases: Record<string, string[]> = {
       asset: ['activo', 'ativo', 'viatura', 'matricula', 'registration', 'asset', 'referenciainterna'],
       person: ['pessoa', 'nome', 'motorista', 'condutor', 'driver', 'person'],
@@ -526,7 +526,7 @@ export default function FleetDashboard() {
 
   const importFleetPeopleFromCsv = async () => {
     if (!workspace?.id || !canManageFleet || !csvPreview) return;
-    const normalizeHeader = (value: string) => value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('en').replace(/[^a-z0-9]/g, '');
+    const normalizeHeader = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('en').replace(/[^a-z0-9]/g, '');
     const columns = new Map<string, number>();
     const aliases: Record<string, string[]> = {
       name: ['nome', 'name', 'pessoa', 'motorista', 'condutor', 'driver'],
@@ -558,7 +558,7 @@ export default function FleetDashboard() {
       if (existing.has(key) || seen.has(key)) { skipped += 1; return; }
       const email = columns.has('email') ? (values[columns.get('email')!] ?? '').trim() : '';
       const phone = columns.has('phone') ? (values[columns.get('phone')!] ?? '').trim() : '';
-      if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { invalid += 1; return; }
+      if (email && !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email)) { invalid += 1; return; }
       seen.add(key);
       rows.push({ workspace_id: workspace.id, entity_type: 'person', name: personName, email: email || null, phone: phone || null });
     });
@@ -905,7 +905,7 @@ export default function FleetDashboard() {
     const statusNames = { active: 'Activa', inactive: 'Inactiva' };
     const cell = (value: unknown) => {
       let text = value == null ? '' : String(value);
-      if (/^[\\s]*[=+@-]/.test(text)) text = "'" + text;
+      if (/^[\s]*[=+@-]/.test(text)) text = "'" + text;
       return '"' + text.replace(/"/g, '""') + '"';
     };
     const rows = sources.map(source => [
@@ -930,7 +930,7 @@ export default function FleetDashboard() {
     const columns = ['Tipo de contrato', 'Contraparte', 'Referência', 'Estado', 'Registado em'];
     const escapeCell = (value: unknown) => {
       let text = value == null ? '' : String(value);
-      if (/^[\\s]*[=+@-]/.test(text)) text = "'" + text;
+      if (/^[\s]*[=+@-]/.test(text)) text = "'" + text;
       return '"' + text.replace(/"/g, '""') + '"';
     };
     const statusNames: Record<string, string> = {
@@ -962,7 +962,7 @@ export default function FleetDashboard() {
     const columns = ['Contrato', 'Contraparte', 'Referência', 'Versão', 'Válida desde', 'Válida até', 'Resumo das condições', 'Notas'];
     const escapeCell = (value: unknown) => {
       let text = value == null ? '' : String(value);
-      if (/^[\\s]*[=+@-]/.test(text)) text = "'" + text;
+      if (/^[\s]*[=+@-]/.test(text)) text = "'" + text;
       return '"' + text.replace(/"/g, '""') + '"';
     };
     const rows = filteredContractVersions.map(version => {
@@ -996,7 +996,7 @@ export default function FleetDashboard() {
     const columns = ['Pessoa', 'Activo', 'Tipo de afectação', 'Início', 'Fim', 'Estado'];
     const escapeCell = (value: unknown) => {
       let text = value == null ? '' : String(value);
-      if (/^[\\s]*[=+@-]/.test(text)) text = "'" + text;
+      if (/^[\s]*[=+@-]/.test(text)) text = "'" + text;
       return '"' + text.replace(/"/g, '""') + '"';
     };
     const rows = filteredAssignments.map(item => [
