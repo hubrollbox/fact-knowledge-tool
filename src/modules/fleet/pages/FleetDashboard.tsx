@@ -91,6 +91,13 @@ const capabilityDb = supabase as unknown as FleetCapabilityClient;
 
 type Person = { id: string; name: string; entity_type: 'person' | 'organization' };
 
+const fleetLocalDate = (date: Date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return year + '-' + month + '-' + day;
+};
+
 const statusLabels: Record<FleetAsset['status'], string> = {
   active: 'Activo',
   inactive: 'Inactivo',
@@ -874,7 +881,7 @@ export default function FleetDashboard() {
         {contractVersionsQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
           contractVersionsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as versões contratuais.</p> :
           contractVersions.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Ainda não existem versões contratuais.</p> :
-          <div className="space-y-2">{contractVersions.map(version => <Card key={version.id}><CardContent className="space-y-1 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><p className="font-medium">{contracts.find(item => item.id === version.contract_id)?.contract_type ?? 'Contrato'} · v{version.version_number}</p><Badge variant="outline">{version.valid_until ? 'Período definido' : 'Sem data final'}</Badge></div><p className="text-sm text-muted-foreground">Vigência: {new Date(version.valid_from + 'T00:00:00').toLocaleDateString('pt-PT')}{version.valid_until ? ' a ' + new Date(version.valid_until + 'T00:00:00').toLocaleDateString('pt-PT') : ''}</p><p className="text-sm">{version.terms?.summary ?? 'Sem resumo das condições.'}</p>{version.notes && <p className="text-xs text-muted-foreground">{version.notes}</p>}</CardContent></Card>)}</div>}
+          <div className="space-y-2">{contractVersions.map(version => <Card key={version.id}><CardContent className="space-y-1 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><p className="font-medium">{contracts.find(item => item.id === version.contract_id)?.contract_type ?? 'Contrato'} · v{version.version_number}</p><Badge variant={version.valid_until && version.valid_until < fleetLocalDate(new Date()) ? 'destructive' : 'outline'}>{!version.valid_until ? 'Sem data final' : version.valid_until < fleetLocalDate(new Date()) ? 'Vigência terminada' : version.valid_until <= fleetLocalDate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)) ? 'Termina nos próximos 30 dias' : 'Vigência em curso'}</Badge></div><p className="text-sm text-muted-foreground">Vigência: {new Date(version.valid_from + 'T00:00:00').toLocaleDateString('pt-PT')}{version.valid_until ? ' a ' + new Date(version.valid_until + 'T00:00:00').toLocaleDateString('pt-PT') : ''}</p><p className="text-sm">{version.terms?.summary ?? 'Sem resumo das condições.'}</p>{version.notes && <p className="text-xs text-muted-foreground">{version.notes}</p>}</CardContent></Card>)}</div>}
       </section>}
 
       {people.length === 0 && <p className="text-xs text-muted-foreground">Para criar afectações, registe primeiro as pessoas em Core → Entidades, com o tipo «Pessoa».</p>}
