@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CarFront, Plus, Search, UserRound, Link2, CheckCircle2, Download } from 'lucide-react';
+import { CarFront, Plus, Search, UserRound, Link2, CheckCircle2, Download, Pencil } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
@@ -152,6 +152,7 @@ export default function FleetDashboard() {
   const [sourceReportType, setSourceReportType] = useState('');
   const [csvError, setCsvError] = useState('');
   const [assetDialogOpen, setAssetDialogOpen] = useState(false);
+  const [editingAsset, setEditingAsset] = useState<FleetAsset | null>(null);
   const [assignmentDialogOpen, setAssignmentDialogOpen] = useState(false);
   const [contractDialogOpen, setContractDialogOpen] = useState(false);
   const [counterpartyId, setCounterpartyId] = useState('');
@@ -353,6 +354,30 @@ export default function FleetDashboard() {
     await refresh();
   };
 
+  const saveAssetDetails = async () => {
+    if (!workspace?.id || !canManageFleet || !editingAsset || !name.trim()) return;
+    const { error } = await fleetDb.from('fleet_assets').update({
+      display_name: name.trim(),
+      registration_number: registration.trim() || null,
+      make: make.trim() || null,
+      model: model.trim() || null,
+      notes: notes.trim() || null,
+    }).eq('id', editingAsset.id).eq('workspace_id', workspace.id);
+    if (error) { toast.error('Não foi possível guardar o activo: ' + error.message); return; }
+    toast.success('Ficha do activo actualizada.');
+    setEditingAsset(null); setName(''); setRegistration(''); setMake(''); setModel(''); setNotes('');
+    await refresh();
+  };
+
+  const openAssetEditor = (asset: FleetAsset) => {
+    setEditingAsset(asset);
+    setName(asset.display_name);
+    setRegistration(asset.registration_number ?? '');
+    setMake(asset.make ?? '');
+    setModel(asset.model ?? '');
+    setNotes(asset.notes ?? '');
+  };
+
   const updateAssetStatus = async (asset: FleetAsset, status: 'active' | 'inactive' | 'maintenance' | 'archived') => {
     if (!workspace?.id || !canManageFleet || asset.status === status) return;
     if (status !== 'active' && assignments.some(item => item.asset_id === asset.id && item.status === 'active')) {
@@ -534,7 +559,7 @@ export default function FleetDashboard() {
           assetsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os activos.</p> :
           filteredAssets.length === 0 ? <Card><CardContent className="py-10 text-center"><CarFront className="mx-auto mb-3 h-9 w-9 text-muted-foreground/50" /><p className="font-medium">{search ? 'Sem resultados' : 'Ainda não existem activos'}</p><p className="mt-1 text-sm text-muted-foreground">Registe o primeiro activo para iniciar a gestão da frota.</p>{canManageFleet && !search && <Button className="mt-4" onClick={() => setAssetDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Registar activo</Button>}</CardContent></Card> :
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {filteredAssets.map(asset => <Card key={asset.id}><CardHeader className="pb-2"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><CardTitle className="text-base">{asset.display_name}</CardTitle><p className="mt-1 text-xs text-muted-foreground">{[asset.make, asset.model, asset.registration_number].filter(Boolean).join(' · ') || 'Sem identificação complementar'}</p></div>{canManageFleet ? <Select value={asset.status} onValueChange={value => void updateAssetStatus(asset, value as 'active' | 'inactive' | 'maintenance' | 'archived')}><SelectTrigger className="h-8 w-[150px]" aria-label={'Estado de ' + asset.display_name}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Activo</SelectItem><SelectItem value="inactive">Inactivo</SelectItem><SelectItem value="maintenance">Em manutenção</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select> : <Badge variant="outline">{statusLabels[asset.status]}</Badge>}</div></CardHeader><CardContent className="text-sm text-muted-foreground">{asset.internal_reference && <p>Referência: {asset.internal_reference}</p>}{asset.notes && <p className="mt-2 line-clamp-2">{asset.notes}</p>}</CardContent></Card>)}
+            {filteredAssets.map(asset => <Card key={asset.id}><CardHeader className="pb-2"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><CardTitle className="text-base">{asset.display_name}</CardTitle><p className="mt-1 text-xs text-muted-foreground">{[asset.make, asset.model, asset.registration_number].filter(Boolean).join(' · ') || 'Sem identificação complementar'}</p></div>{canManageFleet ? <div className="flex items-center gap-1"><Button size="icon" variant="ghost" aria-label={'Editar ' + asset.display_name} onClick={() => openAssetEditor(asset)}><Pencil className="h-4 w-4" /></Button><Select value={asset.status} onValueChange={value => void updateAssetStatus(asset, value as 'active' | 'inactive' | 'maintenance' | 'archived')}><SelectTrigger className="h-8 w-[150px]" aria-label={'Estado de ' + asset.display_name}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Activo</SelectItem><SelectItem value="inactive">Inactivo</SelectItem><SelectItem value="maintenance">Em manutenção</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select></div> : <Badge variant="outline">{statusLabels[asset.status]}</Badge>}</div></CardHeader><CardContent className="text-sm text-muted-foreground">{asset.internal_reference && <p>Referência: {asset.internal_reference}</p>}{asset.notes && <p className="mt-2 line-clamp-2">{asset.notes}</p>}</CardContent></Card>)}
           </div>}
       </section>
 
@@ -576,6 +601,19 @@ export default function FleetDashboard() {
             <div className="space-y-2"><Label htmlFor="fleet-asset-notes">Notas</Label><Textarea id="fleet-asset-notes" value={notes} onChange={event => setNotes(event.target.value)} maxLength={2000} rows={2} /></div>
           </div>
           <DialogFooter><Button variant="outline" onClick={() => setAssetDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createAsset()} disabled={!canManageFleet || !name.trim()}>Registar activo</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!editingAsset} onOpenChange={open => { if (!open) setEditingAsset(null); }}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Editar activo</DialogTitle><DialogDescription>Actualize a identificação e as notas do activo.</DialogDescription></DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-2"><Label htmlFor="fleet-edit-name">Designação *</Label><Input id="fleet-edit-name" value={name} onChange={event => setName(event.target.value)} maxLength={180} /></div>
+            <div className="space-y-2"><Label htmlFor="fleet-edit-registration">Matrícula / identificação</Label><Input id="fleet-edit-registration" value={registration} onChange={event => setRegistration(event.target.value)} maxLength={80} /></div>
+            <div className="grid grid-cols-2 gap-3"><div className="space-y-2"><Label htmlFor="fleet-edit-make">Marca</Label><Input id="fleet-edit-make" value={make} onChange={event => setMake(event.target.value)} maxLength={80} /></div><div className="space-y-2"><Label htmlFor="fleet-edit-model">Modelo</Label><Input id="fleet-edit-model" value={model} onChange={event => setModel(event.target.value)} maxLength={80} /></div></div>
+            <div className="space-y-2"><Label htmlFor="fleet-edit-notes">Notas</Label><Textarea id="fleet-edit-notes" value={notes} onChange={event => setNotes(event.target.value)} maxLength={2000} rows={3} /></div>
+          </div>
+          <DialogFooter><Button variant="outline" onClick={() => setEditingAsset(null)}>Cancelar</Button><Button onClick={() => void saveAssetDetails()} disabled={!canManageFleet || !name.trim()}>Guardar alterações</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
