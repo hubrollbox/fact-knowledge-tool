@@ -320,11 +320,11 @@ export const modulos: Modulo[] = [
       { q: 'Já está disponível?', a: 'O FKT Fleet está em preparação para testes controlados. Não está disponível para contratação nem para activação pública. O acesso a um ambiente de teste depende de validação prévia e activação pelo Administrador Global.' },
     ],
     fluxo: [
-      { titulo: 'Regista os activos e as pessoas', descricao: 'Organiza os recursos da operação no workspace.' },
-      { titulo: 'Define afectações e contratos', descricao: 'Relaciona pessoas, activos e condições aplicáveis ao longo do tempo.' },
-      { titulo: 'Importa e confirma actividade', descricao: 'Integra fontes identificadas, preservando a origem e os dados recebidos.' },
-      { titulo: 'Apura e decide', descricao: 'Analisa actividade e componentes económicas antes de aprovar obrigações.' },
-      { titulo: 'Acompanha resultados', descricao: 'Relaciona decisões e liquidações com a Tesouraria e o histórico.' },
+      { titulo: 'Regista activos e pessoas', descricao: 'Organiza veículos, equipamentos e pessoas no workspace.' },
+      { titulo: 'Define afectações e contratos', descricao: 'Relaciona pessoas e activos e acompanha contratos e versões.' },
+      { titulo: 'Regista eventos operacionais', descricao: 'Mantém o histórico de manutenção, avarias, inspecções, abastecimentos e outros eventos.' },
+      { titulo: 'Planeia manutenção', descricao: 'Define datas e limites de odómetro e acompanha alertas com base nas leituras registadas.' },
+      { titulo: 'Importa e exporta CSV', descricao: 'Utiliza modelos, valida dados e exporta os registos filtrados.' },
     ],
   },
 ];
