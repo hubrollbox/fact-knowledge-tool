@@ -102,6 +102,8 @@ export default function GlobalAdminConsole() {
           workspacesTotal={overview.data?.workspaces_total}
           isLoading={overview.isLoading}
           isError={overview.isError}
+          supportPending={supportTickets.data}
+          onOpenSupport={() => navigate("/ajuda-suporte?tab=manage#support")}
         />
 
         <section aria-labelledby="admin-management-heading" className="space-y-4">

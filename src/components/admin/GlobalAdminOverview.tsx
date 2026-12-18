@@ -1,14 +1,16 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Users } from 'lucide-react';
+import { Users, MessageSquare } from 'lucide-react';
 
 type Props = {
   usersTotal: number | undefined;
   workspacesTotal: number | undefined;
   isLoading: boolean;
   isError: boolean;
+  supportPending: number | undefined;
+  onOpenSupport: () => void;
 };
 
-export function GlobalAdminOverview({ usersTotal, workspacesTotal, isLoading, isError }: Props) {
+export function GlobalAdminOverview({ usersTotal, workspacesTotal, isLoading, isError, supportPending, onOpenSupport }: Props) {
   return (
     <Card id="overview" className="scroll-mt-24">
       <CardHeader><CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Visão global</CardTitle></CardHeader>
@@ -19,6 +21,13 @@ export function GlobalAdminOverview({ usersTotal, workspacesTotal, isLoading, is
             <div className="rounded-md border p-4"><p className="text-sm text-muted-foreground">Workspaces</p><p className="text-2xl font-semibold">{workspacesTotal ?? 0}</p></div>
           </div>
         )}
+        <div className="border-t pt-4 space-y-3">
+          <div><h3 className="font-semibold">Pendências do dia</h3><p className="text-sm text-muted-foreground">Pedidos de suporte que aguardam tratamento pela administração.</p></div>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3">
+            <div className="flex items-center gap-3"><MessageSquare className="h-5 w-5 text-muted-foreground" /><div><p className="font-medium">Pedidos de suporte por tratar</p><p className="text-xs text-muted-foreground">Pedidos ainda não resolvidos</p></div><span className="text-2xl font-semibold tabular-nums">{supportPending ?? '—'}</span></div>
+            <button type="button" onClick={onOpenSupport} className="text-sm font-medium text-primary underline underline-offset-4">Abrir pedidos</button>
+          </div>
+        </div>
       </CardContent>
     </Card>
   );
