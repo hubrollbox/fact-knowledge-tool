@@ -346,6 +346,14 @@ O FKT Compliance integra o catálogo público, mas não está disponível para p
 
 O registo de actividades, por si só, não demonstra conformidade com o RGPD. O FKT não certifica conformidade, não substitui avaliação jurídica ou profissional e não determina automaticamente a aplicabilidade de obrigações. NIS2, DORA e AI Act não devem ser considerados abrangidos por este âmbito inicial.
 
+### 3.6 FKT Fleet
+
+O FKT Fleet está em preparação para testes controlados e ainda não está disponível para contratação ou activação pública. A existência de código no repositório não comprova que o módulo esteja operacional no ambiente publicado; a utilização depende da aplicação e validação das migrações necessárias e da activação pelo Administrador Global.
+
+O âmbito implementado no repositório inclui registo de veículos e outros activos, pessoas, afectações temporais, contratos e versões, eventos operacionais, importação/exportação CSV e planeamento de manutenção com alertas por data e odómetro. Estes percursos só devem ser usados num ambiente de teste confirmado. Os exemplos CSV são fictícios e não devem ser importados em workspaces com dados reais.
+
+O Fleet não fornece rastreamento GPS, despacho, sincronização automática com Uber/Bolt, pagamentos automáticos, contabilidade certificada nem cálculo garantido de lucro. Os custos registados e os apuramentos exigem controlo e revisão humana.
+
 ## 4. Ajuda e suporte
 
 1. Depois de iniciar sessão, abra «Ajuda e Suporte» no canto superior direito, junto às notificações.
