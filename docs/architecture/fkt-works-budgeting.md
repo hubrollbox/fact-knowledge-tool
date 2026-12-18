@@ -8,7 +8,7 @@
 - **Custos internos:** não está decidida qualquer diferença de acesso entre Solo/Pro, nem se a autorização futura deve caber apenas ao Owner ou também aos Editors. Não associar esta capacidade a um plano nem alterar a autorização actual até decisão funcional explícita.
 - **Implementação técnica actual (legada):** a consulta/gestão de custos internos exige permissão de escrita no workspace e perfil `empreiteiro` atribuído à obra; a gestão dos perfis profissionais está reservada ao Owner/Administrador Global. Este comportamento descreve o código existente, não uma decisão final sobre os papéis Core.
 - A aprovação por obra continua a ser atribuída explicitamente a um utilizador elegível, segundo a regra funcional de aprovação; não decorre do plano nem da designação Fiscal/Empreiteiro.
-- O código e a BD ainda contêm o modelo legado `obras_perfis_profissionais`, usado actualmente em fluxos específicos de orçamento/custos. A sua substituição exige uma decisão de autorização, entitlements quando aplicável e testes RLS/RPC. Até essa implementação, não remover tabelas ou permissões de forma isolada nem considerar o modelo actual alinhado com o modelo-alvo.
+- O código e a BD ainda contêm o modelo legado `obras_perfis_profissionais`, usado actualmente em fluxos de orçamento/custos e de medições/execução/reconciliação: criação e submissão pelo Empreiteiro, decisões pelo Fiscal e operações de reconciliação. A sua substituição exige inventariar e migrar todos estes consumidores, decidir as regras funcionais de autorização e acrescentar testes RLS/RPC. Até essa implementação, não remover tabelas ou permissões de forma isolada nem considerar o modelo actual alinhado com o modelo-alvo.
 
 ## Estado
 
