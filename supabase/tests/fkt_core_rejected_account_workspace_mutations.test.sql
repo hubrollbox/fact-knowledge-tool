@@ -58,6 +58,7 @@ SELECT throws_ok(
   'Um Owner rejeitado não pode revogar convites através de chamada RPC directa'
 );
 
+RESET ROLE;
 SELECT is(
   (SELECT status FROM public.workspace_invites
    WHERE id = 'c6180000-0000-4000-8000-000000000001'),
@@ -65,6 +66,7 @@ SELECT is(
   'A tentativa bloqueada não altera o convite'
 );
 
+SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'a6180000-0000-4000-8000-000000000002', true);
 
 SELECT throws_ok(
