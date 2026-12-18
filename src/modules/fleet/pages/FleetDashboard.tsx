@@ -466,7 +466,8 @@ export default function FleetDashboard() {
     assets.forEach(asset => {
       [asset.registration_number, asset.internal_reference, asset.display_name].filter(Boolean).forEach(value => {
         const key = value!.trim().toLocaleLowerCase('pt-PT');
-        const matches = assetIndex.get(key) ?? [];\n        if (!matches.some(match => match.id === asset.id)) assetIndex.set(key, [...matches, asset]);
+        const matches = assetIndex.get(key) ?? [];
+        if (!matches.some(match => match.id === asset.id)) assetIndex.set(key, [...matches, asset]);
       });
     });
     const peopleIndex = new Map<string, Person[]>();
@@ -558,7 +559,7 @@ export default function FleetDashboard() {
       if (existing.has(key) || seen.has(key)) { skipped += 1; return; }
       const email = columns.has('email') ? (values[columns.get('email')!] ?? '').trim() : '';
       const phone = columns.has('phone') ? (values[columns.get('phone')!] ?? '').trim() : '';
-      if (email && !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email)) { invalid += 1; return; }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { invalid += 1; return; }
       seen.add(key);
       rows.push({ workspace_id: workspace.id, entity_type: 'person', name: personName, email: email || null, phone: phone || null });
     });
