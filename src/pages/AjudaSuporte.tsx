@@ -19,7 +19,7 @@ import { Footer } from '@/components/layout/Footer';
 import { UserManual } from '@/components/support/UserManual';
 import { filterKnowledgeFaqs, getPublicKnowledgeFaqs, getSupportModuleLabel, getVisibleSupportModules } from '@/lib/supportFaq';
 
-type ModuleKey = 'core' | 'works' | 'lex' | 'vet' | 'dev' | 'inspect' | 'perito' | 'compliance';
+type ModuleKey = 'core' | 'works' | 'lex' | 'vet' | 'dev' | 'inspect' | 'perito' | 'compliance' | 'fleet';
 type TicketStatus = 'open' | 'in_progress' | 'waiting_user' | 'resolved';
 type FAQ = {
   id: string; module: ModuleKey; category: string; question: string; answer: string;
@@ -42,6 +42,7 @@ const modules: { value: ModuleKey; label: string; description: string; status: s
   { value: 'lex', label: 'FKT Lex', description: 'Dossiers, clientes e conflitos, factos, documentos, análise FIRAC, prazos e cronologia.', status: 'Avaliação por convite' },
   { value: 'vet', label: 'FKT Vet', description: 'Fichas de animais, histórico sanitário, ninhadas e alojamento.', status: 'Acesso não aberto' },
   { value: 'compliance', label: 'FKT Compliance', description: 'Organização de obrigações, controlos, evidências e avaliações humanas no âmbito RGPD e Lei n.º 58/2019.', status: 'Não disponível para pedido de activação' },
+  { value: 'fleet', label: 'FKT Fleet', description: 'Activos, pessoas, contratos, actividade e gestão económica de frotas.', status: 'Em preparação' },
   { value: 'dev', label: 'FKT Dev (histórico)', description: 'Classificação preservada apenas para consultar pedidos e FAQ históricos.', status: 'Histórico · não disponível para novos pedidos' },
 ];
 const ticketModules = modules.filter(item => item.value !== 'dev');
@@ -68,6 +69,7 @@ function moduleToneClass(key: ModuleKey) {
     inspect: 'border-l-[hsl(96_18%_25%)] bg-[hsl(90_14%_93%)] text-[hsl(96_18%_22%)] dark:border-l-[hsl(96_20%_48%)] dark:bg-[hsl(96_14%_17%)] dark:text-[hsl(90_18%_88%)]',
     lex: 'border-l-rose-950 bg-rose-50 text-rose-950 dark:border-l-rose-400 dark:bg-rose-950/40 dark:text-rose-100',
     compliance: 'border-l-violet-800 bg-violet-50 text-violet-950 dark:border-l-violet-400 dark:bg-violet-950/40 dark:text-violet-100',
+    fleet: 'border-l-sky-800 bg-sky-50 text-sky-950 dark:border-l-sky-400 dark:bg-sky-950/40 dark:text-sky-100',
   };
   return tones[key];
 }
