@@ -2,7 +2,7 @@ import { useEffect, type ComponentType } from 'react';
 import { setPublicPageMetadata } from '@/lib/seo';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { ArrowRight, Boxes, FolderKanban, ShieldCheck, Network, FileText, HardHat, Dog, ClipboardList, Scale } from 'lucide-react';
+import { ArrowRight, Boxes, FolderKanban, ShieldCheck, Network, FileText, HardHat, Dog, ClipboardList, Scale, CarFront } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Footer } from '@/components/layout/Footer';
 import { PublicHeader } from '@/components/layout/PublicHeader';
@@ -10,12 +10,12 @@ import { modulosPublicos } from '@/data/catalogoPublico';
 import { ModuloEstadoPublico } from '@/components/modulos/ModuloEstadoPublico';
 
 const icons: Record<string, ComponentType<{ className?: string }>> = {
-  HardHat, Scale, Dog, ClipboardCheck: ClipboardList, ClipboardSearch: ClipboardList, ShieldCheck,
+  HardHat, Scale, Dog, CarFront, ClipboardCheck: ClipboardList, ClipboardSearch: ClipboardList, ShieldCheck,
 };
 
 const moduleThemeClasses: Record<string, string> = {
   obras: 'fkt-works-theme', inspect: 'fkt-inspect-theme', perito: 'fkt-perito-theme',
-  juridico: 'fkt-lex-theme', canil: 'fkt-vet-theme', compliance: 'fkt-compliance-theme',
+  juridico: 'fkt-lex-theme', canil: 'fkt-vet-theme', compliance: 'fkt-compliance-theme', fleet: 'fkt-fleet-theme',
 };
 
 const corePillars = [
@@ -161,7 +161,7 @@ export default function LandingPage() {
           <div className="mx-auto max-w-3xl space-y-5 text-center">
             <p className="text-xs uppercase tracking-wider text-muted-foreground">Uma plataforma. Vários produtos especializados.</p>
             <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Uma conta FKT. Módulos autónomos.</h2>
-            <p className="leading-relaxed text-muted-foreground">O FKT Core assegura a identidade, o workspace e as capacidades transversais, incluindo Finance. Works, Inspect, Lex, Vet, Perito e Compliance são módulos especializados, cada um com processos próprios, que partilham a mesma base comum.</p>
+            <p className="leading-relaxed text-muted-foreground">O FKT Core assegura a identidade, o workspace e as capacidades transversais, incluindo Finance. Works, Inspect, Lex, Vet, Perito, Compliance e Fleet são módulos especializados, cada um com processos próprios, que partilham a mesma base comum.</p>
             <div className="flex flex-col justify-center gap-3 sm:flex-row">
               <Button asChild size="lg"><Link to="/login?mode=register">Criar conta FKT <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
               <Button asChild size="lg" variant="outline"><Link to="/modulos">Explorar os módulos</Link></Button>
