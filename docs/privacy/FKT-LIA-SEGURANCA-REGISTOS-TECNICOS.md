@@ -156,3 +156,50 @@ Propõe-se, sujeito a revisão jurídica e confirmação técnica, que a Obtains
 - [ ] Obter revisão e aprovação jurídica da avaliação.
 
 **Estado final desta minuta:** preparada para revisão. Não aprovada, não publicada e não suficiente para fechar a issue #473. Nenhum dado, log, configuração, fornecedor, plano, política pública ou base de dados foi alterado.
+
+
+## 6. Fotografia actual dos fornecedores e integrações — 18-12-2026
+
+Esta secção regista apenas o que foi confirmado por leitura do repositório, metadados das contas ligadas e documentação pública. **Uma função implantada ou uma integração no código não prova que exista uma conta contratada, segredo configurado, utilização efectiva ou transferência de dados.** Não foram consultados valores de segredos, conteúdos de mensagens, dados de utilizadores ou logs individuais.
+
+### 6.1 Fornecedores com utilização técnica confirmada
+
+| Fornecedor | Evidência actual | Dados/finalidade visíveis | O que continua por confirmar |
+|---|---|---|---|
+| **Supabase** | Organização ligada `rollbox`, plano Free; projecto FKT `gllrqrqonwuacjxbtgnp`, região `eu-west-1`, estado `ACTIVE_HEALTHY`. O frontend usa `@supabase/supabase-js`; as Edge Functions usam Supabase Auth/DB/Storage. | Contas, autenticação, dados dos workspaces, ficheiros e metadados técnicos/logs, conforme funcionalidades utilizadas. | Entidade jurídica titular da conta e aceitação/eficácia do DPA; lista de subprocessadores efectivamente relevantes; acessos internos; retenção por fonte e localização dos logs/telemetria. A região da base de dados não prova residência de todos os dados auxiliares. |
+| **Vercel** | Projecto `fkt-fact-knowledge-tool` na equipa `rollbox`; deployment Production `READY`. A configuração do projecto devolveu Web Analytics activo. O plano Hobby foi confirmado em consulta anterior e mantém-se como contexto contratual. | Alojamento/deployment do frontend; Web Analytics está marcado como activo no projecto. | Entidade contratante e termos aceites; dados/campos recolhidos pelo Web Analytics e retenção efectiva; logs de plataforma/build/deployment; subprocessadores/localizações. O DPA público consultado aplica-se a clientes Pro e Enterprise, não demonstra cobertura para o plano Hobby. A utilização comercial do Hobby também permanece um bloqueio contratual já registado. |
+
+### 6.2 Serviços com integração implantada, mas utilização/contratação não demonstrada
+
+| Serviço | Evidência actual | Tratamento potencial | Estado probatório |
+|---|---|---|---|
+| **Resend** | A Edge Function `core-workspace-invitations` está `ACTIVE` na Supabase e chama `https://api.resend.com/emails`. O código envia destinatário, nome do workspace, URL de login, assunto e texto de confirmação. Lê `RESEND_API_KEY` e `INVITATIONS_FROM_EMAIL` do ambiente. | Envio de email transaccional; o fornecedor recebe pelo menos endereço de email e conteúdo da mensagem. | Não foi inspeccionado o valor nem confirmada a presença dos segredos, nem testada entrega. Conta, entidade contratante e aceitação do DPA continuam por confirmar. A documentação Resend indica armazenamento de dados nos EUA; a retenção anunciada para planos Free/Pro/Scale é 30 dias, mas o plano FKT não foi confirmado. |
+| **Stripe** | As Edge Functions `create-module-checkout` e `stripe-webhook` estão `ACTIVE`; o repositório contém integração e variáveis esperadas para Stripe. | Checkout/subscrições de módulos e eventos de pagamento, se activados e utilizados. | Não foi inspeccionado o valor/presença de `STRIPE_SECRET_KEY`, nem confirmada conta, contrato, checkout ou pagamento real. A implantação das funções não prova utilização comercial. A decisão de produto V1 mantém pagamentos/checkout fora do âmbito activo; manter como integração técnica implantada, não como fornecedor de pagamentos comprovadamente em uso. |
+| **Google, Microsoft e GitHub** | As funções OAuth correspondentes estão `ACTIVE`; o código suporta Google, Microsoft e GitHub. | Autenticação/ligação de serviços externos e acesso a dados dos serviços, se uma conta for efectivamente ligada. | Não há evidência nesta verificação de contas ligadas, tokens válidos ou utilização. A matriz de dados mantém estas integrações fora do piloto até decisão expressa. Determinar o papel jurídico de cada fornecedor por fluxo, sem os classificar automaticamente como subcontratantes. |
+
+### 6.3 Alternativa não confirmada como fornecedor activo
+
+- **Cloudflare Pages:** existe `wrangler.toml` no repositório e documentação de avaliação da alternativa. Não foi encontrada evidência nesta consulta de projecto Pages ligado, deployment, DNS ou utilização como alojamento activo. Não incluir como fornecedor em uso com base apenas no ficheiro de configuração.
+
+### 6.4 Documentação pública consultada
+
+- Supabase DPA: https://supabase.com/legal/customer-resources/data-processing-addendum
+- Supabase lista de subprocessadores (actualização indicada na página: 12-10-2026): https://supabase.com/legal/customer-resources/subprocessor-list
+- Vercel DPA (âmbito Pro/Enterprise): https://vercel.com/legal/dpa
+- Resend DPA: https://resend.com/legal/dpa
+- Resend informação RGPD, armazenamento nos EUA e retenção: https://resend.com/security/gdpr
+- Resend lista de subprocessadores (actualização indicada na página: 09-12-2026): https://resend.com/legal/subprocessors
+- Stripe DPA: https://stripe.com/legal/dpa
+
+As listas públicas de subprocessadores são listas gerais do fornecedor e **não provam que cada entidade listada tenha tratado dados FKT**. A lista concreta deve ser cruzada com os produtos e funcionalidades efectivamente usados e com a documentação contratual da conta.
+
+### 6.5 Conclusão e pendências
+
+1. Supabase e Vercel são fornecedores de infraestrutura confirmados. O Web Analytics da Vercel aparece activo e deve ser incluído na avaliação de dados/retensão.
+2. Resend tem uma chamada real no código e uma Edge Function implantada; não está provado que as credenciais estejam configuradas ou que tenham sido enviados emails.
+3. Stripe tem funções implantadas, mas não há prova de conta/credenciais/pagamentos em uso. Não contrariar a decisão V1 de não activar pagamentos.
+4. OAuth Google/Microsoft/GitHub está implantado, mas não há prova de ligações efectivas.
+5. Cloudflare Pages continua alternativa, não fornecedor activo demonstrado.
+6. Nenhum DPA, contrato, titularidade de conta, subprocessador concreto ou transferência internacional fica validado apenas por esta consulta.
+
+**Próxima evidência necessária:** o responsável deve consultar, sem partilhar segredos, a área de conta/facturação e a secção legal de cada fornecedor para confirmar a entidade contratante, plano, aceitação do DPA e produtos activos. Para Resend e Stripe, basta confirmar se a conta existe e se as credenciais estão configuradas; não enviar chaves nem valores para o repositório ou conversa.
