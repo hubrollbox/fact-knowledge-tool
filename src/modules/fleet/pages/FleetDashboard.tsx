@@ -504,6 +504,18 @@ export default function FleetDashboard() {
 
   const createContractVersion = async () => {
     if (!workspace?.id || !canCreateContractVersion || !versionContractId || !versionValidFrom || !versionSummary.trim()) return;
+    const startDate = new Date(versionValidFrom + 'T00:00:00');
+    if (Number.isNaN(startDate.getTime())) {
+      toast.error('Indique uma data de início de vigência válida.');
+      return;
+    }
+    if (versionValidUntil) {
+      const endDate = new Date(versionValidUntil + 'T00:00:00');
+      if (Number.isNaN(endDate.getTime()) || endDate < startDate) {
+        toast.error('A data final não pode ser anterior à data inicial.');
+        return;
+      }
+    }
     const nextVersion = Math.max(0, ...contractVersions.filter(item => item.contract_id === versionContractId).map(item => item.version_number)) + 1;
     const { error } = await fleetDb.from('fleet_contract_versions').insert({
       workspace_id: workspace.id,
