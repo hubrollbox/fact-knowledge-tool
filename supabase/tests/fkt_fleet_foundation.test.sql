@@ -37,11 +37,22 @@ SELECT has_policy('public','fleet_sources','fleet_sources_select','Fleet sources
 SELECT has_policy('public','fleet_sources','fleet_sources_insert','Fleet sources have an explicit insert policy');
 SELECT has_policy('public','fleet_sources','fleet_sources_update','Fleet sources have an explicit update policy');
 SELECT has_policy('public','fleet_import_batches','fleet_import_batches_select','Fleet import batches have a read policy');
-SELECT has_policy('public','fleet_import_batches','fleet_import_batches_insert','Fleet import batches have an insert policy');
-SELECT has_policy('public','fleet_import_batches','fleet_import_batches_update','Fleet import batches have an update policy');
 SELECT has_policy('public','fleet_import_rows','fleet_import_rows_select','Fleet import rows have a read policy');
-SELECT has_policy('public','fleet_import_rows','fleet_import_rows_insert','Fleet import rows have an insert policy');
-SELECT has_policy('public','fleet_import_rows','fleet_import_rows_update','Fleet import rows have an update policy');
+SELECT ok(NOT has_table_privilege('authenticated','public.fleet_import_batches','INSERT'),'Authenticated clients cannot create import batches directly');
+SELECT ok(NOT has_table_privilege('authenticated','public.fleet_import_batches','UPDATE'),'Authenticated clients cannot change import batch state directly');
+SELECT ok(NOT has_table_privilege('authenticated','public.fleet_import_rows','INSERT'),'Authenticated clients cannot create import rows directly');
+SELECT ok(NOT has_table_privilege('authenticated','public.fleet_import_rows','UPDATE'),'Authenticated clients cannot change import rows directly');
+SELECT ok(
+  position('view_fleet' in COALESCE((
+    SELECT pg_get_expr(polqual,polrelid) FROM pg_policy
+    WHERE polrelid='public.fleet_import_rows'::regclass AND polname='fleet_import_rows_select'
+  ),''))>0
+  AND position('view_economics' in COALESCE((
+    SELECT pg_get_expr(polqual,polrelid) FROM pg_policy
+    WHERE polrelid='public.fleet_import_rows'::regclass AND polname='fleet_import_rows_select'
+  ),''))>0,
+  'Reading imported source rows requires Fleet and economics visibility'
+);
 SELECT ok(
   position('view_fleet' in COALESCE((
     SELECT pg_get_expr(polqual,polrelid)
