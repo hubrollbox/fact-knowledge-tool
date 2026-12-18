@@ -14,7 +14,7 @@ WHERE module = 'fleet'
   AND question = 'O FKT Fleet já está disponível?';
 
 UPDATE public.fkt_support_faq
-SET answer = 'A implementação inclui importação CSV de activos, pessoas, afectações, contratos e eventos operacionais. Utilize os modelos disponibilizados e confirme a pré-visualização e os registos rejeitados antes de importar. Os exemplos são fictícios e destinam-se apenas a ambientes de demonstração isolados; não os importe em workspaces com dados reais.',
+SET answer = 'A implementação inclui importação CSV de activos, pessoas, afectações, contratos e eventos operacionais. Ainda não existe um formato de importação validado especificamente para relatórios Uber ou Bolt, nem sincronização automática ou ligação directa por API. Utilize apenas os modelos CSV disponibilizados e confirme a pré-visualização e os registos rejeitados antes de importar. Os exemplos são fictícios e destinam-se apenas a ambientes de demonstração isolados.',
     reviewed_at = NULL
 WHERE module = 'fleet'
   AND question = 'Posso importar relatórios da Uber e da Bolt?';
