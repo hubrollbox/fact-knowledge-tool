@@ -30,6 +30,6 @@ describe('analyzeFleetCsv', () => {
   it('does not suggest the same source column for multiple fields', () => {
     const preview = parseFleetCsv('name\nAna');
     const result = analyzeFleetCsv(preview);
-    expect(result.suggestedMapping).toEqual({ description: 0 });
+    expect(result.suggestedMapping).toEqual({ person_name: 0 });
   });
 });
