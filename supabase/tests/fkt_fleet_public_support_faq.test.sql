@@ -43,9 +43,9 @@ SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
     WHERE module='fleet' AND is_published
       AND question='O FKT Fleet já está disponível?'
-      AND answer ILIKE '%em preparação%'
-      AND answer ILIKE '%não está aberto%'),
-  'Fleet FAQ communicates preparation status'
+      AND answer ILIKE '%testes controlados%'
+      AND answer ILIKE '%não foi anunciada%'),
+  'Fleet FAQ communicates controlled testing status without claiming commercial availability'
 );
 
 SELECT ok(
