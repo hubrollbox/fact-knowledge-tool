@@ -145,6 +145,7 @@ export default function FleetDashboard() {
   const [search, setSearch] = useState('');
   const [contractStatusFilter, setContractStatusFilter] = useState('all');
   const [contractSearch, setContractSearch] = useState('');
+  const [contractReferenceDate, setContractReferenceDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [assignmentStatusFilter, setAssignmentStatusFilter] = useState('all');
   const [csvPreview, setCsvPreview] = useState<FleetCsvPreview | null>(null);
   const [csvFileName, setCsvFileName] = useState('');
@@ -303,6 +304,16 @@ export default function FleetDashboard() {
       return matchesStatus && (!term || searchable.includes(term));
     });
   }, [contracts, contractStatusFilter, contractSearch, counterparties]);
+  const applicableContractVersions = useMemo(() => {
+    return contracts.map(contract => {
+      const applicable = contractVersions
+        .filter(version => version.contract_id === contract.id
+          && version.valid_from <= contractReferenceDate
+          && (version.valid_until === null || version.valid_until >= contractReferenceDate))
+        .sort((a, b) => b.version_number - a.version_number);
+      return { contract, applicable };
+    }).filter(item => item.applicable.length > 0);
+  }, [contracts, contractVersions, contractReferenceDate]);
   const filteredAssets = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-PT');
     return assets.filter(item => [item.display_name, item.registration_number ?? '', item.internal_reference ?? '', item.make ?? '', item.model ?? '']
@@ -720,6 +731,21 @@ export default function FleetDashboard() {
 
       {canViewContractVersions && <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Versões contratuais</h2>{canCreateContractVersion && <Button size="sm" variant="outline" onClick={() => setVersionDialogOpen(true)} disabled={contracts.length === 0}><Plus className="mr-2 h-4 w-4" />Nova versão</Button>}</div>
+        <Card><CardContent className="space-y-3 p-4">
+          <div className="space-y-1"><p className="font-medium">Consultar condições numa data</p><p className="text-sm text-muted-foreground">Identifique as versões cuja vigência inclui a data seleccionada.</p></div>
+          <div className="flex flex-wrap items-end gap-3"><div className="space-y-1"><Label htmlFor="fleet-contract-reference-date">Data de referência</Label><Input id="fleet-contract-reference-date" type="date" value={contractReferenceDate} onChange={event => setContractReferenceDate(event.target.value)} /></div><Badge variant="outline">{applicableContractVersions.length} contrato(s) com versão aplicável</Badge></div>
+          {contracts.length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem contratos.</p> : applicableContractVersions.length === 0 ? <p className="text-sm text-muted-foreground">Não foi encontrada nenhuma versão aplicável nesta data.</p> :
+            <div className="space-y-2">{applicableContractVersions.map(({ contract, applicable }) => <div key={contract.id} className="rounded-lg border p-3">
+              <p className="font-medium">{contract.contract_type} · {counterpartyName(contract.counterparty_entity_id)}</p>
+              {applicable.length > 1 && <p className="mt-1 text-xs text-amber-700">Atenção: existem {applicable.length} versões com períodos sobrepostos nesta data.</p>}
+              {applicable.map(version => <div key={version.id} className="mt-2 border-t pt-2">
+                <p className="text-sm font-medium">Versão {version.version_number}</p>
+                <p className="text-xs text-muted-foreground">Vigência: {new Date(version.valid_from + 'T00:00:00').toLocaleDateString('pt-PT')}{version.valid_until ? ' a ' + new Date(version.valid_until + 'T00:00:00').toLocaleDateString('pt-PT') : ' (sem data final)'}</p>
+                <p className="mt-1 text-sm">{version.terms?.summary ?? 'Sem resumo das condições.'}</p>
+              </div>)}
+            </div>)}
+          }
+        </CardContent></Card>
         {contractVersionsQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
           contractVersionsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as versões contratuais.</p> :
           contractVersions.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Ainda não existem versões contratuais.</p> :
