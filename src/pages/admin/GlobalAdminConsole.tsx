@@ -21,7 +21,7 @@ import { GlobalAdminCoreTrialManagement } from '@/components/admin/GlobalAdminCo
 import { GlobalAdminModuleActivationRequests } from '@/components/admin/GlobalAdminModuleActivationRequests';
 
 export default function GlobalAdminConsole() {
-  const { user, loading: authLoading, signOut } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [adminModule, setAdminModule] = useState<AdminModuleSlug>('obras');
@@ -71,6 +71,21 @@ export default function GlobalAdminConsole() {
     onError: (error: Error) => toast.error(error.message || 'Não foi possível activar o módulo.'),
   });
 
+  const supportTickets = useQuery({
+    queryKey: ['global-admin-support-pending'],
+    enabled: access.data === true,
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from('fkt_support_tickets')
+        .select('id', { count: 'exact', head: true })
+        .neq('status', 'resolved');
+      if (error) throw error;
+      return count ?? 0;
+    },
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: true,
+  });
+
   const currentAdmin = admins.data?.find(a => a.user_id === user?.id) ?? null;
 
   if (authLoading || (user && access.isLoading)) {
@@ -113,8 +128,12 @@ export default function GlobalAdminConsole() {
             <Card id="support" className="scroll-mt-24">
               <CardHeader><CardTitle>Pedidos de suporte</CardTitle></CardHeader>
               <CardContent className="space-y-3">
-                <p className="text-sm text-muted-foreground">Consulte e responda aos pedidos de suporte submetidos pelos utilizadores, acompanhe os respectivos estados e gira as FAQ.</p>
-                <Button type="button" variant="outline" onClick={() => navigate("/ajuda-suporte?tab=manage#support")}>Gerir pedidos de suporte</Button>
+                <div className="flex items-baseline gap-2">
+                  {supportTickets.isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : supportTickets.isError ? <span className="text-sm text-destructive">Não foi possível consultar os pedidos.</span> : <span className="text-3xl font-semibold tabular-nums">{supportTickets.data}</span>}
+                  <span className="text-sm text-muted-foreground">por tratar</span>
+                </div>
+                <p className="text-sm text-muted-foreground">Pedidos recebidos que ainda não estão resolvidos. A contagem actualiza automaticamente.</p>
+                <Button type="button" variant="outline" onClick={() => navigate("/ajuda-suporte?tab=manage#support")}>Abrir gestão de suporte</Button>
               </CardContent>
             </Card>
 
