@@ -11,7 +11,7 @@ const map: Record<string, LucideIcon> = {
   CalendarDays, Heart, BedDouble, Syringe, FolderGit2, GitPullRequest,
   BookOpen, ListChecks, BarChart3, HardHat, Building2, ClipboardList, Camera,
   ClipboardCheck, ClipboardSearch: ClipboardList, MapPin, AlertTriangle, ShieldCheck, Thermometer,
-  SprayCan, PackageCheck, CalendarClock,
+  SprayCan, PackageCheck, CalendarClock, CarFront, Activity, Wallet,
 };
 
 export function ModuloIcon({ name, className }: { name: string; className?: string }) {
