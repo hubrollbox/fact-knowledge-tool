@@ -116,7 +116,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
     setDueDate('');
     setDueOdometer('');
     setNotes('');
-    await queryClient.invalidateQueries({ queryKey: ['fleet-maintenance-plans', workspaceId] });
+    await Promise.all([queryClient.invalidateQueries({ queryKey: ['fleet-maintenance-plans', workspaceId] }), queryClient.invalidateQueries({ queryKey: ['fleet-maintenance-summary', workspaceId] })]);
   };
 
   const openPlanEditor = (plan: MaintenancePlan) => {
@@ -153,7 +153,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
     setDueDate('');
     setDueOdometer('');
     setNotes('');
-    await queryClient.invalidateQueries({ queryKey: ['fleet-maintenance-plans', workspaceId] });
+    await Promise.all([queryClient.invalidateQueries({ queryKey: ['fleet-maintenance-plans', workspaceId] }), queryClient.invalidateQueries({ queryKey: ['fleet-maintenance-summary', workspaceId] })]);
   };
 
   const updateStatus = async (plan: MaintenancePlan, status: 'completed' | 'cancelled') => {
@@ -167,7 +167,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
       return;
     }
     toast.success(status === 'completed' ? 'Manutenção marcada como concluída.' : 'Plano de manutenção cancelado.');
-    await queryClient.invalidateQueries({ queryKey: ['fleet-maintenance-plans', workspaceId] });
+    await Promise.all([queryClient.invalidateQueries({ queryKey: ['fleet-maintenance-plans', workspaceId] }), queryClient.invalidateQueries({ queryKey: ['fleet-maintenance-summary', workspaceId] })]);
   };
 
   const plans = plansQuery.data ?? [];
