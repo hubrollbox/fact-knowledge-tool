@@ -2,7 +2,9 @@
 
 ## Estado
 
-**Desenho lógico para revisão técnica.** Este documento traduz a arquitectura funcional e a matriz de permissões num modelo relacional candidato. Os nomes são propostos, não são nomes SQL aprovados. Não contém migração executável e não autoriza alterações à BD remota.
+**Princípios do modelo aprovados em 18/12/2026.** O utilizador aprovou como base definitiva do Inspect MVP: uma Organização Inspect por workspace; separação entre clientes, estabelecimentos e operador alimentar; relação N:M cliente–estabelecimento; auditoria como unidade de trabalho/partilha; permissões internas dependentes de membership activa e atribuição; acesso externo limitado a auditoria/publicação concreta; RLS deny-by-default, Storage privado e histórico imutável; submissões/relatórios preservados por revisão/adenda.
+
+A aprovação é arquitectural e não equivale a aprovação indiscriminada de cada coluna/constraint SQL, nem autoriza alterações à BD remota. O dicionário e o ERD devem ser lidos em conjunto com `fkt-inspect-implementation-reconciliation.md`, que prevalece para distinguir código integrado, publicação e lacunas. Retenção/eliminação e ensaios autenticados em runtime permanecem pendentes.
 
 ## 1. Princípios
 
@@ -15,7 +17,7 @@
 7. Dados internos e dados publicados externamente têm separação física.
 8. Registos submetidos/publicados são versionados e não reescritos silenciosamente.
 
-## 2. Modelo de entidades proposto
+## 2. Modelo de entidades de referência
 
 ### 2.1. `inspect_organisations`
 
@@ -201,7 +203,7 @@ erDiagram
   INSPECT_ACCESS_GRANTS ||--o{ INSPECT_ACCESS_GRANT_PERMISSIONS : permits
 ```
 
-O diagrama é conceptual. As cardinalidades opcionais e constraints finais devem ser confirmadas no SQL.
+O diagrama representa o modelo lógico aprovado nos seus princípios. Para cardinalidades e integridade física, prevalecem as FKs/constraints efectivamente implementadas e os testes pgTAP descritos no documento de reconciliação; não inferir que cada relação conceptual corresponde a uma tabela física com o mesmo nome.
 
 ## 4. Constraints e integridade
 
@@ -244,7 +246,7 @@ Constraints simples devem ser CHECK/FK/UNIQUE; regras transversais complexas sã
 
 ## 5. RLS — desenho por grupos de tabelas
 
-A política exacta deve ser detalhada numa matriz SQL antes da migração. Direcção obrigatória:
+A matriz RLS aprovada define os limites de autorização do MVP. A implementação efectiva é faseada e deve ser confirmada por tabela/RPC/Storage no documento de reconciliação; esta tabela não substitui a leitura das policies executáveis. Direcção obrigatória:
 
 | Grupo | Equipa interna | Utilizador externo |
 |---|---|---|
@@ -316,7 +318,7 @@ Testar com roles reais (`anon`, `authenticated`) e claims reais de sessão nos t
 - Rever políticas existentes e evitar conflito com helpers/policies actuais.
 - Decidir se notas internas e resultados partilháveis exigem tabelas separadas ou snapshot publicado; preferência por tabelas separadas para conteúdo confidencial.
 - Confirmar comportamento de convite/entrega de email e recuperação de conta.
-- Confirmar política legal de retenção e eliminação.
+- **Pendente:** confirmar política legal e operacional de retenção e eliminação.
 - Não assumir TTL fixo para URLs assinadas; preferir download autenticado com autorização revalidada em cada pedido. Se URL bearer for inevitável, definir o TTL mínimo compatível com o uso móvel e documentar que a revogação não é imediata.
 - Rever cardinalidade da relação cliente contratual/estabelecimento para contratos que abrangem múltiplos locais.
 
