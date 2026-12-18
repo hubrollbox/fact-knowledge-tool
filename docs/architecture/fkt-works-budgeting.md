@@ -4,10 +4,11 @@
 
 - O onboarding do Works encaminha o cliente para **Solo (Fiscal)** ou **Pro (Empreiteiro)**.
 - Em ambos os planos, quem subscreve é o Proprietário do workspace. Não existem papéis Core distintos de Fiscal e Empreiteiro.
-- A escolha Solo/Pro é comercial e determina capacidades incluídas na subscrição; não altera a matriz Owner/Editor/Viewer nem a autoridade de aprovação.
-- A decomposição de custos internos é uma capacidade diferenciada por plano, não uma permissão concedida por atribuir o perfil Empreiteiro a um membro.
-- A aprovação por obra deve continuar a ser atribuída explicitamente a um utilizador Owner/Editor elegível, segundo a regra funcional de aprovação; não decorre do plano nem da designação Fiscal/Empreiteiro.
-- O código e a BD ainda contêm o modelo legado obras_perfis_profissionais. A sua substituição exige entitlements verificáveis no servidor e testes RLS/RPC. Até essa implementação, não remover tabelas ou permissões de forma isolada nem considerar o modelo actual alinhado com esta decisão.
+- A escolha Solo/Pro é comercial e não altera a matriz Owner/Editor/Viewer nem a autoridade de aprovação. As capacidades incluídas em cada plano têm de ser definidas explicitamente e verificadas por entitlement no servidor.
+- **Custos internos:** não está decidida qualquer diferença de acesso entre Solo/Pro, nem se a autorização futura deve caber apenas ao Owner ou também aos Editors. Não associar esta capacidade a um plano nem alterar a autorização actual até decisão funcional explícita.
+- **Implementação técnica actual (legada):** a consulta/gestão de custos internos exige permissão de escrita no workspace e perfil `empreiteiro` atribuído à obra; a gestão dos perfis profissionais está reservada ao Owner/Administrador Global. Este comportamento descreve o código existente, não uma decisão final sobre os papéis Core.
+- A aprovação por obra continua a ser atribuída explicitamente a um utilizador elegível, segundo a regra funcional de aprovação; não decorre do plano nem da designação Fiscal/Empreiteiro.
+- O código e a BD ainda contêm o modelo legado `obras_perfis_profissionais`, usado actualmente em fluxos específicos de orçamento/custos. A sua substituição exige uma decisão de autorização, entitlements quando aplicável e testes RLS/RPC. Até essa implementação, não remover tabelas ou permissões de forma isolada nem considerar o modelo actual alinhado com o modelo-alvo.
 
 ## Estado
 
@@ -38,7 +39,7 @@ A estrutura de dados deve ser comum sempre que possível; permissões, linguagem
 11. O IVA é configurado por orçamento como predefinição e pode ser substituído por linha; suportam-se preços com e sem IVA.
 12. Linhas podem ser quantitativas ou de verba global; a decomposição de custos internos é opcional.
 13. Descontos são por linha no MVP; custos adicionais são linhas explícitas; descontos globais, retenções e cauções ficam fora do cálculo inicial.
-14. Os perfis profissionais Empreiteiro/Fiscal são atribuídos por obra e não substituem os papéis técnicos do workspace.
+14. O modelo histórico atribuía perfis profissionais Empreiteiro/Fiscal por obra. O código ainda conserva dependências legadas deste modelo; não o tratar como modelo-alvo de autorização Core.
 
 ## Estrutura do orçamento
 
