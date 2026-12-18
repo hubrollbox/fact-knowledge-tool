@@ -167,6 +167,7 @@ export default function FleetDashboard() {
   const [csvFileName, setCsvFileName] = useState('');
   const [csvAssetType, setCsvAssetType] = useState<'vehicle' | 'equipment' | 'other'>('vehicle');
   const [csvImporting, setCsvImporting] = useState(false);
+  const [csvPeopleImporting, setCsvPeopleImporting] = useState(false);
   const [selectedSourceId, setSelectedSourceId] = useState('');
   const [sourceDialogOpen, setSourceDialogOpen] = useState(false);
   const [sourceProvider, setSourceProvider] = useState<'uber_fleet_portal' | 'bolt_fleet_portal' | 'manual' | 'other'>('uber_fleet_portal');
@@ -436,6 +437,64 @@ export default function FleetDashboard() {
     } catch {
       setCsvError('Não foi possível ler o ficheiro CSV.');
     }
+  };
+
+  const importFleetPeopleFromCsv = async () => {
+    if (!workspace?.id || !canManageFleet || !csvPreview) return;
+    const normalizeHeader = (value: string) => value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('en').replace(/[^a-z0-9]/g, '');
+    const columns = new Map<string, number>();
+    const aliases: Record<string, string[]> = {
+      name: ['nome', 'name', 'pessoa', 'motorista', 'condutor', 'driver'],
+      email: ['email', 'correioeletronico'],
+      phone: ['telefone', 'telemovel', 'phone', 'mobile'],
+    };
+    csvPreview.headers.forEach((header, index) => {
+      const normalized = normalizeHeader(header);
+      for (const [field, names] of Object.entries(aliases)) {
+        if (!columns.has(field) && names.includes(normalized)) columns.set(field, index);
+      }
+    });
+    const nameColumn = columns.get('name');
+    if (nameColumn === undefined) {
+      toast.error('O CSV tem de incluir uma coluna Nome/Pessoa/Motorista.');
+      return;
+    }
+    const existing = new Set(people.map(person => person.name.trim().toLocaleLowerCase('pt-PT')));
+    const seen = new Set<string>();
+    const rows: Record<string, unknown>[] = [];
+    let skipped = 0;
+    let invalid = 0;
+    csvPreview.rows.forEach((values, index) => {
+      const line = index + 2;
+      if (csvPreview.malformedRows.includes(line) || !values.some(value => value.trim())) { skipped += 1; return; }
+      const personName = (values[nameColumn] ?? '').trim();
+      if (!personName || personName.length > 180) { invalid += 1; return; }
+      const key = personName.toLocaleLowerCase('pt-PT');
+      if (existing.has(key) || seen.has(key)) { skipped += 1; return; }
+      const email = columns.has('email') ? (values[columns.get('email')!] ?? '').trim() : '';
+      const phone = columns.has('phone') ? (values[columns.get('phone')!] ?? '').trim() : '';
+      if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { invalid += 1; return; }
+      seen.add(key);
+      rows.push({ workspace_id: workspace.id, entity_type: 'person', name: personName, email: email || null, phone: phone || null });
+    });
+    if (rows.length === 0) {
+      toast.error('Não existem pessoas válidas para importar. Ignoradas: ' + skipped + '; inválidas: ' + invalid + '.');
+      return;
+    }
+    setCsvPeopleImporting(true);
+    const { error } = await supabase.from('core_entities').insert(rows);
+    setCsvPeopleImporting(false);
+    if (error) {
+      toast.error('A importação de pessoas não foi concluída: ' + error.message);
+      return;
+    }
+    toast.success(rows.length + ' pessoas importadas. Ignoradas: ' + skipped + '; inválidas: ' + invalid + '.');
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['fleet-people', workspace.id] }),
+      queryClient.invalidateQueries({ queryKey: ['core-entities', workspace.id] }),
+    ]);
+    setCsvPreview(null);
+    setCsvFileName('');
   };
 
   const importFleetAssetsFromCsv = async () => {
@@ -963,7 +1022,7 @@ export default function FleetDashboard() {
           <div className="overflow-x-auto rounded-md border"><table className="w-full min-w-[560px] text-left text-xs"><thead className="bg-muted/60"><tr>{csvPreview.headers.map((header, index) => <th key={index} className="px-3 py-2 font-semibold">{header || '(sem nome)'}</th>)}</tr></thead><tbody>{csvPreview.previewRows.map((row, rowIndex) => <tr key={rowIndex} className="border-t">{csvPreview.headers.map((_, columnIndex) => <td key={columnIndex} className="max-w-[240px] truncate px-3 py-2">{row[columnIndex] ?? '—'}</td>)}</tr>)}</tbody></table></div>
           {csvPreview.totalRows > csvPreview.previewRows.length && <p className="text-xs text-muted-foreground">A mostrar {csvPreview.previewRows.length} das {csvPreview.totalRows} linhas.</p>}
           {csvPreview.malformedRows.length > 0 && <p className="text-xs text-destructive">Registos com número de colunas diferente do cabeçalho: {csvPreview.malformedRows.slice(0, 10).join(', ')}{csvPreview.malformedRows.length > 10 ? '…' : ''}.</p>}
-          {canManageFleet && <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3"><p className="text-xs text-muted-foreground">A importação usa as colunas de designação, matrícula, referência, marca, modelo e ano reconhecidas no CSV. Os duplicados existentes no workspace são ignorados.</p><Button onClick={() => void importFleetAssetsFromCsv()} disabled={csvImporting || !csvAssetAnalysis || csvAssetAnalysis.suggestedMapping.display_name === undefined}>{csvImporting ? 'A importar…' : 'Importar activos'}</Button></div>}
+          {canManageFleet && <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3"><p className="text-xs text-muted-foreground">A importação usa as colunas de designação, matrícula, referência, marca, modelo e ano reconhecidas no CSV. Os duplicados existentes no workspace são ignorados.</p><Button onClick={() => void importFleetAssetsFromCsv()} disabled={csvImporting || !csvAssetAnalysis || csvAssetAnalysis.suggestedMapping.display_name === undefined}>{csvImporting ? 'A importar…' : 'Importar activos'}</Button><Button variant="outline" onClick={() => void importFleetPeopleFromCsv()} disabled={csvPeopleImporting || !csvPreview || !canManageFleet}>{csvPeopleImporting ? 'A importar…' : 'Importar pessoas'}</Button></div>}
         </div>}
       </section>
 
