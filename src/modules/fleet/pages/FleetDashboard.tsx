@@ -1354,6 +1354,7 @@ export default function FleetDashboard() {
                 </div>)}
               </>}
             </div>)}
+           </div>
         </CardContent></Card>
         {contractVersionsQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
           contractVersionsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as versões contratuais.</p> :
