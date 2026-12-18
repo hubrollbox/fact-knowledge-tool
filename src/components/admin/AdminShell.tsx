@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
 const navigationGroups = [
@@ -11,10 +11,10 @@ const navigationGroups = [
     label: "Operação",
     items: [
       { label: "Utilizadores e workspaces", id: "users-workspaces" },
-      { label: "Pedidos de suporte", id: "support" },
+      { label: "Pedidos de suporte", to: "/ajuda-suporte?tab=manage" },
       { label: "Pedidos de ativação", id: "module-activation-requests" },
       { label: "Módulos e pilotos", id: "modules" },
-      { label: "Contas Demo", id: "demo" },
+      { label: "Contas Demo", to: "/gestao/utilizadores-demo" },
     ],
   },
   {
@@ -32,7 +32,7 @@ const navigationGroups = [
 ];
 
 export function AdminShell({ children }: { children: ReactNode }) {
-  const { hash } = useLocation();
+  const { hash, pathname } = useLocation();
 
   return (
     <div className="grid min-w-0 gap-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start">
@@ -49,18 +49,32 @@ export function AdminShell({ children }: { children: ReactNode }) {
               </h2>
               <div className="space-y-1">
                 {group.items.map((item) => {
-                  const active = hash === `#${item.id}` || (!hash && item.id === "overview");
-                  return (
+                  const isRoute = "to" in item;
+                  const active = isRoute
+                    ? pathname === item.to.split("?")[0]
+                    : hash === `#${item.id}` || (!hash && item.id === "overview");
+                  const className = cn(
+                    "flex min-h-10 items-center rounded-md px-2.5 py-2 text-sm transition-colors",
+                    active
+                      ? "bg-primary text-primary-foreground"
+                      : "text-foreground hover:bg-muted"
+                  );
+
+                  return isRoute ? (
+                    <Link
+                      key={item.label}
+                      to={item.to}
+                      aria-current={active ? "page" : undefined}
+                      className={className}
+                    >
+                      {item.label}
+                    </Link>
+                  ) : (
                     <a
                       key={item.id}
                       href={`#${item.id}`}
                       aria-current={active ? "location" : undefined}
-                      className={cn(
-                        "flex min-h-10 items-center rounded-md px-2.5 py-2 text-sm transition-colors",
-                        active
-                          ? "bg-primary text-primary-foreground"
-                          : "text-foreground hover:bg-muted"
-                      )}
+                      className={className}
                     >
                       {item.label}
                     </a>
