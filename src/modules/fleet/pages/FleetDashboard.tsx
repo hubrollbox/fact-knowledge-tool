@@ -31,6 +31,17 @@ type FleetAsset = {
   created_at: string;
 };
 
+type FleetContractVersion = {
+  id: string;
+  contract_id: string;
+  version_number: number;
+  valid_from: string;
+  valid_until: string | null;
+  terms: { summary?: string };
+  notes: string | null;
+  created_at: string;
+};
+
 type FleetContract = {
   id: string;
   workspace_id: string;
@@ -59,8 +70,8 @@ type FleetQuery<T> = PromiseLike<{ data: T | null; error: { message: string } | 
   update: (values: Record<string, unknown>) => FleetQuery<unknown>;
 };
 
-type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments' | 'fleet_contracts') => FleetQuery<FleetAsset[] | FleetAssignment[] | FleetContract[]> };
-type FleetCapabilityClient = { rpc: (fn: 'fkt_fleet_can', args: { _workspace_id: string; _capability: 'view_fleet' | 'manage_fleet' }) => PromiseLike<{ data: boolean | null; error: { message: string } | null }> };
+type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments' | 'fleet_contracts' | 'fleet_contract_versions') => FleetQuery<FleetAsset[] | FleetAssignment[] | FleetContract[] | FleetContractVersion[]> };
+type FleetCapabilityClient = { rpc: (fn: 'fkt_fleet_can', args: { _workspace_id: string; _capability: 'view_fleet' | 'manage_fleet' | 'view_economics' }) => PromiseLike<{ data: boolean | null; error: { message: string } | null }> };
 const fleetDb = supabase as unknown as FleetDataClient;
 const capabilityDb = supabase as unknown as FleetCapabilityClient;
 
@@ -96,6 +107,16 @@ export default function FleetDashboard() {
   });
   const canViewFleet = viewCapabilityQuery.data === true || manageCapabilityQuery.data === true;
   const canManageFleet = manageCapabilityQuery.data === true;
+  const economicsCapabilityQuery = useQuery({
+    queryKey: ['fleet-capability', workspace?.id, 'view_economics'],
+    enabled: !!workspace?.id && activeModules.includes('fleet'),
+    queryFn: async () => {
+      const { data, error } = await capabilityDb.rpc('fkt_fleet_can', { _workspace_id: workspace!.id, _capability: 'view_economics' });
+      if (error) throw error;
+      return data === true;
+    },
+  });
+  const canViewEconomics = economicsCapabilityQuery.data === true;
   const [search, setSearch] = useState('');
   const [assetDialogOpen, setAssetDialogOpen] = useState(false);
   const [assignmentDialogOpen, setAssignmentDialogOpen] = useState(false);
@@ -103,6 +124,12 @@ export default function FleetDashboard() {
   const [counterpartyId, setCounterpartyId] = useState('');
   const [contractType, setContractType] = useState('');
   const [contractReference, setContractReference] = useState('');
+  const [versionDialogOpen, setVersionDialogOpen] = useState(false);
+  const [versionContractId, setVersionContractId] = useState('');
+  const [versionValidFrom, setVersionValidFrom] = useState(new Date().toISOString().slice(0, 10));
+  const [versionValidUntil, setVersionValidUntil] = useState('');
+  const [versionSummary, setVersionSummary] = useState('');
+  const [versionNotes, setVersionNotes] = useState('');
   const [name, setName] = useState('');
   const [registration, setRegistration] = useState('');
   const [make, setMake] = useState('');
@@ -150,6 +177,19 @@ export default function FleetDashboard() {
     },
   });
 
+  const contractVersionsQuery = useQuery({
+    queryKey: ['fleet-contract-versions', workspace?.id],
+    enabled: !!workspace?.id && activeModules.includes('fleet') && canViewEconomics,
+    queryFn: async () => {
+      const { data, error } = await fleetDb.from('fleet_contract_versions')
+        .select('id,contract_id,version_number,valid_from,valid_until,terms,notes,created_at')
+        .eq('workspace_id', workspace!.id)
+        .order('valid_from', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as FleetContractVersion[];
+    },
+  });
+
   const counterpartiesQuery = useQuery({
     queryKey: ['fleet-counterparties', workspace?.id],
     enabled: !!workspace?.id && activeModules.includes('fleet'),
@@ -182,6 +222,7 @@ export default function FleetDashboard() {
   const people = peopleQuery.data ?? [];
   const counterparties = counterpartiesQuery.data ?? [];
   const contracts = contractsQuery.data ?? [];
+  const contractVersions = contractVersionsQuery.data ?? [];
   const activeAssignments = assignments.filter(item => item.status === 'active' && !item.ends_at);
   const filteredAssets = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-PT');
@@ -194,6 +235,7 @@ export default function FleetDashboard() {
       queryClient.invalidateQueries({ queryKey: ['fleet-assets', workspace?.id] }),
       queryClient.invalidateQueries({ queryKey: ['fleet-assignments', workspace?.id] }),
       queryClient.invalidateQueries({ queryKey: ['fleet-contracts', workspace?.id] }),
+      queryClient.invalidateQueries({ queryKey: ['fleet-contract-versions', workspace?.id] }),
     ]);
   };
 
@@ -272,14 +314,32 @@ export default function FleetDashboard() {
     await refresh();
   };
 
+  const createContractVersion = async () => {
+    if (!workspace?.id || !canManageFleet || !canViewEconomics || !versionContractId || !versionValidFrom || !versionSummary.trim()) return;
+    const nextVersion = Math.max(0, ...contractVersions.filter(item => item.contract_id === versionContractId).map(item => item.version_number)) + 1;
+    const { error } = await fleetDb.from('fleet_contract_versions').insert({
+      workspace_id: workspace.id,
+      contract_id: versionContractId,
+      version_number: nextVersion,
+      valid_from: versionValidFrom,
+      valid_until: versionValidUntil || null,
+      terms: { summary: versionSummary.trim() },
+      notes: versionNotes.trim() || null,
+    });
+    if (error) { toast.error('Não foi possível registar a versão: ' + error.message); return; }
+    toast.success('Versão contratual registada.');
+    setVersionDialogOpen(false); setVersionContractId(''); setVersionSummary(''); setVersionNotes(''); setVersionValidUntil('');
+    await refresh();
+  };
+
   const counterpartyName = (id: string) => counterparties.find(entity => entity.id === id)?.name ?? 'Contraparte não encontrada';
   const personName = (id: string) => people.find(person => person.id === id)?.name ?? 'Pessoa não encontrada';
   const assetName = (id: string) => assets.find(asset => asset.id === id)?.display_name ?? 'Activo não encontrado';
 
   if (!workspace) return <p className="text-sm text-muted-foreground">Seleccione um espaço de trabalho para utilizar o Fleet.</p>;
   if (!activeModules.includes('fleet')) return <p className="text-sm text-muted-foreground">O FKT Fleet ainda não está activado neste espaço de trabalho.</p>;
-  if (viewCapabilityQuery.isLoading || manageCapabilityQuery.isLoading) return <QueryState loading>{null}</QueryState>;
-  if (viewCapabilityQuery.isError || manageCapabilityQuery.isError) return <p className="text-sm text-destructive">Não foi possível confirmar as permissões Fleet.</p>;
+  if (viewCapabilityQuery.isLoading || manageCapabilityQuery.isLoading || economicsCapabilityQuery.isLoading) return <QueryState loading>{null}</QueryState>;
+  if (viewCapabilityQuery.isError || manageCapabilityQuery.isError || economicsCapabilityQuery.isError) return <p className="text-sm text-destructive">Não foi possível confirmar as permissões Fleet.</p>;
   if (!canViewFleet) return <p className="text-sm text-muted-foreground">Não tem permissões de consulta Fleet neste workspace.</p>;
 
   return (
@@ -325,6 +385,14 @@ export default function FleetDashboard() {
           <div className="space-y-2">{contracts.map(contract => <Card key={contract.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><div className="min-w-0 flex-1"><p className="font-medium">{contract.contract_type}</p><p className="text-sm text-muted-foreground">{counterpartyName(contract.counterparty_entity_id)}{contract.reference ? ' · ' + contract.reference : ''}</p></div><Badge variant="outline">{contract.status === 'draft' ? 'Rascunho' : contract.status}</Badge></CardContent></Card>)}</div>}
       </section>
 
+      {canViewEconomics && <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Versões contratuais</h2>{canManageFleet && <Button size="sm" variant="outline" onClick={() => setVersionDialogOpen(true)} disabled={contracts.length === 0}><Plus className="mr-2 h-4 w-4" />Nova versão</Button>}</div>
+        {contractVersionsQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
+          contractVersionsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as versões contratuais.</p> :
+          contractVersions.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Ainda não existem versões contratuais.</p> :
+          <div className="space-y-2">{contractVersions.map(version => <Card key={version.id}><CardContent className="space-y-1 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><p className="font-medium">{contracts.find(item => item.id === version.contract_id)?.contract_type ?? 'Contrato'} · v{version.version_number}</p><Badge variant="outline">{version.valid_until ? 'Período definido' : 'Sem data final'}</Badge></div><p className="text-sm text-muted-foreground">Vigência: {new Date(version.valid_from + 'T00:00:00').toLocaleDateString('pt-PT')}{version.valid_until ? ' a ' + new Date(version.valid_until + 'T00:00:00').toLocaleDateString('pt-PT') : ''}</p><p className="text-sm">{version.terms?.summary ?? 'Sem resumo das condições.'}</p>{version.notes && <p className="text-xs text-muted-foreground">{version.notes}</p>}</CardContent></Card>)}</div>}
+      </section>}
+
       {people.length === 0 && <p className="text-xs text-muted-foreground">Para criar afectações, registe primeiro as pessoas em Core → Entidades, com o tipo «Pessoa».</p>}
 
       <Dialog open={assetDialogOpen} onOpenChange={setAssetDialogOpen}>
@@ -349,6 +417,19 @@ export default function FleetDashboard() {
             <div className="space-y-2"><Label htmlFor="fleet-contract-reference">Referência</Label><Input id="fleet-contract-reference" value={contractReference} onChange={event => setContractReference(event.target.value)} maxLength={120} /></div>
           </div>
           <DialogFooter><Button variant="outline" onClick={() => setContractDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createContract()} disabled={!canManageFleet || !counterpartyId || !contractType.trim()}>Registar contrato</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={versionDialogOpen} onOpenChange={setVersionDialogOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Nova versão contratual</DialogTitle><DialogDescription>As versões são registadas separadamente para preservar as condições aplicáveis em cada período.</DialogDescription></DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-2"><Label>Contrato</Label><Select value={versionContractId} onValueChange={setVersionContractId}><SelectTrigger><SelectValue placeholder="Seleccionar contrato" /></SelectTrigger><SelectContent>{contracts.map(item => <SelectItem key={item.id} value={item.id}>{item.contract_type} · {counterpartyName(item.counterparty_entity_id)}</SelectItem>)}</SelectContent></Select></div>
+            <div className="grid grid-cols-2 gap-3"><div className="space-y-2"><Label htmlFor="fleet-version-from">Válida desde *</Label><Input id="fleet-version-from" type="date" value={versionValidFrom} onChange={event => setVersionValidFrom(event.target.value)} /></div><div className="space-y-2"><Label htmlFor="fleet-version-until">Válida até</Label><Input id="fleet-version-until" type="date" value={versionValidUntil} min={versionValidFrom} onChange={event => setVersionValidUntil(event.target.value)} /></div></div>
+            <div className="space-y-2"><Label htmlFor="fleet-version-summary">Resumo das condições *</Label><Textarea id="fleet-version-summary" value={versionSummary} onChange={event => setVersionSummary(event.target.value)} maxLength={4000} rows={4} placeholder="Descreva as condições acordadas e a respectiva base documental." /></div>
+            <div className="space-y-2"><Label htmlFor="fleet-version-notes">Notas internas</Label><Textarea id="fleet-version-notes" value={versionNotes} onChange={event => setVersionNotes(event.target.value)} maxLength={2000} rows={2} /></div>
+          </div>
+          <DialogFooter><Button variant="outline" onClick={() => setVersionDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createContractVersion()} disabled={!canManageFleet || !canViewEconomics || !versionContractId || !versionValidFrom || !versionSummary.trim() || (!!versionValidUntil && versionValidUntil < versionValidFrom)}>Registar versão</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
