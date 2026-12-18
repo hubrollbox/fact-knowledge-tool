@@ -1,0 +1,240 @@
+import { useMemo, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { CarFront, Plus, Search, UserRound, Link2, Pencil } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
+import { useModuloActivo } from '@/hooks/useModuloActivo';
+import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
+import { PageHeader } from '@/modules/experience/components/PageHeader';
+import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
+import { QueryState } from '@/components/common/QueryState';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { toast } from 'sonner';
+
+type FleetAsset = {
+  id: string;
+  workspace_id: string;
+  asset_type: 'vehicle' | 'equipment' | 'other';
+  display_name: string;
+  internal_reference: string | null;
+  registration_number: string | null;
+  make: string | null;
+  model: string | null;
+  manufacture_year: number | null;
+  status: 'active' | 'inactive' | 'maintenance' | 'archived';
+  notes: string | null;
+  created_at: string;
+};
+
+type FleetAssignment = {
+  id: string;
+  asset_id: string;
+  person_entity_id: string;
+  assignment_type: string;
+  starts_at: string;
+  ends_at: string | null;
+  status: string;
+};
+
+type FleetQuery<T> = PromiseLike<{ data: T | null; error: { message: string } | null }> & {
+  select: (columns: string) => FleetQuery<T>;
+  eq: (column: string, value: string) => FleetQuery<T>;
+  order: (column: string, options?: { ascending?: boolean }) => FleetQuery<T>;
+  insert: (values: Record<string, unknown>) => FleetQuery<unknown>;
+};
+
+type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments') => FleetQuery<FleetAsset[] | FleetAssignment[]> };
+const fleetDb = supabase as unknown as FleetDataClient;
+
+type Person = { id: string; name: string; entity_type: 'person' | 'organization' };
+
+const statusLabels: Record<FleetAsset['status'], string> = {
+  active: 'Activo',
+  inactive: 'Inactivo',
+  maintenance: 'Em manutenção',
+  archived: 'Arquivado',
+};
+
+export default function FleetDashboard() {
+  const { user } = useAuth();
+  const { workspace, activeModules } = useModuloActivo();
+  const { canWrite } = useWorkspaceRole();
+  const queryClient = useQueryClient();
+  const [search, setSearch] = useState('');
+  const [assetDialogOpen, setAssetDialogOpen] = useState(false);
+  const [assignmentDialogOpen, setAssignmentDialogOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [registration, setRegistration] = useState('');
+  const [make, setMake] = useState('');
+  const [model, setModel] = useState('');
+  const [notes, setNotes] = useState('');
+  const [personId, setPersonId] = useState('');
+  const [assetId, setAssetId] = useState('');
+
+  const assetsQuery = useQuery({
+    queryKey: ['fleet-assets', workspace?.id],
+    enabled: !!workspace?.id && activeModules.includes('fleet'),
+    queryFn: async () => {
+      const { data, error } = await fleetDb.from('fleet_assets')
+        .select('id,workspace_id,asset_type,display_name,internal_reference,registration_number,make,model,manufacture_year,status,notes,created_at')
+        .eq('workspace_id', workspace!.id)
+        .order('display_name', { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as FleetAsset[];
+    },
+  });
+
+  const assignmentsQuery = useQuery({
+    queryKey: ['fleet-assignments', workspace?.id],
+    enabled: !!workspace?.id && activeModules.includes('fleet'),
+    queryFn: async () => {
+      const { data, error } = await fleetDb.from('fleet_assignments')
+        .select('id,asset_id,person_entity_id,assignment_type,starts_at,ends_at,status')
+        .eq('workspace_id', workspace!.id)
+        .order('starts_at', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as FleetAssignment[];
+    },
+  });
+
+  const peopleQuery = useQuery({
+    queryKey: ['fleet-people', workspace?.id],
+    enabled: !!workspace?.id && activeModules.includes('fleet'),
+    queryFn: async () => {
+      const { data, error } = await supabase.from('core_entities')
+        .select('id,name,entity_type')
+        .eq('workspace_id', workspace!.id)
+        .eq('entity_type', 'person')
+        .order('name');
+      if (error) throw error;
+      return (data ?? []) as Person[];
+    },
+  });
+
+  const assets = assetsQuery.data ?? [];
+  const assignments = assignmentsQuery.data ?? [];
+  const people = peopleQuery.data ?? [];
+  const activeAssignments = assignments.filter(item => item.status === 'active' && !item.ends_at);
+  const filteredAssets = useMemo(() => {
+    const term = search.trim().toLocaleLowerCase('pt-PT');
+    return assets.filter(item => [item.display_name, item.registration_number ?? '', item.internal_reference ?? '', item.make ?? '', item.model ?? '']
+      .some(value => value.toLocaleLowerCase('pt-PT').includes(term)));
+  }, [assets, search]);
+
+  const refresh = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['fleet-assets', workspace?.id] }),
+      queryClient.invalidateQueries({ queryKey: ['fleet-assignments', workspace?.id] }),
+    ]);
+  };
+
+  const createAsset = async () => {
+    if (!workspace?.id || !user || !name.trim()) return;
+    const { error } = await fleetDb.from('fleet_assets').insert({
+      workspace_id: workspace.id,
+      asset_type: 'vehicle',
+      display_name: name.trim(),
+      registration_number: registration.trim() || null,
+      make: make.trim() || null,
+      model: model.trim() || null,
+      notes: notes.trim() || null,
+    });
+    if (error) { toast.error('Não foi possível registar o activo: ' + error.message); return; }
+    toast.success('Activo registado.');
+    setAssetDialogOpen(false);
+    setName(''); setRegistration(''); setMake(''); setModel(''); setNotes('');
+    await refresh();
+  };
+
+  const createAssignment = async () => {
+    if (!workspace?.id || !user || !assetId || !personId) return;
+    const { error } = await fleetDb.from('fleet_assignments').insert({
+      workspace_id: workspace.id,
+      asset_id: assetId,
+      person_entity_id: personId,
+      assignment_type: 'operator',
+      starts_at: new Date().toISOString(),
+      status: 'active',
+    });
+    if (error) { toast.error('Não foi possível registar a afectação: ' + error.message); return; }
+    toast.success('Afectação registada.');
+    setAssignmentDialogOpen(false); setAssetId(''); setPersonId('');
+    await refresh();
+  };
+
+  const personName = (id: string) => people.find(person => person.id === id)?.name ?? 'Pessoa não encontrada';
+  const assetName = (id: string) => assets.find(asset => asset.id === id)?.display_name ?? 'Activo não encontrado';
+
+  if (!workspace) return <p className="text-sm text-muted-foreground">Seleccione um espaço de trabalho para utilizar o Fleet.</p>;
+  if (!activeModules.includes('fleet')) return <p className="text-sm text-muted-foreground">O FKT Fleet ainda não está activado neste espaço de trabalho.</p>;
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="FKT Fleet"
+        description="Activos, pessoas e afectações operacionais num único espaço de trabalho."
+        actions={canWrite && <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => setAssignmentDialogOpen(true)} disabled={assets.length === 0 || people.length === 0}><Link2 className="mr-2 h-4 w-4" />Nova afectação</Button><Button onClick={() => setAssetDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo activo</Button></div>}
+      />
+
+      <section aria-label="Indicadores Fleet" className="grid gap-3 sm:grid-cols-3">
+        <DashboardMetricCard title="Activos" value={assetsQuery.isError ? '—' : assets.length} description="Registados no workspace" icon={<CarFront className="h-5 w-5" />} loading={assetsQuery.isLoading} />
+        <DashboardMetricCard title="Em operação" value={assetsQuery.isError ? '—' : assets.filter(item => item.status === 'active').length} description="Activos com estado activo" icon={<Badge className="h-5 w-5 rounded-full p-0" />} loading={assetsQuery.isLoading} />
+        <DashboardMetricCard title="Afectações activas" value={assignmentsQuery.isError ? '—' : activeAssignments.length} description="Pessoa e activo associados" icon={<UserRound className="h-5 w-5" />} loading={assignmentsQuery.isLoading} />
+      </section>
+
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-semibold">Activos registados</h2>
+          <div className="relative w-full sm:max-w-xs"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={search} onChange={event => setSearch(event.target.value)} placeholder="Pesquisar activo ou matrícula…" className="pl-9" /></div>
+        </div>
+        {assetsQuery.isLoading ? <QueryState loading skeletonRows={3}>{null}</QueryState> :
+          assetsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os activos.</p> :
+          filteredAssets.length === 0 ? <Card><CardContent className="py-10 text-center"><CarFront className="mx-auto mb-3 h-9 w-9 text-muted-foreground/50" /><p className="font-medium">{search ? 'Sem resultados' : 'Ainda não existem activos'}</p><p className="mt-1 text-sm text-muted-foreground">Registe o primeiro activo para iniciar a gestão da frota.</p>{canWrite && !search && <Button className="mt-4" onClick={() => setAssetDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Registar activo</Button>}</CardContent></Card> :
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {filteredAssets.map(asset => <Card key={asset.id}><CardHeader className="pb-2"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><CardTitle className="text-base">{asset.display_name}</CardTitle><p className="mt-1 text-xs text-muted-foreground">{[asset.make, asset.model, asset.registration_number].filter(Boolean).join(' · ') || 'Sem identificação complementar'}</p></div><Badge variant="outline">{statusLabels[asset.status]}</Badge></div></CardHeader><CardContent className="text-sm text-muted-foreground">{asset.internal_reference && <p>Referência: {asset.internal_reference}</p>}{asset.notes && <p className="mt-2 line-clamp-2">{asset.notes}</p>}</CardContent></Card>)}
+          </div>}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-semibold">Afectações</h2>
+        {assignmentsQuery.isLoading || peopleQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
+          assignmentsQuery.isError || peopleQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as afectações.</p> :
+          assignments.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Ainda não existem afectações registadas.</p> :
+          <div className="space-y-2">{assignments.map(item => <Card key={item.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><UserRound className="h-4 w-4 text-muted-foreground" /><div className="min-w-0 flex-1"><p className="font-medium">{personName(item.person_entity_id)}</p><p className="text-sm text-muted-foreground">{assetName(item.asset_id)} · Desde {new Date(item.starts_at).toLocaleDateString('pt-PT')}</p></div><Badge variant={item.status === 'active' ? 'default' : 'outline'}>{item.status === 'active' ? 'Activa' : item.status}</Badge></CardContent></Card>)}</div>}
+      </section>
+
+      {people.length === 0 && <p className="text-xs text-muted-foreground">Para criar afectações, registe primeiro as pessoas em Core → Entidades, com o tipo «Pessoa».</p>}
+
+      <Dialog open={assetDialogOpen} onOpenChange={setAssetDialogOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Novo activo</DialogTitle><DialogDescription>Registe um veículo ou outro activo operacional. Os restantes dados podem ser completados posteriormente.</DialogDescription></DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-2"><Label htmlFor="fleet-asset-name">Designação *</Label><Input id="fleet-asset-name" value={name} onChange={event => setName(event.target.value)} maxLength={180} placeholder="Ex.: Viatura 01" /></div>
+            <div className="space-y-2"><Label htmlFor="fleet-asset-registration">Matrícula / identificação</Label><Input id="fleet-asset-registration" value={registration} onChange={event => setRegistration(event.target.value)} maxLength={80} /></div>
+            <div className="grid grid-cols-2 gap-3"><div className="space-y-2"><Label htmlFor="fleet-asset-make">Marca</Label><Input id="fleet-asset-make" value={make} onChange={event => setMake(event.target.value)} maxLength={80} /></div><div className="space-y-2"><Label htmlFor="fleet-asset-model">Modelo</Label><Input id="fleet-asset-model" value={model} onChange={event => setModel(event.target.value)} maxLength={80} /></div></div>
+            <div className="space-y-2"><Label htmlFor="fleet-asset-notes">Notas</Label><Textarea id="fleet-asset-notes" value={notes} onChange={event => setNotes(event.target.value)} maxLength={2000} rows={2} /></div>
+          </div>
+          <DialogFooter><Button variant="outline" onClick={() => setAssetDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createAsset()} disabled={!canWrite || !name.trim()}>Registar activo</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={assignmentDialogOpen} onOpenChange={setAssignmentDialogOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Nova afectação</DialogTitle><DialogDescription>Associe uma pessoa já registada no Core a um activo desta frota.</DialogDescription></DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-2"><Label>Activo</Label><Select value={assetId} onValueChange={setAssetId}><SelectTrigger><SelectValue placeholder="Seleccionar activo" /></SelectTrigger><SelectContent>{assets.filter(item => item.status !== 'archived').map(item => <SelectItem key={item.id} value={item.id}>{item.display_name}</SelectItem>)}</SelectContent></Select></div>
+            <div className="space-y-2"><Label>Pessoa</Label><Select value={personId} onValueChange={setPersonId}><SelectTrigger><SelectValue placeholder="Seleccionar pessoa" /></SelectTrigger><SelectContent>{people.map(item => <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>)}</SelectContent></Select></div>
+          </div>
+          <DialogFooter><Button variant="outline" onClick={() => setAssignmentDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createAssignment()} disabled={!canWrite || !assetId || !personId}>Registar afectação</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
