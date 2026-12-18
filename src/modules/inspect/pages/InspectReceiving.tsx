@@ -335,22 +335,36 @@ function InspectReceivingWorkspace() {
         <>
           <div className="grid gap-4 lg:grid-cols-2">
             <Card><CardHeader><CardTitle className="text-lg">Fornecedores</CardTitle></CardHeader><CardContent className="space-y-3">
-              {canManageCatalog && <form onSubmit={createSupplier} className="space-y-2">
+              {canManageCatalog && }
+              <div className="divide-y">{suppliers.map(item => <div key={item.id} className="py-2"><p className="font-medium">{item.display_name}</p><p className="text-xs text-muted-foreground">{item.supplier_reference || 'Sem referência'}</p></div>)}{suppliers.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem fornecedores.</p>}{suppliersQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os fornecedores.</p>}</div>
+              <form onSubmit={createSupplier} className="space-y-2">
                 <div><Label htmlFor="inspect-supplier-name">Nome do fornecedor</Label><Input id="inspect-supplier-name" value={supplierName} onChange={e => setSupplierName(e.target.value)} minLength={2} maxLength={180} required /></div>
                 <div><Label htmlFor="inspect-supplier-ref">Referência (opcional)</Label><Input id="inspect-supplier-ref" value={supplierReference} onChange={e => setSupplierReference(e.target.value)} maxLength={120} /></div>
                 <Button type="submit" disabled={busy || supplierName.trim().length < 2}><Plus className="mr-2 h-4 w-4" />Registar fornecedor</Button>
-              </form>}
-              <div className="divide-y">{suppliers.map(item => <div key={item.id} className="py-2"><p className="font-medium">{item.display_name}</p><p className="text-xs text-muted-foreground">{item.supplier_reference || 'Sem referência'}</p></div>)}{suppliers.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem fornecedores.</p>}{suppliersQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os fornecedores.</p>}</div>
+              </form>
             </CardContent></Card>
             <Card><CardHeader><CardTitle className="text-lg">Produtos alimentares</CardTitle></CardHeader><CardContent className="space-y-3">
-              {canManageCatalog && <form onSubmit={createProduct} className="space-y-2">
+              {canManageCatalog && }
+              <div className="divide-y">{products.map(item => <div key={item.id} className="py-2"><p className="font-medium">{item.name}</p><p className="text-xs text-muted-foreground">{item.product_code || 'Sem código'}</p></div>)}{products.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem produtos.</p>}{productsQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os produtos alimentares.</p>}</div>
+              <form onSubmit={createProduct} className="space-y-2">
                 <div><Label htmlFor="inspect-product-name">Nome do produto</Label><Input id="inspect-product-name" value={productName} onChange={e => setProductName(e.target.value)} minLength={2} maxLength={180} required /></div>
                 <div><Label htmlFor="inspect-product-code">Código (opcional)</Label><Input id="inspect-product-code" value={productCode} onChange={e => setProductCode(e.target.value)} maxLength={100} /></div>
                 <Button type="submit" disabled={busy || productName.trim().length < 2}><Plus className="mr-2 h-4 w-4" />Registar produto</Button>
-              </form>}
-              <div className="divide-y">{products.map(item => <div key={item.id} className="py-2"><p className="font-medium">{item.name}</p><p className="text-xs text-muted-foreground">{item.product_code || 'Sem código'}</p></div>)}{products.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem produtos.</p>}{productsQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os produtos alimentares.</p>}</div>
+              </form>
             </CardContent></Card>
           </div>
+
+          
+
+          <div className="grid gap-4 lg:grid-cols-[0.85fr_1.15fr]">
+            <Card><CardHeader><CardTitle className="text-lg">Histórico de recepções</CardTitle></CardHeader><CardContent className="space-y-2">
+              {receiptsQuery.isLoading && <Loader2 className="h-5 w-5 animate-spin" />}
+              {receipts.map(receipt => <button type="button" key={receipt.id} onClick={() => setSelectedReceipt(receipt.id)} className={'w-full rounded-md border p-3 text-left transition-colors hover:bg-muted/50 ' + (selectedReceipt === receipt.id ? 'border-primary bg-muted/40' : '')}>
+                <div className="flex items-center justify-between gap-2"><span className="font-medium">{receipt.inspect_suppliers?.display_name || 'Fornecedor'}</span><Badge variant={receipt.overall_status === 'pending_review' ? 'secondary' : 'default'}>{statusLabel[receipt.overall_status] || receipt.overall_status}</Badge></div>
+                <p className="mt-1 text-xs text-muted-foreground">{new Date(receipt.received_at).toLocaleString('pt-PT')} · {receipt.delivery_reference || 'Sem referência'}</p>
+              </button>)}
+              {receipts.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem recepções neste estabelecimento.</p>}{receiptsQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar o histórico de recepções.</p>}
+            </CardContent></Card>
 
           <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Truck className="h-5 w-5" />Nova recepção</CardTitle></CardHeader><CardContent>
             {canReceive && <form onSubmit={createReceipt} className="grid gap-3 md:grid-cols-2">
@@ -362,16 +376,6 @@ function InspectReceivingWorkspace() {
             </form>}
             {!canReceive && <p className="text-sm text-muted-foreground">É necessário ter o perfil de responsável HACCP ou gestor para registar e finalizar recepções.</p>}
           </CardContent></Card>
-
-          <div className="grid gap-4 lg:grid-cols-[0.85fr_1.15fr]">
-            <Card><CardHeader><CardTitle className="text-lg">Histórico de recepções</CardTitle></CardHeader><CardContent className="space-y-2">
-              {receiptsQuery.isLoading && <Loader2 className="h-5 w-5 animate-spin" />}
-              {receipts.map(receipt => <button type="button" key={receipt.id} onClick={() => setSelectedReceipt(receipt.id)} className={'w-full rounded-md border p-3 text-left transition-colors hover:bg-muted/50 ' + (selectedReceipt === receipt.id ? 'border-primary bg-muted/40' : '')}>
-                <div className="flex items-center justify-between gap-2"><span className="font-medium">{receipt.inspect_suppliers?.display_name || 'Fornecedor'}</span><Badge variant={receipt.overall_status === 'pending_review' ? 'secondary' : 'default'}>{statusLabel[receipt.overall_status] || receipt.overall_status}</Badge></div>
-                <p className="mt-1 text-xs text-muted-foreground">{new Date(receipt.received_at).toLocaleString('pt-PT')} · {receipt.delivery_reference || 'Sem referência'}</p>
-              </button>)}
-              {receipts.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem recepções neste estabelecimento.</p>}{receiptsQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar o histórico de recepções.</p>}
-            </CardContent></Card>
 
             <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><ClipboardCheck className="h-5 w-5" />Artigos e decisão</CardTitle></CardHeader><CardContent className="space-y-4">
               {selectedReceipt && <div className="flex flex-wrap items-center justify-between gap-2"><InspectRecordEvidenceList recordKind="receipt" records={receipts.filter(receipt => receipt.id === selectedReceipt).map(receipt => ({ id: receipt.id, date: receipt.received_at }))} /><Button type="button" size="sm" variant="outline" onClick={() => setShowPrintReport(true)} disabled={pageQueriesLoading || failedQueries.length > 0}><FileText className="mr-2 h-4 w-4" />Relatório / PDF</Button></div>}
