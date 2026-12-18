@@ -225,7 +225,7 @@ export default function PrecosUtilizacao() {
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">O que é o FKT Fleet?</summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">O FKT Fleet é um módulo especializado para organizar activos, pessoas, afectações, contratos e informação operacional e económica de frotas no mesmo workspace FKT Core. A importação e reconciliação de dados externos serão disponibilizadas por fases, após validação dos formatos e dos controlos aplicáveis. O módulo ainda está em preparação e não está aberto para utilização.</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">O FKT Fleet está em preparação para testes controlados. A implementação inclui gestão de activos, pessoas, afectações, contratos e versões, eventos operacionais, importação/exportação CSV e manutenção planeada com alertas por data e odómetro. A utilização num workspace real depende da aplicação e validação das migrações necessárias e da activação pelo Administrador Global. Ainda não está disponível para contratação nem activação pública.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Que outros add-ons poderão existir?</summary>
