@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarClock, CheckCircle2, Plus } from 'lucide-react';
+import { CalendarClock, CheckCircle2, Download, Plus } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,20 +34,17 @@ type PlanQuery = PromiseLike<{ data: MaintenancePlan[] | null; error: { message:
 type PlanClient = { from: (table: 'fleet_maintenance_plans') => PlanQuery };
 const plansDb = supabase as unknown as PlanClient;
 
-function localDateValue(date: Date) {
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-}
-
-export function FleetMaintenancePanel({ workspaceId, assets, canManage }: {
+export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExport }: {
   workspaceId: string;
   assets: AssetOption[];
   canManage: boolean;
+  canExport: boolean;
 }) {
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [assetId, setAssetId] = useState('');
   const [title, setTitle] = useState('');
-  const [dueDate, setDueDate] = useState(localDateValue(new Date()));
+  const [dueDate, setDueDate] = useState('');
   const [dueOdometer, setDueOdometer] = useState('');
   const [notes, setNotes] = useState('');
 
@@ -88,7 +85,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage }: {
     setDialogOpen(false);
     setAssetId('');
     setTitle('');
-    setDueDate(localDateValue(new Date()));
+    setDueDate('');
     setDueOdometer('');
     setNotes('');
     await queryClient.invalidateQueries({ queryKey: ['fleet-maintenance-plans', workspaceId] });
@@ -110,6 +107,27 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage }: {
 
   const plans = plansQuery.data ?? [];
   const assetName = (id: string) => assets.find(asset => asset.id === id)?.display_name ?? 'Activo não encontrado';
+  const exportPlans = () => {
+    if (!canExport || plansQuery.isLoading || plansQuery.isError || plans.length === 0) return;
+    const cell = (value: string | number | null | undefined) => {
+      let text = value == null ? '' : String(value);
+      if (/^[\\s]*[=+@-]/.test(text)) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    };
+    const headers = ['Activo', 'Intervenção', 'Data prevista', 'Odómetro previsto', 'Estado', 'Concluída em', 'Notas'];
+    const rows = plans.map(plan => [
+      assetName(plan.asset_id), plan.title, plan.due_date, plan.due_odometer,
+      plan.status === 'planned' ? 'Planeada' : plan.status === 'completed' ? 'Concluída' : 'Cancelada',
+      plan.completed_at ? new Date(plan.completed_at).toLocaleString('pt-PT') : '', plan.notes,
+    ]);
+    const csv = '\\uFEFF' + [headers, ...rows].map(row => row.map(cell).join(';')).join('\\r\\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'fkt-fleet-manutencao-' + new Date().toISOString().slice(0, 10) + '.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
   const today = localDateValue(new Date());
 
   return (
@@ -119,7 +137,10 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage }: {
           <h2 className="font-semibold">Manutenção planeada</h2>
           <p className="text-sm text-muted-foreground">Agende intervenções por data e/ou leitura de odómetro e acompanhe a sua conclusão.</p>
         </div>
-        {canManage && <Button size="sm" onClick={() => setDialogOpen(true)} disabled={assets.length === 0}><Plus className="mr-2 h-4 w-4" />Agendar manutenção</Button>}
+        <div className="flex flex-wrap gap-2">
+          {canExport && <Button size="sm" variant="outline" onClick={exportPlans} disabled={plansQuery.isLoading || plansQuery.isError || plans.length === 0}><Download className="mr-2 h-4 w-4" />Exportar planeamento</Button>}
+          {canManage && <Button size="sm" onClick={() => setDialogOpen(true)} disabled={assets.length === 0}><Plus className="mr-2 h-4 w-4" />Agendar manutenção</Button>}
+        </div>
       </div>
       {plansQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
         plansQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar o planeamento de manutenção.</p> :
