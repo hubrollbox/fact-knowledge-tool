@@ -179,14 +179,14 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
   }
   const assetName = (id: string) => assets.find(asset => asset.id === id)?.display_name ?? 'Activo não encontrado';
   const exportPlans = () => {
-    if (!canExport || plansQuery.isLoading || plansQuery.isError || plans.length === 0) return;
+    if (!canExport || plansQuery.isLoading || plansQuery.isError || visiblePlans.length === 0) return;
     const cell = (value: string | number | null | undefined) => {
       let text = value == null ? '' : String(value);
       if (/^[\\s]*[=+@-]/.test(text)) text = "'" + text;
       return '"' + text.replace(/"/g, '""') + '"';
     };
     const headers = ['Activo', 'Intervenção', 'Data prevista', 'Odómetro previsto', 'Última leitura registada', 'Estado', 'Concluída em', 'Notas'];
-    const rows = plans.map(plan => [
+    const rows = visiblePlans.map(plan => [
       assetName(plan.asset_id), plan.title, plan.due_date, plan.due_odometer,
       latestOdometerByAsset.get(plan.asset_id)?.odometer_reading ?? null,
       plan.status === 'planned' ? 'Planeada' : plan.status === 'completed' ? 'Concluída' : 'Cancelada',
@@ -196,7 +196,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'fkt-fleet-manutencao-' + new Date().toISOString().slice(0, 10) + '.csv';
+    link.download = 'fkt-fleet-manutencao-filtrada-' + new Date().toISOString().slice(0, 10) + '.csv';
     link.click();
     URL.revokeObjectURL(url);
   };
