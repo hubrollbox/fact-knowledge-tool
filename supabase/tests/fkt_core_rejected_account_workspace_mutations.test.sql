@@ -39,13 +39,13 @@ VALUES
 
 SELECT plan(4);
 
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'a6180000-0000-4000-8000-000000000001', true);
+
 SELECT ok(
   NOT private.fkt_account_is_approved(),
   'A conta rejeitada não passa o gate de elegibilidade'
 );
-
-SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub', 'a6180000-0000-4000-8000-000000000001', true);
 
 SELECT throws_ok(
   $q$SELECT public.manage_core_workspace_admin_operation(
