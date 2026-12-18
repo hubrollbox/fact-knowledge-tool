@@ -1251,7 +1251,7 @@ export default function FleetDashboard() {
           </div>}
       </section>
 
-      <FleetEventsPanel workspaceId={workspace.id} assets={assets.map(asset => ({ id: asset.id, display_name: asset.display_name }))} canManage={canManageFleet} canViewEconomics={canViewEconomics} canExport={canExportFleet} />
+      <FleetEventsPanel workspaceId={workspace.id} assets={assets.map(asset => ({ id: asset.id, display_name: asset.display_name, registration_number: asset.registration_number, internal_reference: asset.internal_reference }))} canManage={canManageFleet} canViewEconomics={canViewEconomics} canExport={canExportFleet} />
 
       <FleetMaintenancePanel workspaceId={workspace.id} assets={assets.map(asset => ({ id: asset.id, display_name: asset.display_name }))} canManage={canManageFleet} canExport={canExportFleet} />
 
