@@ -281,7 +281,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
             </div>
           </CardContent></Card>;
         })}</div>}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      <Dialog open={dialogOpen} onOpenChange={open => { setDialogOpen(open); if (!open) { setEditingPlan(null); setAssetId(''); setTitle(''); setDueDate(''); setDueOdometer(''); setNotes(''); } }}>
         <DialogContent>
           <DialogHeader><DialogTitle>{editingPlan ? 'Editar manutenção planeada' : 'Agendar manutenção'}</DialogTitle><DialogDescription>{editingPlan ? 'Actualize a intervenção ou reprograme os critérios de vencimento.' : 'Associe a intervenção a um activo e defina pelo menos um critério de vencimento.'}</DialogDescription></DialogHeader>
           <div className="space-y-3">
