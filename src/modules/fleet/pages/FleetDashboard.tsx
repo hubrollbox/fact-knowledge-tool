@@ -603,6 +603,37 @@ export default function FleetDashboard() {
   const counterpartyNameForFilter = (id: string) => counterparties.find(entity => entity.id === id)?.name ?? '';
   const personName = (id: string) => people.find(person => person.id === id)?.name ?? 'Pessoa não encontrada';
   const assetName = (id: string) => assets.find(asset => asset.id === id)?.display_name ?? 'Activo não encontrado';
+  const exportSources = () => {
+    if (!canExportFleet || sourcesQuery.isLoading || sourcesQuery.isError) {
+      toast.error('Não foi possível confirmar os dados e a permissão de exportação.');
+      return;
+    }
+    const providerNames: Record<FleetSource['provider'], string> = {
+      uber_fleet_portal: 'Uber Fleet Portal',
+      bolt_fleet_portal: 'Bolt Fleet Portal',
+      manual: 'Registo manual',
+      other: 'Outra fonte',
+    };
+    const statusNames = { active: 'Activa', inactive: 'Inactiva' };
+    const cell = (value: unknown) => {
+      let text = value == null ? '' : String(value);
+      if (/^[\\s]*[=+@-]/.test(text)) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    };
+    const rows = sources.map(source => [
+      providerNames[source.provider], source.source_label, source.report_type,
+      statusNames[source.status], new Date(source.created_at).toLocaleString('pt-PT'),
+    ]);
+    const csv = '\\uFEFF' + [['Plataforma', 'Designação', 'Tipo de relatório', 'Estado', 'Registada em'], ...rows]
+      .map(row => row.map(cell).join(';')).join('\\r\\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'fkt-fleet-fontes-' + new Date().toISOString().slice(0, 10) + '.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   const exportContracts = () => {
     if (!canExportFleet || contractsQuery.isError || counterpartiesQuery.isError) {
       toast.error('Não foi possível confirmar os dados e a permissão de exportação.');
@@ -742,7 +773,7 @@ export default function FleetDashboard() {
       />
 
       <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Fontes de actividade</h2>{canManageFleet && <Button size="sm" variant="outline" onClick={() => setSourceDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Registar fonte</Button>}</div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Fontes de actividade</h2><div className="flex items-center gap-2">{canExportFleet && <Button size="sm" variant="outline" onClick={exportSources} disabled={sourcesQuery.isLoading || sourcesQuery.isError}><Download className="mr-2 h-4 w-4" />Exportar fontes</Button>}{canManageFleet && <Button size="sm" variant="outline" onClick={() => setSourceDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Registar fonte</Button>}</div></div>
         {sourcesQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
           sourcesQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as fontes.</p> :
           sources.length === 0 ? <p className="rounded-lg border border-dashed p-5 text-center text-sm text-muted-foreground">Ainda não existem fontes registadas. Pode configurar uma plataforma ou uma origem manual.</p> :
