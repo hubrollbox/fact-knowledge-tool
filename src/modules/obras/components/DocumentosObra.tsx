@@ -179,45 +179,6 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
 
   return (
     <div className="space-y-5">
-      {canWrite && (
-        <form className="rounded-md border border-border p-3 space-y-3" onSubmit={(event) => {
-          event.preventDefault();
-          const file = (event.currentTarget.elements.namedItem('document-file') as HTMLInputElement).files?.[0];
-          if (file) uploadNew.mutate(file);
-        }}>
-          <div>
-            <h3 className="text-sm font-semibold">Arquivar documento</h3>
-            <p className="text-xs text-muted-foreground">PDF, Office, TXT, JPG ou PNG · máximo 25 MB. Os ficheiros ficam privados.</p>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1"><Label htmlFor="doc-title">Título *</Label><Input id="doc-title" value={titulo} onChange={(e) => setTitulo(e.target.value)} required /></div>
-            <div className="space-y-1"><Label htmlFor="doc-category">Categoria</Label>
-              <select id="doc-category" value={categoria} onChange={(e) => setCategoria(e.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
-                <option value="projeto">Projecto</option><option value="desenho_tecnico">Desenho técnico</option><option value="norma">Norma / Regulamento</option><option value="ficha_tecnica">Ficha técnica</option><option value="relatorio">Relatório</option><option value="correspondencia">Correspondência</option><option value="outro">Outro</option>
-              </select>
-            </div>
-            <div className="space-y-1"><Label htmlFor="doc-origin">Entidade emissora / origem</Label><Input id="doc-origin" value={origem} onChange={(e) => setOrigem(e.target.value)} /></div>
-            <div className="space-y-1"><Label htmlFor="doc-reference">Número / código</Label><Input id="doc-reference" value={identificador} onChange={(e) => setIdentificador(e.target.value)} /></div>
-            <div className="space-y-1"><Label htmlFor="drawing-code">{categoria === 'desenho_tecnico' ? 'Código do desenho *' : 'Código do desenho (opcional)'}</Label><Input id="drawing-code" value={codigoDesenho} onChange={(e) => setCodigoDesenho(e.target.value)} /></div>
-            <div className="space-y-1"><Label htmlFor="drawing-revision">{categoria === 'desenho_tecnico' ? 'Revisão inicial *' : 'Revisão inicial (opcional)'}</Label><Input id="drawing-revision" value={revisaoInicial} onChange={(e) => setRevisaoInicial(e.target.value)} /></div>
-            <div className="space-y-1"><Label htmlFor="doc-date">Data do documento</Label><Input id="doc-date" type="date" value={dataDocumento} onChange={(e) => setDataDocumento(e.target.value)} /></div>
-            <div className="space-y-1"><Label htmlFor="doc-file">Ficheiro *</Label><Input id="doc-file" name="document-file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.jpg,.jpeg,.png" required /></div>
-            <div className="space-y-1"><Label htmlFor="doc-visit">Associar a visita (opcional)</Label>
-              <select id="doc-visit" value={visitaId} onChange={(e) => setVisitaId(e.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
-                <option value="">Sem associação</option>{(visitas ?? []).map((v) => <option key={v.id} value={v.id}>{new Date(v.data_visita).toLocaleDateString('pt-PT')} · {v.tecnico || 'Visita'}</option>)}
-              </select>
-            </div>
-            <div className="space-y-1"><Label htmlFor="doc-occurrence">Associar a ocorrência (opcional)</Label>
-              <select id="doc-occurrence" value={ocorrenciaId} onChange={(e) => setOcorrenciaId(e.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
-                <option value="">Sem associação</option>{(ocorrencias ?? []).map((o) => <option key={o.id} value={o.id}>{o.titulo}</option>)}
-              </select>
-            </div>
-          </div>
-          <div className="space-y-1"><Label htmlFor="doc-notes">Notas</Label><Input id="doc-notes" value={notas} onChange={(e) => setNotas(e.target.value)} /></div>
-          <div className="flex justify-end"><Button type="submit" size="sm" disabled={uploadNew.isPending}><Upload className="mr-2 h-4 w-4" />{uploadNew.isPending ? 'A carregar…' : 'Guardar documento'}</Button></div>
-        </form>
-      )}
-
       <input ref={versionInput} type="file" className="hidden" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.jpg,.jpeg,.png"
         onChange={(e) => onVersionFile(e.target.files?.[0])} />
 
@@ -255,6 +216,45 @@ export function DocumentosObra({ obraId, canWrite }: Props) {
             );
           })}
         </div>
+      )}
+
+      {canWrite && (
+        <form className="rounded-md border border-border p-3 space-y-3" onSubmit={(event) => {
+          event.preventDefault();
+          const file = (event.currentTarget.elements.namedItem('document-file') as HTMLInputElement).files?.[0];
+          if (file) uploadNew.mutate(file);
+        }}>
+          <div>
+            <h3 className="text-sm font-semibold">Arquivar documento</h3>
+            <p className="text-xs text-muted-foreground">PDF, Office, TXT, JPG ou PNG · máximo 25 MB. Os ficheiros ficam privados.</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1"><Label htmlFor="doc-title">Título *</Label><Input id="doc-title" value={titulo} onChange={(e) => setTitulo(e.target.value)} required /></div>
+            <div className="space-y-1"><Label htmlFor="doc-category">Categoria</Label>
+              <select id="doc-category" value={categoria} onChange={(e) => setCategoria(e.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+                <option value="projeto">Projecto</option><option value="desenho_tecnico">Desenho técnico</option><option value="norma">Norma / Regulamento</option><option value="ficha_tecnica">Ficha técnica</option><option value="relatorio">Relatório</option><option value="correspondencia">Correspondência</option><option value="outro">Outro</option>
+              </select>
+            </div>
+            <div className="space-y-1"><Label htmlFor="doc-origin">Entidade emissora / origem</Label><Input id="doc-origin" value={origem} onChange={(e) => setOrigem(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="doc-reference">Número / código</Label><Input id="doc-reference" value={identificador} onChange={(e) => setIdentificador(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="drawing-code">{categoria === 'desenho_tecnico' ? 'Código do desenho *' : 'Código do desenho (opcional)'}</Label><Input id="drawing-code" value={codigoDesenho} onChange={(e) => setCodigoDesenho(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="drawing-revision">{categoria === 'desenho_tecnico' ? 'Revisão inicial *' : 'Revisão inicial (opcional)'}</Label><Input id="drawing-revision" value={revisaoInicial} onChange={(e) => setRevisaoInicial(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="doc-date">Data do documento</Label><Input id="doc-date" type="date" value={dataDocumento} onChange={(e) => setDataDocumento(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="doc-file">Ficheiro *</Label><Input id="doc-file" name="document-file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.jpg,.jpeg,.png" required /></div>
+            <div className="space-y-1"><Label htmlFor="doc-visit">Associar a visita (opcional)</Label>
+              <select id="doc-visit" value={visitaId} onChange={(e) => setVisitaId(e.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+                <option value="">Sem associação</option>{(visitas ?? []).map((v) => <option key={v.id} value={v.id}>{new Date(v.data_visita).toLocaleDateString('pt-PT')} · {v.tecnico || 'Visita'}</option>)}
+              </select>
+            </div>
+            <div className="space-y-1"><Label htmlFor="doc-occurrence">Associar a ocorrência (opcional)</Label>
+              <select id="doc-occurrence" value={ocorrenciaId} onChange={(e) => setOcorrenciaId(e.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+                <option value="">Sem associação</option>{(ocorrencias ?? []).map((o) => <option key={o.id} value={o.id}>{o.titulo}</option>)}
+              </select>
+            </div>
+          </div>
+          <div className="space-y-1"><Label htmlFor="doc-notes">Notas</Label><Input id="doc-notes" value={notas} onChange={(e) => setNotas(e.target.value)} /></div>
+          <div className="flex justify-end"><Button type="submit" size="sm" disabled={uploadNew.isPending}><Upload className="mr-2 h-4 w-4" />{uploadNew.isPending ? 'A carregar…' : 'Guardar documento'}</Button></div>
+        </form>
       )}
     </div>
   );
