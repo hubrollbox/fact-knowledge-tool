@@ -179,6 +179,11 @@ export default function FleetDashboard() {
   const [assetDialogOpen, setAssetDialogOpen] = useState(false);
   const [editingAsset, setEditingAsset] = useState<FleetAsset | null>(null);
   const [assignmentDialogOpen, setAssignmentDialogOpen] = useState(false);
+  const [personDialogOpen, setPersonDialogOpen] = useState(false);
+  const [personName, setPersonName] = useState('');
+  const [personEmail, setPersonEmail] = useState('');
+  const [personPhone, setPersonPhone] = useState('');
+  const [personSaving, setPersonSaving] = useState(false);
   const [contractDialogOpen, setContractDialogOpen] = useState(false);
   const [editingContract, setEditingContract] = useState<FleetContract | null>(null);
   const [counterpartyId, setCounterpartyId] = useState('');
@@ -639,6 +644,42 @@ export default function FleetDashboard() {
     await refresh();
     setCsvPreview(null);
     setCsvFileName('');
+  };
+
+  const createFleetPerson = async () => {
+    if (!workspace?.id || !canManageFleet || !personName.trim()) return;
+    const email = personEmail.trim();
+    const phone = personPhone.trim();
+    if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+      toast.error('Indique um endereço de correio electrónico válido.');
+      return;
+    }
+    if (people.some(person => person.name.trim().toLocaleLowerCase('pt-PT') === personName.trim().toLocaleLowerCase('pt-PT'))) {
+      toast.error('Já existe uma pessoa com esse nome neste espaço de trabalho.');
+      return;
+    }
+    setPersonSaving(true);
+    const { error } = await supabase.from('core_entities').insert({
+      workspace_id: workspace.id,
+      entity_type: 'person',
+      name: personName.trim(),
+      email: email || null,
+      phone: phone || null,
+    });
+    setPersonSaving(false);
+    if (error) {
+      toast.error('Não foi possível registar a pessoa: ' + error.message);
+      return;
+    }
+    toast.success('Pessoa registada.');
+    setPersonName('');
+    setPersonEmail('');
+    setPersonPhone('');
+    setPersonDialogOpen(false);
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['fleet-people', workspace.id] }),
+      queryClient.invalidateQueries({ queryKey: ['core-entities', workspace.id] }),
+    ]);
   };
 
   const importFleetPeopleFromCsv = async () => {
@@ -1174,7 +1215,7 @@ export default function FleetDashboard() {
       <PageHeader
         title="FKT Fleet"
         description="Activos, pessoas e afectações operacionais num único espaço de trabalho."
-        actions={<div className="flex flex-wrap gap-2">{canExportFleet && <Button variant="outline" onClick={exportAssetRegister} disabled={assetsQuery.isLoading || assignmentsQuery.isLoading || peopleQuery.isLoading}><Download className="mr-2 h-4 w-4" />Exportar frota</Button>}{canManageFleet && <><Button variant="outline" onClick={() => setContractDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo contrato</Button><Button variant="outline" onClick={() => setAssignmentDialogOpen(true)} disabled={assets.length === 0 || people.length === 0}><Link2 className="mr-2 h-4 w-4" />Nova afectação</Button><Button onClick={() => setAssetDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo activo</Button></>}</div>}
+        actions={<div className="flex flex-wrap gap-2">{canExportFleet && <Button variant="outline" onClick={exportAssetRegister} disabled={assetsQuery.isLoading || assignmentsQuery.isLoading || peopleQuery.isLoading}><Download className="mr-2 h-4 w-4" />Exportar frota</Button>}{canManageFleet && <><Button variant="outline" onClick={() => setPersonDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Nova pessoa</Button><Button variant="outline" onClick={() => setContractDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo contrato</Button><Button variant="outline" onClick={() => setAssignmentDialogOpen(true)} disabled={assets.length === 0 || people.length === 0}><Link2 className="mr-2 h-4 w-4" />Nova afectação</Button><Button onClick={() => setAssetDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo activo</Button></>}</div>}
       />
 
       <section aria-label="Percurso de demonstração Fleet" className="rounded-lg border p-4 space-y-3">
@@ -1314,7 +1355,19 @@ export default function FleetDashboard() {
           <div className="space-y-2">{filteredContractVersions.map(version => <Card key={version.id}><CardContent className="space-y-1 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><p className="font-medium">{contracts.find(item => item.id === version.contract_id)?.contract_type ?? 'Contrato'} · v{version.version_number}</p><Badge variant={contractVersionStatus(version) === 'expired' ? 'destructive' : contractVersionStatus(version) === 'upcoming' ? 'secondary' : 'outline'}>{contractVersionStatus(version) === 'expired' ? 'Vigência terminada' : contractVersionStatus(version) === 'upcoming' ? 'Início futuro' : contractVersionStatus(version) === 'open_ended' ? 'Sem data final' : version.valid_until && version.valid_until <= fleetLocalDate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)) ? 'Termina nos próximos 30 dias' : 'Vigência em curso'}</Badge></div><p className="text-sm text-muted-foreground">Vigência: {new Date(version.valid_from + 'T00:00:00').toLocaleDateString('pt-PT')}{version.valid_until ? ' a ' + new Date(version.valid_until + 'T00:00:00').toLocaleDateString('pt-PT') : ''}</p><p className="text-sm">{version.terms?.summary ?? 'Sem resumo das condições.'}</p>{version.notes && <p className="text-xs text-muted-foreground">{version.notes}</p>}</CardContent></Card>)}</div>}
       </section>}
 
-      {people.length === 0 && <p className="text-xs text-muted-foreground">Para criar afectações, registe primeiro as pessoas em Core → Entidades, com o tipo «Pessoa».</p>}
+      {people.length === 0 && <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed p-4"><p className="text-sm text-muted-foreground">Ainda não existem pessoas para associar aos activos. Registe aqui uma pessoa ou importe uma lista CSV.</p>{canManageFleet && <Button size="sm" variant="outline" onClick={() => setPersonDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Registar pessoa</Button>}</div>}
+
+      <Dialog open={personDialogOpen} onOpenChange={open => { setPersonDialogOpen(open); if (!open) { setPersonName(''); setPersonEmail(''); setPersonPhone(''); } }}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Nova pessoa</DialogTitle><DialogDescription>Registe uma pessoa no Core para a poder associar a veículos ou equipamentos do Fleet.</DialogDescription></DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-2"><Label htmlFor="fleet-person-name">Nome *</Label><Input id="fleet-person-name" value={personName} onChange={event => setPersonName(event.target.value)} maxLength={180} autoComplete="name" /></div>
+            <div className="space-y-2"><Label htmlFor="fleet-person-email">Correio electrónico</Label><Input id="fleet-person-email" type="email" value={personEmail} onChange={event => setPersonEmail(event.target.value)} maxLength={254} autoComplete="email" /></div>
+            <div className="space-y-2"><Label htmlFor="fleet-person-phone">Telefone</Label><Input id="fleet-person-phone" type="tel" value={personPhone} onChange={event => setPersonPhone(event.target.value)} maxLength={40} autoComplete="tel" /></div>
+          </div>
+          <DialogFooter><Button variant="outline" onClick={() => setPersonDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createFleetPerson()} disabled={!canManageFleet || !personName.trim() || personSaving}>{personSaving ? 'A guardar…' : 'Registar pessoa'}</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={assetDialogOpen} onOpenChange={setAssetDialogOpen}>
         <DialogContent>
