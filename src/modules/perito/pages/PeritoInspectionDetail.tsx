@@ -60,7 +60,7 @@ export function PeritoInspectionDetail() {
     queryKey: ['perito-inspection', workspace?.id, caseId, inspectionId],
     enabled: !!workspace?.id && !!caseId && !!inspectionId,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_inspections')
+      const { data, error } = await supabase.from('perito_inspections')
         .select('id, case_id, status, scheduled_at, performed_at, methodology, limitations, created_at')
         .eq('workspace_id', workspace!.id).eq('case_id', caseId!).eq('id', inspectionId!).maybeSingle();
       if (error) throw error;
@@ -72,7 +72,7 @@ export function PeritoInspectionDetail() {
     queryKey: ['perito-inspection-areas', workspace?.id, inspectionId],
     enabled: !!workspace?.id && !!inspectionId,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_inspection_areas')
+      const { data, error } = await supabase.from('perito_inspection_areas')
         .select('id, name, area_type, description, sort_order, parent_area_id')
         .eq('workspace_id', workspace!.id).eq('inspection_id', inspectionId!)
         .order('sort_order').order('created_at');
@@ -85,7 +85,7 @@ export function PeritoInspectionDetail() {
     queryKey: ['perito-observations', workspace?.id, inspectionId],
     enabled: !!workspace?.id && !!inspectionId,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_observations')
+      const { data, error } = await supabase.from('perito_observations')
         .select('id, area_id, title, description, anomaly_type, severity, observed_at, created_at')
         .eq('workspace_id', workspace!.id).eq('inspection_id', inspectionId!)
         .order('observed_at', { ascending: false });
@@ -100,7 +100,7 @@ export function PeritoInspectionDetail() {
     queryFn: async () => {
       const observationIds = (observationsQuery.data ?? []).map((item) => item.id);
       if (!observationIds.length) return [] as Evidence[];
-      const { data, error } = await (supabase as any).from('perito_evidence')
+      const { data, error } = await supabase.from('perito_evidence')
         .select('id, observation_id, storage_path, media_type, caption, created_at')
         .eq('workspace_id', workspace!.id).in('observation_id', observationIds)
         .order('created_at', { ascending: false });
@@ -121,7 +121,7 @@ export function PeritoInspectionDetail() {
     queryFn: async () => {
       const ids = (observationsQuery.data ?? []).map((item) => item.id);
       if (!ids.length) return [] as Measurement[];
-      const { data, error } = await (supabase as any).from('perito_measurements')
+      const { data, error } = await supabase.from('perito_measurements')
         .select('id, observation_id, metric, measured_value, unit, method, instrument, measured_at')
         .eq('workspace_id', workspace!.id).in('observation_id', ids).order('measured_at', { ascending: false });
       if (error) throw error;
@@ -135,7 +135,7 @@ export function PeritoInspectionDetail() {
     queryFn: async () => {
       const ids = (observationsQuery.data ?? []).map((item) => item.id);
       if (!ids.length) return [] as AnalysisEntry[];
-      const { data, error } = await (supabase as any).from('perito_analysis_entries')
+      const { data, error } = await supabase.from('perito_analysis_entries')
         .select('id, observation_id, entry_type, content, rationale, limitations, created_at')
         .eq('workspace_id', workspace!.id).in('observation_id', ids).order('created_at', { ascending: true });
       if (error) throw error;
@@ -156,7 +156,7 @@ export function PeritoInspectionDetail() {
         analysisIds.length ? `analysis_entry_id.in.(${analysisIds.join(',')})` : '',
       ].filter(Boolean);
       if (!filters.length) return [] as RecordChange[];
-      const { data, error } = await (supabase as any).from('perito_record_amendments')
+      const { data, error } = await supabase.from('perito_record_amendments')
         .select('id, observation_id, measurement_id, analysis_entry_id, change_type, reason, content, created_by, created_at')
         .eq('workspace_id', workspace!.id).or(filters.join(',')).order('created_at', { ascending: true });
       if (error) throw error;
@@ -169,7 +169,7 @@ export function PeritoInspectionDetail() {
       if (!workspace?.id || !measurementObservationId) throw new Error('Seleccione uma observação.');
       const value = Number(measuredValue.replace(',', '.'));
       if (!Number.isFinite(value)) throw new Error('O valor medido não é válido.');
-      const { error } = await (supabase as any).rpc('perito_create_measurement', {
+      const { error } = await supabase.rpc('perito_create_measurement', {
         _workspace_id: workspace.id, _observation_id: measurementObservationId,
         _metric: metric.trim(), _measured_value: value, _unit: measurementUnit.trim(),
         _method: measurementMethod.trim() || null, _instrument: measurementInstrument.trim() || null,
@@ -188,7 +188,7 @@ export function PeritoInspectionDetail() {
   const createAnalysisEntry = useMutation({
     mutationFn: async () => {
       if (!workspace?.id || !analysisObservationId) throw new Error('Seleccione uma observação.');
-      const { error } = await (supabase as any).rpc('perito_create_analysis_entry', {
+      const { error } = await supabase.rpc('perito_create_analysis_entry', {
         _workspace_id: workspace.id, _observation_id: analysisObservationId,
         _entry_type: analysisType, _content: analysisContent.trim(),
         _rationale: analysisRationale.trim() || null, _limitations: analysisLimitations.trim() || null,
@@ -206,7 +206,7 @@ export function PeritoInspectionDetail() {
   const createRecordChange = useMutation({
     mutationFn: async () => {
       if (!workspace?.id || !changeDraft) throw new Error('Seleccione o registo a alterar.');
-      const { error } = await (supabase as any).rpc('perito_create_record_amendment', {
+      const { error } = await supabase.rpc('perito_create_record_amendment', {
         _workspace_id: workspace.id,
         _record_type: changeDraft.recordType,
         _record_id: changeDraft.recordId,
@@ -274,7 +274,7 @@ export function PeritoInspectionDetail() {
         .upload(storagePath, file, { contentType: file.type, upsert: false });
       if (uploadError) throw uploadError;
       uploadedPath = storagePath;
-      const { error: registerError } = await (supabase as any).rpc('perito_register_evidence', {
+      const { error: registerError } = await supabase.rpc('perito_register_evidence', {
         _workspace_id: workspace.id,
         _observation_id: observationId,
         _storage_path: storagePath,
@@ -315,7 +315,7 @@ export function PeritoInspectionDetail() {
   const createArea = useMutation({
     mutationFn: async () => {
       if (!workspace?.id || !inspectionId) throw new Error('Workspace ou vistoria não seleccionados.');
-      const { data, error } = await (supabase as any).rpc('perito_create_inspection_area', {
+      const { data, error } = await supabase.rpc('perito_create_inspection_area', {
         _workspace_id: workspace.id, _inspection_id: inspectionId,
         _name: areaName.trim(), _area_type: areaType,
         _description: areaDescription.trim() || null, _parent_area_id: null,
@@ -331,7 +331,7 @@ export function PeritoInspectionDetail() {
   const createObservation = useMutation({
     mutationFn: async () => {
       if (!workspace?.id || !inspectionId) throw new Error('Workspace ou vistoria não seleccionados.');
-      const { data, error } = await (supabase as any).rpc('perito_create_observation', {
+      const { data, error } = await supabase.rpc('perito_create_observation', {
         _workspace_id: workspace.id, _inspection_id: inspectionId,
         _title: observationTitle.trim(), _description: observationDescription.trim(),
         _area_id: observationArea === 'none' ? null : observationArea,
@@ -365,28 +365,20 @@ export function PeritoInspectionDetail() {
 
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">Zonas e divisões</h2><p className="text-sm text-muted-foreground">Organize a vistoria por espaços ou elementos observados.</p></div><Badge variant="outline">{areasQuery.data?.length ?? 0}</Badge></div>
+
+        {areasQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> : areasQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as zonas.</p> : !areasQuery.data?.length ? <Card><CardContent className="py-7 text-center text-sm text-muted-foreground"><MapPin className="mx-auto mb-2 h-7 w-7" />Ainda não existem zonas registadas.</CardContent></Card> :
+          <div className="grid gap-2 sm:grid-cols-2">{areasQuery.data.map((area) => <Card key={area.id}><CardContent className="flex items-start gap-3 py-4"><MapPin className="mt-0.5 h-4 w-4 text-muted-foreground" /><div className="min-w-0"><p className="font-medium">{area.name}</p><p className="text-xs text-muted-foreground">{areaLabels[area.area_type] ?? area.area_type}</p>{area.description && <p className="mt-1 text-sm text-muted-foreground">{area.description}</p>}</div></CardContent></Card>)}</div>}
         {canWrite && <Card><CardHeader><CardTitle className="text-base">Adicionar zona</CardTitle></CardHeader><CardContent className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1"><label htmlFor="perito-area-name" className="text-sm font-medium">Nome</label><Input id="perito-area-name" value={areaName} onChange={(e) => setAreaName(e.target.value)} maxLength={160} placeholder="Ex.: Sala, fachada norte…" /></div>
           <div className="space-y-1"><label className="text-sm font-medium">Tipo</label><Select value={areaType} onValueChange={setAreaType}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(areaLabels).map(([value,label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select></div>
           <div className="space-y-1 sm:col-span-2"><label htmlFor="perito-area-description" className="text-sm font-medium">Descrição (opcional)</label><Textarea id="perito-area-description" value={areaDescription} onChange={(e) => setAreaDescription(e.target.value)} maxLength={3000} /></div>
           <div className="sm:col-span-2"><Button onClick={() => createArea.mutate()} disabled={createArea.isPending || areaName.trim().length < 1}><Plus className="mr-2 h-4 w-4" />{createArea.isPending ? 'A guardar…' : 'Registar zona'}</Button></div>
         </CardContent></Card>}
-        {areasQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> : areasQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as zonas.</p> : !areasQuery.data?.length ? <Card><CardContent className="py-7 text-center text-sm text-muted-foreground"><MapPin className="mx-auto mb-2 h-7 w-7" />Ainda não existem zonas registadas.</CardContent></Card> :
-          <div className="grid gap-2 sm:grid-cols-2">{areasQuery.data.map((area) => <Card key={area.id}><CardContent className="flex items-start gap-3 py-4"><MapPin className="mt-0.5 h-4 w-4 text-muted-foreground" /><div className="min-w-0"><p className="font-medium">{area.name}</p><p className="text-xs text-muted-foreground">{areaLabels[area.area_type] ?? area.area_type}</p>{area.description && <p className="mt-1 text-sm text-muted-foreground">{area.description}</p>}</div></CardContent></Card>)}</div>}
       </section>
 
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">Observações</h2><p className="text-sm text-muted-foreground">Registe factos observáveis, sem confundir observação com hipótese ou conclusão.</p></div><Badge variant="outline">{observationsQuery.data?.length ?? 0}</Badge></div>
-        {canWrite && <Card><CardHeader><CardTitle className="text-base">Nova observação factual</CardTitle></CardHeader><CardContent className="space-y-3">
-          <div className="space-y-1"><label htmlFor="perito-observation-title" className="text-sm font-medium">Título</label><Input id="perito-observation-title" value={observationTitle} onChange={(e) => setObservationTitle(e.target.value)} maxLength={200} placeholder="Ex.: Mancha de humidade na parede" /></div>
-          <div className="space-y-1"><label htmlFor="perito-observation-description" className="text-sm font-medium">Descrição factual</label><Textarea id="perito-observation-description" value={observationDescription} onChange={(e) => setObservationDescription(e.target.value)} maxLength={5000} placeholder="Descreva apenas o que foi observado: localização, dimensão aparente, aspecto e condições." /></div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="space-y-1"><label className="text-sm font-medium">Zona</label><Select value={observationArea} onValueChange={setObservationArea}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Sem zona específica</SelectItem>{(areasQuery.data ?? []).map((area) => <SelectItem key={area.id} value={area.id}>{area.name}</SelectItem>)}</SelectContent></Select></div>
-            <div className="space-y-1"><label className="text-sm font-medium">Gravidade</label><Select value={severity} onValueChange={setSeverity}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(severityLabels).map(([value,label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select></div>
-            <div className="space-y-1"><label htmlFor="perito-anomaly-type" className="text-sm font-medium">Tipo (opcional)</label><Input id="perito-anomaly-type" value={anomalyType} onChange={(e) => setAnomalyType(e.target.value)} maxLength={120} placeholder="Ex.: Humidade" /></div>
-          </div>
-          <Button onClick={() => createObservation.mutate()} disabled={createObservation.isPending || observationTitle.trim().length < 2 || observationDescription.trim().length < 2}>{createObservation.isPending ? 'A registar…' : 'Registar observação'}</Button>
-        </CardContent></Card>}
+
         {observationsQuery.isLoading ? <QueryState loading skeletonRows={3}>{null}</QueryState> : observationsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as observações.</p> : !observationsQuery.data?.length ? <Card><CardContent className="py-7 text-center text-sm text-muted-foreground"><ClipboardList className="mx-auto mb-2 h-7 w-7" />Ainda não existem observações.</CardContent></Card> :
           <div className="space-y-3">{observationsQuery.data.map((item) => <Card key={item.id}><CardHeader className="pb-2"><div className="flex flex-wrap items-start justify-between gap-3"><div><CardTitle className="text-base">{item.title}</CardTitle><p className="mt-1 text-xs text-muted-foreground">{item.area_id ? areaNameById.get(item.area_id) ?? 'Zona' : 'Sem zona'} · {new Date(item.observed_at).toLocaleString('pt-PT')}</p></div><Badge variant="outline">{severityLabels[item.severity] ?? item.severity}</Badge></div></CardHeader><CardContent className="space-y-3"><p className="whitespace-pre-wrap text-sm">{item.description}</p>{item.anomaly_type && <p className="text-xs text-muted-foreground">Tipo registado: {item.anomaly_type}</p>}
             {canWrite && <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => openRecordChange('observation', item.id, 'correction')}>Rectificar observação</Button><Button size="sm" variant="outline" onClick={() => openRecordChange('observation', item.id, 'addendum')}>Adicionar adenda</Button></div>}
@@ -427,6 +419,16 @@ export function PeritoInspectionDetail() {
               {canWrite && <div><label className="inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm hover:bg-muted"><Paperclip className="h-4 w-4" />{uploadingObservationId === item.id ? 'A carregar…' : 'Adicionar fotografia ou PDF'}<input type="file" className="sr-only" accept="image/jpeg,image/png,image/webp,application/pdf" disabled={uploadingObservationId !== null} onChange={(event) => { const file = event.target.files?.[0]; void uploadEvidence(item.id, file); event.currentTarget.value = ''; }} /></label><p className="mt-1 text-xs text-muted-foreground">JPEG, PNG, WebP ou PDF · máximo 10 MiB</p></div>}
             </div>
           </CardContent></Card>)}</div>}
+        {canWrite && <Card><CardHeader><CardTitle className="text-base">Nova observação factual</CardTitle></CardHeader><CardContent className="space-y-3">
+          <div className="space-y-1"><label htmlFor="perito-observation-title" className="text-sm font-medium">Título</label><Input id="perito-observation-title" value={observationTitle} onChange={(e) => setObservationTitle(e.target.value)} maxLength={200} placeholder="Ex.: Mancha de humidade na parede" /></div>
+          <div className="space-y-1"><label htmlFor="perito-observation-description" className="text-sm font-medium">Descrição factual</label><Textarea id="perito-observation-description" value={observationDescription} onChange={(e) => setObservationDescription(e.target.value)} maxLength={5000} placeholder="Descreva apenas o que foi observado: localização, dimensão aparente, aspecto e condições." /></div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="space-y-1"><label className="text-sm font-medium">Zona</label><Select value={observationArea} onValueChange={setObservationArea}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Sem zona específica</SelectItem>{(areasQuery.data ?? []).map((area) => <SelectItem key={area.id} value={area.id}>{area.name}</SelectItem>)}</SelectContent></Select></div>
+            <div className="space-y-1"><label className="text-sm font-medium">Gravidade</label><Select value={severity} onValueChange={setSeverity}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(severityLabels).map(([value,label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select></div>
+            <div className="space-y-1"><label htmlFor="perito-anomaly-type" className="text-sm font-medium">Tipo (opcional)</label><Input id="perito-anomaly-type" value={anomalyType} onChange={(e) => setAnomalyType(e.target.value)} maxLength={120} placeholder="Ex.: Humidade" /></div>
+          </div>
+          <Button onClick={() => createObservation.mutate()} disabled={createObservation.isPending || observationTitle.trim().length < 2 || observationDescription.trim().length < 2}>{createObservation.isPending ? 'A registar…' : 'Registar observação'}</Button>
+        </CardContent></Card>}
       </section>
     </div>
   );
