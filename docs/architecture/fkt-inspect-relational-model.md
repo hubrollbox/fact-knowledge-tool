@@ -679,3 +679,18 @@ O helper `inspect_has_active_access_grant` só confirma entitlement para auditor
 ### 25.4. Limites
 
 As migrações estão no repositório e passaram a reconstrução local/CI; não foram aplicadas à BD remota. A fundação não implementa ainda resultados por critério, submissões/snapshots, publicações, relatórios, NC/acções correctivas nem a experiência externa completa.
+ 
+## 26. Reconciliação do catálogo remoto — 18/12/2026
+
+Consulta read-only à instância Supabase FKT, projecto `gllrqrqonwuacjxbtgnp`:
+
+- 68 tabelas `public.inspect_*`; RLS activa em todas.
+- 268 policies associadas; nenhuma tabela Inspect com RLS activa sem policy.
+- Os GRANTs directos observados para `authenticated` nas 68 tabelas são apenas `SELECT`; não foram observados GRANTs directos para `anon` ou `PUBLIC`.
+- As mutações são mediadas por RPCs/Edge Functions. Os dois cursores de geração de tarefas não têm privilégios directos concedidos a `authenticated`, `anon` ou `PUBLIC`.
+- Os buckets `inspect-evidencias` e `inspect-relatorios` existem e são privados. O primeiro permite leitura autenticada condicionada à evidência e autorização do registo; o segundo não tem policy directa em `storage.objects`, sendo o download mediado por Edge Function.
+- `upload-inspect-record-evidence`, `generate-inspect-audit-report` e `download-inspect-audit-report` estão activos com `verify_jwt=true`.
+
+Esta fotografia confirma cobertura estrutural, privilégios e configuração publicada no momento da consulta. Não substitui testes autenticados de runtime nem demonstra a semântica integral de cada RPC/policy. A reconciliação detalhada e os limites da revisão estão registados na issue #158.
+
+A política de retenção/eliminação permanece pendente e deve alinhar com a matriz transversal de privacidade da issue #473. Não inferir prazos legais nem executar eliminação de históricos imutáveis sem decisão jurídica e operacional.

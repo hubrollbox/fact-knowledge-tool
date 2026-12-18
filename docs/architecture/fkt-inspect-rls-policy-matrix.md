@@ -465,3 +465,24 @@ As PRs #358–#361 acrescentam as seguintes regras executáveis:
 - `inspect_has_active_access_grant` é apenas entitlement; o consumidor deve ainda exigir publicação concreta e verificar a permissão do recurso.
 
 A suite pgTAP de auditoria/atribuições/evidências/grants cobre 103 asserções após a extensão de isolamento por cliente na PR #363. A reconstrução integral das migrações e os testes de base de dados passaram em CI. A matriz não substitui os testes de UI nem a validação de rotas/publicações externas.
+
+## 20. Reconciliação do catálogo remoto — 18/12/2026
+
+Consulta read-only à instância Supabase FKT, projecto `gllrqrqonwuacjxbtgnp`:
+
+| Superfície | Estado observado |
+|---|---|
+| Tabelas `public.inspect_*` | 68; RLS activa em todas |
+| Policies | 268; nenhuma tabela Inspect sem policy |
+| GRANTs directos de tabelas | Apenas `SELECT` para `authenticated`; sem GRANT directo observado para `anon`/ `PUBLIC` |
+| Escritas | Mediadas por RPCs/Edge Functions; sem DML directo concedido ao cliente |
+| Cursores de tarefas | Sem privilégios directos concedidos a `authenticated`, `anon` ou `PUBLIC` |
+| `inspect-evidencias` | Privado; uma policy SELECT autenticada, condicionada à evidência e autorização |
+| `inspect-relatorios` | Privado; sem policy directa em `storage.objects`; download mediado por Edge Function |
+| Edge Functions de evidência/relatório | Upload, geração e download activos; `verify_jwt=true` |
+
+As RPCs Inspect consultadas têm `EXECUTE` para `authenticated`, sem `EXECUTE` para `anon`. As funções `SECURITY DEFINER` Inspect identificadas usam `search_path` vazio/fixado. Isto confirma a configuração de catálogo, não a correcção de cada validação interna.
+
+A revisão estática dos três fluxos Edge Function confirmou validação de sessão/conta, autorização por RPC, validação de tipo/tamanho no upload e verificação SHA-256 do PDF gerado/descarregado. Não foram executados pedidos autenticados de runtime.
+
+A política de retenção/eliminação continua pendente e é coordenada com a issue #473. Não executar purge nem definir prazos arbitrários.
