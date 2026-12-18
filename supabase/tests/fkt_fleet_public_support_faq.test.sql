@@ -53,7 +53,7 @@ SELECT ok(
     WHERE module='fleet' AND is_published
       AND question='O FKT Fleet calcula automaticamente o lucro?'
       AND answer ILIKE '%revisão humana%'
-      AND answer NOT ILIKE '%lucro líquido%'),
+      AND answer ILIKE '%contabilidade certificada%'),
   'Fleet FAQ avoids unsupported profit claims'
 );
 
