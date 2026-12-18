@@ -265,8 +265,8 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
             <CalendarClock className="h-4 w-4 text-muted-foreground" />
             <div className="min-w-0 flex-1">
               <p className="font-medium">{plan.title}</p>
-              <p className="text-sm text-muted-foreground">{assetName(plan.asset_id)}{plan.due_date ? ' · Data: ' + new Date(plan.due_date + 'T00:00:00').toLocaleDateString('pt-PT') : ''}{plan.due_odometer !== null ? ' · Odómetro: ' + plan.due_odometer.toLocaleString('pt-PT') : ''}</p>
-              {plan.due_odometer !== null && <p className="mt-1 text-xs text-muted-foreground">{latestReading ? 'Última leitura: ' + Number(latestReading.odometer_reading).toLocaleString('pt-PT') + ' · ' + new Date(latestReading.occurred_at).toLocaleDateString('pt-PT') : 'Sem leitura de odómetro registada.'}</p>}
+              <p className="text-sm text-muted-foreground">{assetName(plan.asset_id)}{plan.due_date ? ' · Data: ' + new Date(plan.due_date + 'T00:00:00').toLocaleDateString('pt-PT') : ''}{plan.due_odometer !== null ? ' · Limite: ' + plan.due_odometer.toLocaleString('pt-PT') + ' km' : ''}</p>
+              {plan.due_odometer !== null && <p className="mt-1 text-xs text-muted-foreground">{latestReading ? 'Última leitura: ' + Number(latestReading.odometer_reading).toLocaleString('pt-PT') + ' km · ' + new Date(latestReading.occurred_at).toLocaleDateString('pt-PT') + (Number(latestReading.odometer_reading) >= Number(plan.due_odometer) ? ' · Limite atingido' : ' · Faltam ' + (Number(plan.due_odometer) - Number(latestReading.odometer_reading)).toLocaleString('pt-PT') + ' km') : 'Sem leitura de odómetro registada.'}</p>}
               {overdue && <p className="mt-1 text-xs font-medium text-destructive">Motivo: {overdueReasons}.</p>}
               {odometerQuery.isError && plan.due_odometer !== null && <p className="mt-1 text-xs text-destructive">Não foi possível verificar o odómetro.</p>}
               {plan.notes && <p className="mt-1 text-xs text-muted-foreground">{plan.notes}</p>}
