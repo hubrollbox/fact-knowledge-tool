@@ -132,7 +132,7 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
     setOdometer('');
     setAmount('');
     setOccurredAt(localDateTimeValue(new Date()));
-    await queryClient.invalidateQueries({ queryKey: ['fleet-events', workspaceId] });
+    await Promise.all([queryClient.invalidateQueries({ queryKey: ['fleet-events', workspaceId] }), queryClient.invalidateQueries({ queryKey: ['fleet-odometer-summary', workspaceId] })]);
   };
 
   const assetName = (id: string) => assets.find(asset => asset.id === id)?.display_name ?? 'Activo não encontrado';
