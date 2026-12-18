@@ -226,9 +226,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   };
 
   const linkClass = (item: NavigationItem, compact = false) => ({ isActive }: { isActive: boolean }) => {
-    const active = item.href.startsWith('/admin#')
-      ? location.pathname === '/admin' && location.hash === item.href.slice('/admin'.length)
-      : isActive || itemIsActive(location.pathname, item);
+    const active = isActive || itemIsActive(location.pathname, item);
     return cn(
       'flex items-center rounded-md text-sm font-medium transition-colors',
       compact ? 'min-h-11 flex-col justify-center gap-1 px-1 text-[11px]' : 'gap-3 px-3 py-2.5',
