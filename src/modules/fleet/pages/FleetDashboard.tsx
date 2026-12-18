@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { parseFleetCsv, type FleetCsvPreview } from '../lib/parseFleetCsv';
+import { analyzeFleetCsv, fleetImportFields } from '../lib/analyzeFleetCsv';
 import { FleetEventsPanel } from './FleetEventsPanel';
 
 type FleetAsset = {
@@ -259,6 +260,11 @@ export default function FleetDashboard() {
   const contractVersions = contractVersionsQuery.data ?? [];
   const sources = sourcesQuery.data ?? [];
   const selectedSource = sources.find(source => source.id === selectedSourceId) ?? null;
+  const csvAnalysis = csvPreview ? analyzeFleetCsv(csvPreview) : null;
+  const importFieldLabels: Record<(typeof fleetImportFields)[number], string> = {
+    external_reference: 'Referência externa', occurred_at: 'Data/hora', description: 'Descrição',
+    amount: 'Valor', currency: 'Moeda', registration_number: 'Matrícula', person_name: 'Pessoa / motorista',
+  };
   const activeAssignments = assignments.filter(item => item.status === 'active' && !item.ends_at);
   const filteredAssets = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-PT');
@@ -456,6 +462,19 @@ export default function FleetDashboard() {
         {csvPreview && <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-medium">{csvFileName}</p><div className="flex flex-wrap gap-2"><Badge variant="outline">{csvPreview.totalRows} linhas</Badge><Badge variant={csvPreview.malformedRows.length ? 'destructive' : 'secondary'}>{csvPreview.malformedRows.length} linhas com colunas inconsistentes</Badge></div></div>
           <p className="text-xs text-muted-foreground">Separador detectado: {csvPreview.delimiter === '\t' ? 'tabulação' : csvPreview.delimiter}. Cabeçalhos: {csvPreview.headers.join(' · ')}</p>
+          {csvAnalysis && <div className="grid gap-2 sm:grid-cols-3">
+            <div className="rounded-md border p-3"><p className="text-xs text-muted-foreground">Linhas únicas</p><p className="text-lg font-semibold">{csvAnalysis.validRows.length}</p></div>
+            <div className="rounded-md border p-3"><p className="text-xs text-muted-foreground">Duplicados exactos</p><p className="text-lg font-semibold">{csvAnalysis.duplicateRows.length}</p></div>
+            <div className="rounded-md border p-3"><p className="text-xs text-muted-foreground">Colunas reconhecidas</p><p className="text-lg font-semibold">{Object.keys(csvAnalysis.suggestedMapping).length}</p></div>
+          </div>}
+          {csvAnalysis && <div className="space-y-2 rounded-md border p-3">
+            <p className="text-sm font-medium">Mapeamento sugerido</p>
+            {Object.entries(csvAnalysis.suggestedMapping).length === 0
+              ? <p className="text-xs text-muted-foreground">Não foram reconhecidas colunas automaticamente. O mapeamento manual será necessário.</p>
+              : <ul className="grid gap-1 text-xs sm:grid-cols-2">{Object.entries(csvAnalysis.suggestedMapping).map(([field, index]) => <li key={field}>{importFieldLabels[field as keyof typeof importFieldLabels]} ← {csvPreview.headers[index]}</li>)}</ul>}
+            <p className="text-xs text-muted-foreground">Sugestões baseadas apenas nos cabeçalhos; não validam o significado nem a unidade dos valores.</p>
+          </div>}
+          {csvAnalysis && csvAnalysis.duplicateRows.length > 0 && <p className="text-xs text-amber-700">Possíveis duplicados exactos nas linhas: {csvAnalysis.duplicateRows.slice(0, 10).join(', ')}{csvAnalysis.duplicateRows.length > 10 ? '…' : ''}. A comparação usa a linha integral, não uma chave de negócio.</p>}
           <div className="overflow-x-auto rounded-md border"><table className="w-full min-w-[560px] text-left text-xs"><thead className="bg-muted/60"><tr>{csvPreview.headers.map((header, index) => <th key={index} className="px-3 py-2 font-semibold">{header || '(sem nome)'}</th>)}</tr></thead><tbody>{csvPreview.previewRows.map((row, rowIndex) => <tr key={rowIndex} className="border-t">{csvPreview.headers.map((_, columnIndex) => <td key={columnIndex} className="max-w-[240px] truncate px-3 py-2">{row[columnIndex] ?? '—'}</td>)}</tr>)}</tbody></table></div>
           {csvPreview.totalRows > csvPreview.previewRows.length && <p className="text-xs text-muted-foreground">A mostrar {csvPreview.previewRows.length} das {csvPreview.totalRows} linhas.</p>}
           {csvPreview.malformedRows.length > 0 && <p className="text-xs text-destructive">Registos com número de colunas diferente do cabeçalho: {csvPreview.malformedRows.slice(0, 10).join(', ')}{csvPreview.malformedRows.length > 10 ? '…' : ''}.</p>}
