@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CarFront, Plus, Search, UserRound, Link2, CheckCircle2 } from 'lucide-react';
+import { CarFront, Plus, Search, UserRound, Link2, CheckCircle2, Download } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
@@ -17,6 +17,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { toast } from 'sonner';
 import { parseFleetCsv, type FleetCsvPreview } from '../lib/parseFleetCsv';
 import { analyzeFleetCsv, fleetImportFields } from '../lib/analyzeFleetCsv';
+import { buildFleetAssetsCsv } from '../lib/buildFleetAssetsCsv';
 import { FleetEventsPanel } from './FleetEventsPanel';
 
 type FleetAsset = {
@@ -83,7 +84,7 @@ type FleetQuery<T> = PromiseLike<{ data: T | null; error: { message: string } | 
 };
 
 type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments' | 'fleet_contracts' | 'fleet_contract_versions' | 'fleet_sources') => FleetQuery<FleetAsset[] | FleetAssignment[] | FleetContract[] | FleetContractVersion[] | FleetSource[]> };
-type FleetCapabilityClient = { rpc: (fn: 'fkt_fleet_can', args: { _workspace_id: string; _capability: 'view_fleet' | 'manage_fleet' | 'view_economics' }) => PromiseLike<{ data: boolean | null; error: { message: string } | null }> };
+type FleetCapabilityClient = { rpc: (fn: 'fkt_fleet_can', args: { _workspace_id: string; _capability: 'view_fleet' | 'manage_fleet' | 'view_economics' | 'export_fleet_data' }) => PromiseLike<{ data: boolean | null; error: { message: string } | null }> };
 const fleetDb = supabase as unknown as FleetDataClient;
 const capabilityDb = supabase as unknown as FleetCapabilityClient;
 
@@ -129,6 +130,16 @@ export default function FleetDashboard() {
     },
   });
   const canViewEconomics = economicsCapabilityQuery.data === true;
+  const exportCapabilityQuery = useQuery({
+    queryKey: ['fleet-capability', workspace?.id, 'export_fleet_data'],
+    enabled: !!workspace?.id && activeModules.includes('fleet'),
+    queryFn: async () => {
+      const { data, error } = await capabilityDb.rpc('fkt_fleet_can', { _workspace_id: workspace!.id, _capability: 'export_fleet_data' });
+      if (error) throw error;
+      return data === true;
+    },
+  });
+  const canExportFleet = exportCapabilityQuery.data === true;
   const canViewContractVersions = viewCapabilityQuery.data === true && canViewEconomics;
   const canCreateContractVersion = canViewContractVersions && canManageFleet;
   const [search, setSearch] = useState('');
@@ -430,6 +441,33 @@ export default function FleetDashboard() {
   const counterpartyName = (id: string) => counterparties.find(entity => entity.id === id)?.name ?? 'Contraparte não encontrada';
   const personName = (id: string) => people.find(person => person.id === id)?.name ?? 'Pessoa não encontrada';
   const assetName = (id: string) => assets.find(asset => asset.id === id)?.display_name ?? 'Activo não encontrado';
+  const exportAssetRegister = () => {
+    if (!canExportFleet || assetsQuery.isError || assignmentsQuery.isError || peopleQuery.isError) {
+      toast.error('Não foi possível confirmar os dados e a permissão de exportação.');
+      return;
+    }
+    const rows = assets.map(asset => ({
+      display_name: asset.display_name,
+      registration_number: asset.registration_number ?? asset.internal_reference,
+      asset_type: asset.asset_type,
+      make: asset.make,
+      model: asset.model,
+      manufacture_year: asset.manufacture_year,
+      status: statusLabels[asset.status],
+      assigned_people: activeAssignments
+        .filter(assignment => assignment.asset_id === asset.id)
+        .map(assignment => personName(assignment.person_entity_id)),
+    }));
+    const csv = buildFleetAssetsCsv(rows);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'fkt-fleet-activos-' + new Date().toISOString().slice(0, 10) + '.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
 
   if (!workspace) return <p className="text-sm text-muted-foreground">Seleccione um espaço de trabalho para utilizar o Fleet.</p>;
   if (!activeModules.includes('fleet')) return <p className="text-sm text-muted-foreground">O FKT Fleet ainda não está activado neste espaço de trabalho.</p>;
@@ -442,7 +480,7 @@ export default function FleetDashboard() {
       <PageHeader
         title="FKT Fleet"
         description="Activos, pessoas e afectações operacionais num único espaço de trabalho."
-        actions={canManageFleet && <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => setContractDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo contrato</Button><Button variant="outline" onClick={() => setAssignmentDialogOpen(true)} disabled={assets.length === 0 || people.length === 0}><Link2 className="mr-2 h-4 w-4" />Nova afectação</Button><Button onClick={() => setAssetDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo activo</Button></div>}
+        actions={<div className="flex flex-wrap gap-2">{canExportFleet && <Button variant="outline" onClick={exportAssetRegister} disabled={assetsQuery.isLoading || assignmentsQuery.isLoading || peopleQuery.isLoading}><Download className="mr-2 h-4 w-4" />Exportar frota</Button>}{canManageFleet && <><Button variant="outline" onClick={() => setContractDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo contrato</Button><Button variant="outline" onClick={() => setAssignmentDialogOpen(true)} disabled={assets.length === 0 || people.length === 0}><Link2 className="mr-2 h-4 w-4" />Nova afectação</Button><Button onClick={() => setAssetDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo activo</Button></>}</div>}
       />
 
       <section className="space-y-3">
