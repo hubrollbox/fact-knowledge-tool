@@ -312,7 +312,7 @@ export default function FleetDashboard() {
           && (version.valid_until === null || version.valid_until >= contractReferenceDate))
         .sort((a, b) => b.version_number - a.version_number);
       return { contract, applicable };
-    }).filter(item => item.applicable.length > 0);
+    });
   }, [contracts, contractVersions, contractReferenceDate]);
   const filteredAssets = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-PT');
@@ -734,15 +734,17 @@ export default function FleetDashboard() {
         <Card><CardContent className="space-y-3 p-4">
           <div className="space-y-1"><p className="font-medium">Consultar condições numa data</p><p className="text-sm text-muted-foreground">Identifique as versões cuja vigência inclui a data seleccionada.</p></div>
           <div className="flex flex-wrap items-end gap-3"><div className="space-y-1"><Label htmlFor="fleet-contract-reference-date">Data de referência</Label><Input id="fleet-contract-reference-date" type="date" value={contractReferenceDate} onChange={event => setContractReferenceDate(event.target.value)} /></div><Badge variant="outline">{applicableContractVersions.length} contrato(s) com versão aplicável</Badge></div>
-          {contracts.length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem contratos.</p> : applicableContractVersions.length === 0 ? <p className="text-sm text-muted-foreground">Não foi encontrada nenhuma versão aplicável nesta data.</p> :
+          {contracts.length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem contratos.</p> :
             <div className="space-y-2">{applicableContractVersions.map(({ contract, applicable }) => <div key={contract.id} className="rounded-lg border p-3">
               <p className="font-medium">{contract.contract_type} · {counterpartyName(contract.counterparty_entity_id)}</p>
-              {applicable.length > 1 && <p className="mt-1 text-xs text-amber-700">Atenção: existem {applicable.length} versões com períodos sobrepostos nesta data.</p>}
-              {applicable.map(version => <div key={version.id} className="mt-2 border-t pt-2">
-                <p className="text-sm font-medium">Versão {version.version_number}</p>
-                <p className="text-xs text-muted-foreground">Vigência: {new Date(version.valid_from + 'T00:00:00').toLocaleDateString('pt-PT')}{version.valid_until ? ' a ' + new Date(version.valid_until + 'T00:00:00').toLocaleDateString('pt-PT') : ' (sem data final)'}</p>
-                <p className="mt-1 text-sm">{version.terms?.summary ?? 'Sem resumo das condições.'}</p>
-              </div>)}
+              {applicable.length === 0 ? <p className="mt-1 text-sm text-muted-foreground">Sem versão contratual aplicável nesta data.</p> : <>
+                {applicable.length > 1 && <p className="mt-1 text-xs text-amber-700">Atenção: existem {applicable.length} versões com períodos sobrepostos nesta data.</p>}
+                {applicable.map(version => <div key={version.id} className="mt-2 border-t pt-2">
+                  <p className="text-sm font-medium">Versão {version.version_number}</p>
+                  <p className="text-xs text-muted-foreground">Vigência: {new Date(version.valid_from + 'T00:00:00').toLocaleDateString('pt-PT')}{version.valid_until ? ' a ' + new Date(version.valid_until + 'T00:00:00').toLocaleDateString('pt-PT') : ' (sem data final)'}</p>
+                  <p className="mt-1 text-sm">{version.terms?.summary ?? 'Sem resumo das condições.'}</p>
+                </div>)}
+              </>}
             </div>)}
           }
         </CardContent></Card>
