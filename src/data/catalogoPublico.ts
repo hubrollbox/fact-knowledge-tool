@@ -13,6 +13,7 @@ const ordemCatalogoPublico: ModuloSlug[] = [
   'juridico',
   'canil',
   'compliance',
+  'fleet',
 ];
 
 const modulosPorSlug = new Map<ModuloSlug, Modulo>(modulos.map((modulo): [ModuloSlug, Modulo] => [modulo.slug, modulo]));
