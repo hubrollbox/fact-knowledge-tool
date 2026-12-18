@@ -435,7 +435,7 @@ function AuditWorkspace() {
         {auditsQuery.isLoading?<Loader2 className="h-5 w-5 animate-spin"/>:audits.map((a:Row)=><Link key={a.id} to={'/inspect/auditorias/'+a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3 hover:bg-muted/40"><div><p className="font-medium">{a.title}</p><p className="text-xs text-muted-foreground">{a.inspect_establishments?.display_name??'Estabelecimento'} · {a.planned_at?new Date(a.planned_at).toLocaleString('pt-PT'):'Sem data prevista'}</p></div><Badge variant={a.status==='approved'||a.status==='submitted'?'default':'secondary'}>{statusLabel[a.status]??a.status}</Badge></Link>)}
         {audits.length===0&&!auditsQuery.isLoading&&<p className="text-sm text-muted-foreground">Ainda não existem auditorias acessíveis nesta organização.</p>}
         {auditsQuery.isError&&<p className="text-sm text-destructive">Não foi possível carregar as auditorias.</p>}
-      </CardContent></Card>
+      </CardContent></Card>}
       <Card><CardHeader><CardTitle className="flex items-center gap-2"><Plus className="h-5 w-5"/>Criar auditoria</CardTitle></CardHeader><CardContent>
         <form onSubmit={createAudit} className="grid gap-3 md:grid-cols-2">
           <div className="space-y-1 md:col-span-2"><Label>Título</Label><Input value={title} onChange={e=>setTitle(e.target.value)} minLength={2} maxLength={180} required placeholder="Ex.: Auditoria de segurança alimentar"/></div>
