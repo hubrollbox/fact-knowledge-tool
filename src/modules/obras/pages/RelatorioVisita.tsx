@@ -219,27 +219,6 @@ export function RelatorioVisita() {
         </div>
       </div>
 
-      <section className="report-section no-print">
-        <h2>Emissões e versões</h2>
-        {!relatoriosEmitidos.length ? <p className="report-muted">Este relatório ainda não foi emitido.</p> : (
-          <ol className="space-y-2">
-            {relatoriosEmitidos.map((relatorio) => (
-              <li key={relatorio.id} className="rounded border p-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <strong>Versão {relatorio.numero_versao} · {relatorio.estado === 'emitido' ? 'Emitido' : 'Rascunho'}</strong>
-                  <span className="text-sm text-muted-foreground">{dataHoraPt(relatorio.emitido_em)}</span>
-                </div>
-                <p className="text-xs text-muted-foreground">Emitido por: {relatorio.emitido_por}</p>
-                <details className="mt-2">
-                  <summary className="cursor-pointer text-sm">Consultar snapshot desta versão</summary>
-                  <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded bg-muted p-3 text-xs">{JSON.stringify(relatorio.snapshot, null, 2)}</pre>
-                </details>
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
-
       <header className="report-header">
         <div>
           <p className="report-eyebrow">FKT WORKS · FISCALIZAÇÃO</p>
@@ -334,6 +313,27 @@ export function RelatorioVisita() {
           <div><strong>Fiscal / Técnico</strong><span>Nome:</span><span>Assinatura:</span><small>Data: ____ / ____ / ______</small></div>
           <div><strong>Recepção — Empreiteiro / Direcção de obra</strong><span>Nome:</span><span>Assinatura:</span><small>Data: ____ / ____ / ______</small></div>
         </div>
+      </section>
+
+      <section className="report-section no-print">
+        <h2>Emissões e versões</h2>
+        {!relatoriosEmitidos.length ? <p className="report-muted">Este relatório ainda não foi emitido.</p> : (
+          <ol className="space-y-2">
+            {relatoriosEmitidos.map((relatorio) => (
+              <li key={relatorio.id} className="rounded border p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <strong>Versão {relatorio.numero_versao} · {relatorio.estado === 'emitido' ? 'Emitido' : 'Rascunho'}</strong>
+                  <span className="text-sm text-muted-foreground">{dataHoraPt(relatorio.emitido_em)}</span>
+                </div>
+                <p className="text-xs text-muted-foreground">Emitido por: {relatorio.emitido_por}</p>
+                <details className="mt-2">
+                  <summary className="cursor-pointer text-sm">Consultar snapshot desta versão</summary>
+                  <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded bg-muted p-3 text-xs">{JSON.stringify(relatorio.snapshot, null, 2)}</pre>
+                </details>
+              </li>
+            ))}
+          </ol>
+        )}
       </section>
 
       <footer className="report-footer">
