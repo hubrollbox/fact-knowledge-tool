@@ -17,6 +17,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { toast } from 'sonner';
 import { parseFleetCsv, type FleetCsvPreview } from '../lib/parseFleetCsv';
 import { analyzeFleetCsv, fleetImportFields } from '../lib/analyzeFleetCsv';
+import { analyzeFleetAssetsCsv } from '../lib/analyzeFleetAssetsCsv';
 import { buildFleetAssetsCsv } from '../lib/buildFleetAssetsCsv';
 import { FleetEventsPanel } from './FleetEventsPanel';
 import { FleetMaintenancePanel } from './FleetMaintenancePanel';
@@ -82,7 +83,7 @@ type FleetQuery<T> = PromiseLike<{ data: T | null; error: { message: string } | 
   select: (columns: string) => FleetQuery<T>;
   eq: (column: string, value: string) => FleetQuery<T>;
   order: (column: string, options?: { ascending?: boolean }) => FleetQuery<T>;
-  insert: (values: Record<string, unknown>) => FleetQuery<unknown>;
+  insert: (values: Record<string, unknown> | Record<string, unknown>[]) => FleetQuery<unknown>;
   update: (values: Record<string, unknown>) => FleetQuery<unknown>;
 };
 
@@ -164,6 +165,8 @@ export default function FleetDashboard() {
   const [assignmentStatusFilter, setAssignmentStatusFilter] = useState('all');
   const [csvPreview, setCsvPreview] = useState<FleetCsvPreview | null>(null);
   const [csvFileName, setCsvFileName] = useState('');
+  const [csvAssetType, setCsvAssetType] = useState<'vehicle' | 'equipment' | 'other'>('vehicle');
+  const [csvImporting, setCsvImporting] = useState(false);
   const [selectedSourceId, setSelectedSourceId] = useState('');
   const [sourceDialogOpen, setSourceDialogOpen] = useState(false);
   const [sourceProvider, setSourceProvider] = useState<'uber_fleet_portal' | 'bolt_fleet_portal' | 'manual' | 'other'>('uber_fleet_portal');
@@ -432,6 +435,76 @@ export default function FleetDashboard() {
     } catch {
       setCsvError('Não foi possível ler o ficheiro CSV.');
     }
+  };
+
+  const importFleetAssetsFromCsv = async () => {
+    if (!workspace?.id || !canManageFleet || !csvPreview || !csvAnalysis) return;
+    const analysis = analyzeFleetAssetsCsv(csvPreview);
+    const nameColumn = analysis.suggestedMapping.display_name;
+    if (nameColumn === undefined) {
+      toast.error('O CSV tem de incluir uma coluna de designação/nome do activo.');
+      return;
+    }
+    const registrationColumn = analysis.suggestedMapping.registration_number;
+    const referenceColumn = analysis.suggestedMapping.internal_reference;
+    const makeColumn = analysis.suggestedMapping.make;
+    const modelColumn = analysis.suggestedMapping.model;
+    const yearColumn = analysis.suggestedMapping.manufacture_year;
+    const existingRegistrations = new Set(assets.map(asset => asset.registration_number?.trim().toLocaleLowerCase('en')).filter(Boolean));
+    const existingReferences = new Set(assets.map(asset => asset.internal_reference?.trim().toLocaleLowerCase('en')).filter(Boolean));
+    const seenRegistrations = new Set<string>();
+    const seenReferences = new Set<string>();
+    const rows: Record<string, unknown>[] = [];
+    let skipped = 0;
+    let invalid = 0;
+    for (const line of analysis.validRows) {
+      if (analysis.duplicateRows.includes(line)) { skipped += 1; continue; }
+      const values = csvPreview.rows[line - 2] ?? [];
+      const displayName = values[nameColumn]?.trim() ?? '';
+      if (!displayName || displayName.length > 180) { invalid += 1; continue; }
+      const registration = registrationColumn === undefined ? '' : (values[registrationColumn] ?? '').trim();
+      const reference = referenceColumn === undefined ? '' : (values[referenceColumn] ?? '').trim();
+      const normalizedRegistration = registration.toLocaleLowerCase('en');
+      const normalizedReference = reference.toLocaleLowerCase('en');
+      if ((normalizedRegistration && (existingRegistrations.has(normalizedRegistration) || seenRegistrations.has(normalizedRegistration))) ||
+          (normalizedReference && (existingReferences.has(normalizedReference) || seenReferences.has(normalizedReference)))) {
+        skipped += 1;
+        continue;
+      }
+      let manufactureYear: number | null = null;
+      if (yearColumn !== undefined && (values[yearColumn] ?? '').trim()) {
+        const parsedYear = Number(values[yearColumn]);
+        if (!Number.isInteger(parsedYear) || parsedYear < 1886 || parsedYear > 2200) { invalid += 1; continue; }
+        manufactureYear = parsedYear;
+      }
+      if (normalizedRegistration) seenRegistrations.add(normalizedRegistration);
+      if (normalizedReference) seenReferences.add(normalizedReference);
+      rows.push({
+        workspace_id: workspace.id,
+        asset_type: csvAssetType,
+        display_name: displayName,
+        registration_number: registration || null,
+        internal_reference: reference || null,
+        make: makeColumn === undefined ? null : (values[makeColumn]?.trim() || null),
+        model: modelColumn === undefined ? null : (values[modelColumn]?.trim() || null),
+        manufacture_year: manufactureYear,
+      });
+    }
+    if (rows.length === 0) {
+      toast.error('Não existem activos válidos para importar. Ignorados: ' + skipped + '; inválidos: ' + invalid + '.');
+      return;
+    }
+    setCsvImporting(true);
+    const { error } = await fleetDb.from('fleet_assets').insert(rows);
+    setCsvImporting(false);
+    if (error) {
+      toast.error('A importação não foi concluída: ' + error.message);
+      return;
+    }
+    toast.success(rows.length + ' activos importados. Ignorados: ' + skipped + '; inválidos: ' + invalid + '.');
+    setCsvPreview(null);
+    setCsvFileName('');
+    await refresh();
   };
 
   const parseManufactureYear = (): number | null | undefined => {
@@ -866,6 +939,7 @@ export default function FleetDashboard() {
         <div><h2 className="font-semibold">Pré-visualizar ficheiro CSV</h2><p className="mt-1 text-sm text-muted-foreground">Analise localmente a estrutura e as primeiras linhas de um relatório. Nesta etapa, o ficheiro não é enviado nem guardado no FKT.</p></div>
         <div className="space-y-2"><Label>Fonte associada à amostra (opcional)</Label><Select value={selectedSourceId} onValueChange={setSelectedSourceId}><SelectTrigger><SelectValue placeholder="Seleccionar fonte" /></SelectTrigger><SelectContent>{sources.filter(source => source.status === 'active').map(source => <SelectItem key={source.id} value={source.id}>{source.source_label} · {source.report_type}</SelectItem>)}</SelectContent></Select></div>
         {selectedSource && <p className="text-xs text-muted-foreground">Amostra local associada visualmente a: {selectedSource.source_label}. Esta associação ainda não é gravada.</p>}
+        {canManageFleet && <div className="flex flex-wrap items-end gap-3"><div className="min-w-[180px] space-y-1"><Label>Tipo dos activos a importar</Label><Select value={csvAssetType} onValueChange={value => setCsvAssetType(value as 'vehicle' | 'equipment' | 'other')}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="vehicle">Veículo</SelectItem><SelectItem value="equipment">Equipamento</SelectItem><SelectItem value="other">Outro</SelectItem></SelectContent></Select></div></div>}
         <Input type="file" accept=".csv,text/csv" onChange={event => void previewCsvFile(event.target.files?.[0] ?? null)} aria-label="Seleccionar ficheiro CSV para pré-visualização" />
         {csvError && <p role="alert" className="text-sm text-destructive">{csvError}</p>}
         {csvPreview && <div className="space-y-3">
@@ -887,6 +961,7 @@ export default function FleetDashboard() {
           <div className="overflow-x-auto rounded-md border"><table className="w-full min-w-[560px] text-left text-xs"><thead className="bg-muted/60"><tr>{csvPreview.headers.map((header, index) => <th key={index} className="px-3 py-2 font-semibold">{header || '(sem nome)'}</th>)}</tr></thead><tbody>{csvPreview.previewRows.map((row, rowIndex) => <tr key={rowIndex} className="border-t">{csvPreview.headers.map((_, columnIndex) => <td key={columnIndex} className="max-w-[240px] truncate px-3 py-2">{row[columnIndex] ?? '—'}</td>)}</tr>)}</tbody></table></div>
           {csvPreview.totalRows > csvPreview.previewRows.length && <p className="text-xs text-muted-foreground">A mostrar {csvPreview.previewRows.length} das {csvPreview.totalRows} linhas.</p>}
           {csvPreview.malformedRows.length > 0 && <p className="text-xs text-destructive">Registos com número de colunas diferente do cabeçalho: {csvPreview.malformedRows.slice(0, 10).join(', ')}{csvPreview.malformedRows.length > 10 ? '…' : ''}.</p>}
+          {canManageFleet && <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3"><p className="text-xs text-muted-foreground">A importação usa as colunas de designação, matrícula, referência, marca, modelo e ano reconhecidas no CSV. Os duplicados existentes no workspace são ignorados.</p><Button onClick={() => void importFleetAssetsFromCsv()} disabled={csvImporting || !csvAnalysis || !Object.prototype.hasOwnProperty.call(analyzeFleetAssetsCsv(csvPreview), 'suggestedMapping') || analyzeFleetAssetsCsv(csvPreview).suggestedMapping.display_name === undefined}>{csvImporting ? 'A importar…' : 'Importar activos'}</Button></div>}
         </div>}
       </section>
 
