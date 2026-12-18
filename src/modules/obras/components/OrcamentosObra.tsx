@@ -605,6 +605,134 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
         <p className="text-sm text-muted-foreground">Crie propostas simples ou detalhadas. Os valores finais são calculados no servidor.</p>
       </div>
 
+      <section className="space-y-3">
+        <h3 className="text-sm font-semibold">Orçamentos desta obra</h3>
+        {budgetsQuery.isFetching && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+        {!budgetsQuery.data?.length ? <p className="text-sm text-muted-foreground">Ainda não existem orçamentos nesta obra.</p> : (
+          <div className="space-y-2">
+            {budgetsQuery.data.map((budget: BudgetWithVersions) => (
+              <Card key={budget.id}>
+                <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+                  <div className="min-w-0">
+                    <div className="font-medium">{budget.titulo}</div>
+                    <div className="text-xs text-muted-foreground">Criado em {new Date(budget.created_at).toLocaleDateString('pt-PT')} · Versão {budget.versao?.numero_versao ?? '—'}</div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="outline">{budget.versao?.estado ?? 'Sem versão'}</Badge>
+                    {budget.versao && <Button asChild size="sm" variant="outline"><Link to={'/obras/' + obraId + '/orcamentos/' + budget.id + '/versao/' + budget.versao.id + '/relatorio'}><Printer className="mr-1 h-3.5 w-3.5" />PDF A4</Link></Button>}
+                    {canWrite && budget.versao && <Button size="sm" variant="outline" onClick={() => void loadBudgetForDuplication(budget)}><Copy className="mr-1 h-3.5 w-3.5" />Duplicar alternativa</Button>}
+                    {budget.versao && <div className="min-w-[170px] text-right text-sm tabular-nums">
+                      <div className="text-xs text-muted-foreground">Base tributável {money(budget.versao.base_tributavel)}</div>
+                      <div className="text-xs text-muted-foreground">IVA {money(budget.versao.total_iva)}</div>
+                      <div className="font-semibold">Total {money(budget.versao.total_com_iva)}</div>
+                      <details className="mt-1 text-left text-xs">
+                        <summary className="cursor-pointer text-muted-foreground">IVA por taxa</summary>
+                        <div className="mt-1 space-y-1">
+                          {getBudgetVatBreakdown(budget.versao.linhas ?? []).map((item) => <div key={item.rate} className="flex justify-between gap-3"><span>{item.rate.toLocaleString('pt-PT')}% · Base {money(item.base)}</span><span>IVA {money(item.vat)} · Total {money(item.gross)}</span></div>)}
+                        </div>
+                      </details>
+                    </div>}
+                    {canWrite && budget.versioningAvailable && ['rascunho','aprovado','rejeitado'].includes(budget.versao?.estado) && <Button size="sm" variant="outline" disabled={saveBudgetVersion.isPending} onClick={() => void loadBudgetForEditing(budget)}><Pencil className="mr-1 h-3.5 w-3.5" />{budget.versao?.estado === 'rascunho' ? 'Editar rascunho' : 'Criar nova versão'}</Button>}
+                    {canWrite && budget.versao?.estado === 'rascunho' && <Button size="sm" variant="outline" disabled={!approverContextQuery.data?.approver?.user_id || submitBudget.isPending} onClick={() => submitBudget.mutate(budget.id)}><Send className="mr-1 h-3.5 w-3.5" />Submeter</Button>}
+                    {canWrite && budget.versao?.estado === 'pendente_aprovacao' && approverContextQuery.data?.approver?.user_id === currentUserQuery.data && <div className="w-full space-y-3 rounded-md border border-primary/30 p-3">
+                      <div className="space-y-1">
+                        <p className="text-sm font-semibold">Resumo das alterações para decisão</p>
+                        <p className="text-xs text-muted-foreground">Compare esta versão com a anterior antes de aprovar ou rejeitar. A versão anteriormente aprovada permanece disponível no histórico.</p>
+                      </div>
+                      {(() => {
+                        const previous = budget.versoes?.find((version: BudgetVersionWithLines) => version.id === budget.versao.versao_anterior_id)
+                          ?? budget.versoes?.find((version: BudgetVersionWithLines) => version.numero_versao === budget.versao.numero_versao - 1);
+                        const changes = previous ? compareBudgetVersions(previous, budget.versao) : [];
+                        return previous ? (
+                          <div className="space-y-2 rounded-md bg-muted/40 p-3 text-xs">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="font-medium">v{previous.numero_versao} → v{budget.versao.numero_versao}</span>
+                              <span className="tabular-nums">Total: {money(previous.total_com_iva)} → {money(budget.versao.total_com_iva)}</span>
+                            </div>
+                            {changes.length ? <ul className="max-h-56 list-disc space-y-1 overflow-y-auto pl-5">{changes.map((change: string, index: number) => <li key={index}>{change}</li>)}</ul> : <p className="text-muted-foreground">Não foram detectadas diferenças nos campos comparados.</p>}
+                          </div>
+                        ) : <p role="status" className="text-xs text-amber-700">A versão anterior não está disponível para comparação. Consulte o histórico antes de decidir.</p>;
+                      })()}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Input className="h-8 min-w-[180px] flex-1" placeholder="Observação (opcional)" aria-label="Observação da decisão" id={`approval-note-${budget.id}`} value={decisionNotes[budget.id] ?? ''} onChange={(event) => setDecisionNotes((current) => ({ ...current, [budget.id]: event.target.value }))} />
+                        <Button size="sm" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'aprovado', observation: decisionNotes[budget.id] ?? '' })}><Check className="mr-1 h-3.5 w-3.5" />Aprovar alterações</Button>
+                        <Button size="sm" variant="destructive" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'rejeitado', observation: decisionNotes[budget.id] ?? '' })}><X className="mr-1 h-3.5 w-3.5" />Rejeitar alterações</Button>
+                      </div>
+                    </div>}
+                    {budget.aprovacao && <span className="text-xs text-muted-foreground">Decisão: {budget.aprovacao.estado}</span>}
+                    {budget.versoes?.length > 1 && <details className="w-full text-xs"><summary className="cursor-pointer text-muted-foreground">Histórico e comparação de versões ({budget.versoes.length})</summary><div className="mt-2 space-y-3 rounded-md bg-muted/40 p-3">{budget.versoes.slice().sort((a, b) => a.numero_versao - b.numero_versao).map((version: BudgetVersionWithLines, index: number, all: BudgetVersionWithLines[]) => <div key={version.id} className="space-y-1"><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">v{version.numero_versao} · {version.estado}</Badge><span>{money(version.total_com_iva)}</span>{budget.approved_version_id === version.id && <Badge>Última aprovada</Badge>}{version.aprovacao_herdada_de_versao_id && <Badge variant="secondary">Aprovação herdada de v{all.find((item) => item.id === version.aprovacao_herdada_de_versao_id)?.numero_versao ?? 'anterior'}</Badge>}</div><Link className="text-primary underline underline-offset-2" to={'/obras/' + obraId + '/orcamentos/' + budget.id + '/versao/' + version.id + '/relatorio'}>PDF A4</Link><div className="text-muted-foreground">{version.titulo ?? budget.titulo}{version.entidade_proponente ? ' · ' + version.entidade_proponente : ''}</div>{index > 0 && <ul className="list-disc space-y-1 pl-5 text-muted-foreground">{(compareBudgetVersions(all[index - 1], version).length ? compareBudgetVersions(all[index - 1], version) : ['Sem diferenças nos campos comparados.']).map((change: string, changeIndex: number) => <li key={changeIndex}>{change}</li>)}</ul>}</div>)}</div></details>}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <Card>
+        <CardHeader><CardTitle className="flex items-center gap-2 text-base"><UserCheck className="h-4 w-4" />Aprovação da obra</CardTitle></CardHeader>
+        <CardContent className="space-y-2">
+          {canManageApprover ? (
+            <>
+              <Label>Aprovador designado</Label>
+              <Select value={approverContextQuery.data?.approver?.user_id ?? '__none__'} onValueChange={(value) => assignApprover.mutate(value)} disabled={assignApprover.isPending}>
+                <SelectTrigger><SelectValue placeholder="Seleccione outro membro do workspace" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">Sem aprovador</SelectItem>
+                  {(approverContextQuery.data?.members ?? []).filter((member: WorkspaceMemberSummary) => member.user_id !== currentUserQuery.data).map((member: WorkspaceMemberSummary) => <SelectItem key={member.user_id} value={member.user_id}>{member.role === 'editor' ? 'Editor' : member.role === 'viewer' ? 'Leitor' : member.role} · {member.user_id.slice(0, 8)}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">Apenas o proprietário do workspace ou o Administrador Global pode configurar o aprovador. A autorização e a proibição de auto-designação são impostas pela base de dados.</p>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">Aprovador: {approverContextQuery.data?.approver?.user_id ? approverContextQuery.data.approver.user_id.slice(0, 8) : 'Ainda não designado'}.</p>
+          )}
+          {canManageApprover && (
+            <div className="space-y-2 border-t pt-3">
+              <h3 className="text-sm font-semibold">Perfis profissionais da obra</h3>
+              <p className="text-xs text-muted-foreground">O perfil Empreiteiro permite gerir custos internos quando o membro também tem permissão de edição no workspace. O perfil Fiscal não tem acesso à decomposição.</p>
+              {(professionalProfileMembersQuery.data ?? []).filter((member: WorkspaceMemberSummary) => member.user_id !== currentUserQuery.data).map((member: WorkspaceMemberSummary) => {
+                const currentProfile = (professionalProfilesQuery.data ?? []).find((profile: ProfessionalProfileSummary) => profile.user_id === member.user_id);
+                return <div key={member.user_id} className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs">{member.role === 'owner' ? 'Proprietário' : member.role === 'editor' ? 'Editor' : member.role === 'viewer' ? 'Viewer' : 'Papel desconhecido'} · {member.user_id.slice(0, 8)}</span>
+                  <Select value={currentProfile?.perfil ?? '__none__'} onValueChange={(perfil) => assignProfessionalProfile.mutate(member.user_id + ':' + perfil)} disabled={assignProfessionalProfile.isPending}>
+                    <SelectTrigger className="w-44"><SelectValue placeholder="Sem perfil" /></SelectTrigger>
+                    <SelectContent><SelectItem value="__none__">Sem perfil</SelectItem><SelectItem value="empreiteiro">Empreiteiro</SelectItem><SelectItem value="fiscal">Fiscal</SelectItem></SelectContent>
+                  </Select>
+                </div>;
+              })}
+            </div>
+          )}
+          {approverContextQuery.data?.approver?.user_id === currentUserQuery.data && (
+            <div className="space-y-2 border-t pt-3">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold">Notificações de aprovação</h3>
+                <Badge variant="outline">{notificationsQuery.data?.filter((item: BudgetNotification) => !item.lida_em).length ?? 0} por ler</Badge>
+              </div>
+              {notificationsQuery.isLoading ? <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /> :
+                notificationsQuery.isError ? <p className="text-xs text-destructive">Não foi possível carregar as notificações.</p> :
+                !notificationsQuery.data?.length ? <p className="text-xs text-muted-foreground">Não existem notificações de aprovação.</p> :
+                <ul className="space-y-2">
+                  {notificationsQuery.data.map((notification: BudgetNotification) => (
+                    <li key={notification.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2">
+                      <div className="min-w-0">
+                        <p className="text-xs font-medium">{notification.titulo}{!notification.lida_em && <Badge className="ml-2" variant="secondary">Nova</Badge>}</p>
+                        <p className="text-xs text-muted-foreground">{notification.mensagem}</p>
+                        <p className="text-[11px] text-muted-foreground">{new Date(notification.created_at).toLocaleString('pt-PT')}</p>
+                      </div>
+                      <Button asChild size="sm" variant="outline">
+                        <Link to={'/obras/' + obraId} onClick={() => { if (!notification.lida_em) markNotificationRead.mutate(notification.id); }}>Abrir obra</Link>
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              }
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+
       {canWrite && (
         <Card>
           <CardHeader><CardTitle className="text-base">{editingBudgetId ? (editingSourceState === 'rascunho' ? 'Editar rascunho' : 'Preparar nova versão') : tipoOrcamento === 'alternativo' ? 'Duplicar como alternativa' : tipoOrcamento === 'trabalhos_adicionais' ? 'Trabalhos adicionais' : tipoOrcamento === 'trabalhos_a_menos' ? 'Trabalhos a menos' : 'Novo orçamento'}</CardTitle>{editingBudgetId && <p className="text-sm text-muted-foreground">{editingSourceState === 'rascunho' ? 'A versão em rascunho será actualizada e o histórico ficará registado.' : 'Será criada uma nova versão em rascunho. A versão aprovada anterior não será alterada e a nova versão terá de ser novamente submetida e aprovada.'}</p>}{!editingBudgetId && tipoOrcamento === 'alternativo' && <p className="text-sm text-muted-foreground">Será criado um orçamento independente, com cópia das linhas actuais. O original e as suas aprovações não serão alterados.</p>}</CardHeader>
@@ -750,132 +878,6 @@ export function OrcamentosObra({ obraId, workspaceId, canWrite }: { obraId: stri
         </Card>
       )}
 
-      <Card>
-        <CardHeader><CardTitle className="flex items-center gap-2 text-base"><UserCheck className="h-4 w-4" />Aprovação da obra</CardTitle></CardHeader>
-        <CardContent className="space-y-2">
-          {canManageApprover ? (
-            <>
-              <Label>Aprovador designado</Label>
-              <Select value={approverContextQuery.data?.approver?.user_id ?? '__none__'} onValueChange={(value) => assignApprover.mutate(value)} disabled={assignApprover.isPending}>
-                <SelectTrigger><SelectValue placeholder="Seleccione outro membro do workspace" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__none__">Sem aprovador</SelectItem>
-                  {(approverContextQuery.data?.members ?? []).filter((member: WorkspaceMemberSummary) => member.user_id !== currentUserQuery.data).map((member: WorkspaceMemberSummary) => <SelectItem key={member.user_id} value={member.user_id}>{member.role === 'editor' ? 'Editor' : member.role === 'viewer' ? 'Leitor' : member.role} · {member.user_id.slice(0, 8)}</SelectItem>)}
-                </SelectContent>
-              </Select>
-              <p className="text-xs text-muted-foreground">Apenas o proprietário do workspace ou o Administrador Global pode configurar o aprovador. A autorização e a proibição de auto-designação são impostas pela base de dados.</p>
-            </>
-          ) : (
-            <p className="text-sm text-muted-foreground">Aprovador: {approverContextQuery.data?.approver?.user_id ? approverContextQuery.data.approver.user_id.slice(0, 8) : 'Ainda não designado'}.</p>
-          )}
-          {canManageApprover && (
-            <div className="space-y-2 border-t pt-3">
-              <h3 className="text-sm font-semibold">Perfis profissionais da obra</h3>
-              <p className="text-xs text-muted-foreground">O perfil Empreiteiro permite gerir custos internos quando o membro também tem permissão de edição no workspace. O perfil Fiscal não tem acesso à decomposição.</p>
-              {(professionalProfileMembersQuery.data ?? []).filter((member: WorkspaceMemberSummary) => member.user_id !== currentUserQuery.data).map((member: WorkspaceMemberSummary) => {
-                const currentProfile = (professionalProfilesQuery.data ?? []).find((profile: ProfessionalProfileSummary) => profile.user_id === member.user_id);
-                return <div key={member.user_id} className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs">{member.role === 'owner' ? 'Proprietário' : member.role === 'editor' ? 'Editor' : member.role === 'viewer' ? 'Viewer' : 'Papel desconhecido'} · {member.user_id.slice(0, 8)}</span>
-                  <Select value={currentProfile?.perfil ?? '__none__'} onValueChange={(perfil) => assignProfessionalProfile.mutate(member.user_id + ':' + perfil)} disabled={assignProfessionalProfile.isPending}>
-                    <SelectTrigger className="w-44"><SelectValue placeholder="Sem perfil" /></SelectTrigger>
-                    <SelectContent><SelectItem value="__none__">Sem perfil</SelectItem><SelectItem value="empreiteiro">Empreiteiro</SelectItem><SelectItem value="fiscal">Fiscal</SelectItem></SelectContent>
-                  </Select>
-                </div>;
-              })}
-            </div>
-          )}
-          {approverContextQuery.data?.approver?.user_id === currentUserQuery.data && (
-            <div className="space-y-2 border-t pt-3">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold">Notificações de aprovação</h3>
-                <Badge variant="outline">{notificationsQuery.data?.filter((item: BudgetNotification) => !item.lida_em).length ?? 0} por ler</Badge>
-              </div>
-              {notificationsQuery.isLoading ? <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /> :
-                notificationsQuery.isError ? <p className="text-xs text-destructive">Não foi possível carregar as notificações.</p> :
-                !notificationsQuery.data?.length ? <p className="text-xs text-muted-foreground">Não existem notificações de aprovação.</p> :
-                <ul className="space-y-2">
-                  {notificationsQuery.data.map((notification: BudgetNotification) => (
-                    <li key={notification.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2">
-                      <div className="min-w-0">
-                        <p className="text-xs font-medium">{notification.titulo}{!notification.lida_em && <Badge className="ml-2" variant="secondary">Nova</Badge>}</p>
-                        <p className="text-xs text-muted-foreground">{notification.mensagem}</p>
-                        <p className="text-[11px] text-muted-foreground">{new Date(notification.created_at).toLocaleString('pt-PT')}</p>
-                      </div>
-                      <Button asChild size="sm" variant="outline">
-                        <Link to={'/obras/' + obraId} onClick={() => { if (!notification.lida_em) markNotificationRead.mutate(notification.id); }}>Abrir obra</Link>
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              }
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      <section className="space-y-3">
-        <h3 className="text-sm font-semibold">Orçamentos desta obra</h3>
-        {budgetsQuery.isFetching && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
-        {!budgetsQuery.data?.length ? <p className="text-sm text-muted-foreground">Ainda não existem orçamentos nesta obra.</p> : (
-          <div className="space-y-2">
-            {budgetsQuery.data.map((budget: BudgetWithVersions) => (
-              <Card key={budget.id}>
-                <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
-                  <div className="min-w-0">
-                    <div className="font-medium">{budget.titulo}</div>
-                    <div className="text-xs text-muted-foreground">Criado em {new Date(budget.created_at).toLocaleDateString('pt-PT')} · Versão {budget.versao?.numero_versao ?? '—'}</div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="outline">{budget.versao?.estado ?? 'Sem versão'}</Badge>
-                    {budget.versao && <Button asChild size="sm" variant="outline"><Link to={'/obras/' + obraId + '/orcamentos/' + budget.id + '/versao/' + budget.versao.id + '/relatorio'}><Printer className="mr-1 h-3.5 w-3.5" />PDF A4</Link></Button>}
-                    {canWrite && budget.versao && <Button size="sm" variant="outline" onClick={() => void loadBudgetForDuplication(budget)}><Copy className="mr-1 h-3.5 w-3.5" />Duplicar alternativa</Button>}
-                    {budget.versao && <div className="min-w-[170px] text-right text-sm tabular-nums">
-                      <div className="text-xs text-muted-foreground">Base tributável {money(budget.versao.base_tributavel)}</div>
-                      <div className="text-xs text-muted-foreground">IVA {money(budget.versao.total_iva)}</div>
-                      <div className="font-semibold">Total {money(budget.versao.total_com_iva)}</div>
-                      <details className="mt-1 text-left text-xs">
-                        <summary className="cursor-pointer text-muted-foreground">IVA por taxa</summary>
-                        <div className="mt-1 space-y-1">
-                          {getBudgetVatBreakdown(budget.versao.linhas ?? []).map((item) => <div key={item.rate} className="flex justify-between gap-3"><span>{item.rate.toLocaleString('pt-PT')}% · Base {money(item.base)}</span><span>IVA {money(item.vat)} · Total {money(item.gross)}</span></div>)}
-                        </div>
-                      </details>
-                    </div>}
-                    {canWrite && budget.versioningAvailable && ['rascunho','aprovado','rejeitado'].includes(budget.versao?.estado) && <Button size="sm" variant="outline" disabled={saveBudgetVersion.isPending} onClick={() => void loadBudgetForEditing(budget)}><Pencil className="mr-1 h-3.5 w-3.5" />{budget.versao?.estado === 'rascunho' ? 'Editar rascunho' : 'Criar nova versão'}</Button>}
-                    {canWrite && budget.versao?.estado === 'rascunho' && <Button size="sm" variant="outline" disabled={!approverContextQuery.data?.approver?.user_id || submitBudget.isPending} onClick={() => submitBudget.mutate(budget.id)}><Send className="mr-1 h-3.5 w-3.5" />Submeter</Button>}
-                    {canWrite && budget.versao?.estado === 'pendente_aprovacao' && approverContextQuery.data?.approver?.user_id === currentUserQuery.data && <div className="w-full space-y-3 rounded-md border border-primary/30 p-3">
-                      <div className="space-y-1">
-                        <p className="text-sm font-semibold">Resumo das alterações para decisão</p>
-                        <p className="text-xs text-muted-foreground">Compare esta versão com a anterior antes de aprovar ou rejeitar. A versão anteriormente aprovada permanece disponível no histórico.</p>
-                      </div>
-                      {(() => {
-                        const previous = budget.versoes?.find((version: BudgetVersionWithLines) => version.id === budget.versao.versao_anterior_id)
-                          ?? budget.versoes?.find((version: BudgetVersionWithLines) => version.numero_versao === budget.versao.numero_versao - 1);
-                        const changes = previous ? compareBudgetVersions(previous, budget.versao) : [];
-                        return previous ? (
-                          <div className="space-y-2 rounded-md bg-muted/40 p-3 text-xs">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="font-medium">v{previous.numero_versao} → v{budget.versao.numero_versao}</span>
-                              <span className="tabular-nums">Total: {money(previous.total_com_iva)} → {money(budget.versao.total_com_iva)}</span>
-                            </div>
-                            {changes.length ? <ul className="max-h-56 list-disc space-y-1 overflow-y-auto pl-5">{changes.map((change: string, index: number) => <li key={index}>{change}</li>)}</ul> : <p className="text-muted-foreground">Não foram detectadas diferenças nos campos comparados.</p>}
-                          </div>
-                        ) : <p role="status" className="text-xs text-amber-700">A versão anterior não está disponível para comparação. Consulte o histórico antes de decidir.</p>;
-                      })()}
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Input className="h-8 min-w-[180px] flex-1" placeholder="Observação (opcional)" aria-label="Observação da decisão" id={`approval-note-${budget.id}`} value={decisionNotes[budget.id] ?? ''} onChange={(event) => setDecisionNotes((current) => ({ ...current, [budget.id]: event.target.value }))} />
-                        <Button size="sm" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'aprovado', observation: decisionNotes[budget.id] ?? '' })}><Check className="mr-1 h-3.5 w-3.5" />Aprovar alterações</Button>
-                        <Button size="sm" variant="destructive" disabled={decideBudget.isPending} onClick={() => decideBudget.mutate({ budgetId: budget.id, decision: 'rejeitado', observation: decisionNotes[budget.id] ?? '' })}><X className="mr-1 h-3.5 w-3.5" />Rejeitar alterações</Button>
-                      </div>
-                    </div>}
-                    {budget.aprovacao && <span className="text-xs text-muted-foreground">Decisão: {budget.aprovacao.estado}</span>}
-                    {budget.versoes?.length > 1 && <details className="w-full text-xs"><summary className="cursor-pointer text-muted-foreground">Histórico e comparação de versões ({budget.versoes.length})</summary><div className="mt-2 space-y-3 rounded-md bg-muted/40 p-3">{budget.versoes.slice().sort((a, b) => a.numero_versao - b.numero_versao).map((version: BudgetVersionWithLines, index: number, all: BudgetVersionWithLines[]) => <div key={version.id} className="space-y-1"><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">v{version.numero_versao} · {version.estado}</Badge><span>{money(version.total_com_iva)}</span>{budget.approved_version_id === version.id && <Badge>Última aprovada</Badge>}{version.aprovacao_herdada_de_versao_id && <Badge variant="secondary">Aprovação herdada de v{all.find((item) => item.id === version.aprovacao_herdada_de_versao_id)?.numero_versao ?? 'anterior'}</Badge>}</div><Link className="text-primary underline underline-offset-2" to={'/obras/' + obraId + '/orcamentos/' + budget.id + '/versao/' + version.id + '/relatorio'}>PDF A4</Link><div className="text-muted-foreground">{version.titulo ?? budget.titulo}{version.entidade_proponente ? ' · ' + version.entidade_proponente : ''}</div>{index > 0 && <ul className="list-disc space-y-1 pl-5 text-muted-foreground">{(compareBudgetVersions(all[index - 1], version).length ? compareBudgetVersions(all[index - 1], version) : ['Sem diferenças nos campos comparados.']).map((change: string, changeIndex: number) => <li key={changeIndex}>{change}</li>)}</ul>}</div>)}</div></details>}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        )}
-      </section>
     </div>
   );
 }
