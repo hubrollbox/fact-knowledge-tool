@@ -235,6 +235,8 @@ export function WorksCampo() {
             <CardContent className="space-y-1 text-sm">
               {contexto.data.obra_codigo ? <p>Código: {contexto.data.obra_codigo}</p> : null}
               {contexto.data.obra_morada ? <p>{contexto.data.obra_morada}</p> : null}
+              <p>Prazo: {contexto.data.prazo ? new Date(contexto.data.prazo + 'T00:00:00').toLocaleDateString('pt-PT') : 'Sem prazo'}</p>
+              <p>Prioridade: {contexto.data.prioridade}</p>
               <p>Estado: {contexto.data.estado}</p>
             </CardContent>
           </Card>
