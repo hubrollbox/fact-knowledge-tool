@@ -63,11 +63,13 @@ export function EditarRegistoDialog({ entity, record, obraId }: Props) {
         <DialogHeader><DialogTitle>{entity === 'visita' ? 'Editar visita' : 'Editar ocorrência'}</DialogTitle></DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           {entity === 'visita' ? <>
+            <div className="space-y-1 border-b pb-2"><p className="text-sm font-medium">Identificação e contexto</p><p className="text-xs text-muted-foreground">Dados da visita, horário e condições no local.</p></div>
             <div><Label>Data</Label><Input type="date" required value={form.data_visita ?? ''} onChange={(e) => set('data_visita', e.target.value)} /></div>
             <div><Label>Hora de início</Label><Input type="time" value={form.hora_inicio ?? ''} onChange={(e) => set('hora_inicio', e.target.value)} /></div>
             <div><Label>Técnico</Label><Input value={form.tecnico ?? ''} onChange={(e) => set('tecnico', e.target.value)} /></div>
             <div><Label>Condições meteorológicas</Label><Input value={form.condicoes_meteo ?? ''} onChange={(e) => set('condicoes_meteo', e.target.value)} /></div>
             <div><Label>Tipo de registo</Label><Select value={form.tipo_registo ?? 'visita'} onValueChange={(v) => set('tipo_registo', v)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="diario">Diário de obra</SelectItem><SelectItem value="visita">Visita</SelectItem><SelectItem value="reuniao">Reunião</SelectItem><SelectItem value="fiscalizacao">Fiscalização</SelectItem></SelectContent></Select></div>
+            <div className="space-y-1 border-b pb-2 pt-2"><p className="text-sm font-medium">Execução e registo</p><p className="text-xs text-muted-foreground">Trabalhos, intervenientes, recursos e condicionantes.</p></div>
             <div><Label>Trabalhos executados</Label><Textarea value={form.trabalhos_executados ?? ''} onChange={(e) => set('trabalhos_executados', e.target.value)} /></div>
             <div><Label>Equipas e intervenientes</Label><Textarea value={form.equipa_intervenientes ?? ''} onChange={(e) => set('equipa_intervenientes', e.target.value)} /></div>
             <div><Label>Equipamentos</Label><Textarea value={form.equipamentos ?? ''} onChange={(e) => set('equipamentos', e.target.value)} /></div>
