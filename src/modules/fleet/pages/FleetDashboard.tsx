@@ -530,7 +530,8 @@ export default function FleetDashboard() {
     }
     const rows = assets.map(asset => ({
       display_name: asset.display_name,
-      registration_number: asset.registration_number ?? asset.internal_reference,
+      registration_number: asset.registration_number,
+      internal_reference: asset.internal_reference,
       asset_type: asset.asset_type,
       make: asset.make,
       model: asset.model,
