@@ -405,7 +405,7 @@ function MonitoringWorkspace() {
           </div>;
         })}
         {tasks.length === 0 && <p className="text-sm text-muted-foreground">Não existem tarefas previstas nesta janela. Confirma se há controlos activos e uma versão HACCP publicada.</p>}
-      </CardContent></Card>
+      </CardContent></Card>}
 
       <Card><CardHeader><CardTitle className="flex items-center gap-2"><Plus className="h-5 w-5" />Configurar controlo</CardTitle></CardHeader><CardContent>
         <form onSubmit={createControl} className="grid gap-3 md:grid-cols-2">
