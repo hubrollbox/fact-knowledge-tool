@@ -71,6 +71,9 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
   const [amount, setAmount] = useState('');
   const [filterAssetId, setFilterAssetId] = useState('all');
   const [filterType, setFilterType] = useState('all');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [search, setSearch] = useState('');
 
   const eventsQuery = useQuery({
     queryKey: ['fleet-events', workspaceId],
@@ -134,10 +137,17 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
 
   const assetName = (id: string) => assets.find(asset => asset.id === id)?.display_name ?? 'Activo não encontrado';
   const events = eventsQuery.data ?? [];
-  const filteredEvents = events.filter(event =>
-    (filterAssetId === 'all' || event.asset_id === filterAssetId) &&
-    (filterType === 'all' || event.event_type === filterType)
-  );
+  const filteredEvents = events.filter(event => {
+    const eventDate = event.occurred_at.slice(0, 10);
+    const searchText = search.trim().toLocaleLowerCase('pt-PT');
+    const matchesSearch = !searchText || [event.title, event.description ?? '', assetName(event.asset_id)]
+      .some(value => value.toLocaleLowerCase('pt-PT').includes(searchText));
+    return (filterAssetId === 'all' || event.asset_id === filterAssetId)
+      && (filterType === 'all' || event.event_type === filterType)
+      && (!dateFrom || eventDate >= dateFrom)
+      && (!dateTo || eventDate <= dateTo)
+      && matchesSearch;
+  });
   const exportEvents = () => {
     if (!canExport || eventsQuery.isError || eventsQuery.isLoading || filteredEvents.length === 0) return;
     const cell = (value: string | number | null | undefined) => {
@@ -177,7 +187,11 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
         </div>
       </div>
       {events.length > 0 && (
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="space-y-1 sm:col-span-2 lg:col-span-3">
+            <Label htmlFor="fleet-events-search">Pesquisar histórico</Label>
+            <Input id="fleet-events-search" placeholder="Evento, activo ou descrição" value={search} onChange={event => setSearch(event.target.value)} />
+          </div>
           <div className="space-y-1">
             <Label htmlFor="fleet-events-filter-asset">Filtrar por activo</Label>
             <Select value={filterAssetId} onValueChange={setFilterAssetId}>
@@ -187,6 +201,14 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
                 {assets.map(asset => <SelectItem key={asset.id} value={asset.id}>{asset.display_name}</SelectItem>)}
               </SelectContent>
             </Select>
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="fleet-events-date-from">Desde</Label>
+            <Input id="fleet-events-date-from" type="date" value={dateFrom} max={dateTo || undefined} onChange={event => setDateFrom(event.target.value)} />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="fleet-events-date-to">Até</Label>
+            <Input id="fleet-events-date-to" type="date" min={dateFrom || undefined} value={dateTo} onChange={event => setDateTo(event.target.value)} />
           </div>
           <div className="space-y-1">
             <Label htmlFor="fleet-events-filter-type">Filtrar por tipo</Label>
@@ -203,7 +225,7 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
       {eventsQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
         eventsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar o histórico operacional.</p> :
         events.length === 0 ? <Card><CardContent className="py-8 text-center"><ClipboardList className="mx-auto mb-2 h-8 w-8 text-muted-foreground/50" /><p className="font-medium">Ainda não existem eventos</p><p className="mt-1 text-sm text-muted-foreground">Registe uma manutenção, avaria, inspecção ou abastecimento para iniciar o histórico.</p></CardContent></Card> :
-        filteredEvents.length === 0 ? <p className="rounded-md border p-4 text-sm text-muted-foreground">Não existem eventos para os filtros seleccionados.</p> :
+        filteredEvents.length === 0 ? <p className="rounded-md border p-4 text-sm text-muted-foreground">Não existem eventos que correspondam à pesquisa e aos filtros seleccionados.</p> :
         <div className="space-y-2">{filteredEvents.map(event => (
           <Card key={event.id}>
             <CardContent className="flex flex-wrap items-start gap-3 p-4">
