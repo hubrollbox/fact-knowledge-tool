@@ -150,10 +150,10 @@ export function AppLayout({ children }: AppLayoutProps) {
     if (financeItems.some(item => itemIsActive(path, item))) groups.push('finance');
 
     const activeModule = moduleGroups.find(group =>
-      itemIsActive(path, group.primary) || group.links.some(item => itemIsActive(path, item))
+      path === group.primary.href || path.startsWith(`${group.primary.href}/`)
     );
     if (activeModule) groups.push(activeModule.slug);
-    if (adminItems.some(item => itemIsActive(path, item))) groups.push('workspace');
+    if (path === '/gestao' || path.startsWith('/gestao/')) groups.push('workspace');
     if (path === '/ajuda-suporte' || path.startsWith('/ajuda-suporte/') || path === '/gestao/perfil') {
       groups.push('account-support');
     }
@@ -586,6 +586,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           <NavLink key={item.href} to={item.href} end={item.exact} className={linkClass(item, true)}>
             <item.icon className="h-5 w-5" />
             <span>{item.label}</span>
+            {item.href === '/dashboard' && <span className="text-[9px] font-normal leading-none">{currentDateLabel}</span>}
           </NavLink>
         ))}
         <Button variant="ghost" ref={moreTriggerRef} type="button" onClick={() => setMoreOpen(true)} aria-haspopup="dialog" aria-expanded={moreOpen} aria-controls="fkt-more-navigation" className={cn('flex h-auto min-h-14 flex-col items-center justify-center gap-1 rounded-none px-1 text-[11px] font-medium', moreOpen || moreActive ? 'text-primary' : 'text-muted-foreground')}>
