@@ -824,7 +824,7 @@ export default function FleetDashboard() {
     if (!workspace?.id || !canManageFleet || !name.trim()) return;
     const year = parseManufactureYear();
     if (year === undefined) return;
-    const { error } = await fleetDb.from('fleet_assets').insert({
+    const { data: createdAsset, error } = await fleetDb.from('fleet_assets').insert({
       workspace_id: workspace.id,
       asset_type: assetType,
       display_name: name.trim(),
@@ -834,12 +834,20 @@ export default function FleetDashboard() {
       model: model.trim() || null,
       manufacture_year: year,
       notes: notes.trim() || null,
-    });
-    if (error) { toast.error('Não foi possível registar o activo: ' + error.message); return; }
+    }).select('id').single();
+    if (error || !createdAsset) { toast.error('Não foi possível registar o activo: ' + (error?.message ?? 'Não foi devolvido o identificador do activo.')); return; }
     toast.success('Activo registado.');
     setAssetDialogOpen(false);
     setAssetType('vehicle'); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setNotes('');
     await refresh();
+    if (people.length > 0) {
+      setAssetId(createdAsset.id);
+      setPersonId('');
+      setAssignmentType('operator');
+      setAssignmentDialogOpen(true);
+    } else {
+      toast('Activo criado. Registe uma pessoa para poder atribuir-lhe um responsável.');
+    }
   };
 
   const createAssignment = async () => {
@@ -1305,7 +1313,7 @@ export default function FleetDashboard() {
           assetsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os activos.</p> :
           filteredAssets.length === 0 ? <Card><CardContent className="py-10 text-center"><CarFront className="mx-auto mb-3 h-9 w-9 text-muted-foreground/50" /><p className="font-medium">{assets.length === 0 ? 'Ainda não existem activos' : 'Sem resultados para estes filtros'}</p><p className="mt-1 text-sm text-muted-foreground">{assets.length === 0 ? 'Registe o primeiro activo para iniciar a gestão da frota.' : 'Altere a pesquisa ou os filtros para consultar outros activos.'}</p>{canManageFleet && assets.length === 0 && <Button className="mt-4" onClick={() => setAssetDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Registar activo</Button>}</CardContent></Card> :
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {filteredAssets.map(asset => <Card key={asset.id}><CardHeader className="pb-2"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><CardTitle className="text-base">{asset.display_name}</CardTitle><p className="mt-1 text-xs text-muted-foreground">{asset.asset_type === 'vehicle' ? 'Veículo' : asset.asset_type === 'equipment' ? 'Equipamento' : 'Outro activo'}{[asset.make, asset.model, asset.manufacture_year ? String(asset.manufacture_year) : '', asset.registration_number].filter(Boolean).length ? ' · ' + [asset.make, asset.model, asset.manufacture_year ? String(asset.manufacture_year) : '', asset.registration_number].filter(Boolean).join(' · ') : ' · Sem identificação complementar'}</p></div>{canManageFleet ? <div className="flex items-center gap-1"><Button size="icon" variant="ghost" aria-label={'Editar ' + asset.display_name} onClick={() => openAssetEditor(asset)}><Pencil className="h-4 w-4" /></Button><Select value={asset.status} onValueChange={value => void updateAssetStatus(asset, value as 'active' | 'inactive' | 'maintenance' | 'archived')}><SelectTrigger className="h-8 w-[150px]" aria-label={'Estado de ' + asset.display_name}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Activo</SelectItem><SelectItem value="inactive">Inactivo</SelectItem><SelectItem value="maintenance">Em manutenção</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select></div> : <Badge variant="outline">{statusLabels[asset.status]}</Badge>}</div></CardHeader><CardContent className="text-sm text-muted-foreground">{asset.internal_reference && <p>Referência: {asset.internal_reference}</p>}{asset.notes && <p className="mt-2 line-clamp-2">{asset.notes}</p>}</CardContent></Card>)}
+            {filteredAssets.map(asset => <Card key={asset.id}><CardHeader className="pb-2"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><CardTitle className="text-base">{asset.display_name}</CardTitle><p className="mt-1 text-xs text-muted-foreground">{asset.asset_type === 'vehicle' ? 'Veículo' : asset.asset_type === 'equipment' ? 'Equipamento' : 'Outro activo'}{[asset.make, asset.model, asset.manufacture_year ? String(asset.manufacture_year) : '', asset.registration_number].filter(Boolean).length ? ' · ' + [asset.make, asset.model, asset.manufacture_year ? String(asset.manufacture_year) : '', asset.registration_number].filter(Boolean).join(' · ') : ' · Sem identificação complementar'}</p></div>{canManageFleet ? <div className="flex items-center gap-1"><Button size="sm" variant="outline" onClick={() => { setAssetId(asset.id); setPersonId(''); setAssignmentType('operator'); setAssignmentDialogOpen(true); }} disabled={people.length === 0 || asset.status === 'archived'}>Atribuir pessoa</Button><Button size="icon" variant="ghost" aria-label={'Editar ' + asset.display_name} onClick={() => openAssetEditor(asset)}><Pencil className="h-4 w-4" /></Button><Select value={asset.status} onValueChange={value => void updateAssetStatus(asset, value as 'active' | 'inactive' | 'maintenance' | 'archived')}><SelectTrigger className="h-8 w-[150px]" aria-label={'Estado de ' + asset.display_name}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Activo</SelectItem><SelectItem value="inactive">Inactivo</SelectItem><SelectItem value="maintenance">Em manutenção</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select></div> : <Badge variant="outline">{statusLabels[asset.status]}</Badge>}</div></CardHeader><CardContent className="text-sm text-muted-foreground">{asset.internal_reference && <p>Referência: {asset.internal_reference}</p>}{asset.notes && <p className="mt-2 line-clamp-2">{asset.notes}</p>}</CardContent></Card>)}
           </div>}
       </section>
 
