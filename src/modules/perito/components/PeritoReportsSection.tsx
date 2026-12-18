@@ -203,7 +203,6 @@ export function PeritoReportsSection({ caseId }: { caseId: string }) {
   return (
     <section className="space-y-3">
       <div><h2 className="text-lg font-semibold">Relatórios</h2><p className="text-sm text-muted-foreground">Snapshots estruturados, revisão e emissão com histórico de versões.</p></div>
-      {canWrite && <Card><CardHeader><CardTitle className="text-base">Novo relatório</CardTitle></CardHeader><CardContent className="flex flex-wrap gap-2"><Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Título do relatório" maxLength={240} className="min-w-[220px] flex-1" /><Button onClick={() => createReport.mutate()} disabled={createReport.isPending || title.trim().length < 2}>{createReport.isPending ? 'A criar…' : 'Criar relatório'}</Button></CardContent></Card>}
       {reportsQuery.isLoading ? <p className="text-sm text-muted-foreground">A carregar relatórios…</p> : reportsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os relatórios.</p> : !reportsQuery.data?.length ? <p className="text-sm text-muted-foreground">Ainda não existem relatórios neste processo.</p> : reportsQuery.data.map((report) => {
         const versions = (versionsQuery.data ?? []).filter((v) => v.report_id === report.id);
         const latest = versions[0];
@@ -217,6 +216,7 @@ export function PeritoReportsSection({ caseId }: { caseId: string }) {
           <p className="text-xs text-muted-foreground">Cada versão conserva um snapshot próprio. A impressão cria uma cópia de consulta; não altera a versão emitida nem incorpora os ficheiros originais de evidência.</p>
         </CardContent></Card>;
       })}
+      {canWrite && <Card><CardHeader><CardTitle className="text-base">Novo relatório</CardTitle></CardHeader><CardContent className="flex flex-wrap gap-2"><Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Título do relatório" maxLength={240} className="min-w-[220px] flex-1" /><Button onClick={() => createReport.mutate()} disabled={createReport.isPending || title.trim().length < 2}>{createReport.isPending ? 'A criar…' : 'Criar relatório'}</Button></CardContent></Card>}
     </section>
   );
 }
