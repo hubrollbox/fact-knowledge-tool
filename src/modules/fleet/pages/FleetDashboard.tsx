@@ -144,6 +144,7 @@ export default function FleetDashboard() {
   const canCreateContractVersion = canViewContractVersions && canManageFleet;
   const [search, setSearch] = useState('');
   const [contractStatusFilter, setContractStatusFilter] = useState('all');
+  const [contractSearch, setContractSearch] = useState('');
   const [assignmentStatusFilter, setAssignmentStatusFilter] = useState('all');
   const [csvPreview, setCsvPreview] = useState<FleetCsvPreview | null>(null);
   const [csvFileName, setCsvFileName] = useState('');
@@ -294,8 +295,14 @@ export default function FleetDashboard() {
     return assignments.filter(item => assignmentStatusFilter === 'all' || item.status === assignmentStatusFilter);
   }, [assignments, assignmentStatusFilter]);
   const filteredContracts = useMemo(() => {
-    return contracts.filter(contract => contractStatusFilter === 'all' || contract.status === contractStatusFilter);
-  }, [contracts, contractStatusFilter]);
+    const term = contractSearch.trim().toLocaleLowerCase('pt-PT');
+    return contracts.filter(contract => {
+      const matchesStatus = contractStatusFilter === 'all' || contract.status === contractStatusFilter;
+      const searchable = [contract.contract_type, contract.reference ?? '', counterpartyNameForFilter(contract.counterparty_entity_id)]
+        .join(' ').toLocaleLowerCase('pt-PT');
+      return matchesStatus && (!term || searchable.includes(term));
+    });
+  }, [contracts, contractStatusFilter, contractSearch, counterparties]);
   const filteredAssets = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-PT');
     return assets.filter(item => [item.display_name, item.registration_number ?? '', item.internal_reference ?? '', item.make ?? '', item.model ?? '']
@@ -563,6 +570,7 @@ export default function FleetDashboard() {
   };
 
   const counterpartyName = (id: string) => counterparties.find(entity => entity.id === id)?.name ?? 'Contraparte não encontrada';
+  const counterpartyNameForFilter = (id: string) => counterparties.find(entity => entity.id === id)?.name ?? '';
   const personName = (id: string) => people.find(person => person.id === id)?.name ?? 'Pessoa não encontrada';
   const assetName = (id: string) => assets.find(asset => asset.id === id)?.display_name ?? 'Activo não encontrado';
   const exportAssignments = () => {
@@ -703,7 +711,7 @@ export default function FleetDashboard() {
       </section>
 
       <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Contratos e contrapartes</h2><div className="flex items-center gap-2"><Select value={contractStatusFilter} onValueChange={setContractStatusFilter}><SelectTrigger className="h-8 w-[160px]" aria-label="Filtrar contratos por estado"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os estados</SelectItem><SelectItem value="draft">Rascunho</SelectItem><SelectItem value="active">Activo</SelectItem><SelectItem value="expired">Expirado</SelectItem><SelectItem value="terminated">Terminado</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select><Badge variant="outline">{filteredContracts.length} / {contracts.length}</Badge></div></div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Contratos e contrapartes</h2><div className="flex flex-wrap items-center gap-2"><Input value={contractSearch} onChange={event => setContractSearch(event.target.value)} placeholder="Pesquisar contrato, referência ou contraparte…" aria-label="Pesquisar contratos" className="h-8 w-[230px]" /><Select value={contractStatusFilter} onValueChange={setContractStatusFilter}><SelectTrigger className="h-8 w-[160px]" aria-label="Filtrar contratos por estado"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os estados</SelectItem><SelectItem value="draft">Rascunho</SelectItem><SelectItem value="active">Activo</SelectItem><SelectItem value="expired">Expirado</SelectItem><SelectItem value="terminated">Terminado</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select><Badge variant="outline">{filteredContracts.length} / {contracts.length}</Badge></div></div>
         {contractsQuery.isLoading || counterpartiesQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
           contractsQuery.isError || counterpartiesQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os contratos.</p> :
           contracts.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Ainda não existem contratos registados.</p> : filteredContracts.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Não existem contratos com este estado.</p> :
@@ -798,6 +806,3 @@ export default function FleetDashboard() {
           <DialogFooter><Button variant="outline" onClick={() => setAssignmentDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createAssignment()} disabled={!canManageFleet || !assetId || !personId || !assignmentStartsAt || Number.isNaN(new Date(assignmentStartsAt).getTime())}>Registar afectação</Button></DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
-  );
-}
