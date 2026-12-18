@@ -289,6 +289,27 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
       && (!dateTo || eventDate <= dateTo)
       && matchesSearch;
   });
+  const parsedOdometerForWarning = odometer.trim() ? Number(odometer.replace(',', '.')) : null;
+  const odometerWarning = (() => {
+    if (!assetId || !occurredAt || parsedOdometerForWarning === null || !Number.isFinite(parsedOdometerForWarning) || parsedOdometerForWarning < 0) return null;
+    const readings = events
+      .filter(event => event.asset_id === assetId && event.odometer_reading !== null)
+      .map(event => ({ date: new Date(event.occurred_at).getTime(), reading: event.odometer_reading as number }))
+      .filter(event => Number.isFinite(event.date))
+      .sort((a, b) => a.date - b.date);
+    const date = new Date(occurredAt).getTime();
+    if (!Number.isFinite(date)) return null;
+    const previous = [...readings].reverse().find(event => event.date <= date);
+    const next = readings.find(event => event.date > date);
+    if (previous && parsedOdometerForWarning < previous.reading) {
+      return `A leitura indicada (${parsedOdometerForWarning.toLocaleString('pt-PT')} km) é inferior à leitura anterior registada (${previous.reading.toLocaleString('pt-PT')} km). Confirme a data e o valor.`;
+    }
+    if (next && parsedOdometerForWarning > next.reading) {
+      return `A leitura indicada (${parsedOdometerForWarning.toLocaleString('pt-PT')} km) é superior a uma leitura posterior já registada (${next.reading.toLocaleString('pt-PT')} km). Confirme a data e o valor.`;
+    }
+    return null;
+  })();
+
   const exportEvents = () => {
     if (!canExport || eventsQuery.isError || eventsQuery.isLoading || filteredEvents.length === 0) return;
     const cell = (value: string | number | null | undefined) => {
@@ -396,6 +417,7 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
             <div className="space-y-2"><Label htmlFor="fleet-event-date">Data e hora *</Label><Input id="fleet-event-date" type="datetime-local" value={occurredAt} onChange={event => setOccurredAt(event.target.value)} /></div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2"><Label htmlFor="fleet-event-odometer">Odómetro (km)</Label><Input id="fleet-event-odometer" inputMode="decimal" value={odometer} onChange={event => setOdometer(event.target.value)} placeholder="Ex.: 85000" /></div>
+              {odometerWarning && <p role="status" className="col-span-2 text-sm text-amber-700">{odometerWarning}</p>}
               {canViewEconomics && <div className="space-y-2"><Label htmlFor="fleet-event-amount">Custo (€)</Label><Input id="fleet-event-amount" inputMode="decimal" value={amount} onChange={event => setAmount(event.target.value)} placeholder="Ex.: 145,50" /></div>}
             </div>
             <div className="space-y-2"><Label htmlFor="fleet-event-description">Notas e evidência de referência</Label><Textarea id="fleet-event-description" value={description} onChange={event => setDescription(event.target.value)} maxLength={4000} rows={3} placeholder="Descreva o ocorrido e identifique a referência documental, se existir." /></div>
