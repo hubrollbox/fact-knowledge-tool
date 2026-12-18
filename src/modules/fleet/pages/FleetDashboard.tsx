@@ -93,6 +93,8 @@ const capabilityDb = supabase as unknown as FleetCapabilityClient;
 
 type Person = { id: string; name: string; entity_type: 'person' | 'organization' };
 
+const fleetDisplayDate = (value: string) => value.split('-').reverse().join('/');
+
 const fleetLocalDate = (date: Date) => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -178,7 +180,7 @@ export default function FleetDashboard() {
   const [contractReference, setContractReference] = useState('');
   const [versionDialogOpen, setVersionDialogOpen] = useState(false);
   const [versionContractId, setVersionContractId] = useState('');
-  const [versionValidFrom, setVersionValidFrom] = useState(new Date().toISOString().slice(0, 10));
+  const [versionValidFrom, setVersionValidFrom] = useState(() => fleetLocalDate(new Date()));
   const [versionValidUntil, setVersionValidUntil] = useState('');
   const [versionSummary, setVersionSummary] = useState('');
   const [versionNotes, setVersionNotes] = useState('');
@@ -848,8 +850,8 @@ export default function FleetDashboard() {
           <Card><CardContent className="p-4"><p className="text-sm text-muted-foreground">Contratos a terminar em 30 dias</p><p className="mt-1 text-2xl font-semibold">{!canViewContractVersions || contractVersionsQuery.isError ? '—' : contractVersionsQuery.isLoading ? '…' : expiringContractCount}</p><p className="text-xs text-muted-foreground">{!canViewContractVersions ? 'Sem permissão para consultar versões' : 'Versões actualmente em vigor'}</p></CardContent></Card>
         </div>
         {!maintenanceSummaryQuery.isError && !odometerSummaryQuery.isError && !maintenanceSummaryQuery.isLoading && !odometerSummaryQuery.isLoading && overdueMaintenance.length > 0 && <div className="rounded-lg border border-destructive/30 p-3"><p className="text-sm font-medium">Manutenções que exigem atenção</p><ul className="mt-2 space-y-1 text-sm">{overdueMaintenance.slice(0, 5).map(plan => <li key={plan.id}>{assets.find(asset => asset.id === plan.asset_id)?.display_name ?? 'Activo'} — {plan.title}{plan.due_date && plan.due_date < todayFleet ? ' · Data ultrapassada' : ''}{plan.due_odometer !== null && latestFleetOdometer.has(plan.asset_id) && latestFleetOdometer.get(plan.asset_id)! >= Number(plan.due_odometer) ? ' · Odómetro atingido' : ''}</li>)}</ul></div>}
-        {!maintenanceSummaryQuery.isError && !maintenanceSummaryQuery.isLoading && upcomingMaintenance.length > 0 && <div className="rounded-lg border p-3"><p className="text-sm font-medium">Próximas intervenções</p><ul className="mt-2 space-y-1 text-sm">{upcomingMaintenance.slice(0, 5).map(plan => <li key={plan.id}>{plan.due_date} · {assets.find(asset => asset.id === plan.asset_id)?.display_name ?? 'Activo'} — {plan.title}</li>)}</ul></div>}
-        {canViewContractVersions && !contractVersionsQuery.isError && !contractVersionsQuery.isLoading && expiringContractCount > 0 && <div className="rounded-lg border p-3"><p className="text-sm font-medium">Contratos a terminar</p><ul className="mt-2 space-y-1 text-sm">{Array.from(new Set(contractVersions.filter(version => version.valid_from <= todayFleet && version.valid_until !== null && version.valid_until >= todayFleet && version.valid_until <= maintenanceAlertThrough).map(version => version.contract_id))).slice(0, 5).map(contractId => { const contract = contracts.find(item => item.id === contractId); const version = contractVersions.filter(item => item.contract_id === contractId && item.valid_from <= todayFleet && item.valid_until !== null && item.valid_until >= todayFleet).sort((a, b) => b.version_number - a.version_number)[0]; return <li key={contractId}>{version?.valid_until} · {contract?.contract_type ?? 'Contrato'}{contract?.reference ? ' · ' + contract.reference : ''}</li>; })}</ul></div>}
+        {!maintenanceSummaryQuery.isError && !maintenanceSummaryQuery.isLoading && upcomingMaintenance.length > 0 && <div className="rounded-lg border p-3"><p className="text-sm font-medium">Próximas intervenções</p><ul className="mt-2 space-y-1 text-sm">{upcomingMaintenance.slice(0, 5).map(plan => <li key={plan.id}>{fleetDisplayDate(plan.due_date!)} · {assets.find(asset => asset.id === plan.asset_id)?.display_name ?? 'Activo'} — {plan.title}</li>)}</ul></div>}
+        {canViewContractVersions && !contractVersionsQuery.isError && !contractVersionsQuery.isLoading && expiringContractCount > 0 && <div className="rounded-lg border p-3"><p className="text-sm font-medium">Contratos a terminar</p><ul className="mt-2 space-y-1 text-sm">{Array.from(new Set(contractVersions.filter(version => version.valid_from <= todayFleet && version.valid_until !== null && version.valid_until >= todayFleet && version.valid_until <= maintenanceAlertThrough).map(version => version.contract_id))).slice(0, 5).map(contractId => { const contract = contracts.find(item => item.id === contractId); const version = contractVersions.filter(item => item.contract_id === contractId && item.valid_from <= todayFleet && item.valid_until !== null && item.valid_until >= todayFleet).sort((a, b) => b.version_number - a.version_number)[0]; return <li key={contractId}>{version?.valid_until ? fleetDisplayDate(version.valid_until) : ''} · {contract?.contract_type ?? 'Contrato'}{contract?.reference ? ' · ' + contract.reference : ''}</li>; })}</ul></div>}
       </section>
 
       <section className="space-y-3">
