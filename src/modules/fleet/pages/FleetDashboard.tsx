@@ -144,6 +144,8 @@ export default function FleetDashboard() {
   const canViewContractVersions = viewCapabilityQuery.data === true && canViewEconomics;
   const canCreateContractVersion = canViewContractVersions && canManageFleet;
   const [search, setSearch] = useState('');
+  const [assetTypeFilter, setAssetTypeFilter] = useState('all');
+  const [assetStatusFilter, setAssetStatusFilter] = useState('all');
   const [contractStatusFilter, setContractStatusFilter] = useState('all');
   const [contractSearch, setContractSearch] = useState('');
   const [contractReferenceDate, setContractReferenceDate] = useState(() => new Date().toISOString().slice(0, 10));
@@ -317,9 +319,14 @@ export default function FleetDashboard() {
   }, [contracts, contractVersions, contractReferenceDate]);
   const filteredAssets = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-PT');
-    return assets.filter(item => [item.display_name, item.registration_number ?? '', item.internal_reference ?? '', item.make ?? '', item.model ?? '']
-      .some(value => value.toLocaleLowerCase('pt-PT').includes(term)));
-  }, [assets, search]);
+    return assets.filter(item => {
+      const matchesSearch = [item.display_name, item.registration_number ?? '', item.internal_reference ?? '', item.make ?? '', item.model ?? '']
+        .some(value => value.toLocaleLowerCase('pt-PT').includes(term));
+      const matchesType = assetTypeFilter === 'all' || item.asset_type === assetTypeFilter;
+      const matchesStatus = assetStatusFilter === 'all' || item.status === assetStatusFilter;
+      return matchesSearch && matchesType && matchesStatus;
+    });
+  }, [assets, search, assetTypeFilter, assetStatusFilter]);
 
   const refresh = async () => {
     await Promise.all([
@@ -736,11 +743,16 @@ export default function FleetDashboard() {
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-semibold">Activos registados</h2>
-          <div className="relative w-full sm:max-w-xs"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={search} onChange={event => setSearch(event.target.value)} placeholder="Pesquisar activo ou matrícula…" className="pl-9" /></div>
+          <div className="flex w-full flex-wrap items-center gap-2">
+            <div className="relative min-w-[220px] flex-1 sm:max-w-xs"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={search} onChange={event => setSearch(event.target.value)} placeholder="Pesquisar nome, matrícula ou referência…" className="pl-9" /></div>
+            <Select value={assetTypeFilter} onValueChange={setAssetTypeFilter}><SelectTrigger className="w-[150px]" aria-label="Filtrar activos por tipo"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os tipos</SelectItem><SelectItem value="vehicle">Veículos</SelectItem><SelectItem value="equipment">Equipamentos</SelectItem><SelectItem value="other">Outros activos</SelectItem></SelectContent></Select>
+            <Select value={assetStatusFilter} onValueChange={setAssetStatusFilter}><SelectTrigger className="w-[160px]" aria-label="Filtrar activos por estado"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os estados</SelectItem><SelectItem value="active">Activo</SelectItem><SelectItem value="inactive">Inactivo</SelectItem><SelectItem value="maintenance">Em manutenção</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select>
+            <Badge variant="outline">{filteredAssets.length} / {assets.length}</Badge>
+          </div>
         </div>
         {assetsQuery.isLoading ? <QueryState loading skeletonRows={3}>{null}</QueryState> :
           assetsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os activos.</p> :
-          filteredAssets.length === 0 ? <Card><CardContent className="py-10 text-center"><CarFront className="mx-auto mb-3 h-9 w-9 text-muted-foreground/50" /><p className="font-medium">{search ? 'Sem resultados' : 'Ainda não existem activos'}</p><p className="mt-1 text-sm text-muted-foreground">Registe o primeiro activo para iniciar a gestão da frota.</p>{canManageFleet && !search && <Button className="mt-4" onClick={() => setAssetDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Registar activo</Button>}</CardContent></Card> :
+          filteredAssets.length === 0 ? <Card><CardContent className="py-10 text-center"><CarFront className="mx-auto mb-3 h-9 w-9 text-muted-foreground/50" /><p className="font-medium">{assets.length === 0 ? 'Ainda não existem activos' : 'Sem resultados para estes filtros'}</p><p className="mt-1 text-sm text-muted-foreground">{assets.length === 0 ? 'Registe o primeiro activo para iniciar a gestão da frota.' : 'Altere a pesquisa ou os filtros para consultar outros activos.'}</p>{canManageFleet && assets.length === 0 && <Button className="mt-4" onClick={() => setAssetDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Registar activo</Button>}</CardContent></Card> :
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {filteredAssets.map(asset => <Card key={asset.id}><CardHeader className="pb-2"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><CardTitle className="text-base">{asset.display_name}</CardTitle><p className="mt-1 text-xs text-muted-foreground">{asset.asset_type === 'vehicle' ? 'Veículo' : asset.asset_type === 'equipment' ? 'Equipamento' : 'Outro activo'}{[asset.make, asset.model, asset.manufacture_year ? String(asset.manufacture_year) : '', asset.registration_number].filter(Boolean).length ? ' · ' + [asset.make, asset.model, asset.manufacture_year ? String(asset.manufacture_year) : '', asset.registration_number].filter(Boolean).join(' · ') : ' · Sem identificação complementar'}</p></div>{canManageFleet ? <div className="flex items-center gap-1"><Button size="icon" variant="ghost" aria-label={'Editar ' + asset.display_name} onClick={() => openAssetEditor(asset)}><Pencil className="h-4 w-4" /></Button><Select value={asset.status} onValueChange={value => void updateAssetStatus(asset, value as 'active' | 'inactive' | 'maintenance' | 'archived')}><SelectTrigger className="h-8 w-[150px]" aria-label={'Estado de ' + asset.display_name}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Activo</SelectItem><SelectItem value="inactive">Inactivo</SelectItem><SelectItem value="maintenance">Em manutenção</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select></div> : <Badge variant="outline">{statusLabels[asset.status]}</Badge>}</div></CardHeader><CardContent className="text-sm text-muted-foreground">{asset.internal_reference && <p>Referência: {asset.internal_reference}</p>}{asset.notes && <p className="mt-2 line-clamp-2">{asset.notes}</p>}</CardContent></Card>)}
           </div>}
