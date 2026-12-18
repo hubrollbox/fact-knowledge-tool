@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarClock, ClipboardList, Plus } from 'lucide-react';
+import { CalendarClock, ClipboardList, Download, Plus } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -50,11 +50,12 @@ function localDateTimeValue(date: Date) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
 
-export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconomics }: {
+export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconomics, canExport }: {
   workspaceId: string;
   assets: FleetAssetOption[];
   canManage: boolean;
   canViewEconomics: boolean;
+  canExport: boolean;
 }) {
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -121,6 +122,31 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
 
   const assetName = (id: string) => assets.find(asset => asset.id === id)?.display_name ?? 'Activo não encontrado';
   const events = eventsQuery.data ?? [];
+  const exportEvents = () => {
+    if (!canExport || eventsQuery.isError || eventsQuery.isLoading || events.length === 0) return;
+    const cell = (value: string | number | null | undefined) => {
+      let text = value == null ? '' : String(value);
+      if (/^[\\s]*[=+@-]/.test(text)) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    };
+    const headers = ['Data', 'Activo', 'Tipo', 'Evento', 'Descrição', 'Odómetro (km)', ...(canViewEconomics ? ['Custo (EUR)'] : [])];
+    const rows = events.map(event => [
+      new Date(event.occurred_at).toLocaleString('pt-PT'),
+      assetName(event.asset_id),
+      eventLabels[event.event_type],
+      event.title,
+      event.description,
+      event.odometer_reading,
+      ...(canViewEconomics ? [event.amount ?? null] : []),
+    ]);
+    const csv = '\uFEFF' + [headers, ...rows].map(row => row.map(cell).join(';')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'fkt-fleet-historico-' + new Date().toISOString().slice(0, 10) + '.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <section className="space-y-3">
@@ -129,7 +155,10 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
           <h2 className="font-semibold">Histórico operacional</h2>
           <p className="text-sm text-muted-foreground">Manutenção, avarias, inspecções e outros eventos associados a cada activo.</p>
         </div>
-        {canManage && <Button size="sm" onClick={() => setDialogOpen(true)} disabled={assets.length === 0}><Plus className="mr-2 h-4 w-4" />Registar evento</Button>}
+        <div className="flex flex-wrap gap-2">
+          {canExport && <Button size="sm" variant="outline" onClick={exportEvents} disabled={eventsQuery.isLoading || eventsQuery.isError || events.length === 0}><Download className="mr-2 h-4 w-4" />Exportar histórico</Button>}
+          {canManage && <Button size="sm" onClick={() => setDialogOpen(true)} disabled={assets.length === 0}><Plus className="mr-2 h-4 w-4" />Registar evento</Button>}
+        </div>
       </div>
       {eventsQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
         eventsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar o histórico operacional.</p> :
