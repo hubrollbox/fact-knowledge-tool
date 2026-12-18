@@ -14,7 +14,7 @@ import { QueryState } from '@/components/common/QueryState';
 import { toast } from 'sonner';
 import { parseFleetCsv } from '../lib/parseFleetCsv';
 
-type FleetAssetOption = { id: string; display_name: string };
+type FleetAssetOption = { id: string; display_name: string; registration_number?: string | null; internal_reference?: string | null };
 type FleetEventType = 'maintenance' | 'breakdown' | 'inspection' | 'refuelling' | 'accident' | 'cleaning' | 'other';
 type FleetEvent = {
   id: string;
@@ -149,7 +149,7 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
       const normalize = (value: string) => value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('pt-PT').replace(/[^a-z0-9]/g, '');
       const aliases: Record<string, string[]> = {
         asset: ['activo', 'ativo', 'viatura', 'matricula', 'registration', 'asset', 'referenciainterna'],
-        type: ['tipo', 'tipoevento', 'eventtype', 'evento'],
+        type: ['tipo', 'tipoevento', 'eventtype'],
         title: ['titulo', 'descricao', 'evento', 'intervencao', 'title', 'description'],
         occurred_at: ['data', 'datahora', 'datadoevento', 'occurredat', 'datetime', 'date'],
         odometer: ['odometro', 'quilometragem', 'km', 'odometer', 'mileage'],
@@ -172,8 +172,7 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
       }
       const assetIndex = new Map<string, FleetAssetOption[]>();
       assets.forEach(asset => {
-        const keys = [asset.display_name, (asset as FleetAssetOption & { registration_number?: string | null }).registration_number,
-          (asset as FleetAssetOption & { internal_reference?: string | null }).internal_reference].filter(Boolean) as string[];
+        const keys = [asset.display_name, asset.registration_number, asset.internal_reference].filter(Boolean) as string[];
         keys.forEach(value => {
           const key = normalize(value);
           const matches = assetIndex.get(key) ?? [];
@@ -190,13 +189,13 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
         let match = /^(\\d{4})-(\\d{2})-(\\d{2})(?:[ T](\\d{2}):(\\d{2})(?::(\\d{2}))?)?$/.exec(input);
         if (match) {
           const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), Number(match[4] ?? 0), Number(match[5] ?? 0), Number(match[6] ?? 0));
-          if (date.getFullYear() !== Number(match[1]) || date.getMonth() !== Number(match[2]) - 1 || date.getDate() !== Number(match[3])) return null;
+          if (date.getFullYear() !== Number(match[1]) || date.getMonth() !== Number(match[2]) - 1 || date.getDate() !== Number(match[3]) || Number(match[4] ?? 0) > 23 || Number(match[5] ?? 0) > 59 || Number(match[6] ?? 0) > 59) return null;
           return date.toISOString();
         }
         match = /^(\\d{2})[/.](\\d{2})[/.](\\d{4})(?:[ T](\\d{2}):(\\d{2}))?$/.exec(input);
         if (!match) return null;
         const date = new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]), Number(match[4] ?? 0), Number(match[5] ?? 0));
-        if (date.getFullYear() !== Number(match[3]) || date.getMonth() !== Number(match[2]) - 1 || date.getDate() !== Number(match[1])) return null;
+        if (date.getFullYear() !== Number(match[3]) || date.getMonth() !== Number(match[2]) - 1 || date.getDate() !== Number(match[1]) || Number(match[4] ?? 0) > 23 || Number(match[5] ?? 0) > 59) return null;
         return date.toISOString();
       };
       const typeFor = (value: string): FleetEventType | null => {
