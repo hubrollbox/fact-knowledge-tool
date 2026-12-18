@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarClock, ClipboardList, Download, Plus } from 'lucide-react';
+import { CalendarClock, ClipboardList, Download, Plus, Upload } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { QueryState } from '@/components/common/QueryState';
 import { toast } from 'sonner';
+import { parseFleetCsv } from '../lib/parseFleetCsv';
 
 type FleetAssetOption = { id: string; display_name: string };
 type FleetEventType = 'maintenance' | 'breakdown' | 'inspection' | 'refuelling' | 'accident' | 'cleaning' | 'other';
@@ -31,7 +32,7 @@ type EventsQuery = PromiseLike<{ data: FleetEvent[] | null; error: { message: st
   select: (columns: string) => EventsQuery;
   eq: (column: string, value: string) => EventsQuery;
   order: (column: string, options?: { ascending?: boolean }) => EventsQuery;
-  insert: (values: Record<string, unknown>) => PromiseLike<{ error: { message: string } | null }>;
+  insert: (values: Record<string, unknown> | Record<string, unknown>[]) => PromiseLike<{ error: { message: string } | null }>;
 };
 type EventsClient = {
   from: (table: 'fleet_events') => EventsQuery;
@@ -74,6 +75,7 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [search, setSearch] = useState('');
+  const [importingCsv, setImportingCsv] = useState(false);
 
   const eventsQuery = useQuery({
     queryKey: ['fleet-events', workspaceId],
@@ -135,6 +137,133 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
     await Promise.all([queryClient.invalidateQueries({ queryKey: ['fleet-events', workspaceId] }), queryClient.invalidateQueries({ queryKey: ['fleet-odometer-summary', workspaceId] })]);
   };
 
+  const importEventsCsv = async (file: File) => {
+    if (!canManage) return;
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('O ficheiro não pode exceder 10 MiB.');
+      return;
+    }
+    setImportingCsv(true);
+    try {
+      const preview = parseFleetCsv(await file.text());
+      const normalize = (value: string) => value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('pt-PT').replace(/[^a-z0-9]/g, '');
+      const aliases: Record<string, string[]> = {
+        asset: ['activo', 'ativo', 'viatura', 'matricula', 'registration', 'asset', 'referenciainterna'],
+        type: ['tipo', 'tipoevento', 'eventtype', 'evento'],
+        title: ['titulo', 'descricao', 'evento', 'intervencao', 'title', 'description'],
+        occurred_at: ['data', 'datahora', 'datadoevento', 'occurredat', 'datetime', 'date'],
+        odometer: ['odometro', 'quilometragem', 'km', 'odometer', 'mileage'],
+        details: ['detalhes', 'observacoes', 'notas', 'details', 'notes'],
+        amount: ['custo', 'valor', 'amount', 'cost'],
+      };
+      const columns = new Map<string, number>();
+      preview.headers.forEach((header, index) => {
+        const normalized = normalize(header);
+        for (const [field, names] of Object.entries(aliases)) {
+          if (!columns.has(field) && names.includes(normalized)) columns.set(field, index);
+        }
+      });
+      const assetColumn = columns.get('asset');
+      const titleColumn = columns.get('title');
+      const dateColumn = columns.get('occurred_at');
+      if (assetColumn === undefined || titleColumn === undefined || dateColumn === undefined) {
+        toast.error('O CSV tem de incluir Activo/Matrícula, Evento/Descrição e Data.');
+        return;
+      }
+      const assetIndex = new Map<string, FleetAssetOption[]>();
+      assets.forEach(asset => {
+        const keys = [asset.display_name, (asset as FleetAssetOption & { registration_number?: string | null }).registration_number,
+          (asset as FleetAssetOption & { internal_reference?: string | null }).internal_reference].filter(Boolean) as string[];
+        keys.forEach(value => {
+          const key = normalize(value);
+          const matches = assetIndex.get(key) ?? [];
+          if (!matches.some(item => item.id === asset.id)) assetIndex.set(key, [...matches, asset]);
+        });
+      });
+      const existing = new Set(events.map(event => [event.asset_id, event.event_type, event.title.trim().toLocaleLowerCase('pt-PT'), new Date(event.occurred_at).toISOString()].join('|')));
+      const pending = new Set<string>();
+      const rows: Record<string, unknown>[] = [];
+      let invalid = preview.malformedRows.length;
+      let skipped = 0;
+      const parseDate = (value: string): string | null => {
+        const input = value.trim();
+        let match = /^(\\d{4})-(\\d{2})-(\\d{2})(?:[ T](\\d{2}):(\\d{2})(?::(\\d{2}))?)?$/.exec(input);
+        if (match) {
+          const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), Number(match[4] ?? 0), Number(match[5] ?? 0), Number(match[6] ?? 0));
+          if (date.getFullYear() !== Number(match[1]) || date.getMonth() !== Number(match[2]) - 1 || date.getDate() !== Number(match[3])) return null;
+          return date.toISOString();
+        }
+        match = /^(\\d{2})[/.](\\d{2})[/.](\\d{4})(?:[ T](\\d{2}):(\\d{2}))?$/.exec(input);
+        if (!match) return null;
+        const date = new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]), Number(match[4] ?? 0), Number(match[5] ?? 0));
+        if (date.getFullYear() !== Number(match[3]) || date.getMonth() !== Number(match[2]) - 1 || date.getDate() !== Number(match[1])) return null;
+        return date.toISOString();
+      };
+      const typeFor = (value: string): FleetEventType | null => {
+        const key = normalize(value);
+        const types: Record<string, FleetEventType> = {
+          manutencao: 'maintenance', maintenance: 'maintenance', revisao: 'maintenance',
+          avaria: 'breakdown', breakdown: 'breakdown',
+          inspecao: 'inspection', inspection: 'inspection',
+          abastecimento: 'refuelling', fuel: 'refuelling', refuelling: 'refuelling',
+          sinistro: 'accident', acidente: 'accident', accident: 'accident',
+          limpeza: 'cleaning', cleaning: 'cleaning',
+          outro: 'other', other: 'other',
+        };
+        return types[key] ?? null;
+      };
+      preview.rows.forEach((values, index) => {
+        const line = index + 2;
+        if (preview.malformedRows.includes(line)) return;
+        const assetKey = normalize(values[assetColumn] ?? '');
+        const matches = assetIndex.get(assetKey) ?? [];
+        const title = (values[titleColumn] ?? '').trim();
+        const occurredAt = parseDate(values[dateColumn] ?? '');
+        const type = columns.has('type') ? typeFor(values[columns.get('type')!] ?? '') : 'other';
+        if (matches.length !== 1 || !title || title.length > 180 || !occurredAt || !type) { invalid += 1; return; }
+        const key = [matches[0].id, type, title.toLocaleLowerCase('pt-PT'), occurredAt].join('|');
+        if (existing.has(key) || pending.has(key)) { skipped += 1; return; }
+        const odometerText = columns.has('odometer') ? (values[columns.get('odometer')!] ?? '').trim().replace(',', '.') : '';
+        const odometerValue = odometerText ? Number(odometerText) : null;
+        if (odometerText && (!Number.isFinite(odometerValue) || odometerValue! < 0)) { invalid += 1; return; }
+        const amountText = canViewEconomics && columns.has('amount') ? (values[columns.get('amount')!] ?? '').trim().replace(',', '.') : '';
+        const amountValue = amountText ? Number(amountText) : null;
+        if (amountText && (!Number.isFinite(amountValue) || amountValue! < 0)) { invalid += 1; return; }
+        pending.add(key);
+        rows.push({
+          workspace_id: workspaceId,
+          asset_id: matches[0].id,
+          event_type: type,
+          title,
+          description: columns.has('details') ? ((values[columns.get('details')!] ?? '').trim() || null) : null,
+          occurred_at: occurredAt,
+          odometer_reading: odometerValue,
+          ...(canViewEconomics ? { amount: amountValue } : {}),
+          currency: 'EUR',
+        });
+      });
+      if (rows.length === 0) {
+        toast.error('Não existem eventos válidos para importar. Ignorados: ' + skipped + '; inválidos: ' + invalid + '.');
+        return;
+      }
+      const { error } = await eventsDb.from('fleet_events').insert(rows);
+      if (error) {
+        toast.error('A importação não foi concluída: ' + error.message);
+        return;
+      }
+      toast.success(rows.length + ' eventos importados. Ignorados: ' + skipped + '; inválidos: ' + invalid + '.');
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['fleet-events', workspaceId] }),
+        queryClient.invalidateQueries({ queryKey: ['fleet-odometer-summary', workspaceId] }),
+        queryClient.invalidateQueries({ queryKey: ['fleet-maintenance-summary', workspaceId] }),
+      ]);
+    } catch (error) {
+      toast.error('Não foi possível ler o CSV: ' + (error instanceof Error ? error.message : 'erro desconhecido'));
+    } finally {
+      setImportingCsv(false);
+    }
+  };
+
   const assetName = (id: string) => assets.find(asset => asset.id === id)?.display_name ?? 'Activo não encontrado';
   const events = eventsQuery.data ?? [];
   const filteredEvents = events.filter(event => {
@@ -184,6 +313,7 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
         <div className="flex flex-wrap gap-2">
           {canExport && <Button size="sm" variant="outline" onClick={exportEvents} disabled={eventsQuery.isLoading || eventsQuery.isError || filteredEvents.length === 0}><Download className="mr-2 h-4 w-4" />Exportar histórico</Button>}
           {canManage && <Button size="sm" onClick={() => setDialogOpen(true)} disabled={assets.length === 0}><Plus className="mr-2 h-4 w-4" />Registar evento</Button>}
+          {canManage && <label className="inline-flex cursor-pointer items-center"><input type="file" accept=".csv,text/csv" className="sr-only" disabled={importingCsv} onChange={event => { const file = event.target.files?.[0]; if (file) void importEventsCsv(file); event.currentTarget.value = ''; }} /><span className="inline-flex h-9 items-center rounded-md border px-3 text-sm hover:bg-accent"><Upload className="mr-2 h-4 w-4" />{importingCsv ? 'A importar…' : 'Importar CSV'}</span></label>}
         </div>
       </div>
       {events.length > 0 && (
