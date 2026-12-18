@@ -64,7 +64,7 @@ JOIN public.inspect_establishments e ON e.inspect_organisation_id=io.id
 WHERE io.workspace_id='b2000000-0000-4000-8000-000000000001';
 RESET ROLE;
 
-SELECT plan(13);
+SELECT plan(12);
 
 -- Manager owns the supplier and food-product catalogue.
 SET LOCAL ROLE authenticated;
