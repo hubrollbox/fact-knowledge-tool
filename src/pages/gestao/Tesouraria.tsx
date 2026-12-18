@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { AppLayout } from '@/components/layout/AppLayout';
@@ -446,67 +447,45 @@ export default function Tesouraria() {
   };
 
   if (!workspaceId) {
-    return <AppLayout><div className="space-y-4"><PageHeader title="Finance" description="Gestão financeira do workspace." /><p className="text-sm text-muted-foreground">Não existe um workspace selecionado.</p></div></AppLayout>;
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTab = searchParams.get('tab');
+  const activeTab = requestedTab === 'contas' || requestedTab === 'banco' ? requestedTab : 'operacao';
+  const selectTab = (tab: 'operacao' | 'contas' | 'banco') => {
+    const next = new URLSearchParams(searchParams);
+    next.set('tab', tab);
+    setSearchParams(next);
+  };
+
+  if (!workspaceId) {
+    return <AppLayout><div className="space-y-4"><PageHeader title="Finance" /><p className="text-sm text-muted-foreground">Não existe um workspace selecionado.</p></div></AppLayout>;
   }
 
   return (
     <AppLayout>
       <div className="space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <PageHeader title="Finance" description="Tesouraria operacional, compromissos e movimentos do workspace." />
-          {isOwner && (
-            <Button type="button" variant="outline" onClick={exportFinanceCsv} disabled={busy || !!loadError}>
-              <Download className="mr-2 h-4 w-4" /> Exportar relatório CSV
-            </Button>
-          )}
+          <PageHeader title="Finance" />
         </div>
         <p className="text-sm text-muted-foreground">Valores operacionais. Não substitui contabilidade nem emite documentos fiscais. A exportação inclui os dados carregados neste workspace e identifica previsões como estimativas.</p>
-        {hasOwnerAccess && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" /> Acessos Finance da equipa</CardTitle>
-              <CardDescription>O Owner concede e revoga capacidades Finance aos membros deste workspace. Estas permissões não substituem o acesso global à conta nem permitem acesso a contas rejeitadas.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {financeMembersQuery.isLoading || financeCapabilitiesQuery.isLoading ? (
-                <p className="text-sm text-muted-foreground">A carregar membros e permissões…</p>
-              ) : financeMembersQuery.isError ? (
-                <p role="alert" className="text-sm text-destructive">{financeMembersQuery.error.message}</p>
-              ) : financeCapabilitiesQuery.isError ? (
-                <p role="alert" className="text-sm text-destructive">{financeCapabilitiesQuery.error.message}</p>
-              ) : (financeMembersQuery.data?.members.length ?? 0) === 0 ? (
-                <p className="text-sm text-muted-foreground">Ainda não existem membros adicionais no workspace. Convide membros em Gestão para lhes poder conceder acesso Finance.</p>
-              ) : financeMembersQuery.data?.members.map(member => (
-                <div key={member.user_id} className="rounded-md border p-3">
-                  <p className="mb-3 break-all text-sm font-medium">{member.email ?? member.user_id}</p>
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    {financePermissionOptions.map(permission => {
-                      const granted = (financeCapabilitiesQuery.data ?? []).some(item => item.user_id === member.user_id && item.capability === permission.key);
-                      return (
-                        <label key={permission.key} className="flex items-center gap-2 text-sm">
-                          <input
-                            type="checkbox"
-                            checked={granted}
-                            disabled={financeCapabilityMutation.isPending || !member.editable}
-                            onChange={() => financeCapabilityMutation.mutate({ userId: member.user_id, capability: permission.key, granted })}
-                            className="h-4 w-4 rounded border-input"
-                          />
-                          {permission.label}
-                        </label>
-                      );
-                    })}
-                  </div>
-                  {!member.editable && <p className="mt-2 text-xs text-muted-foreground">Este membro tem um papel legado não editável; as concessões estão bloqueadas.</p>}
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        )}
-
-        {loadError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os dados financeiros: {(loadError as Error).message}</p>}
+                {loadError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os dados financeiros: {(loadError as Error).message}</p>}
         {busy && <p className="text-sm text-muted-foreground">A carregar dados financeiros…</p>}
+        <nav className="flex flex-wrap gap-2 border-b" aria-label="Secções de Tesouraria">
+          {([
+            ['operacao', 'Operação'],
+            ['contas', 'Contas e posição'],
+            ['banco', 'Banco e documentos'],
+          ] as const).map(([tab, label]) => (
+            <button key={tab} type="button" onClick={() => selectTab(tab)} aria-current={activeTab === tab ? 'page' : undefined}
+              className={`border-b-2 px-3 py-2 text-sm font-medium transition-colors ${activeTab === tab ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>
+              {label}
+            </button>
+          ))}
+        </nav>
 
-        <Card>
+        {activeTab === 'operacao' && (
+          <section className="space-y-4">
+                    <Card>
           <CardHeader>
             <CardTitle>Resumo financeiro</CardTitle>
             <CardDescription>Valores por ativo, sem conversão cambial. Os compromissos em aberto não alteram os saldos das contas.</CardDescription>
@@ -528,103 +507,17 @@ export default function Tesouraria() {
             )}
           </CardContent>
         </Card>
-
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Previsão de tesouraria</CardTitle>
-            <CardDescription>
-              Projecção por activo a 30, 60 e 90 dias. Parte dos saldos actuais e considera movimentos já registados com data futura e compromissos ainda em aberto pela data de vencimento; valores sem vencimento ficam excluídos.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {cashflowForecast.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Ainda não existem contas ou compromissos para calcular uma previsão.</p>
-            ) : cashflowForecast.map(forecast => (
-              <div key={forecast.assetCode} className="rounded-md border p-3">
-                <p className="mb-3 font-semibold">{forecast.assetCode}</p>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <div><p className="text-xs text-muted-foreground">Saldo actual</p><p className="font-semibold tabular-nums">{formatAmount(forecast.currentBalance, forecast.assetCode)}</p></div>
-                  <div><p className="text-xs text-muted-foreground">Em 30 dias</p><p className="font-semibold tabular-nums">{formatAmount(forecast.at30Days, forecast.assetCode)}</p></div>
-                  <div><p className="text-xs text-muted-foreground">Em 60 dias</p><p className="font-semibold tabular-nums">{formatAmount(forecast.at60Days, forecast.assetCode)}</p></div>
-                  <div><p className="text-xs text-muted-foreground">Em 90 dias</p><p className="font-semibold tabular-nums">{formatAmount(forecast.at90Days, forecast.assetCode)}</p></div>
-                </div>
-                {(forecast.overdueCount > 0 || forecast.undatedCount > 0) && (
-                  <p className="mt-3 text-xs text-muted-foreground">
-                    {forecast.overdueCount > 0 ? forecast.overdueCount + ' compromisso(s) vencido(s) incluído(s) como fluxo imediato. ' : ''}
-                    {forecast.undatedCount > 0 ? forecast.undatedCount + ' compromisso(s) sem vencimento excluído(s) da previsão.' : ''}
-                  </p>
-                )}
-              </div>
-            ))}
-            <p className="text-xs text-muted-foreground">
-              Estimativa operacional, não uma garantia de recebimento ou pagamento. Não agrega activos diferentes nem utiliza cotações cambiais.
-            </p>
-          </CardContent>
-        </Card>
-        <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {accountBalances.map(account => (
-            <Card key={account.id}>
-              <CardHeader className="pb-2"><CardTitle className="flex items-center justify-between text-base"><span>{account.name}</span><Landmark className="h-4 w-4 text-muted-foreground" /></CardTitle><CardDescription>{account.account_type === 'bank' ? 'Conta bancária' : account.account_type === 'cash' ? 'Caixa' : 'Outra conta'} · {account.asset_code}</CardDescription></CardHeader>
-              <CardContent><p className="text-2xl font-semibold tabular-nums">{formatAmount(account.balance, account.asset_code)}</p><p className="mt-1 text-xs text-muted-foreground">Saldo calculado a partir do saldo inicial e dos movimentos registados.</p></CardContent>
-            </Card>
-          ))}
-          {accountBalances.length === 0 && !busy && <Card><CardContent className="py-6 text-sm text-muted-foreground">Ainda não existem contas financeiras neste workspace.</CardContent></Card>}
-        </section>
-
-        <Card>
-          <CardHeader><CardTitle>Contas correntes de clientes e fornecedores</CardTitle><CardDescription>Saldos em aberto e histórico de compromissos liquidados associados às entidades do Core. Os saldos são apresentados por ativo e não são somados entre moedas diferentes.</CardDescription></CardHeader>
-          <CardContent className="space-y-2">
-            {entitiesQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar as entidades: {entitiesQuery.error.message}</p>}
-            {currentAccounts.length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem compromissos associados a clientes ou fornecedores. Associe uma entidade ao criar um compromisso.</p> : currentAccounts.map(row => (
-              <div key={`${row.entityId}:${row.assetCode}`} className="space-y-3 rounded-md border p-3">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="min-w-0"><p className="font-medium">{row.entity?.name ?? 'Entidade não encontrada'}</p><p className="text-xs text-muted-foreground">{row.entity?.entity_type === 'person' ? 'Pessoa' : 'Organização'} · {row.openItems} em aberto · {row.settledItems} liquidados · {row.assetCode}</p></div>
-                  <div className="flex gap-4 text-right text-sm"><div><p className="text-xs text-muted-foreground">A receber</p><p className="font-semibold tabular-nums">{formatAmount(row.receivable, row.assetCode)}</p></div><div><p className="text-xs text-muted-foreground">A pagar</p><p className="font-semibold tabular-nums">{formatAmount(row.payable, row.assetCode)}</p></div></div>
-                </div>
-                <div className="space-y-2 border-t pt-3">
-                  {row.items.map(item => {
-                    const remaining = remainingForItem(item, allocations);
-                    const settled = Math.max(0, Number(item.amount) - remaining);
-                    return (
-                      <div key={item.id} className="grid gap-2 rounded-md bg-muted/40 p-3 text-sm sm:grid-cols-[minmax(0,1fr)_repeat(3,minmax(110px,auto))] sm:items-center">
-                        <div className="min-w-0"><p className="font-medium">{item.description}</p><p className="text-xs text-muted-foreground">{item.item_type === 'receivable' ? 'A receber' : 'A pagar'} · {item.due_date ? `Vencimento: ${new Date(item.due_date).toLocaleDateString('pt-PT')}` : 'Sem vencimento'}</p></div>
-                        <div><p className="text-xs text-muted-foreground">Valor original</p><p className="font-medium tabular-nums">{formatAmount(Number(item.amount), row.assetCode)}</p></div>
-                        <div><p className="text-xs text-muted-foreground">Liquidado</p><p className="font-medium tabular-nums">{formatAmount(settled, row.assetCode)}</p></div>
-                        <div><p className="text-xs text-muted-foreground">Por liquidar</p><p className="font-semibold tabular-nums">{formatAmount(remaining, row.assetCode)}</p></div>
-                        {item.movements.length > 0 && (
-                          <div className="space-y-2 border-t pt-2 sm:col-span-full">
-                            <p className="text-xs font-medium text-muted-foreground">Histórico de liquidações</p>
-                            {item.movements.map(movement => (
-                              <div key={movement.id} className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                                <div><p className="font-medium">{movement.description}</p><p className="text-muted-foreground">{new Date(movement.transaction_date).toLocaleDateString('pt-PT')} · {accounts.find(account => account.id === movement.account_id)?.name ?? 'Conta'}</p></div>
-                                <p className="font-semibold tabular-nums">{formatAmount(movement.allocatedAmount, row.assetCode)}</p>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+                    <Card>
+          <CardHeader><CardTitle>Compromissos em aberto</CardTitle><CardDescription>Valores previstos, separados dos movimentos já registados.</CardDescription></CardHeader>
+          <CardContent>
+            {items.length === 0 ? <p className="text-sm text-muted-foreground">Sem compromissos em aberto.</p> : <div className="space-y-2">{items.filter(item => remainingForItem(item, allocations) > 0).map(item => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3"><div><p className="font-medium">{item.description}</p><p className="text-xs text-muted-foreground">{item.item_type === 'receivable' ? 'A receber' : 'A pagar'}{item.due_date ? ` · Vence em ${new Date(item.due_date).toLocaleDateString('pt-PT')}` : ''}</p><p className="text-xs text-muted-foreground">Liquidado: {formatAmount(Number(item.amount) - remainingForItem(item, allocations), item.asset_code)}</p></div><div className="text-right"><p className="font-semibold tabular-nums">{formatAmount(remainingForItem(item, allocations), item.asset_code)}</p><p className="text-xs text-muted-foreground">por liquidar</p></div></div>)}</div>}
           </CardContent>
         </Card>
 
-        <section className="grid gap-4 xl:grid-cols-2">
-          <Card>
-            <CardHeader><CardTitle className="flex items-center gap-2"><Wallet className="h-5 w-5" /> Nova conta</CardTitle><CardDescription>Registe uma conta bancária, caixa ou outra conta operacional.</CardDescription></CardHeader>
-            <CardContent className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1 sm:col-span-2"><Label>Nome</Label><Input value={accountForm.name} onChange={e => setAccountForm(p => ({ ...p, name: e.target.value }))} placeholder="Ex.: Conta principal" /></div>
-              <div className="space-y-1"><Label>Tipo</Label><Select value={accountForm.account_type} onValueChange={v => setAccountForm(p => ({ ...p, account_type: v }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="bank">Banco</SelectItem><SelectItem value="cash">Caixa</SelectItem><SelectItem value="other">Outra</SelectItem></SelectContent></Select></div>
-              <div className="space-y-1"><Label>Ativo</Label><Select value={accountForm.asset_code} onValueChange={v => setAccountForm(p => ({ ...p, asset_code: v }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{assets.map(a => <SelectItem key={a.code} value={a.code}>{a.code}</SelectItem>)}</SelectContent></Select></div>
-              <div className="space-y-1"><Label>Saldo inicial</Label><Input inputMode="decimal" value={accountForm.opening_balance} onChange={e => setAccountForm(p => ({ ...p, opening_balance: e.target.value }))} /></div>
-              <div className="flex items-end"><Button onClick={() => createAccount.mutate()} disabled={createAccount.isPending || !accountForm.name.trim()}><Plus className="mr-2 h-4 w-4" /> Criar conta</Button></div>
-            </CardContent>
-          </Card>
-
-          <Card>
+            <details className="rounded-lg border p-4">
+              <summary className="cursor-pointer font-medium">Registar ou liquidar</summary>
+              <div className="mt-4 space-y-4">
+                          <Card>
             <CardHeader><CardTitle className="flex items-center gap-2"><ArrowUpCircle className="h-5 w-5" /> Novo movimento</CardTitle><CardDescription>Registe uma entrada ou saída efetiva de dinheiro.</CardDescription></CardHeader>
             <CardContent className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1 sm:col-span-2"><Label>Descrição</Label><Input value={transactionForm.description} onChange={e => setTransactionForm(p => ({ ...p, description: e.target.value }))} placeholder="Descrição do movimento" /></div>
@@ -675,19 +568,12 @@ export default function Tesouraria() {
             <div className="flex items-end"><Button onClick={() => settleItem.mutate()} disabled={settleItem.isPending || !settlementForm.item_id || !settlementForm.account_id || !settlementForm.amount}>Registar liquidação</Button></div>
           </CardContent>
         </Card>
-
-        <Card>
-          <CardHeader><CardTitle>Compromissos em aberto</CardTitle><CardDescription>Valores previstos, separados dos movimentos já registados.</CardDescription></CardHeader>
-          <CardContent>
-            {items.length === 0 ? <p className="text-sm text-muted-foreground">Sem compromissos em aberto.</p> : <div className="space-y-2">{items.filter(item => remainingForItem(item, allocations) > 0).map(item => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3"><div><p className="font-medium">{item.description}</p><p className="text-xs text-muted-foreground">{item.item_type === 'receivable' ? 'A receber' : 'A pagar'}{item.due_date ? ` · Vence em ${new Date(item.due_date).toLocaleDateString('pt-PT')}` : ''}</p><p className="text-xs text-muted-foreground">Liquidado: {formatAmount(Number(item.amount) - remainingForItem(item, allocations), item.asset_code)}</p></div><div className="text-right"><p className="font-semibold tabular-nums">{formatAmount(remainingForItem(item, allocations), item.asset_code)}</p><p className="text-xs text-muted-foreground">por liquidar</p></div></div>)}</div>}
-          </CardContent>
-        </Card>
-
-        <FinanceDocumentsPanel workspaceId={workspaceId!} items={items} transactions={transactions} />
-
-        <FinanceBankPanel workspaceId={workspaceId!} accounts={accounts} assets={assets} items={items} transactions={transactions} allocations={allocations} />
-
-        <Card>
+              </div>
+            </details>
+            <details className="rounded-lg border p-4">
+              <summary className="cursor-pointer font-medium">Movimentos recentes</summary>
+              <div className="mt-4">
+                        <Card>
           <CardHeader><CardTitle>Movimentos recentes</CardTitle><CardDescription>Até 100 movimentos mais recentes deste workspace.</CardDescription></CardHeader>
           <CardContent>
             {transactions.length === 0 ? <p className="text-sm text-muted-foreground">Sem movimentos registados.</p> : <div className="space-y-2">{transactions.slice(0, 100).map(tx => {
@@ -697,6 +583,165 @@ export default function Tesouraria() {
             })}</div>}
           </CardContent>
         </Card>
+              </div>
+            </details>
+          </section>
+        )}
+
+        {activeTab === 'contas' && (
+          <section className="space-y-4">
+                    <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {accountBalances.map(account => (
+            <Card key={account.id}>
+              <CardHeader className="pb-2"><CardTitle className="flex items-center justify-between text-base"><span>{account.name}</span><Landmark className="h-4 w-4 text-muted-foreground" /></CardTitle><CardDescription>{account.account_type === 'bank' ? 'Conta bancária' : account.account_type === 'cash' ? 'Caixa' : 'Outra conta'} · {account.asset_code}</CardDescription></CardHeader>
+              <CardContent><p className="text-2xl font-semibold tabular-nums">{formatAmount(account.balance, account.asset_code)}</p><p className="mt-1 text-xs text-muted-foreground">Saldo calculado a partir do saldo inicial e dos movimentos registados.</p></CardContent>
+            </Card>
+          ))}
+          {accountBalances.length === 0 && !busy && <Card><CardContent className="py-6 text-sm text-muted-foreground">Ainda não existem contas financeiras neste workspace.</CardContent></Card>}
+        </section>
+                    <Card>
+          <CardHeader><CardTitle>Contas correntes de clientes e fornecedores</CardTitle><CardDescription>Saldos em aberto e histórico de compromissos liquidados associados às entidades do Core. Os saldos são apresentados por ativo e não são somados entre moedas diferentes.</CardDescription></CardHeader>
+          <CardContent className="space-y-2">
+            {entitiesQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar as entidades: {entitiesQuery.error.message}</p>}
+            {currentAccounts.length === 0 ? <p className="text-sm text-muted-foreground">Ainda não existem compromissos associados a clientes ou fornecedores. Associe uma entidade ao criar um compromisso.</p> : currentAccounts.map(row => (
+              <div key={`${row.entityId}:${row.assetCode}`} className="space-y-3 rounded-md border p-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0"><p className="font-medium">{row.entity?.name ?? 'Entidade não encontrada'}</p><p className="text-xs text-muted-foreground">{row.entity?.entity_type === 'person' ? 'Pessoa' : 'Organização'} · {row.openItems} em aberto · {row.settledItems} liquidados · {row.assetCode}</p></div>
+                  <div className="flex gap-4 text-right text-sm"><div><p className="text-xs text-muted-foreground">A receber</p><p className="font-semibold tabular-nums">{formatAmount(row.receivable, row.assetCode)}</p></div><div><p className="text-xs text-muted-foreground">A pagar</p><p className="font-semibold tabular-nums">{formatAmount(row.payable, row.assetCode)}</p></div></div>
+                </div>
+                <div className="space-y-2 border-t pt-3">
+                  {row.items.map(item => {
+                    const remaining = remainingForItem(item, allocations);
+                    const settled = Math.max(0, Number(item.amount) - remaining);
+                    return (
+                      <div key={item.id} className="grid gap-2 rounded-md bg-muted/40 p-3 text-sm sm:grid-cols-[minmax(0,1fr)_repeat(3,minmax(110px,auto))] sm:items-center">
+                        <div className="min-w-0"><p className="font-medium">{item.description}</p><p className="text-xs text-muted-foreground">{item.item_type === 'receivable' ? 'A receber' : 'A pagar'} · {item.due_date ? `Vencimento: ${new Date(item.due_date).toLocaleDateString('pt-PT')}` : 'Sem vencimento'}</p></div>
+                        <div><p className="text-xs text-muted-foreground">Valor original</p><p className="font-medium tabular-nums">{formatAmount(Number(item.amount), row.assetCode)}</p></div>
+                        <div><p className="text-xs text-muted-foreground">Liquidado</p><p className="font-medium tabular-nums">{formatAmount(settled, row.assetCode)}</p></div>
+                        <div><p className="text-xs text-muted-foreground">Por liquidar</p><p className="font-semibold tabular-nums">{formatAmount(remaining, row.assetCode)}</p></div>
+                        {item.movements.length > 0 && (
+                          <div className="space-y-2 border-t pt-2 sm:col-span-full">
+                            <p className="text-xs font-medium text-muted-foreground">Histórico de liquidações</p>
+                            {item.movements.map(movement => (
+                              <div key={movement.id} className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <div><p className="font-medium">{movement.description}</p><p className="text-muted-foreground">{new Date(movement.transaction_date).toLocaleDateString('pt-PT')} · {accounts.find(account => account.id === movement.account_id)?.name ?? 'Conta'}</p></div>
+                                <p className="font-semibold tabular-nums">{formatAmount(movement.allocatedAmount, row.assetCode)}</p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+                    <Card>
+          <CardHeader>
+            <CardTitle>Previsão de tesouraria</CardTitle>
+            <CardDescription>
+              Projecção por activo a 30, 60 e 90 dias. Parte dos saldos actuais e considera movimentos já registados com data futura e compromissos ainda em aberto pela data de vencimento; valores sem vencimento ficam excluídos.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {cashflowForecast.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Ainda não existem contas ou compromissos para calcular uma previsão.</p>
+            ) : cashflowForecast.map(forecast => (
+              <div key={forecast.assetCode} className="rounded-md border p-3">
+                <p className="mb-3 font-semibold">{forecast.assetCode}</p>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <div><p className="text-xs text-muted-foreground">Saldo actual</p><p className="font-semibold tabular-nums">{formatAmount(forecast.currentBalance, forecast.assetCode)}</p></div>
+                  <div><p className="text-xs text-muted-foreground">Em 30 dias</p><p className="font-semibold tabular-nums">{formatAmount(forecast.at30Days, forecast.assetCode)}</p></div>
+                  <div><p className="text-xs text-muted-foreground">Em 60 dias</p><p className="font-semibold tabular-nums">{formatAmount(forecast.at60Days, forecast.assetCode)}</p></div>
+                  <div><p className="text-xs text-muted-foreground">Em 90 dias</p><p className="font-semibold tabular-nums">{formatAmount(forecast.at90Days, forecast.assetCode)}</p></div>
+                </div>
+                {(forecast.overdueCount > 0 || forecast.undatedCount > 0) && (
+                  <p className="mt-3 text-xs text-muted-foreground">
+                    {forecast.overdueCount > 0 ? forecast.overdueCount + ' compromisso(s) vencido(s) incluído(s) como fluxo imediato. ' : ''}
+                    {forecast.undatedCount > 0 ? forecast.undatedCount + ' compromisso(s) sem vencimento excluído(s) da previsão.' : ''}
+                  </p>
+                )}
+              </div>
+            ))}
+            <p className="text-xs text-muted-foreground">
+              Estimativa operacional, não uma garantia de recebimento ou pagamento. Não agrega activos diferentes nem utiliza cotações cambiais.
+            </p>
+          </CardContent>
+        </Card>
+                    <section className="grid gap-4 xl:grid-cols-2">
+          <Card>
+            <CardHeader><CardTitle className="flex items-center gap-2"><Wallet className="h-5 w-5" /> Nova conta</CardTitle><CardDescription>Registe uma conta bancária, caixa ou outra conta operacional.</CardDescription></CardHeader>
+            <CardContent className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1 sm:col-span-2"><Label>Nome</Label><Input value={accountForm.name} onChange={e => setAccountForm(p => ({ ...p, name: e.target.value }))} placeholder="Ex.: Conta principal" /></div>
+              <div className="space-y-1"><Label>Tipo</Label><Select value={accountForm.account_type} onValueChange={v => setAccountForm(p => ({ ...p, account_type: v }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="bank">Banco</SelectItem><SelectItem value="cash">Caixa</SelectItem><SelectItem value="other">Outra</SelectItem></SelectContent></Select></div>
+              <div className="space-y-1"><Label>Ativo</Label><Select value={accountForm.asset_code} onValueChange={v => setAccountForm(p => ({ ...p, asset_code: v }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{assets.map(a => <SelectItem key={a.code} value={a.code}>{a.code}</SelectItem>)}</SelectContent></Select></div>
+              <div className="space-y-1"><Label>Saldo inicial</Label><Input inputMode="decimal" value={accountForm.opening_balance} onChange={e => setAccountForm(p => ({ ...p, opening_balance: e.target.value }))} /></div>
+              <div className="flex items-end"><Button onClick={() => createAccount.mutate()} disabled={createAccount.isPending || !accountForm.name.trim()}><Plus className="mr-2 h-4 w-4" /> Criar conta</Button></div>
+            </CardContent>
+          </Card>
+
+            <details className="rounded-lg border p-4">
+              <summary className="cursor-pointer font-medium">Acessos Finance da equipa</summary>
+              <div className="mt-4">
+                        {hasOwnerAccess && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" /> Acessos Finance da equipa</CardTitle>
+              <CardDescription>O Owner concede e revoga capacidades Finance aos membros deste workspace. Estas permissões não substituem o acesso global à conta nem permitem acesso a contas rejeitadas.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {financeMembersQuery.isLoading || financeCapabilitiesQuery.isLoading ? (
+                <p className="text-sm text-muted-foreground">A carregar membros e permissões…</p>
+              ) : financeMembersQuery.isError ? (
+                <p role="alert" className="text-sm text-destructive">{financeMembersQuery.error.message}</p>
+              ) : financeCapabilitiesQuery.isError ? (
+                <p role="alert" className="text-sm text-destructive">{financeCapabilitiesQuery.error.message}</p>
+              ) : (financeMembersQuery.data?.members.length ?? 0) === 0 ? (
+                <p className="text-sm text-muted-foreground">Ainda não existem membros adicionais no workspace. Convide membros em Gestão para lhes poder conceder acesso Finance.</p>
+              ) : financeMembersQuery.data?.members.map(member => (
+                <div key={member.user_id} className="rounded-md border p-3">
+                  <p className="mb-3 break-all text-sm font-medium">{member.email ?? member.user_id}</p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {financePermissionOptions.map(permission => {
+                      const granted = (financeCapabilitiesQuery.data ?? []).some(item => item.user_id === member.user_id && item.capability === permission.key);
+                      return (
+                        <label key={permission.key} className="flex items-center gap-2 text-sm">
+                          <input
+                            type="checkbox"
+                            checked={granted}
+                            disabled={financeCapabilityMutation.isPending || !member.editable}
+                            onChange={() => financeCapabilityMutation.mutate({ userId: member.user_id, capability: permission.key, granted })}
+                            className="h-4 w-4 rounded border-input"
+                          />
+                          {permission.label}
+                        </label>
+                      );
+                    })}
+                  </div>
+                  {!member.editable && <p className="mt-2 text-xs text-muted-foreground">Este membro tem um papel legado não editável; as concessões estão bloqueadas.</p>}
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        )}
+              </div>
+            </details>
+          </section>
+        )}
+
+        {activeTab === 'banco' && (
+          <section className="space-y-4">
+            <div className="flex flex-wrap justify-end">
+              {isOwner && <Button type="button" variant="outline" onClick={exportFinanceCsv} disabled={busy || !!loadError}>
+                <Download className="mr-2 h-4 w-4" /> Exportar relatório CSV
+              </Button>}
+            </div>
+                    <FinanceBankPanel workspaceId={workspaceId!} accounts={accounts} assets={assets} items={items} transactions={transactions} allocations={allocations} />
+                    <FinanceDocumentsPanel workspaceId={workspaceId!} items={items} transactions={transactions} />
+          </section>
+        )}
       </div>
     </AppLayout>
   );
