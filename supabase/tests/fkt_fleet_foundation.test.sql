@@ -3,7 +3,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(21);
+SELECT plan(23);
 
 SELECT has_table('public','fleet_assets','Fleet assets table exists');
 SELECT has_table('public','fleet_assignments','Fleet assignments table exists');
@@ -26,6 +26,16 @@ SELECT has_policy('public','fleet_assets','fleet_assets_select','Fleet assets ha
 SELECT has_policy('public','fleet_assignments','fleet_assignments_insert','Fleet assignments have an explicit write policy');
 SELECT has_policy('public','fleet_contracts','fleet_contracts_update','Fleet contracts have an explicit update policy');
 SELECT has_policy('public','fleet_contract_versions','fleet_contract_versions_select','Fleet contract terms have a restricted read policy');
+SELECT has_policy('public','fleet_contract_versions','fleet_contract_versions_insert','Fleet contract versions have an explicit write policy');
+SELECT ok(
+  position('view_economics' in COALESCE((
+    SELECT pg_get_expr(polwithcheck,polrelid)
+    FROM pg_policy
+    WHERE polrelid='public.fleet_contract_versions'::regclass
+      AND polname='fleet_contract_versions_insert'
+  ),''))>0,
+  'Creating contract versions requires economics capability'
+);
 
 SELECT ok(
   position('fleet' in pg_get_functiondef('private.fkt_global_admin_activate_module(uuid,text,text)'::regprocedure))>0
