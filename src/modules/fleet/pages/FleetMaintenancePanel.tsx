@@ -60,6 +60,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
   const [dueDate, setDueDate] = useState('');
   const [dueOdometer, setDueOdometer] = useState('');
   const [notes, setNotes] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'planned' | 'overdue' | 'completed' | 'cancelled'>('all');
 
   const plansQuery = useQuery({
     queryKey: ['fleet-maintenance-plans', workspaceId],
@@ -199,6 +200,19 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
     URL.revokeObjectURL(url);
   };
   const today = localDateValue(new Date());
+  const isPlanOverdue = (plan: MaintenancePlan) => {
+    if (plan.status !== 'planned') return false;
+    const latestReading = latestOdometerByAsset.get(plan.asset_id);
+    const dateOverdue = plan.due_date !== null && plan.due_date < today;
+    const odometerReached = plan.due_odometer !== null && latestReading !== undefined
+      && Number(latestReading.odometer_reading) >= Number(plan.due_odometer);
+    return dateOverdue || odometerReached;
+  };
+  const visiblePlans = plans.filter(plan => {
+    if (statusFilter === 'all') return true;
+    if (statusFilter === 'overdue') return isPlanOverdue(plan);
+    return plan.status === statusFilter;
+  });
 
   return (
     <section className="space-y-3">
@@ -206,16 +220,28 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
         <div>
           <h2 className="font-semibold">Manutenção planeada</h2>
           <p className="text-sm text-muted-foreground">Agende intervenções por data e/ou leitura de odómetro e acompanhe a sua conclusão.</p>
+          <p className="mt-1 text-xs text-muted-foreground">{plans.filter(plan => plan.status === 'planned').length} planeada(s) · {plans.filter(isPlanOverdue).length} em atraso · {plans.filter(plan => plan.status === 'completed').length} concluída(s)</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {canExport && <Button size="sm" variant="outline" onClick={exportPlans} disabled={plansQuery.isLoading || plansQuery.isError || plans.length === 0}><Download className="mr-2 h-4 w-4" />Exportar planeamento</Button>}
           {canManage && <Button size="sm" onClick={() => setDialogOpen(true)} disabled={assets.length === 0}><Plus className="mr-2 h-4 w-4" />Agendar manutenção</Button>}
         </div>
       </div>
+      {!plansQuery.isLoading && !plansQuery.isError && plans.length > 0 && <div className="flex flex-wrap items-center gap-2">
+        <Label htmlFor="fleet-maintenance-filter">Mostrar</Label>
+        <select id="fleet-maintenance-filter" className="h-9 rounded-md border bg-background px-3 text-sm" value={statusFilter} onChange={event => setStatusFilter(event.target.value as typeof statusFilter)}>
+          <option value="all">Todas ({plans.length})</option>
+          <option value="planned">Planeadas ({plans.filter(plan => plan.status === 'planned').length})</option>
+          <option value="overdue">Em atraso ({plans.filter(isPlanOverdue).length})</option>
+          <option value="completed">Concluídas ({plans.filter(plan => plan.status === 'completed').length})</option>
+          <option value="cancelled">Canceladas ({plans.filter(plan => plan.status === 'cancelled').length})</option>
+        </select>
+      </div>}
       {plansQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
         plansQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar o planeamento de manutenção.</p> :
         plans.length === 0 ? <Card><CardContent className="py-8 text-center text-sm text-muted-foreground"><CalendarClock className="mx-auto mb-2 h-7 w-7 opacity-50" />Ainda não existem manutenções planeadas.</CardContent></Card> :
-        <div className="space-y-2">{plans.map(plan => {
+        visiblePlans.length === 0 ? <p className="rounded-lg border border-dashed p-5 text-center text-sm text-muted-foreground">Não existem manutenções neste filtro.</p> :
+        <div className="space-y-2">{visiblePlans.map(plan => {
           const latestReading = latestOdometerByAsset.get(plan.asset_id);
           const dateOverdue = plan.due_date !== null && plan.due_date < today;
           const odometerReached = plan.due_odometer !== null && latestReading !== undefined && Number(latestReading.odometer_reading) >= Number(plan.due_odometer);
