@@ -127,6 +127,8 @@ export default function FleetDashboard() {
     },
   });
   const canViewEconomics = economicsCapabilityQuery.data === true;
+  const canViewContractVersions = viewCapabilityQuery.data === true && canViewEconomics;
+  const canCreateContractVersion = canViewContractVersions && canManageFleet;
   const [search, setSearch] = useState('');
   const [csvPreview, setCsvPreview] = useState<FleetCsvPreview | null>(null);
   const [csvFileName, setCsvFileName] = useState('');
@@ -210,7 +212,7 @@ export default function FleetDashboard() {
 
   const contractVersionsQuery = useQuery({
     queryKey: ['fleet-contract-versions', workspace?.id],
-    enabled: !!workspace?.id && activeModules.includes('fleet') && canViewEconomics,
+    enabled: !!workspace?.id && activeModules.includes('fleet') && canViewContractVersions,
     queryFn: async () => {
       const { data, error } = await fleetDb.from('fleet_contract_versions')
         .select('id,contract_id,version_number,valid_from,valid_until,terms,notes,created_at')
@@ -401,7 +403,7 @@ export default function FleetDashboard() {
   };
 
   const createContractVersion = async () => {
-    if (!workspace?.id || !canManageFleet || !canViewEconomics || !versionContractId || !versionValidFrom || !versionSummary.trim()) return;
+    if (!workspace?.id || !canCreateContractVersion || !versionContractId || !versionValidFrom || !versionSummary.trim()) return;
     const nextVersion = Math.max(0, ...contractVersions.filter(item => item.contract_id === versionContractId).map(item => item.version_number)) + 1;
     const { error } = await fleetDb.from('fleet_contract_versions').insert({
       workspace_id: workspace.id,
@@ -494,8 +496,8 @@ export default function FleetDashboard() {
           <div className="space-y-2">{contracts.map(contract => <Card key={contract.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><div className="min-w-0 flex-1"><p className="font-medium">{contract.contract_type}</p><p className="text-sm text-muted-foreground">{counterpartyName(contract.counterparty_entity_id)}{contract.reference ? ' · ' + contract.reference : ''}</p></div>{canManageFleet ? <Select value={contract.status} onValueChange={value => void updateContractStatus(contract, value as 'draft' | 'active' | 'expired' | 'terminated' | 'archived')}><SelectTrigger className="h-8 w-[150px]" aria-label={'Estado do contrato ' + contract.contract_type}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="draft">Rascunho</SelectItem><SelectItem value="active">Activo</SelectItem><SelectItem value="expired">Expirado</SelectItem><SelectItem value="terminated">Terminado</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select> : <Badge variant="outline">{contract.status === 'draft' ? 'Rascunho' : contract.status}</Badge>}</CardContent></Card>)}</div>}
       </section>
 
-      {canViewEconomics && <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Versões contratuais</h2>{canManageFleet && <Button size="sm" variant="outline" onClick={() => setVersionDialogOpen(true)} disabled={contracts.length === 0}><Plus className="mr-2 h-4 w-4" />Nova versão</Button>}</div>
+      {canViewContractVersions && <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Versões contratuais</h2>{canCreateContractVersion && <Button size="sm" variant="outline" onClick={() => setVersionDialogOpen(true)} disabled={contracts.length === 0}><Plus className="mr-2 h-4 w-4" />Nova versão</Button>}</div>
         {contractVersionsQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
           contractVersionsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as versões contratuais.</p> :
           contractVersions.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Ainda não existem versões contratuais.</p> :
@@ -550,7 +552,7 @@ export default function FleetDashboard() {
             <div className="space-y-2"><Label htmlFor="fleet-version-summary">Resumo das condições *</Label><Textarea id="fleet-version-summary" value={versionSummary} onChange={event => setVersionSummary(event.target.value)} maxLength={4000} rows={4} placeholder="Descreva as condições acordadas e a respectiva base documental." /></div>
             <div className="space-y-2"><Label htmlFor="fleet-version-notes">Notas internas</Label><Textarea id="fleet-version-notes" value={versionNotes} onChange={event => setVersionNotes(event.target.value)} maxLength={2000} rows={2} /></div>
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => setVersionDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createContractVersion()} disabled={!canManageFleet || !canViewEconomics || !versionContractId || !versionValidFrom || !versionSummary.trim() || (!!versionValidUntil && versionValidUntil < versionValidFrom)}>Registar versão</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => setVersionDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createContractVersion()} disabled={!canCreateContractVersion || !versionContractId || !versionValidFrom || !versionSummary.trim() || (!!versionValidUntil && versionValidUntil < versionValidFrom)}>Registar versão</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
