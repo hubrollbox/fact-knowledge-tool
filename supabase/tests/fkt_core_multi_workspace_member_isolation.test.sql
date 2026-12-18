@@ -25,12 +25,12 @@ VALUES
   ('b6290000-0000-4000-8000-000000000001', 'a6290000-0000-4000-8000-000000000003', 'editor'),
   ('b6290000-0000-4000-8000-000000000002', 'a6290000-0000-4000-8000-000000000003', 'editor');
 
-INSERT INTO public.core_tasks (id, workspace_id, title, created_by)
+INSERT INTO public.core_tasks (id, workspace_id, title, created_by, assigned_to)
 VALUES
-  ('c6290000-0000-4000-8000-000000000001', 'b6290000-0000-4000-8000-000000000001', 'Tarefa A preservada', 'a6290000-0000-4000-8000-000000000001'),
-  ('c6290000-0000-4000-8000-000000000002', 'b6290000-0000-4000-8000-000000000002', 'Tarefa B preservada', 'a6290000-0000-4000-8000-000000000002');
+  ('c6290000-0000-4000-8000-000000000001', 'b6290000-0000-4000-8000-000000000001', 'Tarefa A preservada', 'a6290000-0000-4000-8000-000000000001', 'a6290000-0000-4000-8000-000000000003'),
+  ('c6290000-0000-4000-8000-000000000002', 'b6290000-0000-4000-8000-000000000002', 'Tarefa B preservada', 'a6290000-0000-4000-8000-000000000002', 'a6290000-0000-4000-8000-000000000003');
 
-SELECT plan(6);
+SELECT plan(8);
 
 SELECT is(
   public.remove_core_workspace_member(
@@ -62,6 +62,18 @@ SELECT is(
    WHERE id IN ('c6290000-0000-4000-8000-000000000001', 'c6290000-0000-4000-8000-000000000002')),
   2,
   'A remoção do membro não elimina dados dos dois workspaces'
+);
+
+SELECT is(
+  (SELECT assigned_to FROM public.core_tasks WHERE id = 'c6290000-0000-4000-8000-000000000001'),
+  NULL::uuid,
+  'A tarefa do workspace A fica sem atribuição após a remoção do Editor'
+);
+
+SELECT is(
+  (SELECT assigned_to FROM public.core_tasks WHERE id = 'c6290000-0000-4000-8000-000000000002'),
+  'a6290000-0000-4000-8000-000000000003'::uuid,
+  'A atribuição da tarefa no workspace B permanece intacta'
 );
 
 SELECT is(
