@@ -2,9 +2,7 @@ import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CarFront, Plus, Search, UserRound, Link2, Pencil } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
-import { useWorkspaceRole } from '@/hooks/useWorkspaceRole';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
 import { DashboardMetricCard } from '@/modules/experience/components/DashboardMetricCard';
 import { QueryState } from '@/components/common/QueryState';
@@ -51,7 +49,9 @@ type FleetQuery<T> = PromiseLike<{ data: T | null; error: { message: string } | 
 };
 
 type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments') => FleetQuery<FleetAsset[] | FleetAssignment[]> };
+type FleetCapabilityClient = { rpc: (fn: 'fkt_fleet_can', args: { _workspace_id: string; _capability: 'view_fleet' | 'manage_fleet' }) => PromiseLike<{ data: boolean | null; error: { message: string } | null }> };
 const fleetDb = supabase as unknown as FleetDataClient;
+const capabilityDb = supabase as unknown as FleetCapabilityClient;
 
 type Person = { id: string; name: string; entity_type: 'person' | 'organization' };
 
@@ -63,10 +63,28 @@ const statusLabels: Record<FleetAsset['status'], string> = {
 };
 
 export default function FleetDashboard() {
-  const { user } = useAuth();
   const { workspace, activeModules } = useModuloActivo();
-  const { canWrite } = useWorkspaceRole();
   const queryClient = useQueryClient();
+  const viewCapabilityQuery = useQuery({
+    queryKey: ['fleet-capability', workspace?.id, 'view_fleet'],
+    enabled: !!workspace?.id && activeModules.includes('fleet'),
+    queryFn: async () => {
+      const { data, error } = await capabilityDb.rpc('fkt_fleet_can', { _workspace_id: workspace!.id, _capability: 'view_fleet' });
+      if (error) throw error;
+      return data === true;
+    },
+  });
+  const manageCapabilityQuery = useQuery({
+    queryKey: ['fleet-capability', workspace?.id, 'manage_fleet'],
+    enabled: !!workspace?.id && activeModules.includes('fleet'),
+    queryFn: async () => {
+      const { data, error } = await capabilityDb.rpc('fkt_fleet_can', { _workspace_id: workspace!.id, _capability: 'manage_fleet' });
+      if (error) throw error;
+      return data === true;
+    },
+  });
+  const canViewFleet = viewCapabilityQuery.data === true || manageCapabilityQuery.data === true;
+  const canManageFleet = manageCapabilityQuery.data === true;
   const [search, setSearch] = useState('');
   const [assetDialogOpen, setAssetDialogOpen] = useState(false);
   const [assignmentDialogOpen, setAssignmentDialogOpen] = useState(false);
@@ -136,7 +154,7 @@ export default function FleetDashboard() {
   };
 
   const createAsset = async () => {
-    if (!workspace?.id || !user || !name.trim()) return;
+    if (!workspace?.id || !canManageFleet || !name.trim()) return;
     const { error } = await fleetDb.from('fleet_assets').insert({
       workspace_id: workspace.id,
       asset_type: 'vehicle',
@@ -154,7 +172,7 @@ export default function FleetDashboard() {
   };
 
   const createAssignment = async () => {
-    if (!workspace?.id || !user || !assetId || !personId) return;
+    if (!workspace?.id || !canManageFleet || !assetId || !personId) return;
     const { error } = await fleetDb.from('fleet_assignments').insert({
       workspace_id: workspace.id,
       asset_id: assetId,
@@ -174,13 +192,16 @@ export default function FleetDashboard() {
 
   if (!workspace) return <p className="text-sm text-muted-foreground">Seleccione um espaço de trabalho para utilizar o Fleet.</p>;
   if (!activeModules.includes('fleet')) return <p className="text-sm text-muted-foreground">O FKT Fleet ainda não está activado neste espaço de trabalho.</p>;
+  if (viewCapabilityQuery.isLoading || manageCapabilityQuery.isLoading) return <QueryState loading>{null}</QueryState>;
+  if (viewCapabilityQuery.isError || manageCapabilityQuery.isError) return <p className="text-sm text-destructive">Não foi possível confirmar as permissões Fleet.</p>;
+  if (!canViewFleet) return <p className="text-sm text-muted-foreground">Não tem permissões de consulta Fleet neste workspace.</p>;
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="FKT Fleet"
         description="Activos, pessoas e afectações operacionais num único espaço de trabalho."
-        actions={canWrite && <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => setAssignmentDialogOpen(true)} disabled={assets.length === 0 || people.length === 0}><Link2 className="mr-2 h-4 w-4" />Nova afectação</Button><Button onClick={() => setAssetDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo activo</Button></div>}
+        actions={canManageFleet && <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => setAssignmentDialogOpen(true)} disabled={assets.length === 0 || people.length === 0}><Link2 className="mr-2 h-4 w-4" />Nova afectação</Button><Button onClick={() => setAssetDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo activo</Button></div>}
       />
 
       <section aria-label="Indicadores Fleet" className="grid gap-3 sm:grid-cols-3">
@@ -196,7 +217,7 @@ export default function FleetDashboard() {
         </div>
         {assetsQuery.isLoading ? <QueryState loading skeletonRows={3}>{null}</QueryState> :
           assetsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os activos.</p> :
-          filteredAssets.length === 0 ? <Card><CardContent className="py-10 text-center"><CarFront className="mx-auto mb-3 h-9 w-9 text-muted-foreground/50" /><p className="font-medium">{search ? 'Sem resultados' : 'Ainda não existem activos'}</p><p className="mt-1 text-sm text-muted-foreground">Registe o primeiro activo para iniciar a gestão da frota.</p>{canWrite && !search && <Button className="mt-4" onClick={() => setAssetDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Registar activo</Button>}</CardContent></Card> :
+          filteredAssets.length === 0 ? <Card><CardContent className="py-10 text-center"><CarFront className="mx-auto mb-3 h-9 w-9 text-muted-foreground/50" /><p className="font-medium">{search ? 'Sem resultados' : 'Ainda não existem activos'}</p><p className="mt-1 text-sm text-muted-foreground">Registe o primeiro activo para iniciar a gestão da frota.</p>{canManageFleet && !search && <Button className="mt-4" onClick={() => setAssetDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Registar activo</Button>}</CardContent></Card> :
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {filteredAssets.map(asset => <Card key={asset.id}><CardHeader className="pb-2"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><CardTitle className="text-base">{asset.display_name}</CardTitle><p className="mt-1 text-xs text-muted-foreground">{[asset.make, asset.model, asset.registration_number].filter(Boolean).join(' · ') || 'Sem identificação complementar'}</p></div><Badge variant="outline">{statusLabels[asset.status]}</Badge></div></CardHeader><CardContent className="text-sm text-muted-foreground">{asset.internal_reference && <p>Referência: {asset.internal_reference}</p>}{asset.notes && <p className="mt-2 line-clamp-2">{asset.notes}</p>}</CardContent></Card>)}
           </div>}
@@ -221,7 +242,7 @@ export default function FleetDashboard() {
             <div className="grid grid-cols-2 gap-3"><div className="space-y-2"><Label htmlFor="fleet-asset-make">Marca</Label><Input id="fleet-asset-make" value={make} onChange={event => setMake(event.target.value)} maxLength={80} /></div><div className="space-y-2"><Label htmlFor="fleet-asset-model">Modelo</Label><Input id="fleet-asset-model" value={model} onChange={event => setModel(event.target.value)} maxLength={80} /></div></div>
             <div className="space-y-2"><Label htmlFor="fleet-asset-notes">Notas</Label><Textarea id="fleet-asset-notes" value={notes} onChange={event => setNotes(event.target.value)} maxLength={2000} rows={2} /></div>
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => setAssetDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createAsset()} disabled={!canWrite || !name.trim()}>Registar activo</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => setAssetDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createAsset()} disabled={!canManageFleet || !name.trim()}>Registar activo</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
@@ -232,7 +253,7 @@ export default function FleetDashboard() {
             <div className="space-y-2"><Label>Activo</Label><Select value={assetId} onValueChange={setAssetId}><SelectTrigger><SelectValue placeholder="Seleccionar activo" /></SelectTrigger><SelectContent>{assets.filter(item => item.status !== 'archived').map(item => <SelectItem key={item.id} value={item.id}>{item.display_name}</SelectItem>)}</SelectContent></Select></div>
             <div className="space-y-2"><Label>Pessoa</Label><Select value={personId} onValueChange={setPersonId}><SelectTrigger><SelectValue placeholder="Seleccionar pessoa" /></SelectTrigger><SelectContent>{people.map(item => <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>)}</SelectContent></Select></div>
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => setAssignmentDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createAssignment()} disabled={!canWrite || !assetId || !personId}>Registar afectação</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => setAssignmentDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createAssignment()} disabled={!canManageFleet || !assetId || !personId}>Registar afectação</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
