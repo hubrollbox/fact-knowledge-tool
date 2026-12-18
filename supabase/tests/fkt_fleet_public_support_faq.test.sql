@@ -1,7 +1,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(6);
+SELECT plan(9);
 
 SELECT ok(
   EXISTS (
@@ -34,8 +34,8 @@ SELECT ok(
   EXISTS (SELECT 1 FROM public.fkt_support_faq
     WHERE module='fleet' AND is_published
       AND question='Posso importar relatórios da Uber e da Bolt?'
-      AND answer ILIKE '%formatos concretos têm de ser validados%'
-      AND answer ILIKE '%Não anunciamos sincronização automática%'),
+      AND answer ILIKE '%formato de importação validado especificamente%'
+      AND answer ILIKE '%não existe sincronização automática%'),
   'Fleet FAQ does not promise unvalidated integrations'
 );
 
@@ -44,7 +44,7 @@ SELECT ok(
     WHERE module='fleet' AND is_published
       AND question='O FKT Fleet já está disponível?'
       AND answer ILIKE '%testes controlados%'
-      AND answer ILIKE '%não foi anunciada%'),
+      AND answer ILIKE '%não está disponível para contratação%'),
   'Fleet FAQ communicates controlled testing status without claiming commercial availability'
 );
 
@@ -55,6 +55,33 @@ SELECT ok(
       AND answer ILIKE '%revisão humana%'
       AND answer ILIKE '%sem bases completas%'),
   'Fleet FAQ avoids unsupported profit claims'
+);
+
+
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.fkt_support_faq
+    WHERE module='fleet' AND is_published
+      AND question='Como funcionam os alertas de manutenção?'
+      AND answer ILIKE '%leitura mais recente%'
+      AND answer ILIKE '%não estimam quilometragem futura%'),
+  'Fleet FAQ explains odometer-based maintenance alerts'
+);
+
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.fkt_support_faq
+    WHERE module='fleet' AND is_published
+      AND question='Que eventos posso registar?'
+      AND answer ILIKE '%não podem ser editados ou eliminados%'),
+  'Fleet FAQ explains append-only operational events'
+);
+
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.fkt_support_faq
+    WHERE module='fleet' AND is_published
+      AND question='Que informação posso gerir no FKT Fleet?'
+      AND answer ILIKE '%afectações temporais%'
+      AND answer ILIKE '%eventos operacionais%'),
+  'Fleet FAQ describes current implemented scope'
 );
 
 SELECT * FROM finish();
