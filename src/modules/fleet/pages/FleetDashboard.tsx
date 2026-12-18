@@ -155,7 +155,8 @@ export default function FleetDashboard() {
   const [assetStatusFilter, setAssetStatusFilter] = useState('all');
   const [contractStatusFilter, setContractStatusFilter] = useState('all');
   const [contractSearch, setContractSearch] = useState('');
-  const [contractReferenceDate, setContractReferenceDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [contractReferenceDate, setContractReferenceDate] = useState(() => fleetLocalDate(new Date()));
+  const [contractVersionStatusFilter, setContractVersionStatusFilter] = useState<'all' | 'current' | 'upcoming' | 'expired' | 'open_ended'>('all');
   const [assignmentStatusFilter, setAssignmentStatusFilter] = useState('all');
   const [csvPreview, setCsvPreview] = useState<FleetCsvPreview | null>(null);
   const [csvFileName, setCsvFileName] = useState('');
@@ -314,6 +315,16 @@ export default function FleetDashboard() {
       return matchesStatus && (!term || searchable.includes(term));
     });
   }, [contracts, contractStatusFilter, contractSearch, counterparties]);
+  const contractVersionStatus = (version: FleetContractVersion) => {
+    const today = fleetLocalDate(new Date());
+    if (version.valid_until !== null && version.valid_until < today) return 'expired' as const;
+    if (version.valid_from > today) return 'upcoming' as const;
+    if (version.valid_until === null) return 'open_ended' as const;
+    return 'current' as const;
+  };
+  const filteredContractVersions = useMemo(() => contractVersions.filter(version =>
+    contractVersionStatusFilter === 'all' || contractVersionStatus(version) === contractVersionStatusFilter
+  ), [contractVersions, contractVersionStatusFilter]);
   const applicableContractVersions = useMemo(() => {
     return contracts.map(contract => {
       const applicable = contractVersions
@@ -684,7 +695,7 @@ export default function FleetDashboard() {
       if (/^[\\s]*[=+@-]/.test(text)) text = "'" + text;
       return '"' + text.replace(/"/g, '""') + '"';
     };
-    const rows = contractVersions.map(version => {
+    const rows = filteredContractVersions.map(version => {
       const contract = contracts.find(item => item.id === version.contract_id);
       return [
         contract?.contract_type ?? 'Contrato não encontrado',
