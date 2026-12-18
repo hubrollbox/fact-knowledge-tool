@@ -535,6 +535,35 @@ export default function FleetDashboard() {
   const counterpartyName = (id: string) => counterparties.find(entity => entity.id === id)?.name ?? 'Contraparte não encontrada';
   const personName = (id: string) => people.find(person => person.id === id)?.name ?? 'Pessoa não encontrada';
   const assetName = (id: string) => assets.find(asset => asset.id === id)?.display_name ?? 'Activo não encontrado';
+  const exportAssignments = () => {
+    if (!canExportFleet || assignmentsQuery.isError || assetsQuery.isError || peopleQuery.isError) {
+      toast.error('Não foi possível confirmar os dados e a permissão de exportação.');
+      return;
+    }
+    const columns = ['Pessoa', 'Activo', 'Tipo de afectação', 'Início', 'Fim', 'Estado'];
+    const escapeCell = (value: unknown) => {
+      let text = value == null ? '' : String(value);
+      if (/^[\\s]*[=+@-]/.test(text)) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    };
+    const rows = assignments.map(item => [
+      personName(item.person_entity_id),
+      assetName(item.asset_id),
+      item.assignment_type === 'operator' ? 'Condutor / operador' : item.assignment_type === 'keeper' ? 'Responsável' : 'Outra afectação',
+      new Date(item.starts_at).toLocaleString('pt-PT'),
+      item.ends_at ? new Date(item.ends_at).toLocaleString('pt-PT') : '',
+      item.status === 'active' ? 'Activa' : item.status === 'planned' ? 'Agendada' : item.status === 'ended' ? 'Terminada' : 'Cancelada',
+    ]);
+    const csv = '\\uFEFF' + [columns, ...rows].map(row => row.map(escapeCell).join(';')).join('\\r\\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'fkt-fleet-afectacoes-' + new Date().toISOString().slice(0, 10) + '.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   const exportAssetRegister = () => {
     if (!canExportFleet || assetsQuery.isError || assignmentsQuery.isError || peopleQuery.isError) {
       toast.error('Não foi possível confirmar os dados e a permissão de exportação.');
@@ -636,7 +665,7 @@ export default function FleetDashboard() {
       <FleetEventsPanel workspaceId={workspace.id} assets={assets.map(asset => ({ id: asset.id, display_name: asset.display_name }))} canManage={canManageFleet} canViewEconomics={canViewEconomics} canExport={canExportFleet} />
 
       <section className="space-y-3">
-        <h2 className="font-semibold">Afectações</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Afectações</h2>{canExportFleet && <Button size="sm" variant="outline" onClick={exportAssignments} disabled={assignmentsQuery.isLoading || assignmentsQuery.isError || assetsQuery.isError || peopleQuery.isError}><Download className="mr-2 h-4 w-4" />Exportar afectações</Button>}</div>
         {assignmentsQuery.isLoading || peopleQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
           assignmentsQuery.isError || peopleQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as afectações.</p> :
           assignments.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Ainda não existem afectações registadas.</p> :
