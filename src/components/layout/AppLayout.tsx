@@ -121,7 +121,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     .filter(item => activeModules.includes(item.slug) && Boolean(moduleNavigation[item.slug]))
     .map(module => ({
       slug: module.slug,
-      themeClass: ({ obras: 'fkt-works-theme', inspect: 'fkt-inspect-theme', juridico: 'fkt-lex-theme', perito: 'fkt-perito-theme', canil: 'fkt-vet-theme', compliance: 'fkt-compliance-theme', fleet: 'fkt-fleet-theme' } as const)[module.slug as 'obras' | 'inspect' | 'juridico' | 'perito' | 'canil' | 'compliance' | 'fleet'],
+      themeClass: ({ obras: 'fkt-works-theme', inspect: 'fkt-inspect-theme', juridico: 'fkt-lex-theme', perito: 'fkt-perito-theme', canil: 'fkt-vet-theme', compliance: 'fkt-compliance-theme', fleet: '' } as const)[module.slug as 'obras' | 'inspect' | 'juridico' | 'perito' | 'canil' | 'compliance' | 'fleet'],
       label: moduleNavigation[module.slug].primary.label,
       primary: moduleNavigation[module.slug].primary,
       links: moduleNavigation[module.slug].links.filter(item =>
