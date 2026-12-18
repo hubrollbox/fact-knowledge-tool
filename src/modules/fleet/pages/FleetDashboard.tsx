@@ -168,6 +168,7 @@ export default function FleetDashboard() {
   const [csvAssetType, setCsvAssetType] = useState<'vehicle' | 'equipment' | 'other'>('vehicle');
   const [csvImporting, setCsvImporting] = useState(false);
   const [csvPeopleImporting, setCsvPeopleImporting] = useState(false);
+  const [csvContractsImporting, setCsvContractsImporting] = useState(false);
   const [selectedSourceId, setSelectedSourceId] = useState('');
   const [sourceDialogOpen, setSourceDialogOpen] = useState(false);
   const [sourceProvider, setSourceProvider] = useState<'uber_fleet_portal' | 'bolt_fleet_portal' | 'manual' | 'other'>('uber_fleet_portal');
@@ -436,6 +437,119 @@ export default function FleetDashboard() {
       setCsvFileName(file.name);
     } catch {
       setCsvError('Não foi possível ler o ficheiro CSV.');
+    }
+  };
+
+  const importFleetContractsFromCsv = async () => {
+    if (!workspace?.id || !canManageFleet || !csvPreview) return;
+    const normalizeHeader = (value: string) => value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('en').replace(/[^a-z0-9]/g, '');
+    const aliases: Record<string, string[]> = {
+      counterparty: ['contraparte', 'entidade', 'fornecedor', 'empresa', 'counterparty', 'supplier', 'provider'],
+      contract_type: ['tipo', 'tipocontrato', 'contrato', 'contracttype', 'type'],
+      reference: ['referencia', 'referenciacontrato', 'numero', 'numerocontrato', 'reference', 'contractnumber'],
+      status: ['estado', 'status'],
+      valid_from: ['inicio', 'datainicio', 'validfrom', 'startdate'],
+      valid_until: ['fim', 'datafim', 'validuntil', 'enddate'],
+      summary: ['resumo', 'condicoes', 'termos', 'summary', 'terms'],
+      notes: ['notas', 'observacoes', 'notes'],
+    };
+    const columns = new Map<string, number>();
+    csvPreview.headers.forEach((header, index) => {
+      const normalized = normalizeHeader(header);
+      for (const [field, names] of Object.entries(aliases)) {
+        if (!columns.has(field) && names.includes(normalized)) columns.set(field, index);
+      }
+    });
+    const counterpartyColumn = columns.get('counterparty');
+    const typeColumn = columns.get('contract_type');
+    if (counterpartyColumn === undefined || typeColumn === undefined) {
+      toast.error('O CSV tem de incluir Contraparte/Fornecedor e Tipo de contrato.');
+      return;
+    }
+    const parseDate = (value: string): string | null => {
+      const input = value.trim();
+      if (!input) return null;
+      let match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(input);
+      if (match) {
+        const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+        return date.getFullYear() === Number(match[1]) && date.getMonth() === Number(match[2]) - 1 && date.getDate() === Number(match[3]) ? input : null;
+      }
+      match = /^(\\d{2})[/.](\\d{2})[/.](\\d{4})$/.exec(input);
+      if (!match) return null;
+      const date = new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]));
+      if (date.getFullYear() !== Number(match[3]) || date.getMonth() !== Number(match[2]) - 1 || date.getDate() !== Number(match[1])) return null;
+      return match[3] + '-' + match[2] + '-' + match[1];
+    };
+    const entityIndex = new Map<string, Person[]>();
+    counterparties.forEach(entity => {
+      const key = entity.name.trim().toLocaleLowerCase('pt-PT');
+      entityIndex.set(key, [...(entityIndex.get(key) ?? []), entity]);
+    });
+    const usedReferences = new Set(contracts.map(contract => contract.reference?.trim().toLocaleLowerCase('pt-PT')).filter(Boolean));
+    const pendingReferences = new Set<string>();
+    const prepared: Array<{ counterpartyId: string; type: string; reference: string | null; status: 'draft' | 'active' | 'expired' | 'terminated' | 'archived'; validFrom: string | null; validUntil: string | null; summary: string; notes: string | null }> = [];
+    let skipped = 0;
+    let invalid = 0;
+    csvPreview.rows.forEach((values, index) => {
+      const line = index + 2;
+      if (csvPreview.malformedRows.includes(line) || !values.some(value => value.trim())) { skipped += 1; return; }
+      const counterpartyName = (values[counterpartyColumn] ?? '').trim();
+      const contractType = (values[typeColumn] ?? '').trim();
+      const matches = entityIndex.get(counterpartyName.toLocaleLowerCase('pt-PT')) ?? [];
+      if (!counterpartyName || matches.length !== 1 || !contractType || contractType.length > 80) { invalid += 1; return; }
+      const value = (field: string) => columns.has(field) ? (values[columns.get(field)!] ?? '').trim() : '';
+      const reference = value('reference') || null;
+      const normalizedReference = reference?.toLocaleLowerCase('pt-PT') ?? '';
+      if (normalizedReference && (usedReferences.has(normalizedReference) || pendingReferences.has(normalizedReference))) { skipped += 1; return; }
+      const statusText = normalizeHeader(value('status'));
+      const status = (['active', 'activo', 'ativa', 'ativa'].includes(statusText) ? 'active'
+        : ['expired', 'expirado', 'expirada'].includes(statusText) ? 'expired'
+        : ['terminated', 'terminado', 'terminada'].includes(statusText) ? 'terminated'
+        : ['archived', 'arquivado', 'arquivada'].includes(statusText) ? 'archived' : 'draft') as 'draft' | 'active' | 'expired' | 'terminated' | 'archived';
+      const validFrom = parseDate(value('valid_from'));
+      const validUntil = parseDate(value('valid_until'));
+      if ((value('valid_from') && !validFrom) || (value('valid_until') && !validUntil) || (validUntil && validFrom && validUntil < validFrom) || (validUntil && !validFrom)) { invalid += 1; return; }
+      if (normalizedReference) pendingReferences.add(normalizedReference);
+      prepared.push({ counterpartyId: matches[0].id, type: contractType, reference, status, validFrom, validUntil, summary: value('summary'), notes: value('notes') || null });
+    });
+    if (prepared.length === 0) {
+      toast.error('Não existem contratos válidos para importar. Ignorados: ' + skipped + '; inválidos: ' + invalid + '.');
+      return;
+    }
+    setCsvContractsImporting(true);
+    let imported = 0;
+    let failed = 0;
+    for (const item of prepared) {
+      const { data, error } = await supabase.from('fleet_contracts').insert({
+        workspace_id: workspace.id,
+        counterparty_entity_id: item.counterpartyId,
+        contract_type: item.type,
+        reference: item.reference,
+        status: item.status,
+      }).select('id').single();
+      if (error || !data?.id) { failed += 1; continue; }
+      if (item.validFrom) {
+        const { error: versionError } = await supabase.from('fleet_contract_versions').insert({
+          workspace_id: workspace.id,
+          contract_id: data.id,
+          version_number: 1,
+          valid_from: item.validFrom,
+          valid_until: item.validUntil,
+          terms: { summary: item.summary || item.type },
+          notes: item.notes,
+        });
+        if (versionError) { failed += 1; continue; }
+      }
+      imported += 1;
+    }
+    setCsvContractsImporting(false);
+    if (imported > 0) {
+      toast.success(imported + ' contratos importados. Ignorados: ' + skipped + '; inválidos: ' + invalid + '; falhas: ' + failed + '.');
+      await refresh();
+      setCsvPreview(null);
+      setCsvFileName('');
+    } else {
+      toast.error('Nenhum contrato foi importado. Falhas: ' + failed + '; ignorados: ' + skipped + '; inválidos: ' + invalid + '.');
     }
   };
 
@@ -1108,7 +1222,7 @@ export default function FleetDashboard() {
           <div className="overflow-x-auto rounded-md border"><table className="w-full min-w-[560px] text-left text-xs"><thead className="bg-muted/60"><tr>{csvPreview.headers.map((header, index) => <th key={index} className="px-3 py-2 font-semibold">{header || '(sem nome)'}</th>)}</tr></thead><tbody>{csvPreview.previewRows.map((row, rowIndex) => <tr key={rowIndex} className="border-t">{csvPreview.headers.map((_, columnIndex) => <td key={columnIndex} className="max-w-[240px] truncate px-3 py-2">{row[columnIndex] ?? '—'}</td>)}</tr>)}</tbody></table></div>
           {csvPreview.totalRows > csvPreview.previewRows.length && <p className="text-xs text-muted-foreground">A mostrar {csvPreview.previewRows.length} das {csvPreview.totalRows} linhas.</p>}
           {csvPreview.malformedRows.length > 0 && <p className="text-xs text-destructive">Registos com número de colunas diferente do cabeçalho: {csvPreview.malformedRows.slice(0, 10).join(', ')}{csvPreview.malformedRows.length > 10 ? '…' : ''}.</p>}
-          {canManageFleet && <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3"><p className="text-xs text-muted-foreground">A importação usa as colunas de designação, matrícula, referência, marca, modelo e ano reconhecidas no CSV. Os duplicados existentes no workspace são ignorados.</p><Button onClick={() => void importFleetAssetsFromCsv()} disabled={csvImporting || !csvAssetAnalysis || csvAssetAnalysis.suggestedMapping.display_name === undefined}>{csvImporting ? 'A importar…' : 'Importar activos'}</Button><Button variant="outline" onClick={() => void importFleetPeopleFromCsv()} disabled={csvPeopleImporting || !csvPreview || !canManageFleet}>{csvPeopleImporting ? 'A importar…' : 'Importar pessoas'}</Button><Button variant="outline" onClick={() => void importFleetAssignmentsFromCsv()} disabled={csvImporting || !csvPreview || !canManageFleet}>{csvImporting ? 'A importar…' : 'Importar afectações'}</Button></div>}
+          {canManageFleet && <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3"><p className="text-xs text-muted-foreground">A importação usa as colunas de designação, matrícula, referência, marca, modelo e ano reconhecidas no CSV. Os duplicados existentes no workspace são ignorados.</p><Button onClick={() => void importFleetAssetsFromCsv()} disabled={csvImporting || !csvAssetAnalysis || csvAssetAnalysis.suggestedMapping.display_name === undefined}>{csvImporting ? 'A importar…' : 'Importar activos'}</Button><Button variant="outline" onClick={() => void importFleetPeopleFromCsv()} disabled={csvPeopleImporting || !csvPreview || !canManageFleet}>{csvPeopleImporting ? 'A importar…' : 'Importar pessoas'}</Button><Button variant="outline" onClick={() => void importFleetAssignmentsFromCsv()} disabled={csvImporting || !csvPreview || !canManageFleet}>{csvImporting ? 'A importar…' : 'Importar afectações'}</Button><Button variant="outline" onClick={() => void importFleetContractsFromCsv()} disabled={csvContractsImporting || !csvPreview || !canManageFleet || counterpartiesQuery.isLoading || counterpartiesQuery.isError || contractsQuery.isLoading || contractsQuery.isError}>{csvContractsImporting ? 'A importar…' : 'Importar contratos'}</Button></div>}
         </div>}
       </section>
 
