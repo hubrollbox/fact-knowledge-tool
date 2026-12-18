@@ -748,7 +748,7 @@ export default function FleetDashboard() {
 
       <FleetEventsPanel workspaceId={workspace.id} assets={assets.map(asset => ({ id: asset.id, display_name: asset.display_name }))} canManage={canManageFleet} canViewEconomics={canViewEconomics} canExport={canExportFleet} />
 
-      <FleetMaintenancePanel workspaceId={workspace.id} assets={assets.map(asset => ({ id: asset.id, display_name: asset.display_name }))} canManage={canManageFleet} />
+      <FleetMaintenancePanel workspaceId={workspace.id} assets={assets.map(asset => ({ id: asset.id, display_name: asset.display_name }))} canManage={canManageFleet} canExport={canExportFleet} />
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Afectações</h2><div className="flex items-center gap-2"><Select value={assignmentStatusFilter} onValueChange={setAssignmentStatusFilter}><SelectTrigger className="h-8 w-[150px]" aria-label="Filtrar afectações por estado"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os estados</SelectItem><SelectItem value="active">Activas</SelectItem><SelectItem value="planned">Agendadas</SelectItem><SelectItem value="ended">Terminadas</SelectItem><SelectItem value="cancelled">Canceladas</SelectItem></SelectContent></Select><Badge variant="outline">{filteredAssignments.length} / {assignments.length}</Badge></div>{canExportFleet && <Button size="sm" variant="outline" onClick={exportAssignments} disabled={assignmentsQuery.isLoading || assignmentsQuery.isError || assetsQuery.isError || peopleQuery.isError}><Download className="mr-2 h-4 w-4" />Exportar afectações</Button>}</div>
