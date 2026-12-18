@@ -83,6 +83,10 @@ const moduleNavigation: Record<string, { primary: NavigationItem; links: Navigat
     primary: { label: 'Compliance', href: '/compliance', icon: ShieldCheck, exact: true },
     links: [],
   },
+  fleet: {
+    primary: { label: 'Fleet', href: '/fleet', icon: CarFront, exact: true },
+    links: [],
+  },
 };
 
 function itemIsActive(pathname: string, item: NavigationItem) {
