@@ -23,7 +23,7 @@ type FleetEvent = {
   description: string | null;
   occurred_at: string;
   odometer_reading: number | null;
-  amount: number | null;
+  amount?: number | null;
   currency: string;
   created_at: string;
 };
@@ -50,10 +50,11 @@ function localDateTimeValue(date: Date) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
 
-export function FleetEventsPanel({ workspaceId, assets, canManage }: {
+export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconomics }: {
   workspaceId: string;
   assets: FleetAssetOption[];
   canManage: boolean;
+  canViewEconomics: boolean;
 }) {
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -70,7 +71,9 @@ export function FleetEventsPanel({ workspaceId, assets, canManage }: {
     enabled: !!workspaceId,
     queryFn: async () => {
       const { data, error } = await eventsDb.from('fleet_events')
-        .select('id,asset_id,event_type,title,description,occurred_at,odometer_reading,amount,currency,created_at')
+        .select(canViewEconomics
+          ? 'id,asset_id,event_type,title,description,occurred_at,odometer_reading,amount,currency,created_at'
+          : 'id,asset_id,event_type,title,description,occurred_at,odometer_reading,currency,created_at')
         .eq('workspace_id', workspaceId)
         .order('occurred_at', { ascending: false });
       if (error) throw error;
@@ -98,7 +101,7 @@ export function FleetEventsPanel({ workspaceId, assets, canManage }: {
       description: description.trim() || null,
       occurred_at: new Date(occurredAt).toISOString(),
       odometer_reading: parsedOdometer,
-      amount: parsedAmount,
+      ...(canViewEconomics ? { amount: parsedAmount } : {}),
       currency: 'EUR',
     });
     if (error) {
@@ -141,7 +144,7 @@ export function FleetEventsPanel({ workspaceId, assets, canManage }: {
                 {event.description && <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{event.description}</p>}
                 <div className="mt-2 flex flex-wrap gap-3 text-xs text-muted-foreground">
                   {event.odometer_reading !== null && <span>Odómetro: {Number(event.odometer_reading).toLocaleString('pt-PT')} km</span>}
-                  {event.amount !== null && <span>Custo: {new Intl.NumberFormat('pt-PT', { style: 'currency', currency: event.currency }).format(Number(event.amount))}</span>}
+                  {canViewEconomics && event.amount != null && <span>Custo: {new Intl.NumberFormat('pt-PT', { style: 'currency', currency: event.currency }).format(Number(event.amount))}</span>}
                 </div>
               </div>
             </CardContent>
@@ -157,7 +160,7 @@ export function FleetEventsPanel({ workspaceId, assets, canManage }: {
             <div className="space-y-2"><Label htmlFor="fleet-event-date">Data e hora *</Label><Input id="fleet-event-date" type="datetime-local" value={occurredAt} onChange={event => setOccurredAt(event.target.value)} /></div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2"><Label htmlFor="fleet-event-odometer">Odómetro (km)</Label><Input id="fleet-event-odometer" inputMode="decimal" value={odometer} onChange={event => setOdometer(event.target.value)} placeholder="Ex.: 85000" /></div>
-              <div className="space-y-2"><Label htmlFor="fleet-event-amount">Custo (€)</Label><Input id="fleet-event-amount" inputMode="decimal" value={amount} onChange={event => setAmount(event.target.value)} placeholder="Ex.: 145,50" /></div>
+              {canViewEconomics && <div className="space-y-2"><Label htmlFor="fleet-event-amount">Custo (€)</Label><Input id="fleet-event-amount" inputMode="decimal" value={amount} onChange={event => setAmount(event.target.value)} placeholder="Ex.: 145,50" /></div>}
             </div>
             <div className="space-y-2"><Label htmlFor="fleet-event-description">Notas e evidência de referência</Label><Textarea id="fleet-event-description" value={description} onChange={event => setDescription(event.target.value)} maxLength={4000} rows={3} placeholder="Descreva o ocorrido e identifique a referência documental, se existir." /></div>
           </div>
