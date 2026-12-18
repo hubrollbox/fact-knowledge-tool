@@ -239,6 +239,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
           {canManage && <Button size="sm" onClick={() => setDialogOpen(true)} disabled={assets.length === 0}><Plus className="mr-2 h-4 w-4" />Agendar manutenção</Button>}
         </div>
       </div>
+      {odometerQuery.isError && plans.some(plan => plan.status === 'planned' && plan.due_odometer !== null) && <p role="status" className="rounded-md border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-sm text-amber-800">Não foi possível verificar os limites de odómetro. Os alertas por data continuam disponíveis, mas os planos dependentes de quilometragem podem não estar correctamente classificados.</p>}
       {!plansQuery.isLoading && !plansQuery.isError && plans.length > 0 && <div className="flex flex-wrap items-center gap-2">
         <Input aria-label="Pesquisar manutenção" placeholder="Pesquisar intervenção, activo ou notas" value={search} onChange={event => setSearch(event.target.value)} className="max-w-sm" />
         <Label htmlFor="fleet-maintenance-filter">Mostrar</Label>
