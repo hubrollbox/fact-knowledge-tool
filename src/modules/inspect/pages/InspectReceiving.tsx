@@ -335,22 +335,20 @@ function InspectReceivingWorkspace() {
         <>
           <div className="grid gap-4 lg:grid-cols-2">
             <Card><CardHeader><CardTitle className="text-lg">Fornecedores</CardTitle></CardHeader><CardContent className="space-y-3">
-              {canManageCatalog && }
               <div className="divide-y">{suppliers.map(item => <div key={item.id} className="py-2"><p className="font-medium">{item.display_name}</p><p className="text-xs text-muted-foreground">{item.supplier_reference || 'Sem referência'}</p></div>)}{suppliers.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem fornecedores.</p>}{suppliersQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os fornecedores.</p>}</div>
-              <form onSubmit={createSupplier} className="space-y-2">
+              {canManageCatalog && <form onSubmit={createSupplier} className="space-y-2">
                 <div><Label htmlFor="inspect-supplier-name">Nome do fornecedor</Label><Input id="inspect-supplier-name" value={supplierName} onChange={e => setSupplierName(e.target.value)} minLength={2} maxLength={180} required /></div>
                 <div><Label htmlFor="inspect-supplier-ref">Referência (opcional)</Label><Input id="inspect-supplier-ref" value={supplierReference} onChange={e => setSupplierReference(e.target.value)} maxLength={120} /></div>
                 <Button type="submit" disabled={busy || supplierName.trim().length < 2}><Plus className="mr-2 h-4 w-4" />Registar fornecedor</Button>
-              </form>
+              </form>}
             </CardContent></Card>
             <Card><CardHeader><CardTitle className="text-lg">Produtos alimentares</CardTitle></CardHeader><CardContent className="space-y-3">
-              {canManageCatalog && }
               <div className="divide-y">{products.map(item => <div key={item.id} className="py-2"><p className="font-medium">{item.name}</p><p className="text-xs text-muted-foreground">{item.product_code || 'Sem código'}</p></div>)}{products.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem produtos.</p>}{productsQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os produtos alimentares.</p>}</div>
-              <form onSubmit={createProduct} className="space-y-2">
+              {canManageCatalog && <form onSubmit={createProduct} className="space-y-2">
                 <div><Label htmlFor="inspect-product-name">Nome do produto</Label><Input id="inspect-product-name" value={productName} onChange={e => setProductName(e.target.value)} minLength={2} maxLength={180} required /></div>
                 <div><Label htmlFor="inspect-product-code">Código (opcional)</Label><Input id="inspect-product-code" value={productCode} onChange={e => setProductCode(e.target.value)} maxLength={100} /></div>
                 <Button type="submit" disabled={busy || productName.trim().length < 2}><Plus className="mr-2 h-4 w-4" />Registar produto</Button>
-              </form>
+              </form>}
             </CardContent></Card>
           </div>
 
