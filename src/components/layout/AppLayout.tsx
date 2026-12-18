@@ -3,7 +3,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LogOut, Menu, X, Layers, Scale, Sun, Moon, UserCircle, CalendarDays, CheckSquare, Building2, FolderKanban,
   Dog, Calendar, HardHat, LifeBuoy, ListChecks, ClipboardCheck,
-  MoreHorizontal, Home, Settings, ClipboardList, ShieldCheck, ChevronDown, ChevronRight, Wallet
+  MoreHorizontal, Home, Settings, ClipboardList, ShieldCheck, ChevronDown, ChevronRight, Wallet, CarFront
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
@@ -117,7 +117,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     .filter(item => activeModules.includes(item.slug) && Boolean(moduleNavigation[item.slug]))
     .map(module => ({
       slug: module.slug,
-      themeClass: ({ obras: 'fkt-works-theme', inspect: 'fkt-inspect-theme', juridico: 'fkt-lex-theme', perito: 'fkt-perito-theme', canil: 'fkt-vet-theme', compliance: 'fkt-compliance-theme' } as const)[module.slug as 'obras' | 'inspect' | 'juridico' | 'perito' | 'canil' | 'compliance'],
+      themeClass: ({ obras: 'fkt-works-theme', inspect: 'fkt-inspect-theme', juridico: 'fkt-lex-theme', perito: 'fkt-perito-theme', canil: 'fkt-vet-theme', compliance: 'fkt-compliance-theme', fleet: 'fkt-fleet-theme' } as const)[module.slug as 'obras' | 'inspect' | 'juridico' | 'perito' | 'canil' | 'compliance' | 'fleet'],
       label: moduleNavigation[module.slug].primary.label,
       primary: moduleNavigation[module.slug].primary,
       links: moduleNavigation[module.slug].links.filter(item =>
@@ -258,7 +258,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       location.pathname.startsWith('/canil') && 'fkt-vet-theme',
       location.pathname.startsWith('/juridico') && 'fkt-lex-theme',
       location.pathname.startsWith('/inspect') && 'fkt-inspect-theme',
-      location.pathname.startsWith('/perito') && 'fkt-perito-theme'
+      location.pathname.startsWith('/perito') && 'fkt-perito-theme',\n      location.pathname.startsWith('/fleet') && 'fkt-fleet-theme'
     )}>
       <aside className={cn(
         'hidden md:flex shrink-0 flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-200',
