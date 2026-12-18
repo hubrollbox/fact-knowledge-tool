@@ -45,7 +45,7 @@ describe('public module catalogue', () => {
       .filter((modulo) => modulo.activationStatus === 'enabled')
       .map((modulo) => modulo.slug);
 
-    expect(availableModules).toEqual(['obras', 'juridico']);
+    expect(availableModules).toEqual(['obras', 'juridico', 'fleet']);
   });
 
   it('keeps every public module slug unique', () => {
