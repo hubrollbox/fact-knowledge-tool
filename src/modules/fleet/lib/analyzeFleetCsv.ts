@@ -44,7 +44,7 @@ export function analyzeFleetCsv(preview: FleetCsvPreview): FleetCsvAnalysis {
   preview.headers.forEach((header, index) => {
     const normalized = normalizeHeader(header);
     const field = fleetImportFields.find(candidate =>
-      !suggestedMapping[candidate] && aliases[candidate].includes(normalized)
+      suggestedMapping[candidate] === undefined && aliases[candidate].includes(normalized)
     );
     if (field && !usedColumns.has(index)) {
       suggestedMapping[field] = index;
