@@ -3,7 +3,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(39);
+SELECT plan(40);
 
 SELECT has_table('public','fleet_assets','Fleet assets table exists');
 SELECT has_table('public','fleet_assignments','Fleet assignments table exists');
