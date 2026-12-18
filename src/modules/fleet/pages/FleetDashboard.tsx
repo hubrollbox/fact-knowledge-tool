@@ -603,6 +603,38 @@ export default function FleetDashboard() {
   const counterpartyNameForFilter = (id: string) => counterparties.find(entity => entity.id === id)?.name ?? '';
   const personName = (id: string) => people.find(person => person.id === id)?.name ?? 'Pessoa não encontrada';
   const assetName = (id: string) => assets.find(asset => asset.id === id)?.display_name ?? 'Activo não encontrado';
+  const exportContracts = () => {
+    if (!canExportFleet || contractsQuery.isError || counterpartiesQuery.isError) {
+      toast.error('Não foi possível confirmar os dados e a permissão de exportação.');
+      return;
+    }
+    const columns = ['Tipo de contrato', 'Contraparte', 'Referência', 'Estado', 'Registado em'];
+    const escapeCell = (value: unknown) => {
+      let text = value == null ? '' : String(value);
+      if (/^[\\s]*[=+@-]/.test(text)) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    };
+    const statusNames: Record<string, string> = {
+      draft: 'Rascunho', active: 'Activo', expired: 'Expirado',
+      terminated: 'Terminado', archived: 'Arquivado',
+    };
+    const rows = filteredContracts.map(contract => [
+      contract.contract_type,
+      counterpartyName(contract.counterparty_entity_id),
+      contract.reference ?? '',
+      statusNames[contract.status] ?? contract.status,
+      new Date(contract.created_at).toLocaleString('pt-PT'),
+    ]);
+    const csv = '\\uFEFF' + [columns, ...rows].map(row => row.map(escapeCell).join(';')).join('\\r\\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'fkt-fleet-contratos-' + new Date().toISOString().slice(0, 10) + '.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   const exportContractVersions = () => {
     if (!canExportFleet || !canViewContractVersions || contractVersionsQuery.isError || contractsQuery.isError || counterpartiesQuery.isError) {
       toast.error('Não foi possível confirmar os dados e a permissão de exportação.');
@@ -782,7 +814,7 @@ export default function FleetDashboard() {
       </section>
 
       <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Contratos e contrapartes</h2><div className="flex flex-wrap items-center gap-2"><Input value={contractSearch} onChange={event => setContractSearch(event.target.value)} placeholder="Pesquisar contrato, referência ou contraparte…" aria-label="Pesquisar contratos" className="h-8 w-[230px]" /><Select value={contractStatusFilter} onValueChange={setContractStatusFilter}><SelectTrigger className="h-8 w-[160px]" aria-label="Filtrar contratos por estado"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os estados</SelectItem><SelectItem value="draft">Rascunho</SelectItem><SelectItem value="active">Activo</SelectItem><SelectItem value="expired">Expirado</SelectItem><SelectItem value="terminated">Terminado</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select><Badge variant="outline">{filteredContracts.length} / {contracts.length}</Badge></div></div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Contratos e contrapartes</h2><div className="flex flex-wrap items-center gap-2"><Input value={contractSearch} onChange={event => setContractSearch(event.target.value)} placeholder="Pesquisar contrato, referência ou contraparte…" aria-label="Pesquisar contratos" className="h-8 w-[230px]" /><Select value={contractStatusFilter} onValueChange={setContractStatusFilter}><SelectTrigger className="h-8 w-[160px]" aria-label="Filtrar contratos por estado"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os estados</SelectItem><SelectItem value="draft">Rascunho</SelectItem><SelectItem value="active">Activo</SelectItem><SelectItem value="expired">Expirado</SelectItem><SelectItem value="terminated">Terminado</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select><Badge variant="outline">{filteredContracts.length} / {contracts.length}</Badge>{canExportFleet && <Button size="sm" variant="outline" onClick={exportContracts} disabled={contractsQuery.isLoading || contractsQuery.isError || counterpartiesQuery.isLoading || counterpartiesQuery.isError}><Download className="mr-2 h-4 w-4" />Exportar contratos</Button>}</div></div>
         {contractsQuery.isLoading || counterpartiesQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
           contractsQuery.isError || counterpartiesQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os contratos.</p> :
           contracts.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Ainda não existem contratos registados.</p> : filteredContracts.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Não existem contratos com este estado.</p> :
