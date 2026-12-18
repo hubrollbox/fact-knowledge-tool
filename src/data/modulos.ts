@@ -306,6 +306,14 @@ export const modulos: Modulo[] = [
       { icone: 'Activity', titulo: 'Actividade e fontes', descricao: 'Preparação para importar e relacionar dados de plataformas e outras fontes.' },
       { icone: 'Wallet', titulo: 'Economia operacional', descricao: 'Estruturação futura de custos, apuramentos, obrigações e liquidações com o FKT Core.' },
     ],
+    faq: [
+      { q: 'O que é o FKT Fleet?', a: 'É um módulo de gestão integrada de frotas que relaciona activos, pessoas, afectações, contratos, actividade e informação económica no mesmo workspace FKT Core.' },
+      { q: 'O FKT Fleet destina-se apenas a operadores de transporte?', a: 'Não. O posicionamento do módulo é transversal à gestão de frotas e operações. A sua utilização pode abranger diferentes actividades e tipos de activos.' },
+      { q: 'Posso importar relatórios da Uber e da Bolt?', a: 'A integração está a ser preparada com base em relatórios exportados pelos portais de frota. Os formatos concretos têm de ser validados com amostras legítimas antes de disponibilizar importações. Não anunciamos sincronização automática nem acesso por API nesta fase.' },
+      { q: 'O FKT Fleet calcula automaticamente o lucro?', a: 'Não deve ser interpretado como contabilidade certificada nem apresentar lucro líquido sem bases completas. Os componentes económicos, custos, pagamentos e apuramentos serão separados e sujeitos a revisão humana.' },
+      { q: 'O FKT Fleet inclui GPS, despacho ou pagamentos automáticos?', a: 'Não. Rastreamento GPS em tempo real, despacho e rotas, pagamentos automáticos e contabilidade certificada não fazem parte do âmbito anunciado.' },
+      { q: 'Já está disponível?', a: 'O FKT Fleet está em preparação e validação. Ainda não está aberto para utilização nem para candidatura a piloto.' },
+    ],
     fluxo: [
       { titulo: 'Regista os activos e as pessoas', descricao: 'Organiza os recursos da operação no workspace.' },
       { titulo: 'Define afectações e contratos', descricao: 'Relaciona pessoas, activos e condições aplicáveis ao longo do tempo.' },
