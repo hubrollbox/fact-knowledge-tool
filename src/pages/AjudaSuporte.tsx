@@ -88,7 +88,7 @@ export default function AjudaSuporte() {
       'Consulte o manual, pesquise respostas frequentes e encontre apoio para utilizar o FKT e os seus módulos.',
     );
   }, []);
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const [isGlobalAdmin, setIsGlobalAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
