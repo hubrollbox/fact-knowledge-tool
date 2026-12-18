@@ -375,7 +375,7 @@ export default function AjudaSuporte() {
       {user && <nav className="flex flex-wrap gap-2 border-b border-border pb-3">
         {user && <Button type="button" variant={tab === 'help' ? 'default' : 'outline'} onClick={() => setTab('help')}><Search className="h-4 w-4" /> Ajuda e manual</Button>}
         {user && <Button type="button" variant={tab === 'tickets' ? 'default' : 'outline'} onClick={() => setTab('tickets')}><Ticket className="h-4 w-4" /> Os meus pedidos</Button>}
-        {isGlobalAdmin && <Button type="button" variant={tab === 'manage' ? 'default' : 'outline'} onClick={() => { setTab('manage'); setSelectedTicket(null); }}><ShieldCheck className="h-4 w-4" /> Administração</Button>}
+        {isGlobalAdmin && <Button type="button" variant={tab === 'manage' ? 'default' : 'outline'} onClick={() => { setTab('manage'); setSelectedTicket(null); }}><ShieldCheck className="h-4 w-4" /> Pedidos de suporte</Button>}
       </nav>}
       {tab === 'help' && <section aria-label="Pesquisa de ajuda" className="space-y-4">
         <div className="rounded-lg border border-border bg-card p-4 sm:p-5">
