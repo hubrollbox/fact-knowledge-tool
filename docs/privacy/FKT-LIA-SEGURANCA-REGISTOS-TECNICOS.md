@@ -51,7 +51,7 @@ A necessidade é plausível para alguns metadados técnicos, mas **não está de
 
 A informação disponível confirma que a Supabase disponibiliza fontes de logs de autenticação, auditoria, Edge Functions, pooler, PostgreSQL, PostgREST e Storage, e que foram observados nomes de campos como identificadores de conta/sessão, IP, user-agent, URLs e, em alguns registos, SQL/mensagens de erro. Esta observação não demonstra que todos os campos estejam preenchidos em todos os eventos, nem que a Obtainssuccess controle a retenção de cada fonte.
 
-Foi também documentado que o código da aplicação escreve erros na consola e que pelo menos uma função regista o objecto de erro completo. É necessária uma revisão direccionada desses pontos para reduzir os dados registados. Não se presume que a ausência de uma ferramenta de analytics identificada elimine os tratamentos efectuados pelos logs geridos pelos fornecedores.
+Foi concluída uma revisão direccionada dos pontos de logging anteriormente identificados, incluindo `src/lib/error-utils.ts`, `src/main.tsx` e as Edge Functions `oauth-callback`, `oauth-init`, `service-proxy`, `oauth-disconnect` e `save-oauth-credentials`. No estado actual da `main`, `formatDatabaseError` regista apenas um código de erro validado; os fluxos OAuth registam mensagens/eventos fixos e, em alguns casos, metadados limitados (por exemplo, fornecedor, estado HTTP ou código de erro), sem serializar os objectos de erro, tokens ou payloads. Não foi identificada nestes pontos uma correcção adicional pequena e segura que justifique alterar o comportamento. Esta verificação é direccionada aos pontos anteriormente assinalados e não equivale a uma auditoria exaustiva de todos os logs ou dos registos geridos pelos fornecedores.
 
 ### Alternativas menos intrusivas
 
@@ -151,7 +151,7 @@ Propõe-se, sujeito a revisão jurídica e confirmação técnica, que a Obtains
 - [ ] Confirmar retenção e eliminação por fonte Supabase e Vercel.
 - [ ] Confirmar acessos internos e de fornecedores, incluindo organização Supabase.
 - [ ] Confirmar contratos, subprocessadores, localizações e transferências dos serviços efectivamente utilizados.
-- [ ] Rever e sanitizar os pontos de logging no código.
+- [x] Rever os pontos de logging anteriormente identificados no código; não foi necessária nova alteração (revisão direccionada de 18-12-2026).
 - [ ] Validar a informação ao titular e o processo de oposição.
 - [ ] Obter revisão e aprovação jurídica da avaliação.
 
