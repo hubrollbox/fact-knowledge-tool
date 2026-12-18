@@ -27,8 +27,6 @@ function Records({ kind, data, workspaceId, obraId, canWrite }: { kind: 'measure
   const records = kind === 'measurement' ? data.measurements : data.executions;
   const pending = actions.submit.isPending || actions.decide.isPending || actions.update.isPending;
   return <div className="space-y-4">
-    {workflowPermissions(canWrite, isApprover, user?.id).create && <MeasurementForm data={data} workspaceId={workspaceId} obraId={obraId} kind={kind} />}
-    {!data.versions.some(v => v.estado === 'aprovado') && <p className="text-sm text-muted-foreground">É necessária uma versão de orçamento aprovada para registar quantidades.</p>}
     <QueryState empty={!records.length} emptyMessage={kind === 'measurement' ? 'Ainda não há medições físicas.' : 'Ainda não há registos de execução reportada.'}>
       {records.map(record => {
         const version = data.versions.find(v => v.id === record.versao_contratual_id);
@@ -54,6 +52,8 @@ function Records({ kind, data, workspaceId, obraId, canWrite }: { kind: 'measure
       })}
     </QueryState>
     {editing && <MeasurementForm data={data} workspaceId={workspaceId} obraId={obraId} kind={kind} initialRecord={editing} onClose={() => setEditing(null)} />}
+    {!data.versions.some(v => v.estado === 'aprovado') && <p className="text-sm text-muted-foreground">É necessária uma versão de orçamento aprovada para registar quantidades.</p>}
+    {workflowPermissions(canWrite, isApprover, user?.id).create && <MeasurementForm data={data} workspaceId={workspaceId} obraId={obraId} kind={kind} />}
     <Dialog open={Boolean(decision)} onOpenChange={open => { if (!open && !pending) setDecision(null); }}><DialogContent><DialogHeader><DialogTitle>{decision?.accepted ? (kind === 'measurement' ? 'Aprovar medição' : 'Confirmar execução') : 'Rejeitar registo'}</DialogTitle></DialogHeader><Label htmlFor="measurement-decision">{decision?.accepted ? 'Observações (opcional)' : 'Justificação da rejeição'}</Label><Textarea id="measurement-decision" value={notes} onChange={e => setNotes(e.target.value)} /><DialogFooter><Button variant="outline" disabled={pending} onClick={() => setDecision(null)}>Cancelar</Button><Button disabled={pending || (!decision?.accepted && !notes.trim())} onClick={async () => { if (!decision) return; try { await actions.decide.mutateAsync({ kind, ...decision, notes }); setDecision(null); } catch { /* Preserve decision text on failure. */ } }}>Confirmar decisão</Button></DialogFooter></DialogContent></Dialog>
   </div>;
 }
