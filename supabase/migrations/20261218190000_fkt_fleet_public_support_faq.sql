@@ -15,7 +15,7 @@ ALTER TABLE public.fkt_support_tickets
 
 INSERT INTO public.fkt_support_faq (module,category,question,answer,is_published,sort_order)
 SELECT 'fleet','Âmbito','O que é o FKT Fleet?',
-  'O FKT Fleet é um módulo de gestão integrada de frotas. Organiza activos, pessoas, afectações, contratos e informação operacional e económica no mesmo workspace FKT Core. O módulo está em preparação e ainda não está aberto para utilização.',
+  'O FKT Fleet é um módulo de gestão integrada de frotas. Organiza activos, pessoas, afectações, contratos e informação operacional e económica no mesmo workspace FKT Core. O módulo encontra-se em fase de testes controlados. O acesso depende de activação pelo Administrador Global no workspace correspondente; não está disponível comercialmente.',
   true,10
 WHERE NOT EXISTS (
   SELECT 1 FROM public.fkt_support_faq
@@ -42,7 +42,7 @@ WHERE NOT EXISTS (
 
 INSERT INTO public.fkt_support_faq (module,category,question,answer,is_published,sort_order)
 SELECT 'fleet','Disponibilidade','O FKT Fleet já está disponível?',
-  'O FKT Fleet está em preparação e validação. Ainda não está aberto para utilização nem para candidatura a piloto.',
+  'O FKT Fleet encontra-se em fase de testes controlados, com acesso mediante activação pelo Administrador Global. A disponibilidade comercial ainda não foi anunciada.',
   true,40
 WHERE NOT EXISTS (
   SELECT 1 FROM public.fkt_support_faq
