@@ -314,6 +314,17 @@ export default function FleetDashboard() {
     await refresh();
   };
 
+  const updateContractStatus = async (contract: FleetContract, status: 'draft' | 'active' | 'expired' | 'terminated' | 'archived') => {
+    if (!workspace?.id || !canManageFleet || contract.status === status) return;
+    const { error } = await fleetDb.from('fleet_contracts')
+      .update({ status })
+      .eq('id', contract.id)
+      .eq('workspace_id', workspace.id);
+    if (error) { toast.error('Não foi possível actualizar o estado do contrato: ' + error.message); return; }
+    toast.success('Estado do contrato actualizado.');
+    await refresh();
+  };
+
   const createContractVersion = async () => {
     if (!workspace?.id || !canManageFleet || !canViewEconomics || !versionContractId || !versionValidFrom || !versionSummary.trim()) return;
     const nextVersion = Math.max(0, ...contractVersions.filter(item => item.contract_id === versionContractId).map(item => item.version_number)) + 1;
@@ -382,7 +393,7 @@ export default function FleetDashboard() {
         {contractsQuery.isLoading || counterpartiesQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
           contractsQuery.isError || counterpartiesQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os contratos.</p> :
           contracts.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Ainda não existem contratos registados.</p> :
-          <div className="space-y-2">{contracts.map(contract => <Card key={contract.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><div className="min-w-0 flex-1"><p className="font-medium">{contract.contract_type}</p><p className="text-sm text-muted-foreground">{counterpartyName(contract.counterparty_entity_id)}{contract.reference ? ' · ' + contract.reference : ''}</p></div><Badge variant="outline">{contract.status === 'draft' ? 'Rascunho' : contract.status}</Badge></CardContent></Card>)}</div>}
+          <div className="space-y-2">{contracts.map(contract => <Card key={contract.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><div className="min-w-0 flex-1"><p className="font-medium">{contract.contract_type}</p><p className="text-sm text-muted-foreground">{counterpartyName(contract.counterparty_entity_id)}{contract.reference ? ' · ' + contract.reference : ''}</p></div>{canManageFleet ? <Select value={contract.status} onValueChange={value => void updateContractStatus(contract, value as 'draft' | 'active' | 'expired' | 'terminated' | 'archived')}><SelectTrigger className="h-8 w-[150px]" aria-label={'Estado do contrato ' + contract.contract_type}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="draft">Rascunho</SelectItem><SelectItem value="active">Activo</SelectItem><SelectItem value="expired">Expirado</SelectItem><SelectItem value="terminated">Terminado</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select> : <Badge variant="outline">{contract.status === 'draft' ? 'Rascunho' : contract.status}</Badge>}</CardContent></Card>)}</div>}
       </section>
 
       {canViewEconomics && <section className="space-y-3">
