@@ -8,7 +8,7 @@ export async function hasFktAccountAccess(
     if (error) return false;
     const row = Array.isArray(data) ? data[0] : data;
     return !!row && typeof row === "object" &&
-      ["approved", "pending"].includes((row as Record<string, unknown>).status as string);
+      (row as Record<string, unknown>).status === "approved";
   } catch {
     return false;
   }
