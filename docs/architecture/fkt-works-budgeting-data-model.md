@@ -24,7 +24,7 @@ Esta decisão prevalece sobre referências históricas a perfis profissionais po
 ## 1. Princípios
 
 - Uma obra pode ter vários orçamentos e cada orçamento pode ter várias versões.
-- O modelo histórico atribuía Fiscal/Empreiteiro por obra. Essa atribuição está em migração e não pode ser usada como papel de segurança ou autorização vigente; os papéis Core são Owner, Editor e Viewer.
+- O modelo-alvo Core usa Owner, Editor e Viewer; Fiscal/Empreiteiro não são papéis Core. Contudo, o código actual ainda usa `obras_perfis_profissionais` como autorização funcional em fluxos Works de orçamento/custos e de medições/execução/reconciliação. Não tratar a dependência técnica existente como modelo-alvo nem removê-la antes da migração integral e dos testes.
 - O orçamento simples não exige decomposição de custos.
 - A versão aprovada é preservada. Uma alteração material cria nova versão e exige nova aprovação; o fluxo tem de ser curto.
 - Os custos internos são informação separada. A regra funcional de quem pode consultar e gerir esta informação ainda tem de ser definida; não inferir essa autorização a partir de Fiscal/Empreiteiro ou de Solo/Pro.
@@ -155,7 +155,7 @@ Sem UPDATE/DELETE para utilizadores normais. Os eventos complementam `obras_hist
 
 Unicidade proposta de `(obra_id, user_id)`, com alteração de perfil auditada. A mesma pessoa pode ter perfis diferentes em obras diferentes.
 
-Este é o modelo legado ainda presente no esquema e em fluxos específicos de orçamento/custos. Não constitui o modelo-alvo de autorização Core. A autorização técnica actual exige também permissão de escrita no workspace; a migração deste perfil só deve ocorrer depois de substituídos e testados todos os consumidores.
+Este é o modelo legado ainda presente no esquema e em fluxos de orçamento/custos e de medições/execução/reconciliação. As RPCs actuais usam os perfis `empreiteiro` para criar/submeter medições e registos de execução, e `fiscal` para decidir medições/execução e determinadas operações de reconciliação; os fluxos exigem também permissão de escrita no workspace e, nalgumas decisões, a designação como aprovador da obra. Não constitui o modelo-alvo de autorização Core. A migração só deve ocorrer depois de inventariados, substituídos e testados todos os consumidores.
 
 ## 4. Taxas de IVA e valores
 
