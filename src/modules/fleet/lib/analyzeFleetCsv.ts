@@ -59,6 +59,7 @@ export function analyzeFleetCsv(preview: FleetCsvPreview): FleetCsvAnalysis {
 
   preview.rows.forEach((row, index) => {
     const line = index + 2;
+    if (preview.malformedRows.includes(line)) return;
     if (row.every(value => !value.trim())) {
       emptyRows.push(line);
       return;
