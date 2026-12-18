@@ -32,6 +32,15 @@ type FleetAsset = {
   created_at: string;
 };
 
+type FleetSource = {
+  id: string;
+  provider: 'uber_fleet_portal' | 'bolt_fleet_portal' | 'manual' | 'other';
+  source_label: string;
+  report_type: string;
+  status: 'active' | 'inactive';
+  created_at: string;
+};
+
 type FleetContractVersion = {
   id: string;
   contract_id: string;
@@ -71,7 +80,7 @@ type FleetQuery<T> = PromiseLike<{ data: T | null; error: { message: string } | 
   update: (values: Record<string, unknown>) => FleetQuery<unknown>;
 };
 
-type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments' | 'fleet_contracts' | 'fleet_contract_versions') => FleetQuery<FleetAsset[] | FleetAssignment[] | FleetContract[] | FleetContractVersion[]> };
+type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments' | 'fleet_contracts' | 'fleet_contract_versions' | 'fleet_sources') => FleetQuery<FleetAsset[] | FleetAssignment[] | FleetContract[] | FleetContractVersion[] | FleetSource[]> };
 type FleetCapabilityClient = { rpc: (fn: 'fkt_fleet_can', args: { _workspace_id: string; _capability: 'view_fleet' | 'manage_fleet' | 'view_economics' }) => PromiseLike<{ data: boolean | null; error: { message: string } | null }> };
 const fleetDb = supabase as unknown as FleetDataClient;
 const capabilityDb = supabase as unknown as FleetCapabilityClient;
@@ -121,6 +130,11 @@ export default function FleetDashboard() {
   const [search, setSearch] = useState('');
   const [csvPreview, setCsvPreview] = useState<FleetCsvPreview | null>(null);
   const [csvFileName, setCsvFileName] = useState('');
+  const [selectedSourceId, setSelectedSourceId] = useState('');
+  const [sourceDialogOpen, setSourceDialogOpen] = useState(false);
+  const [sourceProvider, setSourceProvider] = useState<'uber_fleet_portal' | 'bolt_fleet_portal' | 'manual' | 'other'>('uber_fleet_portal');
+  const [sourceLabel, setSourceLabel] = useState('');
+  const [sourceReportType, setSourceReportType] = useState('');
   const [csvError, setCsvError] = useState('');
   const [assetDialogOpen, setAssetDialogOpen] = useState(false);
   const [assignmentDialogOpen, setAssignmentDialogOpen] = useState(false);
@@ -181,6 +195,19 @@ export default function FleetDashboard() {
     },
   });
 
+  const sourcesQuery = useQuery({
+    queryKey: ['fleet-sources', workspace?.id],
+    enabled: !!workspace?.id && activeModules.includes('fleet'),
+    queryFn: async () => {
+      const { data, error } = await fleetDb.from('fleet_sources')
+        .select('id,provider,source_label,report_type,status,created_at')
+        .eq('workspace_id', workspace!.id)
+        .order('source_label', { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as FleetSource[];
+    },
+  });
+
   const contractVersionsQuery = useQuery({
     queryKey: ['fleet-contract-versions', workspace?.id],
     enabled: !!workspace?.id && activeModules.includes('fleet') && canViewEconomics,
@@ -227,6 +254,8 @@ export default function FleetDashboard() {
   const counterparties = counterpartiesQuery.data ?? [];
   const contracts = contractsQuery.data ?? [];
   const contractVersions = contractVersionsQuery.data ?? [];
+  const sources = sourcesQuery.data ?? [];
+  const selectedSource = sources.find(source => source.id === selectedSourceId) ?? null;
   const activeAssignments = assignments.filter(item => item.status === 'active' && !item.ends_at);
   const filteredAssets = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-PT');
@@ -240,6 +269,7 @@ export default function FleetDashboard() {
       queryClient.invalidateQueries({ queryKey: ['fleet-assignments', workspace?.id] }),
       queryClient.invalidateQueries({ queryKey: ['fleet-contracts', workspace?.id] }),
       queryClient.invalidateQueries({ queryKey: ['fleet-contract-versions', workspace?.id] }),
+      queryClient.invalidateQueries({ queryKey: ['fleet-sources', workspace?.id] }),
     ]);
   };
 
@@ -329,6 +359,21 @@ export default function FleetDashboard() {
     await refresh();
   };
 
+  const createSource = async () => {
+    if (!workspace?.id || !canManageFleet || !sourceLabel.trim() || !sourceReportType.trim()) return;
+    const { error } = await fleetDb.from('fleet_sources').insert({
+      workspace_id: workspace.id,
+      provider: sourceProvider,
+      source_label: sourceLabel.trim(),
+      report_type: sourceReportType.trim(),
+      status: 'active',
+    });
+    if (error) { toast.error('Não foi possível registar a fonte: ' + error.message); return; }
+    toast.success('Fonte registada.');
+    setSourceDialogOpen(false); setSourceLabel(''); setSourceReportType('');
+    await refresh();
+  };
+
   const createContract = async () => {
     if (!workspace?.id || !canManageFleet || !counterpartyId || !contractType.trim()) return;
     const { error } = await fleetDb.from('fleet_contracts').insert({
@@ -391,8 +436,18 @@ export default function FleetDashboard() {
         actions={canManageFleet && <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => setContractDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo contrato</Button><Button variant="outline" onClick={() => setAssignmentDialogOpen(true)} disabled={assets.length === 0 || people.length === 0}><Link2 className="mr-2 h-4 w-4" />Nova afectação</Button><Button onClick={() => setAssetDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo activo</Button></div>}
       />
 
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Fontes de actividade</h2>{canManageFleet && <Button size="sm" variant="outline" onClick={() => setSourceDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Registar fonte</Button>}</div>
+        {sourcesQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
+          sourcesQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as fontes.</p> :
+          sources.length === 0 ? <p className="rounded-lg border border-dashed p-5 text-center text-sm text-muted-foreground">Ainda não existem fontes registadas. Pode configurar uma plataforma ou uma origem manual.</p> :
+          <div className="space-y-2">{sources.map(source => <Card key={source.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><div className="min-w-0 flex-1"><p className="font-medium">{source.source_label}</p><p className="text-sm text-muted-foreground">{source.provider === 'uber_fleet_portal' ? 'Uber Fleet Portal' : source.provider === 'bolt_fleet_portal' ? 'Bolt Fleet Portal' : source.provider === 'manual' ? 'Registo manual' : 'Outra fonte'} · {source.report_type}</p></div><Badge variant={source.status === 'active' ? 'secondary' : 'outline'}>{source.status === 'active' ? 'Activa' : 'Inactiva'}</Badge></CardContent></Card>)}</div>}
+      </section>
+
       <section className="space-y-3 rounded-lg border p-4">
         <div><h2 className="font-semibold">Pré-visualizar ficheiro CSV</h2><p className="mt-1 text-sm text-muted-foreground">Analise localmente a estrutura e as primeiras linhas de um relatório. Nesta etapa, o ficheiro não é enviado nem guardado no FKT.</p></div>
+        <div className="space-y-2"><Label>Fonte associada à amostra (opcional)</Label><Select value={selectedSourceId} onValueChange={setSelectedSourceId}><SelectTrigger><SelectValue placeholder="Seleccionar fonte" /></SelectTrigger><SelectContent>{sources.filter(source => source.status === 'active').map(source => <SelectItem key={source.id} value={source.id}>{source.source_label} · {source.report_type}</SelectItem>)}</SelectContent></Select></div>
+        {selectedSource && <p className="text-xs text-muted-foreground">Amostra local associada visualmente a: {selectedSource.source_label}. Esta associação ainda não é gravada.</p>}
         <Input type="file" accept=".csv,text/csv" onChange={event => void previewCsvFile(event.target.files?.[0] ?? null)} aria-label="Seleccionar ficheiro CSV para pré-visualização" />
         {csvError && <p role="alert" className="text-sm text-destructive">{csvError}</p>}
         {csvPreview && <div className="space-y-3">
@@ -471,6 +526,18 @@ export default function FleetDashboard() {
             <div className="space-y-2"><Label htmlFor="fleet-contract-reference">Referência</Label><Input id="fleet-contract-reference" value={contractReference} onChange={event => setContractReference(event.target.value)} maxLength={120} /></div>
           </div>
           <DialogFooter><Button variant="outline" onClick={() => setContractDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createContract()} disabled={!canManageFleet || !counterpartyId || !contractType.trim()}>Registar contrato</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={sourceDialogOpen} onOpenChange={setSourceDialogOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Registar fonte</DialogTitle><DialogDescription>Identifique a origem e o tipo de relatório. Não são guardadas credenciais nem ligações à plataforma.</DialogDescription></DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-2"><Label>Plataforma</Label><Select value={sourceProvider} onValueChange={value => setSourceProvider(value as typeof sourceProvider)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="uber_fleet_portal">Uber Fleet Portal</SelectItem><SelectItem value="bolt_fleet_portal">Bolt Fleet Portal</SelectItem><SelectItem value="manual">Registo manual</SelectItem><SelectItem value="other">Outra fonte</SelectItem></SelectContent></Select></div>
+            <div className="space-y-2"><Label htmlFor="fleet-source-label">Designação da fonte *</Label><Input id="fleet-source-label" value={sourceLabel} onChange={event => setSourceLabel(event.target.value)} maxLength={160} placeholder="Ex.: Conta principal" /></div>
+            <div className="space-y-2"><Label htmlFor="fleet-source-report">Tipo de relatório / origem *</Label><Input id="fleet-source-report" value={sourceReportType} onChange={event => setSourceReportType(event.target.value)} maxLength={100} placeholder="Ex.: Histórico de viagens" /></div>
+          </div>
+          <DialogFooter><Button variant="outline" onClick={() => setSourceDialogOpen(false)}>Cancelar</Button><Button onClick={() => void createSource()} disabled={!canManageFleet || !sourceLabel.trim() || !sourceReportType.trim()}>Registar fonte</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
