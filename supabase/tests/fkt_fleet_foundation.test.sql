@@ -3,7 +3,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(20);
+SELECT plan(21);
 
 SELECT has_table('public','fleet_assets','Fleet assets table exists');
 SELECT has_table('public','fleet_assignments','Fleet assignments table exists');
@@ -20,6 +20,7 @@ SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='private.fleet_member_c
 SELECT has_function('private','fleet_has_capability',ARRAY['uuid','text'],'Fleet capability helper exists');
 SELECT has_function('public','fkt_fleet_grant_capability',ARRAY['uuid','uuid','text','text'],'Fleet grant RPC exists');
 SELECT has_function('public','fkt_fleet_revoke_capability',ARRAY['uuid','uuid','text'],'Fleet revoke RPC exists');
+SELECT has_function('public','fkt_fleet_can',ARRAY['uuid','text'],'Fleet capability check RPC exists');
 
 SELECT has_policy('public','fleet_assets','fleet_assets_select','Fleet assets have an explicit read policy');
 SELECT has_policy('public','fleet_assignments','fleet_assignments_insert','Fleet assignments have an explicit write policy');
