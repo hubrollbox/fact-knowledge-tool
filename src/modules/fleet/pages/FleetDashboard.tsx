@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CarFront, Plus, Search, UserRound, Link2 } from 'lucide-react';
+import { CarFront, Plus, Search, UserRound, Link2, CheckCircle2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
@@ -56,6 +56,7 @@ type FleetQuery<T> = PromiseLike<{ data: T | null; error: { message: string } | 
   eq: (column: string, value: string) => FleetQuery<T>;
   order: (column: string, options?: { ascending?: boolean }) => FleetQuery<T>;
   insert: (values: Record<string, unknown>) => FleetQuery<unknown>;
+  update: (values: Record<string, unknown>) => FleetQuery<unknown>;
 };
 
 type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments' | 'fleet_contracts') => FleetQuery<FleetAsset[] | FleetAssignment[] | FleetContract[]> };
@@ -230,6 +231,17 @@ export default function FleetDashboard() {
     await refresh();
   };
 
+  const endAssignment = async (assignment: FleetAssignment) => {
+    if (!workspace?.id || !canManageFleet || assignment.status !== 'active') return;
+    const { error } = await fleetDb.from('fleet_assignments')
+      .update({ status: 'ended', ends_at: new Date().toISOString() })
+      .eq('id', assignment.id)
+      .eq('workspace_id', workspace.id);
+    if (error) { toast.error('Não foi possível terminar a afectação: ' + error.message); return; }
+    toast.success('Afectação terminada.');
+    await refresh();
+  };
+
   const createContract = async () => {
     if (!workspace?.id || !canManageFleet || !counterpartyId || !contractType.trim()) return;
     const { error } = await fleetDb.from('fleet_contracts').insert({
@@ -287,7 +299,7 @@ export default function FleetDashboard() {
         {assignmentsQuery.isLoading || peopleQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
           assignmentsQuery.isError || peopleQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as afectações.</p> :
           assignments.length === 0 ? <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Ainda não existem afectações registadas.</p> :
-          <div className="space-y-2">{assignments.map(item => <Card key={item.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><UserRound className="h-4 w-4 text-muted-foreground" /><div className="min-w-0 flex-1"><p className="font-medium">{personName(item.person_entity_id)}</p><p className="text-sm text-muted-foreground">{assetName(item.asset_id)} · Desde {new Date(item.starts_at).toLocaleDateString('pt-PT')}</p></div><Badge variant={item.status === 'active' ? 'default' : 'outline'}>{item.status === 'active' ? 'Activa' : item.status}</Badge></CardContent></Card>)}</div>}
+          <div className="space-y-2">{assignments.map(item => <Card key={item.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><UserRound className="h-4 w-4 text-muted-foreground" /><div className="min-w-0 flex-1"><p className="font-medium">{personName(item.person_entity_id)}</p><p className="text-sm text-muted-foreground">{assetName(item.asset_id)} · Desde {new Date(item.starts_at).toLocaleDateString('pt-PT')}</p></div><div className="flex items-center gap-2"><Badge variant={item.status === 'active' ? 'default' : 'outline'}>{item.status === 'active' ? 'Activa' : item.status}</Badge>{canManageFleet && item.status === 'active' && <Button size="sm" variant="outline" onClick={() => void endAssignment(item)}><CheckCircle2 className="mr-1 h-3.5 w-3.5" />Terminar</Button>}</div></CardContent></Card>)}</div>}
       </section>
 
       <section className="space-y-3">
