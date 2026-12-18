@@ -385,30 +385,7 @@ function MonitoringWorkspace() {
         <Badge variant="outline">{canManage ? 'Gestão HACCP' : canRecord ? 'Colaborador' : 'Consulta (só leitura)'}</Badge>
       </div>
 
-      {canManage && !fieldMode && <Card><CardHeader><CardTitle className="flex items-center gap-2"><Plus className="h-5 w-5" />Configurar controlo</CardTitle></CardHeader><CardContent>
-        <form onSubmit={createControl} className="grid gap-3 md:grid-cols-2">
-          <div className="space-y-1 md:col-span-2"><Label>Versão HACCP publicada</Label><Select value={selectedVersionId} onValueChange={v => { setSelectedVersionId(v); setSelectedMeasureId(''); setSelectedParameterId(''); }}><SelectTrigger><SelectValue placeholder="Seleccionar versão publicada" /></SelectTrigger><SelectContent>{versions.map(v => <SelectItem key={v.id} value={v.id}>{planTitle(v.plan_id)} · v{v.version_number}</SelectItem>)}</SelectContent></Select></div>
-          <div className="space-y-1"><Label>Medida de controlo</Label><Select value={selectedMeasureId} onValueChange={v => { setSelectedMeasureId(v); setSelectedParameterId(''); }} disabled={!selectedVersionId}><SelectTrigger><SelectValue placeholder="Seleccionar medida" /></SelectTrigger><SelectContent>{measures.map(m => <SelectItem key={m.id} value={m.id}>{m.description}</SelectItem>)}</SelectContent></Select></div>
-          <div className="space-y-1"><Label>Parâmetro e regra</Label><Select value={selectedParameterId} onValueChange={setSelectedParameterId} disabled={!selectedMeasureId}><SelectTrigger><SelectValue placeholder="Seleccionar parâmetro" /></SelectTrigger><SelectContent>{availableParameters.map(p => <SelectItem key={p.id} value={p.id}>{p.parameter_name} · {p.unit_code ?? 'sem unidade'}</SelectItem>)}</SelectContent></Select></div>
-          <div className="space-y-1"><Label>Código do controlo</Label><Input value={controlCode} onChange={e => setControlCode(e.target.value)} maxLength={40} required /></div>
-          <div className="space-y-1"><Label>Título</Label><Input value={controlTitle} onChange={e => setControlTitle(e.target.value)} maxLength={160} required /></div>
-          <div className="space-y-1 md:col-span-2"><Label>Método de verificação</Label><Textarea value={controlMethod} onChange={e => setControlMethod(e.target.value)} maxLength={1000} required /></div>
-          <div className="space-y-1"><Label>Área</Label><Select value={areaId} onValueChange={v => { setAreaId(v); setEquipmentId(''); }}><SelectTrigger><SelectValue placeholder="Seleccionar área" /></SelectTrigger><SelectContent>{(areasQuery.data ?? []).map(a => <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>)}</SelectContent></Select></div>
-          <div className="space-y-1"><Label>Equipamento</Label><Select value={equipmentId} onValueChange={v => { setEquipmentId(v); setAreaId(''); }}><SelectTrigger><SelectValue placeholder="Seleccionar equipamento" /></SelectTrigger><SelectContent>{(equipmentQuery.data ?? []).map(e => <SelectItem key={e.id} value={e.id}>{e.name} · {e.code}</SelectItem>)}</SelectContent></Select></div>
-          <div className="grid grid-cols-2 gap-2"><div className="space-y-1"><Label>Frequência</Label><Input type="number" min="1" step="1" value={frequencyValue} onChange={e => setFrequencyValue(e.target.value)} required /></div><div className="space-y-1"><Label>Unidade</Label><Select value={frequencyUnit} onValueChange={setFrequencyUnit}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="minute">Minutos</SelectItem><SelectItem value="hour">Horas</SelectItem><SelectItem value="day">Dias</SelectItem><SelectItem value="week">Semanas</SelectItem></SelectContent></Select></div></div>
-          <div className="space-y-1"><Label>Primeira execução prevista</Label><Input type="datetime-local" value={firstDueAt} onChange={e => setFirstDueAt(e.target.value)} required /></div>
-          <div className="space-y-1"><Label>Janela de execução (minutos, opcional)</Label><Input type="number" min="1" value={dueWindow} onChange={e => setDueWindow(e.target.value)} /></div>
-          <div className="md:col-span-2"><Button type="submit" disabled={busy || !selectedVersionId || !selectedMeasureId || !selectedParameterId || !controlCode.trim() || !controlTitle.trim() || !controlMethod.trim() || !firstDueAt || (areaId === '') === (equipmentId === '')}><Plus className="mr-1 h-4 w-4" />Guardar controlo</Button></div>
-        </form>
-      </CardContent></Card>}
-
-      {isManager && !fieldMode && <Card><CardHeader><CardTitle>Atribuir controlo a colaborador</CardTitle></CardHeader><CardContent><form onSubmit={createAssignment} className="grid gap-3 md:grid-cols-3">
-        <Select value={assignmentControl} onValueChange={setAssignmentControl}><SelectTrigger><SelectValue placeholder="Controlo" /></SelectTrigger><SelectContent>{controls.map(c => <SelectItem key={c.id} value={c.id}>{c.control_code} · {c.title}</SelectItem>)}</SelectContent></Select>
-        <Select value={assignmentUser} onValueChange={setAssignmentUser}><SelectTrigger><SelectValue placeholder="Membro da equipa" /></SelectTrigger><SelectContent>{(membershipsQuery.data ?? []).map(m => <SelectItem key={m.user_id} value={m.user_id}>{m.user_id.slice(0,8)}… · {m.role}</SelectItem>)}</SelectContent></Select>
-        <Button type="submit" disabled={busy || !assignmentControl || !assignmentUser}>Atribuir</Button>
-      </form></CardContent></Card>}
-
-      <Card><CardHeader><CardTitle className="flex items-center gap-2"><ClipboardCheck className="h-5 w-5" />Tarefas previstas</CardTitle></CardHeader><CardContent className="space-y-3">
+      {canManage && !fieldMode && <Card><CardHeader><CardTitle className="flex items-center gap-2"><ClipboardCheck className="h-5 w-5" />Tarefas previstas</CardTitle></CardHeader><CardContent className="space-y-3">
         {tasksQuery.isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : tasks.map(task => {
           const control = taskControl(task);
           const snapshot = task.instruction_snapshot ?? {};
@@ -429,6 +406,29 @@ function MonitoringWorkspace() {
         })}
         {tasks.length === 0 && <p className="text-sm text-muted-foreground">Não existem tarefas previstas nesta janela. Confirma se há controlos activos e uma versão HACCP publicada.</p>}
       </CardContent></Card>
+
+      <Card><CardHeader><CardTitle className="flex items-center gap-2"><Plus className="h-5 w-5" />Configurar controlo</CardTitle></CardHeader><CardContent>
+        <form onSubmit={createControl} className="grid gap-3 md:grid-cols-2">
+          <div className="space-y-1 md:col-span-2"><Label>Versão HACCP publicada</Label><Select value={selectedVersionId} onValueChange={v => { setSelectedVersionId(v); setSelectedMeasureId(''); setSelectedParameterId(''); }}><SelectTrigger><SelectValue placeholder="Seleccionar versão publicada" /></SelectTrigger><SelectContent>{versions.map(v => <SelectItem key={v.id} value={v.id}>{planTitle(v.plan_id)} · v{v.version_number}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-1"><Label>Medida de controlo</Label><Select value={selectedMeasureId} onValueChange={v => { setSelectedMeasureId(v); setSelectedParameterId(''); }} disabled={!selectedVersionId}><SelectTrigger><SelectValue placeholder="Seleccionar medida" /></SelectTrigger><SelectContent>{measures.map(m => <SelectItem key={m.id} value={m.id}>{m.description}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-1"><Label>Parâmetro e regra</Label><Select value={selectedParameterId} onValueChange={setSelectedParameterId} disabled={!selectedMeasureId}><SelectTrigger><SelectValue placeholder="Seleccionar parâmetro" /></SelectTrigger><SelectContent>{availableParameters.map(p => <SelectItem key={p.id} value={p.id}>{p.parameter_name} · {p.unit_code ?? 'sem unidade'}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-1"><Label>Código do controlo</Label><Input value={controlCode} onChange={e => setControlCode(e.target.value)} maxLength={40} required /></div>
+          <div className="space-y-1"><Label>Título</Label><Input value={controlTitle} onChange={e => setControlTitle(e.target.value)} maxLength={160} required /></div>
+          <div className="space-y-1 md:col-span-2"><Label>Método de verificação</Label><Textarea value={controlMethod} onChange={e => setControlMethod(e.target.value)} maxLength={1000} required /></div>
+          <div className="space-y-1"><Label>Área</Label><Select value={areaId} onValueChange={v => { setAreaId(v); setEquipmentId(''); }}><SelectTrigger><SelectValue placeholder="Seleccionar área" /></SelectTrigger><SelectContent>{(areasQuery.data ?? []).map(a => <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-1"><Label>Equipamento</Label><Select value={equipmentId} onValueChange={v => { setEquipmentId(v); setAreaId(''); }}><SelectTrigger><SelectValue placeholder="Seleccionar equipamento" /></SelectTrigger><SelectContent>{(equipmentQuery.data ?? []).map(e => <SelectItem key={e.id} value={e.id}>{e.name} · {e.code}</SelectItem>)}</SelectContent></Select></div>
+          <div className="grid grid-cols-2 gap-2"><div className="space-y-1"><Label>Frequência</Label><Input type="number" min="1" step="1" value={frequencyValue} onChange={e => setFrequencyValue(e.target.value)} required /></div><div className="space-y-1"><Label>Unidade</Label><Select value={frequencyUnit} onValueChange={setFrequencyUnit}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="minute">Minutos</SelectItem><SelectItem value="hour">Horas</SelectItem><SelectItem value="day">Dias</SelectItem><SelectItem value="week">Semanas</SelectItem></SelectContent></Select></div></div>
+          <div className="space-y-1"><Label>Primeira execução prevista</Label><Input type="datetime-local" value={firstDueAt} onChange={e => setFirstDueAt(e.target.value)} required /></div>
+          <div className="space-y-1"><Label>Janela de execução (minutos, opcional)</Label><Input type="number" min="1" value={dueWindow} onChange={e => setDueWindow(e.target.value)} /></div>
+          <div className="md:col-span-2"><Button type="submit" disabled={busy || !selectedVersionId || !selectedMeasureId || !selectedParameterId || !controlCode.trim() || !controlTitle.trim() || !controlMethod.trim() || !firstDueAt || (areaId === '') === (equipmentId === '')}><Plus className="mr-1 h-4 w-4" />Guardar controlo</Button></div>
+        </form>
+      </CardContent></Card>
+
+      <Card><CardHeader><CardTitle>Atribuir controlo a colaborador</CardTitle></CardHeader><CardContent><form onSubmit={createAssignment} className="grid gap-3 md:grid-cols-3">
+        <Select value={assignmentControl} onValueChange={setAssignmentControl}><SelectTrigger><SelectValue placeholder="Controlo" /></SelectTrigger><SelectContent>{controls.map(c => <SelectItem key={c.id} value={c.id}>{c.control_code} · {c.title}</SelectItem>)}</SelectContent></Select>
+        <Select value={assignmentUser} onValueChange={setAssignmentUser}><SelectTrigger><SelectValue placeholder="Membro da equipa" /></SelectTrigger><SelectContent>{(membershipsQuery.data ?? []).map(m => <SelectItem key={m.user_id} value={m.user_id}>{m.user_id.slice(0,8)}… · {m.role}</SelectItem>)}</SelectContent></Select>
+        <Button type="submit" disabled={busy || !assignmentControl || !assignmentUser}>Atribuir</Button>
+      </form></CardContent></Card>
 
       <Card><CardHeader><div className="flex flex-wrap items-center justify-between gap-2"><CardTitle className="flex items-center gap-2"><History className="h-5 w-5" />Registos recentes</CardTitle><Button type="button" size="sm" variant="outline" onClick={() => setShowPrintReport(true)} disabled={records.length === 0}><FileText className="mr-2 h-4 w-4" />Relatório / PDF</Button><Button type="button" size="sm" variant="outline" onClick={() => downloadOperationalCsv(`monitorizacao-${establishmentId}-${new Date().toISOString().slice(0, 10)}`, ['Data / hora', 'Controlo', 'Local', 'Valor observado', 'Unidade', 'Estado', 'Observações', 'Motivo da correcção', 'Registado por'], records.map(record => {
             const correction = latestCorrection(record.id);
