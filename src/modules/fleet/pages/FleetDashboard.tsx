@@ -76,6 +76,8 @@ type FleetAssignment = {
   status: string;
 };
 
+type FleetMaintenanceSummary = { id: string; asset_id: string; title: string; due_date: string | null; due_odometer: number | null; status: 'planned' | 'completed' | 'cancelled' };
+type FleetOdometerSummary = { asset_id: string; odometer_reading: number | null; occurred_at: string };
 type FleetQuery<T> = PromiseLike<{ data: T | null; error: { message: string } | null }> & {
   select: (columns: string) => FleetQuery<T>;
   eq: (column: string, value: string) => FleetQuery<T>;
@@ -84,7 +86,7 @@ type FleetQuery<T> = PromiseLike<{ data: T | null; error: { message: string } | 
   update: (values: Record<string, unknown>) => FleetQuery<unknown>;
 };
 
-type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments' | 'fleet_contracts' | 'fleet_contract_versions' | 'fleet_sources') => FleetQuery<FleetAsset[] | FleetAssignment[] | FleetContract[] | FleetContractVersion[] | FleetSource[]> };
+type FleetDataClient = { from: (table: 'fleet_assets' | 'fleet_assignments' | 'fleet_contracts' | 'fleet_contract_versions' | 'fleet_sources' | 'fleet_maintenance_plans' | 'fleet_events') => FleetQuery<FleetAsset[] | FleetAssignment[] | FleetContract[] | FleetContractVersion[] | FleetSource[] | FleetMaintenanceSummary[] | FleetOdometerSummary[]> };
 type FleetCapabilityClient = { rpc: (fn: 'fkt_fleet_can', args: { _workspace_id: string; _capability: 'view_fleet' | 'manage_fleet' | 'view_economics' | 'export_fleet_data' }) => PromiseLike<{ data: boolean | null; error: { message: string } | null }> };
 const fleetDb = supabase as unknown as FleetDataClient;
 const capabilityDb = supabase as unknown as FleetCapabilityClient;
@@ -210,6 +212,32 @@ export default function FleetDashboard() {
     },
   });
 
+  const maintenanceSummaryQuery = useQuery({
+    queryKey: ['fleet-maintenance-summary', workspace?.id],
+    enabled: !!workspace?.id && activeModules.includes('fleet'),
+    queryFn: async () => {
+      const { data, error } = await fleetDb.from('fleet_maintenance_plans')
+        .select('id,asset_id,title,due_date,due_odometer,status')
+        .eq('workspace_id', workspace!.id)
+        .order('due_date', { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as FleetMaintenanceSummary[];
+    },
+  });
+
+  const odometerSummaryQuery = useQuery({
+    queryKey: ['fleet-odometer-summary', workspace?.id],
+    enabled: !!workspace?.id && activeModules.includes('fleet'),
+    queryFn: async () => {
+      const { data, error } = await fleetDb.from('fleet_events')
+        .select('asset_id,odometer_reading,occurred_at')
+        .eq('workspace_id', workspace!.id)
+        .order('occurred_at', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as FleetOdometerSummary[];
+    },
+  });
+
   const assignmentsQuery = useQuery({
     queryKey: ['fleet-assignments', workspace?.id],
     enabled: !!workspace?.id && activeModules.includes('fleet'),
@@ -302,6 +330,28 @@ export default function FleetDashboard() {
     external_reference: 'Referência externa', occurred_at: 'Data/hora', description: 'Descrição',
     amount: 'Valor', currency: 'Moeda', registration_number: 'Matrícula', person_name: 'Pessoa / motorista',
   };
+  const todayFleet = fleetLocalDate(new Date());
+  const maintenanceAlertLimit = new Date();
+  maintenanceAlertLimit.setDate(maintenanceAlertLimit.getDate() + 30);
+  const maintenanceAlertThrough = fleetLocalDate(maintenanceAlertLimit);
+  const latestFleetOdometer = new Map<string, number>();
+  for (const reading of odometerSummaryQuery.data ?? []) {
+    if (reading.odometer_reading !== null && !latestFleetOdometer.has(reading.asset_id)) {
+      latestFleetOdometer.set(reading.asset_id, Number(reading.odometer_reading));
+    }
+  }
+  const maintenancePlans = maintenanceSummaryQuery.data ?? [];
+  const overdueMaintenance = maintenancePlans.filter(plan => plan.status === 'planned' && (
+    (plan.due_date !== null && plan.due_date < todayFleet)
+    || (plan.due_odometer !== null && latestFleetOdometer.has(plan.asset_id)
+      && latestFleetOdometer.get(plan.asset_id)! >= Number(plan.due_odometer))
+  ));
+  const upcomingMaintenance = maintenancePlans.filter(plan => plan.status === 'planned'
+    && plan.due_date !== null && plan.due_date >= todayFleet && plan.due_date <= maintenanceAlertThrough
+    && !overdueMaintenance.some(overdue => overdue.id === plan.id));
+  const expiringContractVersions = contractVersions.filter(version => version.valid_from <= todayFleet
+    && version.valid_until !== null && version.valid_until >= todayFleet
+    && version.valid_until <= maintenanceAlertThrough);
   const activeAssignments = assignments.filter(item => item.status === 'active' && !item.ends_at);
   const filteredAssignments = useMemo(() => {
     return assignments.filter(item => assignmentStatusFilter === 'all' || item.status === assignmentStatusFilter);
@@ -789,6 +839,16 @@ export default function FleetDashboard() {
         description="Activos, pessoas e afectações operacionais num único espaço de trabalho."
         actions={<div className="flex flex-wrap gap-2">{canExportFleet && <Button variant="outline" onClick={exportAssetRegister} disabled={assetsQuery.isLoading || assignmentsQuery.isLoading || peopleQuery.isLoading}><Download className="mr-2 h-4 w-4" />Exportar frota</Button>}{canManageFleet && <><Button variant="outline" onClick={() => setContractDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo contrato</Button><Button variant="outline" onClick={() => setAssignmentDialogOpen(true)} disabled={assets.length === 0 || people.length === 0}><Link2 className="mr-2 h-4 w-4" />Nova afectação</Button><Button onClick={() => setAssetDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo activo</Button></>}</div>}
       />
+
+      <section aria-label="Alertas operacionais" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Alertas operacionais</h2><p className="text-xs text-muted-foreground">Manutenções e contratos a exigir atenção nos próximos 30 dias.</p></div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Card><CardContent className="p-4"><p className="text-sm text-muted-foreground">Manutenções em atraso</p><p className="mt-1 text-2xl font-semibold">{maintenanceSummaryQuery.isError || odometerSummaryQuery.isError ? '—' : maintenanceSummaryQuery.isLoading || odometerSummaryQuery.isLoading ? '…' : overdueMaintenance.length}</p><p className="text-xs text-muted-foreground">Por data ou leitura de odómetro</p></CardContent></Card>
+          <Card><CardContent className="p-4"><p className="text-sm text-muted-foreground">Manutenções nos próximos 30 dias</p><p className="mt-1 text-2xl font-semibold">{maintenanceSummaryQuery.isError ? '—' : maintenanceSummaryQuery.isLoading ? '…' : upcomingMaintenance.length}</p><p className="text-xs text-muted-foreground">Intervenções planeadas por data</p></CardContent></Card>
+          <Card><CardContent className="p-4"><p className="text-sm text-muted-foreground">Contratos a terminar em 30 dias</p><p className="mt-1 text-2xl font-semibold">{!canViewContractVersions || contractVersionsQuery.isError ? '—' : contractVersionsQuery.isLoading ? '…' : expiringContractVersions.length}</p><p className="text-xs text-muted-foreground">{!canViewContractVersions ? 'Sem permissão para consultar versões' : 'Versões actualmente em vigor'}</p></CardContent></Card>
+        </div>
+        {!maintenanceSummaryQuery.isError && !odometerSummaryQuery.isError && !maintenanceSummaryQuery.isLoading && !odometerSummaryQuery.isLoading && overdueMaintenance.length > 0 && <div className="rounded-lg border border-destructive/30 p-3"><p className="text-sm font-medium">Manutenções que exigem atenção</p><ul className="mt-2 space-y-1 text-sm">{overdueMaintenance.slice(0, 5).map(plan => <li key={plan.id}>{assets.find(asset => asset.id === plan.asset_id)?.display_name ?? 'Activo'} — {plan.title}{plan.due_date && plan.due_date < todayFleet ? ' · Data ultrapassada' : ''}{plan.due_odometer !== null && latestFleetOdometer.has(plan.asset_id) && latestFleetOdometer.get(plan.asset_id)! >= Number(plan.due_odometer) ? ' · Odómetro atingido' : ''}</li>)}</ul></div>}
+      </section>
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Fontes de actividade</h2><div className="flex items-center gap-2">{canExportFleet && <Button size="sm" variant="outline" onClick={exportSources} disabled={sourcesQuery.isLoading || sourcesQuery.isError}><Download className="mr-2 h-4 w-4" />Exportar fontes</Button>}{canManageFleet && <Button size="sm" variant="outline" onClick={() => setSourceDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Registar fonte</Button>}</div></div>
