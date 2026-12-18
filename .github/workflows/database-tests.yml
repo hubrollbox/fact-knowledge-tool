@@ -274,6 +274,8 @@ jobs:
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261216110000_retire_dev_workspace_module_provisioning.sql
           # Restore Owner-equivalent Global Admin access while keeping Dev excluded.
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261216120000_preserve_global_admin_when_retiring_dev_module.sql
+          # Restore the latest Fleet module registry and Global Admin activation allowlist after legacy migration replays.
+          psql "$DB_URL" --set ON_ERROR_STOP=1 --file supabase/migrations/20261218173000_fkt_fleet_module_registry.sql
 
       - name: Run pgTAP database tests
         run: supabase test db --local
