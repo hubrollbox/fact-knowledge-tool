@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getModuloPublico, getModuloPublicoPath, getModuloPublicoSlug, modulosPublicos } from './catalogoPublico';
 
 describe('public module catalogue', () => {
-  it('contains exactly the six commercial modules in the approved order', () => {
+  it('contains exactly the seven commercial modules in the approved order', () => {
     expect(modulosPublicos.map((modulo) => modulo.slug)).toEqual([
       'obras',
       'inspect',
@@ -10,6 +10,7 @@ describe('public module catalogue', () => {
       'juridico',
       'canil',
       'compliance',
+      'fleet',
     ]);
   });
 
