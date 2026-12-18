@@ -152,8 +152,9 @@ export default function AjudaSuporte() {
           const { data, error } = await db.rpc('is_fkt_global_admin');
           if (error) throw error;
           if (active) {
-            setIsGlobalAdmin(data === true);
-            if (data !== true && searchParams.get('tab') === 'manage') setTab('help');
+            const isAdmin = data === true;
+            setIsGlobalAdmin(isAdmin);
+            if (searchParams.get('tab') === 'manage') setTab(isAdmin ? 'manage' : 'help');
           }
           await loadTickets();
         } else {
@@ -172,7 +173,7 @@ export default function AjudaSuporte() {
       }
     })();
     return () => { active = false; };
-  }, [user, loadFaqs, loadTickets]);
+  }, [user, loadFaqs, loadTickets, searchParams]);
 
   const openTicket = async (ticket: SupportTicket) => {
     const requestId = ++ticketLoadRequest.current;
