@@ -2,6 +2,7 @@ import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { CoreAttentionBoard } from '@/components/dashboard/CoreAttentionBoard';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { CountdownWidgetsBoard } from '@/components/dashboard/CountdownWidgetsBoard';
+import { GlobalAdminSupportToday } from '@/components/dashboard/GlobalAdminSupportToday';
 
 export default function CoreDashboard() {
   const { isLoading, isError } = useModuloActivo();
@@ -24,6 +25,7 @@ export default function CoreDashboard() {
         ) : (
           <>
             <CoreAttentionBoard />
+            <GlobalAdminSupportToday />
             <CountdownWidgetsBoard />
           </>
         )}
