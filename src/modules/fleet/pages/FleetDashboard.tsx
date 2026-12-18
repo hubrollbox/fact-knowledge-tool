@@ -164,6 +164,7 @@ export default function FleetDashboard() {
   const [versionValidUntil, setVersionValidUntil] = useState('');
   const [versionSummary, setVersionSummary] = useState('');
   const [versionNotes, setVersionNotes] = useState('');
+  const [assetType, setAssetType] = useState<'vehicle' | 'equipment' | 'other'>('vehicle');
   const [name, setName] = useState('');
   const [registration, setRegistration] = useState('');
   const [make, setMake] = useState('');
@@ -330,7 +331,7 @@ export default function FleetDashboard() {
     if (!workspace?.id || !canManageFleet || !name.trim()) return;
     const { error } = await fleetDb.from('fleet_assets').insert({
       workspace_id: workspace.id,
-      asset_type: 'vehicle',
+      asset_type: assetType,
       display_name: name.trim(),
       registration_number: registration.trim() || null,
       make: make.trim() || null,
@@ -340,7 +341,7 @@ export default function FleetDashboard() {
     if (error) { toast.error('Não foi possível registar o activo: ' + error.message); return; }
     toast.success('Activo registado.');
     setAssetDialogOpen(false);
-    setName(''); setRegistration(''); setMake(''); setModel(''); setNotes('');
+    setAssetType('vehicle'); setName(''); setRegistration(''); setMake(''); setModel(''); setNotes('');
     await refresh();
   };
 
@@ -578,7 +579,7 @@ export default function FleetDashboard() {
           assetsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os activos.</p> :
           filteredAssets.length === 0 ? <Card><CardContent className="py-10 text-center"><CarFront className="mx-auto mb-3 h-9 w-9 text-muted-foreground/50" /><p className="font-medium">{search ? 'Sem resultados' : 'Ainda não existem activos'}</p><p className="mt-1 text-sm text-muted-foreground">Registe o primeiro activo para iniciar a gestão da frota.</p>{canManageFleet && !search && <Button className="mt-4" onClick={() => setAssetDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Registar activo</Button>}</CardContent></Card> :
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {filteredAssets.map(asset => <Card key={asset.id}><CardHeader className="pb-2"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><CardTitle className="text-base">{asset.display_name}</CardTitle><p className="mt-1 text-xs text-muted-foreground">{[asset.make, asset.model, asset.registration_number].filter(Boolean).join(' · ') || 'Sem identificação complementar'}</p></div>{canManageFleet ? <div className="flex items-center gap-1"><Button size="icon" variant="ghost" aria-label={'Editar ' + asset.display_name} onClick={() => openAssetEditor(asset)}><Pencil className="h-4 w-4" /></Button><Select value={asset.status} onValueChange={value => void updateAssetStatus(asset, value as 'active' | 'inactive' | 'maintenance' | 'archived')}><SelectTrigger className="h-8 w-[150px]" aria-label={'Estado de ' + asset.display_name}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Activo</SelectItem><SelectItem value="inactive">Inactivo</SelectItem><SelectItem value="maintenance">Em manutenção</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select></div> : <Badge variant="outline">{statusLabels[asset.status]}</Badge>}</div></CardHeader><CardContent className="text-sm text-muted-foreground">{asset.internal_reference && <p>Referência: {asset.internal_reference}</p>}{asset.notes && <p className="mt-2 line-clamp-2">{asset.notes}</p>}</CardContent></Card>)}
+            {filteredAssets.map(asset => <Card key={asset.id}><CardHeader className="pb-2"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><CardTitle className="text-base">{asset.display_name}</CardTitle><p className="mt-1 text-xs text-muted-foreground">{asset.asset_type === 'vehicle' ? 'Veículo' : asset.asset_type === 'equipment' ? 'Equipamento' : 'Outro activo'}{[asset.make, asset.model, asset.registration_number].filter(Boolean).length ? ' · ' + [asset.make, asset.model, asset.registration_number].filter(Boolean).join(' · ') : ' · Sem identificação complementar'}</p></div>{canManageFleet ? <div className="flex items-center gap-1"><Button size="icon" variant="ghost" aria-label={'Editar ' + asset.display_name} onClick={() => openAssetEditor(asset)}><Pencil className="h-4 w-4" /></Button><Select value={asset.status} onValueChange={value => void updateAssetStatus(asset, value as 'active' | 'inactive' | 'maintenance' | 'archived')}><SelectTrigger className="h-8 w-[150px]" aria-label={'Estado de ' + asset.display_name}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Activo</SelectItem><SelectItem value="inactive">Inactivo</SelectItem><SelectItem value="maintenance">Em manutenção</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select></div> : <Badge variant="outline">{statusLabels[asset.status]}</Badge>}</div></CardHeader><CardContent className="text-sm text-muted-foreground">{asset.internal_reference && <p>Referência: {asset.internal_reference}</p>}{asset.notes && <p className="mt-2 line-clamp-2">{asset.notes}</p>}</CardContent></Card>)}
           </div>}
       </section>
 
@@ -614,6 +615,7 @@ export default function FleetDashboard() {
         <DialogContent>
           <DialogHeader><DialogTitle>Novo activo</DialogTitle><DialogDescription>Registe um veículo ou outro activo operacional. Os restantes dados podem ser completados posteriormente.</DialogDescription></DialogHeader>
           <div className="space-y-3">
+            <div className="space-y-2"><Label>Tipo de activo</Label><Select value={assetType} onValueChange={value => setAssetType(value as typeof assetType)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="vehicle">Veículo</SelectItem><SelectItem value="equipment">Equipamento</SelectItem><SelectItem value="other">Outro activo</SelectItem></SelectContent></Select></div>
             <div className="space-y-2"><Label htmlFor="fleet-asset-name">Designação *</Label><Input id="fleet-asset-name" value={name} onChange={event => setName(event.target.value)} maxLength={180} placeholder="Ex.: Viatura 01" /></div>
             <div className="space-y-2"><Label htmlFor="fleet-asset-registration">Matrícula / identificação</Label><Input id="fleet-asset-registration" value={registration} onChange={event => setRegistration(event.target.value)} maxLength={80} /></div>
             <div className="grid grid-cols-2 gap-3"><div className="space-y-2"><Label htmlFor="fleet-asset-make">Marca</Label><Input id="fleet-asset-make" value={make} onChange={event => setMake(event.target.value)} maxLength={80} /></div><div className="space-y-2"><Label htmlFor="fleet-asset-model">Modelo</Label><Input id="fleet-asset-model" value={model} onChange={event => setModel(event.target.value)} maxLength={80} /></div></div>
