@@ -680,7 +680,7 @@ export default function FleetDashboard() {
       if (/^[\\s]*[=+@-]/.test(text)) text = "'" + text;
       return '"' + text.replace(/"/g, '""') + '"';
     };
-    const rows = assignments.map(item => [
+    const rows = filteredAssignments.map(item => [
       personName(item.person_entity_id),
       assetName(item.asset_id),
       item.assignment_type === 'operator' ? 'Condutor / operador' : item.assignment_type === 'keeper' ? 'Responsável' : 'Outra afectação',
@@ -693,7 +693,7 @@ export default function FleetDashboard() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'fkt-fleet-afectacoes-' + new Date().toISOString().slice(0, 10) + '.csv';
+    link.download = 'fkt-fleet-afectacoes-filtradas-' + new Date().toISOString().slice(0, 10) + '.csv';
     link.click();
     URL.revokeObjectURL(url);
   };
