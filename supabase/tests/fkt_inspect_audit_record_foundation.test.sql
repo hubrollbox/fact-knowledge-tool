@@ -40,7 +40,7 @@ VALUES
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000003','editor'),
  ('c5300000-0000-4000-8000-000000000001','c5200000-0000-4000-8000-000000000004','viewer');
 
-SELECT plan(186);
+SELECT plan(188);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid='public.inspect_audits'::regclass),
@@ -1156,6 +1156,17 @@ SELECT is(
   WHERE id=current_setting('test.audit_result')::uuid),
  0,'Owner sem atribuição não lê resultados operacionais'
 );
+SELECT throws_ok(
+ $q$INSERT INTO public.inspect_audit_internal_notes(
+   inspect_organisation_id,audit_id,note,classification
+ ) VALUES (
+   current_setting('test.audit_org_a')::uuid,
+   current_setting('test.audit_a')::uuid,
+   'Tentativa de nota interna sem atribuição do Owner',
+   'negative_test'
+ )$q$,
+ '42501',NULL,'Owner sem atribuição de auditoria não pode inserir notas internas'
+);
 RESET ROLE;
 
 -- Earlier lifecycle coverage suspended the organisation and revoked the observer.
@@ -1250,6 +1261,17 @@ SELECT is(
  (SELECT count(*)::integer FROM public.inspect_audit_internal_notes
   WHERE id=current_setting('test.audit_internal_note')::uuid),
  0,'Observer não pode ler notas internas'
+);
+SELECT throws_ok(
+ $q$INSERT INTO public.inspect_audit_internal_notes(
+   inspect_organisation_id,audit_id,note,classification
+ ) VALUES (
+   current_setting('test.audit_org_a')::uuid,
+   current_setting('test.audit_a')::uuid,
+   'Tentativa de nota interna por observer',
+   'negative_test'
+ )$q$,
+ '42501',NULL,'Observer não pode inserir notas internas'
 );
 SELECT throws_ok(
  $q$INSERT INTO public.inspect_audit_measurements(
