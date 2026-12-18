@@ -563,7 +563,6 @@ export default function Tesouraria() {
             </CardContent>
           </Card>
         </section>
-                </section>
                         <Card>
           <CardHeader><CardTitle>Liquidar compromisso</CardTitle><CardDescription>Registe um recebimento ou pagamento total ou parcial. O movimento e a liquidação ficam ligados numa única operação.</CardDescription></CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2">
