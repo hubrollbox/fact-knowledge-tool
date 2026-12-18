@@ -1,14 +1,14 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { hasFktAccountAccess } from "./account-approval.ts";
 
-Deno.test("allows approved and pending accounts", async () => {
+Deno.test("allows only approved accounts", async () => {
   assertEquals(
     await hasFktAccountAccess(async () => ({ data: [{ status: "approved" }], error: null })),
     true,
   );
   assertEquals(
     await hasFktAccountAccess(async () => ({ data: [{ status: "pending" }], error: null })),
-    true,
+    false,
   );
 });
 
