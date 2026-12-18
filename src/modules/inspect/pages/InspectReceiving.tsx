@@ -354,16 +354,7 @@ function InspectReceivingWorkspace() {
             </CardContent></Card>
           </div>
 
-          <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Truck className="h-5 w-5" />Nova recepção</CardTitle></CardHeader><CardContent>
-            {canReceive && <form onSubmit={createReceipt} className="grid gap-3 md:grid-cols-2">
-              <div className="space-y-2"><Label>Fornecedor</Label><Select value={selectedSupplier} onValueChange={setSelectedSupplier}><SelectTrigger><SelectValue placeholder="Seleccionar fornecedor" /></SelectTrigger><SelectContent>{suppliers.map(item => <SelectItem key={item.id} value={item.id}>{item.display_name}</SelectItem>)}</SelectContent></Select></div>
-              <div className="space-y-2"><Label htmlFor="inspect-received-at">Data/hora da recepção</Label><Input id="inspect-received-at" type="datetime-local" value={receivedAt} onChange={e => setReceivedAt(e.target.value)} required /></div>
-              <div className="space-y-2"><Label htmlFor="inspect-delivery-ref">Referência da guia (opcional)</Label><Input id="inspect-delivery-ref" value={deliveryReference} onChange={e => setDeliveryReference(e.target.value)} maxLength={160} /></div>
-              <div className="space-y-2"><Label htmlFor="inspect-receipt-notes">Observações (opcional)</Label><Input id="inspect-receipt-notes" value={receiptNotes} onChange={e => setReceiptNotes(e.target.value)} maxLength={2000} /></div>
-              <div><Button type="submit" disabled={busy || !selectedSupplier}><Plus className="mr-2 h-4 w-4" />Criar recepção</Button></div>
-            </form>}
-            {!canReceive && <p className="text-sm text-muted-foreground">É necessário ter o perfil de responsável HACCP ou gestor para registar e finalizar recepções.</p>}
-          </CardContent></Card>
+          
 
           <div className="grid gap-4 lg:grid-cols-[0.85fr_1.15fr]">
             <Card><CardHeader><CardTitle className="text-lg">Histórico de recepções</CardTitle></CardHeader><CardContent className="space-y-2">
@@ -374,6 +365,17 @@ function InspectReceivingWorkspace() {
               </button>)}
               {receipts.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem recepções neste estabelecimento.</p>}{receiptsQuery.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar o histórico de recepções.</p>}
             </CardContent></Card>
+
+          <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Truck className="h-5 w-5" />Nova recepção</CardTitle></CardHeader><CardContent>
+            {canReceive && <form onSubmit={createReceipt} className="grid gap-3 md:grid-cols-2">
+              <div className="space-y-2"><Label>Fornecedor</Label><Select value={selectedSupplier} onValueChange={setSelectedSupplier}><SelectTrigger><SelectValue placeholder="Seleccionar fornecedor" /></SelectTrigger><SelectContent>{suppliers.map(item => <SelectItem key={item.id} value={item.id}>{item.display_name}</SelectItem>)}</SelectContent></Select></div>
+              <div className="space-y-2"><Label htmlFor="inspect-received-at">Data/hora da recepção</Label><Input id="inspect-received-at" type="datetime-local" value={receivedAt} onChange={e => setReceivedAt(e.target.value)} required /></div>
+              <div className="space-y-2"><Label htmlFor="inspect-delivery-ref">Referência da guia (opcional)</Label><Input id="inspect-delivery-ref" value={deliveryReference} onChange={e => setDeliveryReference(e.target.value)} maxLength={160} /></div>
+              <div className="space-y-2"><Label htmlFor="inspect-receipt-notes">Observações (opcional)</Label><Input id="inspect-receipt-notes" value={receiptNotes} onChange={e => setReceiptNotes(e.target.value)} maxLength={2000} /></div>
+              <div><Button type="submit" disabled={busy || !selectedSupplier}><Plus className="mr-2 h-4 w-4" />Criar recepção</Button></div>
+            </form>}
+            {!canReceive && <p className="text-sm text-muted-foreground">É necessário ter o perfil de responsável HACCP ou gestor para registar e finalizar recepções.</p>}
+          </CardContent></Card>
 
             <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><ClipboardCheck className="h-5 w-5" />Artigos e decisão</CardTitle></CardHeader><CardContent className="space-y-4">
               {selectedReceipt && <div className="flex flex-wrap items-center justify-between gap-2"><InspectRecordEvidenceList recordKind="receipt" records={receipts.filter(receipt => receipt.id === selectedReceipt).map(receipt => ({ id: receipt.id, date: receipt.received_at }))} /><Button type="button" size="sm" variant="outline" onClick={() => setShowPrintReport(true)} disabled={pageQueriesLoading || failedQueries.length > 0}><FileText className="mr-2 h-4 w-4" />Relatório / PDF</Button></div>}
