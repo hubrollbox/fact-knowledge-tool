@@ -11,6 +11,9 @@ VALUES
   ('a5762000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'vet-global-admin@example.test', now(), now()),
   ('a5762000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'vet-workspace-owner@example.test', now(), now());
 
+UPDATE auth.users SET email_confirmed_at = now()
+WHERE id = 'a5762000-0000-4000-8000-000000000001';
+
 UPDATE public.fkt_account_approvals
 SET status = 'approved',
     reviewed_at = clock_timestamp(),
