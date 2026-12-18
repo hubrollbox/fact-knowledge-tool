@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import { parseFleetCsv, type FleetCsvPreview } from '../lib/parseFleetCsv';
 
 type FleetAsset = {
   id: string;
@@ -118,6 +119,9 @@ export default function FleetDashboard() {
   });
   const canViewEconomics = economicsCapabilityQuery.data === true;
   const [search, setSearch] = useState('');
+  const [csvPreview, setCsvPreview] = useState<FleetCsvPreview | null>(null);
+  const [csvFileName, setCsvFileName] = useState('');
+  const [csvError, setCsvError] = useState('');
   const [assetDialogOpen, setAssetDialogOpen] = useState(false);
   const [assignmentDialogOpen, setAssignmentDialogOpen] = useState(false);
   const [contractDialogOpen, setContractDialogOpen] = useState(false);
@@ -237,6 +241,32 @@ export default function FleetDashboard() {
       queryClient.invalidateQueries({ queryKey: ['fleet-contracts', workspace?.id] }),
       queryClient.invalidateQueries({ queryKey: ['fleet-contract-versions', workspace?.id] }),
     ]);
+  };
+
+  const previewCsvFile = async (file: File | null) => {
+    setCsvPreview(null);
+    setCsvFileName('');
+    setCsvError('');
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      setCsvError('O ficheiro excede o limite de pré-visualização de 10 MiB.');
+      return;
+    }
+    if (!file.name.toLocaleLowerCase('pt-PT').endsWith('.csv') && file.type !== 'text/csv') {
+      setCsvError('Seleccione um ficheiro CSV.');
+      return;
+    }
+    try {
+      const result = parseFleetCsv(await file.text());
+      if (result.headers.length === 0) {
+        setCsvError('O ficheiro não contém cabeçalhos reconhecíveis.');
+        return;
+      }
+      setCsvPreview(result);
+      setCsvFileName(file.name);
+    } catch {
+      setCsvError('Não foi possível ler o ficheiro CSV.');
+    }
   };
 
   const createAsset = async () => {
@@ -360,6 +390,19 @@ export default function FleetDashboard() {
         description="Activos, pessoas e afectações operacionais num único espaço de trabalho."
         actions={canManageFleet && <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => setContractDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo contrato</Button><Button variant="outline" onClick={() => setAssignmentDialogOpen(true)} disabled={assets.length === 0 || people.length === 0}><Link2 className="mr-2 h-4 w-4" />Nova afectação</Button><Button onClick={() => setAssetDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo activo</Button></div>}
       />
+
+      <section className="space-y-3 rounded-lg border p-4">
+        <div><h2 className="font-semibold">Pré-visualizar ficheiro CSV</h2><p className="mt-1 text-sm text-muted-foreground">Analise localmente a estrutura e as primeiras linhas de um relatório. Nesta etapa, o ficheiro não é enviado nem guardado no FKT.</p></div>
+        <Input type="file" accept=".csv,text/csv" onChange={event => void previewCsvFile(event.target.files?.[0] ?? null)} aria-label="Seleccionar ficheiro CSV para pré-visualização" />
+        {csvError && <p role="alert" className="text-sm text-destructive">{csvError}</p>}
+        {csvPreview && <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-medium">{csvFileName}</p><div className="flex flex-wrap gap-2"><Badge variant="outline">{csvPreview.totalRows} linhas</Badge><Badge variant={csvPreview.malformedRows.length ? 'destructive' : 'secondary'}>{csvPreview.malformedRows.length} linhas com colunas inconsistentes</Badge></div></div>
+          <p className="text-xs text-muted-foreground">Separador detectado: {csvPreview.delimiter === '\t' ? 'tabulação' : csvPreview.delimiter}. Cabeçalhos: {csvPreview.headers.join(' · ')}</p>
+          <div className="overflow-x-auto rounded-md border"><table className="w-full min-w-[560px] text-left text-xs"><thead className="bg-muted/60"><tr>{csvPreview.headers.map((header, index) => <th key={index} className="px-3 py-2 font-semibold">{header || '(sem nome)'}</th>)}</tr></thead><tbody>{csvPreview.previewRows.map((row, rowIndex) => <tr key={rowIndex} className="border-t">{csvPreview.headers.map((_, columnIndex) => <td key={columnIndex} className="max-w-[240px] truncate px-3 py-2">{row[columnIndex] ?? '—'}</td>)}</tr>)}</tbody></table></div>
+          {csvPreview.totalRows > csvPreview.previewRows.length && <p className="text-xs text-muted-foreground">A mostrar {csvPreview.previewRows.length} das {csvPreview.totalRows} linhas.</p>}
+          {csvPreview.malformedRows.length > 0 && <p className="text-xs text-destructive">Registos com número de colunas diferente do cabeçalho: {csvPreview.malformedRows.slice(0, 10).join(', ')}{csvPreview.malformedRows.length > 10 ? '…' : ''}.</p>}
+        </div>}
+      </section>
 
       <section aria-label="Indicadores Fleet" className="grid gap-3 sm:grid-cols-3">
         <DashboardMetricCard title="Activos" value={assetsQuery.isError ? '—' : assets.length} description="Registados no workspace" icon={<CarFront className="h-5 w-5" />} loading={assetsQuery.isLoading} />
