@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarClock, CheckCircle2, Download, Plus } from 'lucide-react';
+import { CalendarClock, CheckCircle2, Download, Pencil, Plus } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -54,6 +54,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
 }) {
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingPlan, setEditingPlan] = useState<MaintenancePlan | null>(null);
   const [assetId, setAssetId] = useState('');
   const [title, setTitle] = useState('');
   const [dueDate, setDueDate] = useState('');
@@ -108,6 +109,43 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
     }
     toast.success('Manutenção agendada.');
     setDialogOpen(false);
+    setAssetId('');
+    setTitle('');
+    setDueDate('');
+    setDueOdometer('');
+    setNotes('');
+    await queryClient.invalidateQueries({ queryKey: ['fleet-maintenance-plans', workspaceId] });
+  };
+
+  const openPlanEditor = (plan: MaintenancePlan) => {
+    if (!canManage || plan.status !== 'planned') return;
+    setEditingPlan(plan);
+    setAssetId(plan.asset_id);
+    setTitle(plan.title);
+    setDueDate(plan.due_date ?? '');
+    setDueOdometer(plan.due_odometer === null ? '' : String(plan.due_odometer));
+    setNotes(plan.notes ?? '');
+    setDialogOpen(true);
+  };
+
+  const savePlanChanges = async () => {
+    if (!canManage || !editingPlan || !title.trim() || (!dueDate && !dueOdometer.trim())) return;
+    const parsedOdometer = dueOdometer.trim() ? Number(dueOdometer.replace(',', '.')) : null;
+    if (parsedOdometer !== null && (!Number.isFinite(parsedOdometer) || parsedOdometer < 0)) {
+      toast.error('Indique uma leitura de odómetro válida, igual ou superior a zero.');
+      return;
+    }
+    const { error } = await plansDb.from('fleet_maintenance_plans')
+      .update({ title: title.trim(), due_date: dueDate || null, due_odometer: parsedOdometer, notes: notes.trim() || null })
+      .eq('id', editingPlan.id)
+      .eq('workspace_id', workspaceId);
+    if (error) {
+      toast.error('Não foi possível actualizar o plano: ' + error.message);
+      return;
+    }
+    toast.success('Plano de manutenção actualizado.');
+    setDialogOpen(false);
+    setEditingPlan(null);
     setAssetId('');
     setTitle('');
     setDueDate('');
@@ -196,6 +234,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
             </div>
             <div className="flex items-center gap-2">
               <Badge variant={overdue ? 'destructive' : plan.status === 'completed' ? 'default' : 'outline'}>{overdue ? 'Em atraso' : plan.status === 'planned' ? 'Planeada' : plan.status === 'completed' ? 'Concluída' : 'Cancelada'}</Badge>
+              {canManage && plan.status === 'planned' && <Button size="sm" variant="ghost" onClick={() => openPlanEditor(plan)}><Pencil className="mr-1 h-3.5 w-3.5" />Editar</Button>}
               {canManage && plan.status === 'planned' && <Button size="sm" variant="outline" onClick={() => void updateStatus(plan, 'completed')}><CheckCircle2 className="mr-1 h-3.5 w-3.5" />Concluir</Button>}
               {canManage && plan.status === 'planned' && <Button size="sm" variant="ghost" onClick={() => void updateStatus(plan, 'cancelled')}>Cancelar</Button>}
             </div>
@@ -203,9 +242,9 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
         })}</div>}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Agendar manutenção</DialogTitle><DialogDescription>Associe a intervenção a um activo e defina pelo menos um critério de vencimento.</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle>{editingPlan ? 'Editar manutenção planeada' : 'Agendar manutenção'}</DialogTitle><DialogDescription>{editingPlan ? 'Actualize a intervenção ou reprograme os critérios de vencimento.' : 'Associe a intervenção a um activo e defina pelo menos um critério de vencimento.'}</DialogDescription></DialogHeader>
           <div className="space-y-3">
-            <div className="space-y-1"><Label>Activo</Label><select className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={assetId} onChange={event => setAssetId(event.target.value)}><option value="">Seleccione um activo</option>{assets.map(asset => <option key={asset.id} value={asset.id}>{asset.display_name}</option>)}</select></div>
+            <div className="space-y-1"><Label>Activo</Label><select disabled={!!editingPlan} className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={assetId} onChange={event => setAssetId(event.target.value)}><option value="">Seleccione um activo</option>{assets.map(asset => <option key={asset.id} value={asset.id}>{asset.display_name}</option>)}</select></div>
             <div className="space-y-1"><Label htmlFor="fleet-maintenance-title">Intervenção</Label><Input id="fleet-maintenance-title" value={title} onChange={event => setTitle(event.target.value)} maxLength={180} placeholder="Ex.: revisão periódica" /></div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1"><Label htmlFor="fleet-maintenance-date">Data prevista</Label><Input id="fleet-maintenance-date" type="date" value={dueDate} onChange={event => setDueDate(event.target.value)} /></div>
@@ -214,7 +253,7 @@ export function FleetMaintenancePanel({ workspaceId, assets, canManage, canExpor
             <p className="text-xs text-muted-foreground">Pode definir uma data, um valor de odómetro ou ambos. Se usar ambos, o plano fica associado aos dois critérios.</p>
             <div className="space-y-1"><Label htmlFor="fleet-maintenance-notes">Notas</Label><Textarea id="fleet-maintenance-notes" value={notes} onChange={event => setNotes(event.target.value)} maxLength={2000} /></div>
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => setDialogOpen(false)}>Fechar</Button><Button onClick={() => void createPlan()} disabled={!assetId || !title.trim() || (!dueDate && !dueOdometer.trim())}>Agendar</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => { setDialogOpen(false); setEditingPlan(null); }}>Fechar</Button><Button onClick={() => void (editingPlan ? savePlanChanges() : createPlan())} disabled={!assetId || !title.trim() || (!dueDate && !dueOdometer.trim())}>{editingPlan ? 'Guardar alterações' : 'Agendar'}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </section>
