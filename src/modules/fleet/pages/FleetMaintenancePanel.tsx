@@ -1,0 +1,162 @@
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { CalendarClock, CheckCircle2, Plus } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { QueryState } from '@/components/common/QueryState';
+import { toast } from 'sonner';
+
+type AssetOption = { id: string; display_name: string };
+type MaintenancePlan = {
+  id: string;
+  asset_id: string;
+  title: string;
+  due_date: string | null;
+  due_odometer: number | null;
+  notes: string | null;
+  status: 'planned' | 'completed' | 'cancelled';
+  completed_at: string | null;
+  created_at: string;
+};
+type PlanQuery = PromiseLike<{ data: MaintenancePlan[] | null; error: { message: string } | null }> & {
+  select: (columns: string) => PlanQuery;
+  eq: (column: string, value: string) => PlanQuery;
+  order: (column: string, options?: { ascending?: boolean }) => PlanQuery;
+  insert: (values: Record<string, unknown>) => PromiseLike<{ error: { message: string } | null }>;
+  update: (values: Record<string, unknown>) => { eq: (column: string, value: string) => { eq: (column: string, value: string) => PromiseLike<{ error: { message: string } | null }> } };
+};
+type PlanClient = { from: (table: 'fleet_maintenance_plans') => PlanQuery };
+const plansDb = supabase as unknown as PlanClient;
+
+function localDateValue(date: Date) {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+export function FleetMaintenancePanel({ workspaceId, assets, canManage }: {
+  workspaceId: string;
+  assets: AssetOption[];
+  canManage: boolean;
+}) {
+  const queryClient = useQueryClient();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [assetId, setAssetId] = useState('');
+  const [title, setTitle] = useState('');
+  const [dueDate, setDueDate] = useState(localDateValue(new Date()));
+  const [dueOdometer, setDueOdometer] = useState('');
+  const [notes, setNotes] = useState('');
+
+  const plansQuery = useQuery({
+    queryKey: ['fleet-maintenance-plans', workspaceId],
+    enabled: !!workspaceId,
+    queryFn: async () => {
+      const { data, error } = await plansDb.from('fleet_maintenance_plans')
+        .select('id,asset_id,title,due_date,due_odometer,notes,status,completed_at,created_at')
+        .eq('workspace_id', workspaceId)
+        .order('due_date', { ascending: true });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const createPlan = async () => {
+    if (!canManage || !assetId || !title.trim() || (!dueDate && !dueOdometer.trim())) return;
+    const parsedOdometer = dueOdometer.trim() ? Number(dueOdometer.replace(',', '.')) : null;
+    if (parsedOdometer !== null && (!Number.isFinite(parsedOdometer) || parsedOdometer < 0)) {
+      toast.error('Indique uma leitura de odómetro válida, igual ou superior a zero.');
+      return;
+    }
+    const { error } = await plansDb.from('fleet_maintenance_plans').insert({
+      workspace_id: workspaceId,
+      asset_id: assetId,
+      title: title.trim(),
+      due_date: dueDate || null,
+      due_odometer: parsedOdometer,
+      notes: notes.trim() || null,
+      status: 'planned',
+    });
+    if (error) {
+      toast.error('Não foi possível agendar a manutenção: ' + error.message);
+      return;
+    }
+    toast.success('Manutenção agendada.');
+    setDialogOpen(false);
+    setAssetId('');
+    setTitle('');
+    setDueDate(localDateValue(new Date()));
+    setDueOdometer('');
+    setNotes('');
+    await queryClient.invalidateQueries({ queryKey: ['fleet-maintenance-plans', workspaceId] });
+  };
+
+  const updateStatus = async (plan: MaintenancePlan, status: 'completed' | 'cancelled') => {
+    if (!canManage || plan.status !== 'planned') return;
+    const { error } = await plansDb.from('fleet_maintenance_plans')
+      .update({ status, completed_at: status === 'completed' ? new Date().toISOString() : null })
+      .eq('id', plan.id)
+      .eq('workspace_id', workspaceId);
+    if (error) {
+      toast.error('Não foi possível actualizar o plano: ' + error.message);
+      return;
+    }
+    toast.success(status === 'completed' ? 'Manutenção marcada como concluída.' : 'Plano de manutenção cancelado.');
+    await queryClient.invalidateQueries({ queryKey: ['fleet-maintenance-plans', workspaceId] });
+  };
+
+  const plans = plansQuery.data ?? [];
+  const assetName = (id: string) => assets.find(asset => asset.id === id)?.display_name ?? 'Activo não encontrado';
+  const today = localDateValue(new Date());
+
+  return (
+    <section className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-semibold">Manutenção planeada</h2>
+          <p className="text-sm text-muted-foreground">Agende intervenções por data e/ou leitura de odómetro e acompanhe a sua conclusão.</p>
+        </div>
+        {canManage && <Button size="sm" onClick={() => setDialogOpen(true)} disabled={assets.length === 0}><Plus className="mr-2 h-4 w-4" />Agendar manutenção</Button>}
+      </div>
+      {plansQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
+        plansQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar o planeamento de manutenção.</p> :
+        plans.length === 0 ? <Card><CardContent className="py-8 text-center text-sm text-muted-foreground"><CalendarClock className="mx-auto mb-2 h-7 w-7 opacity-50" />Ainda não existem manutenções planeadas.</CardContent></Card> :
+        <div className="space-y-2">{plans.map(plan => {
+          const overdue = plan.status === 'planned' && plan.due_date !== null && plan.due_date < today;
+          return <Card key={plan.id}><CardContent className="flex flex-wrap items-center gap-3 p-4">
+            <CalendarClock className="h-4 w-4 text-muted-foreground" />
+            <div className="min-w-0 flex-1">
+              <p className="font-medium">{plan.title}</p>
+              <p className="text-sm text-muted-foreground">{assetName(plan.asset_id)}{plan.due_date ? ' · Data: ' + new Date(plan.due_date + 'T00:00:00').toLocaleDateString('pt-PT') : ''}{plan.due_odometer !== null ? ' · Odómetro: ' + plan.due_odometer.toLocaleString('pt-PT') : ''}</p>
+              {plan.notes && <p className="mt-1 text-xs text-muted-foreground">{plan.notes}</p>}
+              {plan.completed_at && <p className="mt-1 text-xs text-muted-foreground">Concluída em {new Date(plan.completed_at).toLocaleString('pt-PT')}</p>}
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge variant={overdue ? 'destructive' : plan.status === 'completed' ? 'default' : 'outline'}>{overdue ? 'Em atraso' : plan.status === 'planned' ? 'Planeada' : plan.status === 'completed' ? 'Concluída' : 'Cancelada'}</Badge>
+              {canManage && plan.status === 'planned' && <Button size="sm" variant="outline" onClick={() => void updateStatus(plan, 'completed')}><CheckCircle2 className="mr-1 h-3.5 w-3.5" />Concluir</Button>}
+              {canManage && plan.status === 'planned' && <Button size="sm" variant="ghost" onClick={() => void updateStatus(plan, 'cancelled')}>Cancelar</Button>}
+            </div>
+          </CardContent></Card>;
+        })}</div>}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Agendar manutenção</DialogTitle><DialogDescription>Associe a intervenção a um activo e defina pelo menos um critério de vencimento.</DialogDescription></DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-1"><Label>Activo</Label><select className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={assetId} onChange={event => setAssetId(event.target.value)}><option value="">Seleccione um activo</option>{assets.map(asset => <option key={asset.id} value={asset.id}>{asset.display_name}</option>)}</select></div>
+            <div className="space-y-1"><Label htmlFor="fleet-maintenance-title">Intervenção</Label><Input id="fleet-maintenance-title" value={title} onChange={event => setTitle(event.target.value)} maxLength={180} placeholder="Ex.: revisão periódica" /></div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1"><Label htmlFor="fleet-maintenance-date">Data prevista</Label><Input id="fleet-maintenance-date" type="date" value={dueDate} onChange={event => setDueDate(event.target.value)} /></div>
+              <div className="space-y-1"><Label htmlFor="fleet-maintenance-odometer">Odómetro previsto</Label><Input id="fleet-maintenance-odometer" inputMode="decimal" value={dueOdometer} onChange={event => setDueOdometer(event.target.value)} placeholder="Opcional" /></div>
+            </div>
+            <p className="text-xs text-muted-foreground">Pode definir uma data, um valor de odómetro ou ambos. Se usar ambos, o plano fica associado aos dois critérios.</p>
+            <div className="space-y-1"><Label htmlFor="fleet-maintenance-notes">Notas</Label><Textarea id="fleet-maintenance-notes" value={notes} onChange={event => setNotes(event.target.value)} maxLength={2000} /></div>
+          </div>
+          <DialogFooter><Button variant="outline" onClick={() => setDialogOpen(false)}>Fechar</Button><Button onClick={() => void createPlan()} disabled={!assetId || !title.trim() || (!dueDate && !dueOdometer.trim())}>Agendar</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+}
