@@ -124,23 +124,15 @@ export function AppLayout({ children }: AppLayoutProps) {
         item.href !== '/obras/nova' || canWrite
       ),
     })), [activeModules, canWrite]);
+  const currentDateLabel = new Intl.DateTimeFormat('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date());
   const homeItem: NavigationItem = { label: 'Hoje', href: '/dashboard', icon: Home, exact: true };
   const fieldItem: NavigationItem = { label: 'Campo', href: '/campo', icon: HardHat, exact: true };
   const adminItems: NavigationItem[] = isWorkspaceOwner || isGlobalAdmin
     ? [{ label: 'Organização e equipa', href: '/gestao', icon: Settings }]
     : [];
-  const globalAdminItems: NavigationItem[] = isGlobalAdmin ? [
-    { label: 'Visão geral', href: '/admin#overview', icon: Home },
-    { label: 'Utilizadores e workspaces', href: '/admin#users-workspaces', icon: Building2 },
-    { label: 'Pedidos de suporte', href: '/admin#support', icon: LifeBuoy },
-    { label: 'Pedidos de ativação', href: '/admin#module-activation-requests', icon: CheckSquare },
-    { label: 'Módulos e pilotos', href: '/admin#modules', icon: Layers },
-    { label: 'Contas Demo', href: '/admin#demo', icon: UserCircle },
-    { label: 'Gestão do FKT Core', href: '/admin#admin-core-trial-heading', icon: Settings },
-    { label: 'Conta global', href: '/admin#account', icon: UserCircle },
-    { label: 'Governação e auditoria', href: '/admin#admin-governance-heading', icon: ShieldCheck },
-    { label: 'Configuração fiscal', href: '/admin#admin-vat-heading', icon: ClipboardList },
-  ] : [];
+  const globalAdminItems: NavigationItem[] = isGlobalAdmin
+    ? [{ label: 'Administração FKT', href: '/admin', icon: ShieldCheck, exact: true }]
+    : [];
   const allModuleItems = moduleGroups.flatMap(group => [group.primary, ...group.links]);
   const allSecondaryItems = [...workItems, ...informationItems, ...financeItems, ...allModuleItems, ...adminItems, ...globalAdminItems];
   const moreActive = allSecondaryItems.some(item => itemIsActive(location.pathname, item));
@@ -148,6 +140,28 @@ export function AppLayout({ children }: AppLayoutProps) {
   const toggleModule = (slug: string) => setOpenModules(current =>
     current.includes(slug) ? current.filter(item => item !== slug) : [...current, slug]
   );
+
+  useEffect(() => {
+    const path = location.pathname;
+    const groups: string[] = [];
+
+    if (workItems.some(item => itemIsActive(path, item))) groups.push('work');
+    if (informationItems.some(item => itemIsActive(path, item))) groups.push('information');
+    if (financeItems.some(item => itemIsActive(path, item))) groups.push('finance');
+
+    const activeModule = moduleGroups.find(group =>
+      itemIsActive(path, group.primary) || group.links.some(item => itemIsActive(path, item))
+    );
+    if (activeModule) groups.push(activeModule.slug);
+    if (adminItems.some(item => itemIsActive(path, item))) groups.push('workspace');
+    if (path === '/ajuda-suporte' || path.startsWith('/ajuda-suporte/') || path === '/gestao/perfil') {
+      groups.push('account-support');
+    }
+
+    setOpenModules(groups);
+    setModuleSectionOpen(Boolean(activeModule));
+    setMobileModuleSectionOpen(Boolean(activeModule));
+  }, [location.pathname, moduleGroups]);
 
   useEffect(() => {
     setMoreOpen(false);
@@ -227,7 +241,12 @@ export function AppLayout({ children }: AppLayoutProps) {
   const DesktopLink = ({ item }: { item: NavigationItem }) => (
     <NavLink to={item.href} end={item.exact} title={item.label} className={linkClass(item)}>
       <item.icon className="h-4 w-4 shrink-0" />
-      {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+      {!sidebarCollapsed && (item.href === '/dashboard' ? (
+        <span className="flex min-w-0 flex-col leading-tight">
+          <span>{item.label}</span>
+          <span className="text-[10px] font-normal text-muted-foreground">{currentDateLabel}</span>
+        </span>
+      ) : <span className="truncate">{item.label}</span>)}
       {sidebarCollapsed && <span className="sr-only">{item.label}</span>}
     </NavLink>
   );
@@ -328,13 +347,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           {globalAdminItems.length > 0 && (
             <section className="space-y-1">
               <div className="my-3 border-t border-sidebar-border" />
-              <div className="flex items-center">
-                {!sidebarCollapsed && <span className="min-w-0 flex-1 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Administração Global</span>}
-                <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('global-admin') ? 'Recolher Administração Global' : 'Expandir Administração Global'} aria-expanded={openModules.includes('global-admin')} onClick={() => toggleModule('global-admin')} className="h-9 w-9 shrink-0">
-                  {openModules.includes('global-admin') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                </Button>
-              </div>
-              {openModules.includes('global-admin') && globalAdminItems.map(item => <DesktopLink key={item.href + item.label} item={item} />)}
+              {globalAdminItems.map(item => <DesktopLink key={item.href} item={item} />)}
             </section>
           )}
         </nav>
@@ -482,15 +495,9 @@ export function AppLayout({ children }: AppLayoutProps) {
             </section>
           )}
           {globalAdminItems.length > 0 && (
-            <section className="space-y-1">
-              <div className="flex items-center justify-between px-3 pt-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Administração Global</p>
-                <Button type="button" variant="ghost" size="icon" aria-label={openModules.includes('global-admin') ? 'Recolher Administração Global' : 'Expandir Administração Global'} aria-expanded={openModules.includes('global-admin')} onClick={() => toggleModule('global-admin')} className="h-8 w-8">
-                  {openModules.includes('global-admin') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                </Button>
-              </div>
-              {openModules.includes('global-admin') && globalAdminItems.map(item => (
-                <NavLink key={item.href + item.label} to={item.href} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', location.pathname === '/admin' && location.hash === item.href.split('#')[1] ? 'bg-slate-800 text-white' : 'hover:bg-muted')}>
+            <section className="space-y-1 border-t border-border pt-3">
+              {globalAdminItems.map(item => (
+                <NavLink key={item.href} to={item.href} end={item.exact} className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm', isActive ? 'bg-slate-800 text-white' : 'hover:bg-muted')}>
                   <item.icon className="h-4 w-4" />{item.label}
                 </NavLink>
               ))}
