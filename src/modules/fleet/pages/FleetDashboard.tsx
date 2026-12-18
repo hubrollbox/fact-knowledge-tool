@@ -466,7 +466,7 @@ export default function FleetDashboard() {
     assets.forEach(asset => {
       [asset.registration_number, asset.internal_reference, asset.display_name].filter(Boolean).forEach(value => {
         const key = value!.trim().toLocaleLowerCase('pt-PT');
-        assetIndex.set(key, [...(assetIndex.get(key) ?? []), asset]);
+        const matches = assetIndex.get(key) ?? [];\n        if (!matches.some(match => match.id === asset.id)) assetIndex.set(key, [...matches, asset]);
       });
     });
     const peopleIndex = new Map<string, Person[]>();
@@ -478,6 +478,7 @@ export default function FleetDashboard() {
     let skipped = 0;
     let invalid = 0;
     const seen = new Set<string>();
+    const existingAssignmentKeys = new Set(assignments.map(item => [item.asset_id, item.person_entity_id, item.assignment_type, new Date(item.starts_at).toISOString()].join('|')));
     csvPreview.rows.forEach((values, index) => {
       const line = index + 2;
       if (csvPreview.malformedRows.includes(line) || !values.some(value => value.trim())) { skipped += 1; return; }
@@ -495,7 +496,7 @@ export default function FleetDashboard() {
       const person = personMatches[0];
       const startsAt = startsAtDate.toISOString();
       const key = [asset.id, person.id, assignmentType, startsAt].join('|');
-      if (seen.has(key)) { skipped += 1; return; }
+      if (seen.has(key) || existingAssignmentKeys.has(key)) { skipped += 1; return; }
       seen.add(key);
       rows.push({
         workspace_id: workspace.id,
