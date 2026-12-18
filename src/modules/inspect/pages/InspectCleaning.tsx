@@ -350,36 +350,17 @@ function CleaningWorkspace() {
         <div className="flex flex-wrap items-center justify-between gap-3"><PageHeader title={<>{establishment.display_name}</>} description={fieldMode ? <>Executar tarefas de higienização atribuídas.</> : <>Planos, tarefas e registos de higienização definidos para este estabelecimento.</>} /><Badge variant="outline">{canManage ? 'Gestão HACCP' : canRecord ? 'Colaborador' : 'Consulta (só leitura)'}</Badge></div>
       </div>
 
-      {canManage && !fieldMode && <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Plus className="h-5 w-5" />Novo plano</CardTitle></CardHeader><CardContent>
-        <form onSubmit={createPlan} className="grid gap-3 md:grid-cols-2">
-          <div className="space-y-1 md:col-span-2"><Label>Versão HACCP publicada</Label><Select value={planVersionId} onValueChange={setPlanVersionId}><SelectTrigger><SelectValue placeholder="Seleccionar versão publicada" /></SelectTrigger><SelectContent>{versions.map(v => <SelectItem key={v.id} value={v.id}>Versão {v.version_number}</SelectItem>)}</SelectContent></Select></div>
-          <div className="space-y-1"><Label>Código</Label><Input value={code} onChange={e => setCode(e.target.value)} maxLength={40} required /></div>
-          <div className="space-y-1"><Label>Designação</Label><Input value={name} onChange={e => setName(e.target.value)} minLength={2} maxLength={160} required /></div>
-          <div className="space-y-1 md:col-span-2"><Label>Área</Label><Select value={areaId || 'none'} onValueChange={v => { setAreaId(v === 'none' ? '' : v); setEquipmentId(''); }}><SelectTrigger><SelectValue placeholder="Seleccionar área" /></SelectTrigger><SelectContent><SelectItem value="none">Nenhuma</SelectItem>{areas.map(a => <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>)}</SelectContent></Select></div>
-          <div className="space-y-1 md:col-span-2"><Label>Equipamento (alternativa à área)</Label><Select value={equipmentId || 'none'} onValueChange={v => { setEquipmentId(v === 'none' ? '' : v); setAreaId(''); }}><SelectTrigger><SelectValue placeholder="Seleccionar equipamento" /></SelectTrigger><SelectContent><SelectItem value="none">Nenhum</SelectItem>{equipment.map(e => <SelectItem key={e.id} value={e.id}>{e.name}</SelectItem>)}</SelectContent></Select></div>
-          <div className="space-y-1 md:col-span-2"><Label>Método / procedimento</Label><Textarea value={method} onChange={e => setMethod(e.target.value)} minLength={2} maxLength={2000} required /></div>
-          <div className="space-y-1 md:col-span-2"><Label>Produtos previstos (descrição livre)</Label><Input value={productsDescription} onChange={e => setProductsDescription(e.target.value)} maxLength={1000} /></div>
-          <div className="space-y-1"><Label>Frequência</Label><Input type="number" min="1" step="1" value={frequencyValue} onChange={e => setFrequencyValue(e.target.value)} required /></div>
-          <div className="space-y-1"><Label>Unidade</Label><Select value={frequencyUnit} onValueChange={setFrequencyUnit}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="minute">Minutos</SelectItem><SelectItem value="hour">Horas</SelectItem><SelectItem value="day">Dias</SelectItem><SelectItem value="week">Semanas</SelectItem></SelectContent></Select></div>
-          <div className="space-y-1"><Label>Primeira execução prevista</Label><Input type="datetime-local" value={firstDueAt} onChange={e => setFirstDueAt(e.target.value)} required /></div>
-          <div className="space-y-1"><Label>Janela de execução (minutos, opcional)</Label><Input type="number" min="1" value={dueWindow} onChange={e => setDueWindow(e.target.value)} /></div>
-          <div className="md:col-span-2"><Button type="submit" disabled={busy || !planVersionId || (areaId === '') === (equipmentId === '') || Number(frequencyValue) < 1 || !firstDueAt}>Criar plano</Button></div>
-        </form>
-        {versions.length === 0 && <p className="mt-3 text-sm text-muted-foreground">É necessário existir uma versão HACCP publicada antes de configurar higienização.</p>}
-      </CardContent></Card>}
+      
 
-      <Card><CardHeader><CardTitle className="text-lg">Planos activos</CardTitle></CardHeader><CardContent className="space-y-3">
-        {plans.filter(p => p.is_active).map(plan => <div key={plan.id} className="rounded-lg border p-3"><div className="flex flex-wrap justify-between gap-2"><div><p className="font-medium">{plan.name}</p><p className="text-xs text-muted-foreground">{plan.code} · {locationName(plan)} · cada {plan.frequency_value} {plan.frequency_unit === 'day' ? 'dia(s)' : plan.frequency_unit === 'week' ? 'semana(s)' : plan.frequency_unit === 'hour' ? 'hora(s)' : 'minuto(s)'}</p><p className="mt-1 text-sm text-muted-foreground">{plan.method}</p></div><Badge variant="secondary">Activo</Badge></div></div>)}
-        {plans.filter(p => p.is_active).length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem planos activos.</p>}
-      </CardContent></Card>
+      
 
-      {isManager && !fieldMode && <Card><CardHeader><CardTitle className="text-lg">Atribuir responsável</CardTitle></CardHeader><CardContent><form onSubmit={assignMember} className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
-        <Select value={assignmentPlan} onValueChange={setAssignmentPlan}><SelectTrigger><SelectValue placeholder="Plano" /></SelectTrigger><SelectContent>{plans.filter(p => p.is_active).map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select>
-        <Select value={assignmentUser} onValueChange={setAssignmentUser}><SelectTrigger><SelectValue placeholder="Colaborador" /></SelectTrigger><SelectContent>{members.map(m => <SelectItem key={m.user_id} value={m.user_id}>{m.role} · {m.user_id.slice(0,8)}…</SelectItem>)}</SelectContent></Select>
-        <Button type="submit" disabled={busy || !assignmentPlan || !assignmentUser}>Atribuir</Button>
-      </form><div className="mt-3 space-y-1">{assignments.map(a => <p key={a.id} className="text-xs text-muted-foreground">{plans.find(p => p.id === a.cleaning_plan_id)?.name ?? 'Plano'} · {a.user_id}</p>)}</div></CardContent></Card>}
+      {isManager && !fieldMode && }
 
-      <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><ClipboardList className="h-5 w-5" />Tarefas previstas</CardTitle></CardHeader><CardContent className="space-y-3">
+      
+
+      
+
+<Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><ClipboardList className="h-5 w-5" />Tarefas previstas</CardTitle></CardHeader><CardContent className="space-y-3">
         {tasksQuery.isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : tasks.map(task => {
           const plan = taskPlan(task); const snapshot = task.instruction_snapshot ?? {}; const open = activeTask?.id === task.id;
           return <div key={task.id} className="space-y-2 rounded-lg border p-3">
@@ -401,7 +382,7 @@ function CleaningWorkspace() {
         {tasks.length === 0 && <p className="text-sm text-muted-foreground">Não existem tarefas nesta janela. Confirma se há planos activos.</p>}
       </CardContent></Card>
 
-      <Card><CardHeader><div className="flex flex-wrap items-center justify-between gap-2"><CardTitle className="flex items-center gap-2 text-lg"><History className="h-5 w-5" />Execuções recentes</CardTitle><Button type="button" size="sm" variant="outline" onClick={() => setShowPrintReport(true)} disabled={records.length === 0 || pageQueriesLoading || failedQueries.length > 0}><FileText className="mr-2 h-4 w-4" />Relatório / PDF</Button><Button type="button" size="sm" variant="outline" onClick={() => downloadOperationalCsv(`higienizacao-${establishmentId}-${new Date().toISOString().slice(0, 10)}`, ['Data / hora', 'Plano', 'Local', 'Resultado', 'Produto', 'Método / diluição', 'Observações', 'Motivo da correcção', 'Executante'], records.map(record => {
+<Card><CardHeader><div className="flex flex-wrap items-center justify-between gap-2"><CardTitle className="flex items-center gap-2 text-lg"><History className="h-5 w-5" />Execuções recentes</CardTitle><Button type="button" size="sm" variant="outline" onClick={() => setShowPrintReport(true)} disabled={records.length === 0 || pageQueriesLoading || failedQueries.length > 0}><FileText className="mr-2 h-4 w-4" />Relatório / PDF</Button><Button type="button" size="sm" variant="outline" onClick={() => downloadOperationalCsv(`higienizacao-${establishmentId}-${new Date().toISOString().slice(0, 10)}`, ['Data / hora', 'Plano', 'Local', 'Resultado', 'Produto', 'Método / diluição', 'Observações', 'Motivo da correcção', 'Executante'], records.map(record => {
             const effective = effectiveRecord(record) as Row;
             const correction = latestCorrection(record.id);
             const plan = plans.find(item => item.id === record.cleaning_plan_id);
@@ -426,6 +407,35 @@ function CleaningWorkspace() {
         {records.length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem execuções.</p>}
         {correctionRecord && <form onSubmit={correctRecord} className="rounded-lg border p-3 space-y-2"><p className="font-medium">Nova correcção — o original será preservado</p><Select value={correctionStatus} onValueChange={setCorrectionStatus}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="completed">Concluída</SelectItem><SelectItem value="incomplete">Incompleta</SelectItem><SelectItem value="failed">Falhada</SelectItem></SelectContent></Select><Input aria-label="Produto utilizado" placeholder="Produto utilizado" value={correctionProducts} onChange={e => setCorrectionProducts(e.target.value)} /><Textarea aria-label="Método usado" placeholder="Método/diluição" value={correctionMethod} onChange={e => setCorrectionMethod(e.target.value)} /><Textarea aria-label="Observação" placeholder={correctionStatus !== 'completed' ? 'Observação (obrigatória)' : 'Observação'} value={correctionComment} onChange={e => setCorrectionComment(e.target.value)} required={correctionStatus !== 'completed'} /><Input aria-label="Motivo da correcção" placeholder="Motivo obrigatório" value={correctionReason} onChange={e => setCorrectionReason(e.target.value)} minLength={3} required /><div className="flex gap-2"><Button type="submit" disabled={busy || correctionReason.trim().length < 3 || (correctionStatus !== 'completed' && correctionComment.trim().length < 3)}>Guardar correcção</Button><Button type="button" variant="outline" onClick={() => setCorrectionRecord(null)}>Cancelar</Button></div></form>}
       </CardContent></Card>
+
+{canManage && !fieldMode && <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Plus className="h-5 w-5" />Novo plano</CardTitle></CardHeader><CardContent>
+        <form onSubmit={createPlan} className="grid gap-3 md:grid-cols-2">
+          <div className="space-y-1 md:col-span-2"><Label>Versão HACCP publicada</Label><Select value={planVersionId} onValueChange={setPlanVersionId}><SelectTrigger><SelectValue placeholder="Seleccionar versão publicada" /></SelectTrigger><SelectContent>{versions.map(v => <SelectItem key={v.id} value={v.id}>Versão {v.version_number}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-1"><Label>Código</Label><Input value={code} onChange={e => setCode(e.target.value)} maxLength={40} required /></div>
+          <div className="space-y-1"><Label>Designação</Label><Input value={name} onChange={e => setName(e.target.value)} minLength={2} maxLength={160} required /></div>
+          <div className="space-y-1 md:col-span-2"><Label>Área</Label><Select value={areaId || 'none'} onValueChange={v => { setAreaId(v === 'none' ? '' : v); setEquipmentId(''); }}><SelectTrigger><SelectValue placeholder="Seleccionar área" /></SelectTrigger><SelectContent><SelectItem value="none">Nenhuma</SelectItem>{areas.map(a => <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-1 md:col-span-2"><Label>Equipamento (alternativa à área)</Label><Select value={equipmentId || 'none'} onValueChange={v => { setEquipmentId(v === 'none' ? '' : v); setAreaId(''); }}><SelectTrigger><SelectValue placeholder="Seleccionar equipamento" /></SelectTrigger><SelectContent><SelectItem value="none">Nenhum</SelectItem>{equipment.map(e => <SelectItem key={e.id} value={e.id}>{e.name}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-1 md:col-span-2"><Label>Método / procedimento</Label><Textarea value={method} onChange={e => setMethod(e.target.value)} minLength={2} maxLength={2000} required /></div>
+          <div className="space-y-1 md:col-span-2"><Label>Produtos previstos (descrição livre)</Label><Input value={productsDescription} onChange={e => setProductsDescription(e.target.value)} maxLength={1000} /></div>
+          <div className="space-y-1"><Label>Frequência</Label><Input type="number" min="1" step="1" value={frequencyValue} onChange={e => setFrequencyValue(e.target.value)} required /></div>
+          <div className="space-y-1"><Label>Unidade</Label><Select value={frequencyUnit} onValueChange={setFrequencyUnit}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="minute">Minutos</SelectItem><SelectItem value="hour">Horas</SelectItem><SelectItem value="day">Dias</SelectItem><SelectItem value="week">Semanas</SelectItem></SelectContent></Select></div>
+          <div className="space-y-1"><Label>Primeira execução prevista</Label><Input type="datetime-local" value={firstDueAt} onChange={e => setFirstDueAt(e.target.value)} required /></div>
+          <div className="space-y-1"><Label>Janela de execução (minutos, opcional)</Label><Input type="number" min="1" value={dueWindow} onChange={e => setDueWindow(e.target.value)} /></div>
+          <div className="md:col-span-2"><Button type="submit" disabled={busy || !planVersionId || (areaId === '') === (equipmentId === '') || Number(frequencyValue) < 1 || !firstDueAt}>Criar plano</Button></div>
+        </form>
+        {versions.length === 0 && <p className="mt-3 text-sm text-muted-foreground">É necessário existir uma versão HACCP publicada antes de configurar higienização.</p>}
+      </CardContent></Card>}
+
+<Card><CardHeader><CardTitle className="text-lg">Planos activos</CardTitle></CardHeader><CardContent className="space-y-3">
+        {plans.filter(p => p.is_active).map(plan => <div key={plan.id} className="rounded-lg border p-3"><div className="flex flex-wrap justify-between gap-2"><div><p className="font-medium">{plan.name}</p><p className="text-xs text-muted-foreground">{plan.code} · {locationName(plan)} · cada {plan.frequency_value} {plan.frequency_unit === 'day' ? 'dia(s)' : plan.frequency_unit === 'week' ? 'semana(s)' : plan.frequency_unit === 'hour' ? 'hora(s)' : 'minuto(s)'}</p><p className="mt-1 text-sm text-muted-foreground">{plan.method}</p></div><Badge variant="secondary">Activo</Badge></div></div>)}
+        {plans.filter(p => p.is_active).length === 0 && <p className="text-sm text-muted-foreground">Ainda não existem planos activos.</p>}
+      </CardContent></Card>
+
+<Card><CardHeader><CardTitle className="text-lg">Atribuir responsável</CardTitle></CardHeader><CardContent><form onSubmit={assignMember} className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
+        <Select value={assignmentPlan} onValueChange={setAssignmentPlan}><SelectTrigger><SelectValue placeholder="Plano" /></SelectTrigger><SelectContent>{plans.filter(p => p.is_active).map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select>
+        <Select value={assignmentUser} onValueChange={setAssignmentUser}><SelectTrigger><SelectValue placeholder="Colaborador" /></SelectTrigger><SelectContent>{members.map(m => <SelectItem key={m.user_id} value={m.user_id}>{m.role} · {m.user_id.slice(0,8)}…</SelectItem>)}</SelectContent></Select>
+        <Button type="submit" disabled={busy || !assignmentPlan || !assignmentUser}>Atribuir</Button>
+      </form><div className="mt-3 space-y-1">{assignments.map(a => <p key={a.id} className="text-xs text-muted-foreground">{plans.find(p => p.id === a.cleaning_plan_id)?.name ?? 'Plano'} · {a.user_id}</p>)}</div></CardContent></Card>
 
       <div className="flex gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-muted-foreground"><ShieldAlert className="h-5 w-5 shrink-0" />O FKT não define produtos, concentrações, tempos de contacto ou frequências universais. Os procedimentos devem corresponder ao plano e às instruções aplicáveis no estabelecimento.</div>
     </div>

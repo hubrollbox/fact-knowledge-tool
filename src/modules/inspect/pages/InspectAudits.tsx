@@ -431,7 +431,12 @@ function AuditWorkspace() {
     const audits=auditsQuery.data??[];
     return <div className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-6">
       <div className="flex items-center justify-between gap-3"><div><p className="text-sm text-muted-foreground">FKT Inspect</p><h1 className="text-2xl font-semibold">Auditorias</h1><p className="text-sm text-muted-foreground">Execução por versão publicada do modelo, com atribuição e histórico.</p></div><Button asChild variant="outline"><Link to="/inspect"><ArrowLeft className="mr-2 h-4 w-4"/>Carteira</Link></Button></div>
-      {canManage && <Card><CardHeader><CardTitle className="flex items-center gap-2"><Plus className="h-5 w-5"/>Criar auditoria</CardTitle></CardHeader><CardContent>
+      {canManage && <Card><CardHeader><CardTitle className="flex items-center gap-2"><ClipboardCheck className="h-5 w-5"/>Registo de auditorias</CardTitle></CardHeader><CardContent className="space-y-3">
+        {auditsQuery.isLoading?<Loader2 className="h-5 w-5 animate-spin"/>:audits.map((a:Row)=><Link key={a.id} to={'/inspect/auditorias/'+a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3 hover:bg-muted/40"><div><p className="font-medium">{a.title}</p><p className="text-xs text-muted-foreground">{a.inspect_establishments?.display_name??'Estabelecimento'} · {a.planned_at?new Date(a.planned_at).toLocaleString('pt-PT'):'Sem data prevista'}</p></div><Badge variant={a.status==='approved'||a.status==='submitted'?'default':'secondary'}>{statusLabel[a.status]??a.status}</Badge></Link>)}
+        {audits.length===0&&!auditsQuery.isLoading&&<p className="text-sm text-muted-foreground">Ainda não existem auditorias acessíveis nesta organização.</p>}
+        {auditsQuery.isError&&<p className="text-sm text-destructive">Não foi possível carregar as auditorias.</p>}
+      </CardContent></Card>
+      <Card><CardHeader><CardTitle className="flex items-center gap-2"><Plus className="h-5 w-5"/>Criar auditoria</CardTitle></CardHeader><CardContent>
         <form onSubmit={createAudit} className="grid gap-3 md:grid-cols-2">
           <div className="space-y-1 md:col-span-2"><Label>Título</Label><Input value={title} onChange={e=>setTitle(e.target.value)} minLength={2} maxLength={180} required placeholder="Ex.: Auditoria de segurança alimentar"/></div>
           <div className="space-y-1"><Label>Estabelecimento</Label><Select value={establishmentId} onValueChange={setEstablishmentId}><SelectTrigger><SelectValue placeholder="Seleccionar estabelecimento"/></SelectTrigger><SelectContent>{establishments.map((e:Row)=><SelectItem key={e.id} value={e.id}>{e.display_name}</SelectItem>)}</SelectContent></Select></div>
@@ -443,11 +448,6 @@ function AuditWorkspace() {
           <div className="md:col-span-2"><Button type="submit" disabled={busy||!title.trim()||!establishmentId||!templateVersionId||operatorReason.trim().length<3}><Plus className="mr-2 h-4 w-4"/>Criar e atribuir-me como auditor</Button></div>
         </form>
         {templates.length===0 && <p className="mt-3 text-sm text-amber-700">Não existem versões publicadas disponíveis. Cria e publica um modelo antes de iniciar uma auditoria.</p>}
-      </CardContent></Card>}
-      <Card><CardHeader><CardTitle className="flex items-center gap-2"><ClipboardCheck className="h-5 w-5"/>Registo de auditorias</CardTitle></CardHeader><CardContent className="space-y-3">
-        {auditsQuery.isLoading?<Loader2 className="h-5 w-5 animate-spin"/>:audits.map((a:Row)=><Link key={a.id} to={'/inspect/auditorias/'+a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3 hover:bg-muted/40"><div><p className="font-medium">{a.title}</p><p className="text-xs text-muted-foreground">{a.inspect_establishments?.display_name??'Estabelecimento'} · {a.planned_at?new Date(a.planned_at).toLocaleString('pt-PT'):'Sem data prevista'}</p></div><Badge variant={a.status==='approved'||a.status==='submitted'?'default':'secondary'}>{statusLabel[a.status]??a.status}</Badge></Link>)}
-        {audits.length===0&&!auditsQuery.isLoading&&<p className="text-sm text-muted-foreground">Ainda não existem auditorias acessíveis nesta organização.</p>}
-        {auditsQuery.isError&&<p className="text-sm text-destructive">Não foi possível carregar as auditorias.</p>}
       </CardContent></Card>
     </div>;
   }
