@@ -51,6 +51,9 @@ Não são produtos nem espaços de trabalho separados. A disponibilidade de oper
 | **FKT Perito** | Vistorias técnicas imobiliárias: processos, imóveis, zonas, observações, evidências, medições, análise, conclusões e relatórios. |
 | **FKT Lex** | Organização de processos jurídicos: factos, intervenientes, documentos, fontes, prazos e análise estruturada, incluindo FIRAC. |
 | **FKT Vet** | Informação e operações relacionadas com animais, ninhadas, agenda, alojamento e histórico. |
+| **FKT Fleet** | Gestão de frotas e activos: veículos e equipamentos, afectações a pessoas/operadores, contratos e versões contratuais, fontes de dados e pré-visualização de importações CSV. |
+
+No Fleet, a referência a fontes Uber e Bolt não significa que exista sincronização automática ou ligação directa por API. A importação efectiva de relatórios depende da validação dos formatos suportados.
 
 O catálogo público da aplicação apresenta o estado de acesso de cada módulo. A descrição de uma área funcional não significa, por si só, que todas as operações estejam disponíveis em todos os módulos.
 
