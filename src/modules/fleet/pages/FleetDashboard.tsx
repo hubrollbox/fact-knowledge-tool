@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CarFront, Plus, Search, UserRound, Link2, CheckCircle2, Download, Pencil } from 'lucide-react';
+import { CarFront, Plus, Search, UserRound, Link2, CheckCircle2, Download, Pencil, Power } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useModuloActivo } from '@/hooks/useModuloActivo';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
@@ -426,6 +426,18 @@ export default function FleetDashboard() {
     await refresh();
   };
 
+  const toggleSourceStatus = async (source: FleetSource) => {
+    if (!workspace?.id || !canManageFleet) return;
+    const nextStatus = source.status === 'active' ? 'inactive' : 'active';
+    const { error } = await fleetDb.from('fleet_sources')
+      .update({ status: nextStatus })
+      .eq('id', source.id)
+      .eq('workspace_id', workspace.id);
+    if (error) { toast.error('Não foi possível actualizar a fonte: ' + error.message); return; }
+    toast.success(nextStatus === 'active' ? 'Fonte activada.' : 'Fonte desactivada.');
+    await refresh();
+  };
+
   const createContract = async () => {
     if (!workspace?.id || !canManageFleet || !counterpartyId || !contractType.trim()) return;
     const { error } = await fleetDb.from('fleet_contracts').insert({
@@ -520,7 +532,7 @@ export default function FleetDashboard() {
         {sourcesQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
           sourcesQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as fontes.</p> :
           sources.length === 0 ? <p className="rounded-lg border border-dashed p-5 text-center text-sm text-muted-foreground">Ainda não existem fontes registadas. Pode configurar uma plataforma ou uma origem manual.</p> :
-          <div className="space-y-2">{sources.map(source => <Card key={source.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><div className="min-w-0 flex-1"><p className="font-medium">{source.source_label}</p><p className="text-sm text-muted-foreground">{source.provider === 'uber_fleet_portal' ? 'Uber Fleet Portal' : source.provider === 'bolt_fleet_portal' ? 'Bolt Fleet Portal' : source.provider === 'manual' ? 'Registo manual' : 'Outra fonte'} · {source.report_type}</p></div><Badge variant={source.status === 'active' ? 'secondary' : 'outline'}>{source.status === 'active' ? 'Activa' : 'Inactiva'}</Badge></CardContent></Card>)}</div>}
+          <div className="space-y-2">{sources.map(source => <Card key={source.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><div className="min-w-0 flex-1"><p className="font-medium">{source.source_label}</p><p className="text-sm text-muted-foreground">{source.provider === 'uber_fleet_portal' ? 'Uber Fleet Portal' : source.provider === 'bolt_fleet_portal' ? 'Bolt Fleet Portal' : source.provider === 'manual' ? 'Registo manual' : 'Outra fonte'} · {source.report_type}</p></div><div className="flex items-center gap-2"><Badge variant={source.status === 'active' ? 'secondary' : 'outline'}>{source.status === 'active' ? 'Activa' : 'Inactiva'}</Badge>{canManageFleet && <Button size="sm" variant="outline" onClick={() => void toggleSourceStatus(source)} aria-label={(source.status === 'active' ? 'Desactivar ' : 'Activar ') + source.source_label}><Power className="mr-1 h-3.5 w-3.5" />{source.status === 'active' ? 'Desactivar' : 'Activar'}</Button>}</div></CardContent></Card>)}</div>}
       </section>
 
       <section className="space-y-3 rounded-lg border p-4">
