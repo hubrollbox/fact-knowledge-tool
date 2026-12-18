@@ -322,9 +322,9 @@ export default function FleetDashboard() {
     if (version.valid_until === null) return 'open_ended' as const;
     return 'current' as const;
   };
-  const filteredContractVersions = useMemo(() => contractVersions.filter(version =>
+  const filteredContractVersions = contractVersions.filter(version =>
     contractVersionStatusFilter === 'all' || contractVersionStatus(version) === contractVersionStatusFilter
-  ), [contractVersions, contractVersionStatusFilter]);
+  );
   const applicableContractVersions = useMemo(() => {
     return contracts.map(contract => {
       const applicable = contractVersions
