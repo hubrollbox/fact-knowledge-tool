@@ -703,7 +703,7 @@ export default function FleetDashboard() {
       toast.error('Não foi possível confirmar os dados e a permissão de exportação.');
       return;
     }
-    const rows = assets.map(asset => ({
+    const rows = filteredAssets.map(asset => ({
       display_name: asset.display_name,
       registration_number: asset.registration_number,
       internal_reference: asset.internal_reference,
@@ -721,7 +721,7 @@ export default function FleetDashboard() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'fkt-fleet-activos-' + new Date().toISOString().slice(0, 10) + '.csv';
+    link.download = 'fkt-fleet-activos-filtrados-' + new Date().toISOString().slice(0, 10) + '.csv';
     link.click();
     URL.revokeObjectURL(url);
   };
