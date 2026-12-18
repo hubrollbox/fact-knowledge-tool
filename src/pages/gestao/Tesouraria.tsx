@@ -514,19 +514,8 @@ export default function Tesouraria() {
             <details className="rounded-lg border p-4">
               <summary className="cursor-pointer font-medium">Registar ou liquidar</summary>
               <div className="mt-4 space-y-4">
-                        <section className="grid gap-4 xl:grid-cols-2">
-          <Card>
-            <CardHeader><CardTitle className="flex items-center gap-2"><Wallet className="h-5 w-5" /> Nova conta</CardTitle><CardDescription>Registe uma conta bancária, caixa ou outra conta operacional.</CardDescription></CardHeader>
-            <CardContent className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1 sm:col-span-2"><Label>Nome</Label><Input value={accountForm.name} onChange={e => setAccountForm(p => ({ ...p, name: e.target.value }))} placeholder="Ex.: Conta principal" /></div>
-              <div className="space-y-1"><Label>Tipo</Label><Select value={accountForm.account_type} onValueChange={v => setAccountForm(p => ({ ...p, account_type: v }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="bank">Banco</SelectItem><SelectItem value="cash">Caixa</SelectItem><SelectItem value="other">Outra</SelectItem></SelectContent></Select></div>
-              <div className="space-y-1"><Label>Ativo</Label><Select value={accountForm.asset_code} onValueChange={v => setAccountForm(p => ({ ...p, asset_code: v }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{assets.map(a => <SelectItem key={a.code} value={a.code}>{a.code}</SelectItem>)}</SelectContent></Select></div>
-              <div className="space-y-1"><Label>Saldo inicial</Label><Input inputMode="decimal" value={accountForm.opening_balance} onChange={e => setAccountForm(p => ({ ...p, opening_balance: e.target.value }))} /></div>
-              <div className="flex items-end"><Button onClick={() => createAccount.mutate()} disabled={createAccount.isPending || !accountForm.name.trim()}><Plus className="mr-2 h-4 w-4" /> Criar conta</Button></div>
-            </CardContent>
-          </Card>
-
-          <Card>
+                <section className="grid gap-4 xl:grid-cols-2">
+                            <Card>
             <CardHeader><CardTitle className="flex items-center gap-2"><ArrowUpCircle className="h-5 w-5" /> Novo movimento</CardTitle><CardDescription>Registe uma entrada ou saída efetiva de dinheiro.</CardDescription></CardHeader>
             <CardContent className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1 sm:col-span-2"><Label>Descrição</Label><Input value={transactionForm.description} onChange={e => setTransactionForm(p => ({ ...p, description: e.target.value }))} placeholder="Descrição do movimento" /></div>
@@ -566,6 +555,7 @@ export default function Tesouraria() {
             </CardContent>
           </Card>
         </section>
+                </section>
                         <Card>
           <CardHeader><CardTitle>Liquidar compromisso</CardTitle><CardDescription>Registe um recebimento ou pagamento total ou parcial. O movimento e a liquidação ficam ligados numa única operação.</CardDescription></CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2">
