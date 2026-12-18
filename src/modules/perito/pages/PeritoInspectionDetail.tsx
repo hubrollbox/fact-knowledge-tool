@@ -60,7 +60,7 @@ export function PeritoInspectionDetail() {
     queryKey: ['perito-inspection', workspace?.id, caseId, inspectionId],
     enabled: !!workspace?.id && !!caseId && !!inspectionId,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_inspections')
+      const { data, error } = await supabase.from('perito_inspections')
         .select('id, case_id, status, scheduled_at, performed_at, methodology, limitations, created_at')
         .eq('workspace_id', workspace!.id).eq('case_id', caseId!).eq('id', inspectionId!).maybeSingle();
       if (error) throw error;
@@ -72,7 +72,7 @@ export function PeritoInspectionDetail() {
     queryKey: ['perito-inspection-areas', workspace?.id, inspectionId],
     enabled: !!workspace?.id && !!inspectionId,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_inspection_areas')
+      const { data, error } = await supabase.from('perito_inspection_areas')
         .select('id, name, area_type, description, sort_order, parent_area_id')
         .eq('workspace_id', workspace!.id).eq('inspection_id', inspectionId!)
         .order('sort_order').order('created_at');
@@ -85,7 +85,7 @@ export function PeritoInspectionDetail() {
     queryKey: ['perito-observations', workspace?.id, inspectionId],
     enabled: !!workspace?.id && !!inspectionId,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from('perito_observations')
+      const { data, error } = await supabase.from('perito_observations')
         .select('id, area_id, title, description, anomaly_type, severity, observed_at, created_at')
         .eq('workspace_id', workspace!.id).eq('inspection_id', inspectionId!)
         .order('observed_at', { ascending: false });
@@ -100,7 +100,7 @@ export function PeritoInspectionDetail() {
     queryFn: async () => {
       const observationIds = (observationsQuery.data ?? []).map((item) => item.id);
       if (!observationIds.length) return [] as Evidence[];
-      const { data, error } = await (supabase as any).from('perito_evidence')
+      const { data, error } = await supabase.from('perito_evidence')
         .select('id, observation_id, storage_path, media_type, caption, created_at')
         .eq('workspace_id', workspace!.id).in('observation_id', observationIds)
         .order('created_at', { ascending: false });
@@ -121,7 +121,7 @@ export function PeritoInspectionDetail() {
     queryFn: async () => {
       const ids = (observationsQuery.data ?? []).map((item) => item.id);
       if (!ids.length) return [] as Measurement[];
-      const { data, error } = await (supabase as any).from('perito_measurements')
+      const { data, error } = await supabase.from('perito_measurements')
         .select('id, observation_id, metric, measured_value, unit, method, instrument, measured_at')
         .eq('workspace_id', workspace!.id).in('observation_id', ids).order('measured_at', { ascending: false });
       if (error) throw error;
@@ -135,7 +135,7 @@ export function PeritoInspectionDetail() {
     queryFn: async () => {
       const ids = (observationsQuery.data ?? []).map((item) => item.id);
       if (!ids.length) return [] as AnalysisEntry[];
-      const { data, error } = await (supabase as any).from('perito_analysis_entries')
+      const { data, error } = await supabase.from('perito_analysis_entries')
         .select('id, observation_id, entry_type, content, rationale, limitations, created_at')
         .eq('workspace_id', workspace!.id).in('observation_id', ids).order('created_at', { ascending: true });
       if (error) throw error;
@@ -156,7 +156,7 @@ export function PeritoInspectionDetail() {
         analysisIds.length ? `analysis_entry_id.in.(${analysisIds.join(',')})` : '',
       ].filter(Boolean);
       if (!filters.length) return [] as RecordChange[];
-      const { data, error } = await (supabase as any).from('perito_record_amendments')
+      const { data, error } = await supabase.from('perito_record_amendments')
         .select('id, observation_id, measurement_id, analysis_entry_id, change_type, reason, content, created_by, created_at')
         .eq('workspace_id', workspace!.id).or(filters.join(',')).order('created_at', { ascending: true });
       if (error) throw error;
@@ -169,7 +169,7 @@ export function PeritoInspectionDetail() {
       if (!workspace?.id || !measurementObservationId) throw new Error('Seleccione uma observação.');
       const value = Number(measuredValue.replace(',', '.'));
       if (!Number.isFinite(value)) throw new Error('O valor medido não é válido.');
-      const { error } = await (supabase as any).rpc('perito_create_measurement', {
+      const { error } = await supabase.rpc('perito_create_measurement', {
         _workspace_id: workspace.id, _observation_id: measurementObservationId,
         _metric: metric.trim(), _measured_value: value, _unit: measurementUnit.trim(),
         _method: measurementMethod.trim() || null, _instrument: measurementInstrument.trim() || null,
@@ -188,7 +188,7 @@ export function PeritoInspectionDetail() {
   const createAnalysisEntry = useMutation({
     mutationFn: async () => {
       if (!workspace?.id || !analysisObservationId) throw new Error('Seleccione uma observação.');
-      const { error } = await (supabase as any).rpc('perito_create_analysis_entry', {
+      const { error } = await supabase.rpc('perito_create_analysis_entry', {
         _workspace_id: workspace.id, _observation_id: analysisObservationId,
         _entry_type: analysisType, _content: analysisContent.trim(),
         _rationale: analysisRationale.trim() || null, _limitations: analysisLimitations.trim() || null,
@@ -206,7 +206,7 @@ export function PeritoInspectionDetail() {
   const createRecordChange = useMutation({
     mutationFn: async () => {
       if (!workspace?.id || !changeDraft) throw new Error('Seleccione o registo a alterar.');
-      const { error } = await (supabase as any).rpc('perito_create_record_amendment', {
+      const { error } = await supabase.rpc('perito_create_record_amendment', {
         _workspace_id: workspace.id,
         _record_type: changeDraft.recordType,
         _record_id: changeDraft.recordId,
@@ -274,7 +274,7 @@ export function PeritoInspectionDetail() {
         .upload(storagePath, file, { contentType: file.type, upsert: false });
       if (uploadError) throw uploadError;
       uploadedPath = storagePath;
-      const { error: registerError } = await (supabase as any).rpc('perito_register_evidence', {
+      const { error: registerError } = await supabase.rpc('perito_register_evidence', {
         _workspace_id: workspace.id,
         _observation_id: observationId,
         _storage_path: storagePath,
@@ -315,7 +315,7 @@ export function PeritoInspectionDetail() {
   const createArea = useMutation({
     mutationFn: async () => {
       if (!workspace?.id || !inspectionId) throw new Error('Workspace ou vistoria não seleccionados.');
-      const { data, error } = await (supabase as any).rpc('perito_create_inspection_area', {
+      const { data, error } = await supabase.rpc('perito_create_inspection_area', {
         _workspace_id: workspace.id, _inspection_id: inspectionId,
         _name: areaName.trim(), _area_type: areaType,
         _description: areaDescription.trim() || null, _parent_area_id: null,
@@ -331,7 +331,7 @@ export function PeritoInspectionDetail() {
   const createObservation = useMutation({
     mutationFn: async () => {
       if (!workspace?.id || !inspectionId) throw new Error('Workspace ou vistoria não seleccionados.');
-      const { data, error } = await (supabase as any).rpc('perito_create_observation', {
+      const { data, error } = await supabase.rpc('perito_create_observation', {
         _workspace_id: workspace.id, _inspection_id: inspectionId,
         _title: observationTitle.trim(), _description: observationDescription.trim(),
         _area_id: observationArea === 'none' ? null : observationArea,
