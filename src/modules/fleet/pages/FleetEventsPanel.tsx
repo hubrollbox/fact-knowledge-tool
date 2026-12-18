@@ -66,6 +66,8 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
   const [occurredAt, setOccurredAt] = useState(() => localDateTimeValue(new Date()));
   const [odometer, setOdometer] = useState('');
   const [amount, setAmount] = useState('');
+  const [filterAssetId, setFilterAssetId] = useState('all');
+  const [filterType, setFilterType] = useState('all');
 
   const eventsQuery = useQuery({
     queryKey: ['fleet-events', workspaceId],
@@ -122,15 +124,19 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
 
   const assetName = (id: string) => assets.find(asset => asset.id === id)?.display_name ?? 'Activo não encontrado';
   const events = eventsQuery.data ?? [];
+  const filteredEvents = events.filter(event =>
+    (filterAssetId === 'all' || event.asset_id === filterAssetId) &&
+    (filterType === 'all' || event.event_type === filterType)
+  );
   const exportEvents = () => {
-    if (!canExport || eventsQuery.isError || eventsQuery.isLoading || events.length === 0) return;
+    if (!canExport || eventsQuery.isError || eventsQuery.isLoading || filteredEvents.length === 0) return;
     const cell = (value: string | number | null | undefined) => {
       let text = value == null ? '' : String(value);
       if (/^[\\s]*[=+@-]/.test(text)) text = "'" + text;
       return '"' + text.replace(/"/g, '""') + '"';
     };
     const headers = ['Data', 'Activo', 'Tipo', 'Evento', 'Descrição', 'Odómetro (km)', ...(canViewEconomics ? ['Custo (EUR)'] : [])];
-    const rows = events.map(event => [
+    const rows = filteredEvents.map(event => [
       new Date(event.occurred_at).toLocaleString('pt-PT'),
       assetName(event.asset_id),
       eventLabels[event.event_type],
@@ -156,14 +162,39 @@ export function FleetEventsPanel({ workspaceId, assets, canManage, canViewEconom
           <p className="text-sm text-muted-foreground">Manutenção, avarias, inspecções e outros eventos associados a cada activo.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {canExport && <Button size="sm" variant="outline" onClick={exportEvents} disabled={eventsQuery.isLoading || eventsQuery.isError || events.length === 0}><Download className="mr-2 h-4 w-4" />Exportar histórico</Button>}
+          {canExport && <Button size="sm" variant="outline" onClick={exportEvents} disabled={eventsQuery.isLoading || eventsQuery.isError || filteredEvents.length === 0}><Download className="mr-2 h-4 w-4" />Exportar histórico</Button>}
           {canManage && <Button size="sm" onClick={() => setDialogOpen(true)} disabled={assets.length === 0}><Plus className="mr-2 h-4 w-4" />Registar evento</Button>}
         </div>
       </div>
+      {events.length > 0 && (
+        <div className="grid gap-2 sm:grid-cols-2">
+          <div className="space-y-1">
+            <Label htmlFor="fleet-events-filter-asset">Filtrar por activo</Label>
+            <Select value={filterAssetId} onValueChange={setFilterAssetId}>
+              <SelectTrigger id="fleet-events-filter-asset"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos os activos</SelectItem>
+                {assets.map(asset => <SelectItem key={asset.id} value={asset.id}>{asset.display_name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="fleet-events-filter-type">Filtrar por tipo</Label>
+            <Select value={filterType} onValueChange={setFilterType}>
+              <SelectTrigger id="fleet-events-filter-type"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos os tipos</SelectItem>
+                {Object.entries(eventLabels).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      )}
       {eventsQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
         eventsQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar o histórico operacional.</p> :
         events.length === 0 ? <Card><CardContent className="py-8 text-center"><ClipboardList className="mx-auto mb-2 h-8 w-8 text-muted-foreground/50" /><p className="font-medium">Ainda não existem eventos</p><p className="mt-1 text-sm text-muted-foreground">Registe uma manutenção, avaria, inspecção ou abastecimento para iniciar o histórico.</p></CardContent></Card> :
-        <div className="space-y-2">{events.map(event => (
+        filteredEvents.length === 0 ? <p className="rounded-md border p-4 text-sm text-muted-foreground">Não existem eventos para os filtros seleccionados.</p> :
+        <div className="space-y-2">{filteredEvents.map(event => (
           <Card key={event.id}>
             <CardContent className="flex flex-wrap items-start gap-3 p-4">
               <div className="rounded-md bg-muted p-2"><CalendarClock className="h-4 w-4" /></div>
