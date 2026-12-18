@@ -39,11 +39,12 @@ const moduleAddons = [
   { slug: 'juridico', name: 'Lex', description: 'Apoio a processos de análise e trabalho jurídico.' },
   { slug: 'vet', name: 'Vet', description: 'Ferramentas especializadas para actividade veterinária.' },
   { slug: 'compliance', name: 'Compliance', description: 'Organização e acompanhamento de obrigações de conformidade.' },
+  { slug: 'fleet', name: 'Fleet', description: 'Gestão integrada de activos, pessoas, operações e rentabilidade de frotas.' },
 ];
 
 const moduleThemeClasses: Record<string, string> = {
   obras: 'fkt-works-theme', inspect: 'fkt-inspect-theme', perito: 'fkt-perito-theme',
-  juridico: 'fkt-lex-theme', vet: 'fkt-vet-theme', compliance: 'fkt-compliance-theme',
+  juridico: 'fkt-lex-theme', vet: 'fkt-vet-theme', compliance: 'fkt-compliance-theme', fleet: 'fkt-fleet-theme',
 };
 
 const plannedAddons = [
@@ -221,6 +222,10 @@ export default function PrecosUtilizacao() {
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">O FKT Core tem uma subscrição própria?</summary>
                 <p className="mt-3 text-sm leading-6 text-muted-foreground">O FKT Core é gratuito e não tem subscrição própria. Solo, Pro e Enterprise são os níveis comerciais transversais; os módulos especializados são add-ons contratados separadamente. Os preços e limites ainda estão por definir.</p>
+              </details>
+              <details className="p-4">
+                <summary className="cursor-pointer font-medium">O que é o FKT Fleet?</summary>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">O FKT Fleet é um módulo especializado para organizar activos, pessoas, afectações, contratos e informação operacional e económica de frotas no mesmo workspace FKT Core. A importação e reconciliação de dados externos serão disponibilizadas por fases, após validação dos formatos e dos controlos aplicáveis. O módulo ainda está em preparação e não está aberto para utilização.</p>
               </details>
               <details className="p-4">
                 <summary className="cursor-pointer font-medium">Que outros add-ons poderão existir?</summary>
