@@ -1177,7 +1177,23 @@ export default function FleetDashboard() {
         actions={<div className="flex flex-wrap gap-2">{canExportFleet && <Button variant="outline" onClick={exportAssetRegister} disabled={assetsQuery.isLoading || assignmentsQuery.isLoading || peopleQuery.isLoading}><Download className="mr-2 h-4 w-4" />Exportar frota</Button>}{canManageFleet && <><Button variant="outline" onClick={() => setContractDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo contrato</Button><Button variant="outline" onClick={() => setAssignmentDialogOpen(true)} disabled={assets.length === 0 || people.length === 0}><Link2 className="mr-2 h-4 w-4" />Nova afectação</Button><Button onClick={() => setAssetDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />Novo activo</Button></>}</div>}
       />
 
-      <section aria-label="Alertas operacionais" className="space-y-3">
+      <section aria-label="Percurso de demonstração Fleet" className="rounded-lg border p-4 space-y-3">
+        <div>
+          <h2 className="font-semibold">Demonstração guiada</h2>
+          <p className="text-sm text-muted-foreground">Percurso recomendado para apresentar o controlo de uma frota, desde o registo até à prevenção de manutenção.</p>
+        </div>
+        <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <li className="rounded-md bg-muted/40 p-3"><p className="text-sm font-medium">1. Registar um activo</p><p className="mt-1 text-xs text-muted-foreground">Identificação, matrícula, referência e características.</p><a className="mt-2 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline" href="#fleet-assets">Ver activos</a></li>
+          <li className="rounded-md bg-muted/40 p-3"><p className="text-sm font-medium">2. Registar pessoas e afectações</p><p className="mt-1 text-xs text-muted-foreground">Associar condutores ou responsáveis aos activos.</p><a className="mt-2 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline" href="#fleet-assignments">Ver afectações</a></li>
+          <li className="rounded-md bg-muted/40 p-3"><p className="text-sm font-medium">3. Construir o histórico</p><p className="mt-1 text-xs text-muted-foreground">Registar ocorrências, quilometragem e custos autorizados.</p><a className="mt-2 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline" href="#fleet-events">Ver histórico operacional</a></li>
+          <li className="rounded-md bg-muted/40 p-3"><p className="text-sm font-medium">4. Planear manutenção</p><p className="mt-1 text-xs text-muted-foreground">Definir prazos por data ou odómetro e acompanhar atrasos.</p><a className="mt-2 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline" href="#fleet-maintenance">Ver manutenção planeada</a></li>
+          <li className="rounded-md bg-muted/40 p-3"><p className="text-sm font-medium">5. Controlar contratos</p><p className="mt-1 text-xs text-muted-foreground">Manter contraparte, referência e versões de vigência.</p><a className="mt-2 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline" href="#fleet-contracts">Ver contratos</a></li>
+          <li className="rounded-md bg-muted/40 p-3"><p className="text-sm font-medium">6. Rever alertas</p><p className="mt-1 text-xs text-muted-foreground">Confirmar intervenções em atraso, próximas e contratos a terminar.</p><a className="mt-2 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline" href="#fleet-alerts">Ver alertas</a></li>
+        </ol>
+        <p className="text-xs text-muted-foreground">Para uma demonstração segura, utilize um workspace isolado e os exemplos CSV identificados como fictícios. Não misture esses dados com registos reais.</p>
+      </section>
+
+      <section id="fleet-alerts" aria-label="Alertas operacionais" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Alertas operacionais</h2><p className="text-xs text-muted-foreground">Manutenções e contratos a exigir atenção nos próximos 30 dias.</p></div>
         <div className="grid gap-3 sm:grid-cols-3">
           <Card><CardContent className="p-4"><p className="text-sm text-muted-foreground">Manutenções em atraso</p><p className="mt-1 text-2xl font-semibold">{maintenanceSummaryQuery.isError || odometerSummaryQuery.isError ? '—' : maintenanceSummaryQuery.isLoading || odometerSummaryQuery.isLoading ? '…' : overdueMaintenance.length}</p><p className="text-xs text-muted-foreground">Por data ou leitura de odómetro</p></CardContent></Card>
@@ -1234,7 +1250,7 @@ export default function FleetDashboard() {
         <DashboardMetricCard title="Afectações activas" value={assignmentsQuery.isError ? '—' : activeAssignments.length} description="Pessoa e activo associados" icon={<UserRound className="h-5 w-5" />} loading={assignmentsQuery.isLoading} />
       </section>
 
-      <section className="space-y-3">
+      <section id="fleet-assets" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-semibold">Activos registados</h2>
           <div className="flex w-full flex-wrap items-center gap-2">
@@ -1252,11 +1268,11 @@ export default function FleetDashboard() {
           </div>}
       </section>
 
-      <FleetEventsPanel workspaceId={workspace.id} assets={assets.map(asset => ({ id: asset.id, display_name: asset.display_name, registration_number: asset.registration_number, internal_reference: asset.internal_reference }))} canManage={canManageFleet} canViewEconomics={canViewEconomics} canExport={canExportFleet} />
+      <div id="fleet-events"><FleetEventsPanel workspaceId={workspace.id} assets={assets.map(asset => ({ id: asset.id, display_name: asset.display_name, registration_number: asset.registration_number, internal_reference: asset.internal_reference }))} canManage={canManageFleet} canViewEconomics={canViewEconomics} canExport={canExportFleet} /></div>
 
-      <FleetMaintenancePanel workspaceId={workspace.id} assets={assets.map(asset => ({ id: asset.id, display_name: asset.display_name }))} canManage={canManageFleet} canExport={canExportFleet} />
+      <div id="fleet-maintenance"><FleetMaintenancePanel workspaceId={workspace.id} assets={assets.map(asset => ({ id: asset.id, display_name: asset.display_name }))} canManage={canManageFleet} canExport={canExportFleet} /></div>
 
-      <section className="space-y-3">
+      <section id="fleet-assignments" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Afectações</h2><div className="flex items-center gap-2"><Select value={assignmentStatusFilter} onValueChange={setAssignmentStatusFilter}><SelectTrigger className="h-8 w-[150px]" aria-label="Filtrar afectações por estado"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os estados</SelectItem><SelectItem value="active">Activas</SelectItem><SelectItem value="planned">Agendadas</SelectItem><SelectItem value="ended">Terminadas</SelectItem><SelectItem value="cancelled">Canceladas</SelectItem></SelectContent></Select><Badge variant="outline">{filteredAssignments.length} / {assignments.length}</Badge></div>{canExportFleet && <Button size="sm" variant="outline" onClick={exportAssignments} disabled={assignmentsQuery.isLoading || assignmentsQuery.isError || assetsQuery.isError || peopleQuery.isError}><Download className="mr-2 h-4 w-4" />Exportar afectações</Button>}</div>
         {assignmentsQuery.isLoading || peopleQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
           assignmentsQuery.isError || peopleQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar as afectações.</p> :
@@ -1264,7 +1280,7 @@ export default function FleetDashboard() {
           <div className="space-y-2">{filteredAssignments.map(item => <Card key={item.id}><CardContent className="flex flex-wrap items-center gap-3 p-4"><UserRound className="h-4 w-4 text-muted-foreground" /><div className="min-w-0 flex-1"><p className="font-medium">{personName(item.person_entity_id)}</p><p className="text-sm text-muted-foreground">{assetName(item.asset_id)} · {item.assignment_type === 'operator' ? 'Condutor / operador' : item.assignment_type === 'keeper' ? 'Responsável' : 'Outra afectação'} · Desde {new Date(item.starts_at).toLocaleString('pt-PT')}{item.ends_at ? ' · Até ' + new Date(item.ends_at).toLocaleString('pt-PT') : ''}</p></div><div className="flex items-center gap-2"><Badge variant={item.status === 'active' ? 'default' : 'outline'}>{item.status === 'active' ? 'Activa' : item.status === 'planned' ? 'Agendada' : item.status === 'ended' ? 'Terminada' : 'Cancelada'}</Badge>{canManageFleet && item.status === 'planned' && <><Button size="sm" variant="outline" onClick={() => void startAssignment(item)} disabled={new Date(item.starts_at).getTime() > Date.now()}>Activar</Button><Button size="sm" variant="ghost" onClick={() => void cancelAssignment(item)}><Ban className="mr-1 h-3.5 w-3.5" />Cancelar</Button></>}{canManageFleet && item.status === 'active' && <Button size="sm" variant="outline" onClick={() => void endAssignment(item)}><CheckCircle2 className="mr-1 h-3.5 w-3.5" />Terminar</Button>}</div></CardContent></Card>)}</div>}
       </section>
 
-      <section className="space-y-3">
+      <section id="fleet-contracts" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Contratos e contrapartes</h2><div className="flex flex-wrap items-center gap-2"><Input value={contractSearch} onChange={event => setContractSearch(event.target.value)} placeholder="Pesquisar contrato, referência ou contraparte…" aria-label="Pesquisar contratos" className="h-8 w-[230px]" /><Select value={contractStatusFilter} onValueChange={setContractStatusFilter}><SelectTrigger className="h-8 w-[160px]" aria-label="Filtrar contratos por estado"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os estados</SelectItem><SelectItem value="draft">Rascunho</SelectItem><SelectItem value="active">Activo</SelectItem><SelectItem value="expired">Expirado</SelectItem><SelectItem value="terminated">Terminado</SelectItem><SelectItem value="archived">Arquivado</SelectItem></SelectContent></Select><Badge variant="outline">{filteredContracts.length} / {contracts.length}</Badge>{canExportFleet && <Button size="sm" variant="outline" onClick={exportContracts} disabled={contractsQuery.isLoading || contractsQuery.isError || counterpartiesQuery.isLoading || counterpartiesQuery.isError}><Download className="mr-2 h-4 w-4" />Exportar contratos</Button>}</div></div>
         {contractsQuery.isLoading || counterpartiesQuery.isLoading ? <QueryState loading skeletonRows={2}>{null}</QueryState> :
           contractsQuery.isError || counterpartiesQuery.isError ? <p className="text-sm text-destructive">Não foi possível carregar os contratos.</p> :
