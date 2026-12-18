@@ -1,10 +1,10 @@
 # FKT Inspect — matriz de políticas RLS e Storage
 
-> **Estado actualizado — 30/11/2026:** esta especificação foi escrita antes da implementação faseada. Parte do conteúdo já está implementada na `main`; não tratar todas as tabelas/policies descritas como pendentes. O estado real e as lacunas actuais estão no [documento de reconciliação](fkt-inspect-implementation-reconciliation.md). Este documento mantém valor como referência de arquitectura para os domínios ainda por implementar, mas não substitui a leitura das migrações actuais.
+> **Estado actualizado — 18/12/2026:** os princípios de autorização Inspect MVP foram formalmente aprovados. A matriz é a referência normativa de desenho; não constitui prova de que cada policy esteja correcta em runtime. A implementação efectiva, incluindo o que está integrado/publicado e as lacunas, está no [documento de reconciliação](fkt-inspect-implementation-reconciliation.md). Não repetir implementação já integrada nem aplicar alterações à Supabase remota sem autorização específica.
 
 ## Estado
 
-**Especificação de segurança para revisão antes de SQL.** Não contém políticas executáveis. A matriz pressupõe o modelo relacional lógico documentado em `fkt-inspect-relational-model.md` e a matriz externa em `fkt-inspect-external-access-permissions-matrix.md`.
+**Matriz de autorização aprovada como referência do Inspect MVP em 18/12/2026.** As regras de menor privilégio, membership interna activa + atribuição para conteúdo de auditoria, grants externos por auditoria concreta, separação de conteúdo interno/publicado, RLS deny-by-default e Storage privado estão aprovadas. As tabelas abaixo são orientação por domínio; a verificação de cada policy executável e dos fluxos runtime continua a ser feita contra as migrações e a reconciliação, não por esta especificação isolada.
 
 ## 1. Princípios de implementação
 
@@ -187,7 +187,7 @@ Testes devem incluir SELECT, INSERT, UPDATE, DELETE, RPC, Storage GET/POST/PUT e
 
 ## 10. Limites e próximos passos
 
-Este documento é especificação de políticas, não migração. Antes de SQL:
+Esta matriz é a referência de desenho aprovada; não é uma migração nem uma certificação de segurança runtime. Para qualquer trabalho futuro:
 1. rever tabelas e privilégios existentes no esquema Core real;
 2. validar assinatura/ownership de helpers e grants;
 3. desenhar matriz exacta para cada tabela física;

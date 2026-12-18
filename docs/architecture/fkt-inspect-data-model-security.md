@@ -2,7 +2,7 @@
 
 ## Estado
 
-**Modelo proposto para desenho técnico. Não implementar sem revisão das relações, RLS e testes.** A base de dados continua a ser a única instância Supabase FKT já configurada. Não criar projectos, branches de base de dados ou ambientes Supabase adicionais.
+**Princípios arquitecturais do Inspect MVP aprovados em 18/12/2026.** A aprovação confirma a Organização Inspect 1:1 com workspace, separação cliente/operador/estabelecimento, carteira N:M, auditoria como unidade de partilha, acesso interno condicionado por membership e atribuição, grants externos por auditoria/publicação concreta, RLS deny-by-default, Storage privado e histórico/submissões imutáveis. Não aprova automaticamente cada detalhe SQL nem autoriza alterações remotas. A base de dados continua a ser a única instância Supabase FKT; não criar projectos, branches de base de dados ou ambientes adicionais.
 
 ## 1. Objectivos de desenho
 
@@ -337,7 +337,7 @@ A matriz fecha decisões funcionais do MVP. Não autoriza migração remota.
 
 ## 15. Modelo relacional lógico
 
-O desenho relacional candidato, incluindo entidades, cardinalidades, constraints compostas, grupos RLS, Storage e testes pgTAP, está em [FKT Inspect — modelo relacional lógico e integridade](fkt-inspect-relational-model.md).
+O modelo relacional de referência, com os princípios aprovados, entidades e integridade, está em [FKT Inspect — modelo relacional lógico e integridade](fkt-inspect-relational-model.md). Para o estado físico real, prevalece [a reconciliação entre arquitectura e implementação](fkt-inspect-implementation-reconciliation.md).
 
 Este modelo:
 - distingue parte contratante, operador alimentar e estabelecimento;
@@ -349,7 +349,7 @@ Este modelo:
 - mantém respostas externas separadas das acções e findings originais;
 - usa snapshots para submissões e relatórios imutáveis.
 
-O desenho ainda exige revisão de PK/FK reais do Core, cardinalidades e políticas SQL antes de migrações. Não foi executado contra a BD remota.
+A aprovação de 18/12 não elimina as pendências de reconciliação documental, retenção/eliminação ou ensaios autenticados em runtime. As migrações já integradas/publicadas não devem ser repetidas; consultar o documento de reconciliação. Não foi autorizada qualquer alteração à BD remota.
 
 
 ## 16. Alinhamento do modelo com a decisão HACCP operacional — 28/11/2026
