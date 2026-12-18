@@ -3,13 +3,15 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path TO extensions, public;
 
-SELECT plan(28);
+SELECT plan(40);
 
 SELECT has_table('public','fleet_assets','Fleet assets table exists');
 SELECT has_table('public','fleet_assignments','Fleet assignments table exists');
 SELECT has_table('public','fleet_contracts','Fleet contracts table exists');
 SELECT has_table('public','fleet_contract_versions','Fleet contract versions table exists');
 SELECT has_table('public','fleet_sources','Fleet source registry table exists');
+SELECT has_table('public','fleet_import_batches','Fleet import batches table exists');
+SELECT has_table('public','fleet_import_rows','Fleet import rows table exists');
 SELECT has_table('private','fleet_member_capability_grants','Fleet capability grants are private');
 
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.fleet_assets'::regclass),'Fleet assets has RLS enabled');
@@ -17,6 +19,8 @@ SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.fleet_assignmen
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.fleet_contracts'::regclass),'Fleet contracts has RLS enabled');
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.fleet_contract_versions'::regclass),'Fleet contract versions has RLS enabled');
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.fleet_sources'::regclass),'Fleet sources has RLS enabled');
+SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.fleet_import_batches'::regclass),'Fleet import batches has RLS enabled');
+SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.fleet_import_rows'::regclass),'Fleet import rows has RLS enabled');
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='private.fleet_member_capability_grants'::regclass),'Fleet grants have RLS enabled');
 
 SELECT has_function('private','fleet_has_capability',ARRAY['uuid','text'],'Fleet capability helper exists');
@@ -32,6 +36,28 @@ SELECT has_policy('public','fleet_contract_versions','fleet_contract_versions_in
 SELECT has_policy('public','fleet_sources','fleet_sources_select','Fleet sources have an explicit read policy');
 SELECT has_policy('public','fleet_sources','fleet_sources_insert','Fleet sources have an explicit insert policy');
 SELECT has_policy('public','fleet_sources','fleet_sources_update','Fleet sources have an explicit update policy');
+SELECT has_policy('public','fleet_import_batches','fleet_import_batches_select','Fleet import batches have a read policy');
+SELECT has_policy('public','fleet_import_batches','fleet_import_batches_insert','Fleet import batches have an insert policy');
+SELECT has_policy('public','fleet_import_batches','fleet_import_batches_update','Fleet import batches have an update policy');
+SELECT has_policy('public','fleet_import_rows','fleet_import_rows_select','Fleet import rows have a read policy');
+SELECT has_policy('public','fleet_import_rows','fleet_import_rows_insert','Fleet import rows have an insert policy');
+SELECT has_policy('public','fleet_import_rows','fleet_import_rows_update','Fleet import rows have an update policy');
+SELECT ok(
+  position('view_fleet' in COALESCE((
+    SELECT pg_get_expr(polqual,polrelid)
+    FROM pg_policy
+    WHERE polrelid='public.fleet_contract_versions'::regclass
+      AND polname='fleet_contract_versions_select'
+  ),''))>0
+  AND position('view_economics' in COALESCE((
+    SELECT pg_get_expr(polqual,polrelid)
+    FROM pg_policy
+    WHERE polrelid='public.fleet_contract_versions'::regclass
+      AND polname='fleet_contract_versions_select'
+  ),''))>0,
+  'Reading contract terms requires Fleet and economics visibility'
+);
+
 SELECT ok(
   position('view_fleet' in COALESCE((
     SELECT pg_get_expr(polwithcheck,polrelid)
