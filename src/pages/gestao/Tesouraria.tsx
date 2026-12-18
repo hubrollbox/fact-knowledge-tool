@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/modules/experience/components/PageHeader';
@@ -455,6 +455,14 @@ export default function Tesouraria() {
     next.set('tab', tab);
     setSearchParams(next);
   };
+
+  useEffect(() => {
+    if (requestedTab !== 'operacao' && requestedTab !== 'contas' && requestedTab !== 'banco') {
+      const next = new URLSearchParams(searchParams);
+      next.set('tab', 'operacao');
+      setSearchParams(next, { replace: true });
+    }
+  }, [requestedTab, searchParams, setSearchParams]);
 
   if (!workspaceId) {
     return <AppLayout><div className="space-y-4"><PageHeader title="Finance" /><p className="text-sm text-muted-foreground">Não existe um workspace selecionado.</p></div></AppLayout>;
