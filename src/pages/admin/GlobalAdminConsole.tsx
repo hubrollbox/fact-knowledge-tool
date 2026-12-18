@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { GlobalAdminOverview } from '@/components/admin/GlobalAdminOverview';
@@ -20,10 +21,20 @@ import { Loader2 } from 'lucide-react';
 import { GlobalAdminCoreTrialManagement } from '@/components/admin/GlobalAdminCoreTrialManagement';
 import { GlobalAdminModuleActivationRequests } from '@/components/admin/GlobalAdminModuleActivationRequests';
 
+const adminTabs = ['operacao', 'disponibilizacao', 'governacao'] as const;
+type AdminTab = (typeof adminTabs)[number];
+
+function isAdminTab(value: string | null): value is AdminTab {
+  return adminTabs.includes(value as AdminTab);
+}
+
 export default function GlobalAdminConsole() {
   const { user, loading: authLoading } = useAuth();
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTab = searchParams.get('tab');
+  const activeTab: AdminTab = isAdminTab(requestedTab) ? requestedTab : 'operacao';
   const [adminModule, setAdminModule] = useState<AdminModuleSlug>('obras');
   const [usersPage, setUsersPage] = useState(0);
   const [workspacesPage, setWorkspacesPage] = useState(0);
@@ -96,67 +107,72 @@ export default function GlobalAdminConsole() {
 
   return (
     <AdminShell>
-      <div className="space-y-8">
-        <div id="overview" className="scroll-mt-24">
-          <GlobalAdminOverview
-          usersTotal={overview.data?.users_total}
-          workspacesTotal={overview.data?.workspaces_total}
-          isLoading={overview.isLoading}
-          isError={overview.isError}
-          supportPending={supportTickets.data}
-          onOpenSupport={() => navigate("/ajuda-suporte?tab=manage#support")}
-          />
-        </div>
+      <Tabs
+        value={activeTab}
+        onValueChange={(value) => {
+          if (!isAdminTab(value)) return;
+          const next = new URLSearchParams(searchParams);
+          next.set('tab', value);
+          setSearchParams(next, { replace: true });
+        }}
+        className="min-w-0"
+      >
+        <TabsList aria-label="Áreas da Administração FKT" className="grid h-auto w-full grid-cols-3">
+          <TabsTrigger value="operacao" className="min-h-10 whitespace-normal px-2 text-xs sm:text-sm">Operação</TabsTrigger>
+          <TabsTrigger value="disponibilizacao" className="min-h-10 whitespace-normal px-2 text-xs sm:text-sm">Disponibilização</TabsTrigger>
+          <TabsTrigger value="governacao" className="min-h-10 whitespace-normal px-2 text-xs sm:text-sm">Governação</TabsTrigger>
+        </TabsList>
 
-        <section aria-labelledby="admin-management-heading" className="space-y-4">
-          <header className="border-b pb-3">
-            <h2 id="admin-management-heading" className="text-lg font-semibold tracking-tight">Gestão operacional</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Contas, workspaces, suporte, demonstrações e disponibilização de módulos.</p>
+        <TabsContent value="operacao" className="mt-6 space-y-6">
+          <header>
+            <h2 className="text-lg font-semibold">Operação diária</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Acompanhe as pendências e trate primeiro os pedidos que aguardam decisão.</p>
           </header>
 
-          <div id="users-workspaces" className="scroll-mt-24">
-            <GlobalAdminDirectory
-            data={overview.data}
+          <GlobalAdminOverview
+            usersTotal={overview.data?.users_total}
+            workspacesTotal={overview.data?.workspaces_total}
             isLoading={overview.isLoading}
             isError={overview.isError}
-            usersSearch={usersSearch}
-            onUsersSearchChange={(value) => { setUsersSearch(value); setUsersPage(0); }}
-            usersPage={usersPage}
-            onUsersPageChange={setUsersPage}
-            workspacesSearch={workspacesSearch}
-            onWorkspacesSearchChange={(value) => { setWorkspacesSearch(value); setWorkspacesPage(0); }}
-            workspacesPage={workspacesPage}
-            onWorkspacesPageChange={setWorkspacesPage}
-            />
-          </div>
+            supportPending={supportTickets.data}
+            onOpenSupport={() => navigate('/ajuda-suporte?tab=manage#support')}
+          />
 
-          <div className="grid gap-4 xl:grid-cols-2">
-            <Card id="support" className="scroll-mt-24">
-              <CardHeader><CardTitle>Pedidos de suporte</CardTitle></CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex items-baseline gap-2">
-                  {supportTickets.isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : supportTickets.isError ? <span className="text-sm text-destructive">Não foi possível consultar os pedidos.</span> : <span className="text-3xl font-semibold tabular-nums">{supportTickets.data}</span>}
-                  <span className="text-sm text-muted-foreground">por tratar</span>
-                </div>
-                <p className="text-sm text-muted-foreground">Pedidos recebidos que ainda não estão resolvidos. A contagem actualiza automaticamente.</p>
-                <Button type="button" variant="outline" onClick={() => navigate("/ajuda-suporte?tab=manage#support")}>Abrir gestão de suporte</Button>
-              </CardContent>
-            </Card>
-
-            <Card id="demo" className="scroll-mt-24">
-              <CardHeader><CardTitle>Contas de demonstração FKT</CardTitle></CardHeader>
-              <CardContent className="space-y-3">
-                <p className="text-sm text-muted-foreground">O painel principal não cria contas nem altera palavras-passe. A preparação e verificação das contas Demo só pode ser iniciada na área operacional própria.</p>
-                <Button type="button" variant="outline" onClick={() => navigate("/gestao/utilizadores-demo")}>Gerir contas Demo</Button>
-              </CardContent>
-            </Card>
-          </div>
-
-          <div id="module-activation-requests" className="scroll-mt-24">
+          <section aria-labelledby="admin-activation-queue-heading" className="space-y-3">
+            <div>
+              <h3 id="admin-activation-queue-heading" className="font-semibold">Fila de pedidos de activação</h3>
+              <p className="text-sm text-muted-foreground">Analise e decida os pedidos submetidos pelos workspaces. O histórico fica recolhido junto da fila.</p>
+            </div>
             <GlobalAdminModuleActivationRequests />
-          </div>
+          </section>
 
-          <div id="modules" className="scroll-mt-24">
+          <details className="rounded-lg border p-4">
+            <summary className="cursor-pointer font-medium">Pesquisar utilizadores e workspaces</summary>
+            <p className="mb-4 mt-2 text-sm text-muted-foreground">Pesquisa e consulta detalhada de contas e espaços de trabalho. Esta área não interrompe a fila de pedidos.</p>
+            <div id="users-workspaces" className="scroll-mt-24">
+              <GlobalAdminDirectory
+                data={overview.data}
+                isLoading={overview.isLoading}
+                isError={overview.isError}
+                usersSearch={usersSearch}
+                onUsersSearchChange={(value) => { setUsersSearch(value); setUsersPage(0); }}
+                usersPage={usersPage}
+                onUsersPageChange={setUsersPage}
+                workspacesSearch={workspacesSearch}
+                onWorkspacesSearchChange={(value) => { setWorkspacesSearch(value); setWorkspacesPage(0); }}
+                workspacesPage={workspacesPage}
+                onWorkspacesPageChange={setWorkspacesPage}
+              />
+            </div>
+          </details>
+        </TabsContent>
+
+        <TabsContent value="disponibilizacao" className="mt-6 space-y-6">
+          <header>
+            <h2 className="text-lg font-semibold">Disponibilização</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Disponibilize módulos e gira os períodos de acesso ao FKT Core.</p>
+          </header>
+
           <GlobalAdminModuleActivation
             moduleSlug={adminModule}
             onModuleChange={setAdminModule}
@@ -172,31 +188,30 @@ export default function GlobalAdminConsole() {
               }
             }}
           />
-          </div>
-        </section>
 
-        <section aria-labelledby="admin-core-trial-heading" className="space-y-4">
-          <header className="border-b pb-3">
-            <h2 id="admin-core-trial-heading" className="text-lg font-semibold tracking-tight">Gestão do FKT Core</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Validade do período gratuito e prorrogações administrativas.</p>
-          </header>
           <GlobalAdminCoreTrialManagement />
-        </section>
 
-        <section aria-labelledby="admin-governance-heading" className="space-y-4">
-          <header className="border-b pb-3">
-            <h2 id="admin-governance-heading" className="text-lg font-semibold tracking-tight">Governação e controlo</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Titularidade administrativa, configuração fiscal e registos de auditoria.</p>
+          <Card>
+            <CardHeader><CardTitle>Contas de demonstração</CardTitle></CardHeader>
+            <CardContent className="flex flex-wrap items-center justify-between gap-3">
+              <p className="max-w-2xl text-sm text-muted-foreground">A preparação e verificação das contas Demo são efectuadas na área operacional própria.</p>
+              <Button type="button" variant="outline" onClick={() => navigate('/gestao/utilizadores-demo')}>Gerir contas Demo</Button>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="governacao" className="mt-6 space-y-6">
+          <header>
+            <h2 className="text-lg font-semibold">Governação</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Consulte e mantenha os dados institucionais, fiscais e os registos de auditoria.</p>
           </header>
 
-          <div id="account" className="scroll-mt-24">
-            <GlobalAdminAccountPanel
-              currentAdmin={currentAdmin}
-              adminCount={admins.data?.length ?? 0}
-              isLoading={admins.isLoading}
-              isError={admins.isError}
-            />
-          </div>
+          <GlobalAdminAccountPanel
+            currentAdmin={currentAdmin}
+            adminCount={admins.data?.length ?? 0}
+            isLoading={admins.isLoading}
+            isError={admins.isError}
+          />
 
           <section aria-labelledby="admin-vat-heading" className="space-y-3">
             <h3 id="admin-vat-heading" className="text-base font-semibold">Configuração fiscal</h3>
@@ -204,12 +219,13 @@ export default function GlobalAdminConsole() {
             <GlobalAdminVatAudit entries={vatAudit.data} isLoading={vatAudit.isLoading} isError={vatAudit.isError} />
           </section>
 
-          <div id="audit" className="scroll-mt-24 space-y-4">
+          <section aria-labelledby="admin-audit-heading" className="space-y-3">
+            <h3 id="admin-audit-heading" className="text-base font-semibold">Auditoria administrativa</h3>
             <GlobalAdminAccountAudit entries={audit.data} isLoading={audit.isLoading} isError={audit.isError} />
             <GlobalAdminAccountDecisionHistory />
-          </div>
-        </section>
-      </div>
+          </section>
+        </TabsContent>
+      </Tabs>
     </AdminShell>
   );
 }

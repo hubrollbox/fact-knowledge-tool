@@ -126,12 +126,14 @@ export function GlobalAdminModuleActivationRequests() {
         </CardContent>
       </Card>
 
-      <Card id="module-activation-history" className="scroll-mt-24">
-        <CardHeader>
-          <CardTitle>Histórico de decisões</CardTitle>
-          <p className="text-sm text-muted-foreground">Últimas 200 decisões sobre pedidos de activação, incluindo o responsável e a nota administrativa.</p>
-        </CardHeader>
-        <CardContent className="space-y-3">
+      <details className="rounded-lg border px-4">
+        <summary className="cursor-pointer py-3 text-sm font-medium">Consultar histórico de decisões</summary>
+        <Card id="module-activation-history" className="border-0 shadow-none">
+          <CardHeader className="px-0 pt-1">
+            <CardTitle>Histórico de decisões</CardTitle>
+            <p className="text-sm text-muted-foreground">Últimas 200 decisões sobre pedidos de activação, incluindo o responsável e a nota administrativa.</p>
+          </CardHeader>
+          <CardContent className="space-y-3 px-0">
           {history.isLoading ? (
             <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />A carregar histórico…</div>
           ) : history.isError ? (
@@ -153,8 +155,9 @@ export function GlobalAdminModuleActivationRequests() {
               {row.review_note && <p className="whitespace-pre-wrap text-sm">Nota administrativa: {row.review_note}</p>}
             </div>
           ))}
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </details>
     </div>
   );
 }

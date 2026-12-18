@@ -121,8 +121,10 @@ export function GlobalAdminCoreTrialManagement() {
             </div>
           </div>
         ))}
-        <div className="space-y-2 border-t pt-4">
-          <h3 className="text-sm font-semibold">Histórico de prorrogações</h3>
+        <details className="border-t pt-4">
+          <summary className="cursor-pointer py-2 text-sm font-semibold">Consultar histórico de prorrogações</summary>
+          <div className="mt-2 space-y-2">
+            <h3 className="text-sm font-semibold">Histórico de prorrogações</h3>
           {audit.isLoading ? (
             <p className="text-xs text-muted-foreground">A carregar histórico…</p>
           ) : audit.isError ? (
@@ -140,7 +142,8 @@ export function GlobalAdminCoreTrialManagement() {
               ))}
             </div>
           )}
-        </div>
+          </div>
+        </details>
       </CardContent>
     </Card>
   );
