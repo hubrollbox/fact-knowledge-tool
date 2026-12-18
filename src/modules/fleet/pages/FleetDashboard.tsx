@@ -167,6 +167,7 @@ export default function FleetDashboard() {
   const [assetType, setAssetType] = useState<'vehicle' | 'equipment' | 'other'>('vehicle');
   const [name, setName] = useState('');
   const [registration, setRegistration] = useState('');
+  const [internalReference, setInternalReference] = useState('');
   const [make, setMake] = useState('');
   const [model, setModel] = useState('');
   const [manufactureYear, setManufactureYear] = useState('');
@@ -328,22 +329,35 @@ export default function FleetDashboard() {
     }
   };
 
+  const parseManufactureYear = (): number | null | undefined => {
+    if (!manufactureYear.trim()) return null;
+    const year = Number(manufactureYear);
+    if (!Number.isInteger(year) || year < 1886 || year > 2200) {
+      toast.error('Indique um ano de fabrico válido, entre 1886 e 2200.');
+      return undefined;
+    }
+    return year;
+  };
+
   const createAsset = async () => {
     if (!workspace?.id || !canManageFleet || !name.trim()) return;
+    const year = parseManufactureYear();
+    if (year === undefined) return;
     const { error } = await fleetDb.from('fleet_assets').insert({
       workspace_id: workspace.id,
       asset_type: assetType,
       display_name: name.trim(),
       registration_number: registration.trim() || null,
+      internal_reference: internalReference.trim() || null,
       make: make.trim() || null,
       model: model.trim() || null,
-      manufacture_year: manufactureYear.trim() ? Number(manufactureYear) : null,
+      manufacture_year: year,
       notes: notes.trim() || null,
     });
     if (error) { toast.error('Não foi possível registar o activo: ' + error.message); return; }
     toast.success('Activo registado.');
     setAssetDialogOpen(false);
-    setAssetType('vehicle'); setName(''); setRegistration(''); setMake(''); setModel(''); setManufactureYear(''); setNotes('');
+    setAssetType('vehicle'); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setNotes('');
     await refresh();
   };
 
@@ -366,17 +380,20 @@ export default function FleetDashboard() {
 
   const saveAssetDetails = async () => {
     if (!workspace?.id || !canManageFleet || !editingAsset || !name.trim()) return;
+    const year = parseManufactureYear();
+    if (year === undefined) return;
     const { error } = await fleetDb.from('fleet_assets').update({
       display_name: name.trim(),
       registration_number: registration.trim() || null,
+      internal_reference: internalReference.trim() || null,
       make: make.trim() || null,
       model: model.trim() || null,
-      manufacture_year: manufactureYear.trim() ? Number(manufactureYear) : null,
+      manufacture_year: year,
       notes: notes.trim() || null,
     }).eq('id', editingAsset.id).eq('workspace_id', workspace.id);
     if (error) { toast.error('Não foi possível guardar o activo: ' + error.message); return; }
     toast.success('Ficha do activo actualizada.');
-    setEditingAsset(null); setName(''); setRegistration(''); setMake(''); setModel(''); setManufactureYear(''); setNotes('');
+    setEditingAsset(null); setName(''); setRegistration(''); setInternalReference(''); setMake(''); setModel(''); setManufactureYear(''); setNotes('');
     await refresh();
   };
 
@@ -384,6 +401,7 @@ export default function FleetDashboard() {
     setEditingAsset(asset);
     setName(asset.display_name);
     setRegistration(asset.registration_number ?? '');
+    setInternalReference(asset.internal_reference ?? '');
     setMake(asset.make ?? '');
     setModel(asset.model ?? '');
     setManufactureYear(asset.manufacture_year ? String(asset.manufacture_year) : '');
@@ -637,6 +655,7 @@ export default function FleetDashboard() {
             <div className="space-y-2"><Label>Tipo de activo</Label><Select value={assetType} onValueChange={value => setAssetType(value as typeof assetType)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="vehicle">Veículo</SelectItem><SelectItem value="equipment">Equipamento</SelectItem><SelectItem value="other">Outro activo</SelectItem></SelectContent></Select></div>
             <div className="space-y-2"><Label htmlFor="fleet-asset-name">Designação *</Label><Input id="fleet-asset-name" value={name} onChange={event => setName(event.target.value)} maxLength={180} placeholder="Ex.: Viatura 01" /></div>
             <div className="space-y-2"><Label htmlFor="fleet-asset-registration">Matrícula / identificação</Label><Input id="fleet-asset-registration" value={registration} onChange={event => setRegistration(event.target.value)} maxLength={80} /></div>
+            <div className="space-y-2"><Label htmlFor="fleet-asset-internal-reference">Referência interna</Label><Input id="fleet-asset-internal-reference" value={internalReference} onChange={event => setInternalReference(event.target.value)} maxLength={100} placeholder="Ex.: FROTA-001" /></div>
             <div className="grid grid-cols-2 gap-3"><div className="space-y-2"><Label htmlFor="fleet-asset-make">Marca</Label><Input id="fleet-asset-make" value={make} onChange={event => setMake(event.target.value)} maxLength={80} /></div><div className="space-y-2"><Label htmlFor="fleet-asset-model">Modelo</Label><Input id="fleet-asset-model" value={model} onChange={event => setModel(event.target.value)} maxLength={80} /></div><div className="space-y-2"><Label htmlFor="fleet-asset-year">Ano de fabrico</Label><Input id="fleet-asset-year" type="number" min="1886" max="2200" value={manufactureYear} onChange={event => setManufactureYear(event.target.value)} /></div></div>
             <div className="space-y-2"><Label htmlFor="fleet-asset-notes">Notas</Label><Textarea id="fleet-asset-notes" value={notes} onChange={event => setNotes(event.target.value)} maxLength={2000} rows={2} /></div>
           </div>
@@ -650,6 +669,7 @@ export default function FleetDashboard() {
           <div className="space-y-3">
             <div className="space-y-2"><Label htmlFor="fleet-edit-name">Designação *</Label><Input id="fleet-edit-name" value={name} onChange={event => setName(event.target.value)} maxLength={180} /></div>
             <div className="space-y-2"><Label htmlFor="fleet-edit-registration">Matrícula / identificação</Label><Input id="fleet-edit-registration" value={registration} onChange={event => setRegistration(event.target.value)} maxLength={80} /></div>
+            <div className="space-y-2"><Label htmlFor="fleet-edit-internal-reference">Referência interna</Label><Input id="fleet-edit-internal-reference" value={internalReference} onChange={event => setInternalReference(event.target.value)} maxLength={100} /></div>
             <div className="grid grid-cols-2 gap-3"><div className="space-y-2"><Label htmlFor="fleet-edit-make">Marca</Label><Input id="fleet-edit-make" value={make} onChange={event => setMake(event.target.value)} maxLength={80} /></div><div className="space-y-2"><Label htmlFor="fleet-edit-model">Modelo</Label><Input id="fleet-edit-model" value={model} onChange={event => setModel(event.target.value)} maxLength={80} /></div><div className="space-y-2"><Label htmlFor="fleet-edit-year">Ano de fabrico</Label><Input id="fleet-edit-year" type="number" min="1886" max="2200" value={manufactureYear} onChange={event => setManufactureYear(event.target.value)} /></div></div>
             <div className="space-y-2"><Label htmlFor="fleet-edit-notes">Notas</Label><Textarea id="fleet-edit-notes" value={notes} onChange={event => setNotes(event.target.value)} maxLength={2000} rows={3} /></div>
           </div>
